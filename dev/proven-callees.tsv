@@ -2,18 +2,18 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00401020	Eclipse::DAThreadManager::IsMultithreaded	Core	?IsMultithreaded@DAThreadManager@Eclipse@@UAE_NXZ	virtual	__thiscall	2	
 0x00401130	Eclipse::DAThreadManager::`scalar deleting destructor'	Core	??_GDAThreadManager@Eclipse@@UAEPAXI@Z	virtual	__thiscall	2	
 0x004017D0	Eclipse::DAThreadManager::Initialize	Core	?Initialize@DAThreadManager@Eclipse@@UAEX_N@Z	virtual	__thiscall	2	
-0x00401D90	SmartData::IAttribute::`scalar deleting destructor'	Data	??_GIAttribute@SmartData@@UAEPAXI@Z	virtual	__thiscall	10	
+0x00401D90	SmartData::IAttribute::`scalar deleting destructor'	Data	??_GIAttribute@SmartData@@UAEPAXI@Z	virtual	__thiscall	11	
 0x00401E10	IGUISystem::GetClassInfo	GUI	?GetClassInfo@SmartObject@SmartData@@UAEXXZ	virtual	__thiscall	2	?GetClassInfo@MessageReceiver@Messages@@UAEPAXXZ
 0x00401E50	IGUISystem::`scalar deleting destructor'	GUI	??_GIGUISystem@@UAEPAXI@Z	virtual	__thiscall	3	
-0x00401F30	EclipseGame::Get	App	?Get@EclipseGame@@SAPAV1@XZ	static	__cdecl	57	?Get@EclipseGame@@SAPAVResources@@XZ ?Get@EclipseGame@Eclipse@@SAPAV12@XZ ?FUN_00401F30@@YAPAVEclipseGame@@XZ ?Get@EclipseGameThunk@Stub@@SAPAVEclipseGame@@XZ ?Stub_Get_Thunk@EclipseGame@@SAPAV1@XZ
+0x00401F30	EclipseGame::Get	App	?Get@EclipseGame@@SAPAV1@XZ	static	__cdecl	58	?Get@EclipseGame@@SAPAVResources@@XZ ?Get@EclipseGame@Eclipse@@SAPAV12@XZ ?FUN_00401F30@@YAPAVEclipseGame@@XZ ?Get@EclipseGameThunk@Stub@@SAPAVEclipseGame@@XZ ?Stub_Get_Thunk@EclipseGame@@SAPAV1@XZ
 0x004021C0	Resources::AreCoreRimFilesLoaded	Resources	?AreCoreRimFilesLoaded@Resources@@QAE_NXZ	member	__thiscall	1	
 0x004028F0	EclipseGame::GetAddInManager	App	?GetAddInManager@EclipseGame@@QAEPAVAddInsManager@@XZ	member	__thiscall	2	?GetAddInManager@EclipseGame@@QAEPAXXZ
-0x00402900	EclipseGame::GetOnlineFeatures	App	?GetOnlineFeatures@EclipseGame@@QAEPAVOnlineFeatures@@XZ	member	__thiscall	39	?GetOnlineFeatures@EclipseGame@@QAEPAXXZ ?GetOnlineFeatures@EclipseGame@@QAEPAUOnlineFeatures@@XZ ?GetOnlineFeatures@EclipseGame@@QAEPAVScriptBackend@@XZ
-0x004029F0	Messages::Observable::`scalar deleting destructor'	Messaging	??_GObserverNotification@SmartData@@UAEPAXI@Z	virtual	__thiscall	4	
+0x00402900	EclipseGame::GetOnlineFeatures	App	?GetOnlineFeatures@EclipseGame@@QAEPAVOnlineFeatures@@XZ	member	__thiscall	40	?GetOnlineFeatures@EclipseGame@@QAEPAXXZ ?GetOnlineFeatures@EclipseGame@@QAEPAUOnlineFeatures@@XZ ?GetOnlineFeatures@EclipseGame@@QAEPAVScriptBackend@@XZ
+0x004029F0	Messages::Observable::`scalar deleting destructor'	Messaging	??_GObserverNotification@SmartData@@UAEPAXI@Z	virtual	__thiscall	5	
 0x00402A20	`vector constructor iterator'	Compiler	??_H@YGXPAXIHP6EPAX0@Z@Z	?	?	7	
 0x00402A60	IGUISystem::`scalar deleting destructor'	GUI	??_EIGUISystem@@WCA@AEPAXI@Z	?	?	3	
 0x00402A70	IGUISystem::`scalar deleting destructor'	GUI	??_EIGUISystem@@W7AEPAXI@Z	?	?	3	
-0x00402CA0	EclipseGame::Get	App	?Get@EclipseGame@@SAPAV1@XZ	static	__cdecl	18	?Get@EclipseGame@@SGPAV1@PAVISceneInstance@Graphics@@@Z ?GetInstance@EclipseGame@@SAPAV1@XZ
+0x00402CA0	EclipseGame::Get	App	?Get@EclipseGame@@SAPAV1@XZ	static	__cdecl	19	?Get@EclipseGame@@SGPAV1@PAVISceneInstance@Graphics@@@Z ?GetInstance@EclipseGame@@SAPAV1@XZ
 0x00402E30	EclipseGame::SetTextureQuality	App	?SetTextureQuality@EclipseGame@@QAEXH@Z	member	__thiscall	1	
 0x00403260	Stub::ReturnEmptyWString	unknown	?GetExecutableVersion@IPlatform@Eclipse@@UAEPAXPAX@Z	virtual	__thiscall	2	?vf30@IAttribute@SmartData@@UAEXXZ
 0x00403280	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@VECString@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@@SmartData@@QAE@ABVwstring@std@@@Z	virtual	?	3	??0?$Attribute@VECString@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@@SmartData@@QAE@AAVwstring@std@@@Z
@@ -22,27 +22,27 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00403780	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	??_E?$Attribute@HVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@W3AEPAXI@Z	virtual	?	2	
 0x00403840		ThirdParty:STL	?storeBuffer@ImportMemoryReadBuffer@NXU@@UAEXXZ	virtual	__thiscall	1	
 0x00403AB0	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	??_G?$Attribute@HVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@UAEPAXI@Z	virtual	?	1	
-0x00403C70	Stub::GetAddress_0xC	ThirdParty:STL	?GetAddress_0xC@Stub@@QAEPAXXZ	member	__thiscall	167	?GetAddress_0xC@ResponsesAttr@@QAEPAXXZ ?GetAddress_0xC@TokenHashMapStub@@QAEPAV?$ECHashMap@IPAUSmartObject@@@ECBase@@XZ ?GetAddress_0xC@PoolMembers@Stub@@QAEPAXXZ ?GetAddress_0xC@Stub@@QAEPAVCore@@XZ ?GetAddress_0xC@PartyPickerAttr@@QAEPAV?$ECDynArray@PAVPartyPickerEntry@@@ECBase@@XZ ?GetAddress_0xC@Stub@@QAEPAVLocString@@XZ ?GetAddress_0xC@SmartBoolAttribute@@QAEPAEXZ ?GetAddress_0xC@Core@@QAEPA
+0x00403C70	Stub::GetAddress_0xC	ThirdParty:STL	?GetAddress_0xC@Stub@@QAEPAXXZ	member	__thiscall	168	?GetAddress_0xC@ResponsesAttr@@QAEPAXXZ ?GetAddress_0xC@TokenHashMapStub@@QAEPAV?$ECHashMap@IPAUSmartObject@@@ECBase@@XZ ?GetAddress_0xC@PoolMembers@Stub@@QAEPAXXZ ?GetAddress_0xC@Stub@@QAEPAVCore@@XZ ?GetAddress_0xC@PartyPickerAttr@@QAEPAV?$ECDynArray@PAVPartyPickerEntry@@@ECBase@@XZ ?GetAddress_0xC@Stub@@QAEPAVLocString@@XZ ?GetAddress_0xC@SmartBoolAttribute@@QAEPAEXZ ?GetAddress_0xC@Core@@QAEPA
 0x004044F0	EclipseGame::ShutdownSystems	App	?ShutdownSystems@EclipseGame@Eclipse@@QAE_NXZ	member	__thiscall	1	
 0x00405A40	EclipseGame::ProcessCommandIni	App	?ProcessCommandIni@EclipseGame@@QAEXXZ	member	__thiscall	1	
 0x00405E10	std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>>::~basic_stringstream	ThirdParty:STL	??1?$basic_stringstream@_WV?$char_traits@_W@std@@V?$allocator@_W@2@@std@@QAE@XZ	member	__thiscall	4	
 0x00406880	std::list<std::pair<unsigned int,std::wstring>>::clear	ThirdParty:STL	?clear@?$list@H@std@@QAEXXZ	member	__thiscall	2	?clear@?$list@IVwstring@std@@@std@@QAEXXZ ?clear@?$list@U?$pair@IVwstring@std@@@std@@@std@@QAEXXZ
 0x00406970	std::wstring::append	ThirdParty:STL	?append@wstring@std@@QAEXI_W@Z	member	__thiscall	2	?append@wstring@std@@QAEAAV12@I_W@Z ?append@wstring@std@@QAEAAU12@I_W@Z
 0x00406C80		ThirdParty:STL	?FUN_00406C80@@YA_NPAX0@Z	free	__cdecl	1	
-0x00407230	SmartData::IAttribute::HasMember	Data	?HasMember@IAttribute@SmartData@@UAEXXZ	virtual	__thiscall	13	?HasMember@IAttribute@SmartData@@UAEXI@Z ?HasMember@IAttribute@SmartData@@UAE_NPAX@Z ?HasMember@IAttribute@SmartData@@UAEXPAX@Z
+0x00407230	SmartData::IAttribute::HasMember	Data	?HasMember@IAttribute@SmartData@@UAEXXZ	virtual	__thiscall	14	?HasMember@IAttribute@SmartData@@UAEXI@Z ?HasMember@IAttribute@SmartData@@UAE_NPAX@Z ?HasMember@IAttribute@SmartData@@UAEXPAX@Z
 0x00407290	SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator	Data	?CreateMemberIterator@?$Attribute@V?$ECHashMap@IPAVIAttribute@SmartData@@V?$ECHashParams@I@ECBase@@@ECBase@@VNamedMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@@SmartData@@UAEXXZ	virtual	?	1	
 0x004072E0	std::vector<std::wstring>::~vector	ThirdParty:STL	??1?$vector@Vwstring@std@@@std@@QAE@XZ	member	__thiscall	18	?_Tidy@?$vector@Vwstring@std@@@std@@QAEXXZ ??1?$vector@Uwstring@std@@@std@@QAE@XZ ?_Tidy@?$vector@Uwstring@std@@@std@@QAEXXZ ??1?$ECDynArray@VECString@ECBase@@@ECBase@@QAE@XZ ??1?$vector@H@std@@QAE@XZ
 0x004073C0	std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>>::str	ThirdParty:STL	?str@?$basic_stringstream@_WV?$char_traits@_W@std@@V?$allocator@_W@2@@std@@QAE?AVwstring@2@XZ	member	__thiscall	2	
 0x00407B00	std::ios_base::clear	ThirdParty:STL	?clear@ios_base@std@@QAEXH_N@Z	member	__thiscall	6	?clear@ios_base@std@@QAEXI_N@Z
 0x00407E30	EclipseGame::ProcessCommandLine	App	?ProcessCommandLine@EclipseGame@@QAEXPAX_N@Z	member	__thiscall	1	
-0x00408240		ThirdParty:STL	?GetOwner@SmartObject@SmartData@@UAEPAXXZ	virtual	__thiscall	23	??_ECCTriggerAudioMusicVolume@@WDE@AEPAXI@Z ??_EConversationLine@@WBM@AEPAXI@Z ??_EConversationRecord@@WBM@AEPAXI@Z ?f3@CProjectile@@UAEXXZ ?F0@IAttribute@SmartData@@UAEXXZ ??_EGameModeMovie@@WBM@AEPAXI@Z ?GetOwner@AttrBase@@UAEPAXXZ ?a0@AttrX@@UAEXXZ ?vfA0@AttributeBase1@SmartData@@UAEXXZ ?vfAttr@Attr@SmartData@@UAEXXZ ?f1@Attribute@@UAEXXZ ??_EIGUISystem@@WBM@AEPAXI@Z ?Notify1C@GUIManager@GUI@@U
+0x00408240		ThirdParty:STL	?GetOwner@SmartObject@SmartData@@UAEPAXXZ	virtual	__thiscall	24	??_ECCTriggerAudioMusicVolume@@WDE@AEPAXI@Z ??_EConversationLine@@WBM@AEPAXI@Z ??_EConversationRecord@@WBM@AEPAXI@Z ?f3@CProjectile@@UAEXXZ ?F0@IAttribute@SmartData@@UAEXXZ ??_EGameModeMovie@@WBM@AEPAXI@Z ?GetOwner@AttrBase@@UAEPAXXZ ?a0@AttrX@@UAEXXZ ?vfA0@AttributeBase1@SmartData@@UAEXXZ ?vfAttr@Attr@SmartData@@UAEXXZ ?f1@Attribute@@UAEXXZ ??_EIGUISystem@@WBM@AEPAXI@Z ?Notify1C@GUIManager@GUI@@U
 0x00408260		ThirdParty:STL	?vf1C@IAttribute@SmartData@@UAEXXZ	virtual	__thiscall	1	
 0x00408280		ThirdParty:STL	?FUN_00408280@ScreenshotFileList@@QAEXUScreenshotLocal@@@Z	member	__thiscall	1	
 0x00409CC0		ThirdParty:STL	?FUN_00409CC0@BasicIosStub@@QAE_WH@Z	member	__thiscall	1	
-0x0040AB40	std::vector<std::wstring>::push_back	ThirdParty:STL	?push_back@?$vector@Vwstring@std@@@std@@QAEXABVwstring@2@@Z	member	__thiscall	5	?push_back@?$vector@Uwstring@std@@@std@@QAEXABUwstring@2@@Z ?push_back@?$vector@Uwstring@std@@@std@@QAEXPAUwstring@2@@Z ?push_back@?$vector@Uwstring@std@@@std@@QAEXPAX@Z ?push_back@?$vector@Uwstring@std@@@std@@QAEXPBUwstring@2@@Z ?push_back@?$vector@Vwstring@std@@@std@@QAEXPAX@Z ?push_back@?$vector@PAVwstring@std@@@std@@QAEXPAVwstring@2@@Z
+0x0040AB40	std::vector<std::wstring>::push_back	ThirdParty:STL	?push_back@?$vector@Vwstring@std@@@std@@QAEXABVwstring@2@@Z	member	__thiscall	6	?push_back@?$vector@Uwstring@std@@@std@@QAEXABUwstring@2@@Z ?push_back@?$vector@Uwstring@std@@@std@@QAEXPAUwstring@2@@Z ?push_back@?$vector@Uwstring@std@@@std@@QAEXPAX@Z ?push_back@?$vector@Uwstring@std@@@std@@QAEXPBUwstring@2@@Z ?push_back@?$vector@Vwstring@std@@@std@@QAEXPAX@Z ?push_back@?$vector@PAVwstring@std@@@std@@QAEXPAVwstring@2@@Z
 0x0040ABF0	ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::operator=	Core	??4?$ECHashMap@IPAVIAttribute@SmartData@@V?$ECHashParams@I@ECBase@@@ECBase@@QAEAAV01@PAX@Z	virtual	?	1	
 0x0040AE60	EclipseGame::CreateScene	App	?CreateScene@EclipseGame@@QAEPAVISceneInstance@@_N0@Z	member	__thiscall	1	
-0x0040D610		?	??0?$vector@I@std@@QAE@I@Z	member	__thiscall	31	??0?$vector@PAX@std@@QAE@H@Z ??0?$vector@I@std@@QAE@H@Z ??0vector_uint@std@@QAE@I@Z ??0?$vector@PAX@std@@QAE@I@Z ??0?$vector@G@std@@QAE@I@Z ??0?$ECDynArray@H@ECBase@@QAE@I@Z ??0StampedCells@@QAE@I@Z
+0x0040D610		?	??0?$vector@I@std@@QAE@I@Z	member	__thiscall	31	??0?$vector@PAX@std@@QAE@H@Z ??0?$vector@I@std@@QAE@H@Z ??0vector_uint@std@@QAE@I@Z ??0?$vector@PAX@std@@QAE@I@Z ??0?$vector@G@std@@QAE@I@Z ??0?$ECDynArray@H@ECBase@@QAE@I@Z ??0StampedCells@@QAE@I@Z ??0VecU@@QAE@I@Z
 0x0040D670	std::vector<std::wstring>::vector	ThirdParty:STL	??0?$vector@Vwstring@std@@@std@@QAE@I@Z	member	__thiscall	13	??0?$vector@Uwstring@std@@@std@@QAE@I@Z ??0?$vector@H@std@@QAE@I@Z
 0x0040D6E0		ThirdParty:STL	??0ECSetFromTextHolder@@QAE@PAX@Z	member	__thiscall	1	
 0x0040D830		ThirdParty:STL	?FUN_0040D830@HashMapUIntToString@@QAEPADPAHPAI@Z	member	__thiscall	1	
@@ -58,7 +58,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00413670	ECMemory::GetCurrentPoolId	Core	?GetCurrentPoolId@ECMemory@@YAIXZ	free	__cdecl	8	?GetCurrentPoolId@ECMemory@@SAHXZ
 0x00413680	ECMemory::PushPoolId	Core	?PushPoolId@ECMemory@@YAXI@Z	free	__cdecl	3	?PushPoolId@ECMemory@@YAXH@Z
 0x00413690	ECMemory::PopPoolId	Core	?PopPoolId@ECMemory@@YAXI@Z	free	__cdecl	4	?PopPoolId@ECMemory@@YAXH@Z
-0x004136C0	operator_delete	Core	??3@YAXPAX@Z	?	?	120	?operator_delete@ECMemory@@YAXPAX@Z ?operator_delete@ECMemory@@SAXPAX@Z ?Free@ECMemory@@YAXPAX@Z ?operator_delete@@YAXPAX@Z ??_V@YAXPAX@Z ?Free@ECMemory@@SAXPAX@Z ?Free@@YAXPAX@Z ?FUN_004136c0@@YAXPAX@Z ?ECMemoryFree@@YAXPAX@Z _operator_delete ?ECMemory_Free@@YAXPAX@Z
+0x004136C0	operator_delete	Core	??3@YAXPAX@Z	?	?	122	?operator_delete@ECMemory@@YAXPAX@Z ?operator_delete@ECMemory@@SAXPAX@Z ?Free@ECMemory@@YAXPAX@Z ?operator_delete@@YAXPAX@Z ??_V@YAXPAX@Z ?Free@ECMemory@@SAXPAX@Z ?Free@@YAXPAX@Z ?FUN_004136c0@@YAXPAX@Z ?ECMemoryFree@@YAXPAX@Z _operator_delete ?ECMemory_Free@@YAXPAX@Z
 0x00413770	Stub::ReturnMaxInt	unknown	?ReturnMaxInt@Stub@@YAHXZ	free	__cdecl	9	
 0x004137B0	Stub::ReturnZero	App	?IsInTargetingMode@GameMode@@UAEPAXXZ	virtual	__thiscall	7	?vf04@KDCreatureNode@@UAEXXZ ?vf10@IPlatform@Eclipse@@UAEXXZ ?SaveToStruct@CCTriggerAudioMusicVolume@@UAEXPAX@Z ?ReadFields@CCTriggerAudioMusicVolume@@UAEHPAX0H@Z ?LoadFromStruct@CCTriggerAudioMusicVolume@@UAE_NPAX@Z ?Load@CCTriggerAudioMusicVolume@@UAEHPAX00@Z ?vf1CC@CCTriggerAudioMusicVolume@@UAEXXZ ?vf1DC@CCTriggerAudioMusicVolume@@UAEXXZ ?OnEnter@CCTriggerAudioMusicVolume@@UAEX_N@Z ?vf08@Colli
 0x004137C0	Stub::ReturnTrue	App	?ShouldUpdateLod@GameMode@@UAE_NXZ	virtual	__thiscall	8	?ReturnTrue@Stub@@QAE_NXZ ?IsWindowActive@IPlatform@Eclipse@@UAE_NXZ ?CreateMainWindow@IPlatform@Eclipse@@UAEXXZ ?DestroyMainWindow@IPlatform@Eclipse@@UAE_NXZ ?PumpSplashScreenMessages@IPlatform@Eclipse@@UAE_NXZ ?IsSSESupported@IPlatform@Eclipse@@UAE_NXZ ?vf40@CameraControllerBase@@UAEXXZ ?vf1C@SlotItemLocation@@UAEXXZ ?vf48@GameMode@@UAEXXZ ?vf50@GameMode@@UAEXXZ ?vf28@GameModeFixed@@UAEXXZ ?vf28
@@ -137,7 +137,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00454F60	Renderer::ShadowMaps::CreateTargets	Rendering	?CreateTargets@ShadowMaps@Renderer@@SAXXZ	static	__cdecl	1	
 0x00455580	Renderer::ShadowMaps::Create	Rendering	?Create@ShadowMaps@Renderer@@SAXXZ	static	__cdecl	1	
 0x00455850	Stub::NoOp_4	Rendering	?Read_UInt@Message@Messages@@UAEXPAX@Z	virtual	__thiscall	285	?vf18@ISceneSubManager@Graphics@@UAEXXZ ?vf14@XMLBuilderBase@XMLParser2@@UAEXXZ ?vf18@XMLBuilderBase@XMLParser2@@UAEXXZ ?NoOp_4@Stub@@QAEXPB_W@Z ?SetCursorByName@IPlatform@Eclipse@@UAEXXZ ?OnNotifierDestroyed@Observer@Messages@@UAEXPAX@Z ?SetPaused@Action@Actor@Cutscene@EC@@UAEXXZ ?CollectDependencies@Action@Actor@Cutscene@EC@@UAEXPAX@Z ?vf04@CollisionObject@Math@@UAEXXZ ?vf40@Pool@ECPrivate@@UAEX
-0x004560F0	Core::VectorAtOrEmpty<std::wstring>	Core	?VectorAtOrEmpty@?$vector@Uwstring@std@@@std@@QAEPAUwstring@2@I@Z	member	__thiscall	1	?VectorAtOrEmpty@Vector@Core@@QAEPAXI@Z ??$VectorAtOrEmpty@Uwstring@std@@@Core@@QAEPAUwstring@std@@I@Z ??$VectorAtOrEmpty@Uwstring@std@@@Core@@QAEPAUwstring@std@@H@Z ?VectorAtOrEmpty@?$Vector@Vwstring@std@@@Core@@QAEPAVwstring@std@@I@Z ??$VectorAtOrEmpty@Vwstring@std@@@Core@@QAEPAXI@Z
+0x004560F0	Core::VectorAtOrEmpty<std::wstring>	Core	?VectorAtOrEmpty@?$vector@Uwstring@std@@@std@@QAEPAUwstring@2@I@Z	member	__thiscall	1	?VectorAtOrEmpty@Vector@Core@@QAEPAXI@Z ??$VectorAtOrEmpty@Uwstring@std@@@Core@@QAEPAUwstring@std@@I@Z ??$VectorAtOrEmpty@Uwstring@std@@@Core@@QAEPAUwstring@std@@H@Z ?VectorAtOrEmpty@?$Vector@Vwstring@std@@@Core@@QAEPAVwstring@std@@I@Z ??$VectorAtOrEmpty@Vwstring@std@@@Core@@QAEPAXI@Z ?VectorAtOrEmpty@?$ECDynArray@Vwstring@std@@@ECBase@@QAEPAVwstring@std@@I@Z
 0x00456370	Gff4::StructReader::ReadStringPtr	Resources	?ReadStringPtr@StructReader@Gff4@@QAEPAXPAX0@Z	member	__thiscall	17	?ReadStringPtr@StructReader@Gff4@@QAEPB_WPAX0@Z ?ReadStringPtr@StructReader@Gff4@@QAEPA_WPAXPAPA_W@Z ?ReadStringPtr@StructReader@Gff4@@QAEPA_WPAX0@Z
 0x00456590	Renderer::FrameBufferEffects::OnResize	Rendering	?OnResize@FrameBufferEffects@Renderer@@SAXHHHHE@Z	static	__cdecl	2	
 0x00456C10	Renderer::FrameBufferEffects::SendEvent	Rendering	?SendEvent@FrameBufferEffects@Renderer@@QAEXPAX@Z	member	__thiscall	1	
@@ -169,7 +169,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0045C8E0	Renderer::EclipseUmbraCommander::command	World	?command@EclipseUmbraCommander@Renderer@@UAEXI@Z	virtual	__thiscall	1	
 0x0045D0B0	Renderer::FrameBufferResource::`scalar deleting destructor'	Rendering	??_GFrameBufferResource@Renderer@@UAEPAXI@Z	virtual	__thiscall	2	??_GIFBGenericSurfaceResource@Renderer@@UAEPAXI@Z ??_GFBEclipseResource@Renderer@@UAEPAXI@Z ??_GFBBackbufferResource@Renderer@@UAEPAXI@Z ??_GFBVector4fResource@Renderer@@UAEPAXI@Z ??_GFBFloat32Resource@Renderer@@UAEPAXI@Z
 0x0045D9B0	Renderer::FBIDumpRenderTarget::`scalar deleting destructor'	Rendering	??_GFBIDumpRenderTarget@Renderer@@UAEPAXI@Z	virtual	__thiscall	2	
-0x0045DBF0	Renderer::IFBGenericSurfaceResource::SetAttribute	Rendering	?SetAttribute@IFBGenericSurfaceResource@Renderer@@UAEXH@Z	virtual	__thiscall	1	?SetAttribute@IFBGenericSurfaceResource@Renderer@@QAEXPB_W0@Z
+0x0045DA20	Renderer::IFBGenericSurfaceResource::ParseSize	Rendering	?ParseSize@IFBGenericSurfaceResource@Renderer@@QAEHPA_WPAM@Z	member	__thiscall	1	
 0x0045DDE0	Renderer::FBFloat32Resource::SetAttribute	Rendering	?SetAttribute@FBFloat32Resource@Renderer@@UAEXXZ	virtual	__thiscall	1	
 0x0045E3F0	Renderer::FBIBindTarget::`scalar deleting destructor'	Rendering	??_GFBIBindTarget@Renderer@@UAEPAXI@Z	virtual	__thiscall	1	
 0x0045E410	Renderer::FBIBindTarget::Execute	Rendering	?Execute@FBIBindTarget@Renderer@@UAEXXZ	virtual	__thiscall	1	
@@ -226,7 +226,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004684E0	Renderer::MoviePlayerInternal::Pause	Video	?Pause@MoviePlayerInternal@Renderer@@UAEX_N@Z	virtual	__thiscall	2	
 0x004685A0	Renderer::MoviePlayerInternal::Update	Video	?Update@MoviePlayerInternal@Renderer@@QAE_N_N@Z	member	__thiscall	1	
 0x004688A0	Renderer::MoviePlayerInternal::OnDeviceReset	Video	?OnDeviceReset@MoviePlayerInternal@Renderer@@UAEXXZ	virtual	__thiscall	2	
-0x00468BF0	Renderer::MoviePlayerInternal::GetDuration	Video	?GetDuration@MoviePlayerInternal@Renderer@@UAEMPAX@Z	virtual	__thiscall	2	
 0x00468E20	Renderer::MoviePlayerInternal::Preload	Video	?Preload@MoviePlayerInternal@Renderer@@UAE_NPAX@Z	virtual	__thiscall	2	
 0x00468F20	Renderer::MoviePlayerInternal::ClearPreloaded	Video	?ClearPreloaded@MoviePlayerInternal@Renderer@@UAEXXZ	virtual	__thiscall	2	
 0x00469120	Renderer::MoviePlayerInternal::OpenMovie	Video	?OpenMovie@MoviePlayerInternal@Renderer@@QAEXPAX_N@Z	member	__thiscall	1	
@@ -306,17 +305,18 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00475930	Gff4::Block::SetStringPtr	Resources	?SetStringPtr@Block@Gff4@@QAEXIPAX@Z	member	__thiscall	1	
 0x00475A60	OnlineFeatures::SaveTermsOfService	Online	?SaveTermsOfService@OnlineFeatures@@QAEXPAX@Z	member	__thiscall	1	
 0x00475BF0	OnlineFeatures::GetFeslErrorText	Online	?GetFeslErrorText@OnlineFeatures@@QAEPAXPAXHH0@Z	member	__thiscall	2	?GetFeslErrorText@OnlineFeatures@@QAEXPAUwstring@std@@IHPAX@Z ?GetFeslErrorText@OnlineFeatures@@AAE?AVwstring@std@@HHPAX@Z ?GetFeslErrorText@OnlineFeatures@@QAE?AVwstring@std@@HHPAX@Z
-0x00478190	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@_NUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@QAE@AB_N@Z	virtual	?	2	??0?$Attribute@_NVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@QAE@AB_N@Z
+0x00478190	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@_NUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@QAE@AB_N@Z	virtual	?	3	??0?$Attribute@_NVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@QAE@AB_N@Z
 0x004781C0		?	??_E?$Attribute@_NVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@W3AEPAXI@Z	virtual	?	2	
 0x00478240	ECBase::ECDynArray<Achievement>::At	Core	?At@?$ECDynArray@UAchievement@@@ECBase@@QAEPAXI@Z	virtual	?	1	?At@?$ECDynArray@VAchievement@@@ECBase@@QAEPAXI@Z ?At@?$ECDynArray@VAchievement@OnlineFeatures@@@ECBase@@QAEPAXI@Z ?At@?$ECDynArray@VAchievement@@@ECBase@@QAEPAVAchievement@@I@Z
 0x00478290	Stub::GetFloat_0xC	Core	?GetFloat_0xC@Stub@@QAEMXZ	member	__thiscall	10	?GetFloat_0xC@Settings@Stub@@QAEMXZ ?GetFloat_0xC@Attr@@QAEMXZ ?GetFloat_0xC@Stub@@SAMXZ
 0x00478490		?	??_G?$Attribute@_NVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@UAEPAXI@Z	virtual	?	1	
 0x00478A40	Gff4::Block::SetString	Resources	?SetString@Block@Gff4@@QAEXIPAX@Z	member	__thiscall	2	
 0x004791B0	OnlineFeatures::GetLocaleLanguageCode	Online	?GetLocaleLanguageCode@OnlineFeatures@@SAPAXXZ	static	__cdecl	1	
-0x004796B0	OpenWebPage	App	?OpenWebPage@@YIXPAVOnlineFeatures@@Vwstring@std@@@Z	free	__fastcall	2	?OpenWebPage@@YIXPAVOnlineFeatures@@Uwstring@std@@@Z
+0x004796B0	OpenWebPage	App	?OpenWebPage@@YIXPAVOnlineFeatures@@Vwstring@std@@@Z	free	__fastcall	3	
 0x00479760	ATL::CA2WEX<128>::CA2WEX	ThirdParty:ATL	??0?$CA2WEX@$0IA@@ATL@@QAE@PBD@Z	member	?	1	
 0x00479A50	std::list<std::wstring>::_Buyheadnode	ThirdParty:STL	?_Buyheadnode@?$list@IVwstring@std@@@std@@SAPAXXZ	static	__cdecl	1	
 0x00479A70	std::list<Elem68>::_Buyheadnode	ThirdParty:STL	?_Buyheadnode@?$list@H@std@@SAPAXXZ	static	__cdecl	1	
+0x0047A2B0	OnlineFeatures::ResetAchievements	Online	?ResetAchievements@OnlineFeatures@@AAEXXZ	member	__thiscall	1	
 0x0047A610	OnlineFeatures::HasAchievementByName	Online	?HasAchievementByName@OnlineFeatures@@QAEEPAVwstring@std@@@Z	member	__thiscall	1	
 0x0047BDF0	OnlineFeatures::RemoveCurrentAccountProfile	Online	?RemoveCurrentAccountProfile@OnlineFeatures@@QAE_NXZ	member	__thiscall	1	?RemoveCurrentAccountProfile@OnlineFeatures@@QAEXXZ
 0x0047C870	std::deque<unsigned int>::~deque	ThirdParty:STL	??1?$deque@I@std@@QAE@XZ	member	__thiscall	1	
@@ -328,7 +328,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0047F5F0	ScriptBackend::ForScript_UpdateOnlineStatistic	Scripting	?ForScript_UpdateOnlineStatistic@ScriptBackend@@QAEXVwstring@std@@HHM0@Z	member	__thiscall	1	
 0x0047FCC0	std::list<std::pair<std::wstring,std::wstring>>::clear	ThirdParty:STL	?clear@?$list@H@std@@QAEXXZ	member	__thiscall	1	
 0x0047FD50	std::map<std::wstring,std::wstring>::_Erase	ThirdParty:STL	?_Erase@?$map@Uwstring@std@@U12@@std@@QAEXPAX@Z	member	__thiscall	1	
-0x00480440	OnlineFeatures::LoadProfile	Online	?LoadProfile@OnlineFeatures@@QAEEPAX0E@Z	member	__thiscall	2	
+0x00480440	OnlineFeatures::LoadProfile	Online	?LoadProfile@OnlineFeatures@@QAEEPAX0E@Z	member	__thiscall	2	?LoadProfile@OnlineFeatures@@AAEEPAX0E@Z
 0x00480980	ScriptBackend::ForScript_GetOnlineStatistic	Scripting	?ForScript_GetOnlineStatistic@ScriptBackend@@QAEXVwstring@std@@H@Z	member	__thiscall	1	
 0x004823D0		unknown	??1?$list@Uwstring@std@@@std@@QAE@XZ	member	__thiscall	1	
 0x00483890	std::map<std::wstring,std::wstring>::map	ThirdParty:STL	??0?$map@Uwstring@std@@U12@@std@@QAE@ABU01@@Z	member	__thiscall	1	
@@ -354,7 +354,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00489460	FormatBoolToWString	ThirdParty:STL	?FormatBoolToWString@@YAXPA_NPAX@Z	free	__cdecl	1	
 0x00489550	std::list<std::pair<std::wstring,?>>::clear	ThirdParty:STL	?clear@?$list@H@std@@QAEXXZ	member	__thiscall	1	
 0x00489BC0	MessageFactoryRegistry::Get	Messaging	?Get@MessageFactoryRegistry@@SAPAV1@XZ	static	__cdecl	7	?Get@MessageFactoryRegistry@Messages@@SAPAVMessageFactory@2@XZ ?Get@MessageFactoryRegistry@@SAPAVMessageFactory@Messages@@XZ
-0x0048A030	OnlineFeatures::LoadOrCreateProfile	Online	?LoadOrCreateProfile@OnlineFeatures@@QAEXXZ	member	__thiscall	2	
+0x0048A030	OnlineFeatures::LoadOrCreateProfile	Online	?LoadOrCreateProfile@OnlineFeatures@@QAEXXZ	member	__thiscall	2	?LoadOrCreateProfile@OnlineFeatures@@AAEXXZ
 0x0048AA40	OnlineFeatures::Initialize	Online	?Initialize@OnlineFeatures@@QAE_NPAX@Z	member	__thiscall	1	
 0x0048B940	OnlineFeatures::Login	Online	?Login@OnlineFeatures@@QAEXXZ	member	__thiscall	2	
 0x0048D0A0	Stub::NoOp_12	unknown	?RenderPasses@IRenderableNode@Graphics@@UAEXXZ	virtual	__thiscall	1	?NXU_notifyTriangleMesh@UserDataEncoder@Physics@@UAEXPAX0@Z
@@ -431,7 +431,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004A8590	DADM::RetryInstall	Online	?RetryInstall@DADM@@QAEXH@Z	member	__thiscall	1	
 0x004A8610	DADM::RetryDownload	Online	?RetryDownload@DADM@@QAEXH@Z	member	__thiscall	1	
 0x004A8C30	DADM::AddRequestsForStoreOffers	Online	?AddRequestsForStoreOffers@DADM@@QAEXXZ	member	__thiscall	1	
-0x004A9730	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@IVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@QAE@ABI@Z	virtual	?	2	??0?$Attribute@IHHH@SmartData@@QAE@ABI@Z
+0x004A9730	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@IVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@QAE@ABI@Z	virtual	?	2	??0?$Attribute@IHHH@SmartData@@QAE@ABI@Z ??0?$Attribute@IUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@QAE@ABI@Z
 0x004A9760	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	??_E?$Attribute@IVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@W3AEPAXI@Z	virtual	?	1	
 0x004A9870	ECBase::ECDynArray<?>::At	Core	?At@?$ECDynArray@PAX@ECBase@@QAEPAXI@Z	member	__thiscall	1	
 0x004A9D00	PRCContent::`scalar deleting destructor'	Online	??_EPRCContent@@WCA@AEPAXI@Z	?	?	1	
@@ -487,6 +487,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004B5530		ThirdParty:TinyXML	?NextSibling@TiXmlNode@@QAEPAV1@PBD@Z	member	__thiscall	2	
 0x004B5710		ThirdParty:TinyXML	?vf04@TiXmlDocument@@UAEXXZ	virtual	__thiscall	1	
 0x004B5750	TiXmlDocument::Accept	ThirdParty:TinyXML	?Accept@TiXmlDocument@@UAEXXZ	virtual	__thiscall	1	
+0x004B5940		ThirdParty:TinyXML	?FUN_004B5940@@YAHPADIPBDZZ	free	__cdecl	1	
 0x004B6460		ThirdParty:TinyXML	?vf3C@TiXmlDocument@@UAEXXZ	virtual	__thiscall	1	
 0x004B6D70		ThirdParty:TinyXML	??_GTiXmlNode@@UAEPAXI@Z	virtual	__thiscall	2	
 0x004B7120		ThirdParty:TinyXML	?FUN_004B7120@@YAHHH@Z	free	__cdecl	2	
@@ -541,10 +542,10 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004C0260	EngineServices::LaunchProcess	App	?LaunchProcess@EngineServices@@QAEXPAVwstring@std@@0_N@Z	member	__thiscall	1	
 0x004C0830		ThirdParty:STL	?FUN_004C0830@wstring@std@@QAEXII@Z	member	__thiscall	2	?FUN_004c0830@wstring@std@@QAEAAV12@II@Z
 0x004C08D0		ThirdParty:STL	?FUN_004C08D0@@YAPAXPAXH@Z	free	__cdecl	1	
-0x004C0AA0	ECBase::ECString::EqualsNoCase	Core	?EqualsNoCase@ECString@ECBase@@QAE_NPB_W@Z	member	__thiscall	10	?EqualsNoCase@ECString@ECBase@@QAEDPB_W@Z
+0x004C0AA0	ECBase::ECString::EqualsNoCase	Core	?EqualsNoCase@ECString@ECBase@@QAE_NPB_W@Z	member	__thiscall	11	?EqualsNoCase@ECString@ECBase@@QAEDPB_W@Z
 0x004C0BF0		ThirdParty:STL	?FUN_004C0BF0@ECString@ECBase@@QAEHIIPAXII@Z	member	__thiscall	1	
-0x004C0D90	std::wstring::wstring	ThirdParty:STL	??0wstring@std@@QAE@XZ	member	__thiscall	463	
-0x004C0DB0	std::wstring::~wstring	ThirdParty:STL	??1wstring@std@@QAE@XZ	member	__thiscall	1146	??1PopupSlot@@QAE@XZ ??1ECString@ECBase@@QAE@XZ ??1ScriptBackend@@QAE@XZ
+0x004C0D90	std::wstring::wstring	ThirdParty:STL	??0wstring@std@@QAE@XZ	member	__thiscall	468	
+0x004C0DB0	std::wstring::~wstring	ThirdParty:STL	??1wstring@std@@QAE@XZ	member	__thiscall	1157	??1PopupSlot@@QAE@XZ ??1ECString@ECBase@@QAE@XZ ??1ScriptBackend@@QAE@XZ
 0x004C0E10	ECBase::ECString::operator==	Core	??8ECString@ECBase@@QAE_NPAG@Z	member	__thiscall	8	??8ECString@ECBase@@QBE_NPAG@Z ??8ECString@ECBase@@QAE_NPBG@Z ??8ECString@ECBase@@QAE_NPB_W@Z
 0x004C0E80		ThirdParty:STL	?MatchName@ScriptVarEntry@@QAE_NPBF@Z	member	__thiscall	1	?FUN_004C0E80@ECString@ECBase@@QAE_NPAX@Z ?FUN_004C0E80@wstring@std@@QAEDPB_W@Z ?FUN_004C0E80@wstring@std@@QAEDPAF@Z
 0x004C0F10		ThirdParty:STL	?FUN_004C0F10@ResourceIndex@@QAE_NPAUwstring@std@@H@Z	member	__thiscall	1	?FUN_004C0F10@ResourceSourceData@ECResMan@@QAE_NPAUwstring@std@@H@Z
@@ -560,13 +561,13 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004C1150	ECBase::ECString::Crc32	Core	?Crc32@ECString@ECBase@@QAEIXZ	member	__thiscall	4	
 0x004C1360		ThirdParty:STL	?FUN_004C1360@ScriptBackend@@QAEXIPAUwstring@std@@HH@Z	member	__thiscall	1	
 0x004C1670		ThirdParty:STL	?assign@wstring@std@@QAEAAU12@ABU12@II@Z	member	__thiscall	1	?FUN_004C1670@ShaderParameter@D3DDriver@@QAEXPBXHH@Z
-0x004C2480	std::wstring::wstring	ThirdParty:STL	??0wstring@std@@QAE@PB_W@Z	member	__thiscall	536	??0wstring@std@@QAE@PBG@Z ??0wstring@std@@QAE@PAX@Z
-0x004C2510	std::wstring::wstring(const std::wstring&)	ThirdParty:STL	??0wstring@std@@QAE@ABV01@@Z	member	__thiscall	550	??0wstring@std@@QAE@ABU01@@Z ??0wstring@std@@QAE@PAX@Z
+0x004C2480	std::wstring::wstring	ThirdParty:STL	??0wstring@std@@QAE@PB_W@Z	member	__thiscall	540	??0wstring@std@@QAE@PBG@Z ??0wstring@std@@QAE@PAX@Z
+0x004C2510	std::wstring::wstring(const std::wstring&)	ThirdParty:STL	??0wstring@std@@QAE@ABV01@@Z	member	__thiscall	558	??0wstring@std@@QAE@ABU01@@Z ??0wstring@std@@QAE@PAX@Z
 0x004C2540		ThirdParty:STL	?FUN_004C2540@SegmentSink@@QAEXPB_WI@Z	member	__thiscall	1	??0wstring@std@@QAE@PB_WH@Z
 0x004C25F0	ECBase::ECString::Insert	Core	?Insert@ECString@ECBase@@QAEXPB_WI@Z	member	__thiscall	1	
 0x004C2770	ECBase::ECString::FromLong	Core	?FromLong@ECString@ECBase@@QAEPAXJPB_W@Z	member	__thiscall	1	
-0x004C2AB0	std::wstring::operator=	ThirdParty:STL	??4wstring@std@@QAEAAV01@ABV01@@Z	member	__thiscall	481	??4wstring@std@@QAEAAU01@ABU01@@Z ??4wstring@std@@QAEXPAX@Z ??4wstring@std@@QAEAAV01@PB_W@Z ??4wstring@std@@QAEAAU01@PB_W@Z ??4wstring@std@@QAEXABV01@@Z ??4wstring@std@@QAEPAXPB_W@Z ??4wstring@std@@QAEPAXPAX@Z ??4wstring@std@@QAEXABU01@@Z ??4wstring@std@@QAEAAU01@PBU01@@Z ??4wstring@std@@QAEAAU01@PAU01@@Z ??4wstring@std@@QAEXAAV01@@Z ??4wstring@std@@QAEAAV01@PAV01@@Z ??4wstring@std@@QAEXPB_W@Z ??4
-0x004C2AD0	ECBase::ECString::Assign	Core	?Assign@ECString@ECBase@@QAEXPB_W@Z	member	__thiscall	51	?Assign@ECString@ECBase@@QAEXPAX@Z ?Assign@ECString@ECBase@@QAEXPBD@Z ?Assign@ECString@ECBase@@QAEXPBX@Z ?Assign@ECString@ECBase@@QAEXPAG@Z
+0x004C2AB0	std::wstring::operator=	ThirdParty:STL	??4wstring@std@@QAEAAV01@ABV01@@Z	member	__thiscall	487	??4wstring@std@@QAEAAU01@ABU01@@Z ??4wstring@std@@QAEXPAX@Z ??4wstring@std@@QAEAAV01@PB_W@Z ??4wstring@std@@QAEAAU01@PB_W@Z ??4wstring@std@@QAEXABV01@@Z ??4wstring@std@@QAEPAXPB_W@Z ??4wstring@std@@QAEPAXPAX@Z ??4wstring@std@@QAEXABU01@@Z ??4wstring@std@@QAEAAU01@PBU01@@Z ??4wstring@std@@QAEAAU01@PAU01@@Z ??4wstring@std@@QAEXAAV01@@Z ??4wstring@std@@QAEAAV01@PAV01@@Z ??4wstring@std@@QAEPAXABV01@@Z
+0x004C2AD0	ECBase::ECString::Assign	Core	?Assign@ECString@ECBase@@QAEXPB_W@Z	member	__thiscall	54	?Assign@ECString@ECBase@@QAEXPAX@Z ?Assign@ECString@ECBase@@QAEXPBD@Z ?Assign@ECString@ECBase@@QAEXPBX@Z ?Assign@ECString@ECBase@@QAEXPAG@Z
 0x004C2B10	ScriptBackend::ForScript_IntToString	Scripting	?ForScript_IntToString@ScriptBackend@@QAEXI@Z	member	__thiscall	50	?ForScript_IntToString@ScriptBackend@@QAEXH@Z
 0x004C2B80	ScriptBackend::ForScript_FloatToString	Scripting	?ForScript_FloatToString@ScriptBackend@@QAEXM@Z	member	__thiscall	1	
 0x004C2F70	std::wstring::replace(unsigned int,unsigned int,const std::wstring&)	ThirdParty:STL	?replace@wstring@std@@QAEAAV12@IIABV12@@Z	member	__thiscall	1	
@@ -619,7 +620,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004C97C0	ECFileAccess::FindFiles	Resources	?FindFiles@ECFileAccess@@SA_NPAXABUwstring@std@@00@Z	static	__cdecl	1	
 0x004C9B10	ECFileAccess::DeleteTree	Resources	?DeleteTree@ECFileAccess@@SAXPAVwstring@std@@HHHH@Z	static	__cdecl	1	
 0x004CA610	ECFileAccess::Aliases::Clear	Resources	?Clear@Aliases@ECFileAccess@@QAEXXZ	member	__thiscall	1	
-0x004CA780	ECFileAccess::Aliases::Path	Resources	?Path@Aliases@ECFileAccess@@QAE?AUwstring@std@@PAX@Z	member	__thiscall	3	
+0x004CA780	ECFileAccess::Aliases::Path	Resources	?Path@Aliases@ECFileAccess@@QAE?AUwstring@std@@PAX@Z	member	__thiscall	4	
 0x004CAAE0	Multithreading::SynchSafeDeleteQueue::Remove	Core	?Remove@SynchSafeDeleteQueue@Multithreading@@QAEXPAX@Z	member	__thiscall	1	
 0x004CAC60	Multithreading::SynchSafeDeleteQueue::~SynchSafeDeleteQueue	Core	??1SynchSafeDeleteQueue@Multithreading@@QAE@XZ	member	__thiscall	1	
 0x004CADD0	Multithreading::SynchSafeDeleteQueue::DeleteUnreferenced	Core	?DeleteUnreferenced@SynchSafeDeleteQueue@Multithreading@@QAEX_N@Z	member	__thiscall	2	
@@ -638,6 +639,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004CE120	std::vector<Resource>::vector	ThirdParty:STL	??0?$vector@H@std@@QAE@I@Z	member	__thiscall	2	
 0x004CE240	Stub::ReturnThree	Resources	?vf00@CreaturePropertySimple@@UAEXXZ	virtual	__thiscall	2	?vf18@MaterialParamVector4Array@Graphics@@UAEXXZ ?vf18@MaterialParamVector4ArrayRef@Graphics@@UAEXXZ ?Get@SOSemanticOverride@Renderer@@UAEXXZ ?GetSortRank@ErfSource@ECResMan@@UAE_NXZ
 0x004CE250	ECResMan::ErfSource::`scalar deleting destructor'	Resources	??_GErfSource@ECResMan@@UAEPAXI@Z	virtual	__thiscall	3	
+0x004CE760	ECResMan::RIMSource::LoadTextures	Resources	?LoadTextures@RIMSource@ECResMan@@QAEXXZ	member	__thiscall	1	
 0x004CE970	ECResMan::RIMSource::Execute	Resources	?Execute@RIMSource@ECResMan@@UAEHM@Z	virtual	__thiscall	2	
 0x004CEC00	ECResMan::DirectorySource::RequestRead	Resources	?RequestRead@DirectorySource@ECResMan@@UAE_NPAXII_N@Z	virtual	__thiscall	2	
 0x004CED00	ECResMan::DirectorySource::ListNames	Resources	?ListNames@DirectorySource@ECResMan@@UAE_NPAX0EI@Z	virtual	__thiscall	1	?ListNames@DirectorySource@ECResMan@@UAE_NPAX0E0@Z
@@ -668,10 +670,8 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004D2D30	Math::AABB::DistanceSquared	Core	?DistanceSquared@AABB@Math@@QAEXPBM@Z	member	__thiscall	1	?DistanceSquared@AABB@Math@@QAEMPBM@Z ?DistanceSquared@AABB@Math@@QAEMPBUVec4@@@Z
 0x004D31C0	Math::CollisionObject::IntersectSegment	Core	?IntersectSegment@CollisionObject@Math@@UAE_NPAX0000@Z	virtual	__thiscall	1	
 0x004D33F0	Math::Matrix4x4f::ToQuaternion	Core	?ToQuaternion@Matrix4x4f@Math@@QAEXPAMM@Z	member	__thiscall	3	
-0x004D37E0	Math::Matrix4x4f::Transpose	Core	?Transpose@Matrix4x4f@Math@@QAEXPAM@Z	member	__thiscall	1	?Transpose@Matrix4x4f@Math@@QAEPAU12@PAU12@@Z
 0x004D3830	Math::Matrix4x4f::InverseRigid	Core	?InverseRigid@Matrix4x4f@Math@@QAEPAMPAM@Z	member	__thiscall	3	?InverseRigid@Matrix4x4f@Math@@QAEPAU12@PAU12@@Z ?InverseRigid@Matrix4x4f@Math@@QAEPAV12@PAV12@@Z
 0x004D3AE0	Math::Matrix4x4f::FromScale	Core	?FromScale@Matrix4x4f@Math@@SAXPAV12@PAM@Z	static	__cdecl	1	?FromScale@Matrix4x4f@Math@@SAXPAM0@Z
-0x004D3B30	Math::Matrix4x4f::FromTranslation	Core	?FromTranslation@Matrix4x4f@Math@@SAXPAU12@PAM@Z	static	__cdecl	1	
 0x004D3D00	Math::Matrix4x4f::FromQuaternionTranslation	Core	?FromQuaternionTranslation@Matrix4x4f@Math@@SAXPAV12@PBX1@Z	static	__cdecl	2	?FromQuaternionTranslation@Matrix4x4f@Math@@SAXPAXPBXPBUVector3f@2@@Z ?FromQuaternionTranslation@Matrix4x4f@Math@@SAXPAU12@PAXPAUVector4f@2@@Z ?FromQuaternionTranslation@Matrix4x4f@Math@@SAXPAU12@PBUVec4f@@1@Z
 0x004D3E30	Math::Matrix4x4f::FromQuaternionTranslationScale	Core	?FromQuaternionTranslationScale@Matrix4x4f@Math@@SAPAXPAX000@Z	static	__cdecl	1	
 0x004D5070		ThirdParty:STL	?FUN_004D5070@TemplateOut@Gff4@@QAEXIIII@Z	member	__thiscall	1	
@@ -680,8 +680,8 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004D52E0	Gff4::StructReader::GetFieldRawDword	Resources	?GetFieldRawDword@StructReader@Gff4@@QAEIPAX@Z	member	__thiscall	2	
 0x004D5310	Gff4::StructReader::GetStructField	Resources	?GetStructField@StructReader@Gff4@@QAEXPAX0@Z	member	__thiscall	14	?GetStructField@StructReader@Gff4@@QAEXPAV12@PAX@Z
 0x004D53E0	Gff4::GenericRef::GetStructReader	Resources	?GetStructReader@GenericRef@Gff4@@QAEXPAX@Z	member	__thiscall	1	
-0x004D5890	Resources::Release	Resources	??1Resources@@QAE@XZ	member	__thiscall	12	?Release@Resources@@QAEXXZ ??1Resources@0@QAE@XZ ??1Resources@Graphics@@QAE@XZ
-0x004D5BA0	Resources::Find	Resources	?Find@Resources@@SA?AV1@PAVwstring@std@@H@Z	static	__cdecl	1	?Find@Resources@@SA?AV1@ABVwstring@std@@H@Z ?Find@Resources@@SA?AV1@PAXH@Z
+0x004D5890	Resources::Release	Resources	??1Resources@@QAE@XZ	member	__thiscall	13	?Release@Resources@@QAEXXZ ??1Resources@0@QAE@XZ ??1Resources@Graphics@@QAE@XZ
+0x004D5BA0	Resources::Find	Resources	?Find@Resources@@SA?AV1@PAVwstring@std@@H@Z	static	__cdecl	1	?Find@Resources@@SA?AV1@ABVwstring@std@@H@Z ?Find@Resources@@SA?AV1@PAXH@Z ?Find@Resources@@SA?AU1@PAXH@Z
 0x004D5DC0	WorldDatabase::TakeNextId	World	?TakeNextId@WorldDatabase@@QAEHH@Z	member	__thiscall	1	
 0x004D5E60	WorldDatabase::TakeId	World	?TakeId@WorldDatabase@@QAE_NIH@Z	member	__thiscall	1	
 0x004D5EB0	WorldDatabase::FindObject	World	?FindObject@WorldDatabase@@QAEPAVGameObject@@I_N@Z	member	__thiscall	2	
@@ -762,10 +762,11 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004E5CF0	CTlkTable::SetGender	Resources	?SetGender@CTlkTable@@QAEX_N@Z	member	__thiscall	1	
 0x004E6160	Multithreading::Yield	Core	?Yield@Multithreading@@YAXXZ	free	__cdecl	5	
 0x004E6380	Multithreading::Thread::`scalar deleting destructor'	Core	??_GThread@Multithreading@@UAEPAXI@Z	virtual	__thiscall	2	
-0x004E6740	ECResMan::ResourceSource::Close	Resources	?Close@ResourceSource@ECResMan@@UAEXXZ	virtual	__thiscall	2	
-0x004E6A90	ECResMan::ResourceSource::ListNames	Resources	?ListNames@ResourceSource@ECResMan@@UAE_NPAX0EI@Z	virtual	__thiscall	4	
-0x004E6C50	ECResMan::ResourceSource::ResourceSource	Resources	??0ResourceSource@ECResMan@@QAE@ABUwstring@std@@H_N@Z	member	__thiscall	1	??0ResourceSource@ECResMan@@QAE@PAXHE@Z ??0ResourceSource@ECResMan@@QAE@PAXHI@Z
+0x004E6740	ECResMan::ResourceSource::Close	Resources	?Close@ResourceSource@ECResMan@@UAEXXZ	virtual	__thiscall	3	
+0x004E69F0	std::vector<std::wstring>::vector	ThirdParty:STL	??0?$vector@Vwstring@std@@@std@@QAE@I@Z	member	__thiscall	1	
+0x004E6A90	ECResMan::ResourceSource::ListNames	Resources	?ListNames@ResourceSource@ECResMan@@UAE_NPAX0EI@Z	virtual	__thiscall	5	
 0x004E6D10	ECResMan::ResourceSource::~ResourceSource	Resources	??1ResourceSource@ECResMan@@UAE@XZ	virtual	__thiscall	2	
+0x004E6E30	ECResMan::ResourceSource::`scalar deleting destructor'	Resources	??_GResourceSource@ECResMan@@UAEPAXI@Z	virtual	__thiscall	1	
 0x004E6F50		ThirdParty:STL	?FUN_004E6F50@map@std@@QAEXPBX@Z	member	__thiscall	1	
 0x004E70F0	RandomGenerator::Seed	Core	?Seed@RandomGenerator@@QAEXIIII@Z	member	__thiscall	1	
 0x004E7250	RandomGenerator::GenerateEntropyString	Core	?GenerateEntropyString@RandomGenerator@@QAE?AVwstring@std@@I@Z	member	__thiscall	1	
@@ -895,7 +896,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004FC380	Graphics::MaterialStateManager::`scalar deleting destructor'	Rendering	??_GMaterialStateManager@Graphics@@UAEPAXI@Z	virtual	__thiscall	1	
 0x004FC480	Graphics::MaterialStateManager::Shutdown	Rendering	?Shutdown@MaterialStateManager@Graphics@@QAEXXZ	member	__thiscall	1	
 0x004FC4F0	Graphics::MaterialStateManager::PurgeExpired	Rendering	?PurgeExpired@MaterialStateManager@Graphics@@UAEXXZ	virtual	__thiscall	1	
-0x004FC640		?	??0?$vector@VSynchSafePointer@Multithreading@@@std@@QAE@H@Z	member	__thiscall	1	??0?$vector@H@std@@QAE@H@Z
+0x004FC640		?	??0?$vector@VSynchSafePointer@Multithreading@@@std@@QAE@H@Z	member	__thiscall	1	??0?$vector@H@std@@QAE@H@Z ??0PartsVec@@QAE@I@Z
 0x004FC960	Graphics::MaterialStateManager::FindOrLoad	Rendering	?FindOrLoad@MaterialStateManager@Graphics@@QAE?AV?$SynchSafePointer@H@Multithreading@@PAX@Z	member	__thiscall	1	?FindOrLoad@MaterialStateManager@Graphics@@QAE?AVSynchSafePointer@Multithreading@@PAVwstring@std@@@Z
 0x004FCA90	Graphics::MaterialStateManager::MaterialStateManager	Rendering	??0MaterialStateManager@Graphics@@QAE@XZ	member	__thiscall	1	
 0x004FCD40	Graphics::MaterialShader::`scalar deleting destructor'	Rendering	??_GMaterialShader@Graphics@@UAEPAXI@Z	virtual	__thiscall	2	
@@ -1047,7 +1048,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00516760	GUI::ScaleformManager::Update	GUI	?Update@ScaleformManager@GUI@@QAEXMMH@Z	member	__thiscall	1	
 0x00516970		?	??1?$vector@VSynchSafePointer@Multithreading@@@std@@QAE@XZ	member	__thiscall	1	?_Tidy@?$vector@U?$SynchSafePointer@UMaterialState@Graphics@@@Multithreading@@@std@@QAEXXZ ?_Tidy@?$vector@H@std@@QAEXXZ ??1?$vector@V?$SynchSafePointer@H@Multithreading@@@std@@QAE@XZ ?_Tidy@?$vector@VSynchSafePointer@Multithreading@@@std@@QAEXXZ
 0x00516A20	GUI::ScaleformManager::LoadImage	GUI	?LoadImage@ScaleformManager@GUI@@QAEXH@Z	member	__thiscall	1	
-0x00517700		?	?push_back@?$vector@VSynchSafePointer@Multithreading@@@std@@QAEXPAX@Z	member	__thiscall	1	?push_back@?$vector@U?$SynchSafePointer@UMaterialState@Graphics@@@Multithreading@@@std@@QAEXPAX@Z ?push_back@?$vector@H@std@@QAEXPAX@Z ?push_back@?$vector@PAX@std@@QAEXPAX@Z
+0x00517700		?	?push_back@?$vector@VSynchSafePointer@Multithreading@@@std@@QAEXPAX@Z	member	__thiscall	1	?push_back@?$vector@U?$SynchSafePointer@UMaterialState@Graphics@@@Multithreading@@@std@@QAEXPAX@Z ?push_back@?$vector@H@std@@QAEXPAX@Z ?push_back@?$vector@PAX@std@@QAEXPAX@Z ?push_back@?$vector@VSynchSafePointer@Multithreading@@@std@@QAEXABVSynchSafePointer@Multithreading@@@Z
 0x00517790	GUI::ScaleformManager::ScaleformManager	GUI	??0ScaleformManager@GUI@@QAE@XZ	member	__thiscall	1	
 0x00517C50	GUI::ScaleformManager::ScaleformManager(const GUI::ScaleformManager&)	GUI	??0ScaleformManager@GUI@@QAE@ABV01@@Z	member	__thiscall	1	
 0x00518060	GUI::ScaleformManager::PreloadSharedAtlases	GUI	?PreloadSharedAtlases@ScaleformManager@GUI@@QAEXXZ	member	__thiscall	1	
@@ -1138,16 +1139,17 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00535E60	GraphicsStructures::SpeedTreeForest::DeleteAllInstances	Rendering	?DeleteAllInstances@SpeedTreeForest@GraphicsStructures@@QAEXXZ	member	__thiscall	1	
 0x00536200	GraphicsStructures::SpeedTreeForest::Cull	Rendering	?Cull@SpeedTreeForest@GraphicsStructures@@QAE_NPAUSpeedTreeCuller@@@Z	member	__thiscall	1	
 0x00536390	GraphicsStructures::SpeedTreeForest::UpdateLods	Rendering	?UpdateLods@SpeedTreeForest@GraphicsStructures@@QAEXXZ	member	__thiscall	1	
+0x005365C0	GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary	Rendering	??0SpeedTreeLibrary@GraphicsStructures@@QAE@XZ	member	__thiscall	1	
 0x00537130	GraphicsStructures::SpeedTreeWorld::`scalar deleting destructor'	Rendering	??_GSpeedTreeWorld@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	2	
 0x00537A00	GraphicsStructures::SceneCamera::SceneCamera	Rendering	??0SceneCamera@GraphicsStructures@@QAE@PAX_NH@Z	member	__thiscall	1	
 0x00537C40	GraphicsStructures::SceneCamera::`scalar deleting destructor'	Rendering	??_GSceneCamera@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	1	
-0x00537F80	Stub::SetDword_0x64	Rendering	?SetDword_0x64@Stub@@QAEXH@Z	member	__thiscall	1	
+0x00537F80	Stub::SetDword_0x64	Rendering	?SetDword_0x64@Stub@@QAEXH@Z	member	__thiscall	1	?SetDword_0x64@Stub@@QAEXPAX@Z
 0x00537FB0	Graphics::ISceneInstance::SetObjectDetached	Rendering	?SetObjectDetached@ISceneInstance@Graphics@@QAEXPAXH@Z	member	__thiscall	1	
 0x00538330	Math::CollisionOutputParameter::Reset	Core	?Reset@CollisionOutputParameter@Math@@UAEXXZ	virtual	__thiscall	1	
 0x00538990	Math::CollisionOutputParameter::`scalar deleting destructor'	Core	??_GCollisionOutputParameter@Math@@UAEPAXI@Z	virtual	__thiscall	5	
-0x005389F0	std::pair<std::_Tree_iterator<?>,bool>::pair	ThirdParty:STL	??0?$pair@U?$_Tree_iterator@H@std@@_N@std@@QAE@XZ	member	__thiscall	3	??0?$pair@HH@std@@QAE@XZ ??0BatchMember@Graphics@@QAE@XZ ??0?$pair@U_Tree_iterator_stub@std@@E@std@@QAE@XZ ??0pair_tree_bool@std@@QAE@XZ ??0?$pair@H_N@std@@QAE@XZ ??0?$pair@$$BY01H_N@std@@QAE@XZ ??0?$pair@U_Tree_iterator_stub@std@@_N@std@@QAE@XZ ??0?$pair@V?$_Tree_iterator@H@std@@_N@std@@QAE@XZ ??0?$pair@UIter@@_N@std@@QAE@XZ ??0?$pair@PAX_N@std@@QAE@XZ ??0?$pair@UTreeIt@ECBase@@_N@std@@QAE@XZ ??0
+0x005389F0	std::pair<std::_Tree_iterator<?>,bool>::pair	ThirdParty:STL	??0?$pair@U?$_Tree_iterator@H@std@@_N@std@@QAE@XZ	member	__thiscall	4	??0?$pair@HH@std@@QAE@XZ ??0BatchMember@Graphics@@QAE@XZ ??0?$pair@U_Tree_iterator_stub@std@@E@std@@QAE@XZ ??0pair_tree_bool@std@@QAE@XZ ??0?$pair@H_N@std@@QAE@XZ ??0?$pair@$$BY01H_N@std@@QAE@XZ ??0?$pair@U_Tree_iterator_stub@std@@_N@std@@QAE@XZ ??0?$pair@V?$_Tree_iterator@H@std@@_N@std@@QAE@XZ ??0?$pair@UIter@@_N@std@@QAE@XZ ??0?$pair@PAX_N@std@@QAE@XZ ??0?$pair@UTreeIt@ECBase@@_N@std@@QAE@XZ ??0
 0x00538E50	Graphics::ISceneInstance::UpdateObjects	Rendering	?UpdateObjects@ISceneInstance@Graphics@@QAEXXZ	member	__thiscall	1	
-0x00538F30		?	?Release@SynchSafePointer@Multithreading@@QAEXXZ	member	__thiscall	24	??1?$SynchSafePointer@H@Multithreading@@QAE@XZ ?Release@?$SynchSafePointer@H@Multithreading@@QAEXXZ ??1SynchSafePointer@Multithreading@@QAE@XZ ??1?$SynchSafePointer@UMaterialState@Graphics@@@Multithreading@@QAE@XZ ?Release@?$SynchSafePointer@UResourceHandle@@@Multithreading@@QAEXXZ ?Release@?$SynchSafePointer@VAnimationTree@Animation@@@Multithreading@@QAEXXZ ?Release@?$SynchSafePointer@VResourceHa
+0x00538F30		?	?Release@SynchSafePointer@Multithreading@@QAEXXZ	member	__thiscall	25	??1?$SynchSafePointer@H@Multithreading@@QAE@XZ ?Release@?$SynchSafePointer@H@Multithreading@@QAEXXZ ??1SynchSafePointer@Multithreading@@QAE@XZ ??1?$SynchSafePointer@UMaterialState@Graphics@@@Multithreading@@QAE@XZ ?Release@?$SynchSafePointer@UResourceHandle@@@Multithreading@@QAEXXZ ?Release@?$SynchSafePointer@VAnimationTree@Animation@@@Multithreading@@QAEXXZ ?Release@?$SynchSafePointer@VResourceHa
 0x00538FA0	Graphics::ISceneInstance::UpdateSky	Rendering	?UpdateSky@ISceneInstance@Graphics@@QAEXXZ	member	__thiscall	1	
 0x00539920	Graphics::ISceneInstance::~ISceneInstance	Rendering	??1ISceneInstance@Graphics@@QAE@XZ	member	__thiscall	1	
 0x00539D30	Graphics::ISceneInstance::SubmitOverlayRenderables	Rendering	?SubmitOverlayRenderables@ISceneInstance@Graphics@@QAE_NPAX@Z	member	__thiscall	1	
@@ -1215,9 +1217,12 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x005418D0	std::vector<?>::resize	ThirdParty:STL	?resize@?$vector@UAgeMapKey@GraphicsStructures@@@std@@QAEXIUAgeMapKey@GraphicsStructures@@@Z	member	__thiscall	1	
 0x00541E00	GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter	Rendering	??0ObjectNodeEmitter@GraphicsStructures@@QAE@PAX0@Z	member	__thiscall	3	
 0x00542970	Stub::SetByte_0xBF7B74	Rendering	?SetByte_0xBF7B74@Stub@@YAX_N@Z	free	__cdecl	1	
+0x00542C70	Graphics::IRenderable::`scalar deleting destructor'	Rendering	??_GIRenderable@Graphics@@UAEPAXI@Z	virtual	__thiscall	1	
+0x00542CA0	FacialAnimation::IFaceAnimatable::`scalar deleting destructor'	Animation	??_GIFaceAnimatable@FacialAnimation@@UAEPAXI@Z	virtual	__thiscall	1	
 0x00542CC0	GraphicsStructures::IObjectNodeFunctor::`scalar deleting destructor'	Rendering	??_GPhysicsNodeFunctor@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	1	
 0x00542DB0	GraphicsStructures::Dependency::`scalar deleting destructor'	Rendering	??_GDependency@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	2	
 0x00542F40	GraphicsStructures::NodeAttachDependency::`scalar deleting destructor'	Rendering	??_GNodeAttachDependency@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	1	
+0x00543010	GraphicsStructures::Object::GetWorldBoundingBoxCorners	Rendering	?GetWorldBoundingBoxCorners@Object@GraphicsStructures@@UAEXXZ	virtual	__thiscall	1	
 0x00543750	GraphicsStructures::TriggerSubObject::TriggerSubObject	Rendering	??0TriggerSubObject@GraphicsStructures@@QAE@PBX0II@Z	member	__thiscall	1	
 0x00543F80	std::vector<?>::empty	ThirdParty:STL	?empty@?$vector@H@std@@QAE_NXZ	member	__thiscall	1	
 0x00543FC0	Animation::AccumulateOverrideVector3	Animation	?AccumulateOverrideVector3@Animation@@QAEMPAUVec4@@PAXI1I@Z	member	__thiscall	1	
@@ -1230,24 +1235,34 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x005449D0	Animation::ApplyAdditiveVector4	Animation	?ApplyAdditiveVector4@Animation@@QAEXPAX0I0I@Z	member	__thiscall	1	
 0x00544AB0	Animation::BlendTreeVector4	Animation	?BlendTreeVector4@Animation@@QAEXPAX0I0I@Z	member	__thiscall	1	
 0x005452C0	GraphicsStructures::Object::ApplyTintColor	Rendering	?ApplyTintColor@Object@GraphicsStructures@@QAEXPAX@Z	member	__thiscall	1	?ApplyTintColor@Object@GraphicsStructures@@QAEXABVVectorUA4f@Math@@@Z
+0x00545540	GraphicsStructures::Object::GetWorldBoundingSphere	Rendering	?GetWorldBoundingSphere@Object@GraphicsStructures@@UAEXXZ	virtual	__thiscall	1	
 0x00546050	GraphicsStructures::TriggerSubObject::`scalar deleting destructor'	Rendering	??_GTriggerSubObject@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	1	
 0x00546E20	GraphicsStructures::Object::ReleaseTrackRow	Rendering	?ReleaseTrackRow@Object@GraphicsStructures@@QAEXI@Z	member	__thiscall	2	
 0x00547C10	GraphicsStructures::Object::FindExportValueByTarget	Rendering	?FindExportValueByTarget@Object@GraphicsStructures@@QAEPAXPAM@Z	member	__thiscall	1	?FindExportValueByTarget@Object@GraphicsStructures@@QAEPAVExportValue@2@PAM@Z
 0x005484B0	std::list<?>::clear	ThirdParty:STL	?clear@?$list@PAVObject@GraphicsStructures@@@std@@QAEXXZ	member	__thiscall	1	
 0x005489A0	GraphicsStructures::Object::OnFlagsChanged	Rendering	?OnFlagsChanged@Object@GraphicsStructures@@QAEXI@Z	member	__thiscall	2	
 0x00548C40	Core::GetVectorRange<EightByteElement>	Core	??$GetVectorRange@H@VectorHolder@Core@@QAEXPAPAX0@Z	member	__thiscall	1	??$GetVectorRange@UEightByteElement@@@Core@@QAEXPAPAXPAPAPAX@Z
+0x00548ED0	GraphicsStructures::Object::UpdateTransforms	Rendering	?UpdateTransforms@Object@GraphicsStructures@@UAEXXZ	virtual	__thiscall	1	
+0x00549B80	GraphicsStructures::Object::GetBounds	Rendering	?GetBounds@Object@GraphicsStructures@@UAEXXZ	virtual	__thiscall	1	
 0x0054B0E0		ThirdParty:STL	?FUN_0054B0E0@ECDynArray@ECBase@@QAEXIUExportValue@GraphicsStructures@@@Z	member	__thiscall	1	
 0x0054B1C0		ThirdParty:STL	?FUN_0054B1C0@?$ECDynArray@UBlendNode@Animation@@@ECBase@@QAEXIUBlendNode@Animation@@@Z	virtual	?	1	
 0x0054B2A0		ThirdParty:STL	?FUN_0054B2A0@?$ECDynArray@UClipContribution@Animation@@@ECBase@@QAEXIUClipContribution@Animation@@@Z	virtual	?	1	
 0x0054B380		ThirdParty:STL	?FUN_0054B380@AnimLodSlot@@QAEXPAX@Z	member	__thiscall	1	
 0x0054B3E0	std::list<?>::push_back	ThirdParty:STL	?push_back@?$list@H@std@@QAEXABH@Z	member	__thiscall	6	?push_back@?$list@H@std@@QAEXPBX@Z ?push_back@?$list@PAX@std@@QAEXABQAX@Z ?push_back@?$list@PAX@std@@QAEXPBX@Z ?push_back@list@std@@QAEXPBX@Z
 0x0054B4A0	GraphicsStructures::Object::CollectNodes	Rendering	?CollectNodes@Object@GraphicsStructures@@QAE_NPAX0@Z	member	__thiscall	1	
+0x0054C810	ECBase::ECDynArray<Elem8>::ECDynArray	Core	??0?$ECDynArray@UElem8@@@ECBase@@QAE@I@Z	virtual	?	1	
 0x0054C880	std::vector<?>::resize	ThirdParty:STL	?resize@?$vector@H@std@@QAEXI@Z	member	__thiscall	1	
 0x0054C920	std::vector<?>::resize	ThirdParty:STL	?resize@?$vector@E@std@@QAEXI@Z	member	__thiscall	1	
 0x0054DAC0	GraphicsStructures::Object::ReleaseDependencies	Rendering	?ReleaseDependencies@Object@GraphicsStructures@@QAEXXZ	member	__thiscall	1	
 0x0054E770	EC::ModelPlacementOverrides::ModelPlacementOverrides	World	??0ModelPlacementOverrides@EC@@QAE@UVec4Arg@1@@Z	member	__thiscall	1	
+0x0054F650	GraphicsStructures::Object::GetAnimatable	Rendering	?GetAnimatable@Object@GraphicsStructures@@UAEXXZ	virtual	__thiscall	1	
 0x0054F810	Stub::GetByte_0x270	Rendering	?GetByte_0x270@Stub@@QAE_NXZ	member	__thiscall	1	
-0x0054F890	Stub::GetAddress_0x5C	Rendering	?vf1C@MaterialPassTemp@Graphics@@UAEXXZ	virtual	__thiscall	1	
+0x0054F890	Stub::GetAddress_0x5C	Rendering	?vf1C@MaterialPassTemp@Graphics@@UAEXXZ	virtual	__thiscall	1	?vf04@Object@GraphicsStructures@@UAEXXZ
+0x0054F8E0	GraphicsStructures::Object::`scalar deleting destructor'`adjustor{4}'	Rendering	??_EObject@GraphicsStructures@@W3AEPAXI@Z	?	?	1	
+0x0054F8F0	GraphicsStructures::Object::`scalar deleting destructor'`adjustor{8}'	Rendering	??_EObject@GraphicsStructures@@W7AEPAXI@Z	?	?	1	
+0x0054F910	GraphicsStructures::Object::`scalar deleting destructor'`adjustor{12}'	Rendering	??_EObject@GraphicsStructures@@WM@AEPAXI@Z	?	?	1	
+0x0054F920	GraphicsStructures::Object::`scalar deleting destructor'`adjustor{16}'	Rendering	??_EObject@GraphicsStructures@@WBA@AEPAXI@Z	?	?	1	
+0x0054F970	GraphicsStructures::Object::`scalar deleting destructor'	Rendering	??_GObject@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	1	
 0x00550050	GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint	Rendering	?GetMemoryFootprint@ObjectNodeEmitterSprite@GraphicsStructures@@QAEXPAI0@Z	member	__thiscall	1	
 0x00550810	GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::`scalar deleting destructor'`adjustor{4}'	Rendering	?Notify4@IfaceAt4@GraphicsStructures@@UAEXXZ	virtual	__thiscall	2	
 0x00550830	GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::`scalar deleting destructor'`adjustor{8}'	Rendering	?Notify8@IfaceAt8@GraphicsStructures@@UAEXXZ	virtual	__thiscall	2	
@@ -1278,7 +1293,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00554FE0	GraphicsStructures::SelectionBox::`scalar deleting destructor'	Rendering	??_GSelectionBox@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	2	
 0x005556C0	Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::`scalar deleting destructor'	Core	??_G?$SynchSafePointerList@VMesh@GraphicsStructures@@@Multithreading@@UAEPAXI@Z	virtual	__thiscall	2	
 0x00555800	GraphicsStructures::GraphicsStructuresManager::Destroy	Rendering	?Destroy@GraphicsStructuresManager@GraphicsStructures@@SAXXZ	static	__cdecl	1	
-0x00555810	GraphicsStructures::GraphicsStructuresManager::Get	Rendering	?Get@GraphicsStructuresManager@GraphicsStructures@@SAPAV12@XZ	static	__cdecl	10	?Get@GraphicsStructuresManager@GraphicsStructures@@SAPAXXZ
+0x00555810	GraphicsStructures::GraphicsStructuresManager::Get	Rendering	?Get@GraphicsStructuresManager@GraphicsStructures@@SAPAV12@XZ	static	__cdecl	10	?Get@GraphicsStructuresManager@GraphicsStructures@@SAPAXXZ ?Get@Manager@GraphicsStructures@@SAPAV12@XZ
 0x00555860	GraphicsStructures::GetPrimitiveMaterial	Rendering	?GetPrimitiveMaterial@GraphicsStructures@@SAPB_WHHH@Z	static	__cdecl	1	?GetPrimitiveMaterial@GraphicsStructures@@SAPB_W_N00@Z
 0x00555D30	GraphicsStructures::SetNodeTreeFloatParameter	Rendering	?SetNodeTreeFloatParameter@GraphicsStructures@@SAXPAX0M@Z	static	__cdecl	2	
 0x00555ED0	GraphicsStructures::SetNodeTreeParameter	Rendering	?SetNodeTreeParameter@GraphicsStructures@@SAXPAX00@Z	static	__cdecl	1	
@@ -1376,7 +1391,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00568A30	GraphicsStructures::ObjectBlueprint::ObjectBlueprint	Rendering	??0ObjectBlueprint@GraphicsStructures@@QAE@H@Z	member	__thiscall	1	
 0x00569270	Stub::Construct2Strings_0x00	unknown	??0MaterialValue@HeadPreset@GUI@@QAE@XZ	member	__thiscall	1	
 0x005693A0	Stub::CopyFields_0x04_0x20	Rendering	?CopyFields_0x04_0x20@NodeInfo@Morph@GraphicsStructures@@QAEXPBX@Z	member	__thiscall	1	
-0x00569490	Graphics::IMemoryFootprint::`scalar deleting destructor'	Rendering	??_GIMemoryFootprint@Graphics@@UAEPAXI@Z	virtual	__thiscall	43	??_GMaterialArtParameter@Graphics@@UAEPAXI@Z ??_GNodeInfo@Morph@GraphicsStructures@@UAEPAXI@Z ??_GIMemoryFootprint@@UAEPAXI@Z
+0x00569490	Graphics::IMemoryFootprint::`scalar deleting destructor'	Rendering	??_GIMemoryFootprint@Graphics@@UAEPAXI@Z	virtual	__thiscall	43	??_GMaterialArtParameter@Graphics@@UAEPAXI@Z ??_GNodeInfo@Morph@GraphicsStructures@@UAEPAXI@Z ??_GIMemoryFootprint@@UAEPAXI@Z ??_GIBaseObject@Graphics@@UAEPAXI@Z
 0x00569680	GraphicsStructures::Morph::VisitResources	Rendering	?VisitResources@Morph@GraphicsStructures@@QAEXPAX@Z	member	__thiscall	1	
 0x005696E0	GraphicsStructures::Morph::NodeInfo::ApplyMaterialParams	Rendering	?ApplyMaterialParams@NodeInfo@Morph@GraphicsStructures@@QAEXPAX_N@Z	member	__thiscall	1	
 0x00569BE0	std::list<?>::clear	ThirdParty:STL	?clear@?$list@H@std@@QAEXXZ	member	__thiscall	1	
@@ -1403,6 +1418,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00571510	Stub::GetAddress_0xC0	Rendering	?GetAddress_0xC0@Stub@@QAEPAXXZ	member	__thiscall	1	?GetAddress_0xC0@ObjectNodeMesh@GraphicsStructures@@QAEPAXXZ
 0x00571570	GraphicsStructures::ObjectNodeBlueprint::GetTreeSize	Rendering	?GetTreeSize@ObjectNodeBlueprint@GraphicsStructures@@UAEHH@Z	virtual	__thiscall	3	
 0x005715F0	GraphicsStructures::ObjectNodeBlueprint::GetFilteredTreeSize	Rendering	?GetFilteredTreeSize@ObjectNodeBlueprint@GraphicsStructures@@UAEHXZ	virtual	__thiscall	3	
+0x005718A0	GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices	Rendering	?ComputeBindMatrices@ObjectNodeBlueprint@GraphicsStructures@@QAEXABUVector4f@Math@@ABUVector3@@@Z	member	__thiscall	1	
 0x00571990	GraphicsStructures::ObjectNodeBlueprint::GetMemoryFootprint	Rendering	?GetMemoryFootprint@ObjectNodeBlueprint@GraphicsStructures@@QAEXPAH0@Z	member	__thiscall	9	?GetMemoryFootprint@ObjectNodeBlueprint@GraphicsStructures@@UAEXPAH0@Z ?GetMemoryFootprint@ObjectNodeBlueprint@GraphicsStructures@@QAEXPAI0@Z
 0x00571AC0	GraphicsStructures::ObjectNodeBlueprint::CollectMaterialNames	Rendering	?CollectMaterialNames@ObjectNodeBlueprint@GraphicsStructures@@UAEXPAU?$vector@Uwstring@std@@@std@@@Z	virtual	__thiscall	1	?CollectMaterialNames@ObjectNodeBlueprint@GraphicsStructures@@UAEXPAX@Z ?CollectMaterialNames@ObjectNodeBlueprint@GraphicsStructures@@UAEXPAVwstring@std@@@Z
 0x00571CA0	GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint	Rendering	??1ObjectNodeBlueprint@GraphicsStructures@@UAE@XZ	virtual	__thiscall	8	
@@ -1410,7 +1426,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00571F90	GraphicsStructures::ObjectNodeBlueprint::BindExportValues	Rendering	?BindExportValues@ObjectNodeBlueprint@GraphicsStructures@@QAEXPAX0@Z	member	__thiscall	1	
 0x00572290	GraphicsStructures::ObjectNodeBlueprint::ApplyMorph	Rendering	?ApplyMorph@ObjectNodeBlueprint@GraphicsStructures@@UAEXPAXPBXD@Z	virtual	__thiscall	3	
 0x005724A0	Stub::SetFields_0x1C_0x58_0x5C_0x60_0x64_0x68_0x6C	Rendering	?SetFields_0x1C_0x58_0x5C_0x60_0x64_0x68_0x6C@ConstructCrustObjectTask@GraphicsStructures@@QAEXPAX00HHHHHH@Z	member	__thiscall	1	
-0x00572500	GraphicsStructures::GraphicsStructuresManager::Get	Rendering	?Get@GraphicsStructuresManager@GraphicsStructures@@SAPAXXZ	static	__cdecl	2	?Get@GraphicsStructuresManager@GraphicsStructures@@SAPAV12@XZ ?Get@GraphicsStructuresManager@@SAPAV1@XZ
+0x00572500	GraphicsStructures::GraphicsStructuresManager::Get	Rendering	?Get@GraphicsStructuresManager@GraphicsStructures@@SAPAXXZ	static	__cdecl	2	?Get@GraphicsStructuresManager@GraphicsStructures@@SAPAV12@XZ ?Get@GraphicsStructuresManager@@SAPAV1@XZ ?Get@Mgr@GraphicsStructures@@SAPAU12@XZ
 0x00572980	GraphicsStructures::Array<Math::Vector4f>::SetCapacity	Rendering	?SetCapacity@Array@GraphicsStructures@@QAEXI@Z	member	__thiscall	2	
 0x00572E90	GraphicsStructures::ConstructMergeObjectTask::Execute	Rendering	?Execute@ConstructMergeObjectTask@GraphicsStructures@@UAEHM@Z	virtual	__thiscall	3	
 0x005732F0	ECBase::ECDynArray<Math::Vector4f>::ECDynArray	Core	??0?$Array@UVector4f@Math@@@GraphicsStructures@@QAE@XZ	member	__thiscall	1	
@@ -1514,12 +1530,12 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0058C180	GraphicsStructures::ObjectNodeWeapontrailBlueprint::`scalar deleting destructor'	Rendering	??_GObjectNodeWeapontrailBlueprint@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	2	
 0x0058C320	GraphicsStructures::ReadMatrix4x4	Rendering	?ReadMatrix4x4@GraphicsStructures@@YAPAXPAXPAEH@Z	free	__cdecl	1	
 0x0058C570	GraphicsStructures::ObjectNodeTerrainBlueprint::`scalar deleting destructor'	Rendering	??_GObjectNodeTerrainBlueprint@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	2	
-0x0058CBD0	GraphicsStructures::ModelHierarchyReader::VisitNodeChildren	Rendering	?VisitNodeChildren@ModelHierarchyReader@GraphicsStructures@@QAE_NPAX@Z	member	__thiscall	3	
+0x0058C850	GraphicsStructures::ModelHierarchyReader::VisitMeshNode	Rendering	?VisitMeshNode@ModelHierarchyReader@GraphicsStructures@@QAE_NPAX@Z	member	__thiscall	1	
+0x0058CBD0	GraphicsStructures::ModelHierarchyReader::VisitNodeChildren	Rendering	?VisitNodeChildren@ModelHierarchyReader@GraphicsStructures@@QAE_NPAX@Z	member	__thiscall	4	
 0x0058D9B0	std::vector<GraphicsStructures::ClothAttachment>::_Tidy	ThirdParty:STL	?_Tidy@?$vector@VClothAttachment@GraphicsStructures@@@std@@QAEXXZ	member	__thiscall	1	
 0x0058E070	std::vector<unsigned int>::assign	ThirdParty:STL	?assign@?$vector@I@std@@QAEXPAI00@Z	member	__thiscall	1	
 0x0058E220	std::vector<GraphicsStructures::TriangleIndices16>::vector	ThirdParty:STL	??0?$vector@UTriangleIndices16@GraphicsStructures@@@std@@QAE@I@Z	member	__thiscall	1	
 0x0058E420	GraphicsStructures::SpawnVolumeMesh::`scalar deleting destructor'	Rendering	??_GSpawnVolumeMesh@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	1	
-0x00596540	GraphicsStructures::ModelHierarchyReader::FinishBlueprint	Rendering	?FinishBlueprint@ModelHierarchyReader@GraphicsStructures@@QAE_NPAX@Z	member	__thiscall	1	
 0x00597530	GraphicsStructures::ParseNodeType	Rendering	?ParseNodeType@GraphicsStructures@@YGHPAX@Z	free	__stdcall	1	
 0x00599B60	std::_Tree<std::map<std::wstring,?>>::_Buyheadnode	ThirdParty:STL	?_Buyheadnode@?$_Tree@U?$map@Vwstring@std@@UFlatRef@Gff4@@@std@@@std@@SAPAXXZ	virtual	?	1	
 0x00599DB0	std::vector<?>::back	ThirdParty:STL	?back@?$vector@H@std@@QAEPAHXZ	member	__thiscall	1	
@@ -1588,10 +1604,10 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x005B95C0	SoundEmitter::StopAllInstances	Audio	?StopAllInstances@SoundEmitter@@QAEXXZ	member	__thiscall	1	
 0x005B9620	SoundProjectMap::LoadProject	Audio	?LoadProject@SoundProjectMap@@QAE_NPAX_N@Z	member	__thiscall	1	
 0x005BA090	SoundManager::StopAllEmitters	Audio	?StopAllEmitters@SoundManager@@QAEXXZ	member	__thiscall	1	
-0x005BA100	SoundManager::StopByPath	Audio	?StopByPath@SoundManager@@QAEXPAVwstring@std@@@Z	member	__thiscall	2	?StopByPath@SoundManager@@QAEXAAUwstring@std@@@Z
-0x005BA350	SoundEventInstance::~SoundEventInstance	Audio	??1SoundEventInstance@@QAE@XZ	member	__thiscall	8	
-0x005BA530	SoundEventInstance::Resolve	Audio	?Resolve@SoundEventInstance@@QAE_NPAX_N1H@Z	member	__thiscall	1	
-0x005BAC80	SoundEventInstance::Start	Audio	?Start@SoundEventInstance@@QAE_NH_N@Z	member	__thiscall	2	
+0x005BA100	SoundManager::StopByPath	Audio	?StopByPath@SoundManager@@QAEXPAVwstring@std@@@Z	member	__thiscall	2	?StopByPath@SoundManager@@QAEXAAUwstring@std@@@Z ?StopByPath@SoundManager@@QAEXABUwstring@std@@@Z
+0x005BA350	SoundEventInstance::~SoundEventInstance	Audio	??1SoundEventInstance@@QAE@XZ	member	__thiscall	9	
+0x005BA530	SoundEventInstance::Resolve	Audio	?Resolve@SoundEventInstance@@QAE_NPAX_N1H@Z	member	__thiscall	1	?Resolve@SoundEventInstance@@QAE_NABUwstring@std@@_N11@Z
+0x005BAC80	SoundEventInstance::Start	Audio	?Start@SoundEventInstance@@QAE_NH_N@Z	member	__thiscall	3	
 0x005BB040	SoundManager::SyncProjects	Audio	?SyncProjects@SoundManager@@QAE_NXZ	member	__thiscall	1	
 0x005BC2F0	SoundManager::ApplyVolumeOptions	Audio	?ApplyVolumeOptions@SoundManager@@QAEXPAX@Z	member	__thiscall	1	
 0x005BCAB0	SoundManager::PlayWeaponHitSound	Audio	?PlayWeaponHitSound@SoundManager@@QAE_NHHPAX@Z	member	__thiscall	1	
@@ -1635,8 +1651,8 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x005C5BE0	SmartData::SmartObject::`scalar deleting destructor'	Data	??_ESmartObject@SmartData@@WCA@AEPAXI@Z	?	?	1	
 0x005C5BF0	SmartData::SmartObject::`scalar deleting destructor'	Data	??_ESmartObject@SmartData@@W7AEPAXI@Z	?	?	1	
 0x005C5C00	SmartData::SmartObject::`scalar deleting destructor'	Data	??_GSmartObject@SmartData@@UAEPAXI@Z	virtual	__thiscall	1	
-0x005C5CA0	SmartData::SmartObject::SmartObject	Data	??0SmartObject@SmartData@@QAE@XZ	member	__thiscall	8	
-0x005C5D60	SmartData::SmartObject::SmartObject	Data	??0SmartObject@SmartData@@QAE@ABV01@@Z	member	__thiscall	8	??0SmartObject@SmartData@@QAE@PAX@Z ??0SmartObject@SmartData@@QAE@PBX@Z
+0x005C5CA0	SmartData::SmartObject::SmartObject	Data	??0SmartObject@SmartData@@QAE@XZ	member	__thiscall	9	
+0x005C5D60	SmartData::SmartObject::SmartObject	Data	??0SmartObject@SmartData@@QAE@ABV01@@Z	member	__thiscall	9	??0SmartObject@SmartData@@QAE@PAX@Z ??0SmartObject@SmartData@@QAE@PBX@Z
 0x005C5E80	Stub::ReturnFalse	Data	?WantsSubsteps@Action@Actor@Cutscene@EC@@UAEXXZ	virtual	__thiscall	22	?IsTacticalCamera@CameraControllerBase@@UAE_NXZ ?IsTacticalView@CameraControllerBase@@UAEXXZ ?IsCameraAboveRoofCutoff@CameraControllerBase@@UAE_NXZ ?vf3C@CameraControllerBase@@UAE_NXZ ?vf44@CameraControllerBase@@UAE_NXZ ?IsPanDragging@CameraControllerBase@@UAE_NXZ ?vf18@Action@Actor@Cutscene@EC@@UAEXXZ ?IsMultithreaded@ThreadManager@Multithreading@@UAE_NXZ ?vf20@NullAttribute@SmartData@@UAEXXZ ?Re
 0x005C5E90	SmartData::NullAttribute::`scalar deleting destructor'	Data	??_GNullAttribute@SmartData@@UAEPAXI@Z	virtual	__thiscall	1	
 0x005C5EB0	SmartData::NullAttribute::GetText	Data	?GetText@NullAttribute@SmartData@@UAEPAXPAX@Z	virtual	__thiscall	1	
@@ -1655,6 +1671,8 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x005C8070	SmartData::TokenPath::SplitText	Data	?SplitText@TokenPath@SmartData@@QAEXPAXG00@Z	member	__thiscall	1	
 0x005C8670	EC::ChunkManager::Unload	World	?Unload@ChunkManager@EC@@QAEXXZ	member	__thiscall	1	
 0x005C8CA0	Core::PointerArray::Free	Core	?Free@PointerArray@Core@@QAEXXZ	member	__thiscall	5	??1PointerArray@Core@@QAE@XZ
+0x005C8E50	EC::ChunkManager::LoadExteriorChunks	World	?LoadExteriorChunks@ChunkManager@EC@@QAEXXZ	member	__thiscall	1	
+0x005C8F90	EC::ChunkManager::LoadInteriorRooms	World	?LoadInteriorRooms@ChunkManager@EC@@QAEXXZ	member	__thiscall	1	
 0x005C91B0	std::_Tree<std::map<?,std::wstring>>::_Buynode	ThirdParty:STL	?_Buynode@?$_Tree@U?$map@Uwstring@std@@U12@@std@@@std@@SAPAUTreeNode@2@XZ	static	__cdecl	1	
 0x005C91F0	std::vector<?>::begin	ThirdParty:STL	?begin@?$vector@PAVFrameBufferEventGroup@Renderer@@@std@@QAEPAPAVFrameBufferEventGroup@Renderer@@XZ	member	__thiscall	1	?begin@?$vector@PAX@std@@QAEPAXXZ
 0x005C9B80	EC::RoomBoundsMap::~RoomBoundsMap	World	??1RoomBoundsMap@@QAE@XZ	member	__thiscall	1	
@@ -1710,28 +1728,29 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x005D61F0	Stub::ScalarDeletingDestructor_MessageIntWString8	Messaging	??_GGUIDialogResultMessage@@UAEPAXI@Z	virtual	__thiscall	2	??_GErrorResultMessage@@UAEPAXI@Z
 0x005D6320	SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	??_E?$Attribute@IVExplicitObjectIDMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@W3AEPAXI@Z	virtual	?	1	
 0x005D63E0	SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	??_G?$Attribute@IVExplicitObjectIDMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@UAEPAXI@Z	virtual	?	1	
-0x005D6740	CClientExoApp::SetPaused	App	?SetPaused@CClientExoApp@@QAEXHH@Z	member	__thiscall	4	?SetPaused@CClientExoApp@@QAEX_N0@Z ?SetPaused@CClientExoApp@@QAEX_N@Z ?SetPaused@CClientExoApp@@QAEXIH@Z ?SetPaused@CClientExoApp@@QAEX_NH@Z ?SetPaused@CClientExoApp@@QAEXH_N@Z
+0x005D6740	CClientExoApp::SetPaused	App	?SetPaused@CClientExoApp@@QAEXHH@Z	member	__thiscall	5	?SetPaused@CClientExoApp@@QAEX_N0@Z ?SetPaused@CClientExoApp@@QAEX_N@Z ?SetPaused@CClientExoApp@@QAEXIH@Z ?SetPaused@CClientExoApp@@QAEX_NH@Z ?SetPaused@CClientExoApp@@QAEXH_N@Z
 0x005D7180	CClientExoApp::ShutdownGame	App	?ShutdownGame@CClientExoApp@@QAEXXZ	member	__thiscall	1	
 0x005D81C0	CClientExoApp::SetTimeScale	App	?SetTimeScale@CClientExoApp@@QAEXMMH@Z	member	__thiscall	2	?SetTimeScale@CClientExoApp@@QAEXMMI@Z
 0x005D8320	RIMTreeManager::`scalar deleting destructor'	Resources	??_GRIMTreeManager@@UAEPAXI@Z	virtual	__thiscall	2	
 0x005D83A0	SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute	Data	??1?$Attribute@V?$ECDynArray@PAX@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@@SmartData@@QAE@XZ	virtual	?	1	
+0x005D8530	SmartData::Attribute<ECBase::ECDynArray<?*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember	Data	?FindMember@Attribute@SmartData@@UAEXXZ	virtual	__thiscall	1	
 0x005D8B50	std::vector<?>::vector(const std::vector<?>&)	ThirdParty:STL	??0?$vector@PAX@std@@QAE@ABV01@@Z	member	__thiscall	1	
 0x005D8F00	std::vector<int>::vector	ThirdParty:STL	??0?$vector@H@std@@QAE@I@Z	member	__thiscall	1	
-0x005D94E0	CClientExoApp::GetClassInfo	App	?GetClassInfo@CClientExoApp@@UAEXXZ	virtual	__thiscall	1	
-0x005D94F0	CKeyboardLCD::`scalar deleting destructor'	App	??_GCKeyboardLCD@@UAEPAXI@Z	virtual	__thiscall	2	
-0x005D9520	CClientExoApp::`scalar deleting destructor'	App	??_ECClientExoApp@@WCA@AEPAXI@Z	?	?	1	
-0x005D9530	CClientExoApp::`scalar deleting destructor'	App	??_ECClientExoApp@@W7AEPAXI@Z	?	?	1	
+0x005D94E0	CClientExoApp::GetClassInfo	App	?GetClassInfo@CClientExoApp@@UAEXXZ	virtual	__thiscall	2	
+0x005D94F0	CKeyboardLCD::`scalar deleting destructor'	App	??_GCKeyboardLCD@@UAEPAXI@Z	virtual	__thiscall	3	
+0x005D9520	CClientExoApp::`scalar deleting destructor'	App	??_ECClientExoApp@@WCA@AEPAXI@Z	?	?	2	
+0x005D9530	CClientExoApp::`scalar deleting destructor'	App	??_ECClientExoApp@@W7AEPAXI@Z	?	?	2	
+0x005D9540	SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@V?$ECDynArray@PAVModuleInfo@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@@SmartData@@QAE@ABV01@@Z	virtual	?	1	
 0x005D95C0	CClientExoApp::LoadModule	App	?LoadModule@CClientExoApp@@QAE_NVwstring@std@@I@Z	member	__thiscall	1	
 0x005DA7B0	CClientExoApp::LoadGameFromFile	App	?LoadGameFromFile@CClientExoApp@@QAEPAXPAX@Z	member	__thiscall	1	
 0x005DAA30	CClientExoApp::HandleMessage_GUIDialogResultMessage	App	?HandleMessage_GUIDialogResultMessage@CClientExoApp@@QAE_NABVGUIDialogResultMessageT@@@Z	member	__thiscall	1	
-0x005DAF60	CClientExoApp::CClientExoApp(const CClientExoApp&)	App	??0CClientExoApp@@QAE@ABV0@@Z	member	__thiscall	1	
-0x005DB4A0	CClientExoApp::`scalar deleting destructor'	App	??_GCClientExoApp@@UAEPAXI@Z	virtual	__thiscall	1	
+0x005DB4A0	CClientExoApp::`scalar deleting destructor'	App	??_GCClientExoApp@@UAEPAXI@Z	virtual	__thiscall	2	
 0x005DB7D0	ModuleResourceManager::`scalar deleting destructor'	Resources	??_GModuleResourceManager@@UAEPAXI@Z	virtual	__thiscall	1	
 0x005DB7F0	CClientExoApp::Initialize	App	?Initialize@CClientExoApp@@QAE_NXZ	member	__thiscall	1	
 0x005DC4C0	std::vector<AddInRecord>::~vector	ThirdParty:STL	??1?$vector@UAddInRecord@@@std@@QAE@XZ	member	__thiscall	1	
 0x005DC510	CClientExoApp::CClientExoApp	App	??0CClientExoApp@@QAE@XZ	member	__thiscall	1	
 0x005DD310	CClientExoApp::ReturnToStartMenu	App	?ReturnToStartMenu@CClientExoApp@@QAEXH@Z	member	__thiscall	6	
-0x005DDB90	SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@MUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@QAE@ABM@Z	virtual	?	3	
+0x005DDB90	SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@MUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@QAE@ABM@Z	virtual	?	4	
 0x005DDC60	SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	??_E?$Attribute@MVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@W3AEPAXI@Z	virtual	?	1	
 0x005DDCD0	SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@VTlkString@SmartData@@VNoMemberLookup@2@VInternalStorage@2@VObserverNotification@2@@SmartData@@QAE@ABVLocString@@@Z	virtual	?	1	
 0x005DDEF0	SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute	Data	??1?$Attribute@UTlkString@SmartData@@UNoMemberLookup@2@UInternalStorage@2@UObserverNotification@2@@SmartData@@QAE@XZ	virtual	?	2	??1?$Attribute@UTlkString@@UNoMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@@SmartData@@QAE@XZ ??1?$Attribute@VTlkString@@UNoMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@@SmartData@@QAE@XZ ??1?$Attribute@UTlkString@SmartData@@UNoMemberLookup@2@UInternalStorage@2@UObserverNotification@2@@SmartData@@UAE@XZ ??1?$Attribute@VTlkString@@VNoMemberLookup@SmartDat
@@ -1831,8 +1850,11 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0060F6E0	GUI::DragonAgeGUISystem::RegisterHandler_PopGUIScreenMessage	GUI	?RegisterHandler_PopGUIScreenMessage@DragonAgeGUISystem@GUI@@QAEXXZ	member	__thiscall	1	
 0x0060F840	GUI::DragonAgeGUISystem::RegisterHandler_SelectNextCharacterMessage	GUI	?RegisterHandler_SelectNextCharacterMessage@DragonAgeGUISystem@GUI@@QAEXXZ	member	__thiscall	1	
 0x0060FC50	SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute	Data	??1?$Attribute@V?$ECDynArray@PAVHighlightInfo@GUI@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@@SmartData@@QAE@XZ	virtual	?	1	
+0x0060FCC0	SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	??_EAttribute@SmartData@@W3AEPAXI@Z	?	?	1	
+0x0060FDE0	SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	??_GAttribute@SmartData@@UAEPAXI@Z	virtual	__thiscall	1	
 0x0060FEA0	GUI::DragonAgeGUISystem::RegisterHandler_HideGUIScreenMessage	GUI	?RegisterHandler_HideGUIScreenMessage@DragonAgeGUISystem@GUI@@QAEXXZ	member	__thiscall	1	
-0x00610000	std::vector<unsigned int>::vector	ThirdParty:STL	??0?$vector@I@std@@QAE@PAX@Z	member	__thiscall	5	??0?$vector@I@std@@QAE@ABU01@@Z ??0?$vector@I@std@@QAE@ABV01@@Z ??0?$vector@PAUMapObject@@@std@@QAE@ABV01@@Z ??0?$vector@PAX@std@@QAE@PAX@Z
+0x00610000	std::vector<unsigned int>::vector	ThirdParty:STL	??0?$vector@I@std@@QAE@PAX@Z	member	__thiscall	6	??0?$vector@I@std@@QAE@ABU01@@Z ??0?$vector@I@std@@QAE@ABV01@@Z ??0?$vector@PAUMapObject@@@std@@QAE@ABV01@@Z ??0?$vector@PAX@std@@QAE@PAX@Z
+0x00610060		?	?resize@?$vector@PAX@std@@QAEXIPAX@Z	member	__thiscall	1	
 0x00610660	GUI::DragonAgeGUISystem::DragonAgeGUISystem(const GUI::DragonAgeGUISystem&)	GUI	??0DragonAgeGUISystem@GUI@@QAE@ABV01@@Z	member	__thiscall	1	
 0x00610AE0	GUI::DragonAgeGUISystem::`scalar deleting destructor'`adjustor{8}'	GUI	??_EDragonAgeGUISystem@GUI@@W7AEPAXI@Z	?	?	1	
 0x00610B00	GUI::DragonAgeGUISystem::`scalar deleting destructor'`adjustor{32}'	GUI	??_EDragonAgeGUISystem@GUI@@WCA@AEPAXI@Z	?	?	1	
@@ -1843,6 +1865,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00613980	GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage	GUI	?RegisterHandler_CycleFullScreenGUILeftMessage@DragonAgeGUISystem@GUI@@QAEXXZ	member	__thiscall	1	
 0x00613A30	Messages::GetBindingTextRegistry	Messaging	?GetBindingTextRegistry@Messages@@YAPAVMessageFactory@1@XZ	free	__cdecl	1	
 0x00616C20	Stub::GetVectorCopy_0x1C	Game	?GetVectorCopy_0x1C@Stub@@QAEPAXPAX@Z	member	__thiscall	1	?GetVectorCopy_0x1C@CCCombatData@@QAE?AVEntry40@NameRegistry@@XZ ?GetVectorCopy_0x1C@CCCombatData@@QAEPAHPAX@Z
+0x00616D90	ECBase::ECDynArray<std::wstring>::RemoveAt	Core	?RemoveAt@?$ECDynArray@Vwstring@std@@@ECBase@@QAEXI@Z	virtual	?	1	
 0x00616F60	ILodRecycler::`scalar deleting destructor'	Rendering	??_GILodRecycler@@UAEPAXI@Z	virtual	__thiscall	2	
 0x00616FA0	Stub::Set_0x00_Float_0x04	Rendering	?Set_0x00_Float_0x04@Stub@@QAEPAXIM@Z	member	__thiscall	1	
 0x00616FC0	Stub::Reset_Id_0x00_Floats_0x08_0x0C	Rendering	?Reset_Id_0x00_Floats_0x08_0x0C@Stub@@QAEPBULodKey@@XZ	member	__thiscall	1	
@@ -1862,11 +1885,10 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0061B280	GUIISOEntry::`scalar deleting destructor'	GUI	??_EGUIISOEntry@@W7AEPAXI@Z	?	?	1	
 0x0061B290	GUIISOEntry::`scalar deleting destructor'	GUI	?vf04@IAttribute@SmartData@@UAEXXZ	virtual	__thiscall	1	
 0x0061B2A0	GUIISOEntry::`scalar deleting destructor'	GUI	?vf0@AttrSub@SmartData@@UAEXXZ	virtual	__thiscall	1	
-0x0061B590	GUI::GUILogin::StoreAccountCreationDetails	GUI	?StoreAccountCreationDetails@GUILogin@GUI@@QAEXXZ	member	__thiscall	1	
+0x0061B590	GUI::GUILogin::StoreAccountCreationDetails	GUI	?StoreAccountCreationDetails@GUILogin@GUI@@QAEXXZ	member	__thiscall	1	?StoreAccountCreationDetails@GUILogin@GUI@@QAE_NXZ
 0x0061B9B0	GUI::GUILogin::RegisterHandler_ErrorResultMessage	GUI	?RegisterHandler_ErrorResultMessage@GUILogin@GUI@@QAEXXZ	member	__thiscall	1	
 0x0061BAB0	GUI::GUILogin::RegisterHandler_UpdateCountrySelectionMessage	GUI	?RegisterHandler_UpdateCountrySelectionMessage@GUILogin@GUI@@QAEXXZ	member	__thiscall	1	
 0x0061BEF0	GUIISOEntry::`scalar deleting destructor'	GUI	??_GGUIISOEntry@@UAEPAXI@Z	virtual	__thiscall	1	
-0x0061BF10	GUI::GUILogin::HandleMessage_DoCreateAccountMessage	GUI	?HandleMessage_DoCreateAccountMessage@GUILogin@GUI@@SA_NPAX@Z	static	__cdecl	1	
 0x0061C110	SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute	Data	??1?$Attribute@V?$ECDynArray@PAVGUIISOEntry@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@@SmartData@@UAE@XZ	virtual	?	1	
 0x0061C2C0	GUI::GUILogin::SelectDefaultCountry	GUI	?SelectDefaultCountry@GUILogin@GUI@@QAEXXZ	member	__thiscall	1	
 0x0061C680	GUI::GUILogin::AddLanguageEntry	GUI	?AddLanguageEntry@GUILogin@GUI@@QAEXABVwstring@std@@H@Z	member	__thiscall	1	
@@ -1949,7 +1971,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0062F590	SmartData::Attribute<CCCreature*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute	Data	??0?$Attribute@PAVCCCreature@@VPointerMemberLookup@SmartData@@VInternalStorage@3@VObserverNotification@3@@SmartData@@QAE@ABQAVCCCreature@@@Z	virtual	?	1	
 0x0062F600	SmartData::Attribute<CCCreature*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'	Data	?AddObserver@Observable@Messages@@UAEXXZ	virtual	__thiscall	1	
 0x0062FB40	CCParty::RemoveItemAbilityFromMembers	Game	?RemoveItemAbilityFromMembers@CCParty@@QAEXPAX@Z	member	__thiscall	1	
-0x0062FD60	CCParty::UpdateMemberGuiStats	Game	?UpdateMemberGuiStats@CCParty@@QAEXXZ	member	__thiscall	2	
+0x0062FD60	CCParty::UpdateMemberGuiStats	Game	?UpdateMemberGuiStats@CCParty@@QAEXXZ	member	__thiscall	3	
 0x00630040	CCParty::RefreshMembers	Game	?RefreshMembers@CCParty@@QAEXXZ	member	__thiscall	1	
 0x006300B0	CCParty::RemoveMembersAreaEntries	Game	?RemoveMembersAreaEntries@CCParty@@QAEXXZ	member	__thiscall	1	
 0x006303C0	Gff4::Block::SetLocalisedString	Resources	?SetLocalisedString@Block@Gff4@@QAEXIPAX@Z	member	__thiscall	1	
@@ -1977,6 +1999,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x006336A0	std::operator==<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>>	ThirdParty:STL	??$?8V?$ECDynArray@U?$Attribute@_NUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@@ECBase@@@std@@YA_NABV?$ECDynArray@U?$Attribute@_NUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@@ECBase@@0@Z	virtual	?	1	
 0x00633920		ThirdParty:STL	?FUN_00633920@?$ECDynArray@U?$Attribute@_NUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@@ECBase@@QAEXPAX@Z	virtual	?	1	?FUN_00633920@?$ECDynArray@UAttribute@SmartData@@@ECBase@@QAEXH@Z
 0x00633B60	std::map<unsigned int,PartyStoredItem>::erase	ThirdParty:STL	?erase@?$map@IUPartyStoredItem@@@std@@QAEIPBI@Z	member	__thiscall	1	
+0x00633E10	CCParty::UpdateHostileIndicators	Game	?UpdateHostileIndicators@CCParty@@QAEXM@Z	member	__thiscall	1	
 0x006341C0	ScriptBackend::ForScript_GetFollowerApproval	Scripting	?ForScript_GetFollowerApproval@ScriptBackend@@QAEHH@Z	member	__thiscall	1	
 0x006342E0	ScriptBackend::ForScript_AddNonPartyFollower	Scripting	?ForScript_AddNonPartyFollower@ScriptBackend@@QAEHH@Z	member	__thiscall	1	
 0x00634F20	ECBase::ECDynArray<unsigned int>::Clear	Core	?Clear@?$ECDynArray@I@ECBase@@QAEXH@Z	member	__thiscall	3	?Clear@?$ECDynArray@I@ECBase@@QAEX_N@Z ?Clear@?$ECDynArray@I@ECBase@@QAEXD@Z
@@ -2103,7 +2126,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0064D430	GameModePregame::`scalar deleting destructor'	GameModes	??_GGameModePregame@@UAEPAXI@Z	virtual	__thiscall	3	
 0x0064D7A0	GameModePregame::HandleMessage_RefreshCreditEntriesMessage	GameModes	?HandleMessage_RefreshCreditEntriesMessage@GameModePregame@@QAE_NABVRefreshCreditEntriesMessage@@@Z	member	__thiscall	1	
 0x0064DB50	GameModePregame::RegisterClass	GameModes	?RegisterClass@GameModePregame@@UAEPAXXZ	virtual	__thiscall	2	?RegisterClass@GameModePregame@@UAEXXZ
-0x00652430	ECBase::ECDynArray<?>::Resize	Core	?Resize@?$ECDynArray@H@ECBase@@QAEXI@Z	member	__thiscall	1	
+0x00652430	ECBase::ECDynArray<?>::Resize	Core	?Resize@?$ECDynArray@H@ECBase@@QAEXI@Z	member	__thiscall	1	?Resize@?$ECDynArray@M@ECBase@@QAEXI@Z
 0x00655E70	DisplayFloatyMessage::`scalar deleting destructor'	Messaging	??_GDisplayFloatyMessage@@UAEPAXI@Z	virtual	__thiscall	3	
 0x00659010	TakeScreenshotMessage::`scalar deleting destructor'	Messaging	??_GTakeScreenshotMessage@@UAEPAXI@Z	virtual	__thiscall	2	
 0x0066C770	ScriptBackend::ForScript_GetCreaturePropertyType	Scripting	?ForScript_GetCreaturePropertyType@ScriptBackend@@QAEHH@Z	member	__thiscall	1	
@@ -2134,8 +2157,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0067C2E0	CCArea::SetMusicVolumeStateByTag	World	?SetMusicVolumeStateByTag@CCArea@@QAEEPAXH@Z	member	__thiscall	1	
 0x0067C3F0	CCArea::LineOfSight	World	?LineOfSight@CCArea@@QAE_NPAUVec3@@0PAXHH@Z	member	__thiscall	1	
 0x0067C610	CCArea::LineOfSightRaised	World	?LineOfSightRaised@CCArea@@QAE_NPAM0IMMI@Z	member	__thiscall	1	
-0x0067C750	Combat::LineOfSight	Game	?LineOfSight@Combat@@SA_NPAV1@HHH@Z	static	__cdecl	1	
-0x0067D110	CCArea::StopVfxByKey	World	?StopVfxByKey@CCArea@@QAEXH@Z	member	__thiscall	1	
+0x0067C750	Combat::LineOfSight	Game	?LineOfSight@Combat@@SA_NPAV1@HHH@Z	static	__cdecl	1	?LineOfSight@Combat@@YAEPAX0PAVCCCreatureStats@@H@Z
 0x0067D390	std::vector<unsigned int>::size	ThirdParty:STL	?size@?$vector@I@std@@QAEIXZ	member	__thiscall	1	?size@?$vector@I@std@@QAEHXZ
 0x0067DCB0	CCArea::GetReverbPresetAtPoint	World	?GetReverbPresetAtPoint@CCArea@@QAEXPAX0@Z	member	__thiscall	1	
 0x0067E350	CCArea::SelectFrameBufferEffects	World	?SelectFrameBufferEffects@CCArea@@QAEXPAX@Z	member	__thiscall	1	
@@ -2145,6 +2167,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00680000	StringMap<?>::FindOrDefault	Core	?FindOrDefault@StringMap@@QAEPAXPAX@Z	member	__thiscall	2	?FindOrDefault@?$StringMap@Vwstring@std@@PAX@@QAEPAXPBVwstring@std@@@Z ?FindOrDefault@StringMap@GraphicsStructures@@QAEPAVNodeInfo@Morph@2@PAX@Z
 0x00680150		ThirdParty:STL	?FUN_00680150@Core@@QAEXI@Z	member	__thiscall	1	
 0x00680220		ThirdParty:STL	?FUN_00680220@Core@@QAEXPAHHH@Z	member	__thiscall	1	
+0x006804E0		ThirdParty:STL	?EraseRange@_TreeBase@std@@QAEPAHPAHU_TreeIter@2@1@Z	member	__thiscall	1	
 0x00681360		ThirdParty:STL	?resize@?$vector@UThreatEntry@@@std@@QAEXIUThreatEntry@@@Z	member	__thiscall	2	
 0x00681750		ThirdParty:STL	?FUN_00681750@Opaque@@QAEXHH@Z	member	__thiscall	1	
 0x00681DC0	std::vector<unk_8byte>::push_back	ThirdParty:STL	?push_back@?$vector@Uunk_8byte@@@std@@QAEXABUunk_8byte@@@Z	member	__thiscall	2	
@@ -2291,10 +2314,10 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x006A9910	CCreatureAttribute::`scalar deleting destructor'`adjustor{32}'	Game	??_ECCreatureAttribute@@WCA@AEPAXI@Z	?	?	1	
 0x006A9920	CCreatureAttribute::`scalar deleting destructor'`adjustor{8}'	Game	??_ECCreatureAttribute@@W7AEPAXI@Z	?	?	1	
 0x006A99D0	CCreatureAttribute::`scalar deleting destructor'	Game	??_GCCreatureAttribute@@UAEPAXI@Z	virtual	__thiscall	1	
-0x006A9C30	EffectGUIInfo::`scalar deleting destructor'`adjustor{28}'	GUI	??_EEffectGUIInfo@@WBM@AEPAXI@Z	?	?	1	
-0x006A9C40	EffectGUIInfo::`scalar deleting destructor'`adjustor{32}'	GUI	??_EEffectGUIInfo@@WCA@AEPAXI@Z	?	?	1	
-0x006A9C50	EffectGUIInfo::`scalar deleting destructor'`adjustor{8}'	GUI	??_EEffectGUIInfo@@W7AEPAXI@Z	?	?	1	
-0x006A9D00	EffectGUIInfo::`scalar deleting destructor'	GUI	??_GEffectGUIInfo@@UAEPAXI@Z	virtual	__thiscall	1	
+0x006A9C30	EffectGUIInfo::`scalar deleting destructor'`adjustor{28}'	GUI	??_EEffectGUIInfo@@WBM@AEPAXI@Z	?	?	1	?Slot1@IAttribute@SmartData@@UAEXXZ
+0x006A9C40	EffectGUIInfo::`scalar deleting destructor'`adjustor{32}'	GUI	??_EEffectGUIInfo@@WCA@AEPAXI@Z	?	?	2	
+0x006A9C50	EffectGUIInfo::`scalar deleting destructor'`adjustor{8}'	GUI	??_EEffectGUIInfo@@W7AEPAXI@Z	?	?	2	
+0x006A9D00	EffectGUIInfo::`scalar deleting destructor'	GUI	??_GEffectGUIInfo@@UAEPAXI@Z	virtual	__thiscall	2	
 0x006AA0B0	CCCreature::RegisterHandler_AcquireItemMessage	Game	?RegisterHandler_AcquireItemMessage@CCCreature@@QAEXXZ	member	__thiscall	1	
 0x006AA130	CCCreature::RegisterHandler_AcquireAllItemsMessage	Game	?RegisterHandler_AcquireAllItemsMessage@CCCreature@@QAEXXZ	member	__thiscall	1	
 0x006AAC50	CCCreature::UpdateSelectionRing	Game	?UpdateSelectionRing@CCCreature@@QAEXH@Z	member	__thiscall	1	
@@ -2343,6 +2366,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x006BAFE0	CCCreature::~CCCreature	Game	??1CCCreature@@QAE@XZ	member	__thiscall	1	
 0x006BC360	CCCreature::ApplyHandItemStealth	Game	?ApplyHandItemStealth@CCCreature@@QAEXXZ	member	__thiscall	1	
 0x006BC7F0	CCCreature::Equip	Game	?Equip@CCCreature@@QAEDPAVCCItem@@HH@Z	member	__thiscall	1	?Equip@CCCreature@@QAEXPAVCCItem@@HH@Z ?Equip@CCCreature@@QAE_NPAVCCItem@@HH@Z
+0x006BCF50	CCCreature::UpdateAbilityEffectStatus	Game	?UpdateAbilityEffectStatus@CCCreature@@QAEXXZ	member	__thiscall	1	
 0x006BD0E0	CCCreature::ForScript_SetSoundSet	Game	?ForScript_SetSoundSet@CCCreature@@QAEXPAVwstring@std@@H@Z	member	__thiscall	1	?ForScript_SetSoundSet@CCCreature@@QAEXPAXH@Z ?ForScript_SetSoundSet@CCCreature@@QAEXAAVwstring@std@@H@Z ?ForScript_SetSoundSet@CCCreature@@QAEXABVwstring@std@@_N@Z
 0x006BD420	CCCreature::RegisterHandler_UnequipItemMessage	Game	?RegisterHandler_UnequipItemMessage@CCCreature@@QAEXXZ	member	__thiscall	1	
 0x006BE330	CCCreature::HandleMessage_EquipItemMessage	Game	?HandleMessage_EquipItemMessage@CCCreature@@QAE_NABVEquipItemMessage@@@Z	member	__thiscall	1	
@@ -2555,7 +2579,9 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0070C5A0	GameModeExplore::GameModeExplore(const GameModeExplore&)	GameModes	??0GameModeExplore@@QAE@ABV0@@Z	member	__thiscall	2	
 0x0070CAD0	GameModeExplore::GetPrimaryActionKind	GameModes	?GetPrimaryActionKind@GameModeExplore@@SAHPAX@Z	static	__cdecl	2	
 0x0070D030	GameModeExplore::SelectTarget	GameModes	?SelectTarget@GameModeExplore@@QAEXH@Z	member	__thiscall	8	
+0x0070D170	GameModeExplore::UpdateHoverObject	GameModes	?UpdateHoverObject@GameModeExplore@@QAEXXZ	member	__thiscall	1	
 0x0070D2B0	GameModeExplore::RefreshObjectGlow	GameModes	?RefreshObjectGlow@GameModeExplore@@SAXXZ	static	__cdecl	1	?RefreshObjectGlow@GameModeExplore@@QAEXXZ
+0x0070D340	GameModeExplore::UpdateInteractionMarkers	GameModes	?UpdateInteractionMarkers@GameModeExplore@@QAEXXZ	member	__thiscall	1	
 0x0070D410	GameModeExplore::ClearAllGlow	GameModes	?ClearAllGlow@GameModeExplore@@QAEXXZ	member	__thiscall	1	
 0x0070E820	GameModeExplore::Enter	GameModes	?Enter@GameModeExplore@@QAEXXZ	member	__thiscall	1	
 0x0070EAA0	GameModeExplore::PickUnderCursor	GameModes	?PickUnderCursor@GameModeExplore@@QAEPAVHit@world@@XZ	member	__thiscall	1	
@@ -2563,12 +2589,13 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0070EFA0	GameModeExplore::IsUsableObjectCandidate	GameModes	?IsUsableObjectCandidate@GameModeExplore@@SA_NPAX@Z	static	__cdecl	2	
 0x0070F600	GameModeExplore::UpdateCursorShape	GameModes	?UpdateCursorShape@GameModeExplore@@UAEXM@Z	virtual	__thiscall	1	
 0x00710120	GameModeExplore::UpdateInputContext	GameModes	?UpdateInputContext@GameModeExplore@@UAEXXZ	virtual	__thiscall	1	
-0x00710F80	GameModeExplore::UpdateAim	GameModes	?UpdateAim@GameModeExplore@@QAEXXZ	member	__thiscall	1	
+0x00710F80	GameModeExplore::UpdateAim	GameModes	?UpdateAim@GameModeExplore@@QAEXXZ	member	__thiscall	2	
 0x007116C0	GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage	GameModes	?HandleMessage_PerformAbilityOnTargetUnderCursorMessage@GameModeExplore@@QAE_NPAX@Z	member	__thiscall	1	
 0x00711B50	GameModeExplore::HandleMessage_PerformAbilityMessage	GameModes	?HandleMessage_PerformAbilityMessage@GameModeExplore@@QAE_NPAX@Z	member	__thiscall	1	
+0x00712450	GameModeExplore::UpdateDragSelect	GameModes	?UpdateDragSelect@GameModeExplore@@QAEXXZ	member	__thiscall	1	
+0x00712700	GameModeExplore::UpdateSelectedTargetMarker	GameModes	?UpdateSelectedTargetMarker@GameModeExplore@@QAEXXZ	member	__thiscall	1	
 0x00712830	GameModeExplore::PerformActionOnTarget	GameModes	?PerformActionOnTarget@GameModeExplore@@QAEDPAXHH@Z	member	__thiscall	2	?PerformActionOnTarget@GameModeExplore@@QAE_NPAXHH@Z ?PerformActionOnTarget@GameModeExplore@@QAEHPAXHH@Z
 0x00712DE0	GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage	GameModes	?HandleMessage_SelectHostileUnderCursorMessage@GameModeExplore@@QAE_NPAX@Z	member	__thiscall	1	
-0x00712F90	GameModeExplore::Update	GameModes	?Update@GameModeExplore@@QAEXM@Z	member	__thiscall	1	
 0x00713920	GameModeExplore::GameModeExplore	GameModes	??0GameModeExplore@@QAE@HH@Z	member	__thiscall	1	
 0x007140C0	GuiExternal::GetGender	GUI	?GetGender@GuiExternal@@SAXXZ	static	__cdecl	1	
 0x007141F0	GuiExternal::GetItemAttributes	GUI	?GetItemAttributes@GuiExternal@@SAXXZ	static	__cdecl	1	
@@ -2623,7 +2650,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0071D910	CCCreatureStats::`scalar deleting destructor'`adjustor{32}'	Game	?Slot0@ObsStub@SmartData@@UAEXXZ	virtual	__thiscall	1	
 0x0071DDC0	CCCreatureStats::`scalar deleting destructor'	Game	??_GCCCreatureStats@@UAEPAXI@Z	virtual	__thiscall	1	
 0x0071DE50	CCCreatureStats::SaveSchema	Game	?SaveSchema@CCCreatureStats@@SAIPAX@Z	static	__cdecl	1	
-0x0071DEE0	CCCreatureStats::CheckModalAbilities	Game	?CheckModalAbilities@CCCreatureStats@@QAEXDID@Z	member	__thiscall	1	
+0x0071DEE0	CCCreatureStats::CheckModalAbilities	Game	?CheckModalAbilities@CCCreatureStats@@QAEXDID@Z	member	__thiscall	2	
 0x0071E300	CCCreatureStats::RefreshCreatureAttributes	Game	?RefreshCreatureAttributes@CCCreatureStats@@QAEXXZ	member	__thiscall	2	
 0x0071EF00	CCCreatureStats::RemoveAbility	Game	?RemoveAbility@CCCreatureStats@@QAEXHHIH@Z	member	__thiscall	1	?RemoveAbility@CCCreatureStats@@QAEXIIPAXH@Z
 0x0071F800	GUI::GUICredits::GUICredits(const GUICredits&)	GUI	??0GUICredits@GUI@@QAE@ABV01@@Z	member	__thiscall	1	
@@ -2872,6 +2899,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00749600	TintFile::Load	Rendering	?Load@TintFile@@QAE_NPAVTintBlock@@PAVwstring@std@@@Z	member	__thiscall	1	
 0x007498F0	TintFile::LoadFromGdaRow	Rendering	?LoadFromGdaRow@TintFile@@QAE_NPAXIH@Z	member	__thiscall	2	
 0x00749CB0	CAppearance::`scalar deleting destructor'	Game	??_GCAppearance@@UAEPAXI@Z	virtual	__thiscall	1	
+0x00749F20	stdext::_Hash<?>::_Hash	ThirdParty:STL	??0_Hash@stdext@@QAE@PBE0@Z	member	__thiscall	1	
 0x00749FF0	SaveGame::MakeAppearanceCreatureTemplate	Save	?MakeAppearanceCreatureTemplate@SaveGame@@SAIPAX@Z	static	__cdecl	1	
 0x0074A0E0	SaveGame::MakeAppearancePoolTemplate	Save	?MakeAppearancePoolTemplate@SaveGame@@SAIPAX@Z	static	__cdecl	1	
 0x0074A1A0	SaveGame::MakeAppearanceHeroTemplate	Save	?MakeAppearanceHeroTemplate@SaveGame@@SAIPAX@Z	static	__cdecl	1	
@@ -3080,7 +3108,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0079C600	CreaturePropertySimple::GetSaveStructType	Game	?GetSaveStructType@CreaturePropertySimple@@UAEHXZ	virtual	__thiscall	2	
 0x0079C860	CreaturePropertyDepletable::SetBase	Game	?SetBase@CreaturePropertyDepletable@@UAEXM@Z	virtual	__thiscall	2	
 0x0079D560	LoadVFXTask::`scalar deleting destructor'	Rendering	??_GLoadVFXTask@@UAEPAXI@Z	virtual	__thiscall	1	
-0x0079D780	VfxManager::Find	Rendering	?Find@VfxManager@@QAEPAXI@Z	member	__thiscall	5	?Find@VfxManager@@QAEPAVVfxEntry@@H@Z ?Find@VfxManager@@QAEPAVCCVisualEffect@@I@Z
+0x0079D780	VfxManager::Find	Rendering	?Find@VfxManager@@QAEPAXI@Z	member	__thiscall	6	?Find@VfxManager@@QAEPAVVfxEntry@@H@Z ?Find@VfxManager@@QAEPAVCCVisualEffect@@I@Z
 0x0079D880	CCVisualEffectPool::Release	Rendering	?Release@CCVisualEffectPool@@QAEXPAX@Z	member	__thiscall	1	
 0x0079D9F0	VfxManager::FinishPlacement	Rendering	?FinishPlacement@VfxManager@@QAEXPAPAXI_NI@Z	member	__thiscall	1	
 0x0079DB90	VfxManager::LoadAndPlace	Rendering	?LoadAndPlace@VfxManager@@QAEXPAIPAXHM@Z	member	__thiscall	1	
@@ -3119,6 +3147,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x007A73F0	SubActionPool::ReleaseAll	Game	?ReleaseAll@SubActionPool@@QAEXXZ	member	__thiscall	1	
 0x007A7840	SubActionPool::~SubActionPool	Game	??1SubActionPool@@QAE@XZ	member	__thiscall	1	
 0x007A7EC0		ThirdParty:STL	?FUN_007A7EC0@CombatAnimPickerMap@@QAEXPAVCombatAnimPickerTemp@@PAXH11@Z	member	__thiscall	1	
+0x007A9130	CSSubActionHandler::MoveUpdate	Game	?MoveUpdate@CSSubActionHandler@@QAEHPAX0MH@Z	member	__thiscall	1	
 0x007A9950	std::vector<unsigned int>::vector	ThirdParty:STL	??0?$vector@I@std@@QAE@I@Z	member	__thiscall	1	
 0x007AAA50	CombatAnimPicker::CombatAnimPicker	Game	??0CombatAnimPicker@@QAE@XZ	member	__thiscall	1	
 0x007AB8B0	CSSubActionHandler::`scalar deleting destructor'	Game	??_GCSSubActionHandler@@UAEPAXI@Z	virtual	__thiscall	2	
@@ -3168,7 +3197,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x007B75C0	std::vector<GUI::HeadPreset::MaterialVector>::vector	ThirdParty:STL	??0?$vector@UMaterialVector@HeadPreset@GUI@@@std@@QAE@I@Z	member	__thiscall	1	
 0x007B7630	std::vector<GUI::HeadPreset::Texture>::vector	ThirdParty:STL	??0?$vector@UTexture@HeadPreset@GUI@@@std@@QAE@I@Z	member	__thiscall	1	
 0x007B76A0	std::vector<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::vector	ThirdParty:STL	??0?$vector@V?$Attribute@MUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@@std@@QAE@I@Z	virtual	?	1	
-0x007B8470	GUI::GUIPaperdoll::Refresh	GUI	?Refresh@GUIPaperdoll@GUI@@QAEXPAX_N1@Z	member	__thiscall	2	
+0x007B8470	GUI::GUIPaperdoll::Refresh	GUI	?Refresh@GUIPaperdoll@GUI@@QAEXPAX_N1@Z	member	__thiscall	2	?Refresh@GUIPaperdoll@GUI@@QAEXHHH@Z
 0x007B8600	GUI::GUIPaperdoll::RefreshPaperCreature	GUI	?RefreshPaperCreature@GUIPaperdoll@@QAEXPAX@Z	member	__thiscall	1	
 0x007B8880	GUI::GUIPaperdoll::HandleMessage_EquipmentChangedMessage	GUI	?HandleMessage_EquipmentChangedMessage@GUIPaperdoll@GUI@@QAE_NPAX@Z	member	__thiscall	1	
 0x007BAFF0	GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAbilityMessage	GUI	?RegisterHandler_CharGenAssignAbilityMessage@GUIPaperdoll@GUI@@QAEXXZ	member	__thiscall	1	
@@ -3181,7 +3210,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x007BC110	GUI::GUIPaperdoll::SetCreature	GUI	?SetCreature@GUIPaperdoll@GUI@@QAEXPAVCCCreature@@_N1H@Z	member	__thiscall	1	
 0x007BDEE0	GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll&)	GUI	??0GUIPaperdoll@GUI@@QAE@ABV01@@Z	member	__thiscall	1	
 0x007BFD10	std::vector<GUI::HeadPreset::ModelWeight>::vector	ThirdParty:STL	??0?$vector@UModelWeight@HeadPreset@GUI@@@std@@QAE@I@Z	member	__thiscall	1	
-0x007BFE10	GUI::GUIPaperdoll::GUIPaperdoll	GUI	??0GUIPaperdoll@GUI@@QAE@HH@Z	member	__thiscall	1	
+0x007BFE10	GUI::GUIPaperdoll::GUIPaperdoll	GUI	??0GUIPaperdoll@GUI@@QAE@HH@Z	member	__thiscall	2	
 0x007C0190	GUI::GUIPaperdoll::UpdateCharGenScreenshot	GUI	?UpdateCharGenScreenshot@GUIPaperdoll@@QAEXXZ	member	__thiscall	1	
 0x007C0480	ScriptBackend::ForScript_PreloadCharGen	Scripting	?ForScript_PreloadCharGen@ScriptBackend@@SAXXZ	static	__cdecl	1	
 0x007C0BD0	GUI::ComposeMorphTask::`scalar deleting destructor'	GUI	??_GComposeMorphTask@GUI@@UAEPAXI@Z	virtual	__thiscall	1	
@@ -3253,13 +3282,13 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x007CF410	EC::Cutscene::Actor::GetEntity	Conversation	?GetEntity@Actor@Cutscene@EC@@QAEPAXXZ	member	__thiscall	4	?GetEntity@Actor@1Cutscene@EC@@QAEPAXXZ ?GetEntity@Actor@Cutscene@EC@@QAEPAVEntity@@XZ
 0x007CF450	EC::Cutscene::Actor::SetModelPlace	Conversation	?SetModelPlace@Actor@Cutscene@EC@@QAEXPAUVec4@@E@Z	member	__thiscall	1	
 0x007CF640	EC::Cutscene::Actor::GetStageLocalPosition	Conversation	?GetStageLocalPosition@Actor@Cutscene@EC@@QAEPAUVec4@@PAU4@@Z	member	__thiscall	1	?GetStageLocalPosition@Actor@1Cutscene@EC@@QAEPAMPAM@Z
-0x007D0470	CutscenePlayer::FindActorById	Conversation	?FindActorById@CutscenePlayer@@QAEPAXH@Z	member	__thiscall	3	
+0x007D0470	CutscenePlayer::FindActorById	Conversation	?FindActorById@CutscenePlayer@@QAEPAXH@Z	member	__thiscall	3	?FindActorById@CutscenePlayer@Cutscene@EC@@QAEPAXI@Z
 0x007D0510	CutscenePlayer::FindActorByTag	Conversation	?FindActorByTag@CutscenePlayer@@QAEPAUCutsceneActor@@PBX@Z	member	__thiscall	1	
 0x007D05B0	CutscenePlayer::IsObjectBound	Conversation	?IsObjectBound@CutscenePlayer@@QAE_NH@Z	member	__thiscall	1	?IsObjectBound@CutscenePlayer@@QAE_NI@Z
+0x007D0850	EC::Cutscene::Actor::RealignOrientation	Conversation	?RealignOrientation@Actor@Cutscene@EC@@QAEXM@Z	member	__thiscall	1	
 0x007D0B80	EC::Cutscene::Actor::SetLightRadius	Conversation	?SetLightRadius@Actor@Cutscene@EC@@QAEXM@Z	member	__thiscall	1	
 0x007D0C00	EC::Cutscene::Actor::SetLightColor	Conversation	?SetLightColor@Actor@Cutscene@EC@@QAEXPAM@Z	member	__thiscall	1	
 0x007D0C80	EC::Cutscene::Actor::SetLightIntensity	Conversation	?SetLightIntensity@Actor@Cutscene@EC@@QAEXM@Z	member	__thiscall	1	
-0x007D0D00	EC::Cutscene::Actor::ActionHeadtracking::Update	Conversation	?Update@ActionHeadtracking@Actor@Cutscene@EC@@UAEXMM@Z	virtual	__thiscall	1	
 0x007D0ED0	EC::Cutscene::Actor::ActionShake::Update	Conversation	?Update@ActionShake@Actor@Cutscene@EC@@UAEXMM@Z	virtual	__thiscall	1	
 0x007D19A0	Stage::FindPlaceByTag	Conversation	?FindPlaceByTag@Stage@@QAEXPAXPB_W@Z	member	__thiscall	2	
 0x007D2170	Stage::GetBounds	Conversation	?GetBounds@Stage@@QAE_NPAMPAX00@Z	member	__thiscall	1	
@@ -3314,7 +3343,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x007E9840	Stub::FreeBuffer_0xC	unknown	?FreeBuffer_0xC@Stub@@QAEXXZ	member	__thiscall	5	??1VFXBuffer@@QAE@XZ ??1VfxPlaceArgs@@QAE@XZ
 0x007E9B20	CCVisualEffect::`scalar deleting destructor'`adjustor{56}'	Rendering	?a0@VBase38@@UAEXXZ	virtual	__thiscall	2	
 0x007E9B40	CCVisualEffect::`scalar deleting destructor'`adjustor{112}'	Rendering	?a0@VBase70@@UAEXXZ	virtual	__thiscall	2	
-0x007E9E00	VisualEffectCache::VisualEffectEntry::Load	Rendering	?Load@VisualEffectEntry@VisualEffectCache@@UAEXXZ	virtual	__thiscall	1	
 0x007EA220	CCVisualEffect::PlayPhaseSound	Rendering	?PlayPhaseSound@CCVisualEffect@@QAEXH@Z	member	__thiscall	1	
 0x007EA530	CCVisualEffect::`scalar deleting destructor'	Rendering	??_GCCVisualEffect@@UAEPAXI@Z	virtual	__thiscall	2	
 0x007EAF40	VisualEffectCache::VisualEffectEntry::`scalar deleting destructor'	Rendering	??_GVisualEffectEntry@VisualEffectCache@@UAEPAXI@Z	virtual	__thiscall	1	
@@ -3353,7 +3381,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x007F3950	PortraitRenderer::Release	GUI	?Release@PortraitRenderer@@QAEXXZ	member	__thiscall	1	
 0x007F46E0	PortraitRenderer::Render	GUI	?Render@PortraitRenderer@@QAEEHHH@Z	member	__thiscall	1	?Render@PortraitRenderer@@QAEXHHH@Z
 0x007F4C50	std::vector<AnimWeightRequests::Request>::vector	ThirdParty:STL	??0?$vector@PAX@std@@QAE@I@Z	member	__thiscall	1	
-0x007F4D10	AnimWeightRequests::SetRequest	Animation	?SetRequest@AnimWeightRequests@@QAEXIHMM@Z	member	__thiscall	2	
+0x007F4D10	AnimWeightRequests::SetRequest	Animation	?SetRequest@AnimWeightRequests@@QAEXIHMM@Z	member	__thiscall	3	
 0x007F4E50	MapItemIteratorImpl::`scalar deleting destructor'	Game	??_GSlotItemIteratorImpl@@UAEPAXI@Z	virtual	__thiscall	1	
 0x007F4E70	SlotItemIteratorImpl::CurrentLocation	Game	?CurrentLocation@SlotItemIteratorImpl@@UAEPAXPAX@Z	virtual	__thiscall	1	
 0x007F4EA0	SlotItemLocation::ItemIn	Game	?ItemIn@SlotItemLocation@@QAEPAVCCItem@@H@Z	member	__thiscall	3	?ItemIn@SlotItemLocation@@QAEPAXI@Z ?ItemIn@SlotItemLocation@@QAEPAUItemRecord@@H@Z ?ItemIn@SlotItemLocation@@QAEPAVItem@@H@Z ?ItemIn@SlotItemLocation@@QAEPAXH@Z
@@ -3379,15 +3407,16 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x007F8530	FilteredGroupedItemView::Entry::`scalar deleting destructor'`adjustor{8}'	GUI	??_EEntry@FilteredGroupedItemView@@W7AEPAXI@Z	?	?	1	
 0x007F85C0	FilteredGroupedItemView::GetEntry	GUI	?GetEntry@FilteredGroupedItemView@@QAEPAXH@Z	member	__thiscall	1	?GetEntry@FilteredGroupedItemView@@QAEPAXI@Z
 0x007F8620	FilteredGroupedItemView::Entry::`scalar deleting destructor'	GUI	??_GEntry@FilteredGroupedItemView@@UAEPAXI@Z	virtual	__thiscall	1	
-0x007F93A0	std::map<?,?>::clear	ThirdParty:STL	?clear@?$map@IPAX@std@@QAEXXZ	member	__thiscall	1	
+0x007F93A0	std::map<?,?>::clear	ThirdParty:STL	?clear@?$map@IPAX@std@@QAEXXZ	member	__thiscall	1	?clear@map@std@@QAEXXZ
+0x007F9430	std::vector<FilteredGroupedItemView::Entry>::~vector	ThirdParty:STL	??1?$vector@H@std@@QAE@XZ	member	__thiscall	1	
 0x007FAD30	std::vector<FilteredGroupedItemView::Entry>::vector	ThirdParty:STL	??0?$vector@H@std@@QAE@I@Z	member	__thiscall	1	
-0x007FB120	FilteredGroupedItemView::`scalar deleting destructor'`adjustor{32}'	GUI	??_EFilteredGroupedItemView@@WCA@AEPAXI@Z	?	?	2	
-0x007FB130	FilteredGroupedItemView::`scalar deleting destructor'`adjustor{8}'	GUI	??_EFilteredGroupedItemView@@W7AEPAXI@Z	?	?	2	
-0x007FB1A0	FilteredGroupedItemView::GetClassInfo	GUI	?GetClassInfo@FilteredGroupedItemView@@UAEPAXXZ	virtual	__thiscall	2	
+0x007FB120	FilteredGroupedItemView::`scalar deleting destructor'`adjustor{32}'	GUI	??_EFilteredGroupedItemView@@WCA@AEPAXI@Z	?	?	3	
+0x007FB130	FilteredGroupedItemView::`scalar deleting destructor'`adjustor{8}'	GUI	??_EFilteredGroupedItemView@@W7AEPAXI@Z	?	?	3	
+0x007FB1A0	FilteredGroupedItemView::GetClassInfo	GUI	?GetClassInfo@FilteredGroupedItemView@@UAEPAXXZ	virtual	__thiscall	3	
 0x007FB310	std::_Tree::_Tree	ThirdParty:STL	??0_Tree@std@@QAE@ABU01@@Z	member	__thiscall	1	??0_Tree@std@@QAE@ABV01@@Z
 0x007FB3A0	std::vector<FilteredGroupedItemView::Entry>::vector	ThirdParty:STL	??0?$vector@H@std@@QAE@ABV01@@Z	member	__thiscall	1	
 0x007FB570	FilteredGroupedItemView::Refresh	GUI	?Refresh@FilteredGroupedItemView@@QAEXXZ	member	__thiscall	7	?Refresh@FilteredGroupedItemView@@QAEXH@Z ?Refresh@FilteredGroupedItemView@@QAEXI@Z
-0x007FBB90	FilteredGroupedItemView::`scalar deleting destructor'	GUI	??_GFilteredGroupedItemView@@UAEPAXI@Z	virtual	__thiscall	2	
+0x007FBB90	FilteredGroupedItemView::`scalar deleting destructor'	GUI	??_GFilteredGroupedItemView@@UAEPAXI@Z	virtual	__thiscall	3	
 0x007FBE20	Messages::Message::`scalar deleting destructor'	Messaging	??_GDialogBoxClosedMessage@GUI@@UAEPAXI@Z	virtual	__thiscall	7	??_GHideInventoryGUIMessage@GUI@@UAEPAXI@Z ??_GShowJournalGUIMessage@GUI@@UAEPAXI@Z ??_GHideJournalGUIMessage@GUI@@UAEPAXI@Z ??_GShowConversationGUIMessage@GUI@@UAEPAXI@Z ??_GHideConversationGUIMessage@GUI@@UAEPAXI@Z ??_GHideCharGenGUIMessage@GUI@@UAEPAXI@Z ??_GHideContainerGUIMessage@GUI@@UAEPAXI@Z ??_GGoToStoreMessage@GUI@@UAEPAXI@Z ??_GGoToForumsMessage@GUI@@UAEPAXI@Z ??_GGoToOnlineProfileMessa
 0x007FCA90	GUI::GUICharGenBase::HandleMessage_CharGenEndMessage	GUI	?HandleMessage_CharGenEndMessage@GUICharGenBase@GUI@@QAE_NPAH@Z	member	__thiscall	1	
 0x007FD010	GUI::GUICharGenBase::RegisterHandler_ResetMessage	GUI	?RegisterHandler_ResetMessage@GUICharGenBase@GUI@@QAEXXZ	member	__thiscall	1	
@@ -3404,7 +3433,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x008001D0	std::vector<GUI::HeadPreset::Texture>::operator=	ThirdParty:STL	??4?$vector@UTexture@HeadPreset@GUI@@@std@@QAEPAXPAX@Z	member	__thiscall	1	
 0x00800820	std::vector<GUI::HeadPreset::MaterialValue>::push_back	ThirdParty:STL	?push_back@?$vector@UMaterialValue@HeadPreset@GUI@@@std@@QAEXPAX@Z	member	__thiscall	1	
 0x00800B20	GUI::CharGenMorphConfig::HandleElement	GUI	?HandleElement@CharGenMorphConfig@GUI@@QAEXPAXPAPBDH@Z	member	__thiscall	1	
-0x00802290	GUI::CharGenMorphConfig::Load	GUI	?Load@CharGenMorphConfig@GUI@@QAE_NPAX@Z	member	__thiscall	1	
 0x00802BF0	GUI::GUIPaperdoll::QueueMorphUpdate	GUI	?QueueMorphUpdate@GUIPaperdoll@GUI@@QAEXXZ	member	__thiscall	34	
 0x00802E60	GUI::ComposeMorphTask::Execute	GUI	?Execute@ComposeMorphTask@GUI@@UAEHM@Z	virtual	__thiscall	1	
 0x00803000	GUI::GUIPaperdoll::CommitHeadMorph	GUI	?CommitHeadMorph@GUIPaperdoll@GUI@@QAEXXZ	member	__thiscall	1	
@@ -3438,8 +3466,8 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0080FC50	Animation::AnimationManager::CreateTreeFromXml	Animation	?CreateTreeFromXml@AnimationManager@Animation@@UAEPAXPAX0I@Z	virtual	__thiscall	2	
 0x008100C0		?	??0MapB@Animation@@QAE@VSynchSafePointer@Multithreading@@@Z	member	__thiscall	1	??0MapA@Animation@@QAE@VSynchSafePointer@Multithreading@@@Z
 0x00810620	Animation::AnimationManager::`scalar deleting destructor'	Animation	??_GAnimationManager@Animation@@UAEPAXI@Z	virtual	__thiscall	2	
+0x00810A60	Animation::AnimationManager::NameMap::operator[]	Animation	??ANameMap@AnimationManager@Animation@@QAEPAXPAX@Z	member	__thiscall	1	
 0x00810B50	Animation::AnimationManager::RegisterAnimation	Animation	?RegisterAnimation@AnimationManager@Animation@@UAEXPAX0@Z	virtual	__thiscall	2	
-0x00810C40	Animation::AnimationManager::RegisterTree	Animation	?RegisterTree@AnimationManager@Animation@@UAEXPAX0@Z	virtual	__thiscall	2	
 0x00810E90	Animation::GetNeutralFloat	Animation	?GetNeutralFloat@Animation@@QAEPAMXZ	member	__thiscall	1	
 0x00811030	Animation::AccumulateWeightedVector3	Animation	?AccumulateWeightedVector3@Animation@@QAEXPAUVec4@@0PAMM@Z	member	__thiscall	1	
 0x00811130	Animation::AccumulateWeightedRotation	Animation	?AccumulateWeightedRotation@Animation@@QAEXPAUQuat@@0PAMM@Z	member	__thiscall	1	
@@ -3562,7 +3590,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00837AE0	Physics::ToNxMat34	Physics	?ToNxMat34@Physics@@YAPAXPAX0@Z	free	__cdecl	1	
 0x00837BF0	Stub::SetDword_0x4	Physics	?vf04@WDObject@EC@@UAEXXZ	virtual	__thiscall	3	?SetDword_0x4@Stub@@QAEXH@Z ?SetDword_0x4@Dword4@Stub@@QAEXPAX@Z
 0x00837D40		ThirdParty:PhysX	?vf08@NxUserControllerHitReport@@UAEXXZ	virtual	__thiscall	1	
-0x00838210	Stub::GetByte_0xC	Physics	?GetByte_0xC@Stub@@QAEEXZ	member	__thiscall	43	?GetByte_0xC@?$Attribute@_N@SmartData@@QAEEXZ ?GetByte_0xC@Byte@Stub@@QAE_NXZ ?GetByte_0xC@Stub@@YIXPAX@Z ?GetByte_0xC@CreatureAbilities@@QAEEXZ ?GetByte_0xC@Stub@@QAEDXZ ?GetByte_0xC@Stub@@QAE_NH@Z ?GetByte_0xC@PregameMember@@QAEEXZ ?GetByte_0xC@GetByte_0xC_Holder@Stub@@QAE_NXZ ?GetByte_0xC@GetByte_0xC_Holder@Stub@@QAEEXZ ?GetByte_0xC@Stub@@QAE_NXZ ?GetByte_0xC@Holder@Stub@@QAEEXZ ?GetByte_0xC@In
+0x00838210	Stub::GetByte_0xC	Physics	?GetByte_0xC@Stub@@QAEEXZ	member	__thiscall	44	?GetByte_0xC@?$Attribute@_N@SmartData@@QAEEXZ ?GetByte_0xC@Byte@Stub@@QAE_NXZ ?GetByte_0xC@Stub@@YIXPAX@Z ?GetByte_0xC@CreatureAbilities@@QAEEXZ ?GetByte_0xC@Stub@@QAEDXZ ?GetByte_0xC@Stub@@QAE_NH@Z ?GetByte_0xC@PregameMember@@QAEEXZ ?GetByte_0xC@GetByte_0xC_Holder@Stub@@QAE_NXZ ?GetByte_0xC@GetByte_0xC_Holder@Stub@@QAEEXZ ?GetByte_0xC@Stub@@QAE_NXZ ?GetByte_0xC@Holder@Stub@@QAEEXZ ?GetByte_0xC@In
 0x008386E0	Physics::PhysicsControllerCapsule::`scalar deleting destructor'	Physics	??_GPhysicsControllerCapsule@Physics@@UAEPAXI@Z	virtual	__thiscall	1	??_GPhysicsControllerBox@Physics@@UAEPAXI@Z ??_GMaterialArtFloat@Graphics@@UAEPAXI@Z ??_GMaterialArtMatrix4x4f@Graphics@@UAEPAXI@Z ??_GMaterialParamRef@Graphics@@UAEPAXI@Z ??_GMaterialParamVector4Array@Graphics@@UAEPAXI@Z ??_GMaterialParamVector4ArrayRef@Graphics@@UAEPAXI@Z
 0x00838CD0	Physics::IPhysicsTrigger::`scalar deleting destructor'	Physics	??_GIPhysicsTrigger@Physics@@UAEPAXI@Z	virtual	__thiscall	1	
 0x00838E60		ThirdParty:PhysX	?vf04@NxUserTriggerReport@@UAEXXZ	virtual	__thiscall	1	
@@ -3653,9 +3681,9 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x008522C0	XMLParser2::SimpleXMLBuilder::`scalar deleting destructor'	Resources	??_GSimpleXMLBuilder@XMLParser2@@UAEPAXI@Z	virtual	__thiscall	2	
 0x008525E0	XMLParser2::XMLBuilderBase::StartElement	Resources	?StartElement@XMLBuilderBase@XMLParser2@@QAEXPAGPAPAG@Z	member	__thiscall	1	?StartElement@XMLBuilderBase@XMLParser2@@UAEXPAGPAPAG@Z
 0x00852830	XMLParser3000::XMLNodeBuilder::`scalar deleting destructor'	Resources	??_GXMLNodeBuilder@XMLParser3000@@UAEPAXI@Z	virtual	__thiscall	2	
-0x008528A0	XML_SetUserData	ThirdParty:expat	?XML_SetUserData@@YAXPAX0@Z	free	__cdecl	5	?XML_SetUserData@@YAPAXPAX0@Z _XML_SetUserData
+0x008528A0	XML_SetUserData	ThirdParty:expat	?XML_SetUserData@@YAXPAX0@Z	free	__cdecl	6	?XML_SetUserData@@YAPAXPAX0@Z _XML_SetUserData
 0x008528C0	XML_GetSpecifiedAttributeCount	ThirdParty:expat	?XML_GetSpecifiedAttributeCount@@YAHPAX@Z	free	__cdecl	1	
-0x008528D0	XML_SetElementHandler	ThirdParty:expat	?XML_SetElementHandler@@YAXPAX00@Z	free	__cdecl	5	?XML_SetElementHandler@@YAPAXPAX00@Z _XML_SetElementHandler
+0x008528D0	XML_SetElementHandler	ThirdParty:expat	?XML_SetElementHandler@@YAXPAX00@Z	free	__cdecl	6	?XML_SetElementHandler@@YAPAXPAX00@Z _XML_SetElementHandler
 0x008528F0	XML_SetCharacterDataHandler	ThirdParty:expat	?XML_SetCharacterDataHandler@@YAXPAX0@Z	free	__cdecl	5	?XML_SetCharacterDataHandler@@YAPAXPAX0@Z _XML_SetCharacterDataHandler
 0x00852A10	XML_GetCurrentLineNumber	ThirdParty:expat	?XML_GetCurrentLineNumber@@YAHPAX@Z	free	__cdecl	1	
 0x00852A60	XML_ErrorString	ThirdParty:expat	?XML_ErrorString@@YAPAXH@Z	free	__cdecl	1	
@@ -3781,7 +3809,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0087DE50	ECInput::RawInputWin32::IsScancodeDown	Input	?IsScancodeDown@RawInputWin32@ECInput@@QAE_NPAH@Z	member	__thiscall	2	?IsScancodeDown@RawInputWin32@ECInput@@QAE_NPAUInputWord@@@Z
 0x0087DE70	ECInput::RawInputWin32::QueryAxisState	Input	?QueryAxisState@RawInputWin32@ECInput@@QAEXPAIPAX@Z	member	__thiscall	1	
 0x0087E080	ECInput::RawInputWin32::IsKeyDownWithModifiers	Input	?IsKeyDownWithModifiers@RawInputWin32@ECInput@@QAEXPAIPAX@Z	member	__thiscall	1	
-0x0087E0E0	ECInput::RawInputWin32::QueryMouseState	Input	?QueryMouseState@RawInputWin32@ECInput@@QAEXPAIPAX@Z	member	__thiscall	1	
 0x0087EA50	std::vector<unsigned short>::push_back	ThirdParty:STL	?push_back@?$vector@G@std@@QAEXABG@Z	member	__thiscall	1	
 0x0087EBD0	std::vector<?>::push_back	ThirdParty:STL	?push_back@?$vector@UKeyEvent@ECInput@@@std@@QAEXPBUKeyEvent@ECInput@@@Z	member	__thiscall	1	?push_back@?$vector@UMaterialRangeEntry@@@std@@QAEXABUMaterialRangeEntry@@@Z ?push_back@?$vector@UVertexStream@Renderer@@@std@@QAEXABUVertexStream@Renderer@@@Z ?push_back@?$vector@UEvent@ECInput@@@std@@QAEXABUEvent@ECInput@@@Z ?push_back@?$vector@UVector4f@Math@@@std@@QAEXABUVector4f@Math@@@Z ?push_back@?$vector@PAX@std@@QAEXPBX@Z ?push_back@?$vector@UBatchEntry@@@std@@QAEXABUBatchEntry@@@Z
 0x0087ECA0	std::vector<unsigned short>::_Tidy	ThirdParty:STL	?_Tidy@?$vector@G@std@@QAEX_N@Z	member	__thiscall	1	
@@ -3790,7 +3817,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0087FF40	ECInput::RawInputWin32::ReadMouse	Input	?ReadMouse@RawInputWin32@ECInput@@QAEXH@Z	member	__thiscall	1	
 0x008804D0	ECInput::RawInputWin32::`scalar deleting destructor'	Input	??_GRawInputWin32@ECInput@@UAEPAXI@Z	virtual	__thiscall	1	
 0x00880550	Stub::GetQword_0x0	Input	?GetQword_0x0@Stub@@YGPAIPAI@Z	free	__stdcall	2	?GetQword_0x0@Stub@1@QAEPAXPAX@Z ?GetQword_0x0@Stub@@YGPAHPAX@Z ?GetQword_0x0@Stub@@QAEPAXPAI@Z ?GetQword_0x0@Stub@@QAEPAIPAI@Z ?GetQword_0x0@Stub@Gff4@@QAEPAHPAI@Z ?GetQword_0x0@StructReader@Gff4@@QAEPAIPAI@Z ?GetQword_0x0@StructReader@Gff4@@QAEPAXPAI@Z
-0x00880610	InputWord::GetCode	Input	?GetCode@InputWord@@QAEIXZ	member	__thiscall	1	
+0x00880610	InputWord::GetCode	Input	?GetCode@InputWord@@QAEIXZ	member	__thiscall	2	
 0x00880F10	std::map<int,InputMapper::KeyRecord>::find	ThirdParty:STL	?find@?$map@HUKeyRecord@InputMapper@@@std@@QAEPAHPAHPBH@Z	member	__thiscall	1	
 0x00880F80	std::map<unsigned int,std::wstring>::find	ThirdParty:STL	?find@?$map@IUwstring@std@@@std@@QAEPAXPAX0@Z	member	__thiscall	1	
 0x008819E0		ThirdParty:STL	?FUN_008819E0@KeyRecordMap@InputMapper@@QAEPAEPAXPAUKeyRecord@2@@Z	member	__thiscall	1	
@@ -3818,9 +3845,9 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00892130	stdext::hash_map<int,Input::BindingList>::operator[]	ThirdParty:STL	??A?$hash_map@HVBindingList@Input@@@stdext@@QAEPAXPAH@Z	member	__thiscall	1	
 0x00892210	Input::AppendBinding	Input	?AppendBinding@Input@@QAEHXZ	member	__thiscall	1	
 0x008922A0	Input::AppendBindingPair	Input	?AppendBindingPair@Input@@QAEHXZ	member	__thiscall	1	
-0x00892340	Input::IsDown	Input	?IsDown@Input@@QAE_NPAH@Z	member	__thiscall	5	
+0x00892340	Input::IsDown	Input	?IsDown@Input@@QAE_NPAH@Z	member	__thiscall	5	?IsDown@Input@@QAE_NABH@Z
 0x008925B0	Input::FloatValue	Input	?FloatValue@Input@@QAEMPAH@Z	member	__thiscall	1	?FloatValue@Input@1@QBEMXZ
-0x00894530	Eclipse::GroupedInputMappings::AddAction	Input	?AddAction@GroupedInputMappings@Eclipse@@QAEXPAUwstring@std@@PAVLocString@@HH@Z	member	__thiscall	1	
+0x00894530	Eclipse::GroupedInputMappings::AddAction	Input	?AddAction@GroupedInputMappings@Eclipse@@QAEXPAVwstring@std@@PAVLocString@@HH@Z	member	__thiscall	1	
 0x00894B70	Eclipse::GroupedInputMappings::GetClassInfo	Input	?GetClassInfo@GroupedInputMappings@Eclipse@@UAEPAXXZ	virtual	__thiscall	2	
 0x00894B80	Eclipse::GroupedInputMappings::`scalar deleting destructor'`adjustor{8}'	Input	??_EGroupedInputMappings@Eclipse@@W7AEPAXI@Z	?	?	2	
 0x00894B90	Eclipse::GroupedInputMappings::`scalar deleting destructor'`adjustor{28}'	Input	?vf04@IAttribute@SmartData@@UAEXXZ	virtual	__thiscall	1	
@@ -3833,6 +3860,8 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00895E40	std::map<int,std::wstring>::find	ThirdParty:STL	?find@?$map@HUwstring@std@@@std@@QAEPAXPAXPAH@Z	member	__thiscall	1	
 0x008973E0	Input::StateAnswer::StateAnswer	ThirdParty:LogitechLCD	??0StateAnswer@Input@@QAE@XZ	member	__thiscall	1	
 0x00897400	Input::StateAnswer::AsInt	ThirdParty:LogitechLCD	?AsInt@StateAnswer@Input@@QAEHXZ	member	__thiscall	1	
+0x00897420	Input::StateAnswer::SetBool	ThirdParty:LogitechLCD	?SetBool@StateAnswer@Input@@QAEX_N@Z	member	__thiscall	1	
+0x00897430	Input::StateAnswer::SetInt	ThirdParty:LogitechLCD	?SetInt@StateAnswer@Input@@QAEXH@Z	member	__thiscall	1	
 0x00897440		ThirdParty:LogitechLCD	?FUN_00897440@KeyboardLCDTarget@@QAEXHPAX@Z	member	__thiscall	1	
 0x00897460		ThirdParty:LogitechLCD	?FUN_00897460@KeyboardLCDTarget@@QAEXHH@Z	member	__thiscall	1	
 0x008974A0		ThirdParty:LogitechLCD	?FUN_008974A0@KeyboardLCDTarget@@QAEXHH@Z	member	__thiscall	1	
@@ -3883,23 +3912,23 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x008DF5A0	NXU::TiXmlComment::Parse	ThirdParty:PhysX	?Parse@TiXmlComment@NXU@@UAEXXZ	virtual	__thiscall	1	
 0x008DF990	NXU::TiXmlDeclaration::Parse	ThirdParty:PhysX	?Parse@TiXmlDeclaration@NXU@@UAEXXZ	virtual	__thiscall	1	
 0x008E0387	std::ios_base::_Ios_base_dtor	ThirdParty:STL	?_Ios_base_dtor@ios_base@std@@SAXPAX@Z	static	__cdecl	4	
-0x008E11F2	_invalid_parameter_noinfo	ThirdParty:CRT	?_invalid_parameter_noinfo@@YAXXZ	free	__cdecl	125	__invalid_parameter_noinfo ?FUN_008E11F2@@YAXXZ ?_invalid_parameter_noinfo@@YAHXZ ?_invalid_parameter_noinfo@Physics@@YAXXZ
+0x008E11F2	_invalid_parameter_noinfo	ThirdParty:CRT	?_invalid_parameter_noinfo@@YAXXZ	free	__cdecl	126	__invalid_parameter_noinfo ?FUN_008E11F2@@YAXXZ ?_invalid_parameter_noinfo@@YAHXZ ?_invalid_parameter_noinfo@Physics@@YAXXZ
 0x008E1202	_CxxThrowException	ThirdParty:CRT	__CxxThrowException@8	free	__stdcall	1	
-0x008E1746	atexit	ThirdParty:CRT	_atexit	free	__cdecl	389	
-0x008E17D6	_purecall	ThirdParty:CRT	__purecall	free	__cdecl	147	?Key@ArrayItemIteratorImpl@@UAEPAXPAX@Z ?CurrentLocation@ArrayItemIteratorImpl@@UAEPAXPAX@Z ?Execute@Command@GUIPaperdoll@GUI@@UAEXXZ ?GetMemoryFootprint@JointPrototype@Physics@@UAEXPAH0@Z ?GetType@MaterialArtParameter@Graphics@@UAEXXZ ?GetMemoryFootprint@Dependency@GraphicsStructures@@UAEXPAH0@Z ?Execute@Task@Multithreading@@UAEHM@Z ?GetIdentity@IRenderableNode@Graphics@@UAEXHH@Z ?GetIdentity@IRe
-0x008E185E	__ehvec_dtor	ThirdParty:CRT	??_M@YGXPAXIHP6EX0@Z@Z	?	?	39	??_M@YGXPAXIHP6AX0@Z@Z
+0x008E1746	atexit	ThirdParty:CRT	_atexit	free	__cdecl	390	
+0x008E17D6	_purecall	ThirdParty:CRT	__purecall	free	__cdecl	149	?Key@ArrayItemIteratorImpl@@UAEPAXPAX@Z ?CurrentLocation@ArrayItemIteratorImpl@@UAEPAXPAX@Z ?Execute@Command@GUIPaperdoll@GUI@@UAEXXZ ?GetMemoryFootprint@JointPrototype@Physics@@UAEXPAH0@Z ?GetType@MaterialArtParameter@Graphics@@UAEXXZ ?GetMemoryFootprint@Dependency@GraphicsStructures@@UAEXPAH0@Z ?Execute@Task@Multithreading@@UAEHM@Z ?GetIdentity@IRenderableNode@Graphics@@UAEXHH@Z ?GetIdentity@IRe
+0x008E185E	__ehvec_dtor	ThirdParty:CRT	??_M@YGXPAXIHP6EX0@Z@Z	?	?	40	??_M@YGXPAXIHP6AX0@Z@Z
 0x008E19E0	memset	ThirdParty:CRT	_memset	free	__cdecl	30	?memset@@YAPAXPAXHI@Z
 0x008E1A5A	free	ThirdParty:CRT	_free	free	__cdecl	2	?free@@YAXPAX@Z
 0x008E1B3D	isdigit	ThirdParty:CRT	?isdigit@@YAHH@Z	free	__cdecl	2	
 0x008E1E2E	sprintf	ThirdParty:CRT	?sprintf@@YAHPADPBDZZ	free	__cdecl	1	
 0x008E21AC	_time64	ThirdParty:CRT	__time64	free	__cdecl	1	
-0x008E24A0	memcpy	ThirdParty:CRT	_memcpy	free	__cdecl	34	?memcpy@@YAPAXPAXPBXI@Z
+0x008E24A0	memcpy	ThirdParty:CRT	_memcpy	free	__cdecl	35	?memcpy@@YAPAXPAXPBXI@Z
 0x008E2964		ThirdParty:CRT	?_fwrite@@YAIPBXIIPAU_iobuf@@@Z	free	__cdecl	1	
 0x008E29F0	strncpy	ThirdParty:CRT	_strncpy	free	__cdecl	8	
 0x008E2DA2	wcsncpy	ThirdParty:CRT	_wcsncpy	free	__cdecl	1	?wcsncpy@@YAPA_WPA_WPB_WI@Z
 0x008E3030	memmove	ThirdParty:CRT	?memmove@@YAPAXPAXPBXI@Z	free	__cdecl	3	_memmove
 0x008E33E0	_CIlog	ThirdParty:CRT	__CIlog	free	__cdecl	4	
-0x008E34F0	_ftol2_sse	ThirdParty:CRT	__ftol2_sse	free	__cdecl	33	
+0x008E34F0	_ftol2_sse	ThirdParty:CRT	__ftol2_sse	free	__cdecl	34	
 0x008E3526	_ftol2	ThirdParty:CRT	__ftol2	free	__cdecl	1	
 0x008E3750	_chkstk	ThirdParty:CRT	__chkstk	free	__cdecl	1	
 0x008E3B7E		ThirdParty:CRT	?_fflush@@YAHPAU_iobuf@@@Z	free	__cdecl	1	
@@ -3918,8 +3947,8 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x008E6340	_CItan	ThirdParty:CRT	__CItan	free	__cdecl	3	
 0x008E643E	_wtoi	ThirdParty:CRT	?_wtoi@@YAHPB_W@Z	free	__cdecl	3	__wtoi
 0x008E65CB	mbstowcs	ThirdParty:CRT	?mbstowcs@@YAIPA_WPBDI@Z	free	__cdecl	1	
-0x008E6707	__ehvec_ctor	ThirdParty:CRT	??_L@YGXPAXIHP6EX0@Z1@Z	?	?	25	
-0x008E687B	_wcsicmp	ThirdParty:CRT	__wcsicmp	free	__cdecl	23	?_wcsicmp@@YAHPB_W0@Z
+0x008E6707	__ehvec_ctor	ThirdParty:CRT	??_L@YGXPAXIHP6EX0@Z1@Z	?	?	26	
+0x008E687B	_wcsicmp	ThirdParty:CRT	__wcsicmp	free	__cdecl	24	?_wcsicmp@@YAHPB_W0@Z
 0x008E690C	wcschr	ThirdParty:CRT	_wcschr	free	__cdecl	3	
 0x008E692E	wcstok	ThirdParty:CRT	_wcstok	free	__cdecl	6	?wcstok@@YAPA_WPA_WPB_W@Z
 0x008E6A43		ThirdParty:CRT	?_swscanf@FID_conflict@@YAHPB_W0ZZ	free	__cdecl	1	?FID_conflict__swscanf@@YAHPB_W0ZZ
@@ -4120,7 +4149,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00A2F3C0	CVirtualMachine::StackPopInteger	Scripting	?StackPopInteger@CVirtualMachine@@QAEHPAH@Z	member	__thiscall	220	?StackPopInteger@CVirtualMachine@@QAEHPAI@Z ?StackPopInteger@CVirtualMachine@@QAEHPAX@Z ?StackPopInteger@CVirtualMachine@@QAEHPAJ@Z
 0x00A2F410	CVirtualMachine::StackPopFloat	Scripting	?StackPopFloat@CVirtualMachine@@QAEHPAM@Z	member	__thiscall	57	
 0x00A2F5F0	CVirtualMachine::StackPopResource	Scripting	?StackPopResource@CVirtualMachine@@QAEHPAVwstring@std@@@Z	member	__thiscall	7	
-0x00A2F6D0	CVirtualMachine::StackPopObject	Scripting	?StackPopObject@CVirtualMachine@@QAEHPAH@Z	member	__thiscall	145	?StackPopObject@CVirtualMachine@@QAEHPAPAX@Z ?StackPopObject@CVirtualMachine@@QAEHPAI@Z ?StackPopObject@CVirtualMachine@@QAEHPAX@Z
+0x00A2F6D0	CVirtualMachine::StackPopObject	Scripting	?StackPopObject@CVirtualMachine@@QAEHPAH@Z	member	__thiscall	146	?StackPopObject@CVirtualMachine@@QAEHPAPAX@Z ?StackPopObject@CVirtualMachine@@QAEHPAI@Z ?StackPopObject@CVirtualMachine@@QAEHPAX@Z
 0x00A2F720	CVirtualMachine::StackPopValue	Scripting	?StackPopValue@CVirtualMachine@@QAEHPAVScriptStackValue@@@Z	member	__thiscall	2	
 0x00A2F780	CVirtualMachine::StackPopCells	Scripting	?StackPopCells@CVirtualMachine@@QAEHH@Z	member	__thiscall	2	
 0x00A2F7E0	CVirtualMachineStack::Clear	Scripting	?Clear@CVirtualMachineStack@@QAEXXZ	member	__thiscall	4	
@@ -4152,7 +4181,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00A36240	CResGFF::GetListIndicesPtr	Resources	?GetListIndicesPtr@CResGFF@@QAEPAXPAXPAH@Z	member	__thiscall	1	
 0x00A368A0	CResGFF::AllocListIndices	Resources	?AllocListIndices@CResGFF@@QAEPAXHIH@Z	member	__thiscall	1	
 0x00A369A0	CResGFF::GetStructField	Resources	?GetStructField@CResGFF@@QAEPAXPAXI@Z	member	__thiscall	1	
-0x00A36A10	CResGFF::GetStructField	Resources	?GetStructField@CResGFF@@QAEPAXPAXI@Z	member	__thiscall	8	?GetStructField@CResGFF@@QAEPAXPAII@Z
+0x00A36A10	CResGFF::GetStructField	Resources	?GetStructField@CResGFF@@QAEPAXPAXI@Z	member	__thiscall	9	?GetStructField@CResGFF@@QAEPAXPAII@Z
 0x00A36B90	CResGFF::AddField	Resources	?AddField@CResGFF@@QAEPAXPAXPADI@Z	member	__thiscall	4	?AddField@CResGFF@@QAEPAXPAIPADI@Z ?AddField@CResGFF@@QAEPAXPAXPBDI@Z
 0x00A36D70	CResGFF::GetListCount	Resources	?GetListCount@CResGFF@@QAEIPAX@Z	member	__thiscall	3	
 0x00A36DC0	CResGFF::GetListElement	Resources	?GetListElement@CResGFF@@QAEHPAIPAXI@Z	member	__thiscall	3	
@@ -4275,8 +4304,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00A5D5D0	AnimBase::LodLevelFromBand	Animation	?LodLevelFromBand@AnimBase@@QAEDHH@Z	member	__thiscall	1	
 0x00A5D890	std::_Tree_const_iterator<?>::_Dec	ThirdParty:STL	?_Dec@?$_Tree_const_iterator@H@std@@QAEXXZ	member	__thiscall	1	
 0x00A5D920	AnimBase::HasAnimationById	Animation	?HasAnimationById@AnimBase@@QAE_NIPAX@Z	member	__thiscall	1	?HasAnimationById@AnimBase@@QAE_NHPAUwstring@std@@@Z
-0x00A5D9B0	AnimBase::GetPosition	Animation	?GetPosition@AnimBase@@QAEPAXPAX@Z	member	__thiscall	4	
-0x00A5DA60	AnimBase::PlayVoice	Animation	?PlayVoice@AnimBase@@QAE_NPAX00_N10@Z	member	__thiscall	1	
+0x00A5D9B0	AnimBase::GetPosition	Animation	?GetPosition@AnimBase@@QAEPAXPAX@Z	member	__thiscall	4	?GetPosition@AnimBase@@QAEPAUV4@@PAX@Z
 0x00A5DEC0	AnimBase::ApplyMaterialOverrides	Animation	?ApplyMaterialOverrides@AnimBase@@UAE_NPAX@Z	virtual	__thiscall	5	
 0x00A5E390	AnimBase::GetNodeById	Animation	?GetNodeById@AnimBase@@QAEPAXH@Z	member	__thiscall	2	?GetNodeById@AnimBase@@QAEPAXI@Z ?GetNodeById@AnimBase@@QAEPAVAnimClip@@H@Z
 0x00A5E730	AnimBase::FindTreeNameForClip	Animation	?FindTreeNameForClip@AnimBase@@QAEPAXPAX@Z	member	__thiscall	14	
@@ -4366,6 +4394,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00A6DEC0	LeanController::`scalar deleting destructor'	Animation	??_GLeanController@@UAEPAXI@Z	virtual	__thiscall	1	
 0x00AD51C0	`dynamic atexit destructor for 'Input::DeviceStates::Get::s_instance''	Input	??__Fs_instance@?1??Get@DeviceStates@Input@@SAPAXXZ@YAXXZ	static	__cdecl	1	
 0x00AD5270		Compiler:AtexitDtors	??__Fs_name@?1??GetName@CommitOptionsMessage@@UAEPAXXZ@YAXXZ	virtual	__thiscall	1	
+0x00AD53C0	Stub::NoOp	Rendering	?NoOp@Stub@@YAXXZ	free	__cdecl	1	
 0x00AD53F0		Compiler:AtexitDtors	??__Fs_vector@?1??GetOrigin@Vector4f@Math@@SAPAXXZ@YAXXZ	static	__cdecl	1	
 0x00AD54C0	`dynamic atexit destructor for 'Renderer::SetDepthPassColorWrite::s_stateNames''	Rendering	??__Fs_stateNames@?4??SetDepthPassColorWrite@Renderer@@SAXE@Z@YAXXZ	static	__cdecl	1	
 0x00AD5520		Compiler:AtexitDtors	??__Fs_name@?1??GetName@ReConnectMessage@@UAEPAXXZ@YAXXZ	virtual	__thiscall	1	
@@ -4750,7 +4779,7 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00AD8C00	`dynamic atexit destructor for 'D3DDriver::D3DGraphicsDriverManager::Get::s_instance''	Rendering	??__Fs_instance@?1??Get@D3DGraphicsDriverManager@D3DDriver@@SAPAV12@XZ@YAXXZ	static	__cdecl	1	
 0x00AD8C10	`dynamic atexit destructor for 'CD3DEnumeration::Get::s_instance''	Rendering	??__Fs_instance@?1??Get@CD3DEnumeration@@SAPAV1@XZ@YAXXZ	static	__cdecl	1	
 0x00AD8E80	`dynamic atexit destructor for 'InputNames::Get::s_instance''	Input	??__Fs_instance@?1??Get@InputNames@@SAPAV1@XZ@YAXXZ	static	__cdecl	1	
-0x00AD8F10	`dynamic atexit destructor for 'Eclipse::GroupedInputMappings::GetKeyText::s_noKeyMappedText''	Input	??__Fs_noKeyMappedText@?7??GetKeyText@GroupedInputMappings@Eclipse@@QAEPAXABUwstring@std@@@Z@YAXXZ	member	__thiscall	1	
+0x00AD8F10	`dynamic atexit destructor for 'Eclipse::GroupedInputMappings::GetKeyText::s_noKeyMappedText''	Input	??__Fs_noKeyMappedText@?7??GetKeyText@GroupedInputMappings@Eclipse@@QAEPAXABVwstring@std@@@Z@YAXXZ	member	__thiscall	1	
 0x00AD9380	`dynamic atexit destructor for 'CNetLayerInternal::GetEndpointAddressString::s_text''	Network	??__Fs_text@?4??GetEndpointAddressString@CNetLayerInternal@@QAEPAXI@Z@YAXXZ	member	__thiscall	1	
 0x00AD9390	`dynamic atexit destructor for 'CNetLayerInternal::GetLocalHostAddressString::s_text''	Network	??__Fs_text@?1??GetLocalHostAddressString@CNetLayerInternal@@QAEPAXXZ@YAXXZ	member	__thiscall	1	
 0x00AD93A0	`dynamic atexit destructor for 'CNetLayerInternal::GetLocalAddressString::s_text''	Network	??__Fs_text@?4??GetLocalAddressString@CNetLayerInternal@@QAEPAXHI@Z@YAXXZ	member	__thiscall	1	
