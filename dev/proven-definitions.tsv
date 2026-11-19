@@ -32,6 +32,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x004027F0	ScriptDebugger::LaunchDebugServer	static	__cdecl	?LaunchDebugServer@ScriptDebugger@@SA_NXZ	bool ScriptDebugger::LaunchDebugServer()	src/Scripting/0x004027F0_ScriptDebugger_LaunchDebugServer.cpp
 0x004028A0	EclipseGame::IsInputSuspended	member	__thiscall	?IsInputSuspended@EclipseGame@@QAE_NXZ	bool EclipseGame::IsInputSuspended()	src/App/0x004028A0_EclipseGame_IsInputSuspended.cpp
 0x004028C0	EclipseGame::SetCurrentScene	member	__thiscall	?SetCurrentScene@EclipseGame@@QAEXPAX@Z	void EclipseGame::SetCurrentScene(void* scene)	src/App/0x004028C0_EclipseGame_SetCurrentScene.cpp
+0x00402A10	std::wstring::~wstring	member	__thiscall	??1Holder@@QAE@XZ	Holder::~Holder()	src/ThirdParty_STL/0x00402A10_std_wstring_wstring.cpp
 0x00402A90	Messages::MessageObserver::RegisterClass	member	__thiscall	?RegisterClass@MessageObserver@Messages@@QAEPAXXZ	void* Messages::MessageObserver::RegisterClass()	src/Messaging/0x00402A90_Messages_MessageObserver_RegisterClass.cpp
 0x00402B30	SmartData::SmartObject::RegisterClass	member	__thiscall	?RegisterClass@SmartObject@SmartData@@QAEPAXXZ	void* SmartData::SmartObject::RegisterClass()	src/Data/0x00402B30_SmartData_SmartObject_RegisterClass.cpp
 0x00402B90	IGUISystem::Clone	virtual	__thiscall	?Clone@IGUISystem@@UAEPAXXZ	void* IGUISystem::Clone()	src/GUI/0x00402B90_IGUISystem_Clone.cpp
@@ -5716,6 +5717,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0069EAA0	CCCreature::SetLookAtTarget	member	__thiscall	?SetLookAtTarget@CCCreature@@QAEXHH@Z	void CCCreature::SetLookAtTarget(int id, int slot)	src/Game/0x0069EAA0_CCCreature_SetLookAtTarget.cpp
 0x0069EAC0	CCCreature::SetLookAtOffset	member	__thiscall	?SetLookAtOffset@CCCreature@@QAEXMM@Z	void CCCreature::SetLookAtOffset(float yaw, float pitch)	src/Game/0x0069EAC0_CCCreature_SetLookAtOffset.cpp
 0x0069EAF0	CCCreature::UpdateLookAt	member	__thiscall	?UpdateLookAt@CCCreature@@QAEXM@Z	void CCCreature::UpdateLookAt(float dt)	src/Game/0x0069EAF0_CCCreature_UpdateLookAt.cpp
+0x0069EB20	std::wstring::~wstring	member	__thiscall	??1Holder@@QAE@XZ	Holder::~Holder()	src/ThirdParty_STL/0x0069EB20_std_wstring_wstring.cpp
 0x0069EB30	CCCreature::MarkEffectsDirty	member	__thiscall	?MarkEffectsDirty@CCCreature@@QAEXXZ	void CCCreature::MarkEffectsDirty()	src/Game/0x0069EB30_CCCreature_MarkEffectsDirty.cpp
 0x0069EB40	CCCreature::SEffectsHolder_SetAbilityUpkeepCost	member	__thiscall	?SEffectsHolder_SetAbilityUpkeepCost@CCCreature@@QAEXM@Z	void CCCreature::SEffectsHolder_SetAbilityUpkeepCost(float value)	src/Game/0x0069EB40_CCCreature_SEffectsHolder_SetAbilityUpkeepCost.cpp
 0x0069EB60	CCCreature::ApplyControllerInteraction	member	__thiscall	?ApplyControllerInteraction@CCCreature@@QAEX_N@Z	void CCCreature::ApplyControllerInteraction(bool flag)	src/Game/0x0069EB60_CCCreature_ApplyControllerInteraction.cpp
@@ -10845,6 +10847,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x008DE030	NXU::TiXmlString::append	member	__thiscall	?append@TiXmlString@NXU@@QAEAAV12@PBDI@Z	NXU::TiXmlString& NXU::TiXmlString::append(const char* str, unsigned len)	src/ThirdParty_PhysX/0x008DE030_NXU_TiXmlString_append.cpp
 0x008DE5A0	NXU::TiXmlBase::ReadName	static	__cdecl	?ReadName@TiXmlBase@NXU@@SAPBDPBDPAVTiXmlString@2@H@Z	const char* NXU::TiXmlBase::ReadName(const char* p, NXU::TiXmlString* name, int encoding)	src/ThirdParty_PhysX/0x008DE5A0_NXU_TiXmlBase_ReadName.cpp
 0x008DF800	NXU::TiXmlText::Parse	member	__thiscall	?Parse@TiXmlText@NXU@@QAEPBDPBDPAVTiXmlParsingData@2@H@Z	const char* NXU::TiXmlText::Parse(const char* p, TiXmlParsingData* data, TiXmlEncoding encoding)	src/ThirdParty_PhysX/0x008DF800_NXU_TiXmlText_Parse.cpp
+0x008E03F2	std::_Mutex::_Lock	member	__thiscall	?_Lock@_Mutex@std@@QAEXXZ	void std::_Mutex::_Lock()	src/ThirdParty_STL/0x008E03F2_std__Mutex__Lock.cpp
 0x00933D70	Math::VectorUA4f::VectorUA4f	member	__thiscall	??0VectorUA4f@Math@@QAE@PBX@Z	Math::VectorUA4f::VectorUA4f(const void* src)	src/Core/0x00933D70_Math_VectorUA4f_VectorUA4f.cpp
 0x0095BA40	Math::VectorUA4f::VectorUA4f	member	__thiscall	??0VectorUA4f@Math@@QAE@XZ	Math::VectorUA4f::VectorUA4f()	src/Core/0x0095BA40_Math_VectorUA4f_VectorUA4f.cpp
 0x0097B350	CInstancePhysicsNode::ClearPhysicsActor	virtual	__thiscall	?ClearPhysicsActor@CInstancePhysicsNode@@UAEXXZ	void CInstancePhysicsNode::ClearPhysicsActor()	src/Physics/0x0097B350_CInstancePhysicsNode_ClearPhysicsActor.cpp
@@ -11659,6 +11662,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00A60B30	AnimBase::AddLodModelName	member	__thiscall	?AddLodModelName@AnimBase@@QAEXPAXI@Z	void AnimBase::AddLodModelName(void* name, unsigned int level)	src/Animation/0x00A60B30_AnimBase_AddLodModelName.cpp
 0x00A60D50	AnimBase::SetHeraldryMap	member	__thiscall	?SetHeraldryMap@AnimBase@@QAE_NEPAX@Z	bool AnimBase::SetHeraldryMap(unsigned char index, void* texture)	src/Animation/0x00A60D50_AnimBase_SetHeraldryMap.cpp
 0x00A60E50	AnimBase::ResetGore	member	__thiscall	?ResetGore@AnimBase@@QAE_NXZ	bool AnimBase::ResetGore()	src/Animation/0x00A60E50_AnimBase_ResetGore.cpp
+0x00A61280	AnimBase::ApplyModelOpacity	member	__thiscall	?ApplyModelOpacity@AnimBase@@QAE_NPAVAnimModelInstance@@M_N@Z	bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool flag)	src/Animation/0x00A61280_AnimBase_ApplyModelOpacity.cpp
 0x00A61610	AnimBase::TreeClipCache::TreeClipCache	member	__thiscall	??0TreeClipCache@AnimBase@@QAE@XZ	AnimBase::TreeClipCache::TreeClipCache()	src/Animation/0x00A61610_AnimBase_TreeClipCache_TreeClipCache.cpp
 0x00A61770	AnimBase::Create	static	__cdecl	?Create@AnimBase@@SAPAV1@H@Z	AnimBase* AnimBase::Create(int type)	src/Animation/0x00A61770_AnimBase_Create.cpp
 0x00A61FC0	AnimBase::EraseSharedTreeClipCache	member	__thiscall	?EraseSharedTreeClipCache@AnimBase@@QAEXPAUFindResult@@@Z	void AnimBase::EraseSharedTreeClipCache(FindResult* r)	src/Animation/0x00A61FC0_AnimBase_EraseSharedTreeClipCache.cpp

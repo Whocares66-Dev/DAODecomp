@@ -1,0 +1,108 @@
+address	template	element	size	kind
+0x0060CAF0	std::list<GUI::SharedMapEntry>::_Buynode	GUI::SharedMapEntry	36	struct std::vector<int> member
+0x007B5010	std::_Destroy_range<GUI::HeadPreset::Texture>	GUI::HeadPreset::Texture	16	struct std::vector<int> member+~dtor
+0x00406E00	std::list<?>::~list	?	4	scalar int
+0x005744E0	std::list<?>::~list	?	4	scalar int
+0x005AE960	std::vector<?>::resize	?	4	scalar int
+0x0053FD40	std::vector<?>::size	?	32	struct trivial
+0x005CFCF0	std::vector<Math::CollisionOutputParameter>::size	Math::CollisionOutputParameter	64	struct trivial
+0x005DE880	std::vector<?>::size	?	16	struct trivial
+0x00479790	std::deque<?>::pop_back	?	4	scalar int
+0x00822A40	std::list<?>::_Buynode	?	8	scalar __int64
+0x007CFEB0	std::list<Elem36>::_Buynode	Elem36	36	struct trivial
+0x004FE950	std::_Tree<std::_Tmap_traits<unsigned int,Math::VectorUA4f>>::_Min	Math::VectorUA4f	16	struct trivial
+0x007CD560	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>>::_Min	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct trivial
+0x00A48850	std::vector<std::vector<?>>::_Destroy	?	4	scalar int
+0x00489F60	std::list<std::pair<std::wstring,?>>::~list	?	4	scalar int
+0x007CD540	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>>::_Max	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct trivial
+0x0056B0F0	std::list<std::pair<std::wstring,std::vector<Math::Vector4f>>>::~list	Math::Vector4f	16	struct trivial
+0x0056FA00	std::list<std::pair<std::wstring,StringMap<std::vector<Math::Vector4f>>>>::~list	StringMap<std::vector<Math::Vector4f>>	72	struct trivial
+0x00491A90	std::vector<LockerUploadRequest>::size	LockerUploadRequest	104	struct trivial
+0x00497B70	std::vector<Offer>::size	Offer	372	struct trivial
+0x004D7340	std::vector<D3DDriver::D3DStateChange>::resize	D3DDriver::D3DStateChange	16	struct trivial
+0x0088E6C0	std::map<std::wstring,InputModeGroup>::_Min	InputModeGroup	136	struct trivial
+0x007CD730	std::vector<Elem76>::size	Elem76	76	struct trivial
+0x007F8370	std::vector<FilteredGroupedItemView::Entry>::size	FilteredGroupedItemView::Entry	136	struct trivial
+0x0084E810	std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size	FacialAnimation::FacialAnimationPlayer::PoseEntry	88	struct trivial
+0x00847900	std::vector<Elem24>::size	Elem24	24	struct trivial
+0x0087B6B0	std::vector<InputMapper::Entry>::size	InputMapper::Entry	40	struct trivial
+0x005C5FA0	std::vector<SmartData::TokenPath>::size	SmartData::TokenPath	140	struct trivial
+0x0069FB10	std::vector<TintBlock>::size	TintBlock	188	struct trivial
+0x0088E6A0	std::map<std::wstring,InputModeGroup>::_Max	InputModeGroup	136	struct trivial
+0x008714C0	std::vector<?>::size	?	28	struct trivial
+0x0054CB20	std::vector<?>::resize	?	20	struct trivial
+0x00648C30	std::vector<Math::CollisionOutputParameter>::empty	Math::CollisionOutputParameter	64	struct trivial
+0x00865EB0	std::_Uninit_copy<?*,?*,std::allocator<?>>	?	4	scalar int
+0x00A49E00	std::_Uninit_fill_n<?*,unsigned int,?,std::allocator<?>>	?	4	scalar int
+0x005E3910	std::fill<ECBase::ECDynArray<ECBase::ECString>*,ECBase::ECDynArray<ECBase::ECString>>	ECBase::ECDynArray<ECBase::ECString>	16	struct operator= out of line
+0x007DA020	std::_Fill<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord>	CutscenePlayer::BindRecord	76	struct operator=
+0x006AF2A0	std::_Destroy_range<TintBlock>	TintBlock	188	struct std::wstring member+~dtor out of line
+0x00812110	std::_Fill<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry>	Animation::ModelAnimationTree::Entry	52	struct operator= out of line
+0x0084EE80	std::_Fill<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry>	FacialAnimation::FacialAnimationPlayer::PoseEntry	88	struct operator=
+0x00A4F650	std::fill<std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>*,std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>>	Pathfinding::MapAbstractionBuilder::EdgeRecord	4	scalar int
+0x0046D580	std::vector<Physics::Contact>::_Ucopy	Physics::Contact	32	struct trivial
+0x00480F10	std::vector<OnlineRec40A>::_Ucopy	OnlineRec40A	16	struct trivial
+0x00480F40	std::vector<OnlineRec24>::_Ucopy	OnlineRec24	8	struct trivial
+0x00498AA0	std::fill<Offer*,Offer>	Offer	372	struct operator=
+0x004E8A10	std::vector<Elem14>::_Ucopy	Elem14	14	struct trivial
+0x00546890	std::_Fill<GraphicsStructures::ExportValue *,GraphicsStructures::ExportValue>	GraphicsStructures::ExportValue	48	struct trivial
+0x0052B460	std::vector<?>::_Ucopy	?	16	struct trivial
+0x005DF9E0	std::vector<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Ucopy	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x005DFA90	std::vector<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Ucopy	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x005F4140	std::fill<AddInRecord*>	AddInRecord	676	struct operator=
+0x0062B600	std::vector<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Ucopy	SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x006AA330	std::_Fill<TintBlock*,TintBlock>	TintBlock	188	struct operator=
+0x00766730	std::fill<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry>	GameModePartyPicker::StageEntry	52	struct trivial
+0x006FAE80	std::vector<CSAreaList::Entry>::_Ucopy	CSAreaList::Entry	72	struct trivial
+0x00769000	std::vector<GameModePartyPicker::StageEntry>::_Ucopy	GameModePartyPicker::StageEntry	52	struct trivial
+0x00769030	std::vector<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Ucopy	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x00798800	std::vector<EquipmentSet>::_Ucopy	EquipmentSet	32	struct trivial
+0x007D3640	std::vector<?>::begin	?	4	scalar int
+0x007D41C0	std::vector<EC.Cutscene.Actor.ClipRecord>::_Ucopy	EC::Cutscene::Actor::ClipRecord	68	struct trivial
+0x007F9470	std::fill<FilteredGroupedItemView::Entry*,FilteredGroupedItemView::Entry>	FilteredGroupedItemView::Entry	136	struct operator=
+0x007D4190	std::vector<Elem24>::_Ucopy	Elem24	24	struct trivial
+0x007FFA00	std::vector<GUI::HeadPreset::MaterialVector>::_Ucopy	GUI::HeadPreset::MaterialVector	16	struct trivial
+0x007FFA30	std::vector<GUI::HeadPreset::Texture>::_Ucopy	GUI::HeadPreset::Texture	16	struct trivial
+0x00823270	std::vector<NxSweepQueryHit>::_Ucopy	NxSweepQueryHit	16	struct trivial
+0x00871B40	std::vector<D3DDriver::ShaderMember>::_Ucopy	D3DDriver::ShaderMember	16	struct trivial
+0x008727F0	std::vector<D3DDriver::ShaderConstant>::_Ucopy	D3DDriver::ShaderConstant	16	struct trivial
+0x00A50DF0	std::vector<std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>>::_Umove	Pathfinding::MapAbstractionBuilder::EdgeRecord	4	scalar int
+0x00A6C310	std::vector<?>::_Ucopy	?	16	struct trivial
+0x0066CA50	std::_Fill<?*,?>	?	12	struct trivial
+0x00401150	std::copy<Elem12*,Elem12*>	Elem12	12	struct trivial
+0x00479BC0	std::copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>	OnlineFeatures::Achievement	292	struct trivial
+0x00479B90	std::copy<OnlineRec84*,OnlineRec84*>	OnlineRec84	84	struct trivial
+0x004895E0	std::copy<Online::DatedRecord*,Online::DatedRecord*>	Online::DatedRecord	108	struct trivial
+0x004FA9A0	std::copy<Graphics::MaterialStateEntry*,Graphics::MaterialStateEntry*>	Graphics::MaterialStateEntry	12	struct trivial
+0x005DB600	std::copy<AddInRecord*,AddInRecord*>	AddInRecord	676	struct trivial
+0x0067E4D0	std::copy<CCArea::StageEntry*,CCArea::StageEntry*>	CCArea::StageEntry	12	struct trivial
+0x00766700	std::copy<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry *>	GameModePartyPicker::StageEntry	52	struct trivial
+0x007C6670	std::copy<MapTrailPoint*,MapTrailPoint*>	MapTrailPoint	12	struct trivial
+0x007F9440	std::copy<FilteredGroupedItemView::Entry*,FilteredGroupedItemView::Entry*>	FilteredGroupedItemView::Entry	136	struct trivial
+0x00871600	std::copy<D3DDriver::ShaderMember*,D3DDriver::ShaderMember*>	D3DDriver::ShaderMember	28	struct trivial
+0x00A523C0	std::_Uninit_copy<?*,?*,std::allocator<?>>	?	8	scalar __int64
+0x00A4E5F0	std::vector<std::vector<?>>::operator[]	?	4	scalar int
+0x00548D20	std::_Uninit_fill_n<GraphicsStructures::ExportValue*,unsigned int,GraphicsStructures::ExportValue>	GraphicsStructures::ExportValue	48	struct trivial
+0x00544DF0	std::_Uninit_copy<?*,?*,std::allocator<?>>	?	48	struct trivial
+0x006FA450	std::_Uninit_copy<CSAreaList::Entry*,CSAreaList::Entry*>	CSAreaList::Entry	72	struct trivial
+0x006FA590	std::_Uninit_fill_n<CSAreaList::Entry*,unsigned int,CSAreaList::Entry,std::allocator<CSAreaList::Entry>>	CSAreaList::Entry	72	struct trivial
+0x00766760	std::_Uninit_copy<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry *,std::allocator<GameModePartyPicker::StageEntry> >	GameModePartyPicker::StageEntry	52	struct trivial
+0x00767CB0	std::_Uninit_fill_n<GameModePartyPicker::StageEntry *,unsigned int,GameModePartyPicker::StageEntry,std::allocator<GameModePartyPicker::StageEntry>>	GameModePartyPicker::StageEntry	52	struct trivial
+0x00401180	std::_Uninit_fill_n<Elem12*,unsigned int,Elem12>	Elem12	12	struct trivial
+0x00871570	std::_Uninit_copy<D3DDriver::ShaderMember*,D3DDriver::ShaderMember*,std::allocator<D3DDriver::ShaderMember>>	D3DDriver::ShaderMember	28	struct trivial
+0x00865EE0	std::_Uninit_copy<?*,?*,std::allocator<?>>	?	12	struct trivial
+0x004BBED0	std::deque<?>::pop_front	?	4	scalar int
+0x0054B3E0	std::list<?>::push_back	?	4	scalar int
+0x0066CA80	std::_Copy_opt<?*,?*>	?	4	scalar int
+0x00698C30	std::list<?>::push_back	?	4	scalar int
+0x00538A00	std::list<?>::_Buynode	?	4	scalar int
+0x005C9230	std::vector<?>::_Ufill	?	8	struct trivial
+0x0086E8E0	std::vector<D3DDriver::D3DStateChange>::resize	D3DDriver::D3DStateChange	16	struct ~dtor
+0x0073CCD0	std::list<?>::push_front	?	4	scalar int
+0x007D7240	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>>::~_Tree	EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue	4	scalar int
+0x007E0850	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>>::_Tidy	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct trivial
+0x004787D0	std::_Uninit_copy<OnlineRec84*,OnlineRec84*>	OnlineRec84	132	struct trivial
+0x00890E10	std::map<std::wstring,InputModeGroup>::_Tidy	InputModeGroup	136	struct trivial
+0x005484B0	std::list<?>::clear	?	4	scalar int
+0x005FE7C0	std::_Uninit_copy<CCModule::TagIndexEntry*,CCModule::TagIndexEntry*>	CCModule::TagIndexEntry	136	struct trivial
+0x00A48760	std::_Destroy_range<std::vector<?>*>	?	4	scalar int
