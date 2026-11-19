@@ -12,3 +12,14 @@ these are about the source telling the truth.
 - `std::wstring`: 40 different stand-ins before the LocString prototype (include/StdWString.h); files using the
   real `<string>` vs a stand-in need one choice (see the LocString prototype report in git history, 2026-11-19).
 - `ScriptBackend` does not exist (addr-lib issue #16, 2026-11-19): its 104 functions belong to ScriptVariableTable, CCParty, CCCreatureStats and others, by what their callers put in ecx. 270 matched files mention it; the upstream sync sends back those whose names went stale, and the rest (a `ScriptBackend` stand-in struct used to make offsets line up) need the real classes when consolidated.
+
+## Plan when consolidation resumes (user, 2026-11-19: decompile first, consolidate later unless needed)
+
+Pilot (4 classes, 418 files, commit a4c15d74): tools/classhdr.py + tools/consolidate.py moved 265 files (63%) to shared
+headers, all still matching. Its headers are flat (bases folded in) with 214 per-file DAOH_* switches: not the form to
+scale. Do it in dependency order instead:
+1. Leaf types first: SmartData::Attribute (987 files, 409 shapes), ECString, std::wstring, ClassInfo.
+2. Base classes with real inheritance: CCObject.h, then CCPlaceable : CCObject.
+3. Then leaf classes, mostly as plain headers.
+Pause the pipeline while converting (its auto-commit sweeps half-converted files), and once a class has a header, tell
+agents to #include it.
