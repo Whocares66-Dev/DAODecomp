@@ -106,3 +106,70 @@ address	template	element	size	kind
 0x005484B0	std::list<?>::clear	?	4	scalar int
 0x005FE7C0	std::_Uninit_copy<CCModule::TagIndexEntry*,CCModule::TagIndexEntry*>	CCModule::TagIndexEntry	136	struct trivial
 0x00A48760	std::_Destroy_range<std::vector<?>*>	?	4	scalar int
+0x0088E9F0	std::map<std::wstring,InputModeGroup>::_Lbound	InputModeGroup	136	struct trivial
+0x0052B400	std::vector<?>::_Ufill	?	20	struct trivial
+0x007D40C0	std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Ufill	EC::Cutscene::Actor::BlendGadRecord	36	struct trivial
+0x008231F0	std::vector<?>::_Ufill	?	12	struct trivial
+0x004563C0	std::_Uninit_fill_n<Math::Vector4f *,unsigned int,Math::Vector4f>	Math::Vector4f	16	struct trivial
+0x004630A0	std::_Copy_opt<General::SafePointer<Renderer::ObjectNodeLightReference> *,General::SafePointer<Renderer::ObjectNodeLightReference> *>	General::SafePointer<Renderer::ObjectNodeLightReference>	8	struct operator= out of line
+0x0046D600	std::vector<Physics::Contact>::_Ufill	Physics::Contact	32	struct trivial
+0x00480E50	std::vector<PrereqItem>::_Ufill	PrereqItem	64	struct trivial
+0x00480E90	std::vector<PRCItem>::_Ufill	PRCItem	32	struct trivial
+0x00538F60	std::vector<Math::CollisionOutputParameter>::_Ufill	Math::CollisionOutputParameter	64	struct trivial
+0x004FEB60	std::_Tree<std::_Tmap_traits<unsigned int,Math::VectorUA4f>>::_Buynode	Math::VectorUA4f	16	struct trivial
+0x005DFA10	std::vector<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Ufill	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x0062B5C0	std::vector<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Ufill	SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x00632250	std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Ufill	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x00640B10	std::vector<T16>::_Ufill	T16	16	struct trivial
+0x00768EE0	std::vector<GameModePartyPicker::StageEntry>::_Ufill	GameModePartyPicker::StageEntry	52	struct trivial
+0x007987C0	std::vector<EquipmentSet>::_Ufill	EquipmentSet	32	struct trivial
+0x00768F70	std::vector<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Ufill	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x007CFED0	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>>::_Buynode	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct trivial
+0x008726A0	std::vector<D3DDriver::ShaderConstant>::_Ufill	D3DDriver::ShaderConstant	44	struct trivial
+0x00A50D40	std::vector<std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>>::_Ufill	Pathfinding::MapAbstractionBuilder::EdgeRecord	4	scalar int
+0x0046D640	std::vector<Physics::Contact>::clear	Physics::Contact	32	struct trivial
+0x00485E70	std::_Copy_opt<Online::DatedRecord*,Online::DatedRecord*>	Online::DatedRecord	148	struct operator=
+0x00497EE0	std::_Copy_opt<Offer*,Offer*>	Offer	372	struct operator=
+0x00498000	std::_Copy_backward_opt<Offer*,Offer*>	Offer	372	struct operator=
+0x005C6190	std::_Copy_backward_opt<SmartData::TokenPath*,SmartData::TokenPath*>	SmartData::TokenPath	140	struct operator=
+0x005C75C0	std::_Copy_opt<SmartData::TokenPath*,SmartData::TokenPath*>	SmartData::TokenPath	140	struct operator=
+0x005D8E10	std::_Copy_opt<AddInRecord*,AddInRecord*>	AddInRecord	676	struct operator=
+0x005F2970	std::_Copy_backward_opt<AddInRecord*>	AddInRecord	676	struct operator=
+0x0069FBE0	std::_Copy_opt<TintBlock*,TintBlock*>	TintBlock	188	struct operator=
+0x00689C90	std::vector<unk_20byte>::clear	unk_20byte	20	struct trivial
+0x0069FC50	std::_Copy_backward_opt<TintBlock*,TintBlock*>	TintBlock	188	struct operator=
+0x007F8A80	std::_Copy_opt<FilteredGroupedItemView::Entry*,FilteredGroupedItemView::Entry*>	FilteredGroupedItemView::Entry	136	struct operator=
+0x007F8AC0	std::_Copy_backward_opt<FilteredGroupedItemView::Entry*,FilteredGroupedItemView::Entry*>	FilteredGroupedItemView::Entry	136	struct operator=
+0x0048D590	std::vector<OnlineRec84>::clear	OnlineRec84	4	scalar int
+0x0048EA50	std::vector<Online::DatedRecord>::clear	Online::DatedRecord	108	struct trivial
+0x0048D650	std::vector<OnlineFeatures::Achievement>::clear	OnlineFeatures::Achievement	292	struct trivial
+0x0049BBD0	std::vector<PrereqItem>::clear	PrereqItem	28	struct trivial
+0x0049BC10	std::vector<PRCItem>::clear	PRCItem	16	struct trivial
+0x004DDC30	std::vector<Gff4::Template>::clear	Gff4::Template	4	scalar int
+0x004E4E10	std::vector<CTlkTable::TlkEntry>::clear	CTlkTable::TlkEntry	4	scalar int
+0x004E8990	std::vector<Elem14>::clear	Elem14	4	scalar int
+0x005E01F0	std::vector<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::clear	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	4	scalar int
+0x005DC4D0	std::vector<AddInRecord>::clear	AddInRecord	676	struct trivial
+0x005E0250	std::vector<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::clear	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	4	scalar int
+0x005E4B90	std::_Copy_opt<ECBase::ECDynArray<ECBase::ECString>*,ECBase::ECDynArray<ECBase::ECString>*>	ECBase::ECDynArray<ECBase::ECString>	16	struct operator= out of line
+0x0067FD00	std::vector<unk_12byte>::clear	unk_12byte	4	scalar int
+0x00689CD0	std::vector<CCArea::StageEntry>::clear	CCArea::StageEntry	4	scalar int
+0x006AF8B0	std::vector<AbilityHeader>::clear	AbilityHeader	4	scalar int
+0x006F0030	std::vector<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::clear	SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	4	scalar int
+0x007B0C80	std::vector<std::vector<?>>::clear	?	4	scalar int
+0x007BD8B0	std::vector<GUI::HeadPreset::ModelWeight>::clear	GUI::HeadPreset::ModelWeight	12	struct trivial
+0x007C6AF0	std::vector<MapTrailPoint>::clear	MapTrailPoint	12	struct trivial
+0x007FFAB0	std::vector<GUI::HeadPreset::MaterialValue>::clear	GUI::HeadPreset::MaterialValue	4	scalar int
+0x007FFAF0	std::vector<GUI::HeadPreset::MaterialVector>::clear	GUI::HeadPreset::MaterialVector	4	scalar int
+0x007F9FD0	std::vector<FilteredGroupedItemView::Entry>::clear	FilteredGroupedItemView::Entry	136	struct trivial
+0x007FFB30	std::vector<GUI::HeadPreset::Texture>::clear	GUI::HeadPreset::Texture	4	scalar int
+0x00871BA0	std::vector<D3DDriver::ShaderMember>::clear	D3DDriver::ShaderMember	4	scalar int
+0x00A4A500	std::vector<?>::clear	?	4	scalar int
+0x00A4ECF0	std::vector<?>::clear	?	4	scalar int
+0x00A4F610	std::copy<std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>*,std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>*>	Pathfinding::MapAbstractionBuilder::EdgeRecord	4	scalar int
+0x0047FDE0	std::vector<OnlineRec84>::_Ufill	OnlineRec84	132	struct trivial
+0x005C65E0	std::vector<SmartData::TokenPath>::_Ufill	SmartData::TokenPath	140	struct trivial
+0x00702610	std::_Copy_backward_opt<ScriptVariable*>	ScriptVariable	20	struct trivial
+0x007D4150	std::vector<EC.Cutscene.Actor.ClipRecord>::_Ufill	EC::Cutscene::Actor::ClipRecord	68	struct trivial
+0x0054CA70	std::vector<?>::resize	?	48	struct trivial
+0x005E4BD0	std::_Copy_backward_opt<ECBase::ECDynArray<ECBase::ECString>*,ECBase::ECDynArray<ECBase::ECString>*>	ECBase::ECDynArray<ECBase::ECString>	16	struct operator= out of line
