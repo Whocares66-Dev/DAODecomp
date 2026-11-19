@@ -271,10 +271,16 @@ class Pipeline:
             if addr in triaged or addr in self.taken:
                 continue
             if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
-                want = forced[addr].get('tier')
-                t = self.models.index(want) if want in self.models else self.base_tier(addr, size)
-                first.append(('0x%08X' % addr, name, size, t))
+                want = (forced[addr].get('tier') or '').partition(':')[0]
+                if want in self.models:
+                    first.append(('0x%08X' % addr, name, size, self.models.index(want)))
+                elif want and (codex_model(want) or agy_model(want)):
+                    pass  # meant for a GPT or Gemini tier this pipeline does not run: another pipeline takes it
+                else:
+                    first.append(('0x%08X' % addr, name, size, self.base_tier(addr, size)))
                 continue
+            if self.a.requeued_only:
+                continue  # this pipeline works only on what the coordinator sends it
             t = max(self.base_tier(addr, size), failed.get(addr, -1) + 1)
             if t >= len(self.tiers):
                 self.to_triage('0x%08X' % addr, name, size, self.top_reason(len(self.tiers) - 1), '')
@@ -790,7 +796,8 @@ class Pipeline:
     # ---------- control ----------
     def read_control(self):
         try:
-            self.control = json.loads(CONTROL.read_text(encoding='utf-8')) if CONTROL.exists() else {}
+            control = Path(self.a.control) if self.a.control else CONTROL
+            self.control = json.loads(control.read_text(encoding='utf-8')) if control.exists() else {}
         except ValueError:
             pass
         if self.control.get('stop'):
@@ -917,6 +924,9 @@ def main():
     ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
     ap.add_argument('--subscription-fallback', action=argparse.BooleanOptionalAction, default=True,
                     help='once every API key is out of credit, go on with claude -p on the logged-in subscription')
+    ap.add_argument('--control', help='the control file to read (default build/control.json): one a pipeline when several run')
+    ap.add_argument('--requeued-only', action='store_true',
+                    help='work only on functions requeued for the tiers of this pipeline (a second pipeline for hard functions)')
     ap.add_argument('--ramp-start', type=int, default=16, help='agents at start (or the target, if lower); then ramp')
     ap.add_argument('--ramp-step', type=int, default=4, help='agents added or shed at a time on the way to a new count')
     ap.add_argument('--ramp-seconds', type=float, default=60, help='seconds between steps')
