@@ -64,7 +64,15 @@ def check(p, tries=3):
     return p, [dict(match=False, address='?', byte_diffs=None, errors=['check crashed: ' + out.strip()[-300:]])]
 
 
-def send_back(path, results):
+def longer_now(r):
+    """The only failure is that the original is now longer than the match (a Ghidra extent corrected upstream):
+    the matched part is right, the rest of the function is missing."""
+    errs = r.get('errors') or []
+    m = [re.match(r'size: yours is (\d+) bytes, the original (\d+)', e) for e in errs]
+    return bool(errs) and all(m) and all(int(x.group(2)) > int(x.group(1)) for x in m)
+
+
+def send_back(path, results, why='names'):
     """A matched file whose names went stale: back to the queue with its code and the names now wanted."""
     wanted = []
     for r in results:
@@ -81,6 +89,9 @@ def send_back(path, results):
     hint = ('This matched before the address library renamed things it uses: the bytes still match. Start from the '
             'closest earlier attempt and only rename declarations to what the checker asks for%s.'
             % (': ' + '; '.join(sorted(set(wanted))) if wanted else ''))
+    if why == 'extent':
+        hint = ('An earlier match covered only the start of this function: Ghidra had cut it short, and its extent is '
+                'now longer. Start from the closest attempt (right for its first part) and complete it to its real end.')
     jsonlog.append(REPO / 'build' / 'attempts.jsonl', json.dumps(dict(
         address=addr, name='', model='coordinator', checks=0, result='note', score=None, notes=hint, when=when)))
     jsonlog.append(REPO / 'build' / 'requeue.jsonl', json.dumps(dict(address=addr, tier='haiku', hint=hint, when=when)))
@@ -137,6 +148,8 @@ def run(force=False, jobs=8, log=print):
                 continue
             if all(r.get('byte_diffs') == 0 and not any(e.startswith('size:') for e in r.get('errors') or []) for r in res):
                 renamed.append(send_back(p, res))
+            elif all(longer_now(r) for r in res if not r.get('match')):
+                renamed.append(send_back(p, res, why='extent'))
             else:
                 broken.append((p.relative_to(REPO).as_posix(), (res[0].get('errors') or [''])[0][:200]))
     rc = subprocess.run([sys.executable, str(REPO / 'tools' / 'recheck.py'), '--max-score', '12'], cwd=REPO,
