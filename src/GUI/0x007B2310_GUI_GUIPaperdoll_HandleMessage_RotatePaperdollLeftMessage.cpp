@@ -1,0 +1,44 @@
+// Candidate for 0x007B2310 GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage.
+
+struct Quaternion {
+    float x, y, z, w;
+    static Quaternion* FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
+    static Quaternion* Multiply(Quaternion* out, Quaternion* a, Quaternion* b);
+};
+
+struct Graphics {
+    char pad0[0x48];
+    double field_0x48;
+};
+
+extern Graphics* g_graphics;
+extern const double DAT_00AE7118;
+
+namespace GUI {
+class GUIPaperdoll {
+public:
+    char pad0[0x11C];
+    float field_0x11C;
+    Quaternion field_0x120;
+    void SetOrientation(float* q);
+    bool HandleMessage_RotatePaperdollLeftMessage(void* msg);
+};
+}
+
+// FUNCTION: 0x007B2310
+bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void* msg)
+{
+    float scale = (float)g_graphics->field_0x48;
+    float angle = (float)(scale * field_0x11C * DAT_00AE7118);
+    Quaternion local20;
+    Quaternion local10;
+    Quaternion* quaternion = &field_0x120;
+    Quaternion* t = Quaternion::FromYawPitchRoll(&local20, angle, 0.0f, 0.0f);
+    Quaternion* r = Quaternion::Multiply(&local10, quaternion, t);
+    quaternion->x = r->x;
+    quaternion->y = r->y;
+    quaternion->z = r->z;
+    quaternion->w = r->w;
+    SetOrientation(&quaternion->x);
+    return true;
+}
