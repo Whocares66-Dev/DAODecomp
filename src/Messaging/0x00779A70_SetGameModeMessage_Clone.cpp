@@ -1,0 +1,39 @@
+// Candidate for 0x00779A70 SetGameModeMessage::Clone.
+
+namespace Messages {
+class Message {
+public:
+    Message(const Message& other);
+    virtual void* GetType();
+    virtual void* Clone();
+    virtual void* InitType();
+    virtual void vf0C();
+    virtual ~Message() {}
+    virtual void Read_UInt(void* stream);
+};
+class GameMessage : public Message {
+public:
+};
+}
+
+class SetGameModeMessage : public Messages::GameMessage {
+public:
+    SetGameModeMessage(const SetGameModeMessage& o) : Messages::GameMessage(o) { unk4 = o.unk4; }
+    virtual void* GetType();
+    virtual void* Clone();
+    virtual void* InitType();
+    virtual void vf0C();
+    virtual void Read_UInt(void* stream);
+    virtual void* GetName();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    int unk4;
+};
+
+// FUNCTION: 0x00779A70
+void* SetGameModeMessage::Clone()
+{
+    return new SetGameModeMessage(*this);
+}
