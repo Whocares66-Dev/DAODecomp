@@ -6,12 +6,7 @@ public:
     int ParseAddressString(char* text, int* outKind, unsigned int* outAddress, void* unused, unsigned int* outPort);
 };
 
-class CNetLayer {
-public:
-    char pad0[8];
-    CNetLayerInternal* internal;
-    int ParseAddressString(char* text, int* outKind, unsigned int* outAddress, void* arg4, unsigned int* outPort);
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33E50
 int CNetLayer::ParseAddressString(char* text, int* outKind, unsigned int* outAddress, void* arg4, unsigned int* outPort)

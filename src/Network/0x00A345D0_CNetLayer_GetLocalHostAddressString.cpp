@@ -6,12 +6,7 @@ public:
     void* GetLocalHostAddressString();
 };
 
-class CNetLayer {
-public:
-    int pad0[2];
-    CNetLayerInternal* internal;
-    void* GetLocalHostAddressString();
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A345D0
 void* CNetLayer::GetLocalHostAddressString()

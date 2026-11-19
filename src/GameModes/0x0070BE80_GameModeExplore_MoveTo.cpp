@@ -45,6 +45,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+// keeps its own GameModeExplore: C2065 'lastMoveDestination' : undeclared identifier
 class GameModeExplore {
 public:
     int pad0[0x28];

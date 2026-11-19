@@ -19,6 +19,7 @@ public:
     unsigned short GetAction(int state, int index);
 };
 
+// keeps its own CCPlaceable: C2065 'field_0x2C4' : undeclared identifier
 class CCPlaceable {
 public:
     char pad0[0x2C4];

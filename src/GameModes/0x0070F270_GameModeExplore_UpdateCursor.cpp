@@ -14,18 +14,9 @@ public:
 };
 }
 
-class GameModeExplore {
-public:
-    static SmartData::Attribute s_guiTargetedPlayer;
-    void CastCursorRay();
-    world::Hit* PickUnderCursor();
-    bool CanMoveTo(world::Hit* hit);
-    char pad0[0xcc];
-    int cursorObject;
-    world::Hit* cursorHit;
-    bool groundWalkable;
-    void UpdateCursor();
-};
+#define DAOH_HAS_world_Hit
+#define DAOH_STATIC_s_guiTargetedPlayer SmartData::Attribute
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070F270
 void GameModeExplore::UpdateCursor()

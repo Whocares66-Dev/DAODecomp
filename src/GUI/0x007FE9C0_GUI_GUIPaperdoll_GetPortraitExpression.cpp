@@ -15,6 +15,7 @@ struct Holder {
 };
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2065 'data' : undeclared identifier
 class GUIPaperdoll {
 public:
     int pad0[0x5C / 4];

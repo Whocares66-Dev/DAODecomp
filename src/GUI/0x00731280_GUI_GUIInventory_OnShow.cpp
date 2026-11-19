@@ -80,6 +80,7 @@ public:
     void* GetAddress_0xC();
 };
 
+// keeps its own CCPlaceable: C2229 class 'CCPlaceable' has an illegal zero-sized array
 class CCPlaceable {
 public:
     char pad[0x678];
@@ -122,6 +123,7 @@ public:
     void* FindMovie(void* addr);
 };
 
+// keeps its own GUIPaperdoll: C2621 member 'GUI::GUIPaperdoll::attr' of union 'GUI::GUIPaperdoll::<unnamed-tag>' has copy constructor
 class GUIPaperdoll {
 public:
     char pad[0x320 - 4];

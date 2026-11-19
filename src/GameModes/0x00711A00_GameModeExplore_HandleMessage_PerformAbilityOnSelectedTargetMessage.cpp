@@ -17,6 +17,7 @@ __declspec(align(16)) struct Vec3 {
     float x, y, z;
 };
 
+// keeps its own GameModeExplore: C2039 'ability' : is not a member of 'GameModeExplore'
 class GameModeExplore {
 public:
     bool HandleMessage_PerformAbilityOnSelectedTargetMessage(void* message);

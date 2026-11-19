@@ -10,6 +10,7 @@ public:
     void ReleaseAllFrames();
 };
 
+// keeps its own CNetLayer: C2227 left of '->field1E8' must point to class/struct/union/generic type
 class CNetLayer {
 public:
     virtual void vf0();

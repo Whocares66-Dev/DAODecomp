@@ -24,13 +24,7 @@ struct CRules {
 
 extern CRules* g_rules;
 
-class CCPlaceable {
-public:
-    int pad0[0x668 / 4];
-    unsigned short bodyBagAppearanceType;
-    void CacheBodyBagAppearanceType(void* creature);
-    float GetBodyBagPersonalSpace(void* creature);
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074CC30
 float CCPlaceable::GetBodyBagPersonalSpace(void* creature)

@@ -43,6 +43,7 @@ public:
     int pad[12];
 };
 
+// keeps its own CCPlaceable: C2229 class 'CCPlaceable' has an illegal zero-sized array
 class CCPlaceable {
 public:
     int pad0[0xD4 / 4];

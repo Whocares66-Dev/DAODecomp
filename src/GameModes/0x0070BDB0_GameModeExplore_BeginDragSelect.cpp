@@ -29,6 +29,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+// keeps its own GameModeExplore: C2065 's_dragSelectStart' : undeclared identifier
 class GameModeExplore {
 public:
     void BeginDragSelect();

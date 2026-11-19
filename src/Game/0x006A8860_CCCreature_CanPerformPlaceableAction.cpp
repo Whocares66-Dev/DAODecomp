@@ -20,6 +20,7 @@ public:
     void* FindByTag(void* tag);
 };
 
+// keeps its own CCPlaceable: C2118 negative subscript
 class CCPlaceable {
 public:
     virtual void vf00();

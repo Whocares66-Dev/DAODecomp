@@ -12,6 +12,7 @@ struct AimRecord {
     char flag;
 };
 
+// keeps its own GameModeExplore: C2664 'GameModeExplore::ValidTarget' : cannot convert parameter 1 from 'int' to 'void *'
 class GameModeExplore {
 public:
     bool ValidTarget(int object, unsigned char flags);

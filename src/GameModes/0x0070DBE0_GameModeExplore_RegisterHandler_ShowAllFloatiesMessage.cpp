@@ -52,6 +52,7 @@ public:
     void Register(void* a, void* b, void* c);
 };
 
+// keeps its own GameModeExplore: C2440 'specialization' : cannot convert from 'overloaded-function' to 'bool (__thiscall GameModeExplore::* )(const ShowAllFloatiesMessage &)'
 class GameModeExplore {
 public:
     bool HandleMessage(const ShowAllFloatiesMessage& msg);

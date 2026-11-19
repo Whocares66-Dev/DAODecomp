@@ -47,6 +47,7 @@ public:
     void RemoveInteractiveEffect();
 };
 
+// keeps its own CCPlaceable: C2229 class 'CCPlaceable' has an illegal zero-sized array
 class CCPlaceable : public CCObject {
 public:
     virtual void vf00();

@@ -39,15 +39,9 @@ public:
     static void* StaticClassInfo();
 };
 
-class GameModeExplore : public GameMode {
-public:
-    bool HandleMessage_HideAllFloatiesMessage(void* message);
-    void RegisterHandler_HideAllFloatiesMessage();
-    static ClassInfoRecord s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-};
+#define DAOH_GCI_GUARD_T int
+#define DAOH_STATIC_s_classInfo ClassInfoRecord
+#include <GameModeExplore.h>
 
 class HideAllFloatiesHandler {
 public:

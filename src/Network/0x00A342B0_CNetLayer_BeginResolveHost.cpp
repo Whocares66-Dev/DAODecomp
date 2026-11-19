@@ -23,18 +23,9 @@ public:
     void BeginResolveHost(const std::wstring& host);
 };
 
-class CNetLayer {
-public:
-    int BeginResolveHost(void* host, int seconds);
-private:
-    int pad0[2];
-    CNetLayerInternal* internal;
-    int pad1[(0x431f4 - 0xc) / 4];
-    int resolvingHost;
-    int resolveFinished;
-    int resolveResult;
-    unsigned int resolveDeadlineTick;
-};
+#define DAOH_NOUNION
+#define DAOH_HAS_std_wstring
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A342B0
 int CNetLayer::BeginResolveHost(void* host, int seconds)

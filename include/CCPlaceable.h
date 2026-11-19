@@ -9,6 +9,9 @@ namespace Math { class Vector3f; class Vector4f; }
 namespace Messages { class ClassInfo; class MessageReceiver; }
 class CCPlaceable {
 public:
+#ifdef DAOH_STATIC_s_classInfo
+    static DAOH_STATIC_s_classInfo s_classInfo;
+#endif
     virtual void vf0();
     virtual void SetId(int unique);
     virtual void vf2();
@@ -140,6 +143,7 @@ public:
     bool IsRemovedWhenDead();
     float GetBodyBagPersonalSpace(void* creature);
     float GetFadeTargetAlpha();
+    float GetHeight(int unused) const;
     float GetModelTopHeight();
     int AddEffect(void* effect);
     int AnimationLength(int id);
@@ -199,6 +203,7 @@ public:
     void ApplyWalkPatch(unsigned short param_1, int param_2);
     void ApplyWalkPatch(unsigned short s, bool flag);
     void CacheBodyBagAppearanceType(int creature);
+    void CacheBodyBagAppearanceType(void* creature);
     void CallAttributeVfunction15();
     void ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned char p4);
     void ClearModelStateMasks();
@@ -208,7 +213,9 @@ public:
     void DebugTraceByTag(int a, void* tagWstring, int c);
     void ForScript_RemoveCommandByIndex(unsigned short param_1);
     void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, unsigned int param_3);
-    void ForScript_SetPlaceableState(unsigned short state, int flag);
+    void ForScript_SetPlaceableState(int stateValue, int flag);
+    void ForScript_SetPlaceableState(unsigned short value, int flag);
+    void ForScript_SetTrapDetected(int a, int b);
     void ForScript_SetTrapDetected(int value, bool flag);
     void GetAnimation();
     void GetBodyBagModelName(void* out, void* creature);
@@ -307,7 +314,11 @@ public:
     void* GetNameText();
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_Attribute)
     SmartData::Attribute attr4;  // +0x4
+#ifdef DAOH_NOUNION_PAD
+    char padw_4[0x10 - sizeof(SmartData::Attribute)];
+#else
     typedef char chk_4_attr4[sizeof(SmartData::Attribute) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x4
         int unk4;
@@ -362,7 +373,11 @@ public:
     char pad_0034[0x3C];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_EffectsSub)
     EffectsSub fx;  // +0x70
+#ifdef DAOH_NOUNION_PAD
+    char padw_70[0x4 - sizeof(EffectsSub)];
+#else
     typedef char chk_70_fx[sizeof(EffectsSub) == 0x4 ? 1 : -1];
+#endif
 #else
     union {  // +0x70
 #ifdef DAOH_HAS_EffectsSub
@@ -388,7 +403,11 @@ public:
     char pad_0076[0x12];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_AttributeFloat)
     AttributeFloat worldPositionX;  // +0x88
+#ifdef DAOH_NOUNION_PAD
+    char padw_88[0x10 - sizeof(AttributeFloat)];
+#else
     typedef char chk_88_worldPositionX[sizeof(AttributeFloat) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x88
 #ifdef DAOH_HAS_AttributeFloat
@@ -402,7 +421,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_AttributeFloat)
     AttributeFloat worldPositionY;  // +0x98
+#ifdef DAOH_NOUNION_PAD
+    char padw_98[0x10 - sizeof(AttributeFloat)];
+#else
     typedef char chk_98_worldPositionY[sizeof(AttributeFloat) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x98
 #ifdef DAOH_HAS_AttributeFloat
@@ -416,7 +439,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_FloatAttr)
     FloatAttr worldOrientationY;  // +0xA8
+#ifdef DAOH_NOUNION_PAD
+    char padw_A8[0x10 - sizeof(FloatAttr)];
+#else
     typedef char chk_A8_worldOrientationY[sizeof(FloatAttr) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0xA8
 #ifdef DAOH_HAS_FloatAttr
@@ -430,7 +457,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
     std::wstring tagText;  // +0xB8
+#ifdef DAOH_NOUNION_PAD
+    char padw_B8[0x1C - sizeof(std::wstring)];
+#else
     typedef char chk_B8_tagText[sizeof(std::wstring) == 0x1C ? 1 : -1];
+#endif
 #else
     union {  // +0xB8
 #ifdef DAOH_HAS_std_wstring
@@ -444,7 +475,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_TlkStringAttribute)
     TlkStringAttribute nameAttribute;  // +0xD4
+#ifdef DAOH_NOUNION_PAD
+    char padw_D4[0x10 - sizeof(TlkStringAttribute)];
+#else
     typedef char chk_D4_nameAttribute[sizeof(TlkStringAttribute) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0xD4
 #ifdef DAOH_HAS_TlkStringAttribute
@@ -466,7 +501,11 @@ public:
     char pad_00E8[0x38];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Vec4f)
     Vec4f a;  // +0x120
+#ifdef DAOH_NOUNION_PAD
+    char padw_120[0x10 - sizeof(Vec4f)];
+#else
     typedef char chk_120_a[sizeof(Vec4f) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x120
         float position[4];
@@ -481,7 +520,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Vec4)
     Vec4 vec;  // +0x130
+#ifdef DAOH_NOUNION_PAD
+    char padw_130[0x10 - sizeof(Vec4)];
+#else
     typedef char chk_130_vec[sizeof(Vec4) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x130
         float orientation[4];
@@ -502,7 +545,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Quaternion)
     Quaternion placementRotation;  // +0x140
+#ifdef DAOH_NOUNION_PAD
+    char padw_140[0x10 - sizeof(Quaternion)];
+#else
     typedef char chk_140_placementRotation[sizeof(Quaternion) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x140
 #ifdef DAOH_HAS_Quaternion
@@ -547,7 +594,11 @@ public:
     char pad_01AD[0x3];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Vec4f)
     Vec4f groundVector;  // +0x1B0
+#ifdef DAOH_NOUNION_PAD
+    char padw_1B0[0x10 - sizeof(Vec4f)];
+#else
     typedef char chk_1B0_groundVector[sizeof(Vec4f) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x1B0
 #ifdef DAOH_HAS_Vec4f
@@ -592,7 +643,11 @@ public:
     char pad_025B[0x1];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartBoolAttribute)
     SmartBoolAttribute mapNoteVisibleAttribute;  // +0x25C
+#ifdef DAOH_NOUNION_PAD
+    char padw_25C[0x10 - sizeof(SmartBoolAttribute)];
+#else
     typedef char chk_25C_mapNoteVisibleAttribute[sizeof(SmartBoolAttribute) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x25C
 #ifdef DAOH_HAS_SmartBoolAttribute
@@ -606,7 +661,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
     std::wstring eventScriptName;  // +0x26C
+#ifdef DAOH_NOUNION_PAD
+    char padw_26C[0x1C - sizeof(std::wstring)];
+#else
     typedef char chk_26C_eventScriptName[sizeof(std::wstring) == 0x1C ? 1 : -1];
+#endif
 #else
     union {  // +0x26C
 #ifdef DAOH_HAS_std_wstring
@@ -622,7 +681,11 @@ public:
     char pad_0289[0x3];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_std__Tree)
     std::_Tree eventTree;  // +0x28C
+#ifdef DAOH_NOUNION_PAD
+    char padw_28C[0xC - sizeof(std::_Tree)];
+#else
     typedef char chk_28C_eventTree[sizeof(std::_Tree) == 0xC ? 1 : -1];
+#endif
 #else
     union {  // +0x28C
 #ifdef DAOH_HAS_std__Tree
@@ -661,7 +724,11 @@ public:
     Command* previousCommand;  // +0x2C8
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Core_ListQueue)
     Core::ListQueue commandQueue;  // +0x2CC
+#ifdef DAOH_NOUNION_PAD
+    char padw_2CC[0x10 - sizeof(Core::ListQueue)];
+#else
     typedef char chk_2CC_commandQueue[sizeof(Core::ListQueue) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x2CC
 #ifdef DAOH_HAS_Core_ListQueue
@@ -677,15 +744,11 @@ public:
     char pad_02E0[0xCE];
     unsigned char unk3AE;  // +0x3AE
     unsigned char unk3AF;  // +0x3AF
-    union {  // +0x3B0
-        unsigned char unk3AE_3B0;
-        unsigned char unk3B0;
-    };
-    union {  // +0x3B1
-        unsigned char unk3AF_3B1;
-        unsigned char deactivationPending;
-    };
-    char pad_03B2[0x6];
+    unsigned char unk3AE_3B0;  // +0x3B0
+    unsigned char unk3AF_3B1;  // +0x3B1
+    unsigned char unk3B0;  // +0x3B2
+    unsigned char deactivationPending;  // +0x3B3
+    char pad_03B4[0x4];
     union {  // +0x3B8
         int reactionOverride;
         int unk3B8;
@@ -701,7 +764,11 @@ public:
     char pad_03D0[0x8];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_CResRef)
     CResRef unk3D8;  // +0x3D8
+#ifdef DAOH_NOUNION_PAD
+    char padw_3D8[0x44 - sizeof(CResRef)];
+#else
     typedef char chk_3D8_unk3D8[sizeof(CResRef) == 0x44 ? 1 : -1];
+#endif
 #else
     union {  // +0x3D8
 #ifdef DAOH_HAS_CResRef
@@ -740,7 +807,11 @@ public:
     char pad_0431[0xF];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_ItemPossessor)
     ItemPossessor possessor;  // +0x440
+#ifdef DAOH_NOUNION_PAD
+    char padw_440[0x4 - sizeof(ItemPossessor)];
+#else
     typedef char chk_440_possessor[sizeof(ItemPossessor) == 0x4 ? 1 : -1];
+#endif
 #else
     union {  // +0x440
 #ifdef DAOH_HAS_ItemPossessor
@@ -755,7 +826,11 @@ public:
     char pad_0444[0x10];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_TlkStringAttribute)
     TlkStringAttribute placeableName;  // +0x454
+#ifdef DAOH_NOUNION_PAD
+    char padw_454[0x34 - sizeof(TlkStringAttribute)];
+#else
     typedef char chk_454_placeableName[sizeof(TlkStringAttribute) == 0x34 ? 1 : -1];
+#endif
 #else
     union {  // +0x454
 #ifdef DAOH_HAS_TlkStringAttribute
@@ -774,7 +849,11 @@ public:
     char pad_0578[0x18];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_LocString)
     LocString locString590;  // +0x590
+#ifdef DAOH_NOUNION_PAD
+    char padw_590[0x50 - sizeof(LocString)];
+#else
     typedef char chk_590_locString590[sizeof(LocString) == 0x50 ? 1 : -1];
+#endif
 #else
     union {  // +0x590
 #ifdef DAOH_HAS_LocString
@@ -816,7 +895,11 @@ public:
     float occlusionFactor;  // +0x674
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_Attribute)
     SmartData::Attribute inventory;  // +0x678
+#ifdef DAOH_NOUNION_PAD
+    char padw_678[0x14 - sizeof(SmartData::Attribute)];
+#else
     typedef char chk_678_inventory[sizeof(SmartData::Attribute) == 0x14 ? 1 : -1];
+#endif
 #else
     union {  // +0x678
 #ifdef DAOH_HAS_SmartData_Attribute
@@ -854,7 +937,11 @@ public:
     char pad_06E8[0xDC];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_Attribute)
     SmartData::Attribute attr7c4;  // +0x7C4
+#ifdef DAOH_NOUNION_PAD
+    char padw_7C4[0x4 - sizeof(SmartData::Attribute)];
+#else
     typedef char chk_7C4_attr7c4[sizeof(SmartData::Attribute) == 0x4 ? 1 : -1];
+#endif
 #else
     union {  // +0x7C4
 #ifdef DAOH_HAS_SmartData_Attribute

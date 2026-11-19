@@ -32,6 +32,7 @@ public:
     void SetVisibilityTarget(unsigned char visible);
 };
 
+// keeps its own CCPlaceable: C2352 'CCObject::SetVisibilityTarget' : illegal call of non-static member function
 class CCPlaceable : public CCObject {
 public:
     char pad0[0x66C - 4];

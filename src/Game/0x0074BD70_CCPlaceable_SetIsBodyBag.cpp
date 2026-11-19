@@ -4,6 +4,7 @@ public:
     void SetVisibilityImmediate(unsigned char visible);
 };
 
+// keeps its own CCPlaceable: C3861 'SetVisibilityImmediate': identifier not found
 class CCPlaceable : public CCObject {
 public:
     int pad0[0x600 / 4];

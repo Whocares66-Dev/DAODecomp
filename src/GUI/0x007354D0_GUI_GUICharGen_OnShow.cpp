@@ -21,6 +21,7 @@ public:
     virtual void OnPaperdollChanged() = 0;
 };
 
+// keeps its own GUIPaperdoll: C2661 'GUI::GUIPaperdoll::GUIPaperdoll' : no overloaded function takes 2 arguments
 class GUIPaperdoll {
 public:
     GUIPaperdoll(int a, int b);

@@ -6,6 +6,7 @@ public:
     int pad1[(0x950 - 12) / 4];
 };
 
+// keeps its own CNetLayer: C2065 'conns' : undeclared identifier
 class CNetLayer {
 public:
     int FindConnectionByEndpoint(int endpointId, int* outIndex);

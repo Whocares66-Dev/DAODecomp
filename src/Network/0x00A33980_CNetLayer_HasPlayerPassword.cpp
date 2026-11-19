@@ -17,6 +17,7 @@ public:
 };
 }
 
+// keeps its own CNetLayer: C2039 '!=' : is not a member of 'std::wstring'
 class CNetLayer {
 public:
     int HasPlayerPassword();

@@ -8,6 +8,7 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
+// keeps its own CCPlaceable: DIFFERS 0x0065eec0 ScriptCommand::SETPLACEABLEACTIONRESULT  (151 bytes, original 150)
 class CCPlaceable {
 public:
     void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, bool param_3);

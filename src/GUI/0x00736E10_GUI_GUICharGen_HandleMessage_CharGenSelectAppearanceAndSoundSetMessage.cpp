@@ -44,6 +44,7 @@ public:
 };
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2039 'SavePortraitSettingsToPlayerChar' : is not a member of 'GUI::GUIPaperdoll'
 class GUIPaperdoll {
 public:
     void SavePortraitSettingsToPlayerChar();

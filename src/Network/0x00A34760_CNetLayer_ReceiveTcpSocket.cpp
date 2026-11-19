@@ -6,14 +6,7 @@ public:
     int ReceiveTcpSocket(void* socketIndex, void* buffer, void* length);
 };
 
-class CNetLayer {
-public:
-    int unk0;
-    int unk4;
-    CNetLayerInternal* internal;
-
-    int ReceiveTcpSocket(void* socketIndex, void* buffer, void* length);
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A34760
 int CNetLayer::ReceiveTcpSocket(void* socketIndex, void* buffer, void* length)

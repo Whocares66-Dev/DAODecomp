@@ -30,6 +30,7 @@ public:
 };
 
 namespace GUI {
+// keeps its own GUIPaperdoll: DIFFERS 0x007b3410 GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage  (107 bytes, original 113)
 class GUIPaperdoll : public Messages::MessageReceiver, public Messages::Observer {
 public:
     struct GetClassInfo {

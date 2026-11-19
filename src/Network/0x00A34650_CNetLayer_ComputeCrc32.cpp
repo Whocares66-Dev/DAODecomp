@@ -1,3 +1,4 @@
+// keeps its own CNetLayer: C2065 'crcTable' : undeclared identifier
 class CNetLayer {
 public:
     unsigned int ComputeCrc32(void* data, unsigned int length);

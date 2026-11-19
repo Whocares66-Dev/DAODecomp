@@ -31,6 +31,7 @@ public:
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: DIFFERS 0x007bc8e0 GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage  (107 bytes, original 113)
 class GUIPaperdoll : public SmartData::SmartObject {
 public:
     static Messages::ClassInfo s_classInfo;

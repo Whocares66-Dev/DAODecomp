@@ -5,14 +5,7 @@ public:
     int FindOrAddEndpoint(int kind, void* address, int unused, unsigned short port);
 };
 
-class CNetLayer {
-public:
-    int PurgeStaleEndpoints();
-    int FindOrAddEndpoint(int kind, void* address, int flags, unsigned int port);
-private:
-    int pad0[2];
-    CNetLayerInternal* internal;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33E00
 int CNetLayer::FindOrAddEndpoint(int kind, void* address, int flags, unsigned int port)

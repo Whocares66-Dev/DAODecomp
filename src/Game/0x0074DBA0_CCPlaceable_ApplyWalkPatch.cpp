@@ -22,6 +22,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern int DAT_00C36E90;
 
+// keeps its own CCPlaceable: C2440 '=' : cannot convert from 'int **' to 'int *'
 class CCPlaceable {
 public:
     char pad0[4];

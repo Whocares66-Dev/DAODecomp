@@ -173,6 +173,7 @@ public:
     void SetObjectInteractive(unsigned char value);
 };
 
+// keeps its own CCPlaceable: C2229 class 'CCPlaceable' has an illegal zero-sized array
 class CCPlaceable : public CCObject {
 public:
     char pad2[0x664 - 0x140];

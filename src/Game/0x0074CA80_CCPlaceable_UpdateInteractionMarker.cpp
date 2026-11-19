@@ -45,6 +45,7 @@ public:
     virtual unsigned char IsActive();
 };
 
+// keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor
 class CCPlaceable {
 public:
     virtual void vf00();

@@ -45,6 +45,7 @@ public:
     static void* StaticClassInfo();
 };
 
+// keeps its own GameModeExplore: C2146 syntax error : missing ';' before identifier 's_classInfo'
 class GameModeExplore : public GameMode, public Messages::Observer {
 public:
     struct ClassInfoT {

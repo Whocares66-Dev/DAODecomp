@@ -47,11 +47,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    static SmartData::Attribute s_pendingTargetId;
-    static void __stdcall SetHoverObject(int param_1);
-};
+#define DAOH_STATIC_s_pendingTargetId SmartData::Attribute
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C040
 void __stdcall GameModeExplore::SetHoverObject(int param_1)

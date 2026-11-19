@@ -20,6 +20,7 @@ public:
     virtual void GetPoint(float* out);
 };
 
+// keeps its own CCPlaceable: C2065 'field154' : undeclared identifier
 class CCPlaceable {
 public:
     char pad0[0x120];

@@ -1,3 +1,4 @@
+// keeps its own CCPlaceable: C2065 'field_0x42C' : undeclared identifier
 class CCPlaceable {
 public:
     int pad0[0x42C / 4];

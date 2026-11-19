@@ -41,12 +41,10 @@ public:
 };
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    static ClassInfo s_classInfo;
-    bool HandleMessage_LoadSeededCharactersMessage(void* msg);
-    void RegisterHandler_LoadSeededCharactersMessage();
-};
+}
+#define DAOH_STATIC_s_classInfo ClassInfo
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 extern int DAT_00c38b90;

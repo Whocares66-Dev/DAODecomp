@@ -5,6 +5,7 @@ public:
 };
 }
 
+// keeps its own CCPlaceable: C2440 'initializing' : cannot convert from 'void *' to 'int *'
 class CCPlaceable : public SmartData::SmartObject {
 public:
     static int* StaticClassInfo();

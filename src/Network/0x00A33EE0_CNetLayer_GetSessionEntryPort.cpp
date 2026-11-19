@@ -14,6 +14,7 @@ struct CNetLayerSessionListEntry {
     int pad1[(0x8c - 8) / 4];
 };
 
+// keeps its own CNetLayer: C2065 'CNetLayer_data' : undeclared identifier
 class CNetLayer {
 public:
     int GetSessionEntryPort(unsigned int index);

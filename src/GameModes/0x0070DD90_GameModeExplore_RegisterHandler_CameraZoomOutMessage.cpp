@@ -37,15 +37,9 @@ public:
     static void* StaticClassInfo();
 };
 
-class GameModeExplore {
-public:
-    static GameModeClassInfo s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    bool HandleMessage_CameraZoomOutMessage(void* message);
-    void RegisterHandler_CameraZoomOutMessage();
-};
+#define DAOH_GCI_GUARD_T unsigned
+#define DAOH_STATIC_s_classInfo GameModeClassInfo
+#include <GameModeExplore.h>
 
 class CameraZoomOutHandler {
 public:

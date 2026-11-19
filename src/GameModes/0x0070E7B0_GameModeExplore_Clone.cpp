@@ -15,6 +15,7 @@ public:
     char pad0[0x84 - 0x04];
 };
 
+// keeps its own GameModeExplore: DIFFERS 0x0070e7b0 GameModeExplore::Clone  (34 bytes, original 109)
 class GameModeExplore : public GameMode {
 public:
     GameModeExplore(const GameModeExplore& other);

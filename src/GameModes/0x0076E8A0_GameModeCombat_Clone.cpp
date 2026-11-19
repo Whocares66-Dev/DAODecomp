@@ -61,6 +61,7 @@ public:
     int pad0[(0x84 - 0x58) / 4];
 };
 
+// keeps its own GameModeExplore: C2555 'GameModeCombat::RegisterClass': overriding virtual function return type differs and is not covariant from 'GameModeExplore::RegisterClass'
 class GameModeExplore : public GameMode {
 public:
     GameModeExplore(const GameModeExplore& other);

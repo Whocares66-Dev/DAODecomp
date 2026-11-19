@@ -25,6 +25,7 @@ struct AbilityMessage {
     unsigned int id;
 };
 
+// keeps its own GameModeExplore: C2146 syntax error : missing ';' before identifier 'g_abilityTargeting'
 class GameModeExplore {
 public:
     struct AbilityTargeting {

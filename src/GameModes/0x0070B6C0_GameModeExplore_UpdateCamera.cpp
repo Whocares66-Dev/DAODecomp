@@ -82,6 +82,7 @@ struct AttrStorage {
     char data[0x10];
 };
 
+// keeps its own GameModeExplore: C2227 left of '->Update' must point to class/struct/union/generic type
 class GameModeExplore {
 public:
     virtual void vf0();

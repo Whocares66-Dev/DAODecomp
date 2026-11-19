@@ -12,6 +12,7 @@ public:
     void OnPausedChanged(int paused);
 };
 
+// keeps its own GameModeExplore: C2352 'GameMode::OnPausedChanged' : illegal call of non-static member function
 class GameModeExplore : public GameMode {
 public:
     void OnPausedChanged(int paused);

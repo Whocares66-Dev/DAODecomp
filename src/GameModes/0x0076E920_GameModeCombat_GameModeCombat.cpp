@@ -129,6 +129,7 @@ public:
     unsigned char enablesSaving;
 };
 
+// keeps its own GameModeExplore: C2555 'GameModeCombat::RegisterClass': overriding virtual function return type differs and is not covariant from 'GameModeExplore::RegisterClass'
 class GameModeExplore : public GameMode {
 public:
     GameModeExplore(int a, int b);

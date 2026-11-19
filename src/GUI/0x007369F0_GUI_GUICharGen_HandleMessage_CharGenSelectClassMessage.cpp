@@ -44,6 +44,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2039 'LoadHeadPreset' : is not a member of 'GUI::GUIPaperdoll'
 class GUIPaperdoll {
 public:
     void LoadHeadPreset(float preset, bool refresh, bool queue);

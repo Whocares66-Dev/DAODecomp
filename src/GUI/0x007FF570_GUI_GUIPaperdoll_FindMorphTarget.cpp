@@ -39,6 +39,7 @@ public:
 };
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2440 'initializing' : cannot convert from 'char *' to 'ECBase::ECDynArray<T> *'
 class GUIPaperdoll {
 public:
     char pad0[0x1e4];

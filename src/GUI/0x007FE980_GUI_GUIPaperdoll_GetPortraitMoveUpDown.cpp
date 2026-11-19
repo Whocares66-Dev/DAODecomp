@@ -16,6 +16,7 @@ struct Holder {
 };
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2955 'SmartData::Attribute' : use of class template requires template argument list
 class GUIPaperdoll {
 public:
     int pad0[0x5C / 4];

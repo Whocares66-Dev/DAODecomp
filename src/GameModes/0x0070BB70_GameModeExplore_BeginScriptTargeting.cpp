@@ -57,6 +57,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+// keeps its own GameModeExplore: C2660 'GameModeExplore::UpdateCursorShape' : function does not take 1 arguments
 class GameModeExplore {
 public:
     virtual void vf0();

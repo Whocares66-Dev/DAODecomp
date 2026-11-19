@@ -46,15 +46,8 @@ public:
     SmartData::Attribute attr;
 };
 
-class GameModeExplore {
-public:
-    char pad0[0xd0];
-    void* cursorHit;
-    bool groundWalkable;
-    bool HandleMessage_MoveCharacterToLocationMessage(void* message);
-    void MoveTo(void* a, void* b, int c);
-    static bool s_movePressed;
-};
+#define DAOH_STATIC_s_movePressed bool
+#include <GameModeExplore.h>
 
 typedef void (__thiscall *GuiFn)(void*, int, std::wstring*);
 typedef int (__thiscall *VFn)(void*);

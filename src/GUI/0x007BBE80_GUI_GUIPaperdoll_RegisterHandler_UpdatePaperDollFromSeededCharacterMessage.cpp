@@ -46,6 +46,7 @@ struct ClassNode {
 struct SecondBase {
 };
 
+// keeps its own GUIPaperdoll: DIFFERS 0x007bbe80 GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessage  (95 bytes, original 113)
 class GUIPaperdoll : public SmartData::SmartObject, public SecondBase {
 public:
     void RegisterHandler_UpdatePaperDollFromSeededCharacterMessage();

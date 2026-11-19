@@ -6,13 +6,7 @@ public:
     int GetEndpointAddress(unsigned int endpointId, int* outKind, void** outAddress, void* unused, unsigned int* outPort);
 };
 
-class CNetLayer {
-public:
-    int pad0[2];
-    CNetLayerInternal* internal;
-
-    int GetEndpointAddress(int endpointId, int* outKind, unsigned int** outAddress, int unused, unsigned int* outPort);
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33DF0
 int CNetLayer::GetEndpointAddress(int endpointId, int* outKind, unsigned int** outAddress, int unused, unsigned int* outPort)

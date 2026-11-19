@@ -35,6 +35,7 @@ public:
     unsigned char flag;
 };
 
+// keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor
 class CCPlaceable {
 public:
     char pad0[0x70];

@@ -3,6 +3,7 @@ public:
     void SetActive(bool active);
 };
 
+// keeps its own CCPlaceable: C2352 'CCObject::SetActive' : illegal call of non-static member function
 class CCPlaceable : public CCObject {
 public:
     int pad0[0x658 / 4];

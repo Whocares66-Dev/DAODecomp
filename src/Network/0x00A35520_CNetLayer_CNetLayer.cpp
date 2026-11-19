@@ -34,6 +34,7 @@ public:
     virtual ~INetLayer();
 };
 
+// keeps its own CNetLayer: DIFFERS 0x00a35520 CNetLayer::CNetLayer  (264 bytes, original 281)
 class CNetLayer : public INetLayer {
 public:
     CNetLayer();

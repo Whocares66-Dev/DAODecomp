@@ -36,6 +36,7 @@ struct PaperdollData {
     std::vector<HeadPreset::MaterialValue> values;
 };
 
+// keeps its own GUIPaperdoll: C2440 'initializing' : cannot convert from 'char *' to 'GUI::PaperdollData *'
 class GUIPaperdoll {
 public:
     char pad0[0x1e4];

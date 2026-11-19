@@ -31,13 +31,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    static char g_abilityTargeting;
-    void ResetAbilityTargeting();
-    void UpdateAim();
-    void EndTargeting();
-};
+#define DAOH_STATIC_g_abilityTargeting char
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x007113F0
 void GameModeExplore::EndTargeting()

@@ -23,6 +23,7 @@ public:
 };
 }
 
+// keeps its own GameModeExplore: C3083 'GetClassInfo': the symbol to the left of a '::' must be a type
 class GameModeExplore : public Messages::MessageReceiver, public Messages::Observer {
 public:
     bool ForwardMessageToParty(void* message);

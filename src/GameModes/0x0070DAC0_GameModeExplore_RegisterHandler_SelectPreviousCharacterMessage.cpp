@@ -50,6 +50,7 @@ public:
 };
 
 // two bases: member pointers are 8 bytes (fn, adjustment)
+// keeps its own GameModeExplore: C2146 syntax error : missing ';' before identifier 's_classInfo'
 class GameModeExplore : public GameMode, public Messages::Observer {
 public:
     struct ClassInfoT {

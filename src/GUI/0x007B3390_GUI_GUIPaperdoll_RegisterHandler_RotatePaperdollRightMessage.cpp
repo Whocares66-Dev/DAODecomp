@@ -33,6 +33,7 @@ struct ClassNode {
 struct SecondBase {
 };
 
+// keeps its own GUIPaperdoll: DIFFERS 0x007b3390 GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollRightMessage  (92 bytes, original 113)
 class GUIPaperdoll : public SmartData::SmartObject, public SecondBase {
 public:
     void RegisterHandler_RotatePaperdollRightMessage();

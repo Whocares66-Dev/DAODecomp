@@ -14,6 +14,7 @@ public:
     ~AreaObjectsIterator();
 };
 
+// keeps its own GameModeExplore: C2065 'IsUsableObjectCandidate' : undeclared identifier
 class GameModeExplore {
 public:
     static bool IsUsableObjectCandidate(void* object);

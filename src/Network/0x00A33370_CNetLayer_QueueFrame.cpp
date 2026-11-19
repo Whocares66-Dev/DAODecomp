@@ -15,15 +15,8 @@ public:
 
 extern unsigned short DAT_00B58EA8;
 
-class CNetLayer {
-public:
-    int QueueFrame(int connection, int channel, void* frame, unsigned int length, int flags);
-private:
-    int pad0[0x10 / 4];
-    CNetLayerWindow windows[4];
-    int pad1[(0x2950 - 0x10 - 0x2540) / 4];
-    CNetLayerBufferPool* bufferPool;
-};
+#define DAOH_HAS_CNetLayerWindow
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33370
 int CNetLayer::QueueFrame(int connection, int channel, void* frame, unsigned int length, int flags)

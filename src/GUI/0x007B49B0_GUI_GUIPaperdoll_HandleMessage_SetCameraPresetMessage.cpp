@@ -7,6 +7,7 @@ struct CameraPresetMessage {
     int preset;
 };
 
+// keeps its own GUIPaperdoll: C3861 'UpdateCamera': identifier not found
 class GUIPaperdoll {
 public:
     void UpdateCamera(int preset);

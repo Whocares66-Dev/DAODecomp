@@ -73,38 +73,8 @@ public:
     int Service(unsigned int code);
 };
 
-class CNetLayer : public INetLayer {
-public:
-    int Update(unsigned int mask);
-    int PollJoin();
-    int PurgeStaleEndpoints();
-    void* owner;
-    CNetLayerInternal* internal;
-    int initialized;
-    CNetLayerWindow windows[4];
-    char pad2550[0x43170 - 0x2550];
-    int sessionListingActive;
-    int sessionListingMode;
-    int unk43178;
-    unsigned int lastKeepAliveTick;
-    unsigned int lastListingPollTick;
-    unsigned int lastEndpointPurgeTick;
-    char pad43188[0x431b8 - 0x43188];
-    int joinInProgress;
-    char pad431bc[0x43224 - 0x431bc];
-    unsigned short favoriteHostCount;
-    unsigned short pad43226;
-    void* favoriteHosts;
-    unsigned short historyHostCount;
-    unsigned short pad4322e;
-    void* historyHosts;
-    unsigned short buddyHostCount;
-    unsigned short pad43236;
-    void* buddyHosts;
-    unsigned int highestWindowIndex;
-    char pad43240[0x43248 - 0x43240];
-    int anyWindowHasQueuedOutgoing;
-};
+#define DAOH_HAS_CNetLayerWindow
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A34470
 int CNetLayer::Update(unsigned int mask)

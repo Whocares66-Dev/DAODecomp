@@ -8,11 +8,8 @@ public:
 };
 }
 
-class GameModeExplore {
-public:
-    static SmartData::Attribute g_abilityTargeting;
-    void* IsInTargetingMode();
-};
+#define DAOH_STATIC_g_abilityTargeting SmartData::Attribute
+#include <GameModeExplore.h>
 
 SmartData::Attribute GameModeExplore::g_abilityTargeting;
 

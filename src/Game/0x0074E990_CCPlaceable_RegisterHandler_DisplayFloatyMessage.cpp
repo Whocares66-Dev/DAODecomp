@@ -45,6 +45,7 @@ public:
     virtual void vf00();
 };
 
+// keeps its own CCPlaceable: DIFFERS 0x0074e990 CCPlaceable::RegisterHandler_DisplayFloatyMessage  (108 bytes, original 114)
 class CCPlaceable : public CCObjectBase, public ItemPossessorBase {
 public:
     int pad0[0x6F0 / 4];

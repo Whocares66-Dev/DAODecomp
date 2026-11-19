@@ -29,6 +29,7 @@ public:
 };
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C3861 'SetTextureHandle': identifier not found
 class GUIPaperdoll {
 public:
     char pad0[0x2d4];

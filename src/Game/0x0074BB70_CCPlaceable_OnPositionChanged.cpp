@@ -6,6 +6,7 @@ public:
     void UpdateRoom();
 };
 
+// keeps its own CCPlaceable: C2352 'CCObject::OnPositionChanged' : illegal call of non-static member function
 class CCPlaceable : public CCObject {
 public:
     void OnPositionChanged(void* pos, int flag);

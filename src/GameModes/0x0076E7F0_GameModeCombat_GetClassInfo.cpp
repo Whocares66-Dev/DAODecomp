@@ -8,13 +8,9 @@ public:
     static void* StaticClassInfo();
 };
 
-class GameModeExplore {
-public:
-    struct GetClassInfo {
-        static int s_guard;
-    };
-    static ClassNode s_classInfo;
-};
+#define DAOH_GCI_GUARD_T int
+#define DAOH_STATIC_s_classInfo ClassNode
+#include <GameModeExplore.h>
 
 class GameModeCombat {
 public:

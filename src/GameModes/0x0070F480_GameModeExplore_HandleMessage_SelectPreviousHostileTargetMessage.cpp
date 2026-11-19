@@ -17,6 +17,7 @@ public:
     void* filter;
 };
 
+// keeps its own GameModeExplore: C2065 'IsHostileTargetCandidate' : undeclared identifier
 class GameModeExplore {
 public:
     static bool IsHostileTargetCandidate(void* object);

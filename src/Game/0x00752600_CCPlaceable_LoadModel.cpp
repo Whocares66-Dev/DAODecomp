@@ -100,6 +100,7 @@ public:
     virtual unsigned char SetModelLodLevel(int level);  // slot 81 (+0x144)
 };
 
+// keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor
 class CCPlaceable : public CCObject {
 public:
     SmartData::Attribute attr;     // +4

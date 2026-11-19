@@ -46,6 +46,7 @@ extern ClientExoApp* g_clientExoApp;
 
 void* GetControlledCreature();
 
+// keeps its own GameModeExplore: C2065 'pad68' : undeclared identifier
 class GameModeExplore {
 public:
     int pad0[0x58 / 4];

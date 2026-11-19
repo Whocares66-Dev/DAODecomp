@@ -6,13 +6,7 @@ public:
     void* GetLocalAddressString(int kind, unsigned int index);
 };
 
-class CNetLayer {
-public:
-    void* GetLocalAddressString(int kind, unsigned int index);
-private:
-    int pad0[2];
-    CNetLayerInternal* internal;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A338E0
 void* CNetLayer::GetLocalAddressString(int kind, unsigned int index)

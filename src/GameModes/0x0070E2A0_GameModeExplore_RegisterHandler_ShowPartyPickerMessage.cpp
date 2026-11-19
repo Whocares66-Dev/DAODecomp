@@ -56,6 +56,7 @@ public:
     bool HandleMessage_ShowPartyPickerMessage(void* message);
 };
 
+// keeps its own GameModeExplore: C2440 'specialization' : cannot convert from 'overloaded-function' to 'bool (__thiscall GameModeExplore::* )(const Messages::ShowPartyPickerMessage &)'
 class GameModeExplore : public GameMode {
 public:
     bool HandleMessage(const Messages::ShowPartyPickerMessage& msg);

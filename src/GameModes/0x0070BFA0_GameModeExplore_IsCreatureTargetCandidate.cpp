@@ -22,10 +22,8 @@ public:
     unsigned char flag23c;
 };
 
-class GameModeExplore {
-public:
-    static float s_targetRadius;
-};
+#define DAOH_STATIC_s_targetRadius float
+#include <GameModeExplore.h>
 
 namespace World {
 float __cdecl DistanceToCamera(void* object);

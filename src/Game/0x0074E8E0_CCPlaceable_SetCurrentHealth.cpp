@@ -21,6 +21,7 @@ public:
     void SetObjectInteractive(unsigned char value);
 };
 
+// keeps its own CCPlaceable: C2118 negative subscript
 class CCPlaceable {
 public:
     char pad0[0x658];

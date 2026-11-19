@@ -36,12 +36,8 @@ public:
     int caster;
 };
 
-class GameModeExplore {
-public:
-    void EndTargeting();
-    void CheckTargeting();
-    static AbilityTargeting g_abilityTargeting;
-};
+#define DAOH_STATIC_g_abilityTargeting AbilityTargeting
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x00711E80
 void GameModeExplore::CheckTargeting()

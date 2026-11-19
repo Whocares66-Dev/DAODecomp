@@ -14,6 +14,7 @@ public:
 
 extern unsigned int g_selectedTarget;
 
+// keeps its own GameModeExplore: C2065 'IsCreatureTargetCandidate' : undeclared identifier
 class GameModeExplore {
 public:
     static bool IsCreatureTargetCandidate(void* object);

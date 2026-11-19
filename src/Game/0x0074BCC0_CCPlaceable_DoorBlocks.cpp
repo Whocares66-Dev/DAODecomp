@@ -5,6 +5,7 @@ public:
     unsigned int GetBlockVis(int state);
 };
 
+// keeps its own CCPlaceable: C2065 'field_0x2C5' : undeclared identifier
 class CCPlaceable {
 public:
     int pad0[0x2C0 / 4];

@@ -8,13 +8,10 @@ public:
 };
 }
 
-class CNetLayer {
-public:
-    std::wstring& SetSessionName(const std::wstring& name);
-private:
-    int pad0[0x43118 / 4];
-    std::wstring sessionName;
-};
+#define DAOH_NOUNION
+#define DAOH_NOUNION_PAD
+#define DAOH_HAS_std_wstring
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33EC0
 std::wstring& CNetLayer::SetSessionName(const std::wstring& name)

@@ -8,11 +8,8 @@ public:
     static void* StaticClassInfo();
 };
 
-class GameModeExplore {
-public:
-    static GameModeClassInfo s_classInfo;
-    void* GetClassInfo();
-};
+#define DAOH_STATIC_s_classInfo GameModeClassInfo
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070B4B0
 void* GameModeExplore::GetClassInfo()

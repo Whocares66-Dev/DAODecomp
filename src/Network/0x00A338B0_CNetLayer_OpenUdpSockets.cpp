@@ -6,13 +6,7 @@ public:
     int OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag);
 };
 
-class CNetLayer {
-public:
-    int OpenUdpSockets(int kind, int arg2, int arg3, int port);
-private:
-    int pad0[2];
-    CNetLayerInternal* internal;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A338B0
 int CNetLayer::OpenUdpSockets(int kind, int arg2, int arg3, int port)

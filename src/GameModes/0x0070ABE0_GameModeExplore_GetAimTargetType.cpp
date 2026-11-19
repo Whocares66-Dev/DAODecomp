@@ -1,5 +1,6 @@
 // Candidate for 0x0070ABE0 GameModeExplore::GetAimTargetType. Check: python tools/daocheck.py <this file>
 
+// keeps its own GameModeExplore: C2065 'unk40' : undeclared identifier
 class GameModeExplore {
 public:
     int GetAimTargetType();

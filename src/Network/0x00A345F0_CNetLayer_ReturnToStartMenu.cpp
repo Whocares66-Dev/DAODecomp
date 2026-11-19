@@ -8,6 +8,7 @@ struct CNetLayerData {
     CClientExoApp* owner;
 };
 
+// keeps its own CNetLayer: C2065 'CNetLayer_data' : undeclared identifier
 class CNetLayer {
 public:
     void ReturnToStartMenu(int value);

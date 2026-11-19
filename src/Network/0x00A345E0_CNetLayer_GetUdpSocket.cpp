@@ -6,6 +6,7 @@ struct Stub
     int* GetDword_0x10();
 };
 
+// keeps its own CNetLayer: C2027 use of undefined type 'CNetLayerInternal'
 class CNetLayer
 {
 public:

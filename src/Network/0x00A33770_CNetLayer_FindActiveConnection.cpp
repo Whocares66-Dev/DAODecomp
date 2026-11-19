@@ -1,3 +1,4 @@
+// keeps its own CNetLayer: C2065 'slots' : undeclared identifier
 class CNetLayer {
 public:
     struct Slot {

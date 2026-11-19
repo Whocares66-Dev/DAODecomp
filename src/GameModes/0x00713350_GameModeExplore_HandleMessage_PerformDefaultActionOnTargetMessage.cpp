@@ -5,7 +5,13 @@ public:
     void* GetObjectById(int id);
 };
 
-#include <GameModeExplore.h>
+// keeps its own GameModeExplore: DIFFERS 0x00713350 GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage  (64 bytes, original 59)
+class GameModeExplore {
+public:
+    bool HandleMessage_PerformDefaultActionOnTargetMessage(void* message);
+    static int GetPrimaryActionKind(void* object);
+    bool PerformActionOnTarget(void* target, int kind, int flag);
+};
 
 extern int g_selectedTarget;
 extern CClientExoApp* g_clientExoApp;

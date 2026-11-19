@@ -33,13 +33,9 @@ public:
 };
 extern CRules* g_rules;
 
-class CCPlaceable {
-public:
-    int pad0[0x668 / 4];
-    unsigned short bodyBagAppearanceType;
-    void CacheBodyBagAppearanceType(void* creature);
-    void GetBodyBagModelName(void* out, void* creature);
-};
+#define DAOH_NOUNION
+#define DAOH_HAS_std_wstring
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074CB80
 void CCPlaceable::GetBodyBagModelName(void* out, void* creature)

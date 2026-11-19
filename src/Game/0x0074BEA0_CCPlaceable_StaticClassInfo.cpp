@@ -27,11 +27,8 @@ public:
 };
 }
 
-class CCPlaceable {
-public:
-    static ClassInfo s_classInfo;
-    static void* StaticClassInfo();
-};
+#define DAOH_STATIC_s_classInfo ClassInfo
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074BEA0
 void* CCPlaceable::StaticClassInfo()

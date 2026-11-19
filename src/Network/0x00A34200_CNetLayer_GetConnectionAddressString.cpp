@@ -14,6 +14,7 @@ struct CNetLayerWindow {
     int pad2[(0x950 - 0x1c) / 4];
 };
 
+// keeps its own CNetLayer: DIFFERS 0x00a34200 CNetLayer::GetConnectionAddressString  (72 bytes)
 class CNetLayer {
 public:
     void* GetConnectionAddressString(int connectionId);

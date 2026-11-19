@@ -25,6 +25,7 @@ public:
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2039 'SetTextureHandle' : is not a member of 'GUI::GUIPaperdoll'
 class GUIPaperdoll : public SmartData::SmartObject {
 public:
     void SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr);

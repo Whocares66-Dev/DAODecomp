@@ -98,6 +98,7 @@ public:
     virtual ~GameMode();
 };
 
+// keeps its own GameModeExplore: C2440 'initializing' : cannot convert from 'GameModeCombat *const ' to 'SmartData::IAttribute *'
 class GameModeExplore : public GameMode {
 public:
     virtual ~GameModeExplore();

@@ -62,6 +62,7 @@ public:
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: DIFFERS 0x007baff0 GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAbilityMessage  (131 bytes, original 137)
 class GUIPaperdoll : public SmartData::SmartObject {
 public:
     void RegisterHandler_CharGenAssignAbilityMessage();

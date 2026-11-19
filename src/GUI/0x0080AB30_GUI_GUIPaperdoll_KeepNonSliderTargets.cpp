@@ -11,6 +11,7 @@ public:
     void* operator=(void* other);
 };
 
+// keeps its own GUIPaperdoll: C2146 syntax error : missing ';' before identifier 's_classInfo'
 class GUIPaperdoll {
 public:
     struct ClassNode {

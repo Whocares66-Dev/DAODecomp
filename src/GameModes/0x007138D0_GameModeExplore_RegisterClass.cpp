@@ -16,6 +16,7 @@ struct GameModeExploreClassInfo {
     void* parent;
 };
 
+// keeps its own GameModeExplore: C2352 'SmartData::SmartObject::RegisterClass' : illegal call of non-static member function
 class GameModeExplore : public GameMode {
 public:
     static GameModeExploreClassInfo s_classInfo;

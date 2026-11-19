@@ -15,6 +15,7 @@ extern Graphics* g_graphics;
 extern const double DAT_00AE7118;
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2757 'Graphics' : a symbol with this name already exists and therefore this name cannot be used as a namespace name
 class GUIPaperdoll {
 public:
     char pad0[0x11C];

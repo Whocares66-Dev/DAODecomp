@@ -10,7 +10,17 @@ namespace Renderer { class Renderer; }
 namespace GUI {
 class GUIPaperdoll {
 public:
+#ifdef DAOH_GCI_GUARD_T
+    struct GetClassInfo { static DAOH_GCI_GUARD_T s_guard; };   // function-local-static guard idiom
+#endif
+#ifdef DAOH_STATIC_s_classInfo
+    static DAOH_STATIC_s_classInfo s_classInfo;
+#endif
+#ifdef DAOH_GCI_GUARD_T
+    virtual void* vf0();
+#else
     virtual void* GetClassInfo();
+#endif
     virtual void* Clone();
     virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -172,7 +182,11 @@ public:
     };
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_AttrBase)
     SmartData::AttrBase attr1c;  // +0x1C
+#ifdef DAOH_NOUNION_PAD
+    char padw_1C[0x3C - sizeof(SmartData::AttrBase)];
+#else
     typedef char chk_1C_attr1c[sizeof(SmartData::AttrBase) == 0x3C ? 1 : -1];
+#endif
 #else
     union {  // +0x1C
 #ifdef DAOH_HAS_SmartData_AttrBase
@@ -187,7 +201,11 @@ public:
     void* unk58;  // +0x58
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Attr2)
     Attr2 data;  // +0x5C
+#ifdef DAOH_NOUNION_PAD
+    char padw_5C[0x10 - sizeof(Attr2)];
+#else
     typedef char chk_5C_data[sizeof(Attr2) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x5C
 #ifdef DAOH_HAS_Attr2
@@ -217,7 +235,11 @@ public:
     VObj* obj74;  // +0x74
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_ResourceHandle)
     ResourceHandle field_0x78;  // +0x78
+#ifdef DAOH_NOUNION_PAD
+    char padw_78[0x8 - sizeof(ResourceHandle)];
+#else
     typedef char chk_78_field_0x78[sizeof(ResourceHandle) == 0x8 ? 1 : -1];
+#endif
 #else
     union {  // +0x78
 #ifdef DAOH_HAS_ResourceHandle
@@ -237,7 +259,11 @@ public:
     int unk88;  // +0x88
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_TokenStringObserver)
     SmartData::TokenStringObserver tokenObserver;  // +0x8C
+#ifdef DAOH_NOUNION_PAD
+    char padw_8C[0x50 - sizeof(SmartData::TokenStringObserver)];
+#else
     typedef char chk_8C_tokenObserver[sizeof(SmartData::TokenStringObserver) == 0x50 ? 1 : -1];
+#endif
 #else
     union {  // +0x8C
 #ifdef DAOH_HAS_SmartData_TokenStringObserver
@@ -251,7 +277,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_std__Tree)
     std::_Tree tree;  // +0xDC
+#ifdef DAOH_NOUNION_PAD
+    char padw_DC[0x14 - sizeof(std::_Tree)];
+#else
     typedef char chk_DC_tree[sizeof(std::_Tree) == 0x14 ? 1 : -1];
+#endif
 #else
     union {  // +0xDC
 #ifdef DAOH_HAS_std__Tree
@@ -265,7 +295,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Core)
     Core vec;  // +0xF0
+#ifdef DAOH_NOUNION_PAD
+    char padw_F0[0x2C - sizeof(Core)];
+#else
     typedef char chk_F0_vec[sizeof(Core) == 0x2C ? 1 : -1];
+#endif
 #else
     union {  // +0xF0
 #ifdef DAOH_HAS_Core
@@ -283,7 +317,11 @@ public:
     };
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Quaternion)
     Quaternion field_0x120;  // +0x120
+#ifdef DAOH_NOUNION_PAD
+    char padw_120[0x10 - sizeof(Quaternion)];
+#else
     typedef char chk_120_field_0x120[sizeof(Quaternion) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0x120
         int unk120;
@@ -310,7 +348,11 @@ public:
     };
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_Attribute)
     SmartData::Attribute attr144;  // +0x144
+#ifdef DAOH_NOUNION_PAD
+    char padw_144[0xA0 - sizeof(SmartData::Attribute)];
+#else
     typedef char chk_144_attr144[sizeof(SmartData::Attribute) == 0xA0 ? 1 : -1];
+#endif
 #else
     union {  // +0x144
 #ifdef DAOH_HAS_SmartData_Attribute

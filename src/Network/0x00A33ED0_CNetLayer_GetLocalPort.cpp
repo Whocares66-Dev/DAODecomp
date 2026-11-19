@@ -7,13 +7,7 @@ public:
     int GetBoundPort(int kind);
 };
 
-class CNetLayer {
-public:
-    int GetLocalPort();
-private:
-    int pad0[2];
-    CNetLayerInternal* internal;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33ED0
 int CNetLayer::GetLocalPort()

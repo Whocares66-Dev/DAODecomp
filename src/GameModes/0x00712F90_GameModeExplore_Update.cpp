@@ -68,6 +68,7 @@ public:
     void Update(float dt);
 };
 
+// keeps its own GameModeExplore: C2227 left of '->IsPositionBlending' must point to class/struct/union/generic type
 class GameModeExplore : public GameMode {
 public:
     char pad68[0xbc - 0x68];

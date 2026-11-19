@@ -5,6 +5,7 @@ public:
     bool CanGlow();
 };
 
+// keeps its own CCPlaceable: C2352 'CCObject::CanGlow' : illegal call of non-static member function
 class CCPlaceable : public CCObject {
 public:
     bool CanGlow();

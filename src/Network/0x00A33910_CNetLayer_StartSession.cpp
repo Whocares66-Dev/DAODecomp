@@ -14,6 +14,7 @@ namespace ECBase {
     };
 }
 
+// keeps its own CNetLayer: C2039 'Assign' : is not a member of 'std::wstring'
 class CNetLayer {
 public:
     int StartSession(void* name, unsigned int maxPlayers);

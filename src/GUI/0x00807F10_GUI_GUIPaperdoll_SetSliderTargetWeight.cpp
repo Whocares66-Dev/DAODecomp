@@ -10,6 +10,7 @@ public:
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C3861 'GetMorphTargetWeight': identifier not found
 class GUIPaperdoll {
 public:
     float GetMorphTargetWeight(void* name);

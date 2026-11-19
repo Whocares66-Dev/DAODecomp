@@ -47,6 +47,7 @@ public:
     void ForgetStoredItem(unsigned int itemId);
 };
 
+// keeps its own CCPlaceable: C2259 'ItemPossessor' : cannot instantiate abstract class
 class CCPlaceable {
 public:
     int pad0[0x238 / 4];

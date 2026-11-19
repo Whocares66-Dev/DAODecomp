@@ -22,6 +22,7 @@ namespace CharGenMorphConfig {
 void* __cdecl Get();
 }
 
+// keeps its own GUIPaperdoll: C2371 'ECBase::ECString' : redefinition; different basic types
 class GUIPaperdoll {
 public:
     void QueueMorphUpdate();

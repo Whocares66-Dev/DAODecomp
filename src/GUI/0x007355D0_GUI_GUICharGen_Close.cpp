@@ -58,6 +58,7 @@ extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
 
+// keeps its own GUIPaperdoll: C2039 'Delete' : is not a member of 'GUI::GUIPaperdoll'
 class GUIPaperdoll {
 public:
     virtual void p0();

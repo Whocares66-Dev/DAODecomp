@@ -39,6 +39,7 @@ public:
     virtual AnimState* GetAnimState() { return 0; }
 };
 
+// keeps its own CCPlaceable: C2065 'pad0' : undeclared identifier
 class CCPlaceable {
 public:
     int pad0[0x70 / 4];

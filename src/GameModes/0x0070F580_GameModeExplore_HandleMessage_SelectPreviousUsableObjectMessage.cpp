@@ -14,6 +14,7 @@ public:
     int StepSortedTarget(int step);
 };
 
+// keeps its own GameModeExplore: C2039 'IsUsableObjectCandidate' : is not a member of 'GameModeExplore'
 class GameModeExplore {
 public:
     static bool IsUsableObjectCandidate(void* object);

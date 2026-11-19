@@ -41,15 +41,9 @@ struct GameModeExploreClassInfo {
     ClassInfo* parent;
 };
 
-class GameModeExplore {
-public:
-    static GameModeExploreClassInfo s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-    bool HandleMessage_SelectPartyMemberUnderCursorMessage(void* message);
-    void RegisterHandler_SelectPartyMemberUnderCursorMessage();
-};
+#define DAOH_GCI_GUARD_T int
+#define DAOH_STATIC_s_classInfo GameModeExploreClassInfo
+#include <GameModeExplore.h>
 
 class MemberHandler {
 public:

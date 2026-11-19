@@ -8,7 +8,68 @@ namespace std { class wstring; }
 namespace world { class Hit; }
 class GameModeExplore {
 public:
+#ifdef DAOH_GCI_GUARD_T
+    struct GetClassInfo { static DAOH_GCI_GUARD_T s_guard; };   // function-local-static guard idiom
+#endif
+#ifdef DAOH_STATIC_g_abilityTargetShape
+    static DAOH_STATIC_g_abilityTargetShape g_abilityTargetShape;
+#endif
+#ifdef DAOH_STATIC_g_abilityTargeting
+    static DAOH_STATIC_g_abilityTargeting g_abilityTargeting;
+#endif
+#ifdef DAOH_STATIC_g_aimLength
+    static DAOH_STATIC_g_aimLength g_aimLength;
+#endif
+#ifdef DAOH_STATIC_g_aimSize
+    static DAOH_STATIC_g_aimSize g_aimSize;
+#endif
+#ifdef DAOH_STATIC_s_cameraOrientationY
+    static DAOH_STATIC_s_cameraOrientationY s_cameraOrientationY;
+#endif
+#ifdef DAOH_STATIC_s_cameraPivotPositionX
+    static DAOH_STATIC_s_cameraPivotPositionX s_cameraPivotPositionX;
+#endif
+#ifdef DAOH_STATIC_s_cameraPivotPositionY
+    static DAOH_STATIC_s_cameraPivotPositionY s_cameraPivotPositionY;
+#endif
+#ifdef DAOH_STATIC_s_cameraPositionX
+    static DAOH_STATIC_s_cameraPositionX s_cameraPositionX;
+#endif
+#ifdef DAOH_STATIC_s_cameraPositionY
+    static DAOH_STATIC_s_cameraPositionY s_cameraPositionY;
+#endif
+#ifdef DAOH_STATIC_s_classInfo
+    static DAOH_STATIC_s_classInfo s_classInfo;
+#endif
+#ifdef DAOH_STATIC_s_dragBoxMoved
+    static DAOH_STATIC_s_dragBoxMoved s_dragBoxMoved;
+#endif
+#ifdef DAOH_STATIC_s_dragSelecting
+    static DAOH_STATIC_s_dragSelecting s_dragSelecting;
+#endif
+#ifdef DAOH_STATIC_s_guiTargetedPlayer
+    static DAOH_STATIC_s_guiTargetedPlayer s_guiTargetedPlayer;
+#endif
+#ifdef DAOH_STATIC_s_movePressed
+    static DAOH_STATIC_s_movePressed s_movePressed;
+#endif
+#ifdef DAOH_STATIC_s_pendingTargetId
+    static DAOH_STATIC_s_pendingTargetId s_pendingTargetId;
+#endif
+#ifdef DAOH_STATIC_s_postCutsceneInputFilterTimer
+    static DAOH_STATIC_s_postCutsceneInputFilterTimer s_postCutsceneInputFilterTimer;
+#endif
+#ifdef DAOH_STATIC_s_steeringReset
+    static DAOH_STATIC_s_steeringReset s_steeringReset;
+#endif
+#ifdef DAOH_STATIC_s_targetRadius
+    static DAOH_STATIC_s_targetRadius s_targetRadius;
+#endif
+#ifdef DAOH_GCI_GUARD_T
+    virtual void* vf0();
+#else
     virtual void* GetClassInfo();
+#endif
     virtual void* Clone();
     virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -83,8 +144,9 @@ public:
     bool HandleMessage_ShowPartyPickerMessage(void* message);
     bool HandleMessage_TeleportPlayerMessage(void* message);
     bool HandleMessage_ToggleTacticalCameraMessage(void* message);
-    bool PerformActionOnTarget(void* target, int kind, int flag);
     bool ValidTarget(void* t, int flags);
+    char PerformActionOnTarget(void* target, int kind, int flag);
+    int AttackTarget(void* creature);
     int AttackTargetById(int id);
     int GetAimTargetType();
     int GetHostileTargetOfCreatureId(int id);
@@ -213,7 +275,11 @@ public:
     int cursorLookTarget;  // +0x9C
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_Math_Vector4f)
     Math::Vector4f lastMoveDestination;  // +0xA0
+#ifdef DAOH_NOUNION_PAD
+    char padw_A0[0x10 - sizeof(Math::Vector4f)];
+#else
     typedef char chk_A0_lastMoveDestination[sizeof(Math::Vector4f) == 0x10 ? 1 : -1];
+#endif
 #else
     union {  // +0xA0
 #ifdef DAOH_HAS_Math_Vector4f
@@ -239,7 +305,11 @@ public:
     char pad_00D5[0xB];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_world_Hit)
     world::Hit hits[32];  // +0xE0
+#ifdef DAOH_NOUNION_PAD
+    char padw_E0[0x604 - sizeof(world::Hit) * (32)];
+#else
     typedef char chk_E0_hits[sizeof(world::Hit) * (32) == 0x604 ? 1 : -1];
+#endif
 #else
     union {  // +0xE0
 #ifdef DAOH_HAS_world_Hit

@@ -37,6 +37,7 @@ public:
 };
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2621 member 'GUI::GUIPaperdoll::attr' of union 'GUI::GUIPaperdoll::<unnamed-tag>' has copy constructor
 class GUIPaperdoll {
 public:
     void RemovePaperCreature();

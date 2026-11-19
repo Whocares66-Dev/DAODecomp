@@ -44,6 +44,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2118 negative subscript
 class GUIPaperdoll {
 public:
     void LoadHeadPreset(float preset, bool refresh, bool queue);

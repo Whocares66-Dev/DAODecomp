@@ -31,6 +31,7 @@ public:
 };
 
 // this is the ItemPossessor subobject of a CCPlaceable (at +0x440 from the object start)
+// keeps its own CCPlaceable: C2259 'ItemPossessor' : cannot instantiate abstract class
 class CCPlaceable : public ItemPossessor {
 public:
     int pad1[(0x238 - 4) / 4];

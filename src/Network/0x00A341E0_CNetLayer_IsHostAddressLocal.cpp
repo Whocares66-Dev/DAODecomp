@@ -8,6 +8,7 @@ struct CNetLayerWindow {
     int pad[595];
 };
 
+// keeps its own CNetLayer: DIFFERS 0x00a341e0 CNetLayer::IsHostAddressLocal  (26 bytes)
 class CNetLayer {
 public:
     int IsHostAddressLocal();

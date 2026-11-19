@@ -1,4 +1,5 @@
 namespace GUI {
+// keeps its own GUIPaperdoll: C2039 'UpdateCharacterPortrait' : is not a member of 'GUI::GUIPaperdoll'
 class GUIPaperdoll {
 public:
     void UpdateCharacterPortrait();

@@ -14,6 +14,7 @@ public:
     virtual void* CloneObject();
 };
 
+// keeps its own CCPlaceable: DIFFERS 0x00752850 CCPlaceableCloneHost::CloneObject  (37 bytes, original 112)
 class CCPlaceable : public CCPlaceableBase0, public CCPlaceableCloneHost {
 public:
     CCPlaceable(const CCPlaceable& source);

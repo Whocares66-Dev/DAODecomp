@@ -9,6 +9,7 @@ public:
 };
 }
 
+// keeps its own CCPlaceable: DIFFERS 0x007510d0 CCPlaceable::GetItemLocation  (8 bytes, original 11)
 class CCPlaceable {
 public:
     int pad0[0x238 / 4];

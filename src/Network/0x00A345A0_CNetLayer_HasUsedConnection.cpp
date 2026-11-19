@@ -1,3 +1,4 @@
+// keeps its own CNetLayer: C2065 'windowState0' : undeclared identifier
 class CNetLayer {
 public:
     int HasUsedConnection();

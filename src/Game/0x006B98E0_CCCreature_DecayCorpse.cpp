@@ -31,6 +31,7 @@ public:
     void AddInteractiveEffect();
 };
 
+// keeps its own CCPlaceable: C2039 'AddInteractiveEffect' : is not a member of 'CCPlaceable'
 class CCPlaceable : public CCObject {
 public:
     void InitBodyBagFromCreature(void* creature);

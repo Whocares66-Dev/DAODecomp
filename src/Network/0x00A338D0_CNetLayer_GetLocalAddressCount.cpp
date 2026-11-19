@@ -15,6 +15,7 @@ public:
     CNetLayerInternal* internal;
 };
 
+// keeps its own CNetLayer: C2065 'CNetLayer_data' : undeclared identifier
 class CNetLayer
 {
 public:

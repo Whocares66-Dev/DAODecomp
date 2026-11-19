@@ -18,36 +18,7 @@ public:
 void* operator_new(unsigned int size);
 void operator_delete(void* p);
 
-class CNetLayer {
-public:
-    int StartSessionListing(int pageSize, int kind, void* hostAddress, unsigned short hostPort, int value, unsigned short countA, void* listA, unsigned short countB, void* listB, unsigned short countC, void* listC);
-    int PurgeStaleEndpoints();
-private:
-    int pad0[2];
-    CNetLayerInternal* internal;                 // 0x08
-    int pad1[(0x43170 - 0xc) / 4];
-    int sessionListingActive;                    // 0x43170
-    int sessionListingMode;                      // 0x43174
-    int listingValue;                            // 0x43178
-    unsigned int lastKeepAliveTick;              // 0x4317c
-    unsigned int lastListingPollTick;            // 0x43180
-    int pad43184;                                // 0x43184
-    CNetLayerSessionListEntry* sessionEntries;   // 0x43188
-    unsigned int pageMarkLimit[4];               // 0x4318c
-    unsigned int sessionEntryCount;              // 0x4319c
-    unsigned int sessionPageSize;                // 0x431a0
-    int sessionPageFlags[4];                     // 0x431a4
-    int pad431b4[(0x43224 - 0x431b4) / 4];
-    unsigned short favoriteHostCount;            // 0x43224
-    unsigned short pad43226;
-    void* favoriteHosts;                         // 0x43228
-    unsigned short historyHostCount;             // 0x4322c
-    unsigned short pad4322e;
-    void* historyHosts;                          // 0x43230
-    unsigned short buddyHostCount;               // 0x43234
-    unsigned short pad43236;
-    void* buddyHosts;                            // 0x43238
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A35100
 int CNetLayer::StartSessionListing(int pageSize, int kind, void* hostAddress, unsigned short hostPort, int value, unsigned short countA, void* listA, unsigned short countB, void* listB, unsigned short countC, void* listC)

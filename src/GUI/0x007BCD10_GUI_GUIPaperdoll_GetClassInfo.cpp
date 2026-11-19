@@ -10,6 +10,7 @@ public:
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2146 syntax error : missing ';' before identifier 's_classInfo'
 class GUIPaperdoll {
 public:
     struct ClassNode {

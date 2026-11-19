@@ -12,17 +12,9 @@ private:
     int pad[0x950 / 4];
 };
 
-class CNetLayer {
-public:
-    int RemovePlayer(int playerId, int a2, int a3, int a4);
-    __declspec(noinline) int FindActiveConnection(int id, int* outIndex);
-private:
-    int pad0[4];
-    CNetLayerWindow windows[4];
-    CNetLayerPlayerInfo players[4];
-    int pad1[(0x43114 - 0x2950) / 4];
-    int sessionOpen;
-};
+#define DAOH_HAS_CNetLayerPlayerInfo
+#define DAOH_HAS_CNetLayerWindow
+#include <CNetLayer.h>
 
 __declspec(noinline) int CNetLayer::FindActiveConnection(int id, int* outIndex)
 {

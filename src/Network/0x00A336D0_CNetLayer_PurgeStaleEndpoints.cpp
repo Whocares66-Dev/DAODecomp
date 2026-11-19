@@ -5,14 +5,7 @@ public:
     void PurgeIdleEndpoints(unsigned int idleSeconds);
 };
 
-class CNetLayer {
-public:
-    int PurgeStaleEndpoints();
-private:
-    int pad0[2];
-    CNetLayerInternal* internal;   // +0x08
-    int pad1[(0x20 - 0x0c) / 4];
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A336D0
 int CNetLayer::PurgeStaleEndpoints()

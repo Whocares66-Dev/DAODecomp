@@ -12,6 +12,7 @@ template<class T> struct VectorOps {
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2065 'field_0xF0' : undeclared identifier
 class GUIPaperdoll {
 public:
     char pad0[0xF0];

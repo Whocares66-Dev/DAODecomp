@@ -6,6 +6,7 @@ public:
     void ApplyShownInRoomFlag();
 };
 
+// keeps its own CCPlaceable: C2352 'CCObject::ApplyShownInRoomFlag' : illegal call of non-static member function
 class CCPlaceable : public CCObject {
 public:
     int pad0[0x23C / 4];

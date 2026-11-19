@@ -31,6 +31,7 @@ public:
     int field_0x1E8;
 };
 
+// keeps its own CNetLayer: C2440 'initializing' : cannot convert from 'void *' to 'CClientExoApp *'
 class CNetLayer {
 public:
     int JoinSession(unsigned int index, int a2, int a3, int a4, std::wstring* password, int seconds, int a7, int a8);

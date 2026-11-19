@@ -31,6 +31,7 @@ public:
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: DIFFERS 0x007b3310 GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollLeftMessage  (107 bytes, original 113)
 class GUIPaperdoll : public SmartData::SmartObject {
 public:
     bool HandleMessage_RotatePaperdollLeftMessage(void* msg);

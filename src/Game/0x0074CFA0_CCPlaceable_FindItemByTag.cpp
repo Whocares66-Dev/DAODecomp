@@ -13,6 +13,7 @@ public:
     void* FindByTag(void* tag);
 };
 
+// keeps its own CCPlaceable: DIFFERS 0x0074cfa0 CCPlaceable::FindItemByTag  (23 bytes, original 26)
 class CCPlaceable {
 public:
     int pad0[0x238 / 4];

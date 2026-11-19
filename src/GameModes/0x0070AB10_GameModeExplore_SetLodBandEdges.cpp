@@ -5,6 +5,7 @@ public:
     void SetLodBandEdges();
 };
 
+// keeps its own GameModeExplore: C2352 'GameMode::SetLodBandEdges' : illegal call of non-static member function
 class GameModeExplore : public GameMode {
 public:
     void SetLodBandEdges();

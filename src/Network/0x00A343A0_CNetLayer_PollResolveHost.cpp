@@ -9,17 +9,7 @@ public:
     void GetResolvedAddress(unsigned int* outAddress);
 };
 
-class CNetLayer {
-public:
-    int pad0[2];
-    CNetLayerInternal* internal;
-    char pad1[0x431f4 - 0xc];
-    int resolvingHost;
-    int resolveFinished;
-    int resolveResult;
-    unsigned int resolveDeadlineTick;
-    int PollResolveHost(void* outAddress);
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A343A0
 int CNetLayer::PollResolveHost(void* outAddress)

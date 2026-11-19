@@ -119,6 +119,7 @@ extern CClientExoApp* g_clientExoApp;
 
 CCCreature* GetControlledCreature();
 
+// keeps its own GameModeExplore: C2352 'GameMode::Leave' : illegal call of non-static member function
 class GameModeExplore : public GameMode {
 public:
     virtual void Leave(int arg);

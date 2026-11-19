@@ -17,6 +17,7 @@ public:
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: C2039 'GetListIndex' : is not a member of 'GUI::GUIPaperdoll'
 class GUIPaperdoll {
 public:
     float GetListIndex(void* name, std::vector<std::wstring> list);

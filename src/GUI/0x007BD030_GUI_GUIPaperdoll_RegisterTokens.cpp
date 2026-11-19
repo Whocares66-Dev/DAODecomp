@@ -64,12 +64,12 @@ public:
 unsigned int Crc32Wide(void* data, int length);
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x1c];
-    SmartData::AttrBase attr1c;
-    void RegisterTokens();
-};
+}
+#define DAOH_NOUNION
+#define DAOH_NOUNION_PAD
+#define DAOH_HAS_SmartData_AttrBase
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007BD030

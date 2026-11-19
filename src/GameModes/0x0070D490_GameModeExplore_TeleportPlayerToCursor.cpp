@@ -50,6 +50,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+// keeps its own GameModeExplore: C2440 'initializing' : cannot convert from 'void *' to 'Hit *'
 class GameModeExplore {
 public:
     void TeleportPlayerToCursor();

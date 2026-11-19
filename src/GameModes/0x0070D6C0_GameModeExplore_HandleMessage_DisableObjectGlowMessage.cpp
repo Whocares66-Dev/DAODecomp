@@ -2,6 +2,7 @@
 
 extern unsigned char g_objectGlowEnabled;
 
+// keeps its own GameModeExplore: C3861 'RefreshObjectGlow': identifier not found
 class GameModeExplore {
 public:
     void RefreshObjectGlow();

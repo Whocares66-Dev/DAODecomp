@@ -2,6 +2,7 @@
 
 #define VS(n) virtual void vs##n();
 
+// keeps its own CCPlaceable: C2664 'CCPlaceable::LoadTemplate' : cannot convert parameter 1 from 'void *' to 'ResRef *'
 class CCPlaceable {
 public:
     VS(0) VS(1) VS(2) VS(3) VS(4) VS(5) VS(6) VS(7)

@@ -23,6 +23,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+// keeps its own CCPlaceable: C2365 'CCArea' : redefinition; previous definition was 'namespace'
 class CCPlaceable : public CCObject {
 public:
     int pad0[0x10 / 4];

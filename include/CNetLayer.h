@@ -100,30 +100,34 @@ public:
     void BuildCrc32Table();
     void StampFrameChecksum(void* packet, unsigned int length);
     ~CNetLayer();
-    union {  // +0x4
-        void* owner;
-        CNetLayerInternal* internal;
-    };
-    char pad_0008[0x4];
+    void* owner;  // +0x4
+    CNetLayerInternal* internal;  // +0x8
+    int initialized;  // +0xC
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_CNetLayerWindow)
-    CNetLayerWindow windows[4];  // +0xC
-    typedef char chk_C_windows[sizeof(CNetLayerWindow) * (4) == 0x4 ? 1 : -1];
+    CNetLayerWindow windows[4];  // +0x10
+#ifdef DAOH_NOUNION_PAD
+    char padw_10[0x2540 - sizeof(CNetLayerWindow) * (4)];
 #else
-    union {  // +0xC
-        int initialized;
+    typedef char chk_10_windows[sizeof(CNetLayerWindow) * (4) == 0x2540 ? 1 : -1];
+#endif
+#else
+    union {  // +0x10
 #ifdef DAOH_HAS_CNetLayerWindow
         CNetLayerWindow windows[4];
 #endif
-        char slot_C[0x4];
+        char slot_10[0x2540];
     };
 #ifdef DAOH_HAS_CNetLayerWindow
-    typedef char chk_C_windows[sizeof(CNetLayerWindow) * (4) <= 0x4 ? 1 : -1];
+    typedef char chk_10_windows[sizeof(CNetLayerWindow) * (4) <= 0x2540 ? 1 : -1];
 #endif
 #endif
-    char pad_0010[0x2540];
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_CNetLayerPlayerInfo)
     CNetLayerPlayerInfo players[4];  // +0x2550
+#ifdef DAOH_NOUNION_PAD
+    char padw_2550[0x400 - sizeof(CNetLayerPlayerInfo) * (4)];
+#else
     typedef char chk_2550_players[sizeof(CNetLayerPlayerInfo) * (4) == 0x400 ? 1 : -1];
+#endif
 #else
     union {  // +0x2550
 #ifdef DAOH_HAS_CNetLayerPlayerInfo
@@ -143,7 +147,11 @@ public:
     int sessionOpen;  // +0x43114
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
     std::wstring sessionName;  // +0x43118
+#ifdef DAOH_NOUNION_PAD
+    char padw_43118[0x1C - sizeof(std::wstring)];
+#else
     typedef char chk_43118_sessionName[sizeof(std::wstring) == 0x1C ? 1 : -1];
+#endif
 #else
     union {  // +0x43118
 #ifdef DAOH_HAS_std_wstring
@@ -157,7 +165,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
     std::wstring playerPassword;  // +0x43134
+#ifdef DAOH_NOUNION_PAD
+    char padw_43134[0x1C - sizeof(std::wstring)];
+#else
     typedef char chk_43134_playerPassword[sizeof(std::wstring) == 0x1C ? 1 : -1];
+#endif
 #else
     union {  // +0x43134
 #ifdef DAOH_HAS_std_wstring
@@ -171,7 +183,11 @@ public:
 #endif
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
     std::wstring gameMasterPassword;  // +0x43150
+#ifdef DAOH_NOUNION_PAD
+    char padw_43150[0x1C - sizeof(std::wstring)];
+#else
     typedef char chk_43150_gameMasterPassword[sizeof(std::wstring) == 0x1C ? 1 : -1];
+#endif
 #else
     union {  // +0x43150
 #ifdef DAOH_HAS_std_wstring
@@ -202,7 +218,11 @@ public:
     int joinInProgress;  // +0x431B8
 #if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
     std::wstring wstr431bc;  // +0x431BC
+#ifdef DAOH_NOUNION_PAD
+    char padw_431BC[0x1C - sizeof(std::wstring)];
+#else
     typedef char chk_431BC_wstr431bc[sizeof(std::wstring) == 0x1C ? 1 : -1];
+#endif
 #else
     union {  // +0x431BC
 #ifdef DAOH_HAS_std_wstring

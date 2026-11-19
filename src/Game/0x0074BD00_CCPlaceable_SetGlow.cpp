@@ -68,6 +68,7 @@ public:
     virtual AnimBase* GetAnimation();
 };
 
+// keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor
 class CCPlaceable {
 public:
     int pad0[0x70 / 4];

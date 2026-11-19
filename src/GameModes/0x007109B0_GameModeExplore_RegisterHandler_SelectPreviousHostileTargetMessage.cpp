@@ -37,15 +37,9 @@ public:
     void Register(void* a, void* b, void* c);
 };
 
-class GameModeExplore {
-public:
-    static ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-    bool HandleMessage_SelectPreviousHostileTargetMessage(SelectPreviousHostileTargetMessage* message);
-    void RegisterHandler_SelectPreviousHostileTargetMessage();
-};
+#define DAOH_GCI_GUARD_T int
+#define DAOH_STATIC_s_classInfo ClassInfo
+#include <GameModeExplore.h>
 
 class FocusCameraHandler {
 public:

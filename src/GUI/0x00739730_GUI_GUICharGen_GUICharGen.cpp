@@ -17,6 +17,7 @@ class AppearanceSliderGroup;
 }
 
 namespace GUI {
+// keeps its own GUIPaperdoll: DIFFERS 0x00739730 GUI::GUICharGen::~GUICharGen  (278 bytes, original 282)
 class GUIPaperdoll {
 public:
     virtual void v0();

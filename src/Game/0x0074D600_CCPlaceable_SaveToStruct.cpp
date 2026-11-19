@@ -40,6 +40,7 @@ public:
     virtual void SaveToStruct(void* saveStruct);
 };
 
+// keeps its own CCPlaceable: C2118 negative subscript
 class CCPlaceable : public CCObject {
 public:
     virtual void vf58(); virtual void vf5C(); virtual void vf60(); virtual void vf64();

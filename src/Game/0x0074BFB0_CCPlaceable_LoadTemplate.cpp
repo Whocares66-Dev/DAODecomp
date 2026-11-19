@@ -42,6 +42,7 @@ public:
     void SetTag(void* tag);
 };
 
+// keeps its own CCPlaceable: C2065 'unk1CC' : undeclared identifier
 class CCPlaceable : public CCObject {
 public:
     virtual void vf00();

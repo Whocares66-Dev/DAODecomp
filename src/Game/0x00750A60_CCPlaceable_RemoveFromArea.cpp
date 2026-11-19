@@ -27,6 +27,7 @@ public:
     void RemoveFromArea();
 };
 
+// keeps its own CCPlaceable: C2352 'CCObject::RemoveFromArea' : illegal call of non-static member function
 class CCPlaceable : public CCObject {
 public:
     int pad0;

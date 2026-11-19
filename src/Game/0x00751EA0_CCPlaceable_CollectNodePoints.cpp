@@ -60,6 +60,7 @@ public:
     virtual AnimationObj* GetAnimation();
 };
 
+// keeps its own CCPlaceable: C2065 'effects' : undeclared identifier
 class CCPlaceable {
 public:
     char pad0[0x70];

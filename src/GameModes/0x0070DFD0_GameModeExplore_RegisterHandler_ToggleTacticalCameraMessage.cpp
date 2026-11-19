@@ -37,15 +37,9 @@ public:
     static void* StaticClassInfo();
 };
 
-class GameModeExplore {
-public:
-    static GameModeClassInfo s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    bool HandleMessage_ToggleTacticalCameraMessage(void* message);
-    void RegisterHandler_ToggleTacticalCameraMessage();
-};
+#define DAOH_GCI_GUARD_T unsigned
+#define DAOH_STATIC_s_classInfo GameModeClassInfo
+#include <GameModeExplore.h>
 
 class ToggleTacticalCameraHandler {
 public:
