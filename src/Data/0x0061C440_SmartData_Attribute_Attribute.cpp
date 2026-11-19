@@ -1,0 +1,50 @@
+namespace std {
+template <class T>
+class vector {
+public:
+    vector(void* other);
+    ~vector() throw();
+    int pad[3];
+};
+}
+
+namespace SmartData {
+class IAttribute {
+public:
+    virtual void FindMember();
+    virtual ~IAttribute();
+};
+
+}
+namespace Messages {
+class Observable {
+public:
+    Observable() : observers(0) {}
+    virtual ~Observable();
+    virtual void AddObserver();
+    int observers;
+};
+}
+namespace SmartData {
+class ObserverNotification : public Messages::Observable {
+public:
+};
+
+class Storage {
+public:
+    Storage(void* v) : vec(v) {}
+    std::vector<unsigned int> vec;
+};
+
+class Attribute : public IAttribute, public Storage, public ObserverNotification {
+public:
+    Attribute(void* value);
+    virtual void FindMember();
+    virtual ~Attribute();
+};
+}
+
+// FUNCTION: 0x0061C440
+SmartData::Attribute::Attribute(void* value) : Storage(value)
+{
+}

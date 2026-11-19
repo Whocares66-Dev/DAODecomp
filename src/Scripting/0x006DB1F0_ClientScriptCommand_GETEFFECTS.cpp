@@ -1,0 +1,123 @@
+#include <windows.h>
+
+namespace std {
+template<class T> class vector {
+public:
+    int pad[4];
+    vector(unsigned int n);
+    void _Tidy() throw();
+    int size();
+};
+}
+
+class ScriptArray {
+public:
+    int pad[2];
+    ScriptArray(int structureType, void* vector);
+    ~ScriptArray();
+};
+
+class EffectsHolder {
+public:
+    void CollectMatchingEffects(void* outEffects, int type, int creator, int field44, int effectId, int durationType);
+};
+
+class GameObject {
+public:
+    virtual int vf00();
+    virtual int vf04();
+    virtual int vf08();
+    virtual int vf0C();
+    virtual int vf10();
+    virtual int vf14();
+    virtual int vf18();
+    virtual int vf1C();
+    virtual int vf20();
+    virtual int vf24();
+    virtual int vf28();
+    virtual int vf2C();
+    virtual int vf30();
+    virtual int vf34();
+    virtual int vf38();
+    virtual EffectsHolder* GetEffectsHolder();
+};
+
+class CClientExoApp {
+public:
+    GameObject* GetGameObjectById(int id);
+};
+
+class CVirtualMachine {
+public:
+    int StackPopObject(int* value);
+    int StackPopInteger(int* value);
+    int StackPushArray(int* param);
+    int StackPushInteger(int value);
+};
+
+extern CVirtualMachine* g_VirtualMachine;
+extern CClientExoApp* g_clientExoApp;
+void* operator_new(unsigned int size);
+void operator_delete(void* p);
+
+class ScriptCommand {
+public:
+    int GETEFFECTS(int, int);
+};
+
+// FUNCTION: 0x006DB1F0
+int ScriptCommand::GETEFFECTS(int effectType, int argc)
+{
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    int type;
+    if (g_VirtualMachine->StackPopInteger(&type) == 0)
+        return -639;
+    int flag;
+    if (g_VirtualMachine->StackPopInteger(&flag) == 0)
+        return -639;
+    if (flag == -1)
+        flag = 0;
+    int creator = -1;
+    if (argc > 3) {
+        if (g_VirtualMachine->StackPopObject(&creator) == 0)
+            return -639;
+    }
+    int durationType = 0;
+    if (argc > 4) {
+        if (g_VirtualMachine->StackPopInteger(&durationType) == 0)
+            return -639;
+    }
+    int effectId = -1;
+    if (argc > 5) {
+        if (g_VirtualMachine->StackPopInteger(&effectId) == 0)
+            return -639;
+    }
+    GameObject* go = g_clientExoApp->GetGameObjectById(obj);
+    EffectsHolder* holder = 0;
+    if (go != 0)
+        holder = go->GetEffectsHolder();
+    std::vector<void*>* vec = new std::vector<void*>(0);
+    if (holder != 0)
+        holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
+    if (effectType == 0x49) {
+        ScriptArray* arr = new ScriptArray(3, vec);
+        if (g_VirtualMachine->StackPushArray((int*)arr) == 0)
+            return -638;
+        if (arr != 0) {
+            arr->~ScriptArray();
+            operator_delete(arr);
+        }
+    } else if (effectType == 0x4a) {
+        unsigned int n = ((std::vector<unsigned int>*)vec)->size();
+        int r = 0u < n;
+        if (g_VirtualMachine->StackPushInteger(r) == 0)
+            return -638;
+    }
+    if (vec != 0) {
+        vec->_Tidy();
+        operator_delete(vec);
+    }
+    return 0;
+}

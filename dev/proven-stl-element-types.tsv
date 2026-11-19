@@ -418,3 +418,101 @@ address	template	element	size	kind
 0x005DF930	std::vector<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::~vector	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	4	struct virtual function (vptr)+~dtor
 0x005DC4C0	std::vector<AddInRecord>::~vector	AddInRecord	676	struct virtual function (vptr)+~dtor
 0x00603990	std::vector<CCModule::AreaListEntry>::~vector	CCModule::AreaListEntry	44	struct virtual function (vptr)+~dtor
+0x007698B0	std::vector<?>::~vector	?	4	struct virtual function (vptr)+~dtor
+0x00739190	std::vector<GUICharGen::SliderEntry>::~vector	GUICharGen::SliderEntry	76	struct virtual function (vptr)+~dtor
+0x007F9430	std::vector<FilteredGroupedItemView::Entry>::~vector	FilteredGroupedItemView::Entry	136	struct virtual function (vptr)+~dtor
+0x0080D6F0	std::vector<MapTrailPoint>::~vector	MapTrailPoint	12	struct virtual function (vptr)+~dtor
+0x00824CB0	std::vector<?>::~vector	?	4	struct virtual function (vptr)+~dtor
+0x00825EC0	std::vector<NxVec3>::~vector	NxVec3	12	struct virtual function (vptr)+~dtor
+0x00480D10	std::vector<OnlineRec40A>::_Destroy	OnlineRec40A	16	struct std::vector<int> member+~dtor
+0x00480D30	std::vector<PrereqItem>::_Destroy	PrereqItem	28	struct std::vector<int> member+~dtor
+0x00574C10	std::vector<?>::_Destroy	?	16	struct std::vector<int> member
+0x0067FCE0	std::vector<CCArea::StageEntry>::_Destroy	CCArea::StageEntry	12	struct std::vector<int> member+~dtor
+0x007B4FD0	std::vector<GUI::HeadPreset::MaterialValue>::_Destroy	GUI::HeadPreset::MaterialValue	16	struct std::vector<int> member+~dtor
+0x007B4FF0	std::vector<GUI::HeadPreset::MaterialVector>::_Destroy	GUI::HeadPreset::MaterialVector	16	struct std::vector<int> member+~dtor
+0x007D40A0	std::vector<EC.Cutscene.Actor.ClipRecord>::_Destroy	EC::Cutscene::Actor::ClipRecord	68	struct std::vector<int> member+~dtor
+0x008728D0	std::vector<D3DDriver::ShaderParameter>::_Destroy	D3DDriver::ShaderParameter	40	struct std::vector<int> member+~dtor
+0x00483BE0	std::list<OnlineRec28>::~list	OnlineRec28	28	struct std::vector<int> member
+0x004DFA40	std::list<?>::~list	?	4	struct virtual function (vptr)+~dtor
+0x00569EE0	std::list<?>::~list	?	4	struct virtual function (vptr)+~dtor
+0x0060FFE0	std::list<GuiListEntry>::~list	GuiListEntry	4	struct virtual function (vptr)+~dtor
+0x006AF770	std::list<NamedEntry>::~list	NamedEntry	4	struct virtual function (vptr)+~dtor
+0x007DD3A0	std::list<Elem36>::_Tidy	Elem36	36	struct std::vector<int> member
+0x00768E60	std::vector<GameModePartyPicker::StageEntry>::_Destroy	GameModePartyPicker::StageEntry	52	struct std::wstring member+~dtor out of line
+0x00462D20	std::fill<General::SafePointer<Renderer::ObjectNodeLightReference> *,General::SafePointer<Renderer::ObjectNodeLightReference>>	General::SafePointer<Renderer::ObjectNodeLightReference>	8	struct operator= out of line
+0x00480C90	std::vector<OnlineFeatures::Achievement>::_Destroy	OnlineFeatures::Achievement	292	struct std::wstring member+~dtor out of line
+0x0049B900	std::vector<Offer>::_Destroy	Offer	372	struct std::wstring member+~dtor out of line
+0x005C6620	std::vector<SmartData::TokenPath>::_Destroy	SmartData::TokenPath	140	struct std::wstring member+~dtor out of line
+0x00738100	std::fill<GUICharGen::SliderEntry *,GUICharGen::SliderEntry>	GUICharGen::SliderEntry	76	struct std::vector<int> member+operator=
+0x0049DD40	std::fill<AddInItem*,AddInItem>	AddInItem	460	struct std::vector<int> member+operator=
+0x005C6320	std::fill<SmartData::TokenPath*,SmartData::TokenPath>	SmartData::TokenPath	140	struct operator=
+0x00871630	std::_Fill<D3DDriver::ShaderMember*,D3DDriver::ShaderMember>	D3DDriver::ShaderMember	28	struct trivial
+0x005FEA60	std::fill<CCModule::TagIndexEntry*,CCModule::TagIndexEntry>	CCModule::TagIndexEntry	136	struct trivial
+0x007F6A20	std::_Copy_backward_opt<MapLocationConnection*,MapLocationConnection*>	MapLocationConnection	16	struct virtual function (vptr)
+0x00871660	std::_Uninit_fill_n<D3DDriver::ShaderMember*,unsigned int,D3DDriver::ShaderMember,std::allocator<D3DDriver::ShaderMember>>	D3DDriver::ShaderMember	28	struct trivial
+0x007F6AF0	std::fill<MapLocationConnection*,MapLocationConnection>	MapLocationConnection	16	struct virtual function (vptr)
+0x00479D40	std::_Uninit_fill_n<OnlineRec84*,unsigned int,OnlineRec84>	OnlineRec84	132	struct trivial
+0x005FEA90	std::_Uninit_fill_n<CCModule::TagIndexEntry*,unsigned int,CCModule::TagIndexEntry>	CCModule::TagIndexEntry	136	struct trivial
+0x004E89D0	std::vector<Elem14>::_Ufill	Elem14	16	struct std::vector<int> member
+0x006FADF0	std::vector<CSAreaList::Entry>::_Ufill	CSAreaList::Entry	72	struct trivial
+0x0049CF60	std::_Copy_opt<AddInItem*,AddInItem*>	AddInItem	460	struct std::vector<int> member+operator=
+0x0049CFA0	std::_Copy_backward_opt<AddInItem*,AddInItem*>	AddInItem	460	struct std::vector<int> member+operator=
+0x00689A40	std::_Copy_opt<unk_20byte*,unk_20byte*>	unk_20byte	20	struct trivial
+0x00483C00	std::vector<PrereqItem>::_Tidy	PrereqItem	28	struct std::vector<int> member+~dtor
+0x00490670	std::vector<OnlineRec40A>::~vector	OnlineRec40A	16	struct std::vector<int> member+~dtor
+0x004FFE60	std::vector<Graphics::MaterialTextureDeclaration>::_Tidy	Graphics::MaterialTextureDeclaration	64	struct std::vector<int> member+~dtor
+0x00680070	std::vector<CCArea::StageEntry>::~vector	CCArea::StageEntry	12	struct std::vector<int> member+~dtor
+0x007D55B0	std::vector<EC.Cutscene.Actor.ClipRecord>::~vector	EC::Cutscene::Actor::ClipRecord	68	struct std::vector<int> member+~dtor
+0x008173A0	std::vector<Animation::AnimationTreeBuilder::Node>::_Tidy	Animation::AnimationTreeBuilder::Node	76	struct std::vector<int> member+~dtor
+0x00872510	std::vector<D3DDriver::ShaderConstant>::_Tidy	D3DDriver::ShaderConstant	44	struct std::vector<int> member+~dtor
+0x00873010	std::vector<D3DDriver::ShaderParameter>::_Tidy	D3DDriver::ShaderParameter	40	struct std::vector<int> member+~dtor
+0x006038A0	std::vector<CCModule::AreaListEntry>::_Tidy	CCModule::AreaListEntry	44	struct std::wstring member+~dtor out of line
+0x00768E90	std::vector<GameModePartyPicker::StageEntry>::_Tidy	GameModePartyPicker::StageEntry	52	struct std::wstring member+~dtor out of line
+0x008144D0	std::vector<Animation::ModelAnimationTree::Entry>::_Tidy	Animation::ModelAnimationTree::Entry	52	struct std::wstring member+~dtor out of line
+0x007F6990	std::_Copy_opt<MapLocationConnection*,MapLocationConnection*>	MapLocationConnection	16	struct virtual function (vptr)
+0x00480CC0	std::vector<OnlineFeatures::Achievement>::_Tidy	OnlineFeatures::Achievement	292	struct std::wstring member+~dtor out of line
+0x0049B930	std::vector<Offer>::_Tidy	Offer	372	struct std::wstring member+~dtor out of line
+0x004A1FD0	std::vector<AddInItem>::_Tidy	AddInItem	460	struct std::vector<int> member+~dtor out of line
+0x005C7750	std::vector<SmartData::TokenPath>::_Tidy	SmartData::TokenPath	140	struct std::wstring member+~dtor out of line
+0x005DC3F0	std::vector<AddInRecord>::_Tidy	AddInRecord	676	struct std::wstring member+~dtor out of line
+0x007B3490	std::copy<GUI::HeadPreset::MaterialValue *,GUI::HeadPreset::MaterialValue *>	GUI::HeadPreset::MaterialValue	64	struct operator=
+0x00736090	std::_Copy_opt<GUICharGen::SliderEntry *,GUICharGen::SliderEntry *>	GUICharGen::SliderEntry	76	struct std::vector<int> member+operator=
+0x00491F40	std::_Copy<OnlineRec68*,OnlineRec68*>	OnlineRec68	104	struct std::wstring member
+0x007B34E0	std::copy<GUI::HeadPreset::MaterialVector *,GUI::HeadPreset::MaterialVector *>	GUI::HeadPreset::MaterialVector	76	struct std::wstring member
+0x007C8210	std::copy<MapTrail*,MapTrail*>	MapTrail	76	struct std::wstring member
+0x00816CA0	std::_Copy<Animation::AnimationTreeBuilder::Node *,Animation::AnimationTreeBuilder::Node *>	Animation::AnimationTreeBuilder::Node	76	struct std::wstring member
+0x004819B0	std::vector<PrereqItem>::erase	PrereqItem	28	struct std::vector<int> member+~dtor
+0x0052B370	std::vector<?>::erase	?	16	struct std::vector<int> member+~dtor
+0x005FFD80	std::vector<CCModule::TagIndexEntry>::erase	CCModule::TagIndexEntry	136	struct trivial
+0x007B5340	std::vector<GUI::HeadPreset::MaterialValue>::erase	GUI::HeadPreset::MaterialValue	16	struct std::vector<int> member+~dtor
+0x007B5400	std::vector<GUI::HeadPreset::Texture>::erase	GUI::HeadPreset::Texture	16	struct std::vector<int> member+~dtor
+0x00817310	std::vector<Animation::AnimationTreeBuilder::Node>::erase	Animation::AnimationTreeBuilder::Node	76	struct std::wstring member+~dtor
+0x007B53A0	std::vector<GUI::HeadPreset::MaterialVector>::erase	GUI::HeadPreset::MaterialVector	32	struct std::vector<int> member+~dtor
+0x00872640	std::vector<D3DDriver::ShaderConstant>::erase	D3DDriver::ShaderConstant	44	struct std::wstring member+~dtor
+0x008731E0	std::vector<D3DDriver::ShaderParameter>::erase	D3DDriver::ShaderParameter	40	struct std::vector<int> member+~dtor
+0x00497D10	std::_Allocate<AddInItem>	AddInItem	460	struct std::vector<int> member
+0x0053B0C0	std::_Uninit_copy<std::vector<?>*,std::vector<?>*>	?	16	struct virtual function (vptr)+~dtor
+0x006038F0	std::vector<CCModule::AreaListEntry>::erase	CCModule::AreaListEntry	44	struct std::wstring member+~dtor out of line
+0x0053B1B0	std::_Uninit_fill_n<std::vector<?>*,unsigned int,std::vector<?>>	?	12	struct virtual function (vptr)+~dtor
+0x006CDDB0	std::vector<SaveLoadProxy::SaveEntry>::erase	SaveLoadProxy::SaveEntry	72	struct std::vector<int> member+operator=+~dtor
+0x007F8F50	std::_Uninit_copy<FilteredGroupedItemView::Entry*,FilteredGroupedItemView::Entry*,std::allocator<FilteredGroupedItemView::Entry>>	FilteredGroupedItemView::Entry	136	struct std::wstring member+copy ctor
+0x004C8EC0	std::list<ECFileAccess::DirectoryEntry>::_Buynode	ECFileAccess::DirectoryEntry	48	struct std::wstring member
+0x0060EB30	std::list<GUI::SharedMapEntry>::_Buynode	GUI::SharedMapEntry	36	struct std::vector<int> member
+0x00480D50	std::vector<OnlineFeatures::Achievement>::erase	OnlineFeatures::Achievement	292	struct std::wstring member+~dtor out of line
+0x0049BAB0	std::vector<Offer>::erase	Offer	372	struct std::wstring member+~dtor out of line
+0x005DC440	std::vector<AddInRecord>::erase	AddInRecord	676	struct std::wstring member+~dtor out of line
+0x0082BC80	stdext::hash_map<unsigned int,?>::operator[]	?	4	scalar int
+0x00564D10	std::vector<?>::insert	?	8	scalar __int64
+0x00501D80	std::map<unsigned int,Multithreading::SynchSafePointer>::_Copy	Multithreading::SynchSafePointer	8	struct trivial
+0x0087B1E0	std::vector<D3DDriver::ShaderConstant>::push_back	D3DDriver::ShaderConstant	44	struct trivial
+0x004849C0	std::vector<OnlineRec84>::push_back	OnlineRec84	132	struct trivial
+0x00601690	std::vector<CCModule::TagIndexEntry>::push_back	CCModule::TagIndexEntry	136	struct trivial
+0x004A28B0	std::vector<AddInItem>::push_back	AddInItem	460	struct std::vector<int> member
+0x004841D0	std::vector<OnlineRec84>::insert	OnlineRec84	132	struct trivial
+0x004A27A0	std::vector<AddInItem>::insert	AddInItem	460	struct std::vector<int> member
+0x007D3670	std::map<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>::_Lbound	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct trivial
+0x004DE3C0	std::vector<Gff4::Template>::reserve	Gff4::Template	32	struct virtual function (vptr)+~dtor
+0x004DDC80	std::vector<Gff4::Template>::operator=	Gff4::Template	32	struct virtual function (vptr)+~dtor
+0x0049C540	std::vector<PrereqItem>::operator=	PrereqItem	64	struct std::wstring member+~dtor
+0x00800060	std::vector<GUI::HeadPreset::MaterialVector>::operator=	GUI::HeadPreset::MaterialVector	76	struct std::wstring member+~dtor
+0x007FA680	std::vector<FilteredGroupedItemView::Entry>::operator=	FilteredGroupedItemView::Entry	136	struct std::wstring member+~dtor out of line

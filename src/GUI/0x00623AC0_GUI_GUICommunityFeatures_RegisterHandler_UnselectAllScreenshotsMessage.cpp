@@ -1,0 +1,95 @@
+// Candidate for 0x00623A40 GUI::GUICommunityFeatures::RegisterHandler_UnselectAllScreenshotsMessage
+
+void* __cdecl operator_new(unsigned int size);
+
+namespace Messages {
+struct ClassInfo {
+    int unk0;
+    void* parent;
+    int pad[0x10];
+};
+
+class Message {
+public:
+    static ClassInfo s_classInfo;
+};
+
+class MessageRegistry {
+public:
+    void Register(ClassInfo* owner, ClassInfo* cls, void* handler);
+};
+
+class MessageReceiver {
+public:
+    virtual void* GetClassInfo();
+};
+class Observer {
+public:
+    virtual void OnNotify(void* message);
+};
+}
+
+namespace GUI {
+class GUIScene {
+public:
+    static void* GetClassInfo();
+};
+
+class GUICommunityFeatures : public Messages::MessageReceiver, public Messages::Observer {
+public:
+    void RegisterHandler_UnselectAllScreenshotsMessage();
+    bool HandleMessage_UnselectAllScreenshotsMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo {
+        static int s_guard;
+    };
+};
+}
+
+namespace Messages {
+namespace Private {
+class MessageHandler {
+public:
+    virtual ~MessageHandler() {}
+    virtual void Handle(void* message) = 0;
+};
+
+// stand-in for MemberFunctionMessageHandler<...>: vftable at +0, member function pointer at +8
+class MemberFunctionMessageHandler : public MessageHandler {
+public:
+    MemberFunctionMessageHandler(bool (GUI::GUICommunityFeatures::*fn)(void*)) : fn8(fn) {}
+    virtual void Handle(void* message);
+    bool (GUI::GUICommunityFeatures::*fn8)(void*);
+};
+}
+}
+
+struct UnselectAllScreenshotsMessage {
+    struct GetType {
+        static int s_guard;
+    };
+    static Messages::ClassInfo s_classInfo;
+};
+
+
+// FUNCTION: 0x00623AC0
+void GUI::GUICommunityFeatures::RegisterHandler_UnselectAllScreenshotsMessage()
+{
+    Messages::Private::MemberFunctionMessageHandler* h;
+    void* mem = operator_new(0x10);
+    if (mem != 0) {
+        ((Messages::Private::MemberFunctionMessageHandler*)mem)->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage);
+        h = (Messages::Private::MemberFunctionMessageHandler*)mem;
+    } else {
+        h = 0;
+    }
+    if ((UnselectAllScreenshotsMessage::GetType::s_guard & 1) == 0) {
+        UnselectAllScreenshotsMessage::GetType::s_guard |= 1;
+        UnselectAllScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    if ((GUI::GUICommunityFeatures::GetClassInfo::s_guard & 1) == 0) {
+        GUI::GUICommunityFeatures::GetClassInfo::s_guard |= 1;
+        GUI::GUICommunityFeatures::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+    }
+    ((Messages::MessageRegistry*)this)->Register(&GUI::GUICommunityFeatures::s_classInfo, &UnselectAllScreenshotsMessage::s_classInfo, h);
+}
