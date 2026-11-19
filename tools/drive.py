@@ -731,14 +731,34 @@ class Pipeline:
                 or (a.hours and time.time() - self.started > a.hours * 3600)
                 or (a.budget_usd and self.cost >= a.budget_usd))
 
-    def may_start(self, wid):
-        """How many agents run is build/control.json's "parallel" when it says, up or down (the user, 2026-11-19:
-        scale either way live); otherwise --parallel, or --subscription-parallel on the subscription."""
+    def target(self):
+        """The agents wanted: build/control.json's "parallel" when it says; otherwise --parallel, or
+        --subscription-parallel on the subscription."""
         want = self.control.get('parallel')
         if want is None:
             want = min(self.a.parallel, self.a.subscription_parallel) if self.subscription else self.a.parallel
-        active = min(int(want), self.a.max_parallel)
-        return wid < active and not self.control.get('pause') and time.time() > self.paused_until
+        return max(0, min(int(want), self.a.max_parallel))
+
+    def effective(self):
+        """The agents allowed now: moves toward target() by at most --ramp-step every --ramp-seconds, up or down
+        (the user, 2026-11-19: reach a new value gradually, not at once). Going down sheds agents as they finish:
+        an agent at work is never stopped, it just takes no next function."""
+        now = time.time()
+        with self.lock:
+            cur = getattr(self, '_effective', None)
+            if cur is None:
+                cur = self._effective = min(self.target(), self.a.ramp_step)
+                self._ramp_at = now
+            t = self.target()
+            if cur != t and now - self._ramp_at >= self.a.ramp_seconds:
+                step = min(self.a.ramp_step, abs(t - cur))
+                self._effective = cur = cur + step if t > cur else cur - step
+                self._ramp_at = now
+                print('[%s] agents: %d (moving to %d)' % (time.strftime('%H:%M:%S'), cur, t), flush=True)
+            return cur
+
+    def may_start(self, wid):
+        return wid < self.effective() and not self.control.get('pause') and time.time() > self.paused_until
 
     def worker(self, wid):
         idle_since = None
@@ -826,6 +846,8 @@ def main():
     ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
     ap.add_argument('--subscription-fallback', action=argparse.BooleanOptionalAction, default=True,
                     help='once every API key is out of credit, go on with claude -p on the logged-in subscription')
+    ap.add_argument('--ramp-step', type=int, default=4, help='agents added or shed at a time on the way to a new count')
+    ap.add_argument('--ramp-seconds', type=float, default=60, help='seconds between steps')
     ap.add_argument('--max-parallel', type=int, default=128,
                     help='the most agents build/control.json can scale to while running (idle workers cost nothing)')
     ap.add_argument('--subscription-parallel', type=int, default=16, help='agents at once on the subscription')
@@ -849,6 +871,7 @@ def main():
             p.stop.wait(a.sync_minutes * 60)
     if a.sync_minutes and not a.dry_run:
         threading.Thread(target=upstream, daemon=True).start()
+    p.read_control()  # the ramp starts from control.json's count, not the default
     # a pool as large as control.json may ask for: idle workers only sleep, so scaling up needs no restart
     threads = [threading.Thread(target=p.worker, args=(i,), daemon=True) for i in range(max(a.parallel, a.max_parallel))]
     for t in threads:
