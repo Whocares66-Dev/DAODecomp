@@ -234,6 +234,9 @@ def _norm(n):
         n = m.group(1)
     n = re.sub(r'\?\d+\?\?', '', n)  # a function-local static: Class::?1??Func::var -> Class::Func::var
     n = n.replace('`', '').replace("'", '').replace('vector deleting destructor', 'scalar deleting destructor')
+    # the standard typedefs are their templates: std::wstring::assign is std::basic_string<wchar_t,...>::assign
+    n = re.sub(r'\bstd::wstring\b', 'std::basic_string<wchar_t>', n)
+    n = re.sub(r'\bstd::string\b', 'std::basic_string<char>', n)
     return n
 
 
