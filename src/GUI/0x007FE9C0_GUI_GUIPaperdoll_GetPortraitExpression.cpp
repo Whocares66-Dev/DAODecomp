@@ -1,0 +1,30 @@
+namespace SmartData {
+struct Attribute {
+    void* Get();  // 0x0053CC40
+};
+}
+
+struct PortraitSettings {
+    int pad0[0x7C / 4];
+    float expression;
+};
+
+struct Holder {
+    int pad0[0x598 / 4];
+    SmartData::Attribute attr;
+};
+
+namespace GUI {
+class GUIPaperdoll {
+public:
+    int pad0[0x5C / 4];
+    SmartData::Attribute data;
+    float GetPortraitExpression();
+};
+}
+
+// FUNCTION: 0x007FE9C0
+float GUI::GUIPaperdoll::GetPortraitExpression()
+{
+    return ((PortraitSettings*)((Holder*)data.Get())->attr.Get())->expression;
+}
