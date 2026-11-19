@@ -1,0 +1,94 @@
+#include <windows.h>
+
+namespace std {
+class wstring {
+public:
+    wchar_t pad[14];
+    wstring();
+    wstring(const wstring& other);
+    ~wstring();
+};
+}
+
+class Command;
+class CDataArrays;
+
+class CommandPool {
+public:
+    Command* New();
+    void Release(Command** p);
+};
+
+class AIMaster {
+public:
+    char pad0[0x6c];
+    CommandPool* pool;
+};
+
+class CClientExoApp {
+public:
+    char pad0[0x1ac];
+    AIMaster* aiMaster;
+};
+
+class CDataArrays {
+public:
+    char pad0[0x20];
+    CDataArrays();
+    void SetObject(int index, int value);
+    void SetString(int index, std::wstring* s);
+};
+
+class Command {
+public:
+    int unk0;
+    CDataArrays* data;
+    void SetType(unsigned char t);
+};
+
+class CVirtualMachine {
+public:
+    int StackPopObject(int* value);
+    int StackPopResource(std::wstring* value);
+    int StackPushEngineStructure(int a, int b);
+};
+
+extern CVirtualMachine* g_pVirtualMachine;
+extern CClientExoApp* g_clientExoApp;
+
+class ScriptCommand {
+public:
+    int unk0;
+    int mode;
+    int COMMANDSTARTCONVERSATION(int, int);
+};
+
+// FUNCTION: 0x0066E1F0
+int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
+{
+    std::wstring name;
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    if (argc >= 2) {
+        if (g_pVirtualMachine->StackPopResource(&name) == 0)
+            return -639;
+    }
+    std::wstring s(name);
+    AIMaster* master = g_clientExoApp->aiMaster;
+    Command* cmd = master->pool->New();
+    Command* held = cmd;
+    if (mode == 1) {
+        CDataArrays* arr = new CDataArrays;
+        arr->SetObject(0, obj);
+        arr->SetString(0, &s);
+        cmd->SetType(0x12);
+        cmd->data = arr;
+    }
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)cmd) == 0)
+        return -638;
+    AIMaster* master2 = g_clientExoApp->aiMaster;
+    CommandPool* p2 = master2->pool;
+    ((CommandPool*)((char*)p2 + 4))->Release(&held);
+    return 0;
+}
