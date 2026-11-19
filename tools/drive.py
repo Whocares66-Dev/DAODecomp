@@ -212,7 +212,7 @@ class Pipeline:
                 continue
             t = max(self.base_tier(addr, size), failed.get(addr, -1) + 1)
             if t >= len(self.tiers):
-                self.to_triage('0x%08X' % addr, name, size, 'gave up at every tier (%s)' % ','.join(self.tiers), '')
+                self.to_triage('0x%08X' % addr, name, size, self.top_reason(len(self.tiers) - 1), '')
                 continue
             rest.append(('0x%08X' % addr, name, size, t))
         with self.lock:
@@ -311,6 +311,11 @@ class Pipeline:
                 print('[%s] systemic failure: "%s" in %d functions in 30 min; holding them in triage' % (
                     time.strftime('%H:%M:%S'), sig, len(hits)), flush=True)
             return len(hits) >= self.a.systemic
+
+    def top_reason(self, tier):
+        if self.a.defer:
+            return 'deferred: %s gave up; for a stronger model later (triage.py requeue --reason deferred --tier sonnet)' % self.tiers[tier]
+        return 'gave up at the top tier (%s)' % self.tiers[tier]
 
     def marked(self, addr, marker):
         """The last give-up's notes carry marker: NAME: (bytes match, only a name is in the way) or LTCG: (a custom
@@ -500,7 +505,7 @@ class Pipeline:
             elif tier + 1 < len(self.tiers):
                 requeue = (addr, name, size, tier + 1)
             else:
-                triage = 'gave up at the top tier (%s)' % self.tiers[tier]
+                triage = self.top_reason(tier)
         elif CREDIT.search(report) and key is not None:
             with self.lock:
                 if key not in self.exhausted:
@@ -652,6 +657,8 @@ def main():
     ap.add_argument('--per-key', type=int, default=36, help='agents at once on one key (accounts cap concurrent requests)')
     ap.add_argument('--commit-every', type=int, default=50, help='commit after this many matches (0: never)')
     ap.add_argument('--push', action=argparse.BooleanOptionalAction, default=True)
+    ap.add_argument('--defer', action='store_true',
+                    help='a give-up at the last tier is parked as deferred (for a stronger pass later), not triaged')
     ap.add_argument('--systemic', type=int, default=4,
                     help='hold a failure signature (not plain byte differences) seen in this many functions in 30 min')
     ap.add_argument('--breaker-window', type=int, default=40)
