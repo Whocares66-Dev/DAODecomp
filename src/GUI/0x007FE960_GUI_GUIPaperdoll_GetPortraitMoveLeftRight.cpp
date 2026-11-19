@@ -1,0 +1,43 @@
+namespace SmartData {
+struct Attribute;
+}
+struct PortraitData {
+    int pad0[0x64 / 4];
+    float moveLeftRight;
+};
+struct PortraitSettings {
+    int pad0[0x598 / 4];
+    SmartData::Attribute* dummy;
+};
+namespace SmartData {
+struct Attribute {
+    PortraitSettings* Get();
+};
+}
+struct Holder;
+struct Settings2 {
+    int pad0[0x598 / 4];
+    SmartData::Attribute portrait;
+};
+struct PortraitAttr {
+    PortraitData* Get();
+};
+struct Settings3 {
+    int pad0[0x598 / 4];
+    PortraitAttr portrait;
+};
+
+namespace GUI {
+class GUIPaperdoll {
+public:
+    int pad0[0x5C / 4];
+    struct A { Settings3* Get(); } GUIPaperdoll_data;
+    float GetPortraitMoveLeftRight();
+};
+}
+
+// FUNCTION: 0x007FE960
+float GUI::GUIPaperdoll::GetPortraitMoveLeftRight()
+{
+    return GUIPaperdoll_data.Get()->portrait.Get()->moveLeftRight;
+}
