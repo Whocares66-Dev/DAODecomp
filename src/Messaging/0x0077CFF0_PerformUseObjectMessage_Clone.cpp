@@ -35,7 +35,7 @@ void * PerformUseObjectMessage::Clone()
     return new PerformUseObjectMessage(*this);
 }
 
-PerformUseObjectMessage::PerformUseObjectMessage(const PerformUseObjectMessage& other)
+inline PerformUseObjectMessage::PerformUseObjectMessage(const PerformUseObjectMessage& other)
     : Messages::Message(other)
 {
     field4 = other.field4;
