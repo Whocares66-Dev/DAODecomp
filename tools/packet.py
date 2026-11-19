@@ -309,6 +309,14 @@ def build(address):
                 md.append('- +%s %s %s (%s bytes)' % (r['offset'], r['type'], r['field'], r['size']))
         md.append('\nThis function makes no virtual call, so a stand-in class with just the members it uses is enough. '
                   'If you need the virtual layout: `python tools/packet.py --class %s`.' % cls)
+    # the class as everything matched proves it, merged (tools/classview.py)
+    try:
+        import classview
+        merged = classview.packet_section(cls, '\n'.join(md), [int(c['address'], 16) for c in f.get('callees', []) if not c.get('external')])
+    except Exception:
+        merged = ''
+    if merged:
+        md.append(merged)
     # what matched code already proves: this class's declaration and methods, and the callees' exact definitions
     import classdb
     callee_addrs = [int(c['address'], 16) for c in f.get('callees', []) if not c.get('external')]
