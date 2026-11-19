@@ -307,8 +307,8 @@ class Pipeline:
             while self.front or self.queue:
                 job = self.front.pop(0) if self.front else self.queue.pop(0)
                 addr = job[0]
-                if int(addr, 16) in self.taken and job not in self.front:
-                    pass
+                if any((REPO / 'src').glob('*/%s_*.cpp' % addr)):
+                    continue  # matched since the queue was built (by another agent, a recheck or a script)
                 try:
                     CLAIMS.mkdir(parents=True, exist_ok=True)
                     with open(CLAIMS / addr, 'x') as f:
