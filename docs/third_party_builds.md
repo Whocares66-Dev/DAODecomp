@@ -245,10 +245,107 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Files (3): xmlparse.c, xmlrole.c, xmltok.c
 - Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.5\expat-1.95.5\lib\expat.h(36) : warning C4005: 'XML_UNICODE' : macro redefinition`
 
+## expat-1.95.7-wchar-dtd-ns-O1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.7/expat-1.95.7.tar.gz/download
+- Archive SHA-256 (expat-1.95.7.tar.gz): `c94817c67c8ff0d244092c19f5713ea8c76a9a19075ff6031d4ef93ec7b66256`
+- Source dir: `src\expat-1.95.7\expat-1.95.7\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O1 /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.7-wchar-dtd-ns-O1.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.7\expat-1.95.7\lib\expat.h(90) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-1.95.7-wchar-dtd-ns-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.7/expat-1.95.7.tar.gz/download
+- Archive SHA-256 (expat-1.95.7.tar.gz): `c94817c67c8ff0d244092c19f5713ea8c76a9a19075ff6031d4ef93ec7b66256`
+- Source dir: `src\expat-1.95.7\expat-1.95.7\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Ob1 /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.7-wchar-dtd-ns-O2Ob1.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.7\expat-1.95.7\lib\expat.h(90) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-1.95.6-wchar-dtd-ns-O1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.6/expat-1.95.6-RENAMED-VULNERABLE-PLEASE-USE-2.5.0-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-1.95.6.tar.gz): `b48761f9b67715bb1f85371d0059d744a60ed71e72065da7d5326bbb04e26a92`
+- Source dir: `src\expat-1.95.6\expat-1.95.6\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O1 /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.6-wchar-dtd-ns-O1.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.6\expat-1.95.6\lib\expat.h(36) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-1.95.6-wchar-dtd-ns-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.6/expat-1.95.6-RENAMED-VULNERABLE-PLEASE-USE-2.5.0-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-1.95.6.tar.gz): `b48761f9b67715bb1f85371d0059d744a60ed71e72065da7d5326bbb04e26a92`
+- Source dir: `src\expat-1.95.6\expat-1.95.6\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Ob1 /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.6-wchar-dtd-ns-O2Ob1.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.6\expat-1.95.6\lib\expat.h(36) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## tinyxml-2.4.3-stl-O1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/tinyxml_2_4_3.zip/download
+- Archive SHA-256 (tinyxml_2_4_3.zip): `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`
+- Source dir: `src\tinyxml-2.4.3\tinyxml`
+- Defines: TIXML_USE_STL
+- cl command: `cl /nologo /c /O1 /GS /EHsc /Gy /GF /MT /GR /D TIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.3-stl-O1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.4.3-stl-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/tinyxml_2_4_3.zip/download
+- Archive SHA-256 (tinyxml_2_4_3.zip): `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`
+- Source dir: `src\tinyxml-2.4.3\tinyxml`
+- Defines: TIXML_USE_STL
+- cl command: `cl /nologo /c /O2 /Ob1 /GS /EHsc /Gy /GF /MT /GR /D TIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.3-stl-O2Ob1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.4.3-nostl-O1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/tinyxml_2_4_3.zip/download
+- Archive SHA-256 (tinyxml_2_4_3.zip): `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`
+- Source dir: `src\tinyxml-2.4.3\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O1 /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.3-nostl-O1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.4.3-nostl-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/tinyxml_2_4_3.zip/download
+- Archive SHA-256 (tinyxml_2_4_3.zip): `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`
+- Source dir: `src\tinyxml-2.4.3\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.3-nostl-O2Ob1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
 ## Notes
 
 - expat: xmltok_impl.c and xmltok_ns.c are #included by xmltok.c in all three versions, so only xmlparse.c, xmlrole.c, xmltok.c are compiled. The 1.95.8/2.0.1 sourceforge files carry a "RENAMED-VULNERABLE" suffix in the file name but are the original release tarballs (2.0.1 hash matches the published one).
 - libjpeg: jconfig.h is a copy of jconfig.vc in `build\_jconfig_nobs` / `_jconfig_ansi`; the lib includes all library .c files (jc*, jd*, jfdct*, jidct*, jquant*, jutils, jerror, jmemmgr, jcomapi) plus jmemnobs.c or jmemansi.c. cjpeg/djpeg/jpegtran/cdjpeg are excluded.
 - zlib: gz* layer excluded (gzio.c, infback.c not built).
 - tinyxml: "-stl" builds define TIXML_USE_STL; both 2.4.3 and 2.3.4 were obtained. Files: tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp.
-- expat 1.95.7, 1.95.6, 1.95.5 (-wchar-dtd-ns): built like 1.95.8 -dtd-ns, with COMPILED_FROM_DSP. Each version's own lib/winconfig.h already defines XML_NS 1 and XML_DTD 1, so no manual /D XML_DTD /D XML_NS was needed. Files: xmlparse.c, xmlrole.c, xmltok.c (xmltok_impl.c/xmltok_ns.c are #included). 1.95.6 was served under a RENAMED-VULNERABLE file name (URL in its entry).
+- expat 1.95.7, 1.95.6, 1.95.5 (-wchar-dtd-ns): built like 1.95.8 -dtd-ns, with COMPILED_FROM_DSP. Each version's own lib/winconfig.h already defines XML_NS 1 and XML_DTD 1, so no manual /D XML_DTD /D XML_NS was needed. 1.95.6 was served under a RENAMED-VULNERABLE file name (URL in its entry).
+- Optimisation variants (-O1, -O2Ob1): the `/O2 /Oy` pair of the base flags is replaced by `/O1` or by `/O2 /Ob1` (listed in the cl command of each entry); all other flags and defines are unchanged. Built for expat 1.95.7 and 1.95.6 (-wchar-dtd-ns) and TinyXML 2.4.3 (stl and nostl). /Oy is implied by /O1 and /O2 in VC8.
