@@ -1,4 +1,5 @@
 class	sizeof	files	other_sizes
+?$AppearanceSlider@M	240	1	
 ?$Array@H	8	1	
 ?$Array@UMeshParticle@GraphicsStructures@@	12	1	
 ?$Array@UPhysicsSpriteParticle@GraphicsStructures@@	12	1	
@@ -32,7 +33,7 @@ class	sizeof	files	other_sizes
 ?$AttrSize@_N	1	2	
 ?$Attribute@D$0BM@	28	1	
 ?$Attribute@EUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	4	1	
-?$Attribute@EVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	1	2	8(1) 4(1)
+?$Attribute@EVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	1	2	8(1) 4(1) 16(1)
 ?$Attribute@FUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	1	
 ?$Attribute@FVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	8	2	16(2) 1(2) 4(2)
 ?$Attribute@GVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	1	2	8(1) 16(1)
@@ -42,7 +43,7 @@ class	sizeof	files	other_sizes
 ?$Attribute@H$0CI@	40	1	
 ?$Attribute@HHHH	60	1	16(1) 1(1)
 ?$Attribute@HUNamedMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	2	
-?$Attribute@HUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	21	4(3) 1(2) 40(1)
+?$Attribute@HUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	22	4(3) 1(2) 40(1)
 ?$Attribute@HUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@$0BA@	16	2	
 ?$Attribute@HVNamedMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	1	1	
 ?$Attribute@HVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	16	11	1(3) 4(3) 8(2)
@@ -58,12 +59,13 @@ class	sizeof	files	other_sizes
 ?$Attribute@IVObjectIDMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	16	6	1(5) 8(1)
 ?$Attribute@M$00$01$02	16	1	
 ?$Attribute@MHHH	16	1	
-?$Attribute@MUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	9	80(1) 1(1)
-?$Attribute@MVNoMemberLookup@SmartData@@VCustomStorage@2@VObserverNotification@2@	16	4	4(2) 1(2) 8(1) 20(1)
-?$Attribute@MVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	16	4	4(2) 1(1) 8(1)
+?$Attribute@MUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	10	80(1) 1(1)
+?$Attribute@MVNoMemberLookup@SmartData@@VCustomStorage@2@VObserverNotification@2@	16	5	4(2) 1(2) 8(1) 20(1)
+?$Attribute@MVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	16	5	4(2) 1(1) 8(1)
 ?$Attribute@PAUAbilityInstance@@UPointerMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@	16	1	
 ?$Attribute@PAUAbilityInstance@@VPointerMemberLookup@SmartData@@VInternalStorage@3@VObserverNotification@3@	1	2	
 ?$Attribute@PAUCCCreature@@UPointerMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@$0BA@	16	1	
+?$Attribute@PAUGUIAchievementInfo@GUICommunityFeatures@GUI@@UPointerMemberLookup@SmartData@@UInternalStorage@5@UObserverNotification@5@	16	1	
 ?$Attribute@PAUJournalEntry@@	1	1	
 ?$Attribute@PAUMapObject@@UPointerMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@	16	2	
 ?$Attribute@PAVAbility@@UPointerMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@	16	2	
@@ -113,7 +115,7 @@ class	sizeof	files	other_sizes
 ?$Attribute@U?$ECHashMap@IPAXU?$ECHashParams@I@ECBase@@@ECBase@@UNamedMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	32	1	
 ?$Attribute@UECString@ECBase@@$09	40	1	
 ?$Attribute@UECString@ECBase@@$0CI@	40	1	
-?$Attribute@UECString@ECBase@@UNoMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	40	12	52(1) 1(1) 16(1)
+?$Attribute@UECString@ECBase@@UNoMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	40	13	52(1) 1(1) 16(1)
 ?$Attribute@UECString@ECBase@@UNoMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@$0CI@	40	1	
 ?$Attribute@UECString@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	40	1	
 ?$Attribute@UHolder@@	1	1	
@@ -128,9 +130,11 @@ class	sizeof	files	other_sizes
 ?$Attribute@V?$ECDynArray@I@ECBase@@HHH	4	2	
 ?$Attribute@V?$ECDynArray@I@ECBase@@VObjectIDArrayMemberLookup@@VInternalStorage@SmartData@@VObserverNotification@5@	1	1	
 ?$Attribute@V?$ECDynArray@I@ECBase@@VObjectIDArrayMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	16	2	4(1)
+?$Attribute@V?$ECDynArray@PAUGUIScreenshotInfo@GUI@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	28	1	
 ?$Attribute@V?$ECDynArray@PAUMapTravelPoint@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	12	1	
 ?$Attribute@V?$ECDynArray@PAUPartyPickerEntry@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	12	1	
 ?$Attribute@V?$ECDynArray@PAUResponse@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	13	1	
+?$Attribute@V?$ECDynArray@PAUtagFilterData@GUICommunityFeatures@GUI@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	28	1	
 ?$Attribute@V?$ECDynArray@PAUtagFilterData@GUICommunityFeatures@GUI@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	16	1	
 ?$Attribute@V?$ECDynArray@PAV?$AppearanceSlider@M@GUI@@@ECBase@@V?$IndexedPointerMemberLookup@V?$ECDynArray@PAV?$AppearanceSlider@M@GUI@@@ECBase@@@SmartData@@VInternalStorage@4@VObserverNotification@4@	1	1	
 ?$Attribute@V?$ECDynArray@PAV?$AppearanceSlider@M@GUI@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	12	1	28(1)
@@ -241,14 +245,14 @@ class	sizeof	files	other_sizes
 ?$Attribute@VECString@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	1	7	40(6) 16(2) 12(1) 4(1) 8(1)
 ?$Attribute@VECString@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@$0CI@	40	1	
 ?$Attribute@VTlkString@@UNoMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@	4	1	1(1)
-?$Attribute@VTlkString@@VNoMemberLookup@SmartData@@VInternalStorage@3@VObserverNotification@3@	4	2	52(2) 1(1) 12(1)
+?$Attribute@VTlkString@@VNoMemberLookup@SmartData@@VInternalStorage@3@VObserverNotification@3@	4	2	52(2) 1(1) 12(1) 16(1)
 ?$Attribute@VTlkString@SmartData@@VNoMemberLookup@2@VInternalStorage@2@VObserverNotification@2@	52	1	12(1)
 ?$Attribute@_N	16	4	20(4)
 ?$Attribute@_N$00$01$02	16	1	
 ?$Attribute@_N$0BA@	16	1	
-?$Attribute@_NUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	25	1(2) 4(2)
+?$Attribute@_NUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	26	1(2) 4(2)
 ?$Attribute@_NUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@$0BA@	16	2	
-?$Attribute@_NVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	16	9	8(3) 1(3) 4(2) 13(1)
+?$Attribute@_NVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	16	10	8(3) 1(3) 4(2) 13(1)
 ?$Attribute@_NVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@$0BA@	16	1	
 ?$Attribute@_N_N_N_N	16	1	
 ?$ChunkPool@$07	1	1	
@@ -369,10 +373,10 @@ class	sizeof	files	other_sizes
 ?$ECHashMap@IPAVIAttribute@SmartData@@V?$ECHashParams@I@ECBase@@	1	1	32(1)
 ?$ECHashMap@IPAVRefCounted@@	1	1	
 ?$ECHashMap@IUNode@Pathfinding@@	1	2	56(1)
-?$ECList@H	1	3	80(1)
+?$ECList@H	1	4	80(1)
 ?$ECList@I	16	2	1(1)
 ?$ECList@PAX	1	1	16(1)
-?$ECStack@H	1	2	
+?$ECStack@H	1	3	
 ?$ECStaticArray@M	1	2	8(1)
 ?$ECStaticArray@PAUAreaGridEntry@Pathfinding@@	8	1	
 ?$ECStaticArray@PAUAttackRecord@@	1	1	
@@ -771,9 +775,10 @@ class	sizeof	files	other_sizes
 ?$hash_map@IH	1	3	
 ?$hash_map@IPAVRefCounted@@	1	1	
 ?$hash_map@IPAX	1	6	
+?$hash_map@IUMessageFactoryEntry@Messages@@	1	45	
 ?$hash_map@IUNode@Pathfinding@@	64	1	
 ?$hash_map@IUwstring@std@@	16	1	40(1)
-?$hash_map@IVMessageFactoryEntry@Messages@@	1	5	
+?$hash_map@IVMessageFactoryEntry@Messages@@	1	181	16(1) 4(1)
 ?$hash_map@IVwstring@std@@	1	1	
 ?$hash_map@PB_WH	1	1	
 ?$hash_map@Uwstring@std@@H	40	2	
@@ -807,7 +812,7 @@ class	sizeof	files	other_sizes
 ?$list@PAUCooldownEntry@@	16	1	
 ?$list@PAUEntry@InputMapper@@	16	1	
 ?$list@PAVObject@GraphicsStructures@@	1	1	
-?$list@PAX	16	5	1(4)
+?$list@PAX	16	6	1(4)
 ?$list@U?$pair@IVwstring@std@@@std@@	12	1	
 ?$list@U?$pair@Uwstring@std@@V?$vector@H@2@@std@@	16	1	
 ?$list@UElem@@	8	1	
@@ -819,7 +824,7 @@ class	sizeof	files	other_sizes
 ?$map@HPAVAnimClip@@	20	1	
 ?$map@HPAVClipEventsEntry@AnimBase@@	20	1	
 ?$map@HPAVGUIScene@GUI@@	12	1	
-?$map@HPAX	8	3	4(2) 1(1) 20(1)
+?$map@HPAX	8	3	1(2) 4(2) 20(1)
 ?$map@HUKeyRecord@InputMapper@@	8	1	
 ?$map@HUwstring@std@@	4	1	12(1)
 ?$map@HVRefHandle@@	1	1	
@@ -837,7 +842,9 @@ class	sizeof	files	other_sizes
 ?$map@IUSynchSafePointer@Multithreading@@	1	2	
 ?$map@IUVectorUA4f@Math@@	1	1	
 ?$map@IUwstring@std@@	12	2	8(1)
+?$map@IVMessageFactoryEntry@Messages@@	1	88	
 ?$map@IVResourceHandle@@	1	1	
+?$map@IVSharedMapEntry@GUI@@	1	4	
 ?$map@PAXPAX	1	1	
 ?$map@PAXVResourceHandle@@	1	1	
 ?$map@U?$pair@PB_WPB_W@std@@PAX	1	1	
@@ -857,7 +864,7 @@ class	sizeof	files	other_sizes
 ?$map@Vwstring@std@@_N	12	1	
 ?$map@_KU?$vector@I@std@@	12	1	1(1)
 ?$numpunct@_W	1	4	4(1)
-?$pair@$$BY01H_N	12	1	
+?$pair@$$BY01H_N	12	2	
 ?$pair@$$CBVwstring@std@@VNodeInfo@Morph@GraphicsStructures@@	64	2	
 ?$pair@HH	12	1	8(1) 64(1)
 ?$pair@H_N	12	1	
@@ -880,7 +887,7 @@ class	sizeof	files	other_sizes
 ?$vector@E	12	3	16(2) 1(1)
 ?$vector@G	12	2	16(2)
 ?$vector@H	16	20	12(4) 1(4)
-?$vector@I	16	95	1(53) 12(7) 20(1)
+?$vector@I	16	96	1(53) 12(7) 20(1)
 ?$vector@IU?$allocator@I@std@@	16	2	
 ?$vector@M	16	4	
 ?$vector@PAH	16	2	1(2)
@@ -979,7 +986,7 @@ class	sizeof	files	other_sizes
 ?$vector@UTlkEntry@CTlkTable@@	1	3	
 ?$vector@UTriangleIndices16@GraphicsStructures@@	12	1	
 ?$vector@UVector3@Pathfinding@@	1	1	16(1)
-?$vector@UVector4f@Math@@	24	2	12(1)
+?$vector@UVector4f@Math@@	24	2	12(1) 16(1)
 ?$vector@UVertexStream@Renderer@@	1	1	
 ?$vector@Uunk_8byte@@	1	2	16(1)
 ?$vector@Uwstring@std@@	16	14	1(9) 12(4)
@@ -1034,9 +1041,9 @@ AIMaster	1	29	112(6) 108(3) 101(2) 104(1) 148(1) 100(1) 4(1) 116(1)
 AIMaster::LevelList	16	2	20(2)
 AIObjectStandIn	692	1	
 AISubObject	4	1	
-ANON_OBJECT_HEADER	32	822	
-ANON_OBJECT_HEADER_V2	44	822	
-ASSOCIATIONELEMENT_	12	820	
+ANON_OBJECT_HEADER	32	971	
+ANON_OBJECT_HEADER_V2	44	971	
+ASSOCIATIONELEMENT_	12	969	
 Abilities	1	2	
 AbilityChains	1	3	
 AbilityGUIInfo	168	1	
@@ -1046,40 +1053,41 @@ AbilityMessage	8	2
 AbilityNode	20	1	
 AbilityTargeting	132	1	84(1)
 AbilityTreeNode	1	2	
-AcceptChantersQuestMessage	8	3	4(2) 1(1)
+AcceptChantersQuestMessage	8	3	1(2) 4(2)
 AcceptDataSource	4	3	
 AcceptDataTarget	4	1	
 AcceptRecord	12	1	
-AcceptTOSMessage	4	5	1(1)
+AcceptTOSMessage	4	5	1(2)
 AcceptTOSMessage::GetType	1	4	
 AccountCreationTarget	4	1	
 Achievement	280	1	
 AchievementBuffer	292	1	
 AchievementStatusMessage	8	1	
 AcquireAllItemsMessage	8	3	1(1) 4(1)
-AcquireItemMessage	8	4	1(2)
+AcquireItemMessage	8	4	1(3)
 ActionBarFloaty	4	1	1(1) 88(1)
-ActivateAnalogTargetModeMessage	4	5	1(1)
-ActivateLinearTargetModeMessage	1	3	4(3)
+ActivateAnalogTargetModeMessage	4	5	1(3)
+ActivateLinearTargetModeMessage	1	5	4(3)
 ActiveWidget	4	2	16(1)
 Actor	1044	1	
 ActorBody	340	2	
 ActorLink	8	1	
+ActorPart	4	1	
 ActorRef	8	1	
 ActorX	1972	1	
-AddInDetailsMessage	28	2	32(2) 1(2) 36(1)
+AddInDetailsMessage	1	3	28(2) 32(2) 36(1)
 AddInDetailsMessage::GetType	1	1	
-AddInDisableMessage	1	3	8(3)
+AddInDisableMessage	1	4	8(3)
 AddInDisableMessage::GetType	1	2	
-AddInEnableMessage	1	3	8(2) 4(1)
+AddInEnableMessage	1	4	8(2) 4(1)
 AddInEnableMessage::GetType	1	5	
 AddInItem	464	2	460(1) 312(1) 428(1) 328(1)
 AddInRecord	676	2	16(2) 28(1)
-AddInStatusMessage	1	3	32(3) 8(2)
+AddInStatusMessage	1	4	32(3) 8(2)
 AddInStatusMessage::GetType	1	2	
 AddInXmlEntry	16	2	420(1)
 AddInsFlag	1	1	
-AddInsManager	764	3	1(2) 760(2) 64(1)
+AddInsManager	1	3	764(3) 760(2) 64(1)
 AddressTranslationTask	56	1	
 AimRecord	28	1	
 Alert	1	2	92(2) 372(2) 244(1) 384(1)
@@ -1184,26 +1192,26 @@ AppearanceCache::Int0	4	2
 AppearanceCache::Int100	4	2	
 AppearanceData	92	1	
 AppearanceEntry	152	1	
-ApplyPartyPickerChangesMessage	4	4	1(2)
+ApplyPartyPickerChangesMessage	1	4	4(4)
 Archive	4	22	
 AreaBase	4	1	
 AreaEntry	80	2	
 AreaListArgs	65	1	
 AreaObjectsIterator	12	8	4(1)
-AreaTransitionMessage	36	5	1(3)
+AreaTransitionMessage	36	5	1(4)
 AreaTransitionMessage::GetType	1	1	
 ArmyControl	1	8	184(3)
 ArmyInfo	232	2	156(1) 4(1) 128(1)
 ArrHolder	28	1	
 ArrayItemIteratorImpl	24	3	12(1)
 ArrivalPoint	160	11	
-AsyncIAdviseSink	4	820	
-AsyncIAdviseSink2	4	820	
-AsyncIMultiQI	4	820	
-AsyncIPipeByte	4	820	
-AsyncIPipeDouble	4	820	
-AsyncIPipeLong	4	820	
-AsyncIUnknown	4	820	
+AsyncIAdviseSink	4	969	
+AsyncIAdviseSink2	4	969	
+AsyncIMultiQI	4	969	
+AsyncIPipeByte	4	969	
+AsyncIPipeDouble	4	969	
+AsyncIPipeLong	4	969	
+AsyncIUnknown	4	969	
 AtmosphereConstants	372	1	136(1)
 AtmosphereSky	1	1	136(1)
 AtmosphereVec4	16	1	
@@ -1278,7 +1286,7 @@ Buf	16	1	24(1)
 BufferStandIn	28	2	24(1)
 Bufs	32	1	
 BuildVersion	4	1	
-BuyDownloadMessage	16	3	4(2) 32(2)
+BuyDownloadMessage	16	3	4(2) 32(2) 1(1)
 BuyDownloadMessage::GetType	1	1	
 BuyItemMessage	1	3	16(3)
 BuyItemMessage::GetType	1	1	
@@ -1286,7 +1294,7 @@ ByteFlag	1	1
 ByteVec	8	3	12(2)
 C16	16	1	
 C2	2	1	
-C2DASource	4	66	
+C2DASource	4	67	
 C4	4	1	
 C64	64	1	
 C8	8	1	
@@ -1303,15 +1311,15 @@ CBWCBlowFish::Block	8	7
 CBWCBlowFish::State	4176	4	4184(1)
 CBWCXor	264	6	4(1)
 CCAnimBase	4	1	
-CCArea	1	32	1628(9) 1584(4) 208(3) 4(3) 8(3) 1768(2) 1668(2) 1772(2) 200(1) 825(1) 1117(1) 1028(1) 1076(1) 1504(1) 1400(1) 1744(1) 968(1) 1412(1) 40(1) 936(1) 1652(1) 1676(1) 1665(1) 940(1) 1649(1) 1524(1) 1137(1) 1589(1) 828(1)
+CCArea	1	33	1628(9) 1584(4) 208(3) 4(3) 8(3) 1768(2) 1668(2) 1772(2) 200(1) 825(1) 1117(1) 1028(1) 1076(1) 1504(1) 1400(1) 1744(1) 968(1) 1412(1) 40(1) 936(1) 1652(1) 1676(1) 1665(1) 940(1) 1649(1) 1524(1) 1137(1) 1589(1) 828(1)
 CCArea::CreatureTreeEntry	16	1	
 CCArea::QuerySphere	36	1	
-CCAreaOfEffectObject	1172	1	1168(1) 1200(1) 1(1) 1176(1) 1240(1) 1184(1) 1248(1) 1224(1) 600(1)
+CCAreaOfEffectObject	1172	1	1168(1) 1200(1) 1(1) 1176(1) 1228(1) 1240(1) 1184(1) 1248(1) 1224(1) 600(1)
 CCAreaSource	4	1	
 CCBase	24	1	
 CCBase0	112	1	
 CCCombatData	1	5	4(3) 96(2) 120(2) 104(1) 12(1) 8(1) 32(1) 108(1)
-CCCreature	1	78	116(17) 1972(15) 8(14) 4(11) 3172(8) 1992(6) 304(5) 1876(4) 1916(4) 2928(4) 2044(4) 3360(4) 1436(4) 1936(3) 1984(3) 1940(3) 3044(3) 2904(3) 2004(3) 2612(3) 2036(3) 1860(3) 112(2) 1864(2) 3184(2) 3176(2) 1904(2) 1908(2) 3316(2) 2584(2) 1060(2) 3332(2) 3056(2) 5(2) 2900(2) 3204(2) 118(2) 2008(1) 2924(1) 2352(1) 2368(1) 1900(1) 3024(1) 1768(1) 2884(1) 16(1) 3252(1) 3216(1) 1980(1) 3232(1) 3224(1) 1920(1) 1268(1) 1112(1) 1976(1) 3060(1) 1088(1) 3132(1) 2712(1) 3076(1) 708(1) 68(1) 3220(1) 2948(1) 3328(1) 2888(1) 2356(1) 2576(1) 288(1) 3072(1) 728(1) 2628(1) 320(1) 2580(1) 2920(1) 128(1) 2988(1) 3112(1) 2864(1) 300(1) 964(1) 3116(1) 3212(1) 1072(1) 2444(1) 736(1) 1861(1) 1541(1) 1973(1) 3320(1) 1433(1) 340(1) 3097(1)
+CCCreature	1	79	116(17) 1972(15) 8(14) 4(11) 3172(8) 1992(6) 304(5) 1876(4) 1916(4) 2928(4) 2044(4) 3360(4) 1436(4) 1936(3) 1984(3) 1940(3) 3044(3) 2904(3) 2004(3) 2612(3) 2036(3) 1860(3) 112(2) 1864(2) 3184(2) 3176(2) 1904(2) 1908(2) 3316(2) 2584(2) 1060(2) 3332(2) 3056(2) 5(2) 2900(2) 3204(2) 118(2) 2008(1) 2924(1) 2352(1) 2368(1) 1900(1) 3024(1) 1768(1) 2884(1) 16(1) 3252(1) 3216(1) 1980(1) 3232(1) 3224(1) 1920(1) 1268(1) 1112(1) 1976(1) 3060(1) 1088(1) 3132(1) 2712(1) 3076(1) 708(1) 68(1) 3220(1) 2948(1) 3328(1) 2888(1) 2356(1) 2576(1) 288(1) 3072(1) 728(1) 2628(1) 320(1) 2580(1) 2920(1) 128(1) 2988(1) 3112(1) 2864(1) 300(1) 964(1) 3116(1) 3212(1) 1072(1) 2444(1) 736(1) 1861(1) 1541(1) 1973(1) 3320(1) 1433(1) 340(1) 3097(1)
 CCCreature::LockedQueue	68	1	
 CCCreatureAppearance	92	1	
 CCCreatureController	236	1	
@@ -1330,14 +1338,14 @@ CCObject	1	104	4(39) 116(18) 1088(13) 344(10) 1072(7) 320(4) 1056(4) 604(3) 304(
 CCObjectBase	4	3	1(1)
 CCObjectInterface	1	1	
 CCObjectStub	64	1	4(1)
-CCParty	1	51	532(5) 32(5) 8(5) 4(4) 820(3) 489(2) 1108(2) 740(2) 584(2) 568(2) 432(2) 576(2) 488(1) 552(1) 1196(1) 416(1) 180(1) 528(1) 112(1) 560(1) 408(1) 628(1) 1100(1) 524(1) 1200(1) 165(1) 28(1) 392(1) 200(1) 120(1) 116(1) 817(1) 133(1) 492(1) 581(1)
+CCParty	1	52	532(5) 32(5) 8(5) 4(4) 820(3) 489(2) 1108(2) 740(2) 584(2) 568(2) 432(2) 576(2) 488(1) 552(1) 1196(1) 416(1) 180(1) 528(1) 112(1) 560(1) 408(1) 628(1) 1100(1) 524(1) 1200(1) 165(1) 28(1) 392(1) 200(1) 120(1) 116(1) 817(1) 133(1) 492(1) 581(1)
 CCPartyBaseA	4	5	
 CCPartyBaseB	4	5	
 CCPartyHead	488	1	
 CCPlaceable	1	12	1628(5) 572(4) 4(3) 1768(3) 1644(3) 1596(2) 1660(2) 1752(2) 1744(2) 1688(2) 1520(2) 1512(1) 1764(1) 288(1) 1540(1) 576(1) 1266(1) 16(1) 1160(1) 1089(1) 1268(1) 344(1) 600(1) 1736(1) 1672(1) 1784(1) 8(1) 1680(1) 328(1) 1464(1) 1652(1) 1740(1) 336(1) 1776(1)
 CCPlaceableBase0	24	1	
 CCPlaceableCloneHost	4	1	
-CCPlayer	92	18	1(4) 96(2) 100(2) 140(1) 132(1)
+CCPlayer	92	18	1(4) 96(2) 100(2) 140(1) 132(1) 120(1)
 CCPolyBase	112	1	
 CCRoot	24	2	
 CCSoundObject	1	5	1192(3) 1188(3) 1092(2) 4(1) 1187(1) 1185(1) 600(1) 212(1) 1200(1) 1189(1)
@@ -1354,7 +1362,7 @@ CCVisualEffectPool	68	3	1(2)
 CCWayPoint	1104	3	1(2) 4(1) 1096(1)
 CCameraFixedPolicy	312	1	12(1) 9(1)
 CClientCreature	3172	2	1528(1) 3256(1)
-CClientExoApp	1	410	348(67) 280(45) 432(35) 212(20) 208(17) 216(11) 336(8) 284(7) 204(4) 340(4) 520(3) 436(3) 733(2) 8(2) 752(2) 264(2) 217(2) 344(2) 196(2) 220(2) 200(2) 4(1) 700(1) 260(1) 748(1) 696(1) 128(1) 492(1) 709(1) 532(1) 536(1) 3280(1) 3024(1)
+CClientExoApp	1	412	348(67) 280(45) 432(35) 212(20) 208(17) 216(11) 336(9) 284(7) 204(4) 340(4) 520(3) 436(3) 733(2) 8(2) 752(2) 264(2) 217(2) 344(2) 196(2) 220(2) 200(2) 4(1) 700(1) 260(1) 748(1) 696(1) 128(1) 492(1) 709(1) 532(1) 536(1) 3280(1) 3024(1)
 CClientExoApp_data	208	1	432(1) 348(1)
 CClientExoApp_data_stub	216	1	
 CClientOptions	1	11	8(2) 580(2) 1717(1) 4(1) 2284(1) 1169(1) 2368(1) 420(1) 1265(1) 472(1) 520(1) 596(1) 524(1) 1284(1) 105(1) 1268(1) 188(1) 200(1) 252(1) 172(1) 140(1)
@@ -1366,6 +1374,7 @@ CCommandController	4	5
 CCommandRec	8	1	
 CCreature	3172	6	4(3) 1992(2) 600(2) 3041(2) 1204(2) 5(1) 2032(1) 3036(1) 2852(1) 3300(1) 1989(1) 3060(1) 1940(1) 68(1)
 CCreaturePlaceable	1540	1	
+CCreatureVirt	4	1	
 CD3DEnumeration	104	3	1(1) 52(1) 20(1) 36(1)
 CDataArrays	32	47	1(44) 4(10) 40(4) 80(2) 20(2) 28(1) 8(1) 12(1) 16(1) 120(1)
 CDataArraysData	28	4	
@@ -1379,8 +1388,9 @@ CGameObjectArray	1	23
 CGameObjectStub	4	1	
 CInstancePhysicsNode	96	1	80(1) 8(1)
 CItem	104	7	1(5) 40(3) 4(2) 1128(1) 36(1)
+CItemPossessor	4	1	
 CKeyboardLCD	48	2	8(1) 1(1)
-CM_Power_Data_s	56	822	
+CM_Power_Data_s	56	971	
 CMusicThemeContent	4	4	
 CNetLayer	12	19	4(5) 274952(4) 274712(3) 274868(3) 274848(3) 274948(3) 1(3) 275024(3) 16(2) 9560(2) 10576(2) 274800(2) 274744(2) 274828(2) 274932(2) 274980(2) 275012(2) 10580(1) 32(1) 40(1) 274772(1) 274960(1) 274876(1) 274716(1) 274920(1) 9548(1) 7180(1) 273748(1) 8(1) 274768(1) 274796(1)
 CNetLayer::Slot	2384	1	
@@ -1396,7 +1406,7 @@ CNetLayerPlayerInfo	256	8
 CNetLayerSessionInfo	120	4	1(2)
 CNetLayerSessionListEntry	140	8	4(1)
 CNetLayerWindow	2384	9	2352(4) 100(2) 76(2) 2368(2) 1(1) 88(1) 2376(1) 2348(1) 384(1) 420(1)
-CONFIRMSAFETY	24	820	
+CONFIRMSAFETY	24	969	
 CObj	116	1	
 CObj7B0	90	1	
 CObjA	600	1	
@@ -1413,7 +1423,7 @@ CResIFO	88	1	4(1)
 CResLST	88	1	
 CResRef	1	6	68(4) 65(2) 36(1)
 CRoom	260	2	880(2) 24(1) 808(1) 872(1) 882(1) 868(1) 636(1)
-CRules	8	37	1(32) 12(4)
+CRules	8	38	1(32) 12(4)
 CRulesData	8	1	
 CRules_data	8	1	
 CSAreaList	1	3	224(2) 4(1) 192(1)
@@ -1433,7 +1443,7 @@ CSubActionController	4	3
 CSubActionOwner	4	3	
 CSubObj	4	2	
 CTlkTable	1	5	40(2) 8(1) 28(1) 52(1)
-CVirtualMachine	1	439	5964(6) 6508(3) 6492(2) 6540(2) 648(1) 5977(1) 104(1) 100(1) 96(1) 6512(1) 5972(1)
+CVirtualMachine	1	442	5964(6) 6508(3) 6492(2) 6540(2) 648(1) 5977(1) 104(1) 100(1) 96(1) 6512(1) 5972(1)
 CVirtualMachineCmdImplementer	12	6	4(4)
 CVirtualMachineCommands	16	7	4(2)
 CVirtualMachineScript	576	4	1(1)
@@ -1452,28 +1462,28 @@ CameraTargetBase	40	1
 CameraViewerStub	33	1	
 CameraZoomInHandler	16	1	
 CameraZoomInHandler::Target	8	1	
-CameraZoomInMessage	4	5	1(1)
+CameraZoomInMessage	4	5	1(3)
 CameraZoomInMessage::GetType	1	1	
 CameraZoomOutHandler	16	1	
 CameraZoomOutHandler::Target	8	1	
-CameraZoomOutMessage	4	4	1(2)
+CameraZoomOutMessage	1	4	4(4)
 CameraZoomOutMessage::GetType	1	1	
-CancelAbilityTargetingMessage	4	4	1(2)
-CancelAccountCreationMessage	1	3	4(3)
+CancelAbilityTargetingMessage	1	4	4(4)
+CancelAccountCreationMessage	1	4	4(3)
 CancelAccountCreationMessage::GetType	1	2	
 CancelHandler	16	1	
 CancelHandler::Target	8	1	
-CancelPurchaseMessage	4	3	1(2)
+CancelPurchaseMessage	4	3	1(3)
 CancelPurchaseMessage::GetType	1	1	
-CancelTOSMessage	4	4	1(2)
+CancelTOSMessage	4	4	1(3)
 CancelTOSMessage::GetType	1	1	
 CastRecord	80	2	8(1)
 CastRecordHolder	12	1	1(1)
 CenterOnHandler	16	3	
 CenterOnHandler::Target	8	3	
-CenterOnMainPartyMemberMessage	4	5	1(1)
-CenterOnObjectMessage	8	4	1(3)
-CenterOnObjectUnderCursorMessage	1	3	4(3)
+CenterOnMainPartyMemberMessage	4	5	1(2)
+CenterOnObjectMessage	8	4	1(4)
+CenterOnObjectUnderCursorMessage	1	4	4(3)
 ChainBase	4	1	
 ChanterBoard	4	1	172(1)
 ChanterEntry	292	1	
@@ -1484,26 +1494,26 @@ CharGenAssignAttributeMessage::GetType	1	1
 CharGenEndMessage	1	4	16(2)
 CharGenGoBackMessage	4	4	1(1)
 CharGenGoBackMessage::GetType	1	1	
-CharGenResetCreatureMessage	4	5	1(1)
-CharGenSaveInfoMessage	4	5	1(1)
+CharGenResetCreatureMessage	4	5	1(2)
+CharGenSaveInfoMessage	4	5	1(2)
 CharGenSaveInfoMessage::GetType	1	1	
-CharGenSelectAppearanceAndSoundSetMessage	16	4	40(4) 1(1)
-CharGenSelectBackgroundMessage	1	3	20(3) 4(1)
+CharGenSelectAppearanceAndSoundSetMessage	16	4	40(4) 1(2)
+CharGenSelectBackgroundMessage	1	4	20(3) 4(1)
 CharGenSelectBackgroundMessage::GetType	1	1	
-CharGenSelectClassMessage	20	3	4(3) 1(1)
-CharGenSelectGenderMessage	20	3	4(3) 1(1)
+CharGenSelectClassMessage	20	3	4(3) 1(2)
+CharGenSelectGenderMessage	20	3	4(3) 1(2)
 CharGenSelectGenderMessage::GetType	1	1	
-CharGenSelectLevelupClassMessage	4	2	12(2) 1(1)
-CharGenSelectNameMessage	4	3	8(2) 1(1)
+CharGenSelectLevelupClassMessage	1	2	4(2) 12(2)
+CharGenSelectNameMessage	4	3	1(2) 8(2)
 CharGenSelectNameMessage::GetType	1	1	
-CharGenSelectRaceMessage	20	4	1(3)
-CharGenSelectSpecializationMessage	1	2	4(2) 16(2)
-CharGenStartAppearanceSceneMessage	4	3	12(2) 1(1)
+CharGenSelectRaceMessage	1	4	20(4)
+CharGenSelectSpecializationMessage	1	3	4(2) 16(2)
+CharGenStartAppearanceSceneMessage	4	3	1(2) 12(2)
 CharGenStartMessage	4	3	12(2) 1(1)
 CharGenStartMessage::GetType	1	1	
-CharGenUpdateBeardMessage	8	4	4(2)
+CharGenUpdateBeardMessage	8	4	4(2) 1(2)
 CharGenUpdateBeardMessage::GetType	1	1	
-CharGenUploadInfoMessage	4	5	1(1)
+CharGenUploadInfoMessage	4	5	1(2)
 CharGenUploadInfoMessage::GetType	1	1	
 CharacterSelectMessage	8	1	
 ChunkManager	4	2	1408(1) 128(1)
@@ -1519,11 +1529,11 @@ ClassInfoT	8	11
 ClassNode	8	57	32(1) 16(1)
 ClassRank	1	1	120(1)
 ClassRecord	8	1	
-ClearAchievementStatusMessage	8	3	1(2)
+ClearAchievementStatusMessage	8	3	1(3)
 ClearAchievementStatusMessage::GetType	1	1	
-ClearChanterBoardMessage	4	4	1(2)
+ClearChanterBoardMessage	1	4	4(4)
 ClearChanterBoardMessage::GetType	1	1	
-ClearNewlyAcquiredFlagMessage	1	3	8(3)
+ClearNewlyAcquiredFlagMessage	1	4	8(3)
 ClearNewlyAcquiredFlagMessage::GetType	1	1	
 ClearPartyPickerMessage	1	3	4(3)
 ClientAIMaster	1	7	96(3) 84(2)
@@ -1531,7 +1541,7 @@ ClientExoApp	432	5	348(4) 272(2) 280(2) 284(1) 340(1) 436(1) 208(1)
 ClientOptions	281	1	884(1) 121(1) 1348(1) 593(1)
 ClientOptionsBlock	4	1	
 ClientOptionsSub	4	4	
-ClientScriptCommand	4	48	1(41) 24(3)
+ClientScriptCommand	4	48	1(42) 24(3)
 Clip::EventKey	1	3	
 ClipArgs	64	1	
 ClipPlacement	44	1	
@@ -1567,7 +1577,7 @@ Component	4	1
 Components	28	1	
 ComposeMorphTask	156	1	
 Config	4	1	
-ConfirmPurchaseMessage	4	5	
+ConfirmPurchaseMessage	4	5	1(1)
 ConfirmPurchaseMessage::GetType	1	2	
 ConjureList	16	1	
 ConnectTarget	4	1	
@@ -1581,8 +1591,8 @@ Console::TemplateConsoleFunc	1	2	40(1)
 ConsoleSub	4	1	
 ConstructCrustObjectTask	88	1	
 ConstructTask	28	1	32(1)
-ConsumeTutorialMessage	8	3	1(2) 4(1)
-ContainerChangedMessage	1	3	4(3)
+ConsumeTutorialMessage	1	4	8(3) 4(1)
+ContainerChangedMessage	1	4	4(3)
 ContainerChangedMessage::GetType	1	2	
 ContentArray	4	1	
 ContentManager	1	5	168(2) 400(1) 493(1) 92(1) 108(1) 124(1) 384(1) 220(1) 500(1) 224(1) 512(1)
@@ -1629,11 +1639,11 @@ Core::VectorStub	1	1
 Core::VectorU32	1	1	
 Core::VectorUInt	1	1	
 Core::VectorUnsigned	1	1	
-CountIngredientsMessage	4	3	1(2)
+CountIngredientsMessage	4	3	1(3)
 CountIngredientsMessage::GetType	1	1	
 CountryListHandle	4	1	
 CpuFeatures	2	4	1(1)
-CraftItemMessage	12	3	1(2)
+CraftItemMessage	12	3	1(3)
 CraftItemMessage::GetType	1	2	
 CraftingMessage	8	1	
 Creature	1972	3	2360(1) 4(1) 576(1) 3028(1) 3172(1)
@@ -1661,7 +1671,7 @@ Ctx	4	1
 CubeSurfaceHolder	4	1	
 CurrentAction	4	1	
 CurrentActionQueue	16	4	4(2) 1(1)
-CursorMovedMessage	4	5	
+CursorMovedMessage	4	5	1(2)
 CursorTarget	108	2	
 CutsceneActor	32	1	
 CutsceneEntity	4	1	
@@ -1669,9 +1679,9 @@ CutsceneModel	4	1
 CutscenePlayer	1	8	192(4) 284(3) 576(3) 288(2) 160(2) 152(1) 220(1) 154(1) 292(1) 584(1) 180(1) 4(1) 476(1) 204(1) 200(1) 12(1) 417(1) 25(1) 32(1) 440(1) 592(1)
 CutscenePlayer::BindRecord	76	2	
 CutscenePlayer::Quaternion	16	1	
-CycleFullScreenGUILeftMessage	4	4	1(1)
+CycleFullScreenGUILeftMessage	4	4	1(3)
 CycleFullScreenGUILeftMessage::GetType	1	1	
-CycleFullScreenGUIRightMessage	4	5	
+CycleFullScreenGUIRightMessage	4	5	1(2)
 D3DCAPS9	208	1	
 D3DDISPLAYMODEEX	24	2	
 D3DDISPLAYMODEFILTER	12	2	
@@ -1748,7 +1758,7 @@ DADM::ContentEntry	96	2
 DADM::MessageEntry	88	2	
 DADM::OfferEntry	112	2	
 DADM::PacketBuffer	16	17	
-DRVCONFIGINFOEX	16	820	
+DRVCONFIGINFOEX	16	969	
 Data	12	1	
 Data::StructAccessor	1	2	
 DataObj	4	1	
@@ -1770,11 +1780,11 @@ DefHolder	4	2
 DefaultSet	16	1	
 DelayedEvent	12	1	
 DeletableObject	4	1	
-DeleteHeroMessage	8	3	4(1) 1(1)
-DeleteSaveGameMessage	4	3	12(2) 1(1)
-DeleteScreenshotsMessage	4	5	1(1)
+DeleteHeroMessage	8	3	1(3) 4(1)
+DeleteSaveGameMessage	4	3	1(3) 12(2)
+DeleteScreenshotsMessage	4	5	1(2)
 DeleteScreenshotsMessage::GetType	1	2	
-DeleteSelectedScreenshotsMessage	1	3	4(3)
+DeleteSelectedScreenshotsMessage	1	4	4(3)
 DeleteSelectedScreenshotsMessage::GetType	1	2	
 DeletingMap	1	1	
 DerivedFunctionality	16	16	
@@ -1792,22 +1802,22 @@ DisableGlowHandler	16	1
 DisableGlowHandler::Target	8	1	
 DisableKeyRemappingMessage	4	5	1(1)
 DisableObjectGlowMessage	4	5	1(1)
-DisplayContextMenuMessage	4	5	
+DisplayContextMenuMessage	4	5	1(2)
 DisplayFloatyMessage	48	10	1(3)
-DisplayInformationDialogMessage	4	2	8(2) 1(1)
+DisplayInformationDialogMessage	4	2	8(2) 1(2)
 DisplayInformationDialogMessage::GetType	1	1	
-DisplayLastFullScreenGUIMessage	4	4	1(2)
+DisplayLastFullScreenGUIMessage	1	4	4(4)
 DisplayParams	72	1	
 DisplaySettings	72	2	
 Disposable	4	2	
 DlgData	8	1	
-DoCancelLoginMessage	1	3	4(3)
+DoCancelLoginMessage	1	4	4(3)
 DoCancelLoginMessage::GetType	1	2	
 DoCreateAccountMessage	1	3	4(3)
 DoCreateAccountMessage::GetType	1	3	
-DoLoginMessage	1	3	4(3)
+DoLoginMessage	1	4	4(3)
 DoLoginMessage::GetType	1	2	
-DoLogoutMessage	1	3	4(3)
+DoLogoutMessage	1	4	4(3)
 DoLogoutMessage::GetType	1	2	
 DragonAgeGUISystem	484	1	1(1)
 DriverStandIn	4	1	
@@ -1900,7 +1910,7 @@ ECBase::ECDynArray	1	14	20(2) 4(1) 16(1)
 ECBase::ECDynArray::Storage	12	1	
 ECBase::ECList	16	1	1(1)
 ECBase::ECStaticArray	8	1	
-ECBase::ECString	1	107	28(41) 4(27) 40(11) 24(4) 8(3) 20(1) 16(1) 32(1)
+ECBase::ECString	1	107	28(41) 4(28) 40(11) 24(4) 8(3) 20(1) 16(1) 32(1)
 ECBase::Elem12A	12	1	
 ECBase::Elem148	148	1	
 ECBase::Element80	80	2	
@@ -1962,7 +1972,7 @@ ECResMan::RIMLoadTask	36	2
 ECResMan::RIMSource	284	3	256(2) 108(1) 1(1) 212(1) 8(1) 288(1)
 ECResMan::ReadRequest	40	2	36(1)
 ECResMan::ReadRequestTask	72	4	1(3) 32(1)
-ECResMan::ResMan	1	22	96(2) 220(1) 264(1) 140(1) 316(1) 84(1)
+ECResMan::ResMan	1	23	96(2) 220(1) 264(1) 140(1) 316(1) 84(1)
 ECResMan::Resource	4	1	
 ECResMan::ResourceMap	1	3	12(1)
 ECResMan::ResourceSource	1	4	108(4) 184(3) 112(3) 104(2) 32(1) 4(1) 144(1) 168(1)
@@ -2001,7 +2011,7 @@ EclipseGFxFileOpener	1	1
 EclipseGFxImageCreator	1	1	
 EclipseGFxImageInitializationVisitor	1	1	
 EclipseGFxImageLoader	1	1	
-EclipseGame	1	52	204(7) 600(2) 184(2) 492(2) 208(1) 188(1) 80(1) 484(1) 624(1) 84(1) 640(1) 552(1) 580(1) 324(1) 297(1) 609(1) 601(1) 495(1) 608(1) 604(1)
+EclipseGame	1	52	204(7) 600(2) 184(2) 492(2) 208(1) 188(1) 80(1) 484(1) 76(1) 624(1) 84(1) 640(1) 552(1) 580(1) 324(1) 297(1) 609(1) 601(1) 495(1) 608(1) 604(1)
 EclipseGameData	348	1	
 EclipsePrivate::CContent	4	32	112(4) 32(2) 28(2) 76(1) 24(1) 80(1) 1(1)
 EclipsePrivate::CContentBank	4	3	76(2)
@@ -2066,7 +2076,7 @@ EquipmentChangedMessage::GetType	1	4
 EquipmentItemIteratorImpl	16	2	
 EquipmentSet	32	3	16(1)
 EquipmentWeaponVec	8	1	
-ErrorResultMessage	36	3	12(2) 1(2)
+ErrorResultMessage	36	3	1(3) 12(2)
 ErrorResultMessage::GetType	1	2	
 EventListener	8	2	
 EventProperties	80	2	36(1)
@@ -2090,7 +2100,7 @@ F32vec1	16	5
 F32vec4	16	5	
 F64vec2	16	5	
 FBITargetObj	88	1	
-FILE_ID_DESCRIPTOR	24	822	
+FILE_ID_DESCRIPTOR	24	971	
 FMOD::ChannelGroup	1	2	
 FMOD::DSP	1	1	
 FMOD::EVENT_INFO	52	1	
@@ -2127,7 +2137,7 @@ FacialAnimation::Unk8Obj	1	1
 FacialAnimationPlayer	4	2	
 FacingDirection	80	1	1(1)
 FacingVec	16	1	
-FadeCompleteMessage	4	5	1(1)
+FadeCompleteMessage	4	5	1(2)
 FadeCompleteMessage::GetType	1	1	
 Fesl::AchievementManagerListener	4	1	
 Fesl::ConnectionListener	4	2	
@@ -2139,7 +2149,7 @@ FeslText	64	1
 Field104Owner	1	1	
 FieldType	4	1	
 FileListBase	1	1	
-FilterScreenshotListMessage	1	3	8(2) 4(1)
+FilterScreenshotListMessage	1	4	8(2) 4(1)
 FilterScreenshotListMessage::GetType	1	3	
 FilteredGroupedItemView	1	14	136(2) 108(1) 96(1) 120(1) 116(1)
 FilteredGroupedItemView::Entry	136	2	140(1)
@@ -2148,7 +2158,7 @@ FilteredGroupedItemView::EntryOrder	1	1
 FilteredGroupedItemView::EntryOrder::Entry	1472	1	
 FilteredGroupedItemViewSub	1	1	
 FinalizeVFXTask	36	1	
-FindAbilityChainsMessage	16	3	4(2) 1(1)
+FindAbilityChainsMessage	16	3	1(2) 4(2)
 FindAbilityMessage	16	2	
 FindOut	8	3	12(1)
 FindResult	9	2	
@@ -2167,7 +2177,7 @@ FloatyVec	12	1
 FlyObject	4	1	
 FocusCameraHandler	16	2	
 FocusCameraHandler::Target	8	2	
-FocusCameraOnObject	8	5	1(2)
+FocusCameraOnObject	8	5	1(4)
 FocusCameraOnObject::GetType	1	1	
 FocusCameraOnObjectMessage	8	2	
 FogBlock	28	1	
@@ -2198,8 +2208,12 @@ GTextureImplNode	28	1	4(1)
 GTextureInner	4	1	
 GUI::AccountChoice	4	1	
 GUI::ActionBarFloaty	1	2	
+GUI::AppearanceSliderBase1c	4	1	
+GUI::AppearanceSliderBase20	56	1	
+GUI::AppearanceSliderBase8	20	1	
 GUI::AppearanceSliderGroup	1	2	144(1)
 GUI::AtlasKey	20	1	
+GUI::AttachRuneToItemMessage	1	1	
 GUI::AttrBase1C	4	2	
 GUI::AttrBase20	4	2	
 GUI::AttrStub	4	1	
@@ -2215,8 +2229,12 @@ GUI::BaseB	20	7
 GUI::BaseC	4	7	
 GUI::BaseD	160	6	4(1)
 GUI::BaseEStub	4	1	
+GUI::BeginAccountCreationFlowMessage	1	1	
 GUI::CClientExoApp	348	1	
 GUI::CameraPresetMessage	8	1	
+GUI::CenterOnMainPartyMemberMessage	1	1	
+GUI::CenterOnObjectMessage	1	1	
+GUI::CenterOnObjectUnderCursorMessage	1	1	
 GUI::ChampionshipScoreboardEntry	1	2	160(1)
 GUI::CharGenMorphConfig	1	3	576(1)
 GUI::CharGenMorphUserData	8	2	
@@ -2224,8 +2242,10 @@ GUI::ClassInfoNode	8	1
 GUI::ClassNode	8	46	
 GUI::ComposeMorphTask	156	1	
 GUI::ContentRefresher	4	1	
-GUI::DialogBoxClosedMessage	4	6	1(3)
+GUI::DetachRuneFromItemMessage	1	1	
+GUI::DialogBoxClosedMessage	4	6	1(4)
 GUI::DialogBoxClosedMessage::GetType	1	2	
+GUI::DoCreateAccountMessage	1	1	
 GUI::DragData	1	2	552(1)
 GUI::DragonAgeGUISystem	4	80	1(19) 8(18) 292(6) 500(6) 508(3) 485(3) 504(2) 620(2) 480(2) 488(2) 484(1) 408(1) 352(1) 501(1) 24(1) 440(1) 16(1) 632(1) 468(1)
 GUI::DragonAgeGUISystemSecondBase	4	1	
@@ -2233,7 +2253,7 @@ GUI::EmailSink	4	1
 GUI::ExtraBase	4	1	
 GUI::FirstBase	4	1	
 GUI::Floaty	44	1	
-GUI::ForceInventoryRefreshMessage	4	4	1(3)
+GUI::ForceInventoryRefreshMessage	4	4	1(4)
 GUI::ForwardingIdHandler	4	1	
 GUI::GFxVal	16	1	
 GUI::GUIAchievementUnlocked	1	3	336(3) 332(2)
@@ -2252,7 +2272,7 @@ GUI::GUICharGenBase::ClassNode	8	3
 GUI::GUICharGenBase::ClassNode2	8	1	
 GUI::GUICharGenBase::GetClassInfo	1	6	
 GUI::GUICharacterRecord	196	2	212(2) 1(1)
-GUI::GUICommunityFeatures	1	10	8(4) 4(2) 32(1) 456(1) 376(1) 460(1) 380(1) 341(1)
+GUI::GUICommunityFeatures	1	10	8(4) 4(2) 460(2) 32(1) 456(1) 376(1) 380(1) 341(1)
 GUI::GUICommunityFeatures::GUIAchievementInfo	424	1	
 GUI::GUICommunityFeatures::GetClassInfo	1	3	
 GUI::GUICommunityFeatures::tagFilterData	1	1	92(1)
@@ -2265,6 +2285,7 @@ GUI::GUICrafting	1	3	224(1) 212(1) 236(1)
 GUI::GUICrafting::ClassNode	8	2	
 GUI::GUICrafting::GetClassInfo	1	1	
 GUI::GUICredits	1	3	192(1) 276(1)
+GUI::GUICursorLeftButtonDblClickMessage	1	1	
 GUI::GUICustomLoading	196	2	
 GUI::GUICutscene	36	2	1(2) 192(1)
 GUI::GUICutscene::ClassNode	8	2	
@@ -2322,7 +2343,7 @@ GUI::GUIPopupLayer	1	2	896(2) 308(1)
 GUI::GUIPurchaseConfirm	1	2	192(2) 68(2) 36(1)
 GUI::GUIPurchaseConfirm::ClassNode	8	1	
 GUI::GUISaveLoad	4	1	
-GUI::GUIScene	1	142	192(53) 4(15) 36(11) 8(8) 188(6) 88(6) 184(4) 40(3) 196(2) 28(2) 52(2) 68(2) 152(2) 24(2) 272(1) 32(1) 208(1) 48(1) 156(1) 116(1) 392(1) 180(1)
+GUI::GUIScene	1	142	192(54) 4(15) 36(11) 8(8) 188(6) 88(6) 184(4) 40(3) 196(2) 28(2) 52(2) 68(2) 152(2) 24(2) 272(1) 32(1) 208(1) 48(1) 156(1) 116(1) 392(1) 180(1)
 GUI::GUIScreen	276	1	
 GUI::GUIScreenshotInfo	1	1	480(1)
 GUI::GUIScreenshotSource	4	2	
@@ -2348,26 +2369,26 @@ GUI::GUIWorldMap::ClassNode	8	2
 GUI::GUIWorldMap::GetClassInfo	1	1	
 GUI::GeneralScoreboardEntry	1	2	208(1)
 GUI::GetClassInfo	1	4	
-GUI::GoToCodexMessage	32	3	1(3) 20(2) 8(1)
+GUI::GoToCodexMessage	1	4	32(3) 20(2) 8(1)
 GUI::GoToCodexMessage::GetType	1	2	
-GUI::GoToForgotPasswordMessage	4	3	1(3)
+GUI::GoToForgotPasswordMessage	1	4	4(3)
 GUI::GoToForgotPasswordMessage::GetType	1	2	
-GUI::GoToForumsMessage	1	3	4(2)
+GUI::GoToForumsMessage	1	4	4(2)
 GUI::GoToForumsMessage::GetType	1	1	
-GUI::GoToGuiWithFollowerMessage	36	5	1(2)
+GUI::GoToGuiWithFollowerMessage	36	5	1(3)
 GUI::GoToGuiWithFollowerMessage::GetType	1	2	
-GUI::GoToItemMessage	8	3	1(3)
+GUI::GoToItemMessage	1	4	8(3)
 GUI::GoToItemMessage::GetType	1	4	
-GUI::GoToJournalPRCTabMessage	1	4	8(2) 32(2)
+GUI::GoToJournalPRCTabMessage	1	5	8(2) 32(2)
 GUI::GoToJournalPRCTabMessage::GetType	1	1	
-GUI::GoToLevelUpMessage	1	3	12(2) 16(1) 4(1)
+GUI::GoToLevelUpMessage	1	4	12(2) 16(1) 4(1)
 GUI::GoToLevelUpMessage::GetType	1	3	
-GUI::GoToOnlineProfileMessage	1	3	4(2)
+GUI::GoToOnlineProfileMessage	1	4	4(2)
 GUI::GoToOnlineProfileMessage::GetType	1	1	
-GUI::GoToQuestMessage	36	6	1(3)
+GUI::GoToQuestMessage	36	6	1(4)
 GUI::GoToQuestMessage::GetType	1	1	
 GUI::GoToQuestMessage::GetTypeGuard	1	1	
-GUI::GoToStoreMessage	4	3	1(3)
+GUI::GoToStoreMessage	1	4	4(3)
 GUI::GoToStoreMessage::GetType	1	2	
 GUI::GuiMovie	1	2	260(1)
 GUI::HeadPreset	96	4	
@@ -2375,13 +2396,13 @@ GUI::HeadPreset::MaterialValue	1	2	4(1)
 GUI::HeadPreset::MaterialVector	1	2	4(1)
 GUI::HeadPreset::ModelWeight	1	2	12(1)
 GUI::HeadPreset::Texture	1	3	
-GUI::HideCharGenGUIMessage	4	3	1(3)
+GUI::HideCharGenGUIMessage	1	4	4(3)
 GUI::HideCharGenGUIMessage::GetType	1	2	
-GUI::HideContainerGUIMessage	4	3	1(3)
+GUI::HideContainerGUIMessage	1	4	4(3)
 GUI::HideContainerGUIMessage::GetType	1	2	
-GUI::HideConversationGUIMessage	4	3	1(2)
+GUI::HideConversationGUIMessage	4	3	1(3)
 GUI::HideConversationGUIMessage::GetType	1	1	
-GUI::HideInventoryGUIMessage	4	4	1(3)
+GUI::HideInventoryGUIMessage	4	4	1(4)
 GUI::HideInventoryGUIMessage::GetType	1	1	
 GUI::HideJournalGUIMessage	4	3	1(3)
 GUI::HighlightInfo	1	4	108(1)
@@ -2394,7 +2415,7 @@ GUI::IconFloaty	1	1
 GUI::Ingredient	1	2	256(2)
 GUI::IngredientList	1	1	
 GUI::Inner	96	1	
-GUI::InvokeCallbackMessage	1	3	88(3) 80(3) 4(1)
+GUI::InvokeCallbackMessage	1	5	88(3) 80(3) 4(1)
 GUI::ItemSceneBase	192	1	
 GUI::LanguageHandlerA	4	1	
 GUI::LanguageHandlerB	4	1	
@@ -2416,13 +2437,18 @@ GUI::PRCSub	4	5
 GUI::PRCSubBase	4	5	
 GUI::PartyBackpackChangedMessage	1	1	
 GUI::PendingObject	4	1	
+GUI::PlaySoundSetEntryMessage	1	1	
 GUI::PrintToConsoleMessage	40	5	1(3)
-GUI::PrintToLogMessage	36	5	1(1)
-GUI::PrintToLogWindowMessage	64	5	
+GUI::PrintToLogMessage	36	5	1(2)
+GUI::PrintToLogWindowMessage	64	5	1(1)
 GUI::Recipe	1	2	384(1) 177(1)
-GUI::RunClientScriptMessage	8	2	32(2) 1(1)
-GUI::RunConsoleCommandMessage	32	4	28(2) 1(1)
-GUI::RunScriptMessage	16	2	32(2) 1(1)
+GUI::RepairItemMessage	1	1	
+GUI::RotatePaperdollCameraMessage	1	1	
+GUI::RotatePaperdollLeftMessage	1	1	
+GUI::RotatePaperdollRightMessage	1	1	
+GUI::RunClientScriptMessage	8	2	32(2) 1(2)
+GUI::RunConsoleCommandMessage	32	4	28(2) 1(2)
+GUI::RunScriptMessage	16	2	32(2) 1(2)
 GUI::ScaleformAtlas	104	3	92(1)
 GUI::ScaleformDebugMemoryAllocator	1	4	
 GUI::ScaleformManager	1	41	520(11) 4(4) 516(3) 208(2) 164(2) 484(1) 148(1) 112(1) 504(1)
@@ -2432,26 +2458,29 @@ GUI::ScaleformResourceFile	56	6	4(2) 52(1) 48(1)
 GUI::ScaleformTokenObserver	160	4	132(1)
 GUI::SceneIter	8	1	
 GUI::SecondBase	1	3	4(1)
-GUI::SetCursorMessage	1	3	8(2) 32(2)
-GUI::ShowCharGenGUIMessage	1	3	8(2)
+GUI::SetCursorMessage	1	4	8(2) 32(2)
+GUI::SetSoundSetMessage	1	1	
+GUI::SharedMapEntry	36	4	
+GUI::ShowCharGenGUIMessage	1	4	8(2)
 GUI::ShowCharGenGUIMessage::GetType	1	1	
-GUI::ShowContainerGUIMessage	12	4	1(2)
+GUI::ShowContainerGUIMessage	12	4	1(3)
 GUI::ShowContainerGUIMessage::GetType	1	1	
-GUI::ShowConversationGUIMessage	4	3	1(2)
+GUI::ShowConversationGUIMessage	4	3	1(3)
 GUI::ShowConversationGUIMessage::GetType	1	2	
-GUI::ShowDialogBoxMessage	4	3	1(2)
+GUI::ShowCraftingGUIMessage	1	1	
+GUI::ShowDialogBoxMessage	4	3	1(3)
 GUI::ShowDialogBoxMessage::GetType	1	1	
-GUI::ShowInventoryGUIMessage	16	4	4(2) 1(2)
-GUI::ShowItemSplitDialogMessage	1	4	4(2)
+GUI::ShowInventoryGUIMessage	16	4	1(3) 4(2)
+GUI::ShowItemSplitDialogMessage	1	5	4(2)
 GUI::ShowItemSplitDialogMessage::GetType	1	2	
 GUI::ShowJournalGUIMessage	4	5	1(2)
 GUI::SmartData::SmartObject	8	1	
 GUI::SmartData::SmartObjectBaseA	4	1	
 GUI::SmartData::SmartObjectBaseB	4	1	
-GUI::StartDraggingMessage	12	3	1(3)
+GUI::StartDraggingMessage	1	4	12(3)
 GUI::StartDraggingMessage::GetType	1	1	
 GUI::StatsFloaty	1	2	
-GUI::StopDraggingMessage	1	3	8(2) 4(1)
+GUI::StopDraggingMessage	1	4	8(2) 4(1)
 GUI::StopDraggingMessage::GetType	1	1	
 GUI::Stub	1	3	4(1)
 GUI::StubA	8	1	
@@ -2466,14 +2495,17 @@ GUI::SubA	8	1
 GUI::SubB	20	1	
 GUI::SubC	4	1	
 GUI::SubObject	4	2	
-GUI::TestSoundSetMessage	8	3	1(3)
+GUI::TestSoundSetMessage	1	4	8(3)
 GUI::TestSoundSetMessage::GetType	1	3	
 GUI::TextSink	4	1	
+GUI::ToggleHoldPartyMessage	1	1	
 GUI::TournamentScoreboardEntry	1	2	
-GUI::UpdateFloatyLayerStageSizeMessage	12	3	1(2) 4(1)
+GUI::UpdateFloatyLayerStageSizeMessage	12	3	1(3) 4(1)
 GUI::UpdateFloatyLayerStageSizeMessage::GetType	1	1	
+GUI::UpdateLanguageSelectionMessage	1	1	
+GUI::UpdatePortraitMessage	1	1	
 GUI::WStr	28	1	
-GUICanDeleteSSMessage	1	3	8(3)
+GUICanDeleteSSMessage	1	4	8(3)
 GUICanDeleteSSMessage::GetType	1	3	
 GUIChanters	1	2	
 GUIChanters::ClassNode	8	2	
@@ -2481,31 +2513,31 @@ GUICharGen	4	2
 GUICharGen::SliderEntry	76	2	
 GUIChild	4	1	
 GUICommunityFeatures	8	2	1(1)
-GUICursorLeftButtonDblClickMessage	1	3	4(3)
-GUICursorLeftButtonDownMessage	4	5	1(1)
+GUICursorLeftButtonDblClickMessage	1	4	4(3)
+GUICursorLeftButtonDownMessage	4	5	1(3)
 GUICursorLeftButtonDownMessage::GetType	1	1	
-GUICursorLeftButtonUpMessage	4	4	1(2)
+GUICursorLeftButtonUpMessage	1	4	4(4)
 GUICursorLeftButtonUpMessage::GetType	1	1	
-GUICursorMiddleButtonDblClickMessage	4	4	1(2)
-GUICursorMiddleButtonDownMessage	4	4	1(1)
-GUICursorMiddleButtonUpMessage	4	4	1(2)
+GUICursorMiddleButtonDblClickMessage	1	4	4(4)
+GUICursorMiddleButtonDownMessage	4	4	1(3)
+GUICursorMiddleButtonUpMessage	1	4	4(4)
 GUICursorMiddleButtonUpMessage::GetType	1	1	
-GUICursorMovedMessage	4	3	1(2)
+GUICursorMovedMessage	1	4	4(3)
 GUICursorMovedMessage::GetType	1	1	
-GUICursorRightButtonDblClickMessage	1	3	4(3)
+GUICursorRightButtonDblClickMessage	1	5	4(3)
 GUICursorRightButtonDblClickMessage::GetType	1	1	
-GUICursorRightButtonDownMessage	4	3	1(2)
+GUICursorRightButtonDownMessage	1	4	4(3)
 GUICursorRightButtonDownMessage::GetType	1	1	
-GUICursorRightButtonUpMessage	4	5	1(1)
-GUICursorScrollDownMessage	4	4	1(2)
-GUICursorScrollUpMessage	1	3	4(3)
+GUICursorRightButtonUpMessage	4	5	1(3)
+GUICursorScrollDownMessage	1	4	4(4)
+GUICursorScrollUpMessage	1	5	4(3)
 GUICursorScrollUpMessage::GetType	1	1	
 GUIDialogResultMessage	4	3	12(2) 36(2)
 GUIDialogResultMessage::ClassInfo	8	1	
 GUIDialogResultMessage::GetType	1	6	
 GUIInventory	8	1	
 GUIMessageHandler	16	2	
-GUIPRCDialogResultMessage	12	2	1(2) 4(1)
+GUIPRCDialogResultMessage	1	3	12(2) 4(1)
 GUIPRCDialogResultMessage::GetType	1	1	
 GUIPaperdoll	1	1	520(1)
 GUIPaperdollObj	276	1	
@@ -2586,7 +2618,7 @@ GameRules	8	1
 GameTimer	4	1	
 GammaRamp	1536	1	
 GdaBackend	4	1	
-GdaStore	1	40	52(4) 48(2)
+GdaStore	1	41	52(4) 48(2)
 GdaStoreBackend	4	2	
 GdaTable	4	1	
 GdaTables	1	22	
@@ -2598,10 +2630,10 @@ GeodesicSphere	8	2
 Geometry	1	3	
 GetClassInfo	1	51	
 GetType	1	236	
-Gff4	1	7	
+Gff4	1	8	
 Gff4::AlignedDef	32	1	
 Gff4::Block	4	38	1(11) 12(10) 16(10) 24(2) 20(2)
-Gff4::BlockRef	12	47	1(44) 8(5) 4(1)
+Gff4::BlockRef	12	48	1(44) 8(5) 4(1)
 Gff4::DefVec	16	1	
 Gff4::Field	12	18	1(4)
 Gff4::FieldBuf	16	1	
@@ -2612,7 +2644,7 @@ Gff4::FieldList	16	1
 Gff4::FieldRef	12	1	
 Gff4::FieldType	4	25	
 Gff4::FieldTypeWord	4	1	
-Gff4::File	1	75	44(4) 172(3) 64(3) 52(2) 32(2) 28(1) 65(1)
+Gff4::File	1	76	44(4) 172(3) 64(3) 52(2) 32(2) 28(1) 65(1)
 Gff4::FlatFile	64	8	1(7) 172(2) 56(1)
 Gff4::FlatFile40	1	1	
 Gff4::FlatMap	1	1	
@@ -2629,7 +2661,7 @@ Gff4::RefSub	1	1
 Gff4::RootedFile	1	16	52(4) 48(1) 56(1)
 Gff4::Size4	4	1	
 Gff4::StructBuf	16	1	
-Gff4::StructReader	16	59	1(46) 12(3) 8(2)
+Gff4::StructReader	16	60	1(46) 12(3) 8(2)
 Gff4::Stub	1	1	
 Gff4::Sub	1	1	
 Gff4::Sub40	1	1	
@@ -2637,7 +2669,7 @@ Gff4::Template	1	43	32(3) 4(2) 20(1)
 Gff4::TemplateArgs	32	1	
 Gff4::TemplateOut	1	1	
 Gff4::TemplateRecord	8	2	16(1)
-Gff4::TemplateView	1	107	16(21) 12(2)
+Gff4::TemplateView	1	108	16(22) 12(2)
 Gff4::TemplateViewField	12	1	
 Gff4::TlkString	40	1	
 Gff4::Tmpl	32	1	
@@ -2654,9 +2686,9 @@ GfxDevice	4	2
 GfxObj	4	1	
 GfxObject	4	1	
 GfxPart	4	1	
-GiftItemMessage	12	3	1(3) 4(1)
+GiftItemMessage	1	4	12(3) 4(1)
 GoToOnlineProfileMessage	1	1	
-GoToRedeemCodeMessage	4	5	
+GoToRedeemCodeMessage	4	5	1(1)
 GoToRedeemCodeMessage::GetType	1	2	
 Graphics	4	9	196(3) 1(2) 80(1) 32(1) 72(1) 184(1) 192(1)
 Graphics::Batch	12	4	28(2) 8(2) 16(1)
@@ -2807,7 +2839,7 @@ Graphics::VertexParams	4	1
 Graphics::VertexStreamMask	12	4	4(2) 1(1)
 Graphics::WrappedGraphicsDriver	4	1	
 GraphicsCommandRing	6291476	2	
-GraphicsDevice	4	15	80(1) 64(1) 132(1)
+GraphicsDevice	4	16	80(1) 64(1) 132(1)
 GraphicsDriver	4	3	
 GraphicsManager	4	1	
 GraphicsObj	4	1	
@@ -3034,7 +3066,7 @@ GraphicsStructures::Vec3f	12	2
 GraphicsStructures::Vec4f	16	2	
 GraphicsStructures::Vector4f	16	1	
 GraphicsStructures::VertexBlock	100	1	
-GraphicsStructures::VertexElement	24	2	
+GraphicsStructures::VertexElement	24	3	
 GraphicsStructures::VertexPool	52	2	4(2)
 GraphicsStructures::VisObj	4	1	
 GraphicsStructures::VisitorLayout	40	1	
@@ -3057,56 +3089,56 @@ GuiMovieSet	1	2	16(1) 12(1)
 GuiMovieView	4	1	
 GuiObject	4	1	
 GuiSystem	4	26	
-HACCEL__	4	822	
-HBITMAP__	4	822	
-HBRUSH__	4	822	
-HCOLORSPACE__	4	822	
-HCONVLIST__	4	820	
-HCONV__	4	820	
-HDC__	4	822	
-HDDEDATA__	4	820	
-HDESK__	4	822	
-HDROP__	4	820	
-HDRVR__	4	820	
-HENHMETAFILE__	4	822	
-HFONT__	4	822	
-HGLRC__	4	822	
-HHOOK__	4	822	
-HICON__	4	822	
-HIMCC__	4	822	
-HIMC__	4	822	
-HINSTANCE__	4	822	
-HKEY__	4	822	
-HKL__	4	822	
-HMENU__	4	822	
-HMETAFILE__	4	822	
-HMIDIIN__	4	820	
-HMIDIOUT__	4	820	
-HMIDISTRM__	4	820	
-HMIDI__	4	820	
-HMIXEROBJ__	4	820	
-HMIXER__	4	820	
-HMMIO__	4	820	
-HMONITOR__	4	822	
-HPALETTE__	4	822	
-HPEN__	4	822	
-HRAWINPUT__	4	822	
-HRGN__	4	822	
-HRSRC__	4	822	
-HSPRITE__	4	822	
-HSTR__	4	822	
-HSZ__	4	820	
-HTASK__	4	822	
-HUMPD__	4	822	
-HWAVEIN__	4	820	
-HWAVEOUT__	4	820	
-HWAVE__	4	820	
-HWINEVENTHOOK__	4	822	
-HWINSTA__	4	822	
-HWND__	4	822	
+HACCEL__	4	971	
+HBITMAP__	4	971	
+HBRUSH__	4	971	
+HCOLORSPACE__	4	971	
+HCONVLIST__	4	969	
+HCONV__	4	969	
+HDC__	4	971	
+HDDEDATA__	4	969	
+HDESK__	4	971	
+HDROP__	4	969	
+HDRVR__	4	969	
+HENHMETAFILE__	4	971	
+HFONT__	4	971	
+HGLRC__	4	971	
+HHOOK__	4	971	
+HICON__	4	971	
+HIMCC__	4	971	
+HIMC__	4	971	
+HINSTANCE__	4	971	
+HKEY__	4	971	
+HKL__	4	971	
+HMENU__	4	971	
+HMETAFILE__	4	971	
+HMIDIIN__	4	969	
+HMIDIOUT__	4	969	
+HMIDISTRM__	4	969	
+HMIDI__	4	969	
+HMIXEROBJ__	4	969	
+HMIXER__	4	969	
+HMMIO__	4	969	
+HMONITOR__	4	971	
+HPALETTE__	4	971	
+HPEN__	4	971	
+HRAWINPUT__	4	971	
+HRGN__	4	971	
+HRSRC__	4	971	
+HSPRITE__	4	971	
+HSTR__	4	971	
+HSZ__	4	969	
+HTASK__	4	971	
+HUMPD__	4	971	
+HWAVEIN__	4	969	
+HWAVEOUT__	4	969	
+HWAVE__	4	969	
+HWINEVENTHOOK__	4	971	
+HWINSTA__	4	971	
+HWND__	4	971	
 Half	64	1	
 Handle	4	2	
-HandleOptionChangesMessage	1	3	4(3)
+HandleOptionChangesMessage	1	4	4(3)
 HandleOptionChangesMessage::GetType	1	3	
 HandleVtbl	4	1	52(1)
 HandlerTail	8	1	
@@ -3115,27 +3147,27 @@ HashMapStandIn	32	3
 HashMapUIntToString	1	2	72(1)
 HashTable	1	1	
 Helper	4	1	
-HeroInfo	564	1	1(1)
+HeroInfo	1	2	564(1)
 HeroList	4	1	
 HideAbilityHeaderMessage	4	3	8(2) 1(1)
 HideAbilityHeaderMessage::GetType	1	1	
-HideAlertMessage	4	3	8(2) 1(1)
+HideAlertMessage	4	3	1(2) 8(2)
 HideAlertMessage::GetType	1	3	
 HideAllFloatiesHandler	16	1	
 HideAllFloatiesHandler::Target	8	1	
 HideAllFloatiesMessage	1	3	4(3)
-HideBookBackMessage	4	3	1(2)
+HideBookBackMessage	4	3	1(3)
 HideBookBackMessage::GetType	1	2	
-HideBookFrontMessage	4	5	1(1)
+HideBookFrontMessage	4	5	1(2)
 HideBookFrontMessage::GetType	1	3	
-HideContextMenuMessage	4	5	1(1)
-HideCraftingGUIMessage	4	4	1(2)
+HideContextMenuMessage	4	5	1(2)
+HideCraftingGUIMessage	4	4	1(3)
 HideCraftingGUIMessage::GetType	1	1	
 HideFloatyMessage	4	4	1(1)
 HideFloatyMessage::GetType	1	1	
-HideFullScreenGUIMessage	4	5	1(3)
-HideGUIScreenMessage	4	3	32(3) 8(2) 24(1)
-HideUberAlertMessage	1	3	4(3)
+HideFullScreenGUIMessage	4	5	1(5)
+HideGUIScreenMessage	4	3	32(3) 8(2) 1(2) 24(1)
+HideUberAlertMessage	1	4	4(3)
 HideUberAlertMessage::ClassInfoT	8	1	
 HideUberAlertMessage::GetType	1	3	
 Hit	12	1	
@@ -3158,39 +3190,39 @@ I64vec1	8	5
 I64vec2	16	5	
 I8vec16	16	5	
 I8vec8	8	5	
-IAddrExclusionControl	4	820	
-IAddrTrackingControl	4	820	
-IAdviseSink	4	820	
-IAdviseSink2	4	820	
+IAddrExclusionControl	4	969	
+IAddrTrackingControl	4	969	
+IAdviseSink	4	969	
+IAdviseSink2	4	969	
 IAreaLayout	4	2	1072(2) 68(1) 1120(1) 1192(1) 1068(1) 1(1)
-IAsyncManager	4	820	
-IAsyncRpcChannelBuffer	4	820	
+IAsyncManager	4	969	
+IAsyncRpcChannelBuffer	4	969	
 IAttrValue	4	1	
-IAuthenticate	4	820	
-IBindCtx	4	820	
-IBindHost	4	820	
-IBindProtocol	4	820	
-IBindStatusCallback	4	820	
-IBinding	4	820	
-IBlockingLock	4	820	
-ICallFactory	4	820	
-ICancelMethodCalls	4	820	
-ICatalogFileInfo	4	820	
-IChannelHook	4	820	
-IClassActivator	4	820	
-IClassFactory	4	820	
-IClientSecurity	4	820	
-ICodeInstall	4	820	
-IComThreadingInfo	4	820	
-IContinue	4	820	
-ICreateErrorInfo	4	820	
-ICreateTypeInfo	4	820	
-ICreateTypeInfo2	4	820	
-ICreateTypeLib	4	820	
-ICreateTypeLib2	4	820	
-IDataAdviseHolder	4	820	
-IDataFilter	4	820	
-IDataObject	4	820	
+IAuthenticate	4	969	
+IBindCtx	4	969	
+IBindHost	4	969	
+IBindProtocol	4	969	
+IBindStatusCallback	4	969	
+IBinding	4	969	
+IBlockingLock	4	969	
+ICallFactory	4	969	
+ICancelMethodCalls	4	969	
+ICatalogFileInfo	4	969	
+IChannelHook	4	969	
+IClassActivator	4	969	
+IClassFactory	4	969	
+IClientSecurity	4	969	
+ICodeInstall	4	969	
+IComThreadingInfo	4	969	
+IContinue	4	969	
+ICreateErrorInfo	4	969	
+ICreateTypeInfo	4	969	
+ICreateTypeInfo2	4	969	
+ICreateTypeLib	4	969	
+ICreateTypeLib2	4	969	
+IDataAdviseHolder	4	969	
+IDataFilter	4	969	
+IDataObject	4	969	
 IDirect3D9	4	2	
 IDirect3D9Ex	4	2	
 IDirect3DBaseTexture9	4	2	
@@ -3214,202 +3246,202 @@ IDirect3DVertexDeclaration9	4	3
 IDirect3DVertexShader9	4	2	
 IDirect3DVolume9	4	2	
 IDirect3DVolumeTexture9	4	2	
-IDirectWriterLock	4	820	
-IDispatch	4	820	
-IDropSource	4	820	
-IDropSourceNotify	4	820	
-IDropTarget	4	820	
-IDummyHICONIncluder	4	820	
-IEncodingFilterFactory	4	820	
-IEnumFORMATETC	4	820	
-IEnumMoniker	4	820	
-IEnumOLEVERB	4	820	
-IEnumSTATDATA	4	820	
-IEnumSTATPROPSETSTG	4	820	
-IEnumSTATPROPSTG	4	820	
-IEnumSTATSTG	4	820	
-IEnumString	4	820	
-IEnumUnknown	4	820	
-IEnumVARIANT	4	820	
-IErrorInfo	4	820	
-IErrorLog	4	820	
-IExternalConnection	4	820	
-IFillLockBytes	4	820	
-IForegroundTransfer	4	820	
+IDirectWriterLock	4	969	
+IDispatch	4	969	
+IDropSource	4	969	
+IDropSourceNotify	4	969	
+IDropTarget	4	969	
+IDummyHICONIncluder	4	969	
+IEncodingFilterFactory	4	969	
+IEnumFORMATETC	4	969	
+IEnumMoniker	4	969	
+IEnumOLEVERB	4	969	
+IEnumSTATDATA	4	969	
+IEnumSTATPROPSETSTG	4	969	
+IEnumSTATPROPSTG	4	969	
+IEnumSTATSTG	4	969	
+IEnumString	4	969	
+IEnumUnknown	4	969	
+IEnumVARIANT	4	969	
+IErrorInfo	4	969	
+IErrorLog	4	969	
+IExternalConnection	4	969	
+IFillLockBytes	4	969	
+IForegroundTransfer	4	969	
 IGUISystem	1	31	36(1) 88(1) 8(1) 16(1)
 IGameRenderOperation	4	6	
-IGlobalInterfaceTable	4	820	
+IGlobalInterfaceTable	4	969	
 IGraphics	4	1	
-IHttpNegotiate	4	820	
-IHttpNegotiate2	4	820	
-IHttpSecurity	4	820	
-IInitializeSpy	4	820	
-IInternalUnknown	4	820	
-IInternet	4	820	
-IInternetBindInfo	4	820	
-IInternetHostSecurityManager	4	820	
-IInternetPriority	4	820	
-IInternetProtocol	4	820	
-IInternetProtocolEx	4	820	
-IInternetProtocolInfo	4	820	
-IInternetProtocolRoot	4	820	
-IInternetProtocolSink	4	820	
-IInternetProtocolSinkStackable	4	820	
-IInternetSecurityManager	4	820	
-IInternetSecurityManagerEx	4	820	
-IInternetSecurityManagerEx2	4	820	
-IInternetSecurityMgrSite	4	820	
-IInternetSession	4	820	
-IInternetThreadSwitch	4	820	
-IInternetZoneManager	4	820	
-IInternetZoneManagerEx	4	820	
-IInternetZoneManagerEx2	4	820	
+IHttpNegotiate	4	969	
+IHttpNegotiate2	4	969	
+IHttpSecurity	4	969	
+IInitializeSpy	4	969	
+IInternalUnknown	4	969	
+IInternet	4	969	
+IInternetBindInfo	4	969	
+IInternetHostSecurityManager	4	969	
+IInternetPriority	4	969	
+IInternetProtocol	4	969	
+IInternetProtocolEx	4	969	
+IInternetProtocolInfo	4	969	
+IInternetProtocolRoot	4	969	
+IInternetProtocolSink	4	969	
+IInternetProtocolSinkStackable	4	969	
+IInternetSecurityManager	4	969	
+IInternetSecurityManagerEx	4	969	
+IInternetSecurityManagerEx2	4	969	
+IInternetSecurityMgrSite	4	969	
+IInternetSession	4	969	
+IInternetThreadSwitch	4	969	
+IInternetZoneManager	4	969	
+IInternetZoneManagerEx	4	969	
+IInternetZoneManagerEx2	4	969	
 IKDNode	4	5	
 ILayoutPolicy	8	2	
-ILayoutStorage	4	820	
-ILockBytes	4	820	
+ILayoutStorage	4	969	
+ILockBytes	4	969	
 ILodRecycler	4	2	
-IMAGE_AUX_SYMBOL_TOKEN_DEF	18	822	
-IMAGE_COR20_HEADER	72	822	
-IMPORT_OBJECT_HEADER	20	822	
-IMalloc	4	820	
-IMallocSpy	4	820	
-IMarshal	4	820	
-IMarshal2	4	820	
+IMAGE_AUX_SYMBOL_TOKEN_DEF	18	971	
+IMAGE_COR20_HEADER	72	971	
+IMPORT_OBJECT_HEADER	20	971	
+IMalloc	4	969	
+IMallocSpy	4	969	
+IMarshal	4	969	
+IMarshal2	4	969	
 IMemoryFootprint	4	2	
-IMessageFilter	4	820	
-IMoniker	4	820	
-IMonikerProp	4	820	
-IMultiQI	4	820	
+IMessageFilter	4	969	
+IMoniker	4	969	
+IMonikerProp	4	969	
+IMultiQI	4	969	
 INetLayer	4	2	
 IObjectStandIn	4	3	
-IOleAdviseHolder	4	820	
-IOleCache	4	820	
-IOleCache2	4	820	
-IOleCacheControl	4	820	
-IOleClientSite	4	820	
-IOleContainer	4	820	
-IOleInPlaceActiveObject	4	820	
-IOleInPlaceFrame	4	820	
-IOleInPlaceObject	4	820	
-IOleInPlaceSite	4	820	
-IOleInPlaceUIWindow	4	820	
-IOleItemContainer	4	820	
-IOleLink	4	820	
-IOleObject	4	820	
-IOleWindow	4	820	
-IOplockStorage	4	820	
-IPSFactoryBuffer	4	820	
-IParseDisplayName	4	820	
+IOleAdviseHolder	4	969	
+IOleCache	4	969	
+IOleCache2	4	969	
+IOleCacheControl	4	969	
+IOleClientSite	4	969	
+IOleContainer	4	969	
+IOleInPlaceActiveObject	4	969	
+IOleInPlaceFrame	4	969	
+IOleInPlaceObject	4	969	
+IOleInPlaceSite	4	969	
+IOleInPlaceUIWindow	4	969	
+IOleItemContainer	4	969	
+IOleLink	4	969	
+IOleObject	4	969	
+IOleWindow	4	969	
+IOplockStorage	4	969	
+IPSFactoryBuffer	4	969	
+IParseDisplayName	4	969	
 IPartitionUmbraCommander	4	1	
-IPersist	4	820	
-IPersistFile	4	820	
-IPersistMoniker	4	820	
-IPersistStorage	4	820	
-IPersistStream	4	820	
-IPipeByte	4	820	
-IPipeDouble	4	820	
-IPipeLong	4	820	
-IPrintDialogCallback	4	820	
-IPrintDialogServices	4	820	
-IProcessInitControl	4	820	
-IProcessLock	4	820	
-IProgressNotify	4	820	
-IPropertyBag	4	820	
-IPropertySetStorage	4	820	
-IPropertyStorage	4	820	
-IROTData	4	820	
-IRecordInfo	4	820	
-IReleaseMarshalBuffers	4	820	
+IPersist	4	969	
+IPersistFile	4	969	
+IPersistMoniker	4	969	
+IPersistStorage	4	969	
+IPersistStream	4	969	
+IPipeByte	4	969	
+IPipeDouble	4	969	
+IPipeLong	4	969	
+IPrintDialogCallback	4	969	
+IPrintDialogServices	4	969	
+IProcessInitControl	4	969	
+IProcessLock	4	969	
+IProgressNotify	4	969	
+IPropertyBag	4	969	
+IPropertySetStorage	4	969	
+IPropertyStorage	4	969	
+IROTData	4	969	
+IRecordInfo	4	969	
+IReleaseMarshalBuffers	4	969	
 IRenderable	4	1	
 IRendererStub	4	1	
 IRoom	4	1	
 IRoomLayout	4	3	1(1) 100(1) 104(1) 108(1) 24(1) 712(1) 616(1) 612(1) 692(1) 260(1)
-IRootStorage	4	820	
-IRpcChannelBuffer	4	820	
-IRpcChannelBuffer2	4	820	
-IRpcChannelBuffer3	4	820	
-IRpcHelper	4	820	
-IRpcOptions	4	820	
-IRpcProxyBuffer	4	820	
-IRpcStubBuffer	4	820	
-IRpcSyntaxNegotiate	4	820	
-IRunnableObject	4	820	
-IRunningObjectTable	4	820	
+IRootStorage	4	969	
+IRpcChannelBuffer	4	969	
+IRpcChannelBuffer2	4	969	
+IRpcChannelBuffer3	4	969	
+IRpcHelper	4	969	
+IRpcOptions	4	969	
+IRpcProxyBuffer	4	969	
+IRpcStubBuffer	4	969	
+IRpcSyntaxNegotiate	4	969	
+IRunnableObject	4	969	
+IRunningObjectTable	4	969	
 ISceneInstance	4	1	1(1)
-ISequentialStream	4	820	
-IServerSecurity	4	820	
-IServiceProvider	4	820	
+ISequentialStream	4	969	
+IServerSecurity	4	969	
+IServiceProvider	4	969	
 ISimulatableNode	4	1	
-ISoftDistExt	4	820	
-IStdMarshalInfo	4	820	
-IStorage	4	820	
-IStream	4	820	
+ISoftDistExt	4	969	
+IStdMarshalInfo	4	969	
+IStorage	4	969	
+IStream	4	969	
 ISubHolder	8	1	
 ISubObject	4	1	
 ISubmissionOperation	12	1	
-ISupportErrorInfo	4	820	
-ISurrogate	4	820	
-ISurrogateService	4	820	
-ISynchronize	4	820	
-ISynchronizeContainer	4	820	
-ISynchronizeEvent	4	820	
-ISynchronizeHandle	4	820	
-ISynchronizeMutex	4	820	
-IThumbnailExtractor	4	820	
-ITimeAndNoticeControl	4	820	
-ITypeChangeEvents	4	820	
-ITypeComp	4	820	
-ITypeFactory	4	820	
-ITypeInfo	4	820	
-ITypeInfo2	4	820	
-ITypeLib	4	820	
-ITypeLib2	4	820	
-ITypeMarshal	4	820	
-IUnknown	4	820	
-IUri	4	820	
-IUriBuilder	4	820	
-IUriBuilderFactory	4	820	
-IUriContainer	4	820	
-IUrlMon	4	820	
-IViewObject	4	820	
-IViewObject2	4	820	
-IWaitMultiple	4	820	
-IWinInetCacheHints	4	820	
-IWinInetCacheHints2	4	820	
-IWinInetFileStream	4	820	
-IWinInetHttpInfo	4	820	
-IWinInetInfo	4	820	
+ISupportErrorInfo	4	969	
+ISurrogate	4	969	
+ISurrogateService	4	969	
+ISynchronize	4	969	
+ISynchronizeContainer	4	969	
+ISynchronizeEvent	4	969	
+ISynchronizeHandle	4	969	
+ISynchronizeMutex	4	969	
+IThumbnailExtractor	4	969	
+ITimeAndNoticeControl	4	969	
+ITypeChangeEvents	4	969	
+ITypeComp	4	969	
+ITypeFactory	4	969	
+ITypeInfo	4	969	
+ITypeInfo2	4	969	
+ITypeLib	4	969	
+ITypeLib2	4	969	
+ITypeMarshal	4	969	
+IUnknown	4	969	
+IUri	4	969	
+IUriBuilder	4	969	
+IUriBuilderFactory	4	969	
+IUriContainer	4	969	
+IUrlMon	4	969	
+IViewObject	4	969	
+IViewObject2	4	969	
+IWaitMultiple	4	969	
+IWinInetCacheHints	4	969	
+IWinInetCacheHints2	4	969	
+IWinInetFileStream	4	969	
+IWinInetHttpInfo	4	969	
+IWinInetInfo	4	969	
 IWindWorld	4	1	
-IWindowForBindingUI	4	820	
-IWrappedProtocol	4	820	
-IXMLDOMCDATASection	4	820	
-IXMLDOMCharacterData	4	820	
-IXMLDOMComment	4	820	
-IXMLDOMDocument	4	820	
-IXMLDOMDocumentFragment	4	820	
-IXMLDOMDocumentType	4	820	
-IXMLDOMElement	4	820	
-IXMLDOMEntity	4	820	
-IXMLDOMEntityReference	4	820	
-IXMLDOMImplementation	4	820	
-IXMLDOMNamedNodeMap	4	820	
-IXMLDOMNode	4	820	
-IXMLDOMNodeList	4	820	
-IXMLDOMNotation	4	820	
-IXMLDOMParseError	4	820	
-IXMLDOMProcessingInstruction	4	820	
-IXMLDOMText	4	820	
-IXMLDSOControl	4	820	
-IXMLDocument	4	820	
-IXMLDocument2	4	820	
-IXMLElement	4	820	
-IXMLElement2	4	820	
-IXMLElementCollection	4	820	
-IXMLError	4	820	
-IXMLHttpRequest	4	820	
-IXTLRuntime	4	820	
-IZoneIdentifier	4	820	
+IWindowForBindingUI	4	969	
+IWrappedProtocol	4	969	
+IXMLDOMCDATASection	4	969	
+IXMLDOMCharacterData	4	969	
+IXMLDOMComment	4	969	
+IXMLDOMDocument	4	969	
+IXMLDOMDocumentFragment	4	969	
+IXMLDOMDocumentType	4	969	
+IXMLDOMElement	4	969	
+IXMLDOMEntity	4	969	
+IXMLDOMEntityReference	4	969	
+IXMLDOMImplementation	4	969	
+IXMLDOMNamedNodeMap	4	969	
+IXMLDOMNode	4	969	
+IXMLDOMNodeList	4	969	
+IXMLDOMNotation	4	969	
+IXMLDOMParseError	4	969	
+IXMLDOMProcessingInstruction	4	969	
+IXMLDOMText	4	969	
+IXMLDSOControl	4	969	
+IXMLDocument	4	969	
+IXMLDocument2	4	969	
+IXMLElement	4	969	
+IXMLElement2	4	969	
+IXMLElementCollection	4	969	
+IXMLError	4	969	
+IXMLHttpRequest	4	969	
+IXTLRuntime	4	969	
+IZoneIdentifier	4	969	
 IconFloaty	1	2	4(1) 24(1)
 IdHolderStub	4	1	
 IdProxy	4	1	
@@ -3417,7 +3449,7 @@ IdVec	16	1
 IdentityInit	1	1	
 Iface	4	1	
 ImageCreateInfo	4	1	
-ImportHeroMessage	4	3	12(2) 1(1)
+ImportHeroMessage	1	3	4(3) 12(2)
 ImpulseTarget	4	1	
 InCampAttr	4	1	
 InclineController	4	1	12(1)
@@ -3446,7 +3478,7 @@ InputNames::Value	4	1
 InputNames::WordByName	44	1	
 InputWord	4	13	
 InsertResult	12	2	
-InstallContentMessage	4	3	8(2) 1(1)
+InstallContentMessage	4	3	8(2) 1(2)
 InstallContentMessage::GetType	1	1	
 IntRange	12	1	
 IntRect	16	1	
@@ -3454,7 +3486,7 @@ IntToTextFrame	136	1
 IntVec4	16	1	
 IntVecStandIn	16	2	
 Inventory	12	7	1(3) 84(2) 40(2) 4(1) 8(1) 56(1) 60(1)
-InventoryClosedMessage	4	5	1(1)
+InventoryClosedMessage	4	5	1(3)
 InventoryClosedMessage::GetType	1	1	
 InventoryFlagGuard	4	2	
 InventoryFlagScope	4	1	
@@ -3465,7 +3497,7 @@ Is32vec2	8	5
 Is32vec4	16	5	
 Is8vec16	16	5	
 Is8vec8	8	5	
-IsValidTargetMessage	8	4	1(1)
+IsValidTargetMessage	8	4	1(3)
 It	8	2	
 Item	116	2	
 ItemContainer	4	1	
@@ -3518,8 +3550,8 @@ KeyTail	16	3
 KeyboardLCDTarget	1	1	
 KeyedEntry	12	2	
 KeyedEntryList	1	3	
-LIST_ENTRY32	8	822	
-LIST_ENTRY64	16	822	
+LIST_ENTRY32	8	971	
+LIST_ENTRY64	16	971	
 Lanes4	16	1	
 LastPlayedSink	4	1	
 LeanController	1	2	44(2) 4(1)
@@ -3537,21 +3569,21 @@ ListIter	8	1
 ListLocation	24	1	
 ListQueue	1	1	12(1)
 ListWithDefault	1	2	80(1) 16(1)
-LoadExternalSaveMessage	32	4	1(3) 8(2)
-LoadGameMessage	4	3	1(2) 12(2)
+LoadExternalSaveMessage	1	5	32(4) 8(2)
+LoadGameMessage	1	4	4(3) 12(2)
 LoadHint	40	1	
 LoadModuleResourcesTask	28	2	52(1)
-LoadModuleSkipUnauthorizedMessage	4	5	1(1)
+LoadModuleSkipUnauthorizedMessage	4	5	1(2)
 LoadModuleSkipUnauthorizedMessage::GetType	1	3	
 LoadPresetMessage	12	3	1(2) 4(1)
-LoadScreenshotInfoMessage	1	3	8(3)
+LoadScreenshotInfoMessage	1	4	8(3)
 LoadScreenshotInfoMessage::GetType	1	1	
 LoadSeededCharactersMessage	1	3	4(3)
 LoadSeededCharactersMessage::GetType	1	2	
 LoadVFXTask	48	2	40(1)
 LocData	40	1	
 LocRecord	16	1	
-LocString	40	31	1(11) 12(3) 8(2) 9(1) 38(1)
+LocString	40	32	1(11) 12(3) 8(2) 9(1) 38(1)
 LocalisedString	1	1	
 Locals	32	1	
 LocationScratch	28	1	
@@ -3571,16 +3603,17 @@ LodOwner	340	2
 LodPart	4	1	
 LogTarget	4	1	
 LoginStore	4	1	
-LookAt	1	14	328(5) 224(2) 368(2) 336(2) 220(1) 348(1)
+LookAt	1	14	328(5) 368(3) 224(2) 336(2) 220(1) 348(1)
 LookAt::AimInfo	8	1	
 LookAt::PartConfig	52	1	
+LookAtBase	8	1	
 LookAtHolder	4	1	
 LookAtOwner	8	1	
 M128	16	5	
 M2DA	76	5	4(4) 80(1) 1(1) 56(1)
 M64	8	5	
 MD5	168	4	
-MakeDonationMessage	8	3	4(2)
+MakeDonationMessage	8	3	4(2) 1(2)
 Map	20	3	32(2) 1(1) 12(1) 36(1) 24(1)
 Map::Node	36	1	
 Map::Pair	20	1	
@@ -3601,8 +3634,8 @@ MapPathSearch	100	1
 MapTrail	76	4	
 MapTrailPoint	12	2	
 MapTravelPoint	120	2	1(1) 108(1)
-MarkAllCodexAsReadMessage	4	5	1(1)
-MarkCodexAsReadMessage	1	3	8(2) 32(2) 4(1)
+MarkAllCodexAsReadMessage	4	5	1(3)
+MarkCodexAsReadMessage	1	5	8(2) 32(2) 4(1)
 MarkupHost	1112	1	
 MarkupSet	4	1	
 MaskHolder	4	2	
@@ -3634,7 +3667,7 @@ Math::Vec4	16	2
 Math::Vector3	12	4	16(1)
 Math::Vector3f	12	5	
 Math::Vector4	16	1	
-Math::Vector4f	16	116	1(7)
+Math::Vector4f	16	118	1(7)
 Math::VectorUA4f	16	43	1(14)
 Matrix44	64	1	
 Matrix4x4f	64	16	
@@ -3655,7 +3688,7 @@ MeshNode	4	1
 MeshObj	48	1	
 Message	1	5	32(1) 8(1)
 MessageData	12	1	
-MessageFactoryRegistry	1	4	
+MessageFactoryRegistry	1	190	16(1) 4(1)
 MessageFactoryResource	4	1	
 MessageFloaty	1	3	4(1) 84(1) 76(1)
 MessageHandler	16	2	4(1)
@@ -3667,9 +3700,11 @@ MessageRegistry	1	304	40(2) 20(2) 16(1)
 MessageRegistry::Row	16	2	
 MessageRow	16	3	
 MessageStream	4	9	
-Messages	1	8	
+Messages	1	40	
+Messages::AcceptChantersQuestMessage	1	1	
 Messages::AttributeBase	4	2	
 Messages::AttributeTail	4	2	
+Messages::BindingTextRegistry	1	88	
 Messages::CharGenStartMessage	1	1	
 Messages::CharGenUpdateBeardMessage	1	1	
 Messages::ClassInfo	8	851	32(1) 72(1) 16(1)
@@ -3690,19 +3725,19 @@ Messages::Message	4	970	1(763) 8(11) 16(2) 12(1) 36(1)
 Messages::Message::ClassInfoStub	8	1	
 Messages::MessageClassNode	8	28	
 Messages::MessageFactory	1	1	
-Messages::MessageFactoryEntry	36	7	
+Messages::MessageFactoryEntry	36	322	
 Messages::MessageFactoryRegistry	1	1	
 Messages::MessageHandler	4	2	
 Messages::MessageHandlerBase	4	2	
-Messages::MessageObserver	28	137	1(35) 20(12) 8(5) 24(2) 12(1)
+Messages::MessageObserver	28	138	1(35) 20(12) 8(6) 24(2) 12(1)
 Messages::MessageObserver::GetClassInfo	1	3	
-Messages::MessageReceiver	8	149	1(65) 4(29)
+Messages::MessageReceiver	8	150	1(65) 4(29)
 Messages::MessageReceiverStub	4	8	
-Messages::MessageRegistry	1	26	
+Messages::MessageRegistry	1	27	
 Messages::MessageResource	4	1	
 Messages::Observable	4	53	8(8) 12(3) 56(3) 20(2) 16(1) 160(1)
 Messages::ObservableBase	4	2	
-Messages::Observer	20	162	4(37) 1(10) 8(8)
+Messages::Observer	20	163	4(37) 1(10) 8(8)
 Messages::Observer3	4	1	
 Messages::Observer4	56	1	
 Messages::ObserverStub	4	8	
@@ -3717,11 +3752,14 @@ Messages::Private::MemberPtr	8	1
 Messages::Private::MessageHandler	4	93	8(31) 16(3)
 Messages::Private::OnlineFeatures	4	1	
 Messages::Private::Target	4	3	
+Messages::Registry	1	1	
 Messages::SetBackpackSortMessage	1	1	
 Messages::SetBackpackSortMessage::GetType	1	1	
 Messages::ShowCreditsMessage	1	1	
 Messages::ShowPartyPickerMessage	1	2	
 Messages::ShutDownToStartMenuMessage	1	1	
+Messages::ToggleFullPartySelectMessage	1	1	
+Messages_Registry	1	1	
 MiBase1	4	2	
 MiBase2	4	2	
 Mid	8	1	
@@ -3751,7 +3789,7 @@ MorphSource	8	1
 MouseEvent	28	1	
 MoveCharacterHandler	16	1	
 MoveCharacterHandler::Target	8	1	
-MoveCharacterToLocationMessage	4	5	1(1)
+MoveCharacterToLocationMessage	4	5	1(3)
 MoveCharacterToLocationMessage::GetType	1	1	
 MoveQuery	64	1	
 MoveTarget	304	1	
@@ -3773,7 +3811,7 @@ MsgRecv	8	2
 MsgSlot	32	1	
 Multithreading::AtomicInt	4	2	
 Multithreading::Event	1	7	16(6) 4(4)
-Multithreading::Mutex	1	89	32(50) 8(5) 16(4) 40(2) 28(2) 36(2) 4(2) 52(1) 41(1) 20(1) 24(1) 12(1)
+Multithreading::Mutex	1	89	32(51) 8(5) 16(4) 40(2) 28(2) 36(2) 4(2) 52(1) 41(1) 20(1) 24(1) 12(1)
 Multithreading::QueueSlot	40	1	
 Multithreading::ReferencedObject	4	1	
 Multithreading::ScopedLock	8	51	
@@ -3792,8 +3830,8 @@ Multithreading::ThreadManager	1	15	97(3) 104(2) 4(1) 20(1) 164(1) 112(1) 100(1)
 MusicController	1	5	152(4) 148(4) 92(2) 144(1) 128(1) 136(1) 120(1)
 MusicThemeSource	4	1	
 MusicThemeWrapper	4	13	1(10)
-NCryptKeyName	16	820	
-NCryptProviderName	8	820	
+NCryptKeyName	16	969	
+NCryptProviderName	8	969	
 NXU_userNotify	4	1	
 NameHolder	32	1	
 NameRegistry	1	1	
@@ -3869,7 +3907,7 @@ ObserverBase	1	1	4(1)
 Offer	368	2	372(2)
 OfferManager	1	3	132(1) 116(1) 12(1) 144(1) 156(1)
 OffscreenIndicatorFloaty	16	1	4(1) 1(1) 32(1) 88(1)
-OnMinimapScaleChangedMessage	1	3	8(2) 4(1)
+OnMinimapScaleChangedMessage	1	4	8(2) 4(1)
 OnMinimapScaleChangedMessage::GetType	1	2	
 Online::DatedRecord	108	1	
 Online::EntitlementInfo	60	3	
@@ -3893,7 +3931,7 @@ OpenConsoleMessage	4	4	1(2)
 OpenConsoleMessage::GetType	1	1	
 OpenStoreMessage	1	3	4(2)
 OpenStoreMessage::GetType	1	2	
-OpenTechnicalHelpMessage	4	5	1(1)
+OpenTechnicalHelpMessage	4	5	1(2)
 OpenTechnicalHelpMessage::GetType	1	3	
 OrbitRecord	68	1	
 OrbitSource	76	1	
@@ -3940,18 +3978,18 @@ PanCameraRightMessage::GetType	1	1
 ParserFactory	4	2	
 ParserSource	4	1	
 PartConfig	44	2	
-PartLookAtController	68	3	52(1) 36(1)
+PartLookAtController	68	4	52(1) 36(1)
 PartLookAtControllerData	24	1	
 ParticleVertexPool	4	2	
 Partition	1744	1	
-PartyBackpackChangedMessage	4	5	1(1)
+PartyBackpackChangedMessage	4	5	1(2)
 PartyBackpackChangedMessage::GetType	1	3	
 PartyBase	116	1	
 PartyBaseA	16	5	
 PartyBaseB	16	5	
 PartyChangesHandler	16	1	
 PartyChangesHandler::Target	8	1	
-PartyFollow	1	2	3096(2) 44(1) 3100(1)
+PartyFollow	1	3	3096(2) 44(1) 3100(1)
 PartyHandler	16	1	
 PartyHandler::Target	8	1	
 PartyMemberApproval	136	1	
@@ -3959,7 +3997,7 @@ PartyMemberRecord	40	1
 PartyPickerAttr	4	1	
 PartyPickerEntry	228	1	
 PartyPickerGuiStatus	4	1	
-PartyPlotItemsChangedMessage	4	5	1(1)
+PartyPlotItemsChangedMessage	4	5	1(2)
 PartyPlotItemsChangedMessage::GetType	1	2	
 PartyStoredItem	4	1	
 PartyTacticEntry	352	3	1(1)
@@ -4011,26 +4049,26 @@ Pathfinding::TreeNode	24	3
 Pathfinding::Vector3	12	7	
 Pathfinding::Vector4f	16	1	
 Pathfinding::World	1	16	4(5) 224(3) 228(2)
-PauseMessage	4	4	1(2)
+PauseMessage	4	4	1(3)
 PauseMessageHandler	16	1	
 PendingTrack	36	1	
 PerformAbilityHandler	16	3	
 PerformAbilityHandler::Target	8	3	
-PerformAbilityMessage	1	5	16(2)
-PerformAbilityOnPlayerMessage	1	2	4(2) 8(2)
-PerformAbilityOnSelectedTargetMessage	4	5	1(1)
-PerformAbilityOnTargetUnderCursorMessage	4	4	1(2)
+PerformAbilityMessage	1	6	16(2)
+PerformAbilityOnPlayerMessage	1	4	4(2) 8(2)
+PerformAbilityOnSelectedTargetMessage	4	5	1(3)
+PerformAbilityOnTargetUnderCursorMessage	1	4	4(4)
 PerformAbilityOnTargetUnderCursorMessage::GetType	1	1	
-PerformDefaultActionOnTargetMessage	4	5	1(1)
-PerformPrimaryActionOnTargetUnderCursorMessage	4	4	1(2)
+PerformDefaultActionOnTargetMessage	4	5	1(3)
+PerformPrimaryActionOnTargetUnderCursorMessage	1	4	4(4)
 PerformPrimaryActionOnTargetUnderCursorMessage::GetType	1	1	
-PerformSecondaryActionOnTargetMessage	4	5	1(1)
+PerformSecondaryActionOnTargetMessage	4	5	1(3)
 PerformSecondaryActionOnTargetMessage::GetType	1	1	
-PerformSecondaryActionOnTargetUnderCursorMessage	4	5	1(1)
+PerformSecondaryActionOnTargetUnderCursorMessage	4	5	1(3)
 PerformSecondaryActionOnTargetUnderCursorMessage::GetType	1	1	
 PerformUseObjectHandler	16	1	
 PerformUseObjectHandler::Target	8	1	
-PerformUseObjectMessage	4	3	16(2) 1(1)
+PerformUseObjectMessage	4	3	1(2) 16(2)
 Physics	1	10	4(1)
 Physics::ActorBase	8	2	
 Physics::ActorBody	4	1	
@@ -4055,9 +4093,10 @@ Physics::CylindricalJointPrototype	4	3	160(1)
 Physics::D6Joint	448	1	4(1)
 Physics::D6JointPrototype	452	1	1(1) 160(1)
 Physics::Data	16	1	
-Physics::DebugLineBatch	1	3	60(3)
+Physics::DebugLineBatch	60	4	1(3)
 Physics::DistanceJoint	4	1	
 Physics::DistanceJointPrototype	184	3	1(1) 160(1) 192(1)
+Physics::ErrorStream	1	1	
 Physics::FilterData	16	1	
 Physics::FixedJoint	4	1	
 Physics::FixedJointPrototype	4	2	160(1)
@@ -4229,7 +4268,7 @@ PoolScope	4	1
 PoolTls	140	1	
 PooledList	12	7	1(4) 4(2)
 PooledListNodePool	1	8	52(1)
-PopGUIScreenMessage	4	4	
+PopGUIScreenMessage	4	4	1(2)
 PopupData	1	2	40(2) 356(2)
 PopupSlot	28	1	
 PopupSubObject	4	1	
@@ -4241,7 +4280,7 @@ PortraitProperties	188	1
 PortraitRenderer	1	2	3432(2) 3440(1) 32(1)
 PortraitSettings	128	2	1436(1)
 PoseVec4	16	1	
-PreMoveCharacterToLocationMessage	4	5	1(1)
+PreMoveCharacterToLocationMessage	4	5	1(3)
 PregameMember	4	1	
 PrereqItem	28	1	
 PrevPageMessage	4	4	1(1)
@@ -4261,19 +4300,19 @@ ProjectileObj	1192	1	1212(1)
 Ptr	4	5	
 PtrVec	16	1	
 PtrVector	4	1	
-PushGUIScreenMessage	1	3	8(2) 32(2) 20(1) 4(1)
+PushGUIScreenMessage	1	5	8(2) 32(2) 20(1) 4(1)
 PushGUIScreenMessage::GetType	1	1	
 Q	8	1	
 Quad	16	3	
 Quat	16	2	
 Quat4	16	3	
 QuatPair	32	1	
-Quaternion	16	30	1(16)
+Quaternion	16	31	1(16)
 QuestSlot	4	1	
 QueueOwner	40	1	
 QuickslotEntry	108	1	
 QuickslotSet	436	1	
-RETRIEVAL_POINTERS_BUFFER	32	814	28(6)
+RETRIEVAL_POINTERS_BUFFER	32	963	28(6)
 RIMTree	124	2	92(1) 40(1) 1(1)
 RIMTreeManager	96	6	8(2) 12(1) 16(1) 32(1)
 RandomGenerator	152	3	96(1) 144(1) 1(1)
@@ -4282,7 +4321,7 @@ Range5	20	1
 RawAttr	16	1	
 RawInputMessage	4	3	1(2) 8(2)
 Ray6	24	1	
-ReConnectMessage	4	5	1(1)
+ReConnectMessage	4	5	1(2)
 ReConnectMessage::ClassInfo	8	1	
 ReConnectMessage::GetType	1	2	
 ReadRequest	12	1	
@@ -4298,11 +4337,11 @@ Ref	4	1
 RefCounted	4	2	
 RefreshBalanceAndEntitlementsMessage	4	4	1(2)
 RefreshBalanceAndEntitlementsMessage::GetType	1	1	
-RefreshCreditEntriesMessage	4	4	1(2)
+RefreshCreditEntriesMessage	4	4	1(3)
 RefreshCreditEntriesMessage::GetType	1	1	
-RefreshHeroesForImportMessage	4	4	1(2)
+RefreshHeroesForImportMessage	1	4	4(4)
 RefreshHeroesForImportMessage::GetType	1	1	
-RefreshHeroesMessage	4	4	1(2)
+RefreshHeroesMessage	1	4	4(4)
 RefreshTacticsDataMessage	8	3	4(2)
 RelaxCur	12	1	
 RelaxEnv	4	1	
@@ -4467,14 +4506,14 @@ Renderer::Vec3f	12	3
 Renderer::Vec4	16	2	
 Renderer::Vec4f	16	1	
 Renderer::VertexStream	16	1	
-Renderer::VertexStreamList	4	1	
+Renderer::VertexStreamList	1	1	4(1)
 Renderer::Viewport	4	2	
 Renderer::VirtualObject	4	1	
 Renderer::WrappedDriver	4	19	
 Renderer::WrappedGraphicsDriver	4	1	
 Renderer::Zero3	12	1	
 RepairItemMessage	4	5	1(1)
-RequestTargetMessage	4	3	12(2)
+RequestTargetMessage	4	3	12(2) 1(1)
 ResName	24	1	
 ResRef	68	2	36(2) 65(2) 64(1)
 ResRefBlock32	32	2	
@@ -4486,19 +4525,19 @@ ResourceArray::Entry	64	3
 ResourceHandle	8	8	1(7) 4(3)
 ResourceIndex	1	1	
 ResourceWrapper	8	1	
-Resources	4	31	1(23) 28(1) 32(1)
+Resources	4	32	1(23) 28(1) 32(1)
 Resources::Resources	16	2	1(1)
 Response	1	2	168(1) 144(1)
 ResponsesAttr	28	1	
 RestoreDefaultsMessage	8	3	1(3) 4(1)
-ResumeGameMessage	1	4	4(3)
+ResumeGameMessage	1	6	4(3)
 ResumeGameMessage::GetType	1	1	
 Ret	28	1	
-RetrieveAchievementInfoMessage	1	3	8(2) 4(1)
+RetrieveAchievementInfoMessage	1	4	8(2) 4(1)
 RetrieveAchievementInfoMessage::GetType	1	2	
-RetrieveAchievementListMessage	1	3	4(3)
+RetrieveAchievementListMessage	1	4	4(3)
 RetrieveAchievementListMessage::GetType	1	2	
-RetrieveScreenshotListMessage	4	5	1(1)
+RetrieveScreenshotListMessage	4	5	1(2)
 RetrieveScreenshotListMessage::GetType	1	1	
 RetryDownloadOrInstallMessage	4	2	8(2) 1(2)
 RetryDownloadOrInstallMessage::GetType	1	1	
@@ -4523,24 +4562,24 @@ RotatePaperdollLeftMessage::GetType	1	3
 RotatePaperdollRightMessage	4	3	8(2) 1(1)
 Row4f	16	1	
 RowTable	4	1	
-SC_HANDLE__	4	822	
-SChannelHookCallInfo	48	820	
-SERVICE_STATUS_HANDLE__	4	822	
+SC_HANDLE__	4	971	
+SChannelHookCallInfo	48	969	
+SERVICE_STATUS_HANDLE__	4	971	
 SEffectsHolder	4	39	8(4) 976(3) 1(3) 204(1) 5(1) 6(1)
 SEffectsHolderLike	4	1	
 SEffectsHolderStub	4	2	16(1)
 SEffectsStub	4	1	
-STORAGE_BREAK_RESERVATION_REQUEST	8	820	
+STORAGE_BREAK_RESERVATION_REQUEST	8	969	
 SafePointerNameMap	8	1	1(1)
 SafePointerNameMap::Node	8	1	
 SaveFileInfo	1	1	384(1)
 SaveFrame	32	1	
-SaveGame	1	12	20(5) 24(4) 56(3) 32(1) 16(1) 52(1)
+SaveGame	1	13	20(5) 24(4) 56(3) 32(1) 16(1) 52(1)
 SaveGameHandler	16	1	
 SaveGameHandler::Target	8	1	
-SaveGameMessage	1	4	40(4) 12(2) 16(2) 4(1)
+SaveGameMessage	1	6	40(4) 12(2) 16(2) 4(1)
 SaveHeader	16	1	
-SaveKeyFrameMessage	4	5	1(1)
+SaveKeyFrameMessage	4	5	1(3)
 SaveLoadAttrInt	4	1	
 SaveLoadModeMessage	8	1	
 SaveLoadProxy	1	13	88(9) 368(3) 93(1) 96(1) 372(1) 340(1) 312(1) 384(1) 388(1) 337(1) 16(1) 176(1) 8(1)
@@ -4570,18 +4609,18 @@ SceneVec	16	1
 ScreenAlert	372	1	
 ScreenFade	32	2	1(2)
 ScreenshotFileList	1	1	
-ScreenshotInfoChangedMessage	1	3	8(2) 4(1)
+ScreenshotInfoChangedMessage	1	4	8(2) 4(1)
 ScreenshotInfoChangedMessage::GetType	1	2	
 ScreenshotLocal	48	1	
 ScreenshotRequest	56	1	
 ScriptArray	8	12	1(2)
 ScriptArrayRef	4	5	8(4)
-ScriptBackend	1	187	28(4) 4(4) 16(2) 440(2) 32(1) 28412(1) 24(1) 468(1) 576(1) 196(1) 164(1) 76(1) 140(1) 3232(1) 1972(1) 152(1) 156(1) 172(1) 108(1) 388(1)
+ScriptBackend	1	188	28(5) 4(4) 16(2) 440(2) 32(1) 28412(1) 24(1) 468(1) 576(1) 196(1) 164(1) 76(1) 140(1) 3232(1) 1972(1) 152(1) 156(1) 172(1) 108(1) 388(1)
 ScriptBackendOwner	12	1	
 ScriptCache	20	1	44(1) 1(1)
-ScriptCommand	1	243	8(107) 12(4) 4(1)
-ScriptDebugger	1	1	196(1) 20(1) 156(1) 68(1) 88(1) 152(1) 220(1) 16(1)
-ScriptDialogResultMessage	16	3	1(2) 4(1)
+ScriptCommand	1	244	8(108) 12(4) 4(1)
+ScriptDebugger	1	2	196(1) 20(1) 156(1) 68(1) 88(1) 152(1) 220(1) 16(1)
+ScriptDialogResultMessage	16	3	1(3) 4(1)
 ScriptDialogResultMessage::Data	12	3	
 ScriptDialogResultMessage::GetType	1	2	
 ScriptEffect	4	1	
@@ -4603,64 +4642,64 @@ ScriptVariableTable	1	23	212(2)
 SecondaryActionHandler	16	2	
 SecondaryActionHandler::Target	8	2	
 SegmentSink	1	1	
-SelectCharacterMessage	4	3	8(2) 1(1)
-SelectHeroMessage	4	3	8(2) 1(1)
-SelectHostileUnderCursorMessage	4	4	1(2)
+SelectCharacterMessage	4	3	1(2) 8(2)
+SelectHeroMessage	4	3	1(3) 8(2)
+SelectHostileUnderCursorMessage	1	4	4(4)
 SelectMessage	8	1	
-SelectNextCharacterMessage	4	5	1(3)
+SelectNextCharacterMessage	1	5	4(5)
 SelectNextCreatureHandler	16	1	
 SelectNextCreatureHandler::Target	8	1	
-SelectNextCreatureTargetMessage	1	3	4(3)
+SelectNextCreatureTargetMessage	1	5	4(3)
 SelectNextHandler	16	1	
 SelectNextHandler::Target	8	1	
-SelectNextHostileTargetMessage	4	5	1(1)
+SelectNextHostileTargetMessage	4	5	1(3)
 SelectNextHostileTargetMessage::GetType	1	1	
-SelectNextUsableObjectMessage	4	5	1(1)
-SelectNoneAllScreenshotsMessage	1	3	4(3)
+SelectNextUsableObjectMessage	4	5	1(3)
+SelectNoneAllScreenshotsMessage	1	4	4(3)
 SelectNoneAllScreenshotsMessage::GetType	1	1	
-SelectPartyMemberIndexMessage	4	3	8(3) 1(2)
+SelectPartyMemberIndexMessage	1	4	4(3) 8(3)
 SelectPartyMemberIndexMessage::GetType	1	1	
-SelectPartyMemberUnderCursorMessage	1	3	8(3) 4(1)
+SelectPartyMemberUnderCursorMessage	1	5	8(3) 4(1)
 SelectPartyMemberUnderCursorMessage::GetType	1	1	
-SelectPreviousCharacterMessage	1	5	4(4)
-SelectPreviousCreatureTargetMessage	4	4	1(2)
+SelectPreviousCharacterMessage	1	7	4(4)
+SelectPreviousCreatureTargetMessage	1	4	4(4)
 SelectPreviousHandler	16	1	
 SelectPreviousHandler::Target	8	1	
-SelectPreviousHostileTargetMessage	4	5	1(1)
-SelectPreviousUsableObjectMessage	4	4	1(2)
-SelectResponseMessage	1	4	8(3)
+SelectPreviousHostileTargetMessage	4	5	1(3)
+SelectPreviousUsableObjectMessage	1	4	4(4)
+SelectResponseMessage	1	5	8(3)
 SelectResponseMessage::GetType	1	1	
-SelectScreenshotMessage	1	4	12(3)
+SelectScreenshotMessage	1	5	12(3)
 SelectScreenshotMessage::GetType	1	1	
-SelectedGUICharacterChangedMessage	1	3	4(3)
+SelectedGUICharacterChangedMessage	1	4	4(3)
 SelectedGUICharacterChangedMessage::GetType	1	2	
 SellItemMessage	1	3	16(2) 4(1)
 SellItemMessage::GetType	1	3	
 SemanticTable	4	1	
 ServiceHolder	112	1	
-SetActiveQuestMessage	1	3	8(3) 32(2)
-SetAddInSeenMessage	8	3	4(2) 1(1)
+SetActiveQuestMessage	1	4	8(3) 32(2)
+SetAddInSeenMessage	8	3	4(2) 1(2)
 SetAddInSeenMessage::GetType	1	2	
-SetBackpackSortMessage	1	3	8(3)
+SetBackpackSortMessage	1	4	8(3)
 SetBackpackSortMessage::GetType	1	2	
 SetBehaviourMessage	1	3	8(3)
 SetCameraPresetMessage	1	3	8(3)
 SetCameraPresetMessage::GetType	1	1	
 SetClientOptionMessage	60	6	4(2) 32(1) 1(1)
-SetForwardingIdMessage	1	3	24(2) 32(2) 4(1)
+SetForwardingIdMessage	1	4	24(2) 32(2) 4(1)
 SetForwardingIdMessage::GetType	1	3	
-SetFullScreenGUIMessage	32	12	8(3) 1(2) 4(2)
-SetGameModeMessage	1	3	8(3)
+SetFullScreenGUIMessage	32	12	1(4) 8(3) 4(2)
+SetGameModeMessage	1	5	8(3)
 SetGameModeMessage::GetType	1	1	
-SetItemListFilterMessage	1	4	8(3)
+SetItemListFilterMessage	1	5	8(3)
 SetItemListFilterMessage::GetType	1	2	
 SetMaskArgs	16	2	
-SetOfferSeenMessage	8	3	4(2) 1(1)
+SetOfferSeenMessage	8	3	4(2) 1(2)
 SetOfferSeenMessage::ClassInfo	8	1	
 SetOfferSeenMessage::GetType	1	2	
 SetPhaseEntry	8	1	
-SetQuickslotMessage	72	7	1(4)
-SetSaveLoadModeMessage	4	3	8(2) 1(1)
+SetQuickslotMessage	72	7	1(5)
+SetSaveLoadModeMessage	4	3	1(3) 8(2)
 SetSoundSetMessage	8	3	32(3) 1(2)
 Setter	4	1	
 Settings2	1436	1	
@@ -4679,27 +4718,27 @@ ShowAbilityHeaderMessage	4	3	8(2) 1(1)
 ShowAllFloatiesMessage	1	3	8(2) 4(1)
 ShowAllGuiLabelsMessage	8	3	1(2) 4(1)
 ShowAllGuiLabelsMessage::GetType	1	1	
-ShowBookContentsMessage	4	5	1(1)
+ShowBookContentsMessage	4	5	1(2)
 ShowBookContentsMessage::GetType	1	2	
-ShowBookFrontMessage	4	5	1(1)
+ShowBookFrontMessage	4	5	1(2)
 ShowBookFrontMessage::GetType	1	3	
 ShowContainerGUIMessage	1	1	
 ShowContainerGUIMessageData	12	1	
 ShowCraftingGUIMessage	4	3	8(3) 1(1)
 ShowCraftingGUIMessage::GetType	1	1	
 ShowCreditsData	8	1	
-ShowCreditsMessage	8	4	1(1)
+ShowCreditsMessage	8	4	1(3)
 ShowCreditsMessage::GetType	1	1	
 ShowFloatyMessage	8	4	1(1)
-ShowItemExamineMessage	36	6	1(3)
+ShowItemExamineMessage	36	6	1(4)
 ShowItemExamineMessage::GetType	1	2	
-ShowPartyPickerMessage	4	6	
+ShowPartyPickerMessage	4	6	1(2)
 ShutDownToStartMenuMessage	4	3	1(2)
 ShutDownToStartMenuMessage::GetType	1	1	
 SimulatableNode	4	2	
 SkipCutsceneMessage	4	4	1(2)
 SkipCutsceneMessage::GetType	1	1	
-SkipDialogMessage	4	4	1(2)
+SkipDialogMessage	4	4	1(3)
 SkipDialogMessage::GetType	1	1	
 SkipDialogMessageHandler	16	1	
 SkipMovieMessage	1	3	4(3)
@@ -4751,8 +4790,8 @@ SmartData::AttributeBase1	4	3
 SmartData::AttributeBase2	4	3	
 SmartData::AttributeBool	4	1	
 SmartData::AttributeCore	4	2	
-SmartData::AttributeHashBase	4	12	
-SmartData::AttributeHashInner	56	12	
+SmartData::AttributeHashBase	4	13	
+SmartData::AttributeHashInner	56	13	
 SmartData::AttributeSecond	12	2	
 SmartData::AttributeStandIn	60	1	
 SmartData::AttributesBase	4	2	
@@ -4761,7 +4800,7 @@ SmartData::BaseAt20	56	2
 SmartData::Bool	1	1	
 SmartData::CustomPolicyHelpers::MemberGetterFunctor	16	1	
 SmartData::CustomPolicyHelpers::MemberSetterFunctor	16	1	
-SmartData::CustomStorage	1	7	4(3)
+SmartData::CustomStorage	1	8	4(3)
 SmartData::ExplicitObjectIDMemberLookup	1	3	
 SmartData::ExternalStorage	1	4	
 SmartData::Extra	4	2	
@@ -4775,14 +4814,14 @@ SmartData::Holder1	1436	1
 SmartData::Holder1::A2	1	1	
 SmartData::Holder2	108	1	
 SmartData::IndexedMemberLookup	1	44	
-SmartData::IndexedPointerMemberLookup	1	116	
+SmartData::IndexedPointerMemberLookup	1	117	
 SmartData::IndexedPointerMemberLookup2	1	1	
 SmartData::IndexedPointerMemberLookupBase	1	2	
 SmartData::IndexedPointerMemberLookupTag	1	3	
 SmartData::IndexedPointerMemberLookup_dummy	1	1	
 SmartData::Interface1C	4	2	
 SmartData::Interface20	4	2	
-SmartData::InternalStorage	1	341	4(2)
+SmartData::InternalStorage	1	343	4(2)
 SmartData::MIBaseA	4	1	
 SmartData::MIBaseB	4	1	
 SmartData::MapMemberIteratorImpl	12	1	
@@ -4805,7 +4844,7 @@ SmartData::MemberOwner	32	1
 SmartData::MemberSink	4	2	
 SmartData::MemberTable	4	1	
 SmartData::NamedMemberLookup	1	21	4(1)
-SmartData::NoMemberLookup	1	196	4(1)
+SmartData::NoMemberLookup	1	198	4(1)
 SmartData::Node	56	1	
 SmartData::NotificationBase	56	1	
 SmartData::ObjectIDArrayIteratorImpl	12	1	
@@ -4813,24 +4852,25 @@ SmartData::ObjectIDArrayMemberLookup	1	1
 SmartData::ObjectIDMemberLookup	1	11	
 SmartData::Observable	8	1	
 SmartData::Observer	4	1	
-SmartData::ObserverNotification	1	351	4(6)
+SmartData::ObserverNotification	1	353	4(6)
 SmartData::Owner	32	2	
 SmartData::Pending	4	1	
 SmartData::PointerArrayMemberIteratorImpl	12	5	
-SmartData::PointerMemberLookup	1	45	4(2)
+SmartData::PointerMemberLookup	1	46	4(2)
 SmartData::PolyA	4	2	
 SmartData::PolyB	4	1	
 SmartData::Rec	40	1	
 SmartData::RefreshHolder	4	1	
-SmartData::SmartObject	1	113	88(68) 36(44) 40(25) 8(16) 4(12) 56(3) 28(2) 52(2) 24(2) 44(1) 184(1) 16(1) 108(1) 48(1) 60(1) 120(1) 92(1) 84(1)
+SmartData::SmartObject	1	113	88(69) 36(44) 40(25) 8(17) 4(12) 56(3) 28(2) 52(2) 24(2) 44(1) 184(1) 16(1) 108(1) 48(1) 60(1) 120(1) 92(1) 84(1)
 SmartData::SmartObjectBase	4	1	
 SmartData::Stub	1	1	
 SmartData::StubAttr	4	1	
 SmartData::SubObject	4	1	
 SmartData::Target	4	1	
 SmartData::TlkString	1	4	52(1)
+SmartData::Token	4	1	
 SmartData::TokenData	4	3	
-SmartData::TokenManager	8	18	1(8) 168(2)
+SmartData::TokenManager	8	18	1(9) 168(2)
 SmartData::TokenManagerSub	4	1	
 SmartData::TokenNameTable	4	1	
 SmartData::TokenObject	4	1	
@@ -4907,7 +4947,7 @@ StringMap	72	3	12(3) 68(2) 92(2) 1(2) 8(1) 132(1) 32(1)
 StringMapStub	88	1	
 StringPairEntry	60	1	
 StringTable	12	1	
-Stub	1	347	4(13) 12(1) 28(1) 36(1) 40(1)
+Stub	1	349	4(13) 12(1) 28(1) 36(1) 40(1)
 Stub::Base	1	1	
 Stub::Blueprint	1	1	
 Stub::Byte	1	2	
@@ -4989,7 +5029,7 @@ TeleportPlayerMessage	4	5	1(1)
 TeleportPlayerMessage::GetType	1	1	
 TemplateBuf	16	1	
 TemplateViewHolder	16	1	
-TestMessage	8	2	4(2) 1(1)
+TestMessage	8	2	4(2) 1(2)
 TestMessage::GetType	1	1	
 TexManager	1	7	4(2)
 TexManager::DDS	1	14	
@@ -5025,22 +5065,22 @@ TintTarget	4	1
 TintTexture	24	1	
 TlkFile	32	1	
 TlkLocArg	40	1	
-TlkString	1	9	40(2) 4(1) 52(1)
+TlkString	1	10	40(2) 4(1) 52(1)
 TlkStringAttr	4	1	
 TlkText	28	1	
 Tmp12	12	2	
 Tmp16	16	1	
 ToFloatFrame	136	1	
-ToggleFullPartySelectMessage	1	4	4(3)
+ToggleFullPartySelectMessage	1	5	4(3)
 ToggleFullPartySelectMessage::GetType	1	1	
-ToggleFullScreenGUIMessage	1	3	8(2) 32(2) 16(1)
-ToggleHoldPartyMessage	4	5	1(2)
+ToggleFullScreenGUIMessage	1	5	8(2) 32(2) 16(1)
+ToggleHoldPartyMessage	4	5	1(3)
 ToggleHoldPartyMessage::GetType	1	1	
-ToggleMainInterfaceMessage	4	5	1(1)
-ToggleRunWalkMessage	4	4	1(3)
+ToggleMainInterfaceMessage	4	5	1(3)
+ToggleRunWalkMessage	1	5	4(4)
 ToggleTacticalCameraHandler	16	1	
 ToggleTacticalCameraHandler::Target	8	1	
-ToggleTacticalCameraMessage	4	5	1(1)
+ToggleTacticalCameraMessage	4	5	1(3)
 TokenHashMapStub	4	1	1(1)
 TokenObject	4	1	
 TokenObserver	4	1	
@@ -5084,16 +5124,16 @@ UmbraProxy	16	1
 UnequipItemMessage	8	4	1(1)
 Unk	4	1	
 UnkObj200	4	3	
-UnpauseMessage	4	4	1(2)
+UnpauseMessage	4	4	1(3)
 UnpauseMessageHandler	16	1	
-UnselectAllScreenshotsMessage	4	3	1(2)
+UnselectAllScreenshotsMessage	4	3	1(3)
 UnselectAllScreenshotsMessage::GetType	1	1	
 UnselectPartyMemberMessage	8	4	4(2) 1(1)
-UpdateCountrySelectionMessage	8	3	1(2)
+UpdateCountrySelectionMessage	8	3	1(3)
 UpdateCountrySelectionMessage::GetType	1	1	
-UpdateGameMessage	4	5	1(1)
+UpdateGameMessage	4	5	1(2)
 UpdateGameMessage::GetType	1	1	
-UpdateHeroAppearanceMessage	16	4	4(2) 1(1)
+UpdateHeroAppearanceMessage	16	4	1(3) 4(2)
 UpdateLanguageSelectionMessage	1	3	8(3)
 UpdateLanguageSelectionMessage::GetType	1	3	
 UpdatePaperDollFromSeededCharacterMessage	4	3	8(2) 1(1)
@@ -5103,16 +5143,16 @@ UpdatePortraitMessage::GetType	1	1
 UpdateSplashScreenTask	28	1	
 UpgradeData	4	1	
 UpgradeTarget	1	1	
-UploadScreenshotsMessage	4	5	1(1)
+UploadScreenshotsMessage	4	5	1(2)
 UploadScreenshotsMessage::GetType	1	3	
-UploadSelectedScreenshotsMessage	1	3	4(3)
+UploadSelectedScreenshotsMessage	1	4	4(3)
 UploadSelectedScreenshotsMessage::GetType	1	2	
 UploadSourceStandIn	8	1	
 UploadTextureStandIn	44	1	
 UseObjectMessage	16	2	
-UsePlotActionMessage	8	3	4(2)
+UsePlotActionMessage	8	3	4(2) 1(2)
 UserTogglePauseHandler	16	1	
-UserTogglePauseMessage	4	4	1(2)
+UserTogglePauseMessage	1	4	4(4)
 V3	12	6	
 V4	16	1	
 V4Local	16	1	
@@ -5137,8 +5177,8 @@ Vec3A	12	1
 Vec3Pad	16	1	
 Vec3Slot	16	1	
 Vec3T	16	1	
-Vec3f	16	8	12(2)
-Vec4	16	38	
+Vec3f	16	8	12(3)
+Vec4	16	39	
 Vec4A	16	2	
 Vec4Def	16	1	
 Vec4Raw	16	1	
@@ -5147,10 +5187,10 @@ Vec4T	16	2
 Vec4Tmp	16	1	
 Vec4Vector	12	1	16(1)
 Vec4a	16	1	
-Vec4f	16	28	
+Vec4f	16	29	
 Vec4u	16	1	
 VecAligned	16	5	
-Vector3	12	57	1(19) 16(10)
+Vector3	12	58	1(19) 16(11)
 Vector3::Zero	1	1	
 Vector3f	12	1	
 Vector4	16	2	
@@ -5168,7 +5208,7 @@ VfxSub	4	2
 VfxTarget	28	2	
 VfxTintHolder	4	2	
 View	16	1	
-ViewTOSMessage	1	3	4(3)
+ViewTOSMessage	1	4	4(3)
 ViewTOSMessage::GetType	1	2	
 ViewportRect	56	1	
 VirtHolder	4	1	
@@ -5184,7 +5224,7 @@ VoiceA	4	1
 VoiceB	4	1	
 VoiceEmitter	64	1	
 W	8	2	
-WSAData	400	820	
+WSAData	400	969	
 WStr	28	2	12(1)
 WString	24	1	
 WStringArray	8	3	24(1)
@@ -5210,17 +5250,17 @@ WorldDatabase	1	12	60(6)
 WorldDatabase::IdPool	16	6	1(2)
 WorldDatabasePair	8	1	
 WorldMap	1	11	260(4) 8(3) 156(1) 168(1) 105(1) 136(1)
-WorldMapClosedMessage	1	3	8(2) 4(1)
+WorldMapClosedMessage	1	5	8(2) 4(1)
 WorldMapClosedMessage::GetType	1	1	
 WorldMapEncounterState	4	1	
-WorldMapPreTransitionMessage	4	5	1(1)
-WorldMapSwapMapsMessage	4	5	1(1)
+WorldMapPreTransitionMessage	4	5	1(3)
+WorldMapSwapMapsMessage	4	5	1(3)
 WorldMapSwapMapsMessage::GetType	1	1	
 WorldTimer	4	1	
 WouldBeVec4	16	1	
 WrappedDriver	4	4	
 X	4	1	
-XMLDOMDocumentEvents	4	820	
+XMLDOMDocumentEvents	4	969	
 XMLParser2	4	1	
 XMLParser2::ExpatParser	4	4	1(4) 8(3)
 XMLParser2::IBuilder	4	24	
@@ -5241,347 +5281,347 @@ XML_Document_Node	1	11	104(2) 20(1) 80(1) 60(1)
 XmlSource	4	1	
 Y	4	1	
 Z3	12	2	
-_ABC	12	822	
-_ABCFLOAT	12	822	
-_ACCESS_ALLOWED_ACE	12	822	
-_ACCESS_ALLOWED_CALLBACK_ACE	12	822	
-_ACCESS_ALLOWED_CALLBACK_OBJECT_ACE	48	822	
-_ACCESS_ALLOWED_OBJECT_ACE	48	822	
-_ACCESS_DENIED_ACE	12	822	
-_ACCESS_DENIED_CALLBACK_ACE	12	822	
-_ACCESS_DENIED_CALLBACK_OBJECT_ACE	48	822	
-_ACCESS_DENIED_OBJECT_ACE	48	822	
-_ACE_HEADER	4	822	
-_ACL	8	822	
-_ACL_REVISION_INFORMATION	4	822	
-_ACL_SIZE_INFORMATION	12	822	
-_ACTION_HEADER	8	820	
-_ACTIVATION_CONTEXT_ASSEMBLY_DETAILED_INFORMATION	88	816	84(6)
-_ACTIVATION_CONTEXT_BASIC_INFORMATION	8	822	
-_ACTIVATION_CONTEXT_DETAILED_INFORMATION	48	822	
-_ACTIVATION_CONTEXT_QUERY_INDEX	8	822	
-_ACTIVATION_CONTEXT_RUN_LEVEL_INFORMATION	12	822	
-_ADAPTER_STATUS	60	820	
-_ADDJOB_INFO_1A	8	820	
-_ADDJOB_INFO_1W	8	820	
-_ADMINISTRATOR_POWER_POLICY	24	822	
+_ABC	12	971	
+_ABCFLOAT	12	971	
+_ACCESS_ALLOWED_ACE	12	971	
+_ACCESS_ALLOWED_CALLBACK_ACE	12	971	
+_ACCESS_ALLOWED_CALLBACK_OBJECT_ACE	48	971	
+_ACCESS_ALLOWED_OBJECT_ACE	48	971	
+_ACCESS_DENIED_ACE	12	971	
+_ACCESS_DENIED_CALLBACK_ACE	12	971	
+_ACCESS_DENIED_CALLBACK_OBJECT_ACE	48	971	
+_ACCESS_DENIED_OBJECT_ACE	48	971	
+_ACE_HEADER	4	971	
+_ACL	8	971	
+_ACL_REVISION_INFORMATION	4	971	
+_ACL_SIZE_INFORMATION	12	971	
+_ACTION_HEADER	8	969	
+_ACTIVATION_CONTEXT_ASSEMBLY_DETAILED_INFORMATION	88	965	84(6)
+_ACTIVATION_CONTEXT_BASIC_INFORMATION	8	971	
+_ACTIVATION_CONTEXT_DETAILED_INFORMATION	48	971	
+_ACTIVATION_CONTEXT_QUERY_INDEX	8	971	
+_ACTIVATION_CONTEXT_RUN_LEVEL_INFORMATION	12	971	
+_ADAPTER_STATUS	60	969	
+_ADDJOB_INFO_1A	8	969	
+_ADDJOB_INFO_1W	8	969	
+_ADMINISTRATOR_POWER_POLICY	24	971	
 _AFPROTOCOLS	8	6	
-_APPLICATIONLAUNCH_SETTING_VALUE	16	822	
-_ASSEMBLY_FILE_DETAILED_INFORMATION	20	822	
-_AUTHENTICODE_EXTRA_CERT_CHAIN_POLICY_PARA	12	820	
-_AUTHENTICODE_EXTRA_CERT_CHAIN_POLICY_STATUS	8	820	
-_AUTHENTICODE_TS_EXTRA_CERT_CHAIN_POLICY_PARA	12	820	
-_AppBarData	36	820	
-_BCRYPT_ALGORITHM_IDENTIFIER	12	820	
-_BCRYPT_DH_KEY_BLOB	8	820	
-_BCRYPT_DH_PARAMETER_HEADER	12	820	
-_BCRYPT_DSA_KEY_BLOB	52	820	
-_BCRYPT_DSA_PARAMETER_HEADER	56	820	
-_BCRYPT_ECCKEY_BLOB	8	820	
-_BCRYPT_INTERFACE_VERSION	4	820	
-_BCRYPT_KEY_BLOB	4	820	
-_BCRYPT_KEY_DATA_BLOB_HEADER	12	820	
-_BCRYPT_OAEP_PADDING_INFO	12	820	
-_BCRYPT_OID	8	820	
-_BCRYPT_OID_LIST	8	820	
-_BCRYPT_PKCS1_PADDING_INFO	4	820	
-_BCRYPT_PROVIDER_NAME	4	820	
-_BCRYPT_PSS_PADDING_INFO	8	820	
-_BCRYPT_RSAKEY_BLOB	24	820	
-_BCryptBuffer	12	820	
-_BCryptBufferDesc	12	820	
-_BIDI_DATA	12	820	
-_BIDI_REQUEST_CONTAINER	32	820	
-_BIDI_REQUEST_DATA	20	820	
-_BIDI_RESPONSE_CONTAINER	36	820	
-_BIDI_RESPONSE_DATA	24	820	
-_BINARY_CONTAINER	8	820	
-_BIN_COUNT	24	814	20(6)
-_BIN_RANGE	16	820	
-_BIN_RESULTS	32	814	24(6)
-_BLENDFUNCTION	4	822	
-_BYTE_BLOB	8	820	
-_BYTE_SIZEDARR	8	820	
-_BY_HANDLE_FILE_INFORMATION	52	822	
+_APPLICATIONLAUNCH_SETTING_VALUE	16	971	
+_ASSEMBLY_FILE_DETAILED_INFORMATION	20	971	
+_AUTHENTICODE_EXTRA_CERT_CHAIN_POLICY_PARA	12	969	
+_AUTHENTICODE_EXTRA_CERT_CHAIN_POLICY_STATUS	8	969	
+_AUTHENTICODE_TS_EXTRA_CERT_CHAIN_POLICY_PARA	12	969	
+_AppBarData	36	969	
+_BCRYPT_ALGORITHM_IDENTIFIER	12	969	
+_BCRYPT_DH_KEY_BLOB	8	969	
+_BCRYPT_DH_PARAMETER_HEADER	12	969	
+_BCRYPT_DSA_KEY_BLOB	52	969	
+_BCRYPT_DSA_PARAMETER_HEADER	56	969	
+_BCRYPT_ECCKEY_BLOB	8	969	
+_BCRYPT_INTERFACE_VERSION	4	969	
+_BCRYPT_KEY_BLOB	4	969	
+_BCRYPT_KEY_DATA_BLOB_HEADER	12	969	
+_BCRYPT_OAEP_PADDING_INFO	12	969	
+_BCRYPT_OID	8	969	
+_BCRYPT_OID_LIST	8	969	
+_BCRYPT_PKCS1_PADDING_INFO	4	969	
+_BCRYPT_PROVIDER_NAME	4	969	
+_BCRYPT_PSS_PADDING_INFO	8	969	
+_BCRYPT_RSAKEY_BLOB	24	969	
+_BCryptBuffer	12	969	
+_BCryptBufferDesc	12	969	
+_BIDI_DATA	12	969	
+_BIDI_REQUEST_CONTAINER	32	969	
+_BIDI_REQUEST_DATA	20	969	
+_BIDI_RESPONSE_CONTAINER	36	969	
+_BIDI_RESPONSE_DATA	24	969	
+_BINARY_CONTAINER	8	969	
+_BIN_COUNT	24	963	20(6)
+_BIN_RANGE	16	969	
+_BIN_RESULTS	32	963	24(6)
+_BLENDFUNCTION	4	971	
+_BYTE_BLOB	8	969	
+_BYTE_SIZEDARR	8	969	
+_BY_HANDLE_FILE_INFORMATION	52	971	
 _Bufpar	0	1	
 _Bxty	16	1	
-_CACHE_DESCRIPTOR	12	822	
-_CERTIFICATE_BLOB	12	820	
-_CERT_ACCESS_DESCRIPTION	16	820	
-_CERT_ALT_NAME_ENTRY	12	820	
-_CERT_ALT_NAME_INFO	8	820	
-_CERT_AUTHORITY_INFO_ACCESS	8	820	
-_CERT_AUTHORITY_KEY_ID2_INFO	24	820	
-_CERT_AUTHORITY_KEY_ID_INFO	24	820	
-_CERT_BASIC_CONSTRAINTS2_INFO	12	820	
-_CERT_BASIC_CONSTRAINTS_INFO	28	820	
-_CERT_BIOMETRIC_DATA	32	820	
-_CERT_BIOMETRIC_EXT_INFO	8	820	
-_CERT_CHAIN	36	820	
-_CERT_CHAIN_CONTEXT	56	820	
-_CERT_CHAIN_ELEMENT	32	820	
-_CERT_CHAIN_ENGINE_CONFIG	40	820	
-_CERT_CHAIN_FIND_BY_ISSUER_PARA	32	820	
-_CERT_CHAIN_PARA	16	820	
-_CERT_CHAIN_POLICY_PARA	12	820	
-_CERT_CHAIN_POLICY_STATUS	20	820	
-_CERT_CONTEXT	20	820	
-_CERT_CREATE_CONTEXT_PARA	20	820	
-_CERT_CRL_CONTEXT_PAIR	8	820	
-_CERT_DH_PARAMETERS	16	820	
-_CERT_DSS_PARAMETERS	24	820	
-_CERT_ECC_SIGNATURE	16	820	
-_CERT_EXTENSION	16	820	
-_CERT_EXTENSIONS	8	820	
-_CERT_FORTEZZA_DATA_PROP	48	820	
-_CERT_GENERAL_SUBTREE	24	820	
-_CERT_HASHED_URL	24	820	
-_CERT_ID	20	820	
-_CERT_INFO	112	820	
-_CERT_ISSUER_SERIAL_NUMBER	16	820	
-_CERT_KEYGEN_REQUEST_INFO	32	820	
-_CERT_KEY_ATTRIBUTES_INFO	24	820	
-_CERT_KEY_CONTEXT	12	820	
-_CERT_KEY_USAGE_RESTRICTION_INFO	20	820	
-_CERT_LDAP_STORE_OPENED_PARA	8	820	
-_CERT_LOGOTYPE_AUDIO	16	820	
-_CERT_LOGOTYPE_AUDIO_INFO	20	820	
-_CERT_LOGOTYPE_DATA	16	820	
-_CERT_LOGOTYPE_DETAILS	12	820	
-_CERT_LOGOTYPE_EXT_INFO	24	820	
-_CERT_LOGOTYPE_IMAGE	16	820	
-_CERT_LOGOTYPE_IMAGE_INFO	28	820	
-_CERT_LOGOTYPE_INFO	8	820	
-_CERT_LOGOTYPE_REFERENCE	8	820	
-_CERT_NAME_CONSTRAINTS_INFO	16	820	
-_CERT_NAME_INFO	8	820	
-_CERT_NAME_VALUE	12	820	
-_CERT_OTHER_LOGOTYPE_INFO	12	820	
-_CERT_OTHER_NAME	12	820	
-_CERT_PAIR	16	820	
-_CERT_PHYSICAL_STORE_INFO	32	820	
-_CERT_POLICIES_INFO	8	820	
-_CERT_POLICY95_QUALIFIER1	20	820	
-_CERT_POLICY_CONSTRAINTS_INFO	16	820	
-_CERT_POLICY_ID	8	820	
-_CERT_POLICY_INFO	12	820	
-_CERT_POLICY_MAPPING	8	820	
-_CERT_POLICY_MAPPINGS_INFO	8	820	
-_CERT_POLICY_QUALIFIER_INFO	12	820	
-_CERT_POLICY_QUALIFIER_NOTICE_REFERENCE	12	820	
-_CERT_POLICY_QUALIFIER_USER_NOTICE	8	820	
-_CERT_PRIVATE_KEY_VALIDITY	16	820	
-_CERT_PUBLIC_KEY_INFO	24	820	
-_CERT_QC_STATEMENT	12	820	
-_CERT_QC_STATEMENTS_EXT_INFO	8	820	
-_CERT_RDN	8	820	
-_CERT_RDN_ATTR	16	820	
-_CERT_REGISTRY_STORE_CLIENT_GPT_PARA	8	820	
-_CERT_REGISTRY_STORE_ROAMING_PARA	8	820	
-_CERT_REQUEST_INFO	44	820	
-_CERT_REVOCATION_CRL_INFO	20	820	
-_CERT_REVOCATION_INFO	28	820	
-_CERT_REVOCATION_PARA	24	820	
-_CERT_REVOCATION_STATUS	24	820	
-_CERT_SERVER_OCSP_RESPONSE_CONTEXT	12	820	
-_CERT_SIGNED_CONTENT_INFO	32	820	
-_CERT_SIMPLE_CHAIN	32	820	
-_CERT_STORE_PROV_FIND_INFO	20	820	
-_CERT_STORE_PROV_INFO	24	820	
-_CERT_SYSTEM_STORE_INFO	4	820	
-_CERT_SYSTEM_STORE_RELOCATE_PARA	8	820	
-_CERT_TEMPLATE_EXT	16	820	
-_CERT_TRUST_LIST_INFO	12	820	
-_CERT_TRUST_STATUS	8	820	
-_CERT_USAGE_MATCH	12	820	
-_CERT_X942_DH_PARAMETERS	36	820	
-_CERT_X942_DH_VALIDATION_PARAMS	16	820	
-_CHANGER_ELEMENT	8	820	
-_CHANGER_ELEMENT_LIST	12	820	
-_CHANGER_ELEMENT_STATUS	100	820	
-_CHANGER_ELEMENT_STATUS_EX	156	820	
-_CHANGER_EXCHANGE_MEDIUM	36	820	
-_CHANGER_INITIALIZE_ELEMENT_STATUS	16	820	
-_CHANGER_MOVE_MEDIUM	28	820	
-_CHANGER_PRODUCT_DATA	61	820	
-_CHANGER_READ_ELEMENT_STATUS	16	820	
-_CHANGER_SEND_VOLUME_TAG_INFORMATION	52	820	
-_CHANGER_SET_ACCESS	12	820	
-_CHANGER_SET_POSITION	20	820	
-_CHAR_INFO	4	822	
-_CLASS_MEDIA_CHANGE_CONTEXT	8	820	
-_CLIENT_CALL_RETURN	4	820	
-_CMC_ADD_ATTRIBUTES_INFO	20	820	
-_CMC_ADD_EXTENSIONS_INFO	20	820	
-_CMC_DATA_INFO	32	820	
-_CMC_PEND_INFO	16	820	
-_CMC_RESPONSE_INFO	24	820	
-_CMC_STATUS_INFO	24	820	
-_CMC_TAGGED_ATTRIBUTE	16	820	
-_CMC_TAGGED_CERT_REQUEST	12	820	
-_CMC_TAGGED_CONTENT_INFO	12	820	
-_CMC_TAGGED_OTHER_MSG	16	820	
-_CMC_TAGGED_REQUEST	8	820	
-_CMSG_CMS_RECIPIENT_INFO	8	820	
-_CMSG_CMS_SIGNER_INFO	72	820	
-_CMSG_CNG_CONTENT_DECRYPT_INFO	44	820	
-_CMSG_CONTENT_ENCRYPT_INFO	68	820	
-_CMSG_CTRL_ADD_SIGNER_UNAUTH_ATTR_PARA	16	820	
-_CMSG_CTRL_DECRYPT_PARA	16	820	
-_CMSG_CTRL_DEL_SIGNER_UNAUTH_ATTR_PARA	12	820	
-_CMSG_CTRL_KEY_AGREE_DECRYPT_PARA	36	820	
-_CMSG_CTRL_KEY_TRANS_DECRYPT_PARA	20	820	
-_CMSG_CTRL_MAIL_LIST_DECRYPT_PARA	24	820	
-_CMSG_CTRL_VERIFY_SIGNATURE_EX_PARA	20	820	
-_CMSG_ENCRYPTED_ENCODE_INFO	20	820	
-_CMSG_ENVELOPED_ENCODE_INFO	32	820	
-_CMSG_HASHED_ENCODE_INFO	24	820	
-_CMSG_KEY_AGREE_ENCRYPT_INFO	68	820	
-_CMSG_KEY_AGREE_KEY_ENCRYPT_INFO	12	820	
-_CMSG_KEY_AGREE_RECIPIENT_ENCODE_INFO	68	820	
-_CMSG_KEY_AGREE_RECIPIENT_INFO	60	820	
-_CMSG_KEY_TRANS_ENCRYPT_INFO	32	820	
-_CMSG_KEY_TRANS_RECIPIENT_ENCODE_INFO	56	820	
-_CMSG_KEY_TRANS_RECIPIENT_INFO	44	820	
-_CMSG_MAIL_LIST_ENCRYPT_INFO	32	820	
-_CMSG_MAIL_LIST_RECIPIENT_ENCODE_INFO	52	820	
-_CMSG_MAIL_LIST_RECIPIENT_INFO	44	820	
-_CMSG_RC2_AUX_INFO	8	820	
-_CMSG_RC4_AUX_INFO	8	820	
-_CMSG_RECIPIENT_ENCODE_INFO	8	820	
-_CMSG_RECIPIENT_ENCRYPTED_KEY_ENCODE_INFO	48	820	
-_CMSG_RECIPIENT_ENCRYPTED_KEY_INFO	40	820	
-_CMSG_SIGNED_AND_ENVELOPED_ENCODE_INFO	64	820	
-_CMSG_SIGNED_ENCODE_INFO	28	820	
-_CMSG_SIGNER_ENCODE_INFO	48	820	
-_CMSG_SIGNER_INFO	68	820	
-_CMSG_SP3_COMPATIBLE_AUX_INFO	8	820	
-_CMSG_STREAM_INFO	12	820	
-_CMS_DH_KEY_INFO	24	820	
-_CMS_KEY_INFO	16	820	
-_COAUTHIDENTITY	28	820	
-_COAUTHINFO	28	820	
-_COMMCONFIG	52	822	
-_COMMPROP	64	822	
-_COMMTIMEOUTS	20	822	
-_COMM_FAULT_OFFSETS	4	820	
-_COMSTAT	12	822	
-_CONNECTDLGSTRUCTA	20	822	
-_CONNECTDLGSTRUCTW	20	822	
-_CONSOLE_CURSOR_INFO	8	822	
-_CONSOLE_FONT_INFO	8	822	
-_CONSOLE_FONT_INFOEX	84	822	
-_CONSOLE_HISTORY_INFO	16	822	
-_CONSOLE_READCONSOLE_CONTROL	16	822	
-_CONSOLE_SCREEN_BUFFER_INFO	22	822	
-_CONSOLE_SCREEN_BUFFER_INFOEX	96	822	
-_CONSOLE_SELECTION_INFO	16	822	
-_CONTEXT	716	822	
-_COORD	4	822	
-_CORE_PRINTER_DRIVERA	296	814	292(6)
-_CORE_PRINTER_DRIVERW	552	820	
-_COSERVERINFO	16	820	
-_CPS_URLS	12	820	
-_CREATE_DISK	24	820	
-_CREATE_DISK_GPT	20	820	
-_CREATE_DISK_MBR	4	820	
-_CREATE_PROCESS_DEBUG_INFO	40	822	
-_CREATE_THREAD_DEBUG_INFO	12	822	
-_CRL_CONTEXT	20	820	
-_CRL_DIST_POINT	32	820	
-_CRL_DIST_POINTS_INFO	8	820	
-_CRL_DIST_POINT_NAME	12	820	
-_CRL_ENTRY	24	820	
-_CRL_FIND_ISSUED_FOR_PARA	8	820	
-_CRL_INFO	56	820	
-_CRL_ISSUING_DIST_POINT	36	820	
-_CRL_REVOCATION_INFO	12	820	
-_CROSS_CERT_DIST_POINTS_INFO	12	820	
-_CRYPTNET_URL_CACHE_FLUSH_INFO	16	820	
-_CRYPTNET_URL_CACHE_PRE_FETCH_INFO	40	820	
-_CRYPTNET_URL_CACHE_RESPONSE_INFO	28	820	
-_CRYPTOAPI_BLOB	8	820	
-_CRYPTPROTECT_PROMPTSTRUCT	16	820	
-_CRYPT_3DES_KEY_STATE	40	820	
-_CRYPT_AES_128_KEY_STATE	400	820	
-_CRYPT_AES_256_KEY_STATE	544	820	
-_CRYPT_ALGORITHM_IDENTIFIER	12	820	
-_CRYPT_ASYNC_RETRIEVAL_COMPLETION	8	820	
-_CRYPT_ATTRIBUTE	12	820	
-_CRYPT_ATTRIBUTES	8	820	
-_CRYPT_ATTRIBUTE_TYPE_VALUE	12	820	
-_CRYPT_BIT_BLOB	12	820	
-_CRYPT_BLOB_ARRAY	8	820	
-_CRYPT_CONTENT_INFO	12	820	
-_CRYPT_CONTENT_INFO_SEQUENCE_OF_ANY	12	820	
-_CRYPT_CONTEXTS	8	820	
-_CRYPT_CONTEXT_CONFIG	8	820	
-_CRYPT_CONTEXT_FUNCTIONS	8	820	
-_CRYPT_CONTEXT_FUNCTION_CONFIG	8	820	
-_CRYPT_CONTEXT_FUNCTION_PROVIDERS	8	820	
-_CRYPT_CREDENTIALS	12	820	
-_CRYPT_CSP_PROVIDER	20	820	
-_CRYPT_DECODE_PARA	12	820	
-_CRYPT_DECRYPT_MESSAGE_PARA	16	820	
-_CRYPT_DEFAULT_CONTEXT_MULTI_OID_PARA	8	820	
-_CRYPT_DES_KEY_STATE	24	820	
-_CRYPT_ECC_CMS_SHARED_INFO	24	820	
-_CRYPT_ENCODE_PARA	12	820	
-_CRYPT_ENCRYPTED_PRIVATE_KEY_INFO	20	820	
-_CRYPT_ENCRYPT_MESSAGE_PARA	36	820	
-_CRYPT_ENROLLMENT_NAME_VALUE_PAIR	8	820	
-_CRYPT_GET_TIME_VALID_OBJECT_EXTRA_INFO	20	820	
-_CRYPT_HASH_INFO	20	820	
-_CRYPT_HASH_MESSAGE_PARA	28	820	
-_CRYPT_IMAGE_REF	8	820	
-_CRYPT_IMAGE_REG	12	820	
-_CRYPT_INTERFACE_REG	16	820	
-_CRYPT_KEY_PROV_INFO	28	820	
-_CRYPT_KEY_PROV_PARAM	16	820	
-_CRYPT_KEY_SIGN_MESSAGE_PARA	44	820	
-_CRYPT_KEY_VERIFY_MESSAGE_PARA	12	820	
-_CRYPT_MASK_GEN_ALGORITHM	16	820	
-_CRYPT_OBJID_TABLE	8	820	
-_CRYPT_OID_FUNC_ENTRY	8	820	
-_CRYPT_OID_INFO	28	820	
-_CRYPT_PASSWORD_CREDENTIALSA	12	820	
-_CRYPT_PASSWORD_CREDENTIALSW	12	820	
-_CRYPT_PKCS12_PBE_PARAMS	8	820	
-_CRYPT_PKCS8_EXPORT_PARAMS	20	820	
-_CRYPT_PKCS8_IMPORT_PARAMS	24	820	
-_CRYPT_PRIVATE_KEY_INFO	28	820	
-_CRYPT_PROPERTY_REF	12	820	
-_CRYPT_PROVIDERS	8	820	
-_CRYPT_PROVIDER_REF	28	820	
-_CRYPT_PROVIDER_REFS	8	820	
-_CRYPT_PROVIDER_REG	16	820	
-_CRYPT_PSOURCE_ALGORITHM	12	820	
-_CRYPT_RC2_CBC_PARAMETERS	16	820	
-_CRYPT_RC4_KEY_STATE	274	820	
-_CRYPT_RETRIEVE_AUX_INFO	40	820	
-_CRYPT_RSAES_OAEP_PARAMETERS	40	820	
-_CRYPT_RSA_SSA_PSS_PARAMETERS	36	820	
-_CRYPT_SEQUENCE_OF_ANY	8	820	
-_CRYPT_SIGN_MESSAGE_PARA	68	820	
-_CRYPT_SMART_CARD_ROOT_INFO	24	820	
-_CRYPT_SMIME_CAPABILITIES	8	820	
-_CRYPT_SMIME_CAPABILITY	12	820	
-_CRYPT_TIME_STAMP_REQUEST_INFO	24	820	
-_CRYPT_URL_ARRAY	8	820	
-_CRYPT_URL_INFO	16	820	
-_CRYPT_VERIFY_MESSAGE_PARA	20	820	
-_CRYPT_X942_OTHER_INFO	20	820	
+_CACHE_DESCRIPTOR	12	971	
+_CERTIFICATE_BLOB	12	969	
+_CERT_ACCESS_DESCRIPTION	16	969	
+_CERT_ALT_NAME_ENTRY	12	969	
+_CERT_ALT_NAME_INFO	8	969	
+_CERT_AUTHORITY_INFO_ACCESS	8	969	
+_CERT_AUTHORITY_KEY_ID2_INFO	24	969	
+_CERT_AUTHORITY_KEY_ID_INFO	24	969	
+_CERT_BASIC_CONSTRAINTS2_INFO	12	969	
+_CERT_BASIC_CONSTRAINTS_INFO	28	969	
+_CERT_BIOMETRIC_DATA	32	969	
+_CERT_BIOMETRIC_EXT_INFO	8	969	
+_CERT_CHAIN	36	969	
+_CERT_CHAIN_CONTEXT	56	969	
+_CERT_CHAIN_ELEMENT	32	969	
+_CERT_CHAIN_ENGINE_CONFIG	40	969	
+_CERT_CHAIN_FIND_BY_ISSUER_PARA	32	969	
+_CERT_CHAIN_PARA	16	969	
+_CERT_CHAIN_POLICY_PARA	12	969	
+_CERT_CHAIN_POLICY_STATUS	20	969	
+_CERT_CONTEXT	20	969	
+_CERT_CREATE_CONTEXT_PARA	20	969	
+_CERT_CRL_CONTEXT_PAIR	8	969	
+_CERT_DH_PARAMETERS	16	969	
+_CERT_DSS_PARAMETERS	24	969	
+_CERT_ECC_SIGNATURE	16	969	
+_CERT_EXTENSION	16	969	
+_CERT_EXTENSIONS	8	969	
+_CERT_FORTEZZA_DATA_PROP	48	969	
+_CERT_GENERAL_SUBTREE	24	969	
+_CERT_HASHED_URL	24	969	
+_CERT_ID	20	969	
+_CERT_INFO	112	969	
+_CERT_ISSUER_SERIAL_NUMBER	16	969	
+_CERT_KEYGEN_REQUEST_INFO	32	969	
+_CERT_KEY_ATTRIBUTES_INFO	24	969	
+_CERT_KEY_CONTEXT	12	969	
+_CERT_KEY_USAGE_RESTRICTION_INFO	20	969	
+_CERT_LDAP_STORE_OPENED_PARA	8	969	
+_CERT_LOGOTYPE_AUDIO	16	969	
+_CERT_LOGOTYPE_AUDIO_INFO	20	969	
+_CERT_LOGOTYPE_DATA	16	969	
+_CERT_LOGOTYPE_DETAILS	12	969	
+_CERT_LOGOTYPE_EXT_INFO	24	969	
+_CERT_LOGOTYPE_IMAGE	16	969	
+_CERT_LOGOTYPE_IMAGE_INFO	28	969	
+_CERT_LOGOTYPE_INFO	8	969	
+_CERT_LOGOTYPE_REFERENCE	8	969	
+_CERT_NAME_CONSTRAINTS_INFO	16	969	
+_CERT_NAME_INFO	8	969	
+_CERT_NAME_VALUE	12	969	
+_CERT_OTHER_LOGOTYPE_INFO	12	969	
+_CERT_OTHER_NAME	12	969	
+_CERT_PAIR	16	969	
+_CERT_PHYSICAL_STORE_INFO	32	969	
+_CERT_POLICIES_INFO	8	969	
+_CERT_POLICY95_QUALIFIER1	20	969	
+_CERT_POLICY_CONSTRAINTS_INFO	16	969	
+_CERT_POLICY_ID	8	969	
+_CERT_POLICY_INFO	12	969	
+_CERT_POLICY_MAPPING	8	969	
+_CERT_POLICY_MAPPINGS_INFO	8	969	
+_CERT_POLICY_QUALIFIER_INFO	12	969	
+_CERT_POLICY_QUALIFIER_NOTICE_REFERENCE	12	969	
+_CERT_POLICY_QUALIFIER_USER_NOTICE	8	969	
+_CERT_PRIVATE_KEY_VALIDITY	16	969	
+_CERT_PUBLIC_KEY_INFO	24	969	
+_CERT_QC_STATEMENT	12	969	
+_CERT_QC_STATEMENTS_EXT_INFO	8	969	
+_CERT_RDN	8	969	
+_CERT_RDN_ATTR	16	969	
+_CERT_REGISTRY_STORE_CLIENT_GPT_PARA	8	969	
+_CERT_REGISTRY_STORE_ROAMING_PARA	8	969	
+_CERT_REQUEST_INFO	44	969	
+_CERT_REVOCATION_CRL_INFO	20	969	
+_CERT_REVOCATION_INFO	28	969	
+_CERT_REVOCATION_PARA	24	969	
+_CERT_REVOCATION_STATUS	24	969	
+_CERT_SERVER_OCSP_RESPONSE_CONTEXT	12	969	
+_CERT_SIGNED_CONTENT_INFO	32	969	
+_CERT_SIMPLE_CHAIN	32	969	
+_CERT_STORE_PROV_FIND_INFO	20	969	
+_CERT_STORE_PROV_INFO	24	969	
+_CERT_SYSTEM_STORE_INFO	4	969	
+_CERT_SYSTEM_STORE_RELOCATE_PARA	8	969	
+_CERT_TEMPLATE_EXT	16	969	
+_CERT_TRUST_LIST_INFO	12	969	
+_CERT_TRUST_STATUS	8	969	
+_CERT_USAGE_MATCH	12	969	
+_CERT_X942_DH_PARAMETERS	36	969	
+_CERT_X942_DH_VALIDATION_PARAMS	16	969	
+_CHANGER_ELEMENT	8	969	
+_CHANGER_ELEMENT_LIST	12	969	
+_CHANGER_ELEMENT_STATUS	100	969	
+_CHANGER_ELEMENT_STATUS_EX	156	969	
+_CHANGER_EXCHANGE_MEDIUM	36	969	
+_CHANGER_INITIALIZE_ELEMENT_STATUS	16	969	
+_CHANGER_MOVE_MEDIUM	28	969	
+_CHANGER_PRODUCT_DATA	61	969	
+_CHANGER_READ_ELEMENT_STATUS	16	969	
+_CHANGER_SEND_VOLUME_TAG_INFORMATION	52	969	
+_CHANGER_SET_ACCESS	12	969	
+_CHANGER_SET_POSITION	20	969	
+_CHAR_INFO	4	971	
+_CLASS_MEDIA_CHANGE_CONTEXT	8	969	
+_CLIENT_CALL_RETURN	4	969	
+_CMC_ADD_ATTRIBUTES_INFO	20	969	
+_CMC_ADD_EXTENSIONS_INFO	20	969	
+_CMC_DATA_INFO	32	969	
+_CMC_PEND_INFO	16	969	
+_CMC_RESPONSE_INFO	24	969	
+_CMC_STATUS_INFO	24	969	
+_CMC_TAGGED_ATTRIBUTE	16	969	
+_CMC_TAGGED_CERT_REQUEST	12	969	
+_CMC_TAGGED_CONTENT_INFO	12	969	
+_CMC_TAGGED_OTHER_MSG	16	969	
+_CMC_TAGGED_REQUEST	8	969	
+_CMSG_CMS_RECIPIENT_INFO	8	969	
+_CMSG_CMS_SIGNER_INFO	72	969	
+_CMSG_CNG_CONTENT_DECRYPT_INFO	44	969	
+_CMSG_CONTENT_ENCRYPT_INFO	68	969	
+_CMSG_CTRL_ADD_SIGNER_UNAUTH_ATTR_PARA	16	969	
+_CMSG_CTRL_DECRYPT_PARA	16	969	
+_CMSG_CTRL_DEL_SIGNER_UNAUTH_ATTR_PARA	12	969	
+_CMSG_CTRL_KEY_AGREE_DECRYPT_PARA	36	969	
+_CMSG_CTRL_KEY_TRANS_DECRYPT_PARA	20	969	
+_CMSG_CTRL_MAIL_LIST_DECRYPT_PARA	24	969	
+_CMSG_CTRL_VERIFY_SIGNATURE_EX_PARA	20	969	
+_CMSG_ENCRYPTED_ENCODE_INFO	20	969	
+_CMSG_ENVELOPED_ENCODE_INFO	32	969	
+_CMSG_HASHED_ENCODE_INFO	24	969	
+_CMSG_KEY_AGREE_ENCRYPT_INFO	68	969	
+_CMSG_KEY_AGREE_KEY_ENCRYPT_INFO	12	969	
+_CMSG_KEY_AGREE_RECIPIENT_ENCODE_INFO	68	969	
+_CMSG_KEY_AGREE_RECIPIENT_INFO	60	969	
+_CMSG_KEY_TRANS_ENCRYPT_INFO	32	969	
+_CMSG_KEY_TRANS_RECIPIENT_ENCODE_INFO	56	969	
+_CMSG_KEY_TRANS_RECIPIENT_INFO	44	969	
+_CMSG_MAIL_LIST_ENCRYPT_INFO	32	969	
+_CMSG_MAIL_LIST_RECIPIENT_ENCODE_INFO	52	969	
+_CMSG_MAIL_LIST_RECIPIENT_INFO	44	969	
+_CMSG_RC2_AUX_INFO	8	969	
+_CMSG_RC4_AUX_INFO	8	969	
+_CMSG_RECIPIENT_ENCODE_INFO	8	969	
+_CMSG_RECIPIENT_ENCRYPTED_KEY_ENCODE_INFO	48	969	
+_CMSG_RECIPIENT_ENCRYPTED_KEY_INFO	40	969	
+_CMSG_SIGNED_AND_ENVELOPED_ENCODE_INFO	64	969	
+_CMSG_SIGNED_ENCODE_INFO	28	969	
+_CMSG_SIGNER_ENCODE_INFO	48	969	
+_CMSG_SIGNER_INFO	68	969	
+_CMSG_SP3_COMPATIBLE_AUX_INFO	8	969	
+_CMSG_STREAM_INFO	12	969	
+_CMS_DH_KEY_INFO	24	969	
+_CMS_KEY_INFO	16	969	
+_COAUTHIDENTITY	28	969	
+_COAUTHINFO	28	969	
+_COMMCONFIG	52	971	
+_COMMPROP	64	971	
+_COMMTIMEOUTS	20	971	
+_COMM_FAULT_OFFSETS	4	969	
+_COMSTAT	12	971	
+_CONNECTDLGSTRUCTA	20	971	
+_CONNECTDLGSTRUCTW	20	971	
+_CONSOLE_CURSOR_INFO	8	971	
+_CONSOLE_FONT_INFO	8	971	
+_CONSOLE_FONT_INFOEX	84	971	
+_CONSOLE_HISTORY_INFO	16	971	
+_CONSOLE_READCONSOLE_CONTROL	16	971	
+_CONSOLE_SCREEN_BUFFER_INFO	22	971	
+_CONSOLE_SCREEN_BUFFER_INFOEX	96	971	
+_CONSOLE_SELECTION_INFO	16	971	
+_CONTEXT	716	971	
+_COORD	4	971	
+_CORE_PRINTER_DRIVERA	296	963	292(6)
+_CORE_PRINTER_DRIVERW	552	969	
+_COSERVERINFO	16	969	
+_CPS_URLS	12	969	
+_CREATE_DISK	24	969	
+_CREATE_DISK_GPT	20	969	
+_CREATE_DISK_MBR	4	969	
+_CREATE_PROCESS_DEBUG_INFO	40	971	
+_CREATE_THREAD_DEBUG_INFO	12	971	
+_CRL_CONTEXT	20	969	
+_CRL_DIST_POINT	32	969	
+_CRL_DIST_POINTS_INFO	8	969	
+_CRL_DIST_POINT_NAME	12	969	
+_CRL_ENTRY	24	969	
+_CRL_FIND_ISSUED_FOR_PARA	8	969	
+_CRL_INFO	56	969	
+_CRL_ISSUING_DIST_POINT	36	969	
+_CRL_REVOCATION_INFO	12	969	
+_CROSS_CERT_DIST_POINTS_INFO	12	969	
+_CRYPTNET_URL_CACHE_FLUSH_INFO	16	969	
+_CRYPTNET_URL_CACHE_PRE_FETCH_INFO	40	969	
+_CRYPTNET_URL_CACHE_RESPONSE_INFO	28	969	
+_CRYPTOAPI_BLOB	8	969	
+_CRYPTPROTECT_PROMPTSTRUCT	16	969	
+_CRYPT_3DES_KEY_STATE	40	969	
+_CRYPT_AES_128_KEY_STATE	400	969	
+_CRYPT_AES_256_KEY_STATE	544	969	
+_CRYPT_ALGORITHM_IDENTIFIER	12	969	
+_CRYPT_ASYNC_RETRIEVAL_COMPLETION	8	969	
+_CRYPT_ATTRIBUTE	12	969	
+_CRYPT_ATTRIBUTES	8	969	
+_CRYPT_ATTRIBUTE_TYPE_VALUE	12	969	
+_CRYPT_BIT_BLOB	12	969	
+_CRYPT_BLOB_ARRAY	8	969	
+_CRYPT_CONTENT_INFO	12	969	
+_CRYPT_CONTENT_INFO_SEQUENCE_OF_ANY	12	969	
+_CRYPT_CONTEXTS	8	969	
+_CRYPT_CONTEXT_CONFIG	8	969	
+_CRYPT_CONTEXT_FUNCTIONS	8	969	
+_CRYPT_CONTEXT_FUNCTION_CONFIG	8	969	
+_CRYPT_CONTEXT_FUNCTION_PROVIDERS	8	969	
+_CRYPT_CREDENTIALS	12	969	
+_CRYPT_CSP_PROVIDER	20	969	
+_CRYPT_DECODE_PARA	12	969	
+_CRYPT_DECRYPT_MESSAGE_PARA	16	969	
+_CRYPT_DEFAULT_CONTEXT_MULTI_OID_PARA	8	969	
+_CRYPT_DES_KEY_STATE	24	969	
+_CRYPT_ECC_CMS_SHARED_INFO	24	969	
+_CRYPT_ENCODE_PARA	12	969	
+_CRYPT_ENCRYPTED_PRIVATE_KEY_INFO	20	969	
+_CRYPT_ENCRYPT_MESSAGE_PARA	36	969	
+_CRYPT_ENROLLMENT_NAME_VALUE_PAIR	8	969	
+_CRYPT_GET_TIME_VALID_OBJECT_EXTRA_INFO	20	969	
+_CRYPT_HASH_INFO	20	969	
+_CRYPT_HASH_MESSAGE_PARA	28	969	
+_CRYPT_IMAGE_REF	8	969	
+_CRYPT_IMAGE_REG	12	969	
+_CRYPT_INTERFACE_REG	16	969	
+_CRYPT_KEY_PROV_INFO	28	969	
+_CRYPT_KEY_PROV_PARAM	16	969	
+_CRYPT_KEY_SIGN_MESSAGE_PARA	44	969	
+_CRYPT_KEY_VERIFY_MESSAGE_PARA	12	969	
+_CRYPT_MASK_GEN_ALGORITHM	16	969	
+_CRYPT_OBJID_TABLE	8	969	
+_CRYPT_OID_FUNC_ENTRY	8	969	
+_CRYPT_OID_INFO	28	969	
+_CRYPT_PASSWORD_CREDENTIALSA	12	969	
+_CRYPT_PASSWORD_CREDENTIALSW	12	969	
+_CRYPT_PKCS12_PBE_PARAMS	8	969	
+_CRYPT_PKCS8_EXPORT_PARAMS	20	969	
+_CRYPT_PKCS8_IMPORT_PARAMS	24	969	
+_CRYPT_PRIVATE_KEY_INFO	28	969	
+_CRYPT_PROPERTY_REF	12	969	
+_CRYPT_PROVIDERS	8	969	
+_CRYPT_PROVIDER_REF	28	969	
+_CRYPT_PROVIDER_REFS	8	969	
+_CRYPT_PROVIDER_REG	16	969	
+_CRYPT_PSOURCE_ALGORITHM	12	969	
+_CRYPT_RC2_CBC_PARAMETERS	16	969	
+_CRYPT_RC4_KEY_STATE	274	969	
+_CRYPT_RETRIEVE_AUX_INFO	40	969	
+_CRYPT_RSAES_OAEP_PARAMETERS	40	969	
+_CRYPT_RSA_SSA_PSS_PARAMETERS	36	969	
+_CRYPT_SEQUENCE_OF_ANY	8	969	
+_CRYPT_SIGN_MESSAGE_PARA	68	969	
+_CRYPT_SMART_CARD_ROOT_INFO	24	969	
+_CRYPT_SMIME_CAPABILITIES	8	969	
+_CRYPT_SMIME_CAPABILITY	12	969	
+_CRYPT_TIME_STAMP_REQUEST_INFO	24	969	
+_CRYPT_URL_ARRAY	8	969	
+_CRYPT_URL_INFO	16	969	
+_CRYPT_VERIFY_MESSAGE_PARA	20	969	
+_CRYPT_X942_OTHER_INFO	20	969	
 _CSADDR_INFO	24	6	
-_CTL_ANY_SUBJECT_INFO	20	820	
-_CTL_CONTEXT	32	820	
-_CTL_ENTRY	16	820	
-_CTL_FIND_SUBJECT_PARA	16	820	
-_CTL_FIND_USAGE_PARA	24	820	
-_CTL_INFO	72	820	
-_CTL_USAGE	8	820	
-_CTL_USAGE_MATCH	12	820	
-_CTL_VERIFY_USAGE_PARA	28	820	
-_CTL_VERIFY_USAGE_STATUS	28	820	
+_CTL_ANY_SUBJECT_INFO	20	969	
+_CTL_CONTEXT	32	969	
+_CTL_ENTRY	16	969	
+_CTL_FIND_SUBJECT_PARA	16	969	
+_CTL_FIND_USAGE_PARA	24	969	
+_CTL_INFO	72	969	
+_CTL_USAGE	8	969	
+_CTL_USAGE_MATCH	12	969	
+_CTL_VERIFY_USAGE_PARA	28	969	
+_CTL_VERIFY_USAGE_STATUS	28	969	
 _Char_traits_base	1	1	
 _Container_base	1	1	
 _CrtMemState	52	1	
@@ -5625,678 +5665,678 @@ _D3DVERTEXELEMENT9	8	2
 _D3DVIEWPORT9	24	2	
 _D3DVOLUME_DESC	28	2	
 _D3DVSHADERCAPS2_0	16	2	
-_DATATYPES_INFO_1A	4	820	
-_DATATYPES_INFO_1W	4	820	
-_DCB	28	822	
-_DEBUG_EVENT	96	822	
-_DECRYPTION_STATUS_BUFFER	1	820	
-_DEVICE_MEDIA_INFO	32	820	
-_DISCDLGSTRUCTA	20	822	
-_DISCDLGSTRUCTW	20	822	
-_DISK_CACHE_INFORMATION	24	820	
-_DISK_CONTROLLER_NUMBER	8	820	
-_DISK_DETECTION_INFO	56	814	52(6)
-_DISK_EXTENT	24	814	20(6)
-_DISK_EX_INT13_INFO	32	814	28(6)
-_DISK_GEOMETRY	24	820	
-_DISK_GEOMETRY_EX	40	814	36(6)
-_DISK_GROW_PARTITION	16	814	12(6)
-_DISK_HISTOGRAM	72	814	68(6)
-_DISK_INT13_INFO	16	820	
-_DISK_LOGGING	12	820	
-_DISK_PARTITION_INFO	24	820	
-_DISK_PERFORMANCE	88	814	84(6)
-_DISK_RECORD	40	814	36(6)
-_DISPLAY_DEVICEA	424	822	
-_DISPLAY_DEVICEW	840	822	
-_DOCINFOA	20	822	
-_DOCINFOW	20	822	
-_DOC_INFO_1A	12	820	
-_DOC_INFO_1W	12	820	
-_DOC_INFO_2A	20	820	
-_DOC_INFO_2W	20	820	
-_DOC_INFO_3A	16	820	
-_DOC_INFO_3W	16	820	
-_DRAGINFOA	24	820	
-_DRAGINFOW	24	820	
-_DRAWPATRECT	20	822	
-_DRIVERSTATUS	12	820	
-_DRIVER_INFO_1A	4	820	
-_DRIVER_INFO_1W	4	820	
-_DRIVER_INFO_2A	24	820	
-_DRIVER_INFO_2W	24	820	
-_DRIVER_INFO_3A	40	820	
-_DRIVER_INFO_3W	40	820	
-_DRIVER_INFO_4A	44	820	
-_DRIVER_INFO_4W	44	820	
-_DRIVER_INFO_5A	36	820	
-_DRIVER_INFO_5W	36	820	
-_DRIVER_INFO_6A	80	814	76(6)
-_DRIVER_INFO_6W	80	814	76(6)
-_DRIVER_INFO_8A	120	814	116(6)
-_DRIVER_INFO_8W	120	814	116(6)
-_DRIVE_LAYOUT_INFORMATION	40	814	36(6)
-_DRIVE_LAYOUT_INFORMATION_EX	192	814	184(6)
-_DRIVE_LAYOUT_INFORMATION_GPT	40	814	36(6)
-_DRIVE_LAYOUT_INFORMATION_MBR	4	820	
-_DSSSEED	24	820	
-_DWORD_BLOB	8	820	
+_DATATYPES_INFO_1A	4	969	
+_DATATYPES_INFO_1W	4	969	
+_DCB	28	971	
+_DEBUG_EVENT	96	971	
+_DECRYPTION_STATUS_BUFFER	1	969	
+_DEVICE_MEDIA_INFO	32	969	
+_DISCDLGSTRUCTA	20	971	
+_DISCDLGSTRUCTW	20	971	
+_DISK_CACHE_INFORMATION	24	969	
+_DISK_CONTROLLER_NUMBER	8	969	
+_DISK_DETECTION_INFO	56	963	52(6)
+_DISK_EXTENT	24	963	20(6)
+_DISK_EX_INT13_INFO	32	963	28(6)
+_DISK_GEOMETRY	24	969	
+_DISK_GEOMETRY_EX	40	963	36(6)
+_DISK_GROW_PARTITION	16	963	12(6)
+_DISK_HISTOGRAM	72	963	68(6)
+_DISK_INT13_INFO	16	969	
+_DISK_LOGGING	12	969	
+_DISK_PARTITION_INFO	24	969	
+_DISK_PERFORMANCE	88	963	84(6)
+_DISK_RECORD	40	963	36(6)
+_DISPLAY_DEVICEA	424	971	
+_DISPLAY_DEVICEW	840	971	
+_DOCINFOA	20	971	
+_DOCINFOW	20	971	
+_DOC_INFO_1A	12	969	
+_DOC_INFO_1W	12	969	
+_DOC_INFO_2A	20	969	
+_DOC_INFO_2W	20	969	
+_DOC_INFO_3A	16	969	
+_DOC_INFO_3W	16	969	
+_DRAGINFOA	24	969	
+_DRAGINFOW	24	969	
+_DRAWPATRECT	20	971	
+_DRIVERSTATUS	12	969	
+_DRIVER_INFO_1A	4	969	
+_DRIVER_INFO_1W	4	969	
+_DRIVER_INFO_2A	24	969	
+_DRIVER_INFO_2W	24	969	
+_DRIVER_INFO_3A	40	969	
+_DRIVER_INFO_3W	40	969	
+_DRIVER_INFO_4A	44	969	
+_DRIVER_INFO_4W	44	969	
+_DRIVER_INFO_5A	36	969	
+_DRIVER_INFO_5W	36	969	
+_DRIVER_INFO_6A	80	963	76(6)
+_DRIVER_INFO_6W	80	963	76(6)
+_DRIVER_INFO_8A	120	963	116(6)
+_DRIVER_INFO_8W	120	963	116(6)
+_DRIVE_LAYOUT_INFORMATION	40	963	36(6)
+_DRIVE_LAYOUT_INFORMATION_EX	192	963	184(6)
+_DRIVE_LAYOUT_INFORMATION_GPT	40	963	36(6)
+_DRIVE_LAYOUT_INFORMATION_MBR	4	969	
+_DSSSEED	24	969	
+_DWORD_BLOB	8	969	
 _Different_checked_iterator_base_type_tag	1	1	
-_EFS_DECRYPTION_STATUS_INFO	12	820	
-_EFS_ENCRYPTION_STATUS_INFO	8	820	
-_EFS_HASH_BLOB	8	820	
-_EFS_KEY_INFO	16	820	
-_EFS_PIN_BLOB	12	820	
-_EFS_RPC_BLOB	8	820	
-_ENCRYPTED_DATA_INFO	32	820	
-_ENCRYPTED_FILE_METADATA_SIGNATURE	16	820	
-_ENCRYPTION_BUFFER	8	820	
-_ENCRYPTION_CERTIFICATE	12	820	
-_ENCRYPTION_CERTIFICATE_HASH	16	820	
-_ENCRYPTION_CERTIFICATE_HASH_LIST	8	820	
-_ENCRYPTION_CERTIFICATE_LIST	8	820	
-_ENLISTMENT_BASIC_INFORMATION	48	822	
-_ENUM_SERVICE_STATUSA	36	822	
-_ENUM_SERVICE_STATUSW	36	822	
-_ENUM_SERVICE_STATUS_PROCESSA	44	822	
-_ENUM_SERVICE_STATUS_PROCESSW	44	822	
-_EVENTLOGRECORD	56	822	
-_EVENTLOG_FULL_INFORMATION	4	822	
-_EVENTSFORLOGFILE	520	822	
-_EXCEPTION_DEBUG_INFO	84	822	
-_EXCEPTION_POINTERS	8	822	
-_EXCEPTION_RECORD	80	822	
-_EXCEPTION_RECORD32	80	822	
-_EXCEPTION_RECORD64	152	822	
-_EXIT_PROCESS_DEBUG_INFO	4	822	
-_EXIT_THREAD_DEBUG_INFO	4	822	
-_FAT_STATISTICS	36	820	
-_FILEMUIINFO	80	822	
-_FILESYSTEM_STATISTICS	56	820	
-_FILETIME	8	822	
-_FILE_ALLOCATED_RANGE_BUFFER	16	820	
-_FILE_ALLOCATION_INFO	8	822	
-_FILE_ATTRIBUTE_TAG_INFO	8	822	
-_FILE_BASIC_INFO	40	816	36(6)
-_FILE_COMPRESSION_INFO	16	822	
-_FILE_DISPOSITION_INFO	1	822	
-_FILE_END_OF_FILE_INFO	8	822	
-_FILE_ID_BOTH_DIR_INFO	112	816	108(6)
-_FILE_IO_PRIORITY_HINT_INFO	4	822	
-_FILE_MAKE_COMPATIBLE_BUFFER	1	820	
-_FILE_NAME_INFO	8	822	
-_FILE_NOTIFY_INFORMATION	16	822	
-_FILE_OBJECTID_BUFFER	64	820	
-_FILE_PREFETCH	16	820	
-_FILE_PREFETCH_EX	24	814	20(6)
-_FILE_QUERY_ON_DISK_VOL_INFO_BUFFER	336	814	332(6)
-_FILE_QUERY_SPARING_BUFFER	16	820	
-_FILE_RENAME_INFO	16	822	
-_FILE_SEGMENT_ELEMENT	8	822	
-_FILE_SET_DEFECT_MGMT_BUFFER	1	820	
-_FILE_SET_SPARSE_BUFFER	1	820	
-_FILE_STANDARD_INFO	24	822	
-_FILE_STREAM_INFO	32	816	28(6)
-_FILE_ZERO_DATA_INFORMATION	16	820	
-_FIND_NAME_BUFFER	33	820	
-_FIND_NAME_HEADER	4	820	
-_FIXED	4	822	
-_FLAGGED_BYTE_BLOB	12	820	
-_FLAGGED_WORD_BLOB	12	820	
-_FLAG_STGMEDIUM	20	820	
-_FLOAT128	16	822	
-_FLOATING_SAVE_AREA	112	822	
-_FOCUS_EVENT_RECORD	4	822	
-_FORMAT_EX_PARAMETERS	28	820	
-_FORMAT_PARAMETERS	20	820	
-_FORM_INFO_1A	32	820	
-_FORM_INFO_1W	32	820	
-_FORM_INFO_2A	56	820	
-_FORM_INFO_2W	56	820	
-_FPO_DATA	16	822	
-_FSCTL_QUERY_FAT_BPB_BUFFER	36	820	
-_FULL_PTR_XLAT_TABLES	16	820	
+_EFS_DECRYPTION_STATUS_INFO	12	969	
+_EFS_ENCRYPTION_STATUS_INFO	8	969	
+_EFS_HASH_BLOB	8	969	
+_EFS_KEY_INFO	16	969	
+_EFS_PIN_BLOB	12	969	
+_EFS_RPC_BLOB	8	969	
+_ENCRYPTED_DATA_INFO	32	969	
+_ENCRYPTED_FILE_METADATA_SIGNATURE	16	969	
+_ENCRYPTION_BUFFER	8	969	
+_ENCRYPTION_CERTIFICATE	12	969	
+_ENCRYPTION_CERTIFICATE_HASH	16	969	
+_ENCRYPTION_CERTIFICATE_HASH_LIST	8	969	
+_ENCRYPTION_CERTIFICATE_LIST	8	969	
+_ENLISTMENT_BASIC_INFORMATION	48	971	
+_ENUM_SERVICE_STATUSA	36	971	
+_ENUM_SERVICE_STATUSW	36	971	
+_ENUM_SERVICE_STATUS_PROCESSA	44	971	
+_ENUM_SERVICE_STATUS_PROCESSW	44	971	
+_EVENTLOGRECORD	56	971	
+_EVENTLOG_FULL_INFORMATION	4	971	
+_EVENTSFORLOGFILE	520	971	
+_EXCEPTION_DEBUG_INFO	84	971	
+_EXCEPTION_POINTERS	8	971	
+_EXCEPTION_RECORD	80	971	
+_EXCEPTION_RECORD32	80	971	
+_EXCEPTION_RECORD64	152	971	
+_EXIT_PROCESS_DEBUG_INFO	4	971	
+_EXIT_THREAD_DEBUG_INFO	4	971	
+_FAT_STATISTICS	36	969	
+_FILEMUIINFO	80	971	
+_FILESYSTEM_STATISTICS	56	969	
+_FILETIME	8	971	
+_FILE_ALLOCATED_RANGE_BUFFER	16	969	
+_FILE_ALLOCATION_INFO	8	971	
+_FILE_ATTRIBUTE_TAG_INFO	8	971	
+_FILE_BASIC_INFO	40	965	36(6)
+_FILE_COMPRESSION_INFO	16	971	
+_FILE_DISPOSITION_INFO	1	971	
+_FILE_END_OF_FILE_INFO	8	971	
+_FILE_ID_BOTH_DIR_INFO	112	965	108(6)
+_FILE_IO_PRIORITY_HINT_INFO	4	971	
+_FILE_MAKE_COMPATIBLE_BUFFER	1	969	
+_FILE_NAME_INFO	8	971	
+_FILE_NOTIFY_INFORMATION	16	971	
+_FILE_OBJECTID_BUFFER	64	969	
+_FILE_PREFETCH	16	969	
+_FILE_PREFETCH_EX	24	963	20(6)
+_FILE_QUERY_ON_DISK_VOL_INFO_BUFFER	336	963	332(6)
+_FILE_QUERY_SPARING_BUFFER	16	969	
+_FILE_RENAME_INFO	16	971	
+_FILE_SEGMENT_ELEMENT	8	971	
+_FILE_SET_DEFECT_MGMT_BUFFER	1	969	
+_FILE_SET_SPARSE_BUFFER	1	969	
+_FILE_STANDARD_INFO	24	971	
+_FILE_STREAM_INFO	32	965	28(6)
+_FILE_ZERO_DATA_INFORMATION	16	969	
+_FIND_NAME_BUFFER	33	969	
+_FIND_NAME_HEADER	4	969	
+_FIXED	4	971	
+_FLAGGED_BYTE_BLOB	12	969	
+_FLAGGED_WORD_BLOB	12	969	
+_FLAG_STGMEDIUM	20	969	
+_FLOAT128	16	971	
+_FLOATING_SAVE_AREA	112	971	
+_FOCUS_EVENT_RECORD	4	971	
+_FORMAT_EX_PARAMETERS	28	969	
+_FORMAT_PARAMETERS	20	969	
+_FORM_INFO_1A	32	969	
+_FORM_INFO_1W	32	969	
+_FORM_INFO_2A	56	969	
+_FORM_INFO_2W	56	969	
+_FPO_DATA	16	971	
+_FSCTL_QUERY_FAT_BPB_BUFFER	36	969	
+_FULL_PTR_XLAT_TABLES	16	969	
 _False	0	1	
 _Float_iterator_tag	1	1	
-_GDI_NONREMOTE	8	820	
-_GDI_OBJECT	8	820	
-_GENERIC_BINDING_ROUTINE_PAIR	8	820	
-_GENERIC_MAPPING	16	822	
-_GETVERSIONINPARAMS	24	820	
-_GET_CHANGER_PARAMETERS	60	820	
-_GET_LENGTH_INFORMATION	8	820	
-_GET_MEDIA_TYPES	40	820	
-_GLYPHMETRICS	20	822	
-_GLYPHMETRICSFLOAT	24	822	
-_GRADIENT_RECT	8	822	
-_GRADIENT_TRIANGLE	12	822	
-_GUID	16	822	
-_HISTOGRAM_BUCKET	8	820	
-_HMAC_Info	20	820	
-_HTTPSPolicyCallbackData	16	820	
-_HYPER_SIZEDARR	8	820	
-_ICONINFO	20	822	
-_ICONINFOEXA	548	822	
-_ICONINFOEXW	1068	822	
-_IDEREGS	8	820	
-_IMAGE_ALPHA64_RUNTIME_FUNCTION_ENTRY	40	822	
-_IMAGE_ALPHA_RUNTIME_FUNCTION_ENTRY	20	822	
-_IMAGE_ARCHIVE_MEMBER_HEADER	60	822	
-_IMAGE_AUX_SYMBOL	18	822	
-_IMAGE_BASE_RELOCATION	8	822	
-_IMAGE_BOUND_FORWARDER_REF	8	822	
-_IMAGE_BOUND_IMPORT_DESCRIPTOR	8	822	
-_IMAGE_CE_RUNTIME_FUNCTION_ENTRY	8	822	
-_IMAGE_COFF_SYMBOLS_HEADER	32	822	
-_IMAGE_DATA_DIRECTORY	8	822	
-_IMAGE_DEBUG_DIRECTORY	28	822	
-_IMAGE_DEBUG_MISC	16	822	
-_IMAGE_DOS_HEADER	64	822	
-_IMAGE_EXPORT_DIRECTORY	40	822	
-_IMAGE_FILE_HEADER	20	822	
-_IMAGE_FUNCTION_ENTRY	12	822	
-_IMAGE_FUNCTION_ENTRY64	24	822	
-_IMAGE_IMPORT_BY_NAME	4	822	
-_IMAGE_IMPORT_DESCRIPTOR	20	822	
-_IMAGE_LINENUMBER	6	822	
-_IMAGE_NT_HEADERS	248	822	
-_IMAGE_NT_HEADERS64	264	822	
-_IMAGE_OPTIONAL_HEADER	224	822	
-_IMAGE_OPTIONAL_HEADER64	240	822	
-_IMAGE_OS2_HEADER	64	822	
-_IMAGE_RELOCATION	10	822	
-_IMAGE_RESOURCE_DATA_ENTRY	16	822	
-_IMAGE_RESOURCE_DIRECTORY	16	822	
-_IMAGE_RESOURCE_DIRECTORY_ENTRY	8	822	
-_IMAGE_RESOURCE_DIRECTORY_STRING	4	822	
-_IMAGE_RESOURCE_DIR_STRING_U	4	822	
-_IMAGE_ROM_HEADERS	76	822	
-_IMAGE_ROM_OPTIONAL_HEADER	56	822	
-_IMAGE_RUNTIME_FUNCTION_ENTRY	12	822	
-_IMAGE_SECTION_HEADER	40	822	
-_IMAGE_SEPARATE_DEBUG_HEADER	48	822	
-_IMAGE_SYMBOL	18	822	
-_IMAGE_THUNK_DATA32	4	822	
-_IMAGE_THUNK_DATA64	8	822	
-_IMAGE_TLS_DIRECTORY32	24	822	
-_IMAGE_TLS_DIRECTORY64	40	822	
-_IMAGE_VXD_HEADER	196	822	
-_INPUT_RECORD	20	822	
-_IO_COUNTERS	48	822	
-_ImageArchitectureEntry	8	822	
-_ImageArchitectureHeader	8	822	
+_GDI_NONREMOTE	8	969	
+_GDI_OBJECT	8	969	
+_GENERIC_BINDING_ROUTINE_PAIR	8	969	
+_GENERIC_MAPPING	16	971	
+_GETVERSIONINPARAMS	24	969	
+_GET_CHANGER_PARAMETERS	60	969	
+_GET_LENGTH_INFORMATION	8	969	
+_GET_MEDIA_TYPES	40	969	
+_GLYPHMETRICS	20	971	
+_GLYPHMETRICSFLOAT	24	971	
+_GRADIENT_RECT	8	971	
+_GRADIENT_TRIANGLE	12	971	
+_GUID	16	971	
+_HISTOGRAM_BUCKET	8	969	
+_HMAC_Info	20	969	
+_HTTPSPolicyCallbackData	16	969	
+_HYPER_SIZEDARR	8	969	
+_ICONINFO	20	971	
+_ICONINFOEXA	548	971	
+_ICONINFOEXW	1068	971	
+_IDEREGS	8	969	
+_IMAGE_ALPHA64_RUNTIME_FUNCTION_ENTRY	40	971	
+_IMAGE_ALPHA_RUNTIME_FUNCTION_ENTRY	20	971	
+_IMAGE_ARCHIVE_MEMBER_HEADER	60	971	
+_IMAGE_AUX_SYMBOL	18	971	
+_IMAGE_BASE_RELOCATION	8	971	
+_IMAGE_BOUND_FORWARDER_REF	8	971	
+_IMAGE_BOUND_IMPORT_DESCRIPTOR	8	971	
+_IMAGE_CE_RUNTIME_FUNCTION_ENTRY	8	971	
+_IMAGE_COFF_SYMBOLS_HEADER	32	971	
+_IMAGE_DATA_DIRECTORY	8	971	
+_IMAGE_DEBUG_DIRECTORY	28	971	
+_IMAGE_DEBUG_MISC	16	971	
+_IMAGE_DOS_HEADER	64	971	
+_IMAGE_EXPORT_DIRECTORY	40	971	
+_IMAGE_FILE_HEADER	20	971	
+_IMAGE_FUNCTION_ENTRY	12	971	
+_IMAGE_FUNCTION_ENTRY64	24	971	
+_IMAGE_IMPORT_BY_NAME	4	971	
+_IMAGE_IMPORT_DESCRIPTOR	20	971	
+_IMAGE_LINENUMBER	6	971	
+_IMAGE_NT_HEADERS	248	971	
+_IMAGE_NT_HEADERS64	264	971	
+_IMAGE_OPTIONAL_HEADER	224	971	
+_IMAGE_OPTIONAL_HEADER64	240	971	
+_IMAGE_OS2_HEADER	64	971	
+_IMAGE_RELOCATION	10	971	
+_IMAGE_RESOURCE_DATA_ENTRY	16	971	
+_IMAGE_RESOURCE_DIRECTORY	16	971	
+_IMAGE_RESOURCE_DIRECTORY_ENTRY	8	971	
+_IMAGE_RESOURCE_DIRECTORY_STRING	4	971	
+_IMAGE_RESOURCE_DIR_STRING_U	4	971	
+_IMAGE_ROM_HEADERS	76	971	
+_IMAGE_ROM_OPTIONAL_HEADER	56	971	
+_IMAGE_RUNTIME_FUNCTION_ENTRY	12	971	
+_IMAGE_SECTION_HEADER	40	971	
+_IMAGE_SEPARATE_DEBUG_HEADER	48	971	
+_IMAGE_SYMBOL	18	971	
+_IMAGE_THUNK_DATA32	4	971	
+_IMAGE_THUNK_DATA64	8	971	
+_IMAGE_TLS_DIRECTORY32	24	971	
+_IMAGE_TLS_DIRECTORY64	40	971	
+_IMAGE_VXD_HEADER	196	971	
+_INPUT_RECORD	20	971	
+_IO_COUNTERS	48	971	
+_ImageArchitectureEntry	8	971	
+_ImageArchitectureHeader	8	971	
 _Init_locks	1	83	
 _Int_iterator_tag	1	1	
 _Iterator_base	4	1	
-_JIT_DEBUG_INFO	40	822	
-_JOBOBJECT_ASSOCIATE_COMPLETION_PORT	8	822	
-_JOBOBJECT_BASIC_ACCOUNTING_INFORMATION	48	822	
-_JOBOBJECT_BASIC_AND_IO_ACCOUNTING_INFORMATION	96	822	
-_JOBOBJECT_BASIC_LIMIT_INFORMATION	48	816	44(6)
-_JOBOBJECT_BASIC_PROCESS_ID_LIST	12	822	
-_JOBOBJECT_BASIC_UI_RESTRICTIONS	4	822	
-_JOBOBJECT_END_OF_JOB_TIME_INFORMATION	4	822	
-_JOBOBJECT_EXTENDED_LIMIT_INFORMATION	112	816	108(6)
-_JOBOBJECT_JOBSET_INFORMATION	4	822	
-_JOBOBJECT_SECURITY_LIMIT_INFORMATION	20	822	
-_JOB_INFO_1A	64	820	
-_JOB_INFO_1W	64	820	
-_JOB_INFO_2A	104	820	
-_JOB_INFO_2W	104	820	
-_JOB_INFO_3	12	820	
-_JOB_INFO_4A	108	820	
-_JOB_INFO_4W	108	820	
-_JOB_SET_ARRAY	12	822	
-_KCRM_MARSHAL_HEADER	16	822	
-_KCRM_PROTOCOL_BLOB	32	822	
-_KCRM_TRANSACTION_BLOB	172	822	
-_KEY_EVENT_RECORD	16	822	
-_KEY_TYPE_SUBTYPE	36	820	
-_KTMOBJECT_CURSOR	36	822	
-_LANA_ENUM	256	820	
-_LARGE_INTEGER	8	822	
-_LDT_ENTRY	8	822	
-_LIST_ENTRY	8	822	
-_LOAD_DLL_DEBUG_INFO	24	822	
-_LONG_SIZEDARR	8	820	
-_LUID	8	822	
-_LUID_AND_ATTRIBUTES	12	822	
+_JIT_DEBUG_INFO	40	971	
+_JOBOBJECT_ASSOCIATE_COMPLETION_PORT	8	971	
+_JOBOBJECT_BASIC_ACCOUNTING_INFORMATION	48	971	
+_JOBOBJECT_BASIC_AND_IO_ACCOUNTING_INFORMATION	96	971	
+_JOBOBJECT_BASIC_LIMIT_INFORMATION	48	965	44(6)
+_JOBOBJECT_BASIC_PROCESS_ID_LIST	12	971	
+_JOBOBJECT_BASIC_UI_RESTRICTIONS	4	971	
+_JOBOBJECT_END_OF_JOB_TIME_INFORMATION	4	971	
+_JOBOBJECT_EXTENDED_LIMIT_INFORMATION	112	965	108(6)
+_JOBOBJECT_JOBSET_INFORMATION	4	971	
+_JOBOBJECT_SECURITY_LIMIT_INFORMATION	20	971	
+_JOB_INFO_1A	64	969	
+_JOB_INFO_1W	64	969	
+_JOB_INFO_2A	104	969	
+_JOB_INFO_2W	104	969	
+_JOB_INFO_3	12	969	
+_JOB_INFO_4A	108	969	
+_JOB_INFO_4W	108	969	
+_JOB_SET_ARRAY	12	971	
+_KCRM_MARSHAL_HEADER	16	971	
+_KCRM_PROTOCOL_BLOB	32	971	
+_KCRM_TRANSACTION_BLOB	172	971	
+_KEY_EVENT_RECORD	16	971	
+_KEY_TYPE_SUBTYPE	36	969	
+_KTMOBJECT_CURSOR	36	971	
+_LANA_ENUM	256	969	
+_LARGE_INTEGER	8	971	
+_LDT_ENTRY	8	971	
+_LIST_ENTRY	8	971	
+_LOAD_DLL_DEBUG_INFO	24	971	
+_LONG_SIZEDARR	8	969	
+_LUID	8	971	
+_LUID_AND_ATTRIBUTES	12	971	
 _Lockit	4	83	
-_MALLOC_FREE_STRUCT	8	820	
-_MAT2	16	822	
-_MEMORYSTATUS	32	822	
-_MEMORYSTATUSEX	64	822	
-_MEMORY_BASIC_INFORMATION	28	822	
-_MEMORY_BASIC_INFORMATION32	28	822	
-_MEMORY_BASIC_INFORMATION64	48	822	
-_MENU_EVENT_RECORD	4	822	
-_MESSAGE_RESOURCE_BLOCK	12	822	
-_MESSAGE_RESOURCE_DATA	16	822	
-_MESSAGE_RESOURCE_ENTRY	6	822	
-_MIDL_FORMAT_STRING	2	820	
-_MIDL_SERVER_INFO_	32	820	
-_MIDL_STUBLESS_PROXY_INFO	24	820	
-_MIDL_STUB_DESC	80	820	
-_MIDL_STUB_MESSAGE	220	820	
-_MIDL_SYNTAX_INFO	48	820	
-_MMCKINFO	20	820	
-_MMIOINFO	72	820	
-_MODEMDEVCAPS	80	822	
-_MODEMSETTINGS	48	822	
-_MONITOR_INFO_1A	4	820	
-_MONITOR_INFO_1W	4	820	
-_MONITOR_INFO_2A	12	820	
-_MONITOR_INFO_2W	12	820	
-_MOUSE_EVENT_RECORD	16	822	
+_MALLOC_FREE_STRUCT	8	969	
+_MAT2	16	971	
+_MEMORYSTATUS	32	971	
+_MEMORYSTATUSEX	64	971	
+_MEMORY_BASIC_INFORMATION	28	971	
+_MEMORY_BASIC_INFORMATION32	28	971	
+_MEMORY_BASIC_INFORMATION64	48	971	
+_MENU_EVENT_RECORD	4	971	
+_MESSAGE_RESOURCE_BLOCK	12	971	
+_MESSAGE_RESOURCE_DATA	16	971	
+_MESSAGE_RESOURCE_ENTRY	6	971	
+_MIDL_FORMAT_STRING	2	969	
+_MIDL_SERVER_INFO_	32	969	
+_MIDL_STUBLESS_PROXY_INFO	24	969	
+_MIDL_STUB_DESC	80	969	
+_MIDL_STUB_MESSAGE	220	969	
+_MIDL_SYNTAX_INFO	48	969	
+_MMCKINFO	20	969	
+_MMIOINFO	72	969	
+_MODEMDEVCAPS	80	971	
+_MODEMSETTINGS	48	971	
+_MONITOR_INFO_1A	4	969	
+_MONITOR_INFO_1W	4	969	
+_MONITOR_INFO_2A	12	969	
+_MONITOR_INFO_2W	12	969	
+_MOUSE_EVENT_RECORD	16	971	
 _Mutex	4	83	
-_NAME_BUFFER	18	820	
-_NCB	64	820	
-_NCryptAlgorithmName	16	820	
-_NDR_CS_ROUTINES	8	820	
-_NDR_CS_SIZE_CONVERT_ROUTINES	16	820	
-_NDR_EXPR_DESC	8	820	
-_NDR_USER_MARSHAL_INFO	44	820	
-_NDR_USER_MARSHAL_INFO_LEVEL1	40	820	
-_NETCONNECTINFOSTRUCT	20	822	
-_NETINFOSTRUCT	32	822	
-_NETRESOURCEA	32	822	
-_NETRESOURCEW	32	822	
-_NON_PAGED_DEBUG_INFO	32	822	
-_NOTIFYICONDATAA	508	820	
-_NOTIFYICONDATAW	956	820	
-_NTFS_STATISTICS	212	820	
-_NT_TIB	28	822	
-_NT_TIB32	28	822	
-_NT_TIB64	56	822	
+_NAME_BUFFER	18	969	
+_NCB	64	969	
+_NCryptAlgorithmName	16	969	
+_NDR_CS_ROUTINES	8	969	
+_NDR_CS_SIZE_CONVERT_ROUTINES	16	969	
+_NDR_EXPR_DESC	8	969	
+_NDR_USER_MARSHAL_INFO	44	969	
+_NDR_USER_MARSHAL_INFO_LEVEL1	40	969	
+_NETCONNECTINFOSTRUCT	20	971	
+_NETINFOSTRUCT	32	971	
+_NETRESOURCEA	32	971	
+_NETRESOURCEW	32	971	
+_NON_PAGED_DEBUG_INFO	32	971	
+_NOTIFYICONDATAA	508	969	
+_NOTIFYICONDATAW	956	969	
+_NTFS_STATISTICS	212	969	
+_NT_TIB	28	971	
+_NT_TIB32	28	971	
+_NT_TIB64	56	971	
 _Nonscalar_ptr_iterator_tag	1	1	
-_OBJECTID	20	822	
-_OBJECT_TYPE_LIST	8	822	
-_OCSP_BASIC_RESPONSE_ENTRY	68	820	
-_OCSP_BASIC_RESPONSE_INFO	40	820	
-_OCSP_BASIC_REVOKED_INFO	12	820	
-_OCSP_BASIC_SIGNED_RESPONSE_INFO	40	820	
-_OCSP_CERT_ID	36	820	
-_OCSP_REQUEST_ENTRY	44	820	
-_OCSP_REQUEST_INFO	24	820	
-_OCSP_RESPONSE_INFO	16	820	
-_OCSP_SIGNATURE_INFO	32	820	
-_OCSP_SIGNED_REQUEST_INFO	12	820	
-_OFNOTIFYA	20	820	
-_OFNOTIFYEXA	24	820	
-_OFNOTIFYEXW	24	820	
-_OFNOTIFYW	20	820	
-_OFSTRUCT	136	822	
-_OLESTREAM	4	820	
-_OLESTREAMVTBL	8	820	
-_OPEN_PRINTER_PROPS_INFOA	20	820	
-_OPEN_PRINTER_PROPS_INFOW	20	820	
-_OSVERSIONINFOA	148	822	
-_OSVERSIONINFOEXA	156	822	
-_OSVERSIONINFOEXW	284	822	
-_OSVERSIONINFOW	276	822	
-_OUTLINETEXTMETRICA	212	822	
-_OUTLINETEXTMETRICW	216	822	
-_OUTPUT_DEBUG_STRING_INFO	8	822	
-_OVERLAPPED	20	822	
-_OVERLAPPED_ENTRY	16	822	
+_OBJECTID	20	971	
+_OBJECT_TYPE_LIST	8	971	
+_OCSP_BASIC_RESPONSE_ENTRY	68	969	
+_OCSP_BASIC_RESPONSE_INFO	40	969	
+_OCSP_BASIC_REVOKED_INFO	12	969	
+_OCSP_BASIC_SIGNED_RESPONSE_INFO	40	969	
+_OCSP_CERT_ID	36	969	
+_OCSP_REQUEST_ENTRY	44	969	
+_OCSP_REQUEST_INFO	24	969	
+_OCSP_RESPONSE_INFO	16	969	
+_OCSP_SIGNATURE_INFO	32	969	
+_OCSP_SIGNED_REQUEST_INFO	12	969	
+_OFNOTIFYA	20	969	
+_OFNOTIFYEXA	24	969	
+_OFNOTIFYEXW	24	969	
+_OFNOTIFYW	20	969	
+_OFSTRUCT	136	971	
+_OLESTREAM	4	969	
+_OLESTREAMVTBL	8	969	
+_OPEN_PRINTER_PROPS_INFOA	20	969	
+_OPEN_PRINTER_PROPS_INFOW	20	969	
+_OSVERSIONINFOA	148	971	
+_OSVERSIONINFOEXA	156	971	
+_OSVERSIONINFOEXW	284	971	
+_OSVERSIONINFOW	276	971	
+_OUTLINETEXTMETRICA	212	971	
+_OUTLINETEXTMETRICW	216	971	
+_OUTPUT_DEBUG_STRING_INFO	8	971	
+_OVERLAPPED	20	971	
+_OVERLAPPED_ENTRY	16	971	
 _Outit	4	1	
-_PACKEDEVENTINFO	8	822	
-_PARTITION_INFORMATION	32	814	28(6)
-_PARTITION_INFORMATION_EX	144	814	140(6)
-_PARTITION_INFORMATION_GPT	112	820	
-_PARTITION_INFORMATION_MBR	8	820	
-_PATHNAME_BUFFER	8	820	
-_PERF_BIN	24	820	
-_PERF_COUNTER_BLOCK	4	820	
-_PERF_COUNTER_DEFINITION	40	820	
-_PERF_DATA_BLOCK	88	814	84(6)
-_PERF_INSTANCE_DEFINITION	24	820	
-_PERF_OBJECT_TYPE	64	820	
-_PERSISTENT_RESERVE_COMMAND	12	820	
-_PLEX_READ_DATA_REQUEST	16	820	
-_POINTFLOAT	8	822	
-_POINTL	8	822	
-_PORT_INFO_1A	4	820	
-_PORT_INFO_1W	4	820	
-_PORT_INFO_2A	20	820	
-_PORT_INFO_2W	20	820	
-_PORT_INFO_3A	12	820	
-_PORT_INFO_3W	12	820	
-_PO_TRANSITION_VETO	20	822	
-_PO_TRANSITION_VETOES	24	822	
-_PO_TRANSITION_VETO_REASON	8	822	
-_PO_TRANSITION_VETO_SERVICE	4	822	
-_PO_TRANSITION_VETO_WINDOW	4	822	
-_PO_WAKE_SOURCE_DEVICE	12	822	
-_PO_WAKE_SOURCE_FIXED	12	822	
-_PO_WAKE_SOURCE_HEADER	8	822	
-_PO_WAKE_SOURCE_HISTORY	8	822	
-_PO_WAKE_SOURCE_INFO	8	822	
-_PREVENT_MEDIA_REMOVAL	1	820	
-_PRINTER_CONNECTION_INFO_1A	8	820	
-_PRINTER_CONNECTION_INFO_1W	8	820	
-_PRINTER_DEFAULTSA	12	820	
-_PRINTER_DEFAULTSW	12	820	
-_PRINTER_ENUM_VALUESA	20	820	
-_PRINTER_ENUM_VALUESW	20	820	
-_PRINTER_INFO_1A	16	820	
-_PRINTER_INFO_1W	16	820	
-_PRINTER_INFO_2A	84	820	
-_PRINTER_INFO_2W	84	820	
-_PRINTER_INFO_3	4	820	
-_PRINTER_INFO_4A	12	820	
-_PRINTER_INFO_4W	12	820	
-_PRINTER_INFO_5A	20	820	
-_PRINTER_INFO_5W	20	820	
-_PRINTER_INFO_6	4	820	
-_PRINTER_INFO_7A	8	820	
-_PRINTER_INFO_7W	8	820	
-_PRINTER_INFO_8A	4	820	
-_PRINTER_INFO_8W	4	820	
-_PRINTER_INFO_9A	4	820	
-_PRINTER_INFO_9W	4	820	
-_PRINTER_NOTIFY_INFO	32	820	
-_PRINTER_NOTIFY_INFO_DATA	20	820	
-_PRINTER_NOTIFY_OPTIONS	16	820	
-_PRINTER_NOTIFY_OPTIONS_TYPE	20	820	
-_PRINTER_OPTIONSA	8	820	
-_PRINTER_OPTIONSW	8	820	
-_PRINTPROCESSOR_CAPS_1	16	820	
-_PRINTPROCESSOR_CAPS_2	36	820	
-_PRINTPROCESSOR_INFO_1A	4	820	
-_PRINTPROCESSOR_INFO_1W	4	820	
-_PRIVILEGE_SET	20	822	
-_PRIVKEYVER3	44	820	
-_PROCESSOR_POWER_POLICY	76	822	
-_PROCESSOR_POWER_POLICY_INFO	20	822	
-_PROCESS_HEAP_ENTRY	28	822	
-_PROCESS_INFORMATION	16	822	
-_PROPSHEETHEADERA_V1	40	820	
-_PROPSHEETHEADERA_V2	52	820	
-_PROPSHEETHEADERW_V1	40	820	
-_PROPSHEETHEADERW_V2	52	820	
-_PROPSHEETPAGEA	56	820	
-_PROPSHEETPAGEA_V1	40	820	
-_PROPSHEETPAGEA_V2	48	820	
-_PROPSHEETPAGEA_V3	52	820	
-_PROPSHEETPAGEW	56	820	
-_PROPSHEETPAGEW_V1	40	820	
-_PROPSHEETPAGEW_V2	48	820	
-_PROPSHEETPAGEW_V3	52	820	
-_PROVIDOR_INFO_1A	12	820	
-_PROVIDOR_INFO_1W	12	820	
-_PROVIDOR_INFO_2A	4	820	
-_PROVIDOR_INFO_2W	4	820	
-_PROV_ENUMALGS	32	820	
-_PROV_ENUMALGS_EX	88	820	
-_PSFEATURE_CUSTPAPER	20	822	
-_PSFEATURE_OUTPUT	8	822	
-_PSHNOTIFY	16	820	
-_PSINJECTDATA	8	822	
-_PUBKEY	8	820	
-_PUBKEYVER3	40	820	
-_PUBLICKEYSTRUC	8	820	
+_PACKEDEVENTINFO	8	971	
+_PARTITION_INFORMATION	32	963	28(6)
+_PARTITION_INFORMATION_EX	144	963	140(6)
+_PARTITION_INFORMATION_GPT	112	969	
+_PARTITION_INFORMATION_MBR	8	969	
+_PATHNAME_BUFFER	8	969	
+_PERF_BIN	24	969	
+_PERF_COUNTER_BLOCK	4	969	
+_PERF_COUNTER_DEFINITION	40	969	
+_PERF_DATA_BLOCK	88	963	84(6)
+_PERF_INSTANCE_DEFINITION	24	969	
+_PERF_OBJECT_TYPE	64	969	
+_PERSISTENT_RESERVE_COMMAND	12	969	
+_PLEX_READ_DATA_REQUEST	16	969	
+_POINTFLOAT	8	971	
+_POINTL	8	971	
+_PORT_INFO_1A	4	969	
+_PORT_INFO_1W	4	969	
+_PORT_INFO_2A	20	969	
+_PORT_INFO_2W	20	969	
+_PORT_INFO_3A	12	969	
+_PORT_INFO_3W	12	969	
+_PO_TRANSITION_VETO	20	971	
+_PO_TRANSITION_VETOES	24	971	
+_PO_TRANSITION_VETO_REASON	8	971	
+_PO_TRANSITION_VETO_SERVICE	4	971	
+_PO_TRANSITION_VETO_WINDOW	4	971	
+_PO_WAKE_SOURCE_DEVICE	12	971	
+_PO_WAKE_SOURCE_FIXED	12	971	
+_PO_WAKE_SOURCE_HEADER	8	971	
+_PO_WAKE_SOURCE_HISTORY	8	971	
+_PO_WAKE_SOURCE_INFO	8	971	
+_PREVENT_MEDIA_REMOVAL	1	969	
+_PRINTER_CONNECTION_INFO_1A	8	969	
+_PRINTER_CONNECTION_INFO_1W	8	969	
+_PRINTER_DEFAULTSA	12	969	
+_PRINTER_DEFAULTSW	12	969	
+_PRINTER_ENUM_VALUESA	20	969	
+_PRINTER_ENUM_VALUESW	20	969	
+_PRINTER_INFO_1A	16	969	
+_PRINTER_INFO_1W	16	969	
+_PRINTER_INFO_2A	84	969	
+_PRINTER_INFO_2W	84	969	
+_PRINTER_INFO_3	4	969	
+_PRINTER_INFO_4A	12	969	
+_PRINTER_INFO_4W	12	969	
+_PRINTER_INFO_5A	20	969	
+_PRINTER_INFO_5W	20	969	
+_PRINTER_INFO_6	4	969	
+_PRINTER_INFO_7A	8	969	
+_PRINTER_INFO_7W	8	969	
+_PRINTER_INFO_8A	4	969	
+_PRINTER_INFO_8W	4	969	
+_PRINTER_INFO_9A	4	969	
+_PRINTER_INFO_9W	4	969	
+_PRINTER_NOTIFY_INFO	32	969	
+_PRINTER_NOTIFY_INFO_DATA	20	969	
+_PRINTER_NOTIFY_OPTIONS	16	969	
+_PRINTER_NOTIFY_OPTIONS_TYPE	20	969	
+_PRINTER_OPTIONSA	8	969	
+_PRINTER_OPTIONSW	8	969	
+_PRINTPROCESSOR_CAPS_1	16	969	
+_PRINTPROCESSOR_CAPS_2	36	969	
+_PRINTPROCESSOR_INFO_1A	4	969	
+_PRINTPROCESSOR_INFO_1W	4	969	
+_PRIVILEGE_SET	20	971	
+_PRIVKEYVER3	44	969	
+_PROCESSOR_POWER_POLICY	76	971	
+_PROCESSOR_POWER_POLICY_INFO	20	971	
+_PROCESS_HEAP_ENTRY	28	971	
+_PROCESS_INFORMATION	16	971	
+_PROPSHEETHEADERA_V1	40	969	
+_PROPSHEETHEADERA_V2	52	969	
+_PROPSHEETHEADERW_V1	40	969	
+_PROPSHEETHEADERW_V2	52	969	
+_PROPSHEETPAGEA	56	969	
+_PROPSHEETPAGEA_V1	40	969	
+_PROPSHEETPAGEA_V2	48	969	
+_PROPSHEETPAGEA_V3	52	969	
+_PROPSHEETPAGEW	56	969	
+_PROPSHEETPAGEW_V1	40	969	
+_PROPSHEETPAGEW_V2	48	969	
+_PROPSHEETPAGEW_V3	52	969	
+_PROVIDOR_INFO_1A	12	969	
+_PROVIDOR_INFO_1W	12	969	
+_PROVIDOR_INFO_2A	4	969	
+_PROVIDOR_INFO_2W	4	969	
+_PROV_ENUMALGS	32	969	
+_PROV_ENUMALGS_EX	88	969	
+_PSFEATURE_CUSTPAPER	20	971	
+_PSFEATURE_OUTPUT	8	971	
+_PSHNOTIFY	16	969	
+_PSINJECTDATA	8	971	
+_PUBKEY	8	969	
+_PUBKEYVER3	40	969	
+_PUBLICKEYSTRUC	8	969	
 _QOS_SD_MODE	12	6	
 _QOS_SHAPING_RATE	12	6	
-_QUERY_SERVICE_CONFIGA	36	822	
-_QUERY_SERVICE_CONFIGW	36	822	
-_QUERY_SERVICE_LOCK_STATUSA	12	822	
-_QUERY_SERVICE_LOCK_STATUSW	12	822	
-_QUOTA_LIMITS	32	816	28(6)
-_QUOTA_LIMITS_EX	56	816	52(6)
+_QUERY_SERVICE_CONFIGA	36	971	
+_QUERY_SERVICE_CONFIGW	36	971	
+_QUERY_SERVICE_LOCK_STATUSA	12	971	
+_QUERY_SERVICE_LOCK_STATUSW	12	971	
+_QUOTA_LIMITS	32	965	28(6)
+_QUOTA_LIMITS_EX	56	965	52(6)
 _QualityOfService	72	6	
-_RASTERIZER_STATUS	6	822	
-_RATE_QUOTA_LIMIT	4	822	
-_RDR_CALLOUT_STATE	96	820	
-_READ_ELEMENT_ADDRESS_INFO	104	820	
-_REASSIGN_BLOCKS	8	820	
-_REASSIGN_BLOCKS_EX	12	820	
-_RECTL	16	822	
-_REMOTE_NAME_INFOA	12	822	
-_REMOTE_NAME_INFOW	12	822	
-_REMSECURITY_ATTRIBUTES	12	820	
-_REPARSE_GUID_DATA_BUFFER	28	822	
-_REQUEST_RAW_ENCRYPTED_DATA	16	814	12(6)
-_RESOURCEMANAGER_BASIC_INFORMATION	24	822	
-_RESOURCEMANAGER_COMPLETION_INFORMATION	8	822	
-_RGNDATA	36	822	
-_RGNDATAHEADER	32	822	
-_RIP_INFO	8	822	
-_ROOT_INFO_LUID	8	820	
-_RPC_ASYNC_NOTIFICATION_INFO	16	820	
-_RPC_ASYNC_STATE	68	820	
-_RPC_BINDING_HANDLE_OPTIONS_V1	16	820	
-_RPC_BINDING_HANDLE_SECURITY_V1_A	24	820	
-_RPC_BINDING_HANDLE_SECURITY_V1_W	24	820	
-_RPC_BINDING_HANDLE_TEMPLATE_V1_A	40	820	
-_RPC_BINDING_HANDLE_TEMPLATE_V1_W	40	820	
-_RPC_BINDING_VECTOR	8	820	
-_RPC_CALL_LOCAL_ADDRESS_V1	16	820	
-_RPC_CLIENT_INTERFACE	68	820	
-_RPC_C_OPT_METADATA_DESCRIPTOR	8	820	
-_RPC_HTTP_TRANSPORT_CREDENTIALS_A	24	820	
-_RPC_HTTP_TRANSPORT_CREDENTIALS_V2_A	36	820	
-_RPC_HTTP_TRANSPORT_CREDENTIALS_V2_W	36	820	
-_RPC_HTTP_TRANSPORT_CREDENTIALS_W	24	820	
-_RPC_IF_ID	20	820	
-_RPC_MESSAGE	44	820	
-_RPC_POLICY	12	820	
-_RPC_PROTSEQ_ENDPOINT	8	820	
-_RPC_PROTSEQ_VECTORA	8	820	
-_RPC_PROTSEQ_VECTORW	8	820	
-_RPC_SECURITY_QOS	16	820	
-_RPC_SECURITY_QOS_V2_A	24	820	
-_RPC_SECURITY_QOS_V2_W	24	820	
-_RPC_SECURITY_QOS_V3_A	28	820	
-_RPC_SECURITY_QOS_V3_W	28	820	
-_RPC_SECURITY_QOS_V4_A	32	820	
-_RPC_SECURITY_QOS_V4_W	32	820	
-_RPC_SERVER_INTERFACE	68	820	
-_RPC_SYNTAX_IDENTIFIER	20	820	
-_RPC_TRANSFER_SYNTAX	20	820	
-_RPC_VERSION	4	820	
-_RSAPUBKEY	12	820	
-_RTL_CONDITION_VARIABLE	4	822	
-_RTL_CRITICAL_SECTION	24	822	
-_RTL_CRITICAL_SECTION_DEBUG	32	822	
-_RTL_RUN_ONCE	4	822	
-_RTL_SRWLOCK	4	822	
+_RASTERIZER_STATUS	6	971	
+_RATE_QUOTA_LIMIT	4	971	
+_RDR_CALLOUT_STATE	96	969	
+_READ_ELEMENT_ADDRESS_INFO	104	969	
+_REASSIGN_BLOCKS	8	969	
+_REASSIGN_BLOCKS_EX	12	969	
+_RECTL	16	971	
+_REMOTE_NAME_INFOA	12	971	
+_REMOTE_NAME_INFOW	12	971	
+_REMSECURITY_ATTRIBUTES	12	969	
+_REPARSE_GUID_DATA_BUFFER	28	971	
+_REQUEST_RAW_ENCRYPTED_DATA	16	963	12(6)
+_RESOURCEMANAGER_BASIC_INFORMATION	24	971	
+_RESOURCEMANAGER_COMPLETION_INFORMATION	8	971	
+_RGNDATA	36	971	
+_RGNDATAHEADER	32	971	
+_RIP_INFO	8	971	
+_ROOT_INFO_LUID	8	969	
+_RPC_ASYNC_NOTIFICATION_INFO	16	969	
+_RPC_ASYNC_STATE	68	969	
+_RPC_BINDING_HANDLE_OPTIONS_V1	16	969	
+_RPC_BINDING_HANDLE_SECURITY_V1_A	24	969	
+_RPC_BINDING_HANDLE_SECURITY_V1_W	24	969	
+_RPC_BINDING_HANDLE_TEMPLATE_V1_A	40	969	
+_RPC_BINDING_HANDLE_TEMPLATE_V1_W	40	969	
+_RPC_BINDING_VECTOR	8	969	
+_RPC_CALL_LOCAL_ADDRESS_V1	16	969	
+_RPC_CLIENT_INTERFACE	68	969	
+_RPC_C_OPT_METADATA_DESCRIPTOR	8	969	
+_RPC_HTTP_TRANSPORT_CREDENTIALS_A	24	969	
+_RPC_HTTP_TRANSPORT_CREDENTIALS_V2_A	36	969	
+_RPC_HTTP_TRANSPORT_CREDENTIALS_V2_W	36	969	
+_RPC_HTTP_TRANSPORT_CREDENTIALS_W	24	969	
+_RPC_IF_ID	20	969	
+_RPC_MESSAGE	44	969	
+_RPC_POLICY	12	969	
+_RPC_PROTSEQ_ENDPOINT	8	969	
+_RPC_PROTSEQ_VECTORA	8	969	
+_RPC_PROTSEQ_VECTORW	8	969	
+_RPC_SECURITY_QOS	16	969	
+_RPC_SECURITY_QOS_V2_A	24	969	
+_RPC_SECURITY_QOS_V2_W	24	969	
+_RPC_SECURITY_QOS_V3_A	28	969	
+_RPC_SECURITY_QOS_V3_W	28	969	
+_RPC_SECURITY_QOS_V4_A	32	969	
+_RPC_SECURITY_QOS_V4_W	32	969	
+_RPC_SERVER_INTERFACE	68	969	
+_RPC_SYNTAX_IDENTIFIER	20	969	
+_RPC_TRANSFER_SYNTAX	20	969	
+_RPC_VERSION	4	969	
+_RSAPUBKEY	12	969	
+_RTL_CONDITION_VARIABLE	4	971	
+_RTL_CRITICAL_SECTION	24	971	
+_RTL_CRITICAL_SECTION_DEBUG	32	971	
+_RTL_RUN_ONCE	4	971	
+_RTL_SRWLOCK	4	971	
 _Range_checked_iterator_tag	1	1	
-_RemotableHandle	8	820	
-_SCARD_ATRMASK	76	820	
-_SCARD_IO_REQUEST	8	820	
-_SCHANNEL_ALG	20	820	
-_SCONTEXT_QUEUE	8	820	
-_SC_ACTION	8	822	
-_SECURITY_ATTRIBUTES	12	822	
-_SECURITY_DESCRIPTOR	20	822	
-_SECURITY_DESCRIPTOR_RELATIVE	20	822	
-_SECURITY_QUALITY_OF_SERVICE	12	822	
-_SEC_WINNT_AUTH_IDENTITY_A	28	820	
-_SEC_WINNT_AUTH_IDENTITY_W	28	820	
-_SENDCMDINPARAMS	33	820	
-_SENDCMDOUTPARAMS	17	820	
-_SERVICE_CONTROL_STATUS_REASON_PARAMSA	44	822	
-_SERVICE_CONTROL_STATUS_REASON_PARAMSW	44	822	
-_SERVICE_DELAYED_AUTO_START_INFO	4	822	
-_SERVICE_DESCRIPTIONA	4	822	
-_SERVICE_DESCRIPTIONW	4	822	
-_SERVICE_FAILURE_ACTIONSA	20	822	
-_SERVICE_FAILURE_ACTIONSW	20	822	
-_SERVICE_FAILURE_ACTIONS_FLAG	4	822	
-_SERVICE_NOTIFY_1	52	822	
-_SERVICE_NOTIFY_2A	60	822	
-_SERVICE_NOTIFY_2W	60	822	
-_SERVICE_PRESHUTDOWN_INFO	4	822	
-_SERVICE_REQUIRED_PRIVILEGES_INFOA	4	822	
-_SERVICE_REQUIRED_PRIVILEGES_INFOW	4	822	
-_SERVICE_SID_INFO	4	822	
-_SERVICE_STATUS	28	822	
-_SERVICE_STATUS_PROCESS	36	822	
-_SERVICE_TABLE_ENTRYA	8	822	
-_SERVICE_TABLE_ENTRYW	8	822	
-_SESSION_BUFFER	36	820	
-_SESSION_HEADER	4	820	
-_SET_PARTITION_INFORMATION	1	820	
-_SET_PARTITION_INFORMATION_EX	120	814	116(6)
-_SE_IMPERSONATION_STATE	12	822	
-_SHCREATEPROCESSINFOW	52	820	
-_SHELLEXECUTEINFOA	60	820	
-_SHELLEXECUTEINFOW	60	820	
-_SHFILEINFOA	352	820	
-_SHFILEINFOW	692	820	
-_SHFILEOPSTRUCTA	30	820	
-_SHFILEOPSTRUCTW	30	820	
-_SHNAMEMAPPINGA	16	820	
-_SHNAMEMAPPINGW	16	820	
-_SHORT_SIZEDARR	8	820	
-_SHQUERYRBINFO	20	820	
-_SHRINK_VOLUME_INFORMATION	24	814	20(6)
-_SHSTOCKICONINFO	536	820	
-_SID	12	822	
-_SID_AND_ATTRIBUTES	8	822	
-_SID_AND_ATTRIBUTES_HASH	136	822	
-_SID_IDENTIFIER_AUTHORITY	6	822	
-_SINGLE_LIST_ENTRY	4	822	
-_SI_COPYFILE	16	820	
-_SLIST_HEADER	8	822	
-_SMALL_RECT	8	822	
+_RemotableHandle	8	969	
+_SCARD_ATRMASK	76	969	
+_SCARD_IO_REQUEST	8	969	
+_SCHANNEL_ALG	20	969	
+_SCONTEXT_QUEUE	8	969	
+_SC_ACTION	8	971	
+_SECURITY_ATTRIBUTES	12	971	
+_SECURITY_DESCRIPTOR	20	971	
+_SECURITY_DESCRIPTOR_RELATIVE	20	971	
+_SECURITY_QUALITY_OF_SERVICE	12	971	
+_SEC_WINNT_AUTH_IDENTITY_A	28	969	
+_SEC_WINNT_AUTH_IDENTITY_W	28	969	
+_SENDCMDINPARAMS	33	969	
+_SENDCMDOUTPARAMS	17	969	
+_SERVICE_CONTROL_STATUS_REASON_PARAMSA	44	971	
+_SERVICE_CONTROL_STATUS_REASON_PARAMSW	44	971	
+_SERVICE_DELAYED_AUTO_START_INFO	4	971	
+_SERVICE_DESCRIPTIONA	4	971	
+_SERVICE_DESCRIPTIONW	4	971	
+_SERVICE_FAILURE_ACTIONSA	20	971	
+_SERVICE_FAILURE_ACTIONSW	20	971	
+_SERVICE_FAILURE_ACTIONS_FLAG	4	971	
+_SERVICE_NOTIFY_1	52	971	
+_SERVICE_NOTIFY_2A	60	971	
+_SERVICE_NOTIFY_2W	60	971	
+_SERVICE_PRESHUTDOWN_INFO	4	971	
+_SERVICE_REQUIRED_PRIVILEGES_INFOA	4	971	
+_SERVICE_REQUIRED_PRIVILEGES_INFOW	4	971	
+_SERVICE_SID_INFO	4	971	
+_SERVICE_STATUS	28	971	
+_SERVICE_STATUS_PROCESS	36	971	
+_SERVICE_TABLE_ENTRYA	8	971	
+_SERVICE_TABLE_ENTRYW	8	971	
+_SESSION_BUFFER	36	969	
+_SESSION_HEADER	4	969	
+_SET_PARTITION_INFORMATION	1	969	
+_SET_PARTITION_INFORMATION_EX	120	963	116(6)
+_SE_IMPERSONATION_STATE	12	971	
+_SHCREATEPROCESSINFOW	52	969	
+_SHELLEXECUTEINFOA	60	969	
+_SHELLEXECUTEINFOW	60	969	
+_SHFILEINFOA	352	969	
+_SHFILEINFOW	692	969	
+_SHFILEOPSTRUCTA	30	969	
+_SHFILEOPSTRUCTW	30	969	
+_SHNAMEMAPPINGA	16	969	
+_SHNAMEMAPPINGW	16	969	
+_SHORT_SIZEDARR	8	969	
+_SHQUERYRBINFO	20	969	
+_SHRINK_VOLUME_INFORMATION	24	963	20(6)
+_SHSTOCKICONINFO	536	969	
+_SID	12	971	
+_SID_AND_ATTRIBUTES	8	971	
+_SID_AND_ATTRIBUTES_HASH	136	971	
+_SID_IDENTIFIER_AUTHORITY	6	971	
+_SINGLE_LIST_ENTRY	4	971	
+_SI_COPYFILE	16	969	
+_SLIST_HEADER	8	971	
+_SMALL_RECT	8	971	
 _SOCKET_ADDRESS	8	6	
 _SOCKET_ADDRESS_LIST	12	6	
-_STARTUPINFOA	68	822	
-_STARTUPINFOEXA	72	822	
-_STARTUPINFOEXW	72	822	
-_STARTUPINFOW	68	822	
-_STGMEDIUM_UNION	8	820	
-_STORAGE_ACCESS_ALIGNMENT_DESCRIPTOR	28	820	
-_STORAGE_ADAPTER_DESCRIPTOR	32	820	
-_STORAGE_ALLOCATE_BC_STREAM_INPUT	24	820	
-_STORAGE_ALLOCATE_BC_STREAM_OUTPUT	16	814	12(6)
-_STORAGE_BUS_RESET_REQUEST	1	820	
-_STORAGE_DESCRIPTOR_HEADER	8	820	
-_STORAGE_DEVICE_DESCRIPTOR	40	820	
-_STORAGE_DEVICE_ID_DESCRIPTOR	16	820	
-_STORAGE_DEVICE_NUMBER	12	820	
-_STORAGE_GET_BC_PROPERTIES_OUTPUT	32	820	
-_STORAGE_HOTPLUG_INFO	8	820	
-_STORAGE_IDENTIFIER	20	820	
-_STORAGE_MEDIA_SERIAL_NUMBER_DATA	4	820	
-_STORAGE_MINIPORT_DESCRIPTOR	16	820	
-_STORAGE_PREDICT_FAILURE	516	820	
-_STORAGE_PRIORITY_HINT_SUPPORT	4	820	
-_STORAGE_PROPERTY_QUERY	12	820	
-_STORAGE_READ_CAPACITY	32	814	28(6)
-_STORAGE_WRITE_CACHE_PROPERTY	28	820	
-_SYSTEMTIME	16	822	
-_SYSTEM_ALARM_ACE	12	822	
-_SYSTEM_ALARM_CALLBACK_ACE	12	822	
-_SYSTEM_ALARM_CALLBACK_OBJECT_ACE	48	822	
-_SYSTEM_ALARM_OBJECT_ACE	48	822	
-_SYSTEM_AUDIT_ACE	12	822	
-_SYSTEM_AUDIT_CALLBACK_ACE	12	822	
-_SYSTEM_AUDIT_CALLBACK_OBJECT_ACE	48	822	
-_SYSTEM_AUDIT_OBJECT_ACE	48	822	
-_SYSTEM_INFO	36	822	
-_SYSTEM_LOGICAL_PROCESSOR_INFORMATION	24	822	
-_SYSTEM_MANDATORY_LABEL_ACE	12	822	
-_SYSTEM_POWER_POLICY	232	822	
-_SYSTEM_POWER_STATUS	12	822	
+_STARTUPINFOA	68	971	
+_STARTUPINFOEXA	72	971	
+_STARTUPINFOEXW	72	971	
+_STARTUPINFOW	68	971	
+_STGMEDIUM_UNION	8	969	
+_STORAGE_ACCESS_ALIGNMENT_DESCRIPTOR	28	969	
+_STORAGE_ADAPTER_DESCRIPTOR	32	969	
+_STORAGE_ALLOCATE_BC_STREAM_INPUT	24	969	
+_STORAGE_ALLOCATE_BC_STREAM_OUTPUT	16	963	12(6)
+_STORAGE_BUS_RESET_REQUEST	1	969	
+_STORAGE_DESCRIPTOR_HEADER	8	969	
+_STORAGE_DEVICE_DESCRIPTOR	40	969	
+_STORAGE_DEVICE_ID_DESCRIPTOR	16	969	
+_STORAGE_DEVICE_NUMBER	12	969	
+_STORAGE_GET_BC_PROPERTIES_OUTPUT	32	969	
+_STORAGE_HOTPLUG_INFO	8	969	
+_STORAGE_IDENTIFIER	20	969	
+_STORAGE_MEDIA_SERIAL_NUMBER_DATA	4	969	
+_STORAGE_MINIPORT_DESCRIPTOR	16	969	
+_STORAGE_PREDICT_FAILURE	516	969	
+_STORAGE_PRIORITY_HINT_SUPPORT	4	969	
+_STORAGE_PROPERTY_QUERY	12	969	
+_STORAGE_READ_CAPACITY	32	963	28(6)
+_STORAGE_WRITE_CACHE_PROPERTY	28	969	
+_SYSTEMTIME	16	971	
+_SYSTEM_ALARM_ACE	12	971	
+_SYSTEM_ALARM_CALLBACK_ACE	12	971	
+_SYSTEM_ALARM_CALLBACK_OBJECT_ACE	48	971	
+_SYSTEM_ALARM_OBJECT_ACE	48	971	
+_SYSTEM_AUDIT_ACE	12	971	
+_SYSTEM_AUDIT_CALLBACK_ACE	12	971	
+_SYSTEM_AUDIT_CALLBACK_OBJECT_ACE	48	971	
+_SYSTEM_AUDIT_OBJECT_ACE	48	971	
+_SYSTEM_INFO	36	971	
+_SYSTEM_LOGICAL_PROCESSOR_INFORMATION	24	971	
+_SYSTEM_MANDATORY_LABEL_ACE	12	971	
+_SYSTEM_POWER_POLICY	232	971	
+_SYSTEM_POWER_STATUS	12	971	
 _Scalar_ptr_iterator_tag	1	1	
 _Secure_char_traits_tag	1	1	
 _String_base	1	1	
 _Swap_move_tag	1	1	
-_TAPE_CREATE_PARTITION	12	822	
-_TAPE_ERASE	8	822	
-_TAPE_GET_DRIVE_PARAMETERS	32	822	
-_TAPE_GET_MEDIA_PARAMETERS	32	816	28(6)
-_TAPE_GET_POSITION	16	822	
-_TAPE_GET_STATISTICS	4	820	
-_TAPE_PREPARE	8	822	
-_TAPE_SET_DRIVE_PARAMETERS	8	822	
-_TAPE_SET_MEDIA_PARAMETERS	4	822	
-_TAPE_SET_POSITION	24	816	20(6)
-_TAPE_STATISTICS	48	814	44(6)
-_TAPE_WMI_OPERATIONS	12	822	
-_TAPE_WRITE_MARKS	12	822	
-_TIME_DYNAMIC_ZONE_INFORMATION	432	822	
-_TIME_ZONE_INFORMATION	172	822	
-_TOKEN_ACCESS_INFORMATION	36	822	
-_TOKEN_AUDIT_POLICY	26	822	
-_TOKEN_CONTROL	40	822	
-_TOKEN_DEFAULT_DACL	4	822	
-_TOKEN_ELEVATION	4	822	
-_TOKEN_GROUPS	12	822	
-_TOKEN_GROUPS_AND_PRIVILEGES	44	822	
-_TOKEN_LINKED_TOKEN	4	822	
-_TOKEN_MANDATORY_LABEL	8	822	
-_TOKEN_MANDATORY_POLICY	4	822	
-_TOKEN_ORIGIN	8	822	
-_TOKEN_OWNER	4	822	
-_TOKEN_PRIMARY_GROUP	4	822	
-_TOKEN_PRIVILEGES	16	822	
-_TOKEN_SOURCE	16	822	
-_TOKEN_STATISTICS	56	822	
-_TOKEN_USER	8	822	
-_TP_CALLBACK_ENVIRON	32	822	
-_TRANSACTIONMANAGER_BASIC_INFORMATION	24	822	
-_TRANSACTIONMANAGER_LOGPATH_INFORMATION	8	822	
-_TRANSACTIONMANAGER_LOG_INFORMATION	16	822	
-_TRANSACTION_BASIC_INFORMATION	24	822	
-_TRANSACTION_BIND_INFORMATION	4	822	
-_TRANSACTION_ENLISTMENTS_INFORMATION	36	822	
-_TRANSACTION_ENLISTMENT_PAIR	32	822	
-_TRANSACTION_FULL_INFORMATION	4	822	
-_TRANSACTION_LIST_ENTRY	16	822	
-_TRANSACTION_LIST_INFORMATION	20	822	
-_TRANSACTION_NAME_INFORMATION	8	822	
-_TRANSACTION_NOTIFICATION	24	816	20(6)
-_TRANSACTION_NOTIFICATION_MARSHAL_ARGUMENT	20	822	
-_TRANSACTION_NOTIFICATION_PROPAGATE_ARGUMENT	40	822	
-_TRANSACTION_NOTIFICATION_RECOVERY_ARGUMENT	32	822	
-_TRANSACTION_NOTIFICATION_SAVEPOINT_ARGUMENT	4	822	
-_TRANSACTION_PROPERTIES_INFORMATION	32	816	28(6)
-_TRANSMIT_FILE_BUFFERS	16	814	
-_TRIVERTEX	16	822	
-_TXFS_CREATE_MINIVERSION_INFO	12	820	
-_TXFS_GET_METADATA_INFO_OUT	48	814	44(6)
-_TXFS_GET_TRANSACTED_VERSION	16	820	
-_TXFS_LIST_TRANSACTIONS	16	820	
-_TXFS_LIST_TRANSACTIONS_ENTRY	40	814	36(6)
-_TXFS_LIST_TRANSACTION_LOCKED_FILES	40	820	
-_TXFS_LIST_TRANSACTION_LOCKED_FILES_ENTRY	48	814	40(6)
-_TXFS_MODIFY_RM	40	814	36(6)
-_TXFS_QUERY_RM_INFORMATION	176	814	168(6)
-_TXFS_READ_BACKUP_INFORMATION_OUT	4	820	
-_TXFS_ROLLFORWARD_REDO_INFORMATION	32	814	28(6)
-_TXFS_START_RM_INFORMATION	48	814	44(6)
-_TXFS_TRANSACTION_ACTIVE_INFO	1	820	
-_TXFS_WRITE_BACKUP_INFORMATION	1	820	
-_ULARGE_INTEGER	8	822	
-_UNIVERSAL_NAME_INFOA	4	822	
-_UNIVERSAL_NAME_INFOW	4	822	
-_UNLOAD_DLL_DEBUG_INFO	4	822	
-_USER_MARSHAL_CB	28	820	
-_USER_MARSHAL_ROUTINE_QUADRUPLE	16	820	
-_UUID_VECTOR	8	820	
+_TAPE_CREATE_PARTITION	12	971	
+_TAPE_ERASE	8	971	
+_TAPE_GET_DRIVE_PARAMETERS	32	971	
+_TAPE_GET_MEDIA_PARAMETERS	32	965	28(6)
+_TAPE_GET_POSITION	16	971	
+_TAPE_GET_STATISTICS	4	969	
+_TAPE_PREPARE	8	971	
+_TAPE_SET_DRIVE_PARAMETERS	8	971	
+_TAPE_SET_MEDIA_PARAMETERS	4	971	
+_TAPE_SET_POSITION	24	965	20(6)
+_TAPE_STATISTICS	48	963	44(6)
+_TAPE_WMI_OPERATIONS	12	971	
+_TAPE_WRITE_MARKS	12	971	
+_TIME_DYNAMIC_ZONE_INFORMATION	432	971	
+_TIME_ZONE_INFORMATION	172	971	
+_TOKEN_ACCESS_INFORMATION	36	971	
+_TOKEN_AUDIT_POLICY	26	971	
+_TOKEN_CONTROL	40	971	
+_TOKEN_DEFAULT_DACL	4	971	
+_TOKEN_ELEVATION	4	971	
+_TOKEN_GROUPS	12	971	
+_TOKEN_GROUPS_AND_PRIVILEGES	44	971	
+_TOKEN_LINKED_TOKEN	4	971	
+_TOKEN_MANDATORY_LABEL	8	971	
+_TOKEN_MANDATORY_POLICY	4	971	
+_TOKEN_ORIGIN	8	971	
+_TOKEN_OWNER	4	971	
+_TOKEN_PRIMARY_GROUP	4	971	
+_TOKEN_PRIVILEGES	16	971	
+_TOKEN_SOURCE	16	971	
+_TOKEN_STATISTICS	56	971	
+_TOKEN_USER	8	971	
+_TP_CALLBACK_ENVIRON	32	971	
+_TRANSACTIONMANAGER_BASIC_INFORMATION	24	971	
+_TRANSACTIONMANAGER_LOGPATH_INFORMATION	8	971	
+_TRANSACTIONMANAGER_LOG_INFORMATION	16	971	
+_TRANSACTION_BASIC_INFORMATION	24	971	
+_TRANSACTION_BIND_INFORMATION	4	971	
+_TRANSACTION_ENLISTMENTS_INFORMATION	36	971	
+_TRANSACTION_ENLISTMENT_PAIR	32	971	
+_TRANSACTION_FULL_INFORMATION	4	971	
+_TRANSACTION_LIST_ENTRY	16	971	
+_TRANSACTION_LIST_INFORMATION	20	971	
+_TRANSACTION_NAME_INFORMATION	8	971	
+_TRANSACTION_NOTIFICATION	24	965	20(6)
+_TRANSACTION_NOTIFICATION_MARSHAL_ARGUMENT	20	971	
+_TRANSACTION_NOTIFICATION_PROPAGATE_ARGUMENT	40	971	
+_TRANSACTION_NOTIFICATION_RECOVERY_ARGUMENT	32	971	
+_TRANSACTION_NOTIFICATION_SAVEPOINT_ARGUMENT	4	971	
+_TRANSACTION_PROPERTIES_INFORMATION	32	965	28(6)
+_TRANSMIT_FILE_BUFFERS	16	963	
+_TRIVERTEX	16	971	
+_TXFS_CREATE_MINIVERSION_INFO	12	969	
+_TXFS_GET_METADATA_INFO_OUT	48	963	44(6)
+_TXFS_GET_TRANSACTED_VERSION	16	969	
+_TXFS_LIST_TRANSACTIONS	16	969	
+_TXFS_LIST_TRANSACTIONS_ENTRY	40	963	36(6)
+_TXFS_LIST_TRANSACTION_LOCKED_FILES	40	969	
+_TXFS_LIST_TRANSACTION_LOCKED_FILES_ENTRY	48	963	40(6)
+_TXFS_MODIFY_RM	40	963	36(6)
+_TXFS_QUERY_RM_INFORMATION	176	963	168(6)
+_TXFS_READ_BACKUP_INFORMATION_OUT	4	969	
+_TXFS_ROLLFORWARD_REDO_INFORMATION	32	963	28(6)
+_TXFS_START_RM_INFORMATION	48	963	44(6)
+_TXFS_TRANSACTION_ACTIVE_INFO	1	969	
+_TXFS_WRITE_BACKUP_INFORMATION	1	969	
+_ULARGE_INTEGER	8	971	
+_UNIVERSAL_NAME_INFOA	4	971	
+_UNIVERSAL_NAME_INFOW	4	971	
+_UNLOAD_DLL_DEBUG_INFO	4	971	
+_USER_MARSHAL_CB	28	969	
+_USER_MARSHAL_ROUTINE_QUADRUPLE	16	969	
+_UUID_VECTOR	8	969	
 _Unchanged_checked_iterator_base_type_tag	1	1	
 _Unchecked_iterator_tag	1	1	
 _Undefined_inner_type_tag	1	1	
 _Undefined_move_tag	1	1	
 _Unsecure_char_traits_tag	1	1	
-_VERIFY_INFORMATION	16	814	12(6)
-_VIDEOPARAMETERS	356	822	
-_VOLUME_COMPRESSION_STATE	1	820	
-_VOLUME_DISK_EXTENTS	32	814	24(6)
-_WGLSWAP	8	822	
-_WIN32_FILE_ATTRIBUTE_DATA	36	822	
-_WIN32_FIND_DATAA	320	822	
-_WIN32_FIND_DATAW	592	822	
-_WIN32_FIND_STREAM_DATA	600	822	
-_WIN32_STREAM_ID	24	822	
-_WINDOW_BUFFER_SIZE_RECORD	4	822	
-_WORD_BLOB	8	820	
-_WOW64_CONTEXT	716	822	
-_WOW64_FLOATING_SAVE_AREA	112	822	
+_VERIFY_INFORMATION	16	963	12(6)
+_VIDEOPARAMETERS	356	971	
+_VOLUME_COMPRESSION_STATE	1	969	
+_VOLUME_DISK_EXTENTS	32	963	24(6)
+_WGLSWAP	8	971	
+_WIN32_FILE_ATTRIBUTE_DATA	36	971	
+_WIN32_FIND_DATAA	320	971	
+_WIN32_FIND_DATAW	592	971	
+_WIN32_FIND_STREAM_DATA	600	971	
+_WIN32_STREAM_ID	24	971	
+_WINDOW_BUFFER_SIZE_RECORD	4	971	
+_WORD_BLOB	8	969	
+_WOW64_CONTEXT	716	971	
+_WOW64_FLOATING_SAVE_AREA	112	971	
 _WSABUF	8	6	
 _WSACOMPLETION	16	6	
 _WSAMSG	28	6	
@@ -6317,93 +6357,93 @@ _WSAQuerySetW	60	6
 _WSAServiceClassInfoA	16	6	
 _WSAServiceClassInfoW	16	6	
 _WSAVersion	8	6	
-_XMIT_ROUTINE_QUINTUPLE	16	820	
-_ZONEATTRIBUTES	1460	820	
-__BCRYPT_KEY_LENGTHS_STRUCT	12	820	
-__GENERIC_BINDING_INFO	16	820	
+_XMIT_ROUTINE_QUINTUPLE	16	969	
+_ZONEATTRIBUTES	1460	969	
+__BCRYPT_KEY_LENGTHS_STRUCT	12	969	
+__GENERIC_BINDING_INFO	16	969	
 __JUMP_BUFFER	64	5	
-__MIDL_IAdviseSink_0002	4	820	
-__MIDL_IAdviseSink_0003	4	820	
-__MIDL_IOleAutomationTypes_0001	24	820	
-__MIDL_IWinTypes_0001	4	820	
-__MIDL_IWinTypes_0002	4	820	
-__MIDL_IWinTypes_0003	8	820	
-__MIDL_IWinTypes_0004	8	820	
-__MIDL_IWinTypes_0005	8	820	
-__MIDL_IWinTypes_0006	8	820	
-__MIDL_IWinTypes_0007	8	820	
-__MIDL_IWinTypes_0008	8	820	
-__MIDL_IWinTypes_0009	4	820	
-__MIDL___MIDL_itf_wtypes_0000_0001_0001	36	820	
-__MIDL___MIDL_itf_wtypes_0000_0001_0005	32	820	
-__NCRYPT_SUPPORTED_LENGTHS	16	820	
-__NCRYPT_UI_POLICY	20	820	
-__NCRYPT_UI_POLICY_BLOB	20	820	
-__m128	16	231	
+__MIDL_IAdviseSink_0002	4	969	
+__MIDL_IAdviseSink_0003	4	969	
+__MIDL_IOleAutomationTypes_0001	24	969	
+__MIDL_IWinTypes_0001	4	969	
+__MIDL_IWinTypes_0002	4	969	
+__MIDL_IWinTypes_0003	8	969	
+__MIDL_IWinTypes_0004	8	969	
+__MIDL_IWinTypes_0005	8	969	
+__MIDL_IWinTypes_0006	8	969	
+__MIDL_IWinTypes_0007	8	969	
+__MIDL_IWinTypes_0008	8	969	
+__MIDL_IWinTypes_0009	4	969	
+__MIDL___MIDL_itf_wtypes_0000_0001_0001	36	969	
+__MIDL___MIDL_itf_wtypes_0000_0001_0005	32	969	
+__NCRYPT_SUPPORTED_LENGTHS	16	969	
+__NCRYPT_UI_POLICY	20	969	
+__NCRYPT_UI_POLICY_BLOB	20	969	
+__m128	16	232	
 __m128_stub	16	1	
 __m128d	16	5	
 __m128i	16	5	
-__m64	8	231	
+__m64	8	232	
 __non_rtti_object	12	1	
 __type_info_node	8	1	
-_complex	16	67	
-_cpinfo	20	822	
-_cpinfoexA	284	822	
-_cpinfoexW	544	822	
-_currencyfmtA	32	822	
-_currencyfmtW	32	822	
-_devicemodeA	156	822	
-_devicemodeW	220	822	
-_div_t	8	826	
-_exception	32	67	
+_complex	16	69	
+_cpinfo	20	971	
+_cpinfoexA	284	971	
+_cpinfoexW	544	971	
+_currencyfmtA	32	971	
+_currencyfmtW	32	971	
+_devicemodeA	156	971	
+_devicemodeW	220	971	
+_div_t	8	975	
+_exception	32	69	
 _flowspec	32	6	
-_heapinfo	12	312	
+_heapinfo	12	313	
 _iobuf	32	12	
-_ldiv_t	8	826	
-_nlsversioninfo	12	822	
-_nlsversioninfoex	32	822	
-_numberfmtA	24	822	
-_numberfmtW	24	822	
-_remoteMETAFILEPICT	16	820	
+_ldiv_t	8	975	
+_nlsversioninfo	12	971	
+_nlsversioninfoex	32	971	
+_numberfmtA	24	971	
+_numberfmtW	24	971	
+_remoteMETAFILEPICT	16	969	
 _stat32	36	12	
 _stat32i64	48	12	
 _stat64	56	12	
 _stat64i32	48	12	
-_tagBINDINFO	84	820	
-_tagCODEBASEHOLD	24	820	
-_tagDATAINFO	16	820	
-_tagHIT_LOGGING_INFO	44	820	
-_tagPROTOCOLDATA	16	820	
-_tagPROTOCOLFILTERDATA	20	820	
-_tagRemBINDINFO	72	820	
-_tagSOFTDISTINFO	52	820	
-_tagStartParam	24	820	
-_tagpropertykey	20	820	
-_userBITMAP	28	820	
-_userCLIPFORMAT	8	820	
-_userFLAG_STGMEDIUM	12	820	
-_userHBITMAP	16	814	12(6)
-_userHENHMETAFILE	16	814	12(6)
-_userHGLOBAL	16	814	12(6)
-_userHMETAFILE	16	814	12(6)
-_userHMETAFILEPICT	16	814	12(6)
-_userHPALETTE	16	814	12(6)
-_userSTGMEDIUM	4	820	
+_tagBINDINFO	84	969	
+_tagCODEBASEHOLD	24	969	
+_tagDATAINFO	16	969	
+_tagHIT_LOGGING_INFO	44	969	
+_tagPROTOCOLDATA	16	969	
+_tagPROTOCOLFILTERDATA	20	969	
+_tagRemBINDINFO	72	969	
+_tagSOFTDISTINFO	52	969	
+_tagStartParam	24	969	
+_tagpropertykey	20	969	
+_userBITMAP	28	969	
+_userCLIPFORMAT	8	969	
+_userFLAG_STGMEDIUM	12	969	
+_userHBITMAP	16	963	12(6)
+_userHENHMETAFILE	16	963	12(6)
+_userHGLOBAL	16	963	12(6)
+_userHMETAFILE	16	963	12(6)
+_userHMETAFILEPICT	16	963	12(6)
+_userHPALETTE	16	963	12(6)
+_userSTGMEDIUM	4	969	
 _wfinddata32_t	540	12	
 _wfinddata32i64_t	544	12	
 _wfinddata64_t	560	12	
 _wfinddata64i32_t	560	12	
-_wireBRECORD	16	820	
-_wireSAFEARRAY	48	820	
-_wireSAFEARRAY_UNION	28	820	
-_wireSAFEARR_BRECORD	8	820	
-_wireSAFEARR_BSTR	8	820	
-_wireSAFEARR_DISPATCH	8	820	
-_wireSAFEARR_HAVEIID	24	820	
-_wireSAFEARR_UNKNOWN	8	820	
-_wireSAFEARR_VARIANT	8	820	
-_wireVARIANT	32	820	
-_xml_error	32	820	
+_wireBRECORD	16	969	
+_wireSAFEARRAY	48	969	
+_wireSAFEARRAY_UNION	28	969	
+_wireSAFEARR_BRECORD	8	969	
+_wireSAFEARR_BSTR	8	969	
+_wireSAFEARR_DISPATCH	8	969	
+_wireSAFEARR_HAVEIID	24	969	
+_wireSAFEARR_UNKNOWN	8	969	
+_wireSAFEARR_VARIANT	8	969	
+_wireVARIANT	32	969	
+_xml_error	32	969	
 bad_alloc	12	83	
 bad_cast	12	1	
 bad_exception	12	83	
@@ -6412,45 +6452,45 @@ bidirectional_iterator_tag	1	1
 cmsghdr	12	6	
 domain_error	40	1	
 exception	12	83	
-fd_set	260	820	
+fd_set	260	969	
 forward_iterator_tag	1	1	
-hostent	16	820	
-in_addr	4	821	
+hostent	16	969	
+in_addr	4	970	
 input_iterator_tag	1	1	
 invalid_argument	40	1	
-ip_mreq	8	814	
-joyinfo_tag	16	820	
-joyinfoex_tag	52	820	
+ip_mreq	8	963	
+joyinfo_tag	16	969	
+joyinfoex_tag	52	969	
 length_error	40	1	
-linger	4	820	
-localeinfo_struct	8	1231	
+linger	4	969	
+localeinfo_struct	8	1382	
 logic_error	40	1	
-midievent_tag	16	820	
-midihdr_tag	64	820	
-midiproptempo_tag	8	820	
-midiproptimediv_tag	8	820	
-midistrmbuffver_tag	12	820	
-mmtime_tag	12	820	
-netent	16	820	
+midievent_tag	16	969	
+midihdr_tag	64	969	
+midiproptempo_tag	8	969	
+midiproptimediv_tag	8	969	
+midistrmbuffver_tag	12	969	
+mmtime_tag	12	969	
+netent	16	969	
 nothrow_t	1	82	
 out_of_range	40	1	
 output_iterator_tag	1	1	
 overflow_error	40	1	
-pcmwaveformat_tag	16	820	
+pcmwaveformat_tag	16	969	
 pollfd	8	6	
-protoent	12	820	
-provider_info	24	822	
-pvalueA	16	822	
-pvalueW	16	822	
+protoent	12	969	
+provider_info	24	971	
+pvalueA	16	971	
+pvalueW	16	971	
 random_access_iterator_tag	1	1	
 range_error	40	1	
 runtime_error	40	1	
-servent	16	820	
-sockaddr	16	820	
-sockaddr_in	16	820	
+servent	16	969	
+sockaddr	16	969	
+sockaddr_in	16	969	
 sockaddr_storage	128	6	
 sockaddr_storage_xp	128	6	
-sockproto	4	820	
+sockproto	4	969	
 stat	48	12	
 std::IterPair	8	1	
 std::Node	48	1	
@@ -6485,499 +6525,499 @@ std::vector	16	4	1(1)
 std::vector::_Iter	8	2	
 std::vector::iterator	8	1	4(1)
 std::vector_uint	16	1	
-std::wstring	28	939	1(456) 24(53) 20(46) 16(24) 12(14) 32(6) 4(5) 8(2)
+std::wstring	28	1262	1(456) 24(53) 20(46) 16(24) 12(14) 32(6) 4(5) 8(2)
 stdext::RimPair	12	1	
 stdext::hash_map	1	3	
-tMIXERCONTROLDETAILS	24	820	
-tMIXERCONTROLDETAILS_BOOLEAN	4	820	
-tMIXERCONTROLDETAILS_SIGNED	4	820	
-tMIXERCONTROLDETAILS_UNSIGNED	4	820	
-tWAVEFORMATEX	18	820	
-tagABORTPATH	8	822	
-tagACCEL	6	822	
-tagACCESSTIMEOUT	12	822	
-tagACTCTXA	32	822	
-tagACTCTXW	32	822	
-tagACTCTX_SECTION_KEYED_DATA	64	822	
-tagACTCTX_SECTION_KEYED_DATA_2600	40	822	
-tagACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA	20	822	
-tagALTTABINFO	40	822	
-tagANIMATIONINFO	8	822	
-tagARRAYDESC	20	820	
-tagAUDIODESCRIPTION	12	822	
-tagAUXCAPS2A	96	820	
-tagAUXCAPS2W	128	820	
-tagAUXCAPSA	48	820	
-tagAUXCAPSW	80	820	
-tagAXESLISTA	392	822	
-tagAXESLISTW	648	822	
-tagAXISINFOA	24	822	
-tagAXISINFOW	40	822	
-tagBINDPTR	4	820	
-tagBIND_OPTS	16	820	
-tagBIND_OPTS2	32	820	
-tagBIND_OPTS3	36	820	
-tagBITMAP	24	822	
-tagBITMAPCOREHEADER	12	822	
-tagBITMAPCOREINFO	16	822	
-tagBITMAPFILEHEADER	14	822	
-tagBITMAPINFO	44	822	
-tagBITMAPINFOHEADER	40	822	
-tagBLOB	8	820	
-tagBSTRBLOB	8	820	
-tagBinaryParam	8	820	
-tagCABOOL	8	820	
-tagCABSTR	8	820	
-tagCABSTRBLOB	8	820	
-tagCAC	8	820	
-tagCACLIPDATA	8	820	
-tagCACLSID	8	820	
-tagCACY	8	820	
-tagCADATE	8	820	
-tagCADBL	8	820	
-tagCAFILETIME	8	820	
-tagCAFLT	8	820	
-tagCAH	8	820	
-tagCAI	8	820	
-tagCAL	8	820	
-tagCALPSTR	8	820	
-tagCALPWSTR	8	820	
-tagCANDIDATEFORM	32	822	
-tagCANDIDATELIST	28	822	
-tagCAPROPVARIANT	8	820	
-tagCASCODE	8	820	
-tagCAUB	8	820	
-tagCAUH	8	820	
-tagCAUI	8	820	
-tagCAUL	8	820	
-tagCBTACTIVATESTRUCT	8	822	
-tagCBT_CREATEWNDA	8	822	
-tagCBT_CREATEWNDW	8	822	
-tagCHARSETINFO	32	822	
-tagCHOOSECOLORA	36	820	
-tagCHOOSECOLORW	36	820	
-tagCHOOSEFONTA	60	820	
-tagCHOOSEFONTW	60	820	
-tagCIEXYZ	12	822	
-tagCLEANLOCALSTORAGE	12	820	
-tagCLIENTCREATESTRUCT	8	822	
-tagCLIPDATA	12	820	
-tagCOLORADJUSTMENT	24	822	
-tagCOLORCORRECTPALETTE	24	822	
-tagCOLORMATCHTOTARGET	28	822	
-tagCOMBOBOXINFO	52	822	
-tagCOMPAREITEMSTRUCT	32	822	
-tagCOMPOSITIONFORM	28	822	
-tagCONVCONTEXT	36	820	
-tagCONVINFO	96	820	
-tagCOPYDATASTRUCT	12	822	
-tagCREATESTRUCTA	48	822	
-tagCREATESTRUCTW	48	822	
-tagCRGB	4	820	
-tagCSPLATFORM	16	820	
-tagCURSORINFO	20	822	
-tagCURSORSHAPE	24	822	
-tagCUSTDATA	8	820	
-tagCUSTDATAITEM	32	820	
-tagCWPRETSTRUCT	20	822	
-tagCWPSTRUCT	16	822	
-tagCY	8	820	
-tagDDEML_MSG_HOOK_DATA	44	820	
-tagDEBUGHOOKINFO	20	822	
-tagDEC	16	820	
-tagDELETEITEMSTRUCT	20	822	
-tagDESIGNVECTOR	72	822	
-tagDEVNAMES	8	820	
-tagDIBSECTION	84	822	
-tagDISPPARAMS	16	820	
-tagDRAWITEMSTRUCT	48	822	
-tagDRAWTEXTPARAMS	20	822	
-tagDROPSTRUCT	28	822	
-tagDRVCONFIGINFO	12	820	
-tagDVTARGETDEVICE	16	820	
-tagELEMDESC	16	820	
-tagEMR	8	822	
-tagEMRALPHABLEND	108	822	
-tagEMRANGLEARC	28	822	
-tagEMRARC	40	822	
-tagEMRBITBLT	100	822	
-tagEMRCREATEBRUSHINDIRECT	24	822	
-tagEMRCREATECOLORSPACE	340	822	
-tagEMRCREATECOLORSPACEW	612	822	
-tagEMRCREATEDIBPATTERNBRUSHPT	32	822	
-tagEMRCREATEMONOBRUSH	32	822	
-tagEMRCREATEPALETTE	20	822	
-tagEMRCREATEPEN	28	822	
-tagEMRELLIPSE	24	822	
-tagEMREOF	20	822	
-tagEMREXCLUDECLIPRECT	24	822	
-tagEMREXTCREATEFONTINDIRECTW	332	822	
-tagEMREXTCREATEPEN	56	822	
-tagEMREXTESCAPE	20	822	
-tagEMREXTFLOODFILL	24	822	
-tagEMREXTSELECTCLIPRGN	20	822	
-tagEMREXTTEXTOUTA	76	822	
-tagEMRFILLPATH	24	822	
-tagEMRFILLRGN	36	822	
-tagEMRFORMAT	16	822	
-tagEMRFRAMERGN	44	822	
-tagEMRGDICOMMENT	16	822	
-tagEMRGLSBOUNDEDRECORD	32	822	
-tagEMRGLSRECORD	16	822	
-tagEMRGRADIENTFILL	52	822	
-tagEMRINVERTRGN	32	822	
-tagEMRLINETO	16	822	
-tagEMRMASKBLT	128	822	
-tagEMRMODIFYWORLDTRANSFORM	36	822	
-tagEMRNAMEDESCAPE	24	822	
-tagEMROFFSETCLIPRGN	16	822	
-tagEMRPIXELFORMAT	48	822	
-tagEMRPLGBLT	140	822	
-tagEMRPOLYDRAW	40	822	
-tagEMRPOLYDRAW16	36	822	
-tagEMRPOLYLINE	36	822	
-tagEMRPOLYLINE16	32	822	
-tagEMRPOLYPOLYLINE	44	822	
-tagEMRPOLYPOLYLINE16	40	822	
-tagEMRPOLYTEXTOUTA	80	822	
-tagEMRRESIZEPALETTE	16	822	
-tagEMRRESTOREDC	12	822	
-tagEMRROUNDRECT	32	822	
-tagEMRSCALEVIEWPORTEXTEX	24	822	
-tagEMRSELECTCLIPPATH	12	822	
-tagEMRSELECTOBJECT	12	822	
-tagEMRSELECTPALETTE	12	822	
-tagEMRSETARCDIRECTION	12	822	
-tagEMRSETCOLORADJUSTMENT	32	822	
-tagEMRSETCOLORSPACE	12	822	
-tagEMRSETDIBITSTODEVICE	76	822	
-tagEMRSETICMPROFILE	24	822	
-tagEMRSETMAPPERFLAGS	12	822	
-tagEMRSETMITERLIMIT	12	822	
-tagEMRSETPALETTEENTRIES	24	822	
-tagEMRSETPIXELV	20	822	
-tagEMRSETTEXTCOLOR	12	822	
-tagEMRSETVIEWPORTEXTEX	16	822	
-tagEMRSETVIEWPORTORGEX	16	822	
-tagEMRSETWORLDTRANSFORM	32	822	
-tagEMRSTRETCHBLT	108	822	
-tagEMRSTRETCHDIBITS	80	822	
-tagEMRTEXT	40	822	
-tagEMRTRANSPARENTBLT	108	822	
-tagENHMETAHEADER	108	822	
-tagENHMETARECORD	12	822	
-tagENUMLOGFONTA	156	822	
-tagENUMLOGFONTEXA	188	822	
-tagENUMLOGFONTEXDVA	260	822	
-tagENUMLOGFONTEXDVW	420	822	
-tagENUMLOGFONTEXW	348	822	
-tagENUMLOGFONTW	284	822	
-tagENUMTEXTMETRICA	488	822	
-tagENUMTEXTMETRICW	748	822	
-tagEVENTMSG	20	822	
-tagEXCEPINFO	32	820	
-tagEXTLOGFONTA	192	822	
-tagEXTLOGFONTW	320	822	
-tagEXTLOGPEN	28	822	
-tagFILTERKEYS	24	822	
-tagFINDREPLACEA	40	820	
-tagFINDREPLACEW	40	820	
-tagFONTSIGNATURE	24	822	
-tagFORMATETC	20	820	
-tagFUNCDESC	52	820	
-tagGCP_RESULTSA	36	822	
-tagGCP_RESULTSW	36	822	
-tagGLYPHSET	20	822	
-tagGUITHREADINFO	48	822	
-tagHANDLETABLE	4	822	
-tagHARDWAREHOOKSTRUCT	16	822	
-tagHARDWAREINPUT	8	822	
-tagHELPINFO	28	822	
-tagHELPWININFOA	28	822	
-tagHELPWININFOW	28	822	
-tagHIGHCONTRASTA	12	822	
-tagHIGHCONTRASTW	12	822	
-tagHSZPAIR	8	820	
-tagHW_PROFILE_INFOA	124	822	
-tagHW_PROFILE_INFOW	244	822	
-tagICEXYZTRIPLE	36	822	
-tagICONMETRICSA	76	822	
-tagICONMETRICSW	108	822	
-tagIDLDESC	8	820	
-tagIMECHARPOSITION	36	822	
-tagIMEMENUITEMINFOA	112	822	
-tagIMEMENUITEMINFOW	192	822	
-tagINPUT	28	822	
-tagINTERFACEDATA	8	820	
-tagINTERFACEINFO	24	820	
-tagI_RpcProxyCallbackInterface	28	820	
-tagJOYCAPS2A	452	820	
-tagJOYCAPS2W	776	820	
-tagJOYCAPSA	404	820	
-tagJOYCAPSW	728	820	
-tagKBDLLHOOKSTRUCT	20	822	
-tagKERNINGPAIR	8	822	
-tagKEYBDINPUT	16	822	
-tagLASTINPUTINFO	8	822	
-tagLAYERPLANEDESCRIPTOR	32	822	
-tagLC_ID	6	1231	
-tagLOCALESIGNATURE	32	822	
-tagLOGBRUSH	12	822	
-tagLOGBRUSH32	12	822	
-tagLOGCOLORSPACEA	328	822	
-tagLOGCOLORSPACEW	588	822	
-tagLOGFONTA	60	822	
-tagLOGFONTW	92	822	
-tagLOGPALETTE	8	822	
-tagLOGPEN	16	822	
-tagMCI_ANIM_OPEN_PARMSA	28	820	
-tagMCI_ANIM_OPEN_PARMSW	28	820	
-tagMCI_ANIM_PLAY_PARMS	16	820	
-tagMCI_ANIM_RECT_PARMS	20	820	
-tagMCI_ANIM_STEP_PARMS	8	820	
-tagMCI_ANIM_UPDATE_PARMS	24	820	
-tagMCI_ANIM_WINDOW_PARMSA	16	820	
-tagMCI_ANIM_WINDOW_PARMSW	16	820	
-tagMCI_BREAK_PARMS	12	820	
-tagMCI_GENERIC_PARMS	4	820	
-tagMCI_GETDEVCAPS_PARMS	12	820	
-tagMCI_INFO_PARMSA	12	820	
-tagMCI_INFO_PARMSW	12	820	
-tagMCI_LOAD_PARMSA	8	820	
-tagMCI_LOAD_PARMSW	8	820	
-tagMCI_OPEN_PARMSA	20	820	
-tagMCI_OPEN_PARMSW	20	820	
-tagMCI_OVLY_LOAD_PARMSA	24	820	
-tagMCI_OVLY_LOAD_PARMSW	24	820	
-tagMCI_OVLY_OPEN_PARMSA	28	820	
-tagMCI_OVLY_OPEN_PARMSW	28	820	
-tagMCI_OVLY_RECT_PARMS	20	820	
-tagMCI_OVLY_SAVE_PARMSA	24	820	
-tagMCI_OVLY_SAVE_PARMSW	24	820	
-tagMCI_OVLY_WINDOW_PARMSA	16	820	
-tagMCI_OVLY_WINDOW_PARMSW	16	820	
-tagMCI_PLAY_PARMS	12	820	
-tagMCI_RECORD_PARMS	12	820	
-tagMCI_SAVE_PARMSA	8	820	
-tagMCI_SAVE_PARMSW	8	820	
-tagMCI_SEEK_PARMS	8	820	
-tagMCI_SEQ_SET_PARMS	32	820	
-tagMCI_SET_PARMS	12	820	
-tagMCI_STATUS_PARMS	16	820	
-tagMCI_SYSINFO_PARMSA	20	820	
-tagMCI_SYSINFO_PARMSW	20	820	
-tagMCI_VD_ESCAPE_PARMSA	8	820	
-tagMCI_VD_ESCAPE_PARMSW	8	820	
-tagMCI_VD_PLAY_PARMS	16	820	
-tagMCI_VD_STEP_PARMS	8	820	
-tagMCI_WAVE_DELETE_PARMS	12	820	
-tagMCI_WAVE_OPEN_PARMSA	24	820	
-tagMCI_WAVE_OPEN_PARMSW	24	820	
-tagMCI_WAVE_SET_PARMS	44	820	
-tagMDICREATESTRUCTA	36	822	
-tagMDICREATESTRUCTW	36	822	
-tagMDINEXTMENU	12	822	
-tagMEASUREITEMSTRUCT	24	822	
-tagMENUBARINFO	32	822	
-tagMENUGETOBJECTINFO	20	822	
-tagMENUINFO	28	822	
-tagMENUITEMINFOA	48	822	
-tagMENUITEMINFOW	48	822	
-tagMETAFILEPICT	16	822	
-tagMETAHEADER	18	822	
-tagMETARECORD	8	822	
-tagMETHODDATA	28	820	
-tagMIDIINCAPS2A	92	820	
-tagMIDIINCAPS2W	124	820	
-tagMIDIINCAPSA	44	820	
-tagMIDIINCAPSW	76	820	
-tagMIDIOUTCAPS2A	100	820	
-tagMIDIOUTCAPS2W	132	820	
-tagMIDIOUTCAPSA	52	820	
-tagMIDIOUTCAPSW	84	820	
-tagMINIMIZEDMETRICS	20	822	
-tagMINMAXINFO	40	822	
-tagMIXERCAPS2A	96	820	
-tagMIXERCAPS2W	128	820	
-tagMIXERCAPSA	48	820	
-tagMIXERCAPSW	80	820	
-tagMIXERCONTROLA	148	820	
-tagMIXERCONTROLDETAILS_LISTTEXTA	72	820	
-tagMIXERCONTROLDETAILS_LISTTEXTW	136	820	
-tagMIXERCONTROLW	228	820	
-tagMIXERLINEA	168	820	
-tagMIXERLINECONTROLSA	24	820	
-tagMIXERLINECONTROLSW	24	820	
-tagMIXERLINEW	280	820	
-tagMONCBSTRUCT	120	820	
-tagMONCONVSTRUCT	32	820	
-tagMONERRSTRUCT	16	820	
-tagMONHSZSTRUCTA	24	820	
-tagMONHSZSTRUCTW	24	820	
-tagMONITORINFO	40	822	
-tagMONITORINFOEXA	72	822	
-tagMONITORINFOEXW	104	822	
-tagMONLINKSTRUCT	48	820	
-tagMONMSGSTRUCT	72	820	
-tagMOUSEHOOKSTRUCT	20	822	
-tagMOUSEHOOKSTRUCTEX	24	822	
-tagMOUSEINPUT	24	822	
-tagMOUSEKEYS	28	822	
-tagMOUSEMOVEPOINT	16	822	
-tagMSG	28	822	
-tagMSGBOXPARAMSA	40	822	
-tagMSGBOXPARAMSW	40	822	
-tagMSLLHOOKSTRUCT	24	822	
-tagMULTIKEYHELPA	8	822	
-tagMULTIKEYHELPW	8	822	
-tagMULTI_QI	12	820	
-tagNCCALCSIZE_PARAMS	52	822	
-tagNC_ADDRESS	8	820	
-tagNEWTEXTMETRICA	72	822	
-tagNEWTEXTMETRICEXA	96	822	
-tagNEWTEXTMETRICEXW	100	822	
-tagNEWTEXTMETRICW	76	822	
-tagNMHDR	12	822	
-tagNONCLIENTMETRICSA	344	822	
-tagNONCLIENTMETRICSW	504	822	
-tagOBJECTDESCRIPTOR	52	820	
-tagOFNA	88	820	
-tagOFNW	88	820	
-tagOFN_NT4A	76	820	
-tagOFN_NT4W	76	820	
-tagOIFI	20	820	
-tagOLEVERB	16	820	
-tagOleMenuGroupWidths	24	820	
-tagPAINTSTRUCT	64	822	
-tagPALETTEENTRY	4	822	
-tagPANOSE	10	822	
-tagPARAMDATA	8	820	
-tagPARAMDESC	8	820	
-tagPARAMDESCEX	24	820	
-tagPDA	66	820	
-tagPDEXA	84	820	
-tagPDEXW	84	820	
-tagPDW	66	820	
-tagPELARRAY	20	822	
-tagPIXELFORMATDESCRIPTOR	40	822	
-tagPOINT	8	822	
-tagPOINTFX	8	822	
-tagPOINTS	4	822	
-tagPOLYTEXTA	40	822	
-tagPOLYTEXTW	40	822	
-tagPRINTPAGERANGE	8	820	
-tagPROPSPEC	8	820	
-tagPROPVARIANT	16	820	
-tagPSDA	84	820	
-tagPSDW	84	820	
-tagQUERYCONTEXT	32	820	
-tagRAWHID	12	822	
-tagRAWINPUT	40	822	
-tagRAWINPUTDEVICE	12	822	
-tagRAWINPUTDEVICELIST	8	822	
-tagRAWINPUTHEADER	16	822	
-tagRAWKEYBOARD	16	822	
-tagRAWMOUSE	24	822	
-tagRECONVERTSTRING	32	822	
-tagRECT	16	822	
-tagREGISTERWORDA	8	822	
-tagREGISTERWORDW	8	822	
-tagRGBQUAD	4	822	
-tagRGBTRIPLE	3	822	
-tagRID_DEVICE_INFO	32	822	
-tagRID_DEVICE_INFO_HID	16	822	
-tagRID_DEVICE_INFO_KEYBOARD	24	822	
-tagRID_DEVICE_INFO_MOUSE	16	822	
-tagRPCOLEMESSAGE	44	820	
-tagRPC_CALL_ATTRIBUTES_V1_A	36	820	
-tagRPC_CALL_ATTRIBUTES_V1_W	36	820	
-tagRPC_CALL_ATTRIBUTES_V2_A	84	820	
-tagRPC_CALL_ATTRIBUTES_V2_W	84	820	
-tagRPC_EE_INFO_PARAM	16	814	12(6)
-tagRPC_ERROR_ENUM_HANDLE	12	820	
-tagRPC_EXTENDED_ERROR_INFO	112	814	92(6)
-tagRemBRUSH	8	820	
-tagRemFORMATETC	20	820	
-tagRemHBITMAP	8	820	
-tagRemHENHMETAFILE	8	820	
-tagRemHGLOBAL	12	820	
-tagRemHMETAFILEPICT	20	820	
-tagRemHPALETTE	8	820	
-tagRemSNB	12	820	
-tagRemSTGMEDIUM	24	820	
-tagSAFEARRAY	24	820	
-tagSAFEARRAYBOUND	8	820	
-tagSCROLLBARINFO	60	822	
-tagSCROLLINFO	28	822	
-tagSERIALIZEDPROPERTYVALUE	8	820	
-tagSERIALKEYSA	28	822	
-tagSERIALKEYSW	28	822	
-tagSIZE	8	822	
-tagSOLE_AUTHENTICATION_INFO	12	820	
-tagSOLE_AUTHENTICATION_LIST	8	820	
-tagSOLE_AUTHENTICATION_SERVICE	16	820	
-tagSOUNDSENTRYA	48	822	
-tagSOUNDSENTRYW	48	822	
-tagSOleTlsDataPublic	60	820	
-tagSTATDATA	32	820	
-tagSTATPROPSETSTG	64	820	
-tagSTATPROPSTG	12	820	
-tagSTATSTG	72	820	
-tagSTGMEDIUM	12	820	
-tagSTGOPTIONS	12	820	
-tagSTICKYKEYS	8	822	
-tagSTYLEBUFA	36	822	
-tagSTYLEBUFW	68	822	
-tagSTYLESTRUCT	8	822	
-tagStorageLayout	24	820	
-tagTEXTMETRICA	56	822	
-tagTEXTMETRICW	60	822	
-tagTITLEBARINFO	44	822	
-tagTITLEBARINFOEX	140	822	
-tagTLIBATTR	32	820	
-tagTOGGLEKEYS	8	822	
-tagTPMPARAMS	20	822	
-tagTRACKMOUSEEVENT	16	822	
-tagTTPOLYCURVE	12	822	
-tagTTPOLYGONHEADER	16	822	
-tagTYPEATTR	76	820	
-tagTYPEDESC	8	820	
-tagUPDATELAYEREDWINDOWINFO	40	822	
-tagUSEROBJECTFLAGS	12	822	
-tagVARDESC	36	820	
-tagVARIANT	16	820	
-tagVS_FIXEDFILEINFO	52	822	
-tagVersionedStream	20	820	
-tagWAVEINCAPS2A	96	820	
-tagWAVEINCAPS2W	128	820	
-tagWAVEINCAPSA	48	820	
-tagWAVEINCAPSW	80	820	
-tagWAVEOUTCAPS2A	100	820	
-tagWAVEOUTCAPS2W	132	820	
-tagWAVEOUTCAPSA	52	820	
-tagWAVEOUTCAPSW	84	820	
-tagWCRANGE	4	822	
-tagWINDOWINFO	60	822	
-tagWINDOWPLACEMENT	44	822	
-tagWINDOWPOS	28	822	
-tagWNDCLASSA	40	822	
-tagWNDCLASSEXA	48	822	
-tagWNDCLASSEXW	48	822	
-tagWNDCLASSW	40	822	
-tagWTSSESSION_NOTIFICATION	8	822	
-tagXFORM	24	822	
-threadlocaleinfostruct	216	1231	
-timecaps_tag	8	820	
-timeval	8	820	
+tMIXERCONTROLDETAILS	24	969	
+tMIXERCONTROLDETAILS_BOOLEAN	4	969	
+tMIXERCONTROLDETAILS_SIGNED	4	969	
+tMIXERCONTROLDETAILS_UNSIGNED	4	969	
+tWAVEFORMATEX	18	969	
+tagABORTPATH	8	971	
+tagACCEL	6	971	
+tagACCESSTIMEOUT	12	971	
+tagACTCTXA	32	971	
+tagACTCTXW	32	971	
+tagACTCTX_SECTION_KEYED_DATA	64	971	
+tagACTCTX_SECTION_KEYED_DATA_2600	40	971	
+tagACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA	20	971	
+tagALTTABINFO	40	971	
+tagANIMATIONINFO	8	971	
+tagARRAYDESC	20	969	
+tagAUDIODESCRIPTION	12	971	
+tagAUXCAPS2A	96	969	
+tagAUXCAPS2W	128	969	
+tagAUXCAPSA	48	969	
+tagAUXCAPSW	80	969	
+tagAXESLISTA	392	971	
+tagAXESLISTW	648	971	
+tagAXISINFOA	24	971	
+tagAXISINFOW	40	971	
+tagBINDPTR	4	969	
+tagBIND_OPTS	16	969	
+tagBIND_OPTS2	32	969	
+tagBIND_OPTS3	36	969	
+tagBITMAP	24	971	
+tagBITMAPCOREHEADER	12	971	
+tagBITMAPCOREINFO	16	971	
+tagBITMAPFILEHEADER	14	971	
+tagBITMAPINFO	44	971	
+tagBITMAPINFOHEADER	40	971	
+tagBLOB	8	969	
+tagBSTRBLOB	8	969	
+tagBinaryParam	8	969	
+tagCABOOL	8	969	
+tagCABSTR	8	969	
+tagCABSTRBLOB	8	969	
+tagCAC	8	969	
+tagCACLIPDATA	8	969	
+tagCACLSID	8	969	
+tagCACY	8	969	
+tagCADATE	8	969	
+tagCADBL	8	969	
+tagCAFILETIME	8	969	
+tagCAFLT	8	969	
+tagCAH	8	969	
+tagCAI	8	969	
+tagCAL	8	969	
+tagCALPSTR	8	969	
+tagCALPWSTR	8	969	
+tagCANDIDATEFORM	32	971	
+tagCANDIDATELIST	28	971	
+tagCAPROPVARIANT	8	969	
+tagCASCODE	8	969	
+tagCAUB	8	969	
+tagCAUH	8	969	
+tagCAUI	8	969	
+tagCAUL	8	969	
+tagCBTACTIVATESTRUCT	8	971	
+tagCBT_CREATEWNDA	8	971	
+tagCBT_CREATEWNDW	8	971	
+tagCHARSETINFO	32	971	
+tagCHOOSECOLORA	36	969	
+tagCHOOSECOLORW	36	969	
+tagCHOOSEFONTA	60	969	
+tagCHOOSEFONTW	60	969	
+tagCIEXYZ	12	971	
+tagCLEANLOCALSTORAGE	12	969	
+tagCLIENTCREATESTRUCT	8	971	
+tagCLIPDATA	12	969	
+tagCOLORADJUSTMENT	24	971	
+tagCOLORCORRECTPALETTE	24	971	
+tagCOLORMATCHTOTARGET	28	971	
+tagCOMBOBOXINFO	52	971	
+tagCOMPAREITEMSTRUCT	32	971	
+tagCOMPOSITIONFORM	28	971	
+tagCONVCONTEXT	36	969	
+tagCONVINFO	96	969	
+tagCOPYDATASTRUCT	12	971	
+tagCREATESTRUCTA	48	971	
+tagCREATESTRUCTW	48	971	
+tagCRGB	4	969	
+tagCSPLATFORM	16	969	
+tagCURSORINFO	20	971	
+tagCURSORSHAPE	24	971	
+tagCUSTDATA	8	969	
+tagCUSTDATAITEM	32	969	
+tagCWPRETSTRUCT	20	971	
+tagCWPSTRUCT	16	971	
+tagCY	8	969	
+tagDDEML_MSG_HOOK_DATA	44	969	
+tagDEBUGHOOKINFO	20	971	
+tagDEC	16	969	
+tagDELETEITEMSTRUCT	20	971	
+tagDESIGNVECTOR	72	971	
+tagDEVNAMES	8	969	
+tagDIBSECTION	84	971	
+tagDISPPARAMS	16	969	
+tagDRAWITEMSTRUCT	48	971	
+tagDRAWTEXTPARAMS	20	971	
+tagDROPSTRUCT	28	971	
+tagDRVCONFIGINFO	12	969	
+tagDVTARGETDEVICE	16	969	
+tagELEMDESC	16	969	
+tagEMR	8	971	
+tagEMRALPHABLEND	108	971	
+tagEMRANGLEARC	28	971	
+tagEMRARC	40	971	
+tagEMRBITBLT	100	971	
+tagEMRCREATEBRUSHINDIRECT	24	971	
+tagEMRCREATECOLORSPACE	340	971	
+tagEMRCREATECOLORSPACEW	612	971	
+tagEMRCREATEDIBPATTERNBRUSHPT	32	971	
+tagEMRCREATEMONOBRUSH	32	971	
+tagEMRCREATEPALETTE	20	971	
+tagEMRCREATEPEN	28	971	
+tagEMRELLIPSE	24	971	
+tagEMREOF	20	971	
+tagEMREXCLUDECLIPRECT	24	971	
+tagEMREXTCREATEFONTINDIRECTW	332	971	
+tagEMREXTCREATEPEN	56	971	
+tagEMREXTESCAPE	20	971	
+tagEMREXTFLOODFILL	24	971	
+tagEMREXTSELECTCLIPRGN	20	971	
+tagEMREXTTEXTOUTA	76	971	
+tagEMRFILLPATH	24	971	
+tagEMRFILLRGN	36	971	
+tagEMRFORMAT	16	971	
+tagEMRFRAMERGN	44	971	
+tagEMRGDICOMMENT	16	971	
+tagEMRGLSBOUNDEDRECORD	32	971	
+tagEMRGLSRECORD	16	971	
+tagEMRGRADIENTFILL	52	971	
+tagEMRINVERTRGN	32	971	
+tagEMRLINETO	16	971	
+tagEMRMASKBLT	128	971	
+tagEMRMODIFYWORLDTRANSFORM	36	971	
+tagEMRNAMEDESCAPE	24	971	
+tagEMROFFSETCLIPRGN	16	971	
+tagEMRPIXELFORMAT	48	971	
+tagEMRPLGBLT	140	971	
+tagEMRPOLYDRAW	40	971	
+tagEMRPOLYDRAW16	36	971	
+tagEMRPOLYLINE	36	971	
+tagEMRPOLYLINE16	32	971	
+tagEMRPOLYPOLYLINE	44	971	
+tagEMRPOLYPOLYLINE16	40	971	
+tagEMRPOLYTEXTOUTA	80	971	
+tagEMRRESIZEPALETTE	16	971	
+tagEMRRESTOREDC	12	971	
+tagEMRROUNDRECT	32	971	
+tagEMRSCALEVIEWPORTEXTEX	24	971	
+tagEMRSELECTCLIPPATH	12	971	
+tagEMRSELECTOBJECT	12	971	
+tagEMRSELECTPALETTE	12	971	
+tagEMRSETARCDIRECTION	12	971	
+tagEMRSETCOLORADJUSTMENT	32	971	
+tagEMRSETCOLORSPACE	12	971	
+tagEMRSETDIBITSTODEVICE	76	971	
+tagEMRSETICMPROFILE	24	971	
+tagEMRSETMAPPERFLAGS	12	971	
+tagEMRSETMITERLIMIT	12	971	
+tagEMRSETPALETTEENTRIES	24	971	
+tagEMRSETPIXELV	20	971	
+tagEMRSETTEXTCOLOR	12	971	
+tagEMRSETVIEWPORTEXTEX	16	971	
+tagEMRSETVIEWPORTORGEX	16	971	
+tagEMRSETWORLDTRANSFORM	32	971	
+tagEMRSTRETCHBLT	108	971	
+tagEMRSTRETCHDIBITS	80	971	
+tagEMRTEXT	40	971	
+tagEMRTRANSPARENTBLT	108	971	
+tagENHMETAHEADER	108	971	
+tagENHMETARECORD	12	971	
+tagENUMLOGFONTA	156	971	
+tagENUMLOGFONTEXA	188	971	
+tagENUMLOGFONTEXDVA	260	971	
+tagENUMLOGFONTEXDVW	420	971	
+tagENUMLOGFONTEXW	348	971	
+tagENUMLOGFONTW	284	971	
+tagENUMTEXTMETRICA	488	971	
+tagENUMTEXTMETRICW	748	971	
+tagEVENTMSG	20	971	
+tagEXCEPINFO	32	969	
+tagEXTLOGFONTA	192	971	
+tagEXTLOGFONTW	320	971	
+tagEXTLOGPEN	28	971	
+tagFILTERKEYS	24	971	
+tagFINDREPLACEA	40	969	
+tagFINDREPLACEW	40	969	
+tagFONTSIGNATURE	24	971	
+tagFORMATETC	20	969	
+tagFUNCDESC	52	969	
+tagGCP_RESULTSA	36	971	
+tagGCP_RESULTSW	36	971	
+tagGLYPHSET	20	971	
+tagGUITHREADINFO	48	971	
+tagHANDLETABLE	4	971	
+tagHARDWAREHOOKSTRUCT	16	971	
+tagHARDWAREINPUT	8	971	
+tagHELPINFO	28	971	
+tagHELPWININFOA	28	971	
+tagHELPWININFOW	28	971	
+tagHIGHCONTRASTA	12	971	
+tagHIGHCONTRASTW	12	971	
+tagHSZPAIR	8	969	
+tagHW_PROFILE_INFOA	124	971	
+tagHW_PROFILE_INFOW	244	971	
+tagICEXYZTRIPLE	36	971	
+tagICONMETRICSA	76	971	
+tagICONMETRICSW	108	971	
+tagIDLDESC	8	969	
+tagIMECHARPOSITION	36	971	
+tagIMEMENUITEMINFOA	112	971	
+tagIMEMENUITEMINFOW	192	971	
+tagINPUT	28	971	
+tagINTERFACEDATA	8	969	
+tagINTERFACEINFO	24	969	
+tagI_RpcProxyCallbackInterface	28	969	
+tagJOYCAPS2A	452	969	
+tagJOYCAPS2W	776	969	
+tagJOYCAPSA	404	969	
+tagJOYCAPSW	728	969	
+tagKBDLLHOOKSTRUCT	20	971	
+tagKERNINGPAIR	8	971	
+tagKEYBDINPUT	16	971	
+tagLASTINPUTINFO	8	971	
+tagLAYERPLANEDESCRIPTOR	32	971	
+tagLC_ID	6	1382	
+tagLOCALESIGNATURE	32	971	
+tagLOGBRUSH	12	971	
+tagLOGBRUSH32	12	971	
+tagLOGCOLORSPACEA	328	971	
+tagLOGCOLORSPACEW	588	971	
+tagLOGFONTA	60	971	
+tagLOGFONTW	92	971	
+tagLOGPALETTE	8	971	
+tagLOGPEN	16	971	
+tagMCI_ANIM_OPEN_PARMSA	28	969	
+tagMCI_ANIM_OPEN_PARMSW	28	969	
+tagMCI_ANIM_PLAY_PARMS	16	969	
+tagMCI_ANIM_RECT_PARMS	20	969	
+tagMCI_ANIM_STEP_PARMS	8	969	
+tagMCI_ANIM_UPDATE_PARMS	24	969	
+tagMCI_ANIM_WINDOW_PARMSA	16	969	
+tagMCI_ANIM_WINDOW_PARMSW	16	969	
+tagMCI_BREAK_PARMS	12	969	
+tagMCI_GENERIC_PARMS	4	969	
+tagMCI_GETDEVCAPS_PARMS	12	969	
+tagMCI_INFO_PARMSA	12	969	
+tagMCI_INFO_PARMSW	12	969	
+tagMCI_LOAD_PARMSA	8	969	
+tagMCI_LOAD_PARMSW	8	969	
+tagMCI_OPEN_PARMSA	20	969	
+tagMCI_OPEN_PARMSW	20	969	
+tagMCI_OVLY_LOAD_PARMSA	24	969	
+tagMCI_OVLY_LOAD_PARMSW	24	969	
+tagMCI_OVLY_OPEN_PARMSA	28	969	
+tagMCI_OVLY_OPEN_PARMSW	28	969	
+tagMCI_OVLY_RECT_PARMS	20	969	
+tagMCI_OVLY_SAVE_PARMSA	24	969	
+tagMCI_OVLY_SAVE_PARMSW	24	969	
+tagMCI_OVLY_WINDOW_PARMSA	16	969	
+tagMCI_OVLY_WINDOW_PARMSW	16	969	
+tagMCI_PLAY_PARMS	12	969	
+tagMCI_RECORD_PARMS	12	969	
+tagMCI_SAVE_PARMSA	8	969	
+tagMCI_SAVE_PARMSW	8	969	
+tagMCI_SEEK_PARMS	8	969	
+tagMCI_SEQ_SET_PARMS	32	969	
+tagMCI_SET_PARMS	12	969	
+tagMCI_STATUS_PARMS	16	969	
+tagMCI_SYSINFO_PARMSA	20	969	
+tagMCI_SYSINFO_PARMSW	20	969	
+tagMCI_VD_ESCAPE_PARMSA	8	969	
+tagMCI_VD_ESCAPE_PARMSW	8	969	
+tagMCI_VD_PLAY_PARMS	16	969	
+tagMCI_VD_STEP_PARMS	8	969	
+tagMCI_WAVE_DELETE_PARMS	12	969	
+tagMCI_WAVE_OPEN_PARMSA	24	969	
+tagMCI_WAVE_OPEN_PARMSW	24	969	
+tagMCI_WAVE_SET_PARMS	44	969	
+tagMDICREATESTRUCTA	36	971	
+tagMDICREATESTRUCTW	36	971	
+tagMDINEXTMENU	12	971	
+tagMEASUREITEMSTRUCT	24	971	
+tagMENUBARINFO	32	971	
+tagMENUGETOBJECTINFO	20	971	
+tagMENUINFO	28	971	
+tagMENUITEMINFOA	48	971	
+tagMENUITEMINFOW	48	971	
+tagMETAFILEPICT	16	971	
+tagMETAHEADER	18	971	
+tagMETARECORD	8	971	
+tagMETHODDATA	28	969	
+tagMIDIINCAPS2A	92	969	
+tagMIDIINCAPS2W	124	969	
+tagMIDIINCAPSA	44	969	
+tagMIDIINCAPSW	76	969	
+tagMIDIOUTCAPS2A	100	969	
+tagMIDIOUTCAPS2W	132	969	
+tagMIDIOUTCAPSA	52	969	
+tagMIDIOUTCAPSW	84	969	
+tagMINIMIZEDMETRICS	20	971	
+tagMINMAXINFO	40	971	
+tagMIXERCAPS2A	96	969	
+tagMIXERCAPS2W	128	969	
+tagMIXERCAPSA	48	969	
+tagMIXERCAPSW	80	969	
+tagMIXERCONTROLA	148	969	
+tagMIXERCONTROLDETAILS_LISTTEXTA	72	969	
+tagMIXERCONTROLDETAILS_LISTTEXTW	136	969	
+tagMIXERCONTROLW	228	969	
+tagMIXERLINEA	168	969	
+tagMIXERLINECONTROLSA	24	969	
+tagMIXERLINECONTROLSW	24	969	
+tagMIXERLINEW	280	969	
+tagMONCBSTRUCT	120	969	
+tagMONCONVSTRUCT	32	969	
+tagMONERRSTRUCT	16	969	
+tagMONHSZSTRUCTA	24	969	
+tagMONHSZSTRUCTW	24	969	
+tagMONITORINFO	40	971	
+tagMONITORINFOEXA	72	971	
+tagMONITORINFOEXW	104	971	
+tagMONLINKSTRUCT	48	969	
+tagMONMSGSTRUCT	72	969	
+tagMOUSEHOOKSTRUCT	20	971	
+tagMOUSEHOOKSTRUCTEX	24	971	
+tagMOUSEINPUT	24	971	
+tagMOUSEKEYS	28	971	
+tagMOUSEMOVEPOINT	16	971	
+tagMSG	28	971	
+tagMSGBOXPARAMSA	40	971	
+tagMSGBOXPARAMSW	40	971	
+tagMSLLHOOKSTRUCT	24	971	
+tagMULTIKEYHELPA	8	971	
+tagMULTIKEYHELPW	8	971	
+tagMULTI_QI	12	969	
+tagNCCALCSIZE_PARAMS	52	971	
+tagNC_ADDRESS	8	969	
+tagNEWTEXTMETRICA	72	971	
+tagNEWTEXTMETRICEXA	96	971	
+tagNEWTEXTMETRICEXW	100	971	
+tagNEWTEXTMETRICW	76	971	
+tagNMHDR	12	971	
+tagNONCLIENTMETRICSA	344	971	
+tagNONCLIENTMETRICSW	504	971	
+tagOBJECTDESCRIPTOR	52	969	
+tagOFNA	88	969	
+tagOFNW	88	969	
+tagOFN_NT4A	76	969	
+tagOFN_NT4W	76	969	
+tagOIFI	20	969	
+tagOLEVERB	16	969	
+tagOleMenuGroupWidths	24	969	
+tagPAINTSTRUCT	64	971	
+tagPALETTEENTRY	4	971	
+tagPANOSE	10	971	
+tagPARAMDATA	8	969	
+tagPARAMDESC	8	969	
+tagPARAMDESCEX	24	969	
+tagPDA	66	969	
+tagPDEXA	84	969	
+tagPDEXW	84	969	
+tagPDW	66	969	
+tagPELARRAY	20	971	
+tagPIXELFORMATDESCRIPTOR	40	971	
+tagPOINT	8	971	
+tagPOINTFX	8	971	
+tagPOINTS	4	971	
+tagPOLYTEXTA	40	971	
+tagPOLYTEXTW	40	971	
+tagPRINTPAGERANGE	8	969	
+tagPROPSPEC	8	969	
+tagPROPVARIANT	16	969	
+tagPSDA	84	969	
+tagPSDW	84	969	
+tagQUERYCONTEXT	32	969	
+tagRAWHID	12	971	
+tagRAWINPUT	40	971	
+tagRAWINPUTDEVICE	12	971	
+tagRAWINPUTDEVICELIST	8	971	
+tagRAWINPUTHEADER	16	971	
+tagRAWKEYBOARD	16	971	
+tagRAWMOUSE	24	971	
+tagRECONVERTSTRING	32	971	
+tagRECT	16	971	
+tagREGISTERWORDA	8	971	
+tagREGISTERWORDW	8	971	
+tagRGBQUAD	4	971	
+tagRGBTRIPLE	3	971	
+tagRID_DEVICE_INFO	32	971	
+tagRID_DEVICE_INFO_HID	16	971	
+tagRID_DEVICE_INFO_KEYBOARD	24	971	
+tagRID_DEVICE_INFO_MOUSE	16	971	
+tagRPCOLEMESSAGE	44	969	
+tagRPC_CALL_ATTRIBUTES_V1_A	36	969	
+tagRPC_CALL_ATTRIBUTES_V1_W	36	969	
+tagRPC_CALL_ATTRIBUTES_V2_A	84	969	
+tagRPC_CALL_ATTRIBUTES_V2_W	84	969	
+tagRPC_EE_INFO_PARAM	16	963	12(6)
+tagRPC_ERROR_ENUM_HANDLE	12	969	
+tagRPC_EXTENDED_ERROR_INFO	112	963	92(6)
+tagRemBRUSH	8	969	
+tagRemFORMATETC	20	969	
+tagRemHBITMAP	8	969	
+tagRemHENHMETAFILE	8	969	
+tagRemHGLOBAL	12	969	
+tagRemHMETAFILEPICT	20	969	
+tagRemHPALETTE	8	969	
+tagRemSNB	12	969	
+tagRemSTGMEDIUM	24	969	
+tagSAFEARRAY	24	969	
+tagSAFEARRAYBOUND	8	969	
+tagSCROLLBARINFO	60	971	
+tagSCROLLINFO	28	971	
+tagSERIALIZEDPROPERTYVALUE	8	969	
+tagSERIALKEYSA	28	971	
+tagSERIALKEYSW	28	971	
+tagSIZE	8	971	
+tagSOLE_AUTHENTICATION_INFO	12	969	
+tagSOLE_AUTHENTICATION_LIST	8	969	
+tagSOLE_AUTHENTICATION_SERVICE	16	969	
+tagSOUNDSENTRYA	48	971	
+tagSOUNDSENTRYW	48	971	
+tagSOleTlsDataPublic	60	969	
+tagSTATDATA	32	969	
+tagSTATPROPSETSTG	64	969	
+tagSTATPROPSTG	12	969	
+tagSTATSTG	72	969	
+tagSTGMEDIUM	12	969	
+tagSTGOPTIONS	12	969	
+tagSTICKYKEYS	8	971	
+tagSTYLEBUFA	36	971	
+tagSTYLEBUFW	68	971	
+tagSTYLESTRUCT	8	971	
+tagStorageLayout	24	969	
+tagTEXTMETRICA	56	971	
+tagTEXTMETRICW	60	971	
+tagTITLEBARINFO	44	971	
+tagTITLEBARINFOEX	140	971	
+tagTLIBATTR	32	969	
+tagTOGGLEKEYS	8	971	
+tagTPMPARAMS	20	971	
+tagTRACKMOUSEEVENT	16	971	
+tagTTPOLYCURVE	12	971	
+tagTTPOLYGONHEADER	16	971	
+tagTYPEATTR	76	969	
+tagTYPEDESC	8	969	
+tagUPDATELAYEREDWINDOWINFO	40	971	
+tagUSEROBJECTFLAGS	12	971	
+tagVARDESC	36	969	
+tagVARIANT	16	969	
+tagVS_FIXEDFILEINFO	52	971	
+tagVersionedStream	20	969	
+tagWAVEINCAPS2A	96	969	
+tagWAVEINCAPS2W	128	969	
+tagWAVEINCAPSA	48	969	
+tagWAVEINCAPSW	80	969	
+tagWAVEOUTCAPS2A	100	969	
+tagWAVEOUTCAPS2W	132	969	
+tagWAVEOUTCAPSA	52	969	
+tagWAVEOUTCAPSW	84	969	
+tagWCRANGE	4	971	
+tagWINDOWINFO	60	971	
+tagWINDOWPLACEMENT	44	971	
+tagWINDOWPOS	28	971	
+tagWNDCLASSA	40	971	
+tagWNDCLASSEXA	48	971	
+tagWNDCLASSEXW	48	971	
+tagWNDCLASSW	40	971	
+tagWTSSESSION_NOTIFICATION	8	971	
+tagXFORM	24	971	
+threadlocaleinfostruct	216	1382	
+timecaps_tag	8	969	
+timeval	8	969	
 tm	36	12	
 type_info	12	1	
 underflow_error	40	1	
 unk_8byte	8	3	
 unk_ptr	1	5	
-val_context	12	822	
-value_entA	16	822	
-value_entW	16	822	
-waveformat_tag	14	820	
-wavehdr_tag	32	820	
+val_context	12	971	
+value_entA	16	971	
+value_entW	16	971	
+waveformat_tag	14	969	
+wavehdr_tag	32	969	
 world::Hit	24	1	
 wstring_s	28	1	
