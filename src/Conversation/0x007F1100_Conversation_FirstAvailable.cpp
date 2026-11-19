@@ -1,0 +1,79 @@
+namespace Gff4 {
+class StructReader {
+public:
+    void* image;
+    unsigned int imageSize;
+    int unk8;
+    void* dataPtr;
+    void* GetTemplateView(void* out);
+};
+class GenericRef {
+public:
+    void* image;
+    unsigned int imageSize;
+    unsigned int a;
+    unsigned int b;
+    void GetStructReader(void* out);
+};
+class TemplateView {
+public:
+    int GetLabel();
+    void* FindFieldById(unsigned int fieldId);
+};
+class ImageView {
+public:
+    void* GetRootStructReader(void* out);
+};
+}
+
+class Conversation {
+public:
+    char pad0[0x20];
+    Gff4::ImageView dlgData;
+    bool IsLineAvailable(unsigned int line);
+    int FirstAvailable(unsigned int count, unsigned int* lines);
+};
+
+// FUNCTION: 0x007F1100
+int Conversation::FirstAvailable(unsigned int count, unsigned int* lines)
+{
+    unsigned int i = 0;
+    if (count > 0) {
+        do {
+            unsigned int line = lines[i];
+            Gff4::StructReader root;
+            int tmp[4];
+            reinterpret_cast<Gff4::ImageView*>(reinterpret_cast<char*>(this) + 0x20)->GetRootStructReader(&root);
+            void* field = ((Gff4::TemplateView*)root.GetTemplateView(tmp))->FindFieldById(0x2ee2);
+            int entry;
+            int off = 0;
+            void* refImage;
+            unsigned int refSize;
+            if (field == 0 || (off = *(int*)((char*)root.dataPtr + *(int*)((char*)field + 8))) == -1) {
+                entry = 0;
+                refImage = 0;
+                refSize = 0;
+            } else {
+                entry = (int)root.image + *(int*)((char*)root.image + 0x18) + off;
+                refImage = root.image;
+                refSize = root.imageSize;
+            }
+            Gff4::GenericRef ref;
+            Gff4::StructReader local30;
+            int tmp2[4];
+            unsigned int a = *(unsigned int*)(entry + 8 + line * 8);
+            ref.image = refImage;
+            unsigned short b = *(unsigned short*)(entry + 4 + line * 8);
+            ref.b = b;
+            ref.imageSize = refSize;
+            ref.a = a;
+            ref.GetStructReader(&local30);
+            Gff4::TemplateView* view = (Gff4::TemplateView*)local30.GetTemplateView(tmp2);
+            if (view->GetLabel() == 0x5952544e && IsLineAvailable(line)) {
+                return (int)line;
+            }
+            i++;
+        } while (i < count);
+    }
+    return -1;
+}
