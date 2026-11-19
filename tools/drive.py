@@ -390,6 +390,23 @@ class Pipeline:
         jsonlog.append(ATTEMPTS, json.dumps(dict(address=addr, name='', model='coordinator', checks=0, result='note',
                                                  score=None, notes=text, when=now())))
 
+    def last_giveup(self, addr):
+        last = {}
+        for r in read_jsonl(ATTEMPTS):
+            if r.get('address', '').upper() == addr.upper() and r.get('result') == 'giveup':
+                last = r
+        return last
+
+    def close_and_early(self, addr):
+        """The last give-up was within 20 points (one or two instructions) after fewer than 15 checks."""
+        r = self.last_giveup(addr)
+        return r.get('score') is not None and r['score'] <= 20 and (r.get('checks') or 0) < 15
+
+    def continued(self, addr):
+        """Sent back once already to continue (one CONTINUE a function; after that it escalates or is parked)."""
+        return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('CONTINUE')
+                   for r in read_jsonl(ATTEMPTS))
+
     def name_retried(self, addr):
         return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('NAME RETRY')
                    for r in read_jsonl(ATTEMPTS))
@@ -689,6 +706,15 @@ class Pipeline:
                 requeue = (addr, name, size, tier)
             elif verdict == 'name':
                 triage = 'name problem (bytes match; %s)' % sig[:300]
+            elif self.close_and_early(addr) and not self.continued(addr):
+                # within 20 points after few checks: the same model goes on from its best code before anything is
+                # escalated or parked (agents tend to stop at a median of 5 checks however close they are)
+                last = self.last_giveup(addr)
+                self.note(addr, 'CONTINUE (coordinator): the last attempt stopped at score %s after %s checks; that is '
+                          'one or two instructions. Start from the closest earlier attempt, spend at least 15 checks, '
+                          'and work through docs/compiler_tips.md "Only one register differs" one item per check. '
+                          'Its notes: %s' % (last.get('score'), last.get('checks'), (last.get('notes') or '')[:300]))
+                requeue = (addr, name, size, tier)
             elif verdict == 'tool':
                 triage = 'tool problem (%s)' % sig
             elif self.systemic(sig, addr):
