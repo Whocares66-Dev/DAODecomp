@@ -1,0 +1,27 @@
+namespace Graphics {
+class MaterialParam {
+public:
+    MaterialParam(int kind);
+    virtual ~MaterialParam();
+    void SetName(void* name);
+    int pad[9];
+};
+
+template <class T>
+class TemplateShaderParam : public MaterialParam {
+public:
+    TemplateShaderParam(void* name, int kind);
+    virtual ~TemplateShaderParam();
+    int unk28;
+    int unk2C;
+};
+}
+
+// FUNCTION: 0x0050FA80
+template <>
+Graphics::TemplateShaderParam<float>::TemplateShaderParam(void* name, int kind) : MaterialParam(kind)
+{
+    unk28 = 0;
+    unk2C = 0;
+    SetName(name);
+}
