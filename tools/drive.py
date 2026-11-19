@@ -305,8 +305,8 @@ class Pipeline:
     def systemic(self, sig, addr=None):
         """The same failure signature (not plain 'bytes differ') in --systemic functions within the last 30 minutes:
         a shared cause worth fixing once, not escalating each."""
-        if not sig or sig == 'bytes differ' or sig == 'size differs':
-            return False
+        if not sig or sig in ('bytes differ', 'size differs') or 'fills two places' in sig or 'two addresses' in sig:
+            return False  # ordinary per-function errors (a missing override), not a shared cause
         nowt = time.time()
         with self.lock:
             hits = [(t, a) for t, a in self.signatures.get(sig, []) if nowt - t < 1800 and a != addr] + [(nowt, addr)]
@@ -502,8 +502,6 @@ class Pipeline:
             triage = 'compiler-generated (no source of its own; check its name upstream)'
         elif result == 'giveup' and self.marked(addr, 'LTCG:'):
             triage = 'LTCG convention (set aside for a whole-program build)'
-        elif result == 'giveup' and self.marked(addr, 'NAME:'):
-            triage = 'name problem (bytes match; a name the checker wants cannot be declared)'
         elif result == 'giveup':
             verdict, sig = self.examine(addr)
             if verdict == 'match':

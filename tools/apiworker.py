@@ -124,7 +124,14 @@ class Task:
             if name == 'check':
                 self.checks += 1
                 args = [str(REPO / 'tools' / 'daocheck.py'), str(self.scratch / 'candidate.cpp')] + (['--full'] if inp.get('full') else [])
-                out, _ = run_py(args)
+                for _ in range(10):  # a traceback from inside tools/ is the checker's fault (say, mid-edit): wait it out
+                    out, _ = run_py(args)
+                    if 'Traceback (most recent call last)' not in out or 'tools' not in out:
+                        break
+                    time.sleep(30)
+                else:
+                    self.checks -= 1
+                    return 'The checker itself is failing right now (not your code). Call finish with "giveup" and the note "TOOL: checker outage".', True
                 head = out.split('\n', 1)[0]
                 left = self.budget - self.checks
                 return out[:30000] + '\n[check %d of %d%s]' % (self.checks, self.budget, '' if left else '; budget used: call finish'), False

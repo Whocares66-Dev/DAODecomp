@@ -97,6 +97,7 @@ class Checker:
         self.fixed = dict(bound)                       # symbol -> address, from build/symbols.json
         self.annot = {sym: addr for addr, (sym, _, _) in annotated}
         self.learned = {}                              # symbol -> address, learned this run
+        self.learned_where = {}
         self.problems = []                             # (symbol, message)
         self.aux_done = set()
         self.warnings = []
@@ -124,7 +125,14 @@ class Checker:
         guess = (observed - addend) & 0xffffffff
         prev = self.learned.get(name)
         if prev is not None and prev != guess:
-            self.problems.append((name, '%s: one symbol, two addresses in the original (0x%08x and 0x%08x)' % (where, prev, guess)))
+            pure = 0x008E17D6 in (prev, guess)
+            self.problems.append((name, '%s: your %s fills two places that hold different functions in the original '
+                                  '(0x%08x, at %s, and 0x%08x, here). Usually a vftable: the derived class overrides '
+                                  'this virtual, so declare the override in that class too%s.' % (
+                                      where, daodb.demangle(name) or name, prev, self.learned_where.get(name, '?'), guess,
+                                      '; the base class version is pure virtual (_purecall 0x008E17D6): declare it `= 0` there' if pure else '')))
+        if name not in self.learned:
+            self.learned_where[name] = where
         self.learned.setdefault(name, guess)
         agree = daodb.names_agree(name, guess)
         if agree is False:

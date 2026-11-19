@@ -247,6 +247,8 @@ def names_agree(symbol, address):
     if m:
         return int(m.group(1), 16) == address
     t = table().get(address)
+    if t and re.match(r'^[\w.]+\.dll!\d+$', t['name'] or '', re.I):
+        return None  # an import by ordinal: the table has no name for it
     if not t or not t['name'] or t['kind'] == 'retired' or t['name'].startswith('Stub::'):
         return None  # unnamed, or folded code named for what it does (any source name may be right)
     want = strip_templates(_norm(t['name'])).split('::')[-2:]
@@ -256,6 +258,10 @@ def names_agree(symbol, address):
     if len(want) == 2 and want[1].startswith(want[0] + '_') and got == [want[0], want[0]]:
         return True  # a constructor overload the library marks with a suffix (Renderer::Renderer_Texture): 17 left
                      # by addr-lib-agent until the parameter types are known (2026-11-20)
+    if want[-1] == got[-1] and any(w == 'signature' and '__thiscall' in v for w, v, _ in fixes().get(address, [])) \
+            and len(strip_templates(_norm(t['name'])).split('::')) < len(strip_templates(_norm(d)).split('::')):
+        return True  # a free function the library knows takes its first argument in ecx (LTCG's own convention,
+                     # /GL): a caller can only reproduce the call by declaring it a member; its own name is checked
     if re.search(r'<[^<>]*>$', t['name']) and want[-1] == got[-1]:
         return True  # the library writes template arguments on the function (Core::MapTryFind<unsigned int,?>):
                      # the owner it would be a member of is not recorded, so the function's own name is what to check

@@ -33,6 +33,10 @@ A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.1
 
 The user's rule for all repositories: each agent keeps one repository; read others, write only a note under their `dev\`.
 
+## Editing tools while the pipeline runs
+
+Every agent runs `tools/*.py` live: an edit is in use the moment it is written. Write the change to a scratch copy, `python -c "import ast; ast.parse(open(f).read())"` it and check it on a known file (`python tools/daocheck.py scratch/cal/c.cpp`) before it replaces the real one. On 2026-11-20 a quoting slip broke daocheck.py for 30 s and spoiled 22 attempts (requeued). Agents now wait out a traceback from inside `tools/` instead of acting on it, but a broken tool still costs time.
+
 ## Naming inconsistencies
 
 The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib-agent and reconciled." A name the checker wants that C++ cannot declare truthfully (agents note it as `NAME:`; the pipeline sends those to triage) is checked in the exe by the coordinator, then sent to addr-lib-agent with the evidence (bulky lists under `dev/to-addr-lib-<date>-*.tsv`). Never forward an agent's claim unchecked. Checker leniency in `tools/daodb.py` `names_agree` is a stopgap until the library is reconciled, not a fix; the current ones and what retires each:
@@ -40,6 +44,7 @@ The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib
 - template arguments on the function's own name: compare only that name (445 name/signature contradictions sent 2026-11-20);
 - `scalar deleting destructor` against `~Class` or another class's deleting destructor (59 renamed upstream 2026-11-20; folding across a hierarchy stays, since the bytes are compared anyway);
 - a function filling several vftable slots, or tiny: folded virtuals, one address for several source names (inherent, stays);
+- a call to a free function the library gives a `__thiscall` signature (an LTCG convention: its first argument in ecx, e.g. ResetWideStringStream 0x0050F440, addr-lib issue #12): the caller may declare it as a member, and only the function's own name is compared; its own body is set aside for the whole-program build;
 - a constructor named `X::X_Suffix` (17 overloads whose parameter types are unknown upstream): accepted as `X::X`; send addr-lib-agent the real parameter types as functions calling them match;
 - compiler-made static-init guards (`$S1`): no name to compare;
 - out-of-line code a file emits for another function (a stand-in's inline helper): a warning, checked when that function is decompiled;
