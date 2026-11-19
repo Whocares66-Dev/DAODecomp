@@ -13,11 +13,11 @@ def append(path, line, timeout=30):
         try:
             fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             break
-        except FileExistsError:
+        except (FileExistsError, PermissionError):  # Windows: a lock being deleted reads as access denied
             if time.time() > deadline:  # a writer died holding it: take it over
                 try:
                     lock.unlink()
-                except FileNotFoundError:
+                except OSError:
                     pass
                 deadline = time.time() + timeout
             time.sleep(0.02)
@@ -28,5 +28,5 @@ def append(path, line, timeout=30):
         os.close(fd)
         try:
             lock.unlink()
-        except FileNotFoundError:
+        except OSError:
             pass

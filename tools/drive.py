@@ -621,7 +621,12 @@ class Pipeline:
                 with self.lock:
                     self.done += 1
                 continue
-            row = self.run(*job)
+            try:
+                row = self.run(*job)
+            except Exception as e:  # a worker never dies: log, give the function back, go on
+                print('[%s] worker %d: %r while running %s; released' % (time.strftime('%H:%M:%S'), wid, e, job[0]), flush=True)
+                self.release(job[0])
+                row = None
             if row and RATE_LIMITED.search(row.get('report') or ''):
                 time.sleep(600 if self.subscription else 60)  # a subscription limit lasts longer than a burst
 
