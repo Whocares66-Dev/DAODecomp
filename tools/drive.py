@@ -289,8 +289,12 @@ class Pipeline:
             return ('match', '') if a.returncode == 0 else ('tool', 'matches but accept.py refused it')
         errs = res.get('errors') or []
         if res.get('byte_diffs') == 0 and errs and all('names differ' in e or 'is at the address of' in e for e in errs):
-            m = re.search(r"address of ['\"]([^'\"]+)", errs[0])
-            return 'name', 'wants %s' % (m.group(1) if m else errs[0][:80])
+            pairs = []
+            for e in errs:
+                m = re.search(r"your (.+?) is at the address of ['\"]([^'\"]+)['\"]", e)
+                if m and (m.group(1), m.group(2)) not in pairs:
+                    pairs.append((m.group(1), m.group(2)))
+            return 'name', '; '.join('rename %s to %s' % p for p in pairs[:8]) or errs[0][:200]
         if res.get('byte_diffs') == 0 and any(e.startswith('size:') for e in errs):
             return 'hard', 'size differs'
         e0 = errs[0] if errs else ''
@@ -316,6 +320,14 @@ class Pipeline:
         if self.a.defer:
             return 'deferred: %s gave up; for a stronger model later (triage.py requeue --reason deferred --tier sonnet)' % self.tiers[tier]
         return 'gave up at the top tier (%s)' % self.tiers[tier]
+
+    def note(self, addr, text):
+        jsonlog.append(ATTEMPTS, json.dumps(dict(address=addr, name='', model='coordinator', checks=0, result='note',
+                                                 score=None, notes=text, when=now())))
+
+    def name_retried(self, addr):
+        return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('NAME RETRY')
+                   for r in read_jsonl(ATTEMPTS))
 
     def marked(self, addr, marker):
         """The last give-up's notes carry marker: NAME: (bytes match, only a name is in the way) or LTCG: (a custom
@@ -496,8 +508,13 @@ class Pipeline:
             verdict, sig = self.examine(addr)
             if verdict == 'match':
                 pass  # the closest code matches now (a fix landed meanwhile): examine() filed it
+            elif verdict == 'name' and not self.name_retried(addr):
+                self.note(addr, 'NAME RETRY (coordinator): your bytes match; only names differ. The address library is '
+                          'the source of truth for names: declare exactly these, as written (a template class as a '
+                          'template, a free function as free, the real base class, never an invented one): ' + sig)
+                requeue = (addr, name, size, tier)
             elif verdict == 'name':
-                triage = 'name problem (bytes match; %s)' % sig
+                triage = 'name problem (bytes match; %s)' % sig[:300]
             elif verdict == 'tool':
                 triage = 'tool problem (%s)' % sig
             elif self.systemic(sig, addr):
