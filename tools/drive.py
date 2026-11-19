@@ -257,7 +257,9 @@ class Pipeline:
 
     # ---------- the queue ----------
     def refill(self):
-        """Rebuild the queue: requeued functions first, then everything open, easiest first."""
+        """Rebuild the queue, easiest first: by the function's own cost plus --retry-penalty for every earlier give-up,
+        so a fresh easy function goes before the third try at a hard one (the user, 2026-11-19). A requeue keeps its
+        tier and hint; it no longer jumps the line by itself."""
         import next as picker
         importlib.reload(picker)
         triaged = {int(p.stem, 16) for p in TRIAGE.glob('0x*.json')} if TRIAGE.exists() else set()
@@ -274,11 +276,13 @@ class Pipeline:
             if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
                 want = (forced[addr].get('tier') or '').partition(':')[0]
                 if want in self.models:
-                    first.append(('0x%08X' % addr, name, size, self.models.index(want)))
+                    first.append((cost + self.a.retry_penalty * (failed.get(addr, -1) + 1),
+                                  ('0x%08X' % addr, name, size, self.models.index(want))))
                 elif want and (codex_model(want) or agy_model(want)):
                     pass  # meant for a GPT or Gemini tier this pipeline does not run: another pipeline takes it
                 else:
-                    first.append(('0x%08X' % addr, name, size, self.base_tier(addr, size)))
+                    first.append((cost + self.a.retry_penalty * (failed.get(addr, -1) + 1),
+                                  ('0x%08X' % addr, name, size, self.base_tier(addr, size))))
                 continue
             if self.a.requeued_only:
                 continue  # this pipeline works only on what the coordinator sends it
@@ -286,9 +290,9 @@ class Pipeline:
             if t >= len(self.tiers):
                 self.to_triage('0x%08X' % addr, name, size, self.top_reason(len(self.tiers) - 1), '')
                 continue
-            rest.append(('0x%08X' % addr, name, size, t))
+            rest.append((cost + self.a.retry_penalty * (failed.get(addr, -1) + 1), ('0x%08X' % addr, name, size, t)))
         with self.lock:
-            self.queue = first + rest
+            self.queue = [job for _, job in sorted(first + rest, key=lambda kv: kv[0])]
             self.last_refill = time.time()
         return len(first), len(rest)
 
@@ -950,6 +954,8 @@ def main():
                     help='work only on functions requeued for the tiers of this pipeline (a second pipeline for hard functions)')
     ap.add_argument('--limit-hours', type=float, default=5,
                     help='how long a subscription that hit its usage limit is skipped for later tiers')
+    ap.add_argument('--retry-penalty', type=float, default=150,
+                    help='queue cost added per earlier give-up (the cost of a function is about its size in bytes)')
     ap.add_argument('--ramp-start', type=int, default=16, help='agents at start (or the target, if lower); then ramp')
     ap.add_argument('--ramp-step', type=int, default=4, help='agents added or shed at a time on the way to a new count')
     ap.add_argument('--ramp-seconds', type=float, default=60, help='seconds between steps')
