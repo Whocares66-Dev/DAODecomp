@@ -409,6 +409,11 @@ def main():
         for w in sorted(set(ck.warnings)):
             print('  warning: ' + w)
     if args.json:
+        if results and all(r['match'] for r in results):
+            # every reference was verified against the original: what each symbol resolved to is proven too
+            for r in results:
+                r['learned'] = {k: '0x%08x' % v for k, v in ck.learned.items() if not k.startswith(('$', '__ehhandler$',
+                                '__unwindfunclet$', '__catch$', '??_R'))}
         print(json.dumps(results, indent=1))
     elif ck.learned and all(r['byte_diffs'] == 0 for r in results):
         print('references learned from the original (name check: ok / unnamed / WRONG):')

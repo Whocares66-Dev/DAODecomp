@@ -1,0 +1,258 @@
+[
+ {
+  "lib": "zlib-1.2.3.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\zlib-1.2.3\\zlib-1.2.3",
+  "files": [
+   "adler32.c",
+   "compress.c",
+   "crc32.c",
+   "deflate.c",
+   "inffast.c",
+   "inflate.c",
+   "inftrees.c",
+   "trees.c",
+   "uncompr.c",
+   "zutil.c"
+  ],
+  "defs": [],
+  "ok": true,
+  "log": "adler32.c\ncompress.c\ncrc32.c\ndeflate.c\ninffast.c\ninflate.c\ninftrees.c\ntrees.c\nuncompr.c\nzutil.c\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR adler32.c compress.c crc32.c deflate.c inffast.c inflate.c inftrees.c trees.c uncompr.c zutil.c",
+  "lib_cmd": "lib /nologo /OUT:zlib-1.2.3.lib adler32.obj compress.obj crc32.obj deflate.obj inffast.obj inflate.obj inftrees.obj trees.obj uncompr.obj zutil.obj"
+ },
+ {
+  "lib": "libjpeg-6b-jmemnobs.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\libjpeg-6b\\jpeg-6b",
+  "files": [
+   "jcapimin.c",
+   "jcapistd.c",
+   "jccoefct.c",
+   "jccolor.c",
+   "jcdctmgr.c",
+   "jchuff.c",
+   "jcinit.c",
+   "jcmainct.c",
+   "jcmarker.c",
+   "jcmaster.c",
+   "jcomapi.c",
+   "jcparam.c",
+   "jcphuff.c",
+   "jcprepct.c",
+   "jcsample.c",
+   "jctrans.c",
+   "jdapimin.c",
+   "jdapistd.c",
+   "jdatadst.c",
+   "jdatasrc.c",
+   "jdcoefct.c",
+   "jdcolor.c",
+   "jddctmgr.c",
+   "jdhuff.c",
+   "jdinput.c",
+   "jdmainct.c",
+   "jdmarker.c",
+   "jdmaster.c",
+   "jdmerge.c",
+   "jdphuff.c",
+   "jdpostct.c",
+   "jdsample.c",
+   "jdtrans.c",
+   "jerror.c",
+   "jfdctflt.c",
+   "jfdctfst.c",
+   "jfdctint.c",
+   "jidctflt.c",
+   "jidctfst.c",
+   "jidctint.c",
+   "jidctred.c",
+   "jquant1.c",
+   "jquant2.c",
+   "jutils.c",
+   "jmemmgr.c",
+   "jmemnobs.c"
+  ],
+  "defs": [],
+  "ok": true,
+  "log": "jcapimin.c\njcapistd.c\njccoefct.c\njccolor.c\njcdctmgr.c\njchuff.c\njcinit.c\njcmainct.c\njcmarker.c\njcmaster.c\njcomapi.c\njcparam.c\njcphuff.c\njcprepct.c\njcsample.c\njctrans.c\njdapimin.c\njdapistd.c\njdatadst.c\njdatasrc.c\nGenerating Code...\nCompiling...\njdcoefct.c\njdcolor.c\njddctmgr.c\njdhuff.c\njdinput.c\njdmainct.c\njdmarker.c\njdmaster.c\njdmerge.c\njdphuff.c\njdpostct.c\njdsample.c\njdtrans.c\njerror.c\njfdctflt.c\njfdctfst.c\njfdctint.c\njidctflt.c\njidctfst.c\njidctint.c\nGenerating Code...\nCompiling...\njidctred.c\njquant1.c\njquant2.c\njutils.c\njmemmgr.c\njmemnobs.c\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:\\project\\DAODecomp\\third_party\\build\\_jconfig_nobs jcapimin.c jcapistd.c jccoefct.c jccolor.c jcdctmgr.c jchuff.c jcinit.c jcmainct.c jcmarker.c jcmaster.c jcomapi.c jcparam.c jcphuff.c jcprepct.c jcsample.c jctrans.c jdapimin.c jdapistd.c jdatadst.c jdatasrc.c jdcoefct.c jdcolor.c jddctmgr.c jdhuff.c jdinput.c jdmainct.c jdmarker.c jdmaster.c jdmerge.c jdphuff.c jdpostct.c jdsample.c jdtrans.c jerror.c jfdctflt.c jfdctfst.c jfdctint.c jidctflt.c jidctfst.c jidctint.c jidctred.c jquant1.c jquant2.c jutils.c jmemmgr.c jmemnobs.c",
+  "lib_cmd": "lib /nologo /OUT:libjpeg-6b-jmemnobs.lib jcapimin.obj jcapistd.obj jccoefct.obj jccolor.obj jcdctmgr.obj jchuff.obj jcinit.obj jcmainct.obj jcmarker.obj jcmaster.obj jcomapi.obj jcparam.obj jcphuff.obj jcprepct.obj jcsample.obj jctrans.obj jdapimin.obj jdapistd.obj jdatadst.obj jdatasrc.obj jdcoefct.obj jdcolor.obj jddctmgr.obj jdhuff.obj jdinput.obj jdmainct.obj jdmarker.obj jdmaster.obj jdmerge.obj jdphuff.obj jdpostct.obj jdsample.obj jdtrans.obj jerror.obj jfdctflt.obj jfdctfst.obj jfdctint.obj jidctflt.obj jidctfst.obj jidctint.obj jidctred.obj jquant1.obj jquant2.obj jutils.obj jmemmgr.obj jmemnobs.obj"
+ },
+ {
+  "lib": "libjpeg-6b-jmemansi.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\libjpeg-6b\\jpeg-6b",
+  "files": [
+   "jcapimin.c",
+   "jcapistd.c",
+   "jccoefct.c",
+   "jccolor.c",
+   "jcdctmgr.c",
+   "jchuff.c",
+   "jcinit.c",
+   "jcmainct.c",
+   "jcmarker.c",
+   "jcmaster.c",
+   "jcomapi.c",
+   "jcparam.c",
+   "jcphuff.c",
+   "jcprepct.c",
+   "jcsample.c",
+   "jctrans.c",
+   "jdapimin.c",
+   "jdapistd.c",
+   "jdatadst.c",
+   "jdatasrc.c",
+   "jdcoefct.c",
+   "jdcolor.c",
+   "jddctmgr.c",
+   "jdhuff.c",
+   "jdinput.c",
+   "jdmainct.c",
+   "jdmarker.c",
+   "jdmaster.c",
+   "jdmerge.c",
+   "jdphuff.c",
+   "jdpostct.c",
+   "jdsample.c",
+   "jdtrans.c",
+   "jerror.c",
+   "jfdctflt.c",
+   "jfdctfst.c",
+   "jfdctint.c",
+   "jidctflt.c",
+   "jidctfst.c",
+   "jidctint.c",
+   "jidctred.c",
+   "jquant1.c",
+   "jquant2.c",
+   "jutils.c",
+   "jmemmgr.c",
+   "jmemansi.c"
+  ],
+  "defs": [],
+  "ok": true,
+  "log": "jcapimin.c\njcapistd.c\njccoefct.c\njccolor.c\njcdctmgr.c\njchuff.c\njcinit.c\njcmainct.c\njcmarker.c\njcmaster.c\njcomapi.c\njcparam.c\njcphuff.c\njcprepct.c\njcsample.c\njctrans.c\njdapimin.c\njdapistd.c\njdatadst.c\njdatasrc.c\nGenerating Code...\nCompiling...\njdcoefct.c\njdcolor.c\njddctmgr.c\njdhuff.c\njdinput.c\njdmainct.c\njdmarker.c\njdmaster.c\njdmerge.c\njdphuff.c\njdpostct.c\njdsample.c\njdtrans.c\njerror.c\njfdctflt.c\njfdctfst.c\njfdctint.c\njidctflt.c\njidctfst.c\njidctint.c\nGenerating Code...\nCompiling...\njidctred.c\njquant1.c\njquant2.c\njutils.c\njmemmgr.c\njmemansi.c\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:\\project\\DAODecomp\\third_party\\build\\_jconfig_ansi jcapimin.c jcapistd.c jccoefct.c jccolor.c jcdctmgr.c jchuff.c jcinit.c jcmainct.c jcmarker.c jcmaster.c jcomapi.c jcparam.c jcphuff.c jcprepct.c jcsample.c jctrans.c jdapimin.c jdapistd.c jdatadst.c jdatasrc.c jdcoefct.c jdcolor.c jddctmgr.c jdhuff.c jdinput.c jdmainct.c jdmarker.c jdmaster.c jdmerge.c jdphuff.c jdpostct.c jdsample.c jdtrans.c jerror.c jfdctflt.c jfdctfst.c jfdctint.c jidctflt.c jidctfst.c jidctint.c jidctred.c jquant1.c jquant2.c jutils.c jmemmgr.c jmemansi.c",
+  "lib_cmd": "lib /nologo /OUT:libjpeg-6b-jmemansi.lib jcapimin.obj jcapistd.obj jccoefct.obj jccolor.obj jcdctmgr.obj jchuff.obj jcinit.obj jcmainct.obj jcmarker.obj jcmaster.obj jcomapi.obj jcparam.obj jcphuff.obj jcprepct.obj jcsample.obj jctrans.obj jdapimin.obj jdapistd.obj jdatadst.obj jdatasrc.obj jdcoefct.obj jdcolor.obj jddctmgr.obj jdhuff.obj jdinput.obj jdmainct.obj jdmarker.obj jdmaster.obj jdmerge.obj jdphuff.obj jdpostct.obj jdsample.obj jdtrans.obj jerror.obj jfdctflt.obj jfdctfst.obj jfdctint.obj jidctflt.obj jidctfst.obj jidctint.obj jidctred.obj jquant1.obj jquant2.obj jutils.obj jmemmgr.obj jmemansi.obj"
+ },
+ {
+  "lib": "tinyxml-2.4.3-stl.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\tinyxml-2.4.3\\tinyxml",
+  "files": [
+   "tinyxml.cpp",
+   "tinystr.cpp",
+   "tinyxmlerror.cpp",
+   "tinyxmlparser.cpp"
+  ],
+  "defs": [
+   "TIXML_USE_STL"
+  ],
+  "ok": true,
+  "log": "tinyxml.cpp\ntinystr.cpp\ntinyxmlerror.cpp\ntinyxmlparser.cpp\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /DTIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp",
+  "lib_cmd": "lib /nologo /OUT:tinyxml-2.4.3-stl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj"
+ },
+ {
+  "lib": "tinyxml-2.4.3-nostl.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\tinyxml-2.4.3\\tinyxml",
+  "files": [
+   "tinyxml.cpp",
+   "tinystr.cpp",
+   "tinyxmlerror.cpp",
+   "tinyxmlparser.cpp"
+  ],
+  "defs": [],
+  "ok": true,
+  "log": "tinyxml.cpp\ntinystr.cpp\ntinyxmlerror.cpp\ntinyxmlparser.cpp\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp",
+  "lib_cmd": "lib /nologo /OUT:tinyxml-2.4.3-nostl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj"
+ },
+ {
+  "lib": "tinyxml-2.3.4-stl.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\tinyxml-2.3.4\\tinyxml",
+  "files": [
+   "tinyxml.cpp",
+   "tinystr.cpp",
+   "tinyxmlerror.cpp",
+   "tinyxmlparser.cpp"
+  ],
+  "defs": [
+   "TIXML_USE_STL"
+  ],
+  "ok": true,
+  "log": "tinyxml.cpp\ntinystr.cpp\ntinyxmlerror.cpp\ntinyxmlparser.cpp\nGenerating Code...\ntinystr.obj : warning LNK4221: no public symbols found; archive member will be inaccessible",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /DTIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp",
+  "lib_cmd": "lib /nologo /OUT:tinyxml-2.3.4-stl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj"
+ },
+ {
+  "lib": "tinyxml-2.3.4-nostl.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\tinyxml-2.3.4\\tinyxml",
+  "files": [
+   "tinyxml.cpp",
+   "tinystr.cpp",
+   "tinyxmlerror.cpp",
+   "tinyxmlparser.cpp"
+  ],
+  "defs": [],
+  "ok": true,
+  "log": "tinyxml.cpp\ntinystr.cpp\ntinyxmlerror.cpp\ntinyxmlparser.cpp\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp",
+  "lib_cmd": "lib /nologo /OUT:tinyxml-2.3.4-nostl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj"
+ },
+ {
+  "lib": "expat-1.95.8-wchar.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\expat-1.95.8\\expat-1.95.8\\lib",
+  "files": [
+   "xmlparse.c",
+   "xmlrole.c",
+   "xmltok.c"
+  ],
+  "defs": [
+   "XML_UNICODE_WCHAR_T",
+   "XML_UNICODE",
+   "COMPILED_FROM_DSP",
+   "XML_STATIC"
+  ],
+  "ok": true,
+  "log": "xmlparse.c\nc:\\project\\daodecomp\\third_party\\src\\expat-1.95.8\\expat-1.95.8\\lib\\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nxmlrole.c\nc:\\project\\daodecomp\\third_party\\src\\expat-1.95.8\\expat-1.95.8\\lib\\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nxmltok.c\nc:\\project\\daodecomp\\third_party\\src\\expat-1.95.8\\expat-1.95.8\\lib\\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /DXML_UNICODE_WCHAR_T /DXML_UNICODE /DCOMPILED_FROM_DSP /DXML_STATIC xmlparse.c xmlrole.c xmltok.c",
+  "lib_cmd": "lib /nologo /OUT:expat-1.95.8-wchar.lib xmlparse.obj xmlrole.obj xmltok.obj"
+ },
+ {
+  "lib": "expat-2.0.0-wchar.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\expat-2.0.0\\expat-2.0.0\\lib",
+  "files": [
+   "xmlparse.c",
+   "xmlrole.c",
+   "xmltok.c"
+  ],
+  "defs": [
+   "XML_UNICODE_WCHAR_T",
+   "XML_UNICODE",
+   "COMPILED_FROM_DSP",
+   "XML_STATIC"
+  ],
+  "ok": true,
+  "log": "xmlparse.c\nc:\\project\\daodecomp\\third_party\\src\\expat-2.0.0\\expat-2.0.0\\lib\\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nxmlrole.c\nc:\\project\\daodecomp\\third_party\\src\\expat-2.0.0\\expat-2.0.0\\lib\\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nxmltok.c\nc:\\project\\daodecomp\\third_party\\src\\expat-2.0.0\\expat-2.0.0\\lib\\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /DXML_UNICODE_WCHAR_T /DXML_UNICODE /DCOMPILED_FROM_DSP /DXML_STATIC xmlparse.c xmlrole.c xmltok.c",
+  "lib_cmd": "lib /nologo /OUT:expat-2.0.0-wchar.lib xmlparse.obj xmlrole.obj xmltok.obj"
+ },
+ {
+  "lib": "expat-2.0.1-wchar.lib",
+  "srcdir": "C:\\project\\DAODecomp\\third_party\\src\\expat-2.0.1\\expat-2.0.1\\lib",
+  "files": [
+   "xmlparse.c",
+   "xmlrole.c",
+   "xmltok.c"
+  ],
+  "defs": [
+   "XML_UNICODE_WCHAR_T",
+   "XML_UNICODE",
+   "COMPILED_FROM_DSP",
+   "XML_STATIC"
+  ],
+  "ok": true,
+  "log": "xmlparse.c\nc:\\project\\daodecomp\\third_party\\src\\expat-2.0.1\\expat-2.0.1\\lib\\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nxmlrole.c\nc:\\project\\daodecomp\\third_party\\src\\expat-2.0.1\\expat-2.0.1\\lib\\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nxmltok.c\nc:\\project\\daodecomp\\third_party\\src\\expat-2.0.1\\expat-2.0.1\\lib\\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition\n        command-line arguments : see previous definition of 'XML_UNICODE'\nGenerating Code...\n",
+  "cl": "cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /DXML_UNICODE_WCHAR_T /DXML_UNICODE /DCOMPILED_FROM_DSP /DXML_STATIC xmlparse.c xmlrole.c xmltok.c",
+  "lib_cmd": "lib /nologo /OUT:expat-2.0.1-wchar.lib xmlparse.obj xmlrole.obj xmltok.obj"
+ }
+]

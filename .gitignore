@@ -12,3 +12,6 @@ build/out/
 .env
 build/claims/
 *.lock
+
+# third-party libraries (sources, archives, builds) never go in git; rebuild them with tools/third_party/
+/third_party/

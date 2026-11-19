@@ -92,9 +92,25 @@ def send_back(path, results):
 def publish():
     """Keep the two files addr-lib-agent works from current: what matched code proves (dev/proven-definitions.tsv)
     and the order our queue will take the open functions in (dev/upcoming-queue.tsv)."""
+    import export_layouts
     import export_proven
     import next as picker
     export_proven.main()
+    export_layouts.main()
+    deferred = []
+    for p in (REPO / 'build' / 'triage').glob('0x*.json'):
+        try:
+            it = json.loads(p.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if it.get('reason', '').startswith('deferred'):
+            last = (it.get('attempts') or [{}])[-1]
+            note = (last.get('notes') or '').replace('\t', ' ').replace('\n', ' ')[:300]
+            deferred.append((it['size'], it['address'], it['name'], note))
+    with open(REPO / 'dev' / 'deferred-functions.tsv', 'w', encoding='utf-8') as f:
+        f.write('address\tsize\tname\tlast_attempt_notes\n')
+        for size, a, name, note in sorted(deferred):
+            f.write('%s\t%s\t%s\t%s\n' % (a, size, name, note))
     rows = sorted(picker.candidates(8, 4000))
     with open(REPO / 'dev' / 'upcoming-queue.tsv', 'w', encoding='utf-8') as f:
         f.write('rank\taddress\tsize\tsubsystem\tname\n')

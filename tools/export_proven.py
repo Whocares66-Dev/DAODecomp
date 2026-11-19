@@ -44,7 +44,12 @@ def decode(sym):
 def symbols(files):
     """file -> {address: decorated symbol}, from daocheck --json (cached by file modification time)."""
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-    todo = [p for p in files if cache.get(p.as_posix(), {}).get('mtime') != p.stat().st_mtime_ns]
+    def mtime(p):
+        try:
+            return p.stat().st_mtime_ns
+        except OSError:
+            return None
+    todo = [p for p in files if 'learned' not in cache.get(p.as_posix(), {}) or cache[p.as_posix()].get('mtime') != mtime(p)]
 
     def one(p):
         r = subprocess.run([sys.executable, str(REPO / 'tools' / 'daocheck.py'), str(p), '--json'], cwd=REPO,
@@ -53,12 +58,15 @@ def symbols(files):
             res = json.loads(r.stdout[r.stdout.index('['):])
         except ValueError:
             return p, None
-        return p, {x['address']: x['symbol'] for x in res}
+        return p, dict(symbols={x['address']: x['symbol'] for x in res}, learned=(res[0].get('learned') or {}) if res else {})
 
     with ThreadPoolExecutor(8) as ex:
         for p, syms in ex.map(one, todo):
             if syms is not None:
-                cache[p.as_posix()] = dict(mtime=p.stat().st_mtime_ns, symbols=syms)
+                try:
+                    cache[p.as_posix()] = dict(mtime=p.stat().st_mtime_ns, **syms)
+                except OSError:
+                    pass
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(cache))
     return cache
@@ -84,6 +92,29 @@ def main():
     out.write_text('address\tlibrary_name\tkind\tconvention\tsymbol\tproven_definition\tfile\n' + '\n'.join(rows) + '\n',
                    encoding='utf-8')
     print('%d definitions written to %s' % (len(rows), out.relative_to(REPO)))
+    # what each matched caller proves about its callees: the decorated symbol it declared for that address, which
+    # carries the parameter types and the convention the call needed (Ghidra demangles MSVC symbols itself)
+    callees = {}
+    for entry in cache.values():
+        for sym, a in (entry.get('learned') or {}).items():
+            a = int(a, 16)
+            if a in idx['funcs'] or not (sym.startswith('?') or sym.startswith('_')) or sym.startswith('??_7'):
+                continue
+            callees.setdefault(a, {}).setdefault(sym, 0)
+            callees[a][sym] += 1
+    subs = daodb.subsystems()
+    lines = ['address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing	other_symbols']
+    for a, syms in sorted(callees.items()):
+        t = daodb.table().get(a, {})
+        if t.get('kind') != 'function':
+            continue
+        best = max(syms.items(), key=lambda kv: kv[1])
+        kind, conv = decode(best[0])
+        others = ' '.join(s for s in syms if s != best[0])[:400]
+        lines.append('0x%08X	%s	%s	%s	%s	%s	%d	%s' % (a, t.get('name', ''), subs.get(t.get('id'), ('?',))[0],
+                                                       best[0], kind, conv, best[1], others))
+    (REPO / 'dev' / 'proven-callees.tsv').write_text(chr(10).join(lines) + chr(10), encoding='utf-8')
+    print('%d callees (not themselves matched yet) written to dev/proven-callees.tsv' % (len(lines) - 1))
     return 0
 
 

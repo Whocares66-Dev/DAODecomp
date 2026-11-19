@@ -1,0 +1,133 @@
+# Third-party libraries built with VC++ 2005 SP1 (cl 14.00.50727.762)
+
+Base flags: `/nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR`. Each .lib is built with `lib /nologo /OUT:<name>.lib *.obj` (objects listed in compile order).
+INCLUDE=VC\INCLUDE;SDK\Include, LIB=VC\LIB;SDK\Lib from C:/toolchains/msvc8. Archives are in `dl/`, extracted sources in `src/<lib>-<ver>/`, objects in `build/<lib>/`. Build driver: `scripts/build.py` (nothing shipped in the archives was executed).
+
+All builds succeeded. Source files are given relative to the extracted source dir (src\...).
+
+## zlib-1.2.3.lib
+
+- Status: built
+- Source URL: https://zlib.net/fossils/zlib-1.2.3.tar.gz
+- Archive SHA-256 (zlib-1.2.3.tar.gz): `1795c7d067a43174113fdf03447532f373e1c6c57c08d61d9e4e9be5e244b05e`
+- Source dir: `src\zlib-1.2.3\zlib-1.2.3`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR adler32.c compress.c crc32.c deflate.c inffast.c inflate.c inftrees.c trees.c uncompr.c zutil.c`
+- lib command: `lib /nologo /OUT:zlib-1.2.3.lib adler32.obj compress.obj crc32.obj deflate.obj inffast.obj inflate.obj inftrees.obj trees.obj uncompr.obj zutil.obj`
+- Files (10): adler32.c, compress.c, crc32.c, deflate.c, inffast.c, inflate.c, inftrees.c, trees.c, uncompr.c, zutil.c
+- Warnings/errors: none
+
+## libjpeg-6b-jmemnobs.lib
+
+- Status: built
+- Source URL: https://www.ijg.org/files/jpegsrc.v6b.tar.gz
+- Archive SHA-256 (jpegsrc.v6b.tar.gz): `75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d`
+- Source dir: `src\libjpeg-6b\jpeg-6b`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:\project\DAODecomp\third_party\build\_jconfig_nobs jcapimin.c jcapistd.c jccoefct.c jccolor.c jcdctmgr.c jchuff.c jcinit.c jcmainct.c jcmarker.c jcmaster.c jcomapi.c jcparam.c jcphuff.c jcprepct.c jcsample.c jctrans.c jdapimin.c jdapistd.c jdatadst.c jdatasrc.c jdcoefct.c jdcolor.c jddctmgr.c jdhuff.c jdinput.c jdmainct.c jdmarker.c jdmaster.c jdmerge.c jdphuff.c jdpostct.c jdsample.c jdtrans.c jerror.c jfdctflt.c jfdctfst.c jfdctint.c jidctflt.c jidctfst.c jidctint.c jidctred.c jquant1.c jquant2.c jutils.c jmemmgr.c jmemnobs.c` (plus `/I<dir containing jconfig.h copied from jconfig.vc>`)
+- lib command: `lib /nologo /OUT:libjpeg-6b-jmemnobs.lib jcapimin.obj jcapistd.obj jccoefct.obj jccolor.obj jcdctmgr.obj jchuff.obj jcinit.obj jcmainct.obj jcmarker.obj jcmaster.obj jcomapi.obj jcparam.obj jcphuff.obj jcprepct.obj jcsample.obj jctrans.obj jdapimin.obj jdapistd.obj jdatadst.obj jdatasrc.obj jdcoefct.obj jdcolor.obj jddctmgr.obj jdhuff.obj jdinput.obj jdmainct.obj jdmarker.obj jdmaster.obj jdmerge.obj jdphuff.obj jdpostct.obj jdsample.obj jdtrans.obj jerror.obj jfdctflt.obj jfdctfst.obj jfdctint.obj jidctflt.obj jidctfst.obj jidctint.obj jidctred.obj jquant1.obj jquant2.obj jutils.obj jmemmgr.obj jmemnobs.obj`
+- Files (46): jcapimin.c, jcapistd.c, jccoefct.c, jccolor.c, jcdctmgr.c, jchuff.c, jcinit.c, jcmainct.c, jcmarker.c, jcmaster.c, jcomapi.c, jcparam.c, jcphuff.c, jcprepct.c, jcsample.c, jctrans.c, jdapimin.c, jdapistd.c, jdatadst.c, jdatasrc.c, jdcoefct.c, jdcolor.c, jddctmgr.c, jdhuff.c, jdinput.c, jdmainct.c, jdmarker.c, jdmaster.c, jdmerge.c, jdphuff.c, jdpostct.c, jdsample.c, jdtrans.c, jerror.c, jfdctflt.c, jfdctfst.c, jfdctint.c, jidctflt.c, jidctfst.c, jidctint.c, jidctred.c, jquant1.c, jquant2.c, jutils.c, jmemmgr.c, jmemnobs.c
+- Warnings/errors: none
+
+## libjpeg-6b-jmemansi.lib
+
+- Status: built
+- Source URL: https://www.ijg.org/files/jpegsrc.v6b.tar.gz
+- Archive SHA-256 (jpegsrc.v6b.tar.gz): `75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d`
+- Source dir: `src\libjpeg-6b\jpeg-6b`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:\project\DAODecomp\third_party\build\_jconfig_ansi jcapimin.c jcapistd.c jccoefct.c jccolor.c jcdctmgr.c jchuff.c jcinit.c jcmainct.c jcmarker.c jcmaster.c jcomapi.c jcparam.c jcphuff.c jcprepct.c jcsample.c jctrans.c jdapimin.c jdapistd.c jdatadst.c jdatasrc.c jdcoefct.c jdcolor.c jddctmgr.c jdhuff.c jdinput.c jdmainct.c jdmarker.c jdmaster.c jdmerge.c jdphuff.c jdpostct.c jdsample.c jdtrans.c jerror.c jfdctflt.c jfdctfst.c jfdctint.c jidctflt.c jidctfst.c jidctint.c jidctred.c jquant1.c jquant2.c jutils.c jmemmgr.c jmemansi.c` (plus `/I<dir containing jconfig.h copied from jconfig.vc>`)
+- lib command: `lib /nologo /OUT:libjpeg-6b-jmemansi.lib jcapimin.obj jcapistd.obj jccoefct.obj jccolor.obj jcdctmgr.obj jchuff.obj jcinit.obj jcmainct.obj jcmarker.obj jcmaster.obj jcomapi.obj jcparam.obj jcphuff.obj jcprepct.obj jcsample.obj jctrans.obj jdapimin.obj jdapistd.obj jdatadst.obj jdatasrc.obj jdcoefct.obj jdcolor.obj jddctmgr.obj jdhuff.obj jdinput.obj jdmainct.obj jdmarker.obj jdmaster.obj jdmerge.obj jdphuff.obj jdpostct.obj jdsample.obj jdtrans.obj jerror.obj jfdctflt.obj jfdctfst.obj jfdctint.obj jidctflt.obj jidctfst.obj jidctint.obj jidctred.obj jquant1.obj jquant2.obj jutils.obj jmemmgr.obj jmemansi.obj`
+- Files (46): jcapimin.c, jcapistd.c, jccoefct.c, jccolor.c, jcdctmgr.c, jchuff.c, jcinit.c, jcmainct.c, jcmarker.c, jcmaster.c, jcomapi.c, jcparam.c, jcphuff.c, jcprepct.c, jcsample.c, jctrans.c, jdapimin.c, jdapistd.c, jdatadst.c, jdatasrc.c, jdcoefct.c, jdcolor.c, jddctmgr.c, jdhuff.c, jdinput.c, jdmainct.c, jdmarker.c, jdmaster.c, jdmerge.c, jdphuff.c, jdpostct.c, jdsample.c, jdtrans.c, jerror.c, jfdctflt.c, jfdctfst.c, jfdctint.c, jidctflt.c, jidctfst.c, jidctint.c, jidctred.c, jquant1.c, jquant2.c, jutils.c, jmemmgr.c, jmemansi.c
+- Warnings/errors: none
+
+## tinyxml-2.4.3-stl.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/tinyxml_2_4_3.zip/download
+- Archive SHA-256 (tinyxml_2_4_3.zip): `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`
+- Source dir: `src\tinyxml-2.4.3\tinyxml`
+- Defines: TIXML_USE_STL
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D TIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.3-stl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.4.3-nostl.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/tinyxml_2_4_3.zip/download
+- Archive SHA-256 (tinyxml_2_4_3.zip): `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`
+- Source dir: `src\tinyxml-2.4.3\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.3-nostl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.3.4-stl.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.3.4/tinyxml_2_3_4.zip/download
+- Archive SHA-256 (tinyxml_2_3_4.zip): `f89921a9a55c37c3a470964ad9b6011baed9f5cc8d57c3a40f08526bcce07322`
+- Source dir: `src\tinyxml-2.3.4\tinyxml`
+- Defines: TIXML_USE_STL
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D TIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.3.4-stl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: `tinystr.obj : warning LNK4221: no public symbols found; archive member will be inaccessible`
+
+## tinyxml-2.3.4-nostl.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.3.4/tinyxml_2_3_4.zip/download
+- Archive SHA-256 (tinyxml_2_3_4.zip): `f89921a9a55c37c3a470964ad9b6011baed9f5cc8d57c3a40f08526bcce07322`
+- Source dir: `src\tinyxml-2.3.4\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.3.4-nostl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## expat-1.95.8-wchar.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.8/expat-1.95.8-RENAMED-VULNERABLE-PLEASE-USE-2.5.0-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-1.95.8.tar.gz): `c6aaa0b427e775a0fd5a956a75ae41e5110f22760723d9bda316100010e891ca`
+- Source dir: `src\expat-1.95.8\expat-1.95.8\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.8-wchar.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-2.0.0-wchar.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/2.0.0/expat-2.0.0.tar.gz/download
+- Archive SHA-256 (expat-2.0.0.tar.gz): `c4280eb80fa8e14b3f204b1d0ec67af66fa04c4f9dae9c78a1a8ee4c6f485ddd`
+- Source dir: `src\expat-2.0.0\expat-2.0.0\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-2.0.0-wchar.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-2.0.0\expat-2.0.0\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-2.0.0\expat-2.0.0\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-2.0.0\expat-2.0.0\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-2.0.1-wchar.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/2.0.1/expat-2.0.1-RENAMED-VULNERABLE-PLEASE-USE-2.4.7-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-2.0.1.tar.gz): `847660b4df86e707c9150e33cd8c25bc5cd828f708c7418e765e3e983a2e5e93`
+- Source dir: `src\expat-2.0.1\expat-2.0.1\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-2.0.1-wchar.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-2.0.1\expat-2.0.1\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-2.0.1\expat-2.0.1\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-2.0.1\expat-2.0.1\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## Notes
+
+- expat: xmltok_impl.c and xmltok_ns.c are #included by xmltok.c in all three versions, so only xmlparse.c, xmlrole.c, xmltok.c are compiled. The 1.95.8/2.0.1 sourceforge files carry a "RENAMED-VULNERABLE" suffix in the file name but are the original release tarballs (2.0.1 hash matches the published one).
+- libjpeg: jconfig.h is a copy of jconfig.vc in `build\_jconfig_nobs` / `_jconfig_ansi`; the lib includes all library .c files (jc*, jd*, jfdct*, jidct*, jquant*, jutils, jerror, jmemmgr, jcomapi) plus jmemnobs.c or jmemansi.c. cjpeg/djpeg/jpegtran/cdjpeg are excluded.
+- zlib: gz* layer excluded (gzio.c, infback.c not built).
+- tinyxml: "-stl" builds define TIXML_USE_STL; both 2.4.3 and 2.3.4 were obtained. Files: tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp.
