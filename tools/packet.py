@@ -325,6 +325,21 @@ def build(address):
     best = daodb.REPO / 'build' / 'attempts' / ('0x%08X.cpp' % address)
     if best.exists():
         md.append('\n## Closest earlier attempt (start from it)\n\n```cpp\n%s\n```' % best.read_text(errors='replace'))
+    try:  # a matched function with exactly this instruction shape: most likely the same code with other names/types
+        import shapes
+        tw = shapes.twins(address, limit=1)
+    except Exception:
+        tw = []
+    if tw:
+        md.append('\n## Same instruction shape, already matched (start from this file)\n')
+        md.append('This function compiles to the same instructions as the one below, apart from constants and addresses: '
+                  'it is most likely the same source with other names, types or field offsets. Copy it, change the '
+                  'annotation address, the names (this function, its class, its callees and globals: the packet\'s '
+                  'names above) and any offsets or constants that differ, and check.\n')
+        try:
+            md.append('### %s\n```cpp\n%s\n```' % (tw[0].relative_to(daodb.REPO).as_posix(), tw[0].read_text()))
+        except OSError:
+            pass
     nb = matched_neighbours(cls, re.sub(r'[^A-Za-z0-9_]', '_', short(name)))
     if nb:
         md.append('\n## Already matched: same class or same method name (reuse their declarations and shape)\n')
