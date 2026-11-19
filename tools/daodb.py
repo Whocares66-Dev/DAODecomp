@@ -237,6 +237,11 @@ def _norm(n):
     # the standard typedefs are their templates: std::wstring::assign is std::basic_string<wchar_t,...>::assign
     n = re.sub(r'\bstd::wstring\b', 'std::basic_string<wchar_t>', n)
     n = re.sub(r'\bstd::string\b', 'std::basic_string<char>', n)
+    # the address library names a container's inherited members by the container (std::map<K,V>::find), the symbol
+    # by the base that defines them (std::_Tree<std::_Tmap_traits<K,V,...>>::find): one name for both (addr-lib-agent,
+    # 2026-11-19, issue #14). Likewise stdext::hash_map/hash_set over stdext::_Hash.
+    n = re.sub(r'\b(?:std::)?(?:multi)?(?:map|set)(?=<|::)', 'std::_Tree', n)
+    n = re.sub(r'\b(?:stdext::)?hash_(?:multi)?(?:map|set)(?=<|::)', 'stdext::_Hash', n)
     return n
 
 
