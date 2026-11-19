@@ -163,14 +163,29 @@ def work(client, addr, name, size, model, budget=None, max_turns=60, effort=None
     import anthropic
     while turns < max_turns:
         turns += 1
-        try:
-            resp = client.messages.create(model=model, max_tokens=16000, system=system, tools=TOOLS, messages=messages,
-                                          cache_control={'type': 'ephemeral'}, **kw)
-        except anthropic.BadRequestError as e:
-            text = 'API error (bad request): %s' % e.message
-            break
-        except (anthropic.RateLimitError, anthropic.APIStatusError, anthropic.APIConnectionError) as e:
-            text = 'API error: %s' % getattr(e, 'message', e)  # the SDK already retried; let the driver back off
+        resp = None
+        for attempt in range(8):  # a rate limit or overload costs time, not the agent's progress: wait, same request
+            try:
+                resp = client.messages.create(model=model, max_tokens=16000, system=system, tools=TOOLS,
+                                              messages=messages, cache_control={'type': 'ephemeral'}, **kw)
+                break
+            except anthropic.BadRequestError as e:
+                text = 'API error (bad request): %s' % e.message
+                break
+            except anthropic.RateLimitError as e:
+                text = 'API error: %s' % getattr(e, 'message', e)
+                if 'credit' in text.lower():
+                    break
+                time.sleep(min(120, 15 * (attempt + 1)))
+            except anthropic.APIStatusError as e:
+                text = 'API error: %s' % getattr(e, 'message', e)
+                if e.status_code < 500:
+                    break
+                time.sleep(min(120, 15 * (attempt + 1)))
+            except anthropic.APIConnectionError as e:
+                text = 'API error: %s' % e
+                time.sleep(min(120, 15 * (attempt + 1)))
+        if resp is None:
             break
         for k in usage:
             usage[k] += getattr(resp.usage, k, 0) or 0

@@ -65,6 +65,8 @@ def candidates(lo, hi, subsystem=None):
             continue
         if '`' in t['name']:  # compiler-generated (deleting destructors, adjustor thunks): checked through vftables
             continue
+        if t['name'].endswith('::except_block'):  # a piece of its owner function (addr-lib-agent, 2026-11-20)
+            continue
         size = daodb.extent(addr)
         if size is None or not lo <= size <= hi:
             continue

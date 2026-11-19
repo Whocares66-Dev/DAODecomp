@@ -1,34 +1,43 @@
 #!/usr/bin/env python3
-"""Keep N agents decompiling: claim a function, have a headless Claude Code agent work it (AGENTS.md), file the
-result, repeat. Functions a small model gives up on are escalated once to the large model.
+"""The decompilation pipeline: a queue of open functions and a pool of agents that never waits on a batch.
 
-usage: python tools/drive.py --parallel 4 [--count 50] [--hours 2] [--budget-usd 20]
-                             [--small haiku --small-max 160] [--large sonnet --large-max 400] [--min 8]
-                             [--api-key-env ANTHROPIC_API_KEY | --api-key-file PATH] [--dry-run]
+usage: python tools/drive.py [--parallel 64] [--hours H | --budget-usd X | --count N] [--dry-run]
 
-Auth: with an API key (the variable named by --api-key-env, default ANTHROPIC_API_KEY, from the environment or the
-repository's gitignored .env file, or --api-key-file),
-each agent runs `claude --bare -p` billed to that key, with no CLAUDE.md, hooks or MCP servers loaded. More keys
-<name>_2, <name>_3 ... are given to agents in turn (--keys round-robin, the default) or used only once the one
-before is out of credit (--keys failover); a key out of credit leaves the rotation. Without one,
-agents run `claude -p` on the logged-in Claude account. The key is passed to agents in their environment only; it is
-never printed or logged. --no-api-key forces the logged-in account even when the variable is set.
+How it runs
+- The queue: every open engine function (tools/next.py's candidates: not in src/, not claimed, not compiler-made),
+  easiest first. Functions the coordinator sent back (build/requeue.jsonl) go to the front.
+- Each worker takes the next function when it has none, runs one agent on it (tools/apiworker.py, a Messages API
+  loop in this process) and files the result. Workers are threads; the CPU they use is the compiler's.
+- The model is picked per function. Complexity (size, branches, calls, indirect jumps) gives a starting tier
+  (--tiers, default haiku,sonnet,opus; thresholds --haiku-max, --sonnet-max), and every earlier give-up raises it:
+  a function Haiku gave up on goes to Sonnet, then Opus, each agent reading its predecessors' notes in the packet.
+- What the pipeline cannot settle goes to build/triage/<addr>.json with its context (why, every attempt's notes,
+  the last agent's report): a give-up at the top tier, an agent that errs or stops without a result twice, a
+  refusal. Those are not claimed again until the coordinator decides: `python tools/triage.py` lists them,
+  `triage.py requeue <addr> --tier opus --hint "..."` sends one back with a hint, `triage.py drop` sets it aside.
+- Live control without a restart: build/control.json, read every few seconds:
+    {"parallel": 48}   change how many agents run (up to the --parallel the pipeline started with)
+    {"pause": true}    finish running agents, start no new ones
+    {"stop": true}     finish running agents, then exit
+  Edits to AGENTS.md, docs/, tools/apiworker.py and the check tools reach the next agent started.
+- Circuit breaker: when more than --breaker-rate of the last --breaker-window runs fail, claiming pauses for
+  --breaker-pause minutes (a systematic fault should be fixed, not paid for), then resumes.
+- Commits and pushes every --commit-every matches (tools/gitsync.py, through the user's guard).
 
-Work: functions up to --small-max bytes go to --small, larger ones up to --large-max to --large. A give-up by
---small is retried once by --large (with the first agent's notes in the packet). Each function gets --timeout
-minutes. Stops after --count functions, --hours, or --budget-usd (as reported by the agents), whichever is first;
-Ctrl+C stops claiming and waits for running agents.
+Auth: API keys from the environment or the gitignored .env: ANTHROPIC_API_KEY, then ANTHROPIC_API_KEY_2, _3 ...,
+given to agents in turn (--keys round-robin) or used only once the one before runs out (--keys failover). A key out
+of credit leaves the rotation and its function goes back on the queue; with every key spent the pipeline stops.
+Keys are never printed or logged.
 
-Log: build/driver.jsonl, one line per agent run (address, model, result, score, cost, tokens, seconds).
+Logs: build/driver.jsonl (one line per agent run: address, tier, result, score, cost, tokens, seconds, report),
+build/attempts.jsonl (accept.py's record of each finished attempt).
 """
 import argparse
 import datetime
+import importlib
 import json
 import os
-import queue
 import re
-import shutil
-import subprocess
 import sys
 import threading
 import time
@@ -36,54 +45,26 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
+import jsonlog  # noqa: E402
 
 REPO = daodb.REPO
 LOG = REPO / 'build' / 'driver.jsonl'
 ATTEMPTS = REPO / 'build' / 'attempts.jsonl'
 CLAIMS = REPO / 'build' / 'claims'
+TRIAGE = REPO / 'build' / 'triage'
+REQUEUE = REPO / 'build' / 'requeue.jsonl'
+CONTROL = REPO / 'build' / 'control.json'
 
-ALLOWED = [
-    'Read', 'Glob', 'Grep',
-    'Edit(scratch/**)', 'Write(scratch/**)',
-    'Bash(python tools/packet.py:*)', 'Bash(python tools/daocheck.py:*)', 'Bash(python tools/accept.py:*)',
-    'Bash(python ./tools/packet.py:*)', 'Bash(python ./tools/daocheck.py:*)', 'Bash(python ./tools/accept.py:*)',
-    'Bash(cat:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(grep:*)', 'Bash(ls:*)', 'Bash(wc:*)', 'Bash(sed -n:*)',
-]
-
-PROMPT = """You are decompiling one function of a game executable into C++ that compiles to byte-identical code, in the
-repository {repo}. Read {repo}\\AGENTS.md (the loop and rules) and {repo}\\docs\\compiler_tips.md first.
-
-Your function is {addr} ({name}, {size} bytes). It is already claimed for you: skip step 1 and start with
-`python tools/packet.py {addr}`. Work only in scratch/{addr}/. Budget: about {budget} daocheck runs.
-Finish with tools/accept.py as AGENTS.md says, with --model "{model_label}": on MATCH, or --giveup with notes for the
-next agent. Do not claim other functions.
-
-Commands: use the Bash tool, one command per call, from the repository root (no cd, no &&, no pipes, no
-PowerShell), exactly in these forms: `python tools/packet.py {addr}`, `python tools/daocheck.py scratch/{addr}/candidate.cpp`
-(add --full for the whole listing), `python tools/accept.py scratch/{addr}/candidate.cpp ...`. Read and edit files with
-the Read, Edit and Write tools (writes only under scratch/{addr}/). Other commands are denied.
-
-Your final message: one line `RESULT {addr} MATCH|GIVEUP <daocheck runs>`, then any problem with the tools,
-packet or instructions (specific, short), then source-shape rules worth adding to docs/compiler_tips.md (address
-and offset). Nothing else."""
-
-LABELS = {'haiku': 'Claude Haiku', 'sonnet': 'Claude Sonnet', 'opus': 'Claude Opus'}
+CREDIT = re.compile(r'credit balance is too low|insufficient[_ ]?(credit|funds|balance)|billing', re.I)
+RATE_LIMITED = re.compile(r'rate[_ ]limit|\b429\b|overloaded|\b529\b', re.I)
 
 
-RATE_LIMITED = re.compile(r'rate[_ ]limit|\b429\b|overloaded', re.I)
-
-
-def cpu_percent():
-    """Total CPU use over the last second (0 when psutil is not installed: no throttling)."""
-    try:
-        import psutil
-        return psutil.cpu_percent(interval=1)
-    except ImportError:
-        return 0
+def now():
+    return datetime.datetime.now().isoformat(timespec='seconds')
 
 
 def dotenv(path):
-    """KEY=VALUE lines of a .env file (gitignored; holds the API key)."""
+    """KEY=VALUE lines of a .env file (gitignored; holds the API keys)."""
     out = {}
     if path.exists():
         for line in path.read_text(encoding='utf-8').splitlines():
@@ -94,389 +75,413 @@ def dotenv(path):
     return out
 
 
-def label(model):
-    return next((v for k, v in LABELS.items() if k in model.lower()), model)
+def tier_of_label(label):
+    """'Claude Haiku 5.5' -> 'haiku'; None for the coordinator or an unknown label."""
+    low = (label or '').lower()
+    return next((t for t in ('haiku', 'sonnet', 'opus') if t in low), None)
 
 
-def last_attempt(addr, since):
-    """The newest attempts.jsonl record for addr written after `since` (an ISO time), or None."""
-    if not ATTEMPTS.exists():
-        return None
-    best = None
-    for line in ATTEMPTS.read_text(encoding='utf-8').splitlines():
+def read_jsonl(path):
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding='utf-8').splitlines():
         try:
-            r = json.loads(line)
+            out.append(json.loads(line))
         except ValueError:
-            continue
-        if r.get('address', '').upper() == addr.upper() and r.get('when', '') >= since and r.get('result') != 'note':
-            best = r
-    return best
+            pass
+    return out
 
 
-class Driver:
+class Pipeline:
     def __init__(self, a):
         self.a = a
+        self.tiers = a.tiers.split(',')
         self.lock = threading.Lock()
-        self.escalate = queue.Queue()
         self.started = time.time()
         self.cost = 0.0
         self.done = 0
+        self.launched = 0
         self.stats = {}
         self.stop = threading.Event()
-        self.pool = None
-        self.dry = []
-        self.launched = 0
+        self.paused_until = 0
         self.recent = []
-        self.commit_lock = threading.Lock()
         self.since_commit = 0
-        self.taken = set()
-        self.env = os.environ.copy()
-        self.bare = False
-        # Keys in order of use: the named variable, then <name>_2, <name>_3 ... (environment first, then .env).
-        # The next one is used only when the current one reports it is out of credit.
+        self.commit_lock = threading.Lock()
+        self.queue = []          # [(addr, name, size, tier)] in order of priority
+        self.front = []          # escalations and retries: before the queue
+        self.taken = set()       # addresses handed out by this pipeline (claims guard against other processes)
+        self.errors = {}         # addr -> agent errors / runs with no result, this session
+        self.last_refill = 0
+        self.requeue_seen = 0
+        self.control = {}
+        self.apiworker_mtime = 0
+        self.apiworker = None
+        env_file = dotenv(REPO / '.env')
         self.keys = []
-        if not a.no_api_key:
-            if a.api_key_file:
-                self.keys = [Path(a.api_key_file).read_text(encoding='utf-8').strip()]
-            else:
-                env_file = dotenv(REPO / '.env')
-                for n in range(1, 10):
-                    var = a.api_key_env if n == 1 else '%s_%d' % (a.api_key_env, n)
-                    k = os.environ.get(var) or env_file.get(var)
-                    if k:
-                        self.keys.append(k)
+        for n in range(1, 10):
+            var = a.api_key_env if n == 1 else '%s_%d' % (a.api_key_env, n)
+            k = os.environ.get(var) or env_file.get(var)
+            if k:
+                self.keys.append(k)
         self.exhausted = set()
         self.clients = {}
         self.rr = 0
-        if self.keys:
-            self.env['ANTHROPIC_API_KEY'] = self.keys[0]
-            self.bare = True
+        self.busy = {}
+
+    # ---------- choosing the model ----------
+    def base_tier(self, addr, size):
+        f = daodb.facts(addr) or {}
+        cx = size + 8 * len(f.get('branches') or []) + 4 * len(f.get('callees') or []) + (200 if f.get('indirect') else 0)
+        if cx <= self.a.haiku_max:
+            t = 'haiku'
+        elif cx <= self.a.sonnet_max:
+            t = 'sonnet'
         else:
-            self.env.pop('ANTHROPIC_API_KEY', None)  # use the logged-in account
-        self.claude = shutil.which('claude') or 'claude'
+            t = 'opus'
+        return self.tiers.index(t) if t in self.tiers else min(len(self.tiers) - 1, ['haiku', 'sonnet', 'opus'].index(t))
 
-    # --- picking work ---
-    def claim(self, lo, hi, who):
-        """Claim the easiest open function in [lo, hi]; returns (addr, name, size) or None."""
+    def failed_tiers(self):
+        """addr -> highest tier index that gave up on it (from every earlier attempt, any session)."""
+        out = {}
+        for r in read_jsonl(ATTEMPTS):
+            if r.get('result') != 'giveup':
+                continue
+            t = tier_of_label(r.get('model'))
+            if t in self.tiers:
+                a = int(r['address'], 16)
+                out[a] = max(out.get(a, -1), self.tiers.index(t))
+        return out
+
+    # ---------- the queue ----------
+    def refill(self):
+        """Rebuild the queue: requeued functions first, then everything open, easiest first."""
         import next as picker
+        importlib.reload(picker)
+        triaged = {int(p.stem, 16) for p in TRIAGE.glob('0x*.json')} if TRIAGE.exists() else set()
+        failed = self.failed_tiers()
+        req = read_jsonl(REQUEUE)
+        forced = {}
+        for r in req:  # the coordinator's latest decision per function wins
+            forced[int(r['address'], 16)] = r
+        rows = sorted(picker.candidates(self.a.min, self.a.max_size))
+        first, rest = [], []
+        for cost, addr, size, sub, name in rows:
+            if addr in triaged or addr in self.taken:
+                continue
+            if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
+                t = self.tiers.index(forced[addr]['tier']) if forced[addr].get('tier') in self.tiers else self.base_tier(addr, size)
+                first.append(('0x%08X' % addr, name, size, t))
+                continue
+            t = max(self.base_tier(addr, size), failed.get(addr, -1) + 1)
+            if t >= len(self.tiers):
+                self.to_triage('0x%08X' % addr, name, size, 'gave up at every tier (%s)' % ','.join(self.tiers), '')
+                continue
+            rest.append(('0x%08X' % addr, name, size, t))
         with self.lock:
-            if self.pool is None:  # computed once: next.py's ranking over the whole size range
-                self.pool = sorted(picker.candidates(self.a.min, max(self.a.small_max, self.a.large_max)))
-            CLAIMS.mkdir(parents=True, exist_ok=True)
-            for _, addr, size, sub, name in self.pool:
-                if not lo <= size <= hi or addr in self.taken:
-                    continue
-                self.taken.add(addr)
+            self.queue = first + rest
+            self.last_refill = time.time()
+        return len(first), len(rest)
+
+    def requeue_cutoff(self, addr):
+        """The time of the last give-up on addr: a requeue decision counts only if it is newer."""
+        last = ''
+        for r in read_jsonl(ATTEMPTS):
+            if r.get('result') == 'giveup' and int(r['address'], 16) == addr:
+                last = max(last, r.get('when', ''))
+        return last
+
+    def next_job(self):
+        with self.lock:
+            while self.front or self.queue:
+                job = self.front.pop(0) if self.front else self.queue.pop(0)
+                addr = job[0]
+                if int(addr, 16) in self.taken and job not in self.front:
+                    pass
                 try:
-                    with open(CLAIMS / ('0x%08X' % addr), 'x') as f:
-                        f.write(who)
+                    CLAIMS.mkdir(parents=True, exist_ok=True)
+                    with open(CLAIMS / addr, 'x') as f:
+                        f.write('pipeline')
                 except FileExistsError:
-                    continue
-                return '0x%08X' % addr, name, size
+                    continue  # another process has it
+                self.taken.add(int(addr, 16))
+                return job
         return None
 
-    def next_job(self, wid):
-        try:
-            return self.escalate.get_nowait()
-        except queue.Empty:
-            pass
-        a = self.a
-        got = self.claim(a.min, a.small_max, 'driver-%d' % wid)
-        if got:
-            return got + (a.small,)
-        if a.large_max > a.small_max:
-            got = self.claim(a.small_max + 1, a.large_max, 'driver-%d' % wid)
-            if got:
-                return got + (a.large,)
-        return None
+    def release(self, addr):
+        (CLAIMS / addr).unlink(missing_ok=True)
 
-    def should_stop(self):
-        a = self.a
-        if self.stop.is_set():
-            return True
-        if a.count and self.launched >= a.count:
-            return True
-        if a.hours and time.time() - self.started > a.hours * 3600:
-            return True
-        if a.budget_usd and self.cost >= a.budget_usd:
-            return True
-        return False
+    def to_triage(self, addr, name, size, reason, report):
+        TRIAGE.mkdir(parents=True, exist_ok=True)
+        hist = [r for r in read_jsonl(ATTEMPTS) if r.get('address', '').upper() == addr.upper()]
+        runs = [r for r in read_jsonl(LOG) if r.get('address', '').upper() == addr.upper()][-6:]
+        rec = dict(address=addr, name=name, size=size, reason=reason, when=now(),
+                   attempts=[dict(model=h.get('model'), result=h.get('result'), score=h.get('score'),
+                                  checks=h.get('checks'), notes=h.get('notes')) for h in hist],
+                   runs=[dict(tier=r.get('model'), result=r.get('result'), cost=r.get('cost_usd'),
+                              report=(r.get('report') or '')[:1500]) for r in runs],
+                   last_report=report[:3000],
+                   best_code=('build/attempts/%s.cpp' % addr) if (REPO / 'build' / 'attempts' / (addr + '.cpp')).exists() else None)
+        (TRIAGE / (addr + '.json')).write_text(json.dumps(rec, indent=1), encoding='utf-8')
+        print('[%s] triage %s %s: %s' % (time.strftime('%H:%M:%S'), addr, name, reason), flush=True)
 
-    def run_cli(self, cmd):
-        """One agent as a `claude -p` process. Returns (stdout, stderr, key index, timed out)."""
-        used_key = self.pick_key()
-        env = dict(self.env)
-        if used_key is not None:
-            env['ANTHROPIC_API_KEY'] = self.keys[used_key]
-        try:
-            # below-normal priority: the agent and everything it starts (compiler, checks) inherit it on Windows
-            p = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True, encoding='utf-8',
-                               errors='replace', timeout=self.a.timeout * 60, stdin=subprocess.DEVNULL,
-                               creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
-            return p.stdout, p.stderr, used_key, False
-        except subprocess.TimeoutExpired as e:
-            out = (e.stdout or b'').decode('utf-8', 'replace') if isinstance(e.stdout, bytes) else (e.stdout or '')
-            return out, '', used_key, True
-
-    def run_api(self, addr, name, size, model):
-        """One agent as a Messages API loop in this process (tools/apiworker.py). Returns (json text shaped like
-        claude -p's, error text, key index)."""
-        import anthropic
-        import apiworker
-        used_key = self.pick_key()
-        with self.lock:
-            client = self.clients.get(used_key)
-            if client is None:
-                client = anthropic.Anthropic(api_key=self.keys[used_key] if used_key is not None else None, max_retries=6)
-                self.clients[used_key] = client
-        try:
-            r = apiworker.work(client, addr, name, size, model, effort=self.a.effort or None)
-        except Exception as e:  # never let one agent take the driver down
-            return '', 'worker error: %r' % e, used_key
-        u = r['usage']
-        info = dict(total_cost_usd=r['cost_usd'], num_turns=r['turns'], result=r['result_text'], usage=u)
-        return json.dumps(info), ('' if not r['result_text'].startswith('API error') else r['result_text']), used_key
-
+    # ---------- keys and the agent ----------
     def pick_key(self):
-        """Index of the key for the next agent: in turn over the keys with credit (round-robin), or the first with
-        credit (failover). None on the logged-in account."""
+        """A key with credit and with room under --per-key concurrent agents (each account caps concurrent
+        requests); waits for room. The caller releases it with self.free(key)."""
         if not self.keys:
             return None
-        with self.lock:
-            live = [i for i in range(len(self.keys)) if i not in self.exhausted] or [len(self.keys) - 1]
-            if self.a.keys == 'failover':
-                return live[0]
-            self.rr += 1
-            return live[self.rr % len(live)]
-
-    # --- running one agent ---
-    def run_agent(self, addr, name, size, model):
-        budget = 25 if size <= 200 else 40
-        prompt = PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget, model_label=label(model))
-        cmd = [self.claude]
-        if self.bare:
-            cmd.append('--bare')
-        cmd += ['-p', prompt, '--model', model, '--output-format', 'json', '--permission-mode', 'dontAsk',
-                '--strict-mcp-config', '--no-session-persistence', '--disallowedTools', 'PowerShell',
-                '--allowedTools'] + ALLOWED
-        if self.a.agent_budget_usd:
-            cmd += ['--max-budget-usd', str(self.a.agent_budget_usd)]
-        since = datetime.datetime.now().isoformat(timespec='seconds')
-        t0 = time.time()
-        out, err, timed_out = '', '', False
-        if self.a.runner == 'api':
-            out, err, used_key = self.run_api(addr, name, size, model)
-        else:
-            out, err, used_key, timed_out = self.run_cli(cmd)
-        secs = time.time() - t0
-        info = {}
-        try:
-            info = json.loads(out[out.index('{'):]) if out.strip() else {}
-        except ValueError:
-            pass
-        if self.bare and re.search(r'credit balance is too low|insufficient[_ ]?(credit|funds|balance)|billing', out + err, re.I)                 and last_attempt(addr, since) is None:
+        while not self.stop.is_set():
             with self.lock:
-                if used_key not in self.exhausted:
-                    self.exhausted.add(used_key)
+                live = [i for i in range(len(self.keys)) if i not in self.exhausted]
+                if not live:
+                    return None
+                order = live if self.a.keys == 'failover' else live[self.rr % len(live):] + live[:self.rr % len(live)]
+                self.rr += 1
+                for i in order:
+                    if self.busy.get(i, 0) < self.a.per_key:
+                        self.busy[i] = self.busy.get(i, 0) + 1
+                        return i
+            time.sleep(2)
+        return None
+
+    def free(self, key):
+        if key is not None:
+            with self.lock:
+                self.busy[key] = max(0, self.busy.get(key, 0) - 1)
+
+    def worker_module(self):
+        """tools/apiworker.py, reloaded when it changes, so a fix reaches the next agent without a restart."""
+        p = REPO / 'tools' / 'apiworker.py'
+        m = p.stat().st_mtime
+        with self.lock:
+            if self.apiworker is None or m != self.apiworker_mtime:
+                import apiworker
+                self.apiworker = importlib.reload(apiworker) if self.apiworker else apiworker
+                self.apiworker_mtime = m
+            return self.apiworker
+
+    def run(self, addr, name, size, tier):
+        import anthropic
+        model = self.tiers[tier]
+        key = self.pick_key()
+        if self.keys and key is None:
+            if not self.stop.is_set():
+                self.stop.set()
+            self.release(addr)
+            return None
+        with self.lock:
+            client = self.clients.get(key)
+            if client is None:
+                client = anthropic.Anthropic(api_key=self.keys[key] if key is not None else None, max_retries=6)
+                self.clients[key] = client
+        since = now()
+        t0 = time.time()
+        try:
+            r = self.worker_module().work(client, addr, name, size, model, effort=self.a.effort or None)
+            text, err = r['result_text'], ''
+        except Exception as e:  # one agent never takes the pipeline down
+            r, text, err = dict(cost_usd=0, usage={}, turns=0, checks=0), '', 'worker error: %r' % e
+        finally:
+            self.free(key)
+        secs = time.time() - t0
+        rec = None
+        for x in read_jsonl(ATTEMPTS):
+            if x.get('address', '').upper() == addr.upper() and x.get('when', '') >= since and x.get('result') != 'note':
+                rec = x
+        result = rec['result'] if rec else ('error' if (err or text.startswith('API error')) else
+                                            'refused' if '(refused)' in text else 'no-result')
+        report = text or err
+        u = r.get('usage') or {}
+        row = dict(address=addr, name=name, size=size, model=model, result=result,
+                   score=rec.get('score') if rec else None, checks=r.get('checks'), cost_usd=r.get('cost_usd'),
+                   turns=r.get('turns'), input_tokens=u.get('input_tokens'), output_tokens=u.get('output_tokens'),
+                   cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'),
+                   seconds=round(secs), report=report[:3000], when=since,
+                   auth=('api-key-%d' % (key + 1)) if key is not None else 'account')
+        jsonlog.append(LOG, json.dumps(row))
+        self.after(row, tier, key)
+        return row
+
+    def after(self, row, tier, key):
+        """Decide what happens to the function, and keep the counts."""
+        addr, name, size, result = row['address'], row['name'], row['size'], row['result']
+        report = row['report'] or ''
+        requeue = triage = None
+        if result == 'match':
+            pass
+        elif result == 'giveup':
+            if tier + 1 < len(self.tiers):
+                requeue = (addr, name, size, tier + 1)
+            else:
+                triage = 'gave up at the top tier (%s)' % self.tiers[tier]
+        elif CREDIT.search(report) and key is not None:
+            with self.lock:
+                if key not in self.exhausted:
+                    self.exhausted.add(key)
                     left = len(self.keys) - len(self.exhausted)
-                    print('[%s] API key %d is out of credit; %d key(s) left' % (time.strftime('%H:%M:%S'), used_key + 1, left), flush=True)
+                    print('[%s] API key %d is out of credit; %d left' % (time.strftime('%H:%M:%S'), key + 1, left), flush=True)
                     if not left:
                         print('[%s] every API key is out of credit: stopping' % time.strftime('%H:%M:%S'), flush=True)
                         self.stop.set()
-                self.launched -= 1
-            if len(self.exhausted) < len(self.keys):
-                self.escalate.put((addr, name, size, model))  # run it again on another key
+            requeue = (addr, name, size, tier)
+        elif RATE_LIMITED.search(report):
+            requeue = (addr, name, size, tier)
+        else:  # error, refusal, or an agent that stopped without finishing
+            n = self.errors[addr] = self.errors.get(addr, 0) + 1
+            if result == 'refused' or n >= 2:
+                triage = '%s (%d time%s)' % (result, n, '' if n == 1 else 's')
             else:
-                (CLAIMS / addr).unlink(missing_ok=True)
-            return None
-        rec = last_attempt(addr, since)
-        if rec is None:
-            # the agent never filed a result: record a give-up so the function is not lost
-            subprocess.run([sys.executable, str(REPO / 'tools' / 'next.py'), '--release', addr], capture_output=True)
-            result = 'timeout' if timed_out else 'no-result'
-        else:
-            result = rec['result']
-        usage = info.get('usage') or {}
-        row = dict(address=addr, name=name, size=size, model=model, result=result,
-                   score=rec.get('score') if rec else None, checks=rec.get('checks') if rec else None,
-                   cost_usd=info.get('total_cost_usd'), turns=info.get('num_turns'),
-                   input_tokens=usage.get('input_tokens'), output_tokens=usage.get('output_tokens'),
-                   cache_read=usage.get('cache_read_input_tokens'), cache_write=usage.get('cache_creation_input_tokens'),
-                   seconds=round(secs), report=(info.get('result') or err[-500:] or '')[:3000],
-                   when=since, auth=('api-key-%d' % (used_key + 1)) if self.bare else 'account')
+                requeue = (addr, name, size, tier)
+        if triage:
+            self.to_triage(addr, name, size, triage, report)
+        self.release(addr)
         with self.lock:
-            import jsonlog
-            jsonlog.append(LOG, json.dumps(row))
-            self.recent = (self.recent + [result])[-self.a.breaker_window:]
-            fails = sum(r != 'match' for r in self.recent)
-            if len(self.recent) >= self.a.breaker_window and fails / len(self.recent) > self.a.breaker_rate                     and not self.stop.is_set():
-                print('[%s] circuit breaker: %d of the last %d runs did not match; stopping new claims. '
-                      'Read the reports in build/driver.jsonl, fix the cause, then restart.' % (
-                          time.strftime('%H:%M:%S'), fails, len(self.recent)), flush=True)
-                self.stop.set()
+            if requeue:
+                self.taken.discard(int(addr, 16))
+                self.front.append(requeue)
             self.cost += row['cost_usd'] or 0
             self.done += 1
-            s = self.stats.setdefault(model, dict(runs=0, match=0, cost=0.0, secs=0))
+            s = self.stats.setdefault(row['model'], dict(runs=0, match=0, cost=0.0, secs=0))
             s['runs'] += 1
             s['match'] += result == 'match'
             s['cost'] += row['cost_usd'] or 0
-            s['secs'] += secs
+            s['secs'] += row['seconds']
+            if not RATE_LIMITED.search(report) and not CREDIT.search(report):
+                self.recent = (self.recent + [result == 'match'])[-self.a.breaker_window:]
+                if len(self.recent) >= self.a.breaker_window and self.recent.count(False) / len(self.recent) > self.a.breaker_rate \
+                        and time.time() > self.paused_until:
+                    self.paused_until = time.time() + self.a.breaker_pause * 60
+                    print('[%s] circuit breaker: %d of the last %d runs failed; no new agents for %g min. Read the '
+                          'reports (build/driver.jsonl, build/triage/) and fix the cause.' % (
+                              time.strftime('%H:%M:%S'), self.recent.count(False), len(self.recent), self.a.breaker_pause), flush=True)
+                    self.recent = []
             self.since_commit += result == 'match'
-            commit_now = self.a.commit_every and self.since_commit >= self.a.commit_every
-            if commit_now:
+            commit = self.a.commit_every and self.since_commit >= self.a.commit_every
+            if commit:
                 self.since_commit = 0
-            print('[%s] %s %-10s %4dB %-7s %-9s $%.3f %ds  (%d done, $%.2f)' % (
-                time.strftime('%H:%M:%S'), addr, model, size, result, ('score %s' % row['score']) if row['score'] is not None else '',
-                row['cost_usd'] or 0, secs, self.done, self.cost), flush=True)
-        if commit_now:
-            self.commit_progress()
-        if result != 'match' and model == self.a.small and size <= self.a.large_max and self.a.large != self.a.small:
-            # escalate once: re-claim for the large model
-            with self.lock:
-                try:
-                    with open(CLAIMS / addr, 'x') as f:
-                        f.write('escalated')
-                    self.escalate.put((addr, name, size, self.a.large))
-                except FileExistsError:
-                    pass
-        return row
+            print('[%s] %s %-7s %4dB %-9s %-9s $%.4f %3ds  (%d done, $%.2f)' % (
+                time.strftime('%H:%M:%S'), addr, row['model'], size, result,
+                ('score %s' % row['score']) if row['score'] is not None else '', row['cost_usd'] or 0, row['seconds'],
+                self.done, self.cost), flush=True)
+            if RATE_LIMITED.search(report):
+                print('[%s] rate limited or overloaded (%s): this worker pauses 60 s' % (time.strftime('%H:%M:%S'), row['auth']), flush=True)
+        if commit:
+            self.commit()
+
+    def commit(self):
+        if self.commit_lock.acquire(blocking=False):
+            try:
+                import gitsync
+                if gitsync.commit_and_push(push=self.a.push, log=lambda m: print(m, flush=True)) == 'held':
+                    self.a.commit_every = 0  # a person has to look first
+            finally:
+                self.commit_lock.release()
+
+    # ---------- control ----------
+    def read_control(self):
+        try:
+            self.control = json.loads(CONTROL.read_text(encoding='utf-8')) if CONTROL.exists() else {}
+        except ValueError:
+            pass
+        if self.control.get('stop'):
+            self.stop.set()
+
+    def should_stop(self):
+        a = self.a
+        return (self.stop.is_set() or (a.count and self.launched >= a.count)
+                or (a.hours and time.time() - self.started > a.hours * 3600)
+                or (a.budget_usd and self.cost >= a.budget_usd))
+
+    def may_start(self, wid):
+        active = min(self.a.parallel, int(self.control.get('parallel', self.a.parallel)))
+        return wid < active and not self.control.get('pause') and time.time() > self.paused_until
 
     def worker(self, wid):
-        while True:
-            with self.lock:
-                if self.should_stop():
-                    return
-                self.launched += 1
-            while self.a.max_cpu and cpu_percent() > self.a.max_cpu and not self.stop.is_set():
-                time.sleep(5)  # leave the machine's other work its cores
-            job = self.next_job(wid)
+        idle_since = None
+        while not self.should_stop():
+            if not self.may_start(wid):
+                time.sleep(5)
+                continue
+            job = self.next_job()
             if job is None:
-                print('[worker %d] nothing left to claim' % wid, flush=True)
-                return
+                if time.time() - self.last_refill > 30:
+                    self.refill()
+                    continue
+                idle_since = idle_since or time.time()
+                if not self.a.forever and time.time() - idle_since > 120:
+                    return
+                time.sleep(15)
+                continue
+            idle_since = None
+            with self.lock:
+                self.launched += 1
             if self.a.dry_run:
-                addr = job[0]
-                print('[dry-run] worker %d would run %s on %s (%s, %d bytes)' % (wid, job[3], addr, job[1], job[2]))
+                print('[dry-run] %s %s (%s, %d bytes)' % (self.tiers[job[3]], job[0], job[1], job[2]), flush=True)
+                self.release(job[0])
                 with self.lock:
                     self.done += 1
-                self.dry.append(addr)
                 continue
-            row = self.run_agent(*job)
+            row = self.run(*job)
             if row and RATE_LIMITED.search(row.get('report') or ''):
-                print('[worker %d] rate limited or overloaded: pausing 60 s' % wid, flush=True)
                 time.sleep(60)
 
-    def commit_progress(self, final=False):
-        """Commit and push what the agents filed (src/, build/attempts*, build/driver.jsonl). The user's guard hook
-        cannot see git run from here, so the staged diff goes through its --check first; anything flagged is left
-        uncommitted for a person to look at."""
-        with self.commit_lock:
-            paths = ['src', 'build/attempts', 'build/attempts.jsonl', 'build/driver.jsonl', 'docs']
-            subprocess.run(['git', 'add', '--'] + [p for p in paths if (REPO / p).exists()], cwd=REPO, capture_output=True)
-            staged = subprocess.run(['git', 'diff', '--cached', '--name-only'], cwd=REPO, capture_output=True, text=True).stdout.split()
-            if not staged:
-                return
-            guard = Path(os.path.expanduser('~')) / '.claude' / 'hooks' / 'pii_guard.py'
-            if guard.exists():
-                diff = subprocess.run(['git', 'diff', '--cached'], cwd=REPO, capture_output=True, text=True,
-                                      encoding='utf-8', errors='replace').stdout
-                tmp = REPO / 'build' / 'out' / 'staged.diff'
-                tmp.parent.mkdir(parents=True, exist_ok=True)
-                tmp.write_text(diff, encoding='utf-8')
-                g = subprocess.run([sys.executable, str(guard), '--check', str(tmp)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-                tmp.unlink(missing_ok=True)
-                if g.returncode != 0:
-                    print('[%s] commit skipped: the guard flagged the staged changes; left staged for a person to check:\n%s'
-                          % (time.strftime('%H:%M:%S'), (g.stdout + g.stderr)[-800:]), flush=True)
-                    self.a.commit_every = 0  # stop trying until someone looks
-                    return
-            n = sum(1 for f in staged if f.startswith('src/'))
-            msg = ('Add %d matched function%s' % (n, '' if n == 1 else 's') if n else 'Record agent attempts') + \
-                '\n\nFiled by tools/drive.py agents; every function in src/ compiles to the original bytes.\n\n' + \
-                'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' + \
-                'Claude-Session: https://claude.ai/code/session_01NEsERDsaEVQcDRpiNjhLou\n'
-            c = subprocess.run(['git', 'commit', '-q', '-F', '-'], cwd=REPO, input=msg, capture_output=True, text=True)
-            if c.returncode != 0:
-                print('[%s] commit failed: %s' % (time.strftime('%H:%M:%S'), (c.stdout + c.stderr)[-400:]), flush=True)
-                return
-            if self.a.push and guard.exists():
-                # the user's rule: a commit with personal data is fixed before it is pushed. Check what would go out.
-                out = subprocess.run(['git', 'log', '-p', '@{u}..HEAD'], cwd=REPO, capture_output=True, text=True,
-                                     encoding='utf-8', errors='replace').stdout
-                tmp = REPO / 'build' / 'out' / 'outgoing.diff'
-                tmp.write_text(out, encoding='utf-8')
-                g = subprocess.run([sys.executable, str(guard), '--check', str(tmp)], capture_output=True, text=True,
-                                   stdin=subprocess.DEVNULL)
-                tmp.unlink(missing_ok=True)
-                if g.returncode != 0:
-                    print('[%s] push held: the guard flagged an outgoing commit; fix it in a new commit before pushing'
-                          % time.strftime('%H:%M:%S'), flush=True)
-                    self.a.push = False
-            if self.a.push:
-                p = subprocess.run(['git', 'push', '-q'], cwd=REPO, capture_output=True, text=True)
-                print('[%s] committed %d functions%s' % (time.strftime('%H:%M:%S'), n,
-                      ' and pushed' if p.returncode == 0 else '; push failed: ' + (p.stderr or '')[-300:]), flush=True)
-
     def summary(self):
-        print('\n== summary: %d runs in %.1f min, $%.2f reported ==' % (self.done, (time.time() - self.started) / 60, self.cost))
+        print('\n== %d runs in %.1f min, $%.2f reported ==' % (self.done, (time.time() - self.started) / 60, self.cost))
         for m, s in self.stats.items():
-            print('  %-10s %d/%d matched, $%.2f, %.0f s per run, %s per match' % (
+            print('  %-7s %d/%d matched, $%.2f, %.0f s per run, %s per match' % (
                 m, s['match'], s['runs'], s['cost'], s['secs'] / max(1, s['runs']),
-                '$%.3f' % (s['cost'] / s['match']) if s['match'] else '-'))
-        print('  details: build/driver.jsonl; matched files: src/; verify with python tools/verify.py')
+                '$%.4f' % (s['cost'] / s['match']) if s['match'] else '-'))
+        n = len(list(TRIAGE.glob('0x*.json'))) if TRIAGE.exists() else 0
+        print('  %d function(s) wait in build/triage/ (python tools/triage.py)' % n)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--parallel', type=int, default=2, help='agents running at once')
+    ap.add_argument('--parallel', type=int, default=64, help='agents at most (build/control.json can lower it live)')
     ap.add_argument('--count', type=int, default=0, help='stop after this many agent runs (0: no limit)')
     ap.add_argument('--hours', type=float, default=0)
-    ap.add_argument('--budget-usd', type=float, default=0, help='stop claiming once agents report this much spent')
-    ap.add_argument('--agent-budget-usd', type=float, default=0, help='cap per agent run (claude --max-budget-usd)')
-    ap.add_argument('--runner', choices=['api', 'cli'], default='api',
-                    help='api: agents are Messages API loops in this process (light); cli: one claude -p process each')
-    ap.add_argument('--effort', default='', help='api runner: output_config.effort (default: the model own default)')
-    ap.add_argument('--small', default='haiku')
-    ap.add_argument('--small-max', type=int, default=160)
-    ap.add_argument('--large', default='sonnet')
-    ap.add_argument('--large-max', type=int, default=400)
-    ap.add_argument('--min', type=int, default=8)
-    ap.add_argument('--timeout', type=float, default=20, help='minutes per agent run')
-    ap.add_argument('--api-key-env', default='ANTHROPIC_API_KEY', help='environment variable holding the API key')
-    ap.add_argument('--api-key-file', help='file holding the API key (instead of the variable)')
-    ap.add_argument('--keys', choices=['round-robin', 'failover'], default='round-robin',
-                    help='with several keys: give agents each key in turn (default), or use the next only when one runs out')
-    ap.add_argument('--no-api-key', action='store_true', help='use the logged-in Claude account even if a key is set')
-    ap.add_argument('--dry-run', action='store_true', help='claim and print what would run, then release')
-    ap.add_argument('--max-cpu', type=float, default=0, help='hold new launches while total CPU is above this percent (default 0: off; agents run at below-normal priority instead)')
-    ap.add_argument('--commit-every', type=int, default=50, help='commit (and push with --push) after this many matches (0: never)')
-    ap.add_argument('--push', action=argparse.BooleanOptionalAction, default=True, help='push after each commit (default on)')
-    ap.add_argument('--breaker-window', type=int, default=30, help='circuit breaker: judge the last N runs')
-    ap.add_argument('--breaker-rate', type=float, default=0.6, help='stop claiming when more than this share of them failed')
+    ap.add_argument('--budget-usd', type=float, default=0, help='stop once agents report this much spent (0: no limit)')
+    ap.add_argument('--forever', action='store_true', help='when the queue is empty, wait for requeues instead of exiting')
+    ap.add_argument('--tiers', default='haiku,sonnet,opus', help='models in escalation order')
+    ap.add_argument('--haiku-max', type=int, default=220, help='complexity up to which a function starts on haiku')
+    ap.add_argument('--sonnet-max', type=int, default=1200, help='complexity up to which it starts on sonnet')
+    ap.add_argument('--min', type=int, default=8, help='smallest function size')
+    ap.add_argument('--max-size', type=int, default=4000, help='largest function size queued')
+    ap.add_argument('--effort', default='', help='output_config.effort for every agent (default: each model\'s own)')
+    ap.add_argument('--api-key-env', default='ANTHROPIC_API_KEY')
+    ap.add_argument('--keys', choices=['round-robin', 'failover'], default='round-robin')
+    ap.add_argument('--per-key', type=int, default=36, help='agents at once on one key (accounts cap concurrent requests)')
+    ap.add_argument('--commit-every', type=int, default=50, help='commit after this many matches (0: never)')
+    ap.add_argument('--push', action=argparse.BooleanOptionalAction, default=True)
+    ap.add_argument('--breaker-window', type=int, default=40)
+    ap.add_argument('--breaker-rate', type=float, default=0.6)
+    ap.add_argument('--breaker-pause', type=float, default=10, help='minutes without new agents after a trip')
+    ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
     a = ap.parse_args()
-    d = Driver(a)
-    print('driver: %d agents, %s up to %d B, %s up to %d B, auth: %s' % (
-        a.parallel, a.small, a.small_max, a.large, a.large_max,
-        ('%d API key(s), %s (--bare)' % (len(d.keys), a.keys)) if d.bare else 'logged-in account'), flush=True)
-    threads = [threading.Thread(target=d.worker, args=(i,), daemon=True) for i in range(a.parallel)]
-    for i, t in enumerate(threads):
+    p = Pipeline(a)
+    first, rest = p.refill()
+    print('pipeline: up to %d agents, tiers %s, %d API key(s) %s; queue: %d requeued, %d open' % (
+        a.parallel, a.tiers, len(p.keys), a.keys, first, rest), flush=True)
+    threads = [threading.Thread(target=p.worker, args=(i,), daemon=True) for i in range(a.parallel)]
+    for t in threads:
         t.start()
-        time.sleep(2)  # stagger claims
+        time.sleep(0.3)
     try:
         while any(t.is_alive() for t in threads):
-            time.sleep(1)
+            p.read_control()
+            time.sleep(3)
     except KeyboardInterrupt:
-        print('stopping: no new claims; waiting for running agents (Ctrl+C again to abandon them)', flush=True)
-        d.stop.set()
+        print('stopping: no new agents; waiting for running ones (Ctrl+C again to abandon them)', flush=True)
+        p.stop.set()
         try:
             while any(t.is_alive() for t in threads):
                 time.sleep(1)
         except KeyboardInterrupt:
             pass
-    for addr in d.dry:
-        (CLAIMS / addr).unlink(missing_ok=True)
     if a.commit_every and not a.dry_run:
-        d.commit_progress(final=True)
-    d.summary()
+        p.commit()
+    p.summary()
     return 0
 
 
