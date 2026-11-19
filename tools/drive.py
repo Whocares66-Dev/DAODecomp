@@ -818,7 +818,7 @@ class Pipeline:
         with self.lock:
             cur = getattr(self, '_effective', None)
             if cur is None:
-                cur = self._effective = min(self.target(), self.a.ramp_step)
+                cur = self._effective = min(self.target(), self.a.ramp_start)
                 self._ramp_at = now
             t = self.target()
             if cur != t and now - self._ramp_at >= self.a.ramp_seconds:
@@ -917,6 +917,7 @@ def main():
     ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
     ap.add_argument('--subscription-fallback', action=argparse.BooleanOptionalAction, default=True,
                     help='once every API key is out of credit, go on with claude -p on the logged-in subscription')
+    ap.add_argument('--ramp-start', type=int, default=16, help='agents at start (or the target, if lower); then ramp')
     ap.add_argument('--ramp-step', type=int, default=4, help='agents added or shed at a time on the way to a new count')
     ap.add_argument('--ramp-seconds', type=float, default=60, help='seconds between steps')
     ap.add_argument('--max-parallel', type=int, default=128,
