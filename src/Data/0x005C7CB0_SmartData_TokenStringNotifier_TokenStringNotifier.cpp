@@ -1,7 +1,7 @@
 namespace Messages {
 class Observer {
 public:
-    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotify(void* message) = 0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -12,7 +12,7 @@ namespace SmartData {
 class TokenStringObserver : public Messages::Observer {
 public:
     TokenStringObserver(void* path, float delay);
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
     int text[7];

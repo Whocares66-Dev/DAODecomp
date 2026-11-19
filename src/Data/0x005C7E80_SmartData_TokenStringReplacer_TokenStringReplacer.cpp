@@ -1,6 +1,7 @@
 namespace std {
 class wstring {
 public:
+    int pad0[7];
     wstring();
     ~wstring();
 };
@@ -10,7 +11,7 @@ namespace SmartData {
 class TokenStringObserver {
 public:
     TokenStringObserver(void* path, float delay);
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
     virtual void UpdateValue();

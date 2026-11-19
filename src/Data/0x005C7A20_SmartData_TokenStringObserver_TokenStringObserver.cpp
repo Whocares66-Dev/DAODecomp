@@ -15,7 +15,7 @@ extern unsigned char DAT_00bf9b51;
 namespace Messages {
 class Observer {
 public:
-    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotify(void* message) = 0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     Observer();
@@ -27,10 +27,10 @@ namespace SmartData {
 class TokenStringObserver : public Messages::Observer {
 public:
     TokenStringObserver(void* path, float delayTime);
-    virtual void OnNotified(void* attribute);
+    virtual void UpdateValue();
+    virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
-    virtual void UpdateValue();
     static std::vector<unsigned int> s_all;
     std::wstring text;
     bool resolved;

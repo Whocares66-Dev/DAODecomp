@@ -14,7 +14,7 @@ struct VectorOps {
 namespace Messages {
 class Observer {
 public:
-    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotify(void* message) = 0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     void StopObservingAll();
@@ -29,7 +29,7 @@ class TokenStringObserver : public Messages::Observer {
 public:
     static Core::VectorOps s_all;
     virtual void UpdateValue();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
     int text[7];

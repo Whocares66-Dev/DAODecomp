@@ -2,28 +2,34 @@ namespace std {
 class wstring {
 public:
     int pad0[7];
-    wstring();
     ~wstring();
+    wstring& operator=(const wstring& other);
 };
 }
 
 namespace SmartData {
 class TokenStringObserver {
 public:
-    TokenStringObserver(void* path, float delay);
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
     virtual void UpdateValue();
-    int pad4[16];
+
+    int pad4[4];
+    std::wstring text14;
+    unsigned short unk30;
+    unsigned char unk32;
+    unsigned char pad33;
+    int pad34[4];
 };
 
-class TokenStringReplacer : public SmartData::TokenStringObserver {
+class TokenStringReplacer : public TokenStringObserver {
 public:
-    std::wstring text44;
     virtual void OnTokenChanged(void* a);
     virtual ~TokenStringReplacer();
     virtual void UpdateValue();
+
+    std::wstring text44;
 };
 }
 

@@ -14,7 +14,7 @@ namespace Messages {
 class Observer {
 public:
     Observer(const Observer& other) : observed(other.observed) {}
-    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotify(void* message) = 0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     std::vector<unsigned int> observed;
@@ -26,7 +26,7 @@ class TokenStringObserver : public Messages::Observer {
 public:
     TokenStringObserver(const TokenStringObserver& other);
     virtual void UpdateValue();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
     std::wstring text;
