@@ -1,0 +1,96 @@
+void* operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* p) { return p; }
+
+namespace Messages {
+class Message {
+public:
+    static int s_classInfo;
+};
+class GameMessage {
+public:
+    struct ClassInfoT {
+        int unk0;
+        void* parent;
+    };
+    static ClassInfoT s_classInfo;
+    struct GetType {
+        static unsigned int s_guard;
+    };
+};
+class Observer {
+public:
+    virtual void OnNotify(void* message);
+};
+}
+
+class MessageRegistry {
+public:
+    void Register(void* a, void* b, void* c);
+};
+
+class SelectPartyMemberIndexMessage {
+public:
+    struct ClassInfoT {
+        int unk0;
+        void* parent;
+    };
+    static ClassInfoT s_classInfo;
+    struct GetType {
+        static unsigned int s_guard;
+    };
+};
+
+class GameMode {
+public:
+    static void* StaticClassInfo();
+};
+
+class GameModeExplore : public GameMode, public Messages::Observer {
+public:
+    struct ClassInfoT {
+        int unk0;
+        void* parent;
+    };
+    static ClassInfoT s_classInfo;
+    struct GetClassInfo {
+        static unsigned int s_guard;
+    };
+    bool ForwardMessageToParty(void* message);
+    void RegisterHandler_SelectPartyMemberIndexMessage();
+};
+
+namespace Messages {
+namespace Private {
+class MemberFunctionMessageHandler {
+public:
+    MemberFunctionMessageHandler(bool (GameModeExplore::*f)(void*)) : fn(f) {}
+    virtual ~MemberFunctionMessageHandler() {}
+    bool (GameModeExplore::*fn)(void*);
+};
+}
+}
+
+// FUNCTION: 0x0070E060
+void GameModeExplore::RegisterHandler_SelectPartyMemberIndexMessage()
+{
+    Messages::Private::MemberFunctionMessageHandler* h;
+    void* mem = operator_new(0x10);
+    if (mem != 0) {
+        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&GameModeExplore::ForwardMessageToParty);
+    } else {
+        h = 0;
+    }
+    if (!(SelectPartyMemberIndexMessage::GetType::s_guard & 1)) {
+        SelectPartyMemberIndexMessage::GetType::s_guard |= 1;
+        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (!(GameModeExplore::GetClassInfo::s_guard & 1)) {
+        GameModeExplore::GetClassInfo::s_guard |= 1;
+        GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
+    }
+    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &SelectPartyMemberIndexMessage::s_classInfo, h);
+}
