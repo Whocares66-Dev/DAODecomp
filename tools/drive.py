@@ -71,6 +71,14 @@ AGY_ALIASES = {'hydrogen': 'gemini-4-hydrogen', 'neon': 'gemini-4-neon', 'argon'
                'flash': 'gemini-3.8-flash'}
 
 
+GEMINI_API = {'hydrogen-api': 'gemini-4-hydrogen', 'neon-api': 'gemini-4-neon', 'argon-api': 'gemini-4-argon'}
+
+
+def gemini_api_model(model):
+    """The Gemini API model for a tier's model ('neon-api' -> 'gemini-4-neon'), or None."""
+    return GEMINI_API.get(model)
+
+
 def agy_model(model, effort=None):
     """The Antigravity model id for a tier's model ('hydrogen', effort 'high' -> 'gemini-4-hydrogen-high'), or None."""
     base = AGY_ALIASES.get(model) or (model if model.startswith('gemini-') else None)
@@ -163,6 +171,8 @@ def tier_of_label(label):
     m = re.match(r'gpt-([\d.]+) (\w+)', low)
     if m:
         return 'gpt-%s-%s' % (m.group(1), m.group(2))
+    if low.startswith('gemini-api:'):
+        return low[len('gemini-api:'):]
     if low.startswith('agy:'):
         return low[4:]
     return next((t for t in ('haiku', 'sonnet', 'opus') if t in low), None)
@@ -403,7 +413,8 @@ class Pipeline:
 
     def backend_of(self, tier):
         model, effort = self.step(tier)
-        return 'codex' if codex_model(model) else 'agy' if agy_model(model, effort) else 'claude'
+        return ('codex' if codex_model(model) else 'agy' if agy_model(model, effort) else
+                'gemini-api' if gemini_api_model(model) else 'claude')
 
     def next_available_tier(self, tier):
         """The next step after `tier` whose backend has not hit its usage limit in the last --limit-hours, or None
@@ -501,25 +512,33 @@ class Pipeline:
             return self.run_cli(addr, name, size, tier, 'codex')
         if agy_model(model, effort):
             return self.run_cli(addr, name, size, tier, 'agy')
-        if self.subscription:
-            return self.run_cli(addr, name, size, tier, 'claude')
-        key = self.pick_key()
-        if self.keys and key is None:
-            self.all_keys_spent()
+        gapi = gemini_api_model(model)
+        if gapi:
+            # Gemini on Google's API with the user's key (tools/geminiworker.py): only reached by a hop from a
+            # subscription that ran out (next_available_tier), never by escalation
+            import geminiworker
+            worker, client, key, wmodel = importlib.reload(geminiworker), None, None, gapi
+        else:
             if self.subscription:
                 return self.run_cli(addr, name, size, tier, 'claude')
-            self.release(addr)
-            return None
-        with self.lock:
-            client = self.clients.get(key)
-            if client is None:
-                client = anthropic.Anthropic(api_key=self.keys[key] if key is not None else None, max_retries=6)
-                self.clients[key] = client
+            key = self.pick_key()
+            if self.keys and key is None:
+                self.all_keys_spent()
+                if self.subscription:
+                    return self.run_cli(addr, name, size, tier, 'claude')
+                self.release(addr)
+                return None
+            with self.lock:
+                client = self.clients.get(key)
+                if client is None:
+                    client = anthropic.Anthropic(api_key=self.keys[key] if key is not None else None, max_retries=6)
+                    self.clients[key] = client
+            worker, wmodel = self.worker_module(), model
         since = now()
         t0 = time.time()
         try:
             budget = int(CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
-            r = self.worker_module().work(client, addr, name, size, model, budget=budget, effort=effort)
+            r = worker.work(client, addr, name, size, wmodel, budget=budget, effort=effort)
             text, err = r['result_text'], ''
         except Exception as e:  # one agent never takes the pipeline down
             r, text, err = dict(cost_usd=0, usage={}, turns=0, checks=0), '', 'worker error: %r' % e
@@ -539,7 +558,7 @@ class Pipeline:
                    turns=r.get('turns'), input_tokens=u.get('input_tokens'), output_tokens=u.get('output_tokens'),
                    cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'),
                    seconds=round(secs), report=report[:3000], when=since,
-                   auth=('api-key-%d' % (key + 1)) if key is not None else 'account')
+                   auth='gemini-api' if gapi else ('api-key-%d' % (key + 1)) if key is not None else 'account')
         jsonlog.append(LOG, json.dumps(row))
         self.after(row, tier, key)
         return row
@@ -743,7 +762,8 @@ class Pipeline:
                 triage = 'tool problem (%s)' % sig
             elif self.systemic(sig, addr):
                 triage = 'held: %s (the same failure in several functions: fix the cause, then requeue)' % sig
-            elif tier + 1 < len(self.tiers):
+            elif tier + 1 < len(self.tiers) and self.backend_of(tier + 1) != 'gemini-api':
+                # (escalation stops before the paid API tiers: those are only reached when a subscription ran out)
                 requeue = (addr, name, size, tier + 1)
             else:
                 triage = self.top_reason(tier)
@@ -759,7 +779,7 @@ class Pipeline:
         elif RATE_LIMITED.search(report):
             # a subscription's usage limit lasts hours: hand the function to the next tier that runs on another
             # backend (GPT out: Terra's functions go to Hydrogen) rather than wait (the user, 2026-11-19)
-            m = re.match(r'rate limited: (codex|agy|claude) usage limit', report)
+            m = re.match(r'rate limited: (codex|agy|claude|gemini-api) usage limit', report)
             if m:
                 with self.lock:
                     self.backend_out[m.group(1)] = time.time()
