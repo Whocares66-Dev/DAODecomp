@@ -1,0 +1,30 @@
+namespace Messages {
+class Observable {
+public:
+    virtual void vf00();
+    ~Observable();
+};
+}
+
+namespace SmartData {
+class IAttribute {
+public:
+    virtual ~IAttribute() {}
+};
+
+class NoMemberLookup {};
+class InternalStorage {};
+class ObserverNotification {};
+
+template <class T, class L, class S, class N>
+class Attribute : public IAttribute, public Messages::Observable {
+public:
+    virtual ~Attribute();
+};
+}
+
+// FUNCTION: 0x006EB030
+template <>
+SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::~Attribute()
+{
+}
