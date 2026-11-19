@@ -1,0 +1,44 @@
+namespace Messages {
+struct ClassInfo {
+    void* name;
+    ClassInfo* parent;
+};
+class Message {
+public:
+    Message();
+    virtual void* GetType();
+    virtual void* Clone();
+    virtual void* InitType();
+    virtual void vf0C();
+    virtual ~Message();
+    virtual void Read_UInt(void* stream);
+    static ClassInfo s_classInfo;
+};
+class GameMessage : public Message {
+public:
+    static ClassInfo s_classInfo;
+};
+}
+
+class CharGenSelectNameMessage : public Messages::GameMessage {
+public:
+    CharGenSelectNameMessage() : Messages::GameMessage() { data4 = 0; }
+    virtual void * GetName();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void * GetType();
+    virtual void * Clone();
+    virtual void * InitType();
+    virtual void Read_UInt(void* stream);
+    int data4;
+    static void* Create();
+    static Messages::ClassInfo s_classInfo;
+};
+
+// FUNCTION: 0x00735F00
+void* CharGenSelectNameMessage::Create()
+{
+    return new CharGenSelectNameMessage();
+}
