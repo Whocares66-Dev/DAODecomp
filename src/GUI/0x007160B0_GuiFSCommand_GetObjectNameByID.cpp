@@ -1,5 +1,7 @@
 // Candidate for 0x007160B0 GuiFSCommand::GetObjectNameByID.
 
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 namespace std {
 template<class C> struct char_traits {};
 template<class C> struct allocator {};
@@ -11,19 +13,6 @@ public:
     void* unk28;
 };
 
-class wstring {
-public:
-    wstring(const char* text);
-    wstring(const wchar_t* text);
-    ~wstring();
-    void operator=(const wchar_t* text);
-    wchar_t* c_str() { wchar_t* p = *(wchar_t**)buf; if (capacity < 8) p = buf; return p; }
-private:
-    int unk0;
-    wchar_t buf[8];
-    unsigned size;
-    unsigned capacity;
-};
 
 class wostream {
 public:
@@ -55,10 +44,6 @@ public:
     void* GetAddress_0xC();
 };
 
-class LocString {
-public:
-    void* GetText();
-};
 
 class CClientExoApp {
 public:

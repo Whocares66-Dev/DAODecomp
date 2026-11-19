@@ -1,22 +1,6 @@
-namespace std {
-    class wstring {
-    public:
-        wstring& operator=(const wstring& other);
-    };
-}
+#define LOCSTRING_ASSIGN
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString& operator=(const LocString& other);
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    std::wstring text;
-    char pad1[0x24 - 0x8 - sizeof(std::wstring)];
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 // FUNCTION: 0x00401E90
 LocString& LocString::operator=(const LocString& other)

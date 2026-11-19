@@ -1,19 +1,9 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
+#include <LocString.h>
 
 struct Stub {
     void* GetAddress_0xC();
 };
 
-class LocString {
-public:
-    void* GetText();
-};
 
 class TlkString {};
 

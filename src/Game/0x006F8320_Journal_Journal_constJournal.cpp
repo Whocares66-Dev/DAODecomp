@@ -1,11 +1,8 @@
 // Candidate for 0x006F8320 Journal::Journal(const Journal&).
 
+#define LOCSTRING_DTOR
+#include <LocString.h>
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
 template<class T> struct vector {
     int pad[4];
     vector(const vector& other);
@@ -112,18 +109,6 @@ public:
 };
 }
 
-struct LocString {
-    unsigned char resolved;
-    unsigned stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    LocString(const LocString& o)
-        : resolved(o.resolved), stringId(o.stringId), text(o.text),
-          tlkFlag(o.tlkFlag), hasText(o.hasText), isLiteral(o.isLiteral) {}
-    ~LocString();
-};
 
 class Journal : public SmartData::SmartObject {
 public:

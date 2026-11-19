@@ -1,10 +1,4 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include <LocString.h>
 
 namespace Gff4 {
 class BlockRef {
@@ -17,10 +11,6 @@ public:
 };
 }
 
-class LocString {
-public:
-    void* GetText();
-};
 
 class MapNoteAttr {
 public:

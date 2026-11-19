@@ -1,21 +1,5 @@
-namespace std {
-struct wstring {
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& source);
-    ~wstring();
-    int data[7];
-};
-}
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    int pad0[2];
-    std::wstring text;
-    int pad1;
-    void* GetText();
-};
 
 class Stub {
 public:

@@ -1,23 +1,10 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
+#include <LocString.h>
 
 struct Guard {
     Guard() {}
     ~Guard();
 };
 
-class LocString {
-public:
-    LocString();
-    int pad0[2];
-    std::wstring text;
-    int pad1;
-};
 
 namespace SmartData {
 class NoMemberLookup;

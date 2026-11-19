@@ -1,20 +1,5 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int data[7];
-};
-}
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    unsigned int unk0;
-    unsigned int unk4;
-    std::wstring text;
-    int unk24;
-};
 
 class CRules {
 public:

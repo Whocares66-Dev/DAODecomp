@@ -1,11 +1,7 @@
 // Candidate for 0x006F7070 Journal::~Journal.
 
+#include <LocString.h>
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
 template<class T> struct vector {
     int pad[4];
     void _Tidy() throw();
@@ -126,14 +122,6 @@ public:
 };
 }
 
-struct LocString {
-    unsigned char resolved;
-    unsigned stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 class Journal : public SmartData::SmartObject {
 public:

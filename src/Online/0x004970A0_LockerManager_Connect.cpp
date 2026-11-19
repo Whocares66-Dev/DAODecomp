@@ -2,16 +2,8 @@
 #include <string.h>
 #include <stdlib.h>
 
-namespace std {
-class wstring {
-public:
-    int hdr[3];
-    wchar_t buf[8];
-    wstring(const wchar_t* text);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
 namespace ECBase {
 class ECString {
@@ -21,17 +13,6 @@ public:
 };
 }
 
-class LocString {
-public:
-    int unk0;
-    int unk4;
-    std::wstring text;
-    int pad[1];
-    LocString(unsigned int stringId);
-    void* GetText();
-    LocString* AssignText(const wchar_t* text);
-    void* SetStringId(unsigned int stringId);
-};
 
 class PopupData {
 public:

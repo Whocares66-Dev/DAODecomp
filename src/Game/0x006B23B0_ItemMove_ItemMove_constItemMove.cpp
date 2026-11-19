@@ -1,17 +1,10 @@
+#include <LocString.h>
 namespace std {
 template<class T> struct vector {
     void* storage[4];
     vector(const vector& other);
     void _Tidy() throw();
     ~vector() throw() { _Tidy(); }
-};
-struct wstring {
-    wchar_t* ptr;
-    int len;
-    int cap;
-    int pad[4];
-    wstring(const wstring& other);
-    ~wstring();
 };
 }
 
@@ -32,14 +25,6 @@ struct ItemLocationKey {
 
 class CCItem;
 
-struct LocString {
-    unsigned char resolved;
-    unsigned stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 class ItemMove {
 public:

@@ -1,14 +1,7 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
 namespace ECBase {
 class ECString {
@@ -18,10 +11,6 @@ public:
 };
 }
 
-class LocString {
-public:
-    void SetText(const wchar_t* text);
-};
 
 class Stub {
 public:

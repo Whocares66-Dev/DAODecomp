@@ -1,23 +1,8 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
-class LocString {
-public:
-    int unk0;
-    int unk4;
-    std::wstring text;
-    int unk24;
-    LocString(unsigned int stringId);
-    void* GetText();
-};
 
 class CVirtualMachine {
 public:

@@ -1,17 +1,6 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
+#define LOCSTRING_DTOR
+#include <LocString.h>
 
-class LocString {
-public:
-    int pad[10];
-    LocString();
-    ~LocString();
-};
 
 class PopupData {
 public:

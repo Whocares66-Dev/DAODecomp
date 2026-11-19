@@ -1,11 +1,4 @@
-class LocString {
-public:
-    unsigned char EnsureResolved();
-    void Resolve();
-    unsigned char unk0;
-    char pad0[0x24];
-    unsigned char hasText;
-};
+#include <LocString.h>
 
 // FUNCTION: 0x004D1E90
 unsigned char LocString::EnsureResolved()

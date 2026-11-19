@@ -1,21 +1,12 @@
 // Candidate for 0x00719F90 CCCreatureStats::GetStringAttr_0x7C
 
-class LocString {
-public:
-    void* GetText();
-};
+#include <LocString.h>
 
 class Stub {
 public:
     LocString* GetAddress_0xC();
 };
 
-namespace std {
-    class wstring {
-    public:
-        wstring(const wstring& other);
-    };
-}
 
 class CCCreatureStats {
 public:

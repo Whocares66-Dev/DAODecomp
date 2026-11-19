@@ -1,23 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    void* GetText();
-    int unk0;
-    int unk1;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 class TextSink {
 public:

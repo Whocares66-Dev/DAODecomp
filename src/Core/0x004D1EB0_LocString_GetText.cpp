@@ -1,19 +1,6 @@
-namespace std {
-class wstring {
-public:
-    ~wstring();
-};
-}
+#define LOCSTRING_GETTEXT_VOID
+#include <LocString.h>
 
-class LocString {
-public:
-    void Resolve();
-    unsigned char resolved;
-    char pad0[3];
-    int talkTableId;
-    std::wstring text;
-    void* GetText();
-};
 
 // FUNCTION: 0x004D1EB0
 void* LocString::GetText()

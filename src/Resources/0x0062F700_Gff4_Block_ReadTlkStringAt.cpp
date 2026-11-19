@@ -1,9 +1,6 @@
 // Candidate for 0x0062F700 Gff4::Block::ReadTlkStringAt.
 
-class LocString {
-public:
-    LocString();
-};
+#include <LocString.h>
 
 namespace Data {
 class StructAccessor {

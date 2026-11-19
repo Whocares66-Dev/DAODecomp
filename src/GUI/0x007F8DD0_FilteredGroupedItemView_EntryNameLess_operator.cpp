@@ -1,9 +1,4 @@
-namespace std {
-struct wstring {
-	int pad[7];
-	int compare(unsigned pos, unsigned len, const wchar_t* s, unsigned n);
-};
-}
+#include <LocString.h>
 
 namespace SmartData {
 class Attribute {
@@ -12,10 +7,6 @@ public:
 };
 }
 
-class LocString {
-public:
-	std::wstring* GetText();
-};
 
 class Stub {
 public:

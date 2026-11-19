@@ -1,28 +1,7 @@
 // Candidate for 0x0072E250 GUI::GUIDeath::Close.
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[5];
-};
-}
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString();
-    unsigned char resolved;
-    unsigned char unk1;
-    unsigned char unk2;
-    unsigned char unk3;
-    unsigned int stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    int extra[2];
-};
 
 class Helper {
 public:

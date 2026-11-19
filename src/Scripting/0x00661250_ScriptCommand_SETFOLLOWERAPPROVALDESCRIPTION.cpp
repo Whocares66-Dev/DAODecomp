@@ -1,22 +1,7 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include <LocString.h>
 
-class LocString {
-public:
-    int pad0;
-    int pad1;
-    std::wstring resolved;
-    int pad2;
-    LocString(unsigned int stringId);
-};
 
 class CVirtualMachine {
 public:

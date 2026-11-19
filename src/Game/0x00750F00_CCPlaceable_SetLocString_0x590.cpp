@@ -1,20 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[6];
-    wstring& operator=(const wstring& other);
-};
-}
+#include <LocString.h>
 
-struct LocString {
-    unsigned char resolved;
-    int stringId;
-    std::wstring text;
-    int pad20;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 class CCPlaceable {
 public:

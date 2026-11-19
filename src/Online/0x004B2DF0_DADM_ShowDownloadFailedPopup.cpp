@@ -13,11 +13,7 @@ public:
 };
 }
 
-class LocString {
-public:
-    void* SetStringId(unsigned int stringId);
-    int unk[10];
-};
+#include <LocString.h>
 
 class PopupData : public LocString {
 public:

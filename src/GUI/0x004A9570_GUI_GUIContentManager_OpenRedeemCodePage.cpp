@@ -1,28 +1,6 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad0;
-    unsigned size;
-    int pad1;
-    wstring(const wchar_t* s);
-    wstring() {}
-    wstring(const wstring& o);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    void append(const wstring& s);
-    wstring operator+(const wstring& right) const;
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
-class LocString {
-public:
-    int pad0[2];
-    std::wstring text;
-    int pad1;
-    LocString(unsigned int stringId);
-    std::wstring* GetText();
-};
 
 class OnlineFeatures;
 

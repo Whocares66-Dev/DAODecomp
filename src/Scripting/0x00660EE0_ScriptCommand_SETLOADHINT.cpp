@@ -1,28 +1,9 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
+#include <LocString.h>
 
 class LoadHint;
 
-class LocString {
-public:
-    unsigned char resolved;
-    unsigned char pad0;
-    unsigned short pad1;
-    unsigned int stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    LocString(unsigned int stringId);
-};
 
 class C2DASource {
 public:

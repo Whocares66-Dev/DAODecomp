@@ -1,35 +1,6 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#define LOCSTRING_ASSIGN
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString();
-    LocString(unsigned int stringId);
-    LocString& operator=(const LocString& other);
-    __forceinline LocString* CopyTo(LocString* d) const {
-        d->resolved = resolved;
-        d->stringId = stringId;
-        d->text = text;
-        d->tlkFlag = tlkFlag;
-        d->hasText = hasText;
-        d->isLiteral = isLiteral;
-        return d;
-    }
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 namespace Gff4 {
 struct TemplateView {

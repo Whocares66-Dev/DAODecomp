@@ -6,17 +6,7 @@ public:
 };
 }
 
-class LocString {
-public:
-    void Reset();
-    unsigned char unk0;
-    char pad0[3];
-    int talkTableId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
+#include <LocString.h>
 
 // FUNCTION: 0x004D1B80
 void LocString::Reset()

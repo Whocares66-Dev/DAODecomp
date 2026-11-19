@@ -1,19 +1,8 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wchar_t* s);
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
-class LocString {
-public:
-    void* GetText();
-};
 
 class CVirtualMachine {
 public:

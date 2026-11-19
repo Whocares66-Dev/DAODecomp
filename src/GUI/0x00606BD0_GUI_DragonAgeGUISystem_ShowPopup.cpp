@@ -6,10 +6,7 @@ template<class T> struct vector {
 };
 }
 
-class LocString {
-public:
-    unsigned char EnsureResolved();
-};
+#include <LocString.h>
 
 class PopupSubObject {
 public:

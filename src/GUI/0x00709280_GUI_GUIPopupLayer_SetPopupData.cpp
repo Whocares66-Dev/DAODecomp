@@ -1,9 +1,6 @@
 // Candidate for 0x00709280 GUI::GUIPopupLayer::SetPopupData
 
-class LocString {
-public:
-    void* GetText();
-};
+#include <LocString.h>
 
 class Widget {
 public:

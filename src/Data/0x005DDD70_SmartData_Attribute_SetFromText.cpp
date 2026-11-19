@@ -1,16 +1,5 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wchar_t* ptr;
-    wchar_t buf[8];
-    int size;
-    int cap;
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
 struct Stub {
     void* GetAddress_0xC();
@@ -23,16 +12,6 @@ class InternalStorage {};
 class ObserverNotification {};
 }
 
-class LocString {
-public:
-    void SetText(const wchar_t* text);
-    unsigned char resolved;
-    int stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 namespace SmartData {
 template <class T, class L, class S, class N>

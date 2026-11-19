@@ -1,12 +1,5 @@
-namespace std {
-class wstring {
-public:
-    char buf[16];
-    int pad[3];
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
 namespace Messages {
 class Message {
@@ -32,14 +25,6 @@ public:
 };
 }
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    std::wstring* GetText();
-    int pad0[2];
-    std::wstring text;
-    int unk24;
-};
 
 class OnlineFeatures;
 

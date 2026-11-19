@@ -1,13 +1,6 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include <LocString.h>
 
 namespace ECBase {
 namespace ECString {
@@ -15,15 +8,6 @@ void __cdecl Format(void* dest, unsigned short* format, ...);
 }
 }
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    void* GetText();
-    int unk0;
-    int unk1;
-    std::wstring text;
-    int unk2;
-};
 
 __forceinline unsigned short* FormatOf(void* p)
 {

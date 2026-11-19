@@ -1,14 +1,6 @@
-namespace std {
-struct wstring {
-    char pad[0x18];
-    ~wstring();
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
-class LocString {
-public:
-    void SetText(const wchar_t* text);
-};
 
 struct TlkText {
     std::wstring text;

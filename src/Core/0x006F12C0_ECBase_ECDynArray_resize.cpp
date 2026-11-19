@@ -1,21 +1,10 @@
+#include <LocString.h>
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
 template<class T> struct vector {
     void resize(unsigned int n, T v);
 };
 }
 
-class LocString {
-public:
-    LocString();
-    int pad0[2];
-    std::wstring text;
-    int pad1;
-};
 
 namespace SmartData {
 class NoMemberLookup;

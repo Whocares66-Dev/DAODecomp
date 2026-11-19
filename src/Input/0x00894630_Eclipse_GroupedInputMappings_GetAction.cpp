@@ -1,21 +1,7 @@
 // Candidate for 0x00894630 Eclipse::GroupedInputMappings::GetAction.
 
-namespace std {
-struct wstring {
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int data[7];
-};
-}
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString(const wchar_t* s);
-    int pad0[2];
-    std::wstring text;
-    int pad1;
-};
 
 class AttrStub {
 public:

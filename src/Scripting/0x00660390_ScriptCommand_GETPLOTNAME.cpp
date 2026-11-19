@@ -1,26 +1,9 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+#define LOCSTRING_ASSIGN
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString();
-    LocString& operator=(const LocString& other);
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 class PlotManager {
 public:

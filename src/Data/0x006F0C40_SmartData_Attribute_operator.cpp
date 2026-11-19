@@ -12,10 +12,7 @@ public:
 
 class TlkString {};
 
-class LocString {
-public:
-    bool operator==(const LocString& other) const;
-};
+#include <LocString.h>
 
 struct Stub {
     void* GetAddress_0xC();

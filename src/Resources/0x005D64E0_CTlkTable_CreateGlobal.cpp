@@ -1,26 +1,8 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
-class LocString {
-public:
-    int unk0;
-    int unk4;
-    std::wstring text;
-    int unk20;
-    LocString(unsigned int stringId);
-    unsigned char EnsureResolved();
-    void* GetText();
-    ~LocString() {}
-};
 
 class UnkC8Object {
 public:

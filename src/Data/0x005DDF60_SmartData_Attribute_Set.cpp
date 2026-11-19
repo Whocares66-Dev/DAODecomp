@@ -1,25 +1,9 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
+#include <LocString.h>
 
 struct Stub {
     void TailCallVirtual_0xC(void* p);
 };
 
-class LocString {
-public:
-    unsigned char resolved;
-    int unk04;
-    std::wstring text;
-    unsigned char b24;
-    unsigned char b25;
-    unsigned char b26;
-    bool operator!=(const LocString& other) const;
-};
 
 class TlkString {};
 

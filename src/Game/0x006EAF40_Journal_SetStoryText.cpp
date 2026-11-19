@@ -1,18 +1,5 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
+#include <LocString.h>
 
-struct LocString {
-    unsigned char resolved;
-    unsigned int stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 class Journal {
 public:

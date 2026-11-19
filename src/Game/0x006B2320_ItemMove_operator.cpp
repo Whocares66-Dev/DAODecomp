@@ -1,13 +1,4 @@
-namespace std {
-struct wstring {
-    wchar_t* ptr;
-    int len;
-    int cap;
-    int pad[4];
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include <LocString.h>
 
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -33,14 +24,6 @@ struct ItemLocationKey {
 
 class CCItem;
 
-struct LocString {
-    unsigned char resolved;
-    unsigned stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 class ItemMove {
 public:

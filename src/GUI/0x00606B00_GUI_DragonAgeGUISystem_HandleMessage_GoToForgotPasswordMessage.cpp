@@ -1,25 +1,6 @@
-namespace std {
-struct wstring {
-    char data[0x1c];
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include <LocString.h>
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    const std::wstring& GetText();
-    unsigned char resolved;
-    char pad0[3];
-    int talkTableId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    ~LocString() {}
-};
 
 class OnlineFeatures {
 public:

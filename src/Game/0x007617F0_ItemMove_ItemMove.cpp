@@ -1,3 +1,5 @@
+#define LOCSTRING_DTOR
+#include <LocString.h>
 namespace std {
 template<class T> struct vector {
     void* storage[4];
@@ -6,20 +8,8 @@ template<class T> struct vector {
     void _Tidy() throw();
     ~vector() throw() { _Tidy(); }
 };
-struct wstring {
-    wchar_t* ptr;
-    int len;
-    int cap;
-    ~wstring();
-};
 }
 
-class LocString {
-public:
-    LocString();
-    ~LocString();
-    int pad[10];
-};
 
 struct KeyHead {
     int index;
