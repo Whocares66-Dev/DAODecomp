@@ -15,11 +15,7 @@ public:
     unsigned int ChangeRefCount(unsigned short id, int delta, int noLock);
 };
 
-class CNetLayer {
-public:
-    int pad0[0x2950 / 4];
-    CNetLayerBufferPool* bufferPool;
-};
+#include <CNetLayer.h>
 
 class CNetLayerIdQueue {
 public:

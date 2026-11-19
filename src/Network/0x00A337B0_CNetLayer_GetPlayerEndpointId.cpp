@@ -6,13 +6,8 @@ public:
     int pad1[(0x100 - 0x28) / 4];
 };
 
-class CNetLayer {
-public:
-    int GetPlayerEndpointId(int playerIndex, int* outEndpointId);
-private:
-    int pad0[0x2550 / 4];
-    CNetLayerPlayerInfo players[4];
-};
+#define DAOH_HAS_CNetLayerPlayerInfo
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A337B0
 int CNetLayer::GetPlayerEndpointId(int playerIndex, int* outEndpointId)

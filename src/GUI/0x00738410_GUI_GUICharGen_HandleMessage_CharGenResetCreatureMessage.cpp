@@ -43,10 +43,10 @@ public:
 unsigned int Crc32Wide(void* data, int length);
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    void Refresh(void* hero, bool a, bool b);
-};
+}
+#define DAOH_HAS_SmartData_Attribute
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 
 class GUICharGen {
 public:

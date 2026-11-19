@@ -46,11 +46,9 @@ public:
 };
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    void SetModelParts3And4Flag(bool flag);
-    char pad0[0x5C];
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007B2D80

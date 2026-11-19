@@ -8,12 +8,10 @@ struct TokenStringObserver {
 }
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x8C / 4];
-    SmartData::TokenStringObserver tokenObserver;
-    void RefreshTokens();
-};
+}
+#define DAOH_HAS_SmartData_TokenStringObserver
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007B1720

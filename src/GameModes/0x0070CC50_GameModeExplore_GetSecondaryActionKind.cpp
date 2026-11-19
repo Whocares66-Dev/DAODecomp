@@ -171,10 +171,7 @@ public:
     virtual int vf116();
 };
 
-class GameModeExplore {
-public:
-    static int GetSecondaryActionKind(void* object);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070CC50
 int GameModeExplore::GetSecondaryActionKind(void* object)

@@ -21,12 +21,11 @@ struct Attr2 {
 };
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x5C / 4];
-    Attr2 data;
-    float GetPortraitLookUpDown();
-};
+}
+#define DAOH_HAS_Attr2
+#define DAOH_HAS_SmartData_Attribute
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FE900

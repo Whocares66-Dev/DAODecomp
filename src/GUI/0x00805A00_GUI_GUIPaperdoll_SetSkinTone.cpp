@@ -45,15 +45,9 @@ public:
     ECBase::ECDynArray<ECBase::ECString> arr;
 };
 
-class GUIPaperdoll {
-public:
-    char pad0[0x1e4];
-    char* field_0x1E4;
-    char pad1[0x2ac - 0x1e8];
-    float field_0x2AC;
-    void QueueMorphUpdate();
-    void SetSkinTone(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00805A00

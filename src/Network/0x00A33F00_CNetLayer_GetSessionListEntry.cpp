@@ -6,15 +6,7 @@ public:
     int pad0[(0x8c - 4) / 4];
 };
 
-class CNetLayer {
-public:
-    void* GetSessionListEntry(unsigned int index);
-private:
-    int pad0[0x43188 / 4];
-    CNetLayerSessionListEntry* sessionEntries;
-    int pad1[(0x4319c - 0x4318c) / 4];
-    unsigned int sessionEntryCount;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33F00
 void* CNetLayer::GetSessionListEntry(unsigned int index)

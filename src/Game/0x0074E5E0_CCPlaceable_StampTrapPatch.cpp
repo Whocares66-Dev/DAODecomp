@@ -21,23 +21,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCPlaceable {
-public:
-    int pad0;
-    SmartData::Attribute attr;
-    int pad1[(0x120 - 0x8) / 4];
-    int position[0x10 / 4];
-    int orientation[0x10 / 4];
-    int pad2[(0x254 - 0x140) / 4];
-    int areaId;
-    int pad3[(0x658 - 0x258) / 4];
-    unsigned short state;
-    unsigned short pad4;
-    int pad5[(0x690 - 0x65C) / 4];
-    int** walkPatches;
-    int walkCount;
-    void StampTrapPatch();
-};
+#define DAOH_HAS_SmartData_Attribute
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074E5E0
 void CCPlaceable::StampTrapPatch()

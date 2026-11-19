@@ -1,9 +1,7 @@
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int GetHeroRaceGenderIndex();
-    int GetNoseShapeCount();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FE610

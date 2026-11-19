@@ -37,12 +37,7 @@ public:
     void SetLookAtTarget(int id, int slot);
 };
 
-class GameModeExplore {
-public:
-    int pad0[0x27];
-    int cursorLookTarget;
-    void ClearCursorLookTarget();
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BF00
 void GameModeExplore::ClearCursorLookTarget()

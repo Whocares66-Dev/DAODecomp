@@ -7,17 +7,7 @@ struct CNetLayerSessionListEntry {
     int pad1[(0x8c - 0x64) / 4];
 };
 
-class CNetLayer {
-public:
-    void ClearSessionPageMarks(unsigned int page);
-private:
-    int pad0[0x43188 / 4];
-    CNetLayerSessionListEntry* sessionEntries;
-    unsigned int pageMarkLimit[4];
-    int pad1[1];
-    unsigned int sessionPageSize;
-    int sessionPageFlags[4];
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33D90
 void CNetLayer::ClearSessionPageMarks(unsigned int page)

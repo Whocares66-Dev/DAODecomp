@@ -1,7 +1,4 @@
-class CNetLayer {
-public:
-    int QueueFrame(int connection, int channel, void* frame, unsigned int length, int flags);
-};
+#include <CNetLayer.h>
 
 class CNetLayerWindow {
 public:

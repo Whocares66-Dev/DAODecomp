@@ -13,10 +13,7 @@ public:
 
 void* __cdecl GetControlledCreature();
 
-class GameModeExplore {
-public:
-    void UpdatePlayerSteering(float dt);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BE60
 void GameModeExplore::UpdatePlayerSteering(float dt)

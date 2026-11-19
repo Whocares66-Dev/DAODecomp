@@ -19,11 +19,7 @@ public:
 
 extern ClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    void EndTargeting();
-    void UseAbility(int a, int b, int c, int d, int e);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x00711680
 void GameModeExplore::UseAbility(int a, int b, int c, int d, int e)

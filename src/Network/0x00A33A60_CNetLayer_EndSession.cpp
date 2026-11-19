@@ -1,12 +1,6 @@
 // Candidate for 0x00A33A60 CNetLayer::EndSession.
 
-class CNetLayer {
-public:
-    int EndSession();
-private:
-    char pad0[0x43114];
-    int sessionOpen;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33A60
 int CNetLayer::EndSession()

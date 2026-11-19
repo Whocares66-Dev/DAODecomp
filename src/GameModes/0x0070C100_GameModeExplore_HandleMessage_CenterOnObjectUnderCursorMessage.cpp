@@ -31,12 +31,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    bool HandleMessage_CenterOnObjectUnderCursorMessage(void* message);
-    char pad0[0xcc];
-    unsigned int cursorObject;
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C100
 bool GameModeExplore::HandleMessage_CenterOnObjectUnderCursorMessage(void* message)

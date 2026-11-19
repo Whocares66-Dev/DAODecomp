@@ -2,13 +2,9 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x220 / 4];
-    float unk220;
-    void QueueMorphUpdate();
-    void SetEyeShape(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803550

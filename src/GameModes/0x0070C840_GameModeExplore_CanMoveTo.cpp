@@ -49,10 +49,7 @@ struct CanMoveRequest {
     char flag;
 };
 
-class GameModeExplore {
-public:
-    bool CanMoveTo(void* param);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C840
 bool GameModeExplore::CanMoveTo(void* param)

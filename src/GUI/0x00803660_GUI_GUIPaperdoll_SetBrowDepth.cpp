@@ -1,14 +1,9 @@
 // Candidate for 0x00803660 GUI::GUIPaperdoll::SetBrowDepth. Check: python tools/daocheck.py <this file>
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x238 / 4];
-    float unk238;
-    void SliderWeightFromValue(int id, float *value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetBrowDepth(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803660

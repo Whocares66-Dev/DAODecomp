@@ -33,14 +33,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    char pad0[0xcc];
-    unsigned int cursorObject;
-    char pad1[0x6f0 - 0xd0];
-    unsigned int highlightedObject;
-    void UpdateHighlightedObject();
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070D6E0
 void GameModeExplore::UpdateHighlightedObject()

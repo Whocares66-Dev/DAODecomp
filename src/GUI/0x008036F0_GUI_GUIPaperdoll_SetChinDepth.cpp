@@ -1,14 +1,9 @@
 // Candidate for 0x008036F0 GUI::GUIPaperdoll::SetChinDepth.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x244 / 4];
-    float chinDepth;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetChinDepth(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x008036F0

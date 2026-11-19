@@ -26,11 +26,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    void RetargetCamera();
-    void FlagSteeringReset();
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BDF0
 void GameModeExplore::RetargetCamera()

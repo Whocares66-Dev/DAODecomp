@@ -1,11 +1,4 @@
-class CNetLayer {
-public:
-    int vfunction50(unsigned int code);
-private:
-    int pad0[0x43208 / 4];
-    int windowState1;
-    int windowState2;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33A80
 int CNetLayer::vfunction50(unsigned int code)

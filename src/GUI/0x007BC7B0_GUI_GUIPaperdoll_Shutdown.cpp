@@ -33,11 +33,9 @@ public:
 namespace GUI {
 class GUIPaperdoll;
 
-class GUIPaperdoll : public SmartData::SmartObject {
-public:
-    static void Shutdown();
-    void RemovePaperCreature();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 class GUIPaperdollObj {

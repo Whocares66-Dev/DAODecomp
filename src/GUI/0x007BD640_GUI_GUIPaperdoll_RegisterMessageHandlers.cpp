@@ -10,20 +10,9 @@ public:
 }
 
 namespace GUI {
-class GUIPaperdoll : public SmartData::SmartObject {
-public:
-    void RegisterHandler_EquipmentChangedMessage();
-    void RegisterHandler_RotatePaperdollLeftMessage();
-    void RegisterHandler_RotatePaperdollRightMessage();
-    void RegisterHandler_RotatePaperdollCameraMessage();
-    void RegisterHandler_SetCameraPresetMessage();
-    void RegisterHandler_UpdatePortraitMessage();
-    void RegisterHandler_CharGenAssignAttributeMessage();
-    void RegisterHandler_CharGenAssignAbilityMessage();
-    void RegisterHandler_LoadSeededCharactersMessage();
-    void RegisterHandler_UpdatePaperDollFromSeededCharacterMessage();
-    void RegisterMessageHandlers();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007BD640

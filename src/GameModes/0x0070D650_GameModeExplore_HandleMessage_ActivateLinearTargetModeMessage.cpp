@@ -1,12 +1,4 @@
-class GameModeExplore {
-public:
-    int pad0[0x2d];
-    float unkB4;
-    float unkB8;
-    int GetTargetingStartObjectId();
-    void SelectTarget(int objectId);
-    bool HandleMessage_ActivateLinearTargetModeMessage(void* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070D650
 bool GameModeExplore::HandleMessage_ActivateLinearTargetModeMessage(void* message)

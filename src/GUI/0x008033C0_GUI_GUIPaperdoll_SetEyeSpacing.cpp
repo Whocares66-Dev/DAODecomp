@@ -1,14 +1,9 @@
 // Candidate for 0x008033C0 GUI::GUIPaperdoll::SetEyeSpacing.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x208 / 4];
-    float eyeSpacing;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetEyeSpacing(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x008033C0

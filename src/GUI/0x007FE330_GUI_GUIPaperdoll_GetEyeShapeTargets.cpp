@@ -8,11 +8,9 @@ public:
 }
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int GetHeroRaceGenderIndex();
-    void GetEyeShapeTargets(int shape, ECBase::ECString* outFace, ECBase::ECString* outLashes, float* outWeight);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FE330

@@ -5,10 +5,9 @@ public:
 };
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    static int GetRaceGenderIndex(CCCreature* creature);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FDCA0

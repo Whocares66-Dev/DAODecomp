@@ -1,14 +1,9 @@
 // Candidate for 0x00803570 GUI::GUIPaperdoll::SetCheekboneDepth.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x224 / 4];
-    float unk224;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetCheekboneDepth(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803570

@@ -16,12 +16,10 @@ struct Attribute {
 }
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x5C / 4];
-    SmartData::Attribute attr;  // +0x5c
-    void SetPortraitTurnLeftRight(float value);
-};
+}
+#define DAOH_HAS_SmartData_Attribute
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FF350

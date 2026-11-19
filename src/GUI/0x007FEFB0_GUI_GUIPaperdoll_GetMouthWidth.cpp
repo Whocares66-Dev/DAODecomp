@@ -2,13 +2,9 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x200 / 4];
-    float mouthWeight;
-    float SliderValueFromWeight(int id, float weight, bool invert, bool isSigned);
-    float GetMouthWidth();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FEFB0

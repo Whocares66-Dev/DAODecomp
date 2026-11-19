@@ -1,12 +1,7 @@
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x254];
-    float bridgeWidth;   // +0x254
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetBridgeWidth(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x008037B0

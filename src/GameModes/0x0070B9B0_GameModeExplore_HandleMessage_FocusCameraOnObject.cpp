@@ -24,10 +24,7 @@ struct FocusCameraOnObjectMessage {
     void* target;
 };
 
-class GameModeExplore {
-public:
-    bool HandleMessage_FocusCameraOnObject(FocusCameraOnObjectMessage* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070B9B0
 bool GameModeExplore::HandleMessage_FocusCameraOnObject(FocusCameraOnObjectMessage* message)

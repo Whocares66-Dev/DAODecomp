@@ -7,14 +7,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    bool HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage(void* message);
-    static int GetSecondaryActionKind(void* object);
-    char PerformActionOnTarget(void* target, int kind, int flag);
-    int pad0[0x33];
-    unsigned int cursorObject;
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x00713300
 bool GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage(void* message)

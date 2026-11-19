@@ -5,13 +5,7 @@ public:
 
 extern int DAT_00B58DF4;
 
-class CNetLayer {
-public:
-    int HasSessionListEntries();
-private:
-    int pad0[0x43188 / 4];
-    CNetLayerSessionListEntry* sessionEntries;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A35660
 int CNetLayer::HasSessionListEntries()

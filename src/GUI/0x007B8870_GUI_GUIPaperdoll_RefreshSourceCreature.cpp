@@ -2,13 +2,9 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x58 / 4];
-    void* unk58;
-    void Refresh(void* creature, bool a, bool b);
-    void RefreshSourceCreature();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007B8870

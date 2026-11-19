@@ -1,9 +1,6 @@
 // Candidate for 0x0070AB20 GameModeExplore::AimRingEffect.
 
-class GameModeExplore {
-public:
-    static int __stdcall AimRingEffect(int param_1, char param_2);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070AB20
 int __stdcall GameModeExplore::AimRingEffect(int param_1, char param_2)

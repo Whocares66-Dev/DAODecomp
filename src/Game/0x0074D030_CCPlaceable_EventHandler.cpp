@@ -20,12 +20,8 @@ public:
     void EventHandler(int type, int a, int b, int c, int d);
 };
 
-class CCPlaceable {
-public:
-    char pad0[0x440];
-    ItemPossessor possessor;
-    void EventHandler(int type, int a, int b, int c, int d);
-};
+#define DAOH_HAS_ItemPossessor
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074D030
 void CCPlaceable::EventHandler(int type, int a, int b, int c, int d)

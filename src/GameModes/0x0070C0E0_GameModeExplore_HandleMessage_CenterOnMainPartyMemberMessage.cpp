@@ -27,10 +27,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    bool HandleMessage_CenterOnMainPartyMemberMessage(void* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C0E0
 bool GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage(void* message)

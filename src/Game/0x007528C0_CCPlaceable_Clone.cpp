@@ -1,8 +1,4 @@
-class CCPlaceable {
-public:
-    void* CloneObject();
-    void* Clone();
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x007528C0
 void* CCPlaceable::Clone()

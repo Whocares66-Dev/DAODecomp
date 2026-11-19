@@ -1,14 +1,9 @@
 // Candidate for 0x00803420 GUI::GUIPaperdoll::SetEyeSize.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x210 / 4];
-    float eyeSize;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetEyeSize(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803420

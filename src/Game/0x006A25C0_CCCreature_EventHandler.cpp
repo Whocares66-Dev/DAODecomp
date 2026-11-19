@@ -9,26 +9,7 @@ __declspec(align(16)) struct Vec3 {
     float w;
 };
 
-class CNetLayer {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void RemovePlayer(unsigned int id, unsigned int a, int b, int c);
-};
+#include <CNetLayer.h>
 
 class CClientExoApp {
 public:

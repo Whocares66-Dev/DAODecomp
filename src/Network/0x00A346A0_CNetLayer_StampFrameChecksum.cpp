@@ -3,11 +3,7 @@
 extern unsigned int DAT_00B58E10;
 extern unsigned int DAT_00B58E14;
 
-class CNetLayer {
-public:
-    void StampFrameChecksum(void* packet, unsigned int length);
-    unsigned int ComputeCrc32(void* data, unsigned int length);
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A346A0
 void CNetLayer::StampFrameChecksum(void* packet, unsigned int length)

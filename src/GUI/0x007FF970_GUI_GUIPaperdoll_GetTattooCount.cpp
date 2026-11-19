@@ -1,13 +1,9 @@
 // Candidate for 0x007FF970 GUI::GUIPaperdoll::GetTattooCount.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x2C4];
-    int tattooBegin;   // +0x2C4
-    int tattooEnd;     // +0x2C8
-    int GetTattooCount();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FF970

@@ -9,10 +9,7 @@ public:
     unsigned char unk15;
 };
 
-class GameModeExplore {
-public:
-    bool HandleMessage_HideAllFloatiesMessage(void* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070AAE0
 bool GameModeExplore::HandleMessage_HideAllFloatiesMessage(void* message)

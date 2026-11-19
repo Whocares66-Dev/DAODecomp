@@ -39,10 +39,7 @@ struct CenterOnObjectMessage {
     unsigned int objectId;
 };
 
-class GameModeExplore {
-public:
-    bool HandleMessage_CenterOnObjectMessage(void* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C140
 bool GameModeExplore::HandleMessage_CenterOnObjectMessage(void* message)

@@ -19,12 +19,10 @@ struct Holder {
     SmartData::Attribute attr;
 };
 
-class GUIPaperdoll {
-public:
-    int pad0[0x5C / 4];
-    SmartData::Attribute attr;
-    float GetPortraitTurnLeftRight();
-};
+}
+#define DAOH_HAS_SmartData_Attribute
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FE920

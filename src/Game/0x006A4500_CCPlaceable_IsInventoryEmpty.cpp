@@ -11,12 +11,8 @@ public:
     int GetItemCount();
 };
 
-class CCPlaceable {
-public:
-    int pad0[0x678 / 4];
-    SmartData::Attribute inventory;
-    bool IsInventoryEmpty();
-};
+#define DAOH_HAS_SmartData_Attribute
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x006A4500
 bool CCPlaceable::IsInventoryEmpty()

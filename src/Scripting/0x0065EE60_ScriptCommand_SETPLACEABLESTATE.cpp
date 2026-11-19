@@ -1,9 +1,6 @@
 #include <windows.h>
 
-class CCPlaceable {
-public:
-    void ForScript_SetPlaceableState(int state, int flag);
-};
+#include <CCPlaceable.h>
 
 class CClientExoApp {
 public:

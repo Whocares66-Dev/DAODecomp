@@ -1,9 +1,4 @@
-class CNetLayer {
-public:
-    int vfunction35(unsigned int index);
-private:
-    int pad0[10];
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A338F0
 int CNetLayer::vfunction35(unsigned int index)

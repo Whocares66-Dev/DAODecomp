@@ -13,10 +13,9 @@ public:
 };
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    static void Shutdown();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 class Stub {

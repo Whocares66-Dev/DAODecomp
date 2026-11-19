@@ -1,14 +1,9 @@
 // Candidate for 0x00803390 GUI::GUIPaperdoll::SetOverbiteUnderbite.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x204];
-    float field_0x204;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetOverbiteUnderbite(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803390

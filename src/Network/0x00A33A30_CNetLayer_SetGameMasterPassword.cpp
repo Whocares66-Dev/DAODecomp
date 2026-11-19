@@ -7,15 +7,8 @@ public:
 };
 }
 
-class CNetLayer {
-public:
-    int SetGameMasterPassword(const wchar_t* password);
-private:
-    int pad0[0x43114 / 4];
-    int sessionOpen;
-    int pad1[(0x43150 - 0x43118) / 4];
-    std::wstring gameMasterPassword;
-};
+#define DAOH_HAS_std_wstring
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A33A30
 int CNetLayer::SetGameMasterPassword(const wchar_t* password)

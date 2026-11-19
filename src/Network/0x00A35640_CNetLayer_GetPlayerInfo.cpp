@@ -5,13 +5,8 @@ struct CNetLayerPlayerInfo {
     int pad[0x40];
 };
 
-class CNetLayer {
-public:
-    void* GetPlayerInfo(unsigned int index);
-private:
-    int pad0[0x2550 / 4];
-    CNetLayerPlayerInfo players[4];
-};
+#define DAOH_HAS_CNetLayerPlayerInfo
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A35640
 void* CNetLayer::GetPlayerInfo(unsigned int index)

@@ -11,10 +11,7 @@ extern CClientExoApp* g_clientExoApp;
 namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
-class GameModeExplore {
-public:
-    bool ForwardMessageToParty(void* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070B9E0
 bool GameModeExplore::ForwardMessageToParty(void* message)

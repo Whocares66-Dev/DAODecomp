@@ -5,12 +5,7 @@ public:
     void* GetObjectById(int id);
 };
 
-class GameModeExplore {
-public:
-    bool HandleMessage_PerformDefaultActionOnTargetMessage(void* message);
-    static int GetPrimaryActionKind(void* object);
-    bool PerformActionOnTarget(void* target, int kind, int flag);
-};
+#include <GameModeExplore.h>
 
 extern int g_selectedTarget;
 extern CClientExoApp* g_clientExoApp;

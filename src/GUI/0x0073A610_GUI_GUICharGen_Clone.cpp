@@ -4,10 +4,9 @@ void* operator_new(unsigned int size);
 
 namespace GUI {
 
-class GUIPaperdoll {
-public:
-    void UpdateCharacterPortrait();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 
 class GUICharGen {
 public:

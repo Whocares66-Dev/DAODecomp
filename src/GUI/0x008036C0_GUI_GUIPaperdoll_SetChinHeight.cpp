@@ -1,12 +1,7 @@
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x240];
-    float chinHeight;
-    void SliderWeightFromValue(int id, float *value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetChinHeight(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x008036C0

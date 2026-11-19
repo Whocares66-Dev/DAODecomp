@@ -1,12 +1,7 @@
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x264];
-    float noseSize;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetNoseSize(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803870

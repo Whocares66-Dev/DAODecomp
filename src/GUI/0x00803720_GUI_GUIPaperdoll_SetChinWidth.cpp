@@ -1,14 +1,9 @@
 // Candidate for 0x00803720 GUI::GUIPaperdoll::SetChinWidth.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x248];
-    float chinWidth;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetChinWidth(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803720

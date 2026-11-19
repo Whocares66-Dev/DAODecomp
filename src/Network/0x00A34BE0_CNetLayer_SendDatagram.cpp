@@ -1,13 +1,6 @@
 extern unsigned int DAT_00B58E08;
 
-class CNetLayer {
-public:
-    int SendToEndpoint(int endpointId, void* data, unsigned int length, int kind, int port);
-    int SendDatagram(int endpointId, void* data, unsigned int length, int kind, int port);
-private:
-    char pad0[0xC];
-    int initialized;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A34BE0
 int CNetLayer::SendDatagram(int endpointId, void* data, unsigned int length, int kind, int port)

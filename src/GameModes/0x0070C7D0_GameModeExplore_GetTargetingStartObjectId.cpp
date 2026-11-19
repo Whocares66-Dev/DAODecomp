@@ -49,12 +49,7 @@ extern CClientExoApp* g_clientExoApp;
 extern int g_selectedTarget;
 void* GetControlledCreature();
 
-class GameModeExplore {
-public:
-    int pad0[0x2F];
-    int controlledAttackTarget;
-    int GetTargetingStartObjectId();
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C7D0
 int GameModeExplore::GetTargetingStartObjectId()

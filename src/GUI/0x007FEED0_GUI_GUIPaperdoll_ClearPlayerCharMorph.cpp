@@ -24,10 +24,9 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    void ClearPlayerCharMorph();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FEED0

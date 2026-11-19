@@ -12,10 +12,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    void UpdatePartyFollowers();
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C020
 void GameModeExplore::UpdatePartyFollowers()

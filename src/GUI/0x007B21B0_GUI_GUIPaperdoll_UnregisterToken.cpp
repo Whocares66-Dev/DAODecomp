@@ -31,10 +31,9 @@ public:
 }
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    void UnregisterToken();
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007B21B0

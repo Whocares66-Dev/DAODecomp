@@ -31,11 +31,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    bool HandleMessage_CancelAbilityTargetingMessage(void* message);
-    void EndTargeting();
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x00711AC0
 bool GameModeExplore::HandleMessage_CancelAbilityTargetingMessage(void* message)

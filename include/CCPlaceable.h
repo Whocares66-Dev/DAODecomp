@@ -171,6 +171,7 @@ public:
     static int __stdcall AddWaitSubAction(void* owner, int delayMs, int front);
     static unsigned char __cdecl ShouldStartEffectVisual(void* effect, void* target);
     static void DefineObjectIdField(void* saveTemplate);
+    static void OnModelReadyCallback();
     static void OnModelReadyCallback(unsigned int objectId, int failed);
     static void SaveSchema_Active(void* builder, int unused);
     static void SaveSchema_Immortal(Gff4::Template* builder, int unused);
@@ -196,6 +197,7 @@ public:
     void ApplyCameraShake(void* effect);
     void ApplyDeathEffect();
     void ApplyWalkPatch(unsigned short param_1, int param_2);
+    void ApplyWalkPatch(unsigned short s, bool flag);
     void CacheBodyBagAppearanceType(int creature);
     void CallAttributeVfunction15();
     void ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned char p4);
@@ -206,6 +208,7 @@ public:
     void DebugTraceByTag(int a, void* tagWstring, int c);
     void ForScript_RemoveCommandByIndex(unsigned short param_1);
     void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, unsigned int param_3);
+    void ForScript_SetPlaceableState(unsigned short state, int flag);
     void ForScript_SetTrapDetected(int value, bool flag);
     void GetAnimation();
     void GetBodyBagModelName(void* out, void* creature);
@@ -234,6 +237,7 @@ public:
     void RaisePlaceableCollisionEvent(unsigned int creatureId);
     void RaiseTrapTriggeredEvent(unsigned int objectId, void* position);
     void ReadFromSave(void* a, void* b, void* c);
+    void RefreshActionLabels(bool enabled);
     void RefreshGroundCache();
     void RegisterClass();
     void RegisterHandler_AcquireItemMessage();
@@ -262,6 +266,7 @@ public:
     void SaveLodState();
     void SendInventoryFullTelemetry(bool *added);
     void SetAnimationPaused(unsigned char paused);
+    void SetCollisionBlocking(bool blocking);
     void SetControllerInteractionCount();
     void SetEventEnabled(int event, int enable);
     void SetEventScript(void* name);
@@ -275,6 +280,7 @@ public:
     void SetNextAnimation(int animId);
     void SetObjectInteractive(unsigned char value);
     void SetOrientation(const __m128* v);
+    void SetPosition(void* position, bool force);
     void SetPreviousCommand(void* command);
     void SetRoom(CRoom* r);
     void SetRoomSeenState(int* state);
@@ -293,25 +299,54 @@ public:
     void UpdateGlow();
     void UpdateRoom();
     void WriteToSave(void* saveStruct);
-    void vf0();
-    void vf1();
     void* Clone();
     void* CloneObject();
     void* FindItemByTag(void* tag);
     void* GetClassInfo();
     void* GetItemLocation();
     void* GetNameText();
-    int unk4;  // +0x4
-    char pad_0008[0xC];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_Attribute)
+    SmartData::Attribute attr4;  // +0x4
+    typedef char chk_4_attr4[sizeof(SmartData::Attribute) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x4
+        int unk4;
+#ifdef DAOH_HAS_SmartData_Attribute
+        SmartData::Attribute attr4;
+#endif
+#ifdef DAOH_HAS_SmartData_Attribute
+        SmartData::Attribute attr;
+#endif
+#ifdef DAOH_HAS_SmartData_Attribute
+        SmartData::Attribute field_0x4;
+#endif
+        char slot_4[0x10];
+    };
+#ifdef DAOH_HAS_SmartData_Attribute
+    typedef char chk_4_attr4[sizeof(SmartData::Attribute) <= 0x10 ? 1 : -1];
+#endif
+#ifdef DAOH_HAS_SmartData_Attribute
+    typedef char chk_4_attr[sizeof(SmartData::Attribute) <= 0x10 ? 1 : -1];
+#endif
+#ifdef DAOH_HAS_SmartData_Attribute
+    typedef char chk_4_field_0x4[sizeof(SmartData::Attribute) <= 0x10 ? 1 : -1];
+#endif
+#endif
     union {  // +0x14
-        unsigned char objectType;
+        unsigned char type;
         unsigned char typeId;
+        unsigned char kind14;
+        unsigned char kind;
+        unsigned char objectType;
         unsigned char objType;
     };
     char pad_0015[0x3];
     int data;  // +0x18
     char pad_001C[0x8];
-    int observed;  // +0x24
+    union {  // +0x24
+        int unk0;
+        int observed;
+    };
     union {  // +0x28
         int unk8;
         int observedEnd;
@@ -324,15 +359,161 @@ public:
         int unk10;
         int observedSize;
     };
-    char pad_0034[0x40];
+    char pad_0034[0x3C];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_EffectsSub)
+    EffectsSub fx;  // +0x70
+    typedef char chk_70_fx[sizeof(EffectsSub) == 0x4 ? 1 : -1];
+#else
+    union {  // +0x70
+#ifdef DAOH_HAS_EffectsSub
+        EffectsSub fx;
+#endif
+#ifdef DAOH_HAS_SEffectsHolder
+        SEffectsHolder effects;
+#endif
+        char slot_70[0x4];
+    };
+#ifdef DAOH_HAS_EffectsSub
+    typedef char chk_70_fx[sizeof(EffectsSub) <= 0x4 ? 1 : -1];
+#endif
+#ifdef DAOH_HAS_SEffectsHolder
+    typedef char chk_70_effects[sizeof(SEffectsHolder) <= 0x4 ? 1 : -1];
+#endif
+#endif
     unsigned char notify;  // +0x74
     union {  // +0x75
+        unsigned char immediate;
         unsigned char unk75;
-        bool immediate;
     };
-    char pad_0076[0x6E];
+    char pad_0076[0x12];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_AttributeFloat)
+    AttributeFloat worldPositionX;  // +0x88
+    typedef char chk_88_worldPositionX[sizeof(AttributeFloat) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x88
+#ifdef DAOH_HAS_AttributeFloat
+        AttributeFloat worldPositionX;
+#endif
+        char slot_88[0x10];
+    };
+#ifdef DAOH_HAS_AttributeFloat
+    typedef char chk_88_worldPositionX[sizeof(AttributeFloat) <= 0x10 ? 1 : -1];
+#endif
+#endif
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_AttributeFloat)
+    AttributeFloat worldPositionY;  // +0x98
+    typedef char chk_98_worldPositionY[sizeof(AttributeFloat) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x98
+#ifdef DAOH_HAS_AttributeFloat
+        AttributeFloat worldPositionY;
+#endif
+        char slot_98[0x10];
+    };
+#ifdef DAOH_HAS_AttributeFloat
+    typedef char chk_98_worldPositionY[sizeof(AttributeFloat) <= 0x10 ? 1 : -1];
+#endif
+#endif
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_FloatAttr)
+    FloatAttr worldOrientationY;  // +0xA8
+    typedef char chk_A8_worldOrientationY[sizeof(FloatAttr) == 0x10 ? 1 : -1];
+#else
+    union {  // +0xA8
+#ifdef DAOH_HAS_FloatAttr
+        FloatAttr worldOrientationY;
+#endif
+        char slot_A8[0x10];
+    };
+#ifdef DAOH_HAS_FloatAttr
+    typedef char chk_A8_worldOrientationY[sizeof(FloatAttr) <= 0x10 ? 1 : -1];
+#endif
+#endif
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
+    std::wstring tagText;  // +0xB8
+    typedef char chk_B8_tagText[sizeof(std::wstring) == 0x1C ? 1 : -1];
+#else
+    union {  // +0xB8
+#ifdef DAOH_HAS_std_wstring
+        std::wstring tagText;
+#endif
+        char slot_B8[0x1C];
+    };
+#ifdef DAOH_HAS_std_wstring
+    typedef char chk_B8_tagText[sizeof(std::wstring) <= 0x1C ? 1 : -1];
+#endif
+#endif
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_TlkStringAttribute)
+    TlkStringAttribute nameAttribute;  // +0xD4
+    typedef char chk_D4_nameAttribute[sizeof(TlkStringAttribute) == 0x10 ? 1 : -1];
+#else
+    union {  // +0xD4
+#ifdef DAOH_HAS_TlkStringAttribute
+        TlkStringAttribute nameAttribute;
+#endif
+#ifdef DAOH_HAS_Stub
+        Stub nameStub;
+#endif
+        char slot_D4[0x10];
+    };
+#ifdef DAOH_HAS_TlkStringAttribute
+    typedef char chk_D4_nameAttribute[sizeof(TlkStringAttribute) <= 0x10 ? 1 : -1];
+#endif
+#ifdef DAOH_HAS_Stub
+    typedef char chk_D4_nameStub[sizeof(Stub) <= 0x10 ? 1 : -1];
+#endif
+#endif
     AnimBase* animBase;  // +0xE4
-    char pad_00E8[0x68];
+    char pad_00E8[0x38];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_Vec4f)
+    Vec4f a;  // +0x120
+    typedef char chk_120_a[sizeof(Vec4f) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x120
+        float position[4];
+#ifdef DAOH_HAS_Vec4f
+        Vec4f a;
+#endif
+        char slot_120[0x10];
+    };
+#ifdef DAOH_HAS_Vec4f
+    typedef char chk_120_a[sizeof(Vec4f) <= 0x10 ? 1 : -1];
+#endif
+#endif
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_Vec4)
+    Vec4 vec;  // +0x130
+    typedef char chk_130_vec[sizeof(Vec4) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x130
+        float orientation[4];
+#ifdef DAOH_HAS_Vec4
+        Vec4 vec;
+#endif
+#ifdef DAOH_HAS_Vec4f
+        Vec4f b;
+#endif
+        char slot_130[0x10];
+    };
+#ifdef DAOH_HAS_Vec4
+    typedef char chk_130_vec[sizeof(Vec4) <= 0x10 ? 1 : -1];
+#endif
+#ifdef DAOH_HAS_Vec4f
+    typedef char chk_130_b[sizeof(Vec4f) <= 0x10 ? 1 : -1];
+#endif
+#endif
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_Quaternion)
+    Quaternion placementRotation;  // +0x140
+    typedef char chk_140_placementRotation[sizeof(Quaternion) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x140
+#ifdef DAOH_HAS_Quaternion
+        Quaternion placementRotation;
+#endif
+        char slot_140[0x10];
+    };
+#ifdef DAOH_HAS_Quaternion
+    typedef char chk_140_placementRotation[sizeof(Quaternion) <= 0x10 ? 1 : -1];
+#endif
+#endif
     int roomId;  // +0x150
     AnimBase* animBase_154;  // +0x154
     union {  // +0x158
@@ -363,7 +544,21 @@ public:
     unsigned char unk1A5;  // +0x1A5
     char pad_01A6[0x6];
     unsigned char visible;  // +0x1AC
-    char pad_01AD[0x13];
+    char pad_01AD[0x3];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_Vec4f)
+    Vec4f groundVector;  // +0x1B0
+    typedef char chk_1B0_groundVector[sizeof(Vec4f) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x1B0
+#ifdef DAOH_HAS_Vec4f
+        Vec4f groundVector;
+#endif
+        char slot_1B0[0x10];
+    };
+#ifdef DAOH_HAS_Vec4f
+    typedef char chk_1B0_groundVector[sizeof(Vec4f) <= 0x10 ? 1 : -1];
+#endif
+#endif
     float groundHeight;  // +0x1C0
     unsigned char groundCacheValid;  // +0x1C4
     char pad_01C5[0x3];
@@ -382,35 +577,102 @@ public:
     unsigned char unk251;  // +0x251
     unsigned char unk252;  // +0x252
     unsigned char unk253;  // +0x253
-    int c;  // +0x254
+    union {  // +0x254
+        unsigned int areaId;
+        unsigned char unk254;
+        int field254;
+        int c;
+    };
     union {  // +0x258
         unsigned char unk258;
         unsigned char animBaseCreated;
     };
     unsigned char isPlotDestination;  // +0x259
     unsigned char isPlotGiver;  // +0x25A
-    char pad_025B[0x2D];
+    char pad_025B[0x1];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartBoolAttribute)
+    SmartBoolAttribute mapNoteVisibleAttribute;  // +0x25C
+    typedef char chk_25C_mapNoteVisibleAttribute[sizeof(SmartBoolAttribute) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x25C
+#ifdef DAOH_HAS_SmartBoolAttribute
+        SmartBoolAttribute mapNoteVisibleAttribute;
+#endif
+        char slot_25C[0x10];
+    };
+#ifdef DAOH_HAS_SmartBoolAttribute
+    typedef char chk_25C_mapNoteVisibleAttribute[sizeof(SmartBoolAttribute) <= 0x10 ? 1 : -1];
+#endif
+#endif
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
+    std::wstring eventScriptName;  // +0x26C
+    typedef char chk_26C_eventScriptName[sizeof(std::wstring) == 0x1C ? 1 : -1];
+#else
+    union {  // +0x26C
+#ifdef DAOH_HAS_std_wstring
+        std::wstring eventScriptName;
+#endif
+        char slot_26C[0x1C];
+    };
+#ifdef DAOH_HAS_std_wstring
+    typedef char chk_26C_eventScriptName[sizeof(std::wstring) <= 0x1C ? 1 : -1];
+#endif
+#endif
     unsigned char eventScriptSet;  // +0x288
-    char pad_0289[0x1F];
+    char pad_0289[0x3];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_std__Tree)
+    std::_Tree eventTree;  // +0x28C
+    typedef char chk_28C_eventTree[sizeof(std::_Tree) == 0xC ? 1 : -1];
+#else
+    union {  // +0x28C
+#ifdef DAOH_HAS_std__Tree
+        std::_Tree eventTree;
+#endif
+#ifdef DAOH_HAS_EventSet
+        EventSet disabledEvents;
+#endif
+        char slot_28C[0xC];
+    };
+#ifdef DAOH_HAS_std__Tree
+    typedef char chk_28C_eventTree[sizeof(std::_Tree) <= 0xC ? 1 : -1];
+#endif
+#ifdef DAOH_HAS_EventSet
+    typedef char chk_28C_disabledEvents[sizeof(EventSet) <= 0xC ? 1 : -1];
+#endif
+#endif
+    char pad_0298[0x10];
     CScriptEvent* currentScriptEvent;  // +0x2A8
     CScriptEvent* redirectedEvent;  // +0x2AC
     int aiLevel;  // +0x2B0
-    union {  // +0x2B4
-        int unk2B4;
-        int aiLevelLock;
-    };
+    char pad_02B4[0x4];
     unsigned char unk2B8;  // +0x2B8
     unsigned char unk2B9;  // +0x2B9
     unsigned char unk2BA;  // +0x2BA
     unsigned char unk2BB;  // +0x2BB
-    bool destroyable;  // +0x2BC
+    union {  // +0x2BC
+        unsigned char destroyable;
+        unsigned char unk2BC;
+    };
     unsigned char destroyRequested;  // +0x2BD
     char pad_02BE[0x2];
     int immortal;  // +0x2C0
     unsigned char plot;  // +0x2C4
     char pad_02C5[0x3];
     Command* previousCommand;  // +0x2C8
-    char pad_02CC[0x10];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_Core_ListQueue)
+    Core::ListQueue commandQueue;  // +0x2CC
+    typedef char chk_2CC_commandQueue[sizeof(Core::ListQueue) == 0x10 ? 1 : -1];
+#else
+    union {  // +0x2CC
+#ifdef DAOH_HAS_Core_ListQueue
+        Core::ListQueue commandQueue;
+#endif
+        char slot_2CC[0x10];
+    };
+#ifdef DAOH_HAS_Core_ListQueue
+    typedef char chk_2CC_commandQueue[sizeof(Core::ListQueue) <= 0x10 ? 1 : -1];
+#endif
+#endif
     CurrentActionQueue* currentActionQueue;  // +0x2DC
     char pad_02E0[0xCE];
     unsigned char unk3AE;  // +0x3AE
@@ -436,7 +698,21 @@ public:
     int teamId;  // +0x3C4
     char pad_03C8[0x4];
     float interactionRadius;  // +0x3CC
-    char pad_03D0[0x4C];
+    char pad_03D0[0x8];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_CResRef)
+    CResRef unk3D8;  // +0x3D8
+    typedef char chk_3D8_unk3D8[sizeof(CResRef) == 0x44 ? 1 : -1];
+#else
+    union {  // +0x3D8
+#ifdef DAOH_HAS_CResRef
+        CResRef unk3D8;
+#endif
+        char slot_3D8[0x44];
+    };
+#ifdef DAOH_HAS_CResRef
+    typedef char chk_3D8_unk3D8[sizeof(CResRef) <= 0x44 ? 1 : -1];
+#endif
+#endif
     CRoom* room;  // +0x41C
     union {  // +0x420
         unsigned char manualPlacement;
@@ -461,11 +737,55 @@ public:
     unsigned char unk42E;  // +0x42E
     unsigned char unk42F;  // +0x42F
     unsigned char unk430;  // +0x430
-    char pad_0431[0xBF];
+    char pad_0431[0xF];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_ItemPossessor)
+    ItemPossessor possessor;  // +0x440
+    typedef char chk_440_possessor[sizeof(ItemPossessor) == 0x4 ? 1 : -1];
+#else
+    union {  // +0x440
+#ifdef DAOH_HAS_ItemPossessor
+        ItemPossessor possessor;
+#endif
+        char slot_440[0x4];
+    };
+#ifdef DAOH_HAS_ItemPossessor
+    typedef char chk_440_possessor[sizeof(ItemPossessor) <= 0x4 ? 1 : -1];
+#endif
+#endif
+    char pad_0444[0x10];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_TlkStringAttribute)
+    TlkStringAttribute placeableName;  // +0x454
+    typedef char chk_454_placeableName[sizeof(TlkStringAttribute) == 0x34 ? 1 : -1];
+#else
+    union {  // +0x454
+#ifdef DAOH_HAS_TlkStringAttribute
+        TlkStringAttribute placeableName;
+#endif
+        char slot_454[0x34];
+    };
+#ifdef DAOH_HAS_TlkStringAttribute
+    typedef char chk_454_placeableName[sizeof(TlkStringAttribute) <= 0x34 ? 1 : -1];
+#endif
+#endif
+    char pad_0488[0x68];
     unsigned short appearance;  // +0x4F0
     char pad_04F2[0x82];
     void* keyName;  // +0x574
-    char pad_0578[0x68];
+    char pad_0578[0x18];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_LocString)
+    LocString locString590;  // +0x590
+    typedef char chk_590_locString590[sizeof(LocString) == 0x50 ? 1 : -1];
+#else
+    union {  // +0x590
+#ifdef DAOH_HAS_LocString
+        LocString locString590;
+#endif
+        char slot_590[0x50];
+    };
+#ifdef DAOH_HAS_LocString
+    typedef char chk_590_locString590[sizeof(LocString) <= 0x50 ? 1 : -1];
+#endif
+#endif
     int pickLock;  // +0x5E0
     int keyRequired;  // +0x5E4
     char pad_05E8[0x4];
@@ -494,7 +814,20 @@ public:
     int health;  // +0x66C
     int maxHealth;  // +0x670
     float occlusionFactor;  // +0x674
-    char pad_0678[0x14];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_Attribute)
+    SmartData::Attribute inventory;  // +0x678
+    typedef char chk_678_inventory[sizeof(SmartData::Attribute) == 0x14 ? 1 : -1];
+#else
+    union {  // +0x678
+#ifdef DAOH_HAS_SmartData_Attribute
+        SmartData::Attribute inventory;
+#endif
+        char slot_678[0x14];
+    };
+#ifdef DAOH_HAS_SmartData_Attribute
+    typedef char chk_678_inventory[sizeof(SmartData::Attribute) <= 0x14 ? 1 : -1];
+#endif
+#endif
     unsigned short action;  // +0x68C
     char pad_068E[0x2];
     int** walkPatches;  // +0x690
@@ -518,6 +851,20 @@ public:
     unsigned char turning;  // +0x6E0
     char pad_06E1[0x3];
     int roomSeenState;  // +0x6E4
-    char pad_06E8[0x8];
+    char pad_06E8[0xDC];
+#if defined(DAOH_NOUNION) && defined(DAOH_HAS_SmartData_Attribute)
+    SmartData::Attribute attr7c4;  // +0x7C4
+    typedef char chk_7C4_attr7c4[sizeof(SmartData::Attribute) == 0x4 ? 1 : -1];
+#else
+    union {  // +0x7C4
+#ifdef DAOH_HAS_SmartData_Attribute
+        SmartData::Attribute attr7c4;
+#endif
+        char slot_7C4[0x4];
+    };
+#ifdef DAOH_HAS_SmartData_Attribute
+    typedef char chk_7C4_attr7c4[sizeof(SmartData::Attribute) <= 0x4 ? 1 : -1];
+#endif
+#endif
 };
 #endif

@@ -15,10 +15,7 @@ public:
     void Activate(int* slot, std::wstring* name);
 };
 
-class GameModeExplore {
-public:
-    void Enter();
-};
+#include <GameModeExplore.h>
 
 class GameModeCombat : public GameModeExplore {
 public:

@@ -34,13 +34,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCPlaceable {
-public:
-    int pad0;
-    SmartData::Attribute attr;
-    void UnstampTrapPatch();
-    void RaiseTrapTriggeredEvent(unsigned int objectId, void* position);
-};
+#define DAOH_HAS_SmartData_Attribute
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074F900
 void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void* position)

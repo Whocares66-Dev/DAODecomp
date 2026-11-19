@@ -1,10 +1,4 @@
-class CNetLayer {
-public:
-    void BuildCrc32Table();
-private:
-    int pad0[0x42954 / 4];
-    unsigned int crc32Table[256];
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A34610
 void CNetLayer::BuildCrc32Table()

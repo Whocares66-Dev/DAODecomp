@@ -86,10 +86,7 @@ public:
     int GetCurrentCommand();
 };
 
-class GameModeExplore {
-public:
-    static int __stdcall GetHostileTargetOfCreature(void* creature);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070F2F0
 int __stdcall GameModeExplore::GetHostileTargetOfCreature(void* creature)

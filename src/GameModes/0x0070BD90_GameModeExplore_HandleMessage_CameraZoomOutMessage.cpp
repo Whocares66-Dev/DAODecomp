@@ -20,10 +20,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    bool HandleMessage_CameraZoomOutMessage(void* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BD90
 bool GameModeExplore::HandleMessage_CameraZoomOutMessage(void* message)

@@ -13,10 +13,7 @@ public:
     void Deactivate(int* slot, std::wstring* name);
 };
 
-class GameModeExplore {
-public:
-    void Leave(int arg);
-};
+#include <GameModeExplore.h>
 
 class GameModeCombat : public GameModeExplore {
 public:

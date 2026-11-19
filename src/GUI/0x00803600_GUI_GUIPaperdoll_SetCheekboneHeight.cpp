@@ -1,14 +1,9 @@
 // Candidate for 0x00803600 GUI::GUIPaperdoll::SetCheekboneHeight.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x230];
-    float cheekboneHeight;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetCheekboneHeight(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803600

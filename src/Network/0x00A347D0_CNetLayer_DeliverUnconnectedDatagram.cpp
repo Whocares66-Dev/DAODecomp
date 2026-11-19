@@ -4,13 +4,7 @@ public:
     int ReturnOne_16(unsigned int endpointId, void* data, unsigned int size, int flag);
 };
 
-class CNetLayer {
-public:
-    int DeliverUnconnectedDatagram(unsigned int endpointId, void* data, unsigned int size);
-private:
-    int pad0;
-    CNetLayerInternal* internal;
-};
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A347D0
 int CNetLayer::DeliverUnconnectedDatagram(unsigned int endpointId, void* data, unsigned int size)

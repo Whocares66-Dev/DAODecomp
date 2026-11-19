@@ -35,6 +35,8 @@ public:
 extern CRules* g_rules;
 extern wchar_t DAT_00ADEE0C;
 
+#define DAOH_NOUNION
+#define DAOH_HAS_std_wstring
 #include <CCPlaceable.h>
 
 // FUNCTION: 0x0074C110

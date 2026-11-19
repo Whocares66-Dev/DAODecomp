@@ -12,10 +12,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    bool HandleMessage_SetQuickslotMessage(void* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BE30
 bool GameModeExplore::HandleMessage_SetQuickslotMessage(void* message)

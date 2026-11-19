@@ -66,12 +66,10 @@ struct Owner598 {
 };
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x5c];
-    SmartData::Attribute attr;
-    void SetPortraitBackground(float value);
-};
+}
+#define DAOH_HAS_SmartData_Attribute
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007FF450

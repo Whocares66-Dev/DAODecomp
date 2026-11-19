@@ -13,10 +13,9 @@ public:
 };
 }
 
-class GameModeExplore {
-public:
-    void ResetAbilityTargeting();
-};
+#define DAOH_NOUNION
+#define DAOH_HAS_Math_Vector4f
+#include <GameModeExplore.h>
 
 namespace SmartData {
 struct NoMemberLookup;

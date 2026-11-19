@@ -160,10 +160,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    bool ValidTarget(void* target, int aimType);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070D550
 bool GameModeExplore::ValidTarget(void* t, int flags)

@@ -44,10 +44,10 @@ public:
 };
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    void RefreshSourceCreature();
-};
+}
+#define DAOH_HAS_SmartData_Attribute
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 
 class GUICharGen {
 public:

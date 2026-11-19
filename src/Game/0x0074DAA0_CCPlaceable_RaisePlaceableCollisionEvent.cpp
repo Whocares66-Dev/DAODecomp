@@ -42,15 +42,8 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class CCPlaceable {
-public:
-    int unk0;
-    SmartData::Attribute attr;
-    char pad0[0x6CD - 8];
-    unsigned char collisionEventRaised;
-
-    void RaisePlaceableCollisionEvent(unsigned int creatureId);
-};
+#define DAOH_HAS_SmartData_Attribute
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074DAA0
 void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)

@@ -7,15 +7,8 @@ public:
 
 extern std::wstring g_emptyString;
 
-class CNetLayer {
-public:
-    void* GetPlayerPassword();
-private:
-    char pad0[0x43114];
-    int sessionOpen;
-    char pad1[0x43134 - 0x43118];
-    std::wstring playerPassword;
-};
+#define DAOH_HAS_std_wstring
+#include <CNetLayer.h>
 
 // FUNCTION: 0x00A34C00
 void* CNetLayer::GetPlayerPassword()

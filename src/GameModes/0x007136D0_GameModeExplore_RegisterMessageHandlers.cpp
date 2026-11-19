@@ -3,52 +3,7 @@ public:
     static MessageRegistry* Get();
 };
 
-class GameModeExplore {
-public:
-    void RegisterHandler_FocusCameraOnObject();
-    void RegisterHandler_SelectNextCharacterMessage();
-    void RegisterHandler_SelectPreviousCharacterMessage();
-    void RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage();
-    void RegisterHandler_PerformSecondaryActionOnTargetUnderCursorMessage();
-    void RegisterHandler_PerformAbilityMessage();
-    void RegisterHandler_PerformAbilityOnPlayerMessage();
-    void RegisterHandler_PerformAbilityOnTargetUnderCursorMessage();
-    void RegisterHandler_PerformAbilityOnSelectedTargetMessage();
-    void RegisterHandler_PerformUseObjectMessage();
-    void RegisterHandler_CancelAbilityTargetingMessage();
-    void RegisterHandler_PerformDefaultActionOnTargetMessage();
-    void RegisterHandler_PerformSecondaryActionOnTargetMessage();
-    void RegisterHandler_SelectNextHostileTargetMessage();
-    void RegisterHandler_SelectPreviousHostileTargetMessage();
-    void RegisterHandler_SelectNextUsableObjectMessage();
-    void RegisterHandler_SelectPreviousUsableObjectMessage();
-    void RegisterHandler_SelectNextCreatureTargetMessage();
-    void RegisterHandler_SelectPreviousCreatureTargetMessage();
-    void RegisterHandler_ShowAllFloatiesMessage();
-    void RegisterHandler_HideAllFloatiesMessage();
-    void RegisterHandler_CameraZoomInMessage();
-    void RegisterHandler_CameraZoomOutMessage();
-    void RegisterHandler_PreMoveCharacterToLocationMessage();
-    void RegisterHandler_MoveCharacterToLocationMessage();
-    void RegisterHandler_ToggleRunWalkMessage();
-    void RegisterHandler_ToggleTacticalCameraMessage();
-    void RegisterHandler_TeleportPlayerMessage();
-    void RegisterHandler_SelectPartyMemberIndexMessage();
-    void RegisterHandler_ToggleFullPartySelectMessage();
-    void RegisterHandler_ToggleHoldPartyMessage();
-    void RegisterHandler_SelectPartyMemberUnderCursorMessage();
-    void RegisterHandler_SelectHostileUnderCursorMessage();
-    void RegisterHandler_ShowPartyPickerMessage();
-    void RegisterHandler_CenterOnMainPartyMemberMessage();
-    void RegisterHandler_CenterOnObjectUnderCursorMessage();
-    void RegisterHandler_CenterOnObjectMessage();
-    void RegisterHandler_SetQuickslotMessage();
-    void RegisterHandler_ActivateLinearTargetModeMessage();
-    void RegisterHandler_ActivateAnalogTargetModeMessage();
-    void RegisterHandler_EnableObjectGlowMessage();
-    void RegisterHandler_DisableObjectGlowMessage();
-    void RegisterMessageHandlers();
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x007136D0
 void GameModeExplore::RegisterMessageHandlers()

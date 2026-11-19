@@ -3,14 +3,7 @@ public:
     void* GetObjectById(int id);
 };
 
-class GameModeExplore {
-public:
-    bool HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage(void* message);
-    static int GetPrimaryActionKind(void* object);
-    char PerformActionOnTarget(void* target, int kind, int flag);
-    char pad0[0xcc];
-    int cursorObject;
-};
+#include <GameModeExplore.h>
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -1,14 +1,9 @@
 // Candidate for 0x008033F0 GUI::GUIPaperdoll::SetEyeHeight.
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    int pad0[0x20C / 4];
-    float eyeHeight;
-    void SliderWeightFromValue(int id, float* value, bool invert, bool isSigned);
-    void QueueMorphUpdate();
-    void SetEyeHeight(float value);
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x008033F0

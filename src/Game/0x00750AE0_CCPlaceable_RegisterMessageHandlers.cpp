@@ -3,13 +3,7 @@ public:
     static void* Get();
 };
 
-class CCPlaceable {
-public:
-    void RegisterHandler_DisplayFloatyMessage();
-    void RegisterHandler_InventoryClosedMessage();
-    void RegisterHandler_AcquireItemMessage();
-    void RegisterMessageHandlers();
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x00750AE0
 void CCPlaceable::RegisterMessageHandlers()

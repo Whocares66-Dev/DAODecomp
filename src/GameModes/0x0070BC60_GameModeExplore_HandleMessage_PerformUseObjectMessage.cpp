@@ -22,10 +22,7 @@ struct UseObjectMessage {
     unsigned short unkC;
 };
 
-class GameModeExplore {
-public:
-    bool HandleMessage_PerformUseObjectMessage(UseObjectMessage* message);
-};
+#include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BC60
 bool GameModeExplore::HandleMessage_PerformUseObjectMessage(UseObjectMessage* message)

@@ -9,14 +9,9 @@ struct wstring {
 }
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    void SetEyebrows(float value);
-    void SetMorphMaterialFloat(void* part, void* parameter, int component, float value);
-    void QueueMorphUpdate();
-    char pad0[0x28C];
-    float field_0x28C;
-};
+}
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x00803DC0

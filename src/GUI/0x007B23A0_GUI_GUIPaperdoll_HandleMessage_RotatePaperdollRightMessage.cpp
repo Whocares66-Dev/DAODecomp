@@ -13,14 +13,10 @@ struct Quaternion {
 };
 
 namespace GUI {
-class GUIPaperdoll {
-public:
-    char pad0[0x11c];
-    float unk11c;
-    Quaternion q120;
-    void SetOrientation(Quaternion* q);
-    bool HandleMessage_RotatePaperdollRightMessage(void* msg);
-};
+}
+#define DAOH_HAS_Quaternion
+#include <GUI/GUIPaperdoll.h>
+namespace GUI {
 }
 
 // FUNCTION: 0x007B23A0

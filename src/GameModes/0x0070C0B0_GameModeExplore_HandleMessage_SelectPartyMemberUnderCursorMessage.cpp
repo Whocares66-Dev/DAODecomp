@@ -13,12 +13,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeExplore {
-public:
-    char pad0[0xcc];
-    unsigned int cursorObject;
-    bool HandleMessage_SelectPartyMemberUnderCursorMessage(void* message);
-};
+#include <GameModeExplore.h>
 
 struct SelectMessage {
     int pad0;

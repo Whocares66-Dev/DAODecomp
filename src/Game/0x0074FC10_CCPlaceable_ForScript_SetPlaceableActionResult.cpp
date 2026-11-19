@@ -3,16 +3,7 @@ public:
     unsigned short GetActionResult(int state, unsigned int action, unsigned int variation);
 };
 
-class CCPlaceable {
-public:
-    char pad0[0x654];
-    PlaceableStateTable* stateTable;
-    unsigned short state;
-    char pad1[0x68C - 0x65A];
-    unsigned short action;
-    void ForScript_SetPlaceableState(unsigned short value, int flag);
-    void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, unsigned int param_3);
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074FC10
 void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, unsigned int param_3)
