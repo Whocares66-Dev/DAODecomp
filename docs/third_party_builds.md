@@ -209,9 +209,46 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Files (3): xmlparse.c, xmlrole.c, xmltok.c
 - Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition`
 
+## expat-1.95.7-wchar-dtd-ns.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.7/expat-1.95.7.tar.gz/download
+- Archive SHA-256 (expat-1.95.7.tar.gz): `c94817c67c8ff0d244092c19f5713ea8c76a9a19075ff6031d4ef93ec7b66256`
+- Source dir: `src\expat-1.95.7\expat-1.95.7\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.7-wchar-dtd-ns.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.7\expat-1.95.7\lib\expat.h(90) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-1.95.6-wchar-dtd-ns.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.6/expat-1.95.6-RENAMED-VULNERABLE-PLEASE-USE-2.5.0-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-1.95.6.tar.gz): `b48761f9b67715bb1f85371d0059d744a60ed71e72065da7d5326bbb04e26a92`
+- Source dir: `src\expat-1.95.6\expat-1.95.6\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.6-wchar-dtd-ns.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.6\expat-1.95.6\lib\expat.h(36) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-1.95.5-wchar-dtd-ns.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.5/expat-1.95.5.tar.gz/download
+- Archive SHA-256 (expat-1.95.5.tar.gz): `e36b16706ae7ed67aa6817bed6714a401616858f25b00ba978dbba333ac0180b`
+- Source dir: `src\expat-1.95.5\expat-1.95.5\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.5-wchar-dtd-ns.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.5\expat-1.95.5\lib\expat.h(36) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
 ## Notes
 
 - expat: xmltok_impl.c and xmltok_ns.c are #included by xmltok.c in all three versions, so only xmlparse.c, xmlrole.c, xmltok.c are compiled. The 1.95.8/2.0.1 sourceforge files carry a "RENAMED-VULNERABLE" suffix in the file name but are the original release tarballs (2.0.1 hash matches the published one).
 - libjpeg: jconfig.h is a copy of jconfig.vc in `build\_jconfig_nobs` / `_jconfig_ansi`; the lib includes all library .c files (jc*, jd*, jfdct*, jidct*, jquant*, jutils, jerror, jmemmgr, jcomapi) plus jmemnobs.c or jmemansi.c. cjpeg/djpeg/jpegtran/cdjpeg are excluded.
 - zlib: gz* layer excluded (gzio.c, infback.c not built).
 - tinyxml: "-stl" builds define TIXML_USE_STL; both 2.4.3 and 2.3.4 were obtained. Files: tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp.
+- expat 1.95.7, 1.95.6, 1.95.5 (-wchar-dtd-ns): built like 1.95.8 -dtd-ns, with COMPILED_FROM_DSP. Each version's own lib/winconfig.h already defines XML_NS 1 and XML_DTD 1, so no manual /D XML_DTD /D XML_NS was needed. Files: xmlparse.c, xmlrole.c, xmltok.c (xmltok_impl.c/xmltok_ns.c are #included). 1.95.6 was served under a RENAMED-VULNERABLE file name (URL in its entry).
