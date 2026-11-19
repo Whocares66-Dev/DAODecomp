@@ -1,0 +1,51 @@
+namespace Graphics {
+class GraphicsDriver {
+public:
+    virtual ~GraphicsDriver() {}
+};
+}
+
+namespace Renderer {
+class GraphicsCommandRing;
+
+class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
+public:
+    virtual ~ThreadedGraphicsDriver() throw();
+    void* wrappedDriver;
+    GraphicsCommandRing* commandRing;
+    void* CreateVertexStream(int a1, int a2, int a3, int a4, int a5, int a6);
+};
+
+// stand-in for the wrapped driver: slots 0..20 are other virtuals, slot 21 = CreateVertexStream
+class WrappedDriver {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void* CreateVertexStream(int a1, int a2, int a3, int a4, int a5, int a6);
+};
+}
+
+// FUNCTION: 0x00A21F40
+void* Renderer::ThreadedGraphicsDriver::CreateVertexStream(int a1, int a2, int a3, int a4, int a5, int a6)
+{
+    return ((WrappedDriver*)wrappedDriver)->CreateVertexStream(a1, a2, a3, a4, a5, a6);
+}
