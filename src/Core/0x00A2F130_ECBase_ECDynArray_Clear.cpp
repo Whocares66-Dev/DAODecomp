@@ -1,0 +1,23 @@
+namespace ECBase {
+template<class T> class ECDynArray {
+public:
+    virtual void unk0();
+    virtual void unk1();
+    virtual void unk2();
+    virtual void unk3();
+    virtual void unk4();
+    virtual void unk5();
+    virtual void unk6();
+    virtual void unk7();
+    virtual void unk8();
+    virtual void unk9();
+    void Clear(char release);
+    void Clear();
+};
+}
+
+// FUNCTION: 0x00A2F130
+void ECBase::ECDynArray<unsigned int>::Clear()
+{
+    this->Clear(0);
+}
