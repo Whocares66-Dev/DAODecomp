@@ -626,10 +626,51 @@ class Pipeline:
                 usage = dict(ev.get('usage') or {}, _checks_run=usage.get('_checks_run', 0))
         return text, usage, turns
 
+    def salvage(self, row):
+        """A run that ended without filing (timed out, refused, crashed, stopped by a usage limit, or just stopped):
+        keep what it reached so the next agent starts from it (the user, 2026-11-19). Its best code (best.cpp, kept
+        by daocheck, or its last candidate) becomes build/attempts/<addr>.cpp when it beats what is there, and its
+        last words become a note in build/attempts.jsonl."""
+        addr = row['address'].upper().replace('0X', '0x')
+        d = REPO / 'scratch' / addr
+        src = d / 'best.cpp' if (d / 'best.cpp').exists() else d / 'candidate.cpp'
+        if not src.exists() or 'FUNCTION:' not in src.read_text(encoding='utf-8', errors='replace'):
+            return
+        try:
+            r = subprocess.run([sys.executable, str(REPO / 'tools' / 'daocheck.py'), str(src), '--json'], cwd=REPO,
+                               capture_output=True, text=True, timeout=600,
+                               creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+            res = json.loads(r.stdout[r.stdout.index('['):])
+            score = sum(x['score'] for x in res)
+        except (ValueError, subprocess.TimeoutExpired, KeyError):
+            return  # does not compile or cannot be judged: nothing worth keeping
+        keep = REPO / 'build' / 'attempts' / (addr + '.cpp')
+        old = None
+        if keep.exists():
+            m = re.search(r'score (\d+)', keep.read_text(errors='replace').split('\n', 1)[0])
+            old = int(m.group(1)) if m else None
+        when = now()
+        why = row['result'] + (': ' + row['report'][:120].replace('\n', ' ') if row.get('report') else '')
+        if old is None or score < old:
+            keep.parent.mkdir(parents=True, exist_ok=True)
+            keep.write_text('// best attempt, score %d (0 = match), %s, from a run that did not finish (%s)\n'
+                            % (score, row['model'], why[:200]) + src.read_text(encoding='utf-8', errors='replace'),
+                            encoding='utf-8')
+        note = ('Unfinished %s run (%s), its best code scored %d%s. Its last words: %s'
+                % (row['model'], row['result'], score, '' if old is None or score < old else ' (an earlier attempt is better)',
+                   (row.get('report') or '')[:600].replace('\n', ' ')))
+        jsonlog.append(ATTEMPTS, json.dumps(dict(address=addr, name=row['name'], model='coordinator', checks=row.get('checks'),
+                                                 result='note', score=score, notes=note, when=when)))
+
     def after(self, row, tier, key):
         """Decide what happens to the function, and keep the counts."""
         addr, name, size, result = row['address'], row['name'], row['size'], row['result']
         report = row['report'] or ''
+        if result not in ('match', 'giveup'):
+            try:
+                self.salvage(row)
+            except Exception as e:  # salvaging is a courtesy: never let it lose the run's record
+                print('[%s] salvage of %s failed: %r' % (time.strftime('%H:%M:%S'), addr, e), flush=True)
         requeue = triage = None
         if result == 'match':
             pass
