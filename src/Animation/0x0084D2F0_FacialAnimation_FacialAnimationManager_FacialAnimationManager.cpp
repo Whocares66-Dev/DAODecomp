@@ -1,0 +1,52 @@
+// Candidate for 0x0084D2F0 FacialAnimation::FacialAnimationManager::~FacialAnimationManager.
+
+namespace Multithreading {
+class Mutex {
+public:
+    ~Mutex();
+};
+}
+
+namespace std {
+template<class T> class vector {
+public:
+    int pad[4];
+    void _Tidy() throw();
+    ~vector() { _Tidy(); }
+};
+}
+
+namespace Graphics {
+class IMemoryFootprint {
+public:
+    virtual ~IMemoryFootprint() {}
+};
+}
+
+namespace FacialAnimation {
+class Unk8Obj {
+public:
+    ~Unk8Obj();
+};
+class Unk60Obj {
+public:
+    ~Unk60Obj();
+};
+
+class FacialAnimationManager : public Graphics::IMemoryFootprint {
+public:
+    int pad4;
+    Unk8Obj unk8;
+    char pad9[0x50 - 0x09];
+    std::vector<void*> vecs50;
+    Unk60Obj unk60;
+    char pad61[0xa8 - 0x61];
+    Multithreading::Mutex mutexA8;
+    virtual ~FacialAnimationManager();
+};
+}
+
+// FUNCTION: 0x0084D2F0
+FacialAnimation::FacialAnimationManager::~FacialAnimationManager()
+{
+}
