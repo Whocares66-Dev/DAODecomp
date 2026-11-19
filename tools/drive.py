@@ -215,7 +215,12 @@ class Pipeline:
         self.clients = {}
         self.rr = 0
         self.busy = {}
-        self.subscription = False
+        # no API key at all (the user, 2026-11-19: the credits are used up for the month, keys commented out in .env):
+        # Claude tiers run on the subscription from the start
+        self.subscription = not self.keys and a.subscription_fallback
+        if self.subscription:
+            print('no API keys: Claude agents run on the subscription (claude -p), %d at once' % a.subscription_parallel,
+                  flush=True)
         self.signatures = {}
 
     # ---------- choosing the model ----------
