@@ -1,0 +1,26 @@
+// Candidate for 0x00A347B0 CNetLayer::CloseUdpSocketsIfInitialized.
+
+class CNetLayerInternal {
+public:
+    int CloseUdpSockets(int kind);
+};
+
+struct CNetLayerData {
+    int pad0[2];
+    CNetLayerInternal* internal;
+};
+
+class CNetLayer {
+public:
+    int CloseUdpSocketsIfInitialized(int kind);
+private:
+    CNetLayerData CNetLayer_data;
+};
+
+// FUNCTION: 0x00A347B0
+int CNetLayer::CloseUdpSocketsIfInitialized(int kind)
+{
+    if (CNetLayer_data.internal != 0)
+        return CNetLayer_data.internal->CloseUdpSockets(kind);
+    return 0;
+}
