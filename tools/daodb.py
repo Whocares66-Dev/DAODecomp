@@ -229,6 +229,9 @@ def _norm(n):
     scalar one when the program never deletes an array of the class."""
     n = re.sub(r"`adjustor\{\d+\}'", '', n)
     n = re.sub(r'\([^()]*\)$', '', n)  # a library name may carry its parameter list: wstring(const char*)
+    m = re.match(r'^[\w.]+\.dll!_?(\w+?)(?:@\d+)?$', n, flags=re.I)
+    if m:  # an import: user32.dll!ShowWindow, binkw32.dll!_BinkPause@8 are the functions ShowWindow, BinkPause
+        n = m.group(1)
     n = re.sub(r'\?\d+\?\?', '', n)  # a function-local static: Class::?1??Func::var -> Class::Func::var
     n = n.replace('`', '').replace("'", '').replace('vector deleting destructor', 'scalar deleting destructor')
     return n

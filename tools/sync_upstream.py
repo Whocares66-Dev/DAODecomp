@@ -89,7 +89,24 @@ def send_back(path, results):
     return addr
 
 
+def publish():
+    """Keep the two files addr-lib-agent works from current: what matched code proves (dev/proven-definitions.tsv)
+    and the order our queue will take the open functions in (dev/upcoming-queue.tsv)."""
+    import export_proven
+    import next as picker
+    export_proven.main()
+    rows = sorted(picker.candidates(8, 4000))
+    with open(REPO / 'dev' / 'upcoming-queue.tsv', 'w', encoding='utf-8') as f:
+        f.write('rank\taddress\tsize\tsubsystem\tname\n')
+        for i, (_, a, s, sub, name) in enumerate(rows):
+            f.write('%d\t0x%08X\t%d\t%s\t%s\n' % (i, a, s, sub, name))
+
+
 def run(force=False, jobs=8, log=print):
+    try:
+        publish()
+    except Exception as e:  # never let the publishing stop the sync
+        log('publishing for addr-lib-agent failed: %r' % e)
     fp, head = fingerprint()
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     if not force and state.get('fingerprint') == fp:

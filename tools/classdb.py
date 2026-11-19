@@ -60,8 +60,11 @@ def scan(path):
         if not m:
             continue
         sig = []
-        for l in lines[n + 1:n + 8]:
-            sig.append(l.strip())
+        for l in lines[n + 1:n + 12]:
+            st = l.strip()
+            if not sig and ('(' not in st or st.startswith(('namespace', '//', '#'))):
+                continue  # a namespace opening or a comment between the annotation and the definition
+            sig.append(st)
             if '{' in l or l.rstrip().endswith(')'):
                 break
         definition = ' '.join(sig).split('{')[0].strip()

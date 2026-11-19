@@ -294,18 +294,19 @@ class Pipeline:
         if res.get('byte_diffs') == 0 and any(e.startswith('size:') for e in errs):
             return 'hard', 'size differs'
         e0 = errs[0] if errs else ''
-        kind = ('reference: ' + re.sub(r'0x[0-9a-f]+', 'ADDR', re.sub(r'^.*?: ', '', e0))[:70]) if e0 and not res.get('byte_diffs') else 'bytes differ'
+        generic = re.sub(r'[?@$]\S+', 'SYM', re.sub(r'0x[0-9a-f]+', 'ADDR', re.sub(r'^.*?: ', '', e0)))
+        kind = ('reference: ' + generic[:70]) if e0 and not res.get('byte_diffs') else 'bytes differ'
         return 'hard', kind
 
-    def systemic(self, sig):
+    def systemic(self, sig, addr=None):
         """The same failure signature (not plain 'bytes differ') in --systemic functions within the last 30 minutes:
         a shared cause worth fixing once, not escalating each."""
         if not sig or sig == 'bytes differ' or sig == 'size differs':
             return False
         nowt = time.time()
         with self.lock:
-            hits = [t for t in self.signatures.get(sig, []) if nowt - t < 1800] + [nowt]
-            self.signatures[sig] = hits
+            hits = [(t, a) for t, a in self.signatures.get(sig, []) if nowt - t < 1800 and a != addr] + [(nowt, addr)]
+            self.signatures[sig] = hits  # one entry per function: retries of one function are not systemic
             if len(hits) == self.a.systemic:
                 print('[%s] systemic failure: "%s" in %d functions in 30 min; holding them in triage' % (
                     time.strftime('%H:%M:%S'), sig, len(hits)), flush=True)
@@ -480,6 +481,8 @@ class Pipeline:
         requeue = triage = None
         if result == 'match':
             pass
+        elif result == 'giveup' and self.marked(addr, 'COMPILER:'):
+            triage = 'compiler-generated (no source of its own; check its name upstream)'
         elif result == 'giveup' and self.marked(addr, 'LTCG:'):
             triage = 'LTCG convention (set aside for a whole-program build)'
         elif result == 'giveup' and self.marked(addr, 'NAME:'):
@@ -492,7 +495,7 @@ class Pipeline:
                 triage = 'name problem (bytes match; %s)' % sig
             elif verdict == 'tool':
                 triage = 'tool problem (%s)' % sig
-            elif self.systemic(sig):
+            elif self.systemic(sig, addr):
                 triage = 'held: %s (the same failure in several functions: fix the cause, then requeue)' % sig
             elif tier + 1 < len(self.tiers):
                 requeue = (addr, name, size, tier + 1)
@@ -529,7 +532,9 @@ class Pipeline:
             s['match'] += result == 'match'
             s['cost'] += row['cost_usd'] or 0
             s['secs'] += row['seconds']
-            if not RATE_LIMITED.search(report) and not CREDIT.search(report):
+            # the breaker watches for broken infrastructure (crashes, errors, agents stopping without a result); a
+            # give-up is a normal outcome now that every function starts on Haiku, and examine() sorts those
+            if result != 'giveup' and not RATE_LIMITED.search(report) and not CREDIT.search(report):
                 self.recent = (self.recent + [result == 'match'])[-self.a.breaker_window:]
                 if len(self.recent) >= self.a.breaker_window and self.recent.count(False) / len(self.recent) > self.a.breaker_rate \
                         and time.time() > self.paused_until:
@@ -650,7 +655,7 @@ def main():
     ap.add_argument('--systemic', type=int, default=4,
                     help='hold a failure signature (not plain byte differences) seen in this many functions in 30 min')
     ap.add_argument('--breaker-window', type=int, default=40)
-    ap.add_argument('--breaker-rate', type=float, default=0.6)
+    ap.add_argument('--breaker-rate', type=float, default=0.3, help='share of non-give-up runs that may fail')
     ap.add_argument('--breaker-pause', type=float, default=10, help='minutes without new agents after a trip')
     ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
     ap.add_argument('--subscription-fallback', action=argparse.BooleanOptionalAction, default=True,

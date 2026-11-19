@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Write what matched code proves, for addr-lib-agent to apply in Ghidra (so the next functions decompile better).
+
+usage: python tools/export_proven.py        writes dev/proven-definitions.tsv
+
+One row per matched function: its address, the address library's name, the kind (member, virtual, static, free),
+the calling convention it compiles under, the decorated symbol, and the definition line from src/ that compiles to
+the original's bytes. Kind and convention come from the decorated symbol the compiler gave the function, not from
+reading the source. Parameter count and types and the return type are proven as far as the bytes go (a pointer's
+pointee type only where it was used). Symbols are cached per file in build/out/cache/proven_symbols.json.
+"""
+import json
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import classdb  # noqa: E402
+import daodb  # noqa: E402
+
+REPO = daodb.REPO
+CACHE = REPO / 'build' / 'out' / 'cache' / 'proven_symbols.json'
+ACCESS = {**{c: 'member' for c in 'ABIJQR'}, **{c: 'virtual' for c in 'EFMNUV'},
+          **{c: 'static' for c in 'CDKLST'}, **{c: 'free' for c in 'YZ'}}
+CONV = {'A': '__cdecl', 'E': '__thiscall', 'G': '__stdcall', 'I': '__fastcall'}
+
+
+def decode(sym):
+    """'?Get@Foo@@QAEHXZ' -> ('member', '__thiscall'). C symbols: _f -> cdecl, _f@8 -> stdcall, @f@8 -> fastcall."""
+    if not sym.startswith('?'):
+        if sym.startswith('@'):
+            return 'free', '__fastcall'
+        return 'free', '__stdcall' if re.search(r'@\d+$', sym) else '__cdecl'
+    m = re.search(r'@@([A-Z])([A-Z])([A-Z])?', sym)
+    if not m:
+        return '?', '?'
+    kind = ACCESS.get(m.group(1), '?')
+    letter = m.group(3) if kind in ('member', 'virtual') else m.group(2)
+    return kind, CONV.get(letter, '?')
+
+
+def symbols(files):
+    """file -> {address: decorated symbol}, from daocheck --json (cached by file modification time)."""
+    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    todo = [p for p in files if cache.get(p.as_posix(), {}).get('mtime') != p.stat().st_mtime_ns]
+
+    def one(p):
+        r = subprocess.run([sys.executable, str(REPO / 'tools' / 'daocheck.py'), str(p), '--json'], cwd=REPO,
+                           capture_output=True, text=True, creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+        try:
+            res = json.loads(r.stdout[r.stdout.index('['):])
+        except ValueError:
+            return p, None
+        return p, {x['address']: x['symbol'] for x in res}
+
+    with ThreadPoolExecutor(8) as ex:
+        for p, syms in ex.map(one, todo):
+            if syms is not None:
+                cache[p.as_posix()] = dict(mtime=p.stat().st_mtime_ns, symbols=syms)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps(cache))
+    return cache
+
+
+def main():
+    idx = classdb.build()
+    files = sorted((REPO / 'src').rglob('*.cpp'))
+    cache = symbols(files)
+    by_addr = {}
+    for entry in cache.values():
+        for a, sym in entry['symbols'].items():
+            by_addr[int(a, 16)] = sym
+    out = REPO / 'dev' / 'proven-definitions.tsv'
+    rows = []
+    for addr, (definition, owner, rel) in sorted(idx['funcs'].items()):
+        if '(' not in definition:
+            continue  # not a definition line (the scan found a namespace or a declaration line first)
+        sym = by_addr.get(addr, '')
+        kind, conv = decode(sym) if sym else ('?', '?')
+        name = daodb.table().get(addr, {}).get('name', '')
+        rows.append('\t'.join(['0x%08X' % addr, name, kind, conv, sym, ' '.join(definition.split()), rel]))
+    out.write_text('address\tlibrary_name\tkind\tconvention\tsymbol\tproven_definition\tfile\n' + '\n'.join(rows) + '\n',
+                   encoding='utf-8')
+    print('%d definitions written to %s' % (len(rows), out.relative_to(REPO)))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

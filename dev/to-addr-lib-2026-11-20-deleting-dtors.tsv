@@ -60,3 +60,12 @@ address	name	evidence
 0x0082DE90	Physics::PhysicsScene::~PhysicsScene	found in triage
 0x0052D2C0	Physics::ShapePrototype::~ShapePrototype	found in triage
 0x0083A420	Physics::MemoryWriteStream adjustor thunk	addr-lib-agent
+0x008134E0	compiler-generated deleting destructor	found written by hand 2026-11-20
+0x0052D350	compiler-generated deleting destructor	found written by hand 2026-11-20
+0x0081A7C0	compiler-generated deleting destructor	found written by hand 2026-11-20
+0x0081B600	compiler-generated deleting destructor	found written by hand 2026-11-20
+0x0081BE00	compiler-generated deleting destructor	found written by hand 2026-11-20
+0x0082B970	compiler-generated deleting destructor	found written by hand 2026-11-20
+0x008304D0	compiler-generated deleting destructor	found written by hand 2026-11-20
+0x00837620	compiler-generated deleting destructor	found written by hand 2026-11-20
+0x00839C20	compiler-generated deleting destructor	found written by hand 2026-11-20

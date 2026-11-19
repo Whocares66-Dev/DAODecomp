@@ -168,11 +168,18 @@ class Checker:
     def aux(self, index, sym, address):
         """Compare another section of the object (EH funclet, handler stub) at the address it was learned at."""
         is_code = self.coff.sections[index]['flags'] & 0x20
-        if index in self.aux_done or not (is_code or sym['name'].startswith('??_7')):  # code, and vftables
+        if (index, sym['value']) in self.aux_done or not (is_code or sym['name'].startswith('??_7')):  # code, vftables
             return
-        self.aux_done.add(index)
+        self.aux_done.add((index, sym['value']))
         data = self.coff.sections[index]['data']
-        base = address - sym['value']
+        # One section can hold several pieces (an EH section: unwind funclets, then the handler stub), and the
+        # linker does not keep them together: compare only this symbol's piece, from it to the next symbol.
+        nxt = [x['value'] for x in self.coff.section_symbols(index) if x['value'] > sym['value']]
+        start, end = sym['value'], (min(nxt) if nxt else len(data))
+        if sym['name'].startswith('??_7'):
+            start, end = 0, len(data)  # a vftable's section starts with its RTTI locator pointer
+        piece = data[start:end]
+        base = address - (sym['value'] - start)
         # Code that belongs to the function (its EH handler stub, unwind funclets, catch blocks) and the vftables
         # it stores must match. Other functions your file emits out of line (an inline helper, a stand-in
         # template's member, a deleting destructor) are other functions of the game: checked when those are
@@ -180,7 +187,7 @@ class Checker:
         own = sym['name'].startswith(('__ehhandler$', '__unwindfunclet$', '__catch$', '$', '??_7'))
         before = len(self.problems)
         try:
-            rep = self.compare(index, base, data, 'aux ' + sym['name'])
+            rep = self.compare(index, base, piece, 'aux ' + sym['name'], start=start)
         except ValueError:
             if own:
                 self.problems.append((sym['name'], '%s: the original has no code at 0x%08x (a misaligned reference: fix the instruction differences first, or a helper you meant to inline was not inlined)' % (sym['name'], base)))
@@ -194,14 +201,16 @@ class Checker:
         if rep['diffs'] or rep['errors']:
             self.problems.append((sym['name'], 'compiler-generated code %s at 0x%08x differs (%d bytes)' % (sym['name'], base, len(rep['diffs']))))
 
-    def compare(self, index, address, compiled, label):
+    def compare(self, index, address, compiled, label, start=0):
+        """compiled = the section's bytes from offset start; relocations outside that piece are not this piece's."""
         size = len(compiled)
         original = self.pe.read(address, size)
         patched = bytearray(compiled)
         errors, mask, relocs = [], set(), {}
         is_code = self.coff.sections[index]['flags'] & 0x20
-        fields = {o + k for o, _, _ in self.coff.sections[index]['relocs'] for k in range(4)}
-        for off, symidx, kind in self.coff.sections[index]['relocs']:
+        here = [(o - start, i, k) for o, i, k in self.coff.sections[index]['relocs'] if start <= o < start + size]
+        fields = {o + k for o, _, _ in here for k in range(4)}
+        for off, symidx, kind in here:
             sym = self.coff.symbols[symidx]
             where = '%s+0x%x' % (label, off)
             before = [i for i in range(max(0, off - 2), off) if i not in fields]  # opcode bytes, not another reference

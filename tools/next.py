@@ -73,7 +73,7 @@ def candidates(lo, hi, subsystem=None):
         sub = subs.get(t['id'], ('unknown',))[0]
         if sub.startswith(daodb.NON_ENGINE) or sub == 'unknown' or (subsystem and sub != subsystem):
             continue
-        if not t['name'] or t['name'].startswith(('Stub::', 'Unwind@', 'Catch@', 'EhHandler@')) or '<' in t['name']:
+        if not t['name'] or t['name'].startswith(('Stub::', 'Unwind@', 'Catch@', 'EhHandler@')):
             continue
         if '`' in t['name']:  # compiler-generated (deleting destructors, adjustor thunks): checked through vftables
             continue
@@ -85,14 +85,18 @@ def candidates(lo, hi, subsystem=None):
         if size is None or not lo <= size <= hi:
             continue
         f = daodb.facts(addr)
-        if not f or len(f.get('ranges', [])) != 1 or f.get('indirect'):
+        if not f:
             continue
         dis = f.get('disassembly', '')
         if re.search(r': (?:SUB|ADD) ECX,0x[0-9a-f]+\s*\n[0-9a-f]{8}: JMP ', dis, re.I) and f.get('instructions', 9) <= 2:
             continue  # an adjustor thunk the compiler writes
         callees = [c for c in f.get('callees', []) if not c.get('external')]
         unnamed = sum(1 for c in callees if not daodb.table().get(int(c['address'], 16), {}).get('name'))
-        cost = size + 40 * unnamed + 30 * len(f.get('branches', [])) + 200 * fails.get(addr, 0)
+        # harder kinds come after the easy ones: a switch's jump table, a template instance (its arguments are often
+        # unknown, <?>), a function whose exception-handling pieces sit elsewhere (several ranges)
+        switch = any(i.get('kind') == 'jump' and '*' in (i.get('ins') or '') for i in (f.get('indirect') or []))
+        cost = (size + 40 * unnamed + 30 * len(f.get('branches', [])) + 200 * fails.get(addr, 0)
+                + (300 if switch else 0) + (150 if '<' in t['name'] else 0) + (100 if len(f.get('ranges', [])) > 1 else 0))
         yield cost, addr, size, sub, t['name']
 
 
