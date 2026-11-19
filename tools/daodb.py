@@ -225,6 +225,7 @@ def _norm(n):
     scalar one when the program never deletes an array of the class."""
     n = re.sub(r"`adjustor\{\d+\}'", '', n)
     n = re.sub(r'\([^()]*\)$', '', n)  # a library name may carry its parameter list: wstring(const char*)
+    n = re.sub(r'\?\d+\?\?', '', n)  # a function-local static: Class::?1??Func::var -> Class::Func::var
     n = n.replace('`', '').replace("'", '').replace('vector deleting destructor', 'scalar deleting destructor')
     return n
 
@@ -245,9 +246,12 @@ def names_agree(symbol, address):
     got = strip_templates(_norm(d)).split('::')[-2:]
     if want == got:
         return True
+    if re.search(r'<[^<>]*>$', t['name']) and want[-1] == got[-1]:
+        return True  # the library writes template arguments on the function (Core::MapTryFind<unsigned int,?>):
+                     # the owner it would be a member of is not recorded, so the function's own name is what to check
     if got[-1] == 'vftable' and want[-1].startswith('vftable') and got[:-1] == want[:-1]:
         return True  # a class's second table: the library names it vftable_at_<offset>
-    if 'deletingdestructor' in got[-1] and 'deletingdestructor' in want[-1]:
+    if 'deletingdestructor' in got[-1] and (want[-1].startswith('~') or 'deletingdestructor' in want[-1]):
         return None  # compiler-generated, identical for a class and its base, folded: its bytes are compared anyway
     if got[-1].startswith('~') and got[:-1] == want[:-1]:
         return None  # an inline destructor that only calls a member (vector::~vector -> _Tidy) folds into it
@@ -268,11 +272,27 @@ def _shared_ids():
     return out
 
 
+@functools.lru_cache(None)
+def _multi_slot():
+    """Functions that fill more than one distinct vftable slot (different declaring class or slot): identical
+    virtuals the linker folded into one, so one address carries several source names."""
+    def build():
+        seen = {}
+        for p in VTABLES.glob('*.json'):
+            for t in json.loads(p.read_text(encoding='utf-8'))['value'].get('vftables', []):
+                for sl in t['slots']:
+                    seen.setdefault(int(sl['function'], 16), set()).add((sl.get('declared'), sl['slot']))
+        return {a for a, s in seen.items() if len(s) > 1}
+    return _cached('multi_slot', sorted(VTABLES.glob('*.json'))[:1], build)
+
+
 def foldable(address):
     """True when the code at address is likely shared by several source functions (the linker's identical-code
-    folding): it is tiny, or the EA build (linked separately) folds it differently."""
+    folding): it is tiny, it fills several vftable slots, or the EA build (linked separately) folds it differently."""
     size = extent(address)
     if size is not None and size <= 16:
+        return True
+    if address in _multi_slot():
         return True
     t = table().get(address)
     return bool(t and t['id'] in _shared_ids())

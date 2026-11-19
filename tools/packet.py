@@ -309,6 +309,12 @@ def build(address):
                 md.append('- +%s %s %s (%s bytes)' % (r['offset'], r['type'], r['field'], r['size']))
         md.append('\nThis function makes no virtual call, so a stand-in class with just the members it uses is enough. '
                   'If you need the virtual layout: `python tools/packet.py --class %s`.' % cls)
+    # what matched code already proves: this class's declaration and methods, and the callees' exact definitions
+    import classdb
+    callee_addrs = [int(c['address'], 16) for c in f.get('callees', []) if not c.get('external')]
+    ctx = classdb.context_section(cls, callee_addrs)
+    if ctx:
+        md.append(ctx)
     log = daodb.REPO / 'build' / 'attempts.jsonl'
     if log.exists():
         prior = [json.loads(l) for l in log.read_text(encoding='utf-8').splitlines() if ('0x%08X' % address) in l]

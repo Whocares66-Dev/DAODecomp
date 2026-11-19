@@ -14,7 +14,11 @@ A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.1
 | `tools/next.py` | pick or claim the easiest open engine function |
 | `tools/accept.py` | file a MATCH into `src/`, or record a give-up in `build/attempts/` |
 | `tools/verify.py` | re-check everything in `src/` |
-| `tools/drive.py` | run N agents in parallel over the claim queue (see "Running agents") |
+| `tools/drive.py` | the pipeline: queue, tiers, escalation, triage, live control (see "Running agents") |
+| `tools/apiworker.py` | one agent: a Messages API loop whose tools are pinned to its function |
+| `tools/triage.py` | review what the pipeline could not settle; requeue with a hint and tier, or drop |
+| `tools/recheck.py` | file earlier give-ups that match after a checker fix |
+| `tools/gitsync.py` | the pipeline's commit and push, through the user's guard |
 | `tools/daodb.py` | read-only access to what the sibling projects know (names, subsystems, signatures, structs, Ghidra facts) |
 | `src/<Subsystem>/0xADDR_Name.cpp` | matched functions, one a file, each with its own declarations |
 | `build/attempts.jsonl` | every finished attempt: model, checks, score, notes |
@@ -29,6 +33,17 @@ A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.1
 
 The user's rule for all repositories: each agent keeps one repository; read others, write only a note under their `dev\`.
 
+## Naming inconsistencies
+
+The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib-agent and reconciled." A name the checker wants that C++ cannot declare truthfully (agents note it as `NAME:`; the pipeline sends those to triage) is checked in the exe by the coordinator, then sent to addr-lib-agent with the evidence (bulky lists under `dev/to-addr-lib-<date>-*.tsv`). Never forward an agent's claim unchecked. Checker leniency in `tools/daodb.py` `names_agree` is a stopgap until the library is reconciled, not a fix; the current ones and what retires each:
+
+- template arguments on the function's own name: compare only that name (445 name/signature contradictions sent 2026-11-20);
+- `scalar deleting destructor` against `~Class` or another class's deleting destructor (59 renamed upstream 2026-11-20; folding across a hierarchy stays, since the bytes are compared anyway);
+- a function filling several vftable slots, or tiny: folded virtuals, one address for several source names (inherent, stays);
+- function-local statics `Class::?1??Func::var` read as `Class::Func::var` (a demangling gap, not a naming issue, stays).
+
+`tools/next.py` `compiler_made()` skips the compiler-made functions listed in `dev/to-addr-lib-*-deleting-dtors.tsv` until their renames land.
+
 ## Toolchain
 
 - Visual C++ 2005 SP1 (cl 14.00.50727.762) at `C:\toolchains\msvc8` (`DAO_MSVC8_ROOT` overrides): `VC\` from `WinSDKCompiler-x86.msi` and `SDK\` from `WinSDKBuild-x86.msi` of Microsoft's "Windows SDK for Windows Vista Update (Feb 2007)" ISO (SHA-1 5d28463d...0ae), unpacked with `msiexec /a`, no install. It runs natively and needs the VC 2005 x86 runtime (`winget install Microsoft.VCRedist.2005.x86`).
@@ -37,8 +52,12 @@ The user's rule for all repositories: each agent keeps one repository; read othe
 
 ## Running agents
 
-`python tools/drive.py --parallel N [--budget-usd X | --count N | --hours H]` keeps N headless Claude Code agents busy, one function each: Haiku up to 160 bytes, Sonnet up to 400, and Haiku's give-ups escalated once to Sonnet. Its head lists every option. Each run is logged to `build/driver.jsonl` (result, cost, tokens, the agent's report). Read the reports' tool problems and tips after a batch: that is how the tools and `docs/compiler_tips.md` improve.
+`python tools/drive.py --parallel 108 --per-key 36 --forever` is the pipeline: one queue of open functions, each worked by an agent of the tier its complexity calls for (Haiku, Sonnet, Opus), moved up a tier after a give-up, with earlier agents' notes in its packet. Its head says everything; the points a coordinator needs:
 
-Auth: `ANTHROPIC_API_KEY` from the environment or from the gitignored `.env` (agents then run `claude --bare`, billed to the key); `--no-api-key` uses the logged-in account. The key is never logged or committed.
+- **Triage is the coordinator's job.** What the pipeline cannot settle (a give-up at the top tier, an agent that errs or stops without a result twice, a refusal) waits in `build/triage/`. `python tools/triage.py` lists it by reason; read the reports, then fix the cause where it is general (`AGENTS.md`, `docs/compiler_tips.md`, a tool, a name for addr-lib-agent) and `triage.py requeue <addr> --tier ... --hint "..."`, or `drop` what is not a function. Byte-identical attempts blocked by a checker fix: `python tools/recheck.py`.
+- **Steer it live** with `build/control.json`: `{"parallel": N}`, `{"pause": true}`, `{"stop": true}`. Edits to `AGENTS.md`, `docs/`, `tools/apiworker.py` and the check tools reach the next agent without a restart.
+- **The circuit breaker** pauses new agents for 10 minutes when most recent runs fail: look at `build/driver.jsonl`'s reports for the shared cause.
+- **Keys**: `ANTHROPIC_API_KEY`, `_2`, `_3` ... from the gitignored `.env`, in turn; each account caps concurrent requests, hence `--per-key`. A key out of credit leaves the rotation.
+- **Commits** are made and pushed by the pipeline every 50 matches through the user's guard (`tools/gitsync.py`); never rewrite history.
 
-Measured costs and success rates by size and model: `docs/agent_results.md`.
+`tools/apiworker.py` is one agent (a Messages API loop with tools pinned to its function); `python tools/apiworker.py 0x...` runs one by hand. Measured costs and rates: `docs/agent_results.md`.

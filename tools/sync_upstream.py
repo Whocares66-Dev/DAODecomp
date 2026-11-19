@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Bring the decompilation up to date with what addr-lib-agent and Ghidra have changed since the last run.
+
+usage: python tools/sync_upstream.py [--force] [--jobs 8]
+
+New data reaches new work by itself: packets and checks read DAOAddressLibrary's table, signature fixes, layouts and
+the facts and vtables stores directly. What it does not reach is work already done. So, when the address library's
+data or the facts store changed since the last run (build/out/upstream.json holds their fingerprint):
+
+1. Every file in src/ is checked again. One that now fails only on names (its bytes still match, the library renamed
+   something it calls or declares) is moved back to the queue: its code becomes build/attempts/<addr>.cpp, the
+   starting point of the next agent, with a note listing the names the checker now wants, and a requeue on the
+   cheapest tier. One whose bytes no longer match is reported, not touched: that is a fault to look at.
+2. Give-ups, triage and held entries are checked again (tools/recheck.py): what now matches is filed.
+
+tools/drive.py runs this every few minutes while it runs; by hand: --force runs it even with nothing changed.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import daodb  # noqa: E402
+import jsonlog  # noqa: E402
+
+REPO = daodb.REPO
+STATE = REPO / 'build' / 'out' / 'upstream.json'
+BELOW_NORMAL = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
+
+
+def fingerprint():
+    """What our work depends on upstream: the library's data files and the facts store's newest record."""
+    parts = []
+    for name in ('addresses.csv', 'ghidra_fixes.csv', 'structs.csv', 'subsystems.csv'):
+        p = daodb.ADDRLIB / 'data' / name
+        parts.append('%s:%d' % (name, p.stat().st_mtime_ns if p.exists() else 0))
+    head = subprocess.run(['git', '-C', str(daodb.ADDRLIB), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+    parts.append('head:' + head)
+    for store in (daodb.FACTS, daodb.VTABLES):
+        newest = max((p.stat().st_mtime_ns for p in store.iterdir()), default=0) if store.exists() else 0
+        parts.append('%s:%d' % (store.name, newest))
+    return hashlib.sha1('|'.join(parts).encode()).hexdigest(), head
+
+
+def check(p):
+    r = subprocess.run([sys.executable, str(REPO / 'tools' / 'daocheck.py'), str(p), '--json'], cwd=REPO,
+                       capture_output=True, text=True, creationflags=BELOW_NORMAL)
+    try:
+        return p, json.loads(r.stdout[r.stdout.index('['):])
+    except ValueError:
+        return p, [dict(match=False, address='?', byte_diffs=None, errors=[r.stdout.strip()[:300]])]
+
+
+def send_back(path, results):
+    """A matched file whose names went stale: back to the queue with its code and the names now wanted."""
+    wanted = []
+    for r in results:
+        for e in r.get('errors') or []:
+            m = re.search(r"rename your declaration to (.+?) \(namespace", e)
+            if m:
+                wanted.append(m.group(1))
+    addr = '0x%08X' % int(re.match(r'(0x[0-9A-Fa-f]{8})', path.name).group(1), 16)
+    when = datetime.datetime.now().isoformat(timespec='seconds')
+    dest = REPO / 'build' / 'attempts' / (addr + '.cpp')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text('// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating\n'
+                    + path.read_text(encoding='utf-8', errors='replace'), encoding='utf-8')
+    hint = ('This matched before the address library renamed things it uses: the bytes still match. Start from the '
+            'closest earlier attempt and only rename declarations to what the checker asks for%s.'
+            % (': ' + '; '.join(sorted(set(wanted))) if wanted else ''))
+    jsonlog.append(REPO / 'build' / 'attempts.jsonl', json.dumps(dict(
+        address=addr, name='', model='coordinator', checks=0, result='note', score=None, notes=hint, when=when)))
+    jsonlog.append(REPO / 'build' / 'requeue.jsonl', json.dumps(dict(address=addr, tier='haiku', hint=hint, when=when)))
+    subprocess.run(['git', 'rm', '-q', '--cached', str(path)], cwd=REPO, capture_output=True)
+    path.unlink()
+    return addr
+
+
+def run(force=False, jobs=8, log=print):
+    fp, head = fingerprint()
+    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    if not force and state.get('fingerprint') == fp:
+        return dict(changed=False)
+    log('[%s] upstream changed (address library %s): re-verifying src/ and re-checking give-ups' % (
+        datetime.datetime.now().strftime('%H:%M:%S'), head[:8]))
+    files = sorted((REPO / 'src').rglob('*.cpp'))
+    renamed, broken = [], []
+    with ThreadPoolExecutor(jobs) as ex:
+        for p, res in ex.map(check, files):
+            if all(r.get('match') for r in res):
+                continue
+            if all(r.get('byte_diffs') == 0 and not any(e.startswith('size:') for e in r.get('errors') or []) for r in res):
+                renamed.append(send_back(p, res))
+            else:
+                broken.append((p.relative_to(REPO).as_posix(), (res[0].get('errors') or [''])[0][:200]))
+    rc = subprocess.run([sys.executable, str(REPO / 'tools' / 'recheck.py'), '--max-score', '12'], cwd=REPO,
+                        capture_output=True, text=True, creationflags=BELOW_NORMAL)
+    filed = re.search(r'(\d+) filed', rc.stdout)
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(dict(fingerprint=fp, head=head, when=datetime.datetime.now().isoformat(timespec='seconds'),
+                                     renamed=len(renamed), broken=len(broken))))
+    log('[%s] upstream sync: %d file(s) of %d sent back for renamed names, %d give-up(s) now filed, %d broken%s' % (
+        datetime.datetime.now().strftime('%H:%M:%S'), len(renamed), len(files), int(filed.group(1)) if filed else 0,
+        len(broken), ''.join('\n  BROKEN %s: %s' % b for b in broken[:10])))
+    return dict(changed=True, renamed=renamed, broken=broken)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--force', action='store_true')
+    ap.add_argument('--jobs', type=int, default=8)
+    a = ap.parse_args()
+    r = run(a.force, a.jobs)
+    if not r['changed']:
+        print('nothing changed upstream since the last sync')
+    return 1 if r.get('broken') else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

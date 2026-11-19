@@ -340,7 +340,15 @@ def main():
         mine = [p for p in ck.problems]
         ck.problems.clear()
         if size is not None and size != len(compiled):
-            rep['errors'].append('size: yours is %d bytes, the original %d' % (len(compiled), size))
+            end = addr + len(compiled)
+            ends_clean = pe.read(end, 1)[0] in (0xcc, 0x90) or end in daodb.table()
+            if len(compiled) > size and not rep['diffs'] and ends_clean:
+                # every byte matches over a longer span than Ghidra's extent, and the original ends there too:
+                # Ghidra cut the function short (it does at calls it takes for no-return), not the candidate
+                if not args.json:
+                    print('  note: Ghidra says %d bytes, but all %d of yours match and the original ends there' % (size, len(compiled)))
+            else:
+                rep['errors'].append('size: yours is %d bytes, the original %d' % (len(compiled), size))
         rep['errors'] += [m for _, m in mine]
         ok = not rep['diffs'] and not rep['errors']
         allok &= ok

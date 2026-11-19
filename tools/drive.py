@@ -55,6 +55,10 @@ TRIAGE = REPO / 'build' / 'triage'
 REQUEUE = REPO / 'build' / 'requeue.jsonl'
 CONTROL = REPO / 'build' / 'control.json'
 
+# Escalated agents start from their predecessors' code and notes: fewer checks, and Sonnet at medium effort
+# (its default is high), measured 2026-11-20 at $0.18-0.31 a 30-byte function otherwise.
+CHECKS = {'haiku': 25, 'sonnet': 15, 'opus': 12}
+EFFORT = {'sonnet': 'medium'}
 CREDIT = re.compile(r'credit balance is too low|insufficient[_ ]?(credit|funds|balance)|billing', re.I)
 RATE_LIMITED = re.compile(r'rate[_ ]limit|\b429\b|overloaded|\b529\b', re.I)
 
@@ -211,6 +215,14 @@ class Pipeline:
     def release(self, addr):
         (CLAIMS / addr).unlink(missing_ok=True)
 
+    def name_problem(self, addr):
+        """The last give-up says its bytes match and only a name is in the way: no stronger model fixes that."""
+        last = None
+        for r in read_jsonl(ATTEMPTS):
+            if r.get('address', '').upper() == addr.upper() and r.get('result') == 'giveup':
+                last = r
+        return bool(last and 'NAME:' in (last.get('notes') or ''))
+
     def to_triage(self, addr, name, size, reason, report):
         TRIAGE.mkdir(parents=True, exist_ok=True)
         hist = [r for r in read_jsonl(ATTEMPTS) if r.get('address', '').upper() == addr.upper()]
@@ -278,7 +290,9 @@ class Pipeline:
         since = now()
         t0 = time.time()
         try:
-            r = self.worker_module().work(client, addr, name, size, model, effort=self.a.effort or None)
+            budget = int(CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
+            effort = self.a.effort or EFFORT.get(model)
+            r = self.worker_module().work(client, addr, name, size, model, budget=budget, effort=effort)
             text, err = r['result_text'], ''
         except Exception as e:  # one agent never takes the pipeline down
             r, text, err = dict(cost_usd=0, usage={}, turns=0, checks=0), '', 'worker error: %r' % e
@@ -310,6 +324,8 @@ class Pipeline:
         requeue = triage = None
         if result == 'match':
             pass
+        elif result == 'giveup' and self.name_problem(addr):
+            triage = 'name problem (bytes match; a name the checker wants cannot be declared)'
         elif result == 'giveup':
             if tier + 1 < len(self.tiers):
                 requeue = (addr, name, size, tier + 1)
@@ -458,11 +474,25 @@ def main():
     ap.add_argument('--breaker-rate', type=float, default=0.6)
     ap.add_argument('--breaker-pause', type=float, default=10, help='minutes without new agents after a trip')
     ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
+    ap.add_argument('--sync-minutes', type=float, default=10, help='how often to check for upstream changes (0: never)')
     a = ap.parse_args()
     p = Pipeline(a)
     first, rest = p.refill()
     print('pipeline: up to %d agents, tiers %s, %d API key(s) %s; queue: %d requeued, %d open' % (
         a.parallel, a.tiers, len(p.keys), a.keys, first, rest), flush=True)
+    def upstream():
+        # what addr-lib-agent and Ghidra change reaches finished work too (tools/sync_upstream.py)
+        import sync_upstream
+        while not p.stop.is_set():
+            try:
+                r = importlib.reload(sync_upstream).run(log=lambda m: print(m, flush=True))
+                if r.get('changed'):
+                    p.refill()
+            except Exception as e:
+                print('[%s] upstream sync failed: %r' % (time.strftime('%H:%M:%S'), e), flush=True)
+            p.stop.wait(a.sync_minutes * 60)
+    if a.sync_minutes and not a.dry_run:
+        threading.Thread(target=upstream, daemon=True).start()
     threads = [threading.Thread(target=p.worker, args=(i,), daemon=True) for i in range(a.parallel)]
     for t in threads:
         t.start()

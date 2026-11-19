@@ -52,6 +52,18 @@ def gave_up():
     return out
 
 
+def compiler_made():
+    """Addresses verified to be compiler-generated code still carrying a source-like name in the table (deleting
+    destructors named ~Class, adjustor thunks): dev/to-addr-lib-*-deleting-dtors.tsv until the rename lands, plus
+    any function whose body is the deleting-destructor pattern by itself."""
+    out = set()
+    for p in (daodb.REPO / 'dev').glob('to-addr-lib-*deleting-dtors.tsv'):
+        for line in p.read_text(encoding='utf-8').splitlines()[1:]:
+            if line.strip():
+                out.add(int(line.split('\t')[0], 16))
+    return out
+
+
 def candidates(lo, hi, subsystem=None):
     done, held, fails = matched(), claimed(), gave_up()
     subs = daodb.subsystems()
@@ -66,6 +78,8 @@ def candidates(lo, hi, subsystem=None):
         if '`' in t['name']:  # compiler-generated (deleting destructors, adjustor thunks): checked through vftables
             continue
         if t['name'].endswith('::except_block'):  # a piece of its owner function (addr-lib-agent, 2026-11-20)
+            continue
+        if addr in compiler_made():
             continue
         size = daodb.extent(addr)
         if size is None or not lo <= size <= hi:

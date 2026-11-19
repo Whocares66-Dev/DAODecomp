@@ -27,7 +27,18 @@ TRIAGE = REPO / 'build' / 'triage'
 
 
 def items():
-    return [json.loads(p.read_text(encoding='utf-8')) for p in sorted(TRIAGE.glob('0x*.json'))] if TRIAGE.exists() else []
+    """The triaged functions, minus any matched since (recheck.py or an agent filed it): those files are removed."""
+    if not TRIAGE.exists():
+        return []
+    from next import matched
+    done = matched()
+    out = []
+    for p in sorted(TRIAGE.glob('0x*.json')):
+        if int(p.stem, 16) in done:
+            p.unlink()
+            continue
+        out.append(json.loads(p.read_text(encoding='utf-8')))
+    return out
 
 
 def requeue(addr, tier, hint):
