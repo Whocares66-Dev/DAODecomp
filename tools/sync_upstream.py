@@ -129,11 +129,26 @@ def publish():
             f.write('%d\t0x%08X\t%d\t%s\t%s\n' % (i, a, s, sub, name))
 
 
+def twin_pass(log=print):
+    """Every new match can be the twin of an open function (same instruction shape): adapt and file those without a
+    model (tools/twin_adapt.py; about a minute)."""
+    r = subprocess.run([sys.executable, str(REPO / 'tools' / 'twin_adapt.py'), '--jobs', '4', '--retry'], cwd=REPO,
+                       capture_output=True, text=True, creationflags=BELOW_NORMAL, timeout=1800)
+    m = re.search(r'(\d+) matched of (\d+) tried', r.stdout)
+    n = int(m.group(1)) if m else 0
+    if n:
+        log('[%s] twin pass: %d function(s) matched by adapting a twin' % (datetime.datetime.now().strftime('%H:%M:%S'), n))
+
+
 def run(force=False, jobs=8, log=print):
     try:
         publish()
     except Exception as e:  # never let the publishing stop the sync
         log('publishing for addr-lib-agent failed: %r' % e)
+    try:
+        twin_pass(log)
+    except Exception as e:
+        log('twin pass failed: %r' % e)
     fp, head = fingerprint()
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     if not force and state.get('fingerprint') == fp:
