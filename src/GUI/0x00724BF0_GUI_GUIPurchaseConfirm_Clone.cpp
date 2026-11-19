@@ -10,7 +10,7 @@ public:
 };
 class Observer {
 public:
-    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotify(void* message) = 0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -37,6 +37,7 @@ public:
 class Attribute : public AttrA, public AttrB {
 public:
     virtual ~Attribute();
+    int Get();
 };
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute {
 public:
@@ -59,7 +60,7 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
 };
 }
 

@@ -37,7 +37,7 @@ public:
 
 class Observer {
 public:
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     char observed[0x10];
@@ -62,7 +62,7 @@ public:
 class GUIScene : public Messages::MessageObserver, public AttrBase1C, public AttrBase20 {
 public:
     virtual ~GUIScene();
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     char pad0[0xC0 - 0x24];
 };
 

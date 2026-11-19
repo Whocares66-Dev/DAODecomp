@@ -1,4 +1,3 @@
-// best attempt, score 4 (0 = match), Claude Haiku 5.5: score 4: 0 bytes differ in the function itself; body is empty ~GUIPartyPicker() on a stand-in hierarchy (MessageReceiver@0, Observer@8, AttrA@0x1c, AttrB@0x20, GUIScene pad to 0xC0) with skeleton slot order and OnNotified named as library. Remaining: 1 reference problem, compiler-generated vector deleting dtor thunk ??_EGUIPartyPicker WBM@ at 0x00408240 differs (8 bytes) - likely the Observer base's deleting-dtor thunk layout (Observer needs a different dtor/ops form, or the non-virtual base layout differs). Not pursued further.
 // Candidate for 0x0072B4B0 GUI::GUIPartyPicker::~GUIPartyPicker.
 
 namespace Messages {
@@ -14,7 +13,7 @@ public:
 
 class Observer {
 public:
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -26,7 +25,7 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~MessageObserver();
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
 };
 }
 
@@ -66,7 +65,7 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     int pad0[(0xC0 - 0x30) / 4];
 };
 

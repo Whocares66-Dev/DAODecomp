@@ -1,5 +1,3 @@
-// Candidate for 0x0072FE30 GUI::GUISpellsTalents::~GUISpellsTalents.
-
 namespace Messages {
 class MessageReceiver {
 public:
@@ -13,7 +11,7 @@ public:
 
 class Observer {
 public:
-    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -68,13 +66,18 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
 };
 }
 
 namespace GUI {
 class GUISpellsTalents : public GUI::GUIScene {
 public:
+    struct ClassNode {
+        int unk0;
+        void* parent;
+    };
+    static ClassNode s_classInfo;
     virtual void* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();

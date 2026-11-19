@@ -31,7 +31,7 @@ public:
 };
 class SceneBase8 {
 public:
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     char pad[0x10];
 };
 class SceneBase1c {
@@ -51,7 +51,7 @@ public:
     GUIScene(const GUIScene& other);
     GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
     virtual void Hide();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
 };
 }
 

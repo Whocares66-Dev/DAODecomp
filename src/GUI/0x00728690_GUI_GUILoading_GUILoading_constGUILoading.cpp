@@ -25,7 +25,7 @@ public:
 
 class BaseB {
 public:
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     virtual ~BaseB();
     char pad[0x10];
 };
@@ -43,7 +43,7 @@ public:
 class GUIScene : public BaseA, public BaseB, public BaseC, public BaseD {
 public:
     GUIScene(const GUIScene& other);
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     char pad[0xc0 - 0x24];
 };
 

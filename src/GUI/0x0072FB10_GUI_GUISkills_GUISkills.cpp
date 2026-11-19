@@ -43,7 +43,7 @@ public:
 
 class Observer {
 public:
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -99,7 +99,7 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* message);
     std::wstring name;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
     int pad1[(0xA8 - 0x9C) / 4];

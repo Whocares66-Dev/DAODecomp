@@ -22,7 +22,7 @@ public:
 };
 class Observer {
 public:
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer() {}
     int observed[4];
@@ -52,7 +52,7 @@ public:
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     virtual ~GUIScene();
     int pad[(0xC0 - 0x28) / 4];
 };

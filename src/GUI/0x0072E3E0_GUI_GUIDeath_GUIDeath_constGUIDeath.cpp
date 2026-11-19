@@ -1,4 +1,4 @@
-// Candidate for 0x0072E3E0 GUI::GUIDeath::GUIDeath(const GUIDeath&). Check: python tools/daocheck.py <this file>
+// Candidate for 0x0072E3E0 GUI::GUIDeath::GUIDeath(const GUIDeath&).
 
 class TlkString;
 
@@ -36,7 +36,7 @@ public:
 
 class SubB {
 public:
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     int b[4];
 };
 
@@ -49,7 +49,7 @@ class GUIScene : public SubA, public SubB, public SubC, public Messages::Observa
 public:
     GUIScene(const GUIScene& other);
     virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
 };
 
 class GUIDeath : public GUIScene {

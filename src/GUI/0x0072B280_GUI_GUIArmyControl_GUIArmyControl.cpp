@@ -1,5 +1,3 @@
-// Candidate for 0x0072B280 GUI::GUIArmyControl::~GUIArmyControl.
-
 namespace Messages {
 class MessageReceiver {
 public:
@@ -13,7 +11,7 @@ public:
 
 class Observer {
 public:
-    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotify(void* message) = 0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -68,7 +66,7 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     int pad[0x18];
 };
 

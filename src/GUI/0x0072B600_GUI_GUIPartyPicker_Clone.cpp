@@ -13,7 +13,7 @@ public:
 
 class Observer {
 public:
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -25,7 +25,7 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~MessageObserver();
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
 };
 }
 
@@ -65,7 +65,7 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     GUIScene(const GUIScene& other);
     int pad0[(0xC0 - 0x28) / 4];
 };

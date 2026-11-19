@@ -1,6 +1,3 @@
-// Candidate for 0x00724610 GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
-
 namespace Messages {
 class MessageReceiver {
 public:
@@ -13,7 +10,7 @@ public:
 };
 class Observer {
 public:
-    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotify(void* message) = 0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -47,7 +44,6 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-    int pad[4];
 };
 }
 
@@ -61,7 +57,7 @@ public:
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
 };
 }
 

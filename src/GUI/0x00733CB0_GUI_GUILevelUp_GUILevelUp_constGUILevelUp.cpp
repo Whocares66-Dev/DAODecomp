@@ -1,4 +1,4 @@
-// Candidate for 0x00733CB0 GUI::GUILevelUp::GUILevelUp(const GUILevelUp&). Check: python tools/daocheck.py <this file>
+// Candidate for 0x00733CB0 GUI::GUILevelUp::GUILevelUp(const GUILevelUp&).
 
 namespace Messages {
 class MessageReceiver {
@@ -13,7 +13,7 @@ public:
 
 class Observer {
 public:
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~Observer();
     int observed[4];
@@ -37,7 +37,7 @@ class GUIScene : public Messages::MessageReceiver, public Messages::Observer,
                  public SmartData::Interface1C, public SmartData::Interface20 {
 public:
     GUIScene(const GUIScene& src);
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     char pad[0xCC - 0x30];
 };
 
