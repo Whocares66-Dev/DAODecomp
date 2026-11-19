@@ -1,0 +1,159 @@
+// Candidate for 0x0068AF30 CCArea::Update.
+
+namespace Graphics {
+class ISceneInstance {
+public:
+    void SetCutoff(float value, unsigned char flag);
+};
+}
+
+class GameModeController {
+public:
+    char pad0[0xd0];
+    float roofFadeValueCopy;
+    unsigned char roofFadeFlag;
+};
+
+class CCParty {
+public:
+    void GatherMemberRooms(void* rooms, unsigned char flag);
+};
+
+class CClientExoApp {
+public:
+    char pad0[0x114];
+    GameModeController* gameModeController;
+    CCParty* GetParty();
+};
+
+extern CClientExoApp* g_clientExoApp;
+
+class IEffectSource {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual float vf08();
+};
+
+class EclipseGame {
+public:
+    char pad0[0xb4];
+    IEffectSource* source;
+    static EclipseGame* Get();
+};
+
+namespace std {
+template<class T>
+struct vector {
+    int pad0[4];
+    bool operator!=(void* other);
+    void VectorClear(int flag);
+};
+}
+
+namespace ECBase {
+template<class T>
+class ECDynArray {
+public:
+    int pad0[4];
+    void* operator=(void* other);
+    bool operator!=(void* other);
+    void VectorClear(int flag);
+};
+}
+
+class ChunkManager {
+public:
+    char pad0[0x7c];
+    int field7C;
+};
+
+class Room {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C(float f);
+};
+
+class CCArea {
+public:
+    char pad0[0x3fc];
+    unsigned char updateActive;
+    char pad1[0x608 - 0x3fd];
+    unsigned char roomsSeenDirty;
+    char pad2[3];
+    ECBase::ECDynArray<int> lastPartyRooms;
+    std::vector<unsigned int> partyRooms;
+    Graphics::ISceneInstance* scene;
+    char pad3[0x658 - 0x630];
+    ChunkManager* chunkManager;
+
+    int GetRoomCount();
+    Room* GetRoomByIndex(int index);
+    void UpdateLayout();
+    void RoomsSeen(void* rooms);
+    int Update(int unused);
+};
+
+// FUNCTION: 0x0068AF30
+int CCArea::Update(int unused)
+{
+    GameModeController* gm = g_clientExoApp->gameModeController;
+    if (gm != 0) {
+        scene->SetCutoff(gm->roofFadeValueCopy, gm->roofFadeFlag);
+        gm->roofFadeFlag = 0;
+    }
+    if (updateActive != 0) {
+        CCParty* party = g_clientExoApp->GetParty();
+        if (party != 0) {
+            partyRooms.VectorClear(0);
+            party->GatherMemberRooms(&partyRooms, 0);
+            if (partyRooms.operator!=(&lastPartyRooms)) {
+                roomsSeenDirty = 1;
+                lastPartyRooms.operator=(&partyRooms);
+            }
+        }
+        if (roomsSeenDirty == 1) {
+            RoomsSeen(&lastPartyRooms);
+        }
+    }
+    EclipseGame* eg = EclipseGame::Get();
+    IEffectSource* src = eg->source;
+    float f = src->vf08();
+    if (chunkManager != 0 && chunkManager->field7C == 2) {
+        int index = 0;
+        int count = GetRoomCount();
+        if (count > 0) {
+            do {
+                Room* room = GetRoomByIndex(index);
+                if (room != 0) {
+                    room->vf5C(f);
+                }
+                index = index + 1;
+            } while (index < GetRoomCount());
+        }
+    }
+    UpdateLayout();
+    return 1;
+}

@@ -1,0 +1,109 @@
+#include <windows.h>
+
+namespace std {
+class wstring {
+public:
+    wchar_t pad[14];
+    wstring();
+    ~wstring();
+};
+}
+
+class Stub {
+public:
+    void* GetDword_0x0();
+    void NoOp();
+};
+
+class ScriptVariableKey {
+public:
+    int pad[2];
+    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
+};
+
+class ScriptBackend {
+public:
+    void ForScript_SetLocalLocation(void* name, Stub* value, int create, bool flag);
+};
+
+class GameObject {
+public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual int vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual int vf6();
+    virtual int vf7();
+    int pad0[4];
+    char type;
+};
+
+class CVirtualMachine {
+public:
+    int StackPopObject(int* out);
+    int StackPopString(std::wstring* out);
+    int StackPopEngineStructure(int a, int* out);
+};
+
+class CClientExoApp {
+public:
+    unsigned int GetGameObjectById(int id);
+};
+
+extern CVirtualMachine* g_pVirtualMachine;
+extern CClientExoApp* g_clientExoApp;
+extern "C" void operator_delete(void* p);
+
+class ScriptCommand {
+public:
+    int SETLOCALLOCATION(int, int);
+    int unk0;
+    int mode;
+};
+
+// FUNCTION: 0x00656D60
+int ScriptCommand::SETLOCALLOCATION(int, int)
+{
+    std::wstring name;
+    ScriptVariableKey key;
+    int id;
+    Stub* loc;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0) {
+        return -639;
+    }
+    if (g_pVirtualMachine->StackPopString(&name) == 0) {
+        return -639;
+    }
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&loc) == 0) {
+        return -639;
+    }
+    GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(id);
+    ScriptBackend* self = 0;
+    if (obj != 0) {
+        if (obj->type == 4) {
+            int base = obj->vf2();
+            self = (ScriptBackend*)(base + 0x260);
+        } else if (obj->type == 3) {
+            int base = obj->vf7();
+            self = (ScriptBackend*)(base + 0x394);
+        } else {
+            if (obj->vf6() != 0) {
+                int base = obj->vf6();
+                self = (ScriptBackend*)(base + 0x2e0);
+            }
+        }
+
+        if (self != 0) {
+            key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            self->ForScript_SetLocalLocation(&key, loc, 0, true);
+        }
+    }
+    Stub* p = loc;
+    if (p != 0) {
+        p->NoOp();
+        operator_delete(p);
+    }
+    return 0;
+}
