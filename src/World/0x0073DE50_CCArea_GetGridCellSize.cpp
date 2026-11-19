@@ -1,0 +1,37 @@
+// Candidate for 0x0073DE50 CCArea::GetGridCellSize.
+
+namespace SmartData {
+class Attribute {
+public:
+    int Get();
+};
+}
+
+namespace Pathfinding {
+class World {
+public:
+    float GetCellSize(int areaId);
+};
+}
+
+struct CClientExoApp {
+    char pad0[0x118];
+    Pathfinding::World* pathfindingWorld;
+};
+
+extern CClientExoApp* g_clientExoApp;
+
+class CCArea {
+public:
+    int pad0[1];
+    SmartData::Attribute field_0x4;
+    float GetGridCellSize();
+};
+
+// FUNCTION: 0x0073DE50
+float CCArea::GetGridCellSize()
+{
+    Pathfinding::World* world = g_clientExoApp->pathfindingWorld;
+    int areaId = field_0x4.Get();
+    return world->GetCellSize(areaId);
+}
