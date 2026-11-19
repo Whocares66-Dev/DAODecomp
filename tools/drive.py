@@ -220,6 +220,7 @@ class Pipeline:
         self.busy = {}
         # no API key at all (the user, 2026-11-19: the credits are used up for the month, keys commented out in .env):
         # Claude tiers run on the subscription from the start
+        self.backend_out = {}  # backend -> when its usage limit was last hit
         self.subscription = not self.keys and a.subscription_fallback
         if self.subscription:
             print('no API keys: Claude agents run on the subscription (claude -p), %d at once' % a.subscription_parallel,
@@ -395,6 +396,19 @@ class Pipeline:
     def note(self, addr, text):
         jsonlog.append(ATTEMPTS, json.dumps(dict(address=addr, name='', model='coordinator', checks=0, result='note',
                                                  score=None, notes=text, when=now())))
+
+    def backend_of(self, tier):
+        model, effort = self.step(tier)
+        return 'codex' if codex_model(model) else 'agy' if agy_model(model, effort) else 'claude'
+
+    def next_available_tier(self, tier):
+        """The next step after `tier` whose backend has not hit its usage limit in the last --limit-hours, or None
+        (then the function waits on its own tier)."""
+        cut = time.time() - self.a.limit_hours * 3600
+        for t in range(tier + 1, len(self.tiers)):
+            if self.backend_out.get(self.backend_of(t), 0) < cut:
+                return t
+        return None
 
     def last_giveup(self, addr):
         last = {}
@@ -739,7 +753,14 @@ class Pipeline:
                         self.all_keys_spent()
             requeue = (addr, name, size, tier)
         elif RATE_LIMITED.search(report):
-            requeue = (addr, name, size, tier)
+            # a subscription's usage limit lasts hours: hand the function to the next tier that runs on another
+            # backend (GPT out: Terra's functions go to Hydrogen) rather than wait (the user, 2026-11-19)
+            m = re.match(r'rate limited: (codex|agy|claude) usage limit', report)
+            if m:
+                with self.lock:
+                    self.backend_out[m.group(1)] = time.time()
+            nxt = self.next_available_tier(tier)
+            requeue = (addr, name, size, tier if nxt is None else nxt)
         else:  # error, refusal, or an agent that stopped without finishing
             n = self.errors[addr] = self.errors.get(addr, 0) + 1
             if result == 'refused' or n >= 2:
@@ -927,6 +948,8 @@ def main():
     ap.add_argument('--control', help='the control file to read (default build/control.json): one a pipeline when several run')
     ap.add_argument('--requeued-only', action='store_true',
                     help='work only on functions requeued for the tiers of this pipeline (a second pipeline for hard functions)')
+    ap.add_argument('--limit-hours', type=float, default=5,
+                    help='how long a subscription that hit its usage limit is skipped for later tiers')
     ap.add_argument('--ramp-start', type=int, default=16, help='agents at start (or the target, if lower); then ramp')
     ap.add_argument('--ramp-step', type=int, default=4, help='agents added or shed at a time on the way to a new count')
     ap.add_argument('--ramp-seconds', type=float, default=60, help='seconds between steps')
