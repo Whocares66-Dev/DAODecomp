@@ -115,6 +115,9 @@ def candidates(lo, hi, subsystem=None):
         dis = f.get('disassembly', '')
         if re.search(r': (?:SUB|ADD) ECX,0x[0-9a-f]+\s*\n[0-9a-f]{8}: JMP ', dis, re.I) and f.get('instructions', 9) <= 2:
             continue  # an adjustor thunk the compiler writes
+        m = re.search(r'^[0-9a-f]{8}: JMP 0x([0-9a-f]{8})\s*$', dis, re.I | re.M)
+        if m and f.get('instructions', 9) == 1 and daodb.table().get(int(m.group(1), 16), {}).get('name') == t['name']:
+            continue  # one jmp to a function of the same name: compiler-made, no source of its own (addr-lib #19)
         callees = [c for c in f.get('callees', []) if not c.get('external')]
         unnamed = sum(1 for c in callees if not daodb.table().get(int(c['address'], 16), {}).get('name'))
         # harder kinds come after the easy ones: a switch's jump table, a template instance (its arguments are often
