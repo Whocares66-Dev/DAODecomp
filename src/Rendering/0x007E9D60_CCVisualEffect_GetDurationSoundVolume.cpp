@@ -1,0 +1,24 @@
+// Candidate for 0x007E9D60 CCVisualEffect::GetDurationSoundVolume. Check: python tools/daocheck.py <this file>
+// Put the declarations it needs above (classes, callees, globals), then the function.
+
+class TwoDimArrayCache {
+public:
+    void* GetEntry(unsigned int key);
+};
+
+extern TwoDimArrayCache g_visualEffectCache;
+
+class CCVisualEffect {
+public:
+    int pad0[0x113];
+    int row;
+    float GetDurationSoundVolume();
+};
+
+// FUNCTION: 0x007E9D60
+float CCVisualEffect::GetDurationSoundVolume()
+{
+    int r = row;
+    void* entry = g_visualEffectCache.GetEntry(r);
+    return *(float*)((char*)entry + 0x64);
+}
