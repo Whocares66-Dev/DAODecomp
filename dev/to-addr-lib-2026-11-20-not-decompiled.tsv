@@ -1,0 +1,3 @@
+address	scope	what	name	subsystem
+0x0078D1A0	engine	no decompile	Messages::RegisterFactories	Messaging
+0x00882680	engine	no decompile	InputMapper::BuildKeyNames	Input
