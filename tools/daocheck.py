@@ -99,6 +99,7 @@ class Checker:
         self.learned = {}                              # symbol -> address, learned this run
         self.problems = []                             # (symbol, message)
         self.aux_done = set()
+        self.warnings = []
 
     def target_of(self, sym, addend, observed, where):
         """The address your relocation means. observed: what the original holds there."""
@@ -172,10 +173,23 @@ class Checker:
         self.aux_done.add(index)
         data = self.coff.sections[index]['data']
         base = address - sym['value']
+        # Code that belongs to the function (its EH handler stub, unwind funclets, catch blocks) and the vftables
+        # it stores must match. Other functions your file emits out of line (an inline helper, a stand-in
+        # template's member, a deleting destructor) are other functions of the game: checked when those are
+        # decompiled, reported here as a warning only.
+        own = sym['name'].startswith(('__ehhandler$', '__unwindfunclet$', '__catch$', '$', '??_7'))
+        before = len(self.problems)
         try:
             rep = self.compare(index, base, data, 'aux ' + sym['name'])
         except ValueError:
-            self.problems.append((sym['name'], '%s: the original has no code at 0x%08x (a misaligned reference: fix the instruction differences first, or a helper you meant to inline was not inlined)' % (sym['name'], base)))
+            if own:
+                self.problems.append((sym['name'], '%s: the original has no code at 0x%08x (a misaligned reference: fix the instruction differences first, or a helper you meant to inline was not inlined)' % (sym['name'], base)))
+            return
+        if not own:
+            if rep['diffs'] or rep['errors'] or len(self.problems) > before:
+                self.warnings.append('%s (0x%08x), emitted by your file, is not the original\'s: fine if your stand-in only '
+                                     'declares what this function needs' % (daodb.demangle(sym['name']) or sym['name'], base))
+            del self.problems[before:]
             return
         if rep['diffs'] or rep['errors']:
             self.problems.append((sym['name'], 'compiler-generated code %s at 0x%08x differs (%d bytes)' % (sym['name'], base, len(rep['diffs']))))
@@ -374,6 +388,9 @@ def main():
             print('  original (left) vs yours (right); XX marks rows that differ:')
             for l in lines:
                 print('  ' + l)
+    if ck.warnings and not args.json:
+        for w in sorted(set(ck.warnings)):
+            print('  warning: ' + w)
     if args.json:
         print(json.dumps(results, indent=1))
     elif ck.learned and all(r['byte_diffs'] == 0 for r in results):

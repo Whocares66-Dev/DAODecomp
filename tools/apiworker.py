@@ -145,11 +145,27 @@ class Task:
 
 
 def work(client, addr, name, size, model, budget=None, max_turns=60, effort=None, log=None):
+    """Run one agent on addr (see _work); a crash comes back with its traceback, so its cause is in the log."""
+    import traceback
+    try:
+        return _work(client, addr, name, size, model, budget, max_turns, effort, log)
+    except Exception:
+        raise RuntimeError(traceback.format_exc()[-900:])
+
+
+def _work(client, addr, name, size, model, budget=None, max_turns=60, effort=None, log=None):
     """Run one agent on addr. Returns dict(result_text, cost_usd, usage, turns, finished, checks)."""
     model = MODELS.get(model, model)
     budget = budget or (25 if size <= 200 else 40)
-    out, code = run_py([str(REPO / 'tools' / 'packet.py'), addr])
-    packet = (REPO / 'scratch' / addr / 'packet.md').read_text(encoding='utf-8', errors='replace')
+    for attempt in range(3):  # under load packet.py can fail transiently: retry, and say why if it keeps failing
+        out, code = run_py([str(REPO / 'tools' / 'packet.py'), addr])
+        p = REPO / 'scratch' / addr / 'packet.md'
+        if code == 0 and p.exists():
+            break
+        time.sleep(3)
+    else:
+        raise RuntimeError('packet.py failed (exit %s): %s' % (code, out[-600:]))
+    packet = p.read_text(encoding='utf-8', errors='replace')
     task = Task(addr, model, budget)
     first = ('Your function is %s (%s, %d bytes). Check budget: %d. Its packet follows; the starter candidate is at '
              'scratch/%s/candidate.cpp.\n\n%s' % (addr, name, size, budget, addr, packet))

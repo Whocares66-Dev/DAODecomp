@@ -38,6 +38,7 @@ Report back in a few lines: the address, MATCH or give-up, the number of checks,
 - `ecx` used before being written: `__thiscall`, a member function; `ecx` is `this`.
 - `mov eax, [ecx]` then `call [eax+0x10]`: a virtual call to slot 0x10/4 = 4. The class's virtual functions must be declared in slot order (the packet's skeleton shows it).
 - `ecx` never used, arguments at `[esp+4]...`, plain `ret`: a free function or a `static` member function.
+- The game was linked with link-time code generation (/GL /LTCG), which may give a function a custom calling convention: arguments arriving in registers that are not `this` in `ecx` (e.g. `esi`, `edi`, `edx`, `eax` read before anything writes them), or a free function taking its first argument in `ecx`. Such a function cannot be matched by compiling one file. If yours reads such a register on entry, give up at once with the note `LTCG: <register> holds <what> on entry`; it is set aside for a whole-program build.
 - A one-argument member with `ret 4` that compares or copies a whole object: the parameter is usually `const T&` (a pointer on the stack), e.g. `bool operator==(const LocString& other) const;`.
 - A float/double constant (`fmul qword ptr [0xaf7eb0]`): the packet's data section prints its exact value; write that value with all its digits, not Ghidra's rounded one.
 - A `__cdecl` call's `add esp, N` may be merged with a later call's or moved to the end of the function, so a missing `add esp` right after a call does not make it `__stdcall`. The callee's own `ret N` in the packet is the truth.

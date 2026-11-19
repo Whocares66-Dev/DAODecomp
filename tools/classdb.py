@@ -89,11 +89,18 @@ def build():
         for addr, definition, owner in fs:
             funcs[addr] = (definition, owner, rel)
     idx = dict(classes=classes, funcs=funcs)
+    # many agents' packet.py may rebuild this at once: each writes its own temp file (pid and a random part, so no
+    # two processes share one) and a failed replace only means another process won the race
+    import os
+    import uuid
     CACHE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = CACHE.with_suffix('.tmp%d' % id(idx))
-    with open(tmp, 'wb') as f:
-        pickle.dump((stamp, idx), f, protocol=pickle.HIGHEST_PROTOCOL)
-    tmp.replace(CACHE)
+    tmp = CACHE.with_name('classdb.%d.%s.tmp' % (os.getpid(), uuid.uuid4().hex[:8]))
+    try:
+        with open(tmp, 'wb') as f:
+            pickle.dump((stamp, idx), f, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, CACHE)
+    except OSError:
+        tmp.unlink(missing_ok=True)
     return idx
 
 

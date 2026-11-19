@@ -38,6 +38,8 @@ import importlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -58,6 +60,27 @@ CONTROL = REPO / 'build' / 'control.json'
 # Escalated agents start from their predecessors' code and notes: fewer checks, and Sonnet at medium effort
 # (its default is high), measured 2026-11-20 at $0.18-0.31 a 30-byte function otherwise.
 CHECKS = {'haiku': 25, 'sonnet': 15, 'opus': 12}
+SUB_LIMIT = re.compile(r'usage limit|limit reached|rate.?limit|too many requests', re.I)
+
+# The subscription fallback runs agents as `claude -p` processes, allowed the project tools only.
+CLI_ALLOWED = [
+    'Read', 'Glob', 'Grep', 'Edit(scratch/**)', 'Write(scratch/**)',
+    'Bash(python tools/packet.py:*)', 'Bash(python tools/daocheck.py:*)', 'Bash(python tools/accept.py:*)',
+    'Bash(python ./tools/packet.py:*)', 'Bash(python ./tools/daocheck.py:*)', 'Bash(python ./tools/accept.py:*)',
+    'Bash(cat:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(grep:*)', 'Bash(ls:*)', 'Bash(wc:*)', 'Bash(sed -n:*)',
+]
+CLI_PROMPT = (
+    'You are decompiling one function of a game executable into C++ that compiles to byte-identical code, in the '
+    'repository {repo}. Read AGENTS.md (the loop and rules) and docs/compiler_tips.md there first.\n\n'
+    'Your function is {addr} ({name}, {size} bytes). It is already claimed for you: skip step 1 and start with '
+    '`python tools/packet.py {addr}`. Work only in scratch/{addr}/. Budget: about {budget} daocheck runs. '
+    'Finish with tools/accept.py as AGENTS.md says, with --model "{model_label}": on MATCH, or --giveup with notes.\n\n'
+    'Commands: use the Bash tool, one command per call, from the repository root (no cd, no &&, no pipes, no '
+    'PowerShell), exactly in these forms: `python tools/packet.py {addr}`, '
+    '`python tools/daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing), '
+    '`python tools/accept.py scratch/{addr}/candidate.cpp ...`. Read and edit files with the Read, Edit and Write '
+    'tools (writes only under scratch/{addr}/).\n\n'
+    'Your final message: one line `RESULT {addr} MATCH|GIVEUP <daocheck runs>`, then any tool problem (short).')
 EFFORT = {'sonnet': 'medium'}
 CREDIT = re.compile(r'credit balance is too low|insufficient[_ ]?(credit|funds|balance)|billing', re.I)
 RATE_LIMITED = re.compile(r'rate[_ ]limit|\b429\b|overloaded|\b529\b', re.I)
@@ -100,7 +123,8 @@ def read_jsonl(path):
 class Pipeline:
     def __init__(self, a):
         self.a = a
-        self.tiers = a.tiers.split(',')
+        self.tiers = a.tiers.split(',')                       # steps: model or model:effort
+        self.models = [t.split(':')[0] for t in self.tiers]
         self.lock = threading.Lock()
         self.started = time.time()
         self.cost = 0.0
@@ -118,6 +142,8 @@ class Pipeline:
         self.errors = {}         # addr -> agent errors / runs with no result, this session
         self.last_refill = 0
         self.requeue_seen = 0
+        self.last_requeue_check = 0
+        self.requeue_mtime = REQUEUE.stat().st_mtime if REQUEUE.exists() else 0
         self.control = {}
         self.apiworker_mtime = 0
         self.apiworker = None
@@ -132,8 +158,16 @@ class Pipeline:
         self.clients = {}
         self.rr = 0
         self.busy = {}
+        self.subscription = False
+        self.signatures = {}
 
     # ---------- choosing the model ----------
+    def step(self, tier):
+        """(model, effort) of a step of --tiers: 'sonnet:high' -> ('sonnet', 'high'); no effort part means --effort,
+        else the default for the model (EFFORT)."""
+        model, _, effort = self.tiers[tier].partition(':')
+        return model, (effort or self.a.effort or EFFORT.get(model))
+
     def base_tier(self, addr, size):
         f = daodb.facts(addr) or {}
         cx = size + 8 * len(f.get('branches') or []) + 4 * len(f.get('callees') or []) + (200 if f.get('indirect') else 0)
@@ -143,18 +177,16 @@ class Pipeline:
             t = 'sonnet'
         else:
             t = 'opus'
-        return self.tiers.index(t) if t in self.tiers else min(len(self.tiers) - 1, ['haiku', 'sonnet', 'opus'].index(t))
+        return self.models.index(t) if t in self.models else len(self.tiers) - 1
 
     def failed_tiers(self):
-        """addr -> highest tier index that gave up on it (from every earlier attempt, any session)."""
+        """addr -> the step of --tiers its last give-up was on: one step per give-up recorded (any session), so a
+        tier list may repeat a model (haiku,haiku,sonnet,opus: a second, cheap attempt that reads the first's notes)."""
         out = {}
         for r in read_jsonl(ATTEMPTS):
-            if r.get('result') != 'giveup':
-                continue
-            t = tier_of_label(r.get('model'))
-            if t in self.tiers:
+            if r.get('result') == 'giveup' and tier_of_label(r.get('model')):
                 a = int(r['address'], 16)
-                out[a] = max(out.get(a, -1), self.tiers.index(t))
+                out[a] = out.get(a, -1) + 1
         return out
 
     # ---------- the queue ----------
@@ -174,7 +206,8 @@ class Pipeline:
             if addr in triaged or addr in self.taken:
                 continue
             if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
-                t = self.tiers.index(forced[addr]['tier']) if forced[addr].get('tier') in self.tiers else self.base_tier(addr, size)
+                want = forced[addr].get('tier')
+                t = self.models.index(want) if want in self.models else self.base_tier(addr, size)
                 first.append(('0x%08X' % addr, name, size, t))
                 continue
             t = max(self.base_tier(addr, size), failed.get(addr, -1) + 1)
@@ -186,6 +219,18 @@ class Pipeline:
             self.queue = first + rest
             self.last_refill = time.time()
         return len(first), len(rest)
+
+    def requeued_since_refill(self):
+        """The coordinator sent functions back (build/requeue.jsonl changed): refill so they go first. Checked at
+        most every 30 s."""
+        if time.time() - self.last_requeue_check < 30:
+            return False
+        self.last_requeue_check = time.time()
+        m = REQUEUE.stat().st_mtime if REQUEUE.exists() else 0
+        if m > self.requeue_mtime:
+            self.requeue_mtime = m
+            return True
+        return False
 
     def requeue_cutoff(self, addr):
         """The time of the last give-up on addr: a requeue decision counts only if it is newer."""
@@ -215,13 +260,65 @@ class Pipeline:
     def release(self, addr):
         (CLAIMS / addr).unlink(missing_ok=True)
 
-    def name_problem(self, addr):
-        """The last give-up says its bytes match and only a name is in the way: no stronger model fixes that."""
+    def examine(self, addr):
+        """Why did the agent give up? Re-check its closest code and sort the answer before paying for a stronger
+        model (the user, 2026-11-20: check why a tier failed before moving to the next).
+        Returns (verdict, signature): 'match' (filed now), 'name' (bytes identical, only names), 'tool' (it does not
+        compile, or the checker cannot judge it), 'hard' (real byte differences: escalate)."""
+        best = REPO / 'build' / 'attempts' / (addr + '.cpp')
+        cand = REPO / 'scratch' / addr / 'candidate.cpp'
+        f = best if best.exists() else cand
+        if not f.exists():
+            return 'tool', 'no candidate was written'
+        p = subprocess.run([sys.executable, str(REPO / 'tools' / 'daocheck.py'), str(f), '--json'], cwd=REPO,
+                           capture_output=True, text=True, encoding='utf-8', errors='replace',
+                           creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+        out = p.stdout
+        if out.startswith('COMPILE ERROR'):
+            code = re.search(r'error (C\d+)', out)
+            return 'tool', 'does not compile (%s)' % (code.group(1) if code else 'compiler error')
+        try:
+            res = json.loads(out[out.index('['):])[0]
+        except (ValueError, IndexError):
+            first = (out.strip().splitlines() or ['the checker printed nothing'])[0]
+            return 'tool', 'checker could not judge it: %s' % first[:80]
+        if res.get('match'):
+            a = subprocess.run([sys.executable, str(REPO / 'tools' / 'accept.py'), str(f), '--model', 'recheck',
+                                '--checks', '0', '--notes', 'matched when re-checked at give-up'], cwd=REPO,
+                               capture_output=True, text=True)
+            return ('match', '') if a.returncode == 0 else ('tool', 'matches but accept.py refused it')
+        errs = res.get('errors') or []
+        if res.get('byte_diffs') == 0 and errs and all('names differ' in e or 'is at the address of' in e for e in errs):
+            m = re.search(r"address of ['\"]([^'\"]+)", errs[0])
+            return 'name', 'wants %s' % (m.group(1) if m else errs[0][:80])
+        if res.get('byte_diffs') == 0 and any(e.startswith('size:') for e in errs):
+            return 'hard', 'size differs'
+        e0 = errs[0] if errs else ''
+        kind = ('reference: ' + re.sub(r'0x[0-9a-f]+', 'ADDR', re.sub(r'^.*?: ', '', e0))[:70]) if e0 and not res.get('byte_diffs') else 'bytes differ'
+        return 'hard', kind
+
+    def systemic(self, sig):
+        """The same failure signature (not plain 'bytes differ') in --systemic functions within the last 30 minutes:
+        a shared cause worth fixing once, not escalating each."""
+        if not sig or sig == 'bytes differ' or sig == 'size differs':
+            return False
+        nowt = time.time()
+        with self.lock:
+            hits = [t for t in self.signatures.get(sig, []) if nowt - t < 1800] + [nowt]
+            self.signatures[sig] = hits
+            if len(hits) == self.a.systemic:
+                print('[%s] systemic failure: "%s" in %d functions in 30 min; holding them in triage' % (
+                    time.strftime('%H:%M:%S'), sig, len(hits)), flush=True)
+            return len(hits) >= self.a.systemic
+
+    def marked(self, addr, marker):
+        """The last give-up's notes carry marker: NAME: (bytes match, only a name is in the way) or LTCG: (a custom
+        calling convention from link-time code generation). No stronger model fixes either."""
         last = None
         for r in read_jsonl(ATTEMPTS):
             if r.get('address', '').upper() == addr.upper() and r.get('result') == 'giveup':
                 last = r
-        return bool(last and 'NAME:' in (last.get('notes') or ''))
+        return bool(last and marker in (last.get('notes') or ''))
 
     def to_triage(self, addr, name, size, reason, report):
         TRIAGE.mkdir(parents=True, exist_ok=True)
@@ -275,11 +372,14 @@ class Pipeline:
 
     def run(self, addr, name, size, tier):
         import anthropic
-        model = self.tiers[tier]
+        model, effort = self.step(tier)
+        if self.subscription:
+            return self.run_subscription(addr, name, size, tier)
         key = self.pick_key()
         if self.keys and key is None:
-            if not self.stop.is_set():
-                self.stop.set()
+            self.all_keys_spent()
+            if self.subscription:
+                return self.run_subscription(addr, name, size, tier)
             self.release(addr)
             return None
         with self.lock:
@@ -291,7 +391,6 @@ class Pipeline:
         t0 = time.time()
         try:
             budget = int(CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
-            effort = self.a.effort or EFFORT.get(model)
             r = self.worker_module().work(client, addr, name, size, model, budget=budget, effort=effort)
             text, err = r['result_text'], ''
         except Exception as e:  # one agent never takes the pipeline down
@@ -307,7 +406,7 @@ class Pipeline:
                                             'refused' if '(refused)' in text else 'no-result')
         report = text or err
         u = r.get('usage') or {}
-        row = dict(address=addr, name=name, size=size, model=model, result=result,
+        row = dict(address=addr, name=name, size=size, model=self.tiers[tier], result=result,
                    score=rec.get('score') if rec else None, checks=r.get('checks'), cost_usd=r.get('cost_usd'),
                    turns=r.get('turns'), input_tokens=u.get('input_tokens'), output_tokens=u.get('output_tokens'),
                    cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'),
@@ -317,6 +416,63 @@ class Pipeline:
         self.after(row, tier, key)
         return row
 
+    def all_keys_spent(self):
+        """Every API key is out of credit (the user, 2026-11-20: switch to the subscription only then)."""
+        if self.subscription:
+            return
+        if not self.a.subscription_fallback:
+            print('[%s] every API key is out of credit: stopping' % time.strftime('%H:%M:%S'), flush=True)
+            self.stop.set()
+            return
+        self.subscription = True
+        self.control['parallel'] = min(self.a.parallel, self.a.subscription_parallel)
+        print('[%s] every API key is out of credit: switching to the Claude subscription (claude -p on the logged-in '
+              'account), %d agents' % (time.strftime('%H:%M:%S'), self.control['parallel']), flush=True)
+
+    def run_subscription(self, addr, name, size, tier):
+        """One agent through Claude Code on the logged-in account (no API key in its environment)."""
+        model, _ = self.step(tier)
+        budget = int(CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
+        prompt = CLI_PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget,
+                                   model_label='Claude %s (subscription)' % model.capitalize())
+        env = {k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC_API_KEY')}
+        cmd = [shutil.which('claude') or 'claude', '-p', prompt, '--model', model, '--output-format', 'json',
+               '--permission-mode', 'dontAsk', '--strict-mcp-config', '--no-session-persistence',
+               '--disallowedTools', 'PowerShell', '--allowedTools'] + CLI_ALLOWED
+        since, t0 = now(), time.time()
+        out = err = ''
+        try:
+            p = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                               timeout=self.a.subscription_timeout * 60, stdin=subprocess.DEVNULL,
+                               creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+            out, err = p.stdout, p.stderr
+        except subprocess.TimeoutExpired:
+            err = 'timed out after %g min' % self.a.subscription_timeout
+        info = {}
+        try:
+            info = json.loads(out[out.index('{'):]) if out.strip() else {}
+        except ValueError:
+            pass
+        rec = None
+        for x in read_jsonl(ATTEMPTS):
+            if x.get('address', '').upper() == addr.upper() and x.get('when', '') >= since and x.get('result') != 'note':
+                rec = x
+        text = info.get('result') or err or out[-500:]
+        limited = rec is None and SUB_LIMIT.search(out + err)
+        if limited:
+            text = 'rate limited: subscription usage limit: ' + text[:300]
+        u = info.get('usage') or {}
+        row = dict(address=addr, name=name, size=size, model=model,
+                   result=rec['result'] if rec else ('no-result' if limited or not err else 'error'),
+                   score=rec.get('score') if rec else None, checks=rec.get('checks') if rec else None,
+                   cost_usd=0.0, turns=info.get('num_turns'), input_tokens=u.get('input_tokens'),
+                   output_tokens=u.get('output_tokens'), cache_read=u.get('cache_read_input_tokens'),
+                   cache_write=u.get('cache_creation_input_tokens'), seconds=round(time.time() - t0),
+                   report=text[:3000], when=since, auth='subscription')
+        jsonlog.append(LOG, json.dumps(row))
+        self.after(row, tier, None)
+        return row
+
     def after(self, row, tier, key):
         """Decide what happens to the function, and keep the counts."""
         addr, name, size, result = row['address'], row['name'], row['size'], row['result']
@@ -324,10 +480,21 @@ class Pipeline:
         requeue = triage = None
         if result == 'match':
             pass
-        elif result == 'giveup' and self.name_problem(addr):
+        elif result == 'giveup' and self.marked(addr, 'LTCG:'):
+            triage = 'LTCG convention (set aside for a whole-program build)'
+        elif result == 'giveup' and self.marked(addr, 'NAME:'):
             triage = 'name problem (bytes match; a name the checker wants cannot be declared)'
         elif result == 'giveup':
-            if tier + 1 < len(self.tiers):
+            verdict, sig = self.examine(addr)
+            if verdict == 'match':
+                pass  # the closest code matches now (a fix landed meanwhile): examine() filed it
+            elif verdict == 'name':
+                triage = 'name problem (bytes match; %s)' % sig
+            elif verdict == 'tool':
+                triage = 'tool problem (%s)' % sig
+            elif self.systemic(sig):
+                triage = 'held: %s (the same failure in several functions: fix the cause, then requeue)' % sig
+            elif tier + 1 < len(self.tiers):
                 requeue = (addr, name, size, tier + 1)
             else:
                 triage = 'gave up at the top tier (%s)' % self.tiers[tier]
@@ -338,8 +505,7 @@ class Pipeline:
                     left = len(self.keys) - len(self.exhausted)
                     print('[%s] API key %d is out of credit; %d left' % (time.strftime('%H:%M:%S'), key + 1, left), flush=True)
                     if not left:
-                        print('[%s] every API key is out of credit: stopping' % time.strftime('%H:%M:%S'), flush=True)
-                        self.stop.set()
+                        self.all_keys_spent()
             requeue = (addr, name, size, tier)
         elif RATE_LIMITED.search(report):
             requeue = (addr, name, size, tier)
@@ -420,7 +586,14 @@ class Pipeline:
                 time.sleep(5)
                 continue
             job = self.next_job()
-            if job is None:
+            if job is None or self.requeued_since_refill():
+                if job is not None:
+                    with self.lock:
+                        self.queue.insert(0, job)
+                        self.taken.discard(int(job[0], 16))
+                    self.release(job[0])
+                    self.refill()
+                    continue
                 if time.time() - self.last_refill > 30:
                     self.refill()
                     continue
@@ -440,7 +613,7 @@ class Pipeline:
                 continue
             row = self.run(*job)
             if row and RATE_LIMITED.search(row.get('report') or ''):
-                time.sleep(60)
+                time.sleep(600 if self.subscription else 60)  # a subscription limit lasts longer than a burst
 
     def summary(self):
         print('\n== %d runs in %.1f min, $%.2f reported ==' % (self.done, (time.time() - self.started) / 60, self.cost))
@@ -459,9 +632,13 @@ def main():
     ap.add_argument('--hours', type=float, default=0)
     ap.add_argument('--budget-usd', type=float, default=0, help='stop once agents report this much spent (0: no limit)')
     ap.add_argument('--forever', action='store_true', help='when the queue is empty, wait for requeues instead of exiting')
-    ap.add_argument('--tiers', default='haiku,sonnet,opus', help='models in escalation order')
-    ap.add_argument('--haiku-max', type=int, default=220, help='complexity up to which a function starts on haiku')
-    ap.add_argument('--sonnet-max', type=int, default=1200, help='complexity up to which it starts on sonnet')
+    ap.add_argument('--tiers', default='haiku,haiku:high,sonnet,sonnet:high,opus,opus:high',
+                    help='steps in escalation order, model or model:effort (one step per give-up; the user, 2026-11-20: '
+                         'a higher effort on the same model before escalating to the next)')
+    ap.add_argument('--haiku-max', type=int, default=10**9, help='complexity up to which a function starts on haiku '
+                    '(default: all; Haiku is 17x cheaper a match than Sonnet, measured 2026-11-20)')
+    ap.add_argument('--sonnet-max', type=int, default=10**9, help='complexity up to which it starts on sonnet')
+    ap.add_argument('--requeue-skip-haiku', action='store_true', help='coordinator requeues on sonnet skip the haiku retry')
     ap.add_argument('--min', type=int, default=8, help='smallest function size')
     ap.add_argument('--max-size', type=int, default=4000, help='largest function size queued')
     ap.add_argument('--effort', default='', help='output_config.effort for every agent (default: each model\'s own)')
@@ -470,10 +647,16 @@ def main():
     ap.add_argument('--per-key', type=int, default=36, help='agents at once on one key (accounts cap concurrent requests)')
     ap.add_argument('--commit-every', type=int, default=50, help='commit after this many matches (0: never)')
     ap.add_argument('--push', action=argparse.BooleanOptionalAction, default=True)
+    ap.add_argument('--systemic', type=int, default=4,
+                    help='hold a failure signature (not plain byte differences) seen in this many functions in 30 min')
     ap.add_argument('--breaker-window', type=int, default=40)
     ap.add_argument('--breaker-rate', type=float, default=0.6)
     ap.add_argument('--breaker-pause', type=float, default=10, help='minutes without new agents after a trip')
     ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
+    ap.add_argument('--subscription-fallback', action=argparse.BooleanOptionalAction, default=True,
+                    help='once every API key is out of credit, go on with claude -p on the logged-in subscription')
+    ap.add_argument('--subscription-parallel', type=int, default=16, help='agents at once on the subscription')
+    ap.add_argument('--subscription-timeout', type=float, default=20, help='minutes per subscription agent')
     ap.add_argument('--sync-minutes', type=float, default=10, help='how often to check for upstream changes (0: never)')
     a = ap.parse_args()
     p = Pipeline(a)

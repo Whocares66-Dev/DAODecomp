@@ -49,13 +49,19 @@ def fingerprint():
     return hashlib.sha1('|'.join(parts).encode()).hexdigest(), head
 
 
-def check(p):
-    r = subprocess.run([sys.executable, str(REPO / 'tools' / 'daocheck.py'), str(p), '--json'], cwd=REPO,
-                       capture_output=True, text=True, creationflags=BELOW_NORMAL)
-    try:
-        return p, json.loads(r.stdout[r.stdout.index('['):])
-    except ValueError:
-        return p, [dict(match=False, address='?', byte_diffs=None, errors=[r.stdout.strip()[:300]])]
+def check(p, tries=3):
+    """daocheck --json on one file; a run that crashed (no JSON: a transient clash with other processes) is retried
+    before the file counts as broken."""
+    out = ''
+    for _ in range(tries):
+        r = subprocess.run([sys.executable, str(REPO / 'tools' / 'daocheck.py'), str(p), '--json'], cwd=REPO,
+                           capture_output=True, text=True, creationflags=BELOW_NORMAL)
+        out = r.stdout + r.stderr
+        try:
+            return p, json.loads(r.stdout[r.stdout.index('['):])
+        except ValueError:
+            continue
+    return p, [dict(match=False, address='?', byte_diffs=None, errors=['check crashed: ' + out.strip()[-300:]])]
 
 
 def send_back(path, results):

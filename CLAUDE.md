@@ -40,6 +40,9 @@ The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib
 - template arguments on the function's own name: compare only that name (445 name/signature contradictions sent 2026-11-20);
 - `scalar deleting destructor` against `~Class` or another class's deleting destructor (59 renamed upstream 2026-11-20; folding across a hierarchy stays, since the bytes are compared anyway);
 - a function filling several vftable slots, or tiny: folded virtuals, one address for several source names (inherent, stays);
+- a constructor named `X::X_Suffix` (17 overloads whose parameter types are unknown upstream): accepted as `X::X`; send addr-lib-agent the real parameter types as functions calling them match;
+- compiler-made static-init guards (`$S1`): no name to compare;
+- out-of-line code a file emits for another function (a stand-in's inline helper): a warning, checked when that function is decompiled;
 - function-local statics `Class::?1??Func::var` read as `Class::Func::var` (a demangling gap, not a naming issue, stays).
 
 `tools/next.py` `compiler_made()` skips the compiler-made functions listed in `dev/to-addr-lib-*-deleting-dtors.tsv` until their renames land.
@@ -47,7 +50,7 @@ The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib
 ## Toolchain
 
 - Visual C++ 2005 SP1 (cl 14.00.50727.762) at `C:\toolchains\msvc8` (`DAO_MSVC8_ROOT` overrides): `VC\` from `WinSDKCompiler-x86.msi` and `SDK\` from `WinSDKBuild-x86.msi` of Microsoft's "Windows SDK for Windows Vista Update (Feb 2007)" ISO (SHA-1 5d28463d...0ae), unpacked with `msiexec /a`, no install. It runs natively and needs the VC 2005 x86 runtime (`winget install Microsoft.VCRedist.2005.x86`).
-- The exe has no Rich header; linker 8.0. Flags `/O2 /Oy /GS /EHsc /Gy /GF /MT /GR` matched the first trials (`DAO_FLAGS` overrides). A function that matches only under other flags is evidence for a per-unit flag set: note it.
+- The exe has no Rich header; linker 8.0. Flags `/O2 /Oy /GS /EHsc /Gy /GF /MT /GR` (`DAO_FLAGS` overrides), compiled `/GL` and linked `/LTCG`: confirmed 2026-11-20 by test (`scratch/gltest`): LTCG gives free functions custom register conventions, the pattern addr-lib-agent found in the exe. Most functions compile the same with or without /GL, which is why per-file matching works; those under a custom convention (`LTCG:` give-ups, triaged) need the whole-program build at the end. A function that matches only under other flags is evidence for a per-unit flag set: note it.
 - Python 3.11 with capstone.
 
 ## Running agents

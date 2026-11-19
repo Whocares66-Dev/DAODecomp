@@ -39,10 +39,14 @@ def _cached(name, sources, build):
         pass
     value = build()
     cache.parent.mkdir(parents=True, exist_ok=True)
-    tmp = cache.with_suffix('.%d.tmp' % os.getpid())
-    with open(tmp, 'wb') as f:
-        pickle.dump((stamp, value), f, protocol=pickle.HIGHEST_PROTOCOL)
-    os.replace(tmp, cache)
+    import uuid
+    tmp = cache.with_name('%s.%d.%s.tmp' % (name, os.getpid(), uuid.uuid4().hex[:8]))
+    try:
+        with open(tmp, 'wb') as f:
+            pickle.dump((stamp, value), f, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, cache)
+    except OSError:  # another process won the race: its copy is as good
+        tmp.unlink(missing_ok=True)
     return value
 
 
@@ -234,8 +238,8 @@ def names_agree(symbol, address):
     """None: nothing to check (no name at the address, or the symbol is unreadable); True/False otherwise.
     Compares the last two components of the qualified name, template arguments dropped."""
     d = demangle(symbol)
-    if d is None:
-        return None
+    if d is None or re.search(r'\$S\d+$', d) or '$S' in symbol:
+        return None  # unreadable, or compiler-made (a static-init guard $S1 has no name in any source)
     m = re.search(r'(?:FUN|DAT|LAB|PTR|sub|unk|g)_?(?:0x)?([0-9a-fA-F]{8})\b', d)
     if m:
         return int(m.group(1), 16) == address
@@ -246,6 +250,9 @@ def names_agree(symbol, address):
     got = strip_templates(_norm(d)).split('::')[-2:]
     if want == got:
         return True
+    if len(want) == 2 and want[1].startswith(want[0] + '_') and got == [want[0], want[0]]:
+        return True  # a constructor overload the library marks with a suffix (Renderer::Renderer_Texture): 17 left
+                     # by addr-lib-agent until the parameter types are known (2026-11-20)
     if re.search(r'<[^<>]*>$', t['name']) and want[-1] == got[-1]:
         return True  # the library writes template arguments on the function (Core::MapTryFind<unsigned int,?>):
                      # the owner it would be a member of is not recorded, so the function's own name is what to check
@@ -281,9 +288,11 @@ def _multi_slot():
         for p in VTABLES.glob('*.json'):
             for t in json.loads(p.read_text(encoding='utf-8'))['value'].get('vftables', []):
                 for sl in t['slots']:
-                    seen.setdefault(int(sl['function'], 16), set()).add((sl.get('declared'), sl['slot']))
-        return {a for a, s in seen.items() if len(s) > 1}
-    return _cached('multi_slot', sorted(VTABLES.glob('*.json'))[:1], build)
+                    # a distinct (declaring class, slot, overriding class): the same override reached from several
+                    # classes' tables, or the same code in several slots, both mean folding
+                    seen.setdefault(int(sl['function'], 16), set()).add((sl.get('declared'), sl['slot'], sl.get('defined')))
+        return {a for a, s in seen.items() if len({x[:2] for x in s}) > 1 or len({x[2] for x in s}) > 1}
+    return _cached('multi_slot2', sorted(VTABLES.glob('*.json'))[:1], build)
 
 
 def foldable(address):
