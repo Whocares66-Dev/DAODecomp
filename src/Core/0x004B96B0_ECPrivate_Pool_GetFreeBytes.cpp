@@ -1,0 +1,69 @@
+namespace Multithreading {
+class Mutex {
+public:
+    ~Mutex();
+    int pad0[8];
+};
+
+class ScopedLock {
+public:
+    ScopedLock(void* mutex, bool lockNow);
+    ~ScopedLock();
+    bool Lock(int timeout);
+    int pad0[2];
+};
+}
+
+namespace ECPrivate {
+class Pool {
+public:
+    virtual ~Pool();
+    virtual bool FormatArena();
+    virtual void Reset();
+    virtual void WalkBlocks();
+    virtual void* Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
+    virtual void* Reallocate(void* ptr, unsigned int newSize);
+    virtual void Free(void* ptr);
+    virtual void* TakeFreeBlock(int size);
+    virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
+    virtual void AddFreeBlock(void* block);
+    virtual void RemoveFreeBlock(void* block);
+    virtual unsigned int GetLargestFreeBlock();
+    virtual float GetFragmentation();
+    virtual unsigned int GetUsedBytes();
+    virtual unsigned int GetFreeBytes();
+    virtual bool ContainsAddress(void* ptr);
+    virtual void vf40();
+    virtual void AccumulateUsedByTag(unsigned int* totals);
+    virtual bool SetSubPoolGranule(unsigned int size);
+    virtual int CreateSubPool(int a, int b, int c, int d);
+    virtual void DestroySubPool(unsigned int id);
+    unsigned int freeLists[20];
+    wchar_t name[64];
+    int id;
+    void* arena;
+    void* firstBlock;
+    unsigned int arenaSize;
+    unsigned int usableSize;
+    unsigned int alignShift;
+    unsigned int granule;
+    int pad0[(0x100 - 0xF0) / 4];
+    Multithreading::Mutex mutex;
+};
+}
+
+// FUNCTION: 0x004B96B0
+unsigned int ECPrivate::Pool::GetFreeBytes()
+{
+    unsigned int total = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    for (int i = 0; i < 20; ++i) {
+        unsigned int* block = (unsigned int*)freeLists[i];
+        while (block != 0) {
+            total += block[0];
+            block = (unsigned int*)block[2];
+        }
+    }
+    return total;
+}
