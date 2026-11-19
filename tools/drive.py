@@ -115,9 +115,12 @@ CLI_PROMPT = (
 CLI_COMMANDS = {
     'claude': ('Commands: use the Bash tool, one command per call, from the repository root (no cd, no &&, no pipes, '
                'no PowerShell), exactly in these forms: `python tools/packet.py {addr}`, '
-               '`python tools/daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing), '
-               '`python tools/accept.py scratch/{addr}/candidate.cpp ...`. Read and edit files with the Read, Edit and '
-               'Write tools (writes only under scratch/{addr}/).'),
+               '`python tools/daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing). Read and edit '
+               'files with the Read, Edit and Write tools (writes only under scratch/{addr}/). To finish (instead of '
+               'the accept.py forms in AGENTS.md, whose free-text notes the permission check refuses): write '
+               'scratch/{addr}/result.json with the Write tool as {{"giveup": false or true, "checks": <daocheck runs>, '
+               '"notes": "..."}}, then run exactly `python tools/accept.py scratch/{addr}/candidate.cpp --model '
+               '"{label}" --result scratch/{addr}/result.json`.'),
     'agy': ('Your permissions allow exactly these command lines and nothing else (no other commands, no cd, no '
             'pipes; read files with your file-viewing tool): `python tools/packet.py {addr}`, '
             '`python tools/daocheck.py scratch/{addr}/candidate.cpp` and '
@@ -522,7 +525,8 @@ class Pipeline:
         budget = int((CODEX_CHECKS if slug else CHECKS.get(model, 25)) * (1.6 if size > 200 else 1))
         prompt = CLI_PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget,
                                    model_label=model_label(model) + ('' if slug or backend == 'agy' else ' (subscription)'),
-                                   commands=CLI_COMMANDS[backend].format(addr=addr, label=model_label(model)))
+                                   commands=CLI_COMMANDS[backend].format(
+                                       addr=addr, label=model_label(model) + ('' if slug or backend == 'agy' else ' (subscription)')))
         env = {k: v for k, v in os.environ.items() if not k.startswith(('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'))}
         if backend == 'codex':
             cmd = [shutil.which('codex') or 'codex', 'exec', '-m', slug, '-c',
