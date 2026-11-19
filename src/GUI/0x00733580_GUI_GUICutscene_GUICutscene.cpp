@@ -1,0 +1,72 @@
+namespace Messages {
+class MessageReceiver {
+public:
+    virtual void GetClassInfo();
+    virtual void Clone() = 0;
+    virtual void* RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~MessageReceiver();
+    int unk4;
+};
+
+class Observer {
+public:
+    virtual void OnNotified(void* message) = 0;
+    virtual void OnNotifierDestroyed(void* attribute);
+    virtual ~Observer();
+    int observed[4];
+};
+
+class MessageObserver : public MessageReceiver, public Observer {
+public:
+    virtual void GetClassInfo();
+    virtual void Clone();
+    virtual void* RegisterClass();
+    virtual ~MessageObserver();
+};
+}
+
+namespace SmartData {
+class AttrBase1 {
+public:
+    virtual void A0();
+};
+class AttrBase2 {
+public:
+    virtual void B0();
+};
+class SmartObject : public Messages::MessageObserver, public AttrBase1, public AttrBase2 {
+public:
+    virtual void GetClassInfo();
+    virtual void Clone();
+    virtual void* RegisterClass();
+    virtual ~SmartObject();
+};
+}
+
+namespace GUI {
+class GUIScene : public SmartData::SmartObject {
+public:
+    virtual void OnShow();
+    virtual void Close();
+    virtual void Hide();
+    virtual void GetClassInfo();
+    virtual void Clone();
+    virtual void* RegisterClass();
+    virtual ~GUIScene();
+    virtual void OnNotified(void* attribute);
+};
+
+class GUICutscene : public GUIScene {
+public:
+    virtual void GetClassInfo();
+    virtual void Clone();
+    virtual void* RegisterClass();
+    virtual ~GUICutscene();
+};
+}
+
+// FUNCTION: 0x00733580
+GUI::GUICutscene::~GUICutscene()
+{
+}

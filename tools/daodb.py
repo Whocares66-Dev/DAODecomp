@@ -24,9 +24,35 @@ REPO = Path(__file__).resolve().parent.parent
 NON_ENGINE = ('ThirdParty:', 'Compiler:', 'Linker:')
 
 
+def _cached(name, sources, build):
+    """build() once per change of its source files, kept as a pickle under build/out: every check, packet and
+    accept is its own process, and parsing the 100k-row table each time was most of a check's CPU."""
+    import pickle
+    stamp = [(str(p), p.stat().st_mtime_ns) for p in sources]
+    cache = REPO / 'build' / 'out' / 'cache' / (name + '.pickle')
+    try:
+        with open(cache, 'rb') as f:
+            got_stamp, value = pickle.load(f)
+        if got_stamp == stamp:
+            return value
+    except (OSError, EOFError, pickle.UnpicklingError, ValueError):
+        pass
+    value = build()
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    tmp = cache.with_suffix('.%d.tmp' % os.getpid())
+    with open(tmp, 'wb') as f:
+        pickle.dump((stamp, value), f, protocol=pickle.HIGHEST_PROTOCOL)
+    os.replace(tmp, cache)
+    return value
+
+
 @functools.lru_cache(None)
 def table():
     """address -> {id, kind, name, comment}"""
+    return _cached('table', [ADDRLIB / 'data' / 'addresses.csv'], _table)
+
+
+def _table():
     out = {}
     with open(ADDRLIB / 'data' / 'addresses.csv', encoding='utf-8') as f:
         for row in csv.DictReader(f):
@@ -39,8 +65,10 @@ def table():
 @functools.lru_cache(None)
 def subsystems():
     """id -> (subsystem, class, how)"""
-    with open(ADDRLIB / 'data' / 'subsystems.csv', encoding='utf-8') as f:
-        return {int(r['id']): (r['subsystem'], r['class'], r['how']) for r in csv.DictReader(f)}
+    def build():
+        with open(ADDRLIB / 'data' / 'subsystems.csv', encoding='utf-8') as f:
+            return {int(r['id']): (r['subsystem'], r['class'], r['how']) for r in csv.DictReader(f)}
+    return _cached('subsystems', [ADDRLIB / 'data' / 'subsystems.csv'], build)
 
 
 def subsystem(address):
@@ -51,6 +79,10 @@ def subsystem(address):
 @functools.lru_cache(None)
 def fixes():
     """address -> [(what, value, why)]"""
+    return _cached('fixes', [ADDRLIB / 'data' / 'ghidra_fixes.csv'], _fixes)
+
+
+def _fixes():
     out = {}
     with open(ADDRLIB / 'data' / 'ghidra_fixes.csv', encoding='utf-8') as f:
         for r in csv.DictReader(f):
@@ -215,6 +247,8 @@ def names_agree(symbol, address):
         return True
     if got[-1] == 'vftable' and want[-1].startswith('vftable') and got[:-1] == want[:-1]:
         return True  # a class's second table: the library names it vftable_at_<offset>
+    if 'deletingdestructor' in got[-1] and 'deletingdestructor' in want[-1]:
+        return None  # compiler-generated, identical for a class and its base, folded: its bytes are compared anyway
     if got[-1].startswith('~') and got[:-1] == want[:-1]:
         return None  # an inline destructor that only calls a member (vector::~vector -> _Tidy) folds into it
     if foldable(address):

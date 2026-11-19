@@ -146,6 +146,7 @@ class Driver:
                     if k:
                         self.keys.append(k)
         self.exhausted = set()
+        self.clients = {}
         self.rr = 0
         if self.keys:
             self.env['ANTHROPIC_API_KEY'] = self.keys[0]
@@ -201,6 +202,41 @@ class Driver:
             return True
         return False
 
+    def run_cli(self, cmd):
+        """One agent as a `claude -p` process. Returns (stdout, stderr, key index, timed out)."""
+        used_key = self.pick_key()
+        env = dict(self.env)
+        if used_key is not None:
+            env['ANTHROPIC_API_KEY'] = self.keys[used_key]
+        try:
+            # below-normal priority: the agent and everything it starts (compiler, checks) inherit it on Windows
+            p = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True, encoding='utf-8',
+                               errors='replace', timeout=self.a.timeout * 60, stdin=subprocess.DEVNULL,
+                               creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+            return p.stdout, p.stderr, used_key, False
+        except subprocess.TimeoutExpired as e:
+            out = (e.stdout or b'').decode('utf-8', 'replace') if isinstance(e.stdout, bytes) else (e.stdout or '')
+            return out, '', used_key, True
+
+    def run_api(self, addr, name, size, model):
+        """One agent as a Messages API loop in this process (tools/apiworker.py). Returns (json text shaped like
+        claude -p's, error text, key index)."""
+        import anthropic
+        import apiworker
+        used_key = self.pick_key()
+        with self.lock:
+            client = self.clients.get(used_key)
+            if client is None:
+                client = anthropic.Anthropic(api_key=self.keys[used_key] if used_key is not None else None, max_retries=6)
+                self.clients[used_key] = client
+        try:
+            r = apiworker.work(client, addr, name, size, model, effort=self.a.effort or None)
+        except Exception as e:  # never let one agent take the driver down
+            return '', 'worker error: %r' % e, used_key
+        u = r['usage']
+        info = dict(total_cost_usd=r['cost_usd'], num_turns=r['turns'], result=r['result_text'], usage=u)
+        return json.dumps(info), ('' if not r['result_text'].startswith('API error') else r['result_text']), used_key
+
     def pick_key(self):
         """Index of the key for the next agent: in turn over the keys with credit (round-robin), or the first with
         credit (failover). None on the logged-in account."""
@@ -228,19 +264,10 @@ class Driver:
         since = datetime.datetime.now().isoformat(timespec='seconds')
         t0 = time.time()
         out, err, timed_out = '', '', False
-        try:
-            used_key = self.pick_key()
-            env = dict(self.env)
-            if used_key is not None:
-                env['ANTHROPIC_API_KEY'] = self.keys[used_key]
-            # below-normal priority: the agent and everything it starts (compiler, checks) inherit it on Windows
-            p = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True, encoding='utf-8',
-                               errors='replace', timeout=self.a.timeout * 60, stdin=subprocess.DEVNULL,
-                               creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
-            out, err = p.stdout, p.stderr
-        except subprocess.TimeoutExpired as e:
-            timed_out = True
-            out = (e.stdout or b'').decode('utf-8', 'replace') if isinstance(e.stdout, bytes) else (e.stdout or '')
+        if self.a.runner == 'api':
+            out, err, used_key = self.run_api(addr, name, size, model)
+        else:
+            out, err, used_key, timed_out = self.run_cli(cmd)
         secs = time.time() - t0
         info = {}
         try:
@@ -282,7 +309,7 @@ class Driver:
             jsonlog.append(LOG, json.dumps(row))
             self.recent = (self.recent + [result])[-self.a.breaker_window:]
             fails = sum(r != 'match' for r in self.recent)
-            if len(self.recent) >= self.a.breaker_window and fails / len(self.recent) > self.a.breaker_rate:
+            if len(self.recent) >= self.a.breaker_window and fails / len(self.recent) > self.a.breaker_rate                     and not self.stop.is_set():
                 print('[%s] circuit breaker: %d of the last %d runs did not match; stopping new claims. '
                       'Read the reports in build/driver.jsonl, fix the cause, then restart.' % (
                           time.strftime('%H:%M:%S'), fails, len(self.recent)), flush=True)
@@ -405,6 +432,9 @@ def main():
     ap.add_argument('--hours', type=float, default=0)
     ap.add_argument('--budget-usd', type=float, default=0, help='stop claiming once agents report this much spent')
     ap.add_argument('--agent-budget-usd', type=float, default=0, help='cap per agent run (claude --max-budget-usd)')
+    ap.add_argument('--runner', choices=['api', 'cli'], default='api',
+                    help='api: agents are Messages API loops in this process (light); cli: one claude -p process each')
+    ap.add_argument('--effort', default='', help='api runner: output_config.effort (default: the model own default)')
     ap.add_argument('--small', default='haiku')
     ap.add_argument('--small-max', type=int, default=160)
     ap.add_argument('--large', default='sonnet')
@@ -421,7 +451,7 @@ def main():
     ap.add_argument('--commit-every', type=int, default=50, help='commit (and push with --push) after this many matches (0: never)')
     ap.add_argument('--push', action=argparse.BooleanOptionalAction, default=True, help='push after each commit (default on)')
     ap.add_argument('--breaker-window', type=int, default=30, help='circuit breaker: judge the last N runs')
-    ap.add_argument('--breaker-rate', type=float, default=0.5, help='stop claiming when more than this share of them failed')
+    ap.add_argument('--breaker-rate', type=float, default=0.6, help='stop claiming when more than this share of them failed')
     a = ap.parse_args()
     d = Driver(a)
     print('driver: %d agents, %s up to %d B, %s up to %d B, auth: %s' % (
