@@ -1,0 +1,42 @@
+// Candidate for 0x007BBF80 GUI::GUIPaperdoll::SetTextureHandle.
+
+namespace Multithreading {
+template <class T>
+class SynchSafePointer {
+public:
+    int unk0;
+    int unk4;
+    void MakeWeak();
+    void Release();
+    ~SynchSafePointer() { Release(); }
+};
+}
+
+class ResourceHandle : public Multithreading::SynchSafePointer<int> {
+public:
+    void operator=(const Multithreading::SynchSafePointer<int>* src);
+};
+
+namespace SmartData {
+class SmartObject {
+public:
+    char pad0[0x78];
+};
+}
+
+namespace GUI {
+class GUIPaperdoll : public SmartData::SmartObject {
+public:
+    void SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr);
+    ResourceHandle field_0x78;
+};
+}
+
+// FUNCTION: 0x007BBF80
+void GUI::GUIPaperdoll::SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr)
+{
+    if (field_0x78.unk0 != 0) {
+        field_0x78.MakeWeak();
+    }
+    field_0x78.operator=(&handlePtr);
+}
