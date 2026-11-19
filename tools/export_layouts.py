@@ -160,6 +160,17 @@ def main():
     for (cls, off, width, t, name), r in sorted(rows.items(), key=lambda kv: (kv[0][0], kv[0][1], -kv[1]['used'])):
         lines.append('%s\t0x%X\t%d\t%s\t%s\t%d\t%d\t%s' % (cls, off, width, t, name, r['files'], r['used'], r['example']))
     out.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    # each class's size as the compiler laid it out (a class-typed member's width is the size of its class)
+    sizes = defaultdict(lambda: defaultdict(int))
+    for key, entry in cache.items():
+        for cls, (size, _) in entry['layouts'].items():
+            if not cls.startswith('<'):
+                sizes[cls][size] += 1
+    lines2 = ['class	sizeof	files	other_sizes']
+    for cls in sorted(sizes):
+        ranked = sorted(sizes[cls].items(), key=lambda kv: -kv[1])
+        lines2.append('%s	%d	%d	%s' % (cls, ranked[0][0], ranked[0][1], ' '.join('%d(%d)' % kv for kv in ranked[1:])))
+    (REPO / 'dev' / 'proven-class-sizes.tsv').write_text(chr(10).join(lines2) + chr(10), encoding='utf-8')
     classes = len({k[0] for k in rows})
     print('%d member rows over %d classes from %d files written to %s' % (len(rows), classes, len(cache), out.relative_to(REPO)))
     return 0

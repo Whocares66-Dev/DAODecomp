@@ -56,4 +56,17 @@ for ver in ('1.95.8','2.0.0','2.0.1'):
     es = S + r'\expat-%s\expat-%s\lib' % (ver, ver)
     build('expat-%s-wchar' % ver, es, ['xmlparse.c','xmlrole.c','xmltok.c'],
           ['XML_UNICODE_WCHAR_T','XML_UNICODE','COMPILED_FROM_DSP','XML_STATIC'])
+
+# follow-up builds
+for ver in ('2.4.0','2.4.1','2.4.2'):
+    ts = (S + '/tinyxml-%s/tinyxml' % ver).replace('/', chr(92))
+    build('tinyxml-%s-stl' % ver, ts, ['tinyxml.cpp','tinystr.cpp','tinyxmlerror.cpp','tinyxmlparser.cpp'], ['TIXML_USE_STL'])
+es = (S + '/expat-1.95.8/expat-1.95.8/lib').replace('/', chr(92))
+W = ['XML_UNICODE_WCHAR_T','XML_UNICODE','XML_STATIC']
+F = ['xmlparse.c','xmlrole.c','xmltok.c']
+CFG = ['XML_CONTEXT_BYTES=1024','BYTEORDER=1234','HAVE_MEMMOVE']
+build('expat-1.95.8-wchar-dtd-ns', es, F, ['XML_UNICODE_WCHAR_T','XML_UNICODE','COMPILED_FROM_DSP','XML_STATIC'])
+build('expat-1.95.8-wchar-dtd', es, F, W+CFG+['XML_DTD'])
+build('expat-1.95.8-wchar-ns', es, F, W+CFG+['XML_NS'])
+build('expat-1.95.8-wchar-plain', es, F, W+CFG)
 json.dump(results, open(TP+r'\scripts\results.json','w'), indent=1)

@@ -125,6 +125,90 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Files (3): xmlparse.c, xmlrole.c, xmltok.c
 - Warnings/errors: `c:\project\daodecomp\third_party\src\expat-2.0.1\expat-2.0.1\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-2.0.1\expat-2.0.1\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-2.0.1\expat-2.0.1\lib\expat_external.h(82) : warning C4005: 'XML_UNICODE' : macro redefinition`
 
+## tinyxml-2.4.0-stl.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.0/tinyxml_2_4_0.zip/download
+- Archive SHA-256 (tinyxml_2_4_0.zip): `d99ad9ee00580623bb9d3b159d4a5952ad6a5260901dc011a68067bb907951c2`
+- Source dir: `src\tinyxml-2.4.0\tinyxml`
+- Defines: TIXML_USE_STL
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D TIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.0-stl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.4.1-stl.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.1/tinyxml_2_4_1.zip/download
+- Archive SHA-256 (tinyxml_2_4_1.zip): `40bd3bd351055eb242d3512328086d25d678d68ba2d445e356a8eafd8edbde2a`
+- Source dir: `src\tinyxml-2.4.1\tinyxml`
+- Defines: TIXML_USE_STL
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D TIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.1-stl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.4.2-stl.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.2/tinyxml_2_4_2.zip/download
+- Archive SHA-256 (tinyxml_2_4_2.zip): `5309025b56b78369fa4e9513bd02644cac6d607d6e8e67727842013f0fe47519`
+- Source dir: `src\tinyxml-2.4.2\tinyxml`
+- Defines: TIXML_USE_STL
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D TIXML_USE_STL tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.2-stl.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## expat-1.95.8-wchar-dtd-ns.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.8/expat-1.95.8-RENAMED-VULNERABLE-PLEASE-USE-2.5.0-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-1.95.8.tar.gz): `c6aaa0b427e775a0fd5a956a75ae41e5110f22760723d9bda316100010e891ca`
+- Source dir: `src\expat-1.95.8\expat-1.95.8\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, COMPILED_FROM_DSP, XML_STATIC
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D COMPILED_FROM_DSP /D XML_STATIC xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.8-wchar-dtd-ns.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-1.95.8-wchar-dtd.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.8/expat-1.95.8-RENAMED-VULNERABLE-PLEASE-USE-2.5.0-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-1.95.8.tar.gz): `c6aaa0b427e775a0fd5a956a75ae41e5110f22760723d9bda316100010e891ca`
+- Source dir: `src\expat-1.95.8\expat-1.95.8\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, XML_STATIC, XML_CONTEXT_BYTES=1024, BYTEORDER=1234, HAVE_MEMMOVE, XML_DTD
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D XML_STATIC /D XML_CONTEXT_BYTES=1024 /D BYTEORDER=1234 /D HAVE_MEMMOVE /D XML_DTD xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.8-wchar-dtd.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-1.95.8-wchar-ns.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.8/expat-1.95.8-RENAMED-VULNERABLE-PLEASE-USE-2.5.0-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-1.95.8.tar.gz): `c6aaa0b427e775a0fd5a956a75ae41e5110f22760723d9bda316100010e891ca`
+- Source dir: `src\expat-1.95.8\expat-1.95.8\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, XML_STATIC, XML_CONTEXT_BYTES=1024, BYTEORDER=1234, HAVE_MEMMOVE, XML_NS
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D XML_STATIC /D XML_CONTEXT_BYTES=1024 /D BYTEORDER=1234 /D HAVE_MEMMOVE /D XML_NS xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.8-wchar-ns.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
+## expat-1.95.8-wchar-plain.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.8/expat-1.95.8-RENAMED-VULNERABLE-PLEASE-USE-2.5.0-INSTEAD.tar.gz/download
+- Archive SHA-256 (expat-1.95.8.tar.gz): `c6aaa0b427e775a0fd5a956a75ae41e5110f22760723d9bda316100010e891ca`
+- Source dir: `src\expat-1.95.8\expat-1.95.8\lib`
+- Defines: XML_UNICODE_WCHAR_T, XML_UNICODE, XML_STATIC, XML_CONTEXT_BYTES=1024, BYTEORDER=1234, HAVE_MEMMOVE
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D XML_UNICODE_WCHAR_T /D XML_UNICODE /D XML_STATIC /D XML_CONTEXT_BYTES=1024 /D BYTEORDER=1234 /D HAVE_MEMMOVE xmlparse.c xmlrole.c xmltok.c`
+- lib command: `lib /nologo /OUT:expat-1.95.8-wchar-plain.lib xmlparse.obj xmlrole.obj xmltok.obj`
+- Files (3): xmlparse.c, xmlrole.c, xmltok.c
+- Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition` / `c:\project\daodecomp\third_party\src\expat-1.95.8\expat-1.95.8\lib\expat_external.h(78) : warning C4005: 'XML_UNICODE' : macro redefinition`
+
 ## Notes
 
 - expat: xmltok_impl.c and xmltok_ns.c are #included by xmltok.c in all three versions, so only xmlparse.c, xmlrole.c, xmltok.c are compiled. The 1.95.8/2.0.1 sourceforge files carry a "RENAMED-VULNERABLE" suffix in the file name but are the original release tarballs (2.0.1 hash matches the published one).

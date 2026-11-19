@@ -52,6 +52,20 @@ def gave_up():
     return out
 
 
+def library_covered():
+    """Functions that are a library's own object code byte for byte (DAOAddressLibrary data/libmatch.csv, how=bytes):
+    the original source exists and compiles to them, so no agent rewrites them; the final build links the library."""
+    import csv
+    p = daodb.ADDRLIB / 'data' / 'libmatch.csv'
+    out = set()
+    if p.exists():
+        with open(p, encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                if r.get('how') == 'bytes':
+                    out.add(int(r['address'], 16))
+    return out
+
+
 def compiler_made():
     """Addresses verified to be compiler-generated code still carrying a source-like name in the table (deleting
     destructors named ~Class, adjustor thunks): dev/to-addr-lib-*-deleting-dtors.tsv until the rename lands, plus
@@ -66,6 +80,7 @@ def compiler_made():
 
 def candidates(lo, hi, subsystem=None):
     done, held, fails = matched(), claimed(), gave_up()
+    covered = library_covered()
     subs = daodb.subsystems()
     for addr, t in daodb.table().items():
         if t['kind'] != 'function' or addr in done or addr in held:
@@ -79,7 +94,7 @@ def candidates(lo, hi, subsystem=None):
             continue
         if t['name'].endswith('::except_block'):  # a piece of its owner function (addr-lib-agent, 2026-11-20)
             continue
-        if addr in compiler_made():
+        if addr in compiler_made() or addr in covered:
             continue
         size = daodb.extent(addr)
         if size is None or not lo <= size <= hi:
