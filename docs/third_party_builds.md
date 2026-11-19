@@ -431,6 +431,23 @@ All builds succeeded. Source files are given relative to the extracted source di
 | VC8 SP1 MFC security update KB2538218 (8.0.50727.6195) | `https://download.microsoft.com/download/6/e/d/6ed5f16d-2584-43b0-98c5-b9ecb66dcf23/VS80sp1-KB2538218-v2-X86-INTL.exe` | 353c714bd36976afac1bfe6327c525bb2a9ce4ac9d5f3421b24ea841ad2d1ead | `C:\toolchains\msvc8-kb2538218\VC\LIB` |
 | NVIDIA PhysX SDK 2.8.1 (the game passes NX_PHYSICS_SDK_VERSION 0x02080100) | `https://developer.download.nvidia.com/PhysX/2.8.1/PhysX_2.8.1_SDK_Core.msi` (Authenticode: NVIDIA Corporation) | d9fd474efc602c1428420759d31be4ced6c027bbbe5b76fc83fda6372d17b501 | `C:\toolchains\physx281` (`msiexec /a`) |
 
+To recreate all of it: `python tools/third_party/fetch_toolchain_extras.py` (checks each sha256 and the PhysX MSI's
+signature; reproduces the libs byte for byte, verified 2026-11-19).
+
+What each was shown to do (addr-lib-agent's libmatch, 2026-11-19):
+- **KB971090 (4053): use this one.** 511 functions of the build match libcmt/libcpmt by bytes, against 484 for SP1 as
+  shipped; every SP1 match agrees, and 27 match only 4053 (stdio internals: `_ftell_nolock`, `_flsbuf`, `_filbuf`,
+  `_read_nolock`, `_write_nolock`, `__initstdio`...). The game's CRT is "KB971090 or later". Our final link takes the
+  CRT from `C:\toolchains\msvc8-kb971090\VC\LIB`, not SP1's.
+- **KB2538218 (6195): no difference the build shows.** The same 511 match; none match only one of the two. Kept for
+  completeness; the earliest version that fits (4053) is the one used.
+- **oldnames.lib, RunTmChk.lib (4053):** 9 matches, all already named from libcmt. Nothing new.
+- About 150 CRT-range functions still match no runtime library (16 bytes and up). Next suspects: other static libs
+  linked there (dxerr9, dxguid, d3dx helpers, vendor SDK glue).
+- **PhysX SDK 2.8.1:** identified by `NxCreatePhysicsSDK(0x02080100)` at the game's call. `Tools\NxuStream2` is the
+  source of the game's `NXU::` classes (with its own NXU_tinyxml); `SDKs\` has the headers for the engine's virtual
+  calls into NxScene, NxActor and so on. Build-and-match of NxuStream2: pending.
+
 The updates' libs: `7z x` the exe, then its `.msp`, then the `PCW_CAB_*` cabinet; the x86 copies are the
 `FL_<name>_lib_____X86.*` files with no number (machine 0x14C), renamed `<name>.lib`. The game's CRT is KB971090's
 or later, not SP1's (27 stdio internals match only the update: addr-lib-agent, dev/BUILDS.md there).
