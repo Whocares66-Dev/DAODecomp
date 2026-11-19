@@ -98,7 +98,7 @@ def candidates(lo, hi, subsystem=None):
         sub = subs.get(t['id'], ('unknown',))[0]
         if (sub.startswith(daodb.NON_ENGINE) and addr not in included) or sub == 'unknown' or (subsystem and sub != subsystem):
             continue
-        if not t['name'] or t['name'].startswith(('Stub::', 'Unwind@', 'Catch@', 'EhHandler@')):
+        if not t['name'] or t['name'].startswith(('Stub::', 'Unwind@', 'Catch@', 'Catch_All@', 'EhHandler@')):
             continue
         if '`' in t['name']:  # compiler-generated (deleting destructors, adjustor thunks): checked through vftables
             continue

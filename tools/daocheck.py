@@ -38,6 +38,11 @@ import daodb  # noqa: E402
 from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
 
 MSVC = Path(os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8'))
+# NVIDIA PhysX SDK 2.8.1, the version the game was built with (docs/toolchain.md): its headers, so a function can use
+# NxActor*, NxScene* ... by their real declarations (#include <NxPhysics.h>); used only where it is installed
+PHYSX = Path(os.environ.get('DAO_PHYSX_ROOT', r'C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1'))
+PHYSX_INCLUDE = [p for p in (PHYSX / 'SDKs' / d / 'include'
+                             for d in ('Physics', 'Foundation', 'PhysXLoader', 'NxCharacter', 'Cooking')) if p.is_dir()]
 # /Ob1: only functions marked inline (or defined in a class body) are inlined. The game's expat was built so
 # (addr-lib-agent, 2026-11-20: 222 of 257 functions by bytes, /O2 alone fewer); 400 matched files checked identical
 # under it, and 2 deferred functions matched only with it.
@@ -50,7 +55,8 @@ LITERAL = re.compile(r'^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)')
 def compile_unit(src, flags, workdir):
     obj, asm = workdir / 'unit.obj', workdir / 'unit.asm'
     env = os.environ.copy()
-    env.update(INCLUDE=';'.join(str(p) for p in [daodb.REPO / 'include', MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']),
+    env.update(INCLUDE=';'.join(str(p) for p in [daodb.REPO / 'include', MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
+                                 + PHYSX_INCLUDE),
                LIB=';'.join(str(p) for p in [MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib']),
                PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''))
     cmd = [str(MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/c', '/FAs', '/Fa' + str(asm), '/Fo' + str(obj)] + flags + [str(src)]
