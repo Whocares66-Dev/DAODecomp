@@ -1,0 +1,84 @@
+namespace std {
+template <class T>
+struct vector {
+    int pad[4];
+    vector& assign_return_this(const vector& other);
+};
+struct wstring {
+    int pad[7];
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+namespace Multithreading {
+template <class T>
+struct SynchSafePointer {
+    int pad;
+    void MakeWeak();
+};
+}
+
+namespace General {
+struct SafePointer {
+    void* Assign(void* target);
+};
+}
+
+struct Stub {
+    void* GetDword_0x0();
+};
+
+namespace D3DDriver {
+struct D3DGraphicsDriverManager {
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void* GetDevice();
+    static D3DGraphicsDriverManager* Get();
+};
+}
+
+namespace Graphics {
+struct DeviceStatePair {
+    unsigned first;
+    unsigned second;
+};
+
+struct MaterialSamplerState;
+
+struct MaterialBuilderTemp {
+    void SetName(const std::wstring& name);
+};
+
+struct MaterialState {
+    char pad0[8];
+    std::wstring name;
+    int pad1;
+    std::vector<DeviceStatePair> deviceStates;
+    std::vector<MaterialSamplerState> samplerStates;
+    char pad2[0x14];
+    Multithreading::SynchSafePointer<int> safePtr;
+    char pad3[0x3c];
+
+    MaterialState(void* device, int flag);
+    void Clone(void* out);
+};
+}
+
+// FUNCTION: 0x004FBA20
+void Graphics::MaterialState::Clone(void* out)
+{
+    D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+    void* device = mgr->GetDevice();
+    MaterialState* copy = new MaterialState(device, 1);
+    ((General::SafePointer*)out)->Assign(copy);
+    ((MaterialBuilderTemp*)((Stub*)out)->GetDword_0x0())->SetName(name);
+    ((std::vector<DeviceStatePair>*)((char*)((Stub*)out)->GetDword_0x0() + 0x28))->assign_return_this(deviceStates);
+    ((std::vector<MaterialSamplerState>*)((char*)((Stub*)out)->GetDword_0x0() + 0x38))->assign_return_this(samplerStates);
+    ((Multithreading::SynchSafePointer<int>*)((char*)((Stub*)out)->GetDword_0x0() + 0x5c))->MakeWeak();
+}
