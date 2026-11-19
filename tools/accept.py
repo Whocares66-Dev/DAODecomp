@@ -31,7 +31,15 @@ def main():
     ap.add_argument('--checks', type=int, default=0, help='how many times you ran daocheck')
     ap.add_argument('--notes', default='')
     ap.add_argument('--giveup', action='store_true')
+    ap.add_argument('--result', help='a JSON file {"giveup": bool, "checks": N, "notes": "..."} in place of those '
+                                     'options (for agents allowed only one fixed command line)')
     a = ap.parse_args()
+    if a.result:
+        import json as _json
+        r = _json.loads(open(a.result, encoding='utf-8').read())
+        a.giveup = bool(r.get('giveup', a.giveup))
+        a.checks = int(r.get('checks', a.checks) or 0)
+        a.notes = str(r.get('notes', a.notes) or '')
     src = Path(a.candidate).resolve()
     addrs = [int(m.group(1), 16) for m in ANNOT.finditer(src.read_text(errors='replace'))]
     if len(addrs) != 1:
@@ -63,9 +71,18 @@ def main():
         if keep.exists():
             m = re.search(r'score (\d+)', keep.read_text(errors='replace').split('\n', 1)[0])
             old = int(m.group(1)) if m else None
-        if res.get('score') is not None and (old is None or res['score'] < old):
-            keep.write_text('// best attempt, score %s (0 = match), %s: %s\n' % (res['score'], a.model, a.notes.replace('\n', ' '))
-                            + src.read_text(errors='replace'))
+        score, code = res.get('score'), src
+        try:  # the agent's own best of this run (tools/daocheck.py keeps it), when better than where it ended
+            mine = json.loads(src.with_name('best.json').read_text())['score']
+            if src.with_name('best.cpp').exists() and (score is None or mine < score):
+                score, code = mine, src.with_name('best.cpp')
+                print('filing best.cpp (score %s), better than the candidate (score %s)' % (mine, res.get('score')))
+        except (OSError, ValueError, KeyError):
+            pass
+        record['score'] = score
+        if score is not None and (old is None or score < old):
+            keep.write_text('// best attempt, score %s (0 = match), %s: %s\n' % (score, a.model, a.notes.replace('\n', ' '))
+                            + code.read_text(errors='replace'))
         print('recorded the give-up (score %s)' % res.get('score'))
     else:
         print('not a MATCH (score %s): keep working, or pass --giveup with notes' % res.get('score'))

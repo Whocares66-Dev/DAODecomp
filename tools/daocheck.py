@@ -326,6 +326,29 @@ def show_diff(address, original, patched, limit, names, relocs=None):
     return ndiff, lines
 
 
+def track_best(src, results):
+    """An agent's own best so far: when this check of scratch/<addr>/candidate.cpp scores lower than any before it,
+    the candidate is copied to best.cpp next to it; when it scores higher, say so, so a worse idea is undone rather
+    than built on. tools/accept.py --giveup files best.cpp when it is the better of the two."""
+    sc = sum(r['score'] for r in results)
+    rec = src.with_name('best.json')
+    try:
+        best = json.loads(rec.read_text())['score']
+    except (OSError, ValueError, KeyError):
+        best = None
+    if best is None or sc < best:
+        try:
+            src.with_name('best.cpp').write_bytes(src.read_bytes())
+            rec.write_text(json.dumps(dict(score=sc)))
+        except OSError:
+            return
+        if best is not None:
+            print('  best so far (was %d): saved as %s' % (best, src.with_name('best.cpp').name))
+    elif sc > best:
+        print('  worse than your best so far (score %d, in best.cpp next to your candidate): undo this change, or '
+              'go back to best.cpp, before trying the next idea' % best)
+
+
 def score(rep):
     return len(rep['diffs']) + 4 * len(rep['errors'])
 
@@ -408,6 +431,8 @@ def main():
             print('  original (left) vs yours (right); XX marks rows that differ:')
             for l in lines:
                 print('  ' + l)
+    if not args.json and results and src.name == 'candidate.cpp':
+        track_best(src, results)
     if ck.warnings and not args.json:
         for w in sorted(set(ck.warnings)):
             print('  warning: ' + w)

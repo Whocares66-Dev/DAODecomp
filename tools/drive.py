@@ -60,6 +60,39 @@ CONTROL = REPO / 'build' / 'control.json'
 # Escalated agents start from their predecessors' code and notes: fewer checks, and Sonnet at medium effort
 # (its default is high), measured 2026-11-20 at $0.18-0.31 a 30-byte function otherwise.
 CHECKS = {'haiku': 25, 'sonnet': 15, 'opus': 12}
+# OpenAI models through the Codex CLI on the logged-in ChatGPT account (the user, 2026-11-19): a tier name that is an
+# alias here or a `gpt-` slug runs as `codex exec`; everything else about the pipeline is the same.
+CODEX_ALIASES = {'terra': 'gpt-6.1-terra', 'sol': 'gpt-6.1-sol', 'luna': 'gpt-6-luna', 'astra': 'gpt-6-astra'}
+CODEX_CHECKS = 25
+# Gemini through the Antigravity CLI (`agy -p`) on the logged-in Google account (the user, 2026-11-19: the fallback
+# if ChatGPT's limits run out). Its headless mode allows only exact command lines and exact file paths, so each agent
+# gets its own allow-list: its packet, its checks, its two files, and one fixed accept.py line reading result.json.
+AGY_ALIASES = {'hydrogen': 'gemini-4-hydrogen', 'neon': 'gemini-4-neon', 'argon': 'gemini-4-argon',
+               'flash': 'gemini-3.8-flash'}
+
+
+def agy_model(model, effort=None):
+    """The Antigravity model id for a tier's model ('hydrogen', effort 'high' -> 'gemini-4-hydrogen-high'), or None."""
+    base = AGY_ALIASES.get(model) or (model if model.startswith('gemini-') else None)
+    if not base:
+        return None
+    return base if base.rsplit('-', 1)[-1] in ('low', 'medium', 'high', 'xhigh') else '%s-%s' % (base, effort or 'medium')
+
+
+def codex_model(model):
+    """The Codex slug for a tier's model, or None for a Claude model."""
+    return CODEX_ALIASES.get(model) or (model if model.startswith('gpt-') else None)
+
+
+def model_label(model):
+    """What agents pass to accept.py --model: 'Claude Haiku 5.5', 'GPT-6.1 Terra (Codex)'."""
+    slug = codex_model(model)
+    if slug:
+        parts = slug.split('-')  # gpt, 6.1, terra
+        return 'GPT-%s %s (Codex)' % (parts[1], ' '.join(w.capitalize() for w in parts[2:]))
+    if agy_model(model):
+        return 'agy:' + (AGY_ALIASES.get(model) or model)  # one word: the agent's accept.py line must match exactly
+    return 'Claude %s' % model.capitalize()
 SUB_LIMIT = re.compile(r'usage limit|limit reached|rate.?limit|too many requests', re.I)
 
 # The subscription fallback runs agents as `claude -p` processes, allowed the project tools only.
@@ -73,15 +106,33 @@ CLI_PROMPT = (
     'You are decompiling one function of a game executable into C++ that compiles to byte-identical code, in the '
     'repository {repo}. Read AGENTS.md (the loop and rules) and docs/compiler_tips.md there first.\n\n'
     'Your function is {addr} ({name}, {size} bytes). It is already claimed for you: skip step 1 and start with '
-    '`python tools/packet.py {addr}`. Work only in scratch/{addr}/. Budget: about {budget} daocheck runs. '
+    '`python tools/packet.py {addr}`. Work only in scratch/{addr}/. Budget: about {budget} daocheck runs; use them: '
+    'give up only when they are spent or AGENTS.md says the function cannot be matched in one file (LTCG:, '
+    'COMPILER:). '
     'Finish with tools/accept.py as AGENTS.md says, with --model "{model_label}": on MATCH, or --giveup with notes.\n\n'
-    'Commands: use the Bash tool, one command per call, from the repository root (no cd, no &&, no pipes, no '
-    'PowerShell), exactly in these forms: `python tools/packet.py {addr}`, '
-    '`python tools/daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing), '
-    '`python tools/accept.py scratch/{addr}/candidate.cpp ...`. Read and edit files with the Read, Edit and Write '
-    'tools (writes only under scratch/{addr}/).\n\n'
+    '{commands}\n\n'
     'Your final message: one line `RESULT {addr} MATCH|GIVEUP <daocheck runs>`, then any tool problem (short).')
-EFFORT = {'sonnet': 'medium'}
+CLI_COMMANDS = {
+    'claude': ('Commands: use the Bash tool, one command per call, from the repository root (no cd, no &&, no pipes, '
+               'no PowerShell), exactly in these forms: `python tools/packet.py {addr}`, '
+               '`python tools/daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing), '
+               '`python tools/accept.py scratch/{addr}/candidate.cpp ...`. Read and edit files with the Read, Edit and '
+               'Write tools (writes only under scratch/{addr}/).'),
+    'agy': ('Your permissions allow exactly these command lines and nothing else (no other commands, no cd, no '
+            'pipes; read files with your file-viewing tool): `python tools/packet.py {addr}`, '
+            '`python tools/daocheck.py scratch/{addr}/candidate.cpp` and '
+            '`python tools/daocheck.py scratch/{addr}/candidate.cpp --full`. You may write only '
+            'scratch/{addr}/candidate.cpp and scratch/{addr}/result.json. To finish (instead of the accept.py forms '
+            'in AGENTS.md): write scratch/{addr}/result.json as {{"giveup": false or true, "checks": <daocheck runs>, '
+            '"notes": "..."}}, then run exactly `python tools/accept.py scratch/{addr}/candidate.cpp --model '
+            '{label} --result scratch/{addr}/result.json`.'),
+    'codex': ('Commands, from the repository root: `python tools/packet.py {addr}`, '
+              '`python tools/daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing), '
+              '`python tools/accept.py scratch/{addr}/candidate.cpp ...`. Write files only under scratch/{addr}/; '
+              'change nothing else in the repository.'),
+}
+EFFORT = {'sonnet': 'medium', 'terra': 'medium'}
+CODEX_LIMIT = re.compile(r'usage limit|rate.?limit|too many requests|quota|try again (in|at)', re.I)
 CREDIT = re.compile(r'credit balance is too low|insufficient[_ ]?(credit|funds|balance)|billing', re.I)
 RATE_LIMITED = re.compile(r'rate[_ ]limit|\b429\b|overloaded|\b529\b', re.I)
 
@@ -103,8 +154,14 @@ def dotenv(path):
 
 
 def tier_of_label(label):
-    """'Claude Haiku 5.5' -> 'haiku'; None for the coordinator or an unknown label."""
+    """'Claude Haiku 5.5' -> 'haiku', 'GPT-6.1 Terra (Codex)' -> 'gpt-6.1-terra'; None for the coordinator or an
+    unknown label."""
     low = (label or '').lower()
+    m = re.match(r'gpt-([\d.]+) (\w+)', low)
+    if m:
+        return 'gpt-%s-%s' % (m.group(1), m.group(2))
+    if low.startswith('agy:'):
+        return low[4:]
     return next((t for t in ('haiku', 'sonnet', 'opus') if t in low), None)
 
 
@@ -391,13 +448,17 @@ class Pipeline:
     def run(self, addr, name, size, tier):
         import anthropic
         model, effort = self.step(tier)
+        if codex_model(model):
+            return self.run_cli(addr, name, size, tier, 'codex')
+        if agy_model(model, effort):
+            return self.run_cli(addr, name, size, tier, 'agy')
         if self.subscription:
-            return self.run_subscription(addr, name, size, tier)
+            return self.run_cli(addr, name, size, tier, 'claude')
         key = self.pick_key()
         if self.keys and key is None:
             self.all_keys_spent()
             if self.subscription:
-                return self.run_subscription(addr, name, size, tier)
+                return self.run_cli(addr, name, size, tier, 'claude')
             self.release(addr)
             return None
         with self.lock:
@@ -447,49 +508,114 @@ class Pipeline:
         print('[%s] every API key is out of credit: switching to the Claude subscription (claude -p on the logged-in '
               'account), %d agents' % (time.strftime('%H:%M:%S'), self.control['parallel']), flush=True)
 
-    def run_subscription(self, addr, name, size, tier):
-        """One agent through Claude Code on the logged-in account (no API key in its environment)."""
-        model, _ = self.step(tier)
-        budget = int(CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
+    def run_cli(self, addr, name, size, tier, backend):
+        """One agent as a command-line process on a logged-in account: `claude -p` (the Claude subscription, once
+        every API key is spent) or `codex exec` (an OpenAI model on the ChatGPT login). No API key in its
+        environment; same prompt, same tools, same bookkeeping as an API agent."""
+        model, effort = self.step(tier)
+        slug = codex_model(model)
+        budget = int((CODEX_CHECKS if slug else CHECKS.get(model, 25)) * (1.6 if size > 200 else 1))
         prompt = CLI_PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget,
-                                   model_label='Claude %s (subscription)' % model.capitalize())
-        env = {k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC_API_KEY')}
-        cmd = [shutil.which('claude') or 'claude', '-p', prompt, '--model', model, '--output-format', 'json',
-               '--permission-mode', 'dontAsk', '--strict-mcp-config', '--no-session-persistence',
-               '--disallowedTools', 'PowerShell', '--allowedTools'] + CLI_ALLOWED
+                                   model_label=model_label(model) + ('' if slug or backend == 'agy' else ' (subscription)'),
+                                   commands=CLI_COMMANDS[backend].format(addr=addr, label=model_label(model)))
+        env = {k: v for k, v in os.environ.items() if not k.startswith(('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'))}
+        if backend == 'codex':
+            cmd = [shutil.which('codex') or 'codex', 'exec', '-m', slug, '-c',
+                   'model_reasoning_effort=' + (effort or 'medium'), '-s', 'workspace-write', '--skip-git-repo-check',
+                   '--ephemeral', '--json', '-C', str(REPO), '-']
+            stdin = prompt
+        elif backend == 'agy':
+            root = REPO.as_posix()
+            allow = ['command(python tools/packet.py %s)' % addr,
+                     'command(python tools/daocheck.py scratch/%s/candidate.cpp)' % addr,
+                     'command(python tools/daocheck.py scratch/%s/candidate.cpp --full)' % addr,
+                     'command(python tools/accept.py scratch/%s/candidate.cpp --model %s --result scratch/%s/result.json)'
+                     % (addr, model_label(model), addr),
+                     'write_file(%s/scratch/%s/candidate.cpp)' % (root, addr),
+                     'write_file(%s/scratch/%s/result.json)' % (root, addr)]
+            (REPO / 'scratch' / addr).mkdir(parents=True, exist_ok=True)
+            cmd = [shutil.which('agy') or 'agy', '-p', prompt, '--model', agy_model(model, effort), '--output-format',
+                   'json', '--settings', json.dumps({'permissions': {'allow': allow}}),
+                   '--print-timeout', '%ds' % int(self.a.subscription_timeout * 60)]
+            stdin = None
+        else:
+            cmd = [shutil.which('claude') or 'claude', '-p', prompt, '--model', model, '--output-format', 'json',
+                   '--permission-mode', 'dontAsk', '--strict-mcp-config', '--no-session-persistence',
+                   '--disallowedTools', 'PowerShell', '--allowedTools'] + CLI_ALLOWED
+            stdin = None
         since, t0 = now(), time.time()
         out = err = ''
         try:
-            p = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace',
-                               timeout=self.a.subscription_timeout * 60, stdin=subprocess.DEVNULL,
+            p = subprocess.run(cmd, cwd=REPO, env=env, input=stdin, capture_output=True, text=True, encoding='utf-8',
+                               errors='replace', timeout=self.a.subscription_timeout * 60,
+                               stdin=None if stdin is not None else subprocess.DEVNULL,
                                creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
             out, err = p.stdout, p.stderr
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as e:
+            out = e.stdout if isinstance(e.stdout, str) else ''
             err = 'timed out after %g min' % self.a.subscription_timeout
-        info = {}
-        try:
-            info = json.loads(out[out.index('{'):]) if out.strip() else {}
-        except ValueError:
-            pass
+        text, usage, turns = self.parse_cli(backend, out)
+        if backend == 'codex' and not text and '"turn.failed"' in out:
+            err = (err + ' ' + out[-1500:]).strip()
         rec = None
         for x in read_jsonl(ATTEMPTS):
             if x.get('address', '').upper() == addr.upper() and x.get('when', '') >= since and x.get('result') != 'note':
                 rec = x
-        text = info.get('result') or err or out[-500:]
-        limited = rec is None and SUB_LIMIT.search(out + err)
+        text = text or err or out[-500:]
+        ran = usage.get('_checks_run')
+        if rec and ran is not None and rec.get('checks') and rec['checks'] > ran + 2:
+            text = ('[driver: the agent reported %s daocheck runs but ran %d] ' % (rec['checks'], ran)) + text
+        limited = rec is None and (SUB_LIMIT if backend == 'claude' else CODEX_LIMIT).search(out + err)
         if limited:
-            text = 'rate limited: subscription usage limit: ' + text[:300]
-        u = info.get('usage') or {}
-        row = dict(address=addr, name=name, size=size, model=model,
+            text = 'rate limited: %s usage limit: %s' % (backend, text[:300])
+        row = dict(address=addr, name=name, size=size, model=self.tiers[tier],
                    result=rec['result'] if rec else ('no-result' if limited or not err else 'error'),
-                   score=rec.get('score') if rec else None, checks=rec.get('checks') if rec else None,
-                   cost_usd=0.0, turns=info.get('num_turns'), input_tokens=u.get('input_tokens'),
-                   output_tokens=u.get('output_tokens'), cache_read=u.get('cache_read_input_tokens'),
-                   cache_write=u.get('cache_creation_input_tokens'), seconds=round(time.time() - t0),
-                   report=text[:3000], when=since, auth='subscription')
+                   score=rec.get('score') if rec else None,
+                   checks=ran if ran is not None else (rec.get('checks') if rec else None),
+                   cost_usd=0.0, turns=turns, input_tokens=usage.get('input_tokens'),
+                   output_tokens=usage.get('output_tokens'),
+                   cache_read=usage.get('cache_read_input_tokens', usage.get('cached_input_tokens')),
+                   cache_write=usage.get('cache_creation_input_tokens'), seconds=round(time.time() - t0),
+                   report=text[:3000], when=since, auth={'claude': 'subscription'}.get(backend, backend))
         jsonlog.append(LOG, json.dumps(row))
         self.after(row, tier, None)
         return row
+
+    @staticmethod
+    def parse_cli(backend, out):
+        """(final message, usage, turns) from a CLI agent's output: claude -p prints one JSON object, codex exec
+        --json one event a line."""
+        if backend == 'agy':
+            try:
+                info = json.loads(out[out.index('{'):]) if out.strip() else {}
+            except ValueError:
+                info = {}
+            u = info.get('usage') or {}
+            return info.get('response') or '', dict(input_tokens=u.get('input_tokens'),
+                                                    output_tokens=u.get('output_tokens'),
+                                                    cache_read_input_tokens=u.get('cache_read_tokens')), info.get('num_turns')
+        if backend == 'claude':
+            try:
+                info = json.loads(out[out.index('{'):]) if out.strip() else {}
+            except ValueError:
+                info = {}
+            return info.get('result') or '', info.get('usage') or {}, info.get('num_turns')
+        text, usage, turns = '', {}, 0
+        for line in out.splitlines():
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            it = ev.get('item') or {}
+            if ev.get('type') == 'item.completed' and it.get('type') == 'agent_message':
+                text = it.get('text') or text
+            elif ev.get('type') == 'item.completed' and it.get('type') == 'command_execution':
+                turns += 1
+                if 'daocheck.py' in (it.get('command') or ''):
+                    usage['_checks_run'] = usage.get('_checks_run', 0) + 1
+            elif ev.get('type') == 'turn.completed':
+                usage = dict(ev.get('usage') or {}, _checks_run=usage.get('_checks_run', 0))
+        return text, usage, turns
 
     def after(self, row, tier, key):
         """Decide what happens to the function, and keep the counts."""
@@ -663,7 +789,10 @@ def main():
     ap.add_argument('--budget-usd', type=float, default=0, help='stop once agents report this much spent (0: no limit)')
     ap.add_argument('--forever', action='store_true', help='when the queue is empty, wait for requeues instead of exiting')
     ap.add_argument('--tiers', default='haiku,haiku:high,sonnet,sonnet:high,opus,opus:high',
-                    help='steps in escalation order, model or model:effort (one step per give-up; the user, 2026-11-20: '
+                    help='steps in escalation order, model or model:effort. Models: haiku, sonnet, opus (Claude: API keys, '
+                         'then the subscription) or terra, sol, luna, astra, gpt-<slug> (OpenAI through codex exec on '
+                         'the ChatGPT login) or hydrogen, neon, argon, flash, gemini-<id> (Gemini through agy on the Google login), '
+                         'e.g. --tiers terra or haiku,terra:high (one step per give-up; the user, 2026-11-20: '
                          'a higher effort on the same model before escalating to the next)')
     ap.add_argument('--haiku-max', type=int, default=10**9, help='complexity up to which a function starts on haiku '
                     '(default: all; Haiku is 17x cheaper a match than Sonnet, measured 2026-11-20)')
