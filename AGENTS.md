@@ -1,0 +1,50 @@
+# Decompiling one function: instructions for agents
+
+You turn one function of Dragon Age: Origins (`DAOrigins.exe`, GOG 1.05, built with Visual C++ 2005 SP1) into C++ that compiles to **exactly the same bytes**. The work is one function at a time, by trial and error against a checker that says MATCH or shows what still differs. You never need the whole game, only the packet for your function.
+
+Run every command from the repository root `C:\project\DAODecomp`. Bash or PowerShell both work.
+
+## The loop
+
+1. **Get a function.** If your task names an address, use it. Otherwise claim the easiest open one:
+   `python tools/next.py --claim <your label>` prints its address (e.g. `0x004EA450`).
+2. **Make its packet:** `python tools/packet.py 0x004EA450`. It writes `scratch/0x004EA450/packet.md` and a starter `scratch/0x004EA450/candidate.cpp`. Read `packet.md` fully; it has the original instructions, Ghidra's decompile, what it calls, the data it uses and, when it matters, the class layout.
+3. **Write the candidate** in `candidate.cpp`: the declarations it needs (a stand-in class with the members the function uses, the functions it calls, the globals), then the function itself, with `// FUNCTION: 0x004EA450` on the line right above its definition.
+4. **Check it:** `python tools/daocheck.py scratch/0x004EA450/candidate.cpp`. It prints `MATCH`, a compiler error, or a listing: the original on the left, yours on the right, `XX` on rows that differ, and a score (0 = match, lower is closer).
+5. **Fix the first difference, check again.** Later differences often vanish once the first is fixed. Until the listing lines up, ignore the `!` reference problems that come after the first difference: they are side effects. Read `docs/compiler_tips.md` once before your first fix; it lists which source shapes produce which instructions. Progress is a lower score *or* a later "first at +0x..." offset.
+6. **Finish.**
+   - On MATCH: `python tools/accept.py scratch/0x004EA450/candidate.cpp --model "<your model>" --checks <how many daocheck runs> --notes "<one line: what made it match>"`.
+   - If you cannot get it (budget: about 25 daocheck runs unless your task says otherwise, or 6 runs in a row with neither a lower score nor a later first difference): `python tools/accept.py scratch/0x004EA450/candidate.cpp --giveup --model "<your model>" --checks <n> --notes "<score, which offsets still differ, what you tried, what you suspect>"`. Giving up is fine and useful; the next agent starts from your best code and notes.
+
+Report back in a few lines: the address, MATCH or give-up, the number of checks, and anything a tool did wrong.
+
+## Rules
+
+- Real, readable C++. No inline assembly of your own (the one exception: the game's own source had a few inline-asm helpers, which are in `include/dao_x87.h`; e.g. an `fsincos` in the original means `#include <dao_x87.h>` and `DAO_SinCos(angle, &s, &c)`). No no `__declspec(naked)`, no raw bytes, no hard-coded addresses (`*(int*)0xC2B58C`): declare the global (`extern int g_renderThreadId;`) and use it by name.
+- Names: use the packet's names (they come from the address library, the one source of truth for names). A class's real name is in the packet; a callee with no name is `FUN_<ADDRESS>` (e.g. `void FUN_00412340();`), a global with no name `DAT_<ADDRESS>`. The checker checks that every call and data reference goes where the original's does, and that its name agrees with the address library's.
+- Never fake a name to satisfy the checker (a `struct std`, a class named like a namespace, a free function posing as a member). If the bytes match (0 bytes differ) and only a name the address library gives cannot be declared truthfully, give up with the note `NAME: <address> <library name> cannot be right because <evidence>`: the coordinator sends it to the address library's keeper.
+- A callee named `Stub::Something` is folded code (many identical functions share one address). Call whatever the source most likely called there; any name is accepted.
+- Stand-in members: name them by what they are if the packet says (`placementDirty`), else `unk<offset>` (`int unk1C;`). Pad up to the first member you need with members, e.g. `char pad0[0xb40];` before it is fine.
+- `#include` of the C runtime, the Windows SDK and the compiler's headers is fine (`<windows.h>`, `<string.h>`, `<math.h>`, `<xmmintrin.h>` for SSE `__m128`). Do not include `<map>`, `<vector>`, `<string>`: the game's STL types are declared as small stand-in templates (`namespace std { template<class K, class V> struct map { V& operator[](const K&); }; }`) so the names match.
+- Strings: copy them from the packet's data section exactly, with backslashes doubled in C++ (`L".\\DAThreadManager.cpp"`). A compiler warning C4129 means a backslash was not doubled. If you edit the file with a script, check the backslashes survived.
+- A helper you write yourself to get the original's register use must be `__forceinline` (a plain `inline` one may stay a separate function, which the original does not have).
+- Callee declarations in the packet can be wrong (argument count, return type). The original's instructions are the truth: count the pushes before each call.
+- Only edit files in `scratch/<your address>/`. Never edit `tools/`, `src/` (accept.py writes there), other agents' scratch folders, or the sibling repositories (`C:\project\DAOAddressLibrary`, `C:\project\daolib`). If a tool is wrong, say so in your report.
+- Do not commit; the coordinator does.
+
+## Reading the original
+
+- `ret N` at the end: the function takes N bytes of stack arguments (`ret 4` = one int/pointer). Plain `ret` with arguments read from `[esp+4]`: `__cdecl`, the caller cleans up.
+- `ecx` used before being written: `__thiscall`, a member function; `ecx` is `this`.
+- `mov eax, [ecx]` then `call [eax+0x10]`: a virtual call to slot 0x10/4 = 4. The class's virtual functions must be declared in slot order (the packet's skeleton shows it).
+- `ecx` never used, arguments at `[esp+4]...`, plain `ret`: a free function or a `static` member function.
+- A one-argument member with `ret 4` that compares or copies a whole object: the parameter is usually `const T&` (a pointer on the stack), e.g. `bool operator==(const LocString& other) const;`.
+- A float/double constant (`fmul qword ptr [0xaf7eb0]`): the packet's data section prints its exact value; write that value with all its digits, not Ghidra's rounded one.
+- A `__cdecl` call's `add esp, N` may be merged with a later call's or moved to the end of the function, so a missing `add esp` right after a call does not make it `__stdcall`. The callee's own `ret N` in the packet is the truth.
+- A class with virtual functions gets its vftable pointer at +0 from the compiler: never declare it as a member.
+- `jmp <function>` at the end instead of `call`+`ret`: a tail call; just call it as the last statement (`return f(x);` or `f(x);`).
+- Ghidra writes out calls the compiler adds by itself: member and base destructors at the end of a destructor (`std::wstring::~wstring(&this->text)`), member constructors, vftable stores. Do not write those in the source: declare the member with its type and leave the body empty; the compiler adds the calls.
+- `push ecx` at the start of a function that does not use it: room for a 4-byte local.
+- `lea esp, [esp]`, `mov edi, edi`, `lea ecx, [ecx]`, `nop`: alignment filler the compiler adds before a loop; you get it for free.
+- `mov eax, [___security_cookie]` / `xor eax, esp` at the start: the function has a local array (buffer); /GS adds it for you.
+- `mov eax, fs:[0]` / `push -1` / `push <handler>`: C++ exception handling for a local with a destructor (a string, a smart pointer, a lock). You need that local, and the functions it calls, to get it.

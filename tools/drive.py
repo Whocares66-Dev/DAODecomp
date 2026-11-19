@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Keep N agents decompiling: claim a function, have a headless Claude Code agent work it (AGENTS.md), file the
+result, repeat. Functions a small model gives up on are escalated once to the large model.
+
+usage: python tools/drive.py --parallel 4 [--count 50] [--hours 2] [--budget-usd 20]
+                             [--small haiku --small-max 160] [--large sonnet --large-max 400] [--min 8]
+                             [--api-key-env ANTHROPIC_API_KEY | --api-key-file PATH] [--dry-run]
+
+Auth: with an API key (the variable named by --api-key-env, default ANTHROPIC_API_KEY, from the environment or the
+repository's gitignored .env file, or --api-key-file),
+each agent runs `claude --bare -p` billed to that key, with no CLAUDE.md, hooks or MCP servers loaded. Backup keys
+<name>_2, <name>_3 ... are used in turn, each only once the one before reports it is out of credit. Without one,
+agents run `claude -p` on the logged-in Claude account. The key is passed to agents in their environment only; it is
+never printed or logged. --no-api-key forces the logged-in account even when the variable is set.
+
+Work: functions up to --small-max bytes go to --small, larger ones up to --large-max to --large. A give-up by
+--small is retried once by --large (with the first agent's notes in the packet). Each function gets --timeout
+minutes. Stops after --count functions, --hours, or --budget-usd (as reported by the agents), whichever is first;
+Ctrl+C stops claiming and waits for running agents.
+
+Log: build/driver.jsonl, one line per agent run (address, model, result, score, cost, tokens, seconds).
+"""
+import argparse
+import datetime
+import json
+import os
+import queue
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import daodb  # noqa: E402
+
+REPO = daodb.REPO
+LOG = REPO / 'build' / 'driver.jsonl'
+ATTEMPTS = REPO / 'build' / 'attempts.jsonl'
+CLAIMS = REPO / 'build' / 'claims'
+
+ALLOWED = [
+    'Read', 'Glob', 'Grep',
+    'Edit(scratch/**)', 'Write(scratch/**)',
+    'Bash(python tools/packet.py:*)', 'Bash(python tools/daocheck.py:*)', 'Bash(python tools/accept.py:*)',
+    'Bash(python ./tools/packet.py:*)', 'Bash(python ./tools/daocheck.py:*)', 'Bash(python ./tools/accept.py:*)',
+    'Bash(cat:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(grep:*)', 'Bash(ls:*)', 'Bash(wc:*)', 'Bash(sed -n:*)',
+]
+
+PROMPT = """You are decompiling one function of a game executable into C++ that compiles to byte-identical code, in the
+repository {repo}. Read {repo}\\AGENTS.md (the loop and rules) and {repo}\\docs\\compiler_tips.md first.
+
+Your function is {addr} ({name}, {size} bytes). It is already claimed for you: skip step 1 and start with
+`python tools/packet.py {addr}`. Work only in scratch/{addr}/. Budget: about {budget} daocheck runs.
+Finish with tools/accept.py as AGENTS.md says, with --model "{model_label}": on MATCH, or --giveup with notes for the
+next agent. Do not claim other functions.
+
+Commands: use the Bash tool, one command per call, from the repository root (no cd, no &&, no pipes, no
+PowerShell), exactly in these forms: `python tools/packet.py {addr}`, `python tools/daocheck.py scratch/{addr}/candidate.cpp`
+(add --full for the whole listing), `python tools/accept.py scratch/{addr}/candidate.cpp ...`. Read and edit files with
+the Read, Edit and Write tools (writes only under scratch/{addr}/). Other commands are denied.
+
+Your final message: one line `RESULT {addr} MATCH|GIVEUP <daocheck runs>`, then any problem with the tools,
+packet or instructions (specific, short), then source-shape rules worth adding to docs/compiler_tips.md (address
+and offset). Nothing else."""
+
+LABELS = {'haiku': 'Claude Haiku', 'sonnet': 'Claude Sonnet', 'opus': 'Claude Opus'}
+
+
+RATE_LIMITED = re.compile(r'rate[_ ]limit|\b429\b|overloaded', re.I)
+
+
+def cpu_percent():
+    """Total CPU use over the last second (0 when psutil is not installed: no throttling)."""
+    try:
+        import psutil
+        return psutil.cpu_percent(interval=1)
+    except ImportError:
+        return 0
+
+
+def dotenv(path):
+    """KEY=VALUE lines of a .env file (gitignored; holds the API key)."""
+    out = {}
+    if path.exists():
+        for line in path.read_text(encoding='utf-8').splitlines():
+            line = line.strip()
+            if line and not line.startswith('#') and '=' in line:
+                k, v = line.split('=', 1)
+                out[k.strip()] = v.strip().strip('"').strip("'")
+    return out
+
+
+def label(model):
+    return next((v for k, v in LABELS.items() if k in model.lower()), model)
+
+
+def last_attempt(addr, since):
+    """The newest attempts.jsonl record for addr written after `since` (an ISO time), or None."""
+    if not ATTEMPTS.exists():
+        return None
+    best = None
+    for line in ATTEMPTS.read_text(encoding='utf-8').splitlines():
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get('address', '').upper() == addr.upper() and r.get('when', '') >= since and r.get('result') != 'note':
+            best = r
+    return best
+
+
+class Driver:
+    def __init__(self, a):
+        self.a = a
+        self.lock = threading.Lock()
+        self.escalate = queue.Queue()
+        self.started = time.time()
+        self.cost = 0.0
+        self.done = 0
+        self.stats = {}
+        self.stop = threading.Event()
+        self.pool = None
+        self.dry = []
+        self.launched = 0
+        self.recent = []
+        self.taken = set()
+        self.env = os.environ.copy()
+        self.bare = False
+        # Keys in order of use: the named variable, then <name>_2, <name>_3 ... (environment first, then .env).
+        # The next one is used only when the current one reports it is out of credit.
+        self.keys = []
+        if not a.no_api_key:
+            if a.api_key_file:
+                self.keys = [Path(a.api_key_file).read_text(encoding='utf-8').strip()]
+            else:
+                env_file = dotenv(REPO / '.env')
+                for n in range(1, 10):
+                    var = a.api_key_env if n == 1 else '%s_%d' % (a.api_key_env, n)
+                    k = os.environ.get(var) or env_file.get(var)
+                    if k:
+                        self.keys.append(k)
+        self.key_index = 0
+        if self.keys:
+            self.env['ANTHROPIC_API_KEY'] = self.keys[0]
+            self.bare = True
+        else:
+            self.env.pop('ANTHROPIC_API_KEY', None)  # use the logged-in account
+        self.claude = shutil.which('claude') or 'claude'
+
+    # --- picking work ---
+    def claim(self, lo, hi, who):
+        """Claim the easiest open function in [lo, hi]; returns (addr, name, size) or None."""
+        import next as picker
+        with self.lock:
+            if self.pool is None:  # computed once: next.py's ranking over the whole size range
+                self.pool = sorted(picker.candidates(self.a.min, max(self.a.small_max, self.a.large_max)))
+            CLAIMS.mkdir(parents=True, exist_ok=True)
+            for _, addr, size, sub, name in self.pool:
+                if not lo <= size <= hi or addr in self.taken:
+                    continue
+                self.taken.add(addr)
+                try:
+                    with open(CLAIMS / ('0x%08X' % addr), 'x') as f:
+                        f.write(who)
+                except FileExistsError:
+                    continue
+                return '0x%08X' % addr, name, size
+        return None
+
+    def next_job(self, wid):
+        try:
+            return self.escalate.get_nowait()
+        except queue.Empty:
+            pass
+        a = self.a
+        got = self.claim(a.min, a.small_max, 'driver-%d' % wid)
+        if got:
+            return got + (a.small,)
+        if a.large_max > a.small_max:
+            got = self.claim(a.small_max + 1, a.large_max, 'driver-%d' % wid)
+            if got:
+                return got + (a.large,)
+        return None
+
+    def should_stop(self):
+        a = self.a
+        if self.stop.is_set():
+            return True
+        if a.count and self.launched >= a.count:
+            return True
+        if a.hours and time.time() - self.started > a.hours * 3600:
+            return True
+        if a.budget_usd and self.cost >= a.budget_usd:
+            return True
+        return False
+
+    # --- running one agent ---
+    def run_agent(self, addr, name, size, model):
+        budget = 25 if size <= 200 else 40
+        prompt = PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget, model_label=label(model))
+        cmd = [self.claude]
+        if self.bare:
+            cmd.append('--bare')
+        cmd += ['-p', prompt, '--model', model, '--output-format', 'json', '--permission-mode', 'dontAsk',
+                '--strict-mcp-config', '--no-session-persistence', '--disallowedTools', 'PowerShell',
+                '--allowedTools'] + ALLOWED
+        if self.a.agent_budget_usd:
+            cmd += ['--max-budget-usd', str(self.a.agent_budget_usd)]
+        since = datetime.datetime.now().isoformat(timespec='seconds')
+        t0 = time.time()
+        out, err, timed_out = '', '', False
+        try:
+            used_key = self.key_index
+            # below-normal priority: the agent and everything it starts (compiler, checks) inherit it on Windows
+            p = subprocess.run(cmd, cwd=REPO, env=dict(self.env), capture_output=True, text=True, encoding='utf-8',
+                               errors='replace', timeout=self.a.timeout * 60, stdin=subprocess.DEVNULL,
+                               creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+            out, err = p.stdout, p.stderr
+        except subprocess.TimeoutExpired as e:
+            timed_out = True
+            out = (e.stdout or b'').decode('utf-8', 'replace') if isinstance(e.stdout, bytes) else (e.stdout or '')
+        secs = time.time() - t0
+        info = {}
+        try:
+            info = json.loads(out[out.index('{'):]) if out.strip() else {}
+        except ValueError:
+            pass
+        if self.bare and re.search(r'credit balance is too low|insufficient[_ ]?(credit|funds|balance)|billing', out + err, re.I)                 and last_attempt(addr, since) is None:
+            with self.lock:
+                if used_key == self.key_index:
+                    self.key_index += 1
+                    if self.key_index < len(self.keys):
+                        self.env['ANTHROPIC_API_KEY'] = self.keys[self.key_index]
+                        print('[%s] API key %d is out of credit: switching to key %d' % (
+                            time.strftime('%H:%M:%S'), used_key + 1, self.key_index + 1), flush=True)
+                    else:
+                        print('[%s] every API key is out of credit: stopping' % time.strftime('%H:%M:%S'), flush=True)
+                        self.stop.set()
+                self.launched -= 1
+            if self.key_index < len(self.keys):
+                self.escalate.put((addr, name, size, model))  # run it again on the next key
+            else:
+                (CLAIMS / addr).unlink(missing_ok=True)
+            return None
+        rec = last_attempt(addr, since)
+        if rec is None:
+            # the agent never filed a result: record a give-up so the function is not lost
+            subprocess.run([sys.executable, str(REPO / 'tools' / 'next.py'), '--release', addr], capture_output=True)
+            result = 'timeout' if timed_out else 'no-result'
+        else:
+            result = rec['result']
+        usage = info.get('usage') or {}
+        row = dict(address=addr, name=name, size=size, model=model, result=result,
+                   score=rec.get('score') if rec else None, checks=rec.get('checks') if rec else None,
+                   cost_usd=info.get('total_cost_usd'), turns=info.get('num_turns'),
+                   input_tokens=usage.get('input_tokens'), output_tokens=usage.get('output_tokens'),
+                   cache_read=usage.get('cache_read_input_tokens'), cache_write=usage.get('cache_creation_input_tokens'),
+                   seconds=round(secs), report=(info.get('result') or err[-500:] or '')[:3000],
+                   when=since, auth=('api-key-%d' % (used_key + 1)) if self.bare else 'account')
+        with self.lock:
+            import jsonlog
+            jsonlog.append(LOG, json.dumps(row))
+            self.recent = (self.recent + [result])[-self.a.breaker_window:]
+            fails = sum(r != 'match' for r in self.recent)
+            if len(self.recent) >= self.a.breaker_window and fails / len(self.recent) > self.a.breaker_rate:
+                print('[%s] circuit breaker: %d of the last %d runs did not match; stopping new claims. '
+                      'Read the reports in build/driver.jsonl, fix the cause, then restart.' % (
+                          time.strftime('%H:%M:%S'), fails, len(self.recent)), flush=True)
+                self.stop.set()
+            self.cost += row['cost_usd'] or 0
+            self.done += 1
+            s = self.stats.setdefault(model, dict(runs=0, match=0, cost=0.0, secs=0))
+            s['runs'] += 1
+            s['match'] += result == 'match'
+            s['cost'] += row['cost_usd'] or 0
+            s['secs'] += secs
+            print('[%s] %s %-10s %4dB %-7s %-9s $%.3f %ds  (%d done, $%.2f)' % (
+                time.strftime('%H:%M:%S'), addr, model, size, result, ('score %s' % row['score']) if row['score'] is not None else '',
+                row['cost_usd'] or 0, secs, self.done, self.cost), flush=True)
+        if result != 'match' and model == self.a.small and size <= self.a.large_max and self.a.large != self.a.small:
+            # escalate once: re-claim for the large model
+            with self.lock:
+                try:
+                    with open(CLAIMS / addr, 'x') as f:
+                        f.write('escalated')
+                    self.escalate.put((addr, name, size, self.a.large))
+                except FileExistsError:
+                    pass
+        return row
+
+    def worker(self, wid):
+        while True:
+            with self.lock:
+                if self.should_stop():
+                    return
+                self.launched += 1
+            while self.a.max_cpu and cpu_percent() > self.a.max_cpu and not self.stop.is_set():
+                time.sleep(5)  # leave the machine's other work its cores
+            job = self.next_job(wid)
+            if job is None:
+                print('[worker %d] nothing left to claim' % wid, flush=True)
+                return
+            if self.a.dry_run:
+                addr = job[0]
+                print('[dry-run] worker %d would run %s on %s (%s, %d bytes)' % (wid, job[3], addr, job[1], job[2]))
+                with self.lock:
+                    self.done += 1
+                self.dry.append(addr)
+                continue
+            row = self.run_agent(*job)
+            if row and RATE_LIMITED.search(row.get('report') or ''):
+                print('[worker %d] rate limited or overloaded: pausing 60 s' % wid, flush=True)
+                time.sleep(60)
+
+    def summary(self):
+        print('\n== summary: %d runs in %.1f min, $%.2f reported ==' % (self.done, (time.time() - self.started) / 60, self.cost))
+        for m, s in self.stats.items():
+            print('  %-10s %d/%d matched, $%.2f, %.0f s per run, %s per match' % (
+                m, s['match'], s['runs'], s['cost'], s['secs'] / max(1, s['runs']),
+                '$%.3f' % (s['cost'] / s['match']) if s['match'] else '-'))
+        print('  details: build/driver.jsonl; matched files: src/; verify with python tools/verify.py')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--parallel', type=int, default=2, help='agents running at once')
+    ap.add_argument('--count', type=int, default=0, help='stop after this many agent runs (0: no limit)')
+    ap.add_argument('--hours', type=float, default=0)
+    ap.add_argument('--budget-usd', type=float, default=0, help='stop claiming once agents report this much spent')
+    ap.add_argument('--agent-budget-usd', type=float, default=0, help='cap per agent run (claude --max-budget-usd)')
+    ap.add_argument('--small', default='haiku')
+    ap.add_argument('--small-max', type=int, default=160)
+    ap.add_argument('--large', default='sonnet')
+    ap.add_argument('--large-max', type=int, default=400)
+    ap.add_argument('--min', type=int, default=8)
+    ap.add_argument('--timeout', type=float, default=20, help='minutes per agent run')
+    ap.add_argument('--api-key-env', default='ANTHROPIC_API_KEY', help='environment variable holding the API key')
+    ap.add_argument('--api-key-file', help='file holding the API key (instead of the variable)')
+    ap.add_argument('--no-api-key', action='store_true', help='use the logged-in Claude account even if a key is set')
+    ap.add_argument('--dry-run', action='store_true', help='claim and print what would run, then release')
+    ap.add_argument('--max-cpu', type=float, default=0, help='hold new launches while total CPU is above this percent (default 0: off; agents run at below-normal priority instead)')
+    ap.add_argument('--breaker-window', type=int, default=30, help='circuit breaker: judge the last N runs')
+    ap.add_argument('--breaker-rate', type=float, default=0.5, help='stop claiming when more than this share of them failed')
+    a = ap.parse_args()
+    d = Driver(a)
+    print('driver: %d agents, %s up to %d B, %s up to %d B, auth: %s' % (
+        a.parallel, a.small, a.small_max, a.large, a.large_max,
+        ('API key 1 of %d (--bare)' % len(d.keys)) if d.bare else 'logged-in account'), flush=True)
+    threads = [threading.Thread(target=d.worker, args=(i,), daemon=True) for i in range(a.parallel)]
+    for i, t in enumerate(threads):
+        t.start()
+        time.sleep(2)  # stagger claims
+    try:
+        while any(t.is_alive() for t in threads):
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print('stopping: no new claims; waiting for running agents (Ctrl+C again to abandon them)', flush=True)
+        d.stop.set()
+        try:
+            while any(t.is_alive() for t in threads):
+                time.sleep(1)
+        except KeyboardInterrupt:
+            pass
+    for addr in d.dry:
+        (CLAIMS / addr).unlink(missing_ok=True)
+    d.summary()
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

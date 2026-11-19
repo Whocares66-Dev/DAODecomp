@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""Write the work packet for one function: everything needed to write C++ that compiles to its bytes.
+
+usage: python tools/packet.py 0x00401030 [--out scratch/0x00401030]     writes packet.md and candidate.cpp there
+       python tools/packet.py --class Eclipse::DAThreadManager            prints a class skeleton only
+
+The packet holds: the function's name, size, subsystem and what readers wrote about it; its read signature; the
+original instructions (symbolized); Ghidra's decompile; every callee and global it references, with a declaration
+to copy; the skeleton of its class and every base (vtable slot order, known fields); and already-matched source of
+other functions of the same class.
+"""
+import argparse
+import functools
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import daodb  # noqa: E402
+
+PRIMS = {'int', 'unsigned int', 'uint', 'short', 'unsigned short', 'ushort', 'char', 'unsigned char', 'uchar',
+         'byte', 'bool', 'float', 'double', 'long', 'unsigned long', 'ulong', 'wchar_t', 'void*', 'void *',
+         'undefined4', 'undefined2', 'undefined1', 'dword', 'word', 'int*', 'float*', 'char*', 'wchar_t*',
+         'unsigned __int64', '__int64', 'longlong', 'ulonglong'}
+FIXTYPE = {'uint': 'unsigned int', 'ushort': 'unsigned short', 'uchar': 'unsigned char', 'byte': 'unsigned char',
+           'ulong': 'unsigned long', 'undefined4': 'int', 'undefined2': 'short', 'undefined1': 'char',
+           'dword': 'unsigned int', 'word': 'unsigned short', 'longlong': '__int64', 'ulonglong': 'unsigned __int64',
+           'undefined': 'char', 'undefined8': '__int64', 'void *': 'void*'}
+
+
+def signature(address):
+    for what, value, why in daodb.fixes().get(address, []):
+        if what == 'signature':
+            return value, why
+    return None, None
+
+
+def convention(address):
+    for what, value, why in daodb.fixes().get(address, []):
+        if what == 'convention':
+            return value
+    return None
+
+
+def split_sig(sig):
+    """'void* __thiscall f(void* this, unsigned int flags)' -> ('void*', '__thiscall', ['unsigned int flags'])"""
+    m = re.match(r'\s*(.*?)\s*(__thiscall|__cdecl|__stdcall|__fastcall)\s+\w+\s*\((.*)\)\s*$', sig)
+    if not m:
+        return None
+    ret, conv, params = m.groups()
+    ps = [p.strip() for p in re.split(r',(?![^<]*>)', params) if p.strip() and p.strip() != 'void']
+    if conv == '__thiscall' and ps and re.search(r'\bthis$', ps[0]):
+        ps = ps[1:]
+    def fix(t):
+        for k, v in FIXTYPE.items():
+            t = re.sub(r'\b%s\b' % re.escape(k), v, t)
+        return t
+    return fix(ret), conv, [fix(p) for p in ps]
+
+
+def short(name):
+    name = re.sub(r'[(][^()]*[)]$', '', name)  # drop a parameter list some library names carry
+    return daodb.strip_templates(name).split('::')[-1]
+
+
+def method_decl(address, name, virtual=False):
+    sig, why = signature(address)
+    base = short(name)
+    if 'deleting destructor' in name:
+        return None
+    sp = split_sig(sig) if sig else None
+    if sp:
+        ret, conv, ps = sp
+        if base.startswith('~'):
+            return '%s%s();' % ('virtual ' if virtual else '', base)
+        cv = '' if conv == '__thiscall' else conv + ' '
+        return '%s%s %s%s(%s);' % ('virtual ' if virtual else '', ret, cv, base, ', '.join(ps))
+    if base.startswith('~'):
+        return '%s%s();' % ('virtual ' if virtual else '', base)
+    return '%s/*?*/ void %s(/* signature not read: see the disassembly */);' % ('virtual ' if virtual else '', base)
+
+
+PURECALL = 0x008E17D6
+
+
+@functools.lru_cache(None)
+def slot_names():
+    """(declaring class, slot) -> (a real name some class gives that slot, its address): names pure and stub slots."""
+    cache = daodb.REPO / 'build' / 'out' / 'slot_names.json'
+    newest = max(p.stat().st_mtime for p in daodb.VTABLES.glob('*.json'))
+    if cache.exists() and cache.stat().st_mtime > newest:
+        return {tuple(json.loads(k)): tuple(v) for k, v in json.loads(cache.read_text()).items()}
+    idx = {}
+    for p in daodb.VTABLES.glob('*.json'):
+        for t in json.loads(p.read_text(encoding='utf-8'))['value'].get('vftables', []):
+            for sl in t['slots']:
+                n = sl['name'] or ''
+                if not n or n.startswith(('FUN_', 'Stub::', '_purecall')) or 'deleting destructor' in n:
+                    continue
+                idx.setdefault((sl.get('declared'), sl['slot']), (n, int(sl['function'], 16)))
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps({json.dumps(list(k)): list(v) for k, v in idx.items()}))
+    return idx
+
+
+def is_vptr(row):
+    """structs.csv lists the vftable pointer as a field; in C++ the compiler adds it, so never declare it."""
+    return row['field'].lower() in ('vptr', 'vftable', 'vtable', 'vfptr', '__vftable') or 'vftable' in row['type'].lower()
+
+
+def class_skeleton(cls, seen=None, out=None):
+    """C++ declarations for cls and its bases, bases first."""
+    seen = set() if seen is None else seen
+    out = [] if out is None else out
+    if cls in seen:
+        return out
+    seen.add(cls)
+    rec = daodb.vtable_record(cls)
+    v = rec['value'] if rec else {'bases': [], 'vftables': []}
+    direct = [b for b in v.get('bases', []) if b.get('direct')]
+    for b in direct:
+        class_skeleton(b['class'], seen, out)
+    lines = []
+    ns = cls.split('::')[:-1]
+    name = cls.split('::')[-1]
+    if '<' in cls:
+        out.append('// %s: a template instance; declare it by hand if you need it\n' % cls)
+        return out
+    lines += ['namespace %s {' % n for n in ns]
+    bases = ', '.join('public ' + b['class'] for b in direct)
+    lines.append('class %s%s {' % (name, ' : ' + bases if bases else ''))
+    lines.append('public:')
+    # New virtuals (declared here) in slot order: their order is the vftable's layout. Then overrides, from every
+    # table (an override of a secondary base's virtual is in that base's table, not the primary one).
+    new_lines, over_lines, done = [], [], set()
+    for t in v.get('vftables', []):
+        for s in t['slots']:
+            here_decl, here_def = s.get('declared') == cls, s.get('defined') == cls
+            if not (here_decl or here_def):
+                continue
+            fname, fn = s['name'] or '', int(s['function'], 16)
+            pure = fn == PURECALL or fname in ('_purecall', '__purecall')
+            note = ''
+            if 'deleting destructor' in fname:
+                d, key = 'virtual ~%s();' % name, '~'
+            elif fname and not fname.startswith(('FUN_', 'Stub::')) and not pure and fname.split('::')[-2:-1] == [name]:
+                d, key = method_decl(fn, fname, virtual=True), short(fname)
+            else:
+                alt = slot_names().get((s.get('declared'), s['slot']))
+                if alt:
+                    d, key = method_decl(alt[1], alt[0], virtual=True), short(alt[0])
+                    note = ' named after its override %s at 0x%08X;' % (alt[0], alt[1])
+                else:
+                    d, key = 'virtual void vf%02X();' % int(s['offset'], 16), 'vf%d' % s['slot']
+                    note = ' no name known (%s);' % (fname or 'unnamed')
+                if pure:
+                    d = d.rstrip(';') + ' = 0;'
+                    note = ' pure virtual;' + note
+            key = (here_decl, s['slot'] if here_decl else d.split('(')[0] + str(t.get('extends')) + str(s['slot'])) if key != '~' else '~'
+            if key in done:
+                continue
+            done.add(key)
+            where = 'slot %d (+%s) of the table for %s' % (s['slot'], s['offset'], t.get('extends') or cls)
+            if here_decl:
+                new_lines.append('    %s  // new: %s at 0x%08X;%s' % (d, where, fn, note))
+            else:
+                over_lines.append('    %s  // override: %s;%s' % (d, where, note))
+    lines += new_lines + over_lines
+    rows = daodb.structs().get(cls, [])
+    fields = sorted([r for r in rows if r['field'] != 'sizeof' and not is_vptr(r)], key=lambda r: int(r['offset'], 16))
+    size = next((r['size'] for r in rows if r['field'] == 'sizeof'), None)
+    if fields:
+        lines.append('    // fields read from the code (DAOAddressLibrary data/structs.csv); offsets from the object start')
+        for r in fields:
+            lines.append('    // +%s %s %s (%s bytes)' % (r['offset'], r['type'], r['field'], r['size']))
+    if size:
+        lines.append('    // sizeof = %s' % size)
+    lines.append('};')
+    lines += ['}' for _ in ns]
+    out.append('\n'.join(lines) + '\n')
+    return out
+
+
+def stack_args(address):
+    """What the callee's own returns say about its stack arguments."""
+    f = daodb.facts(address) or {}
+    rets = set(re.findall(r': RET(?: (0x[0-9a-f]+))?\s*$', f.get('disassembly', ''), re.M | re.I))
+    if not rets:
+        return 'its returns are not known (a tail jump?)'
+    sizes = sorted({int(r, 16) if r else 0 for r in rets})
+    if sizes == [0]:
+        return 'ends with plain ret: no stack arguments, or __cdecl (the caller adds esp after the call)'
+    return 'ends with ret %s: it takes %s bytes of stack arguments (%s int/pointer-sized)' % (
+        '/'.join(hex(s) for s in sizes), sizes[-1], sizes[-1] // 4)
+
+
+def callee_decl(address, name):
+    if not name or name.startswith(('FUN_', 'thunk_FUN_')):
+        sp = split_sig(signature(address)[0] or '') if signature(address)[0] else None
+        conv = (sp[1] if sp else convention(address)) or '?'
+        return '// unnamed: name it FUN_%08X (a free function, or a method of the class `this` is) — convention %s' % (address, conv)
+    parts = daodb.strip_templates(name).split('::')
+    d = method_decl(address, name)
+    sig = signature(address)[0]
+    sp = split_sig(sig) if sig else None
+    owner = '::'.join(parts[:-1])
+    if sp and sp[1] != '__thiscall':
+        return '%s  // free or static function in %s' % (d, owner or 'global scope')
+    return '%s  // member of %s' % (d, owner or '?')
+
+
+def matched_neighbours(cls, method=''):
+    """Source of matched functions of the same class, then of the same method name in other classes, from src/."""
+    files = sorted((daodb.REPO / 'src').rglob('*.cpp'))
+    key = cls.replace('::', '_')
+    same_class = [p for p in files if key and '_' + key + '_' in p.name]
+    same_method = [p for p in files if method and p.stem.endswith('_' + method) and p not in same_class]
+    return (same_class[:2] + same_method[:2])[:3]
+
+
+def literal_text(pe, a):
+    """The string at a, if one is there: L"..." (UTF-16) or "..." (8-bit)."""
+    try:
+        raw = pe.read(a, 256)
+    except ValueError:
+        return ''
+    w = raw.decode('utf-16-le', errors='replace').split(chr(0))[0]
+    if len(w) >= 2 and all(32 <= ord(c) < 127 for c in w):
+        return 'L"%s"' % w.replace(chr(92), chr(92) * 2)
+    n = raw.split(bytes(1))[0]
+    if len(n) >= 2 and all(32 <= c < 127 for c in n):
+        return '"%s"' % n.decode().replace(chr(92), chr(92) * 2)
+    if pe.section_of(a) == '.rdata':
+        import struct
+        d, = struct.unpack_from('<d', raw)
+        f, = struct.unpack_from('<f', raw)
+        return 'as double %r, as float %r, as int %d (read from the exe; write constants exactly)' % (d, f, struct.unpack_from('<i', raw)[0])
+    return ''
+
+
+def build(address):
+    t = daodb.table().get(address, {})
+    name = t.get('name') or 'FUN_%08X' % address
+    f = daodb.facts(address) or {}
+    size = daodb.extent(address)
+    sub = daodb.subsystem(address)
+    cls = '::'.join(daodb.strip_templates(name).split('::')[:-1]) if '::' in name else ''
+    sig, why = signature(address)
+    from daocheck import disasm, symbolize
+    from coff import Pe
+    pe = Pe(daodb.EXE)
+    code = pe.read(address, size or 64)
+    names = {a: x['name'] for a, x in daodb.table().items() if x['name']}
+    md = []
+    md.append('# 0x%08X %s\n' % (address, name))
+    md.append('- size: %s bytes; subsystem: %s; address-library ID %s' % (size, sub, t.get('id')))
+    if t.get('comment'):
+        md.append('- what readers found: %s' % t['comment'])
+    md.append('- read signature: `%s`%s' % (sig, ' (evidence: %s)' % why if why else '') if sig else '- signature: not read; Ghidra guessed it (see decompile), trust the disassembly')
+    if f.get('ranges') and len(f['ranges']) > 1:
+        md.append('- NOTE: the function has %d address ranges (exception-handling funclets elsewhere): %s' % (len(f['ranges']), f['ranges']))
+    md.append('\n## Original instructions\n')
+    md.append('```')
+    for off, n, text in disasm(code, address):
+        md.append('+%04x  %-24s %s' % (off, code[off:off + n].hex(' ') if n <= 8 else code[off:off + 8].hex(' ') + '..', symbolize(text, names)))
+    md.append('```')
+    if f.get('decompile'):
+        dec = f['decompile']
+        dec = dec[dec.find('\n\n', dec.find('Decompiled')) + 2:] if 'Decompiled' in dec else dec
+        md.append('\n## Ghidra decompile (a hint, not the truth: types and argument counts may be wrong)\n')
+        md.append('```c\n' + dec.strip() + '\n```')
+    if f.get('callees'):
+        md.append('\n## Functions it calls (declare these; the checker verifies every call target)\n')
+        md.append('A callee named `Stub::...` is folded code (many identical functions share it): call the function the source most likely called there; any name is accepted.\n')
+        md.append('The declarations below are only as good as their source: a signature marked `/*?*/` was not read, and even a read one can be wrong. '
+                  'Count the `push`es before each `call` in the original: that is the number of stack arguments (`ecx` set right before = `this`). Fix the declaration to match.\n')
+        md.append('```cpp')
+        for c in f['callees']:
+            if c.get('external'):
+                md.append('// import %s: #include <windows.h> (or the CRT header) and call it by name' % c['name'])
+                continue
+            a = int(c['address'], 16)
+            nm = daodb.table().get(a, {}).get('name') or c.get('name') or ''
+            md.append('// 0x%08X %s%s; %s' % (a, nm, ' (via thunk)' if c.get('via_thunk') else '', stack_args(a)))
+            md.append(callee_decl(a, nm))
+        md.append('```')
+    # globals referenced: absolute addresses outside .text
+    glob = sorted({int(x, 16) for x in re.findall(r'0x[0-9a-f]{6,8}', '\n'.join(md)) if pe.section_of(int(x, 16)) not in (None, '.text')})
+    if glob:
+        md.append('\n## Data it references\n')
+        for g in glob:
+            gt = daodb.table().get(g, {})
+            md.append('- 0x%08X %s %s%s' % (g, gt.get('name', ''), literal_text(pe, g), (' — ' + gt['comment'][:600]) if gt.get('comment') else ''))
+    body = '\n'.join(md)
+    short_name = name.split('::')[-1]
+    needs_vtable = (re.search(r'call dword ptr \[e[a-z]{2}( \+ 0x[0-9a-f]+)?\]', body) or 'vftable' in body
+                    or cls.split('::')[-1] == short_name or short_name.startswith('~'))
+    if cls and needs_vtable:
+        md.append('\n## Class skeleton (generated from RTTI vtables and structs.csv; fix what the code contradicts)\n')
+        md.append('The virtual functions must be declared in exactly this slot order, or the vftable check fails.\n')
+        md.append('```cpp\n' + '\n'.join(class_skeleton(cls)) + '```')
+    elif cls:
+        used = {int(x, 16) for x in re.findall(r'\+ (0x[0-9a-f]+)\]', body)}
+        rows = [r for r in daodb.structs().get(cls, []) if int(r['offset'], 16) in used and not is_vptr(r)]
+        if rows:
+            md.append('\n## Known fields of %s (data/structs.csv)\n' % cls)
+            for r in sorted(rows, key=lambda r: int(r['offset'], 16)):
+                md.append('- +%s %s %s (%s bytes)' % (r['offset'], r['type'], r['field'], r['size']))
+        md.append('\nThis function makes no virtual call, so a stand-in class with just the members it uses is enough. '
+                  'If you need the virtual layout: `python tools/packet.py --class %s`.' % cls)
+    log = daodb.REPO / 'build' / 'attempts.jsonl'
+    if log.exists():
+        prior = [json.loads(l) for l in log.read_text(encoding='utf-8').splitlines() if ('0x%08X' % address) in l]
+        if prior:
+            md.append('\n## Earlier attempts (hypotheses, not facts)\n')
+            for r in prior:
+                md.append('- %s, %s, score %s after %s checks: %s' % (r['result'], r['model'], r['score'], r['checks'], r['notes']))
+    best = daodb.REPO / 'build' / 'attempts' / ('0x%08X.cpp' % address)
+    if best.exists():
+        md.append('\n## Closest earlier attempt (start from it)\n\n```cpp\n%s\n```' % best.read_text(errors='replace'))
+    nb = matched_neighbours(cls, re.sub(r'[^A-Za-z0-9_]', '_', short(name)))
+    if nb:
+        md.append('\n## Already matched: same class or same method name (reuse their declarations and shape)\n')
+        for p in nb:
+            md.append('### %s\n```cpp\n%s\n```' % (p.relative_to(daodb.REPO).as_posix(), p.read_text()))
+    return name, cls, '\n'.join(md) + '\n'
+
+
+def candidate(address, name, cls):
+    parts = daodb.strip_templates(name).split('::')
+    return ('// Candidate for 0x%08X %s. Check: python tools/daocheck.py <this file>\n'
+            '// Put the declarations it needs above (classes, callees, globals), then the function.\n\n'
+            '// FUNCTION: 0x%08X\n' % (address, name, address))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('address', nargs='?')
+    ap.add_argument('--out')
+    ap.add_argument('--class', dest='cls')
+    a = ap.parse_args()
+    if a.cls:
+        print('\n'.join(class_skeleton(a.cls)))
+        return 0
+    address = int(a.address, 16)
+    name, cls, md = build(address)
+    out = Path(a.out or daodb.REPO / 'scratch' / ('0x%08X' % address))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'packet.md').write_text(md, encoding='utf-8')
+    cand = out / 'candidate.cpp'
+    if not cand.exists():
+        cand.write_text(candidate(address, name, cls), encoding='utf-8')
+    print('wrote %s and %s' % (out / 'packet.md', cand))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

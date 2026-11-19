@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+"""Compile a candidate .cpp with Visual C++ 2005 SP1 and compare each annotated function with DAOrigins.exe (GOG 1.05).
+
+usage: python tools/daocheck.py <file.cpp> [--flags "/O2 /Oy ..."] [--json] [--full]
+
+Mark each function to check with a comment on the line (or lines) right above its definition:
+
+    // FUNCTION: 0x00401030
+    Eclipse::DAThreadManager::~DAThreadManager() { ... }
+
+For each one it prints MATCH, or the first differences as an aligned instruction listing (original on the left,
+yours on the right). Exit code 0 only if every annotated function matches.
+
+How references are checked: every call, jump and data address inside your function is a relocation in the object.
+- To another annotated function of the same file: must be that function's address.
+- To a name already bound in build/symbols.json: must be that address.
+- To a string or float literal: the original's target must hold the same bytes.
+- To anything else (a function or global defined elsewhere): the address the original uses there is learned, and
+  the name is checked against the address library's name for that address (last two parts of the qualified name).
+  A name with an address in it (FUN_00412340, DAT_00b0c0d0, g_00b0c0d0) must be that address. One symbol must
+  learn one address. --bind writes what was learned on a MATCH into build/symbols.json.
+- Code the compiler put in another section of your object (exception-handling funclets, __ehhandler$ stubs) is
+  learned the same way and its bytes compared at the learned address.
+"""
+import argparse
+import difflib
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import daodb  # noqa: E402
+from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
+
+MSVC = Path(os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8'))
+DEFAULT_FLAGS = os.environ.get('DAO_FLAGS', '/O2 /Oy /GS /EHsc /Gy /GF /MT /GR')
+SYMBOLS = daodb.REPO / 'build' / 'symbols.json'
+ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)')
+LITERAL = re.compile(r'^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)')
+
+
+def compile_unit(src, flags, workdir):
+    obj, asm = workdir / 'unit.obj', workdir / 'unit.asm'
+    env = os.environ.copy()
+    env.update(INCLUDE=';'.join(str(p) for p in [daodb.REPO / 'include', MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']),
+               LIB=';'.join(str(p) for p in [MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib']),
+               PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''))
+    cmd = [str(MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/c', '/FAs', '/Fa' + str(asm), '/Fo' + str(obj)] + flags + [str(src)]
+    p = subprocess.run(cmd, env=env, capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL,
+                       creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))  # never crowd out other work
+    out = '\n'.join(l for l in (p.stdout + p.stderr).splitlines() if l.strip() and l.strip() != Path(src).name)
+    return p.returncode, out, obj, asm
+
+
+def listing_procs(asm, src):
+    """[(symbol, demangled, first source line in src)] from the /FAs listing."""
+    procs, cur, curfile = [], None, None
+    main = Path(src).resolve().as_posix().lower()
+    for line in Path(asm).read_text(errors='replace').splitlines():
+        m = re.match(r'^(\S+)\s+PROC(?:\s+NEAR)?\s*(?:;\s*(.*?))?(?:, COMDAT)?\s*$', line)
+        if m:
+            cur = [m.group(1), (m.group(2) or '').strip(), None]
+            procs.append(cur)
+            continue
+        m = re.match(r'^; File (.*)$', line)
+        if m:
+            curfile = Path(m.group(1).strip()).as_posix().lower()
+            continue
+        m = re.match(r'^; (\d+)\s+:', line) or re.match(r'^; Line (\d+)', line)
+        if m and cur is not None and cur[2] is None and (curfile is None or curfile == main):
+            cur[2] = int(m.group(1))
+    return procs
+
+
+def map_annotations(src, procs):
+    lines = Path(src).read_text(errors='replace').splitlines()
+    annots = [(i + 1, int(m.group(1), 16)) for i, l in enumerate(lines) for m in [ANNOT.search(l)] if m]
+    out, errors = [], []
+    for k, (line, addr) in enumerate(annots):
+        nxt = annots[k + 1][0] if k + 1 < len(annots) else 1 << 30
+        cands = [p for p in procs if p[2] is not None and line < p[2] < nxt and not p[0].startswith('__')]
+        if not cands:
+            errors.append('0x%08x (line %d): no compiled function found after the annotation (inlined away? not defined?)' % (addr, line))
+            continue
+        out.append((addr, min(cands, key=lambda p: p[2])))
+    return out, errors
+
+
+class Checker:
+    def __init__(self, coff, pe, annotated, bound):
+        self.coff, self.pe = coff, pe
+        self.fixed = dict(bound)                       # symbol -> address, from build/symbols.json
+        self.annot = {sym: addr for addr, (sym, _, _) in annotated}
+        self.learned = {}                              # symbol -> address, learned this run
+        self.problems = []                             # (symbol, message)
+        self.aux_done = set()
+
+    def target_of(self, sym, addend, observed, where):
+        """The address your relocation means. observed: what the original holds there."""
+        if 'weak_default' in sym:  # e.g. ??_E (vector deleting dtor) defaulting to ??_G when no delete[] is seen
+            sym = self.coff.symbols[sym['weak_default']]
+        name = sym['name']
+        if name in self.annot:
+            return self.annot[name] + addend
+        if name in self.fixed:
+            return self.fixed[name] + addend
+        if sym['section'] > 0 and (LITERAL.match(name) or self.coff.sections[sym['section']]['name'].startswith(('.data', '.rdata'))) and name.startswith(('$SG', '??_C@', '__real@', '__xmm@')):
+            return self.literal(sym, addend, observed)
+        if sym['section'] > 0 and sym['storage'] == 3 and not name.startswith('$'):
+            pass
+        # section-local label (jump table, $LN): relative to the function containing it
+        if sym['section'] > 0 and (name.startswith('$') or sym['storage'] == 3):
+            owner = self.section_owner(sym['section'])
+            if owner is not None:
+                base_sym, base_addr = owner
+                return base_addr + sym['value'] - base_sym['value'] + addend
+        # learn it
+        guess = (observed - addend) & 0xffffffff
+        prev = self.learned.get(name)
+        if prev is not None and prev != guess:
+            self.problems.append((name, '%s: one symbol, two addresses in the original (0x%08x and 0x%08x)' % (where, prev, guess)))
+        self.learned.setdefault(name, guess)
+        agree = daodb.names_agree(name, guess)
+        if agree is False:
+            t = daodb.table().get(guess, {})
+            want = t.get('name') or ''
+            hint = ''
+            if '<' in want:
+                hint = ' -- declare it under that qualified name; the part in <> is a template: e.g. namespace std { template<class K, class V> struct map { V& operator[](const K&); }; }'
+            elif want:
+                hint = ' -- the address is right; rename your declaration to %s (namespace::class::member)' % want
+            self.problems.append((name, '%s: your %s is at the address of %r (0x%08x); names differ%s' %
+                                  (where, daodb.demangle(name) or name, want, guess, hint)))
+        if sym['section'] > 0:
+            self.aux(sym['section'], sym, guess)
+        return guess + addend
+
+    def section_owner(self, index):
+        for s in self.coff.section_symbols(index):
+            a = self.annot.get(s['name']) or self.learned.get(s['name'])
+            if a is not None:
+                return s, a
+        return None
+
+    def literal(self, sym, addend, observed):
+        name = sym['name']
+        if name.startswith(('__real@', '__xmm@')):
+            data = bytes.fromhex(name.split('@', 1)[1])[::-1]
+        else:
+            sec = self.coff.sections[sym['section']]['data']
+            end = sec.find(b'\0\0' if name.startswith('??_C@_1') else b'\0', sym['value'])
+            data = sec[sym['value']:end + (2 if name.startswith('??_C@_1') else 1)]
+        start = observed - addend
+        try:
+            ok = self.pe.read(start, len(data)) == data
+        except ValueError:
+            ok = False
+        if not ok:
+            self.problems.append((name, 'literal %r is not what the original holds at 0x%08x' % (data[:40], start)))
+        return observed if ok else (observed ^ 0xffffffff)
+
+    def aux(self, index, sym, address):
+        """Compare another section of the object (EH funclet, handler stub) at the address it was learned at."""
+        is_code = self.coff.sections[index]['flags'] & 0x20
+        if index in self.aux_done or not (is_code or sym['name'].startswith('??_7')):  # code, and vftables
+            return
+        self.aux_done.add(index)
+        data = self.coff.sections[index]['data']
+        base = address - sym['value']
+        try:
+            rep = self.compare(index, base, data, 'aux ' + sym['name'])
+        except ValueError:
+            self.problems.append((sym['name'], '%s: the original has no code at 0x%08x (a misaligned reference: fix the instruction differences first, or a helper you meant to inline was not inlined)' % (sym['name'], base)))
+            return
+        if rep['diffs'] or rep['errors']:
+            self.problems.append((sym['name'], 'compiler-generated code %s at 0x%08x differs (%d bytes)' % (sym['name'], base, len(rep['diffs']))))
+
+    def compare(self, index, address, compiled, label):
+        size = len(compiled)
+        original = self.pe.read(address, size)
+        patched = bytearray(compiled)
+        errors, mask, relocs = [], set(), {}
+        is_code = self.coff.sections[index]['flags'] & 0x20
+        fields = {o + k for o, _, _ in self.coff.sections[index]['relocs'] for k in range(4)}
+        for off, symidx, kind in self.coff.sections[index]['relocs']:
+            sym = self.coff.symbols[symidx]
+            where = '%s+0x%x' % (label, off)
+            before = [i for i in range(max(0, off - 2), off) if i not in fields]  # opcode bytes, not another reference
+            if is_code and any(compiled[i] != original[i] for i in before):
+                # not aligned with the original here: nothing to resolve against; the bytes count as differing
+                relocs[off] = (sym['name'], None, None)
+                continue
+            if kind == REL32:
+                add, = struct.unpack_from('<i', compiled, off)
+                disp, = struct.unpack_from('<i', original, off)
+                observed = (address + off + 4 + disp) & 0xffffffff
+                want = self.target_of(sym, add, observed, where)
+                struct.pack_into('<i', patched, off, ((want - (address + off + 4)) + 2**31) % 2**32 - 2**31)
+            elif kind in (DIR32, DIR32NB):
+                add, = struct.unpack_from('<I', compiled, off)
+                observed, = struct.unpack_from('<I', original, off)
+                if kind == DIR32NB:
+                    observed = (observed + self.pe.base) & 0xffffffff
+                want = self.target_of(sym, add, observed, where)
+                struct.pack_into('<I', patched, off, (want - (self.pe.base if kind == DIR32NB else 0)) & 0xffffffff)
+            elif kind == SECREL:
+                add, = struct.unpack_from('<I', compiled, off)
+                observed, = struct.unpack_from('<I', original, off)
+                want = observed  # thread-local offsets: accept, rare in this game
+            else:
+                errors.append('%s: relocation kind %d not handled' % (where, kind))
+                continue
+            relocs[off] = (sym['name'], want, observed)
+            if (want & 0xffffffff) != (observed & 0xffffffff):
+                errors.append('%s: %s resolves to 0x%08x, the original has 0x%08x' % (where, daodb.demangle(sym['name']) or sym['name'], want & 0xffffffff, observed & 0xffffffff))
+            mask.update(range(off, off + 4))
+        diffs = [i for i in range(size) if i not in mask and compiled[i] != original[i]]
+        return dict(original=original, patched=bytes(patched), relocs=relocs, diffs=diffs, errors=errors)
+
+
+def disasm(code, address, relocs=None):
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    out = []
+    for ins in md.disasm(code, address):
+        text = ('%s %s' % (ins.mnemonic, ins.op_str)).strip()
+        out.append((ins.address - address, ins.size, text))
+    end = sum(i[1] for i in out)
+    if end < len(code):
+        out.append((end, len(code) - end, '(%d bytes not decoded)' % (len(code) - end)))
+    return out
+
+
+def symbolize(text, names):
+    def sub(m):
+        v = int(m.group(0), 16)
+        n = names.get(v)
+        return '%s<%s>' % (m.group(0), n) if n else m.group(0)
+    return re.sub(r'0x[0-9a-f]{6,8}', sub, text)
+
+
+def show_diff(address, original, patched, limit, names, relocs=None):
+    a = disasm(original, address)
+    b = disasm(patched, address)
+    if relocs:  # your side: a reference not verified against the original is shown by your symbol's name
+        bad = {off: name for off, (name, want, observed) in relocs.items() if want is None or (want & 0xffffffff) != (observed & 0xffffffff)}
+        nb = []
+        for off, n, text in b:
+            hit = [nm for o, nm in bad.items() if off <= o < off + n]
+            if hit:
+                text = re.sub(r'(?:0x[0-9a-f]+|[0-9]+)(?!.*(?:0x[0-9a-f]+|[0-9]+))', '<%s>' % (daodb.demangle(hit[0]) or hit[0])[:40], text)
+            nb.append((off, n, text))
+        b = nb
+    ta = [x[2] for x in a]
+    tb = [x[2] for x in b]
+    sm = difflib.SequenceMatcher(None, ta, tb, autojunk=False)
+    rows, ndiff = [], 0
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == 'equal':
+            for k in range(i2 - i1):
+                rows.append(('  ', a[i1 + k], b[j1 + k]))
+        else:
+            for k in range(max(i2 - i1, j2 - j1)):
+                rows.append(('XX', a[i1 + k] if i1 + k < i2 else None, b[j1 + k] if j1 + k < j2 else None))
+                ndiff += 1
+    # every differing row with 3 rows of context; '...' where equal rows are skipped
+    keep = set()
+    for n, r in enumerate(rows):
+        if r[0] != '  ':
+            keep.update(range(max(0, n - 3), min(len(rows), n + 4)))
+    if limit >= len(rows):
+        keep = set(range(len(rows)))
+    lines, last, shown = [], -1, 0
+    for n in sorted(keep):
+        if shown >= limit:
+            lines.append('   ... more differences (--full shows the whole function)')
+            break
+        if n != last + 1:
+            lines.append('   ... %d equal rows' % (n - last - 1))
+        mark, x, y = rows[n]
+        left = '+%04x %-44s' % (x[0], symbolize(x[2], names)[:44]) if x else ' ' * 50
+        right = '+%04x %s' % (y[0], symbolize(y[2], names)) if y else ''
+        lines.append('%s %s | %s' % (mark, left, right))
+        last, shown = n, shown + 1
+    if last < len(rows) - 1 and shown < limit:
+        lines.append('   ... %d equal rows' % (len(rows) - 1 - last))
+    return ndiff, lines
+
+
+def score(rep):
+    return len(rep['diffs']) + 4 * len(rep['errors'])
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('source')
+    ap.add_argument('--flags', default=DEFAULT_FLAGS, help='compiler options (default: %(default)s)')
+    ap.add_argument('--full', action='store_true', help='print the whole aligned listing')
+    ap.add_argument('--json', action='store_true')
+    ap.add_argument('--bind', action='store_true', help='on MATCH, add learned symbols to build/symbols.json')
+    ap.add_argument('--keep', help='folder to keep unit.obj and unit.asm in')
+    args = ap.parse_args()
+    src = Path(args.source).resolve()
+    pe = Pe(daodb.EXE)
+    work = Path(args.keep) if args.keep else Path(tempfile.mkdtemp(prefix='daocheck'))
+    work.mkdir(parents=True, exist_ok=True)
+    code, out, obj, asm = compile_unit(src, args.flags.split(), work)
+    if code != 0:
+        print('COMPILE ERROR\n' + out)
+        return 2
+    warns = [l for l in out.splitlines() if 'warning' in l]
+    if warns and not args.json:
+        print('compiler warnings (C4129 = an unrecognised escape: a backslash in a string must be doubled):')
+        for w in warns[:10]:
+            print('  ' + w.split(': ', 1)[-1])
+    procs = listing_procs(asm, src)
+    annotated, errors = map_annotations(src, procs)
+    for e in errors:
+        print('NOT FOUND ' + e)
+    coff = Coff(obj)
+    bound = json.loads(SYMBOLS.read_text()) if SYMBOLS.exists() else {}
+    bound = {k: int(v, 16) for k, v in bound.items()}
+    ck = Checker(coff, pe, annotated, bound)
+    names = {a: t['name'] for a, t in daodb.table().items() if t['name']}
+    results, allok = [], not errors
+    for addr, (sym, dem, line) in annotated:
+        s = coff.defined(sym)
+        sec = coff.sections[s['section']]
+        compiled = sec['data'][s['value']:]
+        nxt = [x['value'] for x in coff.section_symbols(s['section']) if x['value'] > s['value'] and x['type'] & 0x20]
+        if nxt:
+            compiled = compiled[:min(nxt) - s['value']]
+        size = daodb.extent(addr)
+        rep = ck.compare(s['section'], addr, compiled, sym)
+        mine = [p for p in ck.problems]
+        ck.problems.clear()
+        if size is not None and size != len(compiled):
+            rep['errors'].append('size: yours is %d bytes, the original %d' % (len(compiled), size))
+        rep['errors'] += [m for _, m in mine]
+        ok = not rep['diffs'] and not rep['errors']
+        allok &= ok
+        sc = score(rep)
+        results.append(dict(address='0x%08x' % addr, symbol=sym, name=dem, match=ok, score=sc,
+                            size=len(compiled), original_size=size, errors=rep['errors'], byte_diffs=len(rep['diffs'])))
+        if args.json:
+            continue
+        print('%s 0x%08x %s  (%d bytes%s)' % ('MATCH  ' if ok else 'DIFFERS', addr, dem or sym, len(compiled),
+              '' if size is None or size == len(compiled) else ', original %d' % size))
+        if not ok:
+            first = min(rep['diffs']) if rep['diffs'] else None
+            print('  score %d (0 = match): %d bytes differ%s, %d reference problems' % (
+                sc, len(rep['diffs']), ' (first at +0x%x)' % first if first is not None else '', len(rep['errors'])))
+            if rep['diffs'] and rep['errors']:
+                print('  (reference problems after the first differing instruction are usually side effects: fix the listing first)')
+            for e in rep['errors'][:8 if rep['diffs'] else 20]:
+                print('  ! ' + e)
+            n = max(size or 0, len(compiled))
+            orig_full = pe.read(addr, n)
+            mine_full = rep['patched'] + (b'' if len(compiled) >= n else b'')
+            nd, lines = show_diff(addr, orig_full, mine_full, 100000 if args.full else 120, names, rep['relocs'])
+            print('  original (left) vs yours (right); XX marks rows that differ:')
+            for l in lines:
+                print('  ' + l)
+    if args.json:
+        print(json.dumps(results, indent=1))
+    elif ck.learned and all(r['byte_diffs'] == 0 for r in results):
+        print('references learned from the original (name check: ok / unnamed / WRONG):')
+        for k, v in sorted(ck.learned.items(), key=lambda kv: kv[1]):
+            ag = daodb.names_agree(k, v)
+            print('  0x%08x %-8s %s  [%s]' % (v, {True: 'ok', None: 'unnamed', False: 'WRONG'}[ag], daodb.demangle(k) or k,
+                                            daodb.table().get(v, {}).get('name', '')))
+    if allok and args.bind and ck.learned:
+        cur = json.loads(SYMBOLS.read_text()) if SYMBOLS.exists() else {}
+        for k, v in ck.learned.items():
+            if not k.startswith(('$', '__ehhandler$', '__unwindfunclet$', '__catch$')):
+                cur.setdefault(k, '0x%08x' % v)
+        SYMBOLS.parent.mkdir(exist_ok=True)
+        SYMBOLS.write_text(json.dumps(dict(sorted(cur.items())), indent=1) + '\n')
+    if not args.keep:
+        for f in work.iterdir():
+            f.unlink()
+        work.rmdir()
+    return 0 if allok else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

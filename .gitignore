@@ -1,0 +1,14 @@
+# Game files never go in git: point DAO_EXE at your own copy.
+*.exe
+*.obj
+*.asm
+*.cod
+*.pdb
+scratch/
+__pycache__/
+build/out/
+
+# secrets
+.env
+build/claims/
+*.lock

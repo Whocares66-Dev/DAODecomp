@@ -1,0 +1,4 @@
+{
+  "enabledMcpjsonServers": ["ghidra-dao"],
+  "enableAllProjectMcpServers": true
+}

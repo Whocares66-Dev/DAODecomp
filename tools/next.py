@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""List functions to decompile next: engine code (not middleware, not compiler-generated), not yet matched, not
+claimed, easiest first.
+
+usage: python tools/next.py [--n 20] [--min 8] [--max 200] [--subsystem Core] [--claim AGENT]
+       python tools/next.py --release 0x00401030
+
+Easiest = small, named, every callee named, one address range, few branches. --claim writes the first pick to
+build/claims/<addr> with the agent's label (a claim older than 3 hours is free again) and prints only its address.
+"""
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import daodb  # noqa: E402
+
+CLAIMS = daodb.REPO / 'build' / 'claims'
+FAILED = daodb.REPO / 'build' / 'attempts.jsonl'
+
+
+def matched():
+    out = set()
+    for p in (daodb.REPO / 'src').rglob('*.cpp'):
+        for m in re.finditer(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)', p.read_text(errors='replace')):
+            out.add(int(m.group(1), 16))
+    return out
+
+
+def claimed():
+    out = set()
+    if CLAIMS.exists():
+        for p in CLAIMS.iterdir():
+            if time.time() - p.stat().st_mtime < 3 * 3600:
+                out.add(int(p.name, 16))
+    return out
+
+
+def gave_up():
+    out = {}
+    if FAILED.exists():
+        for line in FAILED.read_text(encoding='utf-8').splitlines():
+            r = json.loads(line)
+            a = int(r['address'], 16)
+            if r.get('result') == 'giveup':
+                out[a] = out.get(a, 0) + 1
+            elif r.get('result') == 'note':  # a coordinator's note says how to do it: retry soon
+                out[a] = 0
+    return out
+
+
+def candidates(lo, hi, subsystem=None):
+    done, held, fails = matched(), claimed(), gave_up()
+    subs = daodb.subsystems()
+    for addr, t in daodb.table().items():
+        if t['kind'] != 'function' or addr in done or addr in held:
+            continue
+        sub = subs.get(t['id'], ('unknown',))[0]
+        if sub.startswith(daodb.NON_ENGINE) or sub == 'unknown' or (subsystem and sub != subsystem):
+            continue
+        if not t['name'] or t['name'].startswith(('Stub::', 'Unwind@', 'Catch@', 'EhHandler@')) or '<' in t['name']:
+            continue
+        if '`' in t['name']:  # compiler-generated (deleting destructors, adjustor thunks): checked through vftables
+            continue
+        size = daodb.extent(addr)
+        if size is None or not lo <= size <= hi:
+            continue
+        f = daodb.facts(addr)
+        if not f or len(f.get('ranges', [])) != 1 or f.get('indirect'):
+            continue
+        dis = f.get('disassembly', '')
+        if re.search(r': (?:SUB|ADD) ECX,0x[0-9a-f]+\s*\n[0-9a-f]{8}: JMP ', dis, re.I) and f.get('instructions', 9) <= 2:
+            continue  # an adjustor thunk the compiler writes
+        callees = [c for c in f.get('callees', []) if not c.get('external')]
+        unnamed = sum(1 for c in callees if not daodb.table().get(int(c['address'], 16), {}).get('name'))
+        cost = size + 40 * unnamed + 30 * len(f.get('branches', [])) + 200 * fails.get(addr, 0)
+        yield cost, addr, size, sub, t['name']
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--n', type=int, default=20)
+    ap.add_argument('--min', type=int, default=8)
+    ap.add_argument('--max', type=int, default=200)
+    ap.add_argument('--subsystem')
+    ap.add_argument('--claim')
+    ap.add_argument('--release')
+    a = ap.parse_args()
+    if a.release:
+        f = CLAIMS / ('0x%08X' % int(a.release, 16))
+        print('released %s' % f.name if f.exists() else 'no claim on %s' % f.name)
+        f.unlink(missing_ok=True)
+        return 0
+    rows = sorted(candidates(a.min, a.max, a.subsystem))
+    if a.claim:
+        if not rows:
+            print('none')
+            return 1
+        CLAIMS.mkdir(parents=True, exist_ok=True)
+        for _, addr, *_ in rows:
+            try:  # exclusive create: two agents claiming at once never get the same function
+                with open(CLAIMS / ('0x%08X' % addr), 'x') as f:
+                    f.write(a.claim)
+            except FileExistsError:
+                continue
+            print('0x%08X' % addr)
+            return 0
+        print('none')
+        return 1
+    for cost, addr, size, sub, name in rows[:a.n]:
+        print('0x%08X %5d %-12s %s' % (addr, size, sub, name))
+    print('(%d candidates)' % len(rows))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,0 +1,244 @@
+"""What is already known about DAOrigins.exe (GOG 1.05), read from the sibling projects. Nothing here writes to them.
+
+- Names, kinds, comments: DAOAddressLibrary data/addresses.csv (column gog-1.05). One source of truth for names.
+- Subsystem of each function: DAOAddressLibrary data/subsystems.csv (by ID).
+- Read signatures and conventions: DAOAddressLibrary data/ghidra_fixes.csv.
+- Struct layouts: DAOAddressLibrary data/structs.csv.
+- Ghidra's decompile, disassembly, callees and extent of every function: the facts store that
+  DAOAddressLibrary tools/facts_dump.py writes from the ghidra-dao database ($CHAIN_CACHE/facts or
+  %LOCALAPPDATA%/paragon-chain/facts, one 0xADDR.json a function).
+"""
+import csv
+import functools
+import json
+import os
+import re
+from pathlib import Path
+
+ADDRLIB = Path(os.environ.get('DAO_ADDRLIB', r'C:\project\DAOAddressLibrary'))
+EXE = Path(os.environ.get('DAO_EXE', ADDRLIB / 'game' / 'gog' / 'DAOrigins.exe'))
+FACTS = Path(os.environ.get('CHAIN_CACHE', Path(os.environ.get('LOCALAPPDATA', '')) / 'paragon-chain')) / 'facts'
+VTABLES = FACTS.parent / 'vtables'
+REPO = Path(__file__).resolve().parent.parent
+
+NON_ENGINE = ('ThirdParty:', 'Compiler:', 'Linker:')
+
+
+@functools.lru_cache(None)
+def table():
+    """address -> {id, kind, name, comment}"""
+    out = {}
+    with open(ADDRLIB / 'data' / 'addresses.csv', encoding='utf-8') as f:
+        for row in csv.DictReader(f):
+            a = row.get('gog-1.05')
+            if a:
+                out[int(a, 16)] = dict(id=int(row['id']), kind=row['kind'], name=row['name'], comment=row['comment'])
+    return out
+
+
+@functools.lru_cache(None)
+def subsystems():
+    """id -> (subsystem, class, how)"""
+    with open(ADDRLIB / 'data' / 'subsystems.csv', encoding='utf-8') as f:
+        return {int(r['id']): (r['subsystem'], r['class'], r['how']) for r in csv.DictReader(f)}
+
+
+def subsystem(address):
+    t = table().get(address)
+    return subsystems().get(t['id'], ('unknown', '', ''))[0] if t else 'unknown'
+
+
+@functools.lru_cache(None)
+def fixes():
+    """address -> [(what, value, why)]"""
+    out = {}
+    with open(ADDRLIB / 'data' / 'ghidra_fixes.csv', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            try:
+                out.setdefault(int(r['address'], 16), []).append((r['what'], r['value'], r['why']))
+            except ValueError:
+                pass
+    return out
+
+
+@functools.lru_cache(None)
+def structs():
+    """struct name -> [rows]"""
+    out = {}
+    with open(ADDRLIB / 'data' / 'structs.csv', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            out.setdefault(r['struct'], []).append(r)
+    return out
+
+
+def facts(address):
+    p = FACTS / ('0x%08X.json' % address)
+    if not p.exists():
+        return None
+    v = json.loads(p.read_text(encoding='utf-8')).get('value') or None
+    return v
+
+
+def extent(address):
+    """Size in bytes of the function's body that starts at address (Ghidra's first range), or None."""
+    v = facts(address)
+    if not v:
+        return None
+    for lo, hi in v.get('ranges', []):
+        lo, hi = int(lo, 16), int(hi, 16)
+        if lo == address:
+            return hi - lo + 1
+    return None
+
+
+def vtable_record(cls):
+    p = VTABLES / (re.sub(r'[<>:"/\\|?*]', '_', cls) + '.json')
+    return json.loads(p.read_text(encoding='utf-8')) if p.exists() else None
+
+
+# --- a small MSVC demangler: the qualified name only, enough to check that a symbol names what its address is ---
+
+_OPS = {'0': None, '1': None, '2': 'operator new', '3': 'operator delete', '4': 'operator=', '5': 'operator>>',
+        '6': 'operator<<', '7': 'operator!', '8': 'operator==', '9': 'operator!=', 'A': 'operator[]',
+        'B': 'operator ', 'C': 'operator->', 'D': 'operator*', 'E': 'operator++', 'F': 'operator--',
+        'G': 'operator-', 'H': 'operator+', 'I': 'operator&', 'J': 'operator->*', 'K': 'operator/',
+        'L': 'operator%', 'M': 'operator<', 'N': 'operator<=', 'O': 'operator>', 'P': 'operator>=',
+        'Q': 'operator,', 'R': 'operator()', 'S': 'operator~', 'T': 'operator^', 'U': 'operator|',
+        'V': 'operator&&', 'W': 'operator||', 'X': 'operator*=', 'Y': 'operator+=', 'Z': 'operator-=',
+        '_0': 'operator/=', '_1': 'operator%=', '_2': 'operator>>=', '_3': 'operator<<=', '_4': 'operator&=',
+        '_5': 'operator|=', '_6': 'operator^=', '_7': 'vftable', '_8': 'vbtable', '_E': 'vector deleting destructor',
+        '_G': 'scalar deleting destructor', '_U': 'operator new[]', '_V': 'operator delete[]'}
+
+
+def _names(s, i, back):
+    """Read name fragments up to '@@' (or a lone '@' end); returns (list innermost-first, index after)."""
+    parts = []
+    while i < len(s) and s[i] != '@':
+        if s[i].isdigit():
+            parts.append(back[int(s[i])] if int(s[i]) < len(back) else '?')
+            i += 1
+        elif s.startswith('?$', i):
+            j = s.index('@', i + 2)
+            name = s[i + 2:j]
+            # skip template arguments: find the matching terminator crudely by depth of '?$'
+            depth, k = 1, j + 1
+            while k < len(s) and depth:
+                if s.startswith('?$', k):
+                    depth += 1; k += 2; continue
+                if s.startswith('@@', k) or s[k] == '@':
+                    depth -= 1
+                    k += 1
+                    continue
+                k += 1
+            parts.append(name + '<>')
+            back.append(name + '<>')
+            i = k
+        else:
+            j = s.index('@', i)
+            name = s[i:j]
+            parts.append(name)
+            if name not in back:
+                back.append(name)
+            i = j + 1
+    return parts, i + 1
+
+
+def demangle(sym):
+    """'?Get@Foo@NS@@QAEHXZ' -> 'NS::Foo::Get'. None when the symbol is not a C++ name this can read."""
+    if sym.startswith('__imp_'):
+        sym = sym[6:]
+    if not sym.startswith('?'):
+        return sym[1:].split('@')[0] if sym.startswith('_') else None  # C: one '_' added by cdecl/stdcall decoration
+    try:
+        back = []
+        if sym.startswith('??'):
+            code = sym[2]
+            i = 3
+            if code == '_':
+                code = sym[2:4]
+                i = 4
+            if code == '$':
+                return None
+            scope, _ = _names(sym, i, back)
+            cls = scope[0].rstrip('<>') if scope else ''
+            if code == '0':
+                head = cls
+            elif code == '1':
+                head = '~' + cls
+            else:
+                head = _OPS.get(code)
+                if head is None:
+                    return None
+            return '::'.join(list(reversed(scope)) + [head])
+        parts, _ = _names(sym, 1, back)
+        return '::'.join(reversed(parts))
+    except (ValueError, IndexError):
+        return None
+
+
+def strip_templates(name):
+    out, depth = [], 0
+    for ch in name:
+        if ch == '<':
+            depth += 1
+        elif ch == '>':
+            depth -= 1
+        elif depth == 0:
+            out.append(ch)
+    return ''.join(out).replace(' ', '')
+
+
+def _norm(n):
+    """Compiler-generated names: drop quotes and adjustor suffixes; a vector deleting destructor in a vftable is the
+    scalar one when the program never deletes an array of the class."""
+    n = re.sub(r"`adjustor\{\d+\}'", '', n)
+    n = re.sub(r'\([^()]*\)$', '', n)  # a library name may carry its parameter list: wstring(const char*)
+    n = n.replace('`', '').replace("'", '').replace('vector deleting destructor', 'scalar deleting destructor')
+    return n
+
+
+def names_agree(symbol, address):
+    """None: nothing to check (no name at the address, or the symbol is unreadable); True/False otherwise.
+    Compares the last two components of the qualified name, template arguments dropped."""
+    d = demangle(symbol)
+    if d is None:
+        return None
+    m = re.search(r'(?:FUN|DAT|LAB|PTR|sub|unk|g)_?(?:0x)?([0-9a-fA-F]{8})\b', d)
+    if m:
+        return int(m.group(1), 16) == address
+    t = table().get(address)
+    if not t or not t['name'] or t['kind'] == 'retired' or t['name'].startswith('Stub::'):
+        return None  # unnamed, or folded code named for what it does (any source name may be right)
+    want = strip_templates(_norm(t['name'])).split('::')[-2:]
+    got = strip_templates(_norm(d)).split('::')[-2:]
+    if want == got:
+        return True
+    if got[-1] == 'vftable' and want[-1].startswith('vftable') and got[:-1] == want[:-1]:
+        return True  # a class's second table: the library names it vftable_at_<offset>
+    if got[-1].startswith('~') and got[:-1] == want[:-1]:
+        return None  # an inline destructor that only calls a member (vector::~vector -> _Tidy) folds into it
+    if foldable(address):
+        return None  # identical tiny functions share one address: the library's name may be another twin's
+    return False
+
+
+
+@functools.lru_cache(None)
+def _shared_ids():
+    out = set()
+    p = ADDRLIB / 'data' / 'notes.csv'
+    with open(p, encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            if r['flag'] in ('shared', 'ambiguous'):
+                out.add(int(r['id']))
+    return out
+
+
+def foldable(address):
+    """True when the code at address is likely shared by several source functions (the linker's identical-code
+    folding): it is tiny, or the EA build (linked separately) folds it differently."""
+    size = extent(address)
+    if size is not None and size <= 16:
+        return True
+    t = table().get(address)
+    return bool(t and t['id'] in _shared_ids())

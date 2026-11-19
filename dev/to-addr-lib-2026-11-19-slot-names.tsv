@@ -1,0 +1,55 @@
+declared_class	slot	names given to overrides of this one virtual (method: address full-name)
+CCObject	34	LoadFromStruct: 0x00698ED0 CCObject::LoadFromStruct; LoadFromStructBaseOnly: 0x0079A9B0 CCTrigger::LoadFromStructBaseOnly
+CCObject	75	SetHealth: 0x006AB5B0 CCCreature::SetHealth; SetMaxHealth: 0x00750F70 CCPlaceable::SetMaxHealth
+CCObject	80	SetActive: 0x00698CD0 CCObject::SetActive; SetInWorld: 0x007C2090 CCSoundObject::SetInWorld
+Graphics::GraphicsDriver	32	CreatePixelShaderFromSource: 0x00868AB0 D3DDriver::D3DGraphicsDriver::CreatePixelShaderFromSource; vfunction32: 0x00A21FB0 Renderer::ThreadedGraphicsDriver::vfunction32
+Graphics::GraphicsDriver	34	CreateVertexShaderFromSource: 0x00868C60 D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromSource; vfunction34: 0x00A21FD0 Renderer::ThreadedGraphicsDriver::vfunction34
+Graphics::GraphicsDriver	42	GetMesh: 0x0081B2C0 Physics::MeshShapePrototype::GetMesh; vfunction42: 0x00A22110 Renderer::ThreadedGraphicsDriver::vfunction42
+Graphics::GraphicsDriver	53	CreateTextureRenderTarget: 0x008696E0 D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget; vfunction53: 0x00A22130 Renderer::ThreadedGraphicsDriver::vfunction53
+Graphics::ICamera	17	ScreenPointToRay: 0x00537870 GraphicsStructures::SceneCamera::ScreenPointToRay; UnprojectScreenPoint: 0x00A25350 Renderer::OrthogonalCamera::UnprojectScreenPoint
+Graphics::ICamera	4	vfunction4: 0x00537B80 GraphicsStructures::SceneCamera::vfunction4; SetVec120: 0x00465850 Renderer::ICameraInternal::SetVec120
+Graphics::IMemoryFootprint	1	GetMemoryFootprint: 0x0080E6E0 Animation::AnimationManager::GetMemoryFootprint; GetMemoryUsage: 0x00870210 D3DDriver::D3DIndexStreamDriver::GetMemoryUsage
+Graphics::IRenderableNode	16	UpdateDrawIndexCount: 0x00563510 GraphicsStructures::ObjectNodeCloth::UpdateDrawIndexCount; UpdateBonePalette: 0x0053D5A0 GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette
+Graphics::IRenderableNode	31	GetWorldBoundingSphere: 0x0055A6D0 GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere; GetBounds: 0x0052CFD0 GraphicsStructures::SpeedTreeForest::GetBounds
+Graphics::IRenderableNode	5	Render: 0x00564700 GraphicsStructures::ObjectNodeCloth::Render; Draw: 0x005370D0 GraphicsStructures::SpeedTreeForest::Draw
+Graphics::IRenderableNode	6	GetMaterialInstance: 0x0055B440 Graphics::IRenderableNode::GetMaterialInstance; GetMaterial: 0x00531F10 GraphicsStructures::SpeedTreeForest::GetMaterial
+Graphics::ISceneSubManager	5	OnObjectAdded: 0x00810DB0 Animation::AnimSceneManagerDefault::OnObjectAdded; AddLights: 0x00464E30 Renderer::LightManagerDefault::AddLights
+Graphics::ISceneSubManager	7	OnObjectRemoved: 0x00810E00 Animation::AnimSceneManagerDefault::OnObjectRemoved; RemoveLights: 0x00465190 Renderer::LightManagerDefault::RemoveLights
+GraphicsStructures::ObjectNode	26	ClearAttachDependency: 0x0057B960 GraphicsStructures::ObjectNodeCrust::ClearAttachDependency; ClearFollowObject: 0x00568F30 GraphicsStructures::ObjectNodeEmitterTarget::ClearFollowObject
+GraphicsStructures::ObjectNode	27	DeleteAttachDependency: 0x0057B970 GraphicsStructures::ObjectNodeCrust::DeleteAttachDependency; DeleteFollowObject: 0x00568F40 GraphicsStructures::ObjectNodeEmitterTarget::DeleteFollowObject
+GraphicsStructures::ObjectNodeBlueprint	10	GetByte_0x1AA: 0x0057CF00 GraphicsStructures::ObjectNodeMeshBlueprint::GetByte_0x1AA; GetUseVariationTint: 0x0055F3F0 GraphicsStructures::ObjectNodePointLightBlueprint::GetUseVariationTint; UsesVariationTint: 0x0058C170 GraphicsStructures::ObjectNodeWeapontrailBlueprint::UsesVariationTint
+GraphicsStructures::ObjectNodeBlueprint	2	Instantiate: 0x0055F7E0 GraphicsStructures::ObjectNodeAmbientLightBlueprint::Instantiate; CreateNode: 0x005613D0 GraphicsStructures::ObjectNodeEmitterBlueprint::CreateNode
+GraphicsStructures::ObjectNodeBlueprint	6	ResolveTargetNode: 0x00560370 GraphicsStructures::ObjectNodeEmitterBlueprint::ResolveTargetNode; AttachToObject: 0x005B3400 GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject
+ItemIteratorImpl	6	Key: 0x007972B0 EquipmentItemIteratorImpl::Key; CurrentLocation: 0x007CA590 ListItemIteratorImpl::CurrentLocation
+ItemLocation	14	InsertItem: 0x007CAC30 ListItemLocation::InsertItem; AddAt: 0x00797AA0 Equipment::AddAt; SetItemAt: 0x007F5200 SlotItemLocation::SetItemAt
+ItemLocation	15	RemoveItem: 0x007CAAA0 ListItemLocation::RemoveItem; RemoveItemWhereHeld: 0x00797660 Equipment::RemoveItemWhereHeld; ClearItem: 0x007F5250 SlotItemLocation::ClearItem
+ItemLocation	18	GetItemAtLocation: 0x007CA940 ListItemLocation::GetItemAtLocation; GetItemAt: 0x00797C00 Equipment::GetItemAt
+ItemLocation	9	GetItemAtIndex: 0x007CA850 ListItemLocation::GetItemAtIndex; GetItemByIndex: 0x00798150 Equipment::GetItemByIndex; ItemIn: 0x007F4F30 SlotItemLocation::ItemIn
+ItemPossessor	6	GetItemLocation: 0x006BA800 CCCreature::GetItemLocation; Get: 0x007510D0 SmartData::Attribute::Get
+Messages::DataStream	12	ReadUInt8: 0x00527110 Messages::GFxValueDataStream::ReadUInt8; ReadByte: 0x004EA430 Messages::InputStringDataStream::ReadByte
+Messages::Message	2	InitType: 0x00774310 AcceptChantersQuestMessage::InitType; RegisterClass: 0x004B24D0 GUI::DialogBoxClosedMessage::RegisterClass
+Messages::Message	5	Read_UInt: 0x007749C0 Messages::Message::Read_UInt; Read: 0x006092D0 GUI::GoToCodexMessage::Read; Read_WString_UInt: 0x00775D50 Messages::Message::Read_WString_UInt; Read_UInt_UInt: 0x007738C0 Messages::Message::Read_UInt_UInt; Read_UInt_UInt_Int: 0x00773BD0 Messages::Message::Read_UInt_UInt_Int; Read_UInt_UInt_UInt: 0x007FC120 Messages::Message::Read_UInt_UInt_UInt; Read_Int: 0x00775B90 Messages::Message::Read_Int; Read_Bool: 0x00774030 Messages::Message::Read_Bool; Read_Int_UInt: 0x007735F0 Messages::Message::Read_Int_UInt; Read_Short_UChar: 0x00775A20 Messages::Message::Read_Short_UChar
+Messages::MessageReceiver	0	GetClassInfo: 0x004A9C40 SmartData::SmartObject::GetClassInfo; GetMessageReceiverClass: 0x006898C0 CCArea::GetMessageReceiverClass
+Messages::MessageReceiver	2	RegisterClass: 0x00402B30 SmartData::SmartObject::RegisterClass; InitMessageReceiver: 0x00689BF0 CCArea::InitMessageReceiver
+Messages::Observer	0	OnNotify: 0x004C5150 Messages::MessageObserver::OnNotify; OnSelectionChanged: 0x00639F80 CCParty::OnSelectionChanged; OnNotified: 0x00A55A70 GUI::GUIScene::OnNotified
+Messages::Private::MessageHandler	1	Handle: 0x0060C480 Messages::Private::MessageHandler::Handle; Handle_CCAreaReceiver: 0x0067BC60 Messages::Private::MessageHandler::Handle_CCAreaReceiver; Handle_GameObjectReceiver: 0x006A4CF0 Messages::Private::MessageHandler::Handle_GameObjectReceiver; Handle_ScaleformManagerReceiver: 0x00511350 Messages::Private::MessageHandler::Handle_ScaleformManagerReceiver
+Multithreading::Task	2	Execute: 0x00A41560 AddressTranslationTask::Execute; Run: 0x004CE970 ECResMan::RIMSource::Run
+Physics::ISimulatable	5	UnregisterPhysics: 0x00547780 GraphicsStructures::Object::UnregisterPhysics; DetachFromPhysicsScene: 0x0052E350 GraphicsStructures::SpeedTreeInstance::DetachFromPhysicsScene
+Physics::ISimulatable	6	FindSimulatableNodeByName: 0x005426C0 GraphicsStructures::Object::FindSimulatableNodeByName; GetSimulatableNode: 0x0052E150 GraphicsStructures::SpeedTreeInstance::GetSimulatableNode
+Physics::ISimulatableNode	4	ClearPhysicsObject: 0x0097B350 CInstancePhysicsNode::ClearPhysicsObject; ClearPhysicsActor: 0x0053CC20 GraphicsStructures::ObjectNode::ClearPhysicsActor
+Renderer::FrameBufferResource	0	SetAttribute: 0x0045E080 Renderer::FBBackbufferResource::SetAttribute; ParseAttribute: 0x00461640 Renderer::FBRenderTargetResource::ParseAttribute
+Renderer::FrameBufferResource	1	IsValid: 0x0045F1C0 Renderer::FrameBufferResource::IsValid; Create: 0x00461C00 Renderer::FBRenderTargetResource::Create
+Renderer::SubmissionQueue	4	Render: 0x00469530 Renderer::SubmissionQueueNULL::Render; Submit: 0x0046D0C0 Renderer::SubmissionQueueProgram::Submit
+SEffectsHolder	15	CreateVisualForEffect: 0x0067AB40 CCArea::CreateVisualForEffect; StartEffectVfx: 0x00695E70 CCObject::StartEffectVfx
+SEffectsHolder	16	SEffectsHolder_CreateVisual: 0x0067C070 CCArea::SEffectsHolder_CreateVisual; CreateVisual: 0x00689AA0 SEffectsHolder::CreateVisual
+SEffectsHolder	9	GetObjectType: 0x006898D0 CCArea::GetObjectType; CallAttributeVfunction15: 0x00699F20 CCObject::CallAttributeVfunction15
+SmartData::IAttribute	10	SetFromString: 0x00413590 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromString; SetFromText: 0x0073F820 SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+SmartData::IAttribute	19	GetOwner: 0x005C5A60 SmartData::SmartObject::GetOwner; vfunction20: 0x006A4590 SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vfunction20
+SmartData::IAttribute	20	RetrieveScreenshotList: 0x00625830 GUI::GUICommunityFeatures::RetrieveScreenshotList; RefreshData: 0x00723590 GUI::GUIContentManager::RefreshData
+SmartData::IAttribute	3	AddMember: 0x00413370 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember; NotifyIgnoringArgs: 0x006A4C20 SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::NotifyIgnoringArgs
+SmartData::TokenStringObserver	3	UpdateValue: 0x005C8050 SmartData::TokenStringReplacer::UpdateValue; Notify: 0x005C75A0 SmartData::TokenStringNotifier::Notify
+TwoDimArrayCache::Entry	1	Load: 0x00748370 AppearanceCache::AppearanceEntry::Load; LoadRow: 0x007E9E00 VisualEffectCache::VisualEffectEntry::LoadRow
+XMLParser2::IBuilder	3	CharacterData: 0x0055D2D0 GraphicsStructures::FontBuilderXML2::CharacterData; Characters: 0x0057FE60 GraphicsStructures::MeshBuilderXML2::Characters
+XMLParser3000::XMLNodeBuilder	1	ReadAttributes: 0x00587CD0 GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes; SetAttributes: 0x005B5B80 XML_Document_Node::SetAttributes
+XMLParser3000::XMLNodeBuilder	2	StartChildElement: 0x005882D0 GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement; AddChild: 0x005B5BF0 XML_Document_Node::AddChild
+None	0	CreateInstance: 0x00813510 Animation::AnimationTree::CreateInstance; ScalarDeletingDestructor: 0x008134E0 Animation::AnimationTree::ScalarDeletingDestructor; GetMemoryFootprint: 0x00569CD0 GraphicsStructures::Morph::GetMemoryFootprint
