@@ -1,0 +1,115 @@
+// Candidate for 0x007B08D0 PartyTactics::~PartyTactics.
+
+namespace Messages {
+class MessageReceiver {
+public:
+    virtual void* GetClassInfo();
+    virtual void* Clone() = 0;
+    virtual void RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~MessageReceiver();
+    int pad0;
+};
+
+class Observer {
+public:
+    virtual void OnNotify(void* message) = 0;
+    virtual void OnNotifierDestroyed(void* attribute);
+    virtual ~Observer();
+    int observed[4];
+};
+
+class MessageObserver : public MessageReceiver, public Observer {
+public:
+    virtual void* GetClassInfo();
+    virtual void* Clone();
+    virtual void RegisterClass();
+    virtual ~MessageObserver();
+    virtual void OnNotify(void* message);
+};
+}
+
+namespace std {
+template<class T> class vector {
+public:
+    int pad[4];
+    void _Tidy() throw();
+    ~vector() { _Tidy(); }
+};
+}
+
+class PartyTacticEntry;
+
+namespace ECBase {
+template<class T> class ECDynArray {
+public:
+    int pad[4];
+};
+}
+
+namespace SmartData {
+class NoMemberLookup;
+class InternalStorage;
+class ObserverNotification;
+class IndexedMemberLookup;
+class IndexedPointerMemberLookup;
+
+template<class T, class A, class B, class C> class Attribute {
+public:
+    T value;
+    int pad[3];
+    ~Attribute();
+};
+
+class AttrA {
+public:
+    virtual ~AttrA();
+};
+
+class AttrB {
+public:
+    virtual ~AttrB();
+    int pad;
+};
+
+class AttrBase : public AttrA, public AttrB {
+public:
+    virtual ~AttrBase();
+};
+
+class SmartObject : public Messages::MessageObserver, public AttrBase {
+public:
+    virtual void* GetClassInfo();
+    virtual void* Clone();
+    virtual void RegisterClass();
+    virtual ~SmartObject();
+    virtual void* GetOwner();
+};
+}
+
+class PartyTactics : public SmartData::SmartObject {
+public:
+    int pad0[(0x58 - sizeof(SmartData::SmartObject)) / 4];
+    unsigned int ownerId;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> enabled;
+    SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> tacticsList;
+    SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> presetIdList;
+    std::vector<ECBase::ECDynArray<PartyTacticEntry*>> customPresets;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> numCustomSlots;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> presetIndex;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> presetType;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> dirty;
+
+    virtual void* GetClassInfo();
+    virtual void* Clone();
+    virtual void RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~PartyTactics();
+    void SetNumTactics(int n);
+};
+
+// FUNCTION: 0x007B08D0
+PartyTactics::~PartyTactics()
+{
+    SetNumTactics(0);
+}
