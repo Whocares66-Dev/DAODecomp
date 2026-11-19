@@ -341,6 +341,30 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
 - Warnings/errors: none
 
+## tinyxml-2.5.1-nostl-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.5.1/tinyxml_2_5_1.zip/download
+- Archive SHA-256 (tinyxml_2_5_1.zip): `0d58e37ed4b986602ec805a4591de755e18c3a7e6ee622eec5a2006ff784c861`
+- Source dir: `src\tinyxml-2.5.1\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.5.1-nostl-O2Ob1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.5.2-nostl-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.5.2/tinyxml_2_5_2.zip/download
+- Archive SHA-256 (tinyxml_2_5_2.zip): `af2212dd7aca720acf16294917ae46fe5a7532dd6ef22d8f1ae0fed031c49582`
+- Source dir: `src\tinyxml-2.5.2\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.5.2-nostl-O2Ob1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
 ## Notes
 
 - expat: xmltok_impl.c and xmltok_ns.c are #included by xmltok.c in all three versions, so only xmlparse.c, xmlrole.c, xmltok.c are compiled. The 1.95.8/2.0.1 sourceforge files carry a "RENAMED-VULNERABLE" suffix in the file name but are the original release tarballs (2.0.1 hash matches the published one).
@@ -348,4 +372,5 @@ All builds succeeded. Source files are given relative to the extracted source di
 - zlib: gz* layer excluded (gzio.c, infback.c not built).
 - tinyxml: "-stl" builds define TIXML_USE_STL; both 2.4.3 and 2.3.4 were obtained. Files: tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp.
 - expat 1.95.7, 1.95.6, 1.95.5 (-wchar-dtd-ns): built like 1.95.8 -dtd-ns, with COMPILED_FROM_DSP. Each version's own lib/winconfig.h already defines XML_NS 1 and XML_DTD 1, so no manual /D XML_DTD /D XML_NS was needed. 1.95.6 was served under a RENAMED-VULNERABLE file name (URL in its entry).
-- Optimisation variants (-O1, -O2Ob1): the `/O2 /Oy` pair of the base flags is replaced by `/O1` or by `/O2 /Ob1` (listed in the cl command of each entry); all other flags and defines are unchanged. Built for expat 1.95.7 and 1.95.6 (-wchar-dtd-ns) and TinyXML 2.4.3 (stl and nostl). /Oy is implied by /O1 and /O2 in VC8.
+- Optimisation variants (-O1, -O2Ob1): the `/O2 /Oy` pair of the base flags is replaced by `/O1` or by `/O2 /Ob1` (see each cl command). Built for expat 1.95.7 and 1.95.6 (-wchar-dtd-ns) and TinyXML 2.4.3 (stl and nostl). Exception: tinyxml-2.5.1/2.5.2-nostl-O2Ob1 use `/O2 /Ob1 /Oy` (Oy kept explicitly).
+- TinyXML 2.5.0 does not exist on SourceForge; 2.5.1 and 2.5.2 were built nostl only.

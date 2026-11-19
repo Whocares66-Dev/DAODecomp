@@ -4,7 +4,7 @@ Read once before your first fix. Each tip is a source shape and what it produces
 
 ## Settings
 
-The game was compiled with `/O2 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame pointer omitted: locals are `[esp+N]`). `tools/daocheck.py` uses them; do not change them unless the coordinator asks.
+The game was compiled with `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame pointer omitted: locals are `[esp+N]`). `tools/daocheck.py` uses them; do not change them unless the coordinator asks.
 
 ## Getting the same instructions
 
@@ -98,3 +98,4 @@ The game was compiled with `/O2 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame pointer om
 - 0x007F5170 / 0x007CB180 / 0x00A66B40 (unsolved): `cmp [eax],edx; jae` vs `cmp edx,[eax]; jbe` and which of eax/edx holds which operand were not fixable by operator flips; stop after about 6 checks when only a register swap remains. Scores of 2 to 10 from register swaps alone are common stopping points.
 - 0x0087DE50 (unsolved): `(byte >> 7) & 1` from an `unsigned char` load drops the `and eax,1` in every form tried (bit-field, union, ternary).
 - `std::operator+` (string concatenation) is a free function template in VC8's STL, not a member: declare it in the stand-in as `namespace std { wstring operator+(const wstring& a, const wchar_t* b); }` (or the overload the original calls); a member `wstring::operator+` fails the name check.
+- Inlining is /Ob1: only a function marked `inline`, or defined inside its class body, is inlined. A helper you write as a plain free function in your file stays a call (as the original's does); to have its code inline, mark it `inline`/`__forceinline` or define it in the class.

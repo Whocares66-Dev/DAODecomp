@@ -38,7 +38,10 @@ import daodb  # noqa: E402
 from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
 
 MSVC = Path(os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8'))
-DEFAULT_FLAGS = os.environ.get('DAO_FLAGS', '/O2 /Oy /GS /EHsc /Gy /GF /MT /GR')
+# /Ob1: only functions marked inline (or defined in a class body) are inlined. The game's expat was built so
+# (addr-lib-agent, 2026-11-20: 222 of 257 functions by bytes, /O2 alone fewer); 400 matched files checked identical
+# under it, and 2 deferred functions matched only with it.
+DEFAULT_FLAGS = os.environ.get('DAO_FLAGS', '/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR')
 SYMBOLS = daodb.REPO / 'build' / 'symbols.json'
 ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)')
 LITERAL = re.compile(r'^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)')
