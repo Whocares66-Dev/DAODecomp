@@ -54,7 +54,7 @@ class	sizeof	files	other_sizes
 ?$Attribute@H$0CI@	40	2	
 ?$Attribute@HHHH	60	1	16(1) 1(1)
 ?$Attribute@HUNamedMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	2	
-?$Attribute@HUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	31	1(3) 4(3) 40(1)
+?$Attribute@HUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	32	1(3) 4(3) 40(1)
 ?$Attribute@HUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@$03	16	1	
 ?$Attribute@HUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@$0BA@	16	2	
 ?$Attribute@HVNamedMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	1	1	
@@ -113,7 +113,7 @@ class	sizeof	files	other_sizes
 ?$Attribute@PAVItemRepository@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@3@VObserverNotification@3@	16	2	8(1)
 ?$Attribute@PAVJournalEntry@@UPointerMemberLookup@SmartData@@$0BA@	16	2	
 ?$Attribute@PAVJournalEntry@@VPointerMemberLookup@SmartData@@VInternalStorage@3@VObserverNotification@3@	8	1	
-?$Attribute@PAVMapLocation@@UPointerMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@	1	1	
+?$Attribute@PAVMapLocation@@UPointerMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@	1	1	16(1)
 ?$Attribute@PAVMapLocation@@VPointerMemberLookup@SmartData@@VInternalStorage@3@VObserverNotification@3@	8	1	
 ?$Attribute@PAVMapObject@@	16	1	
 ?$Attribute@PAVMapObject@@UPointerMemberLookup@SmartData@@UInternalStorage@3@UObserverNotification@3@	1	1	
@@ -217,10 +217,10 @@ class	sizeof	files	other_sizes
 ?$Attribute@V?$ECDynArray@PAVIngredient@GUI@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	1	2	
 ?$Attribute@V?$ECDynArray@PAVJournalEntry@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@$0BM@	28	2	
 ?$Attribute@V?$ECDynArray@PAVJournalEntry@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	12	1	
-?$Attribute@V?$ECDynArray@PAVMapLocation@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	1	1	
+?$Attribute@V?$ECDynArray@PAVMapLocation@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	1	1	28(1)
 ?$Attribute@V?$ECDynArray@PAVMapLocation@@@ECBase@@V?$IndexedPointerMemberLookup@V?$ECDynArray@PAVMapLocation@@@ECBase@@@SmartData@@VInternalStorage@4@VObserverNotification@4@	12	1	
 ?$Attribute@V?$ECDynArray@PAVMapLocation@ECBase@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	1	1	
-?$Attribute@V?$ECDynArray@PAVMapTravelPoint@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	1	1	
+?$Attribute@V?$ECDynArray@PAVMapTravelPoint@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	1	1	28(1)
 ?$Attribute@V?$ECDynArray@PAVModuleInfo@@@ECBase@@UIndexedPointerMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	28	1	
 ?$Attribute@V?$ECDynArray@PAVModuleInfo@@@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	1	2	4(1)
 ?$Attribute@V?$ECDynArray@PAVPRCDownloadingContent@@@ECBase@@V?$IndexedPointerMemberLookup@V?$ECDynArray@PAVPRCDownloadingContent@@@ECBase@@@SmartData@@VInternalStorage@4@VObserverNotification@4@	4	1	
@@ -273,14 +273,14 @@ class	sizeof	files	other_sizes
 ?$Attribute@V?$ECDynArray@V?$Attribute@_NVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@@SmartData@@@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	12	1	
 ?$Attribute@V?$ECDynArray@VECString@ECBase@@@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	16	2	1(1) 4(1)
 ?$Attribute@V?$ECHashMap@IPAVIAttribute@SmartData@@@ECBase@@VNamedMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	8	1	
-?$Attribute@V?$ECHashMap@IPAVIAttribute@SmartData@@V?$ECHashParams@I@ECBase@@@ECBase@@UNamedMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	4	1	
+?$Attribute@V?$ECHashMap@IPAVIAttribute@SmartData@@V?$ECHashParams@I@ECBase@@@ECBase@@UNamedMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	4	1	60(1)
 ?$Attribute@V?$ECHashMap@IPAVIAttribute@SmartData@@V?$ECHashParams@I@ECBase@@@ECBase@@VNamedMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	4	4	60(2) 12(1) 16(1)
 ?$Attribute@V?$ECHashMap@IPAVIAttribute@SmartData@@V?$ECHashParams@I@ECBase@@@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	12	1	
 ?$Attribute@VECDynArray@ECBase@@VIndexedMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	16	1	
 ?$Attribute@VECDynArray@ECBase@@VIndexedPointerMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	1	3	16(2) 12(1)
 ?$Attribute@VECDynArray@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	12	1	
 ?$Attribute@VECString@ECBase@@	40	1	
-?$Attribute@VECString@ECBase@@UNoMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	40	10	16(2) 4(2) 1(2) 48(1)
+?$Attribute@VECString@ECBase@@UNoMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@	40	11	16(2) 4(2) 1(2) 48(1)
 ?$Attribute@VECString@ECBase@@UNoMemberLookup@SmartData@@UInternalStorage@4@UObserverNotification@4@$0CI@	40	1	
 ?$Attribute@VECString@ECBase@@VNoMemberLookup@SmartData@@VExternalStorage@4@VObserverNotification@4@	16	1	4(1) 1(1) 8(1)
 ?$Attribute@VECString@ECBase@@VNoMemberLookup@SmartData@@VInternalStorage@4@VObserverNotification@4@	1	9	40(8) 16(6) 4(2) 12(1) 8(1)
@@ -1003,7 +1003,7 @@ class	sizeof	files	other_sizes
 ?$vector@PAVRIMTree@@	16	2	
 ?$vector@PAVSoundDuck@@	16	1	
 ?$vector@PAVwstring@std@@	1	1	
-?$vector@PAX	16	175	1(46) 12(44) 24(1) 32(1)
+?$vector@PAX	16	176	1(46) 12(44) 24(1) 32(1)
 ?$vector@PAXH	1	1	
 ?$vector@U?$Attribute@FUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@U?$allocator@U?$Attribute@FUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@@std@@	12	1	
 ?$vector@U?$Attribute@HUNoMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@@SmartData@@	1	1	
@@ -1119,7 +1119,7 @@ class	sizeof	files	other_sizes
 ?$vector@VEquipmentSet@@	12	1	16(1)
 ?$vector@VExportCopy@Object@GraphicsStructures@@	16	1	
 ?$vector@VMapLocationConnection@@	16	1	
-?$vector@VMapTrail@@	16	1	
+?$vector@VMapTrail@@	16	2	
 ?$vector@VMeshLightmapRecord@@	12	4	
 ?$vector@VSafePointer@General@@	1	1	
 ?$vector@VShaderMember@D3DDriver@@	12	2	
@@ -1537,7 +1537,7 @@ CExoGFF	216	4	184(1)
 CExoObject	964	1	216(1)
 CFixedPolicy	12	1	
 CGameEffect	124	19	1(10) 68(4) 76(3) 4(2) 72(1) 52(1) 85(1) 120(1) 88(1) 40(1)
-CGameObject	4	26	24(22) 1(4) 8(3) 960(2) 60(1) 112(1) 116(1) 320(1) 701(1) 608(1) 985(1) 1992(1) 20(1)
+CGameObject	4	26	24(23) 1(4) 8(3) 960(2) 60(1) 112(1) 116(1) 320(1) 701(1) 608(1) 985(1) 1992(1) 20(1)
 CGameObjectArray	1	29	
 CGameObjectStub	4	1	
 CInstancePhysicsNode	96	1	80(1) 8(1)
@@ -2104,7 +2104,7 @@ ECBase::ECDynArray	1	14	20(2) 4(1) 16(1)
 ECBase::ECDynArray::Storage	12	1	
 ECBase::ECList	16	9	1(3)
 ECBase::ECStaticArray	8	1	
-ECBase::ECString	1	158	28(60) 4(35) 40(13) 24(5) 8(5) 32(3) 16(2) 20(1) 168(1) 112(1)
+ECBase::ECString	1	158	28(60) 4(35) 40(14) 24(5) 8(5) 32(3) 16(2) 20(1) 168(1) 112(1)
 ECBase::Elem12A	12	1	
 ECBase::Elem148	148	1	
 ECBase::Element80	80	2	
@@ -4275,7 +4275,7 @@ MapLocationConnection	16	6
 MapNode	44	1	12(1) 40(1)
 MapNoteAttr	4	2	1(1)
 MapNoteList	92	1	116(1)
-MapObject	1	2	128(1) 20(1) 368(1) 380(1)
+MapObject	1	2	380(2) 128(1) 20(1) 368(1)
 MapPathSearch	100	1	
 MapTrail	76	4	
 MapTrailPoint	12	2	
@@ -4385,15 +4385,15 @@ Messages::MessageFactoryEntry	36	431
 Messages::MessageFactoryRegistry	1	1	
 Messages::MessageHandler	4	2	
 Messages::MessageHandlerBase	4	2	
-Messages::MessageObserver	28	171	1(35) 20(16) 8(6) 24(2) 12(1)
+Messages::MessageObserver	28	172	1(35) 20(16) 8(6) 24(2) 12(1)
 Messages::MessageObserver::GetClassInfo	1	3	
-Messages::MessageReceiver	8	188	1(65) 4(29)
+Messages::MessageReceiver	8	189	1(65) 4(29)
 Messages::MessageReceiverStub	4	8	
 Messages::MessageRegistry	1	27	
 Messages::MessageResource	4	1	
-Messages::Observable	4	55	8(9) 12(3) 56(3) 20(2) 16(1) 160(1)
+Messages::Observable	4	55	8(9) 12(4) 56(3) 20(2) 16(1) 160(1)
 Messages::ObservableBase	4	2	
-Messages::Observer	20	201	4(38) 1(10) 8(8) 16(1)
+Messages::Observer	20	202	4(38) 1(10) 8(8) 16(1)
 Messages::Observer3	4	1	
 Messages::Observer4	56	1	
 Messages::ObserverStub	4	8	
@@ -4734,7 +4734,7 @@ Pathfinding::AreaGridMap	20	8	1(8)
 Pathfinding::Block3	12	1	
 Pathfinding::BlockList	8	1	
 Pathfinding::ByteVec	12	3	
-Pathfinding::FineSearch	88	2	48(1)
+Pathfinding::FineSearch	88	3	48(1)
 Pathfinding::FineSearchBase	60	3	
 Pathfinding::FineSearchHeap	16	2	
 Pathfinding::Grid	64	7	1(4) 40(4) 60(3) 36(1) 96(1) 32(1) 84(1) 72(1) 68(1) 88(1) 92(1)
@@ -5586,14 +5586,14 @@ SmartData::Holder1	1436	1
 SmartData::Holder1::A2	1	1	
 SmartData::Holder2	108	1	
 SmartData::IndexedMemberLookup	1	46	
-SmartData::IndexedPointerMemberLookup	1	131	
+SmartData::IndexedPointerMemberLookup	1	131	2(1)
 SmartData::IndexedPointerMemberLookup2	1	1	
 SmartData::IndexedPointerMemberLookupBase	1	2	
 SmartData::IndexedPointerMemberLookupTag	1	3	
 SmartData::IndexedPointerMemberLookup_dummy	1	1	
 SmartData::Interface1C	4	2	
 SmartData::Interface20	4	2	
-SmartData::InternalStorage	1	370	4(2)
+SmartData::InternalStorage	1	371	4(2)
 SmartData::MIBaseA	4	1	
 SmartData::MIBaseB	4	1	
 SmartData::MapMemberIteratorImpl	12	1	
@@ -5615,8 +5615,8 @@ SmartData::MemberObserver	4	1
 SmartData::MemberOwner	32	1	
 SmartData::MemberSink	4	2	
 SmartData::MemberTable	4	1	
-SmartData::NamedMemberLookup	1	31	4(1)
-SmartData::NoMemberLookup	1	224	4(1)
+SmartData::NamedMemberLookup	1	32	4(1)
+SmartData::NoMemberLookup	1	225	4(1)
 SmartData::Node	56	1	
 SmartData::NotificationBase	56	1	
 SmartData::ObjectIDArrayIteratorImpl	12	1	
@@ -5625,17 +5625,17 @@ SmartData::ObjectIDMemberLookup	1	13
 SmartData::ObsStub	4	1	
 SmartData::Observable	8	1	12(1)
 SmartData::Observer	4	1	
-SmartData::ObserverNotification	1	380	4(6) 8(1)
+SmartData::ObserverNotification	1	381	4(6) 8(1)
 SmartData::Owner	32	2	
 SmartData::Pending	4	1	
 SmartData::PointerArrayMemberIteratorImpl	12	5	
-SmartData::PointerMemberLookup	1	53	4(2)
+SmartData::PointerMemberLookup	1	54	4(2)
 SmartData::PolyA	4	2	
 SmartData::PolyB	4	1	
 SmartData::Rec	40	1	
 SmartData::RefreshHolder	4	1	
 SmartData::SObs3	4	1	
-SmartData::SmartObject	1	113	88(85) 36(53) 40(26) 8(20) 4(12) 44(3) 56(3) 48(3) 28(2) 52(2) 24(2) 184(1) 16(1) 108(1) 60(1) 120(1) 92(1) 84(1)
+SmartData::SmartObject	1	113	88(86) 36(53) 40(26) 8(20) 4(12) 44(3) 56(3) 48(3) 28(2) 52(2) 24(2) 184(1) 16(1) 108(1) 60(1) 120(1) 92(1) 84(1)
 SmartData::SmartObjectBase	4	1	
 SmartData::Storage	12	1	
 SmartData::Stub	1	1	
@@ -7438,7 +7438,7 @@ std::vector::_Iter	8	2
 std::vector::iterator	8	2	4(1)
 std::vector_uint	16	1	
 std::wostream	4	1	
-std::wstring	28	1672	1(457) 24(52) 20(46) 16(24) 12(13) 32(6) 4(5) 8(2)
+std::wstring	28	1673	1(457) 24(52) 20(46) 16(24) 12(13) 32(6) 4(5) 8(2)
 std::wstring::Bx	16	1	
 std::wstringVector	12	1	
 std::wstringstream	136	2	

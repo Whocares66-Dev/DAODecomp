@@ -13308,17 +13308,24 @@ MapNode	0x28	4	TreeClipCache*	cache	1	1	src/Animation/0x00A61FC0_AnimBase_EraseS
 MapNoteList	0x58	4	SmartData::Attribute<ECBase::ECDynArray<unsigned int>, int, int, int>	mapNotes	2	1	src/World/0x007C4120_MapNoteList_MapNoteList.cpp	own
 MapObject	0x4	16	SmartData::Attribute<unsigned int>	field_0x4	1	1	src/World/0x00700E00_WorldMap_SwapMaps.cpp	used
 MapObject	0x70	16	int	field70	1	1	src/World/0x007006F0_WorldMap_RaiseBeginTravelEvent.cpp	used
+MapObject	0x70	16	Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification>	type	1	1	src/World/0x007C89F0_MapObject_MapObject.cpp	own
 MapObject	0x70	1	?	type	1	0	src/World/0x007C74D0_MapObject_MapObject.cpp	own
+MapObject	0x80	40	Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>	resourceName	1	1	src/World/0x007C89F0_MapObject_MapObject.cpp	own
 MapObject	0x80	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	resourceName	1	0	src/World/0x007C74D0_MapObject_MapObject.cpp	own
 MapObject	0xA8	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	tag	1	1	src/World/0x007C74D0_MapObject_MapObject.cpp	own
+MapObject	0xA8	40	Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>	tag	1	1	src/World/0x007C89F0_MapObject_MapObject.cpp	own
 MapObject	0xD0	1	LocationsAttr	locations	1	1	src/World/0x007C68E0_MapObject_SetPlayerLocationByPinId.cpp	own
 MapObject	0xD0	1	SmartData::Attribute<ECBase::ECDynArray<MapLocation*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	locations	1	1	src/World/0x007C74D0_MapObject_MapObject.cpp	own
-MapObject	0xEC	16	std::vector<MapTrail>	trails	1	0	src/World/0x007C74D0_MapObject_MapObject.cpp	own
+MapObject	0xD0	28	Attribute<ECBase::ECDynArray<MapLocation*>, IndexedPointerMemberLookup, InternalStorage, ObserverNotification>	locations	1	1	src/World/0x007C89F0_MapObject_MapObject.cpp	own
+MapObject	0xEC	16	std::vector<MapTrail>	trails	2	1	src/World/0x007C74D0_MapObject_MapObject.cpp	own
 MapObject	0xFC	1	SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	travelPathBeforeRandomEncounter	1	1	src/World/0x007C74D0_MapObject_MapObject.cpp	own
+MapObject	0xFC	28	Attribute<ECBase::ECDynArray<MapTravelPoint*>, IndexedPointerMemberLookup, InternalStorage, ObserverNotification>	travelPathBeforeRandomEncounter	1	1	src/World/0x007C89F0_MapObject_MapObject.cpp	own
 MapObject	0x118	1	SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	travelPathAfterRandomEncounter	1	1	src/World/0x007C74D0_MapObject_MapObject.cpp	own
-MapObject	0x134	28	std::wstring	parentMapName	1	0	src/World/0x007C74D0_MapObject_MapObject.cpp	own
-MapObject	0x150	28	std::wstring	ownResourceName	1	0	src/World/0x007C74D0_MapObject_MapObject.cpp	own
+MapObject	0x118	28	Attribute<ECBase::ECDynArray<MapTravelPoint*>, IndexedPointerMemberLookup, InternalStorage, ObserverNotification>	travelPathAfterRandomEncounter	1	1	src/World/0x007C89F0_MapObject_MapObject.cpp	own
+MapObject	0x134	28	std::wstring	parentMapName	2	0	src/World/0x007C74D0_MapObject_MapObject.cpp	own
+MapObject	0x150	28	std::wstring	ownResourceName	2	1	src/World/0x007C74D0_MapObject_MapObject.cpp	own
 MapObject	0x16C	4	PlayerLocAttr	playerLocation	1	1	src/World/0x007C68E0_MapObject_SetPlayerLocationByPinId.cpp	own
+MapObject	0x16C	16	Attribute<MapLocation*, PointerMemberLookup, InternalStorage, ObserverNotification>	playerLocation	1	1	src/World/0x007C89F0_MapObject_MapObject.cpp	own
 MapObject	0x16C	1	SmartData::Attribute<MapLocation*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	playerLocation	1	0	src/World/0x007C74D0_MapObject_MapObject.cpp	own
 MapPathSearch	0x0	4	?	map	1	0	src/World/0x007C6750_MapPathSearch_MapPathSearch.cpp	own
 MapPathSearch	0x4	16	std::vector<unsigned int>	resultTrails	1	0	src/World/0x007C6750_MapPathSearch_MapPathSearch.cpp	own
@@ -13842,6 +13849,7 @@ Messages::MessageReceiver	0x0	4	?	unkR	1	0	src/GUI/0x00625720_GUI_GUICommunityFe
 Messages::MessageReceiver	0x4	4	bool	unk4	1	1	src/Messaging/0x004E98C0_Messages_MessageReceiver_MessageReceiver.cpp	own
 Messages::MessageReceiver	0x4	4	int	unk4	116	0	src/AI/0x007ABEC0_PartyTacticEntry_Reset.cpp	base-of-matched
 Messages::MessageReceiver	0x4	4	int	unk4	2	0	src/Game/0x006A9930_CCreatureAttribute_CCreatureAttribute.cpp	used
+Messages::MessageReceiver	0x4	4	?	unk4	1	0	src/World/0x007C89F0_MapObject_MapObject.cpp	base-of-matched
 Messages::MessageRegistry	0x0	1	?	table	1	1	src/Messaging/0x006120E0_Messages_RegisterText.cpp	used
 Messages::Observable	0x4	4	Core::Vector*	observers	2	2	src/Messaging/0x004C4F10_Messages_Observable_RemoveObserver.cpp	own
 Messages::Observable	0x4	4	int	observers	1	0	src/Data/0x00610100_SmartData_Attribute_Attribute.cpp	used
@@ -13858,7 +13866,7 @@ Messages::Observer	0x4	16	std::vector<unsigned int>	observed	2	0	src/Data/0x0072
 Messages::Observer	0x4	16	int[4]	observed	2	0	src/Game/0x006A9930_CCreatureAttribute_CCreatureAttribute.cpp	used
 Messages::Observer	0x4	16	char[0x10]	observed	5	0	src/Game/0x0075A0E0_AbilityInstance_AbilityInstance.cpp	base-of-matched
 Messages::Observer	0x4	16	void*[4]	observed	6	0	src/GameModes/0x00719270_GameModeCharGen_GameModeCharGen.cpp	base-of-matched
-Messages::Observer	0x4	16	?	observed	1	0	src/GUI/0x00524880_GUI_GUISystem_GUISystem.cpp	base-of-matched
+Messages::Observer	0x4	16	?	observed	2	0	src/GUI/0x00524880_GUI_GUISystem_GUISystem.cpp	base-of-matched
 Messages::Observer	0x4	16	int[4]	observedVec	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	base-of-matched
 Messages::Observer	0x4	16	std::vector<void*>	observed	2	0	src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp	base-of-matched
 Messages::Observer	0x4	16	int	unk4	4	0	src/Resources/0x004E5E40_CTlkTable_RegisterHandler_RimLoadedMessage.cpp	base-of-matched
@@ -17782,6 +17790,8 @@ SmartData::CustomPolicyHelpers::MemberSetterFunctor	0xC	4	int	adj	1	0	src/Data/0
 SmartData::HashAttrB	0x4	4	int	unk4	2	0	src/GUI/0x006A99F0_EffectGUIInfo_EffectGUIInfo.cpp	base-of-matched
 SmartData::HashBase	0x4	4	int	unk4	4	0	src/GUI/0x0072E6E0_GUI_GUIStartMenu_GUIStartMenu.cpp	base-of-matched
 SmartData::Holder1	0x598	4	?	inner	1	1	src/GUI/0x007FE9A0_GUI_GUIPaperdoll_GetPortraitBackground.cpp	used
+SmartData::IndexedPointerMemberLookup	0x0	1	?	a	1	0	src/World/0x007C89F0_MapObject_MapObject.cpp	used
+SmartData::IndexedPointerMemberLookup	0x1	1	?	b	1	0	src/World/0x007C89F0_MapObject_MapObject.cpp	used
 SmartData::InternalStorage	0x0	4	?	unused	1	0	src/GUI/0x006243D0_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	used
 SmartData::MapMemberIteratorImpl	0x0	4	?	unk0	1	0	src/Data/0x004067F0_SmartData_MapMemberIteratorImpl_MoveNext.cpp	own
 SmartData::MapMemberIteratorImpl	0x4	4	ECBase::ECList<int>*	list	1	1	src/Data/0x004067F0_SmartData_MapMemberIteratorImpl_MoveNext.cpp	own
@@ -26056,7 +26066,7 @@ std::wstring	0x0	0	?	buf	1	0	src/World/0x005D3430_CRoom_CountModelUses.cpp	used
 std::wstring	0x4	4	void*	p4	155	155	src/Messaging/0x00489290_MessageFactoryRegistry_RegisterText.cpp	used
 std::wstring	0x4	0	wchar_t[8]	buf	147	145	src/GameModes/0x0064D520_GameModePregame_GameModePregame.cpp	used
 std::wstring	0x4	16	wchar_t*	ptr	146	144	src/GameModes/0x0064D520_GameModePregame_GameModePregame.cpp	used
-std::wstring	0x4	16	int[4]	buf	59	56	src/Core/0x00413220_String_IntToText.cpp	used
+std::wstring	0x4	16	int[4]	buf	60	56	src/Core/0x00413220_String_IntToText.cpp	used
 std::wstring	0x4	16	?	storage	30	28	src/App/0x00416760_Eclipse_PlatformWin32_CreateMainWindow.cpp	used
 std::wstring	0x4	16	?	u	12	9	src/Core/0x00616C70_Console_AddRecipe.cpp	used
 std::wstring	0x4	4	wchar_t*	ptr	5	5	src/Conversation/0x006F3530_ConversationRecord_ConversationRecord.cpp	used
@@ -26132,7 +26142,7 @@ std::wstring	0x14	4	int	length	152	147	src/Animation/0x00A5FCC0_AnimBase_SetCurr
 std::wstring	0x14	4	int	len	58	58	src/GUI/0x005110F0_GUI_ScaleformManager_SetKeyboardFilter.cpp	used
 std::wstring	0x14	4	unsigned	size	47	38	src/Animation/0x00A5DA60_AnimBase_PlayVoice.cpp	used
 std::wstring	0x14	4	unsigned int	size	33	20	src/Audio/0x005B6F60_SoundManager_GetMaterialLabelHash.cpp	used
-std::wstring	0x14	4	int	size	25	17	src/Animation/0x00A5D360_AnimBase_StopVoice.cpp	used
+std::wstring	0x14	4	int	size	26	18	src/Animation/0x00A5D360_AnimBase_StopVoice.cpp	used
 std::wstring	0x14	4	unsigned int	len	2	2	src/Animation/0x00A68B30_AnimModelLods_LoadModel.cpp	used
 std::wstring	0x14	4	int	unk14	6	2	src/Audio/0x005B9330_SoundEventInstance_Stop.cpp	used
 std::wstring	0x14	4	unsigned	len	4	2	src/Core/0x004E7510_RandomGenerator_RandomGenerator.cpp	used
@@ -26160,7 +26170,7 @@ std::wstring	0x18	4	unsigned int	capacity	156	152	src/App/0x00416760_Eclipse_Pla
 std::wstring	0x18	4	unsigned int	cap	60	59	src/GameModes/0x0064D520_GameModePregame_GameModePregame.cpp	used
 std::wstring	0x18	4	unsigned	capacity	47	36	src/Core/0x00413220_String_IntToText.cpp	used
 std::wstring	0x18	4	unsigned int	res	12	7	src/Core/0x00616C70_Console_AddRecipe.cpp	used
-std::wstring	0x18	4	unsigned	cap	7	3	src/Animation/0x00A5DA60_AnimBase_PlayVoice.cpp	used
+std::wstring	0x18	4	unsigned	cap	8	3	src/Animation/0x00A5DA60_AnimBase_PlayVoice.cpp	used
 std::wstring	0x18	4	unsigned int	capacity18	2	2	src/GUI/0x00728BC0_GUI_GUICustomLoading_GUICustomLoading.cpp	used
 std::wstring	0x18	4	unsigned	myres	2	1	src/Core/0x004C3CF0_ECBase_ECString_RemoveInvalidCharacters.cpp	used
 std::wstring	0x18	4	int	res	5	1	src/Game/0x006A1090_FindEquipmentPartNode.cpp	used
