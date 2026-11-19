@@ -422,3 +422,15 @@ All builds succeeded. Source files are given relative to the extracted source di
 - expat 1.95.7, 1.95.6, 1.95.5 (-wchar-dtd-ns): built like 1.95.8 -dtd-ns, with COMPILED_FROM_DSP. Each version's own lib/winconfig.h already defines XML_NS 1 and XML_DTD 1, so no manual /D XML_DTD /D XML_NS was needed. 1.95.6 was served under a RENAMED-VULNERABLE file name (URL in its entry).
 - Optimisation variants (-O1, -O2Ob1): the `/O2 /Oy` pair of the base flags is replaced by `/O1` or by `/O2 /Ob1` (see each cl command). Built for expat 1.95.7 and 1.95.6 (-wchar-dtd-ns) and TinyXML 2.4.3 (stl and nostl). Exception: the TinyXML 2.4.0/2.4.1/2.4.2/2.5.1/2.5.2/2.5.3 -nostl-O2Ob1 builds use `/O2 /Ob1 /Oy` (Oy kept explicitly).
 - TinyXML 2.5.0 does not exist on SourceForge.
+
+## Toolchain updates and SDKs (fetched 2026-11-19, unpacked without installing; outside the repo)
+
+| What | Source | sha256 | Where |
+|---|---|---|---|
+| VC8 SP1 ATL security update KB971090 (8.0.50727.4053) | `https://download.microsoft.com/download/d/2/3/d23f9f62-3dee-4ec0-b3b9-d64e9f573d1f/VS80sp1-KB971090-X86-INTL.exe` | 38494dccecaa3fec1fd7b1cd9b93df5f77bee7305971513364e8fcf9339d3618 | `C:\toolchains\msvc8-kb971090\VC\LIB` |
+| VC8 SP1 MFC security update KB2538218 (8.0.50727.6195) | `https://download.microsoft.com/download/6/e/d/6ed5f16d-2584-43b0-98c5-b9ecb66dcf23/VS80sp1-KB2538218-v2-X86-INTL.exe` | 353c714bd36976afac1bfe6327c525bb2a9ce4ac9d5f3421b24ea841ad2d1ead | `C:\toolchains\msvc8-kb2538218\VC\LIB` |
+| NVIDIA PhysX SDK 2.8.1 (the game passes NX_PHYSICS_SDK_VERSION 0x02080100) | `https://developer.download.nvidia.com/PhysX/2.8.1/PhysX_2.8.1_SDK_Core.msi` (Authenticode: NVIDIA Corporation) | d9fd474efc602c1428420759d31be4ced6c027bbbe5b76fc83fda6372d17b501 | `C:\toolchains\physx281` (`msiexec /a`) |
+
+The updates' libs: `7z x` the exe, then its `.msp`, then the `PCW_CAB_*` cabinet; the x86 copies are the
+`FL_<name>_lib_____X86.*` files with no number (machine 0x14C), renamed `<name>.lib`. The game's CRT is KB971090's
+or later, not SP1's (27 stdio internals match only the update: addr-lib-agent, dev/BUILDS.md there).
