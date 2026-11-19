@@ -126,6 +126,8 @@ class Driver:
         self.dry = []
         self.launched = 0
         self.recent = []
+        self.commit_lock = threading.Lock()
+        self.since_commit = 0
         self.taken = set()
         self.env = os.environ.copy()
         self.bare = False
@@ -277,9 +279,15 @@ class Driver:
             s['match'] += result == 'match'
             s['cost'] += row['cost_usd'] or 0
             s['secs'] += secs
+            self.since_commit += result == 'match'
+            commit_now = self.a.commit_every and self.since_commit >= self.a.commit_every
+            if commit_now:
+                self.since_commit = 0
             print('[%s] %s %-10s %4dB %-7s %-9s $%.3f %ds  (%d done, $%.2f)' % (
                 time.strftime('%H:%M:%S'), addr, model, size, result, ('score %s' % row['score']) if row['score'] is not None else '',
                 row['cost_usd'] or 0, secs, self.done, self.cost), flush=True)
+        if commit_now:
+            self.commit_progress()
         if result != 'match' and model == self.a.small and size <= self.a.large_max and self.a.large != self.a.small:
             # escalate once: re-claim for the large model
             with self.lock:
@@ -315,6 +323,57 @@ class Driver:
                 print('[worker %d] rate limited or overloaded: pausing 60 s' % wid, flush=True)
                 time.sleep(60)
 
+    def commit_progress(self, final=False):
+        """Commit and push what the agents filed (src/, build/attempts*, build/driver.jsonl). The user's guard hook
+        cannot see git run from here, so the staged diff goes through its --check first; anything flagged is left
+        uncommitted for a person to look at."""
+        with self.commit_lock:
+            paths = ['src', 'build/attempts', 'build/attempts.jsonl', 'build/driver.jsonl', 'docs']
+            subprocess.run(['git', 'add', '--'] + [p for p in paths if (REPO / p).exists()], cwd=REPO, capture_output=True)
+            staged = subprocess.run(['git', 'diff', '--cached', '--name-only'], cwd=REPO, capture_output=True, text=True).stdout.split()
+            if not staged:
+                return
+            guard = Path(os.path.expanduser('~')) / '.claude' / 'hooks' / 'pii_guard.py'
+            if guard.exists():
+                diff = subprocess.run(['git', 'diff', '--cached'], cwd=REPO, capture_output=True, text=True,
+                                      encoding='utf-8', errors='replace').stdout
+                tmp = REPO / 'build' / 'out' / 'staged.diff'
+                tmp.parent.mkdir(parents=True, exist_ok=True)
+                tmp.write_text(diff, encoding='utf-8')
+                g = subprocess.run([sys.executable, str(guard), '--check', str(tmp)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                tmp.unlink(missing_ok=True)
+                if g.returncode != 0:
+                    print('[%s] commit skipped: the guard flagged the staged changes; left staged for a person to check:\n%s'
+                          % (time.strftime('%H:%M:%S'), (g.stdout + g.stderr)[-800:]), flush=True)
+                    self.a.commit_every = 0  # stop trying until someone looks
+                    return
+            n = sum(1 for f in staged if f.startswith('src/'))
+            msg = ('Add %d matched function%s' % (n, '' if n == 1 else 's') if n else 'Record agent attempts') + \
+                '\n\nFiled by tools/drive.py agents; every function in src/ compiles to the original bytes.\n\n' + \
+                'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' + \
+                'Claude-Session: https://claude.ai/code/session_01NEsERDsaEVQcDRpiNjhLou\n'
+            c = subprocess.run(['git', 'commit', '-q', '-F', '-'], cwd=REPO, input=msg, capture_output=True, text=True)
+            if c.returncode != 0:
+                print('[%s] commit failed: %s' % (time.strftime('%H:%M:%S'), (c.stdout + c.stderr)[-400:]), flush=True)
+                return
+            if self.a.push and guard.exists():
+                # the user's rule: a commit with personal data is fixed before it is pushed. Check what would go out.
+                out = subprocess.run(['git', 'log', '-p', '@{u}..HEAD'], cwd=REPO, capture_output=True, text=True,
+                                     encoding='utf-8', errors='replace').stdout
+                tmp = REPO / 'build' / 'out' / 'outgoing.diff'
+                tmp.write_text(out, encoding='utf-8')
+                g = subprocess.run([sys.executable, str(guard), '--check', str(tmp)], capture_output=True, text=True,
+                                   stdin=subprocess.DEVNULL)
+                tmp.unlink(missing_ok=True)
+                if g.returncode != 0:
+                    print('[%s] push held: the guard flagged an outgoing commit; fix it in a new commit before pushing'
+                          % time.strftime('%H:%M:%S'), flush=True)
+                    self.a.push = False
+            if self.a.push:
+                p = subprocess.run(['git', 'push', '-q'], cwd=REPO, capture_output=True, text=True)
+                print('[%s] committed %d functions%s' % (time.strftime('%H:%M:%S'), n,
+                      ' and pushed' if p.returncode == 0 else '; push failed: ' + (p.stderr or '')[-300:]), flush=True)
+
     def summary(self):
         print('\n== summary: %d runs in %.1f min, $%.2f reported ==' % (self.done, (time.time() - self.started) / 60, self.cost))
         for m, s in self.stats.items():
@@ -342,6 +401,8 @@ def main():
     ap.add_argument('--no-api-key', action='store_true', help='use the logged-in Claude account even if a key is set')
     ap.add_argument('--dry-run', action='store_true', help='claim and print what would run, then release')
     ap.add_argument('--max-cpu', type=float, default=0, help='hold new launches while total CPU is above this percent (default 0: off; agents run at below-normal priority instead)')
+    ap.add_argument('--commit-every', type=int, default=50, help='commit (and push with --push) after this many matches (0: never)')
+    ap.add_argument('--push', action=argparse.BooleanOptionalAction, default=True, help='push after each commit (default on)')
     ap.add_argument('--breaker-window', type=int, default=30, help='circuit breaker: judge the last N runs')
     ap.add_argument('--breaker-rate', type=float, default=0.5, help='stop claiming when more than this share of them failed')
     a = ap.parse_args()
@@ -366,6 +427,8 @@ def main():
             pass
     for addr in d.dry:
         (CLAIMS / addr).unlink(missing_ok=True)
+    if a.commit_every and not a.dry_run:
+        d.commit_progress(final=True)
     d.summary()
     return 0
 
