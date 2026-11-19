@@ -2,7 +2,7 @@
 
 #include <stddef.h>
 
-size_t _mbstowcs(wchar_t* dest, const char* src, size_t count);
+size_t mbstowcs(wchar_t* dest, const char* src, size_t count);
 
 namespace Renderer {
 class EclipseUmbraServices {
@@ -16,5 +16,5 @@ public:
 void Renderer::EclipseUmbraServices::error(char* message)
 {
     wchar_t buf[256];
-    _mbstowcs(buf, message, 0xff);
+    mbstowcs(buf, message, 0xff);
 }
