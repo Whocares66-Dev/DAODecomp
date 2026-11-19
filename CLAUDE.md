@@ -35,7 +35,7 @@ The user's rule for all repositories: each agent keeps one repository; read othe
 
 ## Editing tools while the pipeline runs
 
-Every agent runs `tools/*.py` live: an edit is in use the moment it is written. Write the change to a scratch copy, `python -c "import ast; ast.parse(open(f).read())"` it and check it on a known file (`python tools/daocheck.py scratch/cal/c.cpp`) before it replaces the real one. On 2026-11-20 a quoting slip broke daocheck.py for 30 s and spoiled 22 attempts (requeued). Agents now wait out a traceback from inside `tools/` instead of acting on it, but a broken tool still costs time.
+Every agent runs `tools/*.py` live: an edit is in use the moment it is written. Write the change to a scratch copy, `python -c "import ast; ast.parse(open(f).read())"` it and check it on a known file (`python tools/daocheck.py scratch/cal/c.cpp`) before it replaces the real one. On 2026-11-20 a quoting slip broke daocheck.py for 30 s and spoiled 22 attempts (requeued). Pass compiler options from Python or PowerShell, not Git Bash: Bash rewrites an argument starting with `/` (`--flags "/O2 ..."`) into a path, and cl then silently compiles unoptimised. Agents now wait out a traceback from inside `tools/` instead of acting on it, but a broken tool still costs time.
 
 ## Naming inconsistencies
 
@@ -54,7 +54,7 @@ The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib
 
 ## Toolchain
 
-- Visual C++ 2005 SP1 (cl 14.00.50727.762) at `C:\toolchains\msvc8` (`DAO_MSVC8_ROOT` overrides): `VC\` from `WinSDKCompiler-x86.msi` and `SDK\` from `WinSDKBuild-x86.msi` of Microsoft's "Windows SDK for Windows Vista Update (Feb 2007)" ISO (SHA-1 5d28463d...0ae), unpacked with `msiexec /a`, no install. It runs natively and needs the VC 2005 x86 runtime (`winget install Microsoft.VCRedist.2005.x86`).
+- Visual C++ 2005 SP1 (cl 14.00.50727.762) at `C:\toolchains\msvc8` (`DAO_MSVC8_ROOT` overrides): `VC\` from `WinSDKCompiler-x86.msi` and `SDK\` from `WinSDKBuild-x86.msi` of Microsoft's "Windows SDK for Windows Vista Update (Feb 2007)" ISO (SHA-1 5d28463d...0ae), unpacked with `msiexec /a`, no install. It runs natively and needs the VC 2005 x86 runtime (`winget install Microsoft.VCRedist.2005.x86`). The game's CRT is SP1's plus the KB971090 security update (8.0.50727.4053), in `C:\toolchains\msvc8-kb971090`; PhysX SDK 2.8.1 is in `C:\toolchains\physx281`. Exact versions, downloads, hashes and steps: `docs/toolchain.md`.
 - The exe has no Rich header; linker 8.0. Flags `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (`DAO_FLAGS` overrides; /Ob1 since 2026-11-20: the game's expat is built so, and 400 matched files are identical under it), compiled `/GL` and linked `/LTCG`: confirmed 2026-11-20 by test (`scratch/gltest`): LTCG gives free functions custom register conventions, the pattern addr-lib-agent found in the exe. Most functions compile the same with or without /GL, which is why per-file matching works; those under a custom convention (`LTCG:` give-ups, triaged) need the whole-program build at the end. A function that matches only under other flags is evidence for a per-unit flag set: note it.
 - Python 3.11 with capstone.
 

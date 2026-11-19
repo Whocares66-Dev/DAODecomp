@@ -1,0 +1,122 @@
+# What the game was built with, and how to get it
+
+Everything here is free to download from the vendor's own server. Nothing has to be installed: each package is
+unpacked into a folder and used from there. Nothing in this list goes into git. It all lives under `C:\toolchains`
+(the paths below), and the tools find it there (`DAO_MSVC8_ROOT` overrides the compiler's location).
+
+Checked 2026-11-19: every URL below answered, and every hash below is the file we downloaded.
+
+## 1. The compiler: Visual C++ 2005 SP1
+
+| | |
+|---|---|
+| Version | `cl` 14.00.50727.762 (VC++ 2005 SP1), `link` and `lib` 8.00.50727.762 |
+| Comes from | Windows SDK for Windows Vista Update, February 2007 (SDK 6.1.6000.16384.10): the last free package with the VC 2005 SP1 command-line compiler |
+| Download | https://download.microsoft.com/download/4/2/6/42684501-9ec5-43dd-9dfe-c8c9dfa6a66f/6.1.6000.16384.10.WindowsSDK_Vista_Feb2007Update_rtm.DVD.Rel.iso |
+| File | ISO image, 1,237,436,416 bytes |
+| SHA-1 | `5d28463daaa755450d697c850dd622d1f8b580ae` |
+| SHA-256 | `f544c8ec782921a64ffed4b41206aa3d6e16d0cf47c78a5bc26308ae0c2251ea` |
+| Goes to | `C:\toolchains\msvc8\VC` and `C:\toolchains\msvc8\SDK` |
+
+Unpacking:
+1. Open the ISO (or `7z x` it). Only two of its installers are needed, both in `Setup\`:
+   - `WinSDKCompiler-x86.msi` holds the compiler, linker, CRT headers and libraries;
+   - `WinSDKBuild-x86.msi` holds the Windows headers and import libraries.
+2. Make an administrative image of each. This copies files out without installing anything:
+   `msiexec /a Setup\WinSDKCompiler-x86.msi /qn TARGETDIR=C:\toolchains\dl\x\WinSDKCompiler-x86.msi`
+   and the same for `WinSDKBuild-x86.msi`.
+3. Copy `WinSDKCompiler-x86.msi\VC` to `C:\toolchains\msvc8\VC`. Copy the `Include` and `Lib` folders from
+   `WinSDKBuild-x86.msi` into `C:\toolchains\msvc8\SDK`.
+4. The compiler needs the Visual C++ 2005 x86 runtime: `winget install Microsoft.VCRedist.2005.x86`.
+5. Check: `C:\toolchains\msvc8\VC\Bin\cl.exe` prints `Version 14.00.50727.762 for 80x86`.
+
+About the game: the exe has no Rich header, and its PE header says linker 8.0. Our default flags are
+`/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`. The game was compiled `/GL` and linked `/LTCG`. Why each flag:
+`CLAUDE.md`, "Toolchain".
+
+## 2. The C/C++ runtime: VC 2005 SP1 plus the ATL security update (KB971090)
+
+The game's static runtime (`libcmt.lib`, `libcpmt.lib`) is not the one that shipped with SP1. It is the one from the
+July 2009 security update, or a later one.
+
+| | |
+|---|---|
+| Version | 8.0.50727.4053 |
+| Update | "Visual Studio 2005 Service Pack 1 ATL Security Update", KB971090, bulletin MS09-035 |
+| Download page | https://www.microsoft.com/download/details.aspx?id=25287 |
+| Download | https://download.microsoft.com/download/d/2/3/d23f9f62-3dee-4ec0-b3b9-d64e9f573d1f/VS80sp1-KB971090-X86-INTL.exe |
+| File | 261,194,672 bytes |
+| SHA-256 | `38494dccecaa3fec1fd7b1cd9b93df5f77bee7305971513364e8fcf9339d3618` |
+| Goes to | `C:\toolchains\msvc8-kb971090\VC\LIB` (`libcmt.lib`, `libcpmt.lib`, `oldnames.lib`, `RunTmChk.lib`) |
+
+Unpacking (do not run the exe; it wants an installed Visual Studio):
+1. `7z x VS80sp1-KB971090-X86-INTL.exe` gives `VS80sp1-KB971090-X86-INTL.msp`.
+2. `7z x` the `.msp`. Its one large stream, `PCW_CAB_VS_10837`, is a cabinet.
+3. `7z x PCW_CAB_VS_10837` gives 881 files with names like `FL_libcmt_lib_74330_____X86.3643236F_...`.
+4. Each library is there three times: x86, x64 and IA64. The x86 copy is the one with no number after `_lib`:
+   `FL_libcmt_lib_____X86.3643236F_FC70_11D3_A536_0090278A1BB8`. Its object members have machine type 0x14C.
+   Rename it `libcmt.lib`, and do the same for `libcpmt`, `oldnames` and `RunTmChk`.
+5. These are complete libraries, not patch deltas.
+
+Results:
+- 511 of the game's functions match these libraries byte for byte. The SP1 libraries match 484.
+- Every function the SP1 libraries match, these match too.
+- 27 functions match only these, all stdio internals: `_ftell_nolock`, `_fgetwc_nolock`, `_flsbuf`, `_filbuf`,
+  `_read_nolock`, `_write_nolock`, `_lseek_nolock`, `__initstdio` and others.
+- So when we link the whole game, the CRT comes from this folder, not from `C:\toolchains\msvc8\VC\LIB`.
+
+Also tried: the later MFC security update, **KB2538218** (8.0.50727.6195, MS11-025, June 2011):
+- Download page: https://www.microsoft.com/download/details.aspx?id=26401
+- Download: https://download.microsoft.com/download/6/e/d/6ed5f16d-2584-43b0-98c5-b9ecb66dcf23/VS80sp1-KB2538218-v2-X86-INTL.exe
+- SHA-256: `353c714bd36976afac1bfe6327c525bb2a9ce4ac9d5f3421b24ea841ad2d1ead`
+- Unpacked the same way to `C:\toolchains\msvc8-kb2538218\VC\LIB`.
+
+It matches exactly the same 511 functions. Its libraries differ from 4053's, but not in any code the game uses, so
+the game can't tell the two apart. We use 4053, the earliest that fits. The game was linked 2011-11-02, after both
+updates, so the link date doesn't settle it either.
+
+`oldnames.lib` and `RunTmChk.lib` added nothing: 9 matches, all already found in `libcmt`.
+
+Still unexplained: about 150 functions in the runtime's address range match none of these libraries. The suspects
+are other static libraries linked there: DirectX's `dxerr9`, `dxguid` and the d3dx helpers, and vendor SDK glue.
+
+## 3. NVIDIA PhysX SDK 2.8.1
+
+| | |
+|---|---|
+| Version | 2.8.1. The game calls `NxCreatePhysicsSDK(0x02080100)`, and `0x02080100` is `NX_PHYSICS_SDK_VERSION` for 2.8.1 |
+| Download | https://developer.download.nvidia.com/PhysX/2.8.1/PhysX_2.8.1_SDK_Core.msi |
+| File | 58,781,696 bytes, signed by NVIDIA Corporation (Authenticode: Valid) |
+| SHA-256 | `d9fd474efc602c1428420759d31be4ced6c027bbbe5b76fc83fda6372d17b501` |
+| Goes to | `C:\toolchains\physx281` |
+
+NVIDIA no longer links to the 2.x SDKs from any page, but the file is still on its download server. Copies of the
+same URL in the Internet Archive go back to 2008, if it ever disappears.
+
+Unpacking: check the signature first (PowerShell: `Get-AuthenticodeSignature PhysX_2.8.1_SDK_Core.msi`), then
+`msiexec /a PhysX_2.8.1_SDK_Core.msi /qn TARGETDIR=C:\toolchains\physx281`. The SDK is then in
+`C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\`. In it:
+- `Tools\NxuStream2\` is the source of NxuStream, compiled into the game. That is the `NXU::` classes, with its own
+  copy of TinyXML (`NXU_tinyxml.cpp`).
+- `SDKs\` holds the headers and import libraries for Physics, Foundation, Cooking, NxCharacter and PhysXLoader. The
+  game reaches these DLLs through virtual calls (NxScene, NxActor, NxShape...); the headers name those vtable slots.
+
+Status: identified and unpacked. Building NxuStream2 with the game's flags and matching it is still to do.
+
+## 4. Open-source libraries compiled into the game
+
+These versions and builds were confirmed by byte matching. Every build and every variant tried is in
+`docs/third_party_builds.md`; sources and builds go in the ignored `third_party\` folder.
+
+| Library | Version and build that matches | Source |
+|---|---|---|
+| zlib | 1.2.3, without the gz* layer | https://zlib.net/fossils/zlib-1.2.3.tar.gz |
+| libjpeg | 6b, with `jmemnobs.c` | https://www.ijg.org/files/jpegsrc.v6b.tar.gz |
+| expat | 1.95.7: wide characters, DTD and namespaces on, `/O2 /Ob1` | https://sourceforge.net/projects/expat/files/expat/1.95.7/ |
+| TinyXML (the game's own copy) | 2.5.3, without STL, `/O2 /Ob1` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.5.3/ |
+| TinyXML (inside NxuStream) | 2.4.3, without STL, `/O2 /Ob1` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/ |
+
+## Doing it again
+
+`python tools/third_party/fetch_toolchain_extras.py` repeats sections 2 and 3: download, hash check, signature check,
+unpack. On 2026-11-19 it reproduced the libraries byte for byte. Section 1 is done by hand, as described above.
