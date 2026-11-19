@@ -1,6 +1,18 @@
-#define STDWSTRING_GS_BUFFER
-#include <LocString.h>
+namespace std {
+class wstring {
+public:
+    wchar_t buf[16];
+    wstring() {}
+    ~wstring();
+};
+}
 
+class LocString {
+public:
+    int pad[2];
+    LocString(unsigned int stringId);
+    void* GetText();
+};
 
 namespace GUI {
 

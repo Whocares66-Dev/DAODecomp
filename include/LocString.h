@@ -53,6 +53,8 @@ public:
     unsigned char EnsureResolved();           // 0x004D1E90
 #ifdef LOCSTRING_GETTEXT_VOID
     void* GetText();                          // 0x004D1EB0 (as the definition 0x004D1EB0 spells it)
+#elif defined(LOCSTRING_GETTEXT_REF)
+    const std::wstring& GetText();            // 0x00606B00 spells it as a reference: same bytes, pointer in eax
 #else
     std::wstring* GetText();                  // same bytes: callers dereference the result
 #endif
@@ -68,11 +70,12 @@ public:
     union {
         unsigned int stringId;
         int talkTableId;
+        int unk04;      // alias used by 0x005DDF60
     };
     std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
+    union { unsigned char tlkFlag; unsigned char b24; };
+    union { unsigned char hasText; unsigned char b25; };
+    union { unsigned char isLiteral; unsigned char b26; };
     char pad27;
 
     // From 0x006CC570 (HeroInfo::ReadMetaGender): the compiler-inlined member-wise copy.

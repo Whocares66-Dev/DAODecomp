@@ -9,12 +9,14 @@ class wstring {
 public:
     wstring();
     wstring(const wchar_t* s);
+    wstring(const char* s);
     wstring(const wstring& other);
     ~wstring();
     wstring& operator=(const wstring& other);
     wstring& operator=(const wchar_t* s);
     void append(const wstring& s);
     wstring operator+(const wstring& right) const;
+    wchar_t* c_str() { wchar_t* p = *(wchar_t**)buf; if (cap < 8) p = buf; return p; }
     int compare(unsigned pos, unsigned len, const wchar_t* s, unsigned n);
 
     int pad0;                       // allocator

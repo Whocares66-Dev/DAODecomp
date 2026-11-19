@@ -75,7 +75,12 @@ def scan(path):
 
 def build():
     files = sorted((REPO / 'src').rglob('*.cpp'))
-    stamp = (len(files), max((p.stat().st_mtime_ns for p in files), default=0))
+    def mtime(p):
+        try:
+            return p.stat().st_mtime_ns
+        except OSError:  # removed meanwhile (sync_upstream sends a file back for a rename)
+            return 0
+    stamp = (len(files), max((mtime(p) for p in files), default=0))
     try:
         with open(CACHE, 'rb') as f:
             got, idx = pickle.load(f)
@@ -86,7 +91,10 @@ def build():
     classes, funcs = {}, {}
     for p in files:
         rel = p.relative_to(REPO).as_posix()
-        cs, fs = scan(p)
+        try:
+            cs, fs = scan(p)
+        except OSError:  # removed while we read: a file sent back for a rename
+            continue
         for name, block in cs:
             classes.setdefault(name, []).append((rel, block))
         for addr, definition, owner in fs:

@@ -329,7 +329,10 @@ def build(address):
     if nb:
         md.append('\n## Already matched: same class or same method name (reuse their declarations and shape)\n')
         for p in nb:
-            md.append('### %s\n```cpp\n%s\n```' % (p.relative_to(daodb.REPO).as_posix(), p.read_text()))
+            try:
+                md.append('### %s\n```cpp\n%s\n```' % (p.relative_to(daodb.REPO).as_posix(), p.read_text()))
+            except OSError:
+                pass  # removed meanwhile (sent back for a rename)
     return name, cls, '\n'.join(md) + '\n'
 
 

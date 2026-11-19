@@ -62,6 +62,9 @@ def commit_and_push(push=True, log=print):
             % time.strftime('%H:%M:%S'))
         return 'held'
     p = _git('push', '-q')
+    if p.returncode != 0:  # usually a push of ours from elsewhere at the same moment: once more after a pause
+        time.sleep(15)
+        p = _git('push', '-q')
     log('[%s] committed %d functions%s' % (time.strftime('%H:%M:%S'), n,
                                            ' and pushed' if p.returncode == 0 else '; push failed: ' + p.stderr[-300:]))
     return 'pushed' if p.returncode == 0 else 'failed'

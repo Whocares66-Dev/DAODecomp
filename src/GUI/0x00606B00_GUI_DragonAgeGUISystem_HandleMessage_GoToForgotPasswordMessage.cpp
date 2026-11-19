@@ -1,4 +1,5 @@
 #define STDWSTRING_GS_BUFFER
+#define LOCSTRING_GETTEXT_REF
 #include <LocString.h>
 
 

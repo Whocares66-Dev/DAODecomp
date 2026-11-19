@@ -52,6 +52,15 @@ def gave_up():
     return out
 
 
+def queue_included():
+    """Third-party functions the coordinator queued for agents (build/queue-include.txt, one address a line): a
+    library addr-lib-agent marked ready, whose code no source or library build reproduces."""
+    p = daodb.REPO / 'build' / 'queue-include.txt'
+    if not p.exists():
+        return set()
+    return {int(l.split()[0], 16) for l in p.read_text(encoding='utf-8').splitlines() if l.strip().startswith('0x')}
+
+
 def library_covered():
     """Functions that are a library's own object code byte for byte (DAOAddressLibrary data/libmatch.csv, how=bytes):
     the original source exists and compiles to them, so no agent rewrites them; the final build links the library."""
@@ -81,12 +90,13 @@ def compiler_made():
 def candidates(lo, hi, subsystem=None):
     done, held, fails = matched(), claimed(), gave_up()
     covered = library_covered()
+    included = queue_included()
     subs = daodb.subsystems()
     for addr, t in daodb.table().items():
         if t['kind'] != 'function' or addr in done or addr in held:
             continue
         sub = subs.get(t['id'], ('unknown',))[0]
-        if sub.startswith(daodb.NON_ENGINE) or sub == 'unknown' or (subsystem and sub != subsystem):
+        if (sub.startswith(daodb.NON_ENGINE) and addr not in included) or sub == 'unknown' or (subsystem and sub != subsystem):
             continue
         if not t['name'] or t['name'].startswith(('Stub::', 'Unwind@', 'Catch@', 'EhHandler@')):
             continue

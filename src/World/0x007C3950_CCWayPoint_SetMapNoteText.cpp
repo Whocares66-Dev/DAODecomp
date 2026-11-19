@@ -4,7 +4,6 @@
 
 struct TlkText {
     std::wstring text;
-    int extra;
 };
 
 class MapNoteAttr {

@@ -4,7 +4,11 @@ namespace GUI {
 class DragonAgeGUISystem;
 }
 
-#include <LocString.h>
+class LocString {
+public:
+    int unk[10];
+    void* SetStringId(unsigned int stringId);
+};
 
 namespace ECBase {
 class ECString {
