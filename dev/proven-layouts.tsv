@@ -41,7 +41,7 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 <unnamed-tag>	0x0	4	unsigned int	word	1	1	src/Input/0x00413840_ECInput_RawInputWin32_SetPendingEvent.cpp	used
 <unnamed-tag>	0x0	4	?	key	1	1	src/Input/0x0088F7B0_InputModeGroup_BarInput.cpp	used
 <unnamed-tag>	0x0	0	?	inl	1	1	src/Messaging/0x00525FB0_MessageFactoryRegistry_RegisterText.cpp	used
-<unnamed-tag>	0x0	16	?	ptr	4	1	src/Messaging/0x00525FB0_MessageFactoryRegistry_RegisterText.cpp	used
+<unnamed-tag>	0x0	16	?	ptr	5	1	src/Messaging/0x00525FB0_MessageFactoryRegistry_RegisterText.cpp	used
 <unnamed-tag>	0x0	0	char[16]	buf	2	1	src/Network/0x00A45320_CNetLayerInternal_ConnectTcpSocket.cpp	used
 <unnamed-tag>	0x0	16	char*	ptr	2	1	src/Network/0x00A45320_CNetLayerInternal_ConnectTcpSocket.cpp	used
 <unnamed-tag>	0x0	0	?	s	1	1	src/Physics/0x008377D0_Physics_FromNxControllersHit.cpp	used
@@ -56,7 +56,7 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 <unnamed-tag>	0x0	16	EngineStructure*	st	1	1	src/Scripting/0x00657380_ScriptCommand_SETLOCALEVENT.cpp	used
 <unnamed-tag>	0x0	16	VMStruct*	st	1	1	src/Scripting/0x00657E40_ScriptCommand_SIGNALEVENT.cpp	used
 <unnamed-tag>	0x0	4	?	obj	1	1	src/Scripting/0x0065A330_ScriptCommand_SETMAXHEALTH.cpp	used
-<unnamed-tag>	0x0	4	?	locale	493	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
+<unnamed-tag>	0x0	4	?	locale	494	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
 <unnamed-tag>	0x0	0	?	m	1	0	src/AI/0x007AE8D0_PartyTactics_RegisterHandler_SavePresetMessage.cpp	used
 <unnamed-tag>	0x0	4	?	v	1	0	src/AI/0x007AE8D0_PartyTactics_RegisterHandler_SavePresetMessage.cpp	used
 <unnamed-tag>	0x0	12	?	ld12	671	0	src/AI/0x00A4A190_Pathfinding_MapAbstraction_EdgesEnd.cpp	used
@@ -76,7 +76,7 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 <unnamed-tag>	0x0	0	?	S_addr	1	0	src/Network/0x00A43F60_CNetLayerInternal_GetEndpointAddressString.cpp	used
 <unnamed-tag>	0x0	0	?	S_un_b	1	0	src/Network/0x00A43F60_CNetLayerInternal_GetEndpointAddressString.cpp	used
 <unnamed-tag>	0x0	4	?	S_un_w	1	0	src/Network/0x00A43F60_CNetLayerInternal_GetEndpointAddressString.cpp	used
-<unnamed-tag>	0x0	0	?	buf	4	0	src/Online/0x0048A770_OnlineFeatures_SelectProfileForAccount.cpp	used
+<unnamed-tag>	0x0	0	?	buf	5	0	src/Online/0x0048A770_OnlineFeatures_SelectProfileForAccount.cpp	used
 <unnamed-tag>	0x0	0	?	fn	1	0	src/Online/0x004B3F90_PRCGUIShared_RegisterHandler_RetryDownloadOrInstallMessage.cpp	used
 <unnamed-tag>	0x0	8	?	raw	1	0	src/Online/0x004B3F90_PRCGUIShared_RegisterHandler_RetryDownloadOrInstallMessage.cpp	used
 <unnamed-tag>	0x0	0	unsigned char	_Buf0	1	0	src/Rendering/0x004FA860_Graphics_MaterialStateEntry_MaterialStateEntry.cpp	used
@@ -99,20 +99,20 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 <unnamed-tag>	0x4	4	?	flag	1	1	src/Input/0x0088F7B0_InputModeGroup_BarInput.cpp	used
 <unnamed-tag>	0x4	4	?	h	1	1	src/Rendering/0x00527B30_Eclipse_IGraphicsInternal_ChangeDisplayMode.cpp	used
 <unnamed-tag>	0x4	4	?	value	1	1	src/Scripting/0x0065A330_ScriptCommand_SETMAXHEALTH.cpp	used
-<unnamed-tag>	0x4	4	?	wlocale	493	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
+<unnamed-tag>	0x4	4	?	wlocale	494	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
 <unnamed-tag>	0x4	4	?	_12	2	0	src/Rendering/0x00868D80_D3DDriver_D3DGraphicsDriver_SetVertexShaderConstantsInt.cpp	used
 <unnamed-tag>	0x8	4	?	z	7	4	src/Audio/0x005BDDB0_EclipsePrivate_CContent_CContent.cpp	used
 <unnamed-tag>	0x8	4	float	z	1	1	src/Game/0x007E7120_CProjectile_GetDestination.cpp	used
 <unnamed-tag>	0x8	4	wchar_t*	str	1	1	src/GUI/0x007160B0_GuiFSCommand_GetObjectNameByID.cpp	used
 <unnamed-tag>	0x8	4	unsigned int	timestamp	1	1	src/Input/0x00413840_ECInput_RawInputWin32_SetPendingEvent.cpp	used
-<unnamed-tag>	0x8	4	?	refcount	493	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
+<unnamed-tag>	0x8	4	?	refcount	494	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
 <unnamed-tag>	0x8	4	?	_13	2	0	src/Rendering/0x00868D80_D3DDriver_D3DGraphicsDriver_SetVertexShaderConstantsInt.cpp	used
 <unnamed-tag>	0xC	4	?	w	3	2	src/Core/0x004D3B30_Math_Matrix4x4f_FromTranslation.cpp	used
 <unnamed-tag>	0xC	4	float x, y, z,	w	4	1	src/Audio/0x005BDDB0_EclipsePrivate_CContent_CContent.cpp	used
 <unnamed-tag>	0xC	4	float	w	1	1	src/Game/0x007E7120_CProjectile_GetDestination.cpp	used
 <unnamed-tag>	0xC	4	int	unkC	1	1	src/GUI/0x007160B0_GuiFSCommand_GetObjectNameByID.cpp	used
 <unnamed-tag>	0xC	4	unsigned int	sequence	1	1	src/Input/0x00413840_ECInput_RawInputWin32_SetPendingEvent.cpp	used
-<unnamed-tag>	0xC	4	?	wrefcount	493	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
+<unnamed-tag>	0xC	4	?	wrefcount	494	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
 <unnamed-tag>	0xC	4	?	_14	2	0	src/Rendering/0x00868D80_D3DDriver_D3DGraphicsDriver_SetVertexShaderConstantsInt.cpp	used
 <unnamed-tag>	0x10	16	int[4]	view	1	1	src/Conversation/0x007EF850_Conversation_GetLineConditionScript.cpp	used
 <unnamed-tag>	0x10	16	?	norm	1	1	src/Game/0x007CB700_MeleeRing_PlaceFacesAway.cpp	used
@@ -619,6 +619,10 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$ECDynArray@UEntry@CSAreaList@@	0xBC	4	int	unkBC	1	1	src/Core/0x005FEAD0_ECBase_ECDynArray_GetCount.cpp	used
 ?$ECDynArray@UExportValue@GraphicsStructures@@	0x4	4	T*	first	1	1	src/Core/0x00546850_ECBase_ECDynArray_GetSize.cpp	used
 ?$ECDynArray@UExportValue@GraphicsStructures@@	0x8	4	T*	last	1	1	src/Core/0x00546850_ECBase_ECDynArray_GetSize.cpp	used
+?$ECDynArray@UMapTrailPoint@@	0x0	4	int	unk0	1	0	src/World/0x0080D5D0_MapTrail_GetPoint.cpp	used
+?$ECDynArray@UMapTrailPoint@@	0x4	4	T*	first	1	0	src/World/0x0080D5D0_MapTrail_GetPoint.cpp	used
+?$ECDynArray@UMapTrailPoint@@	0x8	4	T*	last	1	0	src/World/0x0080D5D0_MapTrail_GetPoint.cpp	used
+?$ECDynArray@UMapTrailPoint@@	0xC	4	int	unk1	1	0	src/World/0x0080D5D0_MapTrail_GetPoint.cpp	used
 ?$ECDynArray@UModelWeight@HeadPreset@GUI@@	0x0	4	int	unk0	1	0	src/Core/0x007B2780_ECBase_ECDynArray_At.cpp	used
 ?$ECDynArray@UModelWeight@HeadPreset@GUI@@	0x4	4	T*	first	1	1	src/Core/0x007B2780_ECBase_ECDynArray_At.cpp	used
 ?$ECDynArray@UModelWeight@HeadPreset@GUI@@	0x8	4	T*	last	1	0	src/Core/0x007B2780_ECBase_ECDynArray_At.cpp	used
@@ -3759,6 +3763,7 @@ AnimLodSlot	0xC	4	int	unkC	1	0	src/Animation/0x00A60B30_AnimBase_AddLodModelName
 AnimModel	0x1B4	4	ModelStateBits*	stateBits	2	1	src/Animation/0x00A5D800_AnimBase_GetModelStateBits.cpp	used
 AnimModelLod	0x10	4	Multithreading::Task*	unk10	2	2	src/Animation/0x00A6CF40_AnimModelLod_AnimModelLod.cpp	own
 AnimModelLod	0x14	4	Multithreading::Event	unk14	2	2	src/Animation/0x00A6CF40_AnimModelLod_AnimModelLod.cpp	own
+AnimModelLod	0x18	4	unsigned int	flags18	1	1	src/Animation/0x00A679C0_AnimModelLods_ReleasePendingLod.cpp	used
 AnimModelLod	0x18	4	unsigned int	flags	1	1	src/Animation/0x00A67A20_AnimModelLods_ReleaseCurrentLodsInMask.cpp	used
 AnimModelLod	0x18	4	unsigned int	flags	2	1	src/Animation/0x00A6CF40_AnimModelLod_AnimModelLod.cpp	own
 AnimModelLod	0x1C	1	bool	unk1C	2	2	src/Animation/0x00A6CF40_AnimModelLod_AnimModelLod.cpp	own
@@ -3799,7 +3804,7 @@ AnimModelLods	0x74	64	std::vector<unsigned int>[4]	vecB	1	0	src/Animation/0x00A6
 AnimModelLods	0xB4	4	int	unkB4	1	1	src/Animation/0x00A5D640_AnimBase_SetOwnerLodLevel.cpp	used
 AnimModelLods	0xB4	4	int	ownerLodLevel	1	1	src/Animation/0x00A68220_AnimModelLods_AnimModelLods.cpp	own
 AnimModelLods	0xB4	4	int	unkB4	2	0	src/Animation/0x00A67A90_AnimModelLods_HasAnyLodSlot.cpp	own
-AnimModelLods	0xB8	16	AnimModelLod*[4]	lodSlots	3	3	src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp	own
+AnimModelLods	0xB8	16	AnimModelLod*[4]	lodSlots	4	4	src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp	own
 AnimModelLods	0xB8	16	int[4]	lodSlots	1	1	src/Animation/0x00A67A90_AnimModelLods_HasAnyLodSlot.cpp	own
 AnimModelLodsData	0x4	4	ModelObj*	currentModel	1	1	src/Animation/0x00A66E70_AnimBaseWield_DetachWeapon.cpp	used
 AnimModelOwner	0x150	4	int	lodLevel	1	1	src/Animation/0x00A67AB0_AnimModelLods_GetOwnerLodLevel.cpp	used
@@ -4216,10 +4221,10 @@ BinkHandleData	0x250	4	int*	channels	1	1	src/Video/0x00468270_Renderer_MoviePlay
 BinkInfo	0x8	4	int	f8	1	1	src/Video/0x00468BF0_Renderer_MoviePlayerInternal_GetDuration.cpp	used
 BinkInfo	0x14	4	int	f14	1	1	src/Video/0x00468BF0_Renderer_MoviePlayerInternal_GetDuration.cpp	used
 BinkInfo	0x18	4	int	f18	1	1	src/Video/0x00468BF0_Renderer_MoviePlayerInternal_GetDuration.cpp	used
-Bits4	0x0	4	?	a	1	1	src/World/0x0067B890_RoomMask_SetOwn.cpp	used
-Bits4	0x4	4	?	b	1	1	src/World/0x0067B890_RoomMask_SetOwn.cpp	used
-Bits4	0x8	4	?	c	1	1	src/World/0x0067B890_RoomMask_SetOwn.cpp	used
-Bits4	0xC	4	unsigned int a, b, c,	d	1	1	src/World/0x0067B890_RoomMask_SetOwn.cpp	used
+Bits4	0x0	4	?	a	2	1	src/World/0x0067A3C0_RoomMask_Intersects.cpp	used
+Bits4	0x4	4	?	b	2	1	src/World/0x0067A3C0_RoomMask_Intersects.cpp	used
+Bits4	0x8	4	?	c	2	1	src/World/0x0067A3C0_RoomMask_Intersects.cpp	used
+Bits4	0xC	4	unsigned int a, b, c,	d	2	1	src/World/0x0067A3C0_RoomMask_Intersects.cpp	used
 BlendCurve	0x18	4	float	start	1	1	src/Animation/0x00A5F9C0_AnimBase_PlayCurrentAnimation.cpp	used
 Blob	0x4	64	Half	lo	1	1	src/Online/0x00487730_OnlineFeatures_OnGameRecordCallback.cpp	used
 Blob	0x44	64	Half	hi	1	1	src/Online/0x00487730_OnlineFeatures_OnGameRecordCallback.cpp	used
@@ -6460,6 +6465,7 @@ CRoom	0x371	3	unsigned char	loadingInBackground	1	1	src/World/0x005D31D0_CRoom_S
 CRules	0x0	8	CRulesData	CRules_data	1	1	src/Animation/0x006A1290_AnimBaseWield_ApplyHeraldry.cpp	used
 CRules	0x0	8	?	CRules_data	1	1	src/Core/0x0061FBA0_DateTimeLocalization_ReadColumnForTag.cpp	used
 CRules	0x0	8	CRules_data	CRules_data	1	1	src/Game/0x007530A0_CCItem_GetStatColumnHash.cpp	used
+CRules	0x0	8	RulesData	CRules_data	1	1	src/Rendering/0x00748860_TintFile_GetFileNameFromGdaRow.cpp	used
 CRules	0x0	4	?	unk0	10	0	src/Game/0x006A3A80_CCCreature_GetDecayBehaviour.cpp	used
 CRules	0x0	4	int	unk0	9	0	src/Game/0x00748370_AppearanceCache_AppearanceEntry_Load.cpp	used
 CRules	0x0	4	?	unk0	7	0	src/Game/0x00A2CB60_CRules_PurgeUnused.cpp	own
@@ -8823,6 +8829,7 @@ ECBase::ECString	0x0	28	int[7]	unk	1	0	src/Core/0x004D1B80_LocString_Reset.cpp	u
 ECBase::ECString	0x0	16	int[4]	chars	1	0	src/Core/0x004E7750_ScriptVariableNames_Entry_NameEquals_wstring.cpp	used
 ECBase::ECString	0x0	28	?	unk	1	0	src/GUI/0x004B2C00_GUI_ShowDialogBoxOk.cpp	used
 ECBase::ECString	0x0	4	int	hdr	1	0	src/GUI/0x00523DD0_GUI_GUISystem_Initialize.cpp	used
+ECBase::ECString	0x0	16	?	bx	1	0	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	used
 ECBase::ECString	0x0	28	char[0x1c]	buf	1	0	src/Scripting/0x00660BE0_ScriptCommand_SAVEGAMEPOSTCAMPAIGN.cpp	used
 ECBase::ECString	0x0	4	?	p	1	0	src/Scripting/0x00A3D370_ScriptDebugger_ToggleExpanded.cpp	used
 ECBase::ECString	0x0	4	?	a	6	0	src/ThirdParty_STL/0x005DF930_std_vector_vector.cpp	used
@@ -8835,6 +8842,7 @@ ECBase::ECString	0xC	4	int	unkC	5	0	src/Core/0x004C0A10_ECBase_ECString_ToInt64.
 ECBase::ECString	0xC	4	int	unkC	4	0	src/Core/0x004C0DE0_ECBase_ECString_operator.cpp	used
 ECBase::ECString	0x10	4	int	unk10	5	0	src/Core/0x004C0A10_ECBase_ECString_ToInt64.cpp	own
 ECBase::ECString	0x10	4	int	unk10	4	0	src/Core/0x004C0DE0_ECBase_ECString_operator.cpp	used
+ECBase::ECString	0x10	4	unsigned	size	1	0	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	used
 ECBase::ECString	0x14	4	int	unk14	7	6	src/Core/0x004C0A10_ECBase_ECString_ToInt64.cpp	own
 ECBase::ECString	0x14	4	int	unk14	5	3	src/Core/0x004C0DE0_ECBase_ECString_operator.cpp	used
 ECBase::ECString	0x14	4	int	size	1	1	src/Animation/0x00A5F9C0_AnimBase_PlayCurrentAnimation.cpp	used
@@ -8842,9 +8850,11 @@ ECBase::ECString	0x14	4	int	length	1	1	src/Game/0x006A6400_CCCreature_FindAbilit
 ECBase::ECString	0x14	4	int	len	1	1	src/GUI/0x00523DD0_GUI_GUISystem_Initialize.cpp	used
 ECBase::ECString	0x14	4	unsigned int	length	1	1	src/Resources/0x004CA8D0_ECFileAccess_Aliases_Find.cpp	used
 ECBase::ECString	0x14	4	int	length14	1	1	src/World/0x005FEB00_CCModule_RunEventScripts.cpp	used
+ECBase::ECString	0x14	4	unsigned	res	1	0	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	used
 ECBase::ECString	0x18	4	unsigned	capacity18	4	4	src/Core/0x004C0DE0_ECBase_ECString_operator.cpp	used
 ECBase::ECString	0x18	4	unsigned	capacity18	5	3	src/Core/0x004C0A10_ECBase_ECString_ToInt64.cpp	own
 ECBase::ECString	0x18	4	unsigned int	cap	1	1	src/GUI/0x00523DD0_GUI_GUISystem_Initialize.cpp	used
+ECBase::ECString	0x18	4	int	extra	1	0	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	used
 ECBase::Elem12A	0x0	4	int	a	1	0	src/Core/0x00541AA0_ECBase_ECDynArray_ResizeZeroFilled.cpp	used
 ECBase::Elem12A	0x4	4	float	b	1	0	src/Core/0x00541AA0_ECBase_ECDynArray_ResizeZeroFilled.cpp	used
 ECBase::Elem12A	0x8	1	bool	c	1	0	src/Core/0x00541AA0_ECBase_ECDynArray_ResizeZeroFilled.cpp	used
@@ -11531,6 +11541,7 @@ Gff4::Block	0xC	4	unsigned int	size	13	11	src/Resources/0x004784F0_Gff4_Block_Re
 Gff4::Block	0x10	4	void*	buffer	3	1	src/Resources/0x004D9450_Gff4_Block_Block.cpp	own
 Gff4::Block	0x14	4	void*	children	1	1	src/Resources/0x004D9450_Gff4_Block_Block.cpp	own
 Gff4::Block	0x14	4	Map<unsigned int, int>*	children	1	1	src/Resources/0x004D9E10_Gff4_Block_FindChild.cpp	own
+Gff4::Block	0x18	4	int	unk18	1	1	src/Resources/0x004D53E0_Gff4_GenericRef_GetStructReader.cpp	used
 Gff4::BlockRef	0x0	4	?	block	40	39	src/Resources/0x004782F0_Gff4_BlockRef_SetListUInt8.cpp	own
 Gff4::BlockRef	0x0	4	void*	a	4	4	src/Save/0x00642F60_SaveGame_GetPartyListStruct.cpp	used
 Gff4::BlockRef	0x0	4	?	unk0	3	3	src/Game/0x0069D450_CCPlayer_WriteToSave.cpp	used
@@ -11617,13 +11628,15 @@ Gff4::FlatRef	0x4	4	unsigned	b	1	0	src/Rendering/0x0059D3B0_WStringMap_WStringMa
 Gff4::FlatRef	0x8	4	unsigned int	field8	5	3	src/Resources/0x00569220_Gff4_FlatRef_GetStructListElement.cpp	own
 Gff4::FlatRef	0x8	4	unsigned int	offset	1	1	src/Resources/0x00A2A3F0_Gff4_FlatRef_Set.cpp	own
 Gff4::FlatRef	0x8	4	unsigned	c	1	0	src/Rendering/0x0059D3B0_WStringMap_WStringMap.cpp	used
-Gff4::GenericRef	0x0	4	?	block	5	5	src/Resources/0x007027C0_Gff4_GenericRef_SetInt32.cpp	own
+Gff4::GenericRef	0x0	4	?	block	6	6	src/Resources/0x004D53E0_Gff4_GenericRef_GetStructReader.cpp	own
 Gff4::GenericRef	0x0	4	?	image	1	1	src/Conversation/0x007F11F0_Conversation_FirstAvailableReply.cpp	used
-Gff4::GenericRef	0x4	4	unsigned int	offset	4	4	src/Resources/0x007027C0_Gff4_GenericRef_SetInt32.cpp	own
+Gff4::GenericRef	0x4	4	unsigned int	offset	5	5	src/Resources/0x004D53E0_Gff4_GenericRef_GetStructReader.cpp	own
 Gff4::GenericRef	0x4	4	unsigned int	imageSize	1	1	src/Conversation/0x007F11F0_Conversation_FirstAvailableReply.cpp	used
 Gff4::GenericRef	0x4	4	int	offset	1	1	src/Resources/0x00702840_Gff4_GenericRef_GetFloat.cpp	own
 Gff4::GenericRef	0x8	4	unsigned int	a	1	1	src/Conversation/0x007F11F0_Conversation_FirstAvailableReply.cpp	used
+Gff4::GenericRef	0x8	4	int	unk8	1	1	src/Resources/0x004D53E0_Gff4_GenericRef_GetStructReader.cpp	own
 Gff4::GenericRef	0xC	4	unsigned int	b	1	1	src/Conversation/0x007F11F0_Conversation_FirstAvailableReply.cpp	used
+Gff4::GenericRef	0xC	4	unsigned int	unkC	1	1	src/Resources/0x004D53E0_Gff4_GenericRef_GetStructReader.cpp	own
 Gff4::Handle	0x0	4	Block*	block	1	1	src/Resources/0x00643220_Gff4_BlockRef_ResolveReference.cpp	used
 Gff4::Handle	0x4	4	unsigned int	unk4	1	1	src/Resources/0x00643220_Gff4_BlockRef_ResolveReference.cpp	used
 Gff4::Handle	0x8	4	unsigned int	typeWord	1	1	src/Resources/0x00643220_Gff4_BlockRef_ResolveReference.cpp	used
@@ -12466,6 +12479,9 @@ GraphicsStructures	0x1C	4	unsigned int	colour	2	2	src/Rendering/0x00550650_Graph
 GraphicsStructures	0x20	12	Vec3	normal	1	1	src/Rendering/0x005506B0_GraphicsStructures_SetParticleVertexTangent.cpp	own
 GraphicsStructures	0x2C	12	Vec3	binormal	1	1	src/Rendering/0x005506B0_GraphicsStructures_SetParticleVertexTangent.cpp	own
 GraphicsStructures	0x38	12	Vec3	tangent	1	1	src/Rendering/0x005506B0_GraphicsStructures_SetParticleVertexTangent.cpp	own
+GraphicsStructures	0x6C	48	int[12]	unk6C	1	1	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	own
+GraphicsStructures	0x9C	1	char	unk9C	1	0	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	own
+GraphicsStructures	0x9D	3	unsigned char	flag9D	1	1	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	own
 GraphicsStructures::AmbientColor	0x0	16	float[4]	v	2	0	src/Rendering/0x0053C930_GraphicsStructures_ObjectNodeAmbientLight_GetExportValue.cpp	used
 GraphicsStructures::Array	0x0	4	?	unk0	10	10	src/Rendering/0x0053E370_GraphicsStructures_Array_Array.cpp	own
 GraphicsStructures::Array	0x0	4	?	data	7	7	src/Rendering/0x0053E0C0_GraphicsStructures_Array_SetCapacity.cpp	own
@@ -15178,10 +15194,14 @@ MapTrail	0x20	28	std::wstring	secondPinTag	3	2	src/World/0x0080D700_MapTrail_Map
 MapTrail	0x20	28	std::wstring	secondPinTag	1	1	src/World/0x007C7070_MapTrail_operator.cpp	used
 MapTrail	0x3C	16	std::vector<MapTrailPoint>	points	3	2	src/World/0x0080D700_MapTrail_MapTrail.cpp	own
 MapTrail	0x3C	16	std::vector<MapTrailPoint>	points	1	1	src/World/0x007C7070_MapTrail_operator.cpp	used
+MapTrail	0x3C	16	ECBase::ECDynArray<MapTrailPoint>	points	1	1	src/World/0x0080D5D0_MapTrail_GetPoint.cpp	own
 MapTrailPoint	0x0	12	?	d	4	0	src/ThirdParty_STL/0x007C6670_std_copy.cpp	used
+MapTrailPoint	0x0	4	int	unk0	1	0	src/World/0x0080D5D0_MapTrail_GetPoint.cpp	used
 MapTrailPoint	0x4	4	float	x	2	1	src/World/0x0080D410_MapTrailPoint_MapTrailPoint.cpp	own
+MapTrailPoint	0x4	4	float	x	1	1	src/World/0x0080D5D0_MapTrail_GetPoint.cpp	used
 MapTrailPoint	0x4	8	?	d	1	0	src/ThirdParty_STL/0x0080D6F0_std_vector_vector.cpp	used
 MapTrailPoint	0x8	4	float	y	2	1	src/World/0x0080D410_MapTrailPoint_MapTrailPoint.cpp	own
+MapTrailPoint	0x8	4	float	y	1	1	src/World/0x0080D5D0_MapTrail_GetPoint.cpp	used
 MapTravelPoint	0x58	16	Attr	x	1	1	src/World/0x007C5790_MapTravelPoint_WriteToSave.cpp	own
 MapTravelPoint	0x58	4	Attr	x	1	1	src/World/0x007C66E0_MapTravelPoint_LoadFromSave.cpp	own
 MapTravelPoint	0x58	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	x	1	0	src/World/0x007C56E0_MapTravelPoint_MapTravelPoint.cpp	own
@@ -15403,10 +15423,10 @@ Math::Sphere	0x18	4	float	centerZ	2	2	src/Core/0x004D4F80_Math_Sphere_SetCenterR
 Math::Sphere	0x1C	4	float	unk1C	2	0	src/Core/0x004D4F80_Math_Sphere_SetCenterRadius.cpp	own
 Math::Sphere	0x20	4	float	radius	4	4	src/Core/0x004D4F40_Math_Sphere_Sphere.cpp	own
 Math::Sphere	0x20	4	float	radius	1	1	src/Core/0x004D4FC0_Math_Sphere_operator.cpp	used
-Math::V4f	0x0	4	?	x	1	0	src/Animation/0x00810F40_Animation_AccumulateWeightedVector4.cpp	used
-Math::V4f	0x4	4	?	y	1	0	src/Animation/0x00810F40_Animation_AccumulateWeightedVector4.cpp	used
-Math::V4f	0x8	4	?	z	1	0	src/Animation/0x00810F40_Animation_AccumulateWeightedVector4.cpp	used
-Math::V4f	0xC	4	?	w	1	0	src/Animation/0x00810F40_Animation_AccumulateWeightedVector4.cpp	used
+Math::V4f	0x0	4	?	x	2	1	src/Animation/0x00810F40_Animation_AccumulateWeightedVector4.cpp	used
+Math::V4f	0x4	4	?	y	2	1	src/Animation/0x00810F40_Animation_AccumulateWeightedVector4.cpp	used
+Math::V4f	0x8	4	?	z	2	1	src/Animation/0x00810F40_Animation_AccumulateWeightedVector4.cpp	used
+Math::V4f	0xC	4	?	w	2	1	src/Animation/0x00810F40_Animation_AccumulateWeightedVector4.cpp	used
 Math::Vec3Init	0x0	4	float	x	1	1	src/Animation/0x00A65B70_RootMotion_RootMotion.cpp	used
 Math::Vec3Init	0x4	4	float	y	1	1	src/Animation/0x00A65B70_RootMotion_RootMotion.cpp	used
 Math::Vec3Init	0x8	4	float	z	1	1	src/Animation/0x00A65B70_RootMotion_RootMotion.cpp	used
@@ -19247,8 +19267,8 @@ RoomDoorMap	0x14	16	std::vector<unsigned int>	doors	1	1	src/World/0x0068C120_Roo
 RoomLayout	0x14	4	int	roomId	1	1	src/World/0x0067B430_CCArea_GetRoomById.cpp	used
 RoomLoadingTask	0x18	4	void*	roomField	1	1	src/World/0x005D2130_RoomLoadingTask_RoomLoadingTask.cpp	own
 RoomLoadingTask	0x18	4	CRoom*	roomField	1	1	src/World/0x005D2D30_RoomLoadingTask_Execute.cpp	own
-RoomMask	0x0	16	Bits4	vis	1	1	src/World/0x0067B890_RoomMask_SetOwn.cpp	own
-RoomMask	0x10	16	Bits4	own	1	1	src/World/0x0067B890_RoomMask_SetOwn.cpp	own
+RoomMask	0x0	16	Bits4	vis	2	1	src/World/0x0067A3C0_RoomMask_Intersects.cpp	own
+RoomMask	0x10	16	Bits4	own	2	2	src/World/0x0067A3C0_RoomMask_Intersects.cpp	own
 RootMotion	0x0	16	?	position	4	2	src/Animation/0x00A65B70_RootMotion_RootMotion.cpp	own
 RootMotion	0x0	16	?	unk00	1	1	src/Animation/0x00A661E0_RootMotion_Rebase.cpp	own
 RootMotion	0x10	16	Math::Vector4f	baseOrientation	5	5	src/Animation/0x00A65BD0_RootMotion_Start.cpp	own
@@ -19290,8 +19310,8 @@ Row4f	0x0	4	?	x	1	1	src/Rendering/0x005B2130_GraphicsStructures_ObjectNodeTerrai
 Row4f	0x4	4	?	y	1	1	src/Rendering/0x005B2130_GraphicsStructures_ObjectNodeTerrain_SetTransform.cpp	used
 Row4f	0x8	4	float x, y,	z	1	1	src/Rendering/0x005B2130_GraphicsStructures_ObjectNodeTerrain_SetTransform.cpp	used
 Row4f	0xC	4	float x, y, z,	w	1	0	src/Rendering/0x005B2130_GraphicsStructures_ObjectNodeTerrain_SetTransform.cpp	used
-RulesData	0x0	4	int	unk0	1	0	src/AI/0x007AF570_PartyTactics_ListBaseConditions.cpp	used
-RulesData	0x4	4	GdaStore*	gdaStore	1	1	src/AI/0x007AF570_PartyTactics_ListBaseConditions.cpp	used
+RulesData	0x0	4	int	unk0	2	0	src/AI/0x007AF570_PartyTactics_ListBaseConditions.cpp	used
+RulesData	0x4	4	GdaStore*	gdaStore	2	2	src/AI/0x007AF570_PartyTactics_ListBaseConditions.cpp	used
 SC_HANDLE__	0x0	4	?	unused	1334	10	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 SChannelHookCallInfo	0x0	16	?	iid	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 SChannelHookCallInfo	0x10	4	?	cbSize	1331	1	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
@@ -27392,15 +27412,15 @@ __NCRYPT_UI_POLICY_BLOB	0x4	4	?	dwFlags	1330	0	src/AI/0x00649A40_ClientAIMaster_
 __NCRYPT_UI_POLICY_BLOB	0x8	4	?	cbCreationTitle	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 __NCRYPT_UI_POLICY_BLOB	0xC	4	?	cbFriendlyName	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 __NCRYPT_UI_POLICY_BLOB	0x10	4	?	cbDescription	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-__m128	0x0	0	?	m128_f32	298	2	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m128	0x0	0	?	m128_i16	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m128	0x0	0	?	m128_i32	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m128	0x0	0	?	m128_i64	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m128	0x0	0	?	m128_i8	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m128	0x0	0	?	m128_u16	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m128	0x0	0	?	m128_u32	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m128	0x0	0	?	m128_u64	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m128	0x0	16	?	m128_u8	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	0	?	m128_f32	299	2	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	0	?	m128_i16	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	0	?	m128_i32	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	0	?	m128_i64	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	0	?	m128_i8	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	0	?	m128_u16	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	0	?	m128_u32	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	0	?	m128_u64	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m128	0x0	16	?	m128_u8	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
 __m128_stub	0x0	16	?	f	1	0	src/Game/0x007A3370_CSSubActionHandler_ApplyAnimationPlacement.cpp	used
 __m128d	0x0	16	?	m128d_f64	10	0	src/Animation/0x0084C620_FacialAnimation_FacialAnimationManager_AllocateDebug.cpp	used
 __m128i	0x0	0	?	m128i_i16	10	0	src/Animation/0x0084C620_FacialAnimation_FacialAnimationManager_AllocateDebug.cpp	used
@@ -27411,15 +27431,15 @@ __m128i	0x0	0	?	m128i_u16	10	0	src/Animation/0x0084C620_FacialAnimation_FacialAn
 __m128i	0x0	0	?	m128i_u32	10	0	src/Animation/0x0084C620_FacialAnimation_FacialAnimationManager_AllocateDebug.cpp	used
 __m128i	0x0	0	?	m128i_u64	10	0	src/Animation/0x0084C620_FacialAnimation_FacialAnimationManager_AllocateDebug.cpp	used
 __m128i	0x0	16	?	m128i_u8	10	0	src/Animation/0x0084C620_FacialAnimation_FacialAnimationManager_AllocateDebug.cpp	used
-__m64	0x0	0	?	m64_f32	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m64	0x0	0	?	m64_i16	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m64	0x0	0	?	m64_i32	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m64	0x0	0	?	m64_i64	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m64	0x0	0	?	m64_i8	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m64	0x0	0	?	m64_u16	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m64	0x0	0	?	m64_u32	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m64	0x0	0	?	m64_u64	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
-__m64	0x0	8	?	m64_u8	298	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	0	?	m64_f32	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	0	?	m64_i16	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	0	?	m64_i32	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	0	?	m64_i64	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	0	?	m64_i8	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	0	?	m64_u16	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	0	?	m64_u32	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	0	?	m64_u64	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
+__m64	0x0	8	?	m64_u8	299	0	src/AI/0x00760460_PartyFollow_SetCatchUp.cpp	used
 __type_info_node	0x0	4	?	memPtr	663	0	src/GUI/0x0060B9C0_GUI_DragonAgeGUISystem_HandleMessage_SetSoundSetMessage.cpp	used
 __type_info_node	0x4	4	?	next	663	0	src/GUI/0x0060B9C0_GUI_DragonAgeGUISystem_HandleMessage_SetSoundSetMessage.cpp	used
 _browseinfoA	0x0	4	?	hwndOwner	2	0	src/App/0x004BFD00_ECLog_ECLog.cpp	used
@@ -27564,9 +27584,9 @@ _flowspec	0x10	4	?	DelayVariation	8	0	src/Network/0x00A40920_CNetLayerInternal_S
 _flowspec	0x14	4	?	ServiceType	8	0	src/Network/0x00A40920_CNetLayerInternal_SendDatagram.cpp	used
 _flowspec	0x18	4	?	MaxSduSize	8	0	src/Network/0x00A40920_CNetLayerInternal_SendDatagram.cpp	used
 _flowspec	0x1C	4	?	MinimumPolicedSize	8	0	src/Network/0x00A40920_CNetLayerInternal_SendDatagram.cpp	used
-_heapinfo	0x0	4	?	_pentry	1052	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
-_heapinfo	0x4	4	?	_size	1052	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
-_heapinfo	0x8	4	?	_useflag	1052	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
+_heapinfo	0x0	4	?	_pentry	1053	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
+_heapinfo	0x4	4	?	_size	1053	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
+_heapinfo	0x8	4	?	_useflag	1053	0	src/AI/0x0064BDE0_AIMaster_InitHostilityTable.cpp	used
 _iobuf	0x0	4	?	_ptr	690	0	src/AI/0x00A4A190_Pathfinding_MapAbstraction_EdgesEnd.cpp	used
 _iobuf	0x4	4	?	_cnt	690	0	src/AI/0x00A4A190_Pathfinding_MapAbstraction_EdgesEnd.cpp	used
 _iobuf	0x8	4	?	_base	690	0	src/AI/0x00A4A190_Pathfinding_MapAbstraction_EdgesEnd.cpp	used
@@ -27958,8 +27978,8 @@ lconv	0x2F	1	?	n_sign_posn	662	0	src/Rendering/0x005107F0_Graphics_MaterialParam
 linger	0x0	2	?	l_onoff	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 linger	0x2	2	?	l_linger	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 locale	0x0	4	?	_Ptr	662	0	src/Rendering/0x005107F0_Graphics_MaterialParam_GetSamplerName.cpp	used
-localeinfo_struct	0x0	4	?	locinfo	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-localeinfo_struct	0x4	4	?	mbcinfo	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+localeinfo_struct	0x0	4	?	locinfo	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+localeinfo_struct	0x4	4	?	mbcinfo	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 logic_error	0xC	28	?	_Str	664	0	src/AI/0x00A4A190_Pathfinding_MapAbstraction_EdgesEnd.cpp	used
 midievent_tag	0x0	4	?	dwDeltaTime	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 midievent_tag	0x4	4	?	dwStreamID	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
@@ -28201,7 +28221,7 @@ std::vector::iterator	0x4	4	T*	_Ptr	1	0	src/Rendering/0x0050B510_Graphics_Materi
 std::wstring	0x0	4	?	unk0	313	159	src/Core/0x00413220_String_IntToText.cpp	used
 std::wstring	0x0	28	int[7]	unk0	10	1	src/Audio/0x005BE410_EclipsePrivate_CContentRenderer_FMOD_CContentRenderer_FMOD.cpp	used
 std::wstring	0x0	28	char[0x1c]	raw	1	1	src/Game/0x007490D0_CAppearance_GetModelKind.cpp	used
-std::wstring	0x0	28	?	raw	2	1	src/Network/0x00A34C20_CNetLayer_GetGameMasterPassword.cpp	used
+std::wstring	0x0	28	?	raw	3	1	src/Network/0x00A34C20_CNetLayer_GetGameMasterPassword.cpp	used
 std::wstring	0x0	28	char[0x1c]	bytes	1	1	src/Resources/0x004CCB00_ECResMan_RIMSource_Close.cpp	used
 std::wstring	0x0	28	int[7]	storage	1	0	src/Animation/0x00694C40_AnimationEvent_GetAnimationId.cpp	used
 std::wstring	0x0	16	wchar_t[8]	buf	23	0	src/Animation/0x006A1290_AnimBaseWield_ApplyHeraldry.cpp	used
@@ -28243,7 +28263,7 @@ std::wstring	0x0	20	int[5]	raw	1	0	src/Messaging/0x0077BA00_ToggleFullScreenGUIM
 std::wstring	0x0	28	?	_data	2	0	src/Network/0x00A32B50_CNetLayerSessionInfo_CNetLayerSessionInfo.cpp	used
 std::wstring	0x0	24	int[6]	unk	3	0	src/Online/0x00474190_Online_EntitlementInfo_EntitlementInfo.cpp	used
 std::wstring	0x0	20	int[5]	unk	7	0	src/Online/0x00481CF0_DADM_DADM.cpp	base-of-matched
-std::wstring	0x0	16	?	bx	5	0	src/Online/0x0048A770_OnlineFeatures_SelectProfileForAccount.cpp	used
+std::wstring	0x0	16	?	bx	6	0	src/Online/0x0048A770_OnlineFeatures_SelectProfileForAccount.cpp	used
 std::wstring	0x0	28	char[0x1c]	data	5	0	src/Online/0x00490B20_HttpManager_HttpManager.cpp	used
 std::wstring	0x0	12	?	hdr	3	0	src/Online/0x004916B0_LockerManager_DeleteFileById.cpp	used
 std::wstring	0x0	20	?	unk	2	0	src/Online/0x004A5500_DADM_BeginContentEvent.cpp	base-of-matched
@@ -28335,7 +28355,7 @@ std::wstring	0x10	4	?	buf1	1	0	src/GUI/0x0051B720_GuiFSCommand_LoadMovie.cpp	use
 std::wstring	0x10	4	unsigned	unk10	1	0	src/GUI/0x0051CBF0_GuiFSCommand_StopMovie.cpp	used
 std::wstring	0x10	4	unsigned int	mysize	2	0	src/Rendering/0x004F6BC0_Graphics_MaterialSemantic_MaterialSemantic.cpp	used
 std::wstring	0x10	4	unsigned	_Mysize	1	0	src/Rendering/0x004FA860_Graphics_MaterialStateEntry_MaterialStateEntry.cpp	used
-std::wstring	0x10	4	unsigned	size	1	0	src/Resources/0x004E45D0_TlkFile_TlkFile.cpp	used
+std::wstring	0x10	4	unsigned	size	2	0	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	used
 std::wstring	0x10	4	?	len	1	0	src/World/0x00603090_CCModule_OpenCampaignCif.cpp	used
 std::wstring	0x14	4	int	len14	156	156	src/Messaging/0x00489290_MessageFactoryRegistry_RegisterText.cpp	used
 std::wstring	0x14	4	int	length	156	150	src/Animation/0x00A5FCC0_AnimBase_SetCurrentAnimation.cpp	used
@@ -28364,7 +28384,7 @@ std::wstring	0x14	8	wchar_t[4]	buf	1	0	src/Rendering/0x0045F3A0_Renderer_FBIAssi
 std::wstring	0x14	4	unsigned int	myres	2	0	src/Rendering/0x004F6BC0_Graphics_MaterialSemantic_MaterialSemantic.cpp	used
 std::wstring	0x14	4	unsigned	_Myres	1	0	src/Rendering/0x004FA860_Graphics_MaterialStateEntry_MaterialStateEntry.cpp	used
 std::wstring	0x14	4	unsigned	_Mysize	1	0	src/Rendering/0x005471C0_GraphicsStructures_Object_GetAnimationNodeWeight.cpp	used
-std::wstring	0x14	4	unsigned	res	1	0	src/Resources/0x004E45D0_TlkFile_TlkFile.cpp	used
+std::wstring	0x14	4	unsigned	res	2	0	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	used
 std::wstring	0x14	4	int	capacity	2	0	src/Scripting/0x0064F9D0_ScriptCommand_VECTORTOSTRING.cpp	used
 std::wstring	0x14	4	unsigned int	length	1	0	src/World/0x00799C80_CCTrigger_LoadTemplate.cpp	used
 std::wstring	0x18	4	unsigned int	cap18	156	156	src/Messaging/0x00489290_MessageFactoryRegistry_RegisterText.cpp	used
@@ -28387,9 +28407,9 @@ std::wstring	0x18	4	unsigned buf0, buf1, buf2,	buf3	1	0	src/GUI/0x0051B720_GuiFS
 std::wstring	0x18	4	unsigned int	myres	1	0	src/GUI/0x0051CD50_GuiExternal_AddTokenObserver.cpp	used
 std::wstring	0x18	4	unsigned	res	3	0	src/GUI/0x0051F410_GuiFSCommand_ReplaceDesignerTags.cpp	used
 std::wstring	0x18	4	unsigned	_Myres	1	0	src/Rendering/0x005471C0_GraphicsStructures_Object_GetAnimationNodeWeight.cpp	used
+std::wstring	0x18	4	int	extra	5	0	src/Rendering/0x00597220_GraphicsStructures_ReadXMLIndexData.cpp	used
 std::wstring	0x18	4	int	unk	1	0	src/Rendering/0x00598BD0_GraphicsStructures_ReadXMLVertexFlags.cpp	used
 std::wstring	0x18	4	unsigned size,	capacity	1	0	src/Resources/0x004C97C0_ECFileAccess_FindFiles.cpp	used
-std::wstring	0x18	4	int	extra	4	0	src/Scripting/0x0064F9D0_ScriptCommand_VECTORTOSTRING.cpp	used
 std::wstring	0x18	4	int len, res,	ptr	1	0	src/World/0x00603090_CCModule_OpenCampaignCif.cpp	used
 std::wstring::Bx	0x0	0	wchar_t[8]	buf	1	1	src/GUI/0x0051D4B0_GuiFSCommand_FormatFloat.cpp	used
 std::wstring::Bx	0x0	16	wchar_t*	ptr	1	1	src/GUI/0x0051D4B0_GuiFSCommand_FormatFloat.cpp	used
@@ -29862,9 +29882,9 @@ tagLAYERPLANEDESCRIPTOR	0x19	1	?	cAuxBuffers	1334	0	src/AI/0x00649A40_ClientAIMa
 tagLAYERPLANEDESCRIPTOR	0x1A	1	?	iLayerPlane	1334	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 tagLAYERPLANEDESCRIPTOR	0x1B	1	?	bReserved	1334	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 tagLAYERPLANEDESCRIPTOR	0x1C	4	?	crTransparent	1334	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-tagLC_ID	0x0	2	?	wLanguage	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-tagLC_ID	0x2	2	?	wCountry	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-tagLC_ID	0x4	2	?	wCodePage	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+tagLC_ID	0x0	2	?	wLanguage	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+tagLC_ID	0x2	2	?	wCountry	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+tagLC_ID	0x4	2	?	wCodePage	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 tagLHITTESTINFO	0x0	8	?	pt	2	0	src/App/0x004BFD00_ECLog_ECLog.cpp	used
 tagLHITTESTINFO	0x8	4280	?	item	2	0	src/App/0x004BFD00_ECLog_ECLog.cpp	used
 tagLICINFO	0x0	4	?	cbLicInfo	2	0	src/App/0x004BFD00_ECLog_ECLog.cpp	used
@@ -32549,24 +32569,24 @@ tagXFORM	0x8	4	?	eM21	1334	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp
 tagXFORM	0xC	4	?	eM22	1334	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 tagXFORM	0x10	4	?	eDx	1334	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 tagXFORM	0x14	4	?	eDy	1334	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0x0	4	?	refcount	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0x4	4	?	lc_codepage	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0x8	4	?	lc_collate_cp	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xC	24	?	lc_handle	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0x24	36	?	lc_id	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0x48	96	?	lc_category	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xA8	4	?	lc_clike	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xAC	4	?	mb_cur_max	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xB0	4	?	lconv_intl_refcount	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xB4	4	?	lconv_num_refcount	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xB8	4	?	lconv_mon_refcount	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xBC	4	?	lconv	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xC0	4	?	ctype1_refcount	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xC4	4	?	ctype1	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xC8	4	?	pctype	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xCC	4	?	pclmap	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xD0	4	?	pcumap	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
-threadlocaleinfostruct	0xD4	4	?	lc_time_curr	2513	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0x0	4	?	refcount	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0x4	4	?	lc_codepage	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0x8	4	?	lc_collate_cp	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xC	24	?	lc_handle	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0x24	36	?	lc_id	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0x48	96	?	lc_category	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xA8	4	?	lc_clike	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xAC	4	?	mb_cur_max	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xB0	4	?	lconv_intl_refcount	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xB4	4	?	lconv_num_refcount	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xB8	4	?	lconv_mon_refcount	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xBC	4	?	lconv	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xC0	4	?	ctype1_refcount	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xC4	4	?	ctype1	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xC8	4	?	pctype	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xCC	4	?	pclmap	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xD0	4	?	pcumap	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+threadlocaleinfostruct	0xD4	4	?	lc_time_curr	2514	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 timecaps_tag	0x0	4	?	wPeriodMin	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 timecaps_tag	0x4	4	?	wPeriodMax	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 timeval	0x0	4	?	tv_sec	1331	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
