@@ -51,7 +51,7 @@ void* GUI::GUIManager::StaticClassInfo()
             }
             SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
         }
-        s_classInfo.parent = &SmartData::SmartObject::s_classInfo;
+        GUI::GUIManager::s_classInfo.parent = &SmartData::SmartObject::s_classInfo;
     }
-    return &s_classInfo;
+    return &GUI::GUIManager::s_classInfo;
 }
