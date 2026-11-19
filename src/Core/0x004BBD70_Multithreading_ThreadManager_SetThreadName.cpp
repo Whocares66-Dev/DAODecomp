@@ -1,6 +1,6 @@
 #include <windows.h>
 
-extern "C" char* __cdecl __strdup(const char* s);
+extern "C" char* __cdecl _strdup(const char* s);
 
 namespace Multithreading {
 
@@ -23,7 +23,7 @@ void __stdcall Multithreading::ThreadManager::SetThreadName(unsigned int threadI
 {
     ThreadNameInfo info;
     info.dwType = 0x1000;
-    info.szName = __strdup(name);
+    info.szName = _strdup(name);
     info.dwThreadID = threadId;
     info.dwFlags = 0;
     __try {
