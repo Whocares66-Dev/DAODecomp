@@ -20,11 +20,7 @@ public:
     float duration;       // +0x2c
 };
 
-class CCPlaceable {
-public:
-    int pad0;
-    bool HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage* msg);
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074BE30
 bool CCPlaceable::HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage* msg)

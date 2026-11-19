@@ -35,12 +35,7 @@ public:
 extern CRules* g_rules;
 extern wchar_t DAT_00ADEE0C;
 
-class CCPlaceable {
-public:
-    char pad0[0x4f0];
-    unsigned short appearance;
-    void PlayImpactSound(int material, int ctx);
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074C110
 void CCPlaceable::PlayImpactSound(int material, int ctx)

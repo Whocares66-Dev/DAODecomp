@@ -1,9 +1,6 @@
 #include <windows.h>
 
-class CCPlaceable {
-public:
-    void ForScript_SetTrapDetected(int value, bool flag);
-};
+#include <CCPlaceable.h>
 
 class CClientExoApp {
 public:

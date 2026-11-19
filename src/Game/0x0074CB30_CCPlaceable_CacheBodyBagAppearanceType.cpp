@@ -5,13 +5,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCPlaceable {
-public:
-    char pad0[0x664];
-    unsigned int lootableObjectId;
-    unsigned short bodyBagAppearanceType;
-    void CacheBodyBagAppearanceType(int creature);
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074CB30
 void CCPlaceable::CacheBodyBagAppearanceType(int creature)

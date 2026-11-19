@@ -20,12 +20,7 @@ public:
 
 extern CRules* g_rules;
 
-class CCPlaceable {
-public:
-    char pad0[0x4f0];
-    unsigned short appearance;
-    void PlayOpenContainerSound();
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074C2B0
 void CCPlaceable::PlayOpenContainerSound()

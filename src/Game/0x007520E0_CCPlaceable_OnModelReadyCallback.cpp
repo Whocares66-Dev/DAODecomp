@@ -7,11 +7,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCPlaceable {
-public:
-    void OnModelReady(int failed);
-    static void OnModelReadyCallback(unsigned int objectId, int failed);
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x007520E0
 void CCPlaceable::OnModelReadyCallback(unsigned int objectId, int failed)

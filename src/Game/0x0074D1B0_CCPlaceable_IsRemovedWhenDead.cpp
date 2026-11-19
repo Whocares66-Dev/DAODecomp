@@ -28,12 +28,7 @@ public:
 
 extern CRules* g_rules;
 
-class CCPlaceable {
-public:
-    int pad0[0x4F0 / 4];
-    unsigned short appearance;
-    bool IsRemovedWhenDead();
-};
+#include <CCPlaceable.h>
 
 // FUNCTION: 0x0074D1B0
 bool CCPlaceable::IsRemovedWhenDead()
