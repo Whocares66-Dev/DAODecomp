@@ -732,7 +732,12 @@ class Pipeline:
                 or (a.budget_usd and self.cost >= a.budget_usd))
 
     def may_start(self, wid):
-        active = min(self.a.parallel, int(self.control.get('parallel', self.a.parallel)))
+        """How many agents run is build/control.json's "parallel" when it says, up or down (the user, 2026-11-19:
+        scale either way live); otherwise --parallel, or --subscription-parallel on the subscription."""
+        want = self.control.get('parallel')
+        if want is None:
+            want = min(self.a.parallel, self.a.subscription_parallel) if self.subscription else self.a.parallel
+        active = min(int(want), self.a.max_parallel)
         return wid < active and not self.control.get('pause') and time.time() > self.paused_until
 
     def worker(self, wid):
@@ -821,6 +826,8 @@ def main():
     ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
     ap.add_argument('--subscription-fallback', action=argparse.BooleanOptionalAction, default=True,
                     help='once every API key is out of credit, go on with claude -p on the logged-in subscription')
+    ap.add_argument('--max-parallel', type=int, default=128,
+                    help='the most agents build/control.json can scale to while running (idle workers cost nothing)')
     ap.add_argument('--subscription-parallel', type=int, default=16, help='agents at once on the subscription')
     ap.add_argument('--subscription-timeout', type=float, default=20, help='minutes per subscription agent')
     ap.add_argument('--sync-minutes', type=float, default=10, help='how often to check for upstream changes (0: never)')
@@ -842,7 +849,8 @@ def main():
             p.stop.wait(a.sync_minutes * 60)
     if a.sync_minutes and not a.dry_run:
         threading.Thread(target=upstream, daemon=True).start()
-    threads = [threading.Thread(target=p.worker, args=(i,), daemon=True) for i in range(a.parallel)]
+    # a pool as large as control.json may ask for: idle workers only sleep, so scaling up needs no restart
+    threads = [threading.Thread(target=p.worker, args=(i,), daemon=True) for i in range(max(a.parallel, a.max_parallel))]
     for t in threads:
         t.start()
         time.sleep(0.3)
