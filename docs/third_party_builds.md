@@ -365,6 +365,54 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
 - Warnings/errors: none
 
+## tinyxml-2.4.0-nostl-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.0/tinyxml_2_4_0.zip/download
+- Archive SHA-256 (tinyxml_2_4_0.zip): `d99ad9ee00580623bb9d3b159d4a5952ad6a5260901dc011a68067bb907951c2`
+- Source dir: `src\tinyxml-2.4.0\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.0-nostl-O2Ob1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.4.1-nostl-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.1/tinyxml_2_4_1.zip/download
+- Archive SHA-256 (tinyxml_2_4_1.zip): `40bd3bd351055eb242d3512328086d25d678d68ba2d445e356a8eafd8edbde2a`
+- Source dir: `src\tinyxml-2.4.1\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.1-nostl-O2Ob1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.4.2-nostl-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.2/tinyxml_2_4_2.zip/download
+- Archive SHA-256 (tinyxml_2_4_2.zip): `5309025b56b78369fa4e9513bd02644cac6d607d6e8e67727842013f0fe47519`
+- Source dir: `src\tinyxml-2.4.2\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.4.2-nostl-O2Ob1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
+## tinyxml-2.5.3-nostl-O2Ob1.lib
+
+- Status: built
+- Source URL: https://sourceforge.net/projects/tinyxml/files/tinyxml/2.5.3/tinyxml_2_5_3.zip/download
+- Archive SHA-256 (tinyxml_2_5_3.zip): `143590aa5930c1326315fb9fe3c0aab316a43751a44582dedd69331004b2c6a1`
+- Source dir: `src\tinyxml-2.5.3\tinyxml`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`
+- lib command: `lib /nologo /OUT:tinyxml-2.5.3-nostl-O2Ob1.lib tinyxml.obj tinystr.obj tinyxmlerror.obj tinyxmlparser.obj`
+- Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
+- Warnings/errors: none
+
 ## Notes
 
 - expat: xmltok_impl.c and xmltok_ns.c are #included by xmltok.c in all three versions, so only xmlparse.c, xmlrole.c, xmltok.c are compiled. The 1.95.8/2.0.1 sourceforge files carry a "RENAMED-VULNERABLE" suffix in the file name but are the original release tarballs (2.0.1 hash matches the published one).
@@ -372,5 +420,5 @@ All builds succeeded. Source files are given relative to the extracted source di
 - zlib: gz* layer excluded (gzio.c, infback.c not built).
 - tinyxml: "-stl" builds define TIXML_USE_STL; both 2.4.3 and 2.3.4 were obtained. Files: tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp.
 - expat 1.95.7, 1.95.6, 1.95.5 (-wchar-dtd-ns): built like 1.95.8 -dtd-ns, with COMPILED_FROM_DSP. Each version's own lib/winconfig.h already defines XML_NS 1 and XML_DTD 1, so no manual /D XML_DTD /D XML_NS was needed. 1.95.6 was served under a RENAMED-VULNERABLE file name (URL in its entry).
-- Optimisation variants (-O1, -O2Ob1): the `/O2 /Oy` pair of the base flags is replaced by `/O1` or by `/O2 /Ob1` (see each cl command). Built for expat 1.95.7 and 1.95.6 (-wchar-dtd-ns) and TinyXML 2.4.3 (stl and nostl). Exception: tinyxml-2.5.1/2.5.2-nostl-O2Ob1 use `/O2 /Ob1 /Oy` (Oy kept explicitly).
-- TinyXML 2.5.0 does not exist on SourceForge; 2.5.1 and 2.5.2 were built nostl only.
+- Optimisation variants (-O1, -O2Ob1): the `/O2 /Oy` pair of the base flags is replaced by `/O1` or by `/O2 /Ob1` (see each cl command). Built for expat 1.95.7 and 1.95.6 (-wchar-dtd-ns) and TinyXML 2.4.3 (stl and nostl). Exception: the TinyXML 2.4.0/2.4.1/2.4.2/2.5.1/2.5.2/2.5.3 -nostl-O2Ob1 builds use `/O2 /Ob1 /Oy` (Oy kept explicitly).
+- TinyXML 2.5.0 does not exist on SourceForge.
