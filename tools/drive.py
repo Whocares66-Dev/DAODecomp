@@ -8,8 +8,9 @@ usage: python tools/drive.py --parallel 4 [--count 50] [--hours 2] [--budget-usd
 
 Auth: with an API key (the variable named by --api-key-env, default ANTHROPIC_API_KEY, from the environment or the
 repository's gitignored .env file, or --api-key-file),
-each agent runs `claude --bare -p` billed to that key, with no CLAUDE.md, hooks or MCP servers loaded. Backup keys
-<name>_2, <name>_3 ... are used in turn, each only once the one before reports it is out of credit. Without one,
+each agent runs `claude --bare -p` billed to that key, with no CLAUDE.md, hooks or MCP servers loaded. More keys
+<name>_2, <name>_3 ... are given to agents in turn (--keys round-robin, the default) or used only once the one
+before is out of credit (--keys failover); a key out of credit leaves the rotation. Without one,
 agents run `claude -p` on the logged-in Claude account. The key is passed to agents in their environment only; it is
 never printed or logged. --no-api-key forces the logged-in account even when the variable is set.
 
@@ -144,7 +145,8 @@ class Driver:
                     k = os.environ.get(var) or env_file.get(var)
                     if k:
                         self.keys.append(k)
-        self.key_index = 0
+        self.exhausted = set()
+        self.rr = 0
         if self.keys:
             self.env['ANTHROPIC_API_KEY'] = self.keys[0]
             self.bare = True
@@ -199,6 +201,18 @@ class Driver:
             return True
         return False
 
+    def pick_key(self):
+        """Index of the key for the next agent: in turn over the keys with credit (round-robin), or the first with
+        credit (failover). None on the logged-in account."""
+        if not self.keys:
+            return None
+        with self.lock:
+            live = [i for i in range(len(self.keys)) if i not in self.exhausted] or [len(self.keys) - 1]
+            if self.a.keys == 'failover':
+                return live[0]
+            self.rr += 1
+            return live[self.rr % len(live)]
+
     # --- running one agent ---
     def run_agent(self, addr, name, size, model):
         budget = 25 if size <= 200 else 40
@@ -215,9 +229,12 @@ class Driver:
         t0 = time.time()
         out, err, timed_out = '', '', False
         try:
-            used_key = self.key_index
+            used_key = self.pick_key()
+            env = dict(self.env)
+            if used_key is not None:
+                env['ANTHROPIC_API_KEY'] = self.keys[used_key]
             # below-normal priority: the agent and everything it starts (compiler, checks) inherit it on Windows
-            p = subprocess.run(cmd, cwd=REPO, env=dict(self.env), capture_output=True, text=True, encoding='utf-8',
+            p = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True, encoding='utf-8',
                                errors='replace', timeout=self.a.timeout * 60, stdin=subprocess.DEVNULL,
                                creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
             out, err = p.stdout, p.stderr
@@ -232,18 +249,16 @@ class Driver:
             pass
         if self.bare and re.search(r'credit balance is too low|insufficient[_ ]?(credit|funds|balance)|billing', out + err, re.I)                 and last_attempt(addr, since) is None:
             with self.lock:
-                if used_key == self.key_index:
-                    self.key_index += 1
-                    if self.key_index < len(self.keys):
-                        self.env['ANTHROPIC_API_KEY'] = self.keys[self.key_index]
-                        print('[%s] API key %d is out of credit: switching to key %d' % (
-                            time.strftime('%H:%M:%S'), used_key + 1, self.key_index + 1), flush=True)
-                    else:
+                if used_key not in self.exhausted:
+                    self.exhausted.add(used_key)
+                    left = len(self.keys) - len(self.exhausted)
+                    print('[%s] API key %d is out of credit; %d key(s) left' % (time.strftime('%H:%M:%S'), used_key + 1, left), flush=True)
+                    if not left:
                         print('[%s] every API key is out of credit: stopping' % time.strftime('%H:%M:%S'), flush=True)
                         self.stop.set()
                 self.launched -= 1
-            if self.key_index < len(self.keys):
-                self.escalate.put((addr, name, size, model))  # run it again on the next key
+            if len(self.exhausted) < len(self.keys):
+                self.escalate.put((addr, name, size, model))  # run it again on another key
             else:
                 (CLAIMS / addr).unlink(missing_ok=True)
             return None
@@ -398,6 +413,8 @@ def main():
     ap.add_argument('--timeout', type=float, default=20, help='minutes per agent run')
     ap.add_argument('--api-key-env', default='ANTHROPIC_API_KEY', help='environment variable holding the API key')
     ap.add_argument('--api-key-file', help='file holding the API key (instead of the variable)')
+    ap.add_argument('--keys', choices=['round-robin', 'failover'], default='round-robin',
+                    help='with several keys: give agents each key in turn (default), or use the next only when one runs out')
     ap.add_argument('--no-api-key', action='store_true', help='use the logged-in Claude account even if a key is set')
     ap.add_argument('--dry-run', action='store_true', help='claim and print what would run, then release')
     ap.add_argument('--max-cpu', type=float, default=0, help='hold new launches while total CPU is above this percent (default 0: off; agents run at below-normal priority instead)')
@@ -409,7 +426,7 @@ def main():
     d = Driver(a)
     print('driver: %d agents, %s up to %d B, %s up to %d B, auth: %s' % (
         a.parallel, a.small, a.small_max, a.large, a.large_max,
-        ('API key 1 of %d (--bare)' % len(d.keys)) if d.bare else 'logged-in account'), flush=True)
+        ('%d API key(s), %s (--bare)' % (len(d.keys), a.keys)) if d.bare else 'logged-in account'), flush=True)
     threads = [threading.Thread(target=d.worker, args=(i,), daemon=True) for i in range(a.parallel)]
     for i, t in enumerate(threads):
         t.start()
