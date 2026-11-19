@@ -53,3 +53,19 @@ Report back in a few lines: the address, MATCH or give-up, the number of checks,
 - `lea esp, [esp]`, `mov edi, edi`, `lea ecx, [ecx]`, `nop`: alignment filler the compiler adds before a loop; you get it for free.
 - `mov eax, [___security_cookie]` / `xor eax, esp` at the start: the function has a local array (buffer); /GS adds it for you.
 - `mov eax, fs:[0]` / `push -1` / `push <handler>`: C++ exception handling for a local with a destructor (a string, a smart pointer, a lock). You need that local, and the functions it calls, to get it.
+
+## Standard-library functions (std::vector<...>::erase, std::_Tree<...>::_Lrotate, std::_Uninit_copy<...>)
+
+Their code is the compiler's own: the VC8 headers (`<vector>`, `<map>`, `<list>`, `<hash_map>`, `<algorithm>`, `<string>`, `<xtree>`) are on the include path and are exactly what the game used. Don't write the function: include the header, declare the element type, instantiate, and name the function in the annotation:
+
+```cpp
+#include <vector>
+struct Elem24 { int a, b, c, d, e, f; };            // the element: right size, and copy/destroy behaviour
+// FUNCTION: 0x007D4100 std::vector<Elem24>::erase
+template class std::vector<Elem24>;                   // explicit instantiation compiles every member
+```
+
+- The name after the address finds the function among the compiled ones (template arguments the compiler fills in, like `std::allocator<Elem24>`, can be left out). Overloads of one name are told apart by their bytes.
+- For a free function template (`std::_Uninit_copy<A*,B*>`, `std::_Push_heap<...>`), instantiate it with a small function that calls it with the right argument types, or `template Elem24* std::_Uninit_copy(Elem24*, Elem24*, Elem24*, std::allocator<Elem24>&, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);`.
+- What makes the bytes differ is the element type: its size (from the packet's offsets and `imul`/`shl` strides), whether it is copied by `operator=` or `memmove` (a scalar or a pointer is; a struct with an assignment operator is not), whether it has a destructor (`_Destroy_range` loops call it), and its alignment. Use the real class when the packet names it (`GUI::HeadPreset::Texture`), declared with what is known of it; that also proves its size for the rest of the project.
+- No `std::` stand-ins in these files: the real headers only.

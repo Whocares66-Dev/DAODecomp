@@ -43,7 +43,7 @@ MSVC = Path(os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8'))
 # under it, and 2 deferred functions matched only with it.
 DEFAULT_FLAGS = os.environ.get('DAO_FLAGS', '/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR')
 SYMBOLS = daodb.REPO / 'build' / 'symbols.json'
-ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)')
+ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)[ \t]*([^\r\n]*)')
 LITERAL = re.compile(r'^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)')
 
 
@@ -82,9 +82,34 @@ def listing_procs(asm, src):
 
 def map_annotations(src, procs):
     lines = Path(src).read_text(errors='replace').splitlines()
-    annots = [(i + 1, int(m.group(1), 16)) for i, l in enumerate(lines) for m in [ANNOT.search(l)] if m]
+    annots = [(i + 1, int(m.group(1), 16), m.group(2).strip()) for i, l in enumerate(lines) for m in [ANNOT.search(l)] if m]
     out, errors = [], []
-    for k, (line, addr) in enumerate(annots):
+    squash = lambda s: re.sub(r'\s+|\bclass |\bstruct ', '', s)
+    for k, (line, addr, named) in enumerate(annots):
+        if named:
+            # `// FUNCTION: 0x... std::vector<Foo>::erase`: a function defined elsewhere (a template member in a
+            # header, instantiated by this file), found among the compiled functions by its name
+            # compared without template arguments (the compiler spells out defaults: std::allocator<Foo>, ...),
+            # then narrowed to those mentioning every type named in the annotation's arguments
+            want = squash(named)
+            params = want[want.index('('):] if '(' in want else None
+            base = daodb.strip_templates(want.split('(')[0])
+            words = set(re.findall(r'[A-Za-z_]\w*', want.split('(')[0])) - set(re.findall(r'[A-Za-z_]\w*', base))
+            cands = [p for p in procs if not p[0].startswith('__')
+                     and (daodb.strip_templates(squash(p[1]).split('(')[0]) == base
+                          or daodb.strip_templates(squash(p[1]).split('(')[0]).endswith('::' + base))
+                     and words <= set(re.findall(r'[A-Za-z_]\w*', squash(p[1])))
+                     and (params is None or squash(p[1]).endswith(params) or params in squash(p[1]))]
+            if len(cands) == 1:
+                out.append((addr, cands[0]))
+            elif not cands:
+                near = sorted({p[1].split('(')[0] for p in procs if want.split('::')[-1] in squash(p[1])})[:8]
+                errors.append('0x%08x (line %d): no compiled function is named %s%s' % (
+                    addr, line, named, ('; compiled with that last name: ' + '; '.join(near)) if near else
+                    ' (instantiate it: e.g. `template class std::vector<Foo>;`)'))
+            else:
+                out.append((addr, ('overloads', cands)))  # settled by their bytes once the object is read
+            continue
         nxt = annots[k + 1][0] if k + 1 < len(annots) else 1 << 30
         cands = [p for p in procs if p[2] is not None and line < p[2] < nxt and not p[0].startswith('__')]
         if not cands:
@@ -380,6 +405,23 @@ def main():
     for e in errors:
         print('NOT FOUND ' + e)
     coff = Coff(obj)
+    for k, (addr, p) in enumerate(annotated):
+        if isinstance(p, tuple) and p and p[0] == 'overloads':
+            p = p[1]
+            # several compiled functions carry the annotated name (overloads): the address says which one is meant,
+            # so take the one whose bytes are closest to the original's
+            def closeness(q):
+                d = coff.defined(q[0])
+                if d is None:
+                    return -1
+                sec = coff.sections[d['section']]['data']
+                body = sec[d['value']:]
+                orig = pe.read(addr, min(len(body), daodb.extent(addr) or len(body)))
+                return sum(x == y for x, y in zip(body, orig)) - abs(len(body) - len(orig))
+            best = max(p, key=closeness)
+            annotated[k] = (addr, best)
+            if not args.json:
+                print('  0x%08x: %d compiled functions are named so; checking the closest (%s)' % (addr, len(p), best[0]))
     bound = json.loads(SYMBOLS.read_text()) if SYMBOLS.exists() else {}
     bound = {k: int(v, 16) for k, v in bound.items()}
     ck = Checker(coff, pe, annotated, bound)

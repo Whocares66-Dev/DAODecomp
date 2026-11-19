@@ -57,7 +57,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('action', nargs='?', default='list', choices=['list', 'show', 'requeue', 'drop'])
     ap.add_argument('address', nargs='?')
-    ap.add_argument('--tier', choices=['haiku', 'sonnet', 'opus'])
+    ap.add_argument('--tier', help='a step of drive.py --tiers: haiku, sonnet, opus, terra, hydrogen... (with :effort)')
     ap.add_argument('--hint', default='')
     ap.add_argument('--reason', help='requeue: every triaged function whose reason contains this text')
     ap.add_argument('--why', default='')

@@ -338,6 +338,11 @@ def build(address):
 
 def candidate(address, name, cls):
     parts = daodb.strip_templates(name).split('::')
+    if name.startswith(('std::', 'stdext::')):
+        return ('// Candidate for 0x%08X %s. Check: python tools/daocheck.py <this file>\n'
+                '// A standard-library function: see AGENTS.md, "Standard-library functions". Include the real\n'
+                '// header, declare the element type, instantiate, and keep the name after the address below.\n\n'
+                '// FUNCTION: 0x%08X %s\n' % (address, name, address, name.replace('<?>', '<T>')))
     return ('// Candidate for 0x%08X %s. Check: python tools/daocheck.py <this file>\n'
             '// Put the declarations it needs above (classes, callees, globals), then the function.\n\n'
             '// FUNCTION: 0x%08X\n' % (address, name, address))
