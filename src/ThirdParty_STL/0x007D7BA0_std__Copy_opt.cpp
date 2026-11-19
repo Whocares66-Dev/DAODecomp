@@ -1,0 +1,18 @@
+#include <vector>
+#include <list>
+#include <map>
+#include <set>
+#include <deque>
+#include <string>
+#include <algorithm>
+#include <memory>
+#include <utility>
+#include <hash_map>
+
+namespace CutscenePlayer { struct BindRecord { int d[19];  BindRecord& operator=(const BindRecord& o) { d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d[6]; d[7] = o.d[7]; d[8] = o.d[8]; d[9] = o.d[9]; d[10] = o.d[10]; d[11] = o.d[11]; d[12] = o.d[12]; d[13] = o.d[13]; d[14] = o.d[14]; d[15] = o.d[15]; d[16] = o.d[16]; d[17] = o.d[17]; d[18] = o.d[18]; return *this; } bool operator==(const BindRecord& o) const { return d[0] == o.d[0]; } bool operator<(const BindRecord& o) const { return d[0] < o.d[0]; } };  }
+// FUNCTION: 0x007D7BA0 std::_Copy_opt<CutscenePlayer::BindRecord*>
+void* g_0_0 = (void*)(CutscenePlayer::BindRecord*(*)(CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::random_access_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord* >;
+void* g_0_1 = (void*)(CutscenePlayer::BindRecord*(*)(CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::random_access_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::random_access_iterator_tag >;
+void* g_0_2 = (void*)(CutscenePlayer::BindRecord*(*)(CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::random_access_iterator_tag,std::_Scalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::random_access_iterator_tag >;
+void* g_0_3 = (void*)(CutscenePlayer::BindRecord*(*)(CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::forward_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::forward_iterator_tag >;
+void* g_0_4 = (void*)(CutscenePlayer::BindRecord*(*)(CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::forward_iterator_tag,std::_Scalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::forward_iterator_tag >;

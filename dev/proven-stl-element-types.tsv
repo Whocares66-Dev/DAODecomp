@@ -173,3 +173,248 @@ address	template	element	size	kind
 0x007D4150	std::vector<EC.Cutscene.Actor.ClipRecord>::_Ufill	EC::Cutscene::Actor::ClipRecord	68	struct trivial
 0x0054CA70	std::vector<?>::resize	?	48	struct trivial
 0x005E4BD0	std::_Copy_backward_opt<ECBase::ECDynArray<ECBase::ECString>*,ECBase::ECDynArray<ECBase::ECString>*>	ECBase::ECDynArray<ECBase::ECString>	16	struct operator= out of line
+0x008719A0	std::vector<D3DDriver::ShaderMember>::_Ufill	D3DDriver::ShaderMember	28	struct trivial
+0x007EEF50	std::_Uninit_copy<Elem20*>	Elem20	20	struct trivial
+0x00463430	std::_Copy_backward_opt<General::SafePointer<Renderer::ObjectNodeLightReference> *,General::SafePointer<Renderer::ObjectNodeLightReference> *>	General::SafePointer<Renderer::ObjectNodeLightReference>	8	struct operator= out of line
+0x00847960	std::_Copy_opt<Elem24 *,Elem24 *>	Elem24	24	struct trivial
+0x005AB8F0	std::list<?>::_Buynode	?	12	struct trivial
+0x008479A0	std::_Copy_backward_opt<Elem24 *,Elem24 *>	Elem24	24	struct trivial
+0x007D0050	std::_Uninit_fill_n<Elem24*>	Elem24	24	struct trivial
+0x00847A80	std::_Uninit_copy<Elem24 *,Elem24 *>	Elem24	24	struct trivial
+0x0046C010	std::vector<Math::Vector4f>::erase	Math::Vector4f	16	struct operator=
+0x0046D5B0	std::vector<Physics::Contact>::erase	Physics::Contact	32	struct trivial
+0x00503C00	std::_Copy_opt<Elem16*,Elem16*>	Elem16	16	struct trivial
+0x005192C0	std::vector<GFxValue>::erase	GFxValue	16	struct operator=
+0x00541360	std::vector<?>::erase	?	8	struct operator=
+0x00549AD0	std::vector<Elem20>::erase	Elem20	20	struct trivial
+0x0067FAA0	std::vector<unk_pod>::clear	unk_pod	1	scalar char
+0x006FAE30	std::vector<CSAreaList::Entry>::erase	CSAreaList::Entry	72	struct operator=
+0x007D4100	std::vector<Elem24>::erase	Elem24	24	struct trivial
+0x006304B0	std::list<std::pair<unsigned int const,FollowerInfo>>::_Buynode	FollowerInfo	8	scalar __int64
+0x00573ED0	std::list<?>::_Tidy	?	4	scalar int
+0x004599D0	std::copy<Renderer::ShaderParameter *,Renderer::ShaderParameter *>	Renderer::ShaderParameter	64	struct operator=
+0x00459BC0	std::copy_backward<Renderer::ShaderParameter *,Renderer::ShaderParameter *>	Renderer::ShaderParameter	64	struct operator=
+0x00479BF0	std::_Copy<OnlineRec40A*,OnlineRec40A*>	OnlineRec40A	64	struct operator=
+0x00479C40	std::_Copy<PrereqItem*,PrereqItem*>	PrereqItem	64	struct operator=
+0x00479C90	std::_Copy<PRCItem*,PRCItem*>	PRCItem	32	struct operator=
+0x0047CA90	std::_Copy_backward<OnlineRec40A*,OnlineRec40A*>	OnlineRec40A	64	struct operator=
+0x0047CB10	std::_Copy_backward<PrereqItem*,PrereqItem*>	PrereqItem	64	struct operator=
+0x0047CB60	std::_Copy_backward<PRCItem*,PRCItem*>	PRCItem	32	struct operator=
+0x004FEC50	std::copy<Graphics::MaterialTextureDeclaration*,Graphics::MaterialTextureDeclaration*>	Graphics::MaterialTextureDeclaration	64	struct operator=
+0x004FEE70	std::copy_backward<Graphics::MaterialTextureDeclaration*,Graphics::MaterialTextureDeclaration*>	Graphics::MaterialTextureDeclaration	64	struct operator=
+0x004CCDA0	std::copy<Resource*,Resource*>	Resource	64	struct operator=
+0x004DDA00	std::_Copy_backward<Gff4::Template *,Gff4::Template *>	Gff4::Template	32	struct operator=
+0x00519150	std::copy_backward<GFxValue*,GFxValue*>	GFxValue	16	struct operator=
+0x00538B20	std::copy_backward<Math::CollisionOutputParameter*,Math::CollisionOutputParameter*>	Math::CollisionOutputParameter	64	struct operator=
+0x0053FEC0	std::copy<?*,?*>	?	32	struct operator=
+0x00540530	std::copy_backward<?*,?*>	?	32	struct operator=
+0x005CFD10	std::copy<Math::CollisionOutputParameter*,Math::CollisionOutputParameter*>	Math::CollisionOutputParameter	64	struct operator=
+0x005FE770	std::_Copy_backward_opt<?*,?*>	?	16	struct trivial
+0x0062B990	std::copy_backward<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*,SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*>	SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct operator=
+0x00632290	std::copy<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*>	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct operator=
+0x00632B60	std::copy_backward<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*>	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct operator=
+0x00768FB0	std::copy<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *>	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct operator=
+0x00798550	std::copy<EquipmentSet*,EquipmentSet*>	EquipmentSet	32	struct operator=
+0x006AF8F0	std::vector<TintBlock>::_Tidy	TintBlock	188	struct std::wstring member+~dtor out of line
+0x00798610	std::copy_backward<EquipmentSet*,EquipmentSet*>	EquipmentSet	32	struct operator=
+0x007D7BA0	std::_Copy_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*>	CutscenePlayer::BindRecord	76	struct operator=
+0x007D7BF0	std::_Copy_backward_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*>	CutscenePlayer::BindRecord	76	struct operator=
+0x007B44E0	std::_Copy_backward<GUI::HeadPreset::MaterialValue *,GUI::HeadPreset::MaterialValue *>	GUI::HeadPreset::MaterialValue	64	struct operator=
+0x00812070	std::_Copy_opt<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry *>	Animation::ModelAnimationTree::Entry	52	struct operator= out of line
+0x008120C0	std::_Copy_backward_opt<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry *>	Animation::ModelAnimationTree::Entry	52	struct operator= out of line
+0x0084EAD0	std::_Copy_opt<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry *>	FacialAnimation::FacialAnimationPlayer::PoseEntry	88	struct operator=
+0x0084EB20	std::_Copy_backward_opt<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry *>	FacialAnimation::FacialAnimationPlayer::PoseEntry	88	struct operator=
+0x008727A0	std::vector<D3DDriver::ShaderMember>::resize	D3DDriver::ShaderMember	28	struct trivial
+0x00601640	std::vector<CCModule::TagIndexEntry>::resize	CCModule::TagIndexEntry	136	struct trivial
+0x00765C30	std::_Copy_opt<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry *>	GameModePartyPicker::StageEntry	52	struct trivial
+0x00875640	std::map<D3DDriver::ScratchTextureKey,IDirect3DTexture9*>::_Buynode	D3DDriver::ScratchTextureKey	12	struct trivial
+0x00765CC0	std::_Copy_backward_opt<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry *>	GameModePartyPicker::StageEntry	52	struct trivial
+0x007CEB80	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>>::_Lrotate	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct trivial
+0x00875590	std::map<D3DDriver::ScratchTextureKey,IDirect3DTexture9*>::_Lrotate	D3DDriver::ScratchTextureKey	12	struct trivial
+0x005FE6C0	std::_Copy_opt<CCModule::TagIndexEntry*,CCModule::TagIndexEntry*>	CCModule::TagIndexEntry	136	struct trivial
+0x007CD460	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>>::_Rrotate	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct trivial
+0x0088E760	std::map<std::wstring,InputModeGroup>::_Lrotate	InputModeGroup	136	struct trivial
+0x00544CE0	std::_Construct<std::pair<std::wstring,?>,std::pair<std::wstring,?>>	?	28	struct std::wstring member
+0x0056AE20	std::_Construct<std::pair<std::wstring,std::vector<Math::Vector4f>>,std::pair<std::wstring,std::vector<Math::Vector4f>>>	Math::Vector4f	16	struct trivial
+0x008755E0	std::map<D3DDriver::ScratchTextureKey,IDirect3DTexture9*>::_Rrotate	D3DDriver::ScratchTextureKey	12	struct trivial
+0x0056EFB0	std::_Construct<std::pair<std::wstring,StringMap<std::vector<Math::Vector4f>>>>	StringMap<std::vector<Math::Vector4f>>	72	struct std::wstring member
+0x00603660	std::_Copy<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	CCModule::AreaListEntry	44	struct operator=
+0x005EE180	std::_Copy<?*,?*>	?	44	struct operator=
+0x006EF3C0	std::copy<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*,SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*>	SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	52	struct operator=
+0x008722E0	std::_Copy_opt<D3DDriver::ShaderConstant*,D3DDriver::ShaderConstant*,std::random_access_iterator_tag>	D3DDriver::ShaderConstant	44	struct operator=
+0x0088E7C0	std::map<std::wstring,InputModeGroup>::_Rrotate	InputModeGroup	136	struct trivial
+0x00491AB0	std::_Allocate<OnlineRec68>	OnlineRec68	104	struct trivial
+0x004E8440	std::_Copy<Elem14*>	Elem14	20	struct trivial
+0x0053E140	std::_Allocate<?>	?	32	struct trivial
+0x00573590	std::copy<MeshLightmapRecord *>	MeshLightmapRecord	72	struct operator=
+0x005EDBF0	std::_Allocate<?>	?	44	struct trivial
+0x006FA530	std::copy<CSAreaList::Entry*,CSAreaList::Entry*>	CSAreaList::Entry	72	struct operator=
+0x007CFFF0	std::_Copy<EC::Cutscene::Actor::BlendGadRecord*>	EC::Cutscene::Actor::BlendGadRecord	36	struct operator=
+0x007F68D0	std::_Allocate<?>	?	16	struct trivial
+0x0084E830	std::_Allocate<FacialAnimation::FacialAnimationPlayer::PoseEntry>	FacialAnimation::FacialAnimationPlayer::PoseEntry	88	struct trivial
+0x00847B10	std::copy<Elem24 *,Elem24 *>	Elem24	24	struct trivial
+0x0087BA10	std::_Copy_opt<InputMapper::Entry*,InputMapper::Entry*,std::random_access_iterator_tag>	InputMapper::Entry	40	struct operator=
+0x0047FE20	std::vector<OnlineRec84>::erase	OnlineRec84	84	struct trivial
+0x00512240	std::vector<Elem16>::erase	Elem16	16	struct trivial
+0x0058D180	std::vector<GraphicsStructures::TriangleIndices16>::erase	GraphicsStructures::TriangleIndices16	6	struct operator=
+0x00823AD0	std::vector<NxMat34>::erase	NxMat34	48	struct trivial
+0x0084F140	std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::erase	FacialAnimation::FacialAnimationPlayer::PoseEntry	88	struct trivial
+0x00871510	std::_Copy_opt<D3DDriver::ShaderMember*,D3DDriver::ShaderMember*,std::_Nonscalar_ptr_iterator_tag>	D3DDriver::ShaderMember	28	struct trivial
+0x008715A0	std::_Copy_backward_opt<D3DDriver::ShaderMember*,D3DDriver::ShaderMember*,std::_Nonscalar_ptr_iterator_tag>	D3DDriver::ShaderMember	28	struct trivial
+0x00871940	std::vector<D3DDriver::ShaderMember>::erase	D3DDriver::ShaderMember	28	struct trivial
+0x00A50CA0	std::vector<std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>>::erase	Pathfinding::MapAbstractionBuilder::EdgeRecord	4	scalar int
+0x00A47810	std::vector<?>::erase	?	12	struct trivial
+0x00475360	std::_Allocate<OnlineFeatures::Achievement>	OnlineFeatures::Achievement	292	struct trivial
+0x004752A0	std::_Allocate<OnlineRec84>	OnlineRec84	132	struct trivial
+0x00475300	std::_Allocate<Elem148>	Elem148	148	struct trivial
+0x00497D70	std::_Allocate<Offer>	Offer	372	struct trivial
+0x005C5FD0	std::_Allocate<SmartData::TokenPath>	SmartData::TokenPath	140	struct trivial
+0x0069FB80	std::_Allocate<TintBlock>	TintBlock	188	struct trivial
+0x005FE400	std::_Allocate<?>	?	136	struct trivial
+0x005FE710	std::_Copy_backward_opt<CCModule::TagIndexEntry*,CCModule::TagIndexEntry*>	CCModule::TagIndexEntry	136	struct trivial
+0x0087B6D0	std::_Allocate<InputMapper::Entry>	InputMapper::Entry	40	struct trivial
+0x0052AB20	std::_Copy_backward_opt<?*,?*>	?	20	struct trivial
+0x0058C700	std::_Copy_opt<GraphicsStructures::ClothAttachment*,GraphicsStructures::ClothAttachment*>	GraphicsStructures::ClothAttachment	56	struct operator=
+0x00631540	std::map<unsigned int,PartyStoredItem>::equal_range	PartyStoredItem	12	struct trivial
+0x006FA3F0	std::_Copy_backward_opt<CSAreaList::Entry*,CSAreaList::Entry*,std::random_access_iterator_tag>	CSAreaList::Entry	72	struct operator=
+0x0087B910	std::_Copy_backward_opt<InputMapper::Entry*,InputMapper::Entry*,std::random_access_iterator_tag>	InputMapper::Entry	40	struct operator=
+0x00599E10	std::vector<?>::erase	?	4	struct trivial
+0x0058C7B0	std::_Copy_backward_opt<GraphicsStructures::ClothAttachment*,GraphicsStructures::ClothAttachment*>	GraphicsStructures::ClothAttachment	56	struct operator=
+0x004FED40	std::_Tree<std::_Tmap_traits<unsigned int,Math::VectorUA4f>>::find	Math::VectorUA4f	16	struct trivial
+0x007F4F60	std::map<unsigned int,?>::find	?	4	scalar int
+0x00826850	std::map<std::wstring,?>::erase	?	4	scalar int
+0x004FF1A0	std::_Tree<std::_Tmap_traits<unsigned int,Math::VectorUA4f>>::_Copy	Math::VectorUA4f	16	struct trivial
+0x007FFF10	std::vector<GUI::HeadPreset::MaterialValue>::operator=	GUI::HeadPreset::MaterialValue	64	struct std::wstring member+~dtor
+0x00548410	std::list<std::pair<std::wstring,?>>::_Buynode	?	16	struct trivial
+0x0056C550	std::list<std::pair<std::wstring,std::vector<Math::Vector4f>>>::_Buynode	Math::Vector4f	16	struct trivial
+0x005CCF40	std::list<std::pair<std::wstring const,?>>::_Buynode	?	8	scalar __int64
+0x006AD360	std::list<std::pair<std::wstring,Resources>>::_Buynode	Resources	4	struct trivial
+0x005C77A0	std::vector<SmartData::TokenPath>::erase	SmartData::TokenPath	140	struct std::wstring member+~dtor out of line
+0x006AF940	std::vector<TintBlock>::erase	TintBlock	188	struct std::wstring member+~dtor out of line
+0x0051FD90	std::map<unsigned int,?>::operator[]	?	4	scalar int
+0x00565BC0	std::_Rotate<GraphicsStructures::ExportValue*,int,GraphicsStructures::ExportValue>	GraphicsStructures::ExportValue	48	struct trivial
+0x0045A320	std::vector<Renderer::ShaderParameter>::push_back	Renderer::ShaderParameter	64	struct trivial
+0x00463DB0	std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back	General::SafePointer<Renderer::ObjectNodeLightReference>	8	struct trivial
+0x00490910	std::vector<OnlineRec40A>::push_back	OnlineRec40A	64	struct trivial
+0x0049D050	std::vector<PrereqItem>::push_back	PrereqItem	64	struct trivial
+0x004CE3F0	stdext::hash_map<std::wstring *,?>::operator[]	?	4	scalar int
+0x0049D0E0	std::vector<PRCItem>::push_back	PRCItem	32	struct trivial
+0x00500A50	std::vector<Math::Matrix4x4f>::push_back	Math::Matrix4x4f	64	struct trivial
+0x004DEC40	std::vector<Gff4::Template>::push_back	Gff4::Template	32	struct trivial
+0x00507D70	std::vector<Math::Vector4f>::push_back	Math::Vector4f	16	struct trivial
+0x00539F50	std::vector<Math::CollisionOutputParameter>::push_back	Math::CollisionOutputParameter	64	struct trivial
+0x00580060	std::vector<?>::insert	?	1	scalar char
+0x00601740	std::vector<Gff4::StructReader>::push_back	Gff4::StructReader	16	struct trivial
+0x00564DA0	std::vector<?>::push_back	?	8	struct trivial
+0x00681DC0	std::vector<unk_8byte>::push_back	unk_8byte	8	struct trivial
+0x005E3880	std::vector<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::push_back	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x006B1140	std::vector<AbilityHeader>::push_back	AbilityHeader	16	struct trivial
+0x00721830	std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::push_back	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x0076A8F0	std::vector<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::push_back	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x007B6F40	std::vector<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::push_back	SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x007F79E0	std::vector<MapLocationConnection>::push_back	MapLocationConnection	16	struct trivial
+0x00800820	std::vector<GUI::HeadPreset::MaterialValue>::push_back	GUI::HeadPreset::MaterialValue	64	struct trivial
+0x008009F0	std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back	GUI::GUIPaperdoll::TattooEntry	32	struct trivial
+0x00825F40	std::vector<?>::push_back	?	32	struct trivial
+0x00826AA0	std::vector<NxGroupsMask>::push_back	NxGroupsMask	16	struct trivial
+0x0087EBD0	std::vector<?>::push_back	?	16	struct trivial
+0x00634E10	std::map<unsigned int,PartyStoredItem>::operator[]	PartyStoredItem	12	struct trivial
+0x00463D20	std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::insert	General::SafePointer<Renderer::ObjectNodeLightReference>	8	scalar __int64
+0x0045A240	std::vector<Renderer::ShaderParameter>::insert	Renderer::ShaderParameter	64	struct trivial
+0x00490760	std::vector<OnlineRec40A>::insert	OnlineRec40A	64	struct trivial
+0x0049C820	std::vector<PrereqItem>::insert	PrereqItem	64	struct trivial
+0x007DD3C0	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>>::_Buynode	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct std::wstring member
+0x0049C8B0	std::vector<PRCItem>::insert	PRCItem	32	struct trivial
+0x00507CE0	std::vector<Math::Vector4f>::insert	Math::Vector4f	16	struct trivial
+0x004DE990	std::vector<Gff4::Template>::insert	Gff4::Template	32	struct trivial
+0x00601580	std::vector<Gff4::StructReader>::insert	Gff4::StructReader	16	struct trivial
+0x005E1280	std::vector<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::insert	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x006B0CD0	std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::insert	SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x00721780	std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::insert	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x00769ED0	std::vector<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::insert	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x007F7950	std::vector<MapLocationConnection>::insert	MapLocationConnection	16	struct trivial
+0x007B6580	std::vector<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::insert	SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
+0x00800340	std::vector<GUI::HeadPreset::MaterialValue>::insert	GUI::HeadPreset::MaterialValue	64	struct trivial
+0x00800530	std::vector<GUI::GUIPaperdoll::TattooEntry>::insert	GUI::GUIPaperdoll::TattooEntry	32	struct trivial
+0x00826080	std::vector<NxGroupsMask>::insert	NxGroupsMask	16	struct trivial
+0x0088FE90	std::map<std::wstring,InputModeGroup>::_Buynode	InputModeGroup	136	struct std::wstring member
+0x00538240	std::_Rotate<?*,int,?>	?	4	scalar int
+0x004E5570	std::vector<CTlkTable::TlkEntry>::push_back	CTlkTable::TlkEntry	12	struct trivial
+0x00807C70	std::vector<GUI::HeadPreset::ModelWeight>::push_back	GUI::HeadPreset::ModelWeight	12	struct trivial
+0x00891840	std::vector<Input::Binding>::push_back	Input::Binding	12	struct trivial
+0x0080DCB0	std::vector<MapTrailPoint>::push_back	MapTrailPoint	12	struct trivial
+0x0052BA90	std::vector<?>::push_back	?	20	struct trivial
+0x006042E0	std::vector<CCModule::AreaListEntry>::push_back	CCModule::AreaListEntry	44	struct trivial
+0x007038C0	std::vector<ScriptVariable>::push_back	ScriptVariable	20	struct trivial
+0x006FB300	std::vector<CSAreaList::Entry>::push_back	CSAreaList::Entry	72	struct trivial
+0x0076ACB0	std::vector<GameModePartyPicker::StageEntry>::push_back	GameModePartyPicker::StageEntry	52	struct trivial
+0x007C87E0	std::vector<MapTrail>::push_back	MapTrail	76	struct trivial
+0x007D5EC0	std::vector<EC::Cutscene::Actor::ClipRecord>::push_back	EC::Cutscene::Actor::ClipRecord	68	struct trivial
+0x007D6EB0	std::vector<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::push_back	EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue	24	struct trivial
+0x007D6F50	std::vector<EC::Cutscene::Actor::BlendGadRecord>::push_back	EC::Cutscene::Actor::BlendGadRecord	36	struct trivial
+0x007E1000	std::vector<CutscenePlayer::BindRecord>::push_back	CutscenePlayer::BindRecord	76	struct trivial
+0x0087C490	std::vector<InputMapper::Entry>::push_back	InputMapper::Entry	40	struct trivial
+0x0049D1E0	std::vector<Offer>::push_back	Offer	372	struct trivial
+0x005F8B70	std::vector<AddInRecord>::push_back	AddInRecord	676	struct trivial
+0x007FAB30	std::vector<FilteredGroupedItemView::Entry>::push_back	FilteredGroupedItemView::Entry	136	struct trivial
+0x0058E170	std::vector<GraphicsStructures::ClothAttachment>::push_back	GraphicsStructures::ClothAttachment	56	struct trivial
+0x0087AD00	std::vector<D3DDriver::ShaderMember>::push_back	D3DDriver::ShaderMember	28	struct trivial
+0x005C6BD0	std::vector<SmartData::TokenPath>::push_back	SmartData::TokenPath	140	struct trivial
+0x00807BC0	std::vector<GUI::HeadPreset::ModelWeight>::insert	GUI::HeadPreset::ModelWeight	12	struct trivial
+0x00749E70	std::vector<TintBlock>::push_back	TintBlock	188	struct trivial
+0x0080DBA0	std::vector<MapTrailPoint>::insert	MapTrailPoint	12	struct trivial
+0x00891750	std::vector<Input::Binding>::insert	Input::Binding	12	struct trivial
+0x00603DC0	std::vector<CCModule::AreaListEntry>::insert	CCModule::AreaListEntry	44	struct trivial
+0x005F2630	std::vector<AddInsManager::AddInEntry>::insert	AddInsManager::AddInEntry	44	struct trivial
+0x0076A580	std::vector<GameModePartyPicker::StageEntry>::insert	GameModePartyPicker::StageEntry	52	struct trivial
+0x007C8730	std::vector<MapTrail>::insert	MapTrail	76	struct trivial
+0x007E0C70	std::vector<CutscenePlayer::BindRecord>::insert	CutscenePlayer::BindRecord	76	struct trivial
+0x00817890	std::vector<Animation::AnimationTreeBuilder::Node>::insert	Animation::AnimationTreeBuilder::Node	76	struct trivial
+0x008003D0	std::vector<GUI::HeadPreset::MaterialVector>::insert	GUI::HeadPreset::MaterialVector	76	struct trivial
+0x00800480	std::vector<GUI::HeadPreset::Texture>::insert	GUI::HeadPreset::Texture	84	struct trivial
+0x0087AFE0	std::vector<D3DDriver::ShaderConstant>::insert	D3DDriver::ShaderConstant	44	struct trivial
+0x004E7D30	std::vector<Elem8>::resize	Elem8	8	scalar __int64
+0x00703810	std::vector<ScriptVariable>::insert	ScriptVariable	20	struct trivial
+0x0052B9E0	std::vector<?>::insert	?	20	struct trivial
+0x006FB250	std::vector<CSAreaList::Entry>::insert	CSAreaList::Entry	72	struct trivial
+0x0058DDD0	std::vector<?>::insert	?	36	struct trivial
+0x0046DAB0	std::vector<Physics::Contact>::resize	Physics::Contact	32	struct trivial
+0x007D6AF0	std::vector<EC::Cutscene::Actor::BlendGadRecord>::insert	EC::Cutscene::Actor::BlendGadRecord	36	struct trivial
+0x0049CA60	std::vector<Offer>::insert	Offer	372	struct trivial
+0x005418D0	std::vector<?>::resize	?	32	struct trivial
+0x005F8710	std::vector<AddInRecord>::insert	AddInRecord	676	struct trivial
+0x006012E0	std::vector<CCModule::TagIndexEntry>::insert	CCModule::TagIndexEntry	136	struct trivial
+0x006014D0	std::vector<Gff4::StructReader>::resize	Gff4::StructReader	16	struct trivial
+0x007FA930	std::vector<FilteredGroupedItemView::Entry>::insert	FilteredGroupedItemView::Entry	136	struct trivial
+0x0086E7B0	std::vector<D3DDriver::D3DStateChange>::resize	D3DDriver::D3DStateChange	16	struct trivial
+0x00825FD0	std::vector<NxGroupsMask>::resize	NxGroupsMask	16	struct trivial
+0x005C6B20	std::vector<SmartData::TokenPath>::insert	SmartData::TokenPath	140	struct trivial
+0x00749DC0	std::vector<?>::insert	?	188	struct trivial
+0x0081ED80	std::vector<?>::resize	?	4	scalar int
+0x0087A9B0	std::vector<D3DDriver::ShaderMember>::insert	D3DDriver::ShaderMember	28	struct trivial
+0x00826110	std::vector<Elem12A>::resize	Elem12A	12	struct trivial
+0x0084F470	std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::resize	FacialAnimation::FacialAnimationPlayer::PoseEntry	88	struct trivial
+0x007D6A10	std::vector<EC::Cutscene::Actor::BlendGadRecord>::resize	EC::Cutscene::Actor::BlendGadRecord	36	struct trivial
+0x007F13F0	std::vector<Conversation::Participant>::resize	Conversation::Participant	20	struct trivial
+0x008261F0	std::vector<NxMat34>::resize	NxMat34	48	struct trivial
+0x0086BDF0	std::_Rotate<_D3DDISPLAYMODE *,int,_D3DDISPLAYMODE>	_D3DDISPLAYMODE	16	struct trivial
+0x00872550	std::vector<D3DDriver::ShaderMember>::resize	D3DDriver::ShaderMember	28	struct trivial
+0x00A52020	std::vector<std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>>::resize	Pathfinding::MapAbstractionBuilder::EdgeRecord	4	scalar int
+0x005658F0	std::_Rotate<?*,int,?>	?	12	struct trivial
+0x0072BB00	std::vector<?>::operator=	?	4	scalar int
+0x0046D980	std::vector<Physics::Contact>::operator=	Physics::Contact	32	struct trivial
+0x00640EB0	std::vector<T16>::operator=	T16	16	struct trivial
+0x00A4EE70	std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>::operator=	Pathfinding::MapAbstractionBuilder::EdgeRecord	16	struct trivial
+0x0049C690	std::vector<PRCItem>::operator=	PRCItem	32	struct std::wstring member+~dtor out of line
+0x00872380	std::vector<D3DDriver::ShaderMember>::operator=	D3DDriver::ShaderMember	28	struct trivial
+0x00459E70	std::vector<Renderer::ShaderParameter>::~vector	Renderer::ShaderParameter	4	struct virtual function (vptr)+~dtor
+0x00481940	std::vector<?>::~vector	?	4	struct virtual function (vptr)+~dtor
+0x00462D10	std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::~vector	General::SafePointer<Renderer::ObjectNodeLightReference>	4	struct virtual function (vptr)+~dtor
+0x0048C9D0	std::vector<Online::DatedRecord>::~vector	Online::DatedRecord	108	struct virtual function (vptr)+~dtor
+0x004DDC20	std::vector<Gff4::Template>::~vector	Gff4::Template	4	struct virtual function (vptr)+~dtor
+0x004E8550	std::vector<Elem14>::~vector	Elem14	16	struct virtual function (vptr)+~dtor
+0x005B8190	std::vector<?>::~vector	?	4	struct virtual function (vptr)+~dtor
+0x005C7860	std::vector<SmartData::TokenPath>::~vector	SmartData::TokenPath	140	struct virtual function (vptr)+~dtor
+0x005DF930	std::vector<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::~vector	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	4	struct virtual function (vptr)+~dtor
+0x005DC4C0	std::vector<AddInRecord>::~vector	AddInRecord	676	struct virtual function (vptr)+~dtor
+0x00603990	std::vector<CCModule::AreaListEntry>::~vector	CCModule::AreaListEntry	44	struct virtual function (vptr)+~dtor
