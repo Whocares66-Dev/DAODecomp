@@ -49,6 +49,44 @@ def fingerprint():
     return hashlib.sha1('|'.join(parts).encode()).hexdigest(), head
 
 
+SNAPSHOT = REPO / 'build' / 'out' / 'upstream-snapshot.json'
+REFS = REPO / 'build' / 'out' / 'refs-index.json'
+
+
+def snapshot():
+    """What a file's verdict can depend on upstream, per address: its name and kind in the table, its rows in
+    ghidra_fixes.csv (signatures decide some name checks), and for matched functions their extent."""
+    names = {'%08X' % a: '%s|%s' % (r.get('kind'), r.get('name') or '') for a, r in daodb.table().items()}
+    fixes = {'%08X' % a: hashlib.sha1(repr(v).encode()).hexdigest()[:12] for a, v in daodb.fixes().items()}
+    import next as picker
+    ext = {'%08X' % a: daodb.extent(a) for a in picker.matched()}
+    return dict(names=names, fixes=fixes, extents=ext)
+
+
+def changed_addresses(old, new):
+    out = set()
+    for key in ('names', 'fixes', 'extents'):
+        a, b = old.get(key, {}), new.get(key, {})
+        out |= {int(k, 16) for k in set(a) | set(b) if a.get(k) != b.get(k)}
+    return out
+
+
+def refs_of(res):
+    """The addresses a file's verdict involves: its own functions and every symbol the checker resolved."""
+    out = set()
+    for r in res:
+        try:
+            out.add(int(r['address'], 16))
+        except (KeyError, TypeError, ValueError):
+            pass
+        for v in (r.get('learned') or {}).values():
+            try:
+                out.add(int(v, 16) if isinstance(v, str) else int(v))
+            except (TypeError, ValueError):
+                pass
+    return sorted(out)
+
+
 def check(p, tries=3):
     """daocheck --json on one file; a run that crashed (no JSON: a transient clash with other processes) is retried
     before the file counts as broken."""
@@ -199,10 +237,28 @@ def run(force=False, jobs=8, log=print):
         named_since(log)
     except Exception as e:
         log('named-since pass failed: %r' % e)
-    files = sorted((REPO / 'src').rglob('*.cpp'))
+    every = sorted((REPO / 'src').rglob('*.cpp'))
+    # only the files a change can touch (2026-11-20: re-checking all 18,000 took an hour at ~5 cores, after every
+    # commit upstream): those referencing an address whose name, signature or extent changed, and files not indexed yet
+    snap = snapshot()
+    try:
+        old, index = json.loads(SNAPSHOT.read_text()), json.loads(REFS.read_text())
+    except (OSError, ValueError):
+        old, index = None, {}
+    if old is None or force:
+        files = every
+        why = 'all %d files' % len(every)
+    else:
+        changed = changed_addresses(old, snap)
+        rel = lambda p: p.relative_to(REPO).as_posix()
+        files = [p for p in every if rel(p) not in index or changed.intersection(index[rel(p)])]
+        why = '%d of %d files (%d addresses changed)' % (len(files), len(every), len(changed))
+    log('[%s] re-verifying %s' % (datetime.datetime.now().strftime('%H:%M:%S'), why))
     renamed, broken, fixed_in_place = [], [], []
     with ThreadPoolExecutor(jobs) as ex:
         for p, res in ex.map(check, files):
+            if res and res[0].get('address') != '?':
+                index[p.relative_to(REPO).as_posix()] = refs_of(res)
             if all(r.get('match') for r in res):
                 continue
             if all(r.get('byte_diffs') == 0 and not any(e.startswith('size:') for e in r.get('errors') or []) for r in res):
@@ -218,6 +274,9 @@ def run(force=False, jobs=8, log=print):
                 renamed.append(send_back(p, res, why='extent'))
             else:
                 broken.append((p.relative_to(REPO).as_posix(), (res[0].get('errors') or [''])[0][:200]))
+    live = {p.relative_to(REPO).as_posix() for p in (REPO / 'src').rglob('*.cpp')}
+    REFS.write_text(json.dumps({k: v for k, v in index.items() if k in live}))
+    SNAPSHOT.write_text(json.dumps(snap))
     rc = subprocess.run([sys.executable, str(REPO / 'tools' / 'recheck.py'), '--max-score', '12'], cwd=REPO,
                         capture_output=True, text=True, creationflags=BELOW_NORMAL)
     filed = re.search(r'(\d+) filed', rc.stdout)
