@@ -106,6 +106,23 @@ def layouts():
         with open(REPO / 'dev' / 'proven-layouts.tsv', encoding='utf-8', newline='') as f:
             for r in csv.DictReader(f, delimiter='\t'):
                 _layouts.setdefault(r['class'], []).append(r)
+        # a member whose files disagreed on its class and was decided (tools/member_types.py): the decided type
+        # leads, so new files declare it the same way (addr-lib-agent types a member only when files agree)
+        dec = REPO / 'dev' / 'member-type-decisions.tsv'
+        if dec.exists():
+            with open(dec, encoding='utf-8', newline='') as f:
+                for d in csv.DictReader(f, delimiter='\t'):
+                    rows = _layouts.get(d['class'], [])
+                    same = [r for r in rows if r['offset'].upper() == d['offset'].upper()]
+                    if not same or not d.get('chosen_type'):
+                        continue
+                    best = max(same, key=lambda r: int(r.get('files') or 0))
+                    named = [r for r in same if r['type'].replace(' ', '').rstrip('*').split('::')[-1]
+                             == d['chosen_type'].replace(' ', '').rstrip('*').split('::')[-1]]
+                    lead = dict(named[0] if named else best)
+                    lead.update(type=d['chosen_type'] + ('' if d['chosen_type'].endswith('*') else '*'),
+                                role='own', files=str(10 ** 6), used_in_bodies=str(10 ** 6))
+                    rows.append(lead)
     return _layouts
 
 
@@ -448,7 +465,8 @@ def build(cls, member_filter=None, method_filter=None, notes=None):
             extra += '; also: ' + ', '.join(m.alts[:3])
         if m.overlaps:
             extra += '; overlapped by weaker: ' + ', '.join(m.overlaps[:3])
-        L.append('    %s %s%s;  // +0x%X %s, %d files%s%s' % (decl_t, m.name, name_sfx, m.off, m.role, m.files, thin, extra))
+        how = 'decided (dev/member-type-decisions.tsv)' if m.files >= 10 ** 6 else '%s, %d files' % (m.role, m.files)
+        L.append('    %s %s%s;  // +0x%X %s%s%s' % (decl_t, m.name, name_sfx, m.off, how, thin, extra))
         pos = m.off + m.size
     if member_filter is not None and len(shown) < len(chosen):
         L.append('    // ... %d other proven members omitted here: python tools/classview.py %s' % (len(chosen) - len(shown), cls))
