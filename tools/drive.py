@@ -463,6 +463,7 @@ class Pipeline:
         tier and hint; it no longer jumps the line by itself."""
         import next as picker
         importlib.reload(picker)
+        self._refill_no = getattr(self, '_refill_no', 0) + 1
         triaged = {int(p.stem, 16) for p in TRIAGE.glob('0x*.json')} if TRIAGE.exists() else set()
         failed = self.failed_tiers()
         req = read_jsonl(REQUEUE)
@@ -543,12 +544,16 @@ class Pipeline:
         return False
 
     def requeue_cutoff(self, addr):
-        """The time of the last give-up on addr: a requeue decision counts only if it is newer."""
-        last = ''
-        for r in read_jsonl(ATTEMPTS):
-            if r.get('result') == 'giveup' and int(r['address'], 16) == addr:
-                last = max(last, r.get('when', ''))
-        return last
+        """The time of the last give-up on addr: a requeue decision counts only if it is newer. The log is read once
+        per refill (once per function took 10 minutes with 2,000 requeued, 2026-11-20)."""
+        if getattr(self, '_cutoffs_at', 0) != self._refill_no:
+            last = {}
+            for r in read_jsonl(ATTEMPTS):
+                if r.get('result') == 'giveup':
+                    a = int(r['address'], 16)
+                    last[a] = max(last.get(a, ''), r.get('when', ''))
+            self._cutoffs, self._cutoffs_at = last, self._refill_no
+        return self._cutoffs.get(addr, '')
 
     def next_job(self):
         with self.lock:
