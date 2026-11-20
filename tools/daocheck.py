@@ -58,7 +58,9 @@ def compile_unit(src, flags, workdir):
     env.update(INCLUDE=';'.join(str(p) for p in [daodb.REPO / 'include', MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
                                  + PHYSX_INCLUDE),
                LIB=';'.join(str(p) for p in [MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib']),
-               PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''))
+               PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''),
+               # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%
+               TMP=str(workdir), TEMP=str(workdir))
     cmd = [str(MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/c', '/FAs', '/Fa' + str(asm), '/Fo' + str(obj)] + flags + [str(src)]
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL,
                        creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))  # never crowd out other work
