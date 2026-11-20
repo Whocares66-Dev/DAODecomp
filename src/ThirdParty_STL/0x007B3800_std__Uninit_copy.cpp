@@ -1,0 +1,14 @@
+#include <vector>
+#include <list>
+#include <map>
+#include <set>
+#include <deque>
+#include <string>
+#include <algorithm>
+#include <memory>
+#include <utility>
+#include <hash_map>
+class Rec54 { public: Rec54(const Rec54&); std::wstring a,b,c; };
+namespace GUI { namespace HeadPreset { typedef Rec54 Texture; } }
+// FUNCTION: 0x007B3800 std::_Uninit_copy<Rec54*>
+template GUI::HeadPreset::Texture* std::_Uninit_copy(GUI::HeadPreset::Texture*, GUI::HeadPreset::Texture*, GUI::HeadPreset::Texture*, std::allocator<GUI::HeadPreset::Texture>&, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
