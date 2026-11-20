@@ -30,10 +30,13 @@ def main():
             addr = int(m.group(1), 16)
             if addr != int(r['address'], 16):
                 continue  # a proposal counts only for the function that matched
+            name = m.group(2).strip()
+            if re.search(r'(?:^|::)(?:FUN_|vfunction\d|thunk_|sub_|func_|unk_|LAB_)|_[0-9A-Fa-f]{8}$', name):
+                continue  # a placeholder (Ghidra's FUN_/vfunctionN), not a name
             row = t.get(addr)
             if not row or row.get('name'):
                 continue  # named meanwhile
-            best[addr] = (row['id'], m.group(2).strip(), ' '.join(m.group(3).split())[:400], r.get('model', ''),
+            best[addr] = (row['id'], name, ' '.join(m.group(3).split())[:400], r.get('model', ''),
                           r.get('when', ''))
     out = daodb.REPO / 'dev' / 'proposed-names.tsv'
     out.parent.mkdir(exist_ok=True)
