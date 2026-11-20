@@ -84,6 +84,13 @@ def compiler_made():
     destructors named ~Class, adjustor thunks): dev/to-addr-lib-*-deleting-dtors.tsv until the rename lands, plus
     any function whose body is the deleting-destructor pattern by itself."""
     out = set()
+    # compiler code addr-lib-agent cannot attribute yet (no owner or target named): set aside whatever its name
+    left = daodb.ADDRLIB / 'build' / 'for-decomp' / 'compiler-generated-left.tsv'
+    if left.exists():
+        for line in left.read_text(encoding='utf-8').splitlines()[1:]:
+            m = re.match(r'\s*(0x[0-9A-Fa-f]{8})', line)
+            if m:
+                out.add(int(m.group(1), 16))
     for p in (daodb.REPO / 'dev').glob('to-addr-lib-*deleting-dtors.tsv'):
         for line in p.read_text(encoding='utf-8').splitlines()[1:]:
             if line.strip():
