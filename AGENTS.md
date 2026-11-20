@@ -48,6 +48,7 @@ Report back in a few lines: the address, MATCH or give-up, the number of checks,
 - A float/double constant (`fmul qword ptr [0xaf7eb0]`): the packet's data section prints its exact value; write that value with all its digits, not Ghidra's rounded one.
 - A `__cdecl` call's `add esp, N` may be merged with a later call's or moved to the end of the function, so a missing `add esp` right after a call does not make it `__stdcall`. The callee's own `ret N` in the packet is the truth.
 - A class with virtual functions gets its vftable pointer at +0 from the compiler: never declare it as a member.
+- A data name with a dot (`g_lodManager.bandPassTimer`) is a field of an object the address library names on its own row (`g_lodManager`): declare the object with that field at its offset and use `g_lodManager.bandPassTimer`, never a separate global named after the field.
 - `jmp <function>` at the end instead of `call`+`ret`: a tail call; just call it as the last statement (`return f(x);` or `f(x);`).
 - Ghidra writes out calls the compiler adds by itself: member and base destructors at the end of a destructor (`std::wstring::~wstring(&this->text)`), member constructors, vftable stores. Do not write those in the source: declare the member with its type and leave the body empty; the compiler adds the calls.
 - `push ecx` at the start of a function that does not use it: room for a 4-byte local.
