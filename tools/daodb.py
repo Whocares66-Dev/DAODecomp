@@ -115,6 +115,35 @@ def facts(address):
     return v
 
 
+_SRC_FILES = {}
+
+
+def src_files(pattern='.cpp'):
+    """Every src/ file ending in pattern, recursively, sorted like sorted(Path.rglob()): os.scandir, which on Windows
+    lists a directory's entries in one call (2026-11-20: three pathlib rglobs of ~21,000 files were half a packet)."""
+    import os
+    import time
+    hit = _SRC_FILES.get(pattern)
+    if hit and time.time() - hit[0] < 5:  # one packet asks several times; a long-lived process never keeps it stale
+        return list(hit[1])
+    out = []
+    stack = [str(REPO / 'src')]
+    while stack:
+        d = stack.pop()
+        try:
+            with os.scandir(d) as it:
+                for e in it:
+                    if e.is_dir(follow_symlinks=False):
+                        stack.append(e.path)
+                    elif e.name.endswith(pattern):
+                        out.append(Path(e.path))
+        except OSError:
+            continue
+    out.sort()
+    _SRC_FILES[pattern] = (time.time(), out)
+    return list(out)
+
+
 def extent(address):
     """Size in bytes of the function's body that starts at address (Ghidra's first range), or None."""
     v = facts(address)

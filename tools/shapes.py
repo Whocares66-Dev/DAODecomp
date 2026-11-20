@@ -37,7 +37,9 @@ def shape(address):
 def matched_files():
     """address -> its file in src/ (one function a file, named 0xADDR_Name.cpp)."""
     out = {}
-    for p in (daodb.REPO / 'src').glob('*/0x*.cpp'):
+    for p in daodb.src_files():
+        if p.parent.parent != daodb.REPO / 'src' or not p.name.startswith('0x'):
+            continue  # glob('*/0x*.cpp'): one level down, named by address
         try:
             out[int(p.name[:10], 16)] = p
         except ValueError:

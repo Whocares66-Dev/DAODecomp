@@ -212,7 +212,7 @@ def callee_decl(address, name):
 
 def matched_neighbours(cls, method=''):
     """Source of matched functions of the same class, then of the same method name in other classes, from src/."""
-    files = sorted((daodb.REPO / 'src').rglob('*.cpp'))
+    files = daodb.src_files()
     key = cls.replace('::', '_')
     same_class = [p for p in files if key and '_' + key + '_' in p.name]
     same_method = [p for p in files if method and p.stem.endswith('_' + method) and p not in same_class]
