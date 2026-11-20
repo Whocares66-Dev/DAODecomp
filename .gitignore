@@ -15,3 +15,6 @@ build/claims/
 
 # third-party libraries (sources, archives, builds) never go in git; rebuild them with tools/third_party/
 /third_party/
+
+# local working state: attempts, pipeline logs, queue, triage
+build/

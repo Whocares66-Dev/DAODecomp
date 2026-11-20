@@ -12,8 +12,8 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PATHS = ['src', 'include', 'build/attempts', 'build/attempts.jsonl', 'build/driver.jsonl', 'build/requeue.jsonl',
-         'docs', 'dev']
+# build/ (attempts, logs, queue, triage) is local working state, never committed
+PATHS = ['src', 'include', 'docs', 'dev']
 GUARD = Path(os.path.expanduser('~')) / '.claude' / 'hooks' / 'pii_guard.py'
 TRAILER = ('Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n'
            'Claude-Session: https://claude.ai/code/session_01NEsERDsaEVQcDRpiNjhLou\n')
