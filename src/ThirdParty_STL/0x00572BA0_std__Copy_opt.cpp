@@ -1,0 +1,16 @@
+#include <algorithm>
+namespace std { struct wstring { int pad[7]; wstring& operator=(const wstring&); }; }
+namespace Math { struct VectorUA4f { int pad[4]; VectorUA4f(const void* src); }; }
+struct MeshLightmapRecord {
+    std::wstring first;
+    Math::VectorUA4f vector;
+    std::wstring second;
+    __forceinline MeshLightmapRecord& operator=(const MeshLightmapRecord& o) {
+        first = o.first;
+        vector.Math::VectorUA4f::VectorUA4f(&o.vector);
+        second = o.second;
+        return *this;
+    }
+};
+// FUNCTION: 0x00572BA0 std::_Copy_opt<MeshLightmapRecord *>
+template MeshLightmapRecord* std::_Copy_opt(MeshLightmapRecord*, MeshLightmapRecord*, MeshLightmapRecord*, std::random_access_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
