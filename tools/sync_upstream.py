@@ -23,6 +23,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -219,10 +220,15 @@ def named_since(log=print):
 
 
 def run(force=False, jobs=8, log=print):
-    try:
-        publish()
-    except Exception as e:  # never let the publishing stop the sync
-        log('publishing for addr-lib-agent failed: %r' % e)
+    stamp = REPO / 'build' / 'out' / 'published.stamp'
+    if force or not stamp.exists() or time.time() - stamp.stat().st_mtime > 3600:
+        # hourly, not every cycle (2026-11-20: ~10 minutes of exports every 10 minutes)
+        try:
+            publish()
+            stamp.parent.mkdir(parents=True, exist_ok=True)
+            stamp.write_text(datetime.datetime.now().isoformat(timespec='seconds'))
+        except Exception as e:  # never let the publishing stop the sync
+            log('publishing for addr-lib-agent failed: %r' % e)
     try:
         twin_pass(log)
     except Exception as e:
