@@ -73,45 +73,68 @@ def scan(path):
     return classes, funcs
 
 
+def _listing():
+    """rel path -> mtime for every src/*/*.cpp, from directory listings (os.scandir: on Windows the times come with
+    the listing, so no stat per file)."""
+    import os
+    out = {}
+    for d in os.scandir(REPO / 'src'):
+        if not d.is_dir():
+            continue
+        for e in os.scandir(d.path):
+            if e.name.endswith('.cpp'):
+                try:
+                    out['src/%s/%s' % (d.name, e.name)] = e.stat().st_mtime_ns
+                except OSError:
+                    pass
+    return out
+
+
 def build():
-    files = sorted((REPO / 'src').rglob('*.cpp'))
-    def mtime(p):
-        try:
-            return p.stat().st_mtime_ns
-        except OSError:  # removed meanwhile (sync_upstream sends a file back for a rename)
-            return 0
-    stamp = (len(files), max((mtime(p) for p in files), default=0))
+    """The index of classes and function definitions across src/. Cached per file (2026-11-20: rescanning all 18,000
+    files whenever any one changed cost every packet ~10 CPU-seconds): only new or changed files are read again."""
+    import os
+    import uuid
+    listing = _listing()
     try:
         with open(CACHE, 'rb') as f:
-            got, idx = pickle.load(f)
-        if got == stamp:
-            return idx
-    except (OSError, EOFError, pickle.UnpicklingError, ValueError):
-        pass
-    classes, funcs = {}, {}
-    for p in files:
-        rel = p.relative_to(REPO).as_posix()
+            got = pickle.load(f)
+        per_file = got.get('files', {}) if isinstance(got, dict) else {}
+    except (OSError, EOFError, pickle.UnpicklingError, ValueError, AttributeError):
+        per_file = {}
+    dirty = False
+    for rel in list(per_file):
+        if rel not in listing:
+            del per_file[rel]
+            dirty = True
+    for rel, mt in listing.items():
+        if rel in per_file and per_file[rel][0] == mt:
+            continue
         try:
-            cs, fs = scan(p)
+            cs, fs = scan(REPO / rel)
         except OSError:  # removed while we read: a file sent back for a rename
             continue
+        per_file[rel] = (mt, cs, fs)
+        dirty = True
+    classes, funcs = {}, {}
+    for rel in sorted(per_file):
+        _, cs, fs = per_file[rel]
         for name, block in cs:
             classes.setdefault(name, []).append((rel, block))
         for addr, definition, owner in fs:
             funcs[addr] = (definition, owner, rel)
     idx = dict(classes=classes, funcs=funcs)
-    # many agents' packet.py may rebuild this at once: each writes its own temp file (pid and a random part, so no
-    # two processes share one) and a failed replace only means another process won the race
-    import os
-    import uuid
-    CACHE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = CACHE.with_name('classdb.%d.%s.tmp' % (os.getpid(), uuid.uuid4().hex[:8]))
-    try:
-        with open(tmp, 'wb') as f:
-            pickle.dump((stamp, idx), f, protocol=pickle.HIGHEST_PROTOCOL)
-        os.replace(tmp, CACHE)
-    except OSError:
-        tmp.unlink(missing_ok=True)
+    if dirty:
+        # many agents' packet.py may update this at once: each writes its own temp file and a failed replace only
+        # means another process won the race
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = CACHE.with_name('classdb.%d.%s.tmp' % (os.getpid(), uuid.uuid4().hex[:8]))
+        try:
+            with open(tmp, 'wb') as f:
+                pickle.dump(dict(files=per_file), f, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp, CACHE)
+        except OSError:
+            tmp.unlink(missing_ok=True)
     return idx
 
 
