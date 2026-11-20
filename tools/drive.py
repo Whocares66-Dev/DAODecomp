@@ -1176,7 +1176,39 @@ class Pipeline:
                 min(self.a.parallel, self.a.subscription_parallel) if self.subscription else self.a.parallel)
         elif total is not None:
             want = min(int(want), total)
+        want = min(int(want), self.machine_limit())
         return max(0, min(int(want), self.a.max_parallel))
+
+    def machine_limit(self):
+        """This machine's share of the limit (the user, 2026-11-19: 128 agents saturated 20 cores, every run took 6x
+        as long and throughput barely rose). Sampled each --ramp-seconds: CPU over --cpu-high for two samples in a
+        row lowers the limit by --ramp-step below the agents running; under --cpu-low raises it by a step."""
+        now = time.time()
+        lim = getattr(self, '_machine_lim', None)
+        if lim is None:
+            lim = self._machine_lim = self.a.max_parallel
+            self._cpu_at, self._cpu_hot = 0, 0
+        if now - self._cpu_at < self.a.ramp_seconds:
+            return lim
+        self._cpu_at = now
+        try:
+            import psutil
+            cpu = psutil.cpu_percent(interval=None)
+        except Exception:
+            return lim
+        running = sum(self.backend_busy.values())
+        if cpu >= self.a.cpu_high:
+            self._cpu_hot += 1
+            if self._cpu_hot >= 2 and running > self.a.ramp_step:
+                new = max(self.a.ramp_step, min(lim, running) - self.a.ramp_step)
+                if new < lim:
+                    print('[%s] machine: CPU %d%%; agents limited to %d' % (time.strftime('%H:%M:%S'), cpu, new), flush=True)
+                self._machine_lim = lim = new
+        else:
+            self._cpu_hot = 0
+            if cpu < self.a.cpu_low and lim < self.a.max_parallel:
+                self._machine_lim = lim = min(self.a.max_parallel, lim + self.a.ramp_step)
+        return lim
 
     def effective(self):
         """The agents allowed now: moves toward target() by at most --ramp-step every --ramp-seconds, up or down
@@ -1293,6 +1325,8 @@ def main():
                     help='how long a subscription that hit its usage limit is skipped for later tiers')
     ap.add_argument('--retry-penalty', type=float, default=150,
                     help='queue cost added per earlier give-up (the cost of a function is about its size in bytes)')
+    ap.add_argument('--cpu-high', type=float, default=95, help='CPU %% at which the pipeline sheds agents')
+    ap.add_argument('--cpu-low', type=float, default=80, help='CPU %% under which it may add them again')
     ap.add_argument('--start-layer', type=int, default=0,
                     help='the layer of --tiers new work starts at; earlier (cheaper) layers take only requeues sent to them')
     ap.add_argument('--cap-start', type=int, default=16, help='agents a subscription starts at; it grows from there')
