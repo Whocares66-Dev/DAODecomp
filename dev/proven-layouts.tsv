@@ -1,6 +1,6 @@
 class	offset	width	type	field	files	used_in_bodies	example_file	role
-<unnamed-tag>	0x0	16	wchar_t*	ptr	176	159	src/App/0x00416760_Eclipse_PlatformWin32_CreateMainWindow.cpp	used
-<unnamed-tag>	0x0	0	wchar_t[8]	buf	176	157	src/App/0x00416760_Eclipse_PlatformWin32_CreateMainWindow.cpp	used
+<unnamed-tag>	0x0	16	wchar_t*	ptr	177	160	src/App/0x00416760_Eclipse_PlatformWin32_CreateMainWindow.cpp	used
+<unnamed-tag>	0x0	0	wchar_t[8]	buf	177	158	src/App/0x00416760_Eclipse_PlatformWin32_CreateMainWindow.cpp	used
 <unnamed-tag>	0x0	16	void*	ptr	26	26	src/GUI/0x00734230_GUI_GUILevelUp_GUILevelUp.cpp	used
 <unnamed-tag>	0x0	4	?	a	16	14	src/Conversation/0x007EF5B0_ConversationFile_LineChildCount.cpp	used
 <unnamed-tag>	0x0	1	?	isLiteral	60	7	src/App/0x006C9D00_CKeyboardLCD_ShowLoading.cpp	used
@@ -4837,26 +4837,30 @@ CCAreaOfEffectObject	0x440	4	VptrSet	vptrs	1	1	src/Game/0x007E5F10_CCAreaOfEffec
 CCAreaOfEffectObject	0x444	4	void*	stateBuffer1	1	1	src/Game/0x007E45E0_CCAreaOfEffectObject_FreeStateBuffers.cpp	own
 CCAreaOfEffectObject	0x448	4	unsigned int*	stateFlags	2	2	src/Game/0x007E45E0_CCAreaOfEffectObject_FreeStateBuffers.cpp	own
 CCAreaOfEffectObject	0x464	4	int	stateCount	1	1	src/Game/0x007E4780_CCAreaOfEffectObject_AIUpdate.cpp	own
-CCAreaOfEffectObject	0x468	4	float	radius	2	2	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
-CCAreaOfEffectObject	0x46C	4	float	width	2	2	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
-CCAreaOfEffectObject	0x470	4	float	length	2	2	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
-CCAreaOfEffectObject	0x483	1	unsigned char	shape	2	2	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
+CCAreaOfEffectObject	0x468	4	float	radius	3	3	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
+CCAreaOfEffectObject	0x46C	4	float	width	3	3	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
+CCAreaOfEffectObject	0x470	4	float	length	3	3	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
+CCAreaOfEffectObject	0x483	1	unsigned char	shape	3	3	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
 CCAreaOfEffectObject	0x484	4	void*	stateBuffer2	1	1	src/Game/0x007E45E0_CCAreaOfEffectObject_FreeStateBuffers.cpp	own
 CCAreaOfEffectObject	0x48C	4	unsigned short*	stateAnimIds	3	3	src/Game/0x007E45E0_CCAreaOfEffectObject_FreeStateBuffers.cpp	own
 CCAreaOfEffectObject	0x490	4	StateAnimator*	stateAnimator	1	1	src/Game/0x007E45E0_CCAreaOfEffectObject_FreeStateBuffers.cpp	own
 CCAreaOfEffectObject	0x490	4	void*	stateAnimator	1	1	src/Game/0x007E4780_CCAreaOfEffectObject_AIUpdate.cpp	own
 CCAreaOfEffectObject	0x494	4	int	stateAnimatorReady	1	1	src/Game/0x007E4780_CCAreaOfEffectObject_AIUpdate.cpp	own
 CCAreaOfEffectObject	0x49C	4	int	effectId	1	1	src/Game/0x007E4A50_CCAreaOfEffectObject_EventHandler.cpp	own
-CCAreaOfEffectObject	0x4A4	4	int	stationary	2	2	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
-CCAreaOfEffectObject	0x4AC	4	unsigned int	creatorId	3	3	src/Game/0x007E4720_CCAreaOfEffectObject_SetCreatorId.cpp	own
-CCAreaOfEffectObject	0x4B8	4	unsigned int	durationMs	1	1	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
-CCAreaOfEffectObject	0x4BC	1	unsigned char	durationType	1	1	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
-CCAreaOfEffectObject	0x4C4	4	int	placeAtOwnerPending	2	2	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
+CCAreaOfEffectObject	0x4A4	4	int	stationary	3	3	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
+CCAreaOfEffectObject	0x4AC	4	unsigned int	creatorId	4	4	src/Game/0x007E4720_CCAreaOfEffectObject_SetCreatorId.cpp	own
+CCAreaOfEffectObject	0x4B0	4	unsigned int	lastEntered	1	1	src/Game/0x007E5060_CCAreaOfEffectObject_ReadFields.cpp	own
+CCAreaOfEffectObject	0x4B4	4	unsigned int	lastLeft	1	1	src/Game/0x007E5060_CCAreaOfEffectObject_ReadFields.cpp	own
+CCAreaOfEffectObject	0x4B8	4	unsigned int	durationMs	2	2	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
+CCAreaOfEffectObject	0x4BC	1	unsigned char	durationType	2	2	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
+CCAreaOfEffectObject	0x4C0	4	int	spellLevel	1	1	src/Game/0x007E5060_CCAreaOfEffectObject_ReadFields.cpp	own
+CCAreaOfEffectObject	0x4C4	4	int	placeAtOwnerPending	3	3	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
 CCAreaOfEffectObject	0x4C8	4	Math::Vector4f*	corners	1	1	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
-CCAreaOfEffectObject	0x4CC	4	int	areaEffectId	1	1	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
-CCAreaOfEffectObject	0x4D4	4	int	abilityId	2	2	src/Game/0x007E4A30_CCAreaOfEffectObject_RaiseEnterOrExitEvent.cpp	own
+CCAreaOfEffectObject	0x4CC	4	int	areaEffectId	2	2	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
+CCAreaOfEffectObject	0x4D4	4	int	abilityId	3	3	src/Game/0x007E4A30_CCAreaOfEffectObject_RaiseEnterOrExitEvent.cpp	own
+CCAreaOfEffectObject	0x4D8	1	bool	heartbeatPending	1	1	src/Game/0x007E5060_CCAreaOfEffectObject_ReadFields.cpp	own
 CCAreaOfEffectObject	0x4D8	4	bool	heartbeatPending	1	1	src/Game/0x007E5F10_CCAreaOfEffectObject_CCAreaOfEffectObject.cpp	own
-CCAreaOfEffectObject	0x4DC	4	unsigned int	flags	2	2	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
+CCAreaOfEffectObject	0x4DC	4	unsigned int	flags	3	3	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
 CCAreaOfEffectObject	0x4E0	16	StampedCells	stampedGridCells	1	1	src/Game/0x007E5F10_CCAreaOfEffectObject_CCAreaOfEffectObject.cpp	own
 CCCombatData	0x0	4	?	combatState	4	4	src/Game/0x006A2580_CCCreature_IsInCombat.cpp	used
 CCCombatData	0x0	4	?	combatState	1	1	src/Game/0x007C37A0_CCCombatData_CCCombatData.cpp	own
@@ -5367,6 +5371,7 @@ CCObject	0x4	16	SmartData::Attribute<int>	objectId	1	1	src/Game/0x006A4270_CCCre
 CCObject	0x4	16	SmartData::Attribute	attr4	1	1	src/Game/0x006A91E0_CCCreature_ForScript_SpawnBodyBag.cpp	base-of-matched
 CCObject	0x4	4	SmartData::Attribute	attr	1	1	src/Game/0x0074D840_CCPlaceable_UpdateAILevel.cpp	base-of-matched
 CCObject	0x4	20	SmartData::Attribute	attr	1	1	src/Game/0x0074E6A0_CCObject_SetPlotGiver.cpp	own
+CCObject	0x4	116	?	attr4	1	1	src/Game/0x007E5060_CCAreaOfEffectObject_ReadFields.cpp	base-of-matched
 CCObject	0x4	28	SmartData::Attribute	attr	1	0	src/Game/0x00697830_CCObject_CreateVisual.cpp	own
 CCObject	0x14	4	unsigned char	kind14	2	2	src/Game/0x00743290_Commands_GiveItemStart.cpp	used
 CCObject	0x14	4	unsigned char	type	1	1	src/Game/0x006955C0_CCObject_OnOrientationChanged.cpp	own
@@ -5401,6 +5406,7 @@ CCObject	0x98	16	AttributeFloat	worldPositionY	1	1	src/Game/0x00697AE0_CCObject_
 CCObject	0xA8	4	FloatAttr	worldOrientationY	1	1	src/Game/0x006955C0_CCObject_OnOrientationChanged.cpp	own
 CCObject	0xB8	4	ECBase::ECString	tagText	1	1	src/Game/0x00695620_CCObject_DebugTraceByTag.cpp	own
 CCObject	0xB8	28	std::wstring	tagText	1	1	src/Game/0x00696590_CCObject_SetTag.cpp	own
+CCObject	0xB8	28	std::wstring	tagText	1	1	src/Game/0x007E5060_CCAreaOfEffectObject_ReadFields.cpp	base-of-matched
 CCObject	0xD4	4	Stub	nameAttribute	1	1	src/Game/0x00640310_CCObject_GetNameText.cpp	own
 CCObject	0xD4	4	TlkStringAttribute	nameAttribute	1	1	src/Game/0x00699F80_CCObject_ForScript_SetLocName.cpp	own
 CCObject	0xD4	1	Stub	nameStub	1	1	src/Game/0x006A91E0_CCCreature_ForScript_SpawnBodyBag.cpp	base-of-matched
@@ -5408,6 +5414,7 @@ CCObject	0xE4	4	AnimBase*	animBase	1	1	src/Game/0x00695DE0_CCObject_GetModelLodL
 CCObject	0xE4	4	int	unkE4	1	1	src/Game/0x0069A000_CCObject_GetAnimation.cpp	own
 CCObject	0xE8	4	Stub*	effectList	1	1	src/Game/0x006977C0_CCObject_QueueEffectAnimation.cpp	own
 CCObject	0x108	12	?	attachedIds	1	1	src/Game/0x006983D0_CCObject_RemoveAttachedObject.cpp	own
+CCObject	0x118	4	unsigned int	attachedToId	1	1	src/Game/0x007E5060_CCAreaOfEffectObject_ReadFields.cpp	base-of-matched
 CCObject	0x120	16	Math::Vector4f	position	3	3	src/Game/0x00697B50_CCObject_LoadPlacementFromStruct.cpp	own
 CCObject	0x120	16	Vec4f	position	2	2	src/Game/0x006954C0_CCObject_RefreshGroundCache.cpp	own
 CCObject	0x120	16	Vector3	position	2	2	src/Scripting/0x006556B0_ScriptCommand_SETFACINGPOSITION.cpp	used
@@ -7385,7 +7392,7 @@ CRules	0x0	4	?	unk0	11	0	src/Game/0x006A3A80_CCCreature_GetDecayBehaviour.cpp	us
 CRules	0x0	4	int	unk0	9	0	src/Game/0x00748370_AppearanceCache_AppearanceEntry_Load.cpp	used
 CRules	0x0	4	?	unk0	7	0	src/Game/0x00A2CB60_CRules_PurgeUnused.cpp	own
 CRules	0x0	4	?	unk00	1	0	src/Scripting/0x006D6FD0_ClientScriptCommand_GETM2DAROWS.cpp	used
-CRules	0x4	4	GdaStore*	gdaStore	43	43	src/Animation/0x007C1600_SyncAlign_SetDwarfOffsetFromTable.cpp	used
+CRules	0x4	4	GdaStore*	gdaStore	44	44	src/Animation/0x007C1600_SyncAlign_SetDwarfOffsetFromTable.cpp	used
 CRules	0x4	4	GdaStore*	gdaStore	9	9	src/Game/0x005B6BA0_CRules_GetStringByRowId.cpp	own
 CRules	0x4	4	?	gdaStore	1	1	src/Scripting/0x0065E6E0_ScriptCommand_SETFOLLOWERSTATE.cpp	used
 CRules	0x4	4	int	unk4	1	0	src/Game/0x00A2CB60_CRules_PurgeUnused.cpp	own
@@ -30217,7 +30224,7 @@ std::vector::iterator	0x0	4	?	_Mycont	1	0	src/Rendering/0x0050B510_Graphics_Mate
 std::vector::iterator	0x0	4	T*	_Myptr	1	0	src/Scripting/0x00740CC0_ScriptBackend_ForScript_GetThreatEnemy.cpp	used
 std::vector::iterator	0x4	4	void*	ptr	1	1	src/Game/0x006AFF00_MinimizedAbilityHeaderList_Remove.cpp	used
 std::vector::iterator	0x4	4	T*	_Ptr	1	0	src/Rendering/0x0050B510_Graphics_MaterialBuilderXML2_FindParamSet.cpp	used
-std::wstring	0x0	4	?	unk0	314	159	src/Core/0x00413220_String_IntToText.cpp	used
+std::wstring	0x0	4	?	unk0	315	159	src/Core/0x00413220_String_IntToText.cpp	used
 std::wstring	0x0	28	int[7]	unk0	11	1	src/Audio/0x005BE410_EclipsePrivate_CContentRenderer_FMOD_CContentRenderer_FMOD.cpp	used
 std::wstring	0x0	28	char[0x1c]	raw	1	1	src/Game/0x007490D0_CAppearance_GetModelKind.cpp	used
 std::wstring	0x0	28	?	raw	3	1	src/Network/0x00A34C20_CNetLayer_GetGameMasterPassword.cpp	used
@@ -30286,7 +30293,7 @@ std::wstring	0x4	0	wchar_t[8]	buf	150	148	src/GameModes/0x0064D520_GameModePrega
 std::wstring	0x4	16	wchar_t*	ptr	149	147	src/GameModes/0x0064D520_GameModePregame_GameModePregame.cpp	used
 std::wstring	0x4	16	int[4]	buf	61	56	src/Core/0x00413220_String_IntToText.cpp	used
 std::wstring	0x4	16	?	storage	32	29	src/App/0x00416760_Eclipse_PlatformWin32_CreateMainWindow.cpp	used
-std::wstring	0x4	16	?	u	13	9	src/Core/0x00616C70_Console_AddRecipe.cpp	used
+std::wstring	0x4	16	?	u	14	10	src/Core/0x00616C70_Console_AddRecipe.cpp	used
 std::wstring	0x4	4	wchar_t*	ptr	5	5	src/Conversation/0x006F3530_ConversationRecord_ConversationRecord.cpp	used
 std::wstring	0x4	16	wchar_t[8]	buf	8	2	src/App/0x00844420_Console_Console_OnCharacter.cpp	used
 std::wstring	0x4	4	wchar_t*	ptr4	2	2	src/GUI/0x00728BC0_GUI_GUICustomLoading_GUICustomLoading.cpp	used
@@ -30365,7 +30372,7 @@ std::wstring	0x14	4	int	length	156	150	src/Animation/0x00A5FCC0_AnimBase_SetCurr
 std::wstring	0x14	4	int	len	58	58	src/GUI/0x005110F0_GUI_ScaleformManager_SetKeyboardFilter.cpp	used
 std::wstring	0x14	4	unsigned	size	48	38	src/Animation/0x00A5DA60_AnimBase_PlayVoice.cpp	used
 std::wstring	0x14	4	unsigned int	size	36	22	src/Audio/0x005B6F60_SoundManager_GetMaterialLabelHash.cpp	used
-std::wstring	0x14	4	int	size	26	18	src/Animation/0x00A5D360_AnimBase_StopVoice.cpp	used
+std::wstring	0x14	4	int	size	27	18	src/Animation/0x00A5D360_AnimBase_StopVoice.cpp	used
 std::wstring	0x14	4	unsigned int	len	2	2	src/Animation/0x00A68B30_AnimModelLods_LoadModel.cpp	used
 std::wstring	0x14	4	int	unk14	6	2	src/Audio/0x005B9330_SoundEventInstance_Stop.cpp	used
 std::wstring	0x14	4	unsigned	len	4	2	src/Core/0x004E7510_RandomGenerator_RandomGenerator.cpp	used
@@ -30399,10 +30406,10 @@ std::wstring	0x18	4	unsigned int	res	13	7	src/Core/0x00616C70_Console_AddRecipe.
 std::wstring	0x18	4	unsigned	cap	8	3	src/Animation/0x00A5DA60_AnimBase_PlayVoice.cpp	used
 std::wstring	0x18	4	unsigned int	capacity18	2	2	src/GUI/0x00728BC0_GUI_GUICustomLoading_GUICustomLoading.cpp	used
 std::wstring	0x18	4	unsigned	myres	2	1	src/Core/0x004C3CF0_ECBase_ECString_RemoveInvalidCharacters.cpp	used
+std::wstring	0x18	4	int	cap	3	1	src/Data/0x004033C0_SmartData_Attribute_SetFromText.cpp	used
 std::wstring	0x18	4	int	res	5	1	src/Game/0x006A1090_FindEquipmentPartNode.cpp	used
 std::wstring	0x18	4	int	unk1	3	0	src/Animation/0x00A5D360_AnimBase_StopVoice.cpp	used
 std::wstring	0x18	4	int	unk18	8	0	src/Audio/0x005B9330_SoundEventInstance_Stop.cpp	used
-std::wstring	0x18	4	int	cap	2	0	src/Data/0x004033C0_SmartData_Attribute_SetFromText.cpp	used
 std::wstring	0x18	4	int p0, p1,	p2	1	0	src/Data/0x00696760_SmartData_Attribute_SetFromText.cpp	used
 std::wstring	0x18	4	unsigned int	extra	3	0	src/Game/0x0069E690_CCCreature_SwingIsMainHand.cpp	used
 std::wstring	0x18	4	?	unk18	3	0	src/Game/0x00748370_AppearanceCache_AppearanceEntry_Load.cpp	used
