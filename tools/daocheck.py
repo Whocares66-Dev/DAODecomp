@@ -395,7 +395,11 @@ def main():
     args = ap.parse_args()
     src = Path(args.source).resolve()
     pe = Pe(daodb.EXE)
-    work = Path(args.keep) if args.keep else Path(tempfile.mkdtemp(prefix='daocheck'))
+    # compile inside the repository (build/out/tmp), not %TEMP%: the repository is excluded from the virus scanner,
+    # and the scanner reading every unit.obj/unit.asm cost an eighth of the CPU with 128 agents (2026-11-19)
+    tmp_root = daodb.REPO / 'build' / 'out' / 'tmp'
+    tmp_root.mkdir(parents=True, exist_ok=True)
+    work = Path(args.keep) if args.keep else Path(tempfile.mkdtemp(prefix='daocheck', dir=str(tmp_root)))
     work.mkdir(parents=True, exist_ok=True)
     code, out, obj, asm = compile_unit(src, args.flags.split(), work)
     if code != 0:
