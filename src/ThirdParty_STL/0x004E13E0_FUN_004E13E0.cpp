@@ -1,0 +1,4 @@
+#include <streambuf>
+
+// FUNCTION: 0x004E13E0 std::basic_streambuf<char,std::char_traits<char> >::~basic_streambuf<char,std::char_traits<char> >
+template class std::basic_streambuf<char, std::char_traits<char> >;
