@@ -176,7 +176,7 @@ def limit_until(report, default_hours):
     m = re.search(r'resets? in (?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?', report, re.I)
     if m and (m.group(1) or m.group(2)):
         return t + int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + 60
-    m = re.search(r'(?:try again|resets?) at ([A-Z][a-z]{2}) (\d{1,2})(?:st|nd|rd|th)?,? (\d{1,2}):(\d{2})\s*([AP]M)',
+    m = re.search(r'(?:try again|resets?) at ([A-Z][a-z]{2}) (\d{1,2})(?:st|nd|rd|th)?,?(?: \d{4},?)? (\d{1,2}):(\d{2})\s*([AP]M)',
                   report, re.I)
     if m:  # "try again at Nov 20th, 2:38 AM"
         try:
