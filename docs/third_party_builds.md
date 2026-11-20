@@ -413,6 +413,28 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Files (4): tinyxml.cpp, tinystr.cpp, tinyxmlerror.cpp, tinyxmlparser.cpp
 - Warnings/errors: none
 
+## nxustream2-2.8.1-O2Ob1.lib
+
+- Status: built (`python tools/third_party/build_nxustream.py` builds both variants)
+- Source: NVIDIA PhysX SDK 2.8.1 (see `docs/toolchain.md` section 3); `<SDK>` = `C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1`; source dir `<SDK>\Tools\NxuStream2` (not copied into `third_party`)
+- Defines: WIN32. NxuStream has no build switches: COLLADA import/export and the binary and XML streams are compiled unconditionally.
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /D WIN32 /I<SDK>\Tools\NxuStream2 /I<SDK>\SDKs\Physics\include /I<SDK>\SDKs\Foundation\include /I<SDK>\SDKs\Cooking\include /I<SDK>\SDKs\PhysXLoader\include /I<SDK>\SDKs\NxCharacter\include *.cpp` (compiler and CRT headers from `C:\toolchains\msvc8`; objects in `third_party\build\nxustream2`)
+- lib command: `lib /nologo /OUT:nxustream2-2.8.1-O2Ob1.lib NXU_Asc2Bin.obj NXU_ColladaExport.obj NXU_ColladaImport.obj NXU_File.obj NXU_Geometry.obj NXU_GraphicsMesh.obj NXU_cooking.obj NXU_customcopy.obj NXU_helper.obj NXU_hull.obj NXU_PhysicsExport.obj NXU_PhysicsInstantiator.obj NXU_ScaledCopy.obj NXU_schema.obj NXU_SchemaStream.obj NXU_Streaming.obj NXU_string.obj NXU_tinystr.obj NXU_tinyxml.obj NXU_tinyxmlerror.obj NXU_tinyxmlparser.obj`
+- Files (21): NXU_Asc2Bin.cpp, NXU_ColladaExport.cpp, NXU_ColladaImport.cpp, NXU_File.cpp, NXU_Geometry.cpp, NXU_GraphicsMesh.cpp, NXU_cooking.cpp, NXU_customcopy.cpp, NXU_helper.cpp, NXU_hull.cpp, NXU_PhysicsExport.cpp, NXU_PhysicsInstantiator.cpp, NXU_ScaledCopy.cpp, NXU_schema.cpp, NXU_SchemaStream.cpp, NXU_Streaming.cpp, NXU_string.cpp, NXU_tinystr.cpp, NXU_tinyxml.cpp, NXU_tinyxmlerror.cpp, NXU_tinyxmlparser.cpp. Nothing excluded; NXU_tinyxml* is NxuStream's own TinyXML copy.
+- Warnings/errors: none
+- Function symbols (`link /dump /symbols`, defined, type `()`): 5892 (4093 unique names)
+
+## nxustream2-2.8.1-O2.lib
+
+- Status: built (`python tools/third_party/build_nxustream.py` builds both variants)
+- Source: NVIDIA PhysX SDK 2.8.1 (see `docs/toolchain.md` section 3); `<SDK>` = `C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1`; source dir `<SDK>\Tools\NxuStream2` (not copied into `third_party`)
+- Defines: WIN32. NxuStream has no build switches: COLLADA import/export and the binary and XML streams are compiled unconditionally.
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D WIN32 /I<SDK>\Tools\NxuStream2 /I<SDK>\SDKs\Physics\include /I<SDK>\SDKs\Foundation\include /I<SDK>\SDKs\Cooking\include /I<SDK>\SDKs\PhysXLoader\include /I<SDK>\SDKs\NxCharacter\include *.cpp` (compiler and CRT headers from `C:\toolchains\msvc8`; objects in `third_party\build\nxustream2-O2`)
+- lib command: `lib /nologo /OUT:nxustream2-2.8.1-O2.lib NXU_Asc2Bin.obj NXU_ColladaExport.obj NXU_ColladaImport.obj NXU_File.obj NXU_Geometry.obj NXU_GraphicsMesh.obj NXU_cooking.obj NXU_customcopy.obj NXU_helper.obj NXU_hull.obj NXU_PhysicsExport.obj NXU_PhysicsInstantiator.obj NXU_ScaledCopy.obj NXU_schema.obj NXU_SchemaStream.obj NXU_Streaming.obj NXU_string.obj NXU_tinystr.obj NXU_tinyxml.obj NXU_tinyxmlerror.obj NXU_tinyxmlparser.obj`
+- Files (21): NXU_Asc2Bin.cpp, NXU_ColladaExport.cpp, NXU_ColladaImport.cpp, NXU_File.cpp, NXU_Geometry.cpp, NXU_GraphicsMesh.cpp, NXU_cooking.cpp, NXU_customcopy.cpp, NXU_helper.cpp, NXU_hull.cpp, NXU_PhysicsExport.cpp, NXU_PhysicsInstantiator.cpp, NXU_ScaledCopy.cpp, NXU_schema.cpp, NXU_SchemaStream.cpp, NXU_Streaming.cpp, NXU_string.cpp, NXU_tinystr.cpp, NXU_tinyxml.cpp, NXU_tinyxmlerror.cpp, NXU_tinyxmlparser.cpp. Nothing excluded; NXU_tinyxml* is NxuStream's own TinyXML copy.
+- Warnings/errors: none
+- Function symbols (`link /dump /symbols`, defined, type `()`): 5899 (4100 unique names)
+
 ## Notes
 
 - expat: xmltok_impl.c and xmltok_ns.c are #included by xmltok.c in all three versions, so only xmlparse.c, xmlrole.c, xmltok.c are compiled. The 1.95.8/2.0.1 sourceforge files carry a "RENAMED-VULNERABLE" suffix in the file name but are the original release tarballs (2.0.1 hash matches the published one).

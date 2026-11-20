@@ -101,7 +101,10 @@ Unpacking: check the signature first (PowerShell: `Get-AuthenticodeSignature Phy
 - `SDKs\` holds the headers and import libraries for Physics, Foundation, Cooking, NxCharacter and PhysXLoader. The
   game reaches these DLLs through virtual calls (NxScene, NxActor, NxShape...); the headers name those vtable slots.
 
-Status: identified and unpacked. Building NxuStream2 with the game's flags and matching it is still to do.
+Status: NxuStream2 built with the game's flags (2026-11-19, `tools/third_party/build_nxustream.py`): all 21 sources
+compile with only `WIN32` defined (COLLADA and both stream formats are unconditional), into
+`third_party/built/nxustream2-2.8.1-O2Ob1.lib` and `-O2.lib` (about 4,100 functions each). Recipe in
+`docs/third_party_builds.md`. Matching them against the exe is addr-lib-agent's libmatch.
 
 ## 4. Open-source libraries compiled into the game
 
