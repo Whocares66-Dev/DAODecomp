@@ -424,7 +424,7 @@ class Pipeline:
         else:
             t = 'opus'
         if any(len(g) > 1 for g in self.groups):
-            return 0  # with peer layers every function starts at the first layer
+            return self.a.start_layer  # peer layers: work starts here; earlier layers only take what is sent there
         return self.models.index(t) if t in self.models else len(self.tiers) - 1
 
     def failed_tiers(self):
@@ -1198,6 +1198,8 @@ def main():
                     help='how long a subscription that hit its usage limit is skipped for later tiers')
     ap.add_argument('--retry-penalty', type=float, default=150,
                     help='queue cost added per earlier give-up (the cost of a function is about its size in bytes)')
+    ap.add_argument('--start-layer', type=int, default=0,
+                    help='the layer of --tiers new work starts at; earlier (cheaper) layers take only requeues sent to them')
     ap.add_argument('--cap-start', type=int, default=16, help='agents a subscription starts at; it grows from there')
     ap.add_argument('--cap-max', type=int, default=64, help='the most a subscription grows to unless --backend-parallel says')
     ap.add_argument('--backend-parallel', default='',
