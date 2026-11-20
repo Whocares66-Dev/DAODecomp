@@ -6,6 +6,8 @@ Run every command from the repository root `C:\project\DAODecomp`. Bash or Power
 
 ## The loop
 
+**Run to the end without pausing.** In a non-interactive run (Codex, Gemini, `claude -p`), replying without a command ends your run on the spot, unfinished. Never stop to report progress or a plan; keep running commands until `tools/accept.py` has run (MATCH or give-up), and only then write your final message.
+
 1. **Get a function.** If your task names an address, use it. Otherwise claim the easiest open one:
    `python tools/next.py --claim <your label>` prints its address (e.g. `0x004EA450`).
 2. **Make its packet:** `python tools/packet.py 0x004EA450`. It writes `scratch/0x004EA450/packet.md` and a starter `scratch/0x004EA450/candidate.cpp`. Read `packet.md` fully; it has the original instructions, Ghidra's decompile, what it calls, the data it uses and, when it matters, the class layout.
