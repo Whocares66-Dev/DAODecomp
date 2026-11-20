@@ -1,0 +1,8 @@
+#include <algorithm>
+namespace Gff4 {
+struct Field { unsigned int a, b, c; };
+class File { public: bool FieldLess(void*, void*); };
+struct FieldLess { File* file; bool operator()(const Field& a, const Field& b) const { return file->FieldLess((void*)&a, (void*)&b); } };
+}
+// FUNCTION: 0x004DB470 std::_Med3
+template void std::_Med3(Gff4::Field*, Gff4::Field*, Gff4::Field*, Gff4::FieldLess);
