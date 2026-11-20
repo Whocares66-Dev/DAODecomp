@@ -23,3 +23,4 @@ scale. Do it in dependency order instead:
 3. Then leaf classes, mostly as plain headers.
 Pause the pipeline while converting (its auto-commit sweeps half-converted files), and once a class has a header, tell
 agents to #include it.
+- Members that never read `this` should be `static` (addr-lib-agent, 2026-11-19: 680 non-virtual matched members, e.g. `EclipseGame::Get` = `mov eax,[global]; ret`). It writes them as static functions in Ghidra already; the list is available from it.
