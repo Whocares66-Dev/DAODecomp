@@ -1,0 +1,22 @@
+#include <windows.h>
+class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); char pad[12]; };
+class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); char pad[4]; };
+class GMemory { public: static void __stdcall Free(void*); };
+struct State { char pad[12]; };
+void __fastcall FUN_00980BF0(State*);
+struct Holder { int unk0; void FUN_00924F90(); };
+void __fastcall FUN_00926390(void*);
+class GASObject : public GRefCountBaseImpl, public GASObjectInterface {
+public:
+ Holder unk18; State unk1C; void* unk28; int unk2C;
+ virtual ~GASObject() throw() { void* p = unk28; if (p) { FUN_00926390(p); GMemory::Free(p); } FUN_00980BF0(&unk1C); unk18.FUN_00924F90(); }
+};
+struct GASValue;
+template<class T> class GArrayDataBase { public: T* data; unsigned size, capacity; void Clear(); __forceinline ~GArrayDataBase() throw() { Clear(); } };
+struct RefData { int unk0, unk4; volatile LONG refs; };
+struct RefPtr { RefData* p; static __forceinline void Release(RefData* q) { if (InterlockedExchangeAdd(&q->refs,-1) - 1 == 0) GMemory::Free(q); } __forceinline ~RefPtr() throw() { Release(p); } };
+class GASArrayObject : public GASObject { public: void* unk30; GArrayDataBase<GASValue*> elements; RefPtr unk40; int unk44; void FUN_009B67F0(int); virtual ~GASArrayObject() throw(); };
+// Clears the array and releases its resources.
+// FUNCTION: 0x009B86C0
+GASArrayObject::~GASArrayObject() throw() { FUN_009B67F0(0); }
+
