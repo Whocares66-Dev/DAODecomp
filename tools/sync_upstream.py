@@ -80,6 +80,9 @@ def send_back(path, results, why='names'):
             m = re.search(r"rename your declaration to (.+?) \(namespace", e)
             if m:
                 wanted.append(m.group(1))
+            m = re.search(r"your (.+?) is at the address of '(.+?)' \((0x[0-9a-f]{8})\)", e)
+            if m and not any(m.group(2) in w for w in wanted):
+                wanted.append('%s at %s (in place of your %s)' % (m.group(2), m.group(3), m.group(1)))
     addr = '0x%08X' % int(re.match(r'(0x[0-9A-Fa-f]{8})', path.name).group(1), 16)
     when = datetime.datetime.now().isoformat(timespec='seconds')
     dest = REPO / 'build' / 'attempts' / (addr + '.cpp')
@@ -95,7 +98,8 @@ def send_back(path, results, why='names'):
     jsonlog.append(REPO / 'build' / 'attempts.jsonl', json.dumps(dict(
         address=addr, name='', model='coordinator', checks=0, result='note', score=None, notes=hint, when=when)))
     # work metadata (drive.py classify()): stale names are a rename on the cheap layer; a longer extent is more work
-    meta = dict(kind='rename', layer=0, effort='low', budget=5) if why == 'names' else dict(kind='continue', tier='sonnet')
+    # a name rename.py could not apply is structural (a base class, a member that was free): the standard layer
+    meta = dict(kind='fix-names', layer=1, effort='medium', budget=12) if why == 'names' else dict(kind='continue', tier='sonnet')
     jsonlog.append(REPO / 'build' / 'requeue.jsonl', json.dumps(dict(address=addr, hint=hint, when=when, why=why, **meta)))
     subprocess.run(['git', 'rm', '-q', '--cached', str(path)], cwd=REPO, capture_output=True)
     path.unlink()
