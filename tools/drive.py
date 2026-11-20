@@ -957,12 +957,16 @@ class Pipeline:
         ran = usage.get('_checks_run')
         if rec and ran is not None and rec.get('checks') and rec['checks'] > ran + 2:
             text = ('[driver: the agent reported %s daocheck runs but ran %d] ' % (rec['checks'], ran)) + text
-        limited = rec is None and (SUB_LIMIT if backend == 'claude' else CODEX_LIMIT).search(out + err)
+        # only the CLI's own error events count, never what the agent's commands printed (2026-11-20: a packet that
+        # mentioned a quota was read as Codex's usage limit and set a ceiling of 19)
+        own = (out + '\n' + err) if backend == 'claude' else '\n'.join(
+            [l for l in out.splitlines() if re.match(r'\s*\{"type":\s*"(?:turn\.failed|error)"', l)] + err.splitlines())
+        limited = rec is None and (SUB_LIMIT if backend == 'claude' else CODEX_LIMIT).search(own)
         if limited:
             # the subscription's own words, not the agent's last progress message: they say whether the quota is
             # spent and when it resets (2026-11-19: agents cut off mid-task reported progress text, and the limit
             # was taken for a concurrency one)
-            said = [l for l in (out + '\n' + err).splitlines() if SUB_LIMIT.search(l) or CODEX_LIMIT.search(l)]
+            said = [l for l in own.splitlines() if SUB_LIMIT.search(l) or CODEX_LIMIT.search(l)]
             text = 'rate limited: %s usage limit: %s' % (backend, (said[-1] if said else text)[:600])
         row = dict(address=addr, name=name, size=size, model=self.step(tier)[0],
                    result=rec['result'] if rec else ('no-result' if limited or not err else 'error'),
