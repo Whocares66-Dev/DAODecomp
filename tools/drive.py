@@ -379,7 +379,9 @@ class Pipeline:
             if time.time() - self.backed_off.get(b, 0) < max(self.a.ramp_seconds, 120):
                 return
             self.backed_off[b] = time.time()
-            cap = self.caps.get(b, self.a.cap_start)
+            # the ceiling comes from how many were actually running when the limit hit, not from the cap (a cap set
+            # high by hand may be far above what was in use)
+            cap = min(self.caps.get(b, self.a.cap_start), max(1, self.backend_busy.get(b, 0)))
             ceiling = max(1, cap - self.a.ramp_step)
             if self.ceilings.get(b) == ceiling and cap == ceiling:
                 return
