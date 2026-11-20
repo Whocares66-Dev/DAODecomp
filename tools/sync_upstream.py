@@ -142,6 +142,40 @@ def twin_pass(log=print):
         log('[%s] twin pass: %d function(s) matched by adapting a twin' % (datetime.datetime.now().strftime('%H:%M:%S'), n))
 
 
+def named_since(log=print):
+    """Files filed under a placeholder (src/*/0x<addr>_FUN_<addr>.cpp: the function had no name then) whose function
+    the address library names now. The checker accepts a FUN_ name at its own address forever, so nothing else would
+    notice: rename the function in place (tools/rename.py, verified by daocheck) and give the file its name; a rename
+    rename.py cannot do (a free FUN_ function that is now a member) goes back to an agent as a rename."""
+    done, sent = [], []
+    for p in sorted((REPO / 'src').rglob('0x*_FUN_*.cpp')):
+        addr = int(p.name[:10], 16)
+        want = (daodb.table().get(addr) or {}).get('name') or ''
+        if not want:
+            continue
+        res = check(p)[1]
+        have = next((r.get('name') for r in res if int(r['address'], 16) == addr), None)
+        if have is None or daodb.strip_templates(have).split('::')[-2:] == daodb.strip_templates(want).split('::')[-2:]:
+            ok = True
+        else:
+            ok = subprocess.run([sys.executable, str(REPO / 'tools' / 'rename.py'), str(p), '--from', have, '--to', want],
+                                cwd=REPO, capture_output=True, text=True, creationflags=BELOW_NORMAL,
+                                timeout=600).returncode == 0
+        if ok:
+            safe = re.sub(r'[^A-Za-z0-9_]+', '_', daodb.strip_templates(want)).strip('_')[:80]
+            dest = p.with_name('0x%08X_%s.cpp' % (addr, safe))
+            subprocess.run(['git', 'rm', '-q', '--cached', str(p)], cwd=REPO, capture_output=True)
+            p.replace(dest)
+            done.append(dest.name)
+        else:
+            sent.append(send_back(p, [dict(errors=['your %s is at the address of %r; names differ -- the address is right; '
+                                                   'rename your declaration to %s (namespace::class::member)' % (have, want, want)])]))
+    if done or sent:
+        log('[%s] named since filed: %d renamed in place, %d sent back to an agent' % (
+            datetime.datetime.now().strftime('%H:%M:%S'), len(done), len(sent)))
+    return done, sent
+
+
 def run(force=False, jobs=8, log=print):
     try:
         publish()
@@ -157,6 +191,10 @@ def run(force=False, jobs=8, log=print):
         return dict(changed=False)
     log('[%s] upstream changed (address library %s): re-verifying src/ and re-checking give-ups' % (
         datetime.datetime.now().strftime('%H:%M:%S'), head[:8]))
+    try:
+        named_since(log)
+    except Exception as e:
+        log('named-since pass failed: %r' % e)
     files = sorted((REPO / 'src').rglob('*.cpp'))
     renamed, broken, fixed_in_place = [], [], []
     with ThreadPoolExecutor(jobs) as ex:

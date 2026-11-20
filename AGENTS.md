@@ -57,7 +57,7 @@ Report back in a few lines: the address, MATCH or give-up, the number of checks,
 
 ## Unnamed functions (FUN_<address>): you name them
 
-Library code with no name in the address library yet (Scaleform, Fesl, FaceFX, the CRT...) comes as `FUN_<address>`. The checker does not compare its name, so matching the bytes is the whole job, but you also propose its name: you read it more closely than anyone has.
+Library code with no name in the address library yet (Scaleform, Fesl, FaceFX, the CRT...) comes as `FUN_<address>`. The checker does not compare its name, so matching the bytes is the whole job. Naming comes later, class by class, once most of a class is decompiled (the user, 2026-11-20): what you leave behind is its context. So above the function write one comment line saying what it does (`// Forwards Tell() to the wrapped file at +0x10.`), and propose a name only when the exe states it.
 
 - Name it in your code as what you propose, e.g. `GFxSprite::SetPosition`. Nothing outside your file depends on it.
 - The class comes from evidence, never from the subsystem or file: RTTI (`.?AV<Class>@@`), the vftable a constructor stores, what callers pass in `ecx`, the packet's class column. With no evidence, a free function under the library's prefix (`GFx_`, `Fesl_`, `FxFace_`) is better than a guessed class.
