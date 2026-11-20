@@ -663,3 +663,6 @@ address	template	element	size	kind
 0x004E7880	std::fill<?*,?>	?	8	scalar __int64
 0x004FA060	std::vector<Graphics::MaterialStateEntry>::size	Graphics::MaterialStateEntry	68	struct trivial
 0x004FAC10	std::vector<Graphics::MaterialStateEntry>::_Ucopy	Graphics::MaterialStateEntry	68	struct trivial
+0x0087E690	std::vector<?>::reserve	?	2	struct trivial
+0x007FA250	std::vector<?>::_Buy	?	136	struct trivial
+0x00824D50	std::vector<?>::_Insert_n	?	16	struct ~dtor

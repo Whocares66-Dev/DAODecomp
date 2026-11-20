@@ -1,0 +1,128 @@
+#include <windows.h>
+
+namespace std {
+class wstring {
+public:
+    int unk0;
+    int storage[4];
+    unsigned size;
+    unsigned capacity;
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+namespace Messages {
+class Observer {
+public:
+    int pad[5];
+    void Observe(void* observable);
+};
+}
+
+namespace ECBase { template<class T> class ECDynArray {}; }
+class CCCreature;
+namespace SmartData {
+class SmartObject {
+public:
+    virtual void* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
+};
+class TokenObject {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void Store(std::wstring*, unsigned int);
+};
+template<class T> class Attribute {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void* vf48();
+};
+class TokenManager {
+public:
+    int unk0;
+    TokenObject inner4;
+    void SetObject(unsigned id, SmartObject* obj);
+    static TokenManager* Get();
+};
+}
+
+unsigned int Crc32Wide(void* data, int length);
+
+class CCParty {
+public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf64();
+    int pad0[5];
+    SmartData::SmartObject unk18;
+    int pad1[1];
+    Messages::Observer observer20;
+    int pad2[(0x194 - 0x34) / 4];
+    SmartData::Attribute<ECBase::ECDynArray<CCCreature*> > selectedCreatures;
+    void RegisterWithTokenManager();
+};
+
+// FUNCTION: 0x006310C0
+void CCParty::RegisterWithTokenManager()
+{
+    SmartData::SmartObject* obj = &unk18;
+    obj->RegisterClass();
+    SmartData::TokenManager* tm;
+    {
+        std::wstring name(L"Party");
+        tm = SmartData::TokenManager::Get();
+        wchar_t* p = name.capacity >= 8 ? (wchar_t*)name.storage[0] : (wchar_t*)&name.storage;
+        unsigned int id = Crc32Wide(p, name.size);
+        tm->SetObject(id, obj);
+        tm->inner4.Store(&name, id);
+    }
+    void* observable = selectedCreatures.vf48();
+    observer20.Observe(observable);
+    vf64();
+}
