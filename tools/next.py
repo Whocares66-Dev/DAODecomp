@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""List functions to decompile next: engine code (not middleware, not compiler-generated), not yet matched, not
-claimed, easiest first.
+"""List functions to decompile next: engine and library code (not compiler-generated, not a library's own object code),
+not yet matched, not claimed, easiest first. Unnamed library functions come as FUN_<addr>: the agent proposes a name.
 
 usage: python tools/next.py [--n 20] [--min 8] [--max 200] [--subsystem Core] [--claim AGENT]
        python tools/next.py --release 0x00401030
@@ -95,10 +95,18 @@ def candidates(lo, hi, subsystem=None):
     for addr, t in daodb.table().items():
         if t['kind'] != 'function' or addr in done or addr in held:
             continue
-        sub = subs.get(t['id'], ('unknown',))[0]
-        if (sub.startswith(daodb.NON_ENGINE) and addr not in included) or sub == 'unknown' or (subsystem and sub != subsystem):
+        sub, _cls, how = (subs.get(t['id']) or ('unknown', '', ''))[:3]
+        # libraries are queued too (the user, 2026-11-20), mixed in by difficulty; the compiler's and linker's own
+        # code is not
+        if sub.startswith(('Compiler:', 'Linker:')) or sub == 'unknown' or (subsystem and sub != subsystem):
             continue
-        if not t['name'] or t['name'].startswith(('Stub::', 'Unwind@', 'Catch@', 'Catch_All@', 'EhHandler@')):
+        if how == 'owner':  # part of another function's exception handling: comes with that function
+            continue
+        if not t['name']:
+            if not sub.startswith('ThirdParty:') and addr not in included:
+                continue  # an unnamed engine function: 17 left (2026-11-20), named before they are queued
+            t = dict(t, name='FUN_%08X' % addr)  # an unnamed library function: the agent proposes its name
+        if t['name'].startswith(('Stub::', 'Unwind@', 'Catch@', 'Catch_All@', 'EhHandler@')):
             continue
         if '`' in t['name']:  # compiler-generated (deleting destructors, adjustor thunks): checked through vftables
             continue

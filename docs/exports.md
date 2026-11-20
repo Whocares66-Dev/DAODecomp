@@ -15,6 +15,7 @@ the exe and the pipeline's local state (`build/`). The exception is the one list
 | `member-type-decisions.tsv`, `member-type-undecided.tsv` | member types settled (or not) across files | `python tools/member_types.py` (state in `build/member_types/`) |
 | `proven-stl-element-types.tsv`, `stl-bytes-match-name-disagrees.tsv` | STL instantiations proven by bytes; matches whose bytes disagree with the library's name | `python tools/stl_bruteforce.py` |
 | `stl-element-classes.tsv` | element classes of unmatched STL functions, with sizes and inline special members | `python tools/export_stl_elements.py` |
+| `proposed-names.tsv` | names agents propose for unnamed functions they matched, with evidence (`PROPOSE:` in their notes) | `python tools/export_proposals.py` |
 | `upcoming-queue.tsv`, `deferred-functions.tsv` | the order the queue takes open functions in; what it defers and why | every sync (`tools/sync_upstream.py`) |
 
 ## Kept in git: a tool input

@@ -436,7 +436,9 @@ class Pipeline:
         else:
             t = 'opus'
         if any(len(g) > 1 for g in self.groups):
-            return self.a.start_layer  # peer layers: work starts here; earlier layers only take what is sent there
+            # peer layers: simple functions start on the cheapest layer (the user, 2026-11-20), the rest at
+            # --start-layer
+            return 0 if cx <= self.a.haiku_max else self.a.start_layer
         return self.models.index(t) if t in self.models else len(self.tiers) - 1
 
     def failed_tiers(self):
@@ -1306,8 +1308,8 @@ def main():
                          'the ChatGPT login) or hydrogen, neon, argon, flash, gemini-<id> (Gemini through agy on the Google login), '
                          'e.g. --tiers terra or haiku,terra:high (one step per give-up; the user, 2026-11-20: '
                          'a higher effort on the same model before escalating to the next)')
-    ap.add_argument('--haiku-max', type=int, default=10**9, help='complexity up to which a function starts on haiku '
-                    '(default: all; Haiku is 17x cheaper a match than Sonnet, measured 2026-11-20)')
+    ap.add_argument('--haiku-max', type=int, default=130, help='complexity up to which a function starts on haiku '
+                    '(default 130: about 100 bytes, where Haiku matched 60-87%% of fresh functions; measured 2026-11-20)')
     ap.add_argument('--sonnet-max', type=int, default=10**9, help='complexity up to which it starts on sonnet')
     ap.add_argument('--requeue-skip-haiku', action='store_true', help='coordinator requeues on sonnet skip the haiku retry')
     ap.add_argument('--min', type=int, default=8, help='smallest function size')

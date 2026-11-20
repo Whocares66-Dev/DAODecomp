@@ -55,6 +55,16 @@ Report back in a few lines: the address, MATCH or give-up, the number of checks,
 - `mov eax, [___security_cookie]` / `xor eax, esp` at the start: the function has a local array (buffer); /GS adds it for you.
 - `mov eax, fs:[0]` / `push -1` / `push <handler>`: C++ exception handling for a local with a destructor (a string, a smart pointer, a lock). You need that local, and the functions it calls, to get it.
 
+## Unnamed functions (FUN_<address>): you name them
+
+Library code with no name in the address library yet (Scaleform, Fesl, FaceFX, the CRT...) comes as `FUN_<address>`. The checker does not compare its name, so matching the bytes is the whole job, but you also propose its name: you read it more closely than anyone has.
+
+- Name it in your code as what you propose, e.g. `GFxSprite::SetPosition`. Nothing outside your file depends on it.
+- The class comes from evidence, never from the subsystem or file: RTTI (`.?AV<Class>@@`), the vftable a constructor stores, what callers pass in `ecx`, the packet's class column. With no evidence, a free function under the library's prefix (`GFx_`, `Fesl_`, `FxFace_`) is better than a guessed class.
+- Follow the library's style: Scaleform 3.x uses flat class names with prefixes (`GFxMovieRoot`, `GASObject`, `GRenderer`) and CamelCase methods (`GetVariable`, `AdvanceFrame`). Never take a name from leaked source (the Scaleform 4.x code on GitHub): only from what this exe shows.
+- On a match, end your notes with one line: `PROPOSE: <address> <Class::Method> | <evidence>`, where the evidence is what the function does and what shows it (a string it logs, the vftable slot, the callers, the fields). The coordinator sends these to the address library's keeper, who checks each one.
+- A function you cannot name with evidence: leave it `FUN_<address>`, and say what it does in a comment.
+
 ## Standard-library functions (std::vector<...>::erase, std::_Tree<...>::_Lrotate, std::_Uninit_copy<...>)
 
 Their code is the compiler's own: the VC8 headers (`<vector>`, `<map>`, `<list>`, `<hash_map>`, `<algorithm>`, `<string>`, `<xtree>`) are on the include path and are exactly what the game used. Don't write the function: include the header, declare the element type, instantiate, and name the function in the annotation:
