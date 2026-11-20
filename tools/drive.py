@@ -1207,6 +1207,18 @@ class Pipeline:
         """This machine's share of the limit (the user, 2026-11-19: 128 agents saturated 20 cores, every run took 6x
         as long and throughput barely rose). Sampled each --ramp-seconds: CPU over --cpu-high for two samples in a
         row lowers the limit by --ramp-step below the agents running; under --cpu-low raises it by a step."""
+        if not hasattr(self, '_cpu_lock'):
+            self._cpu_lock = threading.Lock()
+        # one reader at a time: worker threads call this together, and a second reading milliseconds after the first
+        # measured an empty interval (2026-11-20: it read 6% at 100% and let the pool grow to 88)
+        if not self._cpu_lock.acquire(blocking=False):
+            return getattr(self, '_machine_lim', None) or self.a.max_parallel
+        try:
+            return self._machine_limit()
+        finally:
+            self._cpu_lock.release()
+
+    def _machine_limit(self):
         now = time.time()
         lim = getattr(self, '_machine_lim', None)
         if lim is None:
@@ -1214,12 +1226,19 @@ class Pipeline:
             self._cpu_at, self._cpu_hot = 0, 0
         if now - self._cpu_at < self.a.ramp_seconds:
             return lim
-        self._cpu_at = now
         try:
             import psutil
-            cpu = psutil.cpu_percent(interval=None)
+            times = psutil.cpu_times()
         except Exception:
             return lim
+        prev = getattr(self, '_cpu_times', None)
+        self._cpu_at, self._cpu_times = now, times
+        if prev is None:
+            return lim
+        total = sum(times) - sum(prev)
+        if total <= 0:
+            return lim
+        cpu = 100.0 * (1 - (times.idle - prev.idle) / total)  # busy share since the last reading, by this method only
         running = sum(self.backend_busy.values())
         # smoothed, so a brief lull (several agents finishing at once) does not read as spare capacity
         ema = getattr(self, '_cpu_ema', None)
