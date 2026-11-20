@@ -1,6 +1,6 @@
 # DAODecomp: project context
 
-A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.13263.0 (the PDB path says `DragonAge.pdb`): C++ that compiles with Visual C++ 2005 SP1 to the same bytes as the original, one function at a time. Modelled on the Fallout: New Vegas decompilation (`C:\modding\fnv_decomp`, CC0; its comparer is the base of `tools/coff.py`) and the f3decomp agent workflow (https://f3decomp.com/agents.md).
+A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.13263.0 (the PDB path says `DragonAge.pdb`): C++ that compiles with Visual C++ 2005 SP1 to the same bytes as the original, one function at a time. Modelled on the Fallout: New Vegas decompilation (`C:\modding\fnv_decomp`; its comparer is the base of `tools/coff.py`) and the f3decomp agent workflow (https://f3decomp.com/agents.md). This project is licensed under GPL 3.0; see `LICENSE`.
 
 - **Agents decompiling a function:** `AGENTS.md` is the whole procedure. `docs/compiler_tips.md` is what we know about the compiler.
 - **Coordinating** (picking work, running agents, filing results, improving tools): this file.
@@ -60,7 +60,16 @@ The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib
 
 ## Running agents
 
-`python tools/drive.py --parallel 108 --per-key 36 --forever` is the pipeline: one queue of open functions, each worked by an agent of the tier its complexity calls for (Haiku, Sonnet, Opus), moved up a tier after a give-up, with earlier agents' notes in its packet. Its head says everything; the points a coordinator needs:
+The pipeline, as run since 2026-11-19 (API credit spent; subscriptions only):
+
+    python tools/drive.py --tiers "haiku|luna|flash,sonnet|terra|hydrogen,opus|sol|neon" --start-layer 1
+        --backend-parallel "claude=32" --cap-start 16 --cap-max 64 --forever --min 8 --ramp-start 48
+
+- **Layers of peers.** Each step of `--tiers` is a set of interchangeable models on different subscriptions (Claude via `claude -p`, ChatGPT via `codex exec`, Gemini via `agy`). A job runs on whichever member's subscription has quota and room; a give-up moves it to the next layer. New work starts at `--start-layer`; the cheap layer 0 takes only what is sent there.
+- **Work metadata.** Every queued function carries `kind` (decompile, retry, continue, rename, escalate), `layer`, `effort`, `budget` (daocheck runs) and `why`: from `drive.py classify()` (complexity and history) or from the requeue (`triage.py requeue <addr> --kind rename --effort low --budget 5 --layer 0 --hint ...`; the sync's and the pipeline's own requeues set them too). The effort reaches every CLI (`claude --effort`, codex `model_reasoning_effort`, agy's model variant).
+- **One scaler for every subscription.** Caps start at `--cap-start` and grow by `--ramp-step` while work waits, up to `--backend-parallel`/`--cap-max`. A rate limit sets the cap back one step as a learned ceiling (`build/out/caps.json`); a spent quota sets the subscription aside until the reset its own message names, then it rejoins by itself. `build/control.json` overrides live: `{"caps": {"codex": 48}}`, `{"available": ["agy"]}`, `{"parallel": N}`, `{"pause": true}`, `{"stop": true}`.
+
+Its head says everything; the points a coordinator needs:
 
 - **Triage is the coordinator's job.** What the pipeline cannot settle (a give-up at the top tier, an agent that errs or stops without a result twice, a refusal) waits in `build/triage/`. `python tools/triage.py` lists it by reason; read the reports, then fix the cause where it is general (`AGENTS.md`, `docs/compiler_tips.md`, a tool, a name for addr-lib-agent) and `triage.py requeue <addr> --tier ... --hint "..."`, or `drop` what is not a function. Byte-identical attempts blocked by a checker fix: `python tools/recheck.py`.
 - **Steer it live** with `build/control.json`: `{"parallel": N}`, `{"pause": true}`, `{"stop": true}`. Edits to `AGENTS.md`, `docs/`, `tools/apiworker.py` and the check tools reach the next agent without a restart.
