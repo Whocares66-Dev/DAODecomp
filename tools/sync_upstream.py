@@ -176,7 +176,7 @@ def publish():
 def twin_pass(log=print):
     """Every new match can be the twin of an open function (same instruction shape): adapt and file those without a
     model (tools/twin_adapt.py; about a minute)."""
-    r = subprocess.run([sys.executable, str(REPO / 'tools' / 'twin_adapt.py'), '--jobs', '4', '--retry'], cwd=REPO,
+    r = subprocess.run([sys.executable, str(REPO / 'tools' / 'twin_adapt.py'), '--jobs', '4', '--fresh'], cwd=REPO,
                        capture_output=True, text=True, creationflags=BELOW_NORMAL, timeout=1800)
     m = re.search(r'(\d+) matched of (\d+) tried', r.stdout)
     n = int(m.group(1)) if m else 0

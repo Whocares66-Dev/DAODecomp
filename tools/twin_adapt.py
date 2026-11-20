@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Match open functions without a model: copy a matched twin (same instruction shape), substitute the names, check.
 
-usage: python tools/twin_adapt.py [--limit N] [--only 0xADDR ...] [--dry] [--jobs 4] [--retry] [--twins 3]
+usage: python tools/twin_adapt.py [--limit N] [--only 0xADDR ...] [--dry] [--jobs 4] [--retry | --fresh] [--twins 3]
                                   [--family SUBSTRING]
 
 Per open function with a twin (tools/shapes.py): the twin's file gets the target's address; the differing middle of
@@ -247,12 +247,14 @@ def main():
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--retry', action='store_true')
+    ap.add_argument('--fresh', action='store_true', help='retry a function only when it has more matched twins than at '
+                    'its last attempt (what the sync runs: a full --retry took 20 minutes every 10)')
     ap.add_argument('--twins', type=int, default=3, help='twins tried per function')
     ap.add_argument('--family', help='only functions whose name contains this')
     ap.add_argument('--every', type=int, default=0, help='sample: take every Nth function (mixed kinds)')
     a = ap.parse_args()
     done = set()
-    if RESULTS.exists() and not a.retry:
+    if RESULTS.exists() and not (a.retry or a.fresh):
         for l in RESULTS.read_text().splitlines():
             try:
                 done.add(int(json.loads(l)['address'], 16))
@@ -264,7 +266,18 @@ def main():
         by, _ = shapes.index()
         todo = [addr for _, addr, _, _, nm in sorted(nx.candidates(1, 100000))
                 if shapes.shape(addr) in by and (not a.family or a.family in nm)]
-        todo = [x for x in todo if x not in done]
+        if a.fresh:
+            seen = {}
+            for l in RESULTS.read_text().splitlines() if RESULTS.exists() else []:
+                try:
+                    r = json.loads(l)
+                    seen[int(r['address'], 16)] = r.get('ntwins', 0)
+                except (ValueError, KeyError):
+                    pass
+            count = {x: len([t for t in by[shapes.shape(x)] if t != x]) for x in todo}
+            todo = [x for x in todo if x not in seen or count[x] > seen[x]]
+        else:
+            todo = [x for x in todo if x not in done]
     if a.every:
         todo = todo[::a.every]
     if a.limit:
@@ -273,7 +286,9 @@ def main():
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     n = m = 0
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        for rec in ex.map(lambda x: process(x, a.twins, a.dry), todo):
+        by_now, _ = shapes.index()
+        for x, rec in zip(todo, ex.map(lambda x: process(x, a.twins, a.dry), todo)):
+            rec['ntwins'] = len([t for t in by_now.get(shapes.shape(x), []) if t != x])
             n += 1
             m += rec['status'] == 'match'
             with LOCK, open(RESULTS, 'a') as f:
