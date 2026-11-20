@@ -62,7 +62,7 @@ The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib
 
 The pipeline, as run since 2026-11-19 (API credit spent; subscriptions only):
 
-    python tools/drive.py --tiers "haiku|luna|flash,sonnet|terra|hydrogen,opus|sol|neon" --start-layer 1
+    python tools/drive.py --tiers "haiku|luna|flash,sonnet|terra|hydrogen,sol|neon" --start-layer 1
         --backend-parallel "claude=32" --cap-start 16 --cap-max 64 --forever --min 8 --ramp-start 48
 
 - **Layers of peers.** Each step of `--tiers` is a set of interchangeable models on different subscriptions (Claude via `claude -p`, ChatGPT via `codex exec`, Gemini via `agy`). A job runs on whichever member's subscription has quota and room; a give-up moves it to the next layer. New work starts at `--start-layer`; the cheap layer 0 takes only what is sent there.
