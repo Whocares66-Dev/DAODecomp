@@ -189,8 +189,32 @@ def scan_units(text, units, aux=False):
 
 # ---------------------------------------------------------------- sizes
 
+_ELEMENTS = None
+
+
+def known_elements(addr):
+    """Element sizes addr-lib-agent's bytes-to-name pass proved for addr (DAOAddressLibrary build/for-decomp/
+    stl-elements.tsv: the generated instantiations whose code this function is). One size there is the size; several
+    mean the code does not depend on it."""
+    global _ELEMENTS
+    if _ELEMENTS is None:
+        _ELEMENTS = {}
+        p = daodb.ADDRLIB / 'build' / 'for-decomp' / 'stl-elements.tsv'
+        try:
+            for line in p.read_text(encoding='utf-8').splitlines()[1:]:
+                cols = line.split('\t')
+                if len(cols) >= 4:
+                    sizes = [int(m) for m in re.findall(r'(?:^|;\s*)(\d+) ', cols[3])]
+                    _ELEMENTS[int(cols[0], 16)] = sorted(set(sizes))
+        except OSError:
+            pass
+    return _ELEMENTS.get(addr, [])
+
+
 def evidence_sizes(addr, f):
     cnt = {}
+    for s in known_elements(addr):  # proven by bytes: ahead of anything read from strides
+        cnt[s] = cnt.get(s, 0) + 1000
 
     def add(v, w=1):
         if 1 <= v <= 512:
