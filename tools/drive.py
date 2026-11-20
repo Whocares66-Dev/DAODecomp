@@ -955,6 +955,18 @@ class Pipeline:
                 rec = x
         text = text or err or out[-500:]
         ran = usage.get('_checks_run')
+        if rec is None and re.search(r'RESULT %s GIVEUP' % re.escape(addr), text or '', re.I):
+            # the agent decided but did not file (2026-11-20: Luna's usual ending): file the give-up for it, so its
+            # best code and notes are kept and the function escalates as any give-up does
+            src = REPO / 'scratch' / addr / ('best.cpp' if (REPO / 'scratch' / addr / 'best.cpp').exists() else 'candidate.cpp')
+            if src.exists():
+                subprocess.run([sys.executable, str(REPO / 'tools' / 'accept.py'), str(src), '--giveup',
+                                '--model', model_label(self.step(tier)[0]), '--checks', str(ran or 0),
+                                '--notes', '(filed by the pipeline from the agent\'s RESULT line) ' + ' '.join(text.split())[-900:]],
+                               cwd=REPO, capture_output=True, text=True, timeout=600)
+                for x in read_jsonl(ATTEMPTS):
+                    if x.get('address', '').upper() == addr.upper() and x.get('when', '') >= since and x.get('result') != 'note':
+                        rec = x
         if rec and ran is not None and rec.get('checks') and rec['checks'] > ran + 2:
             text = ('[driver: the agent reported %s daocheck runs but ran %d] ' % (rec['checks'], ran)) + text
         # only the CLI's own error events count, never what the agent's commands printed (2026-11-20: a packet that
