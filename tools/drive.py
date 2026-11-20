@@ -269,6 +269,8 @@ class Pipeline:
         self.backed_off = {}                                   # backend -> when its cap was last set back
         self.cap_at = time.time()
         self.chosen = {}                                       # thread -> the member of its step it runs
+        self.meta = {}                                         # addr -> its work metadata (classify())
+        self.running_meta = {}                                 # thread -> the metadata of the job it runs
         self.lock = threading.RLock()  # re-entrant: choose(), target() and the scaler nest
         self.started = time.time()
         self.cost = 0.0
@@ -319,7 +321,8 @@ class Pipeline:
         member = self.chosen.get(threading.get_ident())
         member = member if member in group else group[0]
         model, _, effort = member.partition(':')
-        return model, (effort or self.a.effort or EFFORT.get(model))
+        job = self.running_meta.get(threading.get_ident()) or {}
+        return model, (job.get('effort') or effort or self.a.effort or EFFORT.get(model))
 
     def member_backend(self, member):
         model, _, effort = member.partition(':')
@@ -462,26 +465,59 @@ class Pipeline:
                 continue
             if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
                 want = (forced[addr].get('tier') or '').partition(':')[0]
-                if want in self.model_group:
-                    first.append((cost + self.a.retry_penalty * (failed.get(addr, -1) + 1),
-                                  ('0x%08X' % addr, name, size, self.model_group[want])))
-                elif want and (codex_model(want) or agy_model(want)):
-                    pass  # meant for a GPT or Gemini tier this pipeline does not run: another pipeline takes it
-                else:
-                    first.append((cost + self.a.retry_penalty * (failed.get(addr, -1) + 1),
-                                  ('0x%08X' % addr, name, size, self.base_tier(addr, size))))
+                if want and want not in self.model_group and (codex_model(want) or agy_model(want)) \
+                        and 'layer' not in forced[addr]:
+                    continue  # meant for a GPT or Gemini tier this pipeline does not run: another pipeline takes it
+                meta = self.classify(addr, size, failed.get(addr, -1), forced[addr])
+                self.meta[addr] = meta
+                first.append((cost + self.a.retry_penalty * (failed.get(addr, -1) + 1),
+                              ('0x%08X' % addr, name, size, meta['layer'])))
                 continue
             if self.a.requeued_only:
                 continue  # this pipeline works only on what the coordinator sends it
-            t = max(self.base_tier(addr, size), failed.get(addr, -1) + 1)
+            meta = self.classify(addr, size, failed.get(addr, -1))
+            t = meta['layer']
             if t >= len(self.tiers):
                 self.to_triage('0x%08X' % addr, name, size, self.top_reason(len(self.tiers) - 1), '')
                 continue
+            self.meta[addr] = meta
             rest.append((cost + self.a.retry_penalty * (failed.get(addr, -1) + 1), ('0x%08X' % addr, name, size, t)))
         with self.lock:
             self.queue = [job for _, job in sorted(first + rest, key=lambda kv: kv[0])]
             self.last_refill = time.time()
         return len(first), len(rest)
+
+    def classify(self, addr, size, failed_layer, req=None):
+        """The work item's metadata. A requeue's own fields win (kind, effort, budget, layer or tier, why); otherwise
+        from the function: its complexity and its history."""
+        f = daodb.facts(addr) or {}
+        cx = size + 8 * len(f.get('branches') or []) + 4 * len(f.get('callees') or []) + (200 if f.get('indirect') else 0)
+        hard = cx > self.a.sonnet_max
+        kind = 'retry' if failed_layer >= 0 else 'decompile'
+        meta = dict(kind=kind, layer=max(self.base_tier(addr, size), failed_layer + 1),
+                    effort='high' if hard or failed_layer >= 0 else 'medium',
+                    budget=40 if size > 200 else 25,
+                    why='%s, complexity %d%s' % (kind, cx, '' if failed_layer < 0 else ', gave up at layer %d' % failed_layer))
+        if req:
+            k = req.get('kind')
+            if k == 'rename':      # bytes already match: names only
+                meta.update(kind='rename', layer=0, effort='low', budget=5)
+            elif k == 'continue':  # a near miss: more of the same, not a stronger model
+                meta.update(kind='continue', effort='medium', budget=25)
+            elif k:
+                meta['kind'] = k
+            want = (req.get('tier') or '').partition(':')[0]
+            if 'layer' in req:
+                meta['layer'] = int(req['layer'])
+            elif want in self.model_group:
+                meta['layer'] = self.model_group[want]
+            for key in ('effort', 'budget'):
+                if req.get(key):
+                    meta[key] = req[key]
+            if req.get('why') or req.get('hint'):
+                meta['why'] = (req.get('why') or req.get('hint'))[:160]
+        meta['layer'] = min(meta['layer'], len(self.tiers) - 1) if meta['layer'] < len(self.tiers) else meta['layer']
+        return meta
 
     def requeued_since_refill(self):
         """The coordinator sent functions back (build/requeue.jsonl changed): refill so they go first. Checked at
@@ -690,10 +726,15 @@ class Pipeline:
             time.sleep(20)
             return None
         self.chosen[threading.get_ident()] = member
+        meta = dict(self.meta.get(int(addr, 16)) or {})
+        if meta.get('layer') != tier:  # escalated or moved since it was classified: the step decides
+            meta.update(layer=tier, effort=None if meta.get('kind') == 'rename' else meta.get('effort'))
+        self.running_meta[threading.get_ident()] = meta
         try:
             return self._run(addr, name, size, tier)
         finally:
             self.chosen.pop(threading.get_ident(), None)
+            self.running_meta.pop(threading.get_ident(), None)
             self.done_with(backend)
 
     def _run(self, addr, name, size, tier):
@@ -728,7 +769,8 @@ class Pipeline:
         since = now()
         t0 = time.time()
         try:
-            budget = int(CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
+            budget = int((self.running_meta.get(threading.get_ident()) or {}).get('budget')
+                         or CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
             r = worker.work(client, addr, name, size, wmodel, budget=budget, effort=effort)
             text, err = r['result_text'], ''
             if gapi and re.search(r'credits are depleted|RESOURCE_EXHAUSTED|quota', text, re.I) \
@@ -753,7 +795,8 @@ class Pipeline:
                    score=rec.get('score') if rec else None, checks=r.get('checks'), cost_usd=r.get('cost_usd'),
                    turns=r.get('turns'), input_tokens=u.get('input_tokens'), output_tokens=u.get('output_tokens'),
                    cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'),
-                   seconds=round(secs), report=report[:3000], when=since,
+                   seconds=round(secs), report=report[:3000], when=since, kind=(self.running_meta.get(threading.get_ident()) or {}).get('kind'),
+                   effort=self.step(tier)[1],
                    auth='gemini-api' if gapi else ('api-key-%d' % (key + 1)) if key is not None else 'account')
         jsonlog.append(LOG, json.dumps(row))
         self.after(row, tier, key)
@@ -778,7 +821,8 @@ class Pipeline:
         environment; same prompt, same tools, same bookkeeping as an API agent."""
         model, effort = self.step(tier)
         slug = codex_model(model)
-        budget = int((CODEX_CHECKS if slug else CHECKS.get(model, 25)) * (1.6 if size > 200 else 1))
+        budget = int((self.running_meta.get(threading.get_ident()) or {}).get('budget')
+                     or (CODEX_CHECKS if slug else CHECKS.get(model, 25)) * (1.6 if size > 200 else 1))
         prompt = CLI_PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget,
                                    model_label=model_label(model) + ('' if slug or backend == 'agy' else ' (subscription)'),
                                    commands=CLI_COMMANDS[backend].format(
@@ -804,7 +848,8 @@ class Pipeline:
                    '--print-timeout', '%ds' % int(self.a.subscription_timeout * 60)]
             stdin = None
         else:
-            cmd = [shutil.which('claude') or 'claude', '-p', prompt, '--model', model, '--output-format', 'json',
+            cmd = [shutil.which('claude') or 'claude', '-p', prompt, '--model', model] + (
+                ['--effort', effort] if effort in ('low', 'medium', 'high', 'xhigh', 'max') else []) + ['--output-format', 'json',
                    '--permission-mode', 'dontAsk', '--strict-mcp-config', '--no-session-persistence',
                    '--disallowedTools', 'PowerShell', '--allowedTools'] + CLI_ALLOWED
             stdin = None
@@ -845,7 +890,8 @@ class Pipeline:
                    output_tokens=usage.get('output_tokens'),
                    cache_read=usage.get('cache_read_input_tokens', usage.get('cached_input_tokens')),
                    cache_write=usage.get('cache_creation_input_tokens'), seconds=round(time.time() - t0),
-                   report=text[:3000], when=since, auth={'claude': 'subscription'}.get(backend, backend))
+                   report=text[:3000], when=since, kind=(self.running_meta.get(threading.get_ident()) or {}).get('kind'),
+                   effort=self.step(tier)[1], auth={'claude': 'subscription'}.get(backend, backend))
         jsonlog.append(LOG, json.dumps(row))
         self.after(row, tier, None)
         return row
@@ -946,7 +992,9 @@ class Pipeline:
                 self.note(addr, 'NAME RETRY (coordinator): your bytes match; only names differ. The address library is '
                           'the source of truth for names: declare exactly these, as written (a template class as a '
                           'template, a free function as free, the real base class, never an invented one): ' + sig)
-                requeue = (addr, name, size, tier)
+                self.meta[int(addr, 16)] = dict(kind='rename', layer=0, effort='low', budget=5,
+                                                why='bytes match; names only: ' + sig[:120])
+                requeue = (addr, name, size, 0)
             elif verdict == 'name':
                 triage = 'name problem (bytes match; %s)' % sig[:300]
             elif self.close_and_early(addr) and not self.continued(addr):
@@ -957,6 +1005,8 @@ class Pipeline:
                           'one or two instructions. Start from the closest earlier attempt, spend at least 15 checks, '
                           'and work through docs/compiler_tips.md "Only one register differs" one item per check. '
                           'Its notes: %s' % (last.get('score'), last.get('checks'), (last.get('notes') or '')[:300]))
+                self.meta[int(addr, 16)] = dict(kind='continue', layer=tier, effort='medium', budget=25,
+                                                why='within 20 points after %s checks' % last.get('checks'))
                 requeue = (addr, name, size, tier)
             elif verdict == 'tool':
                 triage = 'tool problem (%s)' % sig

@@ -94,7 +94,9 @@ def send_back(path, results, why='names'):
                 'now longer. Start from the closest attempt (right for its first part) and complete it to its real end.')
     jsonlog.append(REPO / 'build' / 'attempts.jsonl', json.dumps(dict(
         address=addr, name='', model='coordinator', checks=0, result='note', score=None, notes=hint, when=when)))
-    jsonlog.append(REPO / 'build' / 'requeue.jsonl', json.dumps(dict(address=addr, tier='haiku', hint=hint, when=when)))
+    # work metadata (drive.py classify()): stale names are a rename on the cheap layer; a longer extent is more work
+    meta = dict(kind='rename', layer=0, effort='low', budget=5) if why == 'names' else dict(kind='continue', tier='sonnet')
+    jsonlog.append(REPO / 'build' / 'requeue.jsonl', json.dumps(dict(address=addr, hint=hint, when=when, why=why, **meta)))
     subprocess.run(['git', 'rm', '-q', '--cached', str(path)], cwd=REPO, capture_output=True)
     path.unlink()
     return addr

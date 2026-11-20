@@ -41,13 +41,16 @@ def items():
     return out
 
 
-def requeue(addr, tier, hint):
+def requeue(addr, tier, hint, **meta):
+    """meta: work metadata for drive.py (kind: decompile|retry|continue|rename|escalate, effort, budget, layer, why)."""
     addr = '0x%08X' % int(addr, 16)
     when = datetime.datetime.now().isoformat(timespec='seconds')
     if hint:
         jsonlog.append(REPO / 'build' / 'attempts.jsonl', json.dumps(dict(
             address=addr, name='', model='coordinator', checks=0, result='note', score=None, notes=hint, when=when)))
-    jsonlog.append(REPO / 'build' / 'requeue.jsonl', json.dumps(dict(address=addr, tier=tier, hint=hint, when=when)))
+    rec = dict(address=addr, tier=tier, hint=hint, when=when)
+    rec.update({k: v for k, v in meta.items() if v not in (None, '')})
+    jsonlog.append(REPO / 'build' / 'requeue.jsonl', json.dumps(rec))
     (TRIAGE / (addr + '.json')).unlink(missing_ok=True)
     (REPO / 'build' / 'claims' / addr).unlink(missing_ok=True)
     print('requeued %s%s' % (addr, ' on ' + tier if tier else ''))
@@ -59,6 +62,10 @@ def main():
     ap.add_argument('address', nargs='?')
     ap.add_argument('--tier', help='a step of drive.py --tiers: haiku, sonnet, opus, terra, hydrogen... (with :effort)')
     ap.add_argument('--hint', default='')
+    ap.add_argument('--kind', help='work metadata: decompile, retry, continue, rename (cheap layer, low effort), escalate')
+    ap.add_argument('--effort', choices=['low', 'medium', 'high', 'xhigh', 'max'])
+    ap.add_argument('--budget', type=int, help='daocheck runs allowed')
+    ap.add_argument('--layer', type=int, help='the layer of drive.py --tiers to run it on')
     ap.add_argument('--reason', help='requeue: every triaged function whose reason contains this text')
     ap.add_argument('--why', default='')
     a = ap.parse_args()
@@ -87,7 +94,7 @@ def main():
     if a.action == 'requeue':
         targets = [a.address] if a.address else [it['address'] for it in items() if a.reason and a.reason in it['reason']]
         for t in targets:
-            requeue(t, a.tier, a.hint)
+            requeue(t, a.tier, a.hint, kind=a.kind, effort=a.effort, budget=a.budget, layer=a.layer)
         return 0
     if a.action == 'drop':
         addr = '0x%08X' % int(a.address, 16)
