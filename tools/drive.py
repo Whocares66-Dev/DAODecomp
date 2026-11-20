@@ -1117,6 +1117,15 @@ class Pipeline:
                     print('[%s] %s: up to %d agents' % (time.strftime('%H:%M:%S'), b, int(n)), flush=True)
             except (TypeError, ValueError):
                 pass
+        # {"max": {"codex": 128}}: how far a subscription may grow (the scaler grows toward it while work waits)
+        for b, n in (self.control.get('max') or {}).items():
+            try:
+                if self.cap_max.get(b) != int(n):
+                    self.cap_max[b] = int(n)
+                    self.ceilings.pop(b, None)
+                    print('[%s] %s: may grow to %d agents' % (time.strftime('%H:%M:%S'), b, int(n)), flush=True)
+            except (TypeError, ValueError):
+                pass
         for b in self.control.get('available') or []:
             if self.backend_out.pop(b, None) is not None:
                 print('[%s] %s is available again' % (time.strftime('%H:%M:%S'), b), flush=True)
