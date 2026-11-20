@@ -354,8 +354,9 @@ class Pipeline:
         with self.lock:
             if QUOTA.search(report):
                 until = limit_until(report, self.a.limit_hours)
-                if self.backend_out.get(b) != until:
-                    self.backend_out[b] = until
+                prev = self.backend_out.get(b)
+                self.backend_out[b] = until
+                if prev is None or abs(prev - until) > 300:  # once a set-aside, not once an agent already running
                     print('[%s] %s: quota spent; set aside until %s' % (
                         time.strftime('%H:%M:%S'), b, time.strftime('%a %H:%M', time.localtime(until))), flush=True)
                 return
