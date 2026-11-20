@@ -1199,17 +1199,25 @@ class Pipeline:
         except Exception:
             return lim
         running = sum(self.backend_busy.values())
-        if cpu >= self.a.cpu_high:
+        # smoothed, so a brief lull (several agents finishing at once) does not read as spare capacity
+        ema = getattr(self, '_cpu_ema', None)
+        self._cpu_ema = ema = cpu if ema is None else 0.5 * ema + 0.5 * cpu
+        if ema >= self.a.cpu_high:
             self._cpu_hot += 1
+            self._cpu_cool = 0
             if self._cpu_hot >= 2 and running > self.a.ramp_step:
                 new = max(self.a.ramp_step, min(lim, running) - self.a.ramp_step)
                 if new < lim:
-                    print('[%s] machine: CPU %d%%; agents limited to %d' % (time.strftime('%H:%M:%S'), cpu, new), flush=True)
+                    print('[%s] machine: CPU %d%%; agents limited to %d' % (time.strftime('%H:%M:%S'), ema, new), flush=True)
                 self._machine_lim = lim = new
         else:
             self._cpu_hot = 0
-            if cpu < self.a.cpu_low and lim < self.a.max_parallel:
+            # room to add agents only after three cool readings in a row
+            self._cpu_cool = getattr(self, '_cpu_cool', 0) + 1 if ema < self.a.cpu_low else 0
+            if self._cpu_cool >= 3 and lim < self.a.max_parallel:
+                self._cpu_cool = 0
                 self._machine_lim = lim = min(self.a.max_parallel, lim + self.a.ramp_step)
+                print('[%s] machine: CPU %d%%; agents may grow to %d' % (time.strftime('%H:%M:%S'), ema, lim), flush=True)
         return lim
 
     def effective(self):
