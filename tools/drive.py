@@ -1253,6 +1253,17 @@ class Pipeline:
         return wid < self.effective() and not self.control.get('pause') and time.time() > self.paused_until
 
     def worker(self, wid):
+        """One pool thread; an unexpected error is logged and the thread carries on (2026-11-20: a file renamed
+        under a refill killed a thread)."""
+        while not self.should_stop():
+            try:
+                return self._worker(wid)
+            except Exception:
+                import traceback
+                print('[%s] worker %d: %s' % (time.strftime('%H:%M:%S'), wid, traceback.format_exc(limit=3)), flush=True)
+                time.sleep(15)
+
+    def _worker(self, wid):
         idle_since = None
         while not self.should_stop():
             if not self.may_start(wid):
