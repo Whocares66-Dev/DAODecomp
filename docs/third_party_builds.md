@@ -435,6 +435,64 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Warnings/errors: none
 - Function symbols (`link /dump /symbols`, defined, type `()`): 5899 (4100 unique names)
 
+## ezlcd-g15ping-O2Ob1.lib
+
+- Status: built (`python tools/third_party/build_ezlcd.py` builds both variants)
+- Source: Logitech's "EZ LCD" wrapper (CEzLcd, CEzLcdPage, CLCD*) from the G-series LCD SDK, as vendored unmodified (files carry Logitech's copyright and 2005/2006 history; `StdAfx.h` makes `LCDUITRACE`/`LCDUIASSERT` no-ops) by GitHub repo `jakubsuchybio/Util-G15-ping`, commit `e11eff0a057989bc3ee0ddfe314a39168582eb64` (2013-09-04; the repo's first commit is 2013-07-13). Fetched by hand from `https://raw.githubusercontent.com/jakubsuchybio/Util-G15-ping/e11eff0a057989bc3ee0ddfe314a39168582eb64/{src/SDK,include/SDK}/...` into an empty `third_party\dl\ezlcd-g15ping`; the commit is the pin, per-file SHA-256 below. Nothing was executed; only the .cpp files are compiled. The SDK's own date is not stated; it has pages (added 2006-03-01) and no colour classes (LCDConnection, LCDGfxBase: SDK 3.x, 2010+), so it is the 2006-2009 monochrome SDK.
+- Source dir: `third_party\dl\ezlcd-g15ping` (`src\*.cpp`, `src\LCDGUI\*.cpp`; headers in `include\` and `include\LCDGUI\`)
+- Defines: WIN32, _WINDOWS, NDEBUG, UNICODE, _UNICODE. UNICODE because the game's strings are UTF-16 ("Logitech LCD" at 0x73199a); the rest is the SDK sample's Release project. No other define or include fix was needed beyond `/I include /I include\LCDGUI`.
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /D WIN32 /D _WINDOWS /D NDEBUG /D UNICODE /D _UNICODE /I<src>\include /I<src>\include\LCDGUI <all 14 .cpp>` (objects in `third_partyuild\ezlcd-g15ping`)
+- lib command: `lib /nologo /OUT:ezlcd-g15ping-O2Ob1.lib EZ_LCD.obj EZ_LCD_Page.obj LCDAnimatedBitmap.obj LCDBase.obj LCDBitmap.obj LCDCollection.obj LCDGfx.obj LCDIcon.obj LCDManager.obj LCDOutput.obj LCDProgressBar.obj LCDScrollingText.obj LCDStreamingText.obj LCDText.obj`
+- Files (14): EZ_LCD.cpp, EZ_LCD_Page.cpp, LCDAnimatedBitmap.cpp, LCDBase.cpp, LCDBitmap.cpp, LCDCollection.cpp, LCDGfx.cpp, LCDIcon.cpp, LCDManager.cpp, LCDOutput.cpp, LCDProgressBar.cpp, LCDScrollingText.cpp, LCDStreamingText.cpp, LCDText.cpp. Nothing excluded.
+- Warnings/errors: none
+
+## ezlcd-g15ping-O2.lib
+
+- Status: built (`python tools/third_party/build_ezlcd.py` builds both variants)
+- Source: Logitech's "EZ LCD" wrapper (CEzLcd, CEzLcdPage, CLCD*) from the G-series LCD SDK, as vendored unmodified (files carry Logitech's copyright and 2005/2006 history; `StdAfx.h` makes `LCDUITRACE`/`LCDUIASSERT` no-ops) by GitHub repo `jakubsuchybio/Util-G15-ping`, commit `e11eff0a057989bc3ee0ddfe314a39168582eb64` (2013-09-04; the repo's first commit is 2013-07-13). Fetched by hand from `https://raw.githubusercontent.com/jakubsuchybio/Util-G15-ping/e11eff0a057989bc3ee0ddfe314a39168582eb64/{src/SDK,include/SDK}/...` into an empty `third_party\dl\ezlcd-g15ping`; the commit is the pin, per-file SHA-256 below. Nothing was executed; only the .cpp files are compiled. The SDK's own date is not stated; it has pages (added 2006-03-01) and no colour classes (LCDConnection, LCDGfxBase: SDK 3.x, 2010+), so it is the 2006-2009 monochrome SDK.
+- Source dir: `third_party\dl\ezlcd-g15ping` (`src\*.cpp`, `src\LCDGUI\*.cpp`; headers in `include\` and `include\LCDGUI\`)
+- Defines: WIN32, _WINDOWS, NDEBUG, UNICODE, _UNICODE. UNICODE because the game's strings are UTF-16 ("Logitech LCD" at 0x73199a); the rest is the SDK sample's Release project. No other define or include fix was needed beyond `/I include /I include\LCDGUI`.
+- cl command: `cl /nologo /c /O2 /Oy /GS /EHsc /Gy /GF /MT /GR /D WIN32 /D _WINDOWS /D NDEBUG /D UNICODE /D _UNICODE /I<src>\include /I<src>\include\LCDGUI <all 14 .cpp>` (objects in `third_partyuild\ezlcd-g15ping-O2`)
+- lib command: `lib /nologo /OUT:ezlcd-g15ping-O2.lib EZ_LCD.obj EZ_LCD_Page.obj LCDAnimatedBitmap.obj LCDBase.obj LCDBitmap.obj LCDCollection.obj LCDGfx.obj LCDIcon.obj LCDManager.obj LCDOutput.obj LCDProgressBar.obj LCDScrollingText.obj LCDStreamingText.obj LCDText.obj`
+- Files (14): EZ_LCD.cpp, EZ_LCD_Page.cpp, LCDAnimatedBitmap.cpp, LCDBase.cpp, LCDBitmap.cpp, LCDCollection.cpp, LCDGfx.cpp, LCDIcon.cpp, LCDManager.cpp, LCDOutput.cpp, LCDProgressBar.cpp, LCDScrollingText.cpp, LCDStreamingText.cpp, LCDText.cpp. Nothing excluded.
+- Warnings/errors: none
+
+### ezlcd-g15ping source hashes (SHA-256)
+
+- `1ec2aca9c58128f0bd8c9cd824089b6ceb2ffdda7fe8bfe27f1944cbb3c2663e` include/EZ_LCD.h
+- `04480ad5eaefb6982a51e75d52ea4069561060891c4212e5215057ec49cce7dc` include/EZ_LCD_Defines.h
+- `f8fb99f52d8682957a7faabab8919611db51e96647b3df8ede6d0c2a1f929ad0` include/EZ_LCD_Page.h
+- `12c25c80698f001b93be13160c2ca49033ba090025b40f9dfc882d3abb2fd4b8` include/LCDGUI/LCDAnimatedBitmap.h
+- `b7a12879f0b8b50ddc42462ae0f5cf20aa3843b69b4d80f8341a5b7018e59dd3` include/LCDGUI/LCDBase.h
+- `7257bf802c632b344d704ff562df9b25ab118acd717c08e57759b5fd4751626b` include/LCDGUI/LCDBitmap.h
+- `151cde0db0c689e27335a271835b6a77694347048f3c68f78d9614653ad48572` include/LCDGUI/LCDCollection.h
+- `dfcbea3c861b53c1527491d538fdfc08251c52cc79cc6156547bc5e257257382` include/LCDGUI/LCDGfx.h
+- `50b0998bc9e753e04dd4134af1e648a97fadc23861a4fe0f0fa8c53654777d36` include/LCDGUI/LCDIcon.h
+- `c262b07b99ad560b72601a614d9323eed8c72005d2feb2a62a2c4c042fc2faba` include/LCDGUI/LCDManager.h
+- `bf18a06e5c98dee25e5ae7abfe13143fa2ac9234c8a3256ce05054d28110d0da` include/LCDGUI/LCDOutput.h
+- `e9277ca394c63b78d76793b2bd2ca816b6125a0885a8baae979ff3c6a27ec343` include/LCDGUI/LCDProgressBar.h
+- `733d0325753115dc205083f4e57d52d1b04c261376b8336a6b3b929d351233e5` include/LCDGUI/LCDScrollingText.h
+- `b651aa0a24a8914d231765a9c02f03b752fde73e7eef3adf12affe157f63d8b8` include/LCDGUI/LCDStreamingText.h
+- `cc86063f014b40588c1f6a28e05b32602843863a56d129a6275d3600ed355f91` include/LCDGUI/LCDText.h
+- `f90761a849e81c919155d41f749289834084778ff370cad7ecd81d52c076998a` include/StdAfx.h
+- `e1ccad8c05fd8b5c82dc3a86712dfedb35340687031c665961313b71f4c3962a` include/lglcd.h
+- `66f42fdfa21d6be684c34117fd1efb0d6d5fb78539744faedf1f48671194b189` src/EZ_LCD.cpp
+- `999aeb2558b71a965f375909c937b29c79766b932029b71510d5fad20d02cbe1` src/EZ_LCD_Page.cpp
+- `3dc89d368899fcbe4f50691295d8fd4327326604df8dcae4eacadb4b36bd0a04` src/LCDGUI/LCDAnimatedBitmap.cpp
+- `5d2c897005387a2092e21d0013cd96bc8a838ec274b5876f3d80150706771a9f` src/LCDGUI/LCDBase.cpp
+- `c8241806886e53b62ee6725a8c79421aa4e13cff9d5c066bc7d1e4b11256878c` src/LCDGUI/LCDBitmap.cpp
+- `93c818f622423764abb15db3380a86ee8d64c0071e9fe189b684f0c8fa539b33` src/LCDGUI/LCDCollection.cpp
+- `6e6e5ea94e378f7c2b14aacb37e952479dafaccdd7d79f3cbedcbf6d275efacd` src/LCDGUI/LCDGfx.cpp
+- `a2d6d3aac6c58a8379bcce6bf3d3a7ec8f9b4840c0e634bd8952e4a88efa1bee` src/LCDGUI/LCDIcon.cpp
+- `d946c94c153fe1840d824c30d9ba46a84a02fff0621262fb24da547221ee0609` src/LCDGUI/LCDManager.cpp
+- `397795ffbf63e3fee34abb970c1972fba22ade5b7b11b0e522f37672082cbece` src/LCDGUI/LCDOutput.cpp
+- `da21945707f9c909a03b47af810564786356eb945e64895730f948083f4615a6` src/LCDGUI/LCDProgressBar.cpp
+- `de3a3ba88e5e1fcedc6088d2536a72813cc9e9c3d1b7ca7f9cedee7f03c5b90d` src/LCDGUI/LCDScrollingText.cpp
+- `18bedad74035ab7b75b0b03d8939c16c9da9d9a280b9800c91933bb04371afcc` src/LCDGUI/LCDStreamingText.cpp
+- `a35e60f503ad06e9341c2e651e26e70c66c77ab963e56263bdc53416a3f85c8f` src/LCDGUI/LCDText.cpp
+
+Notes: other public copies exist. `SWG-Source/client-tools` lcdui_src is modified (LCDUIASSERT/TRACE, a lcdui.cpp project, no lglcd.h). Torstein-Eide/g15utilities, the Source SDK 2007 `utils/g15` and Zandronum have the older SDK without EZ_LCD_Page.cpp. whatpulse, minilyrics and League-of-Legends-Helper have the 2010+ colour SDK. The Second Life wiki page (LogitechLCD) has no working links to its zips, live or in the 2009 web.archive.org copy. The game's RTTI has no CLCDIcon, CLCDProgressBar, CLCDScrollingText or CLCDAnimatedBitmap, so the game linked only part of what we build. Rough check: of 198 relocation-free COMDAT functions in the O2Ob1 objects, 136 appear byte for byte exactly once in the exe, e.g. CLCDBase::SetOrigin(int,int) at 0x899720, SetSize(int,int) 0x899760, SetLogicalOrigin(POINT&) 0x899790, CLCDManager::HasExpired 0x899600, CLCDOutput::HandleErrorFromAPI 0x898660 (unnamed in the address library, ids 24442-24484). Small ones may match by chance; the address library's matcher is the real test.
+
 ## Notes
 
 - expat: xmltok_impl.c and xmltok_ns.c are #included by xmltok.c in all three versions, so only xmlparse.c, xmlrole.c, xmltok.c are compiled. The 1.95.8/2.0.1 sourceforge files carry a "RENAMED-VULNERABLE" suffix in the file name but are the original release tarballs (2.0.1 hash matches the published one).
