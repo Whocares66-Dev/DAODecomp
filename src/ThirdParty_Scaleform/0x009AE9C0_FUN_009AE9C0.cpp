@@ -1,0 +1,16 @@
+struct ObjectData { int unk0; int unk4; };
+class Object {
+public:
+    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10();
+    virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24();
+    virtual bool vf28(int);
+    int unk4[4]; ObjectData* unk14;
+    void FUN_009AE860();
+    void FUN_009AE9C0(int, int, int);
+};
+// Calls the update helper when the virtual test succeeds and the stored value matches.
+// FUNCTION: 0x009AE9C0
+void Object::FUN_009AE9C0(int a, int b, int c) {
+    if (vf28(a) && unk14->unk4 && c == unk14->unk4)
+        FUN_009AE860();
+}
