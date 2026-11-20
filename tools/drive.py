@@ -193,8 +193,23 @@ def read_jsonl(path):
 class Pipeline:
     def __init__(self, a):
         self.a = a
-        self.tiers = a.tiers.split(',')                       # steps: model or model:effort
-        self.models = [t.split(':')[0] for t in self.tiers]
+        self.tiers = a.tiers.split(',')                       # steps: model[:effort], or peers a|b|c (one is picked)
+        self.groups = [t.split('|') for t in self.tiers]
+        self.models = [g[0].split(':')[0] for g in self.groups]
+        self.model_group = {}                                  # any name a model goes by -> its step
+        for i, g in enumerate(self.groups):
+            for m in g:
+                base = m.split(':')[0]
+                for k in (base, codex_model(base), AGY_ALIASES.get(base), gemini_api_model(base)):
+                    if k:
+                        self.model_group.setdefault(k, i)
+        self.caps = {}
+        for kv in (a.backend_parallel or '').split(','):
+            if '=' in kv:
+                k, v = kv.split('=', 1)
+                self.caps[k.strip()] = int(v)
+        self.backend_busy = {}
+        self.chosen = {}                                       # thread -> the member of its step it runs
         self.lock = threading.Lock()
         self.started = time.time()
         self.cost = 0.0
@@ -241,8 +256,44 @@ class Pipeline:
     def step(self, tier):
         """(model, effort) of a step of --tiers: 'sonnet:high' -> ('sonnet', 'high'); no effort part means --effort,
         else the default for the model (EFFORT)."""
-        model, _, effort = self.tiers[tier].partition(':')
+        group = self.groups[tier]
+        member = self.chosen.get(threading.get_ident())
+        member = member if member in group else group[0]
+        model, _, effort = member.partition(':')
         return model, (effort or self.a.effort or EFFORT.get(model))
+
+    def member_backend(self, member):
+        model, _, effort = member.partition(':')
+        return ('codex' if codex_model(model) else 'agy' if agy_model(model, effort or None) else
+                'gemini-api' if gemini_api_model(model) else 'claude')
+
+    def available(self, member):
+        b = self.member_backend(member)
+        return self.backend_out.get(b, 0) < time.time() - self.a.limit_hours * 3600
+
+    def choose(self, tier):
+        """The member of a step to run now: its subscription not out, room under its --backend-parallel cap, the
+        least loaded first (the user, 2026-11-19: Sonnet, Terra and Hydrogen are peers; so are Opus, Sol, Neon)."""
+        best = None
+        with self.lock:
+            for m in self.groups[tier]:
+                b = self.member_backend(m)
+                if not self.available(m):
+                    continue
+                cap = self.caps.get(b)
+                busy = self.backend_busy.get(b, 0)
+                if cap is not None and busy >= cap:
+                    continue
+                load = busy / float(cap or 1000)
+                if best is None or load < best[0]:
+                    best = (load, m, b)
+            if best:
+                self.backend_busy[best[2]] = self.backend_busy.get(best[2], 0) + 1
+        return (best[1], best[2]) if best else (None, None)
+
+    def done_with(self, backend):
+        with self.lock:
+            self.backend_busy[backend] = max(0, self.backend_busy.get(backend, 0) - 1)
 
     def base_tier(self, addr, size):
         f = daodb.facts(addr) or {}
@@ -253,6 +304,8 @@ class Pipeline:
             t = 'sonnet'
         else:
             t = 'opus'
+        if any(len(g) > 1 for g in self.groups):
+            return 0  # with peer layers every function starts at the first layer
         return self.models.index(t) if t in self.models else len(self.tiers) - 1
 
     def failed_tiers(self):
@@ -262,7 +315,12 @@ class Pipeline:
         for r in read_jsonl(ATTEMPTS):
             if r.get('result') == 'giveup' and tier_of_label(r.get('model')):
                 a = int(r['address'], 16)
-                out[a] = out.get(a, -1) + 1
+                if len(self.groups) and any(len(g) > 1 for g in self.groups):
+                    g = self.model_group.get(tier_of_label(r.get('model')))
+                    if g is not None:
+                        out[a] = max(out.get(a, -1), g)  # peers: a give-up moves it past its layer, no further
+                else:
+                    out[a] = out.get(a, -1) + 1
         return out
 
     # ---------- the queue ----------
@@ -285,9 +343,9 @@ class Pipeline:
                 continue
             if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
                 want = (forced[addr].get('tier') or '').partition(':')[0]
-                if want in self.models:
+                if want in self.model_group:
                     first.append((cost + self.a.retry_penalty * (failed.get(addr, -1) + 1),
-                                  ('0x%08X' % addr, name, size, self.models.index(want))))
+                                  ('0x%08X' % addr, name, size, self.model_group[want])))
                 elif want and (codex_model(want) or agy_model(want)):
                     pass  # meant for a GPT or Gemini tier this pipeline does not run: another pipeline takes it
                 else:
@@ -413,15 +471,14 @@ class Pipeline:
 
     def backend_of(self, tier):
         model, effort = self.step(tier)
-        return ('codex' if codex_model(model) else 'agy' if agy_model(model, effort) else
-                'gemini-api' if gemini_api_model(model) else 'claude')
+        return self.member_backend(model + (':' + effort if effort else ''))
 
     def next_available_tier(self, tier):
         """The next step after `tier` whose backend has not hit its usage limit in the last --limit-hours, or None
         (then the function waits on its own tier)."""
         cut = time.time() - self.a.limit_hours * 3600
         for t in range(tier + 1, len(self.tiers)):
-            if self.backend_out.get(self.backend_of(t), 0) < cut:
+            if any(self.backend_out.get(self.member_backend(m), 0) < cut for m in self.groups[t]):
                 return t
         return None
 
@@ -506,6 +563,22 @@ class Pipeline:
             return self.apiworker
 
     def run(self, addr, name, size, tier):
+        member, backend = self.choose(tier)
+        if member is None:  # every member of this step is out or full: back in line, try again shortly
+            with self.lock:
+                self.taken.discard(int(addr, 16))
+                self.front.insert(0, (addr, name, size, tier))
+            self.release(addr)
+            time.sleep(20)
+            return None
+        self.chosen[threading.get_ident()] = member
+        try:
+            return self._run(addr, name, size, tier)
+        finally:
+            self.chosen.pop(threading.get_ident(), None)
+            self.done_with(backend)
+
+    def _run(self, addr, name, size, tier):
         import anthropic
         model, effort = self.step(tier)
         if codex_model(model):
@@ -558,7 +631,7 @@ class Pipeline:
                                             'refused' if '(refused)' in text else 'no-result')
         report = text or err
         u = r.get('usage') or {}
-        row = dict(address=addr, name=name, size=size, model=self.tiers[tier], result=result,
+        row = dict(address=addr, name=name, size=size, model=self.step(tier)[0], result=result,
                    score=rec.get('score') if rec else None, checks=r.get('checks'), cost_usd=r.get('cost_usd'),
                    turns=r.get('turns'), input_tokens=u.get('input_tokens'), output_tokens=u.get('output_tokens'),
                    cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'),
@@ -642,7 +715,7 @@ class Pipeline:
         limited = rec is None and (SUB_LIMIT if backend == 'claude' else CODEX_LIMIT).search(out + err)
         if limited:
             text = 'rate limited: %s usage limit: %s' % (backend, text[:300])
-        row = dict(address=addr, name=name, size=size, model=self.tiers[tier],
+        row = dict(address=addr, name=name, size=size, model=self.step(tier)[0],
                    result=rec['result'] if rec else ('no-result' if limited or not err else 'error'),
                    score=rec.get('score') if rec else None,
                    checks=ran if ran is not None else (rec.get('checks') if rec else None),
@@ -788,8 +861,11 @@ class Pipeline:
             if m:
                 with self.lock:
                     self.backend_out[m.group(1)] = time.time()
-            nxt = self.next_available_tier(tier)
-            requeue = (addr, name, size, tier if nxt is None else nxt)
+            if any(self.available(m) for m in self.groups[tier]):
+                requeue = (addr, name, size, tier)  # a peer of the same layer takes it
+            else:
+                nxt = self.next_available_tier(tier)
+                requeue = (addr, name, size, tier if nxt is None else nxt)
         else:  # error, refusal, or an agent that stopped without finishing
             n = self.errors[addr] = self.errors.get(addr, 0) + 1
             if result == 'refused' or n >= 2:
@@ -927,7 +1003,8 @@ class Pipeline:
                 self.release(job[0])
                 row = None
             if row and RATE_LIMITED.search(row.get('report') or ''):
-                time.sleep(600 if self.subscription else 60)  # a subscription limit lasts longer than a burst
+                # a subscription limit lasts longer than a burst; with peer layers a peer takes over, so only a short pause
+                time.sleep(60 if any(len(g) > 1 for g in self.groups) else 600 if self.subscription else 60)
 
     def summary(self):
         print('\n== %d runs in %.1f min, $%.2f reported ==' % (self.done, (time.time() - self.started) / 60, self.cost))
@@ -981,6 +1058,8 @@ def main():
                     help='how long a subscription that hit its usage limit is skipped for later tiers')
     ap.add_argument('--retry-penalty', type=float, default=150,
                     help='queue cost added per earlier give-up (the cost of a function is about its size in bytes)')
+    ap.add_argument('--backend-parallel', default='',
+                    help='agents at once per subscription, e.g. claude=32,codex=8,agy=8 (with peer layers in --tiers)')
     ap.add_argument('--ramp-start', type=int, default=16, help='agents at start (or the target, if lower); then ramp')
     ap.add_argument('--ramp-step', type=int, default=4, help='agents added or shed at a time on the way to a new count')
     ap.add_argument('--ramp-seconds', type=float, default=60, help='seconds between steps')
