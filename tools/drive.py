@@ -645,6 +645,29 @@ class Pipeline:
                 return t
         return None
 
+    def rename_in_place(self, addr):
+        """Names only, bytes match: try tools/rename.py --auto on the closest code; file it on a MATCH."""
+        best = REPO / 'build' / 'attempts' / (addr + '.cpp')
+        if not best.exists():
+            return False
+        work = REPO / 'scratch' / addr
+        work.mkdir(parents=True, exist_ok=True)
+        cand = work / 'renamed.cpp'
+        cand.write_text(best.read_text(encoding='utf-8', errors='replace'), encoding='utf-8')
+        try:
+            r = subprocess.run([sys.executable, str(REPO / 'tools' / 'rename.py'), str(cand), '--auto'], cwd=REPO,
+                               capture_output=True, text=True, timeout=600,
+                               creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+        except subprocess.TimeoutExpired:
+            return False
+        if r.returncode != 0:
+            return False
+        (CLAIMS / addr).write_text('rename.py')
+        a = subprocess.run([sys.executable, str(REPO / 'tools' / 'accept.py'), str(cand), '--model', 'rename.py',
+                            '--checks', '1', '--notes', 'names fixed in place by tools/rename.py'],
+                           cwd=REPO, capture_output=True, text=True)
+        return 'MATCH' in a.stdout
+
     def last_giveup(self, addr):
         last = {}
         for r in read_jsonl(ATTEMPTS):
@@ -997,13 +1020,17 @@ class Pipeline:
             verdict, sig = self.examine(addr)
             if verdict == 'match':
                 pass  # the closest code matches now (a fix landed meanwhile): examine() filed it
+            elif verdict == 'name' and self.rename_in_place(addr):
+                pass  # a pure rename: tools/rename.py fixed the closest code and it is filed
             elif verdict == 'name' and not self.name_retried(addr):
                 self.note(addr, 'NAME RETRY (coordinator): your bytes match; only names differ. The address library is '
                           'the source of truth for names: declare exactly these, as written (a template class as a '
                           'template, a free function as free, the real base class, never an invented one): ' + sig)
-                self.meta[int(addr, 16)] = dict(kind='rename', layer=0, effort='low', budget=5,
-                                                why='bytes match; names only: ' + sig[:120])
-                requeue = (addr, name, size, 0)
+                # the rename tool could not do it, so it is structural (a base-class method, member vs free, a
+                # static's scope): a layer-1 model, not the cheap layer (6% there on 2026-11-19)
+                self.meta[int(addr, 16)] = dict(kind='fix-names', layer=min(1, len(self.tiers) - 1), effort='medium',
+                                                budget=15, why='bytes match; names only, structural: ' + sig[:120])
+                requeue = (addr, name, size, min(1, len(self.tiers) - 1))
             elif verdict == 'name':
                 triage = 'name problem (bytes match; %s)' % sig[:300]
             elif self.close_and_early(addr) and not self.continued(addr):
