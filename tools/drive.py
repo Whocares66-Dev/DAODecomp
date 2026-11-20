@@ -928,6 +928,11 @@ class Pipeline:
             pass
         if self.control.get('stop'):
             self.stop.set()
+        # {"available": ["codex"]}: that subscription is back (its quota reset): use it again now rather than after
+        # --limit-hours (the user, 2026-11-19)
+        for b in self.control.get('available') or []:
+            if self.backend_out.pop(b, None) is not None:
+                print('[%s] %s is available again' % (time.strftime('%H:%M:%S'), b), flush=True)
 
     def should_stop(self):
         a = self.a
