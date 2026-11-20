@@ -1,0 +1,26 @@
+namespace Multithreading {
+class SynchSafePointerListBase {
+public:
+	void AddHolder(void* holder, unsigned char weak);
+};
+
+template <class T>
+class SynchSafePointer {
+public:
+	SynchSafePointer(void* object);
+	void* target;
+	unsigned char weak;
+};
+}
+
+// FUNCTION: 0x00534A70
+Multithreading::SynchSafePointer<int>::SynchSafePointer(void* object) {
+	target = object;
+	weak = 0;
+	if (object != 0) {
+		int* vbt = *(int**)((char*)object + 0x4);
+		Multithreading::SynchSafePointerListBase* list =
+			(Multithreading::SynchSafePointerListBase*)((char*)object + 0x4 + vbt[1]);
+		list->AddHolder(this, 0);
+	}
+}
