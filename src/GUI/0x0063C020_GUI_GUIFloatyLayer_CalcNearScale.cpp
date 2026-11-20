@@ -1,0 +1,32 @@
+#include <intrin.h>
+namespace Math {
+float __stdcall Lerp(float a, float b, float t);
+float __stdcall InverseLerp(float a, float b, float c);
+}
+
+namespace GUI {
+class GUIFloatyLayer {
+public:
+    static float __stdcall CalcNearScale(float distance);
+};
+
+// FUNCTION: 0x0063C020
+float __stdcall GUIFloatyLayer::CalcNearScale(float distance)
+{
+    static float s_valueNear = 1.0f;
+    static float s_depthNear = 5.0f;
+    static float s_valueFar = 0.6666667f;
+    static float s_depthFar = 30.0f;
+    float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
+    if (d > 0.0f) {
+        if (d < 1.0f) {
+            _ReadWriteBarrier();
+        } else {
+            d = 1.0f;
+        }
+    } else {
+        d = 0.0f;
+    }
+    return Math::Lerp(d, s_valueNear, s_valueFar);
+}
+}
