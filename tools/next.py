@@ -25,7 +25,11 @@ FAILED = daodb.REPO / 'build' / 'attempts.jsonl'
 def matched():
     out = set()
     for p in (daodb.REPO / 'src').rglob('*.cpp'):
-        for m in re.finditer(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)', p.read_text(errors='replace')):
+        try:
+            text = p.read_text(errors='replace')
+        except OSError:
+            continue  # renamed or sent back while we listed src/ (a sync, 2026-11-20)
+        for m in re.finditer(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)', text):
             out.add(int(m.group(1), 16))
     return out
 
