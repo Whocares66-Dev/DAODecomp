@@ -1219,6 +1219,10 @@ class Pipeline:
                 self._machine_lim = lim = new
         else:
             self._cpu_hot = 0
+            if ema >= self.a.cpu_low and running < lim:
+                # between the two marks: hold at the agents running, so the subscriptions' ramps cannot push the
+                # machine into saturation before it sheds (2026-11-20: 108 agents, packet.py hung)
+                self._machine_lim = lim = max(self.a.ramp_step, running)
             # room to add agents only after three cool readings in a row
             self._cpu_cool = getattr(self, '_cpu_cool', 0) + 1 if ema < self.a.cpu_low else 0
             if self._cpu_cool >= 3 and lim < self.a.max_parallel:
@@ -1342,8 +1346,8 @@ def main():
                     help='how long a subscription that hit its usage limit is skipped for later tiers')
     ap.add_argument('--retry-penalty', type=float, default=150,
                     help='queue cost added per earlier give-up (the cost of a function is about its size in bytes)')
-    ap.add_argument('--cpu-high', type=float, default=95, help='CPU %% at which the pipeline sheds agents')
-    ap.add_argument('--cpu-low', type=float, default=80, help='CPU %% under which it may add them again')
+    ap.add_argument('--cpu-high', type=float, default=90, help='CPU %% at which the pipeline sheds agents')
+    ap.add_argument('--cpu-low', type=float, default=75, help='CPU %% under which it may add them again')
     ap.add_argument('--start-layer', type=int, default=0,
                     help='the layer of --tiers new work starts at; earlier (cheaper) layers take only requeues sent to them')
     ap.add_argument('--cap-start', type=int, default=16, help='agents a subscription starts at; it grows from there')
