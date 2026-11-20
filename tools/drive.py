@@ -160,6 +160,16 @@ def limit_until(report, default_hours):
     m = re.search(r'resets? in (?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?', report, re.I)
     if m and (m.group(1) or m.group(2)):
         return t + int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + 60
+    m = re.search(r'(?:try again|resets?) at ([A-Z][a-z]{2}) (\d{1,2})(?:st|nd|rd|th)?,? (\d{1,2}):(\d{2})\s*([AP]M)',
+                  report, re.I)
+    if m:  # "try again at Nov 20th, 2:38 AM"
+        try:
+            d = datetime.datetime.strptime('%s %s %d %s:%s %s' % (m.group(1), m.group(2), datetime.datetime.now().year,
+                                                                   m.group(3), m.group(4), m.group(5).upper()),
+                                           '%b %d %Y %I:%M %p')
+            return d.timestamp() + 60
+        except ValueError:
+            pass
     m = re.search(r'(?:try again|resets?) at (\d{1,2}):(\d{2})\s*([AP]M)?', report, re.I)
     if m:
         h, mi = int(m.group(1)) % 12 if m.group(3) else int(m.group(1)), int(m.group(2))
@@ -256,6 +266,7 @@ class Pipeline:
                 b = self.member_backend(m)
                 self.caps.setdefault(b, min(a.cap_start, self.limit_of(b)))
         self.wanted = {}                                       # backend -> a pick wanted it while it was full
+        self.backed_off = {}                                   # backend -> when its cap was last set back
         self.cap_at = time.time()
         self.chosen = {}                                       # thread -> the member of its step it runs
         self.lock = threading.RLock()  # re-entrant: choose(), target() and the scaler nest
@@ -360,6 +371,10 @@ class Pipeline:
                     print('[%s] %s: quota spent; set aside until %s' % (
                         time.strftime('%H:%M:%S'), b, time.strftime('%a %H:%M', time.localtime(until))), flush=True)
                 return
+            # one back-off an incident: the agents already running all report the same limit at once
+            if time.time() - self.backed_off.get(b, 0) < max(self.a.ramp_seconds, 120):
+                return
+            self.backed_off[b] = time.time()
             cap = self.caps.get(b, self.a.cap_start)
             ceiling = max(1, cap - self.a.ramp_step)
             if self.ceilings.get(b) == ceiling and cap == ceiling:
@@ -817,7 +832,11 @@ class Pipeline:
             text = ('[driver: the agent reported %s daocheck runs but ran %d] ' % (rec['checks'], ran)) + text
         limited = rec is None and (SUB_LIMIT if backend == 'claude' else CODEX_LIMIT).search(out + err)
         if limited:
-            text = 'rate limited: %s usage limit: %s' % (backend, text[:300])
+            # the subscription's own words, not the agent's last progress message: they say whether the quota is
+            # spent and when it resets (2026-11-19: agents cut off mid-task reported progress text, and the limit
+            # was taken for a concurrency one)
+            said = [l for l in (out + '\n' + err).splitlines() if SUB_LIMIT.search(l) or CODEX_LIMIT.search(l)]
+            text = 'rate limited: %s usage limit: %s' % (backend, (said[-1] if said else text)[:600])
         row = dict(address=addr, name=name, size=size, model=self.step(tier)[0],
                    result=rec['result'] if rec else ('no-result' if limited or not err else 'error'),
                    score=rec.get('score') if rec else None,
