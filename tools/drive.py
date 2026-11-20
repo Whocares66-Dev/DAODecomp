@@ -134,7 +134,9 @@ CLI_PROMPT = (
     '`python tools/packet.py {addr}`. Work only in scratch/{addr}/. Budget: about {budget} daocheck runs; use them: '
     'give up only when they are spent or AGENTS.md says the function cannot be matched in one file (LTCG:, '
     'COMPILER:). '
-    'Finish with tools/accept.py as AGENTS.md says, with --model "{model_label}": on MATCH, or --giveup with notes.\n\n'
+    'Finish with tools/accept.py as AGENTS.md says, with --model "{model_label}": on MATCH, or --giveup with notes. '
+    'Your run ends the moment you reply without a command: never stop to report progress or a plan; keep running '
+    'commands until accept.py has run, and only then write your final message.\n\n'
     '{commands}\n\n'
     'Your final message: one line `RESULT {addr} MATCH|GIVEUP <daocheck runs>`, then any tool problem (short).')
 CLI_COMMANDS = {
