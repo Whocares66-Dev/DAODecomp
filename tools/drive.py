@@ -540,6 +540,11 @@ class Pipeline:
             budget = int(CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
             r = worker.work(client, addr, name, size, wmodel, budget=budget, effort=effort)
             text, err = r['result_text'], ''
+            if gapi and re.search(r'credits are depleted|RESOURCE_EXHAUSTED|quota', text, re.I) \
+                    and not text.startswith('rate limited'):
+                # out of prepaid credit or quota: a usage limit like a subscription's, not an error (2026-11-19: 194
+                # quick errors parked functions in triage before this)
+                text = 'rate limited: gemini-api usage limit: ' + text
         except Exception as e:  # one agent never takes the pipeline down
             r, text, err = dict(cost_usd=0, usage={}, turns=0, checks=0), '', 'worker error: %r' % e
         finally:
