@@ -89,6 +89,21 @@ def agy_model(model, effort=None):
     return base if base.rsplit('-', 1)[-1] in ('low', 'medium', 'high', 'xhigh') else '%s-%s' % (base, effort or 'medium')
 
 
+
+def codex_no_mcp():
+    """-c overrides that switch off every MCP server in ~/.codex/config.toml for our agents. `mcp_servers={}` does not:
+    codex merges it with the file (2026-11-20: 16 agents started 16 housecarl-mcp, 1.8 cores); `enabled=false` per
+    server does. The user's own Codex sessions keep them."""
+    out = []
+    try:
+        text = (Path.home() / '.codex' / 'config.toml').read_text(encoding='utf-8')
+    except OSError:
+        return out
+    for name in sorted(set(re.findall(r'^\[mcp_servers\.("[^"]+"|[A-Za-z0-9_-]+)\]', text, re.M))):
+        out += ['-c', 'mcp_servers.%s.enabled=false' % name]
+    return out
+
+
 def codex_model(model):
     """The Codex slug for a tier's model, or None for a Claude model."""
     return CODEX_ALIASES.get(model) or (model if model.startswith('gpt-') else None)
@@ -870,7 +885,7 @@ class Pipeline:
         if backend == 'codex':
             cmd = [shutil.which('codex') or 'codex', 'exec', '-m', slug, '-c',
                    'model_reasoning_effort=' + (effort or 'medium'),
-                   '-c', 'mcp_servers={}',  # no MCP servers: the user's global ones (e.g. Skyrim tools) cost CPU per agent
+                   *codex_no_mcp(),  # no MCP servers: the user's global ones (e.g. Skyrim tools) cost CPU per agent
                    '-s', 'workspace-write', '--skip-git-repo-check',
                    '--ephemeral', '--json', '-C', str(REPO), '-']
             stdin = prompt
