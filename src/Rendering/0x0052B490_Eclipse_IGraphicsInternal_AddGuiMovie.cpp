@@ -1,0 +1,89 @@
+namespace Multithreading {
+unsigned GetCurrentThreadId();
+}
+
+extern unsigned g_graphicsThreadId;
+
+struct GuiMovieVtbl {
+    void (__thiscall *addRef)(void* self);
+    void (__fastcall *release)(void* self, int zero);
+};
+
+class GuiMovie {
+public:
+    char pad0[8];
+    GuiMovieVtbl* vt8;
+};
+
+class MovieRefPtr {
+public:
+    GuiMovie* p;
+    __forceinline MovieRefPtr(const MovieRefPtr& o) {
+        if (o.p) o.p->vt8->addRef(o.p);
+        p = o.p;
+    }
+    __forceinline ~MovieRefPtr() {
+        if (p) p->vt8->release(p, 0);
+    }
+};
+
+class GuiMovieRef {
+public:
+    MovieRefPtr movie;
+    GuiMovieRef(MovieRefPtr m);
+};
+
+class GuiMovieEntry {
+public:
+    GuiMovieEntry(MovieRefPtr view, int layer, int rect);
+    ~GuiMovieEntry();
+    int unk0;
+    int unk4;
+    int unk8;
+    int unkC;
+    int unk10;
+};
+
+struct GuiMovieFindResult {
+    void* set;
+    void* node;
+    bool found;
+};
+
+namespace std {
+template<class T> class _Tree {
+public:
+    void insert(const T& value);
+};
+}
+
+class GuiMovieSet : public std::_Tree<GuiMovieEntry> {
+public:
+    GuiMovieFindResult Find(MovieRefPtr movie);
+};
+
+__forceinline GuiMovieFindResult FindMovie(GuiMovieSet& set, const MovieRefPtr& view)
+{
+    GuiMovieFindResult r = set.Find(GuiMovieRef(view).movie);
+    return r;
+}
+
+namespace Eclipse {
+class IGraphicsInternal {
+public:
+    virtual void AddGuiMovie(MovieRefPtr view, int layer, int rect);
+    char pad4[0xf0];
+    GuiMovieSet guiMovies;
+};
+}
+
+// FUNCTION: 0x0052B490
+void Eclipse::IGraphicsInternal::AddGuiMovie(MovieRefPtr view, int layer, int rect)
+{
+    if (view.p == 0)
+        return;
+    if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId) {
+        if (!FindMovie(guiMovies, view).found)
+            guiMovies.insert(GuiMovieEntry(view, layer, rect));
+    }
+}
