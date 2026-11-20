@@ -64,7 +64,7 @@ CAPS = REPO / 'build' / 'out' / 'caps.json'  # per subscription: the highest age
 CHECKS = {'haiku': 25, 'sonnet': 15, 'opus': 12}
 # OpenAI models through the Codex CLI on the logged-in ChatGPT account (the user, 2026-11-19): a tier name that is an
 # alias here or a `gpt-` slug runs as `codex exec`; everything else about the pipeline is the same.
-CODEX_ALIASES = {'terra': 'gpt-6.1-terra', 'sol': 'gpt-6.1-sol', 'luna': 'gpt-6-luna', 'astra': 'gpt-6-astra'}
+CODEX_ALIASES = {'terra': 'gpt-6.1-terra', 'sol': 'gpt-6.1-sol', 'luna': 'gpt-6-luna', 'astra': 'gpt-6.2-astra'}
 CODEX_CHECKS = 25
 # Gemini through the Antigravity CLI (`agy -p`) on the logged-in Google account (the user, 2026-11-19: the fallback
 # if ChatGPT's limits run out). Its headless mode allows only exact command lines and exact file paths, so each agent
@@ -543,6 +543,9 @@ class Pipeline:
                     meta[key] = req[key]
             if req.get('why') or req.get('hint'):
                 meta['why'] = (req.get('why') or req.get('hint'))[:160]
+        if failed_layer >= 0 and failed_layer == self.deep_layer() and not req                 and not self.deep_retried('0x%08X' % addr):
+            meta.update(kind='deep', layer=failed_layer, effort='xhigh', budget=40,
+                        why='the escalation layer again, higher effort, every earlier note')
         meta['layer'] = min(meta['layer'], len(self.tiers) - 1) if meta['layer'] < len(self.tiers) else meta['layer']
         return meta
 
@@ -706,6 +709,29 @@ class Pipeline:
         """Sent back once already to continue (one CONTINUE a function; after that it escalates or is parked)."""
         return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('CONTINUE')
                    for r in read_jsonl(ATTEMPTS))
+
+    def deep_layer(self):
+        """The layer whose give-ups get one deeper retry before the last layer (the user, 2026-11-20: Sol again on a
+        higher effort with more context, and only then Astra): the second-to-last, when there are three or more."""
+        return len(self.tiers) - 2 if len(self.tiers) >= 3 else None
+
+    def deep_retried(self, addr):
+        return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('DEEP RETRY')
+                   for r in read_jsonl(ATTEMPTS))
+
+    def deep_context(self, addr):
+        """Every earlier give-up on addr in one note: who tried, how close, what they found."""
+        rows = [r for r in read_jsonl(ATTEMPTS) if r.get('address', '').upper() == addr.upper()
+                and r.get('result') == 'giveup']
+        best = min((r['score'] for r in rows if r.get('score') is not None), default=None)
+        parts = ['%s (score %s, %s checks): %s' % ((r.get('model') or '?').split(' (')[0], r.get('score'),
+                                                    r.get('checks'), ' '.join((r.get('notes') or '').split())[:500])
+                 for r in rows[-6:]]
+        return ('DEEP RETRY (coordinator): %d earlier attempts gave up; the best reached score %s (its code is the closest '
+                'earlier attempt, start from it). Read every note below before the first check: each found something, and '
+                'together they rule out what not to try again. Then read the callers in the packet and the matched callees, '
+                'take the time for a thorough plan, and spend up to 40 checks; keep the best version.\n- %s'
+                % (len(rows), best, '\n- '.join(parts)))
 
     def name_retried(self, addr):
         return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('NAME RETRY')
@@ -1072,6 +1098,11 @@ class Pipeline:
                 triage = 'tool problem (%s)' % sig
             elif self.systemic(sig, addr):
                 triage = 'held: %s (the same failure in several functions: fix the cause, then requeue)' % sig
+            elif tier == self.deep_layer() and not self.deep_retried(addr):
+                self.note(addr, self.deep_context(addr))
+                self.meta[int(addr, 16)] = dict(kind='deep', layer=tier, effort='xhigh', budget=40,
+                                                why='the escalation layer again, higher effort, every earlier note')
+                requeue = (addr, name, size, tier)
             elif tier + 1 < len(self.tiers) and self.backend_of(tier + 1) != 'gemini-api':
                 # (escalation stops before the paid API tiers: those are only reached when a subscription ran out)
                 requeue = (addr, name, size, tier + 1)
