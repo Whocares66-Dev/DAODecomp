@@ -1154,7 +1154,11 @@ class Pipeline:
             s['secs'] += row['seconds']
             # the breaker watches for broken infrastructure (crashes, errors, agents stopping without a result); a
             # give-up is a normal outcome now that every function starts on Haiku, and examine() sorts those
-            if result != 'giveup' and not RATE_LIMITED.search(report) and not CREDIT.search(report):
+            # an agent that wrote its RESULT line but did not file it, or a dropped connection, is not broken
+            # infrastructure (2026-11-20: Luna's unfiled endings tripped it twice); salvage keeps their code
+            finished = (re.search(r'RESULT 0x[0-9A-Fa-f]{8} (?:GIVEUP|MATCH)', report)
+                        or re.search(r'stream disconnected|network error|Transport error', report))
+            if result != 'giveup' and not finished and not RATE_LIMITED.search(report) and not CREDIT.search(report):
                 self.recent = (self.recent + [result == 'match'])[-self.a.breaker_window:]
                 if len(self.recent) >= self.a.breaker_window and self.recent.count(False) / len(self.recent) > self.a.breaker_rate \
                         and time.time() > self.paused_until:
