@@ -930,6 +930,14 @@ class Pipeline:
             self.stop.set()
         # {"available": ["codex"]}: that subscription is back (its quota reset): use it again now rather than after
         # --limit-hours (the user, 2026-11-19)
+        # {"caps": {"codex": 48}}: agents per subscription, live (the user, 2026-11-19: raise until a rate limit)
+        for b, n in (self.control.get('caps') or {}).items():
+            try:
+                if self.caps.get(b) != int(n):
+                    self.caps[b] = int(n)
+                    print('[%s] %s: up to %d agents' % (time.strftime('%H:%M:%S'), b, int(n)), flush=True)
+            except (TypeError, ValueError):
+                pass
         for b in self.control.get('available') or []:
             if self.backend_out.pop(b, None) is not None:
                 print('[%s] %s is available again' % (time.strftime('%H:%M:%S'), b), flush=True)
