@@ -516,3 +516,33 @@ address	template	element	size	kind
 0x0049C540	std::vector<PrereqItem>::operator=	PrereqItem	64	struct std::wstring member+~dtor
 0x00800060	std::vector<GUI::HeadPreset::MaterialVector>::operator=	GUI::HeadPreset::MaterialVector	76	struct std::wstring member+~dtor
 0x007FA680	std::vector<FilteredGroupedItemView::Entry>::operator=	FilteredGroupedItemView::Entry	136	struct std::wstring member+~dtor out of line
+0x004C93E0	std::list<?>::push_back	?	4	scalar int
+0x006801F0	std::vector<CCArea::StageEntry>::_Ucopy	CCArea::StageEntry	16	struct trivial
+0x004E4950	std::vector<?>::_Ufill	?	12	struct trivial
+0x004CD680	std::vector<?>::_Ufill	?	64	struct trivial
+0x007DE8B0	std::vector<?>::_Ufill	?	76	struct trivial
+0x004FB070	std::vector<?>::clear	?	4	scalar int
+0x004FFEA0	std::vector<?>::clear	?	4	scalar int
+0x00575610	std::vector<?>::clear	?	4	scalar int
+0x007698D0	std::vector<?>::clear	?	4	scalar int
+0x00A53C50	std::vector<?>::_Ufill	?	16	struct trivial
+0x004FAC60	std::vector<?>::_Ufill	?	68	struct trivial
+0x007D4BF0	std::vector<?>::erase	?	8	struct operator=
+0x00533670	std::vector<?>::_Buy	?	4	scalar int
+0x00513D70	std::vector<?>::_Buy	?	2	scalar short
+0x004C9390	std::list<?>::_Splice	?	4	scalar int
+0x004DFDB0	std::list<?>::_Splice	?	4	scalar int
+0x0054A530	std::vector<?>::_Buy	?	8	scalar __int64
+0x00680E60	std::vector<?>::_Buy	?	8	scalar __int64
+0x00482440	std::vector<?>::_Buy	?	32	struct trivial
+0x00640E60	std::vector<?>::_Buy	?	16	struct trivial
+0x004FFEE0	std::vector<?>::_Buy	?	64	struct trivial
+0x00769910	std::vector<?>::_Buy	?	52	struct trivial
+0x007B5550	std::vector<?>::_Buy	?	76	struct trivial
+0x007B55A0	std::vector<?>::_Buy	?	84	struct trivial
+0x007B5500	std::vector<?>::_Buy	?	64	struct trivial
+0x00A4ED30	std::vector<?>::_Buy	?	16	struct trivial
+0x00401B40	std::vector<?>::_Buy	?	12	struct trivial
+0x00680F00	std::vector<?>::_Buy	?	12	struct trivial
+0x00576100	std::vector<?>::_Buy	?	72	struct trivial
+0x005E08D0	std::vector<?>::_Buy	?	40	struct trivial
