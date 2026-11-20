@@ -10,7 +10,7 @@ class Stub {
 public:
     int pad0[3];
     Money* unkC;
-    __declspec(noinline) Money** GetAddress_0xC() { return &unkC; }
+    __declspec(noinline) Money** GetAddress_0xCZq() { return &unkC; }
 };
 
 namespace SmartData {
@@ -84,8 +84,8 @@ int ScriptCommand::SETGOLD(int, int)
     if (c != 0) {
         SmartData::Attribute* inv = &c->attrBf0;
         int old = ((SmartData::Attribute*)(((SmartData::Attribute*)(inv->Get() + 0x28))->Get() + 0x90))->Get();
-        (*((Inventory*)inv->Get())->money.GetAddress_0xC())->Subtract(old);
-        (*((Inventory*)inv->Get())->money.GetAddress_0xC())->Add(amount);
+        (*((Inventory*)inv->Get())->money.GetAddress_0xCZq())->Subtract(old);
+        (*((Inventory*)inv->Get())->money.GetAddress_0xCZq())->Add(amount);
         if (g_clientExoApp->GetParty()->IsInParty((unsigned int)c->attr4.Get()) != 0 && flag != 0 && amount != old) {
             CCParty* party = g_clientExoApp->GetParty();
             party->notifications.AddMoney(amount - old);
