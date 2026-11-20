@@ -30,7 +30,7 @@ public:
     virtual void vf04();
     virtual void vf08();
     int pad0[(0xb8 - 4) / 4];
-    GUISystem* owner;
+    GUI::GUISystem* owner;
 };
 
 class GUISystem {

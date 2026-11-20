@@ -9,10 +9,11 @@ extern CVirtualMachine* g_VirtualMachine;
 
 class WorldTimer;
 
+namespace EC { class WorldTimer; }
 class CClientExoApp {
 public:
     int pad0[0x35];
-    WorldTimer* worldTimer;
+    EC::WorldTimer* worldTimer;
 };
 
 extern CClientExoApp* g_clientExoApp;

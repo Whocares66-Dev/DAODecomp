@@ -128,7 +128,7 @@ public:
     unsigned int behaviourMask;
     unsigned int movieFlags;
     int cached[4];
-    GUISystem* system;
+    GUI::GUISystem* system;
     bool shown;
     bool hiddenKept;
     char field_0xBE;

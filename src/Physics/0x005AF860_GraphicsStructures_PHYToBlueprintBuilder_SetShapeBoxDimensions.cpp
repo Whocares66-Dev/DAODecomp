@@ -1,12 +1,13 @@
 #include <xmmintrin.h>
 
+namespace Physics { class ShapePrototype; }
 namespace GraphicsStructures {
 class PHYToBlueprintBuilder {
 public:
     void SetShapeBoxDimensions(float x, float y, float z);
 private:
     int pad0[8];
-    __m128* unk20;
+    Physics::ShapePrototype* unk20;
     int unk24;
 };
 }

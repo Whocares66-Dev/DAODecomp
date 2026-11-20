@@ -100,7 +100,7 @@ public:
     int pad2[(0xA0 - 0x70) / 4];
     unsigned int behaviourMask;  // +0xa0
     int pad3[(0xB8 - 0xA4) / 4];
-    GUISystem* system;       // +0xb8
+    GUI::GUISystem* system;       // +0xb8
     bool shown;              // +0xbc
     bool hiddenKept;         // +0xbd
 };

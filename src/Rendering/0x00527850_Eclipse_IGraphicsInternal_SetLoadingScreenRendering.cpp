@@ -85,7 +85,7 @@ public:
     char pad0[0x168];
     bool loadingScreenOn;
     char pad1[0x170 - 0x16D];
-    UpdateAndRenderLoadingGUITask* loadingTask;
+    Eclipse::UpdateAndRenderLoadingGUITask* loadingTask;
 };
 }
 

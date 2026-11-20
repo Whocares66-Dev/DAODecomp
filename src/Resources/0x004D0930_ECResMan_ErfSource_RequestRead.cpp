@@ -20,6 +20,7 @@ public:
     void* GetReadRequest();
 };
 
+namespace ECFileAccess { class FileAccess; }
 namespace ECResMan {
 
 class ResourceSource {
@@ -43,7 +44,7 @@ public:
     virtual ~ErfSource();
     virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
     char pad1[0xb8 - 0x6c];
-    FileAccess* file;
+    ECFileAccess::FileAccess* file;
 };
 
 class ReadRequestTask {

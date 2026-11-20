@@ -101,7 +101,7 @@ public:
     void* ptrE8;
     void* ptrEC;
     std::wstring* wstrArr;
-    Unknown* objF4;
+    Multithreading::Task* objF4;
     int pad4[(0x108 - 0xf8) / 4];
     unsigned int unpackedSize;
     unsigned char unk10C;
