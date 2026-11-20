@@ -158,12 +158,19 @@ def run(force=False, jobs=8, log=print):
     log('[%s] upstream changed (address library %s): re-verifying src/ and re-checking give-ups' % (
         datetime.datetime.now().strftime('%H:%M:%S'), head[:8]))
     files = sorted((REPO / 'src').rglob('*.cpp'))
-    renamed, broken = [], []
+    renamed, broken, fixed_in_place = [], [], []
     with ThreadPoolExecutor(jobs) as ex:
         for p, res in ex.map(check, files):
             if all(r.get('match') for r in res):
                 continue
             if all(r.get('byte_diffs') == 0 and not any(e.startswith('size:') for e in r.get('errors') or []) for r in res):
+                # names only: a pure rename (the library renamed a class or function we use) is applied in place
+                # by tools/rename.py (libclang, verified by daocheck); only what it cannot do goes back to an agent
+                fix = subprocess.run([sys.executable, str(REPO / 'tools' / 'rename.py'), str(p), '--auto'], cwd=REPO,
+                                     capture_output=True, text=True, creationflags=BELOW_NORMAL, timeout=600)
+                if fix.returncode == 0:
+                    fixed_in_place.append(p.relative_to(REPO).as_posix())
+                    continue
                 renamed.append(send_back(p, res))
             elif all(longer_now(r) for r in res if not r.get('match')):
                 renamed.append(send_back(p, res, why='extent'))
@@ -175,8 +182,8 @@ def run(force=False, jobs=8, log=print):
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(dict(fingerprint=fp, head=head, when=datetime.datetime.now().isoformat(timespec='seconds'),
                                      renamed=len(renamed), broken=len(broken))))
-    log('[%s] upstream sync: %d file(s) of %d sent back for renamed names, %d give-up(s) now filed, %d broken%s' % (
-        datetime.datetime.now().strftime('%H:%M:%S'), len(renamed), len(files), int(filed.group(1)) if filed else 0,
+    log('[%s] upstream sync: %d file(s) renamed in place, %d of %d sent back for renamed names, %d give-up(s) now filed, %d broken%s' % (
+        datetime.datetime.now().strftime('%H:%M:%S'), len(fixed_in_place), len(renamed), len(files), int(filed.group(1)) if filed else 0,
         len(broken), ''.join('\n  BROKEN %s: %s' % b for b in broken[:10])))
     return dict(changed=True, renamed=renamed, broken=broken)
 
