@@ -862,7 +862,9 @@ class Pipeline:
         env = {k: v for k, v in os.environ.items() if not k.startswith(('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'))}
         if backend == 'codex':
             cmd = [shutil.which('codex') or 'codex', 'exec', '-m', slug, '-c',
-                   'model_reasoning_effort=' + (effort or 'medium'), '-s', 'workspace-write', '--skip-git-repo-check',
+                   'model_reasoning_effort=' + (effort or 'medium'),
+                   '-c', 'mcp_servers={}',  # no MCP servers: the user's global ones (e.g. Skyrim tools) cost CPU per agent
+                   '-s', 'workspace-write', '--skip-git-repo-check',
                    '--ephemeral', '--json', '-C', str(REPO), '-']
             stdin = prompt
         elif backend == 'agy':
