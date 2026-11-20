@@ -56,6 +56,7 @@ CLAIMS = REPO / 'build' / 'claims'
 TRIAGE = REPO / 'build' / 'triage'
 REQUEUE = REPO / 'build' / 'requeue.jsonl'
 CONTROL = REPO / 'build' / 'control.json'
+CAPS = REPO / 'build' / 'out' / 'caps.json'  # per subscription: the highest agent count it ran without a rate limit
 
 # Escalated agents start from their predecessors' code and notes: fewer checks, and Sonnet at medium effort
 # (its default is high), measured 2026-11-20 at $0.18-0.31 a 30-byte function otherwise.
@@ -148,6 +149,37 @@ CREDIT = re.compile(r'credit balance is too low|insufficient[_ ]?(credit|funds|b
 RATE_LIMITED = re.compile(r'rate[_ ]limit|\b429\b|overloaded|\b529\b', re.I)
 
 
+QUOTA = re.compile(r'hit your usage limit|usage limit reached|quota reached|weekly limit|credits are depleted|'
+                   r'credit balance|resets? (in|at|on)|try again (in|at)|RESOURCE_EXHAUSTED', re.I)
+
+
+def limit_until(report, default_hours):
+    """When a subscription that hit a limit can be tried again: the reset its own message names ("Resets in 4h0m",
+    "try again at 2:04 PM", "resets Nov 24, 4pm"), else default_hours from now."""
+    t = time.time()
+    m = re.search(r'resets? in (?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?', report, re.I)
+    if m and (m.group(1) or m.group(2)):
+        return t + int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + 60
+    m = re.search(r'(?:try again|resets?) at (\d{1,2}):(\d{2})\s*([AP]M)?', report, re.I)
+    if m:
+        h, mi = int(m.group(1)) % 12 if m.group(3) else int(m.group(1)), int(m.group(2))
+        if m.group(3) and m.group(3).upper() == 'PM':
+            h += 12
+        d = datetime.datetime.now().replace(hour=h, minute=mi, second=0, microsecond=0)
+        if d.timestamp() <= t:
+            d += datetime.timedelta(days=1)
+        return d.timestamp() + 60
+    m = re.search(r'resets? (?:on )?([A-Z][a-z]{2}) (\d{1,2}),? (\d{1,2})\s*([ap]m)', report)
+    if m:
+        try:
+            d = datetime.datetime.strptime('%s %s %d %s%s' % (m.group(1), m.group(2), datetime.datetime.now().year,
+                                                               m.group(3), m.group(4)), '%b %d %Y %I%p')
+            return d.timestamp() + 60
+        except ValueError:
+            pass
+    return t + default_hours * 3600
+
+
 def now():
     return datetime.datetime.now().isoformat(timespec='seconds')
 
@@ -209,8 +241,24 @@ class Pipeline:
                 k, v = kv.split('=', 1)
                 self.caps[k.strip()] = int(v)
         self.backend_busy = {}
+        # every subscription scales the same way: from --cap-start, by --ramp-step a --ramp-seconds while it has work
+        # waiting and no rate limit, up to its maximum (--backend-parallel, else --cap-max) and its learned ceiling
+        self.cap_max = dict(self.caps)
+        self.ceilings = {}
+        try:
+            self.ceilings = {k: v['cap'] for k, v in json.loads(CAPS.read_text()).items()
+                             if v.get('reason') == 'highest without a rate limit'}
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        self.caps = {}
+        for g in self.groups:
+            for m in g:
+                b = self.member_backend(m)
+                self.caps.setdefault(b, min(a.cap_start, self.limit_of(b)))
+        self.wanted = {}                                       # backend -> a pick wanted it while it was full
+        self.cap_at = time.time()
         self.chosen = {}                                       # thread -> the member of its step it runs
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()  # re-entrant: choose(), target() and the scaler nest
         self.started = time.time()
         self.cost = 0.0
         self.done = 0
@@ -268,8 +316,62 @@ class Pipeline:
                 'gemini-api' if gemini_api_model(model) else 'claude')
 
     def available(self, member):
-        b = self.member_backend(member)
-        return self.backend_out.get(b, 0) < time.time() - self.a.limit_hours * 3600
+        return self.backend_ready(self.member_backend(member))
+
+    def backend_ready(self, b):
+        """Not out, or past the reset time its limit message named."""
+        until = self.backend_out.get(b)
+        if until is None:
+            return True
+        if time.time() >= until:
+            with self.lock:
+                if self.backend_out.get(b) == until:
+                    del self.backend_out[b]
+                    print('[%s] %s: its limit has reset; using it again' % (time.strftime('%H:%M:%S'), b), flush=True)
+            return True
+        return False
+
+    def limit_of(self, b):
+        """The most agents a subscription may grow to: its learned ceiling, its --backend-parallel maximum, --cap-max."""
+        return min(self.ceilings.get(b, 10 ** 6), self.cap_max.get(b, self.a.cap_max))
+
+    def autoscale(self):
+        """Each --ramp-seconds: a subscription that had work waiting while full grows by --ramp-step, up to its limit."""
+        now = time.time()
+        if now - self.cap_at < self.a.ramp_seconds:
+            return
+        with self.lock:
+            self.cap_at = now
+            for b, cap in list(self.caps.items()):
+                lim = self.limit_of(b)
+                if self.wanted.pop(b, False) and cap < lim and self.backend_ready(b):
+                    self.caps[b] = min(lim, cap + self.a.ramp_step)
+                    print('[%s] %s: up to %d agents' % (time.strftime('%H:%M:%S'), b, self.caps[b]), flush=True)
+
+    def hit_limit(self, b, report):
+        """A limit message from subscription b, handled the same for every subscription: quota spent sets it aside
+        until its reset; too many at once sets its cap back one step, as its learned ceiling."""
+        with self.lock:
+            if QUOTA.search(report):
+                until = limit_until(report, self.a.limit_hours)
+                if self.backend_out.get(b) != until:
+                    self.backend_out[b] = until
+                    print('[%s] %s: quota spent; set aside until %s' % (
+                        time.strftime('%H:%M:%S'), b, time.strftime('%a %H:%M', time.localtime(until))), flush=True)
+                return
+            cap = self.caps.get(b, self.a.cap_start)
+            ceiling = max(1, cap - self.a.ramp_step)
+            if self.ceilings.get(b) == ceiling and cap == ceiling:
+                return
+            self.caps[b] = self.ceilings[b] = ceiling
+            print('[%s] %s: rate limited at %d agents; ceiling %d' % (time.strftime('%H:%M:%S'), b, cap, ceiling), flush=True)
+            try:
+                rec = json.loads(CAPS.read_text()) if CAPS.exists() else {}
+                rec[b] = dict(cap=ceiling, reason='highest without a rate limit', when=now())
+                CAPS.parent.mkdir(parents=True, exist_ok=True)
+                CAPS.write_text(json.dumps(rec, indent=1))
+            except (OSError, ValueError):
+                pass
 
     def choose(self, tier):
         """The member of a step to run now: its subscription not out, room under its --backend-parallel cap, the
@@ -283,6 +385,7 @@ class Pipeline:
                 cap = self.caps.get(b)
                 busy = self.backend_busy.get(b, 0)
                 if cap is not None and busy >= cap:
+                    self.wanted[b] = True  # work waited on it: room to grow
                     continue
                 load = busy / float(cap or 1000)
                 if best is None or load < best[0]:
@@ -476,9 +579,8 @@ class Pipeline:
     def next_available_tier(self, tier):
         """The next step after `tier` whose backend has not hit its usage limit in the last --limit-hours, or None
         (then the function waits on its own tier)."""
-        cut = time.time() - self.a.limit_hours * 3600
         for t in range(tier + 1, len(self.tiers)):
-            if any(self.backend_out.get(self.member_backend(m), 0) < cut for m in self.groups[t]):
+            if any(self.available(m) for m in self.groups[t]):
                 return t
         return None
 
@@ -859,8 +961,7 @@ class Pipeline:
             # backend (GPT out: Terra's functions go to Hydrogen) rather than wait (the user, 2026-11-19)
             m = re.match(r'rate limited: (codex|agy|claude|gemini-api) usage limit', report)
             if m:
-                with self.lock:
-                    self.backend_out[m.group(1)] = time.time()
+                self.hit_limit(m.group(1), report)
             if any(self.available(m) for m in self.groups[tier]):
                 requeue = (addr, name, size, tier)  # a peer of the same layer takes it
             else:
@@ -934,7 +1035,8 @@ class Pipeline:
         for b, n in (self.control.get('caps') or {}).items():
             try:
                 if self.caps.get(b) != int(n):
-                    self.caps[b] = int(n)
+                    self.caps[b] = self.cap_max[b] = int(n)
+                    self.ceilings.pop(b, None)  # an explicit number from the coordinator replaces a learned one
                     print('[%s] %s: up to %d agents' % (time.strftime('%H:%M:%S'), b, int(n)), flush=True)
             except (TypeError, ValueError):
                 pass
@@ -951,9 +1053,14 @@ class Pipeline:
     def target(self):
         """The agents wanted: build/control.json's "parallel" when it says; otherwise --parallel, or
         --subscription-parallel on the subscription."""
+        self.autoscale()
+        total = sum(c for b, c in self.caps.items() if self.backend_ready(b)) if self.caps else None
         want = self.control.get('parallel')
         if want is None:
-            want = min(self.a.parallel, self.a.subscription_parallel) if self.subscription else self.a.parallel
+            want = total if total is not None else (
+                min(self.a.parallel, self.a.subscription_parallel) if self.subscription else self.a.parallel)
+        elif total is not None:
+            want = min(int(want), total)
         return max(0, min(int(want), self.a.max_parallel))
 
     def effective(self):
@@ -1071,6 +1178,8 @@ def main():
                     help='how long a subscription that hit its usage limit is skipped for later tiers')
     ap.add_argument('--retry-penalty', type=float, default=150,
                     help='queue cost added per earlier give-up (the cost of a function is about its size in bytes)')
+    ap.add_argument('--cap-start', type=int, default=16, help='agents a subscription starts at; it grows from there')
+    ap.add_argument('--cap-max', type=int, default=64, help='the most a subscription grows to unless --backend-parallel says')
     ap.add_argument('--backend-parallel', default='',
                     help='agents at once per subscription, e.g. claude=32,codex=8,agy=8 (with peer layers in --tiers)')
     ap.add_argument('--ramp-start', type=int, default=16, help='agents at start (or the target, if lower); then ramp')
