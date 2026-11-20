@@ -1,0 +1,73 @@
+namespace std {
+template<class T> class list {
+public:
+    void _Tidy() throw();
+    int pad[4];
+};
+}
+
+void operator_delete(void* p) throw();
+
+namespace ECBase {
+template <class K>
+class ECHashParams {};
+
+template <class K, class V, class P>
+class ECHashMap {
+public:
+    ECHashMap(void** a, void** b) {
+        Init(a, b);
+        unk28 = 0;
+        unk2C = 0;
+    }
+    void Init(void** a, void** b);
+    ~ECHashMap() throw() {
+        if (vecFirst != 0)
+        {
+            operator_delete(vecFirst);
+        }
+        vecFirst = 0;
+        vecLast = 0;
+        vecEnd = 0;
+        nodes._Tidy();
+    }
+    ECHashMap& operator=(const ECHashMap& other);
+    int unk0;
+    std::list<int> nodes;
+    void* vecFirst;
+    void* vecLast;
+    void* vecEnd;
+    int unk20;
+    int unk24;
+    int unk28;
+    int unk2C;
+};
+}
+
+namespace SmartData {
+class IAttribute {};
+class NamedMemberLookup {};
+class InternalStorage {};
+class ObserverNotification {};
+
+template <class T, class L, class S, class N>
+class Attribute {
+public:
+    static void MembersFromString(void* src, void* out);
+};
+}
+
+// FUNCTION: 0x004134C0
+template <>
+void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::MembersFromString(void* src, void* out)
+{
+    typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> > Map;
+    Map tmp(&out, &src + 1);
+    Map* dst = (Map*)out;
+    if (dst != &tmp)
+    {
+        dst->operator=(tmp);
+    }
+}
+
+
