@@ -121,7 +121,7 @@ def candidates(lo, hi, subsystem=None):
         if not f:
             continue
         dis = f.get('disassembly', '')
-        if re.search(r': (?:SUB|ADD) ECX,0x[0-9a-f]+\s*\n[0-9a-f]{8}: JMP ', dis, re.I) and f.get('instructions', 9) <= 2:
+        if re.search(r': (?:SUB|ADD) ECX, ?-?0x[0-9a-f]+\s*\n[0-9a-f]{8}: JMP ', dis, re.I) and f.get('instructions', 9) <= 2:
             continue  # an adjustor thunk the compiler writes
         m = re.search(r'^[0-9a-f]{8}: JMP 0x([0-9a-f]{8})\s*$', dis, re.I | re.M)
         if m and f.get('instructions', 9) == 1 and daodb.table().get(int(m.group(1), 16), {}).get('name') == t['name']:
