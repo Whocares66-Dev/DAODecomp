@@ -37,6 +37,7 @@ import datetime
 import importlib
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -395,7 +396,7 @@ class Pipeline:
     def choose(self, tier):
         """The member of a step to run now: its subscription not out, room under its --backend-parallel cap, the
         least loaded first (the user, 2026-11-19: Sonnet, Terra and Hydrogen are peers; so are Opus, Sol, Neon)."""
-        best = None
+        best, free = None, []
         with self.lock:
             for m in self.groups[tier]:
                 b = self.member_backend(m)
@@ -406,11 +407,17 @@ class Pipeline:
                 if cap is not None and busy >= cap:
                     self.wanted[b] = True  # work waited on it: room to grow
                     continue
-                load = busy / float(cap or 1000)
-                if best is None or load < best[0]:
-                    best = (load, m, b)
-            if best:
-                self.backend_busy[best[2]] = self.backend_busy.get(best[2], 0) + 1
+                free.append((max(1, (cap or 64) - busy), m, b))
+            if free:
+                # random among the available peers, weighted by free slots (the user, 2026-11-19: like a pool
+                # whose default agent is any of Sonnet, Terra, Hydrogen that has room)
+                pick = random.uniform(0, sum(w for w, _, _ in free))
+                for w, m, b in free:
+                    pick -= w
+                    if pick <= 0:
+                        break
+                best = (w, m, b)
+                self.backend_busy[b] = self.backend_busy.get(b, 0) + 1
         return (best[1], best[2]) if best else (None, None)
 
     def done_with(self, backend):
