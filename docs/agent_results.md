@@ -39,3 +39,25 @@ So far: Haiku is reliable up to about 160 bytes and weak above. Sonnet is reliab
 ## Driver batch 1, 2026-11-20 (tools/drive.py, 6 agents, API key, `--bare`)
 
 86 runs in about 6 minutes: 82 matched, nearly all 8-byte functions (the easiest tier, picked first). Haiku costs $0.003-0.005 per match in 15-25 s; Sonnet escalations cost about $0.06 each. Of the 4 that did not match, 2 had identical bytes and were blocked by an address-library name: `std::operator==` for a thiscall member, since renamed `ECBase::ECString::operator==` by addr-lib-agent. Sonnet had matched those two by faking a `struct std`, which is now forbidden in AGENTS.md; they are held in `build/attempts/held/`. Throughput was about 14 matches a minute with 6 agents, CPU about 25% of 20 cores.
+
+## Machine load, 2026-11-20 (what the CPU goes to, and what was done)
+
+With ~35-60 agents on 20 cores the pipeline was CPU-bound well before the subscriptions' limits. Measured causes, and fixes:
+
+- **Defender** (`New-MpPerformanceRecording`, 60 s): Codex's sandbox log rewritten on every command (1,106 rescans,
+  9.7 s), Python's `.pyc` files opened by every new `python` (18,670 checks, 9 s), Codex's command runner (4.6 s),
+  PowerShell's modules (2.9 s). Excluded: `C:\project`, `C:\toolchains`, `%USERPROFILE%\.codex\.sandbox`,
+  `C:\Python311\Lib`; cl's temporary files now go into the project. Defender went from 15-20% of the machine to ~6%.
+- **MCP servers in every Codex agent** (16 `housecarl-mcp`, 1.8 cores): `mcp_servers={}` merges rather than replaces;
+  `drive.py` now passes `mcp_servers.<name>.enabled=false` for every server in `~/.codex/config.toml`.
+- **The sync** re-checked all ~18,000 files after every upstream commit (~1 hour at ~5 cores), re-tried every twin
+  (20 min) and rewrote the exports (10 min) every 10-minute cycle: now only files referencing a changed address
+  (`build/out/refs-index.json`), only functions that gained a twin (`twin_adapt.py --fresh`), exports hourly.
+- **packet.py** rebuilt its class index from every file whenever one changed (~10 CPU-seconds a packet): now per file.
+
+**Not done yet: process churn.** Every agent step is a new process chain (Codex sandbox setup, command runner, a fresh
+PowerShell, usually a fresh Python, often cl.exe), several a second across the pool: like a thread pool that starts a
+new thread per task. A fixed pool of long-lived workers would cut it: a resident checker agents send work to (no
+Python start and table load per check), and Codex's app-server mode (one long-running Codex instead of a chain per
+command). Worth doing if the machine becomes the bottleneck again (the user, 2026-11-20: "let's not worry about that
+for now").
