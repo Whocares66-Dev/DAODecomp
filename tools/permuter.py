@@ -373,7 +373,7 @@ def permute_text(addr, src, iters, seconds, seed=0):
 def finish(rec):
     """File a match, or keep a better best attempt; log the result."""
     addr = rec['address']
-    if rec['status'] == 'match':
+    if rec['status'] in ('match', 'already-matches'):
         p = WORK / addr / 'match.cpp'
         p.write_text(rec['src'], encoding='utf-8')
         r = subprocess.run([sys.executable, str(REPO / 'tools' / 'accept.py'), str(p), '--model', 'permuter',
