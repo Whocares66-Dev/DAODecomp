@@ -1,6 +1,7 @@
 // Candidate for 0x005D2B80 CRoom::QueueObjectTasks. Check: python tools/daocheck.py <this file>
 
 #include <windows.h>
+#include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
 
 namespace Stub { void NoOp(int); int ReturnMaxInt(); }
 namespace ECMemory { unsigned int __cdecl GetCurrentPoolId(); }
@@ -8,12 +9,7 @@ void* operator_new(unsigned int size);
 void _invalid_parameter_noinfo();
 
 namespace EC {
-class ModelPlacementArray {
-public:
-    void* Data();
-    unsigned int unk0;
-    unsigned int count;
-};
+
 }
 
 namespace ECBase {

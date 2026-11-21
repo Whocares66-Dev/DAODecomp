@@ -1,3 +1,4 @@
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 namespace std {
@@ -10,7 +11,7 @@ public:
     ~wstring();
 };
 }
-class CGameObject { public: char pad0[0x14]; unsigned char objectType; };
+
 class CGameObjectArray { public: bool GetGameObject(unsigned id, CGameObject** out); };
 class CClientExoApp { public: char pad0[0xcc]; CGameObjectArray* stubObject; };
 extern CClientExoApp* g_clientExoApp;

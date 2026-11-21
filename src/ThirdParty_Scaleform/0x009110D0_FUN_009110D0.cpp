@@ -1,4 +1,5 @@
-struct GFxResource { void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 namespace GMemory { void __stdcall Free(void*); }
 struct FUN_00916630_Stream {
  char pad[0x15]; unsigned char flag; char pad16[0x12]; int pos; int end; int unk30; unsigned char* data;

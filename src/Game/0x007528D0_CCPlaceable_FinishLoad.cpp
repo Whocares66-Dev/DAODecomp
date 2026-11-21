@@ -1,5 +1,6 @@
 // Candidate for 0x007528D0 CCPlaceable::FinishLoad. Check: python tools/daocheck.py <this file>
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -17,32 +18,12 @@ public:
 }
 
 namespace ECBase { class ECString { public: std::wstring text; ECString(const wchar_t* s) : text(s) {} }; }
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void GetFloatByRowId(unsigned int row, unsigned int col, float* out);
-};
+
 
 class C2DASource;
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-};
+
+
 extern CRules* g_rules;
 
 class CCModule {

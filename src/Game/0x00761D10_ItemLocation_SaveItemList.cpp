@@ -1,4 +1,5 @@
 #include "ItemIteratorHandle.h"
+#include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 class ItemContainer;
 class ItemLocation;
 class CCItem;
@@ -55,13 +56,7 @@ public:
 };
 }
 
-class ItemIteratorImpl : public ItemIterator {
-public:
-    virtual void Next();
-    virtual void vf08();
-    virtual bool IsValid();
-    virtual CCItem* Current();
-};
+
 
 __forceinline bool IteratorValid(const ItemIteratorHandle& it) {
     return it.handle != 0 && ((ItemIteratorImpl*)it.handle)->IsValid();

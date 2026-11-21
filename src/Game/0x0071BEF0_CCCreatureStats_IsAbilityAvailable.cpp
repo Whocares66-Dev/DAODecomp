@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
     class Attribute {
     public:
@@ -6,33 +7,12 @@ namespace SmartData {
     };
 }
 
-class C2DASource {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void GetIntByRowId(unsigned int rowId, unsigned int colHash, int* out);
-    virtual void GetBoolByRowId(int rowId, unsigned int colHash, unsigned char* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
+
+
 
 __forceinline C2DASource* FindAbilityTable(GdaStore* s) { return s->FindTable(1); }
-class CRules {
-public:
-    char pad0[4];
-    GdaStore* gdaStore;
-};
+
 extern CRules* g_rules;
 
 int GetAbilityType(unsigned int ability, int hint);

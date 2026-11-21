@@ -1,3 +1,4 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std { struct wstring { int data[7]; }; }
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace stdext {
@@ -37,13 +38,7 @@ public:
 };
 }
 namespace Multithreading {
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
+
 }
 namespace FacialAnimation {
 class FacialAnimationBlueprint;
