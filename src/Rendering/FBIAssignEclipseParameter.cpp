@@ -1,0 +1,27 @@
+#include "../../include/Renderer/FBIAssignEclipseParameter.h"
+
+// From src/Rendering/0x0045D4E0_Renderer_FBIAssignEclipseParameter_FBIAssignEclipseParameter.cpp
+// FUNCTION: 0x0045D4E0
+Renderer::FBIAssignEclipseParameter::FBIAssignEclipseParameter(EclipseSource* resource, FrameBufferFilter* filter, wchar_t* param)
+{
+    if (filter != 0 && resource != 0 && param != 0 && resource->ready != 0) {
+        std::wstring name(param);
+        this->source = resource;
+        this->target = filter->GetFloatParameter(&name);
+        if (this->target == 0) {
+            this->target = filter->SetFloatParameter(&name, 0.0f);
+        }
+        if (this->target != 0) {
+            this->enabled = 1;
+        }
+    }
+}
+
+// From src/Rendering/0x0045D5D0_Renderer_FBIAssignEclipseParameter_Execute.cpp
+// FUNCTION: 0x0045D5D0
+void Renderer::FBIAssignEclipseParameter::Execute()
+{
+    if (this->enabled != 0) {
+        *this->target = this->source->value;
+    }
+}

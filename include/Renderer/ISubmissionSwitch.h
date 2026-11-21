@@ -1,0 +1,12 @@
+#pragma once
+
+namespace Renderer {
+class ISubmissionSwitch {
+public:
+    ISubmissionSwitch() {}
+    virtual ~ISubmissionSwitch();
+    virtual void IsEnabled();
+    virtual void vf08() = 0;
+    static void* Create(int type);
+};
+}
