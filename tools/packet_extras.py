@@ -347,14 +347,23 @@ def header_section(cls, callee_names, daodb):
     for n in callee_names:
         if '::' in n:
             want.append('::'.join(daodb.strip_templates(n).split('::')[:-1]))
-    rows = []
+    rows, bodies, used = [], [], 0
     for c in dict.fromkeys(want):
         if c in heads:
             rows.append('#include "%s"   // %s: verified against the exe' % (heads[c].replace(chr(92), '/'), c))
+            try:  # what it declares, so the members and methods are in front of the agent
+                text = (daodb.REPO / 'include' / heads[c]).read_text(encoding='utf-8', errors='replace')
+            except OSError:
+                continue
+            if used + len(text) <= 9000:
+                used += len(text)
+                bodies.append('// include/%s\n%s' % (heads[c].replace(chr(92), '/'), text.strip()))
     if not rows:
         return ''
     return ('\n## Verified class headers (include them instead of declaring these classes)\n\n'
             'These classes are consolidated: their members, offsets, virtual functions in slot order and method '
             'signatures were all verified against the exe. Include the header and do not declare the class yourself '
             '(a second declaration is a redefinition error); if a type it includes clashes with one of your own '
-            'stand-ins, keep the header\'s.\n\n```cpp\n%s\n```' % '\n'.join(rows))
+            'stand-ins, keep the header\'s.\n\n```cpp\n%s\n```' % '\n'.join(rows)
+            + ('\n\nWhat they declare (call these methods by these signatures; their bodies are already matched):\n\n'
+               '```cpp\n%s\n```' % '\n\n'.join(bodies) if bodies else ''))
