@@ -195,3 +195,92 @@ def diagnose(orig, mine, address):
         out.append('size: the original is %d bytes, yours %d: a block is %s' % (
             len(orig), len(mine), 'missing' if len(orig) > len(mine) else 'extra'))
     return out
+
+
+# ---------- experiment 2 (2026-11-21): group C gets neighbours and near twins instead ----------
+
+def ab3_group(address):
+    """A: nothing extra; B: stack map, inline candidates, likely causes; C: neighbours in the exe and near twins."""
+    return 'ABC'[zlib.crc32(b'%08X' % address) % 3]
+
+
+def neighbours(address, daodb, classdb, per_side=2, window=0x3000, max_chars=4500):
+    """Markdown: the matched functions just before and after this one in the exe (same source file, probably):
+    their code shares the file's helpers, statics and types."""
+    idx = classdb.build()
+    funcs = idx['funcs']
+    addrs = sorted(funcs)
+    import bisect
+    i = bisect.bisect_left(addrs, address)
+    before = [a for a in addrs[max(0, i - per_side):i] if address - a <= window]
+    after = [a for a in addrs[i:i + per_side + 1] if a != address and a - address <= window][:per_side]
+    out, used = [], 0
+    for a in before[::-1] + after:
+        rel = funcs[a][2]
+        body = _body(daodb.REPO / rel, a)
+        if not body or used + len(body) > max_chars:
+            continue
+        used += len(body)
+        out.append('// 0x%08X (%s from this one), %s\n%s' % (a, ('%d bytes before' % (address - a)) if a < address else
+                                                              ('%d bytes after' % (a - address)), rel, body))
+    if not out:
+        return ''
+    return ('\n## Neighbours in the exe, already matched (probably the same source file)\n\n'
+            'Functions next to each other in the exe usually come from one .cpp file: they share its helpers, '
+            'static data, inline functions and types. Reuse their declarations.\n\n```cpp\n%s\n```' % '\n\n'.join(out))
+
+
+_NT = None
+
+
+def _grams(shape, n=4):
+    lines = shape.split('\n')
+    return {hash('\n'.join(lines[i:i + n])) for i in range(max(1, len(lines) - n + 1))}
+
+
+def near_twins(address, shapes, limit=2, min_sim=0.30, max_chars=5000):
+    """Markdown: matched functions whose instruction shape is most like this one's (Jaccard over 4-instruction
+    windows), when no exact twin exists: worked examples of very similar code."""
+    global _NT
+    s = shapes.shape(address)
+    if not s:
+        return ''
+    by, files = shapes.index()
+    if s in by:
+        return ''  # an exact twin: the packet shows it already
+    if _NT is None:
+        _NT = []
+        for sh, addrs in by.items():
+            g = _grams(sh)
+            for a in addrs:
+                if a in files:
+                    _NT.append((len(sh.split('\n')), g, a))
+    n = len(s.split('\n'))
+    mine = _grams(s)
+    scored = []
+    for ln, g, a in _NT:
+        if a == address or not (0.7 * n <= ln <= 1.4 * n):
+            continue
+        inter = len(mine & g)
+        if not inter:
+            continue
+        j = inter / len(mine | g)
+        if j >= min_sim:
+            scored.append((j, a))
+    scored.sort(reverse=True)
+    out, used = [], 0
+    for j, a in scored[:limit]:
+        try:
+            text = files[a].read_text(encoding='utf-8', errors='replace')
+        except OSError:
+            continue
+        if used + len(text) > max_chars:
+            continue
+        used += len(text)
+        out.append('### %s (%.0f%% of its instruction windows are the same)\n```cpp\n%s\n```'
+                   % (files[a].relative_to(shapes.daodb.REPO).as_posix(), 100 * j, text))
+    if not out:
+        return ''
+    return ('\n## Similar code, already matched (near twins)\n\nThese compile to instructions much like this '
+            'function\'s: most likely similar source (another type, another member, one step more or less). Use them '
+            'as worked examples of how such code was written.\n\n' + '\n\n'.join(out))

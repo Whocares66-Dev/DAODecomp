@@ -294,7 +294,7 @@ def build(address):
         md.append('\n## Ghidra decompile (a hint, not the truth: types and argument counts may be wrong)\n')
         md.append('```c\n' + dec.strip() + '\n```')
     import packet_extras  # the 2026-11-20 experiment: half the functions (group B) get the extra context
-    ab = packet_extras.ab_group(address)
+    ab = packet_extras.ab3_group(address)  # A: plain; B: stack map, inline candidates; C: neighbours, near twins
     if ab == 'B' and (size or 0) >= 100:
         try:
             md.append(packet_extras.stack_map(code, address))
@@ -363,6 +363,17 @@ def build(address):
             inl = packet_extras.inline_candidates(cls, ccls, daodb, classdb)
             if inl:
                 md.append(inl)
+        except Exception:
+            pass
+    if ab == 'C':
+        try:
+            nb_exe = packet_extras.neighbours(address, daodb, classdb)
+            if nb_exe:
+                md.append(nb_exe)
+            import shapes as _shapes
+            nt = packet_extras.near_twins(address, _shapes)
+            if nt:
+                md.append(nt)
         except Exception:
             pass
     log = daodb.REPO / 'build' / 'attempts.jsonl'

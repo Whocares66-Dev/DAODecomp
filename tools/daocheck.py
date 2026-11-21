@@ -479,7 +479,7 @@ def main():
             if rep['diffs']:
                 try:
                     import packet_extras  # the 2026-11-20 experiment: group B gets the likely causes
-                    if packet_extras.ab_group(addr) == 'B':
+                    if packet_extras.ab3_group(addr) == 'B':
                         for cause in packet_extras.diagnose(pe.read(addr, size or len(compiled)), rep['patched'], addr):
                             print('  likely cause: ' + cause)
                 except Exception:

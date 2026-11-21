@@ -19,7 +19,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--since')
     a = ap.parse_args()
-    since = a.since or (daodb.REPO / 'build' / 'out' / 'ab-start.txt').read_text().strip()[:19]
+    three = (daodb.REPO / 'build' / 'out' / 'ab3-start.txt')
+    since = a.since or (three if three.exists() else daodb.REPO / 'build' / 'out' / 'ab-start.txt').read_text().strip()[:19]
+    group = packet_extras.ab3_group if three.exists() and not a.since else packet_extras.ab_group
+    names = 'ABC' if group is packet_extras.ab3_group else 'AB'
     rows = []
     for line in (daodb.REPO / 'build' / 'driver.jsonl').read_text(encoding='utf-8', errors='replace').splitlines():
         try:
@@ -30,7 +33,7 @@ def main():
             rows.append(r)
     t = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0, 0.0]))
     for r in rows:
-        g = packet_extras.ab_group(int(r['address'], 16))
+        g = group(int(r['address'], 16))
         s = r.get('size') or 0
         b = '<100' if s < 100 else '100-300' if s <= 300 else '>300'
         for key in (b, 'all'):
@@ -40,13 +43,14 @@ def main():
             c[2] += r.get('checks') or 0
             c[3] += r.get('seconds') or 0
     print('runs since %s (match or give-up only)\n' % since)
-    print('%-8s  %-28s  %-28s' % ('size', 'A (no extras)', 'B (extras)'))
+    labels = {'A': 'A (plain)', 'B': 'B (stack map, inline)', 'C': 'C (neighbours, near twins)'}
+    print('%-8s  ' % 'size' + '  '.join('%-30s' % labels[g] for g in names))
     for key in ('<100', '100-300', '>300', 'all'):
         cells = []
-        for g in 'AB':
+        for g in names:
             n, m, ch, sec = t[key][g]
             cells.append('%4d runs %3d%% match %4.1f checks' % (n, 100 * m // n, ch / n) if n else '-')
-        print('%-8s  %-28s  %-28s' % (key, cells[0], cells[1]))
+        print('%-8s  ' % key + '  '.join('%-30s' % c for c in cells))
 
 
 if __name__ == '__main__':
