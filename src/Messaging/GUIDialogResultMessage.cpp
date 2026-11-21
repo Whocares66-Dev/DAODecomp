@@ -1,0 +1,58 @@
+#include "../../include/GUIDialogResultMessage.h"
+
+// From src/Messaging/0x005D4880_GUIDialogResultMessage_GUIDialogResultMessage.cpp
+// FUNCTION: 0x005D4880
+GUIDialogResultMessage::GUIDialogResultMessage() : unk4(0)
+{
+}
+
+// From src/Messaging/0x005D48E0_GUIDialogResultMessage_GetType.cpp
+// FUNCTION: 0x005D48E0
+void * GUIDialogResultMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x005D4910_GUIDialogResultMessage_InitType.cpp
+// FUNCTION: 0x005D4910
+void * GUIDialogResultMessage::InitType()
+{
+    if ((GUIDialogResultMessage::GetType::s_guard & 1) == 0) {
+        GUIDialogResultMessage::GetType::s_guard = GUIDialogResultMessage::GetType::s_guard | 1;
+        GUIDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return (void*)1;
+}
+
+// From src/Messaging/0x005D4930_GUIDialogResultMessage_GUIDialogResultMessage_constGUIDialogResultMessage.cpp
+// FUNCTION: 0x005D4930
+GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage& other)
+    : Messages::Message(other), unk4(other.unk4), text(other.text)
+{
+}
+
+// From src/Messaging/0x005D4AC0_GUIDialogResultMessage_Create.cpp
+// FUNCTION: 0x005D4AC0
+void * GUIDialogResultMessage::Create()
+{
+    return new GUIDialogResultMessage();
+}
+
+// From src/Messaging/0x005D6110_GUIDialogResultMessage_Clone.cpp
+// FUNCTION: 0x005D6110
+void * GUIDialogResultMessage::Clone()
+{
+    return new GUIDialogResultMessage(*this);
+}
+
+// From src/Messaging/0x005D6180_GUIDialogResultMessage_GetName.cpp
+// FUNCTION: 0x005D6180
+void * GUIDialogResultMessage::GetName()
+{
+    static std::wstring s_name(L"GUIDialogResultMessage");
+    return &s_name;
+}

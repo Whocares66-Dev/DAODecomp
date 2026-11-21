@@ -1,0 +1,79 @@
+#include "../../include/EnableKeyRemappingMessage.h"
+
+
+
+extern unsigned int DAT_00C1D264;
+
+// From src/Messaging/0x00775C50_EnableKeyRemappingMessage_EnableKeyRemappingMessage.cpp
+// FUNCTION: 0x00775C50
+EnableKeyRemappingMessage::EnableKeyRemappingMessage()
+{
+    unk20 = 0;
+}
+
+// From src/Messaging/0x00775CB0_EnableKeyRemappingMessage_GetType.cpp
+// FUNCTION: 0x00775CB0
+void * EnableKeyRemappingMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00775CF0_EnableKeyRemappingMessage_InitType.cpp
+// FUNCTION: 0x00775CF0
+void * EnableKeyRemappingMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((int)s_classInfo.name == -1 && (DAT_00C1D264 & 1) == 0) {
+        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x00775D80_EnableKeyRemappingMessage_EnableKeyRemappingMessage_constEnableKeyRemappingMessa.cpp
+// FUNCTION: 0x00775D80
+EnableKeyRemappingMessage::EnableKeyRemappingMessage(const EnableKeyRemappingMessage& other)
+    : Messages::GameMessage(other), name(other.name)
+{
+    unk20 = other.unk20;
+}
+
+// From src/Messaging/0x007796A0_EnableKeyRemappingMessage_Create.cpp
+// FUNCTION: 0x007796A0
+void * EnableKeyRemappingMessage::Create()
+{
+    return new EnableKeyRemappingMessage();
+}
+
+// From src/Messaging/0x0077FCC0_EnableKeyRemappingMessage_Clone.cpp
+// FUNCTION: 0x0077FCC0
+void * EnableKeyRemappingMessage::Clone()
+{
+    return new EnableKeyRemappingMessage(*this);
+}
+
+// From src/Messaging/0x0077FD30_EnableKeyRemappingMessage_GetName.cpp
+// FUNCTION: 0x0077FD30
+void * EnableKeyRemappingMessage::GetName()
+{
+    static std::wstring s_name(L"EnableKeyRemappingMessage");
+    return &s_name;
+}
+
+

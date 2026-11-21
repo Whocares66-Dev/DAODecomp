@@ -1,0 +1,150 @@
+#include "../../include/Gff4/RootedFile.h"
+
+using namespace Gff4;
+
+void operator_delete(void* p);
+
+namespace ECMemory {
+void operator_delete(void* p);
+}
+
+namespace Gff4 {
+class TemplateView {
+public:
+    int GetLabel();
+    const void* image;
+    unsigned int imageSize;
+    const int* templateRecord;
+    const void* fields;
+};
+}
+
+namespace Gff4 {
+class ImageView {
+public:
+    const void* data;
+    unsigned int size;
+    ImageView(const void* d, unsigned int s) : data(d), size(s) {}
+    void* GetTemplateView(void* out, unsigned int index);
+    __forceinline bool IsGff4() const
+    {
+        return data != 0 && size > 0x1c && *(const int*)data == 0x20464647 && ((const int*)data)[1] == 0x302e3456;
+    }
+};
+}
+
+// From src/Resources/0x004DEAC0_Gff4_RootedFile_DefineRootTemplate.cpp
+// FUNCTION: 0x004DEAC0
+int Gff4::RootedFile::DefineRootTemplate(void* templateByValue)
+{
+    if (pendingTemplates == 0) {
+        pendingTemplates = new File(*this);
+    }
+    return pendingTemplates->DefineRootTemplate(templateByValue);
+}
+
+// From src/Resources/0x004DEB60_Gff4_RootedFile_CommitRootBlock.cpp
+// FUNCTION: 0x004DEB60
+bool Gff4::RootedFile::CommitRootBlock()
+{
+    File* pending = pendingTemplates;
+    if (pending != 0) {
+        if (rootBlock != 0) {
+            Block* out;
+            bool ok = ConvertToType(TakeRoot(&out), this, 0x40000000, pending, &out);
+            rootBlock = out;
+            pending = pendingTemplates;
+            *(Words7*)&head = *(Words7*)&pending->head;
+            templates = pending->templates;
+            File* p = pendingTemplates;
+            if (p != 0) {
+                p->templates.~vector();
+                operator_delete(p);
+            }
+            pendingTemplates = 0;
+            return ok;
+        }
+        *(Words7*)&head = *(Words7*)&pending->head;
+        templates = pending->templates;
+        File* p = pendingTemplates;
+        if (p != 0) {
+            p->templates.~vector();
+            operator_delete(p);
+        }
+        pendingTemplates = 0;
+        rootBlock = NewBlock(this, 0x40000000, 0, 0);
+        return true;
+    }
+    return false;
+}
+
+// From src/Resources/0x004DF2D0_Gff4_RootedFile_RootedFile.cpp
+// FUNCTION: 0x004DF2D0
+Gff4::RootedFile::RootedFile()
+{
+    pendingTemplates = 0;
+    rootBlock = 0;
+}
+
+// From src/Resources/0x004DF2F0_Gff4_RootedFile_AddTemplate.cpp
+// FUNCTION: 0x004DF2F0
+int Gff4::RootedFile::AddTemplate(void* templateByValue)
+{
+    if (pendingTemplates == 0) {
+        pendingTemplates = new File(*this);
+    }
+    return pendingTemplates->AddTemplate(templateByValue);
+}
+
+// From src/Resources/0x004DF390_Gff4_RootedFile_Reset.cpp
+// FUNCTION: 0x004DF390
+void Gff4::RootedFile::Reset()
+{
+    File::Reset();
+    File* p = pendingTemplates;
+    if (p != 0) {
+        p->templates.~vector();
+        ECMemory::operator_delete(p);
+    }
+    Block* b = rootBlock;
+    pendingTemplates = 0;
+    if (b != 0) {
+        b->Clear();
+        ECMemory::operator_delete(b);
+    }
+    rootBlock = 0;
+}
+
+// From src/Resources/0x004DF3E0_Gff4_RootedFile_Load.cpp
+// FUNCTION: 0x004DF3E0
+bool Gff4::RootedFile::Load(const void* volatile image, unsigned int size)
+{
+    const void* data = image;
+    ImageView view(data, size);
+    if (!view.IsGff4()) {
+        return false;
+    } else {
+        Reset();
+        bool ok = ReadTemplates(data, size);
+        Block* out = 0;
+        if (ok) {
+            unsigned int hdr = ((const unsigned int*)view.data)[6];
+            TemplateView tv;
+            view.GetTemplateView(&tv, 0);
+            unsigned int label = (unsigned int)tv.GetLabel();
+            ok = ReadBlockFromImage((const char*)data + hdr, size - hdr, 0, TypeWord(label | 0x40000000), &out);
+            if (ok) {
+                rootBlock = out;
+            }
+        }
+        return ok;
+    }
+    return false;
+}
+
+// From src/Resources/0x004DF490_Gff4_RootedFile_RootedFile.cpp
+// FUNCTION: 0x004DF490
+Gff4::RootedFile::~RootedFile()
+{
+    Reset();
+}

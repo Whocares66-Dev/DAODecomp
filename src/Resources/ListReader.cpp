@@ -1,0 +1,75 @@
+#include "../../include/Gff4/ListReader.h"
+
+namespace Gff4 {
+class TemplateView {
+public:
+    int GetStructSize();
+};
+}
+
+namespace Gff4 {
+struct StructBuf {
+    int a, b, c, d;
+};
+}
+
+namespace Gff4 {
+void* __cdecl ReadWString(void* out, void* base, int fieldOffset);
+}
+
+// From src/Resources/0x00456230_Gff4_ListReader_GetCount.cpp
+// FUNCTION: 0x00456230
+unsigned int Gff4::ListReader::GetCount()
+{
+    if (first != 0) {
+        return *first;
+    }
+    return 0;
+}
+
+// From src/Resources/0x004D5120_Gff4_ListReader_GetStructReader.cpp
+// FUNCTION: 0x004D5120
+Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)
+{
+    return StructReader((int)unk4, (int)unk8, elements[index + 1], (int)unkC);
+}
+
+// From src/Resources/0x004D5440_Gff4_ListReader_GetElementTemplateView.cpp
+// FUNCTION: 0x004D5440
+Gff4::ImageView* Gff4::ListReader::GetElementTemplateView(void* out)
+{
+    Gff4::ImageView view;
+    view.unk0 = unk4;
+    view.unk4 = unk8;
+    view.GetTemplateView(out, unkC);
+    return (Gff4::ImageView*)out;
+}
+
+// From src/Resources/0x004D5470_Gff4_ListReader_GetStructElement.cpp
+// FUNCTION: 0x004D5470
+Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
+{
+    StructBuf buf;
+    int size = ((TemplateView*)GetElementTemplateView(&buf))->GetStructSize();
+    return StructReader(unk8, unkC, unk4, size * index + 4 + unk0);
+}
+
+// From src/Resources/0x00587D30_Gff4_ListReader_IsValid.cpp
+// FUNCTION: 0x00587D30
+int Gff4::ListReader::IsValid()
+{
+    if (unk0 != 0 && unk4 != -1) {
+        return 1;
+    }
+    return 0;
+}
+
+// From src/Resources/0x0058C970_Gff4_ListReader_GetElement.cpp
+// FUNCTION: 0x0058C970
+void* Gff4::ListReader::GetElement(void* out, unsigned int index)
+{
+    volatile int local = 0;
+    Gff4::ReadWString(out, base, fieldBase + index * 4 + 4);
+    return out;
+}
+

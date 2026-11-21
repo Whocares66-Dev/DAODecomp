@@ -1,0 +1,66 @@
+#include "../../include/AreaTransitionMessage.h"
+
+// From src/Messaging/0x00717D60_AreaTransitionMessage_AreaTransitionMessage.cpp
+// FUNCTION: 0x00717D60
+AreaTransitionMessage::AreaTransitionMessage()
+{
+    toPinIndex = 0;
+}
+
+// From src/Messaging/0x00717DC0_AreaTransitionMessage_GetType.cpp
+// FUNCTION: 0x00717DC0
+void* AreaTransitionMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        Messages::GameMessage::GetType();
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00717E00_AreaTransitionMessage_InitType.cpp
+// FUNCTION: 0x00717E00
+void* AreaTransitionMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        Messages::GameMessage::GetType();
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.name == (void*)-1) {
+        Messages::GameMessage::GetType();
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x00717E60_AreaTransitionMessage_GetName.cpp
+// FUNCTION: 0x00717E60
+void * AreaTransitionMessage::GetName()
+{
+    static std::wstring s_name(L"AreaTransitionMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x00717ED0_AreaTransitionMessage_AreaTransitionMessage_constAreaTransitionMessage.cpp
+// FUNCTION: 0x00717ED0
+AreaTransitionMessage::AreaTransitionMessage(const AreaTransitionMessage& other)
+    : Messages::GameMessage(other), fromAreaTag(other.fromAreaTag)
+{
+    toPinIndex = other.toPinIndex;
+}
+
+// From src/Messaging/0x007184F0_AreaTransitionMessage_Create.cpp
+// FUNCTION: 0x007184F0
+void* AreaTransitionMessage::Create()
+{
+    return new AreaTransitionMessage();
+}
+
+// From src/Messaging/0x00718560_AreaTransitionMessage_Clone.cpp
+// FUNCTION: 0x00718560
+void* AreaTransitionMessage::Clone()
+{
+    return new AreaTransitionMessage(*this);
+}

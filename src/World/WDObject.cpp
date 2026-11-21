@@ -1,0 +1,51 @@
+#include "../../include/EC/WDObject.h"
+
+namespace ECBase {
+class ECString {
+public:
+    void Assign(const wchar_t* s);
+};
+}
+
+// From src/World/0x004EB9F0_EC_WDObject_WDObject.cpp
+// FUNCTION: 0x004EB9F0
+EC::WDObject::WDObject(int id)
+{
+    unk8 = 1;
+    unk4 = id;
+}
+
+// From src/World/0x004EBA10_EC_WDObject_WDObject.cpp
+// FUNCTION: 0x004EBA10
+EC::WDObject::~WDObject() {}
+
+// From src/World/0x004EBA20_EC_WDObject_DecrementRefCount.cpp
+// FUNCTION: 0x004EBA20
+void EC::WDObject::DecrementRefCount()
+{
+    if ((unsigned)unk8 > 0u)
+        unk8 = unk8 - 1;
+}
+
+// From src/World/0x004EBA30_EC_WDObject_GetTypeName.cpp
+// FUNCTION: 0x004EBA30
+void EC::WDObject::GetTypeName(void* outString)
+{
+    ((ECBase::ECString*)outString)->Assign(L"Unknown Type");
+}
+
+// From src/World/0x004EBAB0_EC_WDObject_HasId.cpp
+// FUNCTION: 0x004EBAB0
+bool EC::WDObject::HasId(int id)
+{
+    return vf18() == id;
+}
+
+// From src/World/0x004EBAD0_EC_WDObject_IsIdLessThan.cpp
+// FUNCTION: 0x004EBAD0
+bool EC::WDObject::IsIdLessThan(void* other)
+{
+    unsigned otherKey = ((WDObject*)other)->vf18();
+    unsigned myKey = vf18();
+    return myKey < otherKey;
+}

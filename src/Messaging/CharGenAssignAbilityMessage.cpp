@@ -1,0 +1,90 @@
+#include "../../include/CharGenAssignAbilityMessage.h"
+
+extern unsigned int DAT_00C1D264;
+
+class Archive {
+public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8(void* p);
+    virtual void Slot9(void* p);
+};
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+// From src/Messaging/0x007FC2E0_CharGenAssignAbilityMessage_GetType.cpp
+// FUNCTION: 0x007FC2E0
+void* CharGenAssignAbilityMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007FC320_CharGenAssignAbilityMessage_InitType.cpp
+// FUNCTION: 0x007FC320
+void* CharGenAssignAbilityMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x007FC380_CharGenAssignAbilityMessage_Read.cpp
+// FUNCTION: 0x007FC380
+void CharGenAssignAbilityMessage::Read(void* stream)
+{
+    ((Archive*)stream)->Slot8(&this->unk4);
+    ((Archive*)stream)->Slot9(&this->unk8);
+    ((Archive*)stream)->Slot9(&this->unkC);
+}
+
+// From src/Messaging/0x007FC3C0_CharGenAssignAbilityMessage_GetName.cpp
+// FUNCTION: 0x007FC3C0
+void* CharGenAssignAbilityMessage::GetName()
+{
+    static std::wstring s_name(L"CharGenAssignAbilityMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x007FC730_CharGenAssignAbilityMessage_Create.cpp
+// FUNCTION: 0x007FC730
+void* CharGenAssignAbilityMessage::Create()
+{
+    return new CharGenAssignAbilityMessage();
+}
+
+// From src/Messaging/0x007FC9A0_CharGenAssignAbilityMessage_Clone.cpp
+// FUNCTION: 0x007FC9A0
+void* CharGenAssignAbilityMessage::Clone()
+{
+    return new CharGenAssignAbilityMessage(*this);
+}
