@@ -1,4 +1,5 @@
 #include <xmemory>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class K, class V> struct _Tmap_traits;
@@ -42,11 +43,7 @@ template<class Traits> struct _Tree {
 template<class K, class V> struct map : _Tree<_Tmap_traits<K, V> > {};
 }
 namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-    int pad[8];
-};
+
 }
 
 namespace GraphicsStructures {

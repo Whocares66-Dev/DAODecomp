@@ -1,10 +1,8 @@
 // Candidate for 0x0084D2F0 FacialAnimation::FacialAnimationManager::~FacialAnimationManager.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-};
+
 }
 
 namespace std {

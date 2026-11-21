@@ -1,0 +1,56 @@
+#include "../../include/UpdateCountrySelectionMessage.h"
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+void FUN_00AD6940();
+
+// From src/Messaging/0x00619740_UpdateCountrySelectionMessage_Create.cpp
+// FUNCTION: 0x00619740
+void* UpdateCountrySelectionMessage::Create()
+{
+    return new UpdateCountrySelectionMessage();
+}
+
+// From src/Messaging/0x0061A600_UpdateCountrySelectionMessage_GetType.cpp
+// FUNCTION: 0x0061A600
+void* UpdateCountrySelectionMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0061A630_UpdateCountrySelectionMessage_Clone.cpp
+// FUNCTION: 0x0061A630
+void* UpdateCountrySelectionMessage::Clone()
+{
+    return new UpdateCountrySelectionMessage(*this);
+}
+
+// From src/Messaging/0x0061A6A0_UpdateCountrySelectionMessage_InitType.cpp
+// FUNCTION: 0x0061A6A0
+void* UpdateCountrySelectionMessage::InitType()
+{
+    if ((::GetType::s_guard & 1) == 0) {
+        ::GetType::s_guard = ::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return (void*)0x1;
+}
+
+// From src/Messaging/0x0061A6C0_UpdateCountrySelectionMessage_GetName.cpp
+// FUNCTION: 0x0061A6C0
+void* UpdateCountrySelectionMessage::GetName()
+{
+    static std::wstring s_name(L"UpdateCountrySelectionMessage");
+    return &s_name;
+}
+

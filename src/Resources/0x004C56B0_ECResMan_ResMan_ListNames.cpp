@@ -1,11 +1,8 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace std {

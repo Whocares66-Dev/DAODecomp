@@ -1,8 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-struct Mutex {
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace ECResMan {

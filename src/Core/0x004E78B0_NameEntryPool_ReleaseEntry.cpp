@@ -1,5 +1,6 @@
 // Candidate for 0x004E78B0 NameEntryPool::ReleaseEntry.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -48,10 +49,7 @@ public:
     bool Lock(int timeout);
 };
 
-class Mutex {
-public:
-    int pad[8];
-};
+
 }
 
 class Core {

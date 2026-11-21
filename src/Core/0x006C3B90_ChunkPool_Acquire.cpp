@@ -1,12 +1,8 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
-class Mutex {
-public:
-    int pad[8];
-    Mutex(bool recursive = false, int unused = 0);
-    ~Mutex();
-};
+
 
 class ScopedLock {
 public:

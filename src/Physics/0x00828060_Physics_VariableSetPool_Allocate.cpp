@@ -1,10 +1,8 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 struct NxVec3;
 
 namespace Multithreading {
-class Mutex {
-public:
-    int pad[8];
-};
+
 
 class ScopedLock {
 public:

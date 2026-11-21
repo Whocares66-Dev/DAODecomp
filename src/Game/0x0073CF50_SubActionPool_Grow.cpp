@@ -1,10 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[0x20 / 4];
-};
+
 }
 
 namespace std {

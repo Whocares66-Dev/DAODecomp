@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 class String;
 namespace std {
@@ -40,11 +41,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    int pad[8];
-};
+
 
 class SynchSafePointerListBase {
 public:

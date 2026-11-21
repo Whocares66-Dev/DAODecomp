@@ -1,12 +1,8 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 void* __cdecl memset(void* dst, int value, unsigned int count);
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool a, int b);
-    ~Mutex();
-    int pad0[8];
-};
+
 }
 
 namespace ECPrivate {

@@ -1,10 +1,8 @@
 // Candidate for 0x004CC6D0 ECResMan::RIMSource::GetLoadPhase. Check: python tools/daocheck.py <this file>
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-struct Mutex {
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace ECResMan {

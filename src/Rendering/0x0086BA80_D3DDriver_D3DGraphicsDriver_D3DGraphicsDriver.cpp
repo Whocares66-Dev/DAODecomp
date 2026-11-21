@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include <new>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 void* operator_new(unsigned int size);
 
@@ -17,12 +18,7 @@ public:
 namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray() : std::vector<T>(0) {} void Clear(bool); }; }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[8];
-};
+
 }
 
 namespace Graphics { class GraphicsDriver { public: virtual ~GraphicsDriver(); }; }

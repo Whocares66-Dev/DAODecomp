@@ -1,10 +1,8 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std { template<class K, class V> struct map { V& operator[](const K&); }; }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int spin);
-};
+
 
 class ScopedLock {
 public:

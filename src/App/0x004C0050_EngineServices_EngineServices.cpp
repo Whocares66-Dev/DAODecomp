@@ -1,5 +1,6 @@
 // Candidate for 0x004C0050 EngineServices::EngineServices. Check: python tools/daocheck.py <this file>
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 void NoOp();
 
@@ -32,12 +33,7 @@ public:
 };
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    unsigned char pad0[0x20];
-};
+
 }
 
 namespace std {

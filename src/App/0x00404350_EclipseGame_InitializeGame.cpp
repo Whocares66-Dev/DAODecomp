@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -19,11 +20,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    char pad[0x34];
-    ~Mutex();
-};
+
 }
 
 namespace EC {

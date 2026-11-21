@@ -1,5 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-struct Mutex { char pad[0x20]; Mutex(bool, int); ~Mutex(); };
+
 struct Semaphore { int value; Semaphore(int, int); ~Semaphore(); };
 }
 namespace std {

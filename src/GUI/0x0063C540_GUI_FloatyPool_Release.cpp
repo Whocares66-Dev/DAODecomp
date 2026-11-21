@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace GUI { class StatsFloaty { public: virtual ~StatsFloaty(); }; }
 namespace Core { class Core { public: template<class T> int VectorIndexOf(T* value); }; }
@@ -9,7 +10,7 @@ template<class T> struct ECDynArray : public Core::Core {
  T* At(unsigned int index) { if (index < size()) return &(*this)[index]; return &s_default; }
 }; }
 namespace Multithreading {
-class Mutex { public: int pad[8]; };
+
 class ScopedLock { public: int pad[2]; ScopedLock(Mutex*, bool); ~ScopedLock(); bool Lock(int); };
 }
 namespace GUI {

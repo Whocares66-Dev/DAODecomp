@@ -1,5 +1,6 @@
 // Candidate for 0x00496FB0 LockerManager::~LockerManager. Check: python tools/daocheck.py <this file>
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void __cdecl operator_delete(void* p);
 }
@@ -10,11 +11,7 @@ public:
 };
 
 namespace Multithreading {
-class Mutex {
-public:
-    char pad0[0x20];
-    ~Mutex();
-};
+
 }
 
 namespace std {

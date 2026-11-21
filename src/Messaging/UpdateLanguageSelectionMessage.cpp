@@ -1,0 +1,52 @@
+#include "../../include/UpdateLanguageSelectionMessage.h"
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+// From src/Messaging/0x006197C0_UpdateLanguageSelectionMessage_Create.cpp
+// FUNCTION: 0x006197C0
+void * UpdateLanguageSelectionMessage::Create()
+{
+    return new UpdateLanguageSelectionMessage();
+}
+
+// From src/Messaging/0x0061A730_UpdateLanguageSelectionMessage_GetType.cpp
+// FUNCTION: 0x0061A730
+void * UpdateLanguageSelectionMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0061A760_UpdateLanguageSelectionMessage_Clone.cpp
+// FUNCTION: 0x0061A760
+void * UpdateLanguageSelectionMessage::Clone()
+{
+    return new UpdateLanguageSelectionMessage(*this);
+}
+
+// From src/Messaging/0x0061A7D0_UpdateLanguageSelectionMessage_InitType.cpp
+// FUNCTION: 0x0061A7D0
+void * UpdateLanguageSelectionMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return (void *)1;
+}
+
+// From src/Messaging/0x0061A7F0_UpdateLanguageSelectionMessage_GetName.cpp
+// FUNCTION: 0x0061A7F0
+void * UpdateLanguageSelectionMessage::GetName()
+{
+    static std::wstring s_name(L"UpdateLanguageSelectionMessage");
+    return &s_name;
+}

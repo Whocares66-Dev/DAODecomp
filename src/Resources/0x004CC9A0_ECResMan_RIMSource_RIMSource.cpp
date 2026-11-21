@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -7,11 +8,7 @@ struct wstring {
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-    int pad[8];
-};
+
 
 class Task {
 public:

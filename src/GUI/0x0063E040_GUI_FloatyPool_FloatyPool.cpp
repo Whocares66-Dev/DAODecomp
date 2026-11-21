@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -10,13 +11,7 @@ private:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-private:
-    int pad[5];
-};
+
 }
 
 class IconFloaty;

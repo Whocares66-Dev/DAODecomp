@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> struct ECDynArray { static T s_default; };
 }
@@ -24,7 +25,7 @@ template<class T> struct vector {
 };
 }
 namespace Multithreading {
-class Mutex { public: int pad[8]; ~Mutex(); };
+
 }
 struct SwapRemoveList { void Clear(); };
 class CCCreatureMember80C : public SwapRemoveList {

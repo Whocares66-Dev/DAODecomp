@@ -1,11 +1,8 @@
 // Candidate for 0x004BEA90 Resource::FreeReadRequest. Check: python tools/daocheck.py <this file>
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    bool Unlock();
-    ~Mutex();
-};
+
 }
 
 namespace ECMemory {

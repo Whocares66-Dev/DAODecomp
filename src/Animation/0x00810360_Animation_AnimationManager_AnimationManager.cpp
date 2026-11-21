@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Stub {
 class Stub {
 public:
@@ -6,11 +7,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    int pad0[8];
-    ~Mutex();
-};
+
 }
 
 namespace std {

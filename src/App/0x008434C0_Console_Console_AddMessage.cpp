@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace std {
@@ -9,7 +10,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex { public: int unk0[8]; };
+
 class ScopedLock {
 public:
     unsigned char unk0;

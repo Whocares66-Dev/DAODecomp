@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -32,11 +33,7 @@ struct vector {
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    int pad[8];
-    ~Mutex();
-};
+
 }
 
 namespace Renderer {

@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -69,13 +70,7 @@ private:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-private:
-    int pad[8];
-};
+
 }
 
 namespace ECResMan {

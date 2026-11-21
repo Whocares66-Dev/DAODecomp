@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Physics {
 class PhysicsNxActorVariableSet_Unknown16;
 }
@@ -23,12 +24,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive = false, int unused = 0);
-    ~Mutex();
-    int pad[2];
-};
+
 }
 
 namespace Physics {

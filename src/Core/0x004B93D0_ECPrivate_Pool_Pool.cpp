@@ -1,12 +1,9 @@
 // Candidate for 0x004B93D0 ECPrivate::Pool::~Pool. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-    int pad0[8];
-};
+
 }
 
 namespace ECPrivate {

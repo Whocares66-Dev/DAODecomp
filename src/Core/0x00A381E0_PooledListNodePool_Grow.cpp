@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 extern int DAT_00C4BF28;
 extern "C" void _invalid_parameter_noinfo();
 namespace std {
@@ -23,12 +24,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[4];
-};
+
 }
 
 void* operator_new(unsigned int size);

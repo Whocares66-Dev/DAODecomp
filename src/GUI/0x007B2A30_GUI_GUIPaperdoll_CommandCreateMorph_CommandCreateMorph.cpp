@@ -1,12 +1,10 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 class Event {
 public:
     void Wait(unsigned int timeoutMs);
 };
-class Mutex {
-public:
-    ~Mutex();
-};
+
 }
 
 namespace ECMemory {

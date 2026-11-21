@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 extern void __cdecl _invalid_parameter_noinfo();
 
 namespace Multithreading {
@@ -8,12 +9,7 @@ public:
     void PopFront();
 };
 
-class Mutex {
-public:
-    char pad0[0x20];
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 
 class QueueSlot {
 public:

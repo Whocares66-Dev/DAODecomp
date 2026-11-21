@@ -1,16 +1,10 @@
 #include "../../include/Graphics/TextureInternal.h"
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 int Graphics::TextureInternal::s_totalTextureBytes;
 
 namespace Multithreading {
-class Mutex {
-public:
-    int pad0[8];
-    Mutex(bool recursive, int unused);
-    bool Lock(int timeout);
-~Mutex();
-    bool Unlock();
-};
+
 }
 
 namespace Graphics {

@@ -1,12 +1,8 @@
 // Candidate for 0x0063E310 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[4];
-};
+
 }
 
 namespace std {

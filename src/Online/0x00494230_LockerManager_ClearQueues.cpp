@@ -1,8 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    char pad0[0x20];
-};
+
 
 class ScopedLock {
 public:

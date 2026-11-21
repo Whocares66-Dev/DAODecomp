@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 class ScopedLock {
@@ -8,11 +9,7 @@ public:
     ScopedLock(void* mutex, bool lockNow);
     ~ScopedLock();
 };
-class Mutex {
-public:
-    int pad[8];
-    ~Mutex();
-};
+
 }
 
 namespace BinkVideo {

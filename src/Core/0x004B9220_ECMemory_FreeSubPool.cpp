@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace ECPrivate {
 struct Pool {
     virtual void vf00();
@@ -28,11 +29,7 @@ struct Pool {
 
 namespace Multithreading {
 
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 
 class ScopedLock {
 public:

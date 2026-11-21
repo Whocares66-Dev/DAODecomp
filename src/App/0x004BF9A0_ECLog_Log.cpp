@@ -1,11 +1,8 @@
 #include <stdarg.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 class ECLog {

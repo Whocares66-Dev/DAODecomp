@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
@@ -25,11 +26,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    int unk[8];
-    ~Mutex();
-};
+
 }
 
 namespace ECMemory { void __cdecl operator_delete(void* p); }

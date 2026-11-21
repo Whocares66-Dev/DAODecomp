@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -59,12 +60,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    int pad[8];
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-};
+
 }
 
 namespace Console {

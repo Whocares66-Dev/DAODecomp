@@ -1,8 +1,9 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Graphics { class Material; }
 namespace Multithreading {
 class ScopedLock { public: int unk[2]; ScopedLock(void* mutex, bool lockNow); ~ScopedLock(); };
-class Mutex { public: int unk0; };
+
 template<class T> class SynchSafePointer { public: T* object; int unk4; T* Get(); };
 }
 namespace std {

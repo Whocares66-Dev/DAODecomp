@@ -1,0 +1,69 @@
+#include "../../include/TeleportPlayerMessage.h"
+
+extern unsigned int DAT_00C1D264;
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+// From src/Messaging/0x00775530_TeleportPlayerMessage_GetType.cpp
+// FUNCTION: 0x00775530
+void* TeleportPlayerMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00775570_TeleportPlayerMessage_InitType.cpp
+// FUNCTION: 0x00775570
+void * TeleportPlayerMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.name == (void*)-1) {
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x007790E0_TeleportPlayerMessage_Create.cpp
+// FUNCTION: 0x007790E0
+void * TeleportPlayerMessage::Create()
+{
+    return new TeleportPlayerMessage();
+}
+
+// From src/Messaging/0x0077F3E0_TeleportPlayerMessage_Clone.cpp
+// FUNCTION: 0x0077F3E0
+void * TeleportPlayerMessage::Clone()
+{
+    return new TeleportPlayerMessage(*this);
+}
+
+// From src/Messaging/0x0077F450_TeleportPlayerMessage_GetName.cpp
+// FUNCTION: 0x0077F450
+void * TeleportPlayerMessage::GetName()
+{
+    static std::wstring s_name(L"TeleportPlayerMessage");
+    return &s_name;
+}

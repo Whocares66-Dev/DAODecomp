@@ -1,12 +1,8 @@
 // Candidate for 0x0053BC10 Physics::DebugLineBatch::DebugLineBatch.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    int pad[8];
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-};
+
 }
 
 namespace GraphicsStructures {

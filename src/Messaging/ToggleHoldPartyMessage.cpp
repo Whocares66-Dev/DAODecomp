@@ -1,0 +1,69 @@
+#include "../../include/ToggleHoldPartyMessage.h"
+
+extern unsigned int DAT_00C1D264;
+
+void* operator_new(unsigned int size);
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+// From src/Messaging/0x00773EF0_ToggleHoldPartyMessage_GetType.cpp
+// FUNCTION: 0x00773EF0
+void* ToggleHoldPartyMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00773F30_ToggleHoldPartyMessage_InitType.cpp
+// FUNCTION: 0x00773F30
+void * ToggleHoldPartyMessage::InitType()
+{
+    if ((ToggleHoldPartyMessage::GetType::s_guard & 1) == 0) {
+        ToggleHoldPartyMessage::GetType::s_guard = ToggleHoldPartyMessage::GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.name == (void*)-1 && (DAT_00C1D264 & 1) == 0) {
+        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x00776470_ToggleHoldPartyMessage_Create.cpp
+// FUNCTION: 0x00776470
+void * ToggleHoldPartyMessage::Create()
+{
+    return new ToggleHoldPartyMessage();
+}
+
+// From src/Messaging/0x0077D540_ToggleHoldPartyMessage_Clone.cpp
+// FUNCTION: 0x0077D540
+void * ToggleHoldPartyMessage::Clone()
+{
+    return new ToggleHoldPartyMessage(*this);
+}
+
+// From src/Messaging/0x0077D5B0_ToggleHoldPartyMessage_GetName.cpp
+// FUNCTION: 0x0077D5B0
+void * ToggleHoldPartyMessage::GetName()
+{
+    static std::wstring s_name(L"ToggleHoldPartyMessage");
+    return &s_name;
+}

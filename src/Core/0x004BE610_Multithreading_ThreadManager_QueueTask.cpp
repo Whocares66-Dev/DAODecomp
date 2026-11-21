@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct greater { };
 template<class T> struct deque {
@@ -22,12 +23,7 @@ public:
     unsigned int index;
 };
 
-class Mutex {
-public:
-    char pad0[0x20];
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 
 class Semaphore {
 public:

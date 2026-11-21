@@ -1,11 +1,8 @@
 // Candidate for 0x008384B0 Physics::PhysicsControllerCapsule::GetInteraction. Check: python tools/daocheck.py <this file>
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace Physics {

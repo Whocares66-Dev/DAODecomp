@@ -1,12 +1,8 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[8];
-};
+
 
 class ScopedLock {
 public:

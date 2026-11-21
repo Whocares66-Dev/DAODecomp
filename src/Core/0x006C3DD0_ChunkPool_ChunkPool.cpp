@@ -1,12 +1,8 @@
 // Candidate for 0x006C3DD0 ChunkPool<160>::ChunkPool.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[8];
-};
+
 }
 
 namespace std {

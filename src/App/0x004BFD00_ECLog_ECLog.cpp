@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <shlobj.h>
 #include <string.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -13,13 +14,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    bool Lock(int timeout);
-    bool Unlock();
-    char pad[0x20];
-};
+
 }
 
 unsigned int FUN_0041E870();

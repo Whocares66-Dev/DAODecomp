@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring { public: int pad[7]; };
@@ -8,11 +9,7 @@ template<class A, class B> struct pair { pair(); A first; B second; };
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace ECBase {

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
 void operator_delete(void* p);
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -19,7 +20,7 @@ template<class T> struct vector {
     }
 };
 }
-namespace Multithreading { class Mutex { public: int pad[8]; ~Mutex(); }; }
+namespace Multithreading {  }
 namespace TexManager {
 class TextureLoadTaskPool {
 public:

@@ -1,11 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    int pad[1];
-    bool Lock(int timeout);
-    bool Unlock();
-    ~Mutex();
-};
+
 }
 
 void operator_delete(void* p);

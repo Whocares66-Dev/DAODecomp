@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 class NxMat34;
 
 namespace Physics {
@@ -25,12 +26,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive = false, int unused = 0);
-    ~Mutex();
-    int pad[2];
-};
+
 }
 
 namespace Physics {

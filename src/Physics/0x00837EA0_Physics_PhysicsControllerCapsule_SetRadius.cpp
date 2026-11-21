@@ -1,11 +1,8 @@
 // Candidate for 0x00837EA0 Physics::PhysicsControllerCapsule::SetRadius.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace Physics {

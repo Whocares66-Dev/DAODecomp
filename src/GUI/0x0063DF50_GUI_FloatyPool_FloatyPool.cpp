@@ -1,4 +1,5 @@
 #include <new>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template <class T>
@@ -12,11 +13,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-};
+
 }
 
 class MessageFloaty {

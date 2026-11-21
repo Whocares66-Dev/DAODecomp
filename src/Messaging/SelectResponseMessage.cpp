@@ -1,0 +1,69 @@
+#include "../../include/SelectResponseMessage.h"
+
+extern unsigned int DAT_00C1D264;
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+// From src/Messaging/0x007724E0_SelectResponseMessage_GetType.cpp
+// FUNCTION: 0x007724E0
+void* SelectResponseMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00772520_SelectResponseMessage_InitType.cpp
+// FUNCTION: 0x00772520
+void* SelectResponseMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.name == (void*)-1 && (DAT_00C1D264 & 1) == 0) {
+        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x007761D0_SelectResponseMessage_Create.cpp
+// FUNCTION: 0x007761D0
+void* SelectResponseMessage::Create()
+{
+    SelectResponseMessage* p = new SelectResponseMessage();
+    return p;
+}
+
+// From src/Messaging/0x0077B050_SelectResponseMessage_Clone.cpp
+// FUNCTION: 0x0077B050
+void* SelectResponseMessage::Clone()
+{
+    SelectResponseMessage* p = new SelectResponseMessage(*this);
+    return p;
+}
+
+// From src/Messaging/0x0077B0C0_SelectResponseMessage_GetName.cpp
+// FUNCTION: 0x0077B0C0
+void* SelectResponseMessage::GetName()
+{
+    static std::wstring s_name(L"SelectResponseMessage");
+    return &s_name;
+}

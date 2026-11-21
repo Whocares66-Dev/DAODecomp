@@ -1,4 +1,5 @@
 #include <map>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> struct vector {
@@ -14,11 +15,7 @@ template<> struct vector<void*> {
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-    int pad[8];
-};
+
 }
 
 namespace TexManager {

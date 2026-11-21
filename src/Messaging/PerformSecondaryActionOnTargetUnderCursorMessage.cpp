@@ -1,0 +1,68 @@
+#include "../../include/PerformSecondaryActionOnTargetUnderCursorMessage.h"
+
+extern unsigned int DAT_00C1D264;
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+    int unk[7];
+};
+}
+
+// From src/Messaging/0x00774E00_PerformSecondaryActionOnTargetUnderCursorMessage_GetType.cpp
+// FUNCTION: 0x00774E00
+void* PerformSecondaryActionOnTargetUnderCursorMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00774E40_PerformSecondaryActionOnTargetUnderCursorMessage_InitType.cpp
+// FUNCTION: 0x00774E40
+void* PerformSecondaryActionOnTargetUnderCursorMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.name == (void*)-1 && (DAT_00C1D264 & 1) == 0) {
+        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x00778470_PerformSecondaryActionOnTargetUnderCursorMessage_Create.cpp
+// FUNCTION: 0x00778470
+Messages::Message* PerformSecondaryActionOnTargetUnderCursorMessage::Create()
+{
+    return new PerformSecondaryActionOnTargetUnderCursorMessage();
+}
+
+// From src/Messaging/0x0077E960_PerformSecondaryActionOnTargetUnderCursorMessage_Clone.cpp
+// FUNCTION: 0x0077E960
+void * PerformSecondaryActionOnTargetUnderCursorMessage::Clone()
+{
+    return new PerformSecondaryActionOnTargetUnderCursorMessage(*this);
+}
+
+// From src/Messaging/0x0077E9D0_PerformSecondaryActionOnTargetUnderCursorMessage_GetName.cpp
+// FUNCTION: 0x0077E9D0
+void* PerformSecondaryActionOnTargetUnderCursorMessage::GetName()
+{
+    static std::wstring s_name(L"PerformSecondaryActionOnTargetUnderCursorMessage");
+    return &s_name;
+}

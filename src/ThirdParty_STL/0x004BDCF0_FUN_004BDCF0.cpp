@@ -1,7 +1,8 @@
 #include <map>
 #include <string>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-struct Mutex { char pad[0x20]; ~Mutex(); };
+
 struct Semaphore { char pad[4]; ~Semaphore(); };
 }
 typedef struct {

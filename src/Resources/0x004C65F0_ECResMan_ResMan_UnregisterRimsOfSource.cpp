@@ -1,10 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-    int unk0[8];
-};
+
 }
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {

@@ -1,10 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    int Lock(int timeout);
-    int Unlock();
-    int unk[8];
-};
+
 }
 
 class CNetLayerInternal {

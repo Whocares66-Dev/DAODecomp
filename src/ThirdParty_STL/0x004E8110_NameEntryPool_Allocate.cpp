@@ -1,6 +1,7 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace ScriptVariableNames { class Entry; }
 namespace Multithreading {
-class Mutex { public: int pad[8]; };
+
 class ScopedLock { public: int pad[2]; ScopedLock(void*, bool); ~ScopedLock(); bool Lock(int); bool Unlock(); };
 }
 extern "C" void __cdecl _invalid_parameter_noinfo();

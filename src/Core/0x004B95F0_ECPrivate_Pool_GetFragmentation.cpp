@@ -1,10 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int spin);
-    ~Mutex();
-    int pad0[8];
-};
+
 
 class ScopedLock {
 public:

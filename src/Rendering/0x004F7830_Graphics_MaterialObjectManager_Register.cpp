@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class K, class V> class _Tree {
 public:
@@ -21,10 +22,7 @@ template<class K, class V> struct map {
 class RefHandle;
 
 namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-};
+
 
 class ScopedLock {
 public:

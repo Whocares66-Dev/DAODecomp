@@ -1,5 +1,6 @@
 // Candidate for 0x0082BE50 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34>>::VariableSetPool
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -10,12 +11,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[9];
-};
+
 }
 
 namespace Physics {

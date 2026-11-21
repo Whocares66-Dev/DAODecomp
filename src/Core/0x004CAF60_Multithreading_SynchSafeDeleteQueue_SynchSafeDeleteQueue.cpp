@@ -1,5 +1,6 @@
 // Candidate for 0x004CAF60 Multithreading::SynchSafeDeleteQueue::SynchSafeDeleteQueue.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
 struct vector {
@@ -18,12 +19,7 @@ struct vector {
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    char pad[0x20];
-};
+
 
 class SynchSafeDeleteQueue {
 public:

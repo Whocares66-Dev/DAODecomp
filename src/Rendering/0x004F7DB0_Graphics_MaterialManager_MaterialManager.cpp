@@ -1,8 +1,6 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-};
+
 class SynchSafePointer {
 public:
     int unk[4];

@@ -1,5 +1,6 @@
 // Candidate for 0x00838120 Physics::PhysicsControllerCapsule::SetGroupsMask.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 struct SetMaskArgs {
     unsigned int w0;
     unsigned int w1;
@@ -75,11 +76,7 @@ struct MaskSource {
 };
 
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace Physics {

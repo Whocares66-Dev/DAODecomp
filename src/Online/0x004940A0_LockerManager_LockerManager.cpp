@@ -1,5 +1,6 @@
 // Candidate for 0x004940A0 LockerManager::LockerManager.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 class OnlineDownload {
@@ -10,12 +11,7 @@ public:
 };
 
 namespace Multithreading {
-class Mutex {
-public:
-    char pad0[0x20];
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-};
+
 }
 
 namespace ECMemory {

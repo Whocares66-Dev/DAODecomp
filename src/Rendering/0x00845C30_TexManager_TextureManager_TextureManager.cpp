@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IMemoryFootprint {
 public:
@@ -7,11 +8,7 @@ public:
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-    int pad0[1];
-};
+
 class SynchSafePointer {
 public:
     int pad0[7];

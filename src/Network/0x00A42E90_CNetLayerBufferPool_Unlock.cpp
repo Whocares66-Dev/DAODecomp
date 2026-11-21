@@ -1,11 +1,9 @@
 // Candidate for 0x00A42E90 CNetLayerBufferPool::Unlock. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Mutex {
-public:
-    bool Unlock();
-};
+
 }
 
 class CNetLayerBufferPool {

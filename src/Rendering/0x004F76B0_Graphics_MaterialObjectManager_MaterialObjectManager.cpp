@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
@@ -6,11 +7,7 @@ public:
     int pad[2];
 };
 
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-};
+
 }
 
 namespace std {

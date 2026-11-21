@@ -1,5 +1,6 @@
 // Candidate for 0x004CAC60 Multithreading::SynchSafeDeleteQueue::~SynchSafeDeleteQueue.
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 void __cdecl operator_delete(void* p) throw();
 
@@ -62,12 +63,7 @@ public:
     virtual ~ReferencedObject();
 };
 
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    char pad[0x20];
-};
+
 
 class SynchSafeDeleteQueue {
 public:

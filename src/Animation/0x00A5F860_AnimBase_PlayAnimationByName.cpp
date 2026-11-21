@@ -1,10 +1,8 @@
 // Stand-ins for AnimBase::PlayAnimationByName (0x00A5F860)
 
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-    class Mutex {
-    public:
-        char pad[0x20];
-    };
+
 
     class ScopedLock {
     public:

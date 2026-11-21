@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     vector(unsigned int n = 0);
@@ -12,12 +13,7 @@ template<class T> struct vector {
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive = false, int unused = 0);
-    ~Mutex();
-    int pad[2];
-};
+
 }
 
 namespace TexManager {

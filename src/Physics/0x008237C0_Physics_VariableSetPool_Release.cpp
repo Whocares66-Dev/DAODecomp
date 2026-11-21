@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Physics {
@@ -37,10 +38,7 @@ template<class T> struct ECDynArray : public Core::Core {
 }
 
 namespace Multithreading {
-class Mutex {
-public:
-    int pad[8];
-};
+
 
 class ScopedLock {
 public:

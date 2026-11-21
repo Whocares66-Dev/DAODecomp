@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template <class T>
@@ -11,11 +12,7 @@ struct vector {
 }
 
 namespace Multithreading {
-struct Mutex {
-    int pad[8];
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-};
+
 }
 
 struct CommandPool {
