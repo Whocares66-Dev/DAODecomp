@@ -1,0 +1,207 @@
+#include "../../include/Graphics/Texture2D.h"
+
+void* operator_new(unsigned int size);
+
+__declspec(noinline) Graphics::TextureInternal::TextureInternal()
+    : nativeTexture(0), registeredMemory(0), flag1C(false), mutex(0)
+{
+}
+
+namespace ECMemory {
+void operator_delete(void* p);
+}
+
+__declspec(noinline) Graphics::LockedRect::LockedRect() { pitch = 0; bits = 0; }
+
+namespace std {
+class wstring {
+public:
+    wstring();
+    ~wstring();
+    char buf[16];
+    int unk10[3];
+};
+}
+
+void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
+
+// From src/Rendering/0x00554510_Graphics_Texture2D_LockSystemCopy.cpp
+// FUNCTION: 0x00554510
+void Graphics::Texture2D::LockSystemCopy(int level, int *rect, int *lockedRect) {
+    int size = (int)GetCurrentScene() * vf14() * vf10();
+    if (systemCopy == 0) {
+        systemCopy = operator_new(size);
+    }
+    lockedRect[0] = (int)GetCurrentScene() * vf10();
+    int t1 = (int)GetCurrentScene() * rect[0] + rect[1] * lockedRect[0];
+    lockedRect[1] = (int)systemCopy + t1;
+    int s2 = (int)GetCurrentScene() * rect[0];
+    int d = (rect[3] - rect[1]) * lockedRect[0] - s2;
+    lockedSpan = ((int)GetCurrentScene() * rect[2] - lockedRect[0]) + d;
+}
+
+// From src/Rendering/0x005545C0_Graphics_Texture2D_UnlockTopLevel.cpp
+// FUNCTION: 0x005545C0
+bool Graphics::Texture2D::UnlockTopLevel() {
+    UnlockLevel(0);
+    return true;
+}
+
+// From src/Rendering/0x00554790_Graphics_Texture2D_Texture2D.cpp
+// FUNCTION: 0x00554790
+Graphics::Texture2D::Texture2D()
+{
+    systemCopy = 0;
+    lockedSpan = 0;
+    kind = 1;
+}
+
+// From src/Rendering/0x005547D0_Graphics_Texture2D_Texture2D.cpp
+// FUNCTION: 0x005547D0
+Graphics::Texture2D::~Texture2D() throw() {
+    ECMemory::operator_delete(systemCopy);
+    systemCopy = 0;
+}
+
+// From src/Rendering/0x00554800_Graphics_Texture2D_WriteLevel.cpp
+// FUNCTION: 0x00554800
+bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused) {
+    int width = vf10() >> level;
+    int height = vf14() >> level;
+    void *scene = GetCurrentScene();
+    LockedRect lr;
+    int rect[4];
+    rect[1] = 0;
+    rect[0] = 0;
+    rect[3] = height;
+    rect[2] = width;
+    LockLevel(level, rect, &lr, 0);
+    if (lr.bits == 0) {
+        UnlockLevel(level);
+        return false;
+    }
+    memcpy(lr.bits, src, (int)scene * height * width);
+    UnlockLevel(level);
+    return true;
+}
+
+// From src/Rendering/0x005548C0_Graphics_Texture2D_ReadRect.cpp
+// FUNCTION: 0x005548C0
+bool Graphics::Texture2D::ReadRect(int *rect, void *buffer, int level, int unused) {
+    Graphics::Texture2D* self = this;
+    int lvl = level;
+    void* dst = buffer;
+    Graphics::LockedRect lr;
+    int lockRectBuf[4];
+    int* lockRect = (int*)lockRectBuf;
+    lockRect[1] = 0;
+    lockRect[0] = 0;
+    lockRect[3] = self->vf14();
+    lockRect[2] = self->vf10();
+    self->LockLevel(lvl, lockRect, &lr, 0);
+    void* bits = lr.bits;
+    if (bits == 0) {
+        self->UnlockLevel(lvl);
+        return false;
+    }
+    int pixel = (int)self->GetCurrentScene();
+    int count = (rect[2] - rect[0] + 1) * pixel;
+    std::wstring text;
+    for (int y = rect[1]; y <= rect[3]; ++y) {
+        char* src = (char*)bits + lr.pitch * y + rect[0] * pixel;
+        char* dest = (char*)dst + (y - rect[1]) * count;
+        memcpy(dest, src, count);
+    }
+    self->UnlockLevel(lvl);
+    return true;
+}
+
+// From src/Rendering/0x00554A10_Graphics_Texture2D_WriteRect.cpp
+// FUNCTION: 0x00554A10
+bool Graphics::Texture2D::WriteRect(int *rect, void *buffer, int level, int unused) {
+    int mip = level;
+    int zero = 0;
+    int area[4];
+    LockedRect lr;
+    area[1] = zero;
+    area[0] = zero;
+    area[3] = (vf14() >> mip) - 1;
+    area[2] = (vf10() >> mip) - 1;
+    LockLevel(mip, area, &lr, 0);
+    void* bits = lr.bits;
+    if (bits == 0) {
+        UnlockLevel(mip);
+        return false;
+    }
+    int scene = (int)GetCurrentScene();
+    int count = (rect[2] - rect[0] + 1) * scene;
+    int y = rect[1];
+    if (y <= rect[3]) {
+        do {
+            memcpy((char*)bits + rect[0] * scene + y * lr.pitch,
+                   (char*)buffer + (y - rect[1]) * count, count);
+            ++y;
+        } while (y <= rect[3]);
+    }
+    UnlockLevel(level);
+    return true;
+}
+
+// From src/Rendering/0x00554B10_Graphics_Texture2D_CopyRectFrom.cpp
+// FUNCTION: 0x00554B10
+bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int *dstRect, int level, int unused) {
+    LockedRect source;
+    LockedRect destination;
+    srcTexture->LockLevel(level, srcRect, &source, 2);
+    const char* sourceBits = static_cast<const char*>(source.bits);
+    srcTexture->UnlockLevel(level);
+    if (sourceBits == 0) {
+        return false;
+    }
+
+    LockLevel(level, dstRect, &destination, 0);
+    char* destinationBits = static_cast<char*>(destination.bits);
+    if (destinationBits == 0) {
+        UnlockLevel(level);
+        return false;
+    }
+
+    int sourcePitch = source.pitch;
+    int destinationPitch = destination.pitch;
+    int bytesPerUnit = (int)GetCurrentScene();
+    int height = srcRect[3] - srcRect[1];
+    int width = srcRect[2] - srcRect[0];
+    if (format == 0x16 || format == 0x17 || format == 0x18 ||
+        format == 0x19 || format == 0x1a || format == 0x28) {
+        height /= 4;
+        width /= 4;
+    }
+
+    for (int y = 0; y < height; ++y) {
+        memcpy(destinationBits + y * destinationPitch,
+               sourceBits + y * sourcePitch, width * bytesPerUnit);
+    }
+    UnlockLevel(level);
+    return true;
+}
+
+// From src/Rendering/0x00554C50_Graphics_Texture2D_LockTopLevel.cpp
+// FUNCTION: 0x00554C50
+bool Graphics::Texture2D::LockTopLevel(int *width, int *height, int *pitch, void **bits) {
+    Graphics::LockedRect lr;
+    int rect[4];
+    rect[1] = 0;
+    rect[0] = 0;
+    rect[3] = vf14();
+    rect[2] = vf10();
+    LockLevel(0, rect, &lr, 0);
+    if (lr.bits != 0) {
+        *bits = lr.bits;
+        *width = vf10();
+        *height = vf14();
+        *pitch = lr.pitch;
+        return true;
+    }
+    return false;
+}
+

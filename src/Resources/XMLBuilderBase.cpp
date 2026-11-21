@@ -1,0 +1,139 @@
+#include "../../include/XMLParser2/XMLBuilderBase.h"
+
+void __cdecl XML_SetUserData(void* parser, void* userData);
+
+void __cdecl XML_SetElementHandler(void* parser, void* start, void* end);
+
+void __cdecl XML_SetCharacterDataHandler(void* parser, void* handler);
+
+bool __cdecl XML_ParserReset(void* parser, void* encodingName);
+
+namespace XMLParser2 {
+class XMLParserFactory {
+public:
+    virtual void vf0();
+    virtual void vf4();
+    virtual void* vf8();
+};
+}
+
+namespace std {
+template <class C> struct char_traits {};
+}
+
+namespace std {
+template <class C> struct allocator {};
+}
+
+namespace std {
+class ios_base {
+public:
+    ~ios_base();
+};
+}
+
+namespace std {
+template <class C, class T, class A>
+class basic_stringstream : public ios_base {
+public:
+    basic_stringstream();
+    void* ResetWideStringStream(wstring s);
+    int pad[0x22];
+};
+}
+
+namespace ECBase {
+class ECString {
+public:
+    void Assign(const wchar_t* s);
+};
+}
+
+namespace stdext {
+template<class K, class V>
+class hash_map {
+public:
+    void* operator[](void* key);
+    char buf[0x60];
+};
+}
+
+namespace Online {
+class NameValueMap : public stdext::hash_map<std::wstring, std::wstring> {
+public:
+    NameValueMap(std::wstring);
+};
+}
+
+namespace XMLParser2 {
+class XMLAttributes : public Online::NameValueMap {
+public:
+    __forceinline XMLAttributes() : Online::NameValueMap(std::wstring()) {}
+    ~XMLAttributes();
+};
+}
+
+// From src/Resources/0x00472490_XMLParser2_XMLBuilderBase_CharacterDataCallback.cpp
+// FUNCTION: 0x00472490
+void __cdecl XMLParser2::XMLBuilderBase::CharacterDataCallback(void* userData, void* a, void* b)
+{
+    ((XMLParser2::XMLBuilderBase*)userData)->Characters(a, (int)b);
+}
+
+// From src/Resources/0x005076E0_XMLParser2_XMLBuilderBase_EndElementCallback.cpp
+// FUNCTION: 0x005076E0
+void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void* userData, void* name)
+{
+    ((XMLParser2::XMLBuilderBase*)userData)->EndElement((unsigned short*)name);
+}
+
+// From src/Resources/0x008523F0_XMLParser2_XMLBuilderBase_StartElementCallback.cpp
+// FUNCTION: 0x008523F0
+void __cdecl XMLParser2::XMLBuilderBase::StartElementCallback(void* userData, void* name, void* attributes)
+{
+    ((XMLParser2::XMLBuilderBase*)userData)->StartElement(name, attributes);
+}
+
+// From src/Resources/0x00852410_XMLParser2_XMLBuilderBase_EndElement.cpp
+// FUNCTION: 0x00852410
+void XMLParser2::XMLBuilderBase::EndElement(unsigned short* name)
+{
+    vf14(std::wstring(name));
+}
+
+// From src/Resources/0x00852480_XMLParser2_XMLBuilderBase_XMLBuilderBase.cpp
+// FUNCTION: 0x00852480
+XMLParser2::XMLBuilderBase::XMLBuilderBase(void* parser) {
+    if (parser != 0) {
+        parserData = ((XMLParserFactory*)parser)->vf8();
+        XML_ParserReset(parserData, 0);
+        XML_SetUserData(parserData, this);
+        XML_SetElementHandler(parserData, StartElementCallback, EndElementCallback);
+        XML_SetCharacterDataHandler(parserData, CharacterDataCallback);
+        return;
+    }
+    parserData = 0;
+}
+
+// From src/Resources/0x00852530_XMLParser2_XMLBuilderBase_Characters.cpp
+// FUNCTION: 0x00852530
+void XMLParser2::XMLBuilderBase::Characters(void* text, int length) {
+    std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > ss;
+    ss.ResetWideStringStream(std::wstring((const wchar_t*)text, length));
+    this->vf18(&ss);
+}
+
+// From src/Resources/0x008525E0_XMLParser2_XMLBuilderBase_StartElement.cpp
+// FUNCTION: 0x008525E0
+void XMLParser2::XMLBuilderBase::StartElement(void* name, void* attributes)
+{
+    XMLAttributes map;
+    unsigned short** attrs = (unsigned short**)attributes;
+    for (int i = 0; attrs[i] != 0; i += 2) {
+        std::wstring key((const wchar_t*)attrs[i]);
+        ECBase::ECString* v = (ECBase::ECString*)map.operator[](&key);
+        v->Assign((const wchar_t*)attrs[i + 1]);
+    }
+    this->vf10(&std::wstring((const wchar_t*)name), &map);
+}
+

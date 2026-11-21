@@ -1,0 +1,84 @@
+#include "../../include/RimLoadedMessage.h"
+
+void* operator_new(unsigned int size);
+
+// From src/Messaging/0x004E4230_RimLoadedMessage_GetType.cpp
+// FUNCTION: 0x004E4230
+void* RimLoadedMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        {
+            static unsigned int s_guard;
+            if ((s_guard & 1) == 0) {
+                s_guard = s_guard | 1;
+                Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+            }
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007749E0_RimLoadedMessage_RimLoadedMessage.cpp
+// FUNCTION: 0x007749E0
+RimLoadedMessage::RimLoadedMessage()
+{
+}
+
+// From src/Messaging/0x00774A40_RimLoadedMessage_InitType.cpp
+// FUNCTION: 0x00774A40
+void * RimLoadedMessage::InitType()
+{
+    if ((RimLoadedMessage::GetType::s_guard & 1) == 0) {
+        RimLoadedMessage::GetType::s_guard = RimLoadedMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x00774AA0_RimLoadedMessage_RimLoadedMessage_constRimLoadedMessage.cpp
+// FUNCTION: 0x00774AA0
+RimLoadedMessage::RimLoadedMessage(const RimLoadedMessage& other)
+    : Messages::GameMessage(other), unk4(other.unk4)
+{
+}
+
+// From src/Messaging/0x00778EE0_RimLoadedMessage_Create.cpp
+// FUNCTION: 0x00778EE0
+void * RimLoadedMessage::Create()
+{
+    return new RimLoadedMessage();
+}
+
+// From src/Messaging/0x0077E420_RimLoadedMessage_Clone.cpp
+// FUNCTION: 0x0077E420
+void * RimLoadedMessage::Clone()
+{
+    return new RimLoadedMessage(*this);
+}
+
+// From src/Messaging/0x0077E490_RimLoadedMessage_GetName.cpp
+// FUNCTION: 0x0077E490
+void * RimLoadedMessage::GetName()
+{
+    static std::wstring s_name(L"RimLoadedMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x00A58330_RimLoadedMessage_RimLoadedMessage_FromName.cpp
+// FUNCTION: 0x00A58330
+RimLoadedMessage::RimLoadedMessage(const std::wstring& name)
+    : Messages::GameMessage(), unk4(name)
+{
+}
+
