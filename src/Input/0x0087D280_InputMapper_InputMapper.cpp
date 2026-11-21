@@ -1,3 +1,6 @@
+namespace Core {
+template<class T> struct ListQueue { ListQueue(unsigned int); ListQueue(const ListQueue&); int pad[4]; };
+}
 namespace std {
 template<class T> struct list {
     list(unsigned int n);
@@ -10,7 +13,7 @@ template<class T> struct vector {
     int pad[4];
 };
 template<class K, class V> struct map {
-    map(V l);
+    map(Core::ListQueue<V> l);
     ~map();
     int pad[9];
 };
@@ -33,9 +36,10 @@ public:
 InputMapper::InputMapper()
     : receiver(0),
       texts(0),
-      byKeyWithModifiers(std::list<Entry*>(0)),
-      byKeyWithoutModifiers(std::list<Entry*>(0)),
+      byKeyWithModifiers(Core::ListQueue<std::list<Entry*> >(0)),
+      byKeyWithoutModifiers(Core::ListQueue<std::list<Entry*> >(0)),
       remapping(0)
 {
     BuildKeyNames();
 }
+
