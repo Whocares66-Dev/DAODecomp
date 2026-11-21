@@ -131,14 +131,22 @@ commands until the check passes or the budget is spent, then reply with one line
 '''
 
 
-def agent_targets():
-    tried = set()
+def agent_targets(model='terra'):
+    """Classes for this model: never tried by it, and (for an escalation model) already failed on a cheaper one."""
+    tried, failed_cheaper = set(), set()
+    order = ['terra', 'sol', 'astra']
     if AGENTS_LOG.exists():
         for l in AGENTS_LOG.read_text(encoding='utf-8').splitlines():
             try:
-                tried.add(json.loads(l)['class'])
-            except (ValueError, KeyError):
-                pass
+                r = json.loads(l)
+            except ValueError:
+                continue
+            if r.get('verified'):
+                tried.add(r['class'])
+            elif r.get('model') == model:
+                tried.add(r['class'])
+            elif model in order and r.get('model') in order[:order.index(model)]:
+                failed_cheaper.add(r['class'])
     sys.path.insert(0, str(REPO / 'tools'))
     import daodb
     h = json.loads((REPO / 'build' / 'out' / 'hierarchy.json').read_text(encoding='utf-8'))
@@ -147,6 +155,8 @@ def agent_targets():
     for cls, r in done_classes().items():
         if r['status'] != 'failed' or cls in tried:
             continue
+        if model != 'terra' and cls not in failed_cheaper:
+            continue  # an escalation model takes only what a cheaper one could not settle
         e = h.get(cls) or {}
         if not (e.get('vftables') or e.get('bases') or cls in layouts):
             continue  # a namespace of free functions, not a class
@@ -213,7 +223,7 @@ def run_agent(cls, rep, model, effort):
 
 def agent_pass(parallel, model, effort, limit):
     import concurrent.futures as cf
-    todo = agent_targets()
+    todo = agent_targets(model)
     if limit:
         todo = todo[:limit]
     print('%d classes for agents (%s, %s), %d at a time' % (len(todo), model, effort, parallel), flush=True)
@@ -293,6 +303,7 @@ def cycle(every, parallel, model, effort):
             script_pass()
             recheck_pass()
             agent_pass(parallel, model, effort, None)
+            agent_pass(parallel, 'sol', 'high', None)  # once each, for what Terra could not settle
         except Exception as e:  # noqa: BLE001  (a failed cycle waits for the next)
             print('cycle failed: %r' % e, flush=True)
         time.sleep(max(60, every - (time.time() - t0)))
