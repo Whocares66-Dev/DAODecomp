@@ -1,0 +1,34 @@
+#pragma once
+
+class CVirtualMachineCmdImplementer {
+public:
+    CVirtualMachineCmdImplementer();
+    virtual ~CVirtualMachineCmdImplementer() {}
+    virtual void InitializeCommands() = 0;
+    virtual int ExecuteCommand(int commandId, int parameterCount) = 0;
+    virtual void ReportMessage(void* text) = 0;
+    virtual void ReportError(void* scriptName, int error) = 0;
+    virtual void CreateGameDefinedStructure() = 0;
+    virtual void DestroyGameDefinedStructure() = 0;
+    virtual bool CompareGameDefinedStructure(int type, void* a, void* b) = 0;
+    virtual void* CopyGameDefinedStructure(int type, void* source) = 0;
+    virtual int SaveGameDefinedStructure(int type, void* structure, void* gff, void* gffStruct) = 0;
+    virtual int LoadGameDefinedStructure(int type, void** out, void* reader, int fieldId) = 0;
+    virtual int WaitFor(void* state, float seconds) { return 0; }
+    virtual int WaitUntil(void* state, int delay) { return 0; }
+    virtual int GetWaitUntilDelay();
+    virtual int GetWaitUntilTimeout();
+    virtual void vf3C(int) {}
+    virtual int vf40() { return 0; }
+    virtual void* GetGameDefinedStructureName(void* outText, int type) = 0;
+    virtual void* GetGameDefinedStructureDisplayName(void* result, int type) = 0;
+    virtual int DescribeGameDefinedStructure(int a1, int a2, int* out, int a4, int a5) = 0;
+    virtual void DescribeObject(unsigned int objectId, int* status, void** outLabel, void** outValue) = 0;
+    virtual int ConnectDebugger() = 0;
+    virtual void DisconnectDebugger() = 0;
+    virtual int SendToDebugger(void* buffer, int length) = 0;
+    virtual int ReceiveFromDebugger(void* buffer, void* length) = 0;
+    virtual void vf64() = 0;
+    int selfValid;
+    unsigned int selfId;
+};

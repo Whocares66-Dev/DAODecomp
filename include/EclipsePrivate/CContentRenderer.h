@@ -1,0 +1,47 @@
+#pragma once
+
+#include <xmmintrin.h>
+#include <vector>
+#include <string>
+
+namespace ECBase { class ECString; }
+namespace Math { __declspec(align(16)) struct Vector4f { float x, y, z, w; }; }
+
+namespace EclipsePrivate {
+class CContentBank;
+class CMusicThemeContent_FMOD;
+class CContentRenderer {
+public:
+    virtual ~CContentRenderer();  // slot 0, 0x005BDEF0
+    virtual /*?*/ void Init(/* signature not read: see the disassembly */);  /* new slot 1, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::Init */
+    virtual bool GetInitFlag();  /* new slot 2, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetInitFlag */
+    virtual void Update(float dt);  /* new slot 3, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::Update */
+    virtual void Pause();  /* new slot 4, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::Pause */
+    virtual void Resume();  /* new slot 5, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::Resume */
+    virtual void SetListenerPosition(const float* position);  // new slot 6, matched, 0x005BDD00
+    virtual void SetListenerOrientation(const float* forward, const float* up);  // new slot 7, matched, 0x005BDD20
+    virtual void vf20();  /* new slot 8, not yet matched */
+    virtual EclipsePrivate::CContentBank* CreateContentBank();  /* new slot 9, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::CreateContentBank */
+    virtual void* CreateContent();  /* new slot 10, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::CreateContent */
+    virtual EclipsePrivate::CMusicThemeContent_FMOD* CreateMusicThemeContent();  /* new slot 11, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::CreateMusicThemeContent */
+    virtual /*?*/ void SetCategory(/* signature not read: see the disassembly */);  /* new slot 12, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetCategory */
+    virtual bool SetCategoryPaused(int id, int paused);  /* new slot 13, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetCategoryPaused */
+    virtual bool SetReverb(void* nameWString, float unused, float time);  /* new slot 14, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetReverb */
+    virtual void SetReverbPresets(void* names);  /* new slot 15, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets */
+    virtual /*?*/ void GetProjectEventNames(/* signature not read: see the disassembly */);  /* new slot 16, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames */
+    virtual bool GetReverbPresetNames(std::vector<std::wstring>* out);  /* new slot 17, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames */
+    virtual bool GetCPUUsage(float* dsp, float* stream, float* update, float* total);  /* new slot 18, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage */
+    virtual int GetMemoryStats();  /* new slot 19, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats */
+    virtual /*?*/ void GetWaveBankDebugText(/* signature not read: see the disassembly */);  /* new slot 20, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText */
+    virtual bool GetReverbDebugText(void* out);  /* new slot 21, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText */
+    virtual void GetCategoryDebugText(void* out);  /* new slot 22, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetCategoryDebugText */
+    virtual bool StopEvent(void* event);  /* new slot 23, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::StopEvent */
+    virtual void* GetOutputHandle();  /* new slot 24, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetOutputHandle */
+    virtual bool GetSpeakerModeName(ECBase::ECString* outName);  /* new slot 25, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetSpeakerModeName */
+    Math::Vector4f listenerPosition;  // +0x10 own, 1 files; also: float f10 (base-of-matched, 2 files), Vec3 pos (used, 2 files); overlapped by weaker: float f14 +0x14, float f18 +0x18
+    Math::Vector4f listenerForward;  // +0x20 own, 1 files; also: float f20 (base-of-matched, 2 files); overlapped by weaker: float f24 +0x24, float f28 +0x28
+    Math::Vector4f listenerUp;  // +0x30 own, 1 files; also: float f30 (base-of-matched, 2 files); overlapped by weaker: float f34 +0x34, float f38 +0x38
+};
+}
+
+
