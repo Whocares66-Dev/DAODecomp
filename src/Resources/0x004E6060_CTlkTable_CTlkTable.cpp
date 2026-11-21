@@ -1,11 +1,8 @@
 // Candidate for 0x004E6060 CTlkTable::CTlkTable. Check: python tools/daocheck.py <this file>
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-struct vector {
-    vector(unsigned int count);
-    ~vector();
-};
+
 }
 
 namespace Messages {
@@ -19,13 +16,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int unk4[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

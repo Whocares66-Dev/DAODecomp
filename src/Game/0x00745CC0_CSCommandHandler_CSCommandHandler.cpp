@@ -1,23 +1,11 @@
 #include <windows.h>
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template <class T>
-class vector {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
+
 }
 
-class CommandPool {
-public:
-    CommandPool(unsigned int initialBlocks);
-    ~CommandPool();
-    void ReleaseAll();
-    int pad[0x11];
-};
+
 
 class CombatAnimTable {
 public:

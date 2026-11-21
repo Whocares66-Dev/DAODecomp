@@ -1,20 +1,10 @@
 #include "CCommandController.h"  // verified class header (tools/adopt.py)
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-class vector {
-public:
-    vector(unsigned int count);
-    ~vector();
-    int pad[4];
-};
+
 }
 
-class CommandPool {
-public:
-    CommandPool(unsigned int initialBlocks);
-    ~CommandPool();
-    int pad[0x11];
-};
+
 
 class CombatAnimTable {
 public:
