@@ -58,6 +58,16 @@ Report back in a few lines: the address, MATCH or give-up, the number of checks,
 - `mov eax, [___security_cookie]` / `xor eax, esp` at the start: the function has a local array (buffer); /GS adds it for you.
 - `mov eax, fs:[0]` / `push -1` / `push <handler>`: C++ exception handling for a local with a destructor (a string, a smart pointer, a lock). You need that local, and the functions it calls, to get it.
 
+## Compiler flags per file (`// FLAGS:`)
+
+The game's own code and most libraries were built with the standard flags (`/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`), but **the C runtime and its C++ library code were built for size (`/O1`)** (tools/flagsearch.py, 2026-11-21: 24 of 25 matched CRT functions match under /O1 too; several near misses match only under it). For a function in `ThirdParty:CRT`, or C++ library code next to it, put this line at the top of your file and the checker compiles it so:
+
+```cpp
+// FLAGS: /O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
+```
+
+Use it only for those, or where the packet says so: engine code, the STL that engine code instantiates, Scaleform, PhysX and DirtySDK are `/O2`.
+
 ## Unnamed functions (FUN_<address>): you name them
 
 Library code with no name in the address library yet (Scaleform, Fesl, FaceFX, the CRT...) comes as `FUN_<address>`. The checker does not compare its name, so matching the bytes is the whole job. Naming comes later, class by class, once most of a class is decompiled (the user, 2026-11-20): what you leave behind is its context. So above the function write one comment line saying what it does (`// Forwards Tell() to the wrapped file at +0x10.`), and propose a name only when the exe states it.
