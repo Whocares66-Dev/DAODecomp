@@ -200,7 +200,12 @@ def diagnose(orig, mine, address):
 # ---------- experiment 2 (2026-11-21): group C gets neighbours and near twins instead ----------
 
 def ab3_group(address):
-    """A: nothing extra; B: stack map, inline candidates, likely causes; C: neighbours in the exe and near twins."""
+    """A: nothing extra; B: stack map, inline candidates, likely causes; C: neighbours in the exe and near twins.
+    Ended 2026-11-21 (~650 runs: A 38%, B 35%, C 32%; neither helped): every function is A now."""
+    return 'A'
+
+
+def _ab3_group_experiment(address):
     return 'ABC'[zlib.crc32(b'%08X' % address) % 3]
 
 
