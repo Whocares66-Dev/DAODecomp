@@ -1,37 +1,12 @@
-namespace Gff4 {
-class TemplateView {
-public:
-    int pad0[4];
-    void* GetFieldByIndex(int index);
-};
+#include "../../include/AnimBase/ClipEventsEntry.h"
 
-class StructReader {
-public:
-    void* image;
-    unsigned int imageSize;
-    unsigned int typeIndex;
-    void* dataPtr;
-    TemplateView GetTemplateView();
-    int ReadDword(void* field, unsigned int* value);
-    double ReadDouble(void* field, double* default_);
-};
-
-class ListReader {
-public:
-    unsigned int GetCount();
-    StructReader GetStructElement(unsigned int index);
-};
+// From src/Animation/0x00A38550_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp
+// FUNCTION: 0x00A38550
+AnimBase::ClipEventsEntry::~ClipEventsEntry()
+{
 }
 
-namespace AnimBase {
-class ClipEventsEntry {
-public:
-    char pad0[0x34];
-    unsigned char valid;
-    int GetEventTimeMs(int eventId);
-};
-}
-
+// From src/Animation/0x00A38780_AnimBase_ClipEventsEntry_GetEventTimeMs.cpp
 // FUNCTION: 0x00A38780
 int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
 {
@@ -66,3 +41,4 @@ int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
     }
     return -1;
 }
+

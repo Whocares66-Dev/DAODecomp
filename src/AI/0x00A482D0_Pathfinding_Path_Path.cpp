@@ -1,13 +1,8 @@
 // Candidate for 0x00A482D0 Pathfinding::Path::Path.
 
+#include "Pathfinding/PathFollower.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-struct vector {
-    int pad0[4];
-    vector(unsigned int n);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
+
 }
 
 namespace Pathfinding {
@@ -18,11 +13,7 @@ public:
     ~PathBase();
 };
 
-class PathFollower {
-public:
-    char pad0[0x34];
-    PathFollower();
-};
+
 
 class Path : public PathBase {
 public:

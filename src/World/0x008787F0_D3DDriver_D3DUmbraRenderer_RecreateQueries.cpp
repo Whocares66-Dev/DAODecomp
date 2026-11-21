@@ -1,6 +1,7 @@
 #include <vector>
 #include <hash_map>
 #include <d3d9.h>
+#include "Renderer/IUmbraRenderer.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<> vector<unsigned int>::vector(unsigned int count);
 template<> void vector<unsigned int>::_Tidy() throw();
@@ -61,11 +62,7 @@ public:
 };
 }
 namespace Renderer {
-class IUmbraRenderer {
-public:
-    virtual ~IUmbraRenderer();
-    virtual bool CreateQuery(unsigned int key) = 0;
-};
+
 }
 namespace D3DDriver {
 class D3DUmbraRenderer : public Renderer::IUmbraRenderer {

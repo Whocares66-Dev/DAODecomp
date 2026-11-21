@@ -1,16 +1,12 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CastRecord.h"  // verified class header (tools/adopt.py)
 class CCCreature;
 class CCObject;
 class CastRecord;
 class CCItem;
 class EffectMatcherVector;
 
-class CastRecord {
-public:
-    int ability;
-    int pad4[0xe];
-    unsigned int itemId;   // 0x3C
-};
+
 
 class CCCombatData {
 public:
