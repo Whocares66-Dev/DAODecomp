@@ -1,0 +1,70 @@
+#include "../../include/Math/Matrix4x4fArray.h"
+
+namespace Stub {
+void NoOp(void* self);
+}
+
+namespace Math {
+class Matrix4x4f {
+public:
+    int pad[16];
+    Matrix4x4f();
+    ~Matrix4x4f();
+
+};
+}
+
+void __stdcall __ehvec_dtor(void* ptr, unsigned int size, int count, void (*dtor)(void*));
+
+namespace ECMemory {
+void operator_delete(void* p);
+}
+
+// From src/Core/0x00A56710_Math_Matrix4x4fArray_Matrix4x4fArray.cpp
+// FUNCTION: 0x00A56710
+Math::Matrix4x4fArray::Matrix4x4fArray(unsigned int n)
+{
+    this->data = 0;
+    this->count = n;
+    if (n > 0) {
+        this->data = new Math::Matrix4x4f[n];
+    }
+}
+
+// From src/Core/0x00A567B0_Math_Matrix4x4fArray_Clear.cpp
+// FUNCTION: 0x00A567B0
+void Math::Matrix4x4fArray::Clear()
+{
+    if (this->data != 0) {
+        unsigned int* base = (unsigned int*)((char*)this->data - 4);
+        __ehvec_dtor(this->data, 0x40, base[0], Stub::NoOp);
+        ECMemory::operator_delete((void*)base);
+    }
+    this->data = 0;
+    this->count = 0;
+}
+
+// From src/Core/0x00A567F0_Math_Matrix4x4fArray_Resize.cpp
+// FUNCTION: 0x00A567F0
+void Math::Matrix4x4fArray::Resize(unsigned int count)
+{
+    if (count > 0) {
+        Math::Matrix4x4f* newData = new Math::Matrix4x4f[count];
+        unsigned int n = this->count;
+        if (count < n) {
+            n = count;
+        }
+        for (unsigned int i = 0; i < n; ++i) {
+            newData[i] = this->data[i];
+        }
+        if (this->data != 0) {
+            unsigned int* base = (unsigned int*)((char*)this->data - 4);
+            __ehvec_dtor(this->data, 0x40, base[0], Stub::NoOp);
+            ECMemory::operator_delete((void*)base);
+        }
+        this->count = count;
+        this->data = newData;
+    } else {
+        Clear();
+    }
+}

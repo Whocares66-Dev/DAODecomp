@@ -1,0 +1,108 @@
+#include "../../include/Physics/PhysicsControllerBox.h"
+
+namespace Physics {
+class PhysicsManager {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void Lock(int a);
+    virtual void Unlock();
+    static PhysicsManager* Get();
+};
+}
+
+namespace Physics {
+class ShapeBase {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual float* vf38();
+};
+}
+
+namespace Physics {
+class ControllerData {
+public:
+    int unk0;
+    Multithreading::Mutex mutex;
+};
+}
+
+namespace Physics {
+float* ToNxVec3(float* dst, const float* src);
+}
+
+namespace Physics {
+class NxController {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual bool vf3C(float* extents);
+};
+}
+
+// From src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
+// FUNCTION: 0x008381A0
+Physics::PhysicsControllerBox::PhysicsControllerBox(int a, Physics::PhysicsScene* scene) : unk4(a), unk8(scene), unk0C(true), unk0D(false), unk0E(false), unk0F(true)
+{
+    *scene->GetRegistrySlot() = (int)this;
+}
+
+// From src/Physics/0x00838500_Physics_PhysicsControllerBox_GetExtents.cpp
+// FUNCTION: 0x00838500
+float* Physics::PhysicsControllerBox::GetExtents(float* dst)
+{
+    float src[3];
+    this->data->mutex.Lock(-1);
+    Physics::PhysicsManager::Get()->Lock(1);
+    float* e = this->shape->vf38();
+    src[0] = e[0];
+    ControllerData* d = this->data;
+    src[1] = e[1];
+    src[2] = e[2];
+    Physics::PhysicsManager::Get()->Unlock();
+    d->mutex.Unlock();
+    Physics::ToNxVec3(dst, src);
+    return dst;
+}
+
+// From src/Physics/0x00838580_Physics_PhysicsControllerBox_SetExtents.cpp
+namespace Physics {
+// FUNCTION: 0x00838580
+bool PhysicsControllerBox::SetExtents(float* extents) {
+    float v[3];
+    holder->mutex.Lock(-1);
+    PhysicsManager::Get()->Lock(true);
+    bool r = controller->vf3C(ToNxVec3(v, extents));
+    MutexHolder* h = holder;
+    PhysicsManager::Get()->Unlock();
+    h->mutex.Unlock();
+    return r;
+}
+
+}

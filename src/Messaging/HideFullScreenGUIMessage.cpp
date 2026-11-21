@@ -1,0 +1,68 @@
+#include "../../include/HideFullScreenGUIMessage.h"
+
+namespace std {
+struct wstring {
+    wstring(const wstring& source);
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+int __cdecl atexit(void (__cdecl *func)(void));
+
+// From src/Messaging/0x00605F60_HideFullScreenGUIMessage_GetType.cpp
+// FUNCTION: 0x00605F60
+void* HideFullScreenGUIMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00605FA0_HideFullScreenGUIMessage_InitType.cpp
+// FUNCTION: 0x00605FA0
+void* HideFullScreenGUIMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x0060A760_HideFullScreenGUIMessage_Clone.cpp
+// FUNCTION: 0x0060A760
+void * HideFullScreenGUIMessage::Clone()
+{
+    return new HideFullScreenGUIMessage(*this);
+}
+
+// From src/Messaging/0x0060A7D0_HideFullScreenGUIMessage_GetName.cpp
+// FUNCTION: 0x0060A7D0
+void * HideFullScreenGUIMessage::GetName()
+{
+    static std::wstring s_name(L"HideFullScreenGUIMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x007777A0_HideFullScreenGUIMessage_Create.cpp
+// FUNCTION: 0x007777A0
+void * HideFullScreenGUIMessage::Create()
+{
+    return new HideFullScreenGUIMessage();
+}
