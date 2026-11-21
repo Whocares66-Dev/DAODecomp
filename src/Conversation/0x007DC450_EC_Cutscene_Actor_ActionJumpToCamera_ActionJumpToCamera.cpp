@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 extern int DAT_00adef14;
 extern float DAT_00adef18;
@@ -20,10 +21,7 @@ public:
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     TemplateView* GetTemplateView(void* out);

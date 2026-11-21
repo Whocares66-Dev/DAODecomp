@@ -1,11 +1,9 @@
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 
 class StructReader {
 public:

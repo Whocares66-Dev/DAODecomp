@@ -1,3 +1,4 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class StructReader {
 public:
@@ -7,10 +8,7 @@ public:
     int pad[3];
     void* dataPtr;
 };
-class TemplateView {
-public:
-    void * FindFieldById(unsigned int fieldId);
-};
+
 }
 
 class Conversation {

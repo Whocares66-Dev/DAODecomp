@@ -1,10 +1,8 @@
 // Candidate for 0x007D02C0 EC::Cutscene::Curve::GetVertexTime
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     void* GetTemplateView(void* out);

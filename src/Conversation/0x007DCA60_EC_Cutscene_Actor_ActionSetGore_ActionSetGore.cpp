@@ -1,11 +1,9 @@
 // Candidate for 0x007DCA60 EC::Cutscene::Actor::ActionSetGore::ActionSetGore.
 #include <windows.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     void* GetTemplateView(void* out);

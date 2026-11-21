@@ -1,3 +1,4 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class StructReader {
 public:
@@ -5,7 +6,7 @@ public:
  void* MakeListReader(void* valueRef, void* result);
  int pad[4];
 };
-class TemplateView { public: void* FindFieldById(unsigned int fieldId); };
+
 class ImageView { public: void GetRootStructReader(StructReader* out); };
 class ListRef { public: union { struct { void* base; unsigned int off; }; double alignment; }; };
 unsigned int ReadDwordAt(void* base, unsigned int offset);

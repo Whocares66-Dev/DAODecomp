@@ -1,10 +1,7 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4
 {
-struct TemplateView
-{
-    int pad[4];
-    void *FindFieldById(unsigned int fieldId);
-};
+
 
 struct ListReader
 {

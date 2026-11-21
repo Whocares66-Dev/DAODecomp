@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -13,10 +14,7 @@ public:
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     void* GetTemplateView(void* out);

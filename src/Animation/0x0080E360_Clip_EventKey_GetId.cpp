@@ -1,7 +1,6 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TemplateView {
-    void* GetFieldByIndex(int index);
-};
+
 struct StructReader {
     Gff4::TemplateView* GetTemplateView(void* out);
     unsigned int ReadDword(void* field, unsigned int* out);

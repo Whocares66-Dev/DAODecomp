@@ -1,9 +1,8 @@
 // Candidate for 0x007F0050 ConversationLine::GetAnimation.
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TemplateView {
-    void* FindFieldById(unsigned int fieldId);
-};
+
 struct StructReader {
     TemplateView* GetTemplateView(void* out);
     void ReadDword(void* field, unsigned int* out);

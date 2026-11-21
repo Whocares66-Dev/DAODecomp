@@ -1,12 +1,9 @@
 // Candidate for 0x0075C3E0 Plots::GetPlotGuid. Check: python tools/daocheck.py <this file>
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4
 {
-    class TemplateView
-    {
-    public:
-        void* FindFieldById(unsigned int fieldId);
-    };
+
 
     class StructReader
     {

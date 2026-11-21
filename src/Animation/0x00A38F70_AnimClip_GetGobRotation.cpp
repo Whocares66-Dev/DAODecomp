@@ -1,12 +1,10 @@
 #include <intrin.h>
 #include <wchar.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x00A38F70 AnimClip::GetGobRotation. Check: python tools/daocheck.py <this file>
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 
 class StructReader {
 public:

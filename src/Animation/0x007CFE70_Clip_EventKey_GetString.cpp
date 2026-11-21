@@ -1,9 +1,8 @@
 // Candidate for 0x007CFE70 Clip::EventKey::GetString.
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TemplateView {
-    void* GetFieldByIndex(int index);
-};
+
 struct StructReader {
     TemplateView* GetTemplateView(void* out);
     const wchar_t* ReadStringPtr(void* field, void* defaultValue);

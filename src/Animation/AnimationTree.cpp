@@ -1,4 +1,5 @@
 #include "../../include/Animation/AnimationTree.h"
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -18,11 +19,7 @@ struct wstring {
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    unsigned a,b,c,d;
-    void* FindFieldById(unsigned int fieldId);
-};
+
 }
 
 namespace Gff4 {

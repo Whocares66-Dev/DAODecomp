@@ -1,9 +1,8 @@
 // Candidate for 0x007D1900 Stage::GetPlaceAt.
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TemplateView {
-    void* FindFieldById(unsigned int fieldId);
-};
+
 
 struct StructReader {
     void* image;

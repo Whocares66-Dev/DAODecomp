@@ -1,3 +1,4 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class StructReader {
 public:
@@ -10,10 +11,7 @@ public:
 	inline double ReadDoubleAt(int index, double def);
 };
 
-class TemplateView {
-public:
-	void* GetFieldByIndex(int index);
-};
+
 
 inline double StructReader::ReadDoubleAt(int index, double def)
 {

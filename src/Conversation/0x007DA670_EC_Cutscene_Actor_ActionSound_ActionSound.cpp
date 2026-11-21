@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class vector { int data[4]; public: vector(unsigned count = 0); ~vector(); };
@@ -36,7 +37,7 @@ public:
 };
 
 namespace Gff4 {
-class TemplateView { public: void* FindFieldById(unsigned id); };
+
 class StructReader {
 public:
     TemplateView* GetTemplateView(void* out);

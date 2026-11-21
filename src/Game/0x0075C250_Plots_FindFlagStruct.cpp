@@ -1,12 +1,9 @@
 // Candidate for 0x0075C250 Plots::FindFlagStruct.
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4
 {
-    class TemplateView
-    {
-    public:
-        void* FindFieldById(unsigned int fieldId);
-    };
+
 
     struct StructReader
     {

@@ -1,10 +1,7 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class StructReader;
-class TemplateView {
-public:
-    int GetLabel();
-    void* FindFieldById(unsigned int fieldId);
-};
+
 struct RawRef { void* a; unsigned int b, c; unsigned short d; };
 class GenericRef {
 public:

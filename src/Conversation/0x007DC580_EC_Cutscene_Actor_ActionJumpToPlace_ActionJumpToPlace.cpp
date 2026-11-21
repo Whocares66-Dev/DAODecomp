@@ -1,5 +1,6 @@
 // Candidate for 0x007DC580 EC::Cutscene::Actor::ActionJumpToPlace::ActionJumpToPlace.
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -17,10 +18,7 @@ public:
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     void* GetTemplateView(void* out);

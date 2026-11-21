@@ -1,3 +1,4 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -9,10 +10,7 @@ struct wstring {
 class Core { public: template<class T> bool VectorContains(T* value); };
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void * FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     void * GetTemplateView(void* out);
