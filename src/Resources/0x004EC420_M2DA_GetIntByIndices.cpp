@@ -1,10 +1,7 @@
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class TemplateView {
-public:
-    int GetFieldCount() const;
-    int pad[4];
-};
+
 
 class StructReader {
 public:

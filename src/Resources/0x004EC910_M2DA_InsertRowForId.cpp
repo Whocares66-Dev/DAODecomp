@@ -1,12 +1,9 @@
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-    int pad[4];
-};
+
 class StructReader {
 public:
     StructReader() : f0(0), f1(0), f3(0) {}

@@ -1,7 +1,6 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TemplateView {
-    int GetStructSize();
-};
+
 
 struct RefSub {
     void FUN_00827140(void* a, void* b);

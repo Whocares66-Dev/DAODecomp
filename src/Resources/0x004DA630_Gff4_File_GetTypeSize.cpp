@@ -1,10 +1,8 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 unsigned int __cdecl GetPrimitiveSize(unsigned int type);
 
-class TemplateView {
-public:
-    int GetStructSize();
-};
+
 
 class File {
 public:

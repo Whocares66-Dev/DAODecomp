@@ -1,11 +1,5 @@
 #pragma once
-namespace std {
-struct wstring {
-    wstring();
-    ~wstring();
-    int unk[7];
-};
-}
+#include <string>
 namespace Renderer {
 class FrameBufferResource {
 public:

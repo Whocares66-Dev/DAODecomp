@@ -1,12 +1,11 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
 
 
 namespace Gff4 {
-struct TemplateView {
-    void* FindFieldById(unsigned int fieldId);
-};
+
 struct StructReader {
     unsigned int r[4];
     void* GetTemplateView(void* out);

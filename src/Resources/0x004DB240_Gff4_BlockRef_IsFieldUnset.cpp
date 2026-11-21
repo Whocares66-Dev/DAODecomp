@@ -1,4 +1,5 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 static __forceinline unsigned int Add2(unsigned int a, unsigned int b) { return a + b; }
 
 namespace Gff4 {
@@ -11,11 +12,7 @@ struct FieldDesc {
     unsigned int offset; // +8
 };
 
-class TemplateView {
-public:
-    int pad0[4];
-    void* FindFieldById(unsigned int fieldId);
-};
+
 
 class File {
 public:

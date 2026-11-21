@@ -1,5 +1,6 @@
 // Candidate for 0x006861F0 CCArea::CreateObjectFromTemplate.
 
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -8,10 +9,7 @@ struct wstring {
 };
 }
 
-class ResRef {
-public:
-    char* ToCString();
-};
+
 
 class SpellRimSlots {
 public:

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
 class ReverbChannelGroup;
 void __fastcall ReverbChannelGroup_UpdateFade(ReverbChannelGroup* group, float dt);
@@ -27,10 +28,7 @@ struct ReverbGroupVector {
 
 extern ReverbGroupVector s_reverbChannelGroups;
 
-class CContentRenderer {
-public:
-    virtual ~CContentRenderer();
-};
+
 
 class CContentRenderer_FMOD : public CContentRenderer {
 public:

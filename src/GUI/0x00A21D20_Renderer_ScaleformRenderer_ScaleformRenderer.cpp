@@ -1,11 +1,7 @@
 #include <windows.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl();
-    int refs[3];
-};
+
 
 class GLock {
 public:

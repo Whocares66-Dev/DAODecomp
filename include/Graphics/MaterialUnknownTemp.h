@@ -1,5 +1,5 @@
 #pragma once
-namespace std { class wstring; }
+#include <string>
 namespace Graphics {
 class MaterialBuilderTemp {
 public:

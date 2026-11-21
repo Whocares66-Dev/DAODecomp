@@ -1,10 +1,8 @@
 // Candidate for 0x006CC040 SaveLoadProxy::ReadMetaTimePlayed. Check: python tools/daocheck.py <this file>
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     TemplateView* GetTemplateView(void* out);

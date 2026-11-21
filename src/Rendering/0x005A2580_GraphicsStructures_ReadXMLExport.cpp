@@ -1,8 +1,9 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace std { class wstring { public: char pad[28]; wstring(const wchar_t*); ~wstring(); }; }
 class String { public: std::wstring ToLowerAscii(); };
 extern String g_emptyString;
 namespace Gff4 {
-class TemplateView { public: void* FindFieldById(unsigned int); };
+
 class FlatRef { public: int a,b,c; void* GetTemplateView(void*); void SetStringField(unsigned int, void*); void SetDwordField(void*, const unsigned int*); };
 }
 template<class T> class WStringMap { public: T* operator[](const std::wstring&); };

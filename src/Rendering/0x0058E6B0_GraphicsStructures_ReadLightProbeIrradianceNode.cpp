@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> struct vector {
@@ -20,10 +21,7 @@ public:
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     TemplateView* GetTemplateView(void* out);

@@ -1,3 +1,4 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -19,10 +20,7 @@ public:
     unsigned int size;
     void GetRootStructReader(StructReader* out);
 };
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 }
 
 namespace Pathfinding {

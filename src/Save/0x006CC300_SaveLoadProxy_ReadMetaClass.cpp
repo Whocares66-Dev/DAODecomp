@@ -1,6 +1,7 @@
 
 // best attempt, score 19 (0 = match), GPT-6.1 Terra (Codex): Score 19; only difference at +0xa2 to +0xbe: outClassId load into esi occurs before ReadDword rather than after. Temporary LocString with forced inline copy and alias preserves all other bytes; splitting call and assignment moves the load after the call but chooses ecx then moves to esi, adding two bytes. Tested argument evaluation order, references, volatile pointer, aliases and block variations without matching.
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace std {
@@ -50,10 +51,7 @@ struct Rules {
 extern Rules* g_rules;
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class StructReader {
 public:
     TemplateView* GetTemplateView(void* out);

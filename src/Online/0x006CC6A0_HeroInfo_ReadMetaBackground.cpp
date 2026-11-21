@@ -1,3 +1,4 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     char pad[28];
@@ -43,10 +44,7 @@ public:
 };
 
 namespace Gff4 {
-struct TemplateView {
-    unsigned int data[4];
-    void* FindFieldById(unsigned int fieldId);
-};
+
 struct StructReader {
     unsigned int r[4];
     TemplateView GetTemplateView();

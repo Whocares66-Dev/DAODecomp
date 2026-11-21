@@ -1,7 +1,6 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TemplateView {
-    int GetLabel();
-};
+
 struct File {
     void* GetTemplateView(void* out, unsigned int index);
     int FindTemplateByLabel(unsigned int label);

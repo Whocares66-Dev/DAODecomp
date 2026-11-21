@@ -1,10 +1,8 @@
 #include "../../include/MapTrailPoint.h"
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 }
 
 namespace Gff4 {

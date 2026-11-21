@@ -1,6 +1,6 @@
 #pragma once
+#include <string>
 
-namespace std { class wstring; }
 
 namespace EclipsePrivate {
 class CMusicThemeContent {

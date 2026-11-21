@@ -1,12 +1,6 @@
 #pragma once
+#include <vector>
 
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    vector(const vector& other);
-    ~vector();
-};
-}
 
 namespace Messages {
 struct ClassInfo {

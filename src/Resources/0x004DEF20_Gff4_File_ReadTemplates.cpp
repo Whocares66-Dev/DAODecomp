@@ -1,5 +1,6 @@
 #include <string.h>
 #include <intrin.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace Input {
@@ -33,17 +34,7 @@ struct Template {
     Template() : head(), fields(0) {}
 };
 
-class TemplateView {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-    int GetLabel();
-    int GetStructSize();
-    int GetFieldCount() const;
-    void* GetFieldByIndex(int index);
-};
+
 
 class ImageView {
 public:

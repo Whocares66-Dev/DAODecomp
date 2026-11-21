@@ -1,6 +1,7 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Gff4 {
-class TemplateView { public: int GetFieldCount() const; int pad[4]; };
+
 class StructReader { public: TemplateView GetTemplateView(); unsigned char ReadByteById(unsigned int, unsigned char*); int image; unsigned int imageSize; int unk8; int dataPtr; };
 }
 namespace std {

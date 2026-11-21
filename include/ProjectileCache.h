@@ -1,16 +1,9 @@
 #pragma once
+#include <string>
 #include <windows.h>
 
 namespace Stub {
 struct Folded { void ZeroDwords_4_8(); };
-}
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
 }
 class TwoDimArrayCache {
 public:

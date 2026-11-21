@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 
 namespace Graphics {
 class ResourceHolder {
@@ -50,7 +51,6 @@ public:
 };
 }
 
-namespace std { class wstring; }
 namespace Graphics {
 class ShaderParameterSet {
 public:

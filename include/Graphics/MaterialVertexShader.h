@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 
 namespace Graphics {
 class VertexParams;
@@ -52,7 +53,6 @@ public:
 };
 }
 
-namespace std { class wstring; }
 namespace Graphics { class VertexParams; }
 namespace Multithreading {
 class SynchSafePointerListBase {

@@ -1,4 +1,5 @@
 #include "../../include/Gff4/RootedFile.h"
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 using namespace Gff4;
 
@@ -9,14 +10,7 @@ void operator_delete(void* p);
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    int GetLabel();
-    const void* image;
-    unsigned int imageSize;
-    const int* templateRecord;
-    const void* fields;
-};
+
 }
 
 namespace Gff4 {

@@ -1,6 +1,15 @@
 #pragma once
-#include <string>
 
+namespace std {
+class wstring {
+public:
+    wstring();
+    wstring(const wstring& other);
+    ~wstring();
+    int pad[7];
+
+};
+}
 
 namespace EC {
 namespace Cutscene {

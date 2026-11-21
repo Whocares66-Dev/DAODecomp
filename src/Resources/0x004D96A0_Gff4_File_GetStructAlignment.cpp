@@ -1,12 +1,9 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
 
-class TemplateView {
-public:
-    int GetFieldCount() const;
-    void* GetFieldByIndex(int index);
-};
+
 
 class File {
 public:

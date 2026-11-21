@@ -1,8 +1,6 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class TemplateView {
-public:
-    int GetStructSize();
-};
+
 
 class Sub40 {
 public:

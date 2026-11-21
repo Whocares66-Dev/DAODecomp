@@ -1,9 +1,7 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
-class TemplateView {
-public:
-    unsigned int GetLabel();
-};
+
 
 class File {
 public:

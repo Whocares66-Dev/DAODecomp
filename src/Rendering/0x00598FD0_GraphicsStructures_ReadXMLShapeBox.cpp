@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -23,11 +24,7 @@ public:
 };
 
 namespace Gff4 {
-class TemplateView {
-public:
-    int pad[4];
-    void* FindFieldById(unsigned int fieldId);
-};
+
 class FlatRef {
 public:
     TemplateView GetTemplateView();
