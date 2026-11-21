@@ -168,6 +168,10 @@ def main():
             size, members = v[0], sorted(v[1])
             short = cls.split('::')[-1]
             role = 'own' if short in owners else 'base-of-matched' if short in {b.split('::')[-1] for b in bases_of_owner} else 'used'
+            # an unnamed function's class is Ghidra's guess, and folded code can sit in unrelated classes' vtables
+            # (0x0091FC80, 2026-11-21): mark its rows so the importer can weigh them as such
+            if role != 'used' and '_FUN_' in Path(key).name:
+                role += '-unnamed'
             for i, (off, name) in enumerate(members):
                 if re.match(r'^(pad|_pad|padding|filler|reserved)\w*$', name, re.I):
                     continue
