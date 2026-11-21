@@ -367,3 +367,9 @@ def header_section(cls, callee_names, daodb):
             'stand-ins, keep the header\'s.\n\n```cpp\n%s\n```' % '\n'.join(rows)
             + ('\n\nWhat they declare (call these methods by these signatures; their bodies are already matched):\n\n'
                '```cpp\n%s\n```' % '\n\n'.join(bodies) if bodies else ''))
+
+
+def header_group(address):
+    """The headers experiment (2026-11-21): 'show' or 'hide' the verified-headers section, half each by a hash of the
+    address, among the functions that would get one."""
+    return 'show' if zlib.crc32(b'H%08X' % address) % 2 else 'hide'

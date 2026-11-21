@@ -353,7 +353,7 @@ def build(address):
     ctx = classdb.context_section(cls, callee_addrs)
     try:  # verified class headers first: what consolidation proved replaces any stand-in
         hs = packet_extras.header_section(cls, [daodb.table().get(ca, {}).get('name') or '' for ca in callee_addrs], daodb)
-        if hs:
+        if hs and packet_extras.header_group(address) == 'show':  # the headers experiment: half see them
             md.append(hs)
     except Exception:
         pass
