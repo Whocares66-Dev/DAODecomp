@@ -102,7 +102,10 @@ def targets(max_score, lib_only=False):
             continue
         head, _, src = p.read_text(encoding='utf-8', errors='replace').partition('\n')
         m = re.search(r'score (\d+)', head)
-        if lib_only and not daodb.subsystem(addr).startswith('ThirdParty:'):
+        sub = daodb.subsystem(addr)
+        if lib_only == 'crt' and not (sub == 'ThirdParty:CRT' or (sub == 'ThirdParty:STL' and 0x008E0000 <= addr < 0x00910000)):
+            continue  # the C runtime and its C++ library: the only code found built for size (/O1)
+        if lib_only is True and not sub.startswith('ThirdParty:'):
             continue
         if m and 0 < int(m.group(1)) <= max_score:
             out.append((int(m.group(1)), addr, src))
@@ -115,11 +118,12 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--limit', type=int)
     ap.add_argument('--lib', action='store_true', help='library functions only (ThirdParty:)')
+    ap.add_argument('--crt', action='store_true', help='the C runtime and its C++ library only (built /O1)')
     ap.add_argument('--variants', help='comma-separated variant names to try (default: all)')
     ap.add_argument('--file', action='store_true', help='file a match, with its flags in the file')
     a = ap.parse_args()
     only = set(a.variants.split(',')) if a.variants else None
-    todo = targets(a.max_score, a.lib)
+    todo = targets(a.max_score, 'crt' if a.crt else a.lib)
     if a.limit is not None:
         todo = todo[:a.limit]
     print('%d near misses, %d flag variants each' % (len(todo), len(VARIANTS)), flush=True)
