@@ -28,10 +28,10 @@ public:
     virtual void PrepareFrame();
     virtual void vf08();
     virtual void BeginUpdate(void* unused1, void* unused2);
-    virtual void WaitUpdate();
-    virtual void OnObjectAdded(void* object) = 0;
+    virtual void WaitForUpdate();
+    virtual void AddObject(void* object) = 0;
     virtual void vf18();
-    virtual void OnObjectRemoved(void* object) = 0;
+    virtual void RemoveObject(void* object) = 0;
     virtual void OnObjectEvent(void* object, int kind) = 0;
     int kind;
     ISceneInstance* scene;
@@ -43,9 +43,9 @@ class EmitterManager : public Graphics::ISceneSubManager {
 public:
     virtual ~EmitterManager();
     virtual void BeginUpdate(void* unused1, void* unused2);
-    virtual void WaitUpdate();
-    virtual void OnObjectAdded(void* object);
-    virtual void OnObjectRemoved(void* object);
+    virtual void WaitForUpdate();
+    virtual void AddObject(void* object);
+    virtual void RemoveObject(void* object);
     virtual void OnObjectEvent(void* object, int kind);
     Multithreading::TaskGroup taskGroup;
     std::vector<void*> contacts;
@@ -58,3 +58,4 @@ public:
 Renderer::EmitterManager::~EmitterManager()
 {
 }
+

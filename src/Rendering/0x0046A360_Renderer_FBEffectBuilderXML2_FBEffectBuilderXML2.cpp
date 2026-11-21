@@ -2,9 +2,16 @@ namespace std {
 template<class T>
 struct list {
     int pad[4];
-    list(int n = 0);
+
     ~list();
     void push_back(const T& value);
+};
+}
+
+namespace Core {
+template<class T>
+struct ListQueue : std::list<T> {
+    ListQueue(int n = 0);
 };
 }
 
@@ -26,7 +33,7 @@ public:
     void* expat;
     int unk8;
     int unkC;
-    std::list<void*> items;
+    Core::ListQueue<void*> items;
     void* outVec;
     int counter;
     int unk28;

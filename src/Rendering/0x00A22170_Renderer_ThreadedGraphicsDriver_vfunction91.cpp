@@ -9,7 +9,7 @@ public:
 
 class Texture2D : public TextureInternal {
 public:
-    void LockSystemCopy(int level, int *rect, int *lockedRect);
+    void GetDynamicData(int level, int *rect, int *lockedRect);
 };
 
 }
@@ -27,5 +27,5 @@ public:
 void Renderer::ThreadedGraphicsDriver::vfunction91(void *texture, void *a2, void *a3, void *a4, void *a5)
 {
     ((Graphics::TextureInternal *)texture)->LockMutex();
-    ((Graphics::Texture2D *)texture)->LockSystemCopy((int)a2, (int *)a3, (int *)a4);
+    ((Graphics::Texture2D *)texture)->GetDynamicData((int)a2, (int *)a3, (int *)a4);
 }

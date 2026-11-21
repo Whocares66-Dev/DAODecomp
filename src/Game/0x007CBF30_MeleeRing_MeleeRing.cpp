@@ -7,11 +7,11 @@ struct Vector4f {
 };
 }
 
-namespace std {
-template<class T> struct list {
+namespace Core {
+template<class T> struct ListQueue {
     int pad[4];
-    list(int allocator);
-    ~list() throw();
+    ListQueue(int allocator);
+    ~ListQueue() throw();
 };
 }
 
@@ -33,7 +33,7 @@ public:
     float offset;
     bool updateAlways;
     int crustId;
-    std::list<unsigned int> claimants;
+    Core::ListQueue<unsigned int> claimants;
     FixedArray<unsigned int> corners;
     FixedArray<unsigned int> places;
     MeleeRing();
@@ -48,3 +48,4 @@ MeleeRing::MeleeRing() : disabledStart(0.0f), disabledEnd(0.0f), claimants(0), c
     updateAlways = false;
     crustId = 0;
 }
+

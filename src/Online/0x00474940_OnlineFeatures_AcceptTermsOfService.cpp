@@ -5,7 +5,7 @@ void* FUN_0041E260();
 namespace GUI {
 class GUILogin {
 public:
-    void OnLoginStatus(int status);
+    void HandleLoginState(int status);
 };
 }
 
@@ -63,7 +63,7 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
             if (gui != 0) {
                 GUI::GUILogin* login = gui->GetLogin(0x27);
                 if (login != 0) {
-                    login->OnLoginStatus(7);
+                    login->HandleLoginState(7);
                     return;
                 }
             }

@@ -3,7 +3,7 @@
 namespace std {
 template<class T> struct list {
     int pad[4];
-    list(int n);
+
     ~list() throw();
     void push_back(const T& v);
 };
@@ -14,6 +14,8 @@ struct wstring {
     ~wstring();
 };
 }
+
+namespace Core { template<class T> struct ListQueue : std::list<T> { ListQueue(int n); }; }
 
 class ParserSource {
 public:
@@ -57,7 +59,7 @@ private:
     void* program;                // +0x08
     int unk0C;                    // +0x0c
     int unk10;                    // +0x10
-    std::list<int> items;         // +0x14
+    Core::ListQueue<int> items;         // +0x14
     std::wstring text;            // +0x24
     int unk40;                    // +0x40
 };

@@ -3,9 +3,9 @@ struct wstring { int pad[7]; wstring(); ~wstring(); };
 
 template<class T> struct _Tree {
     int unk0; void* head; unsigned size;
-    static void* _Buyheadnode();
+    static void* _Buynode();
     __forceinline _Tree() {
-        head = _Buyheadnode();
+        head = _Buynode();
         ((unsigned char*)head)[0x2d] = 1;
         ((int*)head)[1] = (int)head;
         ((int*)head)[0] = (int)head;
@@ -36,5 +36,6 @@ public:
 GuiMovieDefCache::GuiMovieDefCache(SmartPtr<GFxResource> def) : tree(), name(), movie() {
     movie = def;
 }
+
 
 

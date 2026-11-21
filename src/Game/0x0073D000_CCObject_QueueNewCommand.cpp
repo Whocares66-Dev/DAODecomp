@@ -31,7 +31,7 @@ extern ClientExoApp* g_clientExoApp;
 
 class CCObject {
 public:
-    void QueueCommand(Command* cmd, int a, int b);
+    void AddCommand(Command* cmd, int a, int b);
     int QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7);
 };
 
@@ -44,6 +44,6 @@ int CCObject::QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, 
     cmd->unkC = a4;
     cmd->unk8 = a7;
     cmd->unk10 = a5;
-    QueueCommand(cmd, a3, a6);
+    AddCommand(cmd, a3, a6);
     return 1;
 }

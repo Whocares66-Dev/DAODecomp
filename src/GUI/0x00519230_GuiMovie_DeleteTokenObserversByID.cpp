@@ -18,8 +18,9 @@ public:
 };
 // FUNCTION: 0x00519230
 void GuiMovie::DeleteTokenObserversByID() {
-    for (std::map<unsigned int, TokenObserver*>::iterator it = observersById.begin(); it != observersById.end(); ++it) {
+    for (std::map<unsigned int, TokenObserver*>::iterator it = observersById.begin(); it != observersById.end(); it._Inc()) {
         delete it->second;
     }
     observersById.clear();
 }
+

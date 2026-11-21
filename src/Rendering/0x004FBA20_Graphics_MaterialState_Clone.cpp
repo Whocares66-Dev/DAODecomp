@@ -1,8 +1,10 @@
 namespace std {
+ template<class A, class B> struct pair { A first; B second; };
 template <class T>
 struct vector {
     int pad[4];
     vector& assign_return_this(const vector& other);
+    vector& operator=(const vector& other);
 };
 struct wstring {
     int pad[7];
@@ -59,7 +61,7 @@ struct MaterialState {
     char pad0[8];
     std::wstring name;
     int pad1;
-    std::vector<DeviceStatePair> deviceStates;
+    std::vector<std::pair<int,int>> deviceStates;
     std::vector<MaterialSamplerState> samplerStates;
     char pad2[0x14];
     Multithreading::SynchSafePointer<int> safePtr;
@@ -78,7 +80,8 @@ void Graphics::MaterialState::Clone(void* out)
     MaterialState* copy = new MaterialState(device, 1);
     ((General::SafePointer*)out)->Assign(copy);
     ((MaterialBuilderTemp*)((Stub*)out)->GetDword_0x0())->SetName(name);
-    ((std::vector<DeviceStatePair>*)((char*)((Stub*)out)->GetDword_0x0() + 0x28))->assign_return_this(deviceStates);
+    ((std::vector<std::pair<int,int>>*)((char*)((Stub*)out)->GetDword_0x0() + 0x28))->operator=(deviceStates);
     ((std::vector<MaterialSamplerState>*)((char*)((Stub*)out)->GetDword_0x0() + 0x38))->assign_return_this(samplerStates);
     ((Multithreading::SynchSafePointer<int>*)((char*)((Stub*)out)->GetDword_0x0() + 0x5c))->MakeWeak();
 }
+

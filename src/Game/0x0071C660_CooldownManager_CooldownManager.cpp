@@ -1,11 +1,11 @@
 // Candidate for 0x0071C660 CooldownManager::CooldownManager.
 
-namespace std {
+namespace Core {
 template<class T>
-class list {
+class ListQueue {
 public:
-    list(int);
-    ~list();
+    ListQueue(int);
+    ~ListQueue();
     int pad[4];
 };
 }
@@ -16,8 +16,8 @@ struct CooldownEntry;
 class CooldownManager {
 public:
     CooldownManager(CCCreatureStats* s);
-    std::list<CooldownEntry*> known;
-    std::list<CooldownEntry*> running;
+    Core::ListQueue<CooldownEntry*> known;
+    Core::ListQueue<CooldownEntry*> running;
     CCCreatureStats* stats;
 };
 
@@ -26,3 +26,4 @@ CooldownManager::CooldownManager(CCCreatureStats* s)
     : known(0), running(0), stats(s)
 {
 }
+

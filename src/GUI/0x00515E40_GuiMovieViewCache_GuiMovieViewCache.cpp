@@ -18,7 +18,7 @@ struct TreeHead {
 
 namespace std {
 template<class K, class V> struct _Tree {
-    static void* __cdecl _Buyheadnode();
+    static void* __cdecl _Buynode();
 };
 }
 
@@ -38,7 +38,7 @@ struct TreeMember {
     TreeHead* head;
     unsigned size;
     TreeMember() {
-        head = (TreeHead*)std::_Tree<int, int>::_Buyheadnode();
+        head = (TreeHead*)std::_Tree<int, int>::_Buynode();
         head->isNil = 1;
         head->parent = head;
         head->left = head;
@@ -82,3 +82,4 @@ GuiMovieViewCache::GuiMovieViewCache(ViewPtr v)
 {
     view = v;
 }
+

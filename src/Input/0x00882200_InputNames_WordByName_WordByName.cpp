@@ -9,9 +9,9 @@ struct wstring {
 template<class K> struct _Tree {
     void* _Head;
     unsigned int _Size;
-    static void* _Buyheadnode();
+    static void* _Buynode();
     _Tree() {
-        _Head = _Buyheadnode();
+        _Head = _Buynode();
         *(unsigned char*)((char*)_Head + 0x2d) = 1;
         *(void**)((char*)_Head + 4) = _Head;
         *(void**)_Head = _Head;
@@ -42,3 +42,4 @@ InputNames::WordByName::WordByName(unsigned int defaultValue)
 {
     value.v = defaultValue;
 }
+

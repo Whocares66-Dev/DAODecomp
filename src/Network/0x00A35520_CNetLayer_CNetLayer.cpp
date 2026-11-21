@@ -1,3 +1,5 @@
+
+// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #include <string.h>
 
 namespace std {
@@ -7,10 +9,12 @@ public:
     ~wstring();
     int pad[7];
 };
-template<class T> class list {
+}
+namespace Core {
+template<class T> class ListQueue {
 public:
-    list(int alloc = 0);
-    ~list() throw();
+    ListQueue(int alloc = 0);
+    ~ListQueue() throw();
     int pad[0x3c / 4];
 };
 }
@@ -141,7 +145,7 @@ public:
     int pad431a0[(0x431bc - 0x431a0) / 4];
     std::wstring wstr431bc;
     int pad431d8[(0x43210 - 0x431d8) / 4];
-    std::list<int> sessionList;
+    Core::ListQueue<int> sessionList;
     int joinedSession;
 };
 
@@ -156,3 +160,6 @@ CNetLayer::CNetLayer()
     memset(bufferB, 0, 0x20000);
     BuildCrc32Table();
 }
+
+
+

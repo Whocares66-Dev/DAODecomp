@@ -1,44 +1,39 @@
+class GuiMovieSet;
 namespace std {
-struct _Tree_const_iterator {
-    void* node;
-    int* ptr;
-    unsigned char valid;
-    void operator++();
+template<class T> class _Tree {
+public:
+ struct const_iterator {
+  GuiMovieSet* owner;
+  int* node;
+  unsigned char valid;
+  void _Inc();
+ };
 };
 }
-
 void __cdecl _invalid_parameter_noinfo();
-
 class GuiMovieSet {
 public:
-    void* Advance(void* iterator);
-    int unk0;
-    int unk4;
-    void* unk8;
-    void* unkC;
+ void* unk0;
+ int* head;
+ void* unk8;
+ void* unkC;
+ void* Advance(void* iterator);
 };
-
 // FUNCTION: 0x00528380
 void* GuiMovieSet::Advance(void* iterator)
 {
-    std::_Tree_const_iterator* it = (std::_Tree_const_iterator*)iterator;
-    if (it->valid != 0) {
-        it->operator++();
-        int v = unk4;
-        if (it->node == 0 || it->node != this) {
-            _invalid_parameter_noinfo();
-        }
-        if ((int)it->ptr == v) {
-            it->valid = 0;
-        } else {
-            if (it->node == 0) {
-                _invalid_parameter_noinfo();
-            }
-            if (it->ptr == *(int**)((char*)it->node + 4)) {
-                _invalid_parameter_noinfo();
-            }
-            return (char*)it->ptr + 0xc;
-        }
-    }
-    return unkC;
+ std::_Tree<int>::const_iterator* it = (std::_Tree<int>::const_iterator*)iterator;
+ if (it->valid != 0) {
+  it->_Inc();
+  int* h = head;
+  if (it->owner == 0 || it->owner != this) _invalid_parameter_noinfo();
+  if (it->node == h) {
+   it->valid = 0;
+  } else {
+   if (it->owner == 0) _invalid_parameter_noinfo();
+   if (it->node == it->owner->head) _invalid_parameter_noinfo();
+   return (char*)it->node + 0xc;
+  }
+ }
+ return unkC;
 }
