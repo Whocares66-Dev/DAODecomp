@@ -188,8 +188,11 @@ def adopt_file(path, header, cls, dry=False):
 
 
 def files_with(cls):
+    """Files declaring a stand-in of exactly this class (its qualified name: classdb.lookup_class falls back to the
+    bare name, and many unrelated classes are called Entry or Node)."""
     import classdb
-    return [rel for rel, _ in classdb.lookup_class(cls, classdb.build()) or [] if rel.startswith('src/')
+    idx = classdb.build()
+    return [rel for rel, _ in idx['classes'].get(cls, []) if rel.startswith('src/')
             and not rel.endswith('/' + cls.split('::')[-1] + '.cpp')]
 
 
@@ -243,7 +246,7 @@ def main():
     import packet_extras
     idx = classdb.build()
     heads = packet_extras.verified_headers(daodb)
-    order = sorted(((len([r for r, _ in classdb.lookup_class(c, idx) or [] if r.startswith('src/')]), c) for c in heads),
+    order = sorted(((len([r for r, _ in idx['classes'].get(c, []) if r.startswith('src/')]), c) for c in heads),
                    reverse=True)
     for n, c in order:
         if n >= a.min_files:
