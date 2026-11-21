@@ -24,3 +24,14 @@ scale. Do it in dependency order instead:
 Pause the pipeline while converting (its auto-commit sweeps half-converted files), and once a class has a header, tell
 agents to #include it.
 - Members that never read `this` should be `static` (addr-lib-agent, 2026-11-19: 680 non-virtual matched members, e.g. `EclipseGame::Get` = `mov eax,[global]; ret`). It writes them as static functions in Ghidra already. The full list (691 at 2026-11-19, with a readers_row_stands column) is DAOAddressLibrary build/for-decomp/members-that-never-read-this.tsv; regenerated from our proven-definitions.tsv.
+
+## Adoption agents: after the decompilation queue is drained (the user, 2026-11-21: "alright on both")
+
+tools/adopt.py replaces a matched file's stand-in of a verified class with `#include` of its header, guided by MSVC's
+redefinition errors, and keeps the change only if the file still matches: 2,247 files adopted. The ~4,200 left need
+code changes, not just removing a duplicate: placeholder virtuals (`vf18`) with signatures unlike the header's, other
+stand-ins overriding the class's virtuals with other return types, code written against a stand-in standard type.
+Plan: one GPT job per (file, class), Terra first then Sol, like the consolidation agent pass: "include this header,
+fix the code so it compiles, keep the bytes" (the checker decides; the file is restored otherwise). Run it once the
+decompilation queue is drained, since it competes for GPT quota. First, the header cleanup
+(scratch/headers_std_brief.md, 2026-11-21: verified headers use the real <string>/<vector> where layouts fit).
