@@ -1,6 +1,7 @@
 #include <windows.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 class GMemory { public: static void __stdcall Free(void*); };
-class GFxResource { public: void Release(); };
+
 struct ResourceEntry { int unk0; GFxResource* resource; };
 struct ResourceKey { unsigned value; __forceinline ResourceKey(unsigned v) : value(v) {} };
 class ResourceTable { public: bool FUN_0091A880(ResourceEntry*, ResourceKey); void FUN_0091D640(void*, ResourceKey, ResourceEntry*); };

@@ -45,7 +45,7 @@ extern CClientExoApp* g_clientExoApp;
 
 class CCArea {
 public:
-    void EventHandler(int type, int a2, void** p, int a4, int a5);
+    void HandleEvent(int type, int a2, void** p, int a4, int a5);
     void RaiseAreaLoadSpecialEvent(void* player, bool saved);
 };
 
@@ -64,6 +64,6 @@ void CCArea::RaiseAreaLoadSpecialEvent(void* player, bool saved)
             SmartData::Attribute* a = (SmartData::Attribute*)((char*)c + 4);
             ((void**)p)[9] = a->Get();
         }
-        EventHandler(10, pl->unk60, (void**)p, time, (int)player);
+        HandleEvent(10, pl->unk60, (void**)p, time, (int)player);
     }
 }

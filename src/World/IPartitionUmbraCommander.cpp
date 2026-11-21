@@ -1,0 +1,275 @@
+#include "../../include/Renderer/IPartitionUmbraCommander.h"
+
+void* operator_new(unsigned int size);
+
+extern Renderer::IPartitionUmbraCommander* g_pIPartitionUmbraCommander;
+
+namespace Math {
+struct Vector4f {
+    float x, y, z, w;
+    void* NormalizedW(float* source);
+};
+}
+
+namespace Math {
+struct Matrix4x4f {
+    static float* __cdecl MultiplyVector4(float* out, float* matrix, float* v);
+
+};
+}
+
+struct Core {
+    template<class T> void GetVectorRange(T** outBegin, T** outEnd);
+};
+
+namespace Renderer {
+namespace ShadowMaps {
+extern float s_lightViewMatrix[16];
+}
+}
+
+namespace Renderer {
+namespace ShadowMaps {
+void __cdecl GetFrameStamp(int* out);
+}
+}
+
+namespace Graphics {
+struct IRenderable {
+    virtual void UpdateTransforms();
+    virtual Core* vf04();
+    virtual void GetAnimatable();
+    virtual void GetPlace();
+    virtual void GetOrientation();
+    virtual void GetBounds();
+    virtual void GetWorldBoundingBoxCorners();
+    virtual bool GetWorldBoundingSphere(Math::Vector4f*, float*);
+};
+}
+namespace GraphicsStructures {
+class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject {};
+}
+
+namespace Math {
+__declspec(align(16)) class Sphere {
+public:
+    virtual ~Sphere() {}
+    int pad0[3];
+    Vector4f center;
+    float radius;
+    Sphere();
+};
+}
+
+extern "C" void _ReadWriteBarrier();
+
+extern void* g_pUmbraRenderer;
+
+extern "C" size_t mbstowcs(wchar_t* dst, const char* src, size_t n);
+
+#include <stddef.h>
+namespace {
+typedef Renderer::IPartitionUmbraCommander StdLayoutClass0;
+typedef char StdOffset0_partition8[offsetof(StdLayoutClass0, partition8) == 0x8 ? 1 : -1];
+typedef char StdOffset0_unkC[offsetof(StdLayoutClass0, unkC) == 0xC ? 1 : -1];
+typedef char StdOffset0_unk10[offsetof(StdLayoutClass0, unk10) == 0x10 ? 1 : -1];
+}
+
+// From src/World/0x00452E10_Renderer_IPartitionUmbraCommander_EnsureInstance.cpp
+// FUNCTION: 0x00452E10
+void Renderer::IPartitionUmbraCommander::EnsureInstance()
+{
+    if (g_pIPartitionUmbraCommander == 0) {
+        g_pIPartitionUmbraCommander = new IPartitionUmbraCommander();
+    }
+}
+
+// From src/World/0x00454BD0_Renderer_IPartitionUmbraCommander_MarkObjectInPartition.cpp
+// FUNCTION: 0x00454BD0
+void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseObject* object)
+{
+    struct {
+        Graphics::IRenderableNode** end;
+        union {
+            Graphics::IRenderableNode** begin;
+            unsigned nodeId;
+        };
+        float radius;
+    } bounds;
+    __declspec(align(16)) Math::Vector4f center;
+    center.x = 0.0f;
+    center.y = 0.0f;
+    center.z = 0.0f;
+
+    GraphicsStructures::Object* renderable = static_cast<GraphicsStructures::Object*>(object);
+
+    if (renderable->GetWorldBoundingSphere(&center, &bounds.radius)) {
+        bool any = false;
+        Core* core = renderable->vf04();
+        core->GetVectorRange(&bounds.begin, &bounds.end);
+        Graphics::IRenderableNode** it = bounds.begin;
+        if (it < bounds.end) {
+            do {
+                Graphics::IRenderableNode* current = *it;
+                Graphics::IRenderableNode_data* mark = &current->data;
+                if (!current->vf20() || ((*it)->flags & 0x400) != 0) {
+                    ShadowMaps::GetFrameStamp(reinterpret_cast<int*>(mark));
+                } else {
+                    any = true;
+                    if (mark->unk8 != unk10) {
+                        mark->unk4 = unkC;
+                        mark->unk8 = unk10;
+                    } else {
+                        mark->unk4 |= unkC;
+                    }
+                    unsigned objectFlags = object->GetFlags();
+                    if ((objectFlags & 0x20) != 0) {
+                        Graphics::IRenderableNode* node = *it;
+                        unsigned oldFlags = node->flags;
+                        node->flags = oldFlags & ~0x10000u;
+                        if ((oldFlags & ~0x10000u) != oldFlags) {
+                            node->SyncUmbraProperties(oldFlags);
+                        }
+                    } else {
+                        Graphics::IRenderableNode* node = *it;
+                        unsigned oldFlags = node->flags;
+                        node->flags = oldFlags | 0x10000;
+                        if ((oldFlags | 0x10000) != oldFlags) {
+                            node->SyncUmbraProperties(oldFlags);
+                        }
+                        bounds.nodeId = reinterpret_cast<unsigned>(*it);
+                        partition8->unk6B4.push_back(bounds.nodeId);
+                    }
+                    (*it)->data.stamp = -1;
+                }
+                ++it;
+            } while (it < bounds.end);
+        }
+        if (any) {
+            __declspec(align(16)) Math::Vector4f in;
+            in.x = center.x;
+            in.y = center.y;
+            in.z = center.z;
+            in.w = 1.0f;
+            __declspec(align(16)) Math::Vector4f outv;
+            float* transformed = Math::Matrix4x4f::MultiplyVector4(
+                &outv.x, ShadowMaps::s_lightViewMatrix, &in.x);
+            center.NormalizedW(transformed);
+            partition8->AddSphere(&center.x, bounds.radius);
+        }
+    }
+}
+
+// From src/World/0x00454D70_Renderer_IPartitionUmbraCommander_MarkNodeInPartition.cpp
+// FUNCTION: 0x00454D70
+void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderableNode* node, Graphics::IBaseObject* bounds)
+{
+    Math::Vector4f v;
+    Math::Vector4f vs;
+    Math::Vector4f out;
+    Math::Sphere sphere;
+    Graphics::IRenderableNode* n = node;
+
+    Graphics::IRenderableNode_data* data = &n->data;
+    if (n->GetWorldBoundingSphere(&sphere)) {
+        if (!(n->flags & 0x400)) {
+            if (n->vf20()) {
+                if (data->unk8 != this->unk10) {
+                    data->unk4 = this->unkC;
+                    data->unk8 = this->unk10;
+                } else {
+                    data->unk4 |= this->unkC;
+                }
+                vs.x = 0.0f;
+                vs.y = 0.0f;
+                vs.z = 0.0f;
+                v.x = sphere.center.x;
+                v.y = sphere.center.y;
+                v.z = sphere.center.z;
+                v.w = 1.0f;
+                vs.NormalizedW(Math::Matrix4x4f::MultiplyVector4((float*)&out, ShadowMaps::s_lightViewMatrix, (float*)&v));
+                partition8->AddSphere((float*)&vs, sphere.radius);
+                unsigned int b = bounds->GetFlags();
+                unsigned int flags = n->flags;
+                if (b & 0x20) {
+                    n->flags = flags & 0xfffeffff;
+                    if ((flags & 0xfffeffff) != flags) {
+                        n->SyncUmbraProperties(flags);
+                        n->data.stamp = -1;
+                        return;
+                    }
+                } else {
+                    n->flags = flags | 0x10000;
+                    if ((flags | 0x10000) != flags) {
+                        n->SyncUmbraProperties(flags);
+                    }
+                    unsigned int id = (unsigned int)node;
+                    partition8->unk6B4.push_back(id);
+                }
+                n->data.stamp = -1;
+            } else {
+                ShadowMaps::GetFrameStamp((int*)&data->unk4);
+            }
+        } else {
+            ShadowMaps::GetFrameStamp((int*)&data->unk4);
+        }
+    } else {
+        ShadowMaps::GetFrameStamp((int*)&data->unk4);
+    }
+}
+
+// From src/World/0x004552A0_Renderer_IPartitionUmbraCommander_command.cpp
+// FUNCTION: 0x004552A0
+void Renderer::IPartitionUmbraCommander::command(unsigned int command)
+{
+    Umbra::Commander* cmd = this;
+    switch (command) {
+    case 0x30: {
+        Umbra::Commander::Instance* inst = cmd->getInstance();
+        UserPointer* up = inst->getUserPointer();
+        if (up->object != 0) {
+            unsigned flags = up->object->GetFlags();
+        _ReadWriteBarrier();
+            if ((flags & 0x100) != 0) {
+                Graphics::IBaseObject* o1 = up->object;
+                MarkObjectInPartition(o1);
+                return;
+            }
+        }
+        if (up->node != 0) {
+            char* p = up->node->GetOwnerRenderable();
+            if (p != 0) {
+                char* o = p - 4;
+                if (o != 0) {
+                    Graphics::IBaseObject* bounds = (Graphics::IBaseObject*)(o + 8);
+                    unsigned flags = bounds->GetFlags();
+                    if ((flags & 0x10000) != 0) {
+                        MarkNodeInPartition(up->node, bounds);
+                    }
+                }
+            }
+        }
+        return;
+    }
+    case 0x60: {
+        char* src = cmd->getTextMessage();
+        wchar_t buf[254];
+        mbstowcs(buf, src, 0xff);
+        return;
+    }
+    case 0x62: {
+        Vector3 pts[2];
+        Vector4 v4;
+        v4.x = 0.0f;
+        v4.y = 0.0f;
+        v4.z = 0.0f;
+        v4.w = 0.0f;
+        cmd->getLine3D(pts, pts + 1, &v4);
+        void* r = g_pUmbraRenderer;
+        void** vt = *(void***)r;
+        ((void (__thiscall*)(void*, Vector3*, Vector3*, Vector4*))vt[10])(r, pts, pts + 1, &v4);
+        return;
+    }
+    }
+}
+

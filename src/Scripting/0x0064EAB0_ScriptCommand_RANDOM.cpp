@@ -1,9 +1,7 @@
 #include <windows.h>
+#include "RandomGenerator.h"  // verified class header (tools/adopt.py)
 
-class RandomGenerator {
-public:
-    unsigned int Next();
-};
+
 
 namespace EngineServices {
     void* __cdecl GetRandomGenerator();

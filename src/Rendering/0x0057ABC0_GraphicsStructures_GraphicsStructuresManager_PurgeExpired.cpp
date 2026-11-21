@@ -1,14 +1,7 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    bool Unlock();
-    int unk0;
-    int unk4;
-};
+
 
 template<class T> class SynchSafePointer {
 public:

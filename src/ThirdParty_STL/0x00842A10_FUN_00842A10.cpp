@@ -2,7 +2,7 @@ namespace std {
 template<class T> class _Tree {
 public:
  struct Node { Node *left, *parent, *right; unsigned short key; char pad[0x1f]; unsigned char nil; };
- struct const_iterator { _Tree* tree; Node* node; void operator++(); };
+ struct const_iterator { _Tree* tree; Node* node; void _Dec(); };
 };
 template<class K, class V> class map {
 public:
@@ -28,11 +28,12 @@ std::map<unsigned short, int>::result* std::map<unsigned short, int>::FUN_00842A
  iterator it; it.node = parent; it.tree = (std::_Tree<int>*)this;
  if (left) {
   if (parent == head->left) { out->iter = *_Insert(&it, true, parent, key); out->inserted = true; return out; }
-  ++it;
+  it._Dec();
  }
  if (it.node->key < *key) { out->iter = *_Insert(&it, left, parent, key); out->inserted = true; return out; }
  out->iter = it; out->inserted = false; return out;
 }
+
 
 
 

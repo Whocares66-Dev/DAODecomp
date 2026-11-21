@@ -1,10 +1,8 @@
 // Candidate for 0x00A62610 MovementPath::ClearWaypoints. Check: python tools/daocheck.py <this file>
 
+#include "Pathfinding/Path.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
-class Path {
-public:
-    void ClearWaypoints();
-};
+
 }
 
 class MovementPath {

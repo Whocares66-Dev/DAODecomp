@@ -1,10 +1,8 @@
 // best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): NAME: 0x00A4C090 Pathfinding::OctileDistance2D cannot be right as a free function for this call: all 260 bytes match when declared as a Pathfinder member, including mov ecx, ebx before the call and two stack arguments; the checker requires the namespace free function. Score 4, only reference at +0x89 differs. The namespace free stdcall declaration previously lost the ecx setup. Distance2D name is now accepted.
+#include "Pathfinding/Path.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 
-class Path {
-public:
-    void* GetWaypoint(int index);
-};
+
 
 class Pathfinder {
 public:

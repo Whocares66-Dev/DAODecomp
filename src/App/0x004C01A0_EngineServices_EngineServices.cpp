@@ -2,6 +2,7 @@
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "BuildVersion.h"  // verified class header (tools/adopt.py)
+#include "RandomGenerator.h"  // verified class header (tools/adopt.py)
 void operator delete(void* p);
 
 
@@ -18,21 +19,14 @@ public:
 };
 }
 
-class RandomGenerator {
-public:
-    ~RandomGenerator();
-};
+
 
 namespace Multithreading {
 
 }
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
+
 }
 
 class NameSlot {

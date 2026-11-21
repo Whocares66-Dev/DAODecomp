@@ -1,5 +1,6 @@
 // Candidate for 0x0073CB60 CCObject::RunCurrentCommand.
 
+#include "SubAction.h"  // verified class header (tools/adopt.py)
 class SubAction;
 class CCObject;
 
@@ -26,16 +27,7 @@ template<class T, class U> struct pair {
 }
 typedef std::pair<std::_Tree_iterator<SubAction*>, bool> ActionIterator;
 
-class SubAction {
-public:
-    int type;
-    int unk4;
-    int unk8;
-    int elapsedMs;
-    int unk10;
-    int durationMs;
-    int startDelayMs;
-};
+
 
 // SubActionPool.h currently defines SubAction without its timing fields.
 // Keep the declarations local so the fields required by this function are represented.

@@ -2,23 +2,13 @@
 // best attempt, score 89 (0 = match), GPT-6.1 Terra (Codex): Best score 89, 374 versus 398 bytes; first difference branch displacement at +0x116, loop body +0x123 to +0x13f lacks repeated checked-array bounds test, tail +0x154 and +0x16f uses different registers. Reading g_clientExoApp separately for worldTimer matched all instructions through +0x115; SceneCount condition corrected comparison direction. Tried loop comparison forms, pointer fields, signed index and bounds, declaration order, inline array access, and volatile member reads: optimizer folds repeated check or adds extra loads, best alternative score 94. Suspect original checked ECDynArray operator uses a source shape that inhibits optimizer elimination without volatile.
 // Candidate for 0x0052A470 Eclipse::IGraphicsInternal::UpdateFrame.
 
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    char pad0[0x14];
-};
+
 }
 
 namespace Eclipse {
-class UpdateAndRenderLoadingGUITask : public Multithreading::Task {
-public:
-    UpdateAndRenderLoadingGUITask() : Multithreading::Task(2) { flag18 = false; }
-    virtual ~UpdateAndRenderLoadingGUITask();
-    bool flag18;
-    void WaitUntilFinished();
-};
+
 }
 
 namespace Renderer {

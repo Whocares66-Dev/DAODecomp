@@ -26,7 +26,7 @@ public:
 // FUNCTION: 0x00A5E250
 template<> void Map<int, AnimClip*>::clear()
 {
-    for (iterator it = begin(); it != end(); ++it) {
+    for (iterator it = begin(); it != end(); it._Inc()) {
         delete it->second;
     }
     std::map<int, AnimClip*>::clear();

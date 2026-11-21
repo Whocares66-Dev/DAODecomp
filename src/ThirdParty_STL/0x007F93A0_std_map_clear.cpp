@@ -29,8 +29,9 @@ public:
 // FUNCTION: 0x007F93A0 Map<unsigned int,CCItem*>::clear
 template<> void Map<unsigned int, CCItem*>::clear()
 {
-    for (iterator it = begin(); it != end(); ++it) {
+    for (iterator it = begin(); it != end(); it._Inc()) {
         delete it->second;
     }
     std::map<unsigned int, CCItem*>::clear();
 }
+

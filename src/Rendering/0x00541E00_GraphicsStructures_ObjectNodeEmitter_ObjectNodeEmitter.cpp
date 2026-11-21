@@ -1,12 +1,13 @@
 #include <xmmintrin.h>
 #include <new>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std { template<class T> class vector { public: vector(unsigned int); ~vector(); char p[16]; }; class wstring { public: wstring(); ~wstring(); char p[28]; }; }
 namespace Stub { class Folded { public: void ClearDword_0x0(); int value; __forceinline Folded() { ClearDword_0x0(); } }; }
 namespace Graphics { class IRenderableNode { public: virtual ~IRenderableNode(); Stub::Folded a; int b; int stamp; std::vector<unsigned int> items; void* umbraBlock; unsigned flags; int end; int pad; __forceinline IRenderableNode():stamp(-1),items(0),umbraBlock(0),flags(0x20000),end(-1) {} }; }
 namespace Math { class AABB { public: virtual ~AABB(); char pad[0x10c]; float x,y,z,w; float a,b,c,d,e,f,g,h; __forceinline AABB():x(0),y(0),z(0),a(0),b(0),c(0),e(0),f(0),g(0) {} }; class __declspec(align(16)) Sphere { public: Sphere(); ~Sphere(); int pad[0xc]; }; }
 namespace ECBase { template<class T> class ECDynArray { public: ECDynArray(unsigned); ~ECDynArray(); int pad[4]; }; }
 namespace Multithreading { class Task { public: Task(int); virtual ~Task(); char pad[0x14]; }; }
-namespace Graphics { class IAnimatableNode { public: virtual ~IAnimatableNode(); }; class IMemoryFootprint { public: virtual ~IMemoryFootprint(); }; } namespace Physics { class ISimulatableNode { public: virtual ~ISimulatableNode(); }; } namespace FacialAnimation { class IFaceAnimatableNode { public: virtual ~IFaceAnimatableNode(); }; }
+namespace Graphics { class IAnimatableNode { public: virtual ~IAnimatableNode(); };  } namespace Physics { class ISimulatableNode { public: virtual ~ISimulatableNode(); }; } namespace FacialAnimation { class IFaceAnimatableNode { public: virtual ~IFaceAnimatableNode(); }; }
 class Vector3 { public: float x,y,z; __forceinline Vector3(float a,float b,float c):x(a),y(b),z(c) {} }; class __declspec(align(16)) Vector3f { public: float x,y,z; __forceinline Vector3f(const Vector3& v):x(v.x),y(v.y),z(v.z) {} };
 namespace GraphicsStructures {
 class Object; class ObjectNodeBlueprint; class ObjectNodeEmitter;

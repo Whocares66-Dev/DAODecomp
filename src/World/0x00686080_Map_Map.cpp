@@ -10,7 +10,7 @@ struct _Node {
 template<class K, class V>
 struct _Tree {
     _Tree() {
-        _Head = _Buyheadnode();
+        _Head = _Buynode();
         _Head->_Isnil = 1;
         _Head->_Parent = _Head;
         _Head->_Left = _Head;
@@ -18,7 +18,7 @@ struct _Tree {
         _Size = 0;
     }
     ~_Tree();
-    static _Node* _Buyheadnode();
+    static _Node* _Buynode();
     int _Pad0;
     _Node* _Head;
     unsigned _Size;
@@ -47,3 +47,4 @@ Map<K, V>::Map(float value)
 }
 
 template struct Map<std::wstring, float>;
+

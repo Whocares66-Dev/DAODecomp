@@ -1,10 +1,8 @@
 #include <windows.h>
+#include "G2DA.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-    class wstring {
-    public:
-        int pad[7];
-    };
+
     template<class T> class vector {
     public:
         void push_back(const T& value);
@@ -14,17 +12,9 @@ namespace std {
 
 void* __cdecl operator_new(unsigned int size);
 
-class C2DASource {
-public:
-    virtual ~C2DASource();
-};
 
-class G2DA : public C2DASource {
-public:
-    G2DA(const std::wstring& name);
-    virtual ~G2DA();
-    int pad[0x0c];
-};
+
+
 
 class M2DA : public C2DASource {
 public:

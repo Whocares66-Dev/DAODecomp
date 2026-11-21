@@ -1,5 +1,6 @@
 // Candidate for 0x0058F690 GraphicsStructures::ReadExport
 
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -29,11 +30,7 @@ struct Entry;
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    int pad[4];
-    void* FindFieldById(unsigned int fieldId);
-};
+
 
 class StructReader {
 public:

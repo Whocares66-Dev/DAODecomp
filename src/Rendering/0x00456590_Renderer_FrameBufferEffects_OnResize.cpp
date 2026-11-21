@@ -1,5 +1,6 @@
 #include <vector>
 #include <intrin.h>
+#include "Graphics/RenderTarget.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Renderer {
 
@@ -19,12 +20,7 @@ public:
 
 }
 
-namespace Graphics { class RenderTarget {
-public:
-    virtual void vf00();
-    virtual int vf04();
-    virtual int vf08();
-};
+namespace Graphics { 
 
 } 
 extern Graphics::RenderTarget* g_mainRenderTarget;

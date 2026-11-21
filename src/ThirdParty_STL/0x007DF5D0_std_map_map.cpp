@@ -1,6 +1,7 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #pragma pack(push, 4)
 namespace Math {
-struct VectorUA4f { float x, y, z, w; };
+
 struct Vector4f { float x, y, z, w; };
 }
 namespace ECBase {
@@ -21,10 +22,10 @@ struct MapNode {
 };
 
 namespace std {
-template<class T> struct list {
-    list(unsigned int count);
+template<class T> struct ListQueue {
+    ListQueue(unsigned int count);
     void _Tidy() throw();
-    ~list() { _Tidy(); }
+    ~ListQueue() { _Tidy(); }
     char pad[0x10];
 };
 
@@ -48,14 +49,14 @@ template<class K, class V> struct _Tree {
 struct Map {
     std::_Tree<unsigned int, Math::VectorUA4f> map;
     int pad0[1];
-    std::list<Math::Vector4f> defaultValue;
+    std::ListQueue<Math::Vector4f> defaultValue;
 
-    Map(std::list<void*> a1);
+    Map(std::ListQueue<void*> a1);
 };
 #pragma pack(pop)
 
 // FUNCTION: 0x007DF5D0
-Map::Map(std::list<void*> a1)
+Map::Map(std::ListQueue<void*> a1)
     : map(), defaultValue(0)
 {
     ((ECBase::ECDynArray<Math::VectorUA4f>*)&defaultValue)->operator=((void*)&a1);
