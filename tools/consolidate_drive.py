@@ -139,10 +139,17 @@ def agent_targets():
                 tried.add(json.loads(l)['class'])
             except (ValueError, KeyError):
                 pass
+    sys.path.insert(0, str(REPO / 'tools'))
+    import daodb
+    h = json.loads((REPO / 'build' / 'out' / 'hierarchy.json').read_text(encoding='utf-8'))
+    layouts = set(daodb.structs())
     out = []
     for cls, r in done_classes().items():
         if r['status'] != 'failed' or cls in tried:
             continue
+        e = h.get(cls) or {}
+        if not (e.get('vftables') or e.get('bases') or cls in layouts):
+            continue  # a namespace of free functions, not a class
         rep_p = REPO / 'build' / 'consolidate' / safe_dir(cls) / 'classcheck.json'
         try:
             rep = json.loads(rep_p.read_text(encoding='utf-8'))
