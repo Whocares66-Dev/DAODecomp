@@ -306,7 +306,9 @@ def permute_clang(addr, src, iters, seconds, seed=0):
             eds = got[1] if got else []
             queue = []
     record_stats(tries, wins)
-    text = best_src.encode('latin-1').decode('utf-8', errors='replace')
+    text = best_src.encode('latin-1').decode('utf-8', errors='replace').replace('
+', '
+')  # written back as text
     return dict(address='0x%08X' % addr, status='match' if best == 0 else ('better' if best < start else 'no-gain'),
                 start=start, score=best, tried=tried, kept=kept, seconds=round(time.time() - t0), mode='clang',
                 kinds=kinds, src=text)
