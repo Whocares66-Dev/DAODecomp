@@ -6,6 +6,7 @@ effect on the match rate can be measured against the other half ('A').
 - stack_map: the original's frame (locals reserved, callee-saved registers) and the stack slots its code touches.
 - diagnose: the likely cause of a difference between the original and a candidate, for daocheck's report.
 """
+import json
 import re
 import zlib
 
@@ -289,3 +290,71 @@ def near_twins(address, shapes, limit=2, min_sim=0.30, max_chars=5000):
     return ('\n## Similar code, already matched (near twins)\n\nThese compile to instructions much like this '
             'function\'s: most likely similar source (another type, another member, one step more or less). Use them '
             'as worked examples of how such code was written.\n\n' + '\n\n'.join(out))
+
+
+# ---------- verified class headers (consolidation, 2026-11-21) ----------
+
+_HEADERS = None
+
+
+def verified_headers(daodb):
+    """class name -> its header under include/, for every class the consolidation pipeline verified and replaced."""
+    global _HEADERS
+    if _HEADERS is None:
+        _HEADERS = {}
+        log = daodb.REPO / 'build' / 'consolidate' / 'log.jsonl'
+        agents = daodb.REPO / 'build' / 'consolidate' / 'agents.jsonl'
+        done = set()
+        for p in (log, agents):
+            if p.exists():
+                for l in p.read_text(encoding='utf-8').splitlines():
+                    try:
+                        r = json.loads(l)
+                    except ValueError:
+                        continue
+                    if r.get('status') == 'replaced' or r.get('verified'):
+                        done.add(r['class'])
+        for cls in done:
+            safe = cls.replace('::', '__').replace('<', '_').replace('>', '_').replace(',', '_').replace(' ', '')
+            rep = daodb.REPO / 'build' / 'consolidate' / safe / 'classcheck.json'
+            try:
+                h = json.loads(rep.read_text(encoding='utf-8')).get('header') or ''
+            except (OSError, ValueError):
+                continue
+            if h and (daodb.REPO / h).exists():
+                _HEADERS[cls] = h[len('include/'):] if h.startswith('include/') else h
+    return _HEADERS
+
+
+def header_section(cls, callee_names, daodb):
+    """Markdown: verified headers for this function's class and bases and for its callees' classes."""
+    heads = verified_headers(daodb)
+    if not heads:
+        return ''
+    want = []
+    try:
+        h = json.loads((daodb.REPO / 'build' / 'out' / 'hierarchy.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        h = {}
+    todo, seen = [cls] if cls else [], set()
+    while todo:  # this class and its bases, transitively
+        c = todo.pop()
+        if c in seen:
+            continue
+        seen.add(c)
+        want.append(c)
+        todo += [b.get('class') for b in (h.get(c) or {}).get('bases', []) if b.get('class')]
+    for n in callee_names:
+        if '::' in n:
+            want.append('::'.join(daodb.strip_templates(n).split('::')[:-1]))
+    rows = []
+    for c in dict.fromkeys(want):
+        if c in heads:
+            rows.append('#include "%s"   // %s: verified against the exe' % (heads[c].replace(chr(92), '/'), c))
+    if not rows:
+        return ''
+    return ('\n## Verified class headers (include them instead of declaring these classes)\n\n'
+            'These classes are consolidated: their members, offsets, virtual functions in slot order and method '
+            'signatures were all verified against the exe. Include the header and do not declare the class yourself '
+            '(a second declaration is a redefinition error); if a type it includes clashes with one of your own '
+            'stand-ins, keep the header\'s.\n\n```cpp\n%s\n```' % '\n'.join(rows))

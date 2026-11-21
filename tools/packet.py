@@ -351,6 +351,12 @@ def build(address):
     import classdb
     callee_addrs = [int(c['address'], 16) for c in f.get('callees', []) if not c.get('external')]
     ctx = classdb.context_section(cls, callee_addrs)
+    try:  # verified class headers first: what consolidation proved replaces any stand-in
+        hs = packet_extras.header_section(cls, [daodb.table().get(ca, {}).get('name') or '' for ca in callee_addrs], daodb)
+        if hs:
+            md.append(hs)
+    except Exception:
+        pass
     if ctx:
         md.append(ctx)
     if ab == 'B':
