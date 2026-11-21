@@ -1,9 +1,10 @@
 #include <new>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 class GAcquireInterface;
 
 class GWaitable : public GRefCountBaseImpl { public: void* handlers; GWaitable(bool) throw(); virtual ~GWaitable() throw(); virtual bool IsSignaled() const; virtual GAcquireInterface* GetAcquireInterface(); };
-class GAcquireInterface { public: virtual ~GAcquireInterface() throw(); virtual bool TryAcquire(); virtual bool CanAcquire(); virtual void TryAcquireCommit(); virtual bool TryAcquireCancel(); };
+
 class GMutex : public GWaitable, public GAcquireInterface { public: GAcquireInterface* impl; GMutex(bool,bool) throw(); virtual ~GMutex() throw(); virtual bool IsSignaled() const; virtual GAcquireInterface* GetAcquireInterface(); virtual bool CanAcquire(); virtual bool TryAcquire(); virtual bool TryAcquireCancel(); };
 class GMutex_AreadyLockedAcquireInterface : public GAcquireInterface { public: GMutex_AreadyLockedAcquireInterface(GMutex*, bool) throw(); };
 class GMemory { public: static void* __stdcall Alloc(unsigned int); };

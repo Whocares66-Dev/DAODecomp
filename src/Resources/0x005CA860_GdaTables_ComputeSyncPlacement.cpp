@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 class GdaTables {
 public:
@@ -6,13 +7,8 @@ public:
     static bool GetSyncPlacement(int table, int row, float* percentage, float* angleAttack, float* angleTarget, float* distance);
 };
 
-struct Vector3 { float x, y, z; };
-class Quaternion {
-public:
-    float x, y, z, w;
-    static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
-    static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
-};
+
+
 
 // FUNCTION: 0x005CA860
 bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float* partnerPos, float* partnerOrient, float* outPos, float* outFacing)

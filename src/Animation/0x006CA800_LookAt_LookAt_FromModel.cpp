@@ -1,11 +1,7 @@
 // Candidate for 0x006CA800 LookAt::LookAt_FromModel. Check: python tools/daocheck.py <this file>
 
-struct Quaternion {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+
 
 struct Vector4f {
     float x;

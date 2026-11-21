@@ -1,5 +1,6 @@
 // Candidate for 0x00520870 GuiFSCommand::GetM2DAValueByIndex. Check: python tools/daocheck.py <this file>
 
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -39,31 +40,7 @@ public:
 typedef basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > wstringstream;
 }
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void GetStringByIndices(int row, unsigned int col, std::wstring* out);
-    virtual void GetFloatByIndices(int row, unsigned int col, float* out);
-    virtual void GetIntByIndices(int row, unsigned int col, int* out);
-    virtual void GetBoolByIndices(int row, unsigned int col, unsigned char* out);
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void GetCellTypeByIndices(int row, unsigned int col, int* type);
-};
+
 
 class GdaStore {
 public:

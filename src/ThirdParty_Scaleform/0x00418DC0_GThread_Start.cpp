@@ -1,9 +1,10 @@
 #include <windows.h>
 #include <process.h>
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 class GThread;
 
 class GWaitable { public: virtual ~GWaitable(); int unk4; struct { void (__fastcall *first)(GThread*); void (__fastcall *second)(GThread*, int); } *unk8; int unkC, unk10; bool Wait(unsigned int); };
-class GAcquireInterface { public: virtual ~GAcquireInterface(); };
+
 class GThread : public GWaitable, public GAcquireInterface {
 public:
  enum ThreadState { State0, State1, State2 };

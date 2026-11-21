@@ -1,4 +1,5 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 
 class GWaitable : public GRefCountBaseImpl {
 public:
@@ -6,15 +7,7 @@ public:
     HandlerArray* handlers;
     virtual ~GWaitable() throw();
 };
-class GAcquireInterface {
-public:
-    virtual ~GAcquireInterface() throw() {}
-    virtual bool TryAcquire();
-    virtual bool CanAcquire();
-    virtual void TryAcquireCommit();
-    virtual bool TryAcquireCancel();
-    void FUN_004181B0();
-};
+
 class GMutex : public GWaitable, public GAcquireInterface {
 public:
     GAcquireInterface* impl;

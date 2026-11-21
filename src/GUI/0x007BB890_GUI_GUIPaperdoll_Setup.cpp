@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -86,17 +87,7 @@ public:
 };
 }
 
-struct Quaternion {
-    float x, y, z, w;
-    static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
-    __forceinline Quaternion& operator=(const Quaternion& r) {
-        x = r.x;
-        y = r.y;
-        z = r.z;
-        w = r.w;
-        return *this;
-    }
-};
+
 
 class CCWayPoint {
 public:

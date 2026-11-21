@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -8,16 +9,7 @@ public:
     static void __stdcall Free(void*);
 };
 
-class GFxResource {
-public:
-    virtual ~GFxResource();
-    virtual void vfunction2(void*);
-    virtual int vf08();
 
-    LONG unk4;
-    void* unk8;
-    void Release();
-};
 
 struct GFxSharedState {
     virtual ~GFxSharedState();

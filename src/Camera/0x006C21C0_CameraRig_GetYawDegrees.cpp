@@ -1,4 +1,5 @@
-class Quaternion { public: float x, y, z, w; static float Yaw(Quaternion* q); };
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+
 struct Angle { static float Wrap(float angle, float lo, float hi); };
 extern float DAT_00AF14D0;
 extern float DAT_00B10810;

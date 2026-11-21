@@ -1,17 +1,13 @@
 #include <xmmintrin.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-struct Vector3 { float x, y, z; };
+
 
 struct __declspec(align(16)) Vec4f {
     float x, y, z, w;
 };
 
-class Quaternion {
-public:
-    float v[4];
-    static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
-    static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
-};
+
 
 class GdaTables {
 public:

@@ -1,11 +1,10 @@
 // Candidate for 0x007CDDE0 EC::Cutscene::Actor::SetOrientation. Check: python tools/daocheck.py <this file>
 
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;
 
-struct Quaternion {
-    float x, y, z, w;
-};
+
 
 class SoundEmitter {
 public:

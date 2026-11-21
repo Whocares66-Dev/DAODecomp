@@ -1,15 +1,9 @@
 #include <new>
 #include <windows.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 
-class GAcquireInterface {
-public:
-    virtual ~GAcquireInterface() throw();
-    virtual bool TryAcquire();
-    virtual bool CanAcquire();
-    virtual void TryAcquireCommit();
-    virtual bool TryAcquireCancel();
-};
+
 
 
 

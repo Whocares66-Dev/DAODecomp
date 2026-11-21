@@ -1,4 +1,5 @@
-class GAcquireInterface {};
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
+
 class GSemaphore {
 public:
     int pad0[5];

@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 class CCArea;
 class Conversation;
 class Resource;
@@ -31,9 +32,7 @@ public:
 };
 }
 
-struct ResourceHandle {
-    int unk;
-};
+
 
 class Resources {
 public:

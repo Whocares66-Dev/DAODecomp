@@ -1,3 +1,4 @@
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 class AnimBase;
 
 struct PartConfig {
@@ -6,10 +7,7 @@ struct PartConfig {
     float maxSpeed;
 };
 
-struct Quaternion {
-    float x, y, z, w;
-    Quaternion(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
-};
+
 
 struct PartLookAtControllerData {
     PartConfig* settings;

@@ -1,5 +1,6 @@
 // Candidate for 0x006C1BF0 CCCreature::RebuildAppearanceFromEquipment.
 
+#include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 class CAppearance;
 class ItemContainer;
 class ScriptBackend;
@@ -16,14 +17,7 @@ public:
 };
 }
 
-class ItemIteratorImpl {
-public:
-    virtual void vf0();
-    virtual void Next();
-    virtual void vf8();
-    virtual bool IsValid();
-    virtual void* Current();
-};
+
 
 class ItemIteratorHandle {
 public:

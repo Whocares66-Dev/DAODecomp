@@ -1,6 +1,7 @@
 #include <intrin.h>
 #include <wchar.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x00A38F70 AnimClip::GetGobRotation. Check: python tools/daocheck.py <this file>
 
 namespace Gff4 {
@@ -30,7 +31,7 @@ public:
 
 
 
-struct Quaternion { float x, y, z, w; };
+
 
 class AnimClip {
 public:

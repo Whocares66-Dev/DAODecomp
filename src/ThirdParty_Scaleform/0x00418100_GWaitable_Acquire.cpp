@@ -1,8 +1,6 @@
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 class GWaitable;
-class GAcquireInterface {
-public:
-    static int AcquireOneOfMultipleObjects(GWaitable** objects, unsigned int count, unsigned int timeout);
-};
+
 class GWaitable {
 public:
     bool Acquire(unsigned int timeout);

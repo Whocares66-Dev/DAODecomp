@@ -1,9 +1,7 @@
 #include <math.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-struct Quaternion {
-    float x, y, z, w;
-    static float __cdecl Yaw(Quaternion* q);
-};
+
 
 class AnimClip {
 public:

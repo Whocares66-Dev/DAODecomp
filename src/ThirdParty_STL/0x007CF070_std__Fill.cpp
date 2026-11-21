@@ -1,9 +1,6 @@
 #include <algorithm>
-class Quaternion {
-public:
- float x,y,z,w;
- Quaternion& operator=(const Quaternion& o) { x=o.x; y=o.y; z=o.z; w=o.w; return *this; }
-};
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+
 namespace EC { namespace Cutscene { namespace Actor {
 struct BlendGadRecord {
  float time;

@@ -1,5 +1,6 @@
 #include <xmmintrin.h>
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
 
@@ -7,11 +8,9 @@ namespace Gff4 {
 
 }
 
-struct Vector3 { float x, y, z; };
 
-struct Quaternion {
-    static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
-};
+
+
 
 __declspec(align(16)) struct BoundsVec4 {
     float x, y, z, w;
