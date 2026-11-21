@@ -258,6 +258,29 @@ def build(address):
     if t.get('comment'):
         md.append('- what readers found: %s' % t['comment'])
     md.append('- read signature: `%s`%s' % (sig, ' (evidence: %s)' % why if why else '') if sig else '- signature: not read; Ghidra guessed it (see decompile), trust the disassembly')
+    regs = next((v for w, v, _ in daodb.fixes().get(address, []) if w == 'registers'), None)
+    if regs:
+        rs, _, st = regs.partition('|')
+        md.append('- LTCG register arguments (read in the code and loaded by every caller; addr-lib-agent tools/regargs.py): '
+                  '`%s`%s. A register other than `this` in `ecx` cannot be reproduced by compiling one file: '
+                  'give up at once with `LTCG: %s` (set aside for the whole-program build)'
+                  % (rs, (', then %s bytes of stack (%s)' % (int(st.rstrip('c')), 'the callers pop it' if st.endswith('c') else 'it pops them'))
+                          if st else '', rs) if rs != 'ecx' else
+                  '- `ecx` is its first argument (addr-lib-agent tools/regargs.py): a member function (`this`) or `__fastcall`%s'
+                  % (', with %s bytes of stack' % int(st.rstrip('c')) if st else ''))
+    callee_regs = []
+    for c in f.get('callees', []) or []:
+        try:
+            ca = int(c['address'], 16)
+        except (KeyError, TypeError, ValueError):
+            continue
+        cr = next((v for w, v, _ in daodb.fixes().get(ca, []) if w == 'registers'), None)
+        if cr and cr.partition('|')[0] != 'ecx':
+            callee_regs.append('0x%08X %s takes `%s`' % (ca, names.get(ca, ''), cr))
+    if callee_regs:
+        md.append('- NOTE: callees with an LTCG register convention: %s. If this function loads those registers for them '
+                  'before the call, it cannot match in one file either: give up with `LTCG: calls <callee> with <register>`.'
+                  % '; '.join(callee_regs[:6]))
     if f.get('ranges') and len(f['ranges']) > 1:
         md.append('- NOTE: the function has %d address ranges (exception-handling funclets elsewhere): %s' % (len(f['ranges']), f['ranges']))
     md.append('\n## Original instructions\n')
