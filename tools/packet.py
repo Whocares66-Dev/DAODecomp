@@ -413,6 +413,15 @@ def build(address):
 
 
 def candidate(address, name, cls):
+    text = _candidate(address, name, cls)
+    sub = daodb.subsystem(address)
+    if sub == 'ThirdParty:CRT' or (sub == 'ThirdParty:STL' and 0x008E0000 <= address < 0x00910000):
+        # the C runtime and its C++ library were built for size (tools/flagsearch.py, 2026-11-21)
+        text = '// FLAGS: /O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR\n' + text
+    return text
+
+
+def _candidate(address, name, cls):
     parts = daodb.strip_templates(name).split('::')
     if name.startswith(('std::', 'stdext::')):
         return ('// Candidate for 0x%08X %s. Check: python tools/daocheck.py <this file>\n'
