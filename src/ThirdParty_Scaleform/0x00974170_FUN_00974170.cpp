@@ -1,4 +1,5 @@
-struct Entry { int value; int unk4; unsigned layer; int unkC; int arg1; int unk14; int arg2; int arg3; };
+#include "TwoDimArrayCache/Entry.h"  // verified class header (tools/adopt.py)
+
 struct EntryArray { int unk0; unsigned count; };
 struct EntryOwner { EntryArray* entries; int arg0; unsigned count; char padC[16]; int unk1C; };
 struct Cursor { EntryOwner* owner; unsigned index;

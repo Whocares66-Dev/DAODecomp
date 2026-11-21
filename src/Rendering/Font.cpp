@@ -1,0 +1,201 @@
+#include "../../include/GraphicsStructures/Font.h"
+
+namespace Graphics {
+class MaterialObjectManager {
+public:
+    static MaterialObjectManager* Get();
+    MaterialObjectRef* CreateInstance(void* materialName);
+};
+}
+
+namespace Graphics {
+void* GetSubmitDriver();
+}
+
+class XMLParserBase {
+public:
+    virtual ~XMLParserBase();
+    virtual void Parse();
+};
+
+extern int DAT_00af046c;
+
+namespace XMLParser2 {
+void __cdecl DestroyXMLParser(XMLParserBase* parser);
+}
+
+namespace XMLParser2 {
+void* __cdecl CreateXMLParser(void* buffer, unsigned int length);
+}
+
+class Resources {
+public:
+    void* resource;
+    static Resources Find(std::wstring* name, int flags);
+    int Size();
+    void* Data();
+    ~Resources();
+};
+
+namespace GraphicsStructures {
+class FontBuilderXML2 {
+public:
+    FontBuilderXML2(void* parserFactory, void* sink);
+    ~FontBuilderXML2();
+    int pad[0x830 / 4];
+};
+}
+
+extern wchar_t* DAT_00C3190C;
+
+extern unsigned DAT_00C31920;
+
+// From src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp
+// FUNCTION: 0x0053C380
+void GraphicsStructures::Font::CreateMaterialInstance(void* materialName)
+{
+    if (material != 0) {
+        reinterpret_cast<Graphics::MaterialObjectRef*>(material)->Slot0(1);
+    }
+    Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
+    Graphics::MaterialObjectRef* inst = mgr->CreateInstance(materialName);
+    material = inst;
+    if (inst != 0) {
+        inst->SelectSemantic(&s_defaultSemanticName);
+    }
+}
+
+// From src/Rendering/0x0053C3D0_GraphicsStructures_Font_LockVertexBuffer.cpp
+// FUNCTION: 0x0053C3D0
+void GraphicsStructures::Font::LockVertexBuffer() {
+    glyphBatch->LockVertexBuffer();
+}
+
+// From src/Rendering/0x0053C3E0_GraphicsStructures_Font_SetSizeA.cpp
+// FUNCTION: 0x0053C3E0
+bool GraphicsStructures::Font::SetSizeA(int value)
+{
+    if (0 < value) {
+        sizeA = value;
+        return true;
+    }
+    return false;
+}
+
+// From src/Rendering/0x0053C400_GraphicsStructures_Font_SetGlyphRects.cpp
+// FUNCTION: 0x0053C400
+void GraphicsStructures::Font::SetGlyphRects(float *rects)
+{
+    glyphBatch->SetGlyphRects(rects);
+}
+
+// From src/Rendering/0x0053C410_GraphicsStructures_Font_SetLeftOffset.cpp
+// FUNCTION: 0x0053C410
+void GraphicsStructures::Font::SetLeftOffset(int offset)
+{
+    glyphBatch->SetLeftOffset(offset);
+}
+
+// From src/Rendering/0x0053C450_GraphicsStructures_Font_Font.cpp
+// FUNCTION: 0x0053C450
+GraphicsStructures::Font::~Font()
+{
+    int zero = 0;
+    void* drv = Graphics::GetSubmitDriver();
+    ((void (__thiscall*)(void*, void*))(*(int**)drv)[0xe8 / 4])(drv, glyphBatch);
+    void* mat = material;
+    glyphBatch = (FontGlyphBatch*)zero;
+    if (mat != (void*)zero) {
+        reinterpret_cast<Graphics::MaterialObjectRef*>(mat)->Slot0(1);
+    }
+    material = (Graphics::MaterialObjectRef*)zero;
+}
+
+// From src/Rendering/0x0053C4D0_GraphicsStructures_Font_Flush.cpp
+// FUNCTION: 0x0053C4D0
+void GraphicsStructures::Font::Flush(void* context)
+{
+    glyphBatch->UnlockVertexBuffer();
+    if (glyphBatch->GetColumnCount() != 0) {
+        static std::wstring s_defaultSemantic(L"Default");
+        material->SelectSemantic(&s_defaultSemantic);
+        glyphBatch->GetDword_0x28()->Slot2(glyphBatch->GetColumnCount());
+        material->Slot2(glyphBatch->GetDword_0x28(), context, 1);
+    }
+}
+
+// Keeps the definition-name buffer in VC8's protected stack area.
+struct DefinitionNameStorage {
+    wchar_t storage[14];
+    __forceinline DefinitionNameStorage(const std::wstring& value) {
+        ((std::wstring*)storage)->std::wstring::wstring(value);
+    }
+    __forceinline ~DefinitionNameStorage() {
+        ((std::wstring*)storage)->std::wstring::~wstring();
+    }
+    __forceinline void append(const wchar_t* text) {
+        ((std::wstring*)storage)->append(text);
+    }
+    __forceinline std::wstring* operator&() {
+        return (std::wstring*)storage;
+    }
+};
+// From src/Rendering/0x0053C5B0_GraphicsStructures_Font_LoadDefinition.cpp
+// FUNCTION: 0x0053C5B0
+void GraphicsStructures::Font::LoadDefinition()
+{
+    DefinitionNameStorage name(s_defaultDefinitionName);
+    name.append(L".xml");
+    Resources res = Resources::Find(&name, DAT_00af046c);
+    if (res.resource != 0) {
+        XMLParserBase* parser = (XMLParserBase*)XMLParser2::CreateXMLParser(res.Data(), res.Size());
+        FontBuilderXML2 builder(parser, this);
+        parser->Parse();
+        XMLParser2::DestroyXMLParser(parser);
+    }
+}
+
+
+// From src/Rendering/0x0053C710_GraphicsStructures_Font_DrawText.cpp
+// FUNCTION: 0x0053C710
+void GraphicsStructures::Font::DrawText(void* text, int x, int y, unsigned int colour)
+{
+    static int s_drawEnabled;
+    if (material != 0) {
+        if (!material->IsValid()) {
+            CreateMaterialInstance(s_defaultMaterialName);
+        }
+        if (*(int*)((char*)text + 0x14) != 0 && s_drawEnabled != 0) {
+            glyphBatch->AddText(text, x, y, colour);
+        }
+    }
+}
+
+// From src/Rendering/0x0053C770_GraphicsStructures_Font_Font.cpp
+// FUNCTION: 0x0053C770
+GraphicsStructures::Font::Font(void* device, int sizeA_, int sizeB_)
+{
+    owner = device;
+    sizeA = sizeA_;
+    sizeB = sizeB_;
+    material = 0;
+    wchar_t* s = DAT_00C3190C;
+    if (DAT_00C31920 < 8) {
+        s = (wchar_t*)&DAT_00C3190C;
+    }
+    {
+        std::wstring name(s);
+        typedef void* (__thiscall *CreateBatchFn)(void* self, void* name, int a, int b, int flags);
+        CreateBatchFn fn = (CreateBatchFn)((*(void***)owner)[0xe4 / 4]);
+        glyphBatch = (FontGlyphBatch*)fn(owner, &name, sizeA, sizeB, 0);
+    }
+    CreateMaterialInstance(s_defaultMaterialName);
+    LoadDefinition();
+}
+
+
+
+
+
+
+
