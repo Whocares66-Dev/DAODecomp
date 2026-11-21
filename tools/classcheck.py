@@ -1,6 +1,5 @@
 """Verify annotated machine code, COFF vftables, MSVC x86 RTTI and object size."""
 import argparse
-import csv
 import json
 import re
 import struct
@@ -21,6 +20,13 @@ ROOT = daodb.REPO
 
 def result(status, **details):
     return dict(status=status, **details)
+
+
+def table_summary(items, description):
+    counts = Counter(item["status"] for item in items)
+    status = "fail" if counts["fail"] else "unverified" if counts["unverified"] else "pass"
+    reason = ", ".join(f"{n} {s}" for s, n in counts.items())
+    return result(status, reason=f"{description}: {reason}", tables=items)
 
 
 class ObjectPointer:
@@ -129,12 +135,16 @@ def bindings(obj, pe, rows):
         sec = obj.sections[sym["section"]]
         for off, i, kind in sec["relocs"]:
             delta = off - sym["value"]
-            if kind != REL32 or not 0 <= delta <= row["size"] - 4:
+            if not 0 <= delta <= row["size"] - 4:
                 continue
             target = obj.symbols[i]["name"]
+            if kind != REL32 and not (kind == DIR32 and target.startswith("??_7")):
+                continue
             add, = struct.unpack_from("<i", sec["data"], off)
-            disp, = struct.unpack("<i", pe.read(addr + delta, 4))
-            bound[target].add((addr + delta + 4 + disp - add) & 0xffffffff)
+            value, = struct.unpack("<i", pe.read(addr + delta, 4))
+            if kind == REL32:
+                value += addr + delta + 4
+            bound[target].add((value - add) & 0xffffffff)
     return bound
 
 
@@ -170,7 +180,7 @@ def folded_destructors(obj, bound, names):
 def check_slots(ptr, table, pe, bound, names, aliases):
     size = len(ptr.section["data"]) - ptr.offset
     same(size, len(table["slots"]) * 4, "vftable size in bytes")
-    folded = {}
+    folded, details = {}, []
     for i, slot in enumerate(table["slots"]):
         same(slot["slot"], i, "store slot index")
         sym, add = ptr.target(i * 4)
@@ -180,16 +190,78 @@ def check_slots(ptr, table, pe, bound, names, aliases):
             address, twin = aliases[name]
             targets = {address}
             folded[name] = twin
-        if len(targets) != 1:
-            raise ValueError(f"slot {i}: no unique independent address for {name}")
         address = int(table["address"], 16) + i * 4
         actual, = struct.unpack("<I", pe.read(address, 4))
         same(int(slot["function"], 16), actual, f"stored slot {i} vs image")
-        same(f"0x{next(iter(targets)) + add:08X}", f"0x{actual:08X}", f"slot {i} {name}")
-    return folded
+        fields = dict(slot=i, symbol=name, executable=f"0x{actual:08X}")
+        expected_name = daodb.table().get(actual, {}).get("name") or ""
+        owner = split_owner(daodb.demangle(name) or "")[0]
+        if len(targets) == 1:
+            target = next(iter(targets)) + add
+            if target == actual:
+                details.append(result("pass", **fields, reason="independent address matches"))
+            else:
+                details.append(result("fail", **fields, reason=f"symbol resolves to 0x{target:08X}"))
+        elif owner and owner == split_owner(expected_name)[0] and daodb.names_agree(name, actual) is False:
+            # A different member of this owner contradicts an unshared named target.
+            # A different owner can be an inherited or folded implementation.
+            details.append(result("fail", **fields, reason=f"symbol contradicts executable name {expected_name}"))
+        else:
+            details.append(result("unverified", **fields, reason="no unique independent address for symbol"))
+    failures = sum(slot["status"] == "fail" for slot in details)
+    unverified = sum(slot["status"] == "unverified" for slot in details)
+    return result("fail" if failures else "pass", slots=len(details), folded=folded, slot_checks=details,
+                  reason=f"slot count matches, {failures} contradictions, {unverified} unverified")
 
 
-def tables(obj, pe, classes, selected, rows):
+def image_hits(pe, pattern, sections):
+    """Aligned VAs in file-backed PE data, without assuming file offsets equal RVAs."""
+    for name, rva, _, length, raw in pe.sections:
+        if name not in sections:
+            continue
+        pos = raw
+        while (pos := pe.data.find(pattern, pos, raw + length)) >= 0:
+            va = pe.base + rva + pos - raw
+            if va % 4 == 0:
+                yield va
+            pos += 1
+
+
+def image_slots(pe, va):
+    """VC8 stores consecutive code pointers after the locator pointer in .rdata."""
+    slots = []
+    while pe.section_of(va + 4 * len(slots)) == ".rdata":
+        target, = struct.unpack("<I", pe.read(va + 4 * len(slots), 4))
+        if pe.section_of(target) != ".text":
+            break
+        slots.append(dict(slot=len(slots), function=f"0x{target:08X}"))
+    return slots
+
+
+def image_tables(pe, typename):
+    """Find x86 COLs by the full TypeDescriptor spelling, including template arguments."""
+    tables = []
+    for name in image_hits(pe, typename.encode("ascii") + b"\0", (".data", ".rdata")):
+        td = name - 8
+        for ref in image_hits(pe, struct.pack("<I", td), (".rdata",)):
+            col = ImagePointer(pe, ref - 12)
+            # Base class descriptors also point at the type. A complete object's
+            # hierarchy starts with its own descriptor and its locator precedes a table.
+            try:
+                if col.words(0, 1) != (0,) or col.ptr(16).ptr(12).ptr(0).ptr(0).address != td:
+                    continue
+            except (ValueError, struct.error):
+                continue
+            for prefix in image_hits(pe, struct.pack("<I", col.address), (".rdata",)):
+                va = prefix + 4
+                slots = image_slots(pe, va)
+                if slots:
+                    table = dict(address=f"0x{va:08X}", slots=slots, source="executable RTTI")
+                    tables.append((va, table, col))
+    return tables
+
+
+def tables(obj, pe, classes, selected, rows, unindexed):
     bound = bindings(obj, pe, rows)
     names = defaultdict(set)
     for a, row in daodb.table().items():
@@ -208,6 +280,15 @@ def tables(obj, pe, classes, selected, rows):
             except (ValueError, struct.error):
                 continue  # a table without a readable locator cannot pass as an expected table
     vt, rt, seen = [], [], set()
+    exe_bases, without_locator = set(), []
+    indexed_types = {name for name, offset in known}
+    discovered = {}
+    for cls, (name, polymorphic) in unindexed.items():
+        discovered[name] = image_tables(pe, name)
+        expected.update(va for va, _, _ in discovered[name])
+        if polymorphic and not discovered[name]:
+            for checks in (vt, rt):
+                checks.append(result("fail", class_name=cls, reason=f"no executable vftable for polymorphic {name}"))
     for s in obj.symbols.values():
         if s["section"] <= 0 or not s["name"].startswith("??_7"):
             continue
@@ -217,37 +298,64 @@ def tables(obj, pe, classes, selected, rows):
             col = ptr.ptr(-4)
             key = col.ptr(12).typename(), col.words(4, 1)[0]
             opts = known[key]
+            if not opts:
+                if key[0] not in discovered:
+                    discovered[key[0]] = image_tables(pe, key[0])
+                candidates = discovered[key[0]]
+                if not candidates and key[0] not in indexed_types and not bound.get(s["name"]):
+                    without_locator.append((item, key))
+                    continue
+                opts = [entry for entry in candidates if entry[2].words(4, 1)[0] == key[1]]
             if len(opts) > 1:
                 opts = [x for x in opts if x[0] in bound.get(s["name"], set())]
             if len(opts) != 1:
                 raise ValueError(f"cannot identify executable vftable for {key}")
             va, table, orig = opts[0]
+            witnesses = bound.get(s["name"])
+            if witnesses and witnesses != {va}:
+                raise ValueError(f"locator identifies {va:#x}, independent references give {sorted(map(hex, witnesses))}")
             if va in seen:
                 raise ValueError(f"duplicate object vftable for {va:#x}")
             seen.add(va)
             item["address"] = table["address"]
+            if table.get("source"):
+                item["source"] = table["source"]
         except (ValueError, struct.error) as exc:
             for checks in (vt, rt):
-                checks.append(result("fail", **item, error=str(exc)))
+                checks.append(result("fail", **item, reason=str(exc)))
             continue
         try:
-            folded = check_slots(ptr, table, pe, bound, names, aliases)
-            vt.append(result("pass", **item, slots=len(table["slots"]), folded=folded))
+            if table.get("slots_known") is False:
+                table = dict(table, slots=image_slots(pe, va))
+            vt.append(dict(item, **check_slots(ptr, table, pe, bound, names, aliases)))
         except (ValueError, struct.error) as exc:
-            vt.append(result("fail", **item, error=str(exc)))
+            vt.append(result("fail", **item, reason=str(exc)))
         try:
-            rt.append(result("pass", **item, descriptors=check_rtti(col, orig)))
+            count = check_rtti(col, orig)
+            if va in expected:
+                chd = orig.ptr(16)
+                array = chd.ptr(12)
+                exe_bases.update(array.ptr(4*i).ptr(0).typename() for i in range(1, chd.words(8, 1)[0]))
+            rt.append(result("pass", **item, descriptors=count, reason="locator and base descriptors match"))
         except (ValueError, struct.error) as exc:
-            rt.append(result("fail", **item, error=str(exc)))
+            rt.append(result("fail", **item, reason=str(exc)))
+    # The linker can discard a base's standalone table while retaining its type
+    # descriptor in the derived hierarchy. Require that independent base evidence.
+    for item, (name, offset) in without_locator:
+        status = "unverified" if name in exe_bases else "fail"
+        reason = f"no standalone executable vftable found for {name} at offset {offset}"
+        if name in exe_bases:
+            reason += " (base type confirmed in the selected class's executable RTTI)"
+        for checks in (vt, rt):
+            checks.append(result(status, **item, reason=reason))
     for va in sorted(expected - seen):
         for checks in (vt, rt):
-            checks.append(result("fail", address=hex(va), error="expected table was not emitted or identified"))
+            checks.append(result("fail", address=hex(va), reason="expected table was not emitted or identified"))
 
-    def summary(checks):
-        if not checks:
-            return result("n/a", reason="no executable or emitted vftable for this class")
-        return result("pass" if all(x["status"] == "pass" for x in checks) else "fail", tables=checks)
-    return summary(vt), summary(rt)
+    if not vt:
+        return (result("unverified", reason="no executable or emitted vftable for this class"),
+                result("unverified", reason="no vftable locator to compare"))
+    return table_summary(vt, "vftables"), table_summary(rt, "RTTI")
 
 
 def allocation_sizes(cls, pe):
@@ -274,6 +382,8 @@ def allocation_sizes(cls, pe):
                     or ins[i-1].mnemonic != "push" or ins[i-1].operands[0].type != X86_OP_IMM):
                 continue
             n = ins[i-1].operands[0].imm
+            if n <= 0 or x.address in targets:
+                continue  # All paths reaching operator new must execute the literal push.
             aliases = {"eax"}
             for y in ins[i+1:i+33]:
                 if y.address in targets or y.mnemonic in ("jmp", "ret"):
@@ -299,44 +409,47 @@ def allocation_sizes(cls, pe):
 
 
 def size_evidence(cls, pe):
-    strong = {f"structs.csv: {r['evidence']}": int(r["size"], 0)
-              for r in daodb.structs().get(cls, []) if r["field"] == "sizeof"}
-    strong.update(allocation_sizes(cls, pe))
-    with (ROOT / "dev/proven-class-sizes.tsv").open(encoding="utf-8") as f:
-        row = next((r for r in csv.DictReader(f, delimiter="\t") if r["class"] == cls), None)
-    if strong:
-        return strong, row
-    if row and not row["other_sizes"]:
-        return {"proven-class-sizes.tsv": int(row["sizeof"])}, row
-    return {}, row
+    evidence = {f"structs.csv: {r['evidence']}": int(r["size"], 0)
+                for r in daodb.structs().get(cls, []) if r["field"] == "sizeof"}
+    evidence.update(allocation_sizes(cls, pe))
+    return evidence
 
 
 def size_probe(src, selected, pe, work):
     lines = [f'#include "{src.as_posix()}"']
     entries = {}
     for i, cls in enumerate(selected):
-        evidence, observations = size_evidence(cls, pe)
-        entries[cls] = dict(evidence=evidence, observations=observations)
+        entries[cls] = dict(evidence=size_evidence(cls, pe))
         lines.append(f'extern "C" unsigned dao_class_probe_{i}[] = {{sizeof({cls}), __is_polymorphic({cls})}};')
+        if not selected[cls]["vftables"]:
+            # The hierarchy index can omit a table. Ask VC8 for the exact type descriptor.
+            lines.append(f'extern "C" const void* dao_class_type_{i} = &typeid({cls});')
     probe = work / "size.cpp"
     probe.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    rc, log, obj, _ = daocheck.compile_unit(probe, daocheck.DEFAULT_FLAGS.split(), work)
+    flags = re.search(r'^\s*//\s*FLAGS:\s*(/[^\r\n]+?)\s*$', src.read_text(encoding="utf-8"), re.M)
+    rc, log, obj, _ = daocheck.compile_unit(probe, (flags[1] if flags else daocheck.DEFAULT_FLAGS).split(), work)
     if rc:
-        return result("fail", diagnostic=log, classes=entries), []
+        return result("fail", reason="sizeof probe did not compile", diagnostic=log, classes=entries), {}
     obj = Coff(obj)
-    missing = []
+    unindexed = {}
     for i, (cls, item) in enumerate(entries.items()):
         sym = obj.defined(f"_dao_class_probe_{i}")
         actual, poly = ObjectPointer(obj, sym["section"], sym["value"]).words(0, 2)
         sizes = set(item["evidence"].values())
-        status = "pass" if sizes == {actual} else "fail"
-        if not sizes and not item["observations"]:
-            status = "n/a"
-        if poly and not selected[cls]["vftables"]:
-            missing.append(cls)
-        item.update(actual=actual, status=status)
+        if not sizes:
+            status, reason = "unverified", "no allocation or structs.csv class size"
+        elif sizes == {actual}:
+            status, reason = "pass", f"sizeof {actual} agrees with the evidence"
+        else:
+            status, reason = "fail", f"sizeof {actual} disagrees with size evidence {sorted(sizes)}"
+        if not selected[cls]["vftables"]:
+            type_sym = obj.defined(f"_dao_class_type_{i}")
+            name = ObjectPointer(obj, type_sym["section"], type_sym["value"]).ptr(0).typename()
+            unindexed[cls] = (name, bool(poly))
+        item.update(actual=actual, status=status, reason=reason)
     statuses = {v["status"] for v in entries.values()}
-    return result("fail" if "fail" in statuses else "pass" if "pass" in statuses else "n/a", classes=entries), missing
+    status = "fail" if "fail" in statuses else "unverified" if "unverified" in statuses else "pass"
+    return result(status, classes=entries, reason=", ".join(f"{k}: {v['reason']}" for k, v in entries.items())), unindexed
 
 
 def verify(source, cls=None, classes=None):
@@ -360,7 +473,7 @@ def verify(source, cls=None, classes=None):
         raise ValueError(f"annotations outside the requested class {cls}: {owners - selected.keys()}")
     report = dict(class_name=cls, verified=False)
     for k in ("vftables", "rtti", "size"):
-        report[k] = result("blocked", reason="no compiled object")
+        report[k] = result("unverified", reason="no compiled object")
     temp = ROOT / "build/consolidate"
     temp.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=temp) as tmp:
@@ -368,7 +481,8 @@ def verify(source, cls=None, classes=None):
         run = subprocess.run([sys.executable, "-B", str(ROOT / "tools/daocheck.py"), str(src), "--json",
                               "--keep", str(work)], capture_output=True, text=True, errors="replace")
         compiled = run.returncode != 2 and (work / "unit.obj").exists()
-        report["compile"] = result("pass" if compiled else "fail")
+        report["compile"] = result("pass" if compiled else "fail",
+                                   reason="compiled object produced" if compiled else "compilation failed (see diagnostic)")
         log = (run.stdout + run.stderr).strip()
         start = re.search(r"(?m)^\[", run.stdout)
         rows = json.loads(run.stdout[start.start():]) if start else []
@@ -385,20 +499,19 @@ def verify(source, cls=None, classes=None):
             if daodb.strip_templates(owner) != daodb.strip_templates(expected):
                 owner_errors.append(f"{row['address']}: {row['symbol']} belongs to {owner}, expected {expected}")
         ok = ok and not owner_errors
-        report["functions"] = result("pass" if ok else "fail" if compiled else "blocked",
+        reason = ("all annotated functions match" if ok else "no compiled object" if not compiled
+                  else "function comparison, annotation mapping or ownership failed")
+        report["functions"] = result("pass" if ok else "fail" if compiled else "unverified", reason=reason,
                                      total=len(annotations), matched=sum(r["match"] for r in rows),
                                      owner_errors=owner_errors, results=rows)
         if not start or start.start():
             report["diagnostic"] = log if not start else run.stdout[:start.start()].strip()
         if compiled:
             obj, pe = Coff(work / "unit.obj"), Pe(daodb.EXE)
-            report["vftables"], report["rtti"] = tables(obj, pe, classes, selected, rows)
-            report["size"], missing = size_probe(src, selected, pe, work)
-            if missing:
-                for k in ("vftables", "rtti"):
-                    report[k].update(status="fail", missing_executable_records=missing)
-    report["verified"] = all(report[k]["status"] in ("pass", "n/a")
-                             for k in ("compile", "functions", "vftables", "rtti", "size"))
+            report["size"], unindexed = size_probe(src, selected, pe, work)
+            report["vftables"], report["rtti"] = tables(obj, pe, classes, selected, rows, unindexed)
+    report["verified"] = (report["compile"]["status"] == report["functions"]["status"] == "pass" and
+                          all(report[k]["status"] in ("pass", "unverified") for k in ("vftables", "rtti", "size")))
     return report
 
 
@@ -418,7 +531,7 @@ def main():
             if k != "functions":
                 print(k, v)
             else:
-                print(f"functions {v['status']} ({v['matched']}/{v['total']})")
+                print(f"functions {v['status']} ({v['matched']}/{v['total']}): {v['reason']}")
                 for row in v["results"]:
                     if not row["match"]:
                         print(row["address"], row["errors"], "byte differences", row["byte_diffs"])

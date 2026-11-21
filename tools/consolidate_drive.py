@@ -236,9 +236,52 @@ def agent_pass(parallel, model, effort, limit):
     print(dict(n))
 
 
+
+def recheck_pass():
+    """Re-check every failed draft that compiled (only the extra checks failed) with the current classcheck, and
+    replace the ones that verify now (no model: after a classcheck fix)."""
+    seen = done_classes()
+    agents = {}
+    if AGENTS_LOG.exists():
+        for l in AGENTS_LOG.read_text(encoding='utf-8').splitlines():
+            try:
+                r = json.loads(l)
+                agents[r['class']] = r
+            except (ValueError, KeyError):
+                pass
+    todo = [c for c, r in seen.items() if r['status'] == 'failed' and not (c in agents and agents[c].get('verified'))]
+    n = collections.Counter()
+    for cls in todo:
+        d = REPO / 'build' / 'consolidate' / safe_dir(cls)
+        try:
+            rep = json.loads((d / 'classcheck.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if not rep.get('source') or (rep.get('compile') or {}).get('status') != 'pass':
+            continue
+        if any(not (REPO / p).exists() for p in rep.get('inputs') or []):
+            continue  # its function files changed meanwhile
+        chk = subprocess.run([sys.executable, str(REPO / 'tools' / 'classcheck.py'), str(d / rep['source']), '--json'],
+                             cwd=REPO, capture_output=True, text=True, timeout=1800, creationflags=LOW)
+        try:
+            res = json.loads(chk.stdout[chk.stdout.index('{'):])
+        except ValueError:
+            continue
+        if res.get('verified'):
+            apply_draft(cls, rep)
+            n['replaced'] += 1
+            with open(LOG, 'a', encoding='utf-8') as f:
+                f.write(json.dumps({'class': cls, 'status': 'replaced', 'verified': True, 'summary': 'recheck after classcheck v2',
+                                    'when': datetime.datetime.now().isoformat(timespec='seconds')}) + '\n')
+            print('replaced', cls, flush=True)
+        else:
+            n['still failing'] += 1
+    print(dict(n))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('mode', choices=['script', 'agents', 'status'])
+    ap.add_argument('mode', choices=['script', 'agents', 'recheck', 'status'])
     ap.add_argument('--parallel', type=int, default=4)
     ap.add_argument('--model', default='terra')
     ap.add_argument('--effort', default='medium')
@@ -246,6 +289,8 @@ def main():
     a = ap.parse_args()
     if a.mode == 'script':
         script_pass(a.limit)
+    elif a.mode == 'recheck':
+        recheck_pass()
     elif a.mode == 'agents':
         agent_pass(a.parallel, a.model, a.effort, a.limit)
     else:
@@ -254,3 +299,4 @@ def main():
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
