@@ -372,4 +372,5 @@ def header_section(cls, callee_names, daodb):
 def header_group(address):
     """The headers experiment (2026-11-21): 'show' or 'hide' the verified-headers section, half each by a hash of the
     address, among the functions that would get one."""
-    return 'show' if zlib.crc32(b'H%08X' % address) % 2 else 'hide'
+    # ended 2026-11-21 15:25: both halves matched at 38%, so every function with a relevant header gets it
+    return 'show'
