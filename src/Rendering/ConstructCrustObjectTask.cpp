@@ -1,0 +1,85 @@
+#include "../../include/GraphicsStructures/ConstructCrustObjectTask.h"
+
+namespace Multithreading {
+class Mutex {
+public:
+    bool Lock(int timeout);
+    bool Unlock() throw();
+};
+}
+
+namespace Multithreading {
+class Event {
+public:
+    bool Set();
+};
+}
+
+namespace Multithreading {
+class SynchSafeDeleteQueue {
+public:
+    char pad0[0x10];
+    Mutex mutex;
+    static SynchSafeDeleteQueue* Get() throw();
+};
+}
+
+namespace ECMemory {
+void __cdecl PushPoolId(unsigned int id);
+}
+
+namespace ECMemory {
+void __cdecl PopPoolId(unsigned int id) throw();
+}
+
+namespace GraphicsStructures {
+class GraphicsStructuresManager {
+public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5();
+    virtual int Build(std::wstring* a, std::wstring* b, int a3, int a4, int a5, int a6, int a7, int a8);
+    static GraphicsStructuresManager* __cdecl Get();
+};
+}
+
+class ScopedPoolId {
+public:
+    unsigned int id;
+    ScopedPoolId(unsigned int value) : id(value) { ECMemory::PushPoolId(id); }
+    ~ScopedPoolId() throw() { ECMemory::PopPoolId(id); }
+};
+
+// From src/Rendering/0x00572AD0_GraphicsStructures_ConstructCrustObjectTask_ConstructCrustObjectTask.cpp
+// FUNCTION: 0x00572AD0
+GraphicsStructures::ConstructCrustObjectTask::ConstructCrustObjectTask()
+    : GraphicsStructures::ConstructTask(5)
+{
+}
+
+// The original destructor omits the vftable store; keep constructor emission above.
+namespace GraphicsStructures { class __declspec(novtable) ConstructCrustObjectTask; }
+
+// From src/Rendering/0x00572B40_GraphicsStructures_ConstructCrustObjectTask_ConstructCrustObjectTask.cpp
+// FUNCTION: 0x00572B40
+GraphicsStructures::ConstructCrustObjectTask::~ConstructCrustObjectTask()
+{
+}
+
+// From src/Rendering/0x00572F50_GraphicsStructures_ConstructCrustObjectTask_Execute.cpp
+// FUNCTION: 0x00572F50
+int GraphicsStructures::ConstructCrustObjectTask::Execute(float timeout)
+{
+    ScopedPoolId pool(this->unk6C);
+    Multithreading::SynchSafeDeleteQueue* q0 = Multithreading::SynchSafeDeleteQueue::Get();
+    q0->mutex.Lock(-1);
+    GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
+    this->unk18 = mgr->Build(&this->first, &this->second, this->unk58, this->unk68, this->unk6C, this->unk5C, this->unk60, this->unk64);
+    Multithreading::SynchSafeDeleteQueue* q1 = Multithreading::SynchSafeDeleteQueue::Get();
+    q1->mutex.Unlock();
+    if (this->unk1C != 0) this->unk1C->Set();
+    return 3;
+}
