@@ -304,6 +304,10 @@ def cycle(every, parallel, model, effort):
             recheck_pass()
             agent_pass(parallel, model, effort, None)
             agent_pass(parallel, 'sol', 'high', None)  # once each, for what Terra could not settle
+            # adoption: files using a verified class include its header instead of their stand-in (tools/adopt.py;
+            # kept only where the file still matches). Each file is tried once per class (adopt.jsonl).
+            subprocess.run([sys.executable, str(REPO / 'tools' / 'adopt.py'), '--all', '--min-files', '2'], cwd=REPO,
+                           timeout=6 * 3600, creationflags=LOW)
         except Exception as e:  # noqa: BLE001  (a failed cycle waits for the next)
             print('cycle failed: %r' % e, flush=True)
         time.sleep(max(60, every - (time.time() - t0)))

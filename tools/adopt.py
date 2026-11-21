@@ -200,7 +200,16 @@ def adopt_class(cls, limit=None, dry=False):
         print('%s: no verified header' % cls)
         return collections.Counter()
     header = heads[cls].replace('\\', '/')
-    todo = files_with(cls)[:limit] if limit else files_with(cls)
+    tried = set()
+    if LOG.exists():
+        for l in LOG.read_text(encoding='utf-8').splitlines():
+            try:
+                r = json.loads(l)
+                tried.add((r.get('class'), r.get('file')))
+            except ValueError:
+                pass
+    todo = [f for f in files_with(cls) if (cls, f) not in tried]
+    todo = todo[:limit] if limit else todo
     n = collections.Counter()
     LOG.parent.mkdir(parents=True, exist_ok=True)
     for rel in todo:
