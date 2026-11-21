@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Renderer/RenderContext.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 __declspec(align(16)) class Matrix4x4f {
@@ -16,11 +17,7 @@ public:
 }
 
 namespace Renderer {
-class RenderContext {
-public:
-    void* GetViewMatrix();
-    void* GetCurrentShaderParam();
-};
+
 }
 
 class ShaderParam {

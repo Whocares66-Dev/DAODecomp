@@ -1,3 +1,4 @@
+#include "GraphicsStructures/SpawnVolume.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 struct ListReader {
     unsigned char* data;
@@ -105,12 +106,7 @@ public:
     unsigned int capacity;
 };
 
-class SpawnVolume {
-public:
-    virtual ~SpawnVolume();
-    virtual void vf04();
-    virtual void Sample() = 0;
-};
+
 
 struct SpawnVolumeMesh : public SpawnVolume {
     virtual void Sample();
