@@ -1,0 +1,79 @@
+namespace Multithreading {
+class Task {
+public:
+    Task(int kind);
+    virtual ~Task();
+    virtual int RunInline();
+    virtual int Execute(float) = 0;
+    virtual Task* RemoveFromQueue(void*);
+    virtual int GetStageCount();
+    int pad4[5];
+};
+class ThreadManager {
+public:
+    static ThreadManager* Get();
+    bool QueueTask(Task*, Task*);
+    void RequestShutdown();
+};
+}
+namespace Eclipse {
+class PlatformWin32 {
+public:
+    virtual ~PlatformWin32();
+    virtual bool IsWindowActive();
+    virtual void CreateMainWindow();
+    virtual bool DestroyMainWindow();
+    virtual void vf10();
+    virtual void CreateSplashScreen();
+    virtual bool PumpSplashScreenMessages();
+    virtual void DestroySplashScreen();
+    virtual int SetForegroundWindow();
+    virtual int ShowMainWindow();
+};
+class InitializeTask : public Multithreading::Task {
+public:
+    virtual int Execute(float dt);
+};
+class UpdateTask : public Multithreading::Task {
+public:
+    UpdateTask() : Multithreading::Task(1), flag18(0) {}
+    virtual int Execute(float dt);
+    virtual void* GetName();
+    unsigned char flag18;
+};
+}
+class EclipseGame {
+public:
+    static EclipseGame* Get();
+    bool Initialize();
+    char pad0[0xc8];
+    Eclipse::PlatformWin32* platform;
+    char padCC[0x124];
+    unsigned char unk1F0;
+};
+class Stub { public: static bool ReturnFalse(); };
+class ECLog { public: static void Log(ECLog*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
+class EngineServices { public: static int Get(); static ECLog* GetLog(); };
+// FUNCTION: 0x00410BF0
+int Eclipse::InitializeTask::Execute(float dt)
+{
+    int result;
+    if (EclipseGame::Get()->Initialize() == true) {
+        if (!Stub::ReturnFalse() && EngineServices::Get())
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16, L"Initialize - Initialization Complete");
+        Multithreading::Task* task = new Eclipse::UpdateTask();
+        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+        EclipseGame* game = EclipseGame::Get();
+        game->platform->ShowMainWindow();
+        EclipseGame::Get()->unk1F0 = 1;
+        result = 3;
+    } else {
+        if (!Stub::ReturnFalse() && EngineServices::Get())
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0, L"Failed to Initialize Eclipse");
+        Multithreading::ThreadManager::Get()->RequestShutdown();
+        result = 5;
+    }
+    delete (Multithreading::Task*)this;
+    return result;
+}
+
