@@ -1312,7 +1312,9 @@ class Pipeline:
                 self._machine_lim = lim = max(self.a.ramp_step, running)
             # room to add agents only after three cool readings in a row
             self._cpu_cool = getattr(self, '_cpu_cool', 0) + 1 if ema < self.a.cpu_low else 0
-            if self._cpu_cool >= 3 and lim < self.a.max_parallel:
+            # far below the mark (under 50%), one cool reading is enough: after a spike from outside the pipeline the
+            # limit was at 4 and took ~25 minutes of an idle machine to recover (2026-11-20)
+            if (self._cpu_cool >= 3 or (ema < 50 and self._cpu_cool >= 1)) and lim < self.a.max_parallel:
                 self._cpu_cool = 0
                 self._machine_lim = lim = min(self.a.max_parallel, lim + self.a.ramp_step)
                 print('[%s] machine: CPU %d%%; agents may grow to %d' % (time.strftime('%H:%M:%S'), ema, lim), flush=True)
