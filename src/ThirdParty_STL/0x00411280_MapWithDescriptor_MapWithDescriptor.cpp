@@ -4,8 +4,8 @@ struct wstring { int pad[7]; ~wstring(); wstring& operator=(const wstring&); };
 template<class K, class V> struct map {
     struct node { node* left; node* parent; node* right; char pad[0x2d]; char isnil; };
     int unk0; node* head; int size; int unkC;
-    static node* _Buyheadnode();
-    map() { head = _Buyheadnode(); head->isnil = 1; head->parent = head; head->left = head; head->right = head; size = 0; }
+    static node* _Buynode();
+    map() { head = _Buynode(); head->isnil = 1; head->parent = head; head->left = head; head->right = head; size = 0; }
     ~map();
 };
 }

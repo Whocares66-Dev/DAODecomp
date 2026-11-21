@@ -1,0 +1,6 @@
+// best attempt, score 4 (0 = match), Claude Sonnet (subscription): NAME: 0x0068A6D0 std::map<unsigned long long,std::vector<unsigned int>>::_Copy_tree cannot be right: it is std::_Tree<>::_Copy (the library has _Copy_tree vs the compiler's _Copy for 0x0068A610/0x0068A6D0), and the key is not an __int64: node Isnil is at +0x25, i.e. key has 4-byte alignment (8-byte key would put it at +0x29). 0 bytes differ (score 4, only the reference-name problem) with key `struct Key8 { unsigned lo, hi; operator< }` and `template class std::_Tree<std::_Tmap_traits<Key8,std::vector<unsigned int>,std::less<Key8>,std::allocator<std::pair<const Key8,std::vector<unsigned int> > >,false> >;`. Tried _CRT_PACKING 4 and pragma pack 4 with unsigned __int64: no effect (score 5). Library key type likely wrong (two uints / 4-aligned 8-byte struct).
+#include <vector>
+#include <map>
+struct Key8 { unsigned lo, hi; bool operator<(const Key8& o) const { return hi < o.hi || (hi == o.hi && lo < o.lo); } };
+// FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<Key8,std::vector<unsigned int>>>::_Tree
+template class std::_Tree<std::_Tmap_traits<Key8,std::vector<unsigned int>,std::less<Key8>,std::allocator<std::pair<const Key8,std::vector<unsigned int> > >,false> >;

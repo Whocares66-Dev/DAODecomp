@@ -1,0 +1,4 @@
+// best attempt, score 8 (0 = match), Claude Sonnet (subscription): 0 bytes differ (score 8 = name checks only). Candidate: std::_Tree<std::_Tset_traits<unsigned int>>::_Tree (copy ctor) with explicit instantiation of std::set<unsigned int>. NAME: 0x00511590 std::_Tree<std::set<void*>>::_Buyheadnode cannot be right because the compiler emits std::_Tree<>::_Buynode (folded shared function, really _Buyheadnode of _Tree). NAME: 0x00689C10 std::set<unsigned int>::_Copy_tree cannot be right because the real header's std::_Tree<_Tset_traits<unsigned int>>::_Copy is what is called at that address (and 0x00689B30 is already named set<unsigned int>::_Copy).
+#include <set>
+// FUNCTION: 0x0068A160 std::_Tree<std::_Tset_traits<unsigned int>>::_Tree
+template class std::set<unsigned int>; template class std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,std::allocator<unsigned int>,false> >;

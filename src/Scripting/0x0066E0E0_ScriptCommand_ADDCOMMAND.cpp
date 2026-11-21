@@ -17,7 +17,7 @@ public:
 
 class CCObject {
 public:
-    int QueueCommand(int a, int b, int c);
+    int AddCommand(int a, int b, int c);
 };
 
 class CClientExoApp {
@@ -73,7 +73,7 @@ int ScriptCommand::ADDCOMMAND(int, int paramCount)
         }
     } else {
         *(int*)(local_14 + 0xc) = local_8;
-        value = obj->QueueCommand(local_14, local_4, local_10);
+        value = obj->AddCommand(local_14, local_4, local_10);
     }
     return (g_pVirtualMachine->StackPushInteger(value) != 0) ? 0 : -0x27e;
 }

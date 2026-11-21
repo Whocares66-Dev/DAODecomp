@@ -6,7 +6,7 @@ struct wstring {
     void operator=(const wstring& s);
 };
 template<class K, class V> struct _Tree {
-    static void* __cdecl _Buyheadnode();
+    static void* __cdecl _Buynode();
 };
 }
 
@@ -22,7 +22,7 @@ namespace InputNames {
 class NameByWordTree {
 public:
     NameByWordTree() {
-        head = std::_Tree<int, int>::_Buyheadnode();
+        head = std::_Tree<int, int>::_Buynode();
         ((TreeHeadNode*)head)->isNil = 1;
         ((TreeHeadNode*)head)->f4 = (TreeHeadNode*)head;
         ((TreeHeadNode*)head)->f0 = (TreeHeadNode*)head;
@@ -50,3 +50,4 @@ InputNames::NameByWord::NameByWord(std::wstring name)
 {
     text.operator=(name);
 }
+

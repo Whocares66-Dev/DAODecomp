@@ -90,7 +90,7 @@ class CCObject : public Animation { public:
  virtual void vslot13C();
  virtual void SetActive(unsigned char);
  int pad04[27]; EffectsHolder effects; int pad74[0xEB]; unsigned char unk420; unsigned char deactivationPending;
- int AnimationLength(int); int QueueCommand(CCommand*,int,int); void SetObjectInteractive(unsigned char);
+ int AnimationLength(int); int AddCommand(CCommand*,int,int); void SetObjectInteractive(unsigned char);
 };
 class CClientExoApp { public: int pad[107]; ClientAIMaster* aiMaster; CCObject* GetObjectById(unsigned); };
 class CVirtualMachine { public: int StackPopObject(unsigned*); int StackPopInteger(int*); };
@@ -118,7 +118,7 @@ int ClientScriptCommand::SETOBJECTACTIVE(int id, int nArgs) {
     int delay=length-object->BlendLength(length,-2.0f);
     CDataArrays* data=new CDataArrays;
     data->SetInteger(0,delay); command->SetType(13); command->data=data; command->isStatic=1;
-    object->QueueCommand((CCommand*)command,1,-1);
+    object->AddCommand((CCommand*)command,1,-1);
    }
   } else {
    if (animation && priority<=0) {
@@ -126,7 +126,7 @@ int ClientScriptCommand::SETOBJECTACTIVE(int id, int nArgs) {
     Command* command = ai->commandHandler->New();
     CDataArrays* data=new CDataArrays;
     data->SetInteger(0,animation); command->SetType(14); command->data=data; command->isStatic=1;
-    object->QueueCommand((CCommand*)command,1,-1);
+    object->AddCommand((CCommand*)command,1,-1);
     object->deactivationPending=1; object->SetObjectInteractive(0);
    } else object->SetActive(0);
   }

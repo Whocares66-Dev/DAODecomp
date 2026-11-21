@@ -16,7 +16,7 @@ struct Node {
 
 template <class K, class V>
 struct _Tree {
-    static Node* __cdecl _Buyheadnode();
+    static Node* __cdecl _Buynode();
 };
 
 template <class K, class V>
@@ -25,7 +25,7 @@ struct map {
     Node* head;
     unsigned int size;
     map() {
-        head = _Tree<K, V>::_Buyheadnode();
+        head = _Tree<K, V>::_Buynode();
         head->isnil = 1;
         head->parent = head;
         head->left = head;
@@ -51,3 +51,4 @@ Online::TextTable::TextTable(std::wstring s)
 {
     text = s;
 }
+
