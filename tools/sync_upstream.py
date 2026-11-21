@@ -283,7 +283,7 @@ def run(force=False, jobs=8, log=print):
     live = {p.relative_to(REPO).as_posix() for p in (REPO / 'src').rglob('*.cpp')}
     REFS.write_text(json.dumps({k: v for k, v in index.items() if k in live}))
     SNAPSHOT.write_text(json.dumps(snap))
-    rc = subprocess.run([sys.executable, str(REPO / 'tools' / 'recheck.py'), '--max-score', '12'], cwd=REPO,
+    rc = subprocess.run([sys.executable, str(REPO / 'tools' / 'recheck.py'), '--max-score', '60'], cwd=REPO,
                         capture_output=True, text=True, creationflags=BELOW_NORMAL)
     filed = re.search(r'(\d+) filed', rc.stdout)
     STATE.parent.mkdir(parents=True, exist_ok=True)
