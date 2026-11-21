@@ -403,7 +403,16 @@ def main():
     tmp_root.mkdir(parents=True, exist_ok=True)
     work = Path(args.keep) if args.keep else Path(tempfile.mkdtemp(prefix='daocheck', dir=str(tmp_root)))
     work.mkdir(parents=True, exist_ok=True)
-    code, out, obj, asm = compile_unit(src, args.flags.split(), work)
+    flags = args.flags
+    # a file may carry its own flags (`// FLAGS: /O1 ...`): some of the game's libraries were built otherwise (the C
+    # runtime, libjpeg, parts of the STL and Scaleform optimise for size: tools/flagsearch.py, 2026-11-21)
+    if flags == DEFAULT_FLAGS:
+        fm = re.search(r'^\s*//\s*FLAGS:\s*(/[^\r\n]+?)\s*$', src.read_text(encoding='utf-8', errors='replace'), re.M)
+        if fm:
+            flags = fm.group(1)
+            if not args.json:
+                print('  (flags from the file: %s)' % flags)
+    code, out, obj, asm = compile_unit(src, flags.split(), work)
     if code != 0:
         print('COMPILE ERROR\n' + out)
         return 2
