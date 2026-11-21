@@ -27,6 +27,7 @@ import daodb  # noqa: E402
 REPO = daodb.REPO
 LOG = REPO / 'build' / 'consolidate' / 'adopt.jsonl'
 LOW = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
+RETRY = ''  # --retry-before ISO: failed attempts older than this are tried again (after a fix to this tool)
 
 
 def matches(path):
@@ -129,23 +130,26 @@ def class_blocks(text, name):
 
 
 def decl_at_line(text, line_no, name):
-    """(start, end) of the declaration of `name` that starts on (or spans) 1-based line line_no."""
-    starts = [0] + [m.end() for m in re.finditer(r'\n', text)]
-    if line_no - 1 >= len(starts):
-        return None
-    ls = starts[line_no - 1]
-    short = name.split('::')[-1].split('<')[0]
-    # the nearest preceding line (up to 30) that opens the declaration of `short`
-    for back in range(0, 30):
-        k = line_no - 1 - back
-        if k < 0:
-            break
-        seg_start = starts[k]
-        seg_end = starts[k + 1] if k + 1 < len(starts) else len(text)
-        seg = text[seg_start:seg_end]
-        if re.search(r'\b%s\b' % re.escape(short), seg):
-            return seg_start, _block_end(text, seg_start)
-    return ls, _block_end(text, ls)
+    """(start, end) of the declaration of `name` that the compiler reports at 1-based line line_no: the nearest line
+    at or above it (up to 12) that declares `name` (class/struct/union/enum Name, or a typedef ending in Name), with a
+    `template<...>` line just above it; None when there is none (a preprocessor line is never removed)."""
+    lines = text.split('\n')
+    starts, pos = [], 0
+    for l in lines:
+        starts.append(pos)
+        pos += len(l) + 1
+    short = re.escape(name.split('::')[-1].split('<')[0])
+    decl = re.compile(r'^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct|union|enum)\s+%s\b(?!\s*;)|'
+                      r'^\s*typedef\b.*\b%s\s*;' % (short, short))
+    for k in range(min(line_no - 1, len(lines) - 1), max(-1, line_no - 14), -1):
+        if lines[k].lstrip().startswith('#'):
+            continue
+        if decl.search(lines[k]):
+            start = starts[k]
+            if k > 0 and re.match(r'^\s*template\s*<', lines[k - 1]) and not lines[k - 1].rstrip().endswith((';', '}')):
+                start = starts[k - 1]
+            return start, _block_end(text, starts[k])
+    return None
 
 
 def compile_errors(path):
@@ -208,7 +212,8 @@ def adopt_class(cls, limit=None, dry=False):
         for l in LOG.read_text(encoding='utf-8').splitlines():
             try:
                 r = json.loads(l)
-                tried.add((r.get('class'), r.get('file')))
+                if r.get('ok') or not RETRY or r.get('when', '') >= RETRY:
+                    tried.add((r.get('class'), r.get('file')))
             except ValueError:
                 pass
     todo = [f for f in files_with(cls) if (cls, f) not in tried]
@@ -238,7 +243,10 @@ def main():
     ap.add_argument('--min-files', type=int, default=5)
     ap.add_argument('--limit', type=int)
     ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--retry-before', help='retry failed attempts made before this time (after a fix to this tool)')
     a = ap.parse_args()
+    global RETRY
+    RETRY = a.retry_before or ''
     if a.cls:
         adopt_class(a.cls, a.limit, a.dry)
         return 0
