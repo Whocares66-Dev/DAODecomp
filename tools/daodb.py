@@ -266,6 +266,8 @@ def _norm(n):
     # the standard typedefs are their templates: std::wstring::assign is std::basic_string<wchar_t,...>::assign
     n = re.sub(r'\bstd::wstring\b', 'std::basic_string<wchar_t>', n)
     n = re.sub(r'\bstd::string\b', 'std::basic_string<char>', n)
+    # and its constructor and destructor are basic_string's: std::wstring::wstring, ~wstring (2026-11-20: 36 triaged)
+    n = re.sub(r'(std::basic_string<[^:]*>)::(~?)w?string(?=$|\()', r'\1::\2basic_string', n)
     # the address library names a container's inherited members by the container (std::map<K,V>::find), the symbol
     # by the base that defines them (std::_Tree<std::_Tmap_traits<K,V,...>>::find): one name for both (addr-lib-agent,
     # 2026-11-19, issue #14). Likewise stdext::hash_map/hash_set over stdext::_Hash.
@@ -280,7 +282,12 @@ def names_agree(symbol, address):
     d = demangle(symbol)
     if d is None or re.search(r'\$S\d+$', d) or '$S' in symbol:
         return None  # unreadable, or compiler-made (a static-init guard $S1 has no name in any source)
-    m = re.search(r'(?:FUN|DAT|LAB|PTR|sub|unk|g)_?(?:0x)?([0-9a-fA-F]{8})\b', d)
+    if re.match(r'_{0,2}(?:ehhandler|ehfuncinfo|unwindfunclet|catchsym|tryblocktable|unwindtable)\$', symbol) or \
+            re.match(r'_{0,2}(?:ehhandler|ehfuncinfo|unwindfunclet)\$', d):
+        return None  # the compiler's exception tables and handlers for a function: no name of their own, bytes compared
+    # a placeholder name (FUN_<addr>) counts at its own address; only the symbol's own last component is the
+    # placeholder (2026-11-20: FUN_a::FUN_b compared the class's address)
+    m = re.search(r'(?:FUN|DAT|LAB|PTR|sub|unk|g)_?(?:0x)?([0-9a-fA-F]{8})\b', d.split('::')[-1])
     if m:
         return int(m.group(1), 16) == address
     t = table().get(address)
