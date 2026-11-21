@@ -476,6 +476,14 @@ def main():
                 sc, len(rep['diffs']), ' (first at +0x%x)' % first if first is not None else '', len(rep['errors'])))
             if rep['diffs'] and rep['errors']:
                 print('  (reference problems after the first differing instruction are usually side effects: fix the listing first)')
+            if rep['diffs']:
+                try:
+                    import packet_extras  # the 2026-11-20 experiment: group B gets the likely causes
+                    if packet_extras.ab_group(addr) == 'B':
+                        for cause in packet_extras.diagnose(pe.read(addr, size or len(compiled)), rep['patched'], addr):
+                            print('  likely cause: ' + cause)
+                except Exception:
+                    pass
             for e in rep['errors'][:8 if rep['diffs'] else 20]:
                 print('  ! ' + e)
             n = max(size or 0, len(compiled))

@@ -293,6 +293,13 @@ def build(address):
         dec = dec[dec.find('\n\n', dec.find('Decompiled')) + 2:] if 'Decompiled' in dec else dec
         md.append('\n## Ghidra decompile (a hint, not the truth: types and argument counts may be wrong)\n')
         md.append('```c\n' + dec.strip() + '\n```')
+    import packet_extras  # the 2026-11-20 experiment: half the functions (group B) get the extra context
+    ab = packet_extras.ab_group(address)
+    if ab == 'B' and (size or 0) >= 100:
+        try:
+            md.append(packet_extras.stack_map(code, address))
+        except Exception:
+            pass
     if f.get('callees'):
         md.append('\n## Functions it calls (declare these; the checker verifies every call target)\n')
         md.append('A callee named `Stub::...` is folded code (many identical functions share it): call the function the source most likely called there; any name is accepted.\n')
@@ -346,6 +353,18 @@ def build(address):
     ctx = classdb.context_section(cls, callee_addrs)
     if ctx:
         md.append(ctx)
+    if ab == 'B':
+        try:
+            ccls = []
+            for ca in callee_addrs:
+                cn = daodb.table().get(ca, {}).get('name') or ''
+                if '::' in cn:
+                    ccls.append('::'.join(daodb.strip_templates(cn).split('::')[:-1]))
+            inl = packet_extras.inline_candidates(cls, ccls, daodb, classdb)
+            if inl:
+                md.append(inl)
+        except Exception:
+            pass
     log = daodb.REPO / 'build' / 'attempts.jsonl'
     if log.exists():
         prior = [json.loads(l) for l in log.read_text(encoding='utf-8').splitlines() if ('0x%08X' % address) in l]

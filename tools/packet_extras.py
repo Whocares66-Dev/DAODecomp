@@ -1,0 +1,197 @@
+"""Extra context for larger functions, as an experiment (2026-11-20): half the functions get it (ab_group 'B'), so its
+effect on the match rate can be measured against the other half ('A').
+
+- inline_candidates: small matched methods of this function's class and its callees' classes, with their bodies: the
+  original may have inlined one of them where the agent writes a call (or the reverse).
+- stack_map: the original's frame (locals reserved, callee-saved registers) and the stack slots its code touches.
+- diagnose: the likely cause of a difference between the original and a candidate, for daocheck's report.
+"""
+import re
+import zlib
+
+import capstone
+
+_MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+_MD.detail = False
+
+
+def ab_group(address):
+    """'B' gets the extra context, 'A' does not: a fixed half of all functions, by a hash of the address."""
+    return 'B' if zlib.crc32(b'%08X' % address) % 2 else 'A'
+
+
+def _ins(code, address):
+    return list(_MD.disasm(code, address))
+
+
+# ---------- inline candidates ----------
+
+def _body(path, address):
+    """The source of the function annotated with address in path: the annotation line to the matching closing brace."""
+    try:
+        text = path.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return ''
+    m = re.search(r'//\s*FUNCTION:\s*0x0*%X\b[^\n]*\n' % address, text, re.I)
+    if not m:
+        return ''
+    i = text.find('{', m.end())
+    if i < 0:
+        return ''
+    depth, j = 0, i
+    while j < len(text):
+        depth += {'{': 1, '}': -1}.get(text[j], 0)
+        j += 1
+        if depth == 0:
+            break
+    return text[m.end():j].strip()
+
+
+def inline_candidates(cls, callee_classes, daodb, classdb, max_size=48, limit=8, max_chars=3500):
+    """Markdown: small matched methods (up to max_size bytes) of cls and of the callees' classes, with bodies."""
+    idx = classdb.build()
+    want = [c for c in [cls] + [c for c in callee_classes if c and c != cls] if c]
+    rows = []
+    for c in want[:4]:
+        for a, definition, _ in classdb.class_methods(c, idx):
+            size = daodb.extent(a) or 999
+            if size <= max_size:
+                rel = idx['funcs'].get(a, (None, None, None))[2]
+                if rel:
+                    rows.append((c != cls, size, a, rel))
+    rows.sort()
+    out, used = [], 0
+    for _, size, a, rel in rows[:limit]:
+        body = _body(daodb.REPO / rel, a)
+        if not body or used + len(body) > max_chars:
+            continue
+        used += len(body)
+        out.append('// 0x%08X, %d bytes (%s)\n%s' % (a, size, rel, body))
+    if not out:
+        return ''
+    return ('\n## Small methods already matched (the original may have inlined one of these)\n\n'
+            'If the original has no call where your code calls one of these (or the reverse), the compiler inlined it: '
+            'with /Ob1 a function is inlined only when its body is visible and marked inline (or defined inside its '
+            'class). Paste the body below into your class declaration to get the same inlining.\n\n```cpp\n%s\n```'
+            % '\n\n'.join(out))
+
+
+# ---------- stack map ----------
+
+_REGS = ('ebx', 'esi', 'edi', 'ebp')
+
+
+def prologue(ins):
+    """(callee-saved registers pushed in the prologue, bytes reserved for locals, uses an ebp frame, has EH setup)."""
+    saved, frame, ebp_frame, eh = [], 0, False, False
+    for i in ins[:16]:
+        op = i.op_str
+        if i.mnemonic == 'push' and op in _REGS:
+            saved.append(op)
+        elif i.mnemonic == 'mov' and op == 'ebp, esp':
+            ebp_frame = True
+        elif i.mnemonic == 'sub' and op.startswith('esp, '):
+            try:
+                frame += int(op.split(', ')[1], 0)
+            except ValueError:
+                pass
+        elif 'fs:[0]' in op:
+            eh = True
+        elif i.mnemonic == 'call':
+            break
+    return saved, frame, ebp_frame, eh
+
+
+def stack_map(code, address):
+    """Markdown: the original's frame and the stack slots it touches (offsets from esp at entry, so arguments are
+    positive and locals negative), with the widths and whether the slot's address is taken (an array or object)."""
+    ins = _ins(code, address)
+    if not ins:
+        return ''
+    saved, frame, ebp_frame, eh = prologue(ins)
+    delta = 0  # esp relative to its value on entry
+    slots = {}
+    for i in ins:
+        op, mn = i.op_str, i.mnemonic
+        for m in re.finditer(r'(byte|word|dword|qword|tbyte)? ?(?:ptr )?\[(esp|ebp)(?: ([+-]) (0x[0-9a-f]+|\d+))?\]', op):
+            width, base, sign, disp = m.group(1), m.group(2), m.group(3), m.group(4)
+            d = int(disp, 0) if disp else 0
+            d = -d if sign == '-' else d
+            if base == 'esp':
+                off = delta + d
+            elif ebp_frame:
+                off = d - 4  # ebp = esp after `push ebp`
+            else:
+                continue
+            s = slots.setdefault(off, set())
+            s.add('&' if mn == 'lea' else {'byte': 1, 'word': 2, 'dword': 4, 'qword': 8, 'tbyte': 10}.get(width, 4))
+        if mn == 'push':
+            delta -= 4
+        elif mn == 'pop':
+            delta += 4
+        elif mn == 'sub' and op.startswith('esp, '):
+            try:
+                delta -= int(op.split(', ')[1], 0)
+            except ValueError:
+                pass
+        elif mn == 'add' and op.startswith('esp, '):
+            try:
+                delta += int(op.split(', ')[1], 0)
+            except ValueError:
+                pass
+        elif mn in ('ret', 'jmp') and i.address > address + len(code) - 8:
+            break
+    args = sorted(o for o in slots if o > 0)
+    locs = sorted((o for o in slots if o < 0), reverse=True)
+    lines = ['\n## Stack frame of the original\n',
+             '- callee-saved registers pushed: %s; locals reserved: %d bytes%s%s' % (
+                 ', '.join(saved) or 'none', frame, '; ebp frame' if ebp_frame else '',
+                 '; C++ exception handling (a local with a destructor, or try)' if eh else ''),
+             '- your source needs locals and temporaries totalling about %d bytes (the compiler may also keep some '
+             'in registers, and reuses slots for temporaries in different scopes)' % frame]
+    if args:
+        lines.append('- stack arguments read (offset from esp at entry; +4 is the first): %s' % ', '.join(
+            '+0x%x' % o for o in args[:16]))
+    if locs:
+        lines.append('- local slots touched (negative offsets; & = its address is taken: an array, object or out-parameter): %s'
+                     % ', '.join('-0x%x %s' % (-o, '/'.join(str(w) for w in sorted(slots[o], key=str))) for o in locs[:24]))
+    return '\n'.join(lines)
+
+
+# ---------- diagnosis of a difference ----------
+
+def diagnose(orig, mine, address):
+    """Likely causes of a difference, from the two instruction streams (heuristics: hints, not verdicts)."""
+    a, b = _ins(orig, address), _ins(mine, address)
+    if not a or not b:
+        return []
+    out = []
+    sa, fa, _, ea = prologue(a)
+    sb, fb, _, eb = prologue(b)
+    if fa != fb:
+        out.append('frame: the original reserves %d bytes of locals, yours %d: %s' % (
+            fa, fb, 'you have fewer or smaller locals (a temporary object, a buffer, a copied struct?)' if fa > fb
+            else 'you have more or larger locals (a copy the original avoids? pass by reference?)'))
+    if sorted(sa) != sorted(sb):
+        out.append('callee-saved registers: the original pushes %s, yours %s: it keeps %s values live in registers '
+                   '(often a loop counter, a pointer kept across calls, or `this`)' % (
+                       ', '.join(sa) or 'none', ', '.join(sb) or 'none', 'more' if len(sa) > len(sb) else 'fewer'))
+    if ea != eb:
+        out.append('exception handling: %s' % ('the original sets up EH (fs:[0]): it has a local with a destructor '
+                                               '(a string, a smart pointer, a lock) that yours lacks' if ea else
+                                               'yours sets up EH and the original does not: a local of yours has a '
+                                               'destructor the original avoids (pass by reference, or a POD type)'))
+    ca, cb = sum(i.mnemonic == 'call' for i in a), sum(i.mnemonic == 'call' for i in b)
+    if ca < cb:
+        out.append('calls: the original makes %d calls, yours %d: it inlined something you call (see "Small methods '
+                   'already matched" in the packet, or define that helper inline)' % (ca, cb))
+    elif ca > cb:
+        out.append('calls: the original makes %d calls, yours %d: you inlined (or left out) something it calls' % (ca, cb))
+    ma, mb = [i.mnemonic for i in a], [i.mnemonic for i in b]
+    if ma == mb and orig != mine:
+        out.append('the instruction sequence is the same; only registers, offsets or constants differ: the shape is '
+                   'right (docs/compiler_tips.md "Only one register differs")')
+    elif not out and abs(len(orig) - len(mine)) > max(16, len(orig) // 5):
+        out.append('size: the original is %d bytes, yours %d: a block is %s' % (
+            len(orig), len(mine), 'missing' if len(orig) > len(mine) else 'extra'))
+    return out
