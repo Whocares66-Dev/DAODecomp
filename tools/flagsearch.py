@@ -52,7 +52,18 @@ def score(path, flags):
                 match=all(x.get('match') for x in res))
 
 
-def one(addr, src):
+def file_match(addr, src, variant):
+    """File a match with its flags in the file (// FLAGS:, which daocheck honours)."""
+    d = WORK / ('0x%08X' % addr)
+    p = d / 'match.cpp'
+    p.write_text('// FLAGS: %s\n%s' % (VARIANTS[variant], src), encoding='utf-8')
+    r = subprocess.run([sys.executable, str(REPO / 'tools' / 'accept.py'), str(p), '--model', 'flagsearch', '--checks',
+                        '1', '--notes', 'matches under %s (per-file flags: tools/flagsearch.py)' % variant],
+                       cwd=REPO, capture_output=True, text=True)
+    return r.returncode == 0
+
+
+def one(addr, src, only=None):
     d = WORK / ('0x%08X' % addr)
     d.mkdir(parents=True, exist_ok=True)
     p = d / 'candidate.cpp'
@@ -63,11 +74,15 @@ def one(addr, src):
         rec['skipped'] = 'matches' if base and base['match'] else ('names-only' if base else 'does-not-compile')
         return rec
     for name, flags in VARIANTS.items():
+        if only and name not in only:
+            continue
         rec['variants'][name] = score(p, flags)
+        if rec['variants'][name] and rec['variants'][name]['match'] and only:
+            break  # one matching variant is enough when filing
     return rec
 
 
-def targets(max_score):
+def targets(max_score, lib_only=False):
     import next as nx
     done = set(nx.matched())
     seen = set()
@@ -87,6 +102,8 @@ def targets(max_score):
             continue
         head, _, src = p.read_text(encoding='utf-8', errors='replace').partition('\n')
         m = re.search(r'score (\d+)', head)
+        if lib_only and not daodb.subsystem(addr).startswith('ThirdParty:'):
+            continue
         if m and 0 < int(m.group(1)) <= max_score:
             out.append((int(m.group(1)), addr, src))
     return sorted(out)
@@ -97,15 +114,19 @@ def main():
     ap.add_argument('--max-score', type=int, default=60)
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--limit', type=int)
+    ap.add_argument('--lib', action='store_true', help='library functions only (ThirdParty:)')
+    ap.add_argument('--variants', help='comma-separated variant names to try (default: all)')
+    ap.add_argument('--file', action='store_true', help='file a match, with its flags in the file')
     a = ap.parse_args()
-    todo = targets(a.max_score)
+    only = set(a.variants.split(',')) if a.variants else None
+    todo = targets(a.max_score, a.lib)
     if a.limit is not None:
         todo = todo[:a.limit]
     print('%d near misses, %d flag variants each' % (len(todo), len(VARIANTS)), flush=True)
     LOG.parent.mkdir(parents=True, exist_ok=True)
     better = matched = 0
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        for rec in ex.map(lambda t: one(t[1], t[2]), todo):
+        for (sc_, ad_, src_), rec in zip(todo, ex.map(lambda t: one(t[1], t[2], only), todo)):
             with open(LOG, 'a', encoding='utf-8') as f:
                 f.write(json.dumps(rec) + '\n')
             b = (rec.get('base') or {}).get('score')
@@ -113,6 +134,8 @@ def main():
             hits = [k for k, v in rec['variants'].items() if v and v['match']]
             better += bool(wins)
             matched += bool(hits)
+            if hits and a.file:
+                rec['filed'] = file_match(ad_, src_, hits[0])
             if wins or hits:
                 print('%s base %s: %s%s' % (rec['address'], b, wins, ('  MATCH under ' + ', '.join(hits)) if hits else ''),
                       flush=True)
