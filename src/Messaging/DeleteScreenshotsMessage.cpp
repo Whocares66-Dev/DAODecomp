@@ -1,0 +1,52 @@
+#include "../../include/DeleteScreenshotsMessage.h"
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+// From src/Messaging/0x00720820_DeleteScreenshotsMessage_Create.cpp
+// FUNCTION: 0x00720820
+Messages::Message* DeleteScreenshotsMessage::Create()
+{
+    return new DeleteScreenshotsMessage();
+}
+
+// From src/Messaging/0x00720940_DeleteScreenshotsMessage_GetType.cpp
+// FUNCTION: 0x00720940
+void * DeleteScreenshotsMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00720970_DeleteScreenshotsMessage_Clone.cpp
+// FUNCTION: 0x00720970
+void * DeleteScreenshotsMessage::Clone()
+{
+    return new DeleteScreenshotsMessage(*this);
+}
+
+// From src/Messaging/0x007209E0_DeleteScreenshotsMessage_InitType.cpp
+// FUNCTION: 0x007209E0
+void * DeleteScreenshotsMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return (void *)1;
+}
+
+// From src/Messaging/0x00720A00_DeleteScreenshotsMessage_GetName.cpp
+// FUNCTION: 0x00720A00
+void * DeleteScreenshotsMessage::GetName()
+{
+    static std::wstring s_name(L"DeleteScreenshotsMessage");
+    return &s_name;
+}

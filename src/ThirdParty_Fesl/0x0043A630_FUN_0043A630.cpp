@@ -1,0 +1,48 @@
+#include <intrin.h>
+struct FeslContext { void FUN_0042E390(int); };
+struct Service { virtual FeslContext* Get(); };
+struct Manager { virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2c(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3c(); virtual void f40(); virtual void f44(); virtual void f48(); virtual void f4c(); virtual void f50(); virtual void f54(); virtual void f58(); virtual void f5c(); virtual Service* Get(); };
+extern Manager* DAT_00C1D9E4;
+void __stdcall FUN_0041CEC0(void*, int);
+namespace Fesl { class FeslDate { public: virtual ~FeslDate() throw() {} int data[2]; }; }
+struct Leaf { int data[4]; Fesl::FeslDate a,b; char pad[0x58]; };
+struct Link { Link* next; Link* prev; };
+struct LeafNode : Link { Leaf value; };
+extern const int PTR_FUN_00AE5664, PTR_FUN_00AE5684;
+template<const int& V> struct ReceiverForVtable;
+template<> struct ReceiverForVtable<PTR_FUN_00AE5664> {
+ __forceinline virtual ~ReceiverForVtable() throw() { Link* p=head.next; while(p!=&head) { LeafNode* n=(LeafNode*)p; p=p->next; n->value.b.Fesl::FeslDate::~FeslDate(); _ReadWriteBarrier(); n->value.a.Fesl::FeslDate::~FeslDate(); typedef void (__thiscall *D)(void*,void*,int); ((D)FUN_0041CEC0)(&allocator,n,0x78); } }
+ Link head; int allocator;
+};
+namespace Fesl {
+class FeslDateTime {
+public:
+ FeslDateTime(const FeslDateTime&) throw(); int data[30];
+};
+}
+template<> struct ReceiverForVtable<PTR_FUN_00AE5684> {
+ __forceinline virtual ~ReceiverForVtable() throw() { Service* s=DAT_00C1D9E4->Get(); if(s && s->Get()) { Service* t=DAT_00C1D9E4->Get(); FeslContext* c=t?t->Get():0; c->FUN_0042E390((int)this); } }
+ char data[0x60]; ReceiverForVtable<PTR_FUN_00AE5664> list;
+};
+struct Rec { Rec* operator=(const Rec&); };
+struct Node { Node* next; Node* prev; Fesl::FeslDateTime value; };
+// Sorts a linked range of records with a supplied comparison.
+// FUNCTION: 0x0043A630
+void FUN_0043A630(Node* first, Node* last, bool (__cdecl *compare)(Fesl::FeslDateTime, Fesl::FeslDateTime)) {
+ if(first!=last) for(Node* i=first->next; i!=last; i=i->next) {
+  Fesl::FeslDateTime value(i->value);
+  Node* previous=i->prev; Node* current=i;
+  while(current!=first) {
+   if(!compare(value,previous->value)) break;
+   *(Rec*)&current->value=*(Rec*)&previous->value;
+   current=current->prev; previous=previous->prev;
+  }
+  *(Rec*)&current->value=*(Rec*)&value;
+  ((ReceiverForVtable<PTR_FUN_00AE5684>*)&value)->ReceiverForVtable<PTR_FUN_00AE5684>::~ReceiverForVtable();
+ }
+}
+
+
+
+
+

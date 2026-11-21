@@ -1,0 +1,67 @@
+#include "../../include/DeleteSaveGameMessage.h"
+
+extern unsigned int DAT_00C1D264;
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+// From src/Messaging/0x007731F0_DeleteSaveGameMessage_GetType.cpp
+// FUNCTION: 0x007731F0
+void* DeleteSaveGameMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00773230_DeleteSaveGameMessage_InitType.cpp
+// FUNCTION: 0x00773230
+void * DeleteSaveGameMessage::InitType()
+{
+    if ((DeleteSaveGameMessage::GetType::s_guard & 1) == 0) {
+        DeleteSaveGameMessage::GetType::s_guard = DeleteSaveGameMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &Messages::Message::s_classInfo;
+}
+
+// From src/Messaging/0x00777D20_DeleteSaveGameMessage_Create.cpp
+// FUNCTION: 0x00777D20
+void * DeleteSaveGameMessage::Create()
+{
+    return new DeleteSaveGameMessage();
+}
+
+// From src/Messaging/0x0077C100_DeleteSaveGameMessage_Clone.cpp
+// FUNCTION: 0x0077C100
+void * DeleteSaveGameMessage::Clone()
+{
+    return new DeleteSaveGameMessage(*this);
+}
+
+// From src/Messaging/0x0077C170_DeleteSaveGameMessage_GetName.cpp
+// FUNCTION: 0x0077C170
+void * DeleteSaveGameMessage::GetName()
+{
+    static std::wstring s_name(L"DeleteSaveGameMessage");
+    return &s_name;
+}
