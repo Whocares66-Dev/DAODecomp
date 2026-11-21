@@ -247,6 +247,17 @@ def main():
     a = ap.parse_args()
     global RETRY
     RETRY = a.retry_before or ''
+    # one adoption run at a time: two editing the same file would corrupt it
+    lock = REPO / 'build' / 'consolidate' / 'adopt.lock'
+    try:
+        import os
+        import psutil
+        if lock.exists() and psutil.pid_exists(int(lock.read_text().strip() or 0)):
+            print('another adoption run is active (pid %s): not starting' % lock.read_text().strip())
+            return 0
+        lock.write_text(str(os.getpid()))
+    except (ImportError, ValueError):
+        pass
     if a.cls:
         adopt_class(a.cls, a.limit, a.dry)
         return 0
