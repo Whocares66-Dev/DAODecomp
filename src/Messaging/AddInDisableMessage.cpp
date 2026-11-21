@@ -1,0 +1,53 @@
+#include "../../include/AddInDisableMessage.h"
+
+namespace std {
+struct wstring {
+    wstring(const wchar_t* s);
+    ~wstring();
+};
+}
+
+// From src/Messaging/0x00722B90_AddInDisableMessage_Create.cpp
+// FUNCTION: 0x00722B90
+void* AddInDisableMessage::Create()
+{
+    return new AddInDisableMessage();
+}
+
+// From src/Messaging/0x00723060_AddInDisableMessage_GetType.cpp
+// FUNCTION: 0x00723060
+void* AddInDisableMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00723090_AddInDisableMessage_Clone.cpp
+// FUNCTION: 0x00723090
+void* AddInDisableMessage::Clone()
+{
+    return new AddInDisableMessage(*this);
+}
+
+// From src/Messaging/0x00723100_AddInDisableMessage_InitType.cpp
+// FUNCTION: 0x00723100
+void* AddInDisableMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0) {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return (void*)1;
+}
+
+// From src/Messaging/0x00723120_AddInDisableMessage_GetName.cpp
+// FUNCTION: 0x00723120
+void* AddInDisableMessage::GetName()
+{
+    static std::wstring s_name(L"AddInDisableMessage");
+    return &s_name;
+}

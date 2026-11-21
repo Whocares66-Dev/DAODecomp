@@ -1,0 +1,35 @@
+extern "C" void __cdecl _invalid_parameter_noinfo();
+namespace ECBase {
+class ECString { public: bool operator==(const ECString& other); };
+template<class T> class ECDynArray {
+public:
+ T* first; T* last;
+ unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
+ __forceinline T& ElementAt(unsigned int n) {
+   if (!(n < size())) _invalid_parameter_noinfo();
+   return *(first + n);
+ }
+ __forceinline T* At(unsigned int i) {
+   if (i < size()) return &ElementAt(i);
+   return &s_default;
+ }
+ static T s_default;
+};
+}
+class Stub { public: ECBase::ECString* GetAddress_0xC(); };
+class MapObject { public: char pad0[0xa8]; Stub tag; };
+class WorldMap {
+public:
+ char pad0[0x5c]; ECBase::ECDynArray<MapObject*> maps;
+ MapObject* FindMapByName(const ECBase::ECString& name);
+};
+// FUNCTION: 0x00700EB0
+MapObject* WorldMap::FindMapByName(const ECBase::ECString& name)
+{
+ MapObject* result = 0;
+ for (unsigned int i = 0; i < maps.size(); ++i) {
+   ECBase::ECString* s = (*maps.At(i))->tag.GetAddress_0xC();
+   if (*s == name) { result = *maps.At(i); break; }
+ }
+ return result;
+}
