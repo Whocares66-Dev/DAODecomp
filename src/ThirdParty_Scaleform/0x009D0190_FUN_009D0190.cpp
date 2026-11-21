@@ -1,6 +1,7 @@
 #include <new>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-struct GRefCountBaseImpl { int pad[7]; };
+
 struct Ops { void* unk0; void (__fastcall *release)(void*, int); };
 struct GImageInfoBase { int unk0, unk4; Ops* ops; };
 struct GFxResourceKey { struct Interface { virtual void a(); virtual void b(); virtual void Release(void*); } *iface; void* handle; };

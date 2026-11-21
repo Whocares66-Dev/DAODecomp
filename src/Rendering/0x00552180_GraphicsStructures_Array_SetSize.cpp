@@ -1,11 +1,8 @@
 // Candidate for 0x00552180 GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>::SetSize.
 
+#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-__declspec(align(16)) class PhysicsSpriteParticle {
-public:
-    ~PhysicsSpriteParticle();
-    int pad0[0x24];
-};
+__declspec(align(16)) 
 
 class Array {
 public:

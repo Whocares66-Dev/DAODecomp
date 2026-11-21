@@ -1,5 +1,6 @@
 // Candidate for 0x00458EB0 SetGraphicsDetailLevel.
 
+#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 namespace ShadowMaps {
 void __cdecl SetEnabled(unsigned char enabled);
@@ -9,11 +10,7 @@ void* __cdecl GetViewState();
 }
 
 namespace Graphics {
-class MaterialManager {
-public:
-    static MaterialManager* Get();
-    void RebindMaterials();
-};
+
 class MaterialObjectManager {
 public:
     static MaterialObjectManager* Get();

@@ -1,7 +1,6 @@
+#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-struct PhysicsSpriteParticle {
-    char pad[0x80];
-};
+
 
 class Array {
 public:

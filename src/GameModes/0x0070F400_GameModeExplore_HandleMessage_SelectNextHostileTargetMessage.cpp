@@ -1,16 +1,12 @@
 // Candidate for 0x0070F400 GameModeExplore::HandleMessage_SelectNextHostileTargetMessage.
 
 #include "TargetIterator.h"  // verified class header (tools/adopt.py)
+#include "AreaObjectsIterator.h"  // verified class header (tools/adopt.py)
 extern unsigned int g_selectedTarget;
 
 
 
-class AreaObjectsIterator {
-public:
-    AreaObjectsIterator(unsigned int referenceId, void* filter);
-    ~AreaObjectsIterator();
-    int pad0[3];
-};
+
 
 // keeps its own GameModeExplore: C2065 'IsHostileTargetCandidate' : undeclared identifier
 class GameModeExplore {

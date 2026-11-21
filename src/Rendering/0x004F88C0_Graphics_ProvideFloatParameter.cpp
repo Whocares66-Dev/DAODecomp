@@ -1,10 +1,8 @@
 #include "Renderer/RenderContext.h"  // verified class header (tools/adopt.py)
+#include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 
-    class FBFloat32Resource {
-    public:
-        float GetValue();
-    };
+
 }
 
 class ShaderParameter {

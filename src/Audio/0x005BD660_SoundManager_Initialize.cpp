@@ -1,5 +1,6 @@
 // Candidate for 0x005BD660 SoundManager::Initialize.
 
+#include "SoundProjectMap.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -36,11 +37,7 @@ public:
 void* __cdecl CreateContentRenderer_FMOD();
 }
 
-class SoundProjectMap {
-public:
-    char pad0[0x2c];
-    SoundProjectMap();
-};
+
 
 class MusicController {
 public:

@@ -1,16 +1,7 @@
-class TargetIterator {
-public:
-    int StepSortedTarget(int step);
-};
+#include "AreaObjectsIterator.h"  // verified class header (tools/adopt.py)
 
-class AreaObjectsIterator : public TargetIterator {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    AreaObjectsIterator(unsigned int referenceId, void* filter);
-    ~AreaObjectsIterator();
-};
+
+
 
 extern unsigned int g_selectedTarget;
 

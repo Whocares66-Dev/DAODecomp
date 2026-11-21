@@ -1,5 +1,6 @@
 // Candidate for 0x00527C70 Eclipse::IGraphicsInternal::StopRenderer.
 
+#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
     namespace ShadowMaps { void Shutdown(); }
     void ShutdownUmbra();
@@ -34,7 +35,7 @@ namespace GraphicsStructures {
 
 namespace Graphics {
     class ISceneInstance { public: static void Destroy(void* scene); };
-    class MaterialManager { public: static MaterialManager* Get(); void ReleaseAll(); };
+
     class MaterialObjectManager { public: static MaterialObjectManager* Get(); void Clear(); };
     class MaterialObjectInstance { public: virtual void slot0(int); };
 }

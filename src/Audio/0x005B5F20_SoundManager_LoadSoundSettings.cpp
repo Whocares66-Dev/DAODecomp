@@ -1,21 +1,9 @@
 // Candidate for 0x005B5F20 SoundManager::LoadSoundSettings.
 
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 class GdaStore;
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual bool GetFloatByRowId(int row, unsigned int def, float* out);
-    virtual bool GetIntByRowId(int row, unsigned int def, int* out);
-};
+
 
 class GdaStore {
 public:

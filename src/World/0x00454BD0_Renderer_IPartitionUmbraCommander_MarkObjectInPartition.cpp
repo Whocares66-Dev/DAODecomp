@@ -1,4 +1,5 @@
 #include "Graphics/IMemoryFootprint.h"
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 __declspec(align(16)) struct Vector4f {
@@ -113,10 +114,7 @@ public:
 }
 
 namespace Graphics {
-class IAnimatable {
-public:
-    virtual ~IAnimatable();
-};
+
 }
 
 namespace GraphicsStructures {

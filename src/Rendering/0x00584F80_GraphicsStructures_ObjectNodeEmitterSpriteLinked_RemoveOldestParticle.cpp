@@ -1,14 +1,9 @@
+#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 
-class SpriteParticle {
-public:
-    int pad0[1];
-};
 
-class PhysicsSpriteParticle {
-public:
-    void ReleasePhysicsActor();
-};
+
+
 
 template<class T> class Array {
 public:

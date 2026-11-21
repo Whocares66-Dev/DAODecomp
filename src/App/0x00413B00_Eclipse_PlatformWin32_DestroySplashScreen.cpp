@@ -2,11 +2,9 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/SplashScreen.h"  // verified class header (tools/adopt.py)
 namespace Eclipse {
-class SplashScreen {
-public:
-    void Destroy();
-};
+
 
 
 

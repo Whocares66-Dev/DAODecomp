@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); };
 template<class T> struct allocator { allocator() throw() {} };
@@ -8,7 +9,7 @@ public:
  ~vector() { ((vector<void*>*)this)->_Tidy(); }
 };
 }
-namespace Math { struct Vector4f {float x,y,z,w;}; struct VectorUA4f {float x,y,z,w;}; }
+namespace Math { struct Vector4f {float x,y,z,w;};  }
 namespace ECBase {template<class T> struct ECDynArray { int pad[4]; ECDynArray(const ECDynArray&); ~ECDynArray(); };}
 namespace stdext {
 template<class T> struct hash_compare { hash_compare() {} };

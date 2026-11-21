@@ -1,3 +1,4 @@
+#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 struct Element80;
 template<class T> class ECDynArray {
@@ -8,10 +9,7 @@ public:
 
 namespace GraphicsStructures {
 
-class PhysicsSpriteParticle {
-public:
-    void ReleasePhysicsActor();
-};
+
 
 class SplatObjectVertexPool {
 public:

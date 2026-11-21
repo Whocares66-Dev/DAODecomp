@@ -1,3 +1,4 @@
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
 class TiXmlString;
 class TiXmlNode;
 struct TiXmlCursor { int row; int col; };
@@ -8,14 +9,7 @@ struct TiXmlParsingData {
 };
 class TiXmlDocument;
 
-class TiXmlString {
-public:
-    char* rep_;
-    static char nullrep_[12];
-    TiXmlString& assign(const char* str, unsigned int len);
-    ~TiXmlString() throw() {
-    }
-};
+
 
 namespace NXU {
 class TiXmlBase {

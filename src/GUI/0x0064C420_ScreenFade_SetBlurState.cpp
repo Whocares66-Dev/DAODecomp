@@ -1,17 +1,10 @@
+#include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 class FrameBufferEffect {
 public:
     void SetEnabled(bool enabled);
 };
-class FBFloat32Resource {
-public:
-    char pad0[4];
-    int kind;
-    char pad1[0x28];
-    float rangeMin;
-    void SetValue(float v);
-    float GetValue();
-};
+
 }
 
 class ScreenFade {

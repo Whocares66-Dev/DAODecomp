@@ -1,3 +1,4 @@
+#include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -10,12 +11,7 @@ private:
 
 namespace Renderer {
 
-class FBFloat32Resource {
-public:
-    void SetValue(float v);
-    int unk0;
-    int kind;
-};
+
 
 class FrameBufferEffect {
 public:

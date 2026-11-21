@@ -45,7 +45,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCObject {
 public:
     int GetCurrentCommandType();
-    void QueueCommand(Command* cmd, int a, int b);
+    void AddCommand(Command* cmd, int a, int b);
 };
 
 class CCCreature : public CCObject {
@@ -72,7 +72,7 @@ int CCCreature::QueueTurnCommand(float angle)
         cmd->SetType(0x29);
         cmd->data = arr;
         cmd->isStatic = 0;
-        QueueCommand(cmd, 0, -1);
+        AddCommand(cmd, 0, -1);
         result = true;
     }
     return result;

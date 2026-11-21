@@ -1,12 +1,7 @@
 #include <vector>
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct Template {
-    virtual void vf() {}
-    int d[7];
-    ~Template() {}
-    bool operator==(const Template& other) const { return d[0] == other.d[0]; }
-    bool operator<(const Template& other) const { return d[0] < other.d[0]; }
-};
+
 }
 template<> void std::vector<Gff4::Template>::reserve(unsigned int);
 namespace ECBase {

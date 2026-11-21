@@ -1,5 +1,6 @@
 // Candidate for 0x006C5200 GameModeLoading::ReleaseGraphicsCaches.
 
+#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
 namespace TexManager {
 class TextureManager {
 public:
@@ -74,13 +75,7 @@ public:
 }
 
 namespace Graphics {
-class MaterialManager {
-public:
-    static MaterialManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void PurgeExpired();
-};
+
 
 class MaterialStateManager {
 public:

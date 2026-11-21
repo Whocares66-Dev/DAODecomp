@@ -1,3 +1,5 @@
+#include "Graphics/ISceneSubManager.h"  // verified class header (tools/adopt.py)
+#include "AtmosphereConstants.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f {
     float x, y, z, w;
@@ -41,11 +43,7 @@ public:
 };
 }
 
-class AtmosphereConstants {
-public:
-    AtmosphereConstants(void* owner);
-    int pad[0x60];
-};
+
 
 class AtmosphereSky {
 public:
@@ -53,10 +51,7 @@ public:
 };
 
 namespace Graphics {
-class ISceneSubManager {
-public:
-    static ISceneSubManager* Create(int kind, void* scene);
-};
+
 
 unsigned __int64 ParseMaterialCategories(const wchar_t* name);
 

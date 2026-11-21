@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class Attribute {
@@ -8,32 +9,11 @@ public:
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void GetIntByRowId(int rowId, unsigned int column, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-    bool GetBool(int table, unsigned int row, unsigned int column, unsigned char* out);
-};
+
+
+
 extern CRules* g_rules;
 
 class CDataArrays {

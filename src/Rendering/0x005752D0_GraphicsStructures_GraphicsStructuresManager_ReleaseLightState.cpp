@@ -1,11 +1,9 @@
 // Candidate for 0x005752D0 GraphicsStructures::GraphicsStructuresManager::ReleaseLightState. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Renderer/LightStatePool.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class LightStatePool {
-public:
-    void Release(void* item);
-};
+
 }
 
 namespace GraphicsStructures {

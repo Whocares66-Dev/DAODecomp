@@ -1,14 +1,10 @@
 // Candidate for 0x0070F580 GameModeExplore::HandleMessage_SelectPreviousUsableObjectMessage.
 
 #include "TargetIterator.h"  // verified class header (tools/adopt.py)
+#include "AreaObjectsIterator.h"  // verified class header (tools/adopt.py)
 extern unsigned int g_selectedTarget;
 
-class AreaObjectsIterator {
-public:
-    AreaObjectsIterator(unsigned int referenceId, bool (*filter)(void*));
-    ~AreaObjectsIterator();
-    int unk0[3];
-};
+
 
 
 

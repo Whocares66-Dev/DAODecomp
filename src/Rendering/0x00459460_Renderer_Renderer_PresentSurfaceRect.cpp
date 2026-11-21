@@ -1,3 +1,4 @@
+#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
 namespace TexManager {
 class TextureManager {
 public:
@@ -8,11 +9,7 @@ public:
 
 namespace Graphics {
 
-class MaterialManager {
-public:
-    static MaterialManager* Get();
-    void ReloadShaders();
-};
+
 
 class GraphicsDriver {
 public:

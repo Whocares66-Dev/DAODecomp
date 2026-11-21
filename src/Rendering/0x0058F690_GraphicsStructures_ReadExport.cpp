@@ -1,0 +1,109 @@
+// Candidate for 0x0058F690 GraphicsStructures::ReadExport
+
+namespace std {
+class wstring {
+public:
+    int pad[7];
+    wstring();
+    ~wstring();
+    wstring& operator=(const wstring& s);
+};
+
+template<class T>
+class vector {
+public:
+    int pad;
+    T* first;
+    T* last;
+    unsigned int size();
+    __forceinline T* begin() const { return first; }
+    __forceinline T* end() const { return last; }
+    __forceinline unsigned int inline_size() const { return first == 0 ? 0 : last - first; }
+    void resize(unsigned int n);
+    T* back();
+};
+}
+
+namespace InputMapper {
+struct Entry;
+}
+
+namespace Gff4 {
+class TemplateView {
+public:
+    int pad[4];
+    void* FindFieldById(unsigned int fieldId);
+};
+
+class StructReader {
+public:
+    TemplateView GetTemplateView();
+    unsigned int ReadDword(void* field, const unsigned int& out);
+    unsigned int ReadDwordById(unsigned int fieldId, const unsigned int& out);
+    std::wstring ReadWStringById(unsigned int fieldId, const std::wstring& defaultText);
+};
+}
+
+class Stub {
+public:
+    void* GetDword_0x0();
+};
+
+class GraphicsStructures {
+public:
+    struct ModelExport;
+    bool ReadExport(Gff4::StructReader* structReader, void* nodeBlueprint);
+};
+
+struct GraphicsStructures::ModelExport {
+    std::wstring name;
+    unsigned int colour;
+    unsigned int type;
+    unsigned int field;
+};
+
+typedef GraphicsStructures::ModelExport ModelExport;
+
+struct ExportOwner {
+    char pad0[0x80];
+    std::vector<ModelExport> vec;
+};
+
+__forceinline unsigned int ReadExportDword(Gff4::StructReader* reader, unsigned int id, const unsigned int& zero) {
+    void* field = reader->GetTemplateView().FindFieldById(id);
+    return reader->ReadDword(field, zero);
+}
+
+// FUNCTION: 0x0058F690
+bool GraphicsStructures::ReadExport(Gff4::StructReader* structReader, void* nodeBlueprint)
+{
+    Gff4::StructReader* reader = structReader;
+    unsigned int type = ReadExportDword(reader, 0x185e, 0);
+    unsigned int zero;
+    if (type != 4 && type != 5) {
+        if (type != 0x21 && type != 0x22 && type != 0x23) {
+            char* nb = (char*)nodeBlueprint + 0x10c;
+            unsigned int count = ((std::vector<InputMapper::Entry>*)nb)->size();
+            ((std::vector<ModelExport>*)nb)->resize(count + 1);
+            ModelExport* __restrict e = ((std::vector<ModelExport>*)nb)->back();
+            e->type = type;
+            e->name = reader->ReadWStringById(0x17a4, std::wstring());
+            e->colour = reader->ReadDwordById(0x17a5, zero = 0);
+            e->field = reader->ReadDwordById(0x1882, zero = 0);
+        } else {
+            Stub* stub = (Stub*)((char*)this + 0x24);
+            unsigned int count;
+            {
+                register std::vector<ModelExport>* v = &((ExportOwner*)stub->GetDword_0x0())->vec;
+                count = v->inline_size();
+            }
+            ((ExportOwner*)stub->GetDword_0x0())->vec.resize(count + 1);
+            ModelExport* __restrict e = ((ExportOwner*)stub->GetDword_0x0())->vec.back();
+            e->type = type;
+            e->name = reader->ReadWStringById(0x17a4, std::wstring());
+            e->colour = ReadExportDword(reader, 0x17a5, zero = 0);
+            e->field = ReadExportDword(reader, 0x1882, zero = 0);
+        }
+    }
+    return true;
+}

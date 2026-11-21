@@ -1,9 +1,8 @@
 // Candidate for 0x005502C0 GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>::operator[]
 
+#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-struct PhysicsSpriteParticle {
-    char pad[0x90];
-};
+
 
 template <class T>
 class Array {

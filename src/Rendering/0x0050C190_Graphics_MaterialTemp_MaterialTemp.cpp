@@ -1,3 +1,4 @@
+#include "Graphics/MaterialSemanticTemp.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -18,12 +19,7 @@ struct vector {
     ~vector() { _Tidy(); }
 };
 
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 }
 
 namespace Multithreading {
@@ -44,10 +40,7 @@ public:
 };
 
 namespace Graphics {
-class MaterialSemanticTemp {
-public:
-    virtual ~MaterialSemanticTemp();
-};
+
 }
 
 namespace ECBase {
@@ -65,15 +58,7 @@ public:
 }
 
 namespace Graphics {
-class MaterialBuilderTemp {
-public:
-    MaterialBuilderTemp(unsigned int kind);
-    virtual ~MaterialBuilderTemp() {}
-    virtual void Build() = 0;
-    virtual void ReadAttributes(const wchar_t** attributes) = 0;
-    virtual void vf0C();
-    int unk4;
-};
+
 
 class MaterialTemp : public MaterialBuilderTemp {
 public:

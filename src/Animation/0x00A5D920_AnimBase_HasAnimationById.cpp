@@ -35,7 +35,7 @@ public:
 
 class AnimBase {
 public:
-    bool HasAnimationByName(void* name, void* treeName);
+    bool IsAnimationLoaded(void* name, void* treeName);
     char pad0[0x18];
     AnimModelLods* modelLods;
     bool HasAnimationById(unsigned int id, void* arg);
@@ -54,7 +54,7 @@ bool AnimBase::HasAnimationById(unsigned int id, void* arg)
             unsigned char found = 0;
             void* name = GdaTables::GetAnimName(id, &found);
             if (found != 0) {
-                result = HasAnimationByName(name, arg);
+                result = IsAnimationLoaded(name, arg);
             }
         }
     }

@@ -1,21 +1,7 @@
-class TargetIterator {
-public:
-    TargetIterator(unsigned int searcher);
-    virtual ~TargetIterator();
-    virtual bool IsCandidate(void* object) = 0;
-    virtual void CollectCandidates(void* outObjects) = 0;
-    int unk4;
-    int StepSortedTarget(int step);
-};
+#include "AreaObjectsIterator.h"  // verified class header (tools/adopt.py)
 
-class AreaObjectsIterator : public TargetIterator {
-public:
-    AreaObjectsIterator(unsigned int referenceId, void* filter);
-    virtual ~AreaObjectsIterator();
-    virtual bool IsCandidate(void* object);
-    virtual void CollectCandidates(void* outObjects);
-    void* filter;
-};
+
+
 
 // keeps its own GameModeExplore: C2065 'IsHostileTargetCandidate' : undeclared identifier
 class GameModeExplore {

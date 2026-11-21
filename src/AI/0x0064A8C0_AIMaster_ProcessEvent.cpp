@@ -23,7 +23,7 @@ extern CClientExoApp* g_clientExoApp;
 
 class CCArea {
 public:
-    void EventHandler(int type, int a2, void** p, int a4, int a5);
+    void HandleEvent(int type, int a2, void** p, int a4, int a5);
 };
 
 class CCModule {
@@ -120,7 +120,7 @@ void AIMaster::ProcessEvent(AIEvent** ev)
             return;
         }
         if (obj->kind == 4) {
-            obj->vf08()->EventHandler(type, y, p, a4, a2);
+            obj->vf08()->HandleEvent(type, y, p, a4, a2);
             return;
         }
         if (obj->kind == 3) {

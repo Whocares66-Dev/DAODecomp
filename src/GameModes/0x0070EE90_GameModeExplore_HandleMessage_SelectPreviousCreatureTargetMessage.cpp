@@ -1,18 +1,9 @@
 // Candidate for 0x0070EE90 GameModeExplore::HandleMessage_SelectPreviousCreatureTargetMessage.
 
-class TargetIterator {
-public:
-    int StepSortedTarget(int step);
-    int unk0;
-    int unk4;
-    int unk8;
-};
+#include "AreaObjectsIterator.h"  // verified class header (tools/adopt.py)
 
-class AreaObjectsIterator : public TargetIterator {
-public:
-    AreaObjectsIterator(unsigned int referenceId, void* filter);
-    ~AreaObjectsIterator();
-};
+
+
 
 extern unsigned int g_selectedTarget;
 // keeps its own GameModeExplore: C2065 'IsCreatureTargetCandidate' : undeclared identifier

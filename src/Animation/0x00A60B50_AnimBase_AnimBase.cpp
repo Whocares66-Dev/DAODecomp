@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 class AnimBase;
 class LodOwner;
@@ -51,11 +53,7 @@ public:
 };
 
 namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(float x, float y, float z, float w);
-    float v[4];
-};
+
 }
 
 template<class T> class WStringMap {
@@ -73,12 +71,7 @@ public:
 };
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    char pad[0x20];
-};
+
 }
 
 class AnimBase;

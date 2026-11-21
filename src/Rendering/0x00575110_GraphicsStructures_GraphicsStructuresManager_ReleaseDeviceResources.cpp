@@ -1,8 +1,6 @@
+#include "Renderer/LightStatePool.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class LightStatePool {
-public:
-    void ReleaseAll();
-};
+
 }
 
 namespace Graphics {

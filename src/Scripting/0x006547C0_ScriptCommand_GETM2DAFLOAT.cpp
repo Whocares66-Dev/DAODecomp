@@ -1,8 +1,9 @@
 #include <windows.h>
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 namespace std { class wstring { public: char pad[28]; wstring(); ~wstring(); }; }
 class String : public std::wstring { public: String ToLowerAscii(); };
 namespace ECBase { class ECString : public String { public: String Trim(const wchar_t*); unsigned Crc32(); }; }
-class C2DASource { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void GetFloatByRowId(int, unsigned, float*); };
+
 class GdaStore { public: C2DASource* FindTable(unsigned); C2DASource* FindTableByName(void*); };
 class CRules { public: int unk0; GdaStore* gdaStore; };
 class CVirtualMachine { public: int StackPopInteger(int*); int StackPopString(std::wstring*); int StackPushFloat(float); };

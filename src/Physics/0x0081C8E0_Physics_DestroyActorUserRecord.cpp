@@ -1,3 +1,4 @@
+#include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
@@ -6,13 +7,7 @@
 void operator delete(void*);
 
 namespace Physics {
-class ActorUserRecord {
-public:
-    ActorUserRecord() throw();
-    int unk0;
-    void* owner;
-    int pad8[2];
-};
+
 
 void __cdecl DestroyActorUserRecord(NxActor* actor);
 }

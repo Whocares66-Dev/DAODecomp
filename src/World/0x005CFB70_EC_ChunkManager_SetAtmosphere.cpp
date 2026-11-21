@@ -1,9 +1,5 @@
-class AtmosphereConstants {
-public:
-    void* operator=(void* source);
-    char pad0[0x84];
-    int unk84;
-};
+#include "AtmosphereConstants.h"  // verified class header (tools/adopt.py)
+
 
 class AtmosphereSky : public AtmosphereConstants {
 public:

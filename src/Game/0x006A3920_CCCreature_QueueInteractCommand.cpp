@@ -44,7 +44,7 @@ public:
 
 class CCObject {
 public:
-    void QueueCommand(Command* cmd, int a, int b);
+    void AddCommand(Command* cmd, int a, int b);
 };
 
 class CCCreature : public CCObject {
@@ -76,6 +76,6 @@ void CCCreature::QueueInteractCommand(int otherId, bool initiator, bool skipRepo
         Command* cmd = pool->New();
         cmd->SetType(0x25);
         cmd->data = arr;
-        QueueCommand(cmd, 1, -1);
+        AddCommand(cmd, 1, -1);
     }
 }

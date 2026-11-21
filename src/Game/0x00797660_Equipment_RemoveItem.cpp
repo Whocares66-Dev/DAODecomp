@@ -1,5 +1,6 @@
 // Candidate for 0x00797660 Equipment::RemoveItem.
 
+#include "DirtyFlaggable.h"  // verified class header (tools/adopt.py)
 struct ItemLocationKey {
     int unk0;
     int unk4;
@@ -36,12 +37,7 @@ public:
     ItemLocationKey FindItemLocationOrInvalid(void* item);
 };
 
-class DirtyFlaggable {
-public:
-    virtual ~DirtyFlaggable();
-    virtual void vf04();
-    int dirtyPad;
-};
+
 
 namespace SmartData {
 class Attribute {

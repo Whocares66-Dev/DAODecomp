@@ -1,10 +1,8 @@
 #include <windows.h>
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 
 namespace GraphicsStructures {
-struct VertexElement {
-    int a[6];
-    VertexElement();
-};
+
 unsigned int __cdecl GetVertexStride(void* elements);
 }
 

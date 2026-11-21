@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include "Eclipse/SplashScreen.h"  // verified class header (tools/adopt.py)
 
 void* __cdecl operator_new(unsigned int size);
 extern HWND g_splashScreen;
@@ -17,10 +18,7 @@ extern int g_splashHeight;
 extern int g_splashWindowX;
 extern int g_splashWindowY;
 
-class SplashScreen {
-public:
-    static int __stdcall WindowProc(void* hwnd, unsigned int msg, unsigned int wParam, long lParam);
-};
+
 
 class PlatformWin32 {
 public:

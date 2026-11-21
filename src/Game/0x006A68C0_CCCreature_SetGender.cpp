@@ -1,5 +1,6 @@
 // Candidate for 0x006A68C0 CCCreature::SetGender.
 
+#include "CTlkTable.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -14,10 +15,7 @@ public:
     unsigned char gender;  // +0x50
 };
 
-class CTlkTable {
-public:
-    void SetGender(bool female);
-};
+
 extern CTlkTable* g_tlkTable;
 extern bool DAT_00AF1111;
 extern bool DAT_00AF1110;

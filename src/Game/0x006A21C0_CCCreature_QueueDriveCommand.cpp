@@ -47,7 +47,7 @@ extern ClientExoApp* g_clientExoApp;
 
 class CCObject {
 public:
-    bool QueueCommand(Command* cmd, int a, int b);
+    bool AddCommand(Command* cmd, int a, int b);
 };
 
 class CCCreature {
@@ -72,6 +72,6 @@ int CCCreature::QueueDriveCommand(float x, float y, float z, bool playerIssued)
     cmd->data = data;
     cmd->isStatic = 0;
     cmd->playerIssued = 1;
-    ((CCObject*)this)->QueueCommand(cmd, 0, -1);
+    ((CCObject*)this)->AddCommand(cmd, 0, -1);
     return 1;
 }

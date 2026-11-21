@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class GraphicsDriver {
@@ -8,11 +9,7 @@ public:
     virtual void s2(void* a, int b, int c);
 };
 
-class MaterialManager {
-public:
-    static MaterialManager* Get();
-    void ReloadShaders();
-};
+
 
 class GraphicsObject {
 public:

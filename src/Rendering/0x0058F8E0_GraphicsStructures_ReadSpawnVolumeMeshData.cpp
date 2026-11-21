@@ -1,14 +1,12 @@
 #include "GraphicsStructures/SpawnVolume.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 struct ListReader {
     unsigned char* data;
     int offset;
 };
 
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
+
 
 class StructReader {
 public:
