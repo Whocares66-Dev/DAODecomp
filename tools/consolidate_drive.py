@@ -279,16 +279,38 @@ def recheck_pass():
     print(dict(n))
 
 
+
+def cycle(every, parallel, model, effort):
+    """Forever: newly complete classes go through the script pass, failed drafts are re-checked, and the rest go to
+    agents; then wait --every seconds. Each verified class's header reaches the decompilation packets at once
+    (tools/packet_extras.verified_headers reads the logs)."""
+    while True:
+        t0 = time.time()
+        print('[%s] cycle: hierarchy, script pass, recheck, agents' % time.strftime('%H:%M:%S'), flush=True)
+        try:
+            subprocess.run([sys.executable, str(REPO / 'tools' / 'hierarchy.py')], cwd=REPO, capture_output=True,
+                           timeout=3600, creationflags=LOW)  # refresh: classes completed since the last cycle
+            script_pass()
+            recheck_pass()
+            agent_pass(parallel, model, effort, None)
+        except Exception as e:  # noqa: BLE001  (a failed cycle waits for the next)
+            print('cycle failed: %r' % e, flush=True)
+        time.sleep(max(60, every - (time.time() - t0)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('mode', choices=['script', 'agents', 'recheck', 'status'])
+    ap.add_argument('mode', choices=['script', 'agents', 'recheck', 'cycle', 'status'])
     ap.add_argument('--parallel', type=int, default=4)
+    ap.add_argument('--every', type=int, default=3600, help='cycle: seconds between cycles')
     ap.add_argument('--model', default='terra')
     ap.add_argument('--effort', default='medium')
     ap.add_argument('--limit', type=int)
     a = ap.parse_args()
     if a.mode == 'script':
         script_pass(a.limit)
+    elif a.mode == 'cycle':
+        cycle(a.every, a.parallel, a.model, a.effort)
     elif a.mode == 'recheck':
         recheck_pass()
     elif a.mode == 'agents':
