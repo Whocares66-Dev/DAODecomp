@@ -1,0 +1,9 @@
+#include "../../include/GraphicsStructures/Splat.h"
+
+// From src/Rendering/0x0053E310_GraphicsStructures_Splat_Splat.cpp
+namespace GraphicsStructures {
+// FUNCTION: 0x0053E310
+Splat::Splat() {
+    unk30 = unk2C = unk28 = inverseLife = age = unk18 = unk14 = unk10 = unk8 = unk4 = unk0 = 0.0f;
+}
+}
