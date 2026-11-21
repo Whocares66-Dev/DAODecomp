@@ -1,5 +1,6 @@
 // Candidate for 0x006B9E50 CCCreature::RegisterHandler_HideAbilityHeaderMessage.
 
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int unk0;
     ClassInfo* parent;
@@ -11,10 +12,7 @@ public:
     virtual void vf0();
 };
 
-class ItemPossessor {
-public:
-    virtual void vf0();
-};
+
 
 class CCCreature : public CCObject, public ItemPossessor {
 public:

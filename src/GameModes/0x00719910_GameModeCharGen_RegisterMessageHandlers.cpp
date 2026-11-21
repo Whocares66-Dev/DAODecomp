@@ -1,9 +1,7 @@
 // Candidate for 0x00719910 GameModeCharGen::RegisterMessageHandlers.
 
-class MessageRegistry {
-public:
-    static void* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
 
 class GameModeCharGen {
 public:

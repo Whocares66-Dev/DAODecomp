@@ -1,5 +1,6 @@
 // Candidate for 0x006A0750 CCCreature::MakeAmmunition.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -86,26 +87,11 @@ public:
     char pad4[0x700 - 0x5E0];
 };
 
-class C2DASource {
-public:
-    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
-    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
-    virtual void vf8(); virtual void vf9();
-    virtual void GetIntByRowId(unsigned int row, unsigned int col, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;           // 0x4
-    void GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
+
+
 
 extern CRules* g_rules;
 extern unsigned int g_inventoryFlags;

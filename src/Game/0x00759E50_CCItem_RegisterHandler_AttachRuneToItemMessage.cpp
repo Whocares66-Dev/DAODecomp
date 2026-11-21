@@ -1,8 +1,5 @@
-class CItem {
-public:
-    virtual ~CItem();
-    virtual void SetBaseItem(unsigned short baseItemId);
-};
+#include "CItem.h"  // verified class header (tools/adopt.py)
+
 
 class CCObject {
 public:

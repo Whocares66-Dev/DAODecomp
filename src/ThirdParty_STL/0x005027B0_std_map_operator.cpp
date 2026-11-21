@@ -1,6 +1,7 @@
 #include <map>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Multithreading { struct SynchSafePointer { int pad[4]; }; }
-struct ResourceHandle { int pad; ResourceHandle& operator=(const ResourceHandle&); };
+
 struct Map : std::map<unsigned int, Multithreading::SynchSafePointer> {
     unsigned defaultKey;
     ResourceHandle value;

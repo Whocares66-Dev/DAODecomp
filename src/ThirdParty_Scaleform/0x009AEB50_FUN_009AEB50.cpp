@@ -1,4 +1,5 @@
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int unk4, unk8, unkC, unk10, unk14; };
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: virtual ~GASObject() throw(); void* unk28; };
 void __fastcall FUN_00926390(void*);

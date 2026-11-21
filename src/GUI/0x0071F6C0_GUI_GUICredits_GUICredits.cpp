@@ -1,5 +1,6 @@
 // Candidate for 0x0071F6C0 GUI::GUICredits::~GUICredits.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     wstring(const wchar_t* s);
@@ -24,13 +25,7 @@ public:
     virtual ~MessageReceiver();
     int unk4;
 };
-class Observer {
-public:
-    virtual void OnNotify(void* attribute);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int o[4];
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual ~MessageObserver();

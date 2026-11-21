@@ -1,8 +1,6 @@
+#include "EclipsePrivate/CMusicThemeContent.h"  // verified class header (tools/adopt.py)
 namespace EclipsePrivate {
-class CMusicThemeContent {
-public:
-    virtual ~CMusicThemeContent();
-};
+
 }
 
 class MusicThemeSource {

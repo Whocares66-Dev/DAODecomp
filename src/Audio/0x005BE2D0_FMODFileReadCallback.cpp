@@ -1,7 +1,6 @@
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace ECFileAccess {
-struct FileAccess {
-    unsigned long Read(void* buf, unsigned int size, unsigned int count);
-};
+
 }
 
 struct Resources {

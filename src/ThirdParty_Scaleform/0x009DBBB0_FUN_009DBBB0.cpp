@@ -1,4 +1,5 @@
-struct GRefCountBaseImpl {};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct Receiver {
     void Forward(unsigned char, GRefCountBaseImpl*, unsigned*);
 };

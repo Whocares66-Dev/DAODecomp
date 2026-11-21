@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -6,10 +7,7 @@ struct wstring {
 }
 
 namespace Math {
-struct VectorUA4f {
-    float v[4];
-    VectorUA4f(const VectorUA4f& src);
-};
+
 }
 
 class TintBlock {

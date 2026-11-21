@@ -1,4 +1,5 @@
 // Candidate for 0x0071F520 CCCreatureStats::LoadFromTemplate.
+#include "CRules.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class PropertyValue {
@@ -11,10 +12,7 @@ public:
     virtual float GetValue();
 };
 
-class CRules {
-public:
-    bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float* out);
-};
+
 extern CRules* g_rules;
 
 class CResGFF {

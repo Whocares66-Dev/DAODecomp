@@ -1,17 +1,11 @@
 // Candidate for 0x006CB910 SaveLoadProxy::CanOpenForRead. Check: python tools/daocheck.py <this file>
 
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 extern unsigned int DAT_00AF0444;
 extern unsigned int DAT_00AF0458;
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    FileAccess(void* path, unsigned int access, unsigned int disposition, int accessHint);
-    ~FileAccess();
-    int unk0;
-    void* handle;
-    int pad[0x10];
-};
+
 }
 
 class SaveLoadProxy {

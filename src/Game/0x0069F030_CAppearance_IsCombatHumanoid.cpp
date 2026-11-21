@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     wchar_t buf[14];
@@ -9,9 +10,7 @@ struct wstring {
 }
 
 struct Key { std::wstring s; __forceinline Key(const char* x):s(x) {} __forceinline operator const std::wstring&() const { return s; } };
-struct CRules {
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-};
+
 extern CRules* g_rules;
 
 // FUNCTION: 0x0069F030

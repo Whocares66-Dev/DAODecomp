@@ -1,9 +1,7 @@
 // Candidate for 0x006A3BC0 CCCreature::PlaceObstacle. Check: python tools/daocheck.py <this file>
 
-class MovementPath {
-public:
-    void SetObstacle(void* position, void* owner, unsigned char flagA, unsigned char flagB);
-};
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+
 
 class CCCreature {
 public:

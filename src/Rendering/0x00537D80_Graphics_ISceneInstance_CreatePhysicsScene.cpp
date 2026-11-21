@@ -1,3 +1,4 @@
+#include "Physics/PhysicsWorld.h"  // verified class header (tools/adopt.py)
 namespace Physics {
 class PhysicsWorld;
 class PhysicsManager {
@@ -11,13 +12,7 @@ public:
     virtual PhysicsWorld* CreateWorld();
     static PhysicsManager* Get();
 };
-class PhysicsWorld {
-public:
-    virtual void unk0();
-    virtual void unk1();
-    virtual void unk2();
-    virtual void* CreateScene(int flags);
-};
+
 }
 
 namespace Graphics {

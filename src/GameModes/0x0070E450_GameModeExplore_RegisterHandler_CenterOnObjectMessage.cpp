@@ -1,5 +1,6 @@
 // Candidate for 0x0070E450 GameModeExplore::RegisterHandler_CenterOnObjectMessage.
 
+#include "CenterOnObjectMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -8,24 +9,12 @@ struct ClassInfo {
 };
 
 namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
 
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 }
 
-struct CenterOnObjectMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 class GameMode {
 public:

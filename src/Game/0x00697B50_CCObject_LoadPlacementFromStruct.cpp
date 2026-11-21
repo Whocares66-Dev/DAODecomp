@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 struct Vector4f {
@@ -13,17 +14,9 @@ public:
 };
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
 
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    void* ReadFloatVector3(void* outVector3, const void* valueRef, const float* defaultValue);
-    void* ReadFloatVector4ById(void* out, unsigned int id, void* defaultValue);
-};
+
+
 }
 
 class CCObject {

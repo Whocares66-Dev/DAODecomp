@@ -1,5 +1,7 @@
 // Candidate for 0x007B0810 PartyTactics::RegisterHandler_ValidateActionMessage.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
@@ -19,10 +21,8 @@ public:
         static int s_guard;
     };
 };
-class MessageReceiver {
-};
-class Observer {
-};
+
+
 class MessageObserver : public MessageReceiver, public Observer {
 };
 }

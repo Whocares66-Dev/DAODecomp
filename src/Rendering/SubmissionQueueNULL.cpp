@@ -1,4 +1,6 @@
 #include "../../include/Renderer/SubmissionQueueNULL.h"
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
+#include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 
 
 
@@ -24,13 +26,10 @@ public:
 }
 
 namespace Graphics {
-class MaterialSemantic { public: __int64 GetCategories(); };
+
 }
 
-class MaterialObjectRef {
-public:
-    void* FindMaterialById(int id);
-};
+
 
 namespace SmartData {
 class Attribute {

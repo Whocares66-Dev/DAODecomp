@@ -1,3 +1,4 @@
+#include "Physics/ISimulatable.h"  // verified class header (tools/adopt.py)
 struct ECHeader8 {
     int a;
     int b;
@@ -156,7 +157,7 @@ public:
     virtual void vf154();
 };
 }
-namespace Physics { class ISimulatable { public: virtual ~ISimulatable(); }; }
+namespace Physics {  }
 namespace GraphicsStructures {
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject, public Physics::ISimulatable {};
 }

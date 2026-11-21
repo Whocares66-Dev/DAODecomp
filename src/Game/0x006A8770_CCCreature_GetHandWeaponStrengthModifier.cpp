@@ -1,5 +1,6 @@
 // Candidate for 0x006A8770 CCCreature::GetHandWeaponStrengthModifier.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class CCCreature {
 public:
     int pad0[0x70 / 4];
@@ -18,10 +19,7 @@ public:
     CItem* GetItemById(unsigned int id);
 };
 
-class CRules {
-public:
-    bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float* out);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;

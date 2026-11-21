@@ -1,9 +1,7 @@
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 class Command;
 
-class CommandPool {
-public:
-    void Release(Command** object);
-};
+
 
 class CommandOwner {
 public:

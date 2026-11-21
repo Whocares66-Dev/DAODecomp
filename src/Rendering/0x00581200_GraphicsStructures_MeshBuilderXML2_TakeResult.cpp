@@ -1,3 +1,4 @@
+#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
 namespace General {
 struct SafePointer {
     int pad[2];
@@ -42,13 +43,7 @@ struct File {
 }
 
 namespace XMLParser2 {
-class IBuilder {
-public:
-    virtual ~IBuilder() {}
-    virtual void StartElement(void* name, void* attributes) {}
-    virtual void EndElement(void* name) {}
-    virtual void Characters(void* text, int length) {}
-};
+
 
 class XMLBuilderBase : public XMLParser2::IBuilder {
 public:

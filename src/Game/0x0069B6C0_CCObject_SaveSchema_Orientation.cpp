@@ -1,13 +1,9 @@
 // Candidate for 0x0069B6C0 CCObject::SaveSchema_Orientation. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class TypeWord {
-public:
-    unsigned int value;
-    TypeWord(unsigned int v) : value(v) {}
-    TypeWord(const TypeWord& o) : value(o.value) {}
-};
+
 
 class Template {
 public:

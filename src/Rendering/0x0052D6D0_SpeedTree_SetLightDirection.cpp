@@ -1,11 +1,9 @@
 #include <math.h>
 #include <xmmintrin.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-class VectorUA4f {
-public:
-    void Set(float x, float y, float z, float w);
-};
+
 }
 
 struct __declspec(align(16)) Vec4 {

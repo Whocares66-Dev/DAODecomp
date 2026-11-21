@@ -1,5 +1,6 @@
+#include "GFxLineStyle.h"  // verified class header (tools/adopt.py)
 class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); };
-class GFxLineStyle { public: char data[0x1c]; ~GFxLineStyle(); };
+
 struct Data { char data[0x28]; __forceinline ~Data(); };
 struct RefCountedObject;
 void __fastcall FUN_009CEB60(Data*);

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -10,11 +11,7 @@ extern CVirtualMachine* g_pVirtualMachine;
 
 class CCItem;
 
-class ItemMove {
-public:
-    int pad[4];
-    ~ItemMove() throw();
-};
+
 
 class CCCreature {
 public:

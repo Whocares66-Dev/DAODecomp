@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #undef GetClassInfo
 #undef RegisterClass
 
@@ -38,13 +39,7 @@ public:
     virtual ~MessageReceiver() {}
     int pad4;
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message) {}
-    virtual void OnNotifierDestroyed(void* attribute) {}
-    virtual ~Observer() {}
-    int observed[4];
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual void OnNotify(void* message);

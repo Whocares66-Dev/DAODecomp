@@ -1,16 +1,8 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GASObject;
 struct GASStringContext;
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4;
-    struct RefCountOps {
-        void (__thiscall *addRef)(GRefCountBaseImpl*);
-        void (__fastcall *release)(GRefCountBaseImpl*, int);
-    }* unk8;
-    int unkC;
-};
+
 
 template<class T>
 class GRefCountBase : public GRefCountBaseImpl {};

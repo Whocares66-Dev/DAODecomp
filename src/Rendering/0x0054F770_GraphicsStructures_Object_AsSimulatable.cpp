@@ -1,19 +1,14 @@
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
+#include "Physics/ISimulatable.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/IFaceAnimatable.h"  // verified class header (tools/adopt.py)
 namespace Physics {
-class ISimulatable {
-public:
-    virtual ~ISimulatable();
-};
+
 }
 
 namespace Graphics {
-class IAnimatable {
-public:
-    virtual ~IAnimatable();
-};
-class IRenderable {
-public:
-    virtual ~IRenderable();
-};
+
+
 class IBaseObject {
 public:
     virtual ~IBaseObject();
@@ -21,10 +16,7 @@ public:
 }
 
 namespace FacialAnimation {
-class IFaceAnimatable {
-public:
-    virtual ~IFaceAnimatable();
-};
+
 }
 
 namespace GraphicsStructures {

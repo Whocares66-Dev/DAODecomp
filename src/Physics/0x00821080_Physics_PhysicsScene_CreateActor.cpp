@@ -1,3 +1,4 @@
+#include "Physics/PhysicsTrigger.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Physics {
@@ -16,12 +17,7 @@ public:
     void Create(RigidBodyPrototype* desc, int a, int b, int c);
 };
 
-class PhysicsTrigger {
-public:
-    PhysicsTrigger(int p);
-    int unk0;
-    int unk4;
-};
+
 
 class PhysicsScene {
 public:

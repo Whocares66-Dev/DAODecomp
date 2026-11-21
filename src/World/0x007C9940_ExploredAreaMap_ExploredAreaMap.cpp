@@ -1,12 +1,7 @@
-class IGameRenderOperation {
-public:
-    virtual ~IGameRenderOperation() {}
-};
+#include "MinimapRenderOperation.h"  // verified class header (tools/adopt.py)
 
-class MinimapRenderOperation : public IGameRenderOperation {
-public:
-    virtual ~MinimapRenderOperation() {}
-};
+
+
 
 class MinimapRefreshOperation : public IGameRenderOperation {
 public:

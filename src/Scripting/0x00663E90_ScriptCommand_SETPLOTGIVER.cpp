@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -6,10 +7,7 @@ public:
     int StackPopInteger(int* value);
 };
 
-class CGameObject {
-public:
-    int unk0;
-};
+
 
 class CClientExoApp {
 public:

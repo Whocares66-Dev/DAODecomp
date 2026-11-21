@@ -1,12 +1,9 @@
 // Candidate for 0x008678A0 D3DDriver::D3DGraphicsDriverManager::D3DGraphicsDriverManager.
 
+#include "Graphics/ExternalDeviceCaps.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 
-class ExternalDeviceCaps {
-public:
-    ExternalDeviceCaps();
-    int pad0[10];   // 0x28 bytes
-};
+
 
 class GraphicsDriverManager {
 public:

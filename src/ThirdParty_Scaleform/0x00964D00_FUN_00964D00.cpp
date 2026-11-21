@@ -1,4 +1,5 @@
-class GRefCountBaseImpl { public: void AddRef(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GFxResource : public GRefCountBaseImpl { public: void Release(); };
 struct ResourceRef { int type; GFxResource* resource; };
 struct Pair { void* key; ResourceRef* value; };

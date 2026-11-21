@@ -1,10 +1,9 @@
 #include <new>
 #include <xmmintrin.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-    struct VectorUA4f {
-        float v[4];
-    };
+
 }
 
 namespace Graphics {

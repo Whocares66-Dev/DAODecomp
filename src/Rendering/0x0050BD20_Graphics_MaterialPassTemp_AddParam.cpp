@@ -1,5 +1,6 @@
 // Candidate for 0x0050BD20 Graphics::MaterialPassTemp::AddParam.
 
+#include "Graphics/MaterialArtParameter.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     int pad[4];
@@ -53,12 +54,7 @@ struct TreeIter {
 };
 
 namespace Graphics {
-class MaterialArtParameter {
-public:
-    virtual ~MaterialArtParameter();
-    int unk4;
-    unsigned nameId;
-};
+
 }
 struct Ins {
     unsigned key;

@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -17,13 +18,7 @@ public:
     int pad0;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int pad0[4];
-};
+
 }
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }

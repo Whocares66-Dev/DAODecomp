@@ -1,11 +1,8 @@
 #include <windows.h>
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 
 namespace EC {
-class WorldTimer {
-public:
-    int SecondsToDays(float seconds);
-    int SecondsToDayMilliseconds(float seconds);
-};
+
 }
 
 class AIMaster {

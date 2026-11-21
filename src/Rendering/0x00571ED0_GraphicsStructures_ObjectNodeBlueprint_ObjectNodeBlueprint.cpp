@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f {
     float x, y, z, w;
@@ -30,7 +31,7 @@ struct ECDynArray {
 };
 }
 
-namespace Graphics { class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(int*, int*) = 0; }; }
+namespace Graphics {  }
 
 namespace GraphicsStructures {
 class ModelExport;

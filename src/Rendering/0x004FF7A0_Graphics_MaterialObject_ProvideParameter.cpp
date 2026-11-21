@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     unsigned int size();
@@ -5,7 +6,7 @@ template<class T> struct vector {
 }
 
 namespace Math {
-struct VectorUA4f { float v[4]; };
+
 }
 
 namespace ECBase {

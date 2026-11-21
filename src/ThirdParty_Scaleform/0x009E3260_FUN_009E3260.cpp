@@ -1,7 +1,5 @@
-class GFxVertexInterface_XY16i {
-public:
-    void vfunction3(short* out, float x, float y);
-};
+#include "GFxVertexInterface_XY16i.h"  // verified class header (tools/adopt.py)
+
 
 // FUNCTION: 0x009E3260
 void GFxVertexInterface_XY16i::vfunction3(short* out, float x, float y) {

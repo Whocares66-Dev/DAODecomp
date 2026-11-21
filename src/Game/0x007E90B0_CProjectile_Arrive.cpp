@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 struct SoundEventInstance {
     void Stop(unsigned char immediate);
 };
@@ -10,9 +11,7 @@ struct CClientExoApp {
     int GetObjectById(unsigned int id);
 };
 
-struct CRules {
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern TwoDimArrayCache g_projectileCache;

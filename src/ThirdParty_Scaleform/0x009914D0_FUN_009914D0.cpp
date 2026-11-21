@@ -1,7 +1,8 @@
 #include <new>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct GFxTextEditorKit;
 struct Arg { int pad[2]; void (__thiscall **vt)(Arg*) throw(); };
-class GRefCountBaseImpl { public: GRefCountBaseImpl(); virtual ~GRefCountBaseImpl() throw() {} int pad[3]; };
+
 class GFxTextEditorKit : public GRefCountBaseImpl {
 public:
  GFxTextEditorKit(Arg* p) throw();

@@ -1,8 +1,6 @@
+#include "Renderer/LightSlot.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class LightSlot {
-public:
-    ~LightSlot();
-};
+
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);

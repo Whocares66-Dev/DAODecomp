@@ -1,4 +1,5 @@
-struct GRefCountBaseImpl { void AddRef(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct Object;
 struct ObjectVTable { void* unk0; void (__fastcall *unk4)(Object*, int); };
 struct Object { int unk0, unk4; ObjectVTable* unk8; GRefCountBaseImpl* GetRef(); };

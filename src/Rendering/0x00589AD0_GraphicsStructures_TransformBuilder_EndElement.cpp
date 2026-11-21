@@ -1,4 +1,5 @@
 #include <wchar.h>
+#include "XMLParser3000/XMLNodeBuilder.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> struct vector {
@@ -15,15 +16,7 @@ public:
 }
 
 namespace XMLParser3000 {
-class XMLNodeBuilder {
-public:
-    virtual ~XMLNodeBuilder();
-    virtual void ReadAttributes(void* attributeMap);
-    virtual void StartChildElement(const wchar_t* name, void* attributeMap);
-    virtual bool EndChildElement(void* name, void* child, unsigned char* handled);
-    virtual void AppendText(void* text, int count);
-    virtual void EndElement(const wchar_t* name);
-};
+
 }
 
 namespace GraphicsStructures {

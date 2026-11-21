@@ -1,8 +1,5 @@
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int pad04[3];
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFile : public GRefCountBase<GFile> {};
 class GDelegatedFile : public GFile {

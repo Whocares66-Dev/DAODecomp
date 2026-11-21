@@ -1,18 +1,9 @@
 // Candidate for 0x0055A7C0 GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations.
 
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 
-class VertexElement {
-public:
-    int stream;
-    int offset;
-    int type;
-    int usage;
-    int usageIndex;
-    int extra;
-    VertexElement();
-    VertexElement& operator=(const VertexElement& source);
-};
+
 
 unsigned int __cdecl CountVertexElements(void* elements);
 

@@ -1,5 +1,6 @@
 // Candidate for 0x006A9930 CCreatureAttribute::~CCreatureAttribute.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace ECBase { template<class K> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
@@ -27,13 +28,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

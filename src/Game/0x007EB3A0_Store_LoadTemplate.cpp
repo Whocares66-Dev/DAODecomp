@@ -1,5 +1,6 @@
 // Candidate for 0x007EB3A0 Store::LoadTemplate.
 
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -12,11 +13,7 @@ public:
 };
 }
 
-class ResRef {
-public:
-    void ToString(void* outString);
-    char* ToCString();
-};
+
 
 class CResGFF {
 public:

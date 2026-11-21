@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 struct ClassInfo {
     void* name;
@@ -32,10 +33,7 @@ class MessageReceiver {
 public:
     virtual void* GetClassInfo();
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 };
 }

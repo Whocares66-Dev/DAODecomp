@@ -1,11 +1,9 @@
 // Candidate for 0x0070F400 GameModeExplore::HandleMessage_SelectNextHostileTargetMessage.
 
+#include "TargetIterator.h"  // verified class header (tools/adopt.py)
 extern unsigned int g_selectedTarget;
 
-class TargetIterator {
-public:
-    int StepSortedTarget(int step);
-};
+
 
 class AreaObjectsIterator {
 public:

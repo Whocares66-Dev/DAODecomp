@@ -1,6 +1,7 @@
 // Candidate for 0x006C2010 CCCreature::OnCreated.
 
 #include <intrin.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 int __cdecl rand();
 
@@ -67,10 +68,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CRules {
-public:
-    static float GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
-};
+
 
 class CCObject {
 public:

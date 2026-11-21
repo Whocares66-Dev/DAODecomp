@@ -1,7 +1,5 @@
-class GFxResource {
-public:
-    void Release();
-};
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 
 namespace GUI {
 class ScaleformManager {

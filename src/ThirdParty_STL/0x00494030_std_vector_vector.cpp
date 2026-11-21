@@ -1,21 +1,9 @@
+#include "LockerDownloadRequest.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wchar_t* ptr;
-    unsigned size;
-    unsigned res;
-};
+
 }
 
-class LockerDownloadRequest {
-public:
-    LockerDownloadRequest();
-    LockerDownloadRequest(const LockerDownloadRequest& other);
-    ~LockerDownloadRequest();
-    int pad[18];
-};
+
 
 namespace std {
 template <class T>

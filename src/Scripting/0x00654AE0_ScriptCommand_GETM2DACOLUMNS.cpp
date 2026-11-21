@@ -1,24 +1,11 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
-class C2DASource {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual int GetColumnCount();
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(int tableId);
-};
 
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

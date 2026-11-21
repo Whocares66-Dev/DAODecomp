@@ -1,3 +1,4 @@
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 class ClassNode {
 public:
     int unk0;
@@ -44,11 +45,7 @@ public:
     static ClassNode s_classInfo;
 };
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister();
-    virtual void OnPaperdollChanged() = 0;
-};
+
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:

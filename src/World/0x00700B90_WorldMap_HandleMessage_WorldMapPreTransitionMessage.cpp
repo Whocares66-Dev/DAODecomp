@@ -1,12 +1,6 @@
+#include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+
 }
 
 namespace SmartData {
@@ -19,22 +13,10 @@ public:
 }
 
 namespace Math {
-__declspec(align(16)) struct Vector4f {
-    float x, y, z, w;
-};
+
 }
 
-class ArrivalPoint {
-public:
-    char pad0[0x44];
-    std::wstring areaTag;
-    std::wstring waypointTag;
-    int flags7C;
-    Math::Vector4f position;
-    Math::Vector4f facing;
-    ArrivalPoint();
-    ~ArrivalPoint();
-};
+
 
 class CCModule {
 public:

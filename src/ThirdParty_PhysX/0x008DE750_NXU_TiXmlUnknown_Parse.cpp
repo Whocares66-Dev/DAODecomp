@@ -1,33 +1,23 @@
 // Candidate for 0x008DE750 NXU::TiXmlUnknown::Parse.
 
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
+#include "NXU/TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 extern char DAT_00ADFF52[];
 
 namespace NXU {
 
 typedef int TiXmlEncoding;
 
-struct TiXmlCursor {
-    int row;
-    int col;
-};
 
-class TiXmlString {
-public:
-    int pad[3];
-    void assign(const char* s, unsigned int n);
-    void append(const char* s, unsigned int n);
-};
+
+
 
 class TiXmlDocument {
 public:
     void SetError(int err, const char* p, void* data, TiXmlEncoding enc);
 };
 
-class TiXmlParsingData {
-public:
-    TiXmlCursor cursor;
-    void Stamp(const char* p, TiXmlEncoding enc);
-};
+
 
 __declspec(noinline) void TiXmlParsingData::Stamp(const char* p, TiXmlEncoding enc) {
     cursor.row = enc;

@@ -1,15 +1,13 @@
 // Candidate for 0x00479AD0 OnlineFeatures::RegisterHandler_ReConnectMessage.
 
+#include "ReConnectMessage.h"  // verified class header (tools/adopt.py)
 class MessageRegistry {
 public:
     void Register(void* info, void* classInfo, void* handler);
 };
 
 namespace Messages {
-class Message {
-public:
-    static int s_classInfo;
-};
+
 
 namespace Private {
 class MessageHandler {
@@ -24,17 +22,7 @@ class MemberFunctionMessageHandlerBase;
 }
 }
 
-class ReConnectMessage {
-public:
-    struct ClassInfo {
-        void* unk0;
-        void* parent;
-    };
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
 
 class OFBase1 {
 public:

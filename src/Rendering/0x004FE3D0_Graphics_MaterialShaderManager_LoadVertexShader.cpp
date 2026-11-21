@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace ECBase { class ECString; }
 namespace std { struct wstring { int unk0; wchar_t bx[8]; unsigned mysize; int myres; wstring(const wstring&); ~wstring(); void append(const ECBase::ECString&); }; }
 namespace ECBase { class ECString { public: int storage[8]; void Assign(const wchar_t*); }; }
@@ -5,7 +6,7 @@ class Resources { public: void* resource; Resources(const Resources&); ~Resource
 __forceinline const Resources& resource_ref(const Resources& r) { return r; }
 class WorldDatabase { public: static WorldDatabase* Get(); };
 namespace Graphics {
-class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(int*, int*); };
+
 class MaterialShader : public IMemoryFootprint {
 public:
     virtual bool Bind(); virtual bool IsValid(); virtual int GetTechnique(); virtual void vf14(Resources);

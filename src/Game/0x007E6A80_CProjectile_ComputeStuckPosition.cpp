@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 struct __declspec(align(16)) Vector4f {
@@ -52,10 +53,7 @@ struct SEffectsHolder : EffectsHolder {
     unsigned char immediate;
 };
 
-struct CGameObject {
-    virtual ~CGameObject();
-    int pad04[(0x18 - 4) / 4];
-};
+
 
 namespace SmartData {
 struct SmartObject {

@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 class GameModeExplore;
 
 void* operator_new(unsigned int size);
@@ -9,10 +10,7 @@ public:
     static int s_classInfo;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
 
 class GameMessage {
 public:

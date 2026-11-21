@@ -1,3 +1,4 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -12,11 +13,7 @@ extern "C" size_t __cdecl wcslen(const wchar_t* s);
 #pragma intrinsic(wcslen)
 
 namespace Gff4 {
-struct TypeWord {
-    unsigned int value;
-    TypeWord(unsigned int v) : value(v) {}
-    TypeWord(const TypeWord& o) : value(o.value) {}
-};
+
 
 class File {
 public:

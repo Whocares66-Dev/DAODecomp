@@ -1,6 +1,7 @@
 // Candidate for 0x004E78B0 NameEntryPool::ReleaseEntry.
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -41,13 +42,7 @@ public:
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
+
 
 
 }

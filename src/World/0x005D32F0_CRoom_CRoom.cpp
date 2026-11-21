@@ -1,5 +1,6 @@
 // Candidate for 0x005D32F0 CRoom::~CRoom.
 
+#include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     int pad[4];
@@ -21,13 +22,7 @@ public:
 }
 
 namespace EC {
-class ModelPlacementArray {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    ~ModelPlacementArray();
-};
+
 }
 
 struct VisibilityListStub {

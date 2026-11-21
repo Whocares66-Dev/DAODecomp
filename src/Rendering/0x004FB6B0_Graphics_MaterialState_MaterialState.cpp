@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
 struct vector {
@@ -52,11 +53,7 @@ struct SafePointer {
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 struct DeviceStatePair {
     unsigned first;

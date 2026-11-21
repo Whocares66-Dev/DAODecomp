@@ -1,12 +1,10 @@
+#include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Color4f { float c[4]; };
 }
 
 namespace Graphics {
-class MaterialParam {
-public:
-    void GetMemoryFootprint(unsigned int* own, unsigned int* children);
-};
+
 
 __declspec(noinline) void MaterialParam::GetMemoryFootprint(unsigned int* own, unsigned int* children)
 {

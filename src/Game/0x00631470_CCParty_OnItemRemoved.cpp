@@ -1,3 +1,4 @@
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -8,19 +9,7 @@ public:
 
 class CCParty;
 
-class ItemPossessor {
-public:
-    virtual ~ItemPossessor();
-    virtual void * FindItemByTag(void*tag) = 0;
-    virtual void * TakeItemsByTag(void*outRecord, void*tag, int count);
-    virtual int CountItemsByTag(void*tag);
-    virtual void SendInventoryFullTelemetry(bool *added);
-    virtual int unk14() = 0;
-    virtual void * GetItemLocation() = 0;
-    virtual void OnItemAdded(void*item);
-    virtual void OnItemRemoved(void*item);
-    void RaiseInventoryRemovedEvent(void*item);
-};
+
 
 class CClientExoApp {
 public:

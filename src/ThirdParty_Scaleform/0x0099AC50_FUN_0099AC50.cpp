@@ -1,4 +1,5 @@
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); char pad[12]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct Ref { char pad[8]; struct VTable { void* p; void (__fastcall *release)(Ref*, int); }* vt; };
 struct RefPtr { Ref* p; ~RefPtr() throw() { if (p) p->vt->release(p,0); } };
 namespace GMemory { void __stdcall Free(void*); }

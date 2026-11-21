@@ -1,4 +1,5 @@
-struct GRefCountBaseImpl { ~GRefCountBaseImpl() throw(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct RefEntry;
 typedef void (__fastcall *ReleaseFn)(RefEntry*, int);
 struct RefVTable { void* unk0; ReleaseFn release; };

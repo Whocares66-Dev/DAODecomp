@@ -1,48 +1,18 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
+#include "Physics/ISimulatableNode.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/IFaceAnimatableNode.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IAnimatableNode {
-public:
-    virtual ~IAnimatableNode();
-    virtual void GetModelSpaceMatrix();
-    virtual void GetWorldTranslation(float *pos4);
-    virtual void GetWorldRotation(float *quat4);
-    virtual void UpdateAndGetWorldTranslation(float *pos4);
-    virtual void UpdateAndGetWorldRotation(float *quat4);
-    virtual void EnsureTransformsUpdated();
-    virtual void GetVertexStreamMask();
-    virtual void GetLocalTranslation();
-    virtual void GetBindMatrices(float *bind16, float *inverseBind16);
-    virtual void *GetName();
-    virtual void vf2C();
-    virtual void vf30();
-};
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int *a, int *b);
-};
+
+
 }
 
 namespace Physics {
-class ISimulatableNode {
-public:
-    virtual ~ISimulatableNode();
-    virtual void GetWorldMatrix(void *outMatrix);
-    virtual void GetPhysicsActor();
-    virtual void GetOwnerSimulatable();
-    virtual void ClearPhysicsActor();
-    virtual void MarkPhysicsMoved();
-    virtual void Update();
-};
+
 }
 
 namespace FacialAnimation {
-class IFaceAnimatableNode {
-public:
-    virtual ~IFaceAnimatableNode();
-    virtual void SetFaceFXTransform(const float *rotation4, const float *translation4, int unused);
-    virtual void GetOrCreateVector4ArrayParameter();
-    virtual int SetVector4ArrayParameter(void *thisAt8, const wchar_t *name, void *values);
-};
+
 }
 
 namespace GraphicsStructures {

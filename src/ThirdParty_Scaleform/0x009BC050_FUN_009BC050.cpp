@@ -1,5 +1,6 @@
 #include <intrin.h>
 #include <new>
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 struct GMemory { static void* __stdcall Alloc(unsigned); };
 struct Obj;
 struct Ops { void (__thiscall *add)(Obj*); void (__fastcall *release)(Obj*, int); };
@@ -16,7 +17,7 @@ struct Table { void FUN_00928250(void*); };
 struct FUN_00982C80 { unsigned char type; char a,b,c; int data[3]; void* Run(int*); };
 struct Value { unsigned char type; char a,b,c; int data[2]; void FUN_00983360(); };
 struct GRefCountBaseImpl { virtual ~GRefCountBaseImpl(); int pad[3]; };
-struct GASObjectInterface { virtual ~GASObjectInterface(); };
+
 struct Handler : GRefCountBaseImpl, GASObjectInterface {};
 struct Context { char pad[0x84]; int unk64; char pad68[0x1e8]; Table table; char pad274[0x1c]; Handler* handler; TempPtr FUN_00939640(unsigned) throw(); };
 struct Storage { struct { Ctx ctx; } init; };

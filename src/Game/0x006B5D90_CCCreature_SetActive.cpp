@@ -1,5 +1,6 @@
 // Candidate for 0x006B5D90 CCCreature::SetActive. Check: python tools/daocheck.py <this file>
 
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -32,10 +33,7 @@ public:
     int IsInParty(unsigned int id);
 };
 
-class MovementPath {
-public:
-    void LiftObstacle();
-};
+
 
 class CCObject {
 public:

@@ -1,9 +1,6 @@
+#include "D3DDriver/D3DViewport.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-class D3DViewport {
-public:
-    int pad0[7];
-    D3DViewport();
-};
+
 
 class D3DGraphicsDriver {
 public:

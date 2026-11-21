@@ -1,3 +1,5 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 struct ClassInfoRecord {
     int classId;
     ClassInfoRecord* parent;
@@ -34,14 +36,8 @@ void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver() {}
-};
-class Observer {
-public:
-    virtual ~Observer() {}
-};
+
+
 }
 
 namespace SmartData {

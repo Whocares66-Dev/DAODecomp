@@ -1,5 +1,6 @@
 
 // best attempt, score 19 (0 = match), GPT-6.1 Terra (Codex): Score 19; only difference at +0xa2 to +0xbe: outClassId load into esi occurs before ReadDword rather than after. Temporary LocString with forced inline copy and alias preserves all other bytes; splitting call and assignment moves the load after the call but chooses ecx then moves to esi, adding two bytes. Tested argument evaluation order, references, volatile pointer, aliases and block variations without matching.
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace std {
@@ -35,20 +36,7 @@ struct LocStorage {
 
 inline LocStorage::~LocStorage() { ((LocString*)this)->text.~wstring(); }
 
-class C2DASource {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual bool GetIntByRowId(unsigned int rowId, unsigned int columnHash, int* out);
-};
+
 
 class GdaStore {
 public:

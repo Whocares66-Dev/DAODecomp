@@ -1,3 +1,4 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace GUI { class ScaleformManager; }
 extern int DAT_00C3139C;
 
@@ -15,10 +16,7 @@ class Message {
 public:
     static MessageClassNode s_classInfo;
 };
-class MessageReceiver {
-public:
-    static MessageClassNode s_classInfo;
-};
+
 
 namespace Private {
 class MemberFunctionMessageHandler;

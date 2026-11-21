@@ -1,14 +1,9 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 
-class ScopedLock {
-public:
-    char unk0;
-    Mutex* mutex;
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-};
+
 }
 
 void __cdecl _invalid_parameter_noinfo() throw();

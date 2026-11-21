@@ -1,5 +1,6 @@
 
 // best attempt, score 20 (0 = match), Claude Haiku 5.5: score 20 (0=match), 16 checks. Only diff: +0xb7..+0xc7 second branch. Original calls FromName(name) on temp at esp+0x14 with no EH state set, then push eax, then state=1 store, then HandleMessage_SetFullScreenGUIMessage. Mine stores state=1 before the FromName call because a local with a dtor gets its EH state at declaration. Tried: declaring SetFullScreenGUIMessage(wstring*) as a ctor (state after call, but register swap returns and score 94), temporary SetFullScreenGUIMessage().FromName (score 27). Suspect FromName is really a ctor-like call that leaves a pointer in eax (the library says ctor at 0x605DB0), so the source is some form we have not found. Everything else matches: frame, cookie, vftable-store Hide branch, fullScreens check (via a ECDynArray::Size() ternary, which gives the sar/je), register allocation (name in edi, id in ebx), and the Stub::DestroyMessage dtor call with ecx=esp+0x10. Note: SetFullScreenGUIMessage stand-in is {dtor; FromName; int pad0[8]} (0x20 bytes); HideFullScreenGUIMessage uses the library Message layout (GetType, Clone, InitType, vf0C, ~Message, Read_UInt).
+#include "HideFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
 class vector {
@@ -27,21 +28,10 @@ public:
 }
 
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-};
+
 }
 
-class HideFullScreenGUIMessage : public Messages::Message {
-public:
-};
+
 
 class SetFullScreenGUIMessage {
 public:

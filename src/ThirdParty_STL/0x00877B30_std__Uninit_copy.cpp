@@ -1,9 +1,7 @@
 #include <memory>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-struct VectorUA4f {
-    float x, y, z, w;
-    VectorUA4f(const void* src);
-};
+
 }
 namespace D3DDriver {
 class D3DUmbraRenderer {

@@ -1,5 +1,7 @@
-class GRefCountBaseImpl { public: void AddRef(); };
-class GFxResource { public: void Release(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
+
 struct PointerArray { void FUN_0090D8C0(void**); };
 class GFxState { public: int pad[5]; };
 class GFxMovieDefImpl;

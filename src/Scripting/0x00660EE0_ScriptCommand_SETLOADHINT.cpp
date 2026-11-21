@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -24,31 +25,11 @@ public:
     LocString(unsigned int stringId);
 };
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual bool GetIntByRowId(int row, unsigned int column, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    char pad0[4];
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

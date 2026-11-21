@@ -1,5 +1,6 @@
 // Candidate for 0x0073CD10 CCObject::QueueCommand.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -50,31 +51,11 @@ public:
     int m10;
 };
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void GetIntByRowId(unsigned int rowId, unsigned int column, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 class CCObject {

@@ -1,14 +1,11 @@
 // Candidate for 0x004C0050 EngineServices::EngineServices. Check: python tools/daocheck.py <this file>
 #include <windows.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "BuildVersion.h"  // verified class header (tools/adopt.py)
 
 void NoOp();
 
-class BuildVersion {
-public:
-    BuildVersion();
-    unsigned char pad0[4];
-};
+
 
 class ECLog {
 public:

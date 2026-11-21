@@ -1,13 +1,10 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IWindInstance.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Matrix4x4f {
     float m[16];
 };
-class VectorUA4f {
-public:
-    VectorUA4f();
-    ~VectorUA4f() {}
-    float v[4];
-};
+
 class Matrix4x4fArray {
 public:
     Matrix4x4fArray(unsigned int n);
@@ -29,20 +26,7 @@ public:
 };
 
 namespace Graphics {
-class IWindInstance {
-public:
-    virtual ~IWindInstance();
-    virtual void vf04() = 0;
-    virtual void GetSmoothedOscillationValues(float* out3) = 0;
-    virtual void vf0C() = 0;
-    virtual void* GetWindMatrix(unsigned int index) = 0;
-    virtual void vf14() = 0;
-    virtual void* GetLeafAngleMatrix(unsigned int index) = 0;
-    virtual bool GetRustleAngles(void* out) = 0;
-    virtual bool GetRockAngles(void* out) = 0;
-    virtual void GetElapsedTime() = 0;
-    virtual void* GetOwnerParameters() = 0;
-};
+
 }
 
 struct S1 {

@@ -1,5 +1,6 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct GEvent { void Wait(int); };
-struct GRefCountBaseImpl { void AddRef(); };
+
 struct Object {
     int pad0[6];
     GRefCountBaseImpl* volatile ref;

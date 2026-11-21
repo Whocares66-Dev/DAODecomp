@@ -1,5 +1,6 @@
 #include <new>
 #include <windows.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 class GAcquireInterface {
 public:
@@ -10,13 +11,7 @@ public:
     virtual bool TryAcquireCancel();
 };
 
-class GRefCountBaseImpl {
-public:
-    int unk4;
-    int unk8;
-    int unkC;
-    virtual ~GRefCountBaseImpl() throw();
-};
+
 
 class GWaitable : public GRefCountBaseImpl {
 public:

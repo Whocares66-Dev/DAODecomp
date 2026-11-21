@@ -1,3 +1,4 @@
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 int FUN_004B7120(int c, int encoding);
 int FUN_004B7140(int c, int encoding);
 
@@ -5,11 +6,7 @@ extern char DAT_00adff52[];
 
 namespace NXU {
 
-class TiXmlString {
-public:
-    int pad[5];
-    TiXmlString& assign(const char* str, unsigned len);
-};
+
 
 class TiXmlBase {
 public:

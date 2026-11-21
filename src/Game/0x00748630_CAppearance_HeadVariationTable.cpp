@@ -1,16 +1,9 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class C2DASource;
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    char pad0[4];
-    GdaStore* gdaStore;                    // +0x04
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
+
 
 extern CRules* g_rules;
 

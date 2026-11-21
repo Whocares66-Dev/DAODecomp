@@ -1,6 +1,7 @@
 #include <deque>
 #include <algorithm>
-namespace Messages { struct PostedMessage { int unk0; }; }
+#include "Messages/PostedMessage.h"  // verified class header (tools/adopt.py)
+namespace Messages {  }
 typedef std::_Deque_iterator<Messages::PostedMessage, std::allocator<Messages::PostedMessage>, true> Iter;
 typedef std::_Deque_iterator<Messages::PostedMessage, std::allocator<Messages::PostedMessage>, false> UncheckedIter;
 // Checks the destination range and copies deque elements backward.

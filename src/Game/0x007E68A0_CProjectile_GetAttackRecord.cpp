@@ -1,9 +1,8 @@
 // Candidate for 0x007E68A0 CProjectile::GetAttackRecord. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-struct AttackRecordList {
-    void* Get(int index);
-};
+#include "AttackRecordList.h"  // verified class header (tools/adopt.py)
+
 
 struct CProjectile {
     char pad0[0x488];

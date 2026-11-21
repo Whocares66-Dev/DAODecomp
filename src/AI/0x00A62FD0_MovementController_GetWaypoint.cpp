@@ -1,9 +1,7 @@
 // Candidate for 0x00A62FD0 MovementController::GetWaypoint.
 
-class MovementPath {
-public:
-    void* GetWaypoint(void* out, int index);
-};
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+
 
 class MovementController {
 public:

@@ -1,7 +1,8 @@
 #include <new>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); virtual ~GRefCountBaseImpl() throw(); int unk4, unk8, unkC; };
+
 struct Ops { void (__thiscall *AddRef)(void*); void (__fastcall *Release)(void*, int); };
 struct Ref { int unk0, unk4; Ops* unk8; };
 class GFxStyledText : public GRefCountBaseImpl { public: char pad10[0x1c]; GFxStyledText(Ref*) throw(); };

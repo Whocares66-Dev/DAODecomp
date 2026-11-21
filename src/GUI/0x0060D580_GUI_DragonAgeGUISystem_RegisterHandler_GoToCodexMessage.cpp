@@ -1,3 +1,5 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Messages {
@@ -11,15 +13,9 @@ public:
     static ClassInfo s_classInfo;
 };
 
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-};
 
-class Observer {
-public:
-    virtual ~Observer();
-};
+
+
 }
 
 namespace GUI {

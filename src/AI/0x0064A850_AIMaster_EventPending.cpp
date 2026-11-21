@@ -1,5 +1,6 @@
 // Candidate for 0x0064A850 AIMaster::EventPending. Check: python tools/daocheck.py <this file>
 
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 class AIEventList {
 public:
     int IsEmpty();
@@ -7,10 +8,7 @@ public:
 };
 
 namespace EC {
-class WorldTimer {
-public:
-    int CompareTimes(int a, int b, int c, int d);
-};
+
 }
 
 class CClientExoApp {

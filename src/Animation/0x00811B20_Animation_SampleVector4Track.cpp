@@ -1,11 +1,10 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f {
     float x, y, z, w;
     void* Scaled(void* out, float s);
 };
-struct VectorUA4f {
-    void* Add(void* out, void* other);
-};
+
 }
 
 class Animation {

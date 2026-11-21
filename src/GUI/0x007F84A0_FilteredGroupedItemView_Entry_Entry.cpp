@@ -1,5 +1,6 @@
 // Candidate for 0x007F84A0 FilteredGroupedItemView::Entry::Entry.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class ObjectIDMemberLookup;
 class NoMemberLookup;
@@ -30,13 +31,7 @@ public:
 	virtual ~MessageReceiver();
 	int unk4;
 };
-class Observer {
-public:
-	virtual void OnNotify(void* message) = 0;
-	virtual void OnNotifierDestroyed(void* attribute);
-	virtual ~Observer();
-	int observed[4];
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
 	virtual void* GetClassInfo();

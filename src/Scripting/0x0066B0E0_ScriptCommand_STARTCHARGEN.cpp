@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "General/Token.h"  // verified class header (tools/adopt.py)
+#include "AutoLevelUpMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -11,18 +13,11 @@ public:
 }
 
 namespace Messages {
-class Message {
-public:
-    virtual ~Message();
-};
+
 bool __cdecl Send(void* param_1, void* param_2);
 }
 
-class AutoLevelUpMessage : public Messages::Message {
-public:
-    AutoLevelUpMessage(int value);
-    int value;
-};
+
 
 class CCCreatureStats {
 public:
@@ -30,10 +25,7 @@ public:
 };
 
 namespace General {
-class Token {
-public:
-    unsigned int GetValue(unsigned int key);
-};
+
 }
 
 namespace SmartData {

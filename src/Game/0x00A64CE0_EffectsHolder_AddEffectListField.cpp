@@ -1,9 +1,6 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TypeWord {
-    unsigned int bits;
-    TypeWord(unsigned int b) : bits(b) {}
-    TypeWord(const TypeWord& o) : bits(o.bits) {}
-};
+
 class Template {
 public:
     void AddField(unsigned int id, TypeWord typeWord);

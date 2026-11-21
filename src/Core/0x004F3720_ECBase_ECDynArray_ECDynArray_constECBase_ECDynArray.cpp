@@ -1,6 +1,7 @@
 // Candidate for 0x004F3720 ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(const ECBase::ECDynArray<Math::VectorUA4f>&).
 
-namespace Math { struct VectorUA4f { float v[4]; }; }
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+namespace Math {  }
 
 namespace GraphicsStructures {
 template <class T>

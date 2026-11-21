@@ -1,5 +1,6 @@
 // Candidate for 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
 
+#include "UpdateGameMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int unk0;
@@ -31,9 +32,7 @@ template<class K, class V> struct hash_map {
 };
 }
 
-struct UpdateGameMessage {
-    static void* Create();
-};
+
 
 class MessageFactoryRegistry {
 public:

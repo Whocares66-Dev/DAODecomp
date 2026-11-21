@@ -1,23 +1,14 @@
 #include <windows.h>
+#include "CNetLayerSessionInfo.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+
 }
 
 // 0x0041E870 import thunk for KERNEL32.DLL::GetTickCount
 unsigned int FUN_0041E870();
 
-class CNetLayerSessionInfo {
-public:
-    int pad[0x78 / 4];
-    CNetLayerSessionInfo();
-    CNetLayerSessionInfo* AssignFromListEntry(void* entry);
-};
+
 
 class SessionListEntry {
 public:

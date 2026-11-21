@@ -1,5 +1,6 @@
 // Candidate for 0x005865F0 GraphicsStructures::ClothWind::SampleWorldWind.
 #include <xmmintrin.h>
+#include "GraphicsStructures/ClothWindChannel.h"  // verified class header (tools/adopt.py)
 
 __declspec(align(16)) struct Vector4f {
     float x, y, z, w;
@@ -64,10 +65,7 @@ extern GraphicsDevice* g_graphics;
 
 
 namespace GraphicsStructures {
-struct ClothWindChannel {
-    float target;
-    char pad[0xc];
-};
+
 
 class ClothWind {
 public:

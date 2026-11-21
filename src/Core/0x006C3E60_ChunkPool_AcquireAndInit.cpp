@@ -1,9 +1,7 @@
 // Candidate for 0x006C3E60 ChunkPool<160>::AcquireAndInit.
 
-class CameraRigBehaviour {
-public:
-    CameraRigBehaviour();
-};
+#include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
+
 
 template <int N>
 class ChunkPool {

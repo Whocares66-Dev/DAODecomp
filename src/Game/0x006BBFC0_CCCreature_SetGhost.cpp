@@ -1,11 +1,9 @@
 // Candidate for 0x006BBFC0 CCCreature::SetGhost.
 
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 namespace Physics { class PhysicsControllerCapsule; }
 
-class MovementPath {
-public:
-    void LiftObstacle();
-};
+
 
 class CCCreature {
 public:

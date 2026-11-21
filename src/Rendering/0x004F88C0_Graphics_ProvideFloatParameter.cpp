@@ -1,8 +1,6 @@
+#include "Renderer/RenderContext.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-    class RenderContext {
-    public:
-        void* GetCurrentShaderParam();
-    };
+
     class FBFloat32Resource {
     public:
         float GetValue();

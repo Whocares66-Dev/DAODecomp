@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -20,7 +21,7 @@ public:
 }
 
 namespace Math {
-struct VectorUA4f { float v[4]; };
+
 }
 
 // FUNCTION: 0x0056A670 std::pair<std::wstring,ECBase::ECDynArray<Math::VectorUA4f> >::pair<std::wstring,ECBase::ECDynArray<Math::VectorUA4f> >

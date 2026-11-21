@@ -3,13 +3,9 @@
 // (copied by its operator=) and a float at +8 (copied by value).
 #include <algorithm>
 #include <iterator>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
-class ResourceHandle {
-public:
-    ResourceHandle& operator=(const ResourceHandle& other);
-    void* target;
-    unsigned char weak;
-};
+
 
 namespace GUI {
 namespace HeadPreset {

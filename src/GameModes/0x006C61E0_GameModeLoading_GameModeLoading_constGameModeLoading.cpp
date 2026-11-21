@@ -1,5 +1,6 @@
 // Candidate for 0x006C61E0 GameModeLoading::GameModeLoading(const GameModeLoading&).
 
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 class MsgRecv {
 public:
     virtual void* GetClassInfo();
@@ -25,7 +26,7 @@ template<class K> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
 }
 namespace SmartData {
-struct IAttribute {};
+
 struct NamedMemberLookup {};
 struct InternalStorage {};
 struct ObserverNotification {};

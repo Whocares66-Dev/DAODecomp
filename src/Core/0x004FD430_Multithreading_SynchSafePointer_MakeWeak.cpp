@@ -1,12 +1,10 @@
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialShader;
 }
 
 namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-	unsigned int ReleaseStrong();
-};
+
 
 template <class T>
 class SynchSafePointer {

@@ -1,5 +1,7 @@
 // Candidate for 0x0070DA30 GameModeExplore::RegisterHandler_SelectNextCharacterMessage.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 class MessageRegistry {
 public:
     void Register(int* classInfo, int* messageClassInfo, void* handler);
@@ -13,14 +15,8 @@ public:
 };
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
+
 }
 
 // keeps its own GameModeExplore: C3083 'GetClassInfo': the symbol to the left of a '::' must be a type

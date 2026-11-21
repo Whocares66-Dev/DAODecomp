@@ -1,3 +1,4 @@
+#include "Pathfinding/SearchEnvironment.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 struct NodeBits { unsigned g:13; unsigned h:13; unsigned direction:4; unsigned state:2; };
 class NodeWordTable {
@@ -5,12 +6,7 @@ public:
     unsigned* NodeWordRef(unsigned idx);
 };
 
-class SearchEnvironment {
-public:
-    virtual ~SearchEnvironment();
-    virtual void GetSuccessors(unsigned node, void* outNodes);
-    virtual float Cost(unsigned a, unsigned b, unsigned c);
-};
+
 
 class FineSearch : public NodeWordTable {
 public:

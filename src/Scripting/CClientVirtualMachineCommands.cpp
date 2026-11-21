@@ -1,4 +1,5 @@
 #include "../../include/CClientVirtualMachineCommands.h"
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 
 struct Clock {
     static unsigned __int64 Microseconds();
@@ -7,11 +8,7 @@ struct Clock {
 void __cdecl FUN_004136c0(void* p) throw();
 
 namespace EC {
-class WorldTimer {
-public:
-    int SecondsToDays(float seconds);
-    int SecondsToDayMilliseconds(float seconds);
-};
+
 }
 
 class ClientAIMaster {

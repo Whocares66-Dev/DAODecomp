@@ -1,7 +1,8 @@
 #include <new>
+#include "GFxLineStyle.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 class FUN_009CF450 { public: char data[40]; FUN_009CF450* Init(unsigned char*); };
-class GFxLineStyle { public: char data[24]; GFxLineStyle(int); };
+
 class GFxArrayData { public: void* data; unsigned size, capacity; void FUN_009478A0(unsigned); void FUN_00947970(unsigned); };
 class GFxConstShapeWithStyles {
 public:

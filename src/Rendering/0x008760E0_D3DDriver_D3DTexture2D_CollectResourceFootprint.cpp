@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 struct IDirect3DTexture9;
 
 namespace Graphics {
@@ -6,11 +7,7 @@ public:
     void Add(IDirect3DTexture9* texture, int bytes);
 };
 
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace General {

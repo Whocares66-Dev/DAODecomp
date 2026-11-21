@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 class MessageReceiver {
 public:
@@ -9,13 +10,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:
@@ -31,7 +26,7 @@ namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
 struct ECString { int pad[2]; };
-template<class T> struct ECDynArray { int pad[3]; };
+
 }
 
 namespace SmartData {

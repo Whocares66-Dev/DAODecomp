@@ -1,3 +1,4 @@
+#include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -40,13 +41,7 @@ public:
 }
 
 namespace EC {
-class ModelPlacementArray {
-public:
-    ~ModelPlacementArray();
-    char* base;
-    int unk4;
-    int unk8;
-};
+
 }
 
 class IRoomLayout {

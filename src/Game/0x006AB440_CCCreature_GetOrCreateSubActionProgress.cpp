@@ -1,10 +1,7 @@
 // Candidate for 0x006AB440 CCCreature::GetOrCreateSubActionProgress.
 
-class SubActionProgress {
-public:
-    int pad0[6];  // size 0x18
-    SubActionProgress();
-};
+#include "SubActionProgress.h"  // verified class header (tools/adopt.py)
+
 
 class CCCreature {
 public:

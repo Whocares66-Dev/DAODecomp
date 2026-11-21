@@ -1,5 +1,6 @@
 // Candidate for 0x005B24A0 GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures.
 
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -17,9 +18,7 @@ public:
 };
 }
 
-struct ResourceHandle {
-    int pad[2];
-};
+
 
 namespace Multithreading {
 template<class T>

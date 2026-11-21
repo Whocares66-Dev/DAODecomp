@@ -1,7 +1,5 @@
-class CNetLayerBufferPage {
-public:
-    void* GetBuffer(unsigned char slot);
-};
+#include "CNetLayerBufferPage.h"  // verified class header (tools/adopt.py)
+
 
 class CNetLayerBufferPool {
 public:

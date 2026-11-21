@@ -1,3 +1,4 @@
+#include "Graphics/ISceneSubManager.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 class LightList {
 public:
@@ -7,20 +8,7 @@ public:
 }
 
 namespace Graphics {
-class ISceneSubManager {
-public:
-    virtual ~ISceneSubManager();
-    virtual void PrepareFrame();
-    virtual void vf08();
-    virtual void BeginUpdate(void* unused1, void* unused2);
-    virtual void WaitUpdate();
-    virtual void OnObjectAdded(void* object) = 0;
-    virtual void vf18();
-    virtual void OnObjectRemoved(void* object) = 0;
-    virtual void OnObjectEvent(void* object, int kind);
-    int kind;
-    void* scene;
-};
+
 }
 
 namespace Renderer {

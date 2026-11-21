@@ -1,5 +1,6 @@
 // Candidate for 0x006B78D0 CCCreature::ApplyWieldModelTrees. Check: python tools/daocheck.py <this file>
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -13,11 +14,7 @@ public:
 };
 }
 
-class CRules {
-public:
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, std::wstring* c);
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern CRules* g_rules;
 

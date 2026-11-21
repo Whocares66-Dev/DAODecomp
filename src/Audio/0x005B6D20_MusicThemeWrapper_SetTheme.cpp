@@ -1,9 +1,6 @@
+#include "EclipsePrivate/CMusicThemeContent.h"  // verified class header (tools/adopt.py)
 namespace EclipsePrivate {
-class CMusicThemeContent {
-public:
-    virtual void unk0();
-    virtual bool SetTheme(void* name, int delay);
-};
+
 }
 
 class MusicThemeWrapper {

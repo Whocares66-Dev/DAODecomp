@@ -1,4 +1,5 @@
-namespace Renderer { class FrameBufferEventGroup { public: void RunOwnEvent(); }; }
+#include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
+namespace Renderer {  }
 void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> struct vector {

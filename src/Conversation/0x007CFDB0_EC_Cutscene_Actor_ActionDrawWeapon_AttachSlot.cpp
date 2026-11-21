@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 extern void* g_rules;
 
 class AnimModelLods;
@@ -24,10 +25,7 @@ public:
                             unsigned char gender, unsigned short a, unsigned short b);
 };
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern "C" void* __RTDynamicCast(void* inptr, long vfDelta, void* srcType, void* targetType, int isReference);
 

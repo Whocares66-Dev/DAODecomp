@@ -1,9 +1,7 @@
 // Candidate for 0x007532A0 CCItem::GetPiercingType.
 
-class CRules {
-public:
-    bool GetInt(int table, unsigned int row, unsigned int column, int *out);
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
+
 
 extern CRules* g_rules;
 

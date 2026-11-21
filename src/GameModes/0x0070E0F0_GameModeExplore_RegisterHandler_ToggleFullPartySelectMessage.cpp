@@ -1,3 +1,5 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
@@ -37,10 +39,8 @@ public:
 };
 
 namespace Messages {
-class MessageReceiver {
-};
-class Observer {
-};
+
+
 }
 
 // keeps its own GameModeExplore: C3083 'GetClassInfo': the symbol to the left of a '::' must be a type

@@ -1,5 +1,6 @@
 #include <xmmintrin.h>
 #include <intrin.h>
+#include "GraphicsStructures/ClothWindChannel.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 union __declspec(align(16)) Vector4f {
@@ -11,14 +12,7 @@ union __declspec(align(16)) Vector4f {
 }
 
 namespace GraphicsStructures {
-class ClothWindChannel {
-public:
-    void Reset(float value);
-    float target;
-    float value;
-    float lastStep;
-    float lastDt;
-};
+
 
 class ClothWind {
 public:

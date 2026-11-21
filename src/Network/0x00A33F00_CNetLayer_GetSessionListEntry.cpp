@@ -1,10 +1,7 @@
+#include "CNetLayerSessionListEntry.h"  // verified class header (tools/adopt.py)
 extern int DAT_00B58DF4;
 
-class CNetLayerSessionListEntry {
-public:
-    int endpointId;
-    int pad0[(0x8c - 4) / 4];
-};
+
 
 #include <CNetLayer.h>
 

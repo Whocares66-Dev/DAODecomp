@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GraphicsStructures/XMLBuilder.h"  // verified class header (tools/adopt.py)
 
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
@@ -6,13 +7,7 @@ namespace XMLParser3000 {
 class XMLNodeBuilder { public: virtual ~XMLNodeBuilder(); virtual void ReadAttributes(void* attrs); };
 }
 namespace GraphicsStructures {
-class XMLBuilder {
-public:
-    virtual ~XMLBuilder();
-    virtual void ReadAttributes(const wchar_t** attributes) = 0;
-    virtual void Finish() = 0;
-    int unk4;
-};
+
 
 class StreamDataXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuilder {
 public:

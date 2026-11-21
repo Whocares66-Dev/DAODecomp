@@ -1,13 +1,8 @@
 // Candidate for 0x00583D10 GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::ObjectNodeEmitterMesh.
 
+#include "Renderer/SubmissionQueueProgram.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class SubmissionQueueProgram {
-public:
-    SubmissionQueueProgram();
-    ~SubmissionQueueProgram();
-private:
-    char pad0[0x58];
-};
+
 }
 
 namespace GraphicsStructures {

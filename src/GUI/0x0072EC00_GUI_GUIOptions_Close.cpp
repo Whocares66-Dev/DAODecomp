@@ -1,6 +1,7 @@
 // Candidate for 0x0072EC00 GUI::GUIOptions::Close. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 class CClientOptions {
 public:
     void RevertAll();
@@ -20,16 +21,7 @@ public:
 }
 
 namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-};
+
 }
 
 namespace Messages {

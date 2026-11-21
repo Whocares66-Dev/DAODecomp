@@ -1,5 +1,6 @@
 // Candidate for 0x005B67A0 SoundEventInstance::GetPosition.
 
+#include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 struct Vector3 {
     float x, y, z;
     Vector3() {}
@@ -7,11 +8,7 @@ struct Vector3 {
 };
 
 namespace EclipsePrivate {
-class CContent {
-public:
-    char pad0[0x40];
-    Vector3 position;
-};
+
 }
 
 class SoundEventInstance {

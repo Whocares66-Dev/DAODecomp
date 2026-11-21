@@ -2,12 +2,9 @@
 // Candidate for 0x005AF2E0 Physics::PointInPlaneJointPrototype::PointInPlaneJointPrototype. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace Physics {

@@ -1,3 +1,4 @@
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -8,10 +9,7 @@ public:
 
 class CCParty;
 
-class ItemPossessor {
-public:
-    void OnItemRemoved(void* item);
-};
+
 
 extern unsigned int g_inventoryFlags;
 

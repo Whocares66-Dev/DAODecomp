@@ -1,5 +1,6 @@
 // Candidate for 0x006A52C0 CCCreature::UpdateInteractionMarker.
 
+#include "SubActionProgress.h"  // verified class header (tools/adopt.py)
 class CCObject;
 
 namespace GUI {
@@ -19,13 +20,7 @@ public:
     float GetFloat_0xC();
 };
 
-class SubActionProgress {
-public:
-    char pad0[4];
-    float progress;          // 0x04
-    char pad1[0xC];
-    unsigned char interrupted;  // 0x14
-};
+
 
 bool __cdecl IsObjectNearCameraFocus(CCObject* obj);
 

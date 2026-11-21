@@ -1,8 +1,5 @@
-class CNetLayerSessionListEntry {
-public:
-    ~CNetLayerSessionListEntry();
-    int pad[0x8c / 4];
-};
+#include "CNetLayerSessionListEntry.h"  // verified class header (tools/adopt.py)
+
 
 #include <CNetLayer.h>
 

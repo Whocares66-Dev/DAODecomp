@@ -1,8 +1,8 @@
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 class CCObject {
 };
 
-class ItemPossessor {
-};
+
 
 // keeps its own CCPlaceable: DIFFERS 0x0074ea10 CCPlaceable::RegisterHandler_InventoryClosedMessage  (108 bytes, original 114)
 class CCPlaceable : public CCObject, public ItemPossessor {

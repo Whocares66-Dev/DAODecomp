@@ -1,4 +1,5 @@
 #include <new>
+#include "SavePresetMessage.h"  // verified class header (tools/adopt.py)
 
 struct ClassInfo {
     int id;
@@ -6,17 +7,8 @@ struct ClassInfo {
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 
 namespace Private {
 template<class C, class M, bool (C::*F)(const M&)>
@@ -38,13 +30,7 @@ public:
 }
 }
 
-class SavePresetMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 class MessageRegistry {
 public:

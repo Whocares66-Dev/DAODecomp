@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -26,7 +27,7 @@ public:
 }
 namespace Multithreading {
 
-class ScopedLock { public: int pad[2]; ScopedLock(void*,bool); ~ScopedLock(); bool Lock(int); };
+
 }
 namespace GraphicsStructures {
 class Object {

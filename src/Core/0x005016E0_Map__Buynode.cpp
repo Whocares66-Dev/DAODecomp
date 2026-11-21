@@ -1,4 +1,5 @@
 #include <new>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -8,7 +9,7 @@ template<class T> struct ECDynArray {
 };
 }
 namespace Math {
-struct VectorUA4f { float x, y, z, w; };
+
 }
 
 void* __cdecl operator_new(unsigned int size);

@@ -1,16 +1,8 @@
+#include "CNetLayerSessionListEntry.h"  // verified class header (tools/adopt.py)
 typedef unsigned long DWORD;
 extern "C" DWORD __stdcall GetTickCount(void);
 
-class CNetLayerSessionListEntry {
-public:
-    int pad0[0x2c / 4];
-    unsigned int pingSendTicks[4];
-    unsigned int pingReplyTicks[4];
-    int pad1[2];
-    int pingStarted;
-    unsigned int pingDeadlineTick;
-    int pad2[(0x8c - 0x5c) / 4];
-};
+
 
 class CNetLayer {
 public:

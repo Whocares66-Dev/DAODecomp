@@ -1,3 +1,4 @@
+#include "CooldownEntry.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T>
 class ECList {
@@ -10,10 +11,7 @@ namespace ECMemory {
 void operator_delete(void* p);
 }
 
-class CooldownEntry {
-public:
-    ~CooldownEntry();
-};
+
 
 struct Core {
     template<class T>

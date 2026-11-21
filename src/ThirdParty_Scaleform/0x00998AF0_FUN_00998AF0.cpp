@@ -1,3 +1,4 @@
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 struct GFxStyledText;
 
 struct RefCountOps {
@@ -23,7 +24,7 @@ struct GFxTextClipboard {
 
 // These two clipboard accessors share machine code with the named graphics getters.
 namespace Graphics {
-    struct MaterialSemantic { int GetTechnique(); };
+
     struct MaterialArtVector4f { int* GetValuePointer(); };
 }
 

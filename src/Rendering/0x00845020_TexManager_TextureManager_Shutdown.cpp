@@ -1,11 +1,8 @@
 // Candidate for 0x00845020 TexManager::TextureManager::Shutdown.
 
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 void* GetSubmitDriver();
 }
 

@@ -1,4 +1,5 @@
-namespace Math { struct VectorUA4f { VectorUA4f(const void*); }; }
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+namespace Math {  }
 struct Key { unsigned a; unsigned short b; unsigned char c,d; };
 struct Entry { int next; Key key; int value; };
 struct Table { int count; unsigned mask; Entry entries[1]; };

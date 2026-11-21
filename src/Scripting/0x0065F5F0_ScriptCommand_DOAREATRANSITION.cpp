@@ -1,13 +1,8 @@
 #include <windows.h>
+#include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+
 }
 
 class ArrivalPoint;
@@ -35,16 +30,7 @@ __declspec(align(16)) struct Vector4f {
     float x, y, z, w;
 };
 
-__declspec(align(16)) class ArrivalPoint {
-public:
-    char pad0[0x44];
-    std::wstring areaTag;
-    std::wstring waypointTag;
-    int flags7C;
-    char pad80[0x20];
-    ArrivalPoint();
-    ~ArrivalPoint();
-};
+__declspec(align(16)) 
 
 class ScriptCommand {
 public:

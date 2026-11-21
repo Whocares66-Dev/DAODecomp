@@ -1,7 +1,5 @@
-class MessageRegistry {
-public:
-    static void* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
 
 namespace GUI {
 class ScaleformManager {

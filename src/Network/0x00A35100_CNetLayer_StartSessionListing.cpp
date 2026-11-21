@@ -1,5 +1,6 @@
 // Candidate for 0x00A35100 CNetLayer::StartSessionListing
 
+#include "CNetLayerSessionListEntry.h"  // verified class header (tools/adopt.py)
 class CNetLayerInternal {
 public:
     int pad0[0xcbc / 4];
@@ -8,12 +9,7 @@ public:
     unsigned short field_cc8;
 };
 
-class CNetLayerSessionListEntry {
-public:
-    CNetLayerSessionListEntry();
-    ~CNetLayerSessionListEntry();
-    int pad[0x8c / 4];
-};
+
 
 void* operator_new(unsigned int size);
 void operator_delete(void* p);

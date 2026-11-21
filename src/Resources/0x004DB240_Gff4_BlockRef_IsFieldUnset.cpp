@@ -1,12 +1,9 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 static __forceinline unsigned int Add2(unsigned int a, unsigned int b) { return a + b; }
 
 namespace Gff4 {
 
-struct TypeWord {
-    unsigned int v;
-    TypeWord(const TypeWord& o) { v = o.v; }
-    TypeWord() {}
-};
+
 
 struct FieldDesc {
     unsigned int unk0;

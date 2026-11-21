@@ -1,7 +1,6 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-struct VectorUA4f {
-    char pad[0x10];
-};
+
 }
 
 namespace ECBase {

@@ -1,3 +1,4 @@
+#include "GFxLoadQueueEntryMT.h"  // verified class header (tools/adopt.py)
 struct GFxReleaseObject;
 struct GFxReleaseVTable {
     void* unk0;
@@ -12,11 +13,7 @@ struct GFxReleasePtr {
     GFxReleaseObject* ptr;
     ~GFxReleasePtr() throw() { if (ptr) ptr->unk8->release(ptr, 0); }
 };
-class GFxLoadQueueEntryMT {
-public:
-    virtual ~GFxLoadQueueEntryMT() throw();
-    int pad4[4];
-};
+
 class GFxLoadQueueEntryMT_LoadMovie : public GFxLoadQueueEntryMT {
 public:
     GFxReleasePtr unk14;

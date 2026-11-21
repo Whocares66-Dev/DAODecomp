@@ -1,9 +1,10 @@
 #include <vector>
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
 struct ObserverNotification { int value; };
-struct IAttribute { virtual ~IAttribute(); };
+
 struct Observable { virtual ~Observable(); int value; };
 template<class T, class L, class S, class N> struct Attribute : IAttribute, Observable, N {
     Attribute& operator=(const Attribute& o) {

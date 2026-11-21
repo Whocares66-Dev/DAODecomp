@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     wchar_t buf[8];
@@ -9,28 +10,11 @@ struct wstring {
 };
 }
 
-class C2DASource {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void GetStringByRowId(unsigned int row, unsigned int stringId, std::wstring* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-struct CRules {
-    char pad0[4];
-    GdaStore* gdaStore;  // +0x4
-};
+
+
+
 extern CRules* g_rules;
 
 class CAppearance {

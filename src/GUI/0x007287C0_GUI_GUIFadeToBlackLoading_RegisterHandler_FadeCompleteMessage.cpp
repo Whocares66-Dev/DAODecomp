@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 struct ClassInfoNode {
@@ -6,12 +7,7 @@ struct ClassInfoNode {
 };
 
 namespace Messages {
-class Observer {
-public:
-    virtual void OnNotified(void* message) = 0;
-    virtual ~Observer() {}
-    int observed[4];
-};
+
 
 class Message {
 public:

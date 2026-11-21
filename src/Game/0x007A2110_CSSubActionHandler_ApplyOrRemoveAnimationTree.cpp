@@ -1,5 +1,6 @@
 // Candidate for 0x007A2110 CSSubActionHandler::ApplyOrRemoveAnimationTree.
 
+#include "CSubActionController.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -37,12 +38,7 @@ struct SubAction {
     CDataArrays *arrays;
 };
 
-class CSubActionController {
-public:
-    virtual ~CSubActionController();
-    virtual void Initialize() = 0;
-    virtual void Execute() = 0;
-};
+
 
 class CSSubActionHandler : public CSubActionController {
 public:

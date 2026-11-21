@@ -1,10 +1,8 @@
 // Candidate for 0x005B9250 SoundEventInstance::OnStop.
 
+#include "SoundDuck.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad[7];
-};
+
 
 template<class T> class vector {
 public:
@@ -45,10 +43,7 @@ public:
 };
 }
 
-class SoundDuck {
-public:
-    void OnStop();
-};
+
 
 class SoundManager {
 public:

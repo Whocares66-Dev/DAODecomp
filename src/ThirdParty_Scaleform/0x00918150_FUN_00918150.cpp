@@ -1,10 +1,8 @@
 // Candidate for 0x00918150 FUN_00918150. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class GRefCountBaseImpl {
-public:
-    void AddRef();
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 
 // Copies a four-word record; the last word is a ref-counted pointer that is addref'd
 // when the word before it (+8) is zero.

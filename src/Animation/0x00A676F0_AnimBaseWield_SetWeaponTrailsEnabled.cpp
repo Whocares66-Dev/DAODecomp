@@ -1,3 +1,5 @@
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x00A676F0 AnimBaseWield::SetWeaponTrailsEnabled.
 
@@ -29,8 +31,8 @@ public:
 }
 
 namespace Graphics {
-class IAnimatable { public: virtual ~IAnimatable(); };
-class IRenderable { public: virtual ~IRenderable(); };
+
+
 class IBaseObject {
 public:
     virtual ~IBaseObject();

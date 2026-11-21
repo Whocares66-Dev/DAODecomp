@@ -1,11 +1,8 @@
 #include <xmmintrin.h>
+#include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-class Sphere {
-public:
-    char pad0[0x30];
-    Sphere& operator=(const Sphere& other);
-};
+
 
 class CollisionObject {
 public:

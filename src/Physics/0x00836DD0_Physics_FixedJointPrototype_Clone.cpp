@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 namespace std {
@@ -12,11 +13,7 @@ public:
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace Physics {

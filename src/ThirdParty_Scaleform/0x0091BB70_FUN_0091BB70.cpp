@@ -1,4 +1,5 @@
-class GRefCountBaseImpl { public: void AddRef(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GFxResource : public GRefCountBaseImpl { public: void Release(); };
 class GLock { public: void Lock(); void Unlock(); };
 struct Pair { int flag; GFxResource* resource; };

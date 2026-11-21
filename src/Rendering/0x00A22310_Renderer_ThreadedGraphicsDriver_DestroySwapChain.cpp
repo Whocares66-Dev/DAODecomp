@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -16,14 +17,7 @@ extern unsigned int g_renderThreadId;
 
 namespace Renderer {
 
-class GraphicsCommandRing {
-public:
-    char pad0[0x600000];
-    void* writeCursor;
-    char pad1[8];
-    int freeBytes;
-    int pendingCommands;
-};
+
 
 class ThreadedGraphicsDriver {
 public:

@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMoviePlayer.h"  // verified class header (tools/adopt.py)
 
 extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(void* frameBuffers, void* info);
 
@@ -12,33 +14,11 @@ int __cdecl CreatePlaneTextures(void* device, void* frameBuffers);
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    int pad0[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-};
+
 }
 
 namespace Graphics {
-class IMoviePlayer {
-public:
-    virtual bool Preload(void* name) = 0;
-    virtual bool Play(void* name, bool loop) = 0;
-    virtual void Pause(bool pause) = 0;
-    virtual void SetDirectSound(void* sound) = 0;
-    virtual void SetSoundEnabled(bool enabled) = 0;
-    virtual void SetVolume(int volume) = 0;
-    virtual void Stop() = 0;
-    virtual void SetHidden(bool suspended) = 0;
-    virtual bool IsPlaying() = 0;
-    virtual void SetElapsedTime(float seconds) = 0;
-    virtual void ClearPreloaded() = 0;
-    virtual float GetDuration(void* name) = 0;
-    virtual void SetCropToFill(bool cover) = 0;
-    virtual void OnDeviceReset() = 0;
-    virtual ~IMoviePlayer();
-};
+
 }
 
 namespace Renderer {

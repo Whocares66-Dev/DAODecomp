@@ -1,5 +1,6 @@
+#include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
-namespace GraphicsStructures { struct ExportValue { int pad[12]; }; }
+namespace GraphicsStructures {  }
 namespace ECBase { template<class T> class ECDynArray { public:
  virtual void* At(unsigned int index);
  T* first; T* last; static T s_default;

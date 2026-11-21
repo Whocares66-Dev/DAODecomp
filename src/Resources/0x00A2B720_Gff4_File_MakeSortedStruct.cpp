@@ -1,5 +1,6 @@
 #include <new>
-namespace Gff4 { struct Field { int a,b,c; static bool __cdecl LabelLess(const Field&, const Field&); }; struct Template {}; }
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+namespace Gff4 {  struct Template {}; }
 namespace std {
 template<class T> struct vector {
     void* proxy; Gff4::Field* first; Gff4::Field* last; void* end;

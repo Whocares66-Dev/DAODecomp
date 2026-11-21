@@ -1,11 +1,9 @@
 // Candidate for 0x00568F40 GraphicsStructures::ObjectNodeEmitterTarget::DeleteAttachDependency.
 
+#include "GraphicsStructures/Dependency.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 
-class Dependency {
-public:
-    virtual ~Dependency();
-};
+
 
 class ObjectNodeEmitterTarget {
 public:

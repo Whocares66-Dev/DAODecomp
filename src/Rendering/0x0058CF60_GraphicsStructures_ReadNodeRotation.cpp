@@ -1,3 +1,4 @@
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned int, void* p) throw() { return p; }
 
 namespace Math {
@@ -9,10 +10,7 @@ public:
 }
 
 namespace Gff4 {
-class StructReader {
-public:
-    void* ReadFloatVector4ById(void* out, unsigned int id, void* defaultValue);
-};
+
 }
 
 namespace GraphicsStructures {

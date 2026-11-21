@@ -1,3 +1,4 @@
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <intrin.h>
 namespace std {
@@ -34,10 +35,7 @@ public:
     T* FindOrDefault(const std::wstring& key);
 };
 
-class ResRef {
-public:
-    void ToString(void* outString);
-};
+
 
 class CreaturePoolRef {
 public:

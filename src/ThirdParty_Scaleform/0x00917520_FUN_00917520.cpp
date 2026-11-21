@@ -2,13 +2,11 @@
 // Assigns a ref-counted pointer pair from another RCPtr: copies the other's +4/+8 into this, after
 // Assign() and the AddRef/Release bookkeeping.
 
-struct GRefCountBaseImpl {
-    void AddRef();
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-struct GFxResource {
-    void Release();
-};
+
+
 
 struct RCPtr {
     void Assign(const RCPtr& other);

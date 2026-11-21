@@ -1,10 +1,8 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned int, void* p) throw(...) { return p; }
 
 namespace Math {
-struct VectorUA4f {
-    float v[4];
-    VectorUA4f(const VectorUA4f& src);
-};
+
 }
 
 class TintBlock {

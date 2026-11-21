@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 class ECString;
 template <class T> struct ECHashParams {};
@@ -13,13 +14,7 @@ public:
  virtual ~MessageReceiver();
  int pad4;
 };
-class Observer {
-public:
- virtual void OnNotify(void* message);
- virtual void OnNotifierDestroyed(void* attribute);
- virtual ~Observer();
- int observed[4];
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
  virtual void* GetClassInfo();

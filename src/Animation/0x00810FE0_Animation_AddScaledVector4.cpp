@@ -1,12 +1,10 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
 class Vector4f {
 public:
     static void* __cdecl Scaled_cdecl(void* out, float scalar, void* vec);
 };
-class VectorUA4f {
-public:
-    void* Add(void* out, void* other);
-};
+
 }
 
 namespace Animation {

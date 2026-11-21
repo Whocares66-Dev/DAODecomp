@@ -1,15 +1,11 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "SetAddInSeenMessage.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
-struct ClassInfo {
-    void* unk0;
-    ClassInfo* parent;
-};
+
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
+
 
 class MessageReceiver {
 public:
@@ -21,16 +17,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:
@@ -86,13 +73,7 @@ public:
     void RegisterHandler_SetAddInSeenMessage();
 };
 
-class SetAddInSeenMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 namespace Messages {
 namespace Private {

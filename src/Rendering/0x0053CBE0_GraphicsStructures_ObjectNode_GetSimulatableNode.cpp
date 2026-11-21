@@ -1,17 +1,11 @@
+#include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
+#include "Physics/ISimulatableNode.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IAnimatableNode {
-public:
-    virtual ~IAnimatableNode() {}
-    virtual void GetModelSpaceMatrix() = 0;
-};
+
 }
 
 namespace Physics {
-class ISimulatableNode {
-public:
-    virtual ~ISimulatableNode() {}
-    virtual void GetWorldMatrix(void* outMatrix) = 0;
-};
+
 }
 
 namespace GraphicsStructures {

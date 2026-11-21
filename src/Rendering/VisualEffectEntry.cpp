@@ -1,30 +1,11 @@
 #include "../../include/VisualEffectCache/VisualEffectEntry.h"
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
-class C2DASource {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual bool GetStringByRowId(unsigned int row, unsigned int col, std::wstring* out);
-    virtual bool GetFloatByRowId(unsigned int row, unsigned int col, float* out);
-    virtual bool GetIntByRowId(unsigned int row, unsigned int col, int* out);
-    virtual bool GetBoolByRowId(unsigned int row, unsigned int col, unsigned char* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-struct CRules {
-    int unk0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

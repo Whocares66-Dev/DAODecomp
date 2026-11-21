@@ -1,13 +1,11 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-};
+
 }
 
 class ECLog {

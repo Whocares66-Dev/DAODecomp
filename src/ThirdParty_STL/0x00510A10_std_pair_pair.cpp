@@ -1,9 +1,10 @@
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring { int pad[7]; ~wstring(); };
 template<class A, class B> struct pair { A first; B second; ~pair(); };
 }
 
-class GFxResource { public: void Release(); };
+
 class GFxMovieDef : public GFxResource {};
 template<class T> class GPtr {
 public:

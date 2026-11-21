@@ -1,5 +1,6 @@
 // Candidate for 0x0079B550 CCTriggerAudioVolume::CCTriggerAudioVolume.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 class CGameObject {
 public:
     virtual ~CGameObject();
@@ -17,13 +18,7 @@ public:
     virtual ~MessageReceiver();
     int pad[1];
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual void OnNotify(void* message);

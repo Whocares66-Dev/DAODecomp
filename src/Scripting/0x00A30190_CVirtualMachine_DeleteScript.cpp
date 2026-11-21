@@ -1,10 +1,7 @@
 // Candidate for 0x00A30190 CVirtualMachine::DeleteScript.
 
-class CVirtualMachineScript
-{
-public:
-    ~CVirtualMachineScript();
-};
+#include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
+
 
 namespace ECMemory
 {

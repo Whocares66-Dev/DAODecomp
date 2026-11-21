@@ -1,3 +1,4 @@
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialSemantic;
 unsigned __int64 ParseMaterialCategory(const wchar_t* name);
@@ -11,11 +12,7 @@ public:
 }
 
 namespace Graphics {
-class MaterialSemantic {
-public:
-    void AddCategories(unsigned int low, unsigned int high);
-    void RemoveCategories(unsigned int low, unsigned int high);
-};
+
 }
 
 extern float g_cutoffFade;

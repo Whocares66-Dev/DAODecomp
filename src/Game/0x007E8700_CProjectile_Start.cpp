@@ -1,5 +1,6 @@
 // Candidate for 0x007E8700 CProjectile::Start.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 struct Attribute {
     unsigned int Get();
@@ -11,10 +12,7 @@ public:
     void* GetControlledCreatureArea();
 };
 
-class CRules {
-public:
-    bool GetBool(int table, unsigned int row, unsigned int column, unsigned char* out);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;

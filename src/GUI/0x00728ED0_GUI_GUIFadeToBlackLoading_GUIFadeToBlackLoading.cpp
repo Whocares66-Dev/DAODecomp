@@ -1,5 +1,6 @@
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 unsigned int Crc32Wide(void* data, int length);
 
 namespace std {
@@ -51,13 +52,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer() {}
-    int observed[4];
-};
+
 
 class MessageObserver : public Messages::MessageReceiver, public Messages::Observer {
 public:

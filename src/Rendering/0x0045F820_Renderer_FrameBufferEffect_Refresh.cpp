@@ -1,15 +1,11 @@
+#include "Renderer/FrameBufferStage.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> struct vector {
-    static T s_default;
-};
+
 }
 
 namespace Renderer {
 
-class FrameBufferStage {
-public:
-    void Refresh();
-};
+
 
 struct StageVector {
     FrameBufferStage** first;

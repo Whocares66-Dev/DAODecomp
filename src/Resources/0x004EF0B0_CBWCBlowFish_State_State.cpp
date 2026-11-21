@@ -1,13 +1,9 @@
+#include "CBWCBlowFish/Block.h"  // verified class header (tools/adopt.py)
 extern "C" void* __cdecl memset(void* dst, int value, unsigned size);
 
 namespace CBWCBlowFish {
 
-class Block {
-public:
-    unsigned int x;
-    unsigned int y;
-    Block(unsigned int a, unsigned int b);
-};
+
 
 class State {
 public:

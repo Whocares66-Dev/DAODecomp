@@ -1,15 +1,12 @@
 #include <windows.h>
 #include <new>
+#include "Graphics/ExternalDeviceCaps.h"  // verified class header (tools/adopt.py)
 
 void* operator_new(unsigned int size);
 
 namespace Graphics {
 
-class ExternalDeviceCaps {
-public:
-    ExternalDeviceCaps();
-    int pad0[10];   // 0x28 bytes
-};
+
 
 class GraphicsDriverManager {
 public:

@@ -1,5 +1,6 @@
 // Candidate for 0x00733CB0 GUI::GUILevelUp::GUILevelUp(const GUILevelUp&).
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 class MessageReceiver {
 public:
@@ -11,13 +12,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 }
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }

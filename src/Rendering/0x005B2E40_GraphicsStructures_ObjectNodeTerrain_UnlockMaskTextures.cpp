@@ -1,8 +1,6 @@
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class Texture {
-public:
-    bool Unlock();
-};
+
 class MaterialObjectInstance {
 public:
     void* GetTextureParameter(void* name);

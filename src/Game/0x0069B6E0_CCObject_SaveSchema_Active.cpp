@@ -1,13 +1,9 @@
 // Candidate for 0x0069B6E0 CCObject::SaveSchema_Active. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class TypeWord {
-public:
-    unsigned int word;
-    TypeWord(unsigned int w) : word(w) {}
-    TypeWord(const TypeWord& o) : word(o.word) {}
-};
+
 class Template {
 public:
     void AddField(unsigned int id, TypeWord typeWord);

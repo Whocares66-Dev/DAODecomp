@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 class MessageReceiver {
 public:
@@ -10,13 +11,7 @@ public:
 }
 
 namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int pad[4];
-};
+
 }
 
 namespace Messages {

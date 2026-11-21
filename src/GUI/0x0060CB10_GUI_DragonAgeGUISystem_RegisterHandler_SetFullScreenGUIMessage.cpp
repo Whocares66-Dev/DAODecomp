@@ -1,8 +1,8 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 class MessageObserver {
 };
-class Observer {
-};
+
 }
 
 class IGUISystem : public Messages::MessageObserver, public Messages::Observer {

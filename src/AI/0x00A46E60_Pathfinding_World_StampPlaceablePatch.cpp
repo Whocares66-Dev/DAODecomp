@@ -1,6 +1,7 @@
 // Candidate for 0x00A46E60 Pathfinding::World::StampPlaceablePatch
 
 #include <xmmintrin.h>
+#include "Pathfinding/AreaGridMap.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) Vec4 { float x, y, z, w; };
 struct Quat4 { float x, y, z, w; };
@@ -30,10 +31,7 @@ public:
     Vec4* CellPosition(Vec4* out, int row, int column, bool useTrace, void* area);
 };
 
-class AreaGridMap {
-public:
-    int Find(int key);
-};
+
 
 class World {
 public:

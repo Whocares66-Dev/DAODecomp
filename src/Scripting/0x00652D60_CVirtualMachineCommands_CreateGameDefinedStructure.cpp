@@ -1,16 +1,14 @@
 // Candidate for 0x00652D60 CVirtualMachineCommands::CreateGameDefinedStructure.
 
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 class CScriptEvent {
 public:
     char pad0[0x50];
     CScriptEvent();
 };
 
-class CScriptLocation {
-public:
-    char pad0[0x30];
-    CScriptLocation();
-};
+
 
 class CGameEffect {
 public:
@@ -18,10 +16,7 @@ public:
     CGameEffect(int flags);
 };
 
-class CommandPool {
-public:
-    void* New();
-};
+
 
 struct AiMaster {
     char pad0[0x6c];

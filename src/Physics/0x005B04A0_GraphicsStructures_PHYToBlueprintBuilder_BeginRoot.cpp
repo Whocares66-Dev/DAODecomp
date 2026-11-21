@@ -1,3 +1,4 @@
+#include "GraphicsStructures/PHYBuilder.h"  // verified class header (tools/adopt.py)
 namespace General {
 class SafePointer {
 public:
@@ -28,10 +29,7 @@ public:
     int pad[0x58];
 };
 
-class PHYBuilder {
-public:
-    virtual ~PHYBuilder() {}
-};
+
 
 class PHYToBlueprintBuilder : public PHYBuilder {
 public:

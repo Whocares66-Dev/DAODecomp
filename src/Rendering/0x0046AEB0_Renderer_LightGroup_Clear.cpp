@@ -1,11 +1,9 @@
 // Candidate for 0x0046AEB0 Renderer::LightGroup::Clear.
 #include <vector>
+#include "Renderer/LightSlot.h"  // verified class header (tools/adopt.py)
 
 namespace Renderer {
-class LightSlot {
-public:
-    ~LightSlot();
-};
+
 
 class LightGroup {
 public:

@@ -1,5 +1,6 @@
 // Candidate for 0x006FD0B0 ArmyInfo::ReadFromSave.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class BlockRef {
 public:
@@ -26,13 +27,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

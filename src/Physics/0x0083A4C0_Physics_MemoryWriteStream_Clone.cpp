@@ -1,6 +1,7 @@
 // best attempt, score 4 (0 = match), Claude Haiku 5.5: Score 4, 0 bytes differ: every byte matches. Only remaining flag is the name check on the import. NAME: 0x00ADA340 'physxloader.dll!NxGetFoundationSDK' cannot be declared as a C++ identifier; the candidate declares `__declspec(dllimport) NxFoundationSDK* NxGetFoundationSDK();`, which matches the IAT call bytes. Shape that matched: plain `new MemoryWriteStream()` with the ctor declared `throw()` (removes the EH frame), dllimport for the import, class with NxStream/IMemoryFootprint bases and unk8/unkC/unk10/unk14.
 #include <string.h>
 #include <windows.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 class NxStream {
 public:
@@ -20,11 +21,7 @@ public:
 };
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 class NxAllocator {

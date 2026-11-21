@@ -1,22 +1,10 @@
+#include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-};
+
 }
 
 namespace GUI {
-class DialogBoxClosedMessage : public Messages::Message {
-public:
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-};
+
 }
 
 namespace Messages {

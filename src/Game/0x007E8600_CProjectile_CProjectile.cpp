@@ -1,13 +1,11 @@
 // Candidate for 0x007E8600 CProjectile::~CProjectile.
 
+#include "AttackRecordList.h"  // verified class header (tools/adopt.py)
 struct SoundEventInstance {
     ~SoundEventInstance();
 };
 
-struct AttackRecordList {
-    ~AttackRecordList();
-    char pad[0xc];
-};
+
 
 struct ProjectileEvent {
     virtual void Release(int how);

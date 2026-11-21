@@ -1,12 +1,8 @@
 // Candidate for 0x004919D0 LockerManager::WriteChunk.
 
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace ECFileAccess {
-class FileAccess {
-public:
-    int unk0;
-    void* handle;
-    unsigned int Write(void* buffer, unsigned int count, unsigned int elementSize);
-};
+
 }
 
 struct Stub {

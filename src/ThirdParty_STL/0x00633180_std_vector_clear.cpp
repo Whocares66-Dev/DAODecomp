@@ -1,4 +1,5 @@
-namespace Online { struct DatedRecord { int d[27]; }; }
+#include "Online/DatedRecord.h"  // verified class header (tools/adopt.py)
+namespace Online {  }
 
 namespace SmartData {
 struct NoMemberLookup { };

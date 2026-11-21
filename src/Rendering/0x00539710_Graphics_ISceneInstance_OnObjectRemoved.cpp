@@ -1,3 +1,4 @@
+#include "Graphics/ISceneSubManager.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 class EclipseUmbraScene {
 public:
@@ -7,17 +8,7 @@ public:
 
 class Core { public: int pad[4]; template<class T> void VectorRemoveValue(T value); };
 namespace Graphics {
-class ISceneSubManager {
-public:
-    virtual ~ISceneSubManager() throw();
-    virtual void PrepareFrame();
-    virtual void vf08();
-    virtual void BeginUpdate(void*, void*);
-    virtual void WaitUpdate();
-    virtual void OnObjectAdded(void*);
-    virtual void vf18();
-    virtual void OnObjectRemoved(void*);
-};
+
 }
 
 namespace Graphics {

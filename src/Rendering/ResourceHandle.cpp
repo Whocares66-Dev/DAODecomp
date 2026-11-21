@@ -1,11 +1,8 @@
 #include "../../include/ResourceHandle.h"
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-	void Remove(unsigned int id, bool flag);
-	void AddHolder(unsigned int id, bool flag);
-};
+
 }
 
 // From src/Rendering/0x004F4710_ResourceHandle_operator.cpp

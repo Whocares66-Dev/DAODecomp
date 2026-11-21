@@ -1,8 +1,6 @@
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 namespace EC {
-class WorldTimer {
-public:
-    int CompareTimes(int day1, int ms1, int day2, int ms2);
-};
+
 }
 
 class CClientExoApp {

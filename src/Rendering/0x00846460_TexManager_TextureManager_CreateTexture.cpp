@@ -1,7 +1,8 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
-class ScopedLock { public: int pad[2]; ScopedLock(void*, bool); ~ScopedLock(); };
+
 template<class T> class SynchSafePointer { public: T* target; int unk4; SynchSafePointer(void*); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer() { Release(); } void Release(); T* GetDword_0x0(); };
 }
 namespace Graphics { class Texture { public: char pad[0x6c]; Texture(int); void SetDword_0xC(void*); }; }

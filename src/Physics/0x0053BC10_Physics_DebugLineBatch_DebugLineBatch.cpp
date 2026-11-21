@@ -1,16 +1,13 @@
 // Candidate for 0x0053BC10 Physics::DebugLineBatch::DebugLineBatch.
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
 
 namespace GraphicsStructures {
-class VertexElement {
-public:
-    int pad[6];
-    VertexElement();
-};
+
 unsigned int __cdecl GetVertexStride(void* elements);
 }
 

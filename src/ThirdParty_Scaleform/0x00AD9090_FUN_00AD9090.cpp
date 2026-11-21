@@ -1,5 +1,7 @@
-struct GRefCountBaseImpl { ~GRefCountBaseImpl() throw(); };
-struct GFxResource { void Release(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
+
 extern int DAT_00C3FB14;
 extern GFxResource* DAT_00C3FB18;
 struct GFxTextureGlyph { static int vftable; };

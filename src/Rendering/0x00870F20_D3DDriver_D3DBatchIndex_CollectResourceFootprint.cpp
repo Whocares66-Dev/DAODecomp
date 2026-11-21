@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace General {
 class Token {
 public:
@@ -8,11 +9,7 @@ public:
 namespace Graphics {
 class MemoryFootprintTally;
 
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace Graphics {

@@ -1,12 +1,8 @@
 #include <new>
+#include "GraphicsStructures/SpeedTreeWorld.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-};
+
 template<class T> class list {
 public:
     int pad[4];
@@ -15,14 +11,7 @@ public:
 }
 
 namespace GraphicsStructures {
-class SpeedTreeWorld {
-public:
-    SpeedTreeWorld();
-    virtual ~SpeedTreeWorld();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    int pad0[6];
-};
+
 }
 
 class ISceneInstanceManager {

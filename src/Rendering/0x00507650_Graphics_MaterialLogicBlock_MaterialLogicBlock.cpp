@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T>
 struct vector {
@@ -8,11 +9,7 @@ struct vector {
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class MaterialLogicBlock : public IMemoryFootprint {
 public:

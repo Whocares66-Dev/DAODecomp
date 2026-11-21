@@ -1,12 +1,9 @@
 // Candidate for 0x007CA4B0 Money::SaveSchema. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TypeWord {
-    unsigned int value;
-    TypeWord(unsigned int v) : value(v) {}
-    TypeWord(const TypeWord& o) : value(o.value) {}
-};
+
 struct Template {
     void AddField(unsigned int id, TypeWord typeWord);
 };

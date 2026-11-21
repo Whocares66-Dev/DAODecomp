@@ -1,3 +1,4 @@
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -5,11 +6,7 @@ public:
 };
 }
 
-class ScriptArray {
-public:
-    int pad0[2];
-    ScriptArray(const ScriptArray& other);
-};
+
 
 class CVirtualMachineStack {
 public:

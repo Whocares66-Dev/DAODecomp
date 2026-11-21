@@ -1,5 +1,6 @@
 // Candidate for 0x0053CC50 GraphicsStructures::ObjectNodeLight::~ObjectNodeLight.
 
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IAnimatableNode {
 public:
@@ -22,10 +23,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-};
+
 }
 
 namespace GraphicsStructures {

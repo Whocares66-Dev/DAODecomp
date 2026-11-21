@@ -1,6 +1,5 @@
-struct GFxTextEditorKit {
-    void FUN_00999880(unsigned position, bool selecting);
-};
+#include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
+
 
 struct GFxTextDocView {
     char pad0[0x11c];

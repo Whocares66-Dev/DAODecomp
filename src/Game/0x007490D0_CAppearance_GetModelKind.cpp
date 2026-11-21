@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     char raw[0x1c];
@@ -10,9 +11,7 @@ struct String {
     std::wstring* ToLowerAscii(void* out);
 };
 
-struct CRules {
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-};
+
 extern CRules* g_rules;
 
 class CAppearance {

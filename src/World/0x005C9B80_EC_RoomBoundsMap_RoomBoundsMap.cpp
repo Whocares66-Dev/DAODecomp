@@ -1,10 +1,8 @@
+#include "EC/RoomBounds.h"  // verified class header (tools/adopt.py)
 void __cdecl operator_delete(void* p);
 
 namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
+
 
 template<class K, class V>
 struct map {
@@ -27,9 +25,7 @@ struct map {
 }
 
 namespace EC {
-struct RoomBounds {
-    float minX, minY, minZ, maxX, maxY, maxZ;
-};
+
 
 class RoomBoundsMap : public std::map<int, RoomBounds> {
 public:

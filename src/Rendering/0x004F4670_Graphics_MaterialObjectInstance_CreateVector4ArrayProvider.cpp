@@ -1,5 +1,6 @@
 #include <new>
 #include <xmmintrin.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
     template<class T> struct ECDynArray {
@@ -8,9 +9,7 @@ namespace ECBase {
 }
 
 namespace Math {
-    struct VectorUA4f {
-        float v[4];
-    };
+
 }
 
 namespace Graphics {

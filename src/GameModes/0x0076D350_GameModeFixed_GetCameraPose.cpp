@@ -1,5 +1,6 @@
 // Candidate for 0x0076D350 GameModeFixed::GetCameraPose.
 #include <xmmintrin.h>
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 
 namespace Messages {
 class MessageReceiver {
@@ -12,13 +13,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

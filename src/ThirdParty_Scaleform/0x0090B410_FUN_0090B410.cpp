@@ -1,7 +1,8 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 struct GFxInterface { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual unsigned f4(int); };
 struct Pair { GFxInterface* object; int value; };
 struct GFxState { int flag; void* source; bool FUN_0090B110(int*); };
-namespace Math { struct VectorUA4f { int x,y,z,w; VectorUA4f(const void*); }; }
+namespace Math {  }
 struct Entry { int next; unsigned hash; GFxState state; };
 struct Table { int count; unsigned mask; Entry entries[1]; };
 // Removes a matching entry from the hash table.

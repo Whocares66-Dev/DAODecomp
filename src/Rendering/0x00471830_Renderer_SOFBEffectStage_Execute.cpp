@@ -1,11 +1,9 @@
 // Candidate for 0x00471830 Renderer::SOFBEffectStage::Execute.
 
+#include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 
-class FrameBufferEventGroup {
-public:
-    void RunOwnEvent();
-};
+
 
 class SOFBEffectStage {
 public:

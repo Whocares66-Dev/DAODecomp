@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class MovementAnimController;
 
 class MovementAnimController {
@@ -23,10 +24,7 @@ public:
     void CreateAnimController(int a1, int a2, int a3);
 };
 
-class CRules {
-public:
-    int FindRow(unsigned int tableId, unsigned int key);
-};
+
 
 extern CRules* g_rules;
 

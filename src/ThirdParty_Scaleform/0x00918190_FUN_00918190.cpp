@@ -1,4 +1,5 @@
-class GFxResource { public: void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 class SlotOwner { public: void FUN_0090D660(GFxResource**, unsigned); };
 // Resolves a resource through the supplied binding and releases its temporary reference.
 // FUNCTION: 0x00918190

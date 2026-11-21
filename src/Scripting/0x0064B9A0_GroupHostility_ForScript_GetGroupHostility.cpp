@@ -1,7 +1,5 @@
-class HostilityRow {
-public:
-    int IsHostileTo(unsigned int group);
-};
+#include "HostilityRow.h"  // verified class header (tools/adopt.py)
+
 
 class GroupHostility {
 public:

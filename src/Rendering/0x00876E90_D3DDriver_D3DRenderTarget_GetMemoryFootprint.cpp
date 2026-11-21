@@ -1,3 +1,5 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DResetable.h"  // verified class header (tools/adopt.py)
 namespace General {
 class Token {
 public:
@@ -8,11 +10,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class RenderTarget : public General::Token, public Graphics::IMemoryFootprint {
 public:
@@ -45,14 +43,7 @@ public:
 }
 
 namespace D3DDriver {
-class D3DResetable {
-public:
-    virtual void vf00() = 0;
-    virtual void ReleaseForReset();
-    virtual void OnDeviceReset() = 0;
-    virtual void OnDeviceLost() = 0;
-    virtual void IsLost();
-};
+
 
 class D3DRenderTarget : public Graphics::RenderTarget, public D3DDriver::D3DResetable {
 public:

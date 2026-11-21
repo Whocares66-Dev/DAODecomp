@@ -1,11 +1,8 @@
 // Candidate for 0x004D19D0 ECResMan::ErfSource::ErfSource.
 
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 template<class T>
 struct vector {
     int pad[4];
@@ -15,10 +12,7 @@ struct vector {
 }
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-};
+
 }
 
 class EclipseGame {

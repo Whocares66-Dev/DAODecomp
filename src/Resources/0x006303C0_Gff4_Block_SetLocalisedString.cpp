@@ -1,4 +1,5 @@
 #include <wchar.h>
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 class LocString {
 public:
     char pad0[0x26];
@@ -7,7 +8,7 @@ public:
 };
 
 namespace Gff4 {
-struct TypeWord { unsigned int value; TypeWord(unsigned int v) : value(v) {} TypeWord(const TypeWord& o) : value(o.value) {} };
+
 class File {
 public:
     void* NewBlockFwd(TypeWord typeWord, unsigned int count, void* data);

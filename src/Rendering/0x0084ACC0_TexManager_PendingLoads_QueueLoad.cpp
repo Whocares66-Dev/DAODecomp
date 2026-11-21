@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 class String;
 namespace std {
@@ -63,11 +64,7 @@ public:
 namespace Graphics {
 class NativeTexture;
 // Memory footprint interface.
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int*, int*) = 0;
-};
+
 
 class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMemoryFootprint, public virtual Multithreading::SynchSafePointerListBase {
 public:

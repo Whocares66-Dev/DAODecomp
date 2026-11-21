@@ -1,5 +1,6 @@
 // Candidate for 0x00A69A00 MovementAnimController::~MovementAnimController.
 
+#include "InclineController.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -19,10 +20,7 @@ public:
     virtual ~LeanController();
 };
 
-class InclineController {
-public:
-    virtual ~InclineController();
-};
+
 
 class MovementAnimController {
 public:

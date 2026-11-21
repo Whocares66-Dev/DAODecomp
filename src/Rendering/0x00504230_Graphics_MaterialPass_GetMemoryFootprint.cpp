@@ -1,3 +1,4 @@
+#include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -15,13 +16,9 @@ public:
 };
 }
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned* a, unsigned* b) = 0;
-};
+
 class MaterialArtParameter : public IMemoryFootprint {};
-class MaterialParam : public IMemoryFootprint {};
+
 class MaterialPass : public IMemoryFootprint {
 public:
     virtual void GetMemoryFootprint(unsigned* size, unsigned* shared);

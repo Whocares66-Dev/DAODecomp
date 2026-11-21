@@ -1,10 +1,5 @@
-class TargetIterator {
-public:
-    virtual ~TargetIterator();
-    virtual bool IsCandidate(void* object) = 0;
-    virtual void CollectCandidates(void* outObjects) = 0;
-    int unk4;
-};
+#include "TargetIterator.h"  // verified class header (tools/adopt.py)
+
 
 class AreaObjectsIterator : public TargetIterator {
 public:

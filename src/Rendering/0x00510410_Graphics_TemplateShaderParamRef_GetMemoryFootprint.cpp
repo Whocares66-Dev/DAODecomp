@@ -1,12 +1,10 @@
+#include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 namespace Math {
 class Vector4f;
 }
 
 namespace Graphics {
-class MaterialParam {
-public:
-    void GetMemoryFootprint(unsigned int* own, unsigned int* children);
-};
+
 
 template<class T>
 class TemplateShaderParamRef : public MaterialParam {

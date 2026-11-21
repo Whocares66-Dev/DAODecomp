@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned, void* p) throw() { return p; }
 namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct Obj;
@@ -19,7 +20,7 @@ struct GASCapabilitiesCtorFunction { int pad[13]; GASCapabilitiesCtorFunction(in
 struct GASObjectProto { int pad[19]; GASObjectProto(int*, int, int) throw(); };
 struct GASGlobalContext;
 struct Value;
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl(); int unk4, unk8, unkC; };
+
 class GASObjectInterface { public:
  virtual ~GASObjectInterface();
  virtual void vf04(); virtual void vf08(); virtual void vf0C();

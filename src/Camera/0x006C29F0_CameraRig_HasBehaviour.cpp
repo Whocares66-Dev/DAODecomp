@@ -1,10 +1,7 @@
+#include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class CameraRigBehaviour {
-public:
-    int kind;
-    int key;
-};
+
 
 namespace ECBase {
 template<class T> class ECDynArray {

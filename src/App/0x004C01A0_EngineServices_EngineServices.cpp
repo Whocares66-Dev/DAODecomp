@@ -1,12 +1,10 @@
 // Candidate for 0x004C01A0 EngineServices::~EngineServices.
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "BuildVersion.h"  // verified class header (tools/adopt.py)
 void operator delete(void* p);
 
-class BuildVersion {
-public:
-    unsigned char pad0[4];
-};
+
 
 class ECLog {
 public:

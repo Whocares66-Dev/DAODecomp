@@ -1,3 +1,4 @@
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace Math {
 class CollisionOutputParameter;
 }
@@ -10,10 +11,7 @@ public:
 }
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    unsigned long Seek(unsigned char origin, long distance, long distanceHigh);
-};
+
 }
 
 extern unsigned char DAT_00AF0460;

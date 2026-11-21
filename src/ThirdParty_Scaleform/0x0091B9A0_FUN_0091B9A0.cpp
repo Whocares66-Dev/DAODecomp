@@ -1,4 +1,5 @@
-class GFxResource { public: void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 struct Result { int kind; GFxResource* resource; };
 
 __forceinline Result* init(Result* r) { r->kind = 0; r->resource = 0; return r; }

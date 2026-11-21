@@ -1,12 +1,6 @@
+#include "GraphicsStructures/SpeedTreeWorld.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class SpeedTreeWorld {
-public:
-    SpeedTreeWorld();
-    virtual ~SpeedTreeWorld();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    int pad0[6];
-};
+
 }
 
 namespace Graphics {

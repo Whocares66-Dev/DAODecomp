@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -10,11 +11,7 @@ public:
 };
 }
 
-class ResRef {
-public:
-    unsigned char pad[0x41];
-    ResRef();
-};
+
 
 class CCCreatureStats;
 

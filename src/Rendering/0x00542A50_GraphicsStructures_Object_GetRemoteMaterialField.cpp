@@ -1,8 +1,6 @@
+#include "GraphicsStructures/RemoteMaterial.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class RemoteMaterial {
-public:
-    void* GetChannelField(int id);
-};
+
 
 class Object {
 public:

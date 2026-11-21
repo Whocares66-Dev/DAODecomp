@@ -1,8 +1,6 @@
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 namespace NXU {
-class TiXmlString {
-public:
-    TiXmlString& append(const char* str, unsigned len);
-};
+
 class TiXmlBase {
 public:
     virtual ~TiXmlBase();

@@ -1,11 +1,10 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 struct SoundManager {
     bool PlayWeaponHitSound(int soundMatType, int surfaceMaterial, void* position);
     static SoundManager* Get();
 };
 
-struct CRules {
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern CRules* g_rules;
 

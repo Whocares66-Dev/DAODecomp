@@ -1,18 +1,12 @@
+#include "ImportHeroMessage.h"  // verified class header (tools/adopt.py)
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 namespace Messages {
-class GameMessage {
-public:
-    virtual ~GameMessage();
-};
+
 }
 
-class ImportHeroMessage : public Messages::GameMessage {
-public:
-    int unk4;
-    int unk8;
-};
+
 
 namespace SmartData {
 class SmartObject {

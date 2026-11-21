@@ -1,11 +1,7 @@
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TemplateView {
-    void* FindFieldById(unsigned int fieldId);
-};
-struct StructReader {
-    void* GetTemplateView(void* out);
-    void* ReadFloatVector4(void* out, void* field, void* defaultValue);
-};
+
+
 }
 
 class ObjectNode;

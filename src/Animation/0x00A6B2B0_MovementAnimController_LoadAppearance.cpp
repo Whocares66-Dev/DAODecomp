@@ -1,6 +1,8 @@
 // best attempt, score 8 (0 = match), Claude Haiku 5.5: 0 bytes differ (score 8, only name warnings). NAME: 0x004C3420 library name std::operator+ cannot be right: the call is thiscall (ecx = lhs wstring, pushes rhs then the hidden return pointer, returns it in eax), which only a member wstring::operator+ reproduces; a free std::operator+(const wstring&, const wchar_t*) gives different bytes (pushes lhs on stack). Candidate uses the member form with return by value. Other matched shapes: goto-based bool ok, AnimBase with unk84/unk88 vtable slots, F7 struct copy for the 1.0f speeds.
 // Candidate for 0x00A6B2B0 MovementAnimController::LoadAppearance.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "InclineController.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -45,19 +47,9 @@ public:
     char pad0[0x30 - 4];
 };
 
-class InclineController {
-public:
-    virtual ~InclineController();
-    InclineController();
-    char pad0[0xc - 4];
-};
 
-class CRules {
-public:
-    int FindRow(unsigned int tableId, unsigned int key);
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-    bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float* out);
-};
+
+
 extern CRules* g_rules;
 
 class MovementAnimController {

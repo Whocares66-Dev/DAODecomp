@@ -1,5 +1,8 @@
 // Candidate for 0x0055E3D0 GraphicsStructures::ObjectNode::AttachPhysicsActors.
 
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Physics/ISimulatableNode.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/IFaceAnimatableNode.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IAnimatableNode {
 public:
@@ -30,25 +33,15 @@ public:
 }
 
 namespace Physics {
-class ISimulatableNode {
-public:
-    virtual ~ISimulatableNode() {}
-    virtual void GetWorldMatrix(void* outMatrix) = 0;
-};
+
 }
 
 namespace FacialAnimation {
-class IFaceAnimatableNode {
-public:
-    virtual ~IFaceAnimatableNode() {}
-};
+
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-};
+
 }
 
 class Stub { public: void* GetAddress_0x64(); };

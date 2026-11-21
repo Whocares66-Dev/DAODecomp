@@ -1,3 +1,4 @@
+#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 typedef int (__thiscall *DestroyFn)(void* self, int param);
 typedef void (__thiscall *SetLocationFn)(void* self, void* area, void* pos, int z);
 
@@ -42,12 +43,7 @@ public:
     static unsigned __int64 Microseconds();
 };
 
-class ObjectTimer {
-public:
-    char pad0[8];
-    unsigned int unk8;
-    void Update();
-};
+
 
 namespace SmartData {
 class Attribute {

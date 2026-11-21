@@ -1,4 +1,5 @@
 #include "../../include/Renderer/ADMaterialNameAffinity.h"
+#include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 
 
 
@@ -10,10 +11,7 @@ void Assign(const wchar_t* s);
 };
 }
 
-class MaterialObjectRef {
-public:
-    void* GetName();
-};
+
 
 class ADNodeBase {
 public:

@@ -1,11 +1,6 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    int unk0;
-    int unk4;
-};
+
 }
 
 namespace std {

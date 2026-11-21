@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 struct ClassNode {
     int unk0;
     ClassNode* parent;
@@ -17,10 +18,7 @@ class MessageReceiver {
 public:
     static ClassNode s_classInfo;
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
 }
 
 namespace SmartData {

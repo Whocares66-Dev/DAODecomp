@@ -1,5 +1,7 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures { class ObjectBlueprint; }
-struct ResourceHandle { void* target; bool weak; ResourceHandle& operator=(const ResourceHandle&); };
+
 namespace Multithreading {
 template<class T> class SynchSafePointer : public ResourceHandle {
 public:
@@ -14,7 +16,7 @@ namespace std {
 class wstring { public: int pad[7]; wstring(const char*); ~wstring(); };
 template<class T> class vector { public: int pad[4]; vector(unsigned int); void _Tidy(); ~vector() { _Tidy(); } };
 }
-namespace Math { class VectorUA4f { public: float v[4]; VectorUA4f(float,float,float,float); }; }
+namespace Math {  }
 namespace GraphicsStructures {
 class ObjectBlueprint { public: void* Instantiate(const std::wstring&, int, int, int, const std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> >&); };
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBlueprint(int,int,void*,int,void*,int);

@@ -1,5 +1,6 @@
 // Candidate for 0x004D45A0 Vector3::FromVector4Homogeneous. Check: python tools/daocheck.py <this file>
 
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
 class Vector4f {
 public:
@@ -10,14 +11,7 @@ public:
     void* DivideByW();
 };
 
-class VectorUA4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    VectorUA4f(const void* src);
-};
+
 }
 
 class Vector3 {

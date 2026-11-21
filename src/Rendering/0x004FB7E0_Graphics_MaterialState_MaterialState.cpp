@@ -1,13 +1,14 @@
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace Graphics { struct MaterialSamplerState; class MaterialState; }
 namespace Core { struct Core { template<class T> void VectorClear(bool); }; }
 namespace std {
 template<class A, class B> struct pair { A first; B second; };
-template<class T> struct vector { int pad[4]; void _Tidy() throw(); void Clear(bool); ~vector() { _Tidy(); } };
+
 template<> struct vector<Graphics::MaterialSamplerState> { int pad[4]; void _Tidy(); void Clear(bool); ~vector() { _Tidy(); } };
 struct wstring { int pad[7]; ~wstring(); };
 }
 namespace Multithreading {
-class SynchSafePointerListBase { public: virtual ~SynchSafePointerListBase(); virtual bool IsUnreferenced(); int pad[9]; };
+
 template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase { public: ~SynchSafePointerList(); };
 template<class T> struct SynchSafePointer { int pad[2]; void Release(); ~SynchSafePointer() { Release(); } };
 }

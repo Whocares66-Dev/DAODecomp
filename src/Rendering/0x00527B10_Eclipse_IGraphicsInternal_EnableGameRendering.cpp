@@ -1,6 +1,7 @@
 // Candidate for 0x00527B10 Eclipse::IGraphicsInternal::EnableGameRendering. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
 extern unsigned char g_gameRenderingEnabled;
 
 class TexManager {
@@ -10,11 +11,7 @@ public:
 };
 
 namespace Eclipse {
-class IGraphics {
-public:
-    virtual void EnableGameRendering() = 0;
-    virtual ~IGraphics();
-};
+
 
 class IGraphicsInternal : public Eclipse::IGraphics {
 public:

@@ -1,12 +1,9 @@
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 class MovementPath;
 
 namespace MovementPath_decl {}
 
-class MovementPath {
-public:
-    int NextWaypoint();
-    void* GetWaypoint(void* out, int index);
-};
+
 
 class MovementController {
 public:

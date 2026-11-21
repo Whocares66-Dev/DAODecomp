@@ -1,9 +1,10 @@
+#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 struct Stub {
     unsigned int GetDword_0x0();
 };
 
 namespace Math {
-    struct CollisionOutputParameter { int unk0; };
+
 }
 
 namespace std {

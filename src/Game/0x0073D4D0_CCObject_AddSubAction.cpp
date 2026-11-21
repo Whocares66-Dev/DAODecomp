@@ -1,7 +1,5 @@
-class SubActionPool {
-public:
-    void* New();
-};
+#include "SubActionPool.h"  // verified class header (tools/adopt.py)
+
 
 class CSSubActionHandler {
 public:

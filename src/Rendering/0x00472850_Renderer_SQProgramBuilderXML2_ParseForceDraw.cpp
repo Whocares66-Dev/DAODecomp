@@ -1,5 +1,6 @@
 // Candidate for 0x00472850 Renderer::SQProgramBuilderXML2::ParseForceDraw.
 
+#include "Renderer/SubmissionClass.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     wstring& operator=(const wchar_t* s);
@@ -10,10 +11,7 @@ extern wchar_t g_emptyString[];
 
 namespace Renderer {
 
-class SubmissionClass {
-public:
-    void SetForceDraw(bool on);
-};
+
 
 class SQProgramBuilderXML2 {
 public:

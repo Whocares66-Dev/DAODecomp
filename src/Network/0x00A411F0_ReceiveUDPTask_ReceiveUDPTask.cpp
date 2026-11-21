@@ -1,3 +1,4 @@
+#include "EC/ITimer.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 class Task {
 public:
@@ -11,11 +12,7 @@ public:
 }
 
 namespace EC {
-class ITimer {
-public:
-    ITimer();
-    int pad0[8];
-};
+
 }
 
 void* operator_new(unsigned int size);

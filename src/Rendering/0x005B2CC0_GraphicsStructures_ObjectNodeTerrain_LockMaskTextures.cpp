@@ -1,12 +1,10 @@
 // Candidate for 0x005B2CC0 GraphicsStructures::ObjectNodeTerrain::LockMaskTextures.
 
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 class ResourceHandle;
 
 namespace Graphics {
-class Texture {
-public:
-    bool Lock(void* a, void* b, void* c, void* d);
-};
+
 
 class MaterialObjectInstance {
 public:

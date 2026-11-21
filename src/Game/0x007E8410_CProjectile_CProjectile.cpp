@@ -1,3 +1,4 @@
+#include "AttackRecordList.h"  // verified class header (tools/adopt.py)
 struct B0  { virtual ~B0(); char pad[0x14]; };
 namespace SmartData { struct SmartObject { virtual void GetClassInfo(); virtual void Clone(); virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~SmartObject(); char pad[4]; }; }
 typedef SmartData::SmartObject B18;
@@ -16,7 +17,7 @@ struct CCObject : B0, B18, B20, B34, B38, B70 {
 };
 
 struct Vec4 { float x, y, z, w; Vec4() : x(0.0f), y(0.0f), z(0.0f) {} };
-struct AttackRecordList { char pad[12]; AttackRecordList(); ~AttackRecordList(); };
+
 namespace std { template<class T> struct vector { char pad[16]; vector(unsigned n); ~vector(); }; }
 
 struct CProjectile : CCObject {

@@ -1,13 +1,10 @@
 #include <stdio.h>
 #include <string.h>
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 
 namespace NXU {
 
-class TiXmlString {
-public:
-    void assign(const char* s, unsigned n);
-    char* rep;
-};
+
 
 FILE* nxu_fopen(const char* name, const char* mode, int a, int b);
 void nxu_fclose(FILE* f);

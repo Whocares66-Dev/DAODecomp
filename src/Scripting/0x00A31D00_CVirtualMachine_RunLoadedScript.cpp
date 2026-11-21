@@ -1,5 +1,6 @@
 // Candidate for 0x00A31D00 CVirtualMachine::RunLoadedScript.
 
+#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -32,14 +33,7 @@ public:
     char pad1[4];
 };
 
-class CVirtualMachineCmdImplementer {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void ReportError(std::wstring* message, int code);
-};
+
 
 class CVirtualMachine {
 public:

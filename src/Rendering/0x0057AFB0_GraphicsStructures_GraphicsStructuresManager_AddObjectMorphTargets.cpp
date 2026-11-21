@@ -1,5 +1,6 @@
 // Candidate for 0x0057AFB0 GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTargets.
 
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IObjectIface {
 public:
@@ -57,15 +58,7 @@ public:
     int unk4;
 };
 
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-private:
-    int unk0;
-    int unk4;
-};
+
 
 class SynchSafeDeleteQueue {
 public:

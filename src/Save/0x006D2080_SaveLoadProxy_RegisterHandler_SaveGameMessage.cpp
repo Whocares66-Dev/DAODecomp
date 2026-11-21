@@ -1,36 +1,24 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 }
 
-class SaveGameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 class MessageRegistry {
 public:
     void Register(void* info, void* classInfo, void* handler);
 };
 
-namespace Messages { class MessageReceiver { public: virtual ~MessageReceiver() {} }; class Observer { public: virtual ~Observer() {} }; }
+namespace Messages {   }
 class SaveLoadProxy : public Messages::MessageReceiver, public Messages::Observer {
 public:
     static void* StaticClassInfo();

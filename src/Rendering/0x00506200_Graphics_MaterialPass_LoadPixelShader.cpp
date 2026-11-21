@@ -1,10 +1,8 @@
 // Candidate for 0x00506200 Graphics::MaterialPass::LoadPixelShader.
 
+#include "Renderer/FrameBufferResource.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class FrameBufferResource {
-public:
-    bool IsValid();
-};
+
 }
 
 struct Stub {

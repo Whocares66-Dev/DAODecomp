@@ -1,5 +1,7 @@
 // Candidate for 0x0073A560 GUI::GUICharGen::RegisterHandler_CharGenStartAppearanceSceneMessage.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 struct ClassNode {
     int unk0;
     void* parent;
@@ -17,10 +19,7 @@ class Message {
 public:
     static MessageClassNode s_classInfo;
 };
-class MessageReceiver {
-public:
-    static MessageClassNode s_classInfo;
-};
+
 class GameMessage {
 public:
     static MessageClassNode s_classInfo;
@@ -73,10 +72,7 @@ public:
     }
 };
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister() {}
-};
+
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:

@@ -1,3 +1,4 @@
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 class CVirtualMachineCmdImplementer {
 public:
     virtual void vf00();
@@ -24,10 +25,7 @@ namespace std {
 
 void __cdecl operator_delete(void* p);
 
-class ScriptArray {
-public:
-    static void __stdcall Delete(ScriptArray* array);
-};
+
 
 class CVirtualMachineStack {
 public:

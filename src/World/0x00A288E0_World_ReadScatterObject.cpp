@@ -1,3 +1,4 @@
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 inline void* operator new(unsigned int, void* p, int) { return p; }
 namespace Math {
 class Vector4f {
@@ -11,15 +12,8 @@ public:
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    void* ReadStringPtr(void* field, void* out);
-};
+
+
 }
 
 namespace ECBase {

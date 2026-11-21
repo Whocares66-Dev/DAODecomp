@@ -1,3 +1,4 @@
+#include "SetItemListFilterMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Messages {
@@ -6,10 +7,7 @@ struct ClassNode {
     void* parent;
 };
 
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
+
 
 namespace Private {
 class MessageHandler {
@@ -28,13 +26,7 @@ public:
 }
 }
 
-class SetItemListFilterMessage {
-public:
-    struct GetType {
-        static unsigned s_guard;
-    };
-    static Messages::ClassNode s_classInfo;
-};
+
 
 class MessageRegistry {
 public:

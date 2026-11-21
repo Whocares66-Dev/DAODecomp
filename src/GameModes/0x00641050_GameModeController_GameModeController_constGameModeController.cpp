@@ -1,5 +1,6 @@
 // Candidate for 0x00641050 GameModeController::GameModeController(const GameModeController&). Check: python tools/daocheck.py <this file>
 
+#include "GameModeRequest.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -22,12 +23,7 @@ class InternalStorage {};
 class ObserverNotification {};
 }
 
-struct GameModeRequest {
-    int mode;
-    int filedInMode;
-    int force;
-    void* data;
-};
+
 
 namespace Math {
 struct SineFade {

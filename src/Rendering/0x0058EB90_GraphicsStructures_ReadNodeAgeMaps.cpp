@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "GraphicsStructures/AgeMapKey.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -74,17 +75,11 @@ public:
 }
 
 namespace Math {
-struct Vector4f { float x, y, z, w; };
+
 }
 
 namespace GraphicsStructures {
-struct AgeMapKey {
-    float percentLifeElapsed;
-    float inverseGapFromPrevious;
-    Math::Vector4f color;
-    float scaleX;
-    float scaleY;
-};
+
 
 class GraphicsStructures {
 public:

@@ -1,11 +1,8 @@
 #include <windows.h>
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-struct wstring {
-    int unk0[7];
-    wstring();
-    ~wstring();
-};
+
 }
 
 namespace ECBase {
@@ -16,35 +13,7 @@ public:
 }
 
 namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    CContentRenderer() {
-        f10 = 0;
-        f14 = 0;
-        f18 = 0;
-        f20 = 0;
-        f24 = 0;
-        f28 = 0;
-        f30 = 0;
-        f34 = 0;
-        f38 = 0;
-    }
-    virtual ~CContentRenderer();
-private:
-    char pad4[0xc];
-    float f10;
-    float f14;
-    float f18;
-    int pad1C;
-    float f20;
-    float f24;
-    float f28;
-    int pad2C;
-    float f30;
-    float f34;
-    float f38;
-    int pad3C;
-};
+
 
 class CContentRenderer_FMOD : public CContentRenderer {
 public:

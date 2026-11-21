@@ -1,5 +1,6 @@
 // Candidate for 0x007C37A0 CCCombatData::CCCombatData.
 
+#include "CombatTreeSetRecord.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template <class T>
 class ECDynArray {
@@ -20,12 +21,7 @@ public:
 };
 }
 
-class CombatTreeSetRecord {
-public:
-    int pad[0x3C / 4];
-    CombatTreeSetRecord();
-    ~CombatTreeSetRecord();
-};
+
 
 class CCCombatData {
 public:

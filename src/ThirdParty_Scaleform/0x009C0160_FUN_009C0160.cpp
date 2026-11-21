@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct GASStringContext;
 struct GFxMovieRoot;
 struct GASFnCall;
@@ -7,10 +8,7 @@ typedef void (*NativeFunction)(GASFnCall&);
 void FUN_009BE430(GASFnCall&);
 void FUN_009BF730(GASFnCall&);
 
-struct GRefCountBaseImpl {
-    virtual ~GRefCountBaseImpl() throw();
-    unsigned unk4[3];
-};
+
 
 struct GASObjectInterface {
     virtual ~GASObjectInterface() throw();

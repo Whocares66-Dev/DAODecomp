@@ -1,5 +1,6 @@
 #include <windows.h>
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); char pad[12]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 namespace GMemory { void __stdcall Free(void*); }
 void __fastcall FUN_00924950(void*);
 struct RefData { int unk0, unk4; LONG refs; };

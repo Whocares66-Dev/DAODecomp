@@ -1,9 +1,7 @@
 #include "../../include/CItem.h"
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
-class CRules {
-public:
-    unsigned char GetInt(int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern CRules* g_rules;
 

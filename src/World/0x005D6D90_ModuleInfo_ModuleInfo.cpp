@@ -1,5 +1,6 @@
 // Candidate for 0x005D6D90 ModuleInfo::ModuleInfo. Check: python tools/daocheck.py <this file>
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 struct ECString { int pad[2]; };
 template<class K> struct ECHashParams { int pad; };
@@ -59,14 +60,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    Observer();
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

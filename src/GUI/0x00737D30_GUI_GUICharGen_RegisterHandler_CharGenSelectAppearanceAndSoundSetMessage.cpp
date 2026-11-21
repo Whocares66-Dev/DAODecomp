@@ -1,3 +1,4 @@
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 namespace GUI { class GUICharGen; }
 class CharGenSelectAppearanceAndSoundSetMessage;
 
@@ -69,11 +70,7 @@ public:
 };
 ClassNode GUICharGenBase::s_classInfo;
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister();
-    virtual void OnPaperdollChanged();
-};
+
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:

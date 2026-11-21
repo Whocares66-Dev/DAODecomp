@@ -1,5 +1,6 @@
 // Candidate for 0x006A3690 CCCreature::ResetStealthCheckCountdown.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class CCParty {
 public:
     int IsInParty(unsigned int id);
@@ -10,10 +11,7 @@ public:
     unsigned char GetByte_0xC();
 };
 
-class CRules {
-public:
-    static float GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
-};
+
 
 class CCCreature {
 public:

@@ -4,9 +4,10 @@
 
 // FUNCTION: 0x007CEFC0 std::_Copy<EC.Cutscene.Actor.ClipRecord*>
 #include <algorithm>
+#include "EC/Cutscene/Actor/ClipRecord.h"  // verified class header (tools/adopt.py)
 
 namespace EC { namespace Cutscene { namespace Actor {
-struct ClipRecord { int d[17]; };
+
 }}}
 
 namespace std {

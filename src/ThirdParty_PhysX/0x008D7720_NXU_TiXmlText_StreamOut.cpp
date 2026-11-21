@@ -1,5 +1,6 @@
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 namespace NXU {
-class TiXmlString { public: TiXmlString& append(const char* str, unsigned len); };
+
 class TiXmlBase { public: static void PutString(char** str, TiXmlString* out); };
 class TiXmlNode : public TiXmlBase { public: char pad0[0x20]; char* value; };
 class TiXmlText : public TiXmlNode { public: char pad1[8]; bool cdata; void StreamOut(TiXmlString* out); };

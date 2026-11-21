@@ -1,3 +1,4 @@
+#include "ToggleTacticalCameraMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 struct GameModeClassInfo {
@@ -6,26 +7,11 @@ struct GameModeClassInfo {
 };
 
 namespace Messages {
-class Message {
-public:
-    static GameModeClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static GameModeClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
+
 }
 
-class ToggleTacticalCameraMessage {
-public:
-    static GameModeClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
 
 class MessageRegistry {
 public:

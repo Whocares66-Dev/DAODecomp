@@ -1,25 +1,12 @@
+#include "GUI/ShowDialogBoxMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read();
-};
+
 
 bool Send(Message* message, void* receiver);
 }
 
 namespace GUI {
-class ShowDialogBoxMessage : public Messages::Message {
-public:
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-};
+
 }
 
 class GameModeGUI {

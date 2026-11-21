@@ -1,13 +1,8 @@
 // Candidate for 0x00586EA0 GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat.
 
+#include "GraphicsStructures/XMLBuilder.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class XMLBuilder {
-public:
-    virtual ~XMLBuilder();
-    virtual void ReadAttributes(const wchar_t **attributes) = 0;
-    virtual void Finish() = 0;
-    int unk4;
-};
+
 }
 
 namespace XMLParser3000 {

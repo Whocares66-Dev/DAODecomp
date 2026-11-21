@@ -1,3 +1,4 @@
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 struct ClassInfo {
     int unk0;
@@ -40,10 +41,7 @@ public:
     static Messages::ClassInfo s_classInfo;
 };
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister();
-};
+
 
 class __multiple_inheritance GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:

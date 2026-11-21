@@ -1,12 +1,9 @@
 // Candidate for 0x00720750 ECFileAccess::PNGFileAccess::~PNGFileAccess. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    void* handle;
-};
+
 
 class PNGFileAccess : public FileAccess {
 public:

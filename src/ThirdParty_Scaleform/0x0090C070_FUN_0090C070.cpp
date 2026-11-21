@@ -1,7 +1,8 @@
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 struct GLock { void Lock(); void Unlock(); };
-struct GFxResource { void Release(); };
+
 struct Entry { int key; GFxResource* value; };
 struct Table { int unk0; unsigned count; Entry entries[1]; };
 struct RangeOwner;

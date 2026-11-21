@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "XMLParser3000/XMLNodeBuilder.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
  wchar_t buf[8]; int size; int res; int extra;
@@ -40,7 +41,7 @@ public:
  }
 };
 }
-namespace XMLParser3000 { class XMLNodeBuilder { public: virtual ~XMLNodeBuilder(); virtual void ReadAttributes(void*); }; }
+namespace XMLParser3000 {  }
 namespace GraphicsStructures {
 class XMLBuilder { public: virtual ~XMLBuilder(); virtual void ReadAttributes(const wchar_t**); virtual void Finish(); virtual void vf0C(const std::wstring&); int pad; };
 class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuilder { public: virtual void ReadAttributes(void*); };

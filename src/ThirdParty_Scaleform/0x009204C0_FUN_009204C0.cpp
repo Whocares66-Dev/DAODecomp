@@ -1,4 +1,5 @@
-class GRefCountBaseImpl { public: void AddRef(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 int** __fastcall FUN_0090F280(int**);
 int __stdcall FUN_0090F000(char*, char*);
 struct StringField { void FUN_0090F6E0(char*); };

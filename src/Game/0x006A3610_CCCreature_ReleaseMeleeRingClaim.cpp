@@ -1,3 +1,4 @@
+#include "MeleeRings.h"  // verified class header (tools/adopt.py)
 class CCCreature;
 
 namespace SmartData {
@@ -8,11 +9,7 @@ public:
 };
 }
 
-class MeleeRings {
-public:
-    int pad0[4];
-    void ReleaseClaim(unsigned int id);
-};
+
 
 class CClientExoApp {
 public:

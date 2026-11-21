@@ -1,3 +1,4 @@
+#include "GraphicsStructures/IObjectNodeMesh.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -26,16 +27,7 @@ public:
 }
 
 namespace GraphicsStructures {
-class IObjectNodeMesh {
-public:
-    virtual int unk00();
-    virtual int unk04();
-    virtual int unk08();
-    virtual int unk0C();
-    virtual int unk10();
-    virtual int unk14();
-    virtual bool SetColor(void* value);
-};
+
 
 class ObjectNodeMesh : public Graphics::IRenderableNode, public IObjectNodeMesh {
 };

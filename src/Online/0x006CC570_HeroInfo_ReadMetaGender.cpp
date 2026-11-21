@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
 
@@ -13,30 +14,11 @@ struct StructReader {
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual bool GetIntByRowId(int rowId, unsigned int colId, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-struct CRules {
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 class HeroInfo {

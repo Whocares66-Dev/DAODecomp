@@ -1,5 +1,6 @@
 // Candidate for 0x0084AA60 TexManager::PendingLoads::PendingLoads.
 
+#include "TexManager/TextureLoadTaskPool.h"  // verified class header (tools/adopt.py)
 class StringMap {
 public:
     int pad0[0x12];
@@ -8,11 +9,7 @@ public:
 };
 
 namespace TexManager {
-class TextureLoadTaskPool {
-public:
-    TextureLoadTaskPool(unsigned int initialCount);
-    ~TextureLoadTaskPool();
-};
+
 
 class PendingLoads : public StringMap {
 public:

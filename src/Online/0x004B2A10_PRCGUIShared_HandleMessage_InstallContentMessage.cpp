@@ -1,28 +1,13 @@
 // Candidate for 0x004B2A10 PRCGUIShared::HandleMessage_InstallContentMessage.
 
+#include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void * GetType();
-    virtual void * Clone();
-    virtual void * InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static int s_instanceCount;
-};
+
 bool Send(void* param_1, void* param_2);
 }
 
 namespace GUI {
-class DialogBoxClosedMessage : public Messages::Message {
-public:
-    DialogBoxClosedMessage() : Messages::Message() {}
-    virtual void * GetType();
-    virtual void * Clone();
-    virtual void * InitType();
-};
+
 }
 
 class DADM {

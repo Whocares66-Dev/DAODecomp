@@ -1,3 +1,4 @@
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 
 class MaterialObjectInstance {
@@ -8,10 +9,7 @@ public:
     void SetSemanticOverride(void* material, int clearAfterRender);
 };
 
-class MaterialSemantic {
-public:
-    int GetTechnique();
-};
+
 
 }
 

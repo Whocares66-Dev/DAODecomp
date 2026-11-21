@@ -1,12 +1,6 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    void StopObservingAll();
-    int observedPad[4];
-};
+
 }
 
 extern unsigned char DAT_00bf9b51;

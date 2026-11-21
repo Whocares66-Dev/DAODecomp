@@ -1,14 +1,7 @@
 // Candidate for 0x006C2390 CameraRig::StartShake. Check: python tools/daocheck.py <this file>
 
-class CameraRigShake {
-public:
-    float frequencyX;
-    float frequencyY;
-    float amplitudeX;
-    float amplitudeY;
-    float elapsed;
-    float length;
-};
+#include "CameraRigShake.h"  // verified class header (tools/adopt.py)
+
 
 class CameraRig {
 public:

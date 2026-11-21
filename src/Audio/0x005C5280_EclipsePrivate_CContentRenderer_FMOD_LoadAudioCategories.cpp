@@ -1,11 +1,8 @@
 #include <windows.h>
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-struct wstring {
-    int unk0[7];
-    wstring();
-    ~wstring();
-};
+
 }
 
 struct FMODEventSystem;
@@ -24,12 +21,7 @@ struct FMODEventSystem {
 extern FMODEventSystem* g_fmodEventSystem;
 
 namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    virtual ~CContentRenderer();
-private:
-    char pad4[0x3c];
-};
+
 
 class CContentRenderer_FMOD : public CContentRenderer {
 public:

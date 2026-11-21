@@ -1,11 +1,9 @@
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 void operator_delete(void* p);
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    void Read(void* buf, unsigned int size, int count);
-};
+
 
 class JPGFileAccess : public FileAccess {
 public:

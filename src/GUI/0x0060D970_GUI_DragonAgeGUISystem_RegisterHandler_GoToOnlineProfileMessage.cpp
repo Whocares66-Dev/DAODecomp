@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace GUI { class DragonAgeGUISystem; }
 extern int DAT_00C3139C;
 
@@ -15,8 +16,7 @@ class Message {
 public:
     static MessageClassNode s_classInfo;
 };
-class Observer {
-};
+
 
 namespace Private {
 class MessageHandler {

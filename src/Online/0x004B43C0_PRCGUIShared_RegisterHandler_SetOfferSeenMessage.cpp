@@ -1,3 +1,4 @@
+#include "SetOfferSeenMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 class Base1 {
@@ -19,10 +20,7 @@ public:
 };
 
 namespace Messages {
-class Message {
-public:
-    static int s_classInfo;
-};
+
 
 namespace Private {
 class MessageHandler {
@@ -43,17 +41,7 @@ public:
     void Register(void* a, void* b, void* c);
 };
 
-class SetOfferSeenMessage {
-public:
-    struct ClassInfo {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
 
 // FUNCTION: 0x004B43C0
 void PRCGUIShared::RegisterHandler_SetOfferSeenMessage()

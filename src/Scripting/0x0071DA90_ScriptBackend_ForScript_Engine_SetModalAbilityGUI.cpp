@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring {
@@ -26,11 +27,7 @@ public:
     template<class T> void VectorRemoveValue(T value);
 };
 
-class CRules {
-public:
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 extern CRules* g_rules;
 
 namespace SmartData {

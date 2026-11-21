@@ -4,11 +4,9 @@
 
 #include <algorithm>
 #include <xmmintrin.h>
+#include "Renderer/TransformDistanceLess.h"  // verified class header (tools/adopt.py)
 
-class Transformable {
-public:
-	virtual void vf00();
-};
+
 
 namespace Graphics {
 class IRenderable : public Transformable {
@@ -16,13 +14,7 @@ class IRenderable : public Transformable {
 }
 
 namespace Renderer {
-class TransformDistanceLess {
-public:
-	float x;
-	float y;
-	float z;
-	bool operator()(Transformable* a, Transformable* b);
-};
+
 }
 
 // FUNCTION: 0x0045B720 std::_Med3<Graphics::IRenderable **,Renderer::TransformDistanceLess>

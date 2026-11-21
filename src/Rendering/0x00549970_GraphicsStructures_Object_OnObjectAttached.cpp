@@ -1,3 +1,5 @@
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class Dependency;
 class Object;
@@ -18,15 +20,9 @@ private:
 }
 
 namespace Graphics {
-class IAnimatable {
-public:
-    virtual ~IAnimatable();
-};
 
-class IRenderable {
-public:
-    virtual ~IRenderable();
-};
+
+
 
 class IBaseObject {
 public:

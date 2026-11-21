@@ -1,9 +1,6 @@
+#include "ResumeGameMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Message {
-public:
-    Message();
-    ~Message();
-};
+
 
 bool Send(void* msg, void* proxy);
 }
@@ -20,13 +17,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ResumeGameMessage : public Messages::Message {
-public:
-    static char vftable[4];
-    ResumeGameMessage() {
-        *(void**)this = (void*)vftable;
-    }
-};
+
 
 // FUNCTION: 0x005D5FD0
 void SendResumeGame()

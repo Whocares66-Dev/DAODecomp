@@ -1,5 +1,6 @@
 // Candidate for 0x006C57C0 GameModeLoading::GameModeLoading.
 
+#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
 class MsgRecv {
 public:
     virtual void* GetClassInfo();
@@ -48,12 +49,7 @@ public:
     int pad0[0xa0 / 4];
 };
 
-struct GameModeLoadingState {
-    GameModeLoadingState();
-    int pad0;
-    bool begun;
-    char pad1[0x78 - 5];
-};
+
 
 class GameMode : public MsgRecv, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public VB20 {
 public:

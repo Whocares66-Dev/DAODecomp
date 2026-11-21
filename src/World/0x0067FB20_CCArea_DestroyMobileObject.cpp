@@ -1,9 +1,7 @@
 // Candidate for 0x0067FB20 CCArea::DestroyMobileObject.
 
-class CGameObject {
-public:
-    virtual ~CGameObject() {}
-};
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+
 
 class CClientExoApp {
 public:

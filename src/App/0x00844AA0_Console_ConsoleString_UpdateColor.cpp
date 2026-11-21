@@ -1,10 +1,8 @@
 // Candidate for 0x00844AA0 Console::ConsoleString::UpdateColor.
 
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-class VectorUA4f {
-public:
-    void* Add(void* out, void* other);
-};
+
 class Vector4f {
 public:
     static void* __cdecl Scaled_cdecl(void* out, float scalar, void* vec);

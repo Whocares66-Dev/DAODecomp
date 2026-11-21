@@ -1,8 +1,6 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-class VectorUA4f {
-public:
-    static float __cdecl Dot4(float* a, float* b);
-};
+
 }
 
 struct Quat4 {

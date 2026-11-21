@@ -1,11 +1,8 @@
 #include <windows.h>
+#include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
 
 namespace Input {
-class DeviceStates {
-public:
-    static void* Get();
-    void* GetRawInputDevice();
-};
+
 }
 
 namespace ECInput {

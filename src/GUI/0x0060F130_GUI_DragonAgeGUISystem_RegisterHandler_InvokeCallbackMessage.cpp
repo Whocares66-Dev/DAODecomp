@@ -1,3 +1,4 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
@@ -19,10 +20,7 @@ class GameMessage {
 public:
     static ClassInfo s_classInfo;
 };
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
+
 }
 
 namespace GUI {

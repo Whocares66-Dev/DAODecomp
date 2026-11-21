@@ -1,5 +1,6 @@
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 struct GFxCharacter { virtual ~GFxCharacter(); int unk4[26]; };
-struct GASObjectInterface { virtual ~GASObjectInterface(); };
+
 struct GFxASCharacter : GFxCharacter, GASObjectInterface {};
 template<class T> struct GRefCountBase { virtual ~GRefCountBase(); int unk4[3]; };
 struct GASObject : GRefCountBase<GASObject>, GASObjectInterface {};

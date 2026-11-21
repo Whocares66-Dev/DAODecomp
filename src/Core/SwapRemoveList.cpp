@@ -1,17 +1,12 @@
 #include "../../include/SwapRemoveList.h"
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 extern unsigned int DAT_00c355f8;
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    int pad0[2];
-};
+
 }
 
 // From src/Core/0x006AEC30_SwapRemoveList_Remove.cpp

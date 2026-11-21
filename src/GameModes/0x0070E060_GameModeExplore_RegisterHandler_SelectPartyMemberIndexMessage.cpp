@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
@@ -17,10 +18,7 @@ public:
         static unsigned int s_guard;
     };
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
 }
 
 class MessageRegistry {

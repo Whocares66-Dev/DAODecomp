@@ -1,5 +1,6 @@
 // Candidate for 0x007A3A20 CSSubActionHandler::ReactToCreatureInTheWay.
 
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -8,12 +9,7 @@ public:
 };
 }
 
-class MovementPath {
-public:
-    int inTheWayState;
-    int inTheWayTimerMs;
-    static int __cdecl RandomWaitMs();
-};
+
 
 class CCParty {
 public:

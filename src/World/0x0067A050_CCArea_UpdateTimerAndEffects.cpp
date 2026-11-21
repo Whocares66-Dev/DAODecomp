@@ -1,3 +1,4 @@
+#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 class SEffectsHolder {
 public:
     virtual ~SEffectsHolder() {}
@@ -7,10 +8,7 @@ public:
     virtual void UpdateEffects();
 };
 
-class ObjectTimer {
-public:
-    void Update();
-};
+
 
 class CCArea {
 public:

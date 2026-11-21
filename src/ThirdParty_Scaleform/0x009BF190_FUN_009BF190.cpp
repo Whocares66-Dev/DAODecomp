@@ -1,5 +1,6 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GASEnvironment;
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
+
 class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void vfunction12(int**,void*,void*,void*); int pad[7]; };
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: GASObject(int) throw(); void vfunction16(int**, int); };
 class GASSelection : public GASObject { public: __forceinline GASSelection(int** a, const int& b) throw() : GASObject(0) { ((GASObject*)((char*)this+0x10))->vfunction16(a,b); } virtual ~GASSelection() throw(); };

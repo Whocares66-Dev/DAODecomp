@@ -1,6 +1,7 @@
 #include <algorithm>
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct Field { int unk0, unk4, unk8; };
+
 struct File { struct FieldLess { int unk0; bool operator()(const Field&, const Field&) const; }; };
 }
 // Sorts the median among the supplied field range.

@@ -1,5 +1,6 @@
 // Candidate for 0x0069D790 CCPlayer::LoadCreatureFromTemplate.
 
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -15,10 +16,7 @@ public:
 };
 }
 
-class ResRef {
-public:
-    char* ToCString();
-};
+
 
 namespace ECBase {
 class ECString {

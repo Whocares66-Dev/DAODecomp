@@ -1,13 +1,11 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 struct ClassNode {
     int unk0;
     void* parent;
 };
 
-class MessageReceiver {
-public:
-    static ClassNode s_classInfo;
-};
+
 
 class MessageObserver {
 public:
@@ -42,7 +40,7 @@ public:
     void* GetClassInfo();
 };
 
-Messages::ClassNode Messages::MessageReceiver::s_classInfo;
+
 Messages::ClassNode Messages::MessageObserver::s_classInfo;
 int Messages::MessageObserver::GetClassInfo::s_guard;
 SmartData::SmartObject::ClassNode SmartData::SmartObject::s_classInfo;

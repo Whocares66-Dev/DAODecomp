@@ -1,6 +1,7 @@
 // Candidate for 0x00524B80 GUI::ScaleformTokenObserver::Rebind. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -10,13 +11,7 @@ public:
 }
 
 namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observedPad[4];
-};
+
 }
 
 namespace SmartData {

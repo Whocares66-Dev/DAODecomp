@@ -1,7 +1,8 @@
 // Candidate for 0x00413840 ECInput::RawInputWin32::SetPendingEvent.
 
+#include "ECInput/Event.h"  // verified class header (tools/adopt.py)
 namespace ECInput {
-struct Event { int unk0; int unk4; int unk8; int unkC; };
+
 
 class RawInputWin32 {
 public:

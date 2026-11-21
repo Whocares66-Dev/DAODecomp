@@ -1,3 +1,4 @@
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -8,10 +9,7 @@ public:
 }
 
 namespace Gff4 {
-class RootedFile {
-public:
-    ~RootedFile();
-};
+
 }
 
 namespace ECMemory {

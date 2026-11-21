@@ -1,3 +1,4 @@
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 namespace Messages { struct ClassNode { int id; ClassNode* parent; }; class Message { public: static ClassNode s_classInfo; }; class GameMessage : public Message { public: static ClassNode s_classInfo; struct GetType { static unsigned s_guard; }; }; }
 
 class CharGenSelectClassMessage : public Messages::GameMessage {
@@ -18,10 +19,7 @@ public:
     struct GetClassInfo { static unsigned s_guard; };
 };
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister();
-};
+
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:

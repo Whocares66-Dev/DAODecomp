@@ -1,3 +1,4 @@
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void __cdecl operator_delete(void* p);
 }
@@ -12,10 +13,7 @@ public:
     virtual void Destroy(int flags);
 };
 
-class CommandPool {
-public:
-    void Release(void** p);
-};
+
 
 class CSCommandHandler {
 public:

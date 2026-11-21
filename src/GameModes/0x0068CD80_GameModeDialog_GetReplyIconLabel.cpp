@@ -1,5 +1,6 @@
 // Candidate for 0x0068CD80 GameModeDialog::GetReplyIconLabel. Check: python tools/daocheck.py <this file>
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -12,31 +13,11 @@ public:
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void GetStringByRowId(int rowId, unsigned int key, std::wstring* out);
-    virtual void vf24();
-    virtual void GetIntByRowId(int rowId, unsigned int key, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 extern wchar_t DAT_00AEC7B4[];

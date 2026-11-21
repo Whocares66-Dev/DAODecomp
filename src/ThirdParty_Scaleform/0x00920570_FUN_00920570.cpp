@@ -1,12 +1,8 @@
 // Scaleform: GFxTextParagraphFormat constructor. Calls the GRefCountBaseImpl constructor, zeroes the
 // paragraph-format fields at +0x10..+0x2A, then stores its vftable.
 
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl();
-    int unk04[3];
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 
 class GFxTextParagraphFormat : public GRefCountBaseImpl {
 public:

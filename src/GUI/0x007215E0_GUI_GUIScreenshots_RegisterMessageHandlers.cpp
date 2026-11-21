@@ -1,9 +1,7 @@
 // Candidate for 0x007215E0 GUI::GUIScreenshots::RegisterMessageHandlers.
 
-class MessageRegistry {
-public:
-    static void* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
 
 namespace GUI {
 class GUIScreenshots {

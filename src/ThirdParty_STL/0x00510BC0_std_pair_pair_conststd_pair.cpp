@@ -4,11 +4,9 @@
 
 #include <string>
 #include <utility>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
-class GRefCountBaseImpl {
-public:
-    void AddRef();
-};
+
 
 class GFxMovieDef : public GRefCountBaseImpl {
 };

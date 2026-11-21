@@ -1,3 +1,4 @@
+#include "ECInput/Event.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     void push_back(const T& v);
@@ -5,10 +6,7 @@ template<class T> struct vector {
 }
 
 namespace ECInput {
-struct Event {
-    Event(unsigned int* word, unsigned int* state, unsigned int timestamp, unsigned int sequence);
-    unsigned int unk[4];
-};
+
 
 class RawInputWin32 {
 public:

@@ -1,12 +1,8 @@
 // Candidate for 0x004D6A50 BinkVideo::LockPlaneTextures.
 
+#include "Graphics/LockedRect.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class LockedRect {
-public:
-    LockedRect();
-    int pitch;
-    void* bits;
-};
+
 }
 
 struct RectI {

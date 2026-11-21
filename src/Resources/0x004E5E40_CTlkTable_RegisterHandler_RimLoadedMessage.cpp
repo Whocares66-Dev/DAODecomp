@@ -1,5 +1,7 @@
 // Candidate for 0x004E5E40 CTlkTable::RegisterHandler_RimLoadedMessage.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "RimLoadedMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Messages {
@@ -19,13 +21,7 @@ public:
     static ClassNode s_classInfo;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int unk4[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:
@@ -36,18 +32,9 @@ public:
     };
 };
 
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
 
-class GameMessage {
-public:
-    static ClassNode s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 
 namespace Private {
 template<class C, class M, bool (C::*F)(const M&)>
@@ -65,13 +52,7 @@ public:
     void Register(void* cls, void* info, void* handler);
 };
 
-class RimLoadedMessage {
-public:
-    static Messages::ClassNode s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 class CTlkTable : public Messages::MessageObserver {
 public:
@@ -98,10 +79,10 @@ public:
 
 typedef Messages::Private::MemberFunctionMessageHandler<CTlkTable, RimLoadedMessage, &CTlkTable::HandleMessage> RimLoadedHandler;
 
-Messages::ClassNode RimLoadedMessage::s_classInfo;
-int RimLoadedMessage::GetType::s_guard;
-int Messages::GameMessage::GetType::s_guard;
-Messages::ClassNode Messages::GameMessage::s_classInfo;
+
+
+
+
 CTlkTable::ClassNode CTlkTable::s_classInfo;
 int CTlkTable::GetClassInfo::s_guard;
 

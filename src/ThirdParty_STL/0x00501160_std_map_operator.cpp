@@ -1,6 +1,7 @@
 #include <map>
 #include <utility>
-namespace Math { struct VectorUA4f { float v[4]; VectorUA4f(const void* src); VectorUA4f& operator=(const VectorUA4f&); }; }
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+namespace Math {  }
 
 struct ExtMap : std::map<unsigned int, Math::VectorUA4f> {
     unsigned int defaultKey;

@@ -1,8 +1,6 @@
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class Texture {
-public:
-    void BindToStage(unsigned int stage, void* driver);
-};
+
 
 class MaterialTextureParam {
 public:

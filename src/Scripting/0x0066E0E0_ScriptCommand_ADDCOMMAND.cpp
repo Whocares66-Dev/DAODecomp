@@ -1,7 +1,5 @@
-class CommandPool {
-public:
-    void Release(int* item);
-};
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+
 
 class CSCommandHandler {
 public:

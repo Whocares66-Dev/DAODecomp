@@ -1,3 +1,4 @@
+#include "Physics/SphereShapePrototype.h"  // verified class header (tools/adopt.py)
 namespace Physics {
 class BoxShapePrototype {
 public:
@@ -9,11 +10,7 @@ public:
     CapsuleShapePrototype();
     char pad0[0xf0];
 };
-class SphereShapePrototype {
-public:
-    SphereShapePrototype();
-    char pad0[0xf0];
-};
+
 class MeshShapePrototype {
 public:
     MeshShapePrototype();

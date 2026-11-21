@@ -1,5 +1,7 @@
 // Candidate for 0x007172A0 GUI::GUIBookback::RegisterHandler_ShowBookContentsMessage.
 #include <new>
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 
 struct ClassInfoRec {
     int unk0;
@@ -11,14 +13,8 @@ struct ClassInfoRec {
 void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
+
 }
 
 namespace GUI {

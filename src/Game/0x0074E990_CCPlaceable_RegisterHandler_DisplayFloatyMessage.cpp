@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 
 struct ClassInfo {
     int id;
@@ -15,26 +16,11 @@ public:
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
+
 }
 
-class DisplayFloatyMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
 
 class CCObjectBase {
 public:

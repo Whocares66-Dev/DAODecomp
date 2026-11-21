@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 class Vector4f {
@@ -41,11 +42,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int*, int*) = 0;
-};
+
 class IBaseObject : public IMemoryFootprint {
 public:
     virtual void vf08();

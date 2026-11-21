@@ -1,9 +1,5 @@
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl();
-    int unk04[3];
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 
 class GFxTextParagraphFormat : public GRefCountBaseImpl {
 public:

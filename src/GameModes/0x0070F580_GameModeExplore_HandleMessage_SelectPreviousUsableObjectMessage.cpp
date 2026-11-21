@@ -1,5 +1,6 @@
 // Candidate for 0x0070F580 GameModeExplore::HandleMessage_SelectPreviousUsableObjectMessage.
 
+#include "TargetIterator.h"  // verified class header (tools/adopt.py)
 extern unsigned int g_selectedTarget;
 
 class AreaObjectsIterator {
@@ -9,10 +10,7 @@ public:
     int unk0[3];
 };
 
-class TargetIterator {
-public:
-    int StepSortedTarget(int step);
-};
+
 
 // keeps its own GameModeExplore: C2039 'IsUsableObjectCandidate' : is not a member of 'GameModeExplore'
 class GameModeExplore {

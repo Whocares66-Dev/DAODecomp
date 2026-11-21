@@ -1,7 +1,5 @@
-class PooledList {
-public:
-    ~PooledList();
-};
+#include "PooledList.h"  // verified class header (tools/adopt.py)
+
 
 class PlaceableStateTable {
 public:

@@ -1,10 +1,7 @@
+#include "Graphics/LockedRect.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 
-struct LockedRect {
-    int pitch;
-    void *bits;
-    LockedRect();
-};
+
 
 class GraphicsDriver {
 public:

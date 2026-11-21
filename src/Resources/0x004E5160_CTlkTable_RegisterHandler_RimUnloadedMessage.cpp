@@ -1,3 +1,5 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Messages {
@@ -6,16 +8,9 @@ struct ClassNode {
     void* parent;
 };
 
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver() {}
-    static ClassNode s_classInfo;
-};
 
-class Observer {
-public:
-    virtual ~Observer() {}
-};
+
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:
@@ -76,7 +71,7 @@ public:
     void RegisterHandler_RimUnloadedMessage();
 };
 
-Messages::ClassNode Messages::MessageReceiver::s_classInfo;
+
 Messages::ClassNode Messages::MessageObserver::s_classInfo;
 int Messages::MessageObserver::GetClassInfo::s_guard;
 Messages::ClassNode Messages::Message::s_classInfo;

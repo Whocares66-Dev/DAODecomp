@@ -1,8 +1,6 @@
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"  // verified class header (tools/adopt.py)
 namespace Eclipse {
-class UpdateAndRenderLoadingGUITask {
-public:
-    void WaitUntilFinished();
-};
+
 }
 
 class EclipseGame {

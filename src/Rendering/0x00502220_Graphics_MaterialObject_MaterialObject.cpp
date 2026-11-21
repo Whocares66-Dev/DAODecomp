@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 class SynchSafePointerListBase { public: SynchSafePointerListBase(); virtual ~SynchSafePointerListBase(); virtual bool IsUnreferenced(); int pad[9]; };
 template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase { public: SynchSafePointerList(); virtual ~SynchSafePointerList(); };
@@ -20,7 +21,7 @@ template<> struct Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > { Map
 template<> struct Map<unsigned int, Math::VectorUA4f> { Map(Math::VectorUA4f); ~Map(); int pad[8]; };
 template<class V> struct SimpleMap { std::_Tree<unsigned int,V> tree; int key; V value; SimpleMap() : value() {} };
 namespace Graphics {
-class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(int*,int*) = 0; };
+
 struct TextureParameterMap { TextureParameterMap(Multithreading::SynchSafePointer<int>); ~TextureParameterMap(); int pad[6]; };
 struct MaterialTextureRequest { int pad[8]; };
 class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObject>, public IMemoryFootprint {

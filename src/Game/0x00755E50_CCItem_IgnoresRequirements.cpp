@@ -1,4 +1,5 @@
 #include <new>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -20,10 +21,7 @@ public:
 };
 }
 
-class CRules {
-public:
-    static float __cdecl GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
-};
+
 
 class Stub {
 public:

@@ -1,3 +1,4 @@
+#include "KDCreatureBranch.h"  // verified class header (tools/adopt.py)
 struct KDCreature {
     int pad0[0x48];
     float f120;
@@ -13,10 +14,7 @@ public:
     KDCreatureNode* right;
 };
 
-class KDCreatureBranch : public KDCreatureNode {
-public:
-    void GetSplit(int* outAxis, float* outSplit) const;
-};
+
 
 class KDCreatureTree {
 public:

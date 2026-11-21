@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -13,10 +14,7 @@ public:
     void PlayOneShot(void* a, int b, bool c, int d);
 };
 
-class CRules {
-public:
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-};
+
 
 extern CRules* g_rules;
 

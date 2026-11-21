@@ -1,32 +1,11 @@
 // Candidate for 0x0075BCF0 Plots::IsTutorialType. Check: python tools/daocheck.py <this file>
 
-class C2DASource
-{
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void GetIntByRowId(int rowId, unsigned int column, int* out);
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
-class GdaStore
-{
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-struct CRules
-{
-    int unk0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

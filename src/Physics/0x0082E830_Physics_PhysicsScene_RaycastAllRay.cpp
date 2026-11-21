@@ -1,13 +1,8 @@
 #include <windows.h>
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    int pad[2];
-};
+
 }
 
 namespace Physics {

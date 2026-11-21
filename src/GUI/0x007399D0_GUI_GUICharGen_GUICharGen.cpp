@@ -1,13 +1,11 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 struct ECString {
     int pad[1];
 };
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
-template<class T> class ECDynArray {
-public:
-    int pad[1];
-};
+
 }
 
 namespace GUI {
@@ -81,13 +79,7 @@ public:
     int pad[1];
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

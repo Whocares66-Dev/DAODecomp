@@ -1,11 +1,9 @@
 // Candidate for 0x00550010 GraphicsStructures::ResetParticleVertexPools. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "GraphicsStructures/ParticleVertexPool.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class ParticleVertexPool {
-public:
-    void Reset();
-};
+
 }
 
 extern GraphicsStructures::ParticleVertexPool* g_particleStandardVertexPool;

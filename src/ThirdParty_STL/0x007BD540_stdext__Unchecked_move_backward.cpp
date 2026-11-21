@@ -1,12 +1,8 @@
 #include <vector>
 #include <algorithm>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
-class ResourceHandle {
-public:
-    ResourceHandle& operator=(const ResourceHandle& other);
-    void* target;
-    unsigned char weak;
-};
+
 namespace GUI { namespace HeadPreset {
 struct ModelWeight {
     ResourceHandle handle;

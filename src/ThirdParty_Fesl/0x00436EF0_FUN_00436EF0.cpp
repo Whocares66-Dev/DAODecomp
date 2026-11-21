@@ -1,12 +1,8 @@
+#include "Physics/IPhysicsTriggerReport.h"  // verified class header (tools/adopt.py)
 void __cdecl operator delete(void*);
 
 namespace Physics {
-class IPhysicsTriggerReport {
-public:
-    virtual ~IPhysicsTriggerReport() {}
-    virtual void OnTrigger() = 0;
-    IPhysicsTriggerReport* DeletingDestructor(unsigned char flags);
-};
+
 }
 
 // FUNCTION: 0x00436EF0

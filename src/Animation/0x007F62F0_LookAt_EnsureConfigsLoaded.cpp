@@ -1,15 +1,11 @@
 // Candidate for 0x007F62F0 LookAt::EnsureConfigsLoaded.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 struct C2DASource;
 
-struct GdaStore {
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-struct CRules {
-    char pad0[4];
-    GdaStore* gdaStore;
-};
+
+
 
 extern CRules* g_rules;
 

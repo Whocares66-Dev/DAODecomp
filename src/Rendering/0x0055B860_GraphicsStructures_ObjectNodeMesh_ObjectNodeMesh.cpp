@@ -1,3 +1,5 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/IFaceAnimatableNode.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -30,15 +32,13 @@ namespace Graphics {
 class IAnimatableNode { public:
  virtual ~IAnimatableNode(); virtual void GetModelSpaceMatrix(); virtual void GetWorldTranslation(float*); virtual void GetWorldRotation(float*); virtual void UpdateAndGetWorldTranslation(float*); virtual void UpdateAndGetWorldRotation(float*); virtual void EnsureTransformsUpdated(); virtual void GetVertexStreamMask(); virtual void GetLocalTranslation(); virtual void GetBindMatrices(float*, float*); virtual void* GetName(); virtual void vf2C(); virtual void vf30();
 };
-class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(int*, int*); };
+
 class IRenderableNode { public:
  IRenderableNode() : i18c(-1) { i1a0=0; i1a4=0x20000; i1a8=-1; }
  virtual int GetPrimitiveCount(); virtual void GetVertexCount();
  Stub stub184; int i188; int i18c; std::vector<unsigned int> vec190; int i1a0; int i1a4; int i1a8;
 }; }
-namespace FacialAnimation { class IFaceAnimatableNode { public:
- virtual ~IFaceAnimatableNode(); virtual void SetFaceFXTransform(const float*, const float*, int); virtual void GetOrCreateVector4ArrayParameter(); virtual int SetVector4ArrayParameter(void*, const wchar_t*, void*);
-}; }
+namespace FacialAnimation {  }
 
 namespace GraphicsStructures {
 class IObjectNodeMesh {

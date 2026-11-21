@@ -1,4 +1,5 @@
 #include "../../include/XMLParser2/SimpleXMLBuilderHelper.h"
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 
 namespace ECMemory {
 void operator_delete(void* p) throw();
@@ -11,16 +12,7 @@ extern int DAT_00af0458;
 extern int DAT_00af0444;
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    FileAccess(void* path, unsigned int access, unsigned int disposition, int accessHint);
-    ~FileAccess();
-    unsigned int Size();
-    unsigned int Read(void* buf, unsigned int size, unsigned int count);
-    int unk0;
-    void* handle;
-    int pad[16];
-};
+
 }
 
 void* __cdecl operator_new(unsigned int size);

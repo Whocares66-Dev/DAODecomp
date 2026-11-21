@@ -1,10 +1,8 @@
 // Candidate for 0x00A252E0 Renderer::OrthogonalCamera::SetBounds. Check: python tools/daocheck.py <this file>
 
+#include "Graphics/ICamera.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class ICamera {
-public:
-    virtual ~ICamera();
-};
+
 }
 
 namespace Renderer {

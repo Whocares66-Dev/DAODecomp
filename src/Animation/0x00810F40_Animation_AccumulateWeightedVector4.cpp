@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct V4f { float x, y, z, w; };
 class Vector4f {
@@ -6,10 +7,7 @@ public:
     void* DividedByScalar(void* out, float divisor);
     static void* __cdecl Scaled_cdecl(void* out, float scalar, void* vec);
 };
-class VectorUA4f {
-public:
-    void* Add(void* out, void* other);
-};
+
 }
 
 namespace Animation {

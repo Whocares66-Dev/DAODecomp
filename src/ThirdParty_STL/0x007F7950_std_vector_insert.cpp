@@ -8,7 +8,8 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "MapLocationConnection.h"  // verified class header (tools/adopt.py)
 
-struct MapLocationConnection { int d[4];   bool operator==(const MapLocationConnection& o) const { return d[0] == o.d[0]; } bool operator<(const MapLocationConnection& o) const { return d[0] < o.d[0]; } }; 
+ 
 // FUNCTION: 0x007F7950 std::vector<MapLocationConnection>::insert
 template class std::vector<MapLocationConnection >;

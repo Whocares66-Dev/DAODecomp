@@ -1,3 +1,4 @@
+#include "RetryDownloadOrInstallMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -24,10 +25,7 @@ public:
 };
 }
 
-class RetryDownloadOrInstallMessage {
-public:
-    static void* Create();
-};
+
 
 namespace Messages {
 class MessageFactoryEntry {

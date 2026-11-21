@@ -1,18 +1,10 @@
 #include <xmmintrin.h>
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
-struct TemplateView {
-    void* FindFieldById(unsigned int fieldId);
-};
 
-struct StructReader {
-    void* image;
-    unsigned int imageSize;
-    unsigned int unk8;
-    char* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    void* ReadFloatVector3(void* outVector3, const void* valueRef, const float* defaultValue);
-};
+
+
 }
 
 struct Vector3 { float x, y, z; };

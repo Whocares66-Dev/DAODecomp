@@ -1,5 +1,6 @@
 // Candidate for 0x007197F0 GameModeCharGen::RegisterHandler_ExitToStartMenuMessage.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int unk0;
     ClassInfo* parent;
@@ -44,13 +45,7 @@ public:
     int pad4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 }
 
 class MessageObserver : public Messages::Observer {

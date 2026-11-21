@@ -1,7 +1,5 @@
-class TiXmlString {
-public:
-  static int nullrep_[3];
-};
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
+
 
 class TiXmlBase {
 public:

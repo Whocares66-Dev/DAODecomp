@@ -1,13 +1,9 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct GMemory {
     static void __stdcall Free(void* ptr);
 };
 struct Table;
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl() throw();
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4, unk8, unkC;
-};
+
 class GFxFont : public GRefCountBaseImpl {
 public:
     float unk10, unk14, unk18;

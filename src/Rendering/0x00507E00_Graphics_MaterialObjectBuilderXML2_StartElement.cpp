@@ -1,3 +1,4 @@
+#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -26,13 +27,7 @@ public:
 int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
 namespace XMLParser2 {
-class IBuilder {
-public:
-    virtual ~IBuilder() {}
-    virtual void StartElement(const wchar_t* name, const wchar_t** attrs) = 0;
-    virtual void EndElement(const wchar_t* name) = 0;
-    virtual void CharacterData(const wchar_t *text, int count) = 0;
-};
+
 }
 
 namespace Graphics {

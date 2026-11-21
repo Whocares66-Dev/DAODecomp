@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -11,10 +12,7 @@ public:
     void* GetItemById(unsigned int id);
 };
 
-class CRules {
-public:
-    bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float* out);
-};
+
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

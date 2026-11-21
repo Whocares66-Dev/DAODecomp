@@ -1,5 +1,6 @@
 // Candidate for 0x007AAB60 CSSubActionHandler::~CSSubActionHandler.
 
+#include "CombatAnimPicker.h"  // verified class header (tools/adopt.py)
 void operator delete(void *p);
 
 class SubActionPool {
@@ -21,12 +22,7 @@ public:
 };
 }
 
-class CombatAnimPicker {
-public:
-    CombatAnimPicker();
-    ~CombatAnimPicker();
-    int pad[0x68 / 4];
-};
+
 
 class CSubActionController {
 public:

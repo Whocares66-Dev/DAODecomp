@@ -1,9 +1,7 @@
 // Candidate for 0x00895270 Eclipse::GroupedInputMappings::RegisterMessageHandlers.
 
-class MessageRegistry {
-public:
-    static void* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
 
 namespace Eclipse {
 namespace GroupedInputMappings {

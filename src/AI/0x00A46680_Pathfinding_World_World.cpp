@@ -1,16 +1,12 @@
+#include "Pathfinding/AreaGridMap.h"  // verified class header (tools/adopt.py)
+#include "EC/ITimer.h"  // verified class header (tools/adopt.py)
 namespace EC {
-class ITimer {
-public:
-    virtual ~ITimer() {}
-};
+
 }
 
 namespace Pathfinding {
 
-class AreaGridMap {
-public:
-    ~AreaGridMap();
-};
+
 
 class Pathfinder {
 public:

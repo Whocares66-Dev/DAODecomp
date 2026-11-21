@@ -1,3 +1,5 @@
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
+#include "Physics/PhysicsWorld.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IBaseObject {
 public:
@@ -22,7 +24,7 @@ public:
 };
 }
 
-namespace Graphics { class IAnimatable { public: virtual ~IAnimatable(); }; }
+namespace Graphics {  }
 namespace GraphicsStructures {
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject { public: __forceinline unsigned int ReadFlags() { __assume(this != 0); return static_cast<Graphics::IBaseObject*>(this)->GetFlags(); } };
 }
@@ -30,11 +32,7 @@ class Object : public Graphics::IAnimatable, public Graphics::IRenderable, publi
 namespace Physics {
 class PhysicsScene;
 class ISimulatable;
-class PhysicsWorld {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vfunction5(PhysicsScene* scene, ISimulatable* object);
-};
+
 
 }
 namespace Graphics {

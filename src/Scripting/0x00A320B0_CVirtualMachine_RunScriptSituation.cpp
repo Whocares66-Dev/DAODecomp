@@ -1,5 +1,6 @@
 // Candidate for 0x00A320B0 CVirtualMachine::RunScriptSituation.
 
+#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 class CVirtualMachine;
 
 class CVirtualMachineStack {
@@ -24,12 +25,7 @@ public:
     ~CVirtualMachineScript();
 };
 
-class CVirtualMachineCmdImplementer {
-public:
-    int pad0;
-    int selfValid;
-    int selfId;
-};
+
 
 void __cdecl operator_delete(void* p);
 

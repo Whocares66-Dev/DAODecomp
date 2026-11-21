@@ -1,5 +1,6 @@
 // Candidate for 0x00871050 D3DDriver::D3DBatch::D3DBatch.
 
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace General {
 class Token {
 public:
@@ -8,11 +9,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class Batch : public General::Token, public Graphics::IMemoryFootprint {
 public:

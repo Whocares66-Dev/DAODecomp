@@ -1,10 +1,6 @@
 #include <windows.h>
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4[3];
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GTexture {
 public:
     class ChangeHandler { public: virtual ~ChangeHandler(); };

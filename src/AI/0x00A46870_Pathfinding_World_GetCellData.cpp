@@ -1,3 +1,4 @@
+#include "Pathfinding/AreaGridMap.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 
 class Grid {
@@ -11,11 +12,7 @@ public:
     int rows;
 };
 
-class AreaGridMap {
-public:
-    int Find(int key);
-    char pad[0x14];
-};
+
 
 class World {
 public:

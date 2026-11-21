@@ -1,3 +1,4 @@
+#include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
@@ -5,7 +6,7 @@
 #include <math.h>
 #include <xmmintrin.h>
 struct Vec3 { float x,y,z; };
-namespace Math { class Sphere { public: void Set(const __m128*, const float*); }; }
+namespace Math {  }
 namespace Physics {
 NxVec3 ToNxVec3(const Vec3&);
 class PhysicsCloth { public: int pad0[6]; NxCloth* nxCloth; void GetBoundingSphere(Math::Sphere*); };

@@ -1,3 +1,4 @@
+#include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -34,12 +35,7 @@ public:
 };
 }
 
-class NamedWStringMap {
-public:
-    NamedWStringMap(void* param_1);
-    ~NamedWStringMap();
-    int pad[8];
-};
+
 
 namespace Gff4 {
 struct Template {

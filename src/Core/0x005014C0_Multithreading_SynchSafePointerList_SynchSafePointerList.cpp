@@ -1,13 +1,6 @@
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-    SynchSafePointerListBase();
-    virtual ~SynchSafePointerListBase();
-    virtual bool IsUnreferenced();
-    int list[4];
-    unsigned int strongCount;
-    int mutexPad[4];
-};
+
 
 template <class T>
 class SynchSafePointerList : public virtual SynchSafePointerListBase {

@@ -1,9 +1,7 @@
 #include "../../include/ItemFilterWeapons.h"
+#include "CItem.h"  // verified class header (tools/adopt.py)
 
-class CItem {
-public:
-    unsigned int GetEquippableSlots();
-};
+
 
 // From src/GUI/0x0080E010_ItemFilterWeapons_Accept.cpp
 // FUNCTION: 0x0080E010

@@ -1,5 +1,7 @@
 // Candidate for 0x007B3410 GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 struct ClassNode {
@@ -12,13 +14,8 @@ class Message {
 public:
     static ClassNode s_classInfo;
 };
-class MessageReceiver {
-public:
-    static ClassNode s_classInfo;
-};
-class Observer {
-public:
-};
+
+
 }
 
 class RotatePaperdollCameraMessage {

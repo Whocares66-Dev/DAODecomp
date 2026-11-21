@@ -1,7 +1,5 @@
 #include <vector>
-struct MapTrailPoint {
-    virtual ~MapTrailPoint() {}
-    int data[2];
-};
+#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
+
 // FUNCTION: 0x0080D660 std::vector<MapTrailPoint>::_Tidy
 template class std::vector<MapTrailPoint>;

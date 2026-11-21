@@ -1,10 +1,6 @@
+#include "ECFileAccess/ImageTextInfo.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring();
-    ~wstring();
-};
+
 }
 
 // COM-style interfaces: Release is slot 2 (+8), __stdcall with this pushed.
@@ -21,11 +17,7 @@ struct IDirect3DTexture9 {
 };
 
 namespace ECFileAccess {
-class ImageTextInfo {
-public:
-    int pad0[1];
-    ~ImageTextInfo();
-};
+
 }
 
 namespace ECMemory {

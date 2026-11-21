@@ -1,3 +1,5 @@
+#include "ResRef.h"  // verified class header (tools/adopt.py)
+#include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -11,10 +13,7 @@ public:
 };
 }
 
-class ResRef {
-public:
-    void ToString(void* outString);
-};
+
 
 namespace SmartData {
 class Attribute {
@@ -36,10 +35,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeDialogData {
-public:
-    static void* Create(unsigned int ownerId, unsigned int targetId, void* name, unsigned char force);
-};
+
 
 class CCObject {
 public:

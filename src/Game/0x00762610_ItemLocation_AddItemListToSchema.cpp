@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     vector(unsigned int n);
@@ -17,11 +18,7 @@ public: static void SaveSchema(Gff4::Template* out, void* file);
 };
 
 namespace Gff4 {
-struct TypeWord {
-    unsigned int value;
-    TypeWord(unsigned int v) : value(v) {}
-    TypeWord(const TypeWord& o) : value(o.value) {}
-};
+
 struct Template {
     unsigned int tag;
     int unk04;

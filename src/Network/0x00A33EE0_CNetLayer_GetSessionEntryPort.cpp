@@ -1,3 +1,4 @@
+#include "CNetLayerSessionListEntry.h"  // verified class header (tools/adopt.py)
 class CNetLayerInternal {
 public:
     int GetEndpointPort(unsigned int endpointId);
@@ -8,11 +9,7 @@ struct CNetLayerData {
     CNetLayerInternal* internal;
 };
 
-struct CNetLayerSessionListEntry {
-    int pad0;
-    unsigned int portEndpointId;
-    int pad1[(0x8c - 8) / 4];
-};
+
 
 // keeps its own CNetLayer: C2065 'CNetLayer_data' : undeclared identifier
 class CNetLayer {

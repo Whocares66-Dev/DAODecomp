@@ -1,6 +1,8 @@
-struct GRefCountBaseImpl { virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 struct GASObjectInterface { virtual ~GASObjectInterface() throw(); int pad; };
-struct GFxResource { void Release(); };
+
 struct State { int unk0, unk4, unk8; };
 void __fastcall FUN_00980BF0(State*);
 void __fastcall FUN_00924F90(void*);

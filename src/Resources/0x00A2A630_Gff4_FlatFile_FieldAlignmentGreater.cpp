@@ -1,9 +1,6 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TypeWord {
-    unsigned int value;
-    TypeWord() {}
-    TypeWord(const TypeWord& o) : value(o.value) {}
-};
+
 
 struct FieldDesc {
     int unk0;

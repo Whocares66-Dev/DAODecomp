@@ -1,3 +1,4 @@
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -32,10 +33,7 @@ class CCObject {
 public:
     int pad0;
 };
-class ItemPossessor {
-public:
-    int pad0;
-};
+
 
 class CCCreature : public CCObject, public ItemPossessor {
 public:

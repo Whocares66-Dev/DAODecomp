@@ -1,6 +1,7 @@
 #include <xmmintrin.h>
+#include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 namespace Math {
-struct Sphere { Sphere& operator=(const Sphere&); };
+
 struct __declspec(align(16)) Vec { float x,y,z,w; };
 class AABB {
 public:

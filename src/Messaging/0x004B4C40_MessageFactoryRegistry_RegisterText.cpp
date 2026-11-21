@@ -1,5 +1,6 @@
 // Candidate for 0x004B4C40 MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>.
 
+#include "SetAddInSeenMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int unk0;
@@ -22,9 +23,7 @@ struct hash_map {
 
 unsigned int Crc32Wide(void* data, int length);
 
-struct SetAddInSeenMessage {
-    static void* Create();
-};
+
 
 namespace Messages {
 struct MessageFactoryEntry {

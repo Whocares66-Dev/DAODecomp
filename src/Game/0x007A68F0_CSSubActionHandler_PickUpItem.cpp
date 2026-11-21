@@ -1,5 +1,6 @@
 // Candidate for 0x007A68F0 CSSubActionHandler::PickUpItem.
 
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);
 
@@ -27,11 +28,7 @@ public:
     static void __cdecl AddPlayAnimationSubAction(void *owner, int a, int b, int c, int d, int e, int f);
 };
 
-class ItemMove {
-public:
-    int pad[8];
-    ~ItemMove() throw();
-};
+
 
 class ItemPossessor {
 public:

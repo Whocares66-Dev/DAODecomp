@@ -1,6 +1,8 @@
 #include <windows.h>
-class GRefCountBaseImpl { public: void AddRef(); };
-class GFxResource { public: void Release(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
+
 struct RCPtr { void* p; void Assign(const RCPtr& other); };
 struct Source { RCPtr* first; int* pair; };
 struct ResourcePair { RCPtr base; int* unk4; GFxResource* unk8; void FUN_009174D0(const Source& other); };

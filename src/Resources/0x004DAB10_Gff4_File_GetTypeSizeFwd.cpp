@@ -1,11 +1,8 @@
 // Candidate for 0x004DAB10 Gff4::File::GetTypeSizeFwd.
 
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) : v(x) {}
-    TypeWord(const TypeWord& o) : v(o.v) {}
-};
+
 class File {
 public:
     unsigned int GetTypeSize(TypeWord typeWord);

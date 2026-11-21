@@ -1,7 +1,8 @@
 #include <algorithm>
+#include "EC/Cutscene/Actor/ClipRecord.h"  // verified class header (tools/adopt.py)
 
 namespace EC { namespace Cutscene { namespace Actor {
-struct ClipRecord { int data[17]; };
+
 }}}
 
 namespace std {

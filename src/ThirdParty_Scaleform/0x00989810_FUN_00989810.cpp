@@ -1,11 +1,6 @@
 #include <windows.h>
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned int);
-    int pad[3];
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct Ref { int pad[2]; LONG count; };
 struct UnknownRef { int pad[2]; void (__thiscall **vtable)(UnknownRef*); };
 class GFxTextFormat : public GRefCountBaseImpl {

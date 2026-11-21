@@ -1,13 +1,15 @@
 #include <windows.h>
 #include <string.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Graphics/LockedRect.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class Texture2D; }
 namespace SmartData { class Attribute { public: Graphics::Texture2D* Get(); }; }
-namespace Graphics { class Texture {}; class LockedRect { public: int pitch; void* bits; LockedRect(); }; }
+namespace Graphics { class Texture {};  }
 namespace Graphics { class Texture2D { public: virtual void vf0();virtual void vf1();virtual void vf2();virtual void vf3();virtual void vf4();virtual void vf5();virtual void vf6();virtual void vf7();virtual void vf8();virtual void vf9();virtual void vf10();virtual void vf11();virtual void vf12();virtual void vf13();virtual void vf14();virtual void vf15();virtual void vf16();virtual void vf17();virtual void vf18();virtual void vf19();virtual void vf20();virtual void LockLevel(int,RECT*,LockedRect*,int); virtual void UnlockLevel(int); int unk4[4]; void* renderTarget; }; }
 namespace Multithreading {
 
-class ScopedLock { public: int pad[2]; ScopedLock(void*, bool); ~ScopedLock(); };
+
 template<class T> class SynchSafePointer { public: T* target; int unk4; SynchSafePointer(void*); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer() { Release(); } void Release(); SmartData::Attribute* GetDword_0x0(); };
 }
 class GraphicsDriver { public:virtual void vf1();

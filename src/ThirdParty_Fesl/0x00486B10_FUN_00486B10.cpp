@@ -1,5 +1,6 @@
-namespace std { class wstring { public: int pad[7]; ~wstring(); }; }
-namespace ECFileAccess { class ImageTextInfo { public: int pad[7]; ~ImageTextInfo(); }; }
+#include "ECFileAccess/ImageTextInfo.h"  // verified class header (tools/adopt.py)
+
+namespace ECFileAccess {  }
 namespace Fesl {
 class FeslDate { public: virtual ~FeslDate() {} int pad4[2]; };
 class FeslDateTime : public FeslDate { public: ~FeslDateTime() {} };

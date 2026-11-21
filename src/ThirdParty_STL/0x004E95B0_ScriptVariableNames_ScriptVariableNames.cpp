@@ -1,4 +1,5 @@
-namespace Math { struct VectorUA4f { float x,y,z,w; }; }
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+namespace Math {  }
 struct Elem14 { int data[5]; };
 namespace std {
 template<class T> struct vector { int pad[4]; void _Tidy() throw(); ~vector() { _Tidy(); } };

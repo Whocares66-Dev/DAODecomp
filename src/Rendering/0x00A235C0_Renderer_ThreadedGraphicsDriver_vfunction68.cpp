@@ -1,5 +1,6 @@
 // Candidate for 0x00A235C0 Renderer::ThreadedGraphicsDriver::vfunction68.
 
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class GraphicsDriver {
 public:
@@ -20,14 +21,7 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
 
-class GraphicsCommandRing {
-public:
-    int pad0[0x180000];
-    void* writeCursor;
-    int unk600004[2];
-    int freeBytes;
-    int pendingCommands;
-};
+
 
 class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
 public:

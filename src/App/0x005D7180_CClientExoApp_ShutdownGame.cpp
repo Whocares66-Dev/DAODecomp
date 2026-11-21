@@ -1,5 +1,7 @@
 // Candidate for 0x005D7180 CClientExoApp::ShutdownGame.
 #include <StdWString.h>
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 class IGUISystem {
 public:
@@ -39,10 +41,7 @@ public:
 };
 
 namespace Messages {
-class Observer {
-public:
-    void StopObserving(void* observable);
-};
+
 }
 
 namespace SmartData {
@@ -86,7 +85,7 @@ class CVirtualMachine { public: ~CVirtualMachine(); static __forceinline void op
 class Stub { public: void NoOp(); };
 class ScreenFade { public: void Release(); };
 
-class CRules { public: virtual ~CRules(); };
+
 class CCPlayer { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual ~CCPlayer(); };
 
 class CNetLayer {

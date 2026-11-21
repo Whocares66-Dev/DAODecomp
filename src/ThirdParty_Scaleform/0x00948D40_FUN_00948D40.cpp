@@ -1,9 +1,5 @@
-class GRefCountBaseImpl {
-public:
- GRefCountBaseImpl();
- virtual ~GRefCountBaseImpl() throw();
- int unk4, unk8, unkC;
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct GFxConstShapeNoStyles;
 struct GFxSwfPathData;
 struct ScaleformObject {

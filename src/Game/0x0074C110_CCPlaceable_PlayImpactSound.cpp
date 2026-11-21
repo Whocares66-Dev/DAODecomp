@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -21,10 +22,7 @@ public:
     std::wstring ToLowerAscii();
 };
 
-class CRules {
-public:
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, std::wstring* c);
-};
+
 
 class SoundManager {
 public:

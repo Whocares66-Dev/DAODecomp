@@ -1,4 +1,5 @@
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); virtual ~GRefCountBaseImpl() throw(); bool SetRefCountMode(unsigned); int pad[3]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 int** __fastcall FUN_0090F280(int**);
 struct Value { char pad[0x2c]; Value& FUN_00925AC0(const Value&) throw(); };
 struct Obj { char pad[0x2c]; Obj* FUN_009A0710(const Obj&) throw(); };

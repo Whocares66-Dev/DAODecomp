@@ -1,5 +1,6 @@
 // Candidate for 0x005BE390 FMODFileSeekCallback.
 
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 extern unsigned char DAT_00AF0460;
 
 namespace Multithreading {
@@ -11,10 +12,7 @@ public:
 }
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    unsigned long Seek(unsigned char origin, long distance, long distanceHigh);
-};
+
 }
 
 struct FMODFile {

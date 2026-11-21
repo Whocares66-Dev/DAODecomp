@@ -1,16 +1,11 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std { template<class K, class V> struct map { V& operator[](const K&); }; }
 
 namespace Multithreading {
 
 
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    int pad[2];
-};
+
 }
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);

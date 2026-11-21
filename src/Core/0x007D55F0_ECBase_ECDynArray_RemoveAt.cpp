@@ -1,11 +1,10 @@
+#include "EC/Cutscene/Actor/ClipRecord.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 namespace EC {
 namespace Cutscene {
 namespace Actor {
-struct ClipRecord {
-    int pad[17];
-};
+
 }
 }
 }

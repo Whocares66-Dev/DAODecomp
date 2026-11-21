@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Renderer/RenderContext.h"  // verified class header (tools/adopt.py)
 
 namespace Renderer {
 class ICameraInternal {
@@ -48,10 +49,7 @@ public:
 }
 
 namespace Renderer {
-class RenderContext {
-public:
-    void SetViewMatrix(void* matrix);
-};
+
 }
 
 namespace SpeedTree {

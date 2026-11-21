@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
@@ -49,11 +50,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b) = 0;
-};
+
 
 class MaterialShaderManager : public IMemoryFootprint {
 public:

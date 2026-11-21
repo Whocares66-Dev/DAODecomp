@@ -1,3 +1,4 @@
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -9,10 +10,7 @@ public:
 }
 
 namespace Graphics {
-class Texture {
-public:
-    int GetType();
-};
+
 }
 
 namespace Multithreading {

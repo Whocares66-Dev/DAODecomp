@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class vector;
@@ -12,11 +13,7 @@ public:
 }
 
 namespace Gff4 {
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) : v(x) {}
-    TypeWord(const TypeWord& o) : v(o.v) {}
-};
+
 struct Hdr {
     unsigned int id;
     int a, b, c;

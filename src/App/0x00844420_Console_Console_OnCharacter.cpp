@@ -1,3 +1,4 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class K, class V> class map {
 public:
@@ -27,14 +28,7 @@ public:
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 extern unsigned short DAT_00AF02C0;

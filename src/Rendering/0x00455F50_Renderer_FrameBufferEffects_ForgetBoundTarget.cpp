@@ -1,3 +1,4 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class RenderTarget;
 }
@@ -10,13 +11,7 @@ public:
 };
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    int unk0;
-    int unk4;
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-};
+
 }
 
 extern int g_renderTargetMutex;

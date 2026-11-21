@@ -1,5 +1,6 @@
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IAnimatable { public: virtual ~IAnimatable(); };
+
 class IRenderable { public: virtual void UpdateTransforms(int force); };
 }
 namespace GraphicsStructures {

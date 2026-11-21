@@ -1,5 +1,6 @@
 // Candidate for 0x007C1600 SyncAlign::SetDwarfOffsetFromTable. Check: python tools/daocheck.py <this file>
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class CCCreature;
 class CObj7B0;
 
@@ -9,29 +10,11 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual bool GetFloatByRowId(int rowId, unsigned int key, float* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-struct CRules {
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 class CObj7B0 {

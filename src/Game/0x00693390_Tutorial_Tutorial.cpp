@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int allocator;
@@ -22,13 +23,7 @@ public:
     virtual void RegisterMessageHandlers();
     virtual ~MessageReceiver();
 };
-class Observer {
-public:
-    void* observed[4];
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual ~MessageObserver();

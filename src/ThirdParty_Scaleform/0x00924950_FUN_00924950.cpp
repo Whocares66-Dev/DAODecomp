@@ -1,6 +1,7 @@
 #include <windows.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 class ScaleformWrapper { public: void FUN_0099ED30(int); };
-class GFxResource { public: void Release(); };
+
 class GMemory { public: static void __stdcall Free(void*); };
 // Releases referenced resources and frees the object when its reference count reaches zero.
 // FUNCTION: 0x00924950

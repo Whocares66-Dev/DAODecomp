@@ -1,5 +1,6 @@
 // Candidate for 0x007EBB40 Store::~Store.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -71,11 +72,7 @@ public:
 };
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-    int pad;
-};
+
 class Observer {
 public:
     virtual void OnNotify(void* message) = 0;

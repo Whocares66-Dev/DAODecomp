@@ -1,8 +1,9 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace ScriptVariableNames { class Entry; }
 namespace Multithreading {
 
-class ScopedLock { public: int pad[2]; ScopedLock(void*, bool); ~ScopedLock(); bool Lock(int); bool Unlock(); };
+
 }
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase { template<class T> class ECDynArray { public: void* At(unsigned int); }; }

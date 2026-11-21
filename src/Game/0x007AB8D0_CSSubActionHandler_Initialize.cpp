@@ -1,3 +1,4 @@
+#include "CSubActionController.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 void __cdecl _invalid_parameter_noinfo();
 
@@ -44,12 +45,7 @@ public:
     int pad[0x44 / 4];
 };
 
-class CSubActionController {
-public:
-    virtual ~CSubActionController();
-    virtual void Initialize() = 0;
-    virtual int Execute(void* owner, SubAction* action) = 0;
-};
+
 
 class CSSubActionHandler : public CSubActionController {
 public:

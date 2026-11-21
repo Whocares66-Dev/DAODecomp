@@ -1,4 +1,5 @@
-class GFxResource { public: void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 namespace ECBase { class ECString; }
 class GFxMovieDef;
 void operator_delete(void*);

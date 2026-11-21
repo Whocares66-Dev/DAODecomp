@@ -1,13 +1,10 @@
 #include <windows.h>
 #include <string.h>
+#include "Graphics/ExternalDeviceCaps.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 
-class ExternalDeviceCaps {
-public:
-    ExternalDeviceCaps();
-    int pad0[10];   // 0x28 bytes
-};
+
 
 class GraphicsDriverManager {
 public:

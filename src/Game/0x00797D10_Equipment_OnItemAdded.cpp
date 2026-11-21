@@ -1,5 +1,6 @@
 // Candidate for 0x00797D10 Equipment::OnItemAdded.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -24,10 +25,7 @@ public:
     void MakeAmmunition(void* ammoBaseItem, void* launcher, unsigned int weaponSet);
 };
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern CRules* g_rules;
 

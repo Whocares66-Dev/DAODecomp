@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
 
 class InputModeGroup {
 public:
@@ -7,11 +8,7 @@ public:
     int pad0[0x22];
 };
 
-class NamedWStringMap {
-public:
-    NamedWStringMap(void* param_1);
-    ~NamedWStringMap();
-};
+
 
 class InputModes {
 public:

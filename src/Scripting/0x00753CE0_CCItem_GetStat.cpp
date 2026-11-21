@@ -1,29 +1,11 @@
 // Candidate for 0x00753CE0 CCItem::GetStat. Check: python tools/daocheck.py <this file>
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void GetFloatByRowId(int rowId, unsigned int columnHash, float* out);
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

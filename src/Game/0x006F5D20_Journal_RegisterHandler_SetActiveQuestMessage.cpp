@@ -1,33 +1,19 @@
+#include "SetActiveQuestMessage.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 class MessageRegistry {
 public:
     void Register(void* owner, void* msgClass, void* handler);
 };
 }
 
-class SetActiveQuestMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 struct JournalBaseA { int baseA_; };
 struct JournalBaseB { int baseB_; };

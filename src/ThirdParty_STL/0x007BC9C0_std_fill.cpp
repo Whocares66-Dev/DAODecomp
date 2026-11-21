@@ -1,11 +1,7 @@
 #include <algorithm>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
-class ResourceHandle {
-public:
-    int unk0;
-    int unk4;
-    ResourceHandle& operator=(const ResourceHandle& other);
-};
+
 
 namespace GUI { namespace HeadPreset {
 struct ModelWeight {

@@ -1,10 +1,8 @@
 #include <xmmintrin.h>
+#include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-class Sphere {
-public:
-    Sphere& operator=(const Sphere& other);
-};
+
 struct __declspec(align(16)) Row4f {
     float x, y, z, w;
 };

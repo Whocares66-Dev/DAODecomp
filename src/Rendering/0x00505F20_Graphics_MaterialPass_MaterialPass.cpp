@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -75,11 +76,7 @@ public:
 };
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class MaterialPass : public Graphics::IMemoryFootprint {
 public:

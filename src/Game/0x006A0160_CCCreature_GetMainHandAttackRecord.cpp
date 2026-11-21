@@ -1,10 +1,8 @@
 // Candidate for 0x006A0160 CCCreature::GetMainHandAttackRecord. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class AttackRecordList {
-public:
-    void* Get(int index);
-};
+#include "AttackRecordList.h"  // verified class header (tools/adopt.py)
+
 
 class CCCreature {
 public:

@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "CNetLayerBufferPage.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
@@ -7,10 +8,7 @@ namespace ECMemory {
 void operator_delete(void* p);
 }
 
-class CNetLayerBufferPage {
-public:
-    ~CNetLayerBufferPage();
-};
+
 
 class CNetLayerBufferPool {
 public:

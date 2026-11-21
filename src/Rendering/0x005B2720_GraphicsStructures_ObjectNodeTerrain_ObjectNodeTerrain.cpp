@@ -1,5 +1,6 @@
 // Candidate for 0x005B2720 GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain.
 
+#include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 class ResourceHandle;
 
 namespace Renderer {
@@ -12,12 +13,7 @@ public:
 }
 
 namespace Math {
-class Sphere {
-public:
-    Sphere();
-    virtual ~Sphere() {}
-    char pad[0x2c];
-};
+
 }
 
 class Stub {

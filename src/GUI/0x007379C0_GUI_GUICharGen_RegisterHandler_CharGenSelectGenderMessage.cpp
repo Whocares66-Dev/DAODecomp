@@ -1,5 +1,6 @@
 // Candidate for 0x007379C0 GUI::GUICharGen::RegisterHandler_CharGenSelectGenderMessage
 
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 class MessageRegistry {
 public:
     void Register(void* a, void* b, void* h);
@@ -61,10 +62,7 @@ public:
     static ClassNode s_classInfo;
 };
 
-class IPaperdollLister {
-public:
-    virtual void OnPaperdollChanged(float dt) = 0;
-};
+
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:

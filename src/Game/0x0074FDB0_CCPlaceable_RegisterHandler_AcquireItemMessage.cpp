@@ -1,23 +1,12 @@
 #include <windows.h>
+#include "AcquireItemMessage.h"  // verified class header (tools/adopt.py)
 
 namespace Messages {
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
 
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
 
-class GameMessage {
-public:
-    struct GetType {
-        static int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
+
+
+
 
 class MessageRegistry {
 public:
@@ -25,13 +14,7 @@ public:
 };
 }
 
-class AcquireItemMessage {
-public:
-    struct GetType {
-        static int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-};
+
 
 class CCObjectStub {
 public:

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -37,12 +38,7 @@ public:
 };
 
 namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-    virtual bool IsUnreferenced();
-    virtual int GetVectorByteSize_0x8();
-    int pad[5];
-};
+
 
 template<class T>
 class SynchSafePointerList {

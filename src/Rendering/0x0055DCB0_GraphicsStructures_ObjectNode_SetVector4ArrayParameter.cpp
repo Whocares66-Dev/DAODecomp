@@ -1,14 +1,11 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
+#include "Physics/ISimulatableNode.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/IFaceAnimatableNode.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IAnimatableNode {
-public:
-    virtual ~IAnimatableNode() {}
-    virtual void GetModelSpaceMatrix() = 0;
-};
 
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-};
+
+
 
 class MaterialObjectInstance {
 public:
@@ -18,18 +15,11 @@ public:
 }
 
 namespace Physics {
-class ISimulatableNode {
-public:
-    virtual ~ISimulatableNode() {}
-    virtual void GetWorldMatrix(void* outMatrix) = 0;
-};
+
 }
 
 namespace FacialAnimation {
-class IFaceAnimatableNode {
-public:
-    virtual ~IFaceAnimatableNode() {}
-};
+
 }
 
 namespace GraphicsStructures {

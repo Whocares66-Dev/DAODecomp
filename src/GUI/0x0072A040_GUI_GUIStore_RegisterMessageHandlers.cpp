@@ -1,9 +1,7 @@
 // Candidate for 0x0072A040 GUI::GUIStore::RegisterMessageHandlers. Check: python tools/daocheck.py <this file>
 
-class MessageRegistry {
-public:
-    static void* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
 
 namespace GUI {
 class GUIStore {

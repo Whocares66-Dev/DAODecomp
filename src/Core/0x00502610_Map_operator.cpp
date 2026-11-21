@@ -1,4 +1,5 @@
 #include <new>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> struct vector {
@@ -13,7 +14,7 @@ template<> struct vector<void*> {
 template<class T> inline vector<T>::~vector() throw() { ((vector<void*>*)this)->_Tidy(); }
 }
 namespace Math {
-struct VectorUA4f { float x, y, z, w; };
+
 struct Vector4f { float x, y, z, w; };
 }
 namespace ECBase {

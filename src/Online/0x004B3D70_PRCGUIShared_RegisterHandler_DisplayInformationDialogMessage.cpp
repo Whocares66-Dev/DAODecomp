@@ -1,3 +1,5 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "DisplayInformationDialogMessage.h"  // verified class header (tools/adopt.py)
 class MessageRegistry {
 public:
     static void* Get();
@@ -15,16 +17,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:
@@ -40,10 +33,7 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
+
 }
 
 namespace SmartData {
@@ -73,13 +63,7 @@ public:
 };
 }
 
-class DisplayInformationDialogMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
 
 namespace Messages {
 namespace Private {

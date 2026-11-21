@@ -1,17 +1,11 @@
 // Candidate for 0x0052EA80 SpeedTree::GetShaderMatrices. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Math {
-class VectorUA4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    VectorUA4f(const void* src);
-};
+
 }
 
 namespace ECBase {

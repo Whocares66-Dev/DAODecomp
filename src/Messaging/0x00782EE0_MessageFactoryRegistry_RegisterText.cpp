@@ -1,3 +1,4 @@
+#include "ToggleTacticalCameraMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -20,10 +21,7 @@ public:
 };
 }
 
-class ToggleTacticalCameraMessage {
-public:
-    static void* Create();
-};
+
 
 unsigned int Crc32Wide(void* data, int length);
 

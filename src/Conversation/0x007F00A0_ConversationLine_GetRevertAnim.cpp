@@ -1,13 +1,9 @@
 // Candidate for 0x007F00A0 ConversationLine::GetRevertAnim.
 
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TemplateView {
-    void* FindFieldById(unsigned int fieldId);
-};
-struct StructReader {
-    void* GetTemplateView(void* out);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
+
+
 }
 
 class Conversation {

@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 struct MessageClassNode {
     int unk0;
@@ -7,10 +8,7 @@ class Message {
 public:
     static MessageClassNode s_classInfo;
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-};
+
 }
 
 namespace GUI {

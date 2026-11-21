@@ -1,11 +1,8 @@
 // Candidate for 0x006C23E0 CameraRig::GetShakeOffset. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CameraRigShake {
-public:
-    int pad0[8];
-    int offset;
-};
+#include "CameraRigShake.h"  // verified class header (tools/adopt.py)
+
 
 class CameraRig {
 public:

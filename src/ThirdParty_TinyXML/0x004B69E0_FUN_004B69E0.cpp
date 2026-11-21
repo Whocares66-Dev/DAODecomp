@@ -1,8 +1,5 @@
-class TiXmlString {
-public:
-    char* rep_;
-    TiXmlString& assign(const char* str, unsigned int len);
-};
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
+
 class TiXmlNode {
 public:
     virtual ~TiXmlNode();

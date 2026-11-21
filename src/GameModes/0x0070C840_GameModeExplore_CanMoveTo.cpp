@@ -1,15 +1,9 @@
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 struct Vec4f { float x, y, z, w; };
 
-class MovementParameters {
-public:
-    int moverId;
-};
 
-class MovementPath {
-public:
-    char pad0[0x10];
-    MovementParameters* parameters;
-};
+
+
 
 namespace SmartData {
 class Attribute {

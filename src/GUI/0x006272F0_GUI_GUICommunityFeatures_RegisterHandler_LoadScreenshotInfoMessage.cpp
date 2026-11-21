@@ -1,3 +1,5 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 class MessageRegistry {
@@ -14,14 +16,8 @@ class Message {
 public:
     static MessageClassNode s_classInfo;
 };
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-};
-class Observer {
-public:
-    virtual ~Observer();
-};
+
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual ~MessageObserver();

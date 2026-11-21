@@ -1,10 +1,8 @@
 // Candidate for 0x00964CA0 FUN_00964CA0. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class GRefCountBaseImpl {
-public:
-    void AddRef();
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 
 class GFxResource : public GRefCountBaseImpl {
 public:

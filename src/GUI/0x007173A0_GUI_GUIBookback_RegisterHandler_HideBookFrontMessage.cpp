@@ -1,5 +1,6 @@
 // Candidate for 0x007173A0 GUI::GUIBookback::RegisterHandler_HideBookFrontMessage.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
@@ -33,10 +34,7 @@ public:
 }
 
 namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
 
 class Message {
 public:

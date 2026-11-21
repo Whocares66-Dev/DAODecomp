@@ -1,5 +1,7 @@
 // Candidate for 0x007AB830 CSSubActionHandler::CSSubActionHandler.
 
+#include "CSubActionController.h"  // verified class header (tools/adopt.py)
+#include "CombatAnimPicker.h"  // verified class header (tools/adopt.py)
 class SubActionPool {
 public:
     SubActionPool(unsigned int count);
@@ -17,19 +19,9 @@ public:
 };
 }
 
-class CombatAnimPicker {
-public:
-    CombatAnimPicker();
-    ~CombatAnimPicker();
-    int pad[0x68 / 4];
-};
 
-class CSubActionController {
-public:
-    virtual ~CSubActionController();
-    virtual void Initialize() = 0;
-    virtual void Execute() = 0;
-};
+
+
 
 class CSSubActionHandler : public CSubActionController {
 public:

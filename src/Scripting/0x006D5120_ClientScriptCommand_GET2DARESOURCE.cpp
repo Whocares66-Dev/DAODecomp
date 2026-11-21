@@ -1,15 +1,13 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace ECBase { class ECString; }
 class String;
 namespace std { class wstring { public: char pad[28]; wstring(); ~wstring(); }; }
 namespace ECBase { class ECString : public std::wstring { public: String Trim(wchar_t* chars); unsigned int Crc32(); }; }
 class String : public ECBase::ECString { public: ECBase::ECString ToLowerAscii(); };
-class C2DASource { public:
- virtual void vslot00(); virtual void vslot04(); virtual void vslot08(); virtual void vslot0C(); virtual void vslot10(); virtual void vslot14(); virtual void vslot18(); virtual void vslot1C();
- virtual void GetStringByRowId(int rowId, unsigned int crc, std::wstring* out);
-};
-class GdaStore { public: C2DASource* FindTable(unsigned int tableId); };
-class CRules { public: int unk0; GdaStore* gdaStore; };
+
+
+
 class CVirtualMachine { public: int StackPopInteger(int* out); int StackPopString(std::wstring* out); int StackPushResource(std::wstring* in); };
 extern CVirtualMachine* g_VirtualMachine;
 extern CRules* g_rules;

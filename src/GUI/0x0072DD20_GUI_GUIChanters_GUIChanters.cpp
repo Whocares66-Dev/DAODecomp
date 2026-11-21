@@ -1,5 +1,6 @@
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
@@ -9,7 +10,7 @@ struct ECString {
 }
 
 namespace SmartData {
-class IAttribute {};
+
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
@@ -89,11 +90,7 @@ public:
 }
 
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 }
 
 namespace GUI {

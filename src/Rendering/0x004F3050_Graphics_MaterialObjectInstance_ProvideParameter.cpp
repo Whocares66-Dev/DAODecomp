@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
     template<class K, class V> struct map {
         int pad[5];
@@ -16,7 +17,7 @@ namespace ECBase {
     };
 }
 
-namespace Math { struct VectorUA4f { float v[4]; }; }
+namespace Math {  }
 
 namespace Graphics {
     struct ParameterRequest {

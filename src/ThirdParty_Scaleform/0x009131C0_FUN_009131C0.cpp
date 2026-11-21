@@ -1,6 +1,5 @@
-struct GFxResource {
-    void Release();
-};
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 
 struct Obj;
 struct ObjOps {

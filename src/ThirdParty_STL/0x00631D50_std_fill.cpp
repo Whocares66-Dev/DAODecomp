@@ -1,10 +1,11 @@
 #include <algorithm>
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
 namespace Messages {
 class Observable { public: virtual ~Observable(); int unk4; };
 }
 namespace SmartData {
-class IAttribute { public: virtual ~IAttribute(); };
+
 class NoMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};

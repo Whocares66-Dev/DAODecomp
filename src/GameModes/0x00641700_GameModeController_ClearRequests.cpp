@@ -1,12 +1,9 @@
 // Candidate for 0x00641700 GameModeController::ClearRequests. Check: python tools/daocheck.py <this file>
 
+#include "GameModeData.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class GameModeData {
-public:
-    virtual void FreeContents();
-    virtual ~GameModeData();
-};
+
 
 struct GameModeRequest {
     int mode;

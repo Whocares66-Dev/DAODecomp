@@ -1,6 +1,7 @@
 // Candidate for 0x0099CC40 GASObject::GASObject. Check: python tools/daocheck.py <this file>
 
-class GRefCountBaseImpl { public: GRefCountBaseImpl(); virtual ~GRefCountBaseImpl(); int pad[3]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GASObjectInterface { public: GASObjectInterface(); virtual ~GASObjectInterface(); int unk4; };
 
 void __fastcall FUN_00980BA0(char*, void*, void*, unsigned char);

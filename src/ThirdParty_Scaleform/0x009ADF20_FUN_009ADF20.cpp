@@ -1,4 +1,5 @@
 #include <string.h>
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 
 struct Context;
 
@@ -9,10 +10,7 @@ public:
     int unk4[3];
 };
 
-class GASObjectInterface {
-public:
-    virtual void vf00();
-};
+
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:

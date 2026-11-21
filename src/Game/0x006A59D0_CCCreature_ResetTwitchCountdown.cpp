@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class Attribute {
@@ -21,10 +22,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CRules {
-public:
-    static float __cdecl GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
-};
+
 
 class CCCreature {
 public:

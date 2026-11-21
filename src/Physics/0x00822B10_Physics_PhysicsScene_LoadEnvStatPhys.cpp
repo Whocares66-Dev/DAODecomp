@@ -1,3 +1,4 @@
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Stub {
 struct Stub {
     bool GetByte_0xC();
@@ -12,17 +13,8 @@ extern ClientOptions* g_ClientOptions;
 
 namespace Gff4 {
 struct Field;
-struct TemplateView {
-    Field* FindFieldById(unsigned int fieldId);
-};
-struct StructReader {
-    int pad0[2];
-    unsigned int typeIndex;
-    void* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    StructReader GetStructField(Field* field);
-    void* GetListReaderById(void* out, unsigned int id);
-};
+
+
 }
 
 namespace Physics {

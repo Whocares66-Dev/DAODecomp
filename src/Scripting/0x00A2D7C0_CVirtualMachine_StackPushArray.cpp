@@ -1,13 +1,7 @@
 // Candidate for 0x00A2D7C0 CVirtualMachine::StackPushArray.
 
-class ScriptArray
-{
-public:
-    ScriptArray(const ScriptArray& other);
-    ~ScriptArray();
-    int unk0;
-    int unk4;
-};
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
+
 
 class CVirtualMachineStack
 {

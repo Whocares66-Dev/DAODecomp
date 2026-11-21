@@ -1,3 +1,4 @@
+#include "Math/Plane.h"  // verified class header (tools/adopt.py)
 namespace Math {
 class AABB {
 public:
@@ -12,12 +13,7 @@ public:
     int pad15c;
 };
 
-class Plane {
-public:
-    Plane();
-    ~Plane();
-    float pad[8];
-};
+
 }
 
 __forceinline void* operator new(unsigned int, void* p) { return p; }

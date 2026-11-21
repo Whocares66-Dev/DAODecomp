@@ -1,3 +1,4 @@
+#include "Renderer/FrameBufferResource.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
@@ -26,10 +27,7 @@ public:
 };
 
 namespace Renderer {
-class FrameBufferResource {
-public:
-    bool IsValid();
-};
+
 }
 
 namespace Graphics {

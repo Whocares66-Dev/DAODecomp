@@ -1,3 +1,4 @@
+#include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class ObjectNode {
 public:
@@ -5,13 +6,7 @@ public:
 };
 }
 
-class MaterialObjectRef {
-public:
-    virtual void Slot0();
-    virtual void Slot4();
-    virtual void Slot8(void* batch, void* ctx, void* unk);
-    bool IsValid() const;
-};
+
 
 namespace GraphicsStructures {
 class ObjectNodeTerrain {

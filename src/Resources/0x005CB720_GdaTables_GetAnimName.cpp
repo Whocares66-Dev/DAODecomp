@@ -1,7 +1,5 @@
-class CRules {
-public:
-    int unk0;
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
+
 
 extern CRules* g_rules;
 extern unsigned char g_animNamesLoaded;

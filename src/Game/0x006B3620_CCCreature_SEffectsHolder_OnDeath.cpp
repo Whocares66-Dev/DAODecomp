@@ -1,14 +1,12 @@
 // Candidate for 0x006B3620 CCCreature::SEffectsHolder_OnDeath.
 
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 class LookAt {
 public:
     void ResetToNeutralNoRestart();
 };
 
-class MovementPath {
-public:
-    void LiftObstacle();
-};
+
 
 class MovementController {
 public:

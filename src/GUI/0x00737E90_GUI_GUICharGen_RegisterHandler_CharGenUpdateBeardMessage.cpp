@@ -1,5 +1,6 @@
 // Candidate for 0x00737E90 GUI::GUICharGen::RegisterHandler_CharGenUpdateBeardMessage.
 
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 class MessageRegistry {
 public:
     void Register(void* guiClass, void* msgClass, void* handler);
@@ -89,11 +90,7 @@ public:
     }
 };
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister();
-    virtual void OnPaperdollChanged();
-};
+
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:

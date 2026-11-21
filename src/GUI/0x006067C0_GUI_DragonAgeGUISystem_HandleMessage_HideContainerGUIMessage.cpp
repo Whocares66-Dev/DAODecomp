@@ -1,19 +1,10 @@
+#include "GUI/HideInventoryGUIMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Message {
-public:
-    Message();
-    ~Message();
-    virtual void* GetType();
-};
+
 }
 
 namespace GUI {
-class HideInventoryGUIMessage : public Messages::Message {
-public:
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-};
+
 }
 
 namespace GUI {

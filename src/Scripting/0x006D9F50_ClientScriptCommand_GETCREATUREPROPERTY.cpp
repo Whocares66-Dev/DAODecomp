@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -8,10 +9,7 @@ public:
 
 extern CVirtualMachine* g_VirtualMachine;
 
-class CClientVirtualMachineCommands {
-public:
-    static int __stdcall PopCreaturePropertyValue(void* out);
-};
+
 
 class ClientScriptCommand {
 public:

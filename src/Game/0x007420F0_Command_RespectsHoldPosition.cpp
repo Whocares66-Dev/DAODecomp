@@ -1,9 +1,7 @@
 // Candidate for 0x007420F0 Command::RespectsHoldPosition. Check: python tools/daocheck.py <this file>
 
-class CRules {
-public:
-    bool GetBool(unsigned int row, unsigned int type, unsigned int column, unsigned char* out);
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
+
 
 extern CRules* g_rules;
 

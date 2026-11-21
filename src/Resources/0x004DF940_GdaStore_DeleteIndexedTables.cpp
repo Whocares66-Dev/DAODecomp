@@ -1,11 +1,9 @@
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void __cdecl operator_delete(void* p);
 }
 
-class C2DASource {
-public:
-    virtual ~C2DASource();
-};
+
 
 struct TreeNode {
     TreeNode* left;    // +0

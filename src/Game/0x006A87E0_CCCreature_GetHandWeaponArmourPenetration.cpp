@@ -1,14 +1,12 @@
 // Candidate for 0x006A87E0 CCCreature::GetHandWeaponArmourPenetration.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
 };
 
-class CRules {
-public:
-    bool GetFloat(int table, unsigned int row, unsigned int column, float* out);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;

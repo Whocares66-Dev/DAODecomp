@@ -1,9 +1,7 @@
 // Candidate for 0x00753070 CCItem::GetMaxStackSize. Check: python tools/daocheck.py <this file>
 
-class CRules {
-public:
-    bool GetInt(int table, unsigned int row, unsigned int column, int *out);
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
+
 
 extern CRules* g_rules;
 

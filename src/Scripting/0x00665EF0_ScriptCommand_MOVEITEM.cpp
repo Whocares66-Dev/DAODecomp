@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -11,11 +12,7 @@ public:
     void* GetItemById(unsigned int id);
 };
 
-class ItemMove {
-public:
-    int pad[24];
-    ~ItemMove();
-};
+
 
 class ItemPossessor {
 public:

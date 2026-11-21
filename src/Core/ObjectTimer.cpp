@@ -1,11 +1,8 @@
 #include "../../include/ObjectTimer.h"
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 
 namespace EC {
-class WorldTimer {
-public:
-    void WorldTime(int* a, unsigned int* b);
-    int SubtractTimes(int day1, int ms1, int day2, int ms2, int* outDay, int* outMs);
-};
+
 }
 
 class CClientExoApp {

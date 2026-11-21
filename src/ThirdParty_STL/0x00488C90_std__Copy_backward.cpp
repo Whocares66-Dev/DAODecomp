@@ -1,12 +1,7 @@
 #include <algorithm>
+#include "Online/DatedRecord.h"  // verified class header (tools/adopt.py)
 namespace Online {
-struct DatedRecord {
-    int data[37];
-    DatedRecord& operator=(const DatedRecord& other) {
-        for (int i = 0; i < 37; ++i) data[i] = other.data[i];
-        return *this;
-    }
-};
+
 }
 namespace std {
 template<class In, class Out> Out _Copy_backward(In first, In last, Out dest) {

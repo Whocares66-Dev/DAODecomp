@@ -1,7 +1,9 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "RetryDownloadOrInstallMessage.h"  // verified class header (tools/adopt.py)
 struct ClassInfo { int unk0; void* parent; };
 
 namespace Messages {
-class Message { public: static ClassInfo s_classInfo; };
+
 
 class MessageReceiver {
 public:
@@ -12,13 +14,7 @@ public:
     virtual ~MessageReceiver();
     int unk4;
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int unk4; int unk8; int unkC; int unk10;
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual void* GetClassInfo();
@@ -41,11 +37,7 @@ public:
 };
 }
 
-class RetryDownloadOrInstallMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
+
 
 class PRCGUIShared : public SmartData::SmartObject {
 public:

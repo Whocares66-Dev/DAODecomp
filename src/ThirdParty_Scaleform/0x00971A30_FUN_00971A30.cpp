@@ -1,5 +1,6 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void __stdcall Free(void*); }
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
+
 template<class T> class GFxLogBase { public: virtual ~GFxLogBase() throw(); };
 class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> { public: int pad[22]; virtual ~GFxCharacter() throw(); };
 class GASObjectInterface { public: virtual void GetKind(); };

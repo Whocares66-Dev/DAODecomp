@@ -1,5 +1,6 @@
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-struct MaterialSemantic { int GetTechnique(); };
+
 class MaterialObjectInstance {
 public:
  int pad0[3]; MaterialSemantic* semantic;

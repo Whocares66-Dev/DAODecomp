@@ -1,6 +1,7 @@
 #include <new>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-class GFxResource { public: void Release(); };
+
 class GFxMorphCharacterDef : public GFxResource { public: GFxMorphCharacterDef() throw(); void FUN_0095D310(void*, int, int); char pad[0xe4]; };
 struct Key { unsigned value; Key(unsigned v): value(v) {} Key(const Key& k): value(k.value) {} };
 class ResourceTableOwner { public: void FUN_0091BB70(Key, GFxResource*); };

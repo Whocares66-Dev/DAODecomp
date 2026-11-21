@@ -1,15 +1,12 @@
 #include <hash_map>
+#include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
 
 class Conversation {
 public:
     bool HasParticipant(unsigned int objectId);
 };
 
-class AmbientDialogEntry {
-public:
-    int pad0[3];
-    Conversation* conversation;
-};
+
 
 namespace ECBase {
 template<class K, class V>

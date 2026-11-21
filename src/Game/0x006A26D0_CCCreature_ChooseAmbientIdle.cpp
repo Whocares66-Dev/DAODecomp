@@ -1,14 +1,12 @@
 // Candidate for 0x006A26D0 CCCreature::ChooseAmbientIdle.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class ScriptVariableTable {
 public:
     int ForScript_GetLocalInt(const void* key);
 };
 
-class CRules {
-public:
-    bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float* out);
-};
+
 
 extern CRules* g_rules;
 

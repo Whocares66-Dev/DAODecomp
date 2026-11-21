@@ -1,3 +1,4 @@
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 class CDataArrays {
 public:
     int GetObject(unsigned int index);
@@ -9,10 +10,7 @@ struct SubAction {
     CDataArrays *arrays;
 };
 
-class ItemMove {
-public:
-    ~ItemMove();
-};
+
 
 class ItemPossessor {
 public:

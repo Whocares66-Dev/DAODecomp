@@ -1,10 +1,8 @@
+#include "EC/Cutscene/Actor/ClipRecord.h"  // verified class header (tools/adopt.py)
 namespace EC {
 namespace Cutscene {
 namespace Actor {
-class ClipRecord {
-public:
-    int pad0[17];
-};
+
 }
 }
 }

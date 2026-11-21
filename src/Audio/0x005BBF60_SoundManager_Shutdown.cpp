@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
 class MusicController {
 public:
@@ -11,10 +12,7 @@ public:
 };
 
 namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    virtual ~CContentRenderer();
-};
+
 }
 
 class SoundManager {

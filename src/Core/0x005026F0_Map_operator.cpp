@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 struct Map;
 
 namespace ECBase {
@@ -8,7 +9,7 @@ template<class T> struct ECDynArray {
 }
 
 namespace Math {
-struct VectorUA4f { float v[4]; };
+
 }
 
 struct TreeIter {

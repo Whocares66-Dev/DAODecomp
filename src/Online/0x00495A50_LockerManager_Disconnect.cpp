@@ -1,10 +1,6 @@
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    int unk4;
-    void* handle;
-};
+
 }
 
 class OnlineDownload {

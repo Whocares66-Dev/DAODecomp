@@ -1,9 +1,7 @@
+#include "Pathfinding/AreaGridMap.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 
-class AreaGridMap {
-public:
-    int Find(int key);
-};
+
 
 class Pathfinder {
 public:

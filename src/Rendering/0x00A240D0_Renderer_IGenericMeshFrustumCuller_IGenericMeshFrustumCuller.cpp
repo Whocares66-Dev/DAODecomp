@@ -1,6 +1,7 @@
+#include "Math/Plane.h"  // verified class header (tools/adopt.py)
 namespace Math {
 class CollisionObject { public: virtual ~CollisionObject() {} int pad0[(0x110 - 4) / 4]; float f130, f134, f138; int pad13c; float f140, f144, f148; int pad14c; float f150, f154, f158; int pad15c; };
-class Plane { public: Plane(); ~Plane(); float pad[8]; };
+
 }
 namespace Renderer {
 struct Vec4f { float x, y, z; int pad; };

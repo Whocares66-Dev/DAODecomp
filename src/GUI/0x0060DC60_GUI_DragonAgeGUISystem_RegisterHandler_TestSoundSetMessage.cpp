@@ -1,19 +1,13 @@
+#include "GUI/TestSoundSetMessage.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class StubBaseA { public: int unkA; };
 class StubBaseB { public: int unkB; };
 }
 
 namespace Messages {
-class ClassInfo {
-public:
-    int id;
-    ClassInfo* parent;
-};
 
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
+
+
 
 class MessageRegistry {
 public:
@@ -22,13 +16,7 @@ public:
 }
 
 namespace GUI {
-class TestSoundSetMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
 
 class IGUISystem {
 public:

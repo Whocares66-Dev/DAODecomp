@@ -1,13 +1,9 @@
 #include <windows.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 class GImageInfoBaseImpl;
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    LONG refCount;
-    int unk8, unkC;
-};
+
 
 class GTexture : public GRefCountBaseImpl {
 public:

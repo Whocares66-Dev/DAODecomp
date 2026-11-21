@@ -1,12 +1,6 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-class VectorUA4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    VectorUA4f(float x, float y, float z, float w);
-};
+
 }
 
 namespace GraphicsStructures {

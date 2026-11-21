@@ -1,5 +1,6 @@
 // Candidate for 0x00627270 GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage
 
+#include "ScreenshotInfoChangedMessage.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class StubBaseA { public: int unkA; };
 class StubBaseB { public: int unkB; };
@@ -24,16 +25,9 @@ public:
 }
 
 namespace Messages {
-class ClassInfo {
-public:
-    int unk0;
-    void* parent;
-};
 
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
+
+
 
 namespace Private {
 class MemberFunctionMessageHandler {
@@ -50,13 +44,7 @@ public:
     void Register(void* classInfo, void* msgClassInfo, void* handler);
 };
 
-class ScreenshotInfoChangedMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }

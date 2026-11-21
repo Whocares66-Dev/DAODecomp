@@ -1,5 +1,6 @@
 // Candidate for 0x004B4880 MessageFactoryRegistry::RegisterText<InstallContentMessage>
 
+#include "InstallContentMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -29,10 +30,7 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class InstallContentMessage {
-public:
-    static void* Create();
-};
+
 
 class MessageFactoryRegistry {
 public:

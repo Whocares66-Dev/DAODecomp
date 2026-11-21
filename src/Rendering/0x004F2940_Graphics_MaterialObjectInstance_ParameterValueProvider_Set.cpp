@@ -1,14 +1,8 @@
 // Candidate for 0x004F2940 Graphics::MaterialObjectInstance::ParameterValueProvider<Math::VectorUA4f,Graphics::MaterialObjectInstance::ParameterAccessByValue<Math::VectorUA4f>>::Set
 
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-class VectorUA4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    VectorUA4f(const void* src);
-};
+
 }
 
 namespace Graphics {

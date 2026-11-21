@@ -1,24 +1,6 @@
+#include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 namespace EclipsePrivate {
-class CContent {
-public:
-    virtual ~CContent();
-    virtual void LoadEvent();
-    virtual bool EnsureEventLoaded();
-    virtual void Play();
-    virtual void IsPlaying();
-    virtual void IsValid();
-    virtual void IsReady();
-    virtual void FreeEvent();
-    virtual bool Pause();
-    virtual bool Resume();
-    virtual void SetPlaybackPositionMs();
-    virtual void GetPlaybackPositionMs();
-    virtual void GetPositionMs();
-    virtual void GetLengthMs();
-    virtual bool GetInfo(float* audibility, int* numInstances, int* instancesActive);
-    virtual void vf3C();
-    virtual void Stop(bool flag);
-};
+
 
 class CContent_FMOD : public CContent {
 public:

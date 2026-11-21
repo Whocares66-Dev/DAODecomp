@@ -1,9 +1,7 @@
 // Candidate for 0x005E7CE0 CClientOptions::RegisterMessageHandlers.
 
-class MessageRegistry {
-public:
-    static void* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
 
 class CClientOptions {
 public:

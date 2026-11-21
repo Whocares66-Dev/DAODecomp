@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -12,10 +13,7 @@ public:
     void DestroyMadeAmmo(int weaponSet);
 };
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern CRules* g_rules;
 

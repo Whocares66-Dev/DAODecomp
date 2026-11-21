@@ -1,5 +1,6 @@
 // Candidate for 0x004610A0 Renderer::FrameBufferEffect::ParseRunInstruction.
 
+#include "Renderer/FrameBufferFilter.h"  // verified class header (tools/adopt.py)
 extern "C" wchar_t* __cdecl wcstok(wchar_t* string, const wchar_t* delimiters);
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
@@ -16,11 +17,7 @@ public:
     char pad[0x13];
 };
 
-class FrameBufferFilter {
-public:
-    void* FindSemantic(wchar_t* name);
-    void AddInstruction(void* instruction);
-};
+
 
 class FrameBufferEffect {
 public:

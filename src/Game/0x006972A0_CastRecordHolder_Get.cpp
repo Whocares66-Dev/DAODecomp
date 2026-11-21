@@ -1,8 +1,5 @@
-class CastRecord {
-public:
-    int pad0[0x50 / 4];
-    CastRecord();
-};
+#include "CastRecord.h"  // verified class header (tools/adopt.py)
+
 
 class CastRecordHolder {
 public:

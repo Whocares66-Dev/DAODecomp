@@ -1,4 +1,5 @@
-struct GFxResource { void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 struct ResourceRef {
     int unk0;
     GFxResource* resource;

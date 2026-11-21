@@ -1,12 +1,8 @@
 // Candidate for 0x00A39A00 ECFileAccess::PNGFileAccess::PNGFileAccess. Check: python tools/daocheck.py <this file>
 
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace ECFileAccess {
-class FileAccess {
-public:
-    FileAccess(void* path, unsigned int access, unsigned int disposition, int accessHint);
-    virtual ~FileAccess();
-    void* handle;
-};
+
 
 class PNGFileAccess : public FileAccess {
 public:

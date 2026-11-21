@@ -1,11 +1,9 @@
+#include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
 extern int g_graphicsDetailLevel;
 
 namespace Renderer {
 
-class FrameBufferEventGroup {
-public:
-    void RunOwnEvent();
-};
+
 
 namespace ShadowMaps {
 

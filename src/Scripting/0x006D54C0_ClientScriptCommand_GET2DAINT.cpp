@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -24,20 +25,7 @@ public:
     ECBase::ECString ToLowerAscii();
 };
 
-class C2DASource {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void vslot24();
-    virtual void GetIntByRowId(int row, unsigned int crc, int* out);
-};
+
 
 class GdaStore {
 public:

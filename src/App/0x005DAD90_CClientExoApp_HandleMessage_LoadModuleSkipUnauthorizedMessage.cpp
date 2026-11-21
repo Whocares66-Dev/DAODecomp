@@ -1,5 +1,6 @@
 // Candidate for 0x005DAD90 CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage.
 
+#include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -11,30 +12,13 @@ public:
 }
 
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read();
-};
+
 
 bool Send(void* param_1, void* param_2);
 }
 
 namespace GUI {
-class DialogBoxClosedMessage : public Messages::Message {
-public:
-    virtual void GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~DialogBoxClosedMessage();
-    virtual void Read();
-};
+
 }
 
 class CClientExoApp {

@@ -1,13 +1,7 @@
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
+
+
 }
 
 namespace EC {

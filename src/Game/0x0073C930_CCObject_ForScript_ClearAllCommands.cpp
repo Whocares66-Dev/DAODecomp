@@ -1,3 +1,4 @@
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct _Tree_iterator { void* owner; void* node; };
 template<class A, class B> struct pair {
@@ -10,10 +11,7 @@ typedef std::pair<std::_Tree_iterator<int>, bool> CommandIterator;
 
 class CCommand { public: int pad0[3]; int unkC; };
 
-class CommandPool {
-public:
-    void Release(unsigned int* item);
-};
+
 class CSCommandHandler {
 public:
     int pad0;

@@ -1,7 +1,5 @@
-class ObjectTimer {
-public:
-    void Update();
-};
+#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
+
 
 class Stub {
 public:

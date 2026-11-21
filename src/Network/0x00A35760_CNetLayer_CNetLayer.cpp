@@ -1,12 +1,8 @@
 #include <string.h>
+#include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
+
 template<class T> class list {
 public:
     list(int alloc = 0);
@@ -24,12 +20,7 @@ public:
     int pad[0x950 / 4];
 };
 
-class CNetLayerPlayerInfo {
-public:
-    CNetLayerPlayerInfo();
-    ~CNetLayerPlayerInfo();
-    int pad[0x100 / 4];
-};
+
 
 class CNetLayerSessionInfo {
 public:

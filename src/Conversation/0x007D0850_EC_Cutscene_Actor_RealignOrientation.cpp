@@ -1,4 +1,5 @@
 #include <math.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 __forceinline float RoundFloat(volatile float x) { return x; }
 
 namespace EC {
@@ -37,10 +38,7 @@ public:
 };
 
 namespace Math {
-class VectorUA4f {
-public:
-    static float __cdecl Dot4(float* a, float* b);
-};
+
 }
 
 

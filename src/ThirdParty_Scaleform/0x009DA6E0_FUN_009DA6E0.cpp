@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct ChunkedByteBuffer {
  unsigned int size, count, unk8; char **chunks;
  void FUN_009D79A0(unsigned int);
@@ -9,7 +10,7 @@ struct ByteWriter {
 };
 void __fastcall FUN_009D88D0(ChunkedByteBuffer **, void*, unsigned int);
 void __fastcall FUN_0099E960(void*, void*);
-struct GRefCountBaseImpl { virtual ~GRefCountBaseImpl() throw(); int unk4, unk8, unkC; };
+
 struct GFxFontCompactor : GRefCountBaseImpl {
  ByteWriter unk10;
  unsigned unk14[18];

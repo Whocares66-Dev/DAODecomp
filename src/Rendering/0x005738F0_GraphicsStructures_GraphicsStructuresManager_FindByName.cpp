@@ -1,3 +1,4 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 namespace ECBase {
 class ECString {
@@ -13,14 +14,7 @@ template<class T> T ECDynArray<T>::s_default;
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    int unk0;
-    int unk4;
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
+
 }
 
 namespace GraphicsStructures {

@@ -1,10 +1,6 @@
+#include "AlertPool.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned int count);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
+
 }
 
 class Alert;
@@ -77,10 +73,7 @@ public:
 };
 }
 
-class AlertPool {
-public:
-    AlertPool(unsigned int initialCount);
-};
+
 
 class Notifications : public SmartData::SmartObject {
 public:

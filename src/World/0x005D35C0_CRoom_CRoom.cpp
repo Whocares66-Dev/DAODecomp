@@ -1,3 +1,4 @@
+#include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
 class vector {
@@ -28,12 +29,7 @@ public:
 }
 
 namespace EC {
-class ModelPlacementArray {
-public:
-    ModelPlacementArray(int count);
-    ~ModelPlacementArray();
-    int pad[3];
-};
+
 }
 
 class IRoomLayout {

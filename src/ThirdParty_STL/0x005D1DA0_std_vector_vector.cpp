@@ -1,19 +1,11 @@
+#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 struct Guard {
     Guard() {}
     ~Guard();
 };
 
 namespace Math {
-class CollisionOutputParameter {
-public:
-    virtual ~CollisionOutputParameter() {}
-    virtual void Reset();
-    int unk4;
-    float f8, fC, f10, f14, f18, f1C;
-    int i20, i24, i28, i2C;
-    float f30;
-    int i34, i38, i3C;
-};
+
 }
 
 namespace std {

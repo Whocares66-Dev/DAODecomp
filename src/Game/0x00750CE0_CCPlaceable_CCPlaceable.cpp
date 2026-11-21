@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 
 extern unsigned char DAT_00B59400;
 
@@ -30,11 +31,7 @@ public:
 };
 
 class TlkString {};
-class ResRef {
-public:
-    char pad[0x41];
-    ResRef();
-};
+
 
 template<class T> class FixedArray {
 public:

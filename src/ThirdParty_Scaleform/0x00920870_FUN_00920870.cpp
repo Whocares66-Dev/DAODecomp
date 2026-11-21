@@ -1,9 +1,5 @@
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4, unk8, unkC;
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxTextDocView {
 public:

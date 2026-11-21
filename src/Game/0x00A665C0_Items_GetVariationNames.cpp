@@ -1,5 +1,6 @@
 // Candidate for 0x00A665C0 Items::GetVariationNames. Check: python tools/daocheck.py <this file>
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     wchar_t buf[8];
@@ -14,31 +15,11 @@ struct wstring {
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual bool GetStringByRowId(unsigned int row, unsigned int column, std::wstring* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-};
+
+
+
 
 extern CRules* g_rules;
 

@@ -1,3 +1,4 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -8,12 +9,7 @@ struct wstring {
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    int pad[2];
-};
+
 }
 
 class Core {

@@ -1,5 +1,6 @@
 // Candidate for 0x0079ADD0 CCTrigger::~CCTrigger.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 class AIMaster {
 public:
     int ClearAILevel(void* object);
@@ -29,12 +30,7 @@ public:
     int pad[7];
 };
 
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
+
 }
 
 struct Vector4f {
@@ -55,13 +51,7 @@ public:
     virtual ~MessageReceiver();
     int unk4;
 };
-class Observer {
-public:
-    virtual void OnNotify(void*) = 0;
-    virtual void OnNotifierDestroyed(void*);
-    virtual ~Observer();
-    int observed[4];
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual void OnNotify(void*);

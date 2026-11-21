@@ -1,3 +1,4 @@
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 
 class ScaleformManager {
@@ -19,11 +20,7 @@ public:
 
 }
 
-class MessageRegistry {
-public:
-    static MessageRegistry* Get();
-    void DeliverPosted();
-};
+
 
 // FUNCTION: 0x00523B80
 void GUI::GUISystem::Update(float a, float b, int c)

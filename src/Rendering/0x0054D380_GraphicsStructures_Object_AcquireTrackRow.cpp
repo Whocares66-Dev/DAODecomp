@@ -1,3 +1,4 @@
+#include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -67,10 +68,7 @@ struct TrackEntry {
 };
 
 namespace GraphicsStructures {
-class ExportValue {
-public:
-    char pad[0x30];
-};
+
 
 class Object {
 public:

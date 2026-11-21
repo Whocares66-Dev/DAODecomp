@@ -1,15 +1,9 @@
 // Candidate for 0x007EF610 ConversationFile::LineChildren.
 
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    void MakeListReader(void* valueRef, void* result);
-};
+
+
 }
 
 class Conversation {

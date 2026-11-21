@@ -1,20 +1,9 @@
+#include "HideFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-    class Message {
-    public:
-        Message();
-        virtual void* GetType();
-        virtual void* Clone();
-        virtual void InitType();
-        virtual ~Message();
-    };
+
 }
 
-class HideFullScreenGUIMessage : public Messages::Message {
-public:
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-};
+
 
 namespace GUI {
     class DragonAgeGUISystem {

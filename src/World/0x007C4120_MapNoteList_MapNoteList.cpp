@@ -1,12 +1,10 @@
 // Candidate for 0x007C4120 MapNoteList::~MapNoteList.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
-template<class T> class ECDynArray {
-public:
-    void Clear(int freeMemory);
-};
+
 }
 
 namespace SmartData {
@@ -38,13 +36,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

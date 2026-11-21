@@ -1,30 +1,11 @@
 // Candidate for 0x006A3A80 CCCreature::GetDecayBehaviour.
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void GetIntByRowId(unsigned int rowId, unsigned int columnId, int* out);
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;  // +0x4
-};
+
+
+
 
 extern CRules* g_rules;
 

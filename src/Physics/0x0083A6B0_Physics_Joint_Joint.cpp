@@ -2,13 +2,9 @@
 // Candidate for 0x0083A6B0 Physics::Joint::Joint. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Physics/IPhysicsJoint.h"  // verified class header (tools/adopt.py)
 namespace Physics {
-class IPhysicsJoint {
-public:
-    virtual ~IPhysicsJoint() {}
-    virtual void GetActors() = 0;
-    virtual void SetProperty() = 0;
-};
+
 
 class Joint : public IPhysicsJoint {
 public:

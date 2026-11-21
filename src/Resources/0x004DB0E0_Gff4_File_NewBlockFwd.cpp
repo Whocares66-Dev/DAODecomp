@@ -1,9 +1,6 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) : v(x) {}
-    TypeWord(const TypeWord& o) : v(o.v) {}
-};
+
 class File {
 public:
     void* NewBlock(File* self, TypeWord typeWord, unsigned int count, void* data);

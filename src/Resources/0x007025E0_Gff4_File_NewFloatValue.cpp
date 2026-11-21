@@ -1,13 +1,8 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) : v(x) {}
-    TypeWord(const TypeWord& o) : v(o.v) {}
-};
-class Field {
-public:
-    void StoreFloat(int offset, float* value);
-};
+
+
 class File {
 public:
     void* NewBlockFwd(TypeWord typeWord, unsigned int count, void* data);

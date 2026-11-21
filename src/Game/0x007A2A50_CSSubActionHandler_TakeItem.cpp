@@ -1,3 +1,4 @@
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 class CDataArrays {
 public:
     int GetObject(unsigned int index);
@@ -16,10 +17,7 @@ public:
 
 extern CClientExoApp *g_clientExoApp;
 
-class ItemMove {
-public:
-    ~ItemMove();
-};
+
 
 class ItemPossessor {
 public:

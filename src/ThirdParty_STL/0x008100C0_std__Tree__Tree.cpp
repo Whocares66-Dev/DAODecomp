@@ -1,4 +1,5 @@
 // std::_Tree<std::wstring,RefHandle>::_Tree: head node, empty key string, handle at +0x28.
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template <class T>
 class SynchSafePointer {
@@ -12,11 +13,7 @@ public:
 };
 }
 
-struct ResourceHandle {
-	void* target;
-	bool weak;
-	ResourceHandle& operator=(const ResourceHandle& other);
-};
+
 
 namespace std {
 struct wstring {

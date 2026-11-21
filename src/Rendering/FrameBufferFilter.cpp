@@ -1,4 +1,5 @@
 #include "../../include/Renderer/FrameBufferFilter.h"
+#include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class Attribute {
@@ -7,10 +8,7 @@ public:
 };
 }
 
-class MaterialObjectRef {
-public:
-    void* FindSemantic(void* name);
-};
+
 
 
 

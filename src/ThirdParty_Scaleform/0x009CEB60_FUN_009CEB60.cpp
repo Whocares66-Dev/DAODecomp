@@ -1,4 +1,5 @@
-class GFxResource { public: void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 struct CallbackTable { void *unk0; void (__fastcall *unk4)(void *, int); };
 struct Callback { char unk0[8]; CallbackTable *unk8; };
 struct Data { unsigned char flags; char pad1[3]; Callback *callback; int unk8; GFxResource *resource; };

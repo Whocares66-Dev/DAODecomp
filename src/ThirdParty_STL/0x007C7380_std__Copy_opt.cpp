@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <iterator>
+#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring {
@@ -12,7 +13,7 @@ template<class T> struct vector {
 };
 }
 
-struct MapTrailPoint { int unk0; float x; float y; };
+
 
 struct MapTrail {
     int unk0;

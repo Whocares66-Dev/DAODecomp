@@ -1,11 +1,8 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 extern float DAT_00AF7498;
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace Physics {

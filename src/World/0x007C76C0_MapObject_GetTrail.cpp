@@ -1,10 +1,7 @@
 // Candidate for 0x007C76C0 MapObject::GetTrail.
 
-class MapTrail {
-public:
-    char pad0[0x4c];
-    void* operator=(void* other);
-};
+#include "MapTrail.h"  // verified class header (tools/adopt.py)
+
 
 struct MapTrailVec {
     int unk0;

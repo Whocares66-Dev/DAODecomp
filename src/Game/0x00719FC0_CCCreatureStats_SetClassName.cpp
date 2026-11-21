@@ -1,10 +1,8 @@
 #include <LocString.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern CRules* g_rules;
 

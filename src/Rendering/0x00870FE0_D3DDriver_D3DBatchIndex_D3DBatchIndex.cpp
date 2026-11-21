@@ -1,6 +1,7 @@
 // Candidate for 0x00870FE0 D3DDriver::D3DBatchIndex::~D3DBatchIndex. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace General {
 class Token {
 public:
@@ -9,11 +10,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace Graphics {

@@ -1,5 +1,6 @@
 // Candidate for 0x006A0FA0 ApplyFacialHairColor.
 
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -9,9 +10,7 @@ struct wstring {
 }
 
 namespace Math {
-struct VectorUA4f {
-    VectorUA4f(const void* src);
-};
+
 }
 
 namespace Graphics {

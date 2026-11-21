@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 int __stdcall FUN_0090F000(const char* left, const char* right);
 
 struct GStringData {
@@ -16,10 +17,7 @@ __forceinline int compareNames(const GString& left, GStringData* right)
     return FUN_0090F000(left.data->text, right->text);
 }
 
-struct GRefCountBaseImpl {
-    virtual ~GRefCountBaseImpl() throw();
-    int pad04[3];
-};
+
 
 struct GFxTextFormat : GRefCountBaseImpl {
     GString unk10;

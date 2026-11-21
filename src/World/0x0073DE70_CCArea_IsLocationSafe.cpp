@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class Attribute {
@@ -13,12 +14,7 @@ public:
     float radius;
 };
 
-class MovementPath {
-public:
-    char pad0[0x10];
-    MovementPathParams* parameters;
-    bool IsFree(void* position, int areaId, int flagA, int flagB);
-};
+
 
 __declspec(align(16)) struct Vec4f {
     float x, y, z, w;

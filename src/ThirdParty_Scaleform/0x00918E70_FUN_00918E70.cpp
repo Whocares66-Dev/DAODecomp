@@ -1,5 +1,6 @@
 #include <windows.h>
-class GFxResource { public: void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 struct GMemory { static void __stdcall Free(void* ptr); };
 struct StrNode { int unk0, unk4; LONG refs; };
 struct Entry { int hash; StrNode* key; int flag; GFxResource* res; };

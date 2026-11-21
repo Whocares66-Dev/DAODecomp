@@ -1,6 +1,7 @@
 #include <algorithm>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std { struct wstring { int pad[7]; wstring& operator=(const wstring&); }; }
-namespace Math { struct VectorUA4f { int pad[4]; VectorUA4f(const void* src); }; }
+namespace Math {  }
 struct MeshLightmapRecord {
     std::wstring first;
     Math::VectorUA4f vector;

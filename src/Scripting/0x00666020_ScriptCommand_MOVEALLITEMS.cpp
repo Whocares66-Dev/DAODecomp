@@ -1,11 +1,9 @@
 #include <windows.h>
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 
 class ItemPossessor;
 
-class ItemMove {
-public:
-    ~ItemMove();
-};
+
 
 class ItemPossessor {
 public:

@@ -1,3 +1,4 @@
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
 class vector {
@@ -10,16 +11,8 @@ public:
 }
 
 namespace Gff4 {
-class TemplateView {
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
-class StructReader {
-public:
-    TemplateView* GetTemplateView(void* out);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-    float ReadFloat(void* field, float* defaultValue);
-};
+
+
 }
 
 namespace EC {

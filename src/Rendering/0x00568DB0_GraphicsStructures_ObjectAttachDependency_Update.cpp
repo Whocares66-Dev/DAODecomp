@@ -1,5 +1,6 @@
 // 0x004CC020: a second copy of Math::Vector4f::UnitW (the address library lists both under that name; the
 // checker binds one symbol to one address, so this one is named by its address)
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 void* FUN_004CC020();
 
 namespace Math {
@@ -8,10 +9,7 @@ struct Vector4f {
     static void* UnitW();
     void* AddHomogeneous(void* other);
 };
-struct VectorUA4f {
-    static bool __cdecl NotEqualsHomogeneous(void* a, void* b);
-    static bool __cdecl NotEquals4(float* a, float* b);
-};
+
 }
 
 struct Quaternion {

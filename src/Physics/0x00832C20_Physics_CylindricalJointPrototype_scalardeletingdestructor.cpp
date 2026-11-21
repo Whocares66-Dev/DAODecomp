@@ -1,11 +1,8 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 void __cdecl operator delete(void*);
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace Physics {

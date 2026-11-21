@@ -1,7 +1,8 @@
 #include <algorithm>
 #include <new>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-struct VectorUA4f { float v[4]; VectorUA4f(const void*); };
+
 struct Vector4f : VectorUA4f {
     Vector4f& operator=(const Vector4f& o) { this->VectorUA4f::VectorUA4f(&o); return *this; }
 };

@@ -1,6 +1,7 @@
 // best attempt, score 20 (0 = match), GPT-6.1 Terra (Codex): NAME: 0x00C3FC34, 0x00C3FC38, 0x00C3FC3C, 0x00C3FC40, 0x00C3FC44 empty library names cannot be declared truthfully: these are compiler-generated function-local static objects; all bytes match and checker rejects their generated names. Explicit case 0 fixed switch and static guard instruction selection.
-class GFxVertexInterface { public: virtual ~GFxVertexInterface(); };
-class GFxVertexInterface_XY16i { public: virtual ~GFxVertexInterface_XY16i(); };
+#include "GFxVertexInterface_XY16i.h"  // verified class header (tools/adopt.py)
+
+
 class GFxVertexInterface_XY32f { public: virtual ~GFxVertexInterface_XY32f(); };
 class GFxVertexInterface_XY16iC32 { public: virtual ~GFxVertexInterface_XY16iC32(); };
 class GFxVertexInterface_XY16iCF32 { public: virtual ~GFxVertexInterface_XY16iCF32(); };

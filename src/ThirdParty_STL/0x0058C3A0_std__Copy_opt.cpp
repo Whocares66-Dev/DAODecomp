@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <memory>
 #include <iterator>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 // Stand-in for the game's wstring: 28 bytes, assignment is out of line.
@@ -16,14 +17,7 @@ public:
 }
 
 namespace Math {
-class VectorUA4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    VectorUA4f(const void* src);
-};
+
 }
 
 namespace GraphicsStructures {

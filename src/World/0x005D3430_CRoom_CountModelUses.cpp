@@ -1,3 +1,4 @@
+#include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -127,12 +128,7 @@ public:
 }
 
 namespace EC {
-class ModelPlacementArray {
-public:
-    void* Data();
-    int unk0;
-    unsigned int count;   // +0x04
-};
+
 }
 
 class CRoom {

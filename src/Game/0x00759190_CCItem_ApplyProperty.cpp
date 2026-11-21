@@ -1,6 +1,7 @@
 // Candidate for 0x00759190 CCItem::ApplyProperty. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 namespace std {
@@ -69,31 +70,11 @@ public:
 
 typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IntAttr;
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void GetStringByRowId(int rowId, unsigned int colHash, std::wstring* out);
-    virtual void GetFloatByRowId(int rowId, unsigned int colHash, float* out);
-    virtual void GetIntByRowId(int rowId, unsigned int colHash, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

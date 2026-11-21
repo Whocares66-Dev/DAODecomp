@@ -1,5 +1,6 @@
 // Candidate for 0x007A3B90 CSSubActionHandler::KeepWalkerOutOfConversation.
 #include <xmmintrin.h>
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 
 class GameModeDialog;
 
@@ -10,10 +11,7 @@ namespace SmartData {
     };
 };
 
-struct MovementPath {
-    int inTheWayState;
-    int inTheWayTimerMs;
-};
+
 
 class CCCreature {
 public:

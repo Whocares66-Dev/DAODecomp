@@ -1,5 +1,6 @@
 // Candidate for 0x007B16F0 GUI::GUIPaperdoll::CommandCreateMorph::Finish.
 
+#include "GUI/GUIPaperdoll/Command.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 class Event {
 public:
@@ -9,12 +10,7 @@ public:
 
 namespace GUI {
 namespace GUIPaperdoll {
-class Command {
-public:
-    virtual ~Command();
-    virtual void Execute() = 0;
-    virtual void Finish();
-};
+
 
 struct CreateMorphOwner {
     char pad0[0x8c];

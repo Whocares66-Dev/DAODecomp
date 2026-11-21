@@ -1,9 +1,7 @@
 // Candidate for 0x00696BD0 CCObject::OnAnimEventBlendStart.
 
-class AnimationEvent {
-public:
-    int GetAnimationId();
-};
+#include "AnimationEvent.h"  // verified class header (tools/adopt.py)
+
 
 class AnimBase {
 public:

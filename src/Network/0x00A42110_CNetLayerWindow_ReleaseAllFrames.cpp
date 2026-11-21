@@ -1,3 +1,4 @@
+#include "CNetLayerIdQueue.h"  // verified class header (tools/adopt.py)
 struct ZStream {
     int unk0;
     int pad4[7];
@@ -17,14 +18,7 @@ public:
 
 #include <CNetLayer.h>
 
-class CNetLayerIdQueue {
-public:
-    int unk0;
-    int unk4;
-    int size;
-    int unkC;
-    unsigned short PopFront();
-};
+
 
 class CNetLayerWindow {
 public:

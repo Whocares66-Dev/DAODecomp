@@ -1,3 +1,4 @@
+#include "MovementParameters.h"  // verified class header (tools/adopt.py)
 class MovementAnimController;
 
 namespace Pathfinding {
@@ -19,12 +20,7 @@ struct Vector4f {
     float w;
 };
 
-class MovementParameters {
-public:
-    char pad0[0x50];
-    MovementParameters();
-    ~MovementParameters();
-};
+
 
 class MovementPath {
 public:

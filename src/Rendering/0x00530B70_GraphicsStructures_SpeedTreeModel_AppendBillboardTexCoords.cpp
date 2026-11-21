@@ -1,8 +1,6 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(const void* src);
-};
+
 }
 
 namespace ECBase {

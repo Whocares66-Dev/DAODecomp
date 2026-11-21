@@ -1,3 +1,6 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -10,10 +13,7 @@ struct wstring {
 void* __cdecl operator_new(unsigned int size);
 
 namespace Math {
-struct VectorUA4f {
-    float x, y, z, w;
-    VectorUA4f(float x, float y, float z, float w);
-};
+
 }
 
 namespace Multithreading {
@@ -26,7 +26,7 @@ struct SynchSafePointer {
 
 struct Elem8 {};
 namespace Animation { struct BlendNode {}; struct ClipContribution {}; }
-namespace GraphicsStructures { struct ExportValue {}; }
+namespace GraphicsStructures {  }
 namespace ECBase {
 template<class T> struct ECDynArray { int pad[4]; ECDynArray(unsigned n); ~ECDynArray(); };
 }
@@ -61,11 +61,7 @@ public:
 
 namespace Graphics {
 class IAnimatable { public: virtual ~IAnimatable(); };
-class IRenderable { public:
-    virtual void UpdateTransforms() = 0; virtual void vf04() = 0; virtual void GetAnimatable() = 0; virtual void GetPlace() = 0;
-    virtual void GetOrientation() = 0; virtual void GetBounds() = 0; virtual void GetWorldBoundingBoxCorners() = 0;
-    virtual void GetWorldBoundingSphere() = 0;
-    virtual ~IRenderable(); };
+
 class IBaseObject { public: virtual ~IBaseObject(); };
 }
 namespace Physics { class ISimulatable { public: virtual ~ISimulatable(); }; }

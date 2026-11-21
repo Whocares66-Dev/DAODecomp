@@ -1,9 +1,7 @@
 // Candidate for 0x00694E90 CCObject::FadeOutFinishedAnimation.
 
-class AnimationEvent {
-public:
-    int GetAnimationId();
-};
+#include "AnimationEvent.h"  // verified class header (tools/adopt.py)
+
 
 class AnimBase {
 public:

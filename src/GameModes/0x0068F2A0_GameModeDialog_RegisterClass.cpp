@@ -1,3 +1,4 @@
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class SmartObject {
 public:
@@ -5,10 +6,7 @@ public:
 };
 }
 
-class MessageRegistry {
-public:
-    static MessageRegistry* Get();
-};
+
 
 class GameMode : public SmartData::SmartObject {
 public:

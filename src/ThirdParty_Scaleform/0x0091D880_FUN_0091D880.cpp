@@ -1,4 +1,5 @@
-struct GFxResource { void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 struct GMemory { static void __stdcall Free(void*); };
 __forceinline void releaseEntries(int*& p, unsigned count) {
     do {

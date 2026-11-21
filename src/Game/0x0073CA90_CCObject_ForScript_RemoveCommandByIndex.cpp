@@ -1,3 +1,4 @@
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class A, class B> struct pair {
     A first;
@@ -9,10 +10,7 @@ template<class K, class V> struct map {
 };
 }
 
-class CommandPool {
-public:
-    void Release(int* handle);
-};
+
 
 class CSCommandHandler {
 public:

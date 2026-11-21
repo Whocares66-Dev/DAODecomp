@@ -1,20 +1,11 @@
+#include "LoadModuleSkipUnauthorizedMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-struct ClassInfo {
-    void* unk0;
-    ClassInfo* parent;
-};
 
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
+
+
 }
 
-class LoadModuleSkipUnauthorizedMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
+
 
 #pragma pack(4)
 class B1 { public: virtual void a(); };

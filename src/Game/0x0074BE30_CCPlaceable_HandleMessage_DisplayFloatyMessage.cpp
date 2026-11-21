@@ -1,5 +1,6 @@
 // Candidate for 0x0074BE30 CCPlaceable::HandleMessage_DisplayFloatyMessage.
 
+#include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class GUIFloatyLayer {
 public:
@@ -12,13 +13,7 @@ public:
     static GUI::GUIFloatyLayer* Get();
 };
 
-class DisplayFloatyMessage {
-public:
-    int pad0[2];
-    int pad1[8];
-    unsigned int colour;  // +0x28
-    float duration;       // +0x2c
-};
+
 
 #include <CCPlaceable.h>
 

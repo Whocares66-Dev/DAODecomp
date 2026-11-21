@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); }
 inline void* operator new(unsigned, void* p) { return p; }
 struct GFxFont;
@@ -5,7 +6,7 @@ struct RefVtable { void* add; void (__fastcall *release)(GFxFont*, int); };
 struct GFxFont { virtual void vf0(); virtual GFxFont* vf1(int, unsigned); int unk4; RefVtable* unk8; };
 struct ResourceHandleOps { virtual void vf0(); virtual void AddRef(int); virtual void Release(int); };
 struct ResourceHandle { ResourceHandleOps* ops; int value; };
-struct GRefCountBaseImpl {};
+
 struct GFxResource { void Release(); int unk0, unk4; RefVtable* unk8; };
 struct GFxFontResource : GRefCountBaseImpl { GFxFontResource(GFxFont*, ResourceHandle*) throw(); };
 struct Owner { void FUN_0090BCE0(const char*); void FUN_0090BC40(GRefCountBaseImpl*); };

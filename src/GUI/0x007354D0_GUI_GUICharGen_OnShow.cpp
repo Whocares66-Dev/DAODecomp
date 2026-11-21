@@ -1,5 +1,6 @@
 // Candidate for 0x007354D0 GUI::GUICharGen::OnShow.
 
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 class CCCreature {
 public:
     char pad0[0x7b4];
@@ -15,11 +16,7 @@ extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister();
-    virtual void OnPaperdollChanged() = 0;
-};
+
 
 // keeps its own GUIPaperdoll: C2661 'GUI::GUIPaperdoll::GUIPaperdoll' : no overloaded function takes 2 arguments
 class GUIPaperdoll {

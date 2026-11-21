@@ -1,5 +1,6 @@
 // Candidate for 0x008DF800 NXU::TiXmlText::Parse.
 #include <string.h>
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 
 void __cdecl operator_delete(void* p);
 extern char DAT_00C3EC58;
@@ -10,18 +11,7 @@ class TiXmlDocument;
 class TiXmlParsingData;
 class TiXmlString;
 
-class TiXmlString {
-public:
-    char* rep;
-    TiXmlString() { rep = &DAT_00C3EC58; }
-    ~TiXmlString() {
-        if (rep != &DAT_00C3EC58) {
-            operator_delete(rep);
-        }
-    }
-    TiXmlString& assign(const char* str, unsigned len);
-    TiXmlString& append(const char* str, unsigned len);
-};
+
 
 class TiXmlParsingData {
 public:

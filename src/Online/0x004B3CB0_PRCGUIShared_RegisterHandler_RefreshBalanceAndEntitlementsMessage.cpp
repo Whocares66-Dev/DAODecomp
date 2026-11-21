@@ -1,18 +1,12 @@
 // Candidate for 0x004B3CB0 PRCGUIShared::RegisterHandler_RefreshBalanceAndEntitlementsMessage.
 
+#include "RefreshBalanceAndEntitlementsMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 class PRCGUIShared;
 
 namespace Messages {
-class Message {
-public:
-    struct ClassInfo {
-        int unk0;
-        ClassInfo* parent;
-    };
-    static ClassInfo s_classInfo;
-};
+
 
 namespace Private {
 class MemberFunctionMessageHandler {
@@ -27,17 +21,7 @@ public:
 }
 }
 
-class RefreshBalanceAndEntitlementsMessage {
-public:
-    struct ClassInfo {
-        int unk0;
-        Messages::Message::ClassInfo* parent;
-    };
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
 
 class MessageRegistry {
 public:

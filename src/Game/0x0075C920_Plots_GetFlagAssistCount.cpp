@@ -1,19 +1,11 @@
 // Candidate for 0x0075C920 Plots::GetFlagAssistCount.
 
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4
 {
-class TemplateView
-{
-public:
-    void* FindFieldById(unsigned int fieldId);
-};
 
-class StructReader
-{
-public:
-    TemplateView* GetTemplateView(void* out);
-    void ReadList(void** list, void* field);
-};
+
+
 }
 
 class Plots

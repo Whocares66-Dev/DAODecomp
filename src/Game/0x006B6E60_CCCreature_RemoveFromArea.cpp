@@ -1,12 +1,10 @@
 // Candidate for 0x006B6E60 CCCreature::RemoveFromArea.
 
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 class CCArea;
 class CCObject;
-class MovementPath {
-public:
-    void Clear();
-};
+
 
 namespace SmartData {
 class Attribute {

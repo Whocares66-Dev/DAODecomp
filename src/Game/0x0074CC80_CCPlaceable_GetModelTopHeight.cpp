@@ -1,5 +1,6 @@
 // Candidate for 0x0074CC80 CCPlaceable::GetModelTopHeight.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace Math {
 __declspec(align(16)) class Vector4f {
 public:
@@ -90,10 +91,7 @@ public:
     virtual AnimBase* GetAnimation();
 };
 
-class CRules {
-public:
-    bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float* out);
-};
+
 extern CRules* g_rules;
 
 // keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor

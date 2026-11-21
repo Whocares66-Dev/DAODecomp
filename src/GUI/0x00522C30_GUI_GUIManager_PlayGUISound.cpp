@@ -1,10 +1,11 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std { class wstring { public: wstring(); ~wstring(); wchar_t buf[8]; int extra; unsigned size; unsigned capacity; }; }
 namespace ECBase { class ECString; }
 class String : public std::wstring { public: ECBase::ECString ToLowerAscii(); };
 namespace ECBase { class ECString : public String { public: String Trim(const wchar_t*); unsigned Crc32(); }; }
-class C2DASource { public: virtual void unk0(); virtual void unk4(); virtual void unk8(); virtual void unkC(); virtual void unk10(); virtual void unk14(); virtual void unk18(); virtual void unk1C(); virtual void GetStringByRowId(int, unsigned, std::wstring*); };
-class GdaStore { public: C2DASource* FindTable(unsigned); };
-class CRules { public: int pad; GdaStore* gdaStore; }; extern CRules* g_rules;
+
+
+ extern CRules* g_rules;
 class SoundName; class SoundPlayParams;
 class SoundManager { public: static SoundManager* Get(); bool PlayOneShot(SoundName*, void*, bool, SoundPlayParams*); };
 namespace GUI { class GUIManager { public: static void __stdcall PlayGUISound(int, ECBase::ECString*); }; }

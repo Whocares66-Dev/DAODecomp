@@ -1,3 +1,4 @@
+#include "HideFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 template<class T> class Attribute {
 public:
@@ -6,23 +7,11 @@ public:
 }
 
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read();
-};
+
 bool Send(void* param_1, void* param_2);
 }
 
-class HideFullScreenGUIMessage : public Messages::Message {
-public:
-    virtual void* GetType();
-};
+
 
 class GUISystem {
 public:

@@ -1,9 +1,5 @@
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl() throw() {}
-    int pad[3];
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GTexture {
 public:
     class ChangeHandler {

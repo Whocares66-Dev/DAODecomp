@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -38,10 +39,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class GameModeDialogData {
-public:
-    static void* Create(unsigned int ownerId, unsigned int targetId, void* name, unsigned char force);
-};
+
 
 class ScriptCommand {
 public:

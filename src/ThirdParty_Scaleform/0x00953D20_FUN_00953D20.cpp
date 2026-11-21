@@ -1,8 +1,5 @@
-class GFxLoadQueueEntryMT {
-public:
-    virtual ~GFxLoadQueueEntryMT();
-    int unk04[4];
-};
+#include "GFxLoadQueueEntryMT.h"  // verified class header (tools/adopt.py)
+
 struct GFxReleaseTarget;
 struct GFxReleaseVTable {
     void* unk00;

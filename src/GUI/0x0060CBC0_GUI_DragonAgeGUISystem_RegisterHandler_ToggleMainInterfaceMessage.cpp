@@ -1,5 +1,7 @@
 // Candidate for 0x0060CBC0 GUI::DragonAgeGUISystem::RegisterHandler_ToggleMainInterfaceMessage.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
@@ -21,10 +23,8 @@ class GameMessage {
 public:
     static ClassInfo s_classInfo;
 };
-class MessageReceiver {
-};
-class Observer {
-};
+
+
 }
 
 namespace GUI {

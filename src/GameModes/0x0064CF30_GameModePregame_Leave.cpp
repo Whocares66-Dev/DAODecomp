@@ -1,17 +1,11 @@
 // Candidate for 0x0064CF30 GameModePregame::Leave. Check: python tools/daocheck.py <this file>
 
+#include "PopupData.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 }
 
-class PopupData {
-public:
-    ~PopupData();
-};
+
 
 class InputModes {
 public:

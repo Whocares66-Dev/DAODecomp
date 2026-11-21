@@ -1,5 +1,6 @@
 // Candidate for 0x0070BA30 GameModeExplore::BeginTargeting.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -63,10 +64,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 extern CRules* g_rules;
 
 class AbilityTargeting {

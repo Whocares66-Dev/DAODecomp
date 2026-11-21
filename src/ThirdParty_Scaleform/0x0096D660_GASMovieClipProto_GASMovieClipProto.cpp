@@ -1,7 +1,8 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GASEnvironment;
 class GASObjectInterface { public: virtual void vf2(); };
 class GASMovieClipObject : public GASObjectInterface { public: void vfunction13(int*, void*, void*, void*) throw(); };
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
+
 template<class T, class E> class GASPrototype : public GRefCountBaseImpl, public T { public: GASPrototype(int*, int, int); virtual ~GASPrototype() throw(); };
 class GASMovieClipProto : public GASPrototype<GASMovieClipObject,GASEnvironment> { public: GASMovieClipProto(int*, int, int); void FUN_0096A330(int*, void*, int) throw(); virtual void vf2(); };
 extern int DAT_00B4D310;

@@ -1,3 +1,4 @@
+#include "OpenTechnicalHelpMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 class OpenTechnicalHelpMessage;
@@ -13,18 +14,9 @@ public:
 };
 
 namespace Messages {
-class ClassInfo {
-public:
-    int unk0;
-    const ClassInfo* parent;
-    int unk8;
-    int unkC;
-};
 
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
+
+
 
 namespace Private {
 #pragma pack(push, 4)
@@ -49,13 +41,7 @@ public:
     static void* Get();
 };
 
-class OpenTechnicalHelpMessage {
-public:
-    struct GetType {
-        static unsigned s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-};
+
 
 // FUNCTION: 0x004B3DD0
 void PRCGUIShared::RegisterHandler_OpenTechnicalHelpMessage()

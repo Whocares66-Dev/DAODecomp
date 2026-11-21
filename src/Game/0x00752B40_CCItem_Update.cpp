@@ -1,14 +1,12 @@
 // Candidate for 0x00752B40 CCItem::Update.
 
+#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 class Clock {
 public:
     static unsigned __int64 Microseconds();
 };
 
-class ObjectTimer {
-public:
-    void Update();
-};
+
 
 class Effects {
 public:

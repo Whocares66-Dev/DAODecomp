@@ -1,8 +1,5 @@
-class ResourceHandle {
-public:
-	ResourceHandle& operator=(const ResourceHandle& other);
-	int pad0[2];
-};
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+
 
 namespace Animation {
 class ModelAnimationTree {

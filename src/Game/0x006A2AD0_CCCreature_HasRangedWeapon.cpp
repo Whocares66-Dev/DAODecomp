@@ -1,5 +1,6 @@
 // Candidate for 0x006A2AD0 CCCreature::HasRangedWeapon.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -12,10 +13,7 @@ public:
     void* ItemIn(int slot);
 };
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 
 extern CRules* g_rules;
 

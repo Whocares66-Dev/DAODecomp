@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace std {
     class wstring {
@@ -30,12 +31,7 @@ namespace ECBase {
 }
 
 namespace Multithreading {
-    class ScopedLock {
-    public:
-        int pad[2];
-        ScopedLock(void* mutex, bool lockNow);
-        ~ScopedLock();
-    };
+
 }
 
 class AnimBase {

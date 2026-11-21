@@ -1,14 +1,8 @@
 // Candidate for 0x007BD8F0 GUI::GUIPaperdoll::RegisterClass.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class MessageReceiver {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-};
+
 }
 
 namespace GUI {

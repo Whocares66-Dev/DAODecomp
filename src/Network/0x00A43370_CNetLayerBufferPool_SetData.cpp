@@ -1,12 +1,10 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "CNetLayerBufferPage.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
 
-class CNetLayerBufferPage {
-public:
-    int SetData(unsigned char slot, const void* data, unsigned int size, unsigned int aux, int unused);
-};
+
 
 class CNetLayerBufferPool {
 public:

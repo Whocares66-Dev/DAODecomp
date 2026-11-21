@@ -1,14 +1,8 @@
 // Candidate for 0x0084E1E0 FacialAnimation::FacialAnimationManager::LoadAnimSet.
 
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    void* mutex;
-    int state;
-};
+
 }
 
 namespace FacialAnimation {

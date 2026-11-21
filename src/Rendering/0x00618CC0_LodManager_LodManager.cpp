@@ -1,5 +1,6 @@
 // Candidate for 0x00618CC0 LodManager::LodManager.
 
+#include "ILodRecycler.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     int pad[4];
@@ -32,13 +33,7 @@ public:
     ~LodBand();
 };
 
-class ILodRecycler {
-public:
-    ILodRecycler();
-    virtual ~ILodRecycler() {}
-    virtual bool AcquireObject(unsigned int level, unsigned int id) = 0;
-    virtual void ReleaseObject(unsigned int level, unsigned int id) = 0;
-};
+
 
 struct Vector4f { float x,y,z,w; Vector4f() : x(0.0f), y(0.0f), z(0.0f) {} };
 class LodManager : public ILodRecycler {

@@ -1,9 +1,6 @@
-class CommandPool {
-public:
-    CommandPool(unsigned int initialBlocks);
-    ~CommandPool();
-    int pad[0x11];
-};
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#include "CCommandController.h"  // verified class header (tools/adopt.py)
+
 
 class CombatAnimTable {
 public:
@@ -12,13 +9,7 @@ public:
     int pad[0x14];
 };
 
-class CCommandController {
-public:
-    virtual ~CCommandController();
-    virtual void Initialize() = 0;
-    virtual int Start(void* object, void* command) = 0;
-    virtual int End(void* object, void* command, int result, int extra) = 0;
-};
+
 
 class CSCommandHandler;
 typedef int (__thiscall *CSStartHandler)(CSCommandHandler* self, void* command, void* object);

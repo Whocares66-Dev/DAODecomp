@@ -1,5 +1,6 @@
 // Candidate for 0x00628E10 Notifications::ForScript_ShowSpecUnlockedNotification.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -30,31 +31,11 @@ public:
     ~LocString() {}
 };
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void GetStringByRowId(unsigned int rowId, unsigned int key, std::wstring* out);
-    virtual void vf9();
-    virtual bool GetIntByRowId(unsigned int rowId, unsigned int key, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 class AlertIntPart {

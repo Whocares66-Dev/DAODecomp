@@ -1,9 +1,7 @@
 // Candidate for 0x006B7590 CCCreature::HandleMessage_PlaySoundSetEntryMessage.
 
-struct PlaySoundSetEntryMessage {
-    int unk0;
-    int soundSetId;
-};
+#include "PlaySoundSetEntryMessage.h"  // verified class header (tools/adopt.py)
+
 
 class CCCreature {
 public:

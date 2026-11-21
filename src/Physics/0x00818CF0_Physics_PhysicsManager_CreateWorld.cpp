@@ -1,12 +1,8 @@
+#include "Physics/PhysicsWorld.h"  // verified class header (tools/adopt.py)
 struct PhysicsDebugSettings;
 
 namespace Physics {
-class PhysicsWorld {
-public:
-    PhysicsWorld(PhysicsDebugSettings* settings);
-private:
-    int unk0[9];
-};
+
 
 class PhysicsManager {
 public:

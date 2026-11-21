@@ -1,5 +1,6 @@
 // Candidate for 0x00A25290 Renderer::OrthogonalCamera::BuildProjection. Check: python tools/daocheck.py <this file>
 
+#include "Graphics/ICamera.h"  // verified class header (tools/adopt.py)
 namespace Math {
 class Matrix4x4f {
 public:
@@ -8,10 +9,7 @@ public:
 }
 
 namespace Graphics {
-class ICamera {
-public:
-    virtual ~ICamera();
-};
+
 }
 
 namespace Renderer {

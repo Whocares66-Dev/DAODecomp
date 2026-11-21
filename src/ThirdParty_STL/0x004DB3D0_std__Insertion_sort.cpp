@@ -1,6 +1,7 @@
 #include <algorithm>
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct Field { int data[3]; };
+
 class File { public: bool FieldLess(void*, void*); };
 struct FieldLess { File* file; bool operator()(const Field& a, const Field& b) const { return file->FieldLess((void*)&a, (void*)&b); } };
 }

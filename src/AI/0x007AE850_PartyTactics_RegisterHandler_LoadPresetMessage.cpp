@@ -1,3 +1,6 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "LoadPresetMessage.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
@@ -6,17 +9,8 @@ struct ClassInfo {
 class PartyTactics;
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 }
 
 class MessageRegistry {
@@ -25,18 +19,8 @@ public:
 };
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* Clone() = 0;
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual ~Observer();
-    int unk4;
-};
+
+
 }
 
 class PartyTactics : public Messages::MessageReceiver, public Messages::Observer {
@@ -62,12 +46,7 @@ public:
 }
 }
 
-struct LoadPresetMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 void* operator_new(unsigned int size);
 

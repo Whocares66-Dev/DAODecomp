@@ -1,3 +1,4 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -8,11 +9,7 @@ public:
 
 namespace Gff4 {
 
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) { v = x; }
-    TypeWord(const TypeWord& o) { v = o.v; }
-};
+
 
 class File {
 public:

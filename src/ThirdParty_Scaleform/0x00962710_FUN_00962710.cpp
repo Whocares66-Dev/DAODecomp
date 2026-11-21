@@ -1,11 +1,6 @@
 #include <string.h>
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    bool SetRefCountMode(unsigned int);
-    virtual ~GRefCountBaseImpl() throw();
-    int unk04, unk08, unk0C;
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GFxFont : public GRefCountBaseImpl {
 public:
     float unk10, unk14, unk18;

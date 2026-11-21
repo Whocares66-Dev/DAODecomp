@@ -1,5 +1,6 @@
 // Candidate for 0x007080F0 GUI::GUIJournal::GUIJournal(const GUIJournal&).
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
@@ -57,13 +58,7 @@ public:
     int pad[1];
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

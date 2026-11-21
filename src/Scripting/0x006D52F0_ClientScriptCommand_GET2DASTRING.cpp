@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -23,29 +24,11 @@ public:
     ECBase::ECString ToLowerAscii();
 };
 
-class C2DASource {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void GetStringByRowId(int rowId, unsigned int crc, std::wstring* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 class CVirtualMachine {

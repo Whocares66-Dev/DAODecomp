@@ -1,10 +1,11 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring { int pad[7]; ~wstring(); };
 template<class A, class B> struct pair { A first; B second; };
 template<class T> struct list { int unk0; void* head; void clear(); };
 }
 namespace Multithreading {
-class ScopedLock { public: int unk0, unk4; ScopedLock(void*, bool); ~ScopedLock(); bool Lock(int); };
+
 }
 class Graphics {
 public:    virtual void vf0();

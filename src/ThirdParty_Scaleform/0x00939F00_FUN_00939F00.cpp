@@ -1,6 +1,7 @@
 #include <stddef.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); virtual ~GRefCountBaseImpl() throw(); int unk4,unk8,unkC; };
+
 class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int pad[7]; };
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: GASObject(int) throw(); };
 class RefThing { public: int pad[3]; int* FUN_00419080(); };

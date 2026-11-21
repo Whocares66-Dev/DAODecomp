@@ -1,3 +1,4 @@
+#include "SoundDuck.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -19,22 +20,7 @@ public:
 };
 }
 
-class SoundDuck {
-public:
-    char pad0[0x1c];
-    float gain;
-    float pitch;
-    float attack;
-    float hold;
-    float release;
-    int unk30;
-    float time;
-    float gainNow;
-    float pitchNow;
-    int state;
-    unsigned char eventStopped;
-    bool Update(float dt);
-};
+
 
 __declspec(noinline) bool SoundDuck::Update(float dt)
 {

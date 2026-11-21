@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <new>
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace std {
     class wstring {
@@ -16,13 +17,8 @@ namespace std {
 }
 
 namespace Multithreading {
-    class Mutex { public: int pad[8]; };
-    class ScopedLock {
-    public:
-        int pad[2];
-        ScopedLock(void* mutex, bool lockNow);
-        ~ScopedLock();
-    };
+
+
     template<class T> class SynchSafePointer {
     public:
         int data[2];

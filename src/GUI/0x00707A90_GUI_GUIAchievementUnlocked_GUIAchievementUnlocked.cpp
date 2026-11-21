@@ -1,6 +1,7 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace ECBase { struct ECString { int unk0; }; template<class T> struct ECHashParams {}; template<class K, class V, class P> struct ECHashMap {}; }
 namespace SmartData {
-struct IAttribute {}; struct NamedMemberLookup {};
+ struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
 struct ObserverNotification {};

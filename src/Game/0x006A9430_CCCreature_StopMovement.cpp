@@ -1,9 +1,7 @@
 // Candidate for 0x006A9430 CCCreature::StopMovement. Check: python tools/daocheck.py <this file>
 
-class MovementPath {
-public:
-    void Clear();
-};
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+
 
 class MovementController {
 public:

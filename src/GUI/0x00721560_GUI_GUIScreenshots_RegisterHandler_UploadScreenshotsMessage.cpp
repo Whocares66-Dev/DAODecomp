@@ -1,3 +1,5 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "UploadScreenshotsMessage.h"  // verified class header (tools/adopt.py)
 class UploadScreenshotsMessage;
 
 namespace GUI {
@@ -10,10 +12,7 @@ struct MessageClassNode {
     void* parent;
 };
 
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
+
 
 namespace Private {
 class MessageHandler {
@@ -31,8 +30,7 @@ public:
 }
 
 namespace Messages {
-class Observer {
-};
+
 }
 
 namespace GUI {
@@ -52,13 +50,7 @@ void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
-class UploadScreenshotsMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
 
 namespace GUI {
 class GUIScene {

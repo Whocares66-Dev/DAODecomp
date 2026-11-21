@@ -1,13 +1,11 @@
+#include "Graphics/MaterialVertexShader.h"  // verified class header (tools/adopt.py)
 struct Stub {
     unsigned int value;
     void* GetDword_0x0();
 };
 
 namespace Graphics {
-class MaterialVertexShader {
-public:
-    void ApplyParameters(void* visitor);
-};
+
 
 class MaterialPixelShader {
 public:

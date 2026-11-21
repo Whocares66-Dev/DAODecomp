@@ -1,9 +1,6 @@
 #include <intrin.h>
-class GFxLoadQueueEntryMT {
-public:
-    char pad4[0x10];
-    virtual ~GFxLoadQueueEntryMT() throw();
-};
+#include "GFxLoadQueueEntryMT.h"  // verified class header (tools/adopt.py)
+
 typedef void (__fastcall *ReleaseFn)(void*, int) throw();
 class GFxLoadQueueEntryMT_LoadCSS : public GFxLoadQueueEntryMT {
 public:

@@ -1,3 +1,4 @@
+#include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -22,10 +23,7 @@ public:
 };
 }
 
-class MaterialObjectRef {
-public:
-    bool SelectSemantic(void* name);
-};
+
 
 typedef void* (__thiscall *MapFn)(void* self, void* vb, unsigned offset, unsigned size, unsigned flags);
 typedef void (__thiscall *UnmapFn)(void* self, void* vb);

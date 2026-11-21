@@ -1,5 +1,7 @@
-struct GRefCountBaseImpl { void AddRef(); };
-struct GFxResource { void Release(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
+
 struct ResourceHandle {
     int unk0;
     int unk4;

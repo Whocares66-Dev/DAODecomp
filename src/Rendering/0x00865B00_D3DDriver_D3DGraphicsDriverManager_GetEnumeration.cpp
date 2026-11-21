@@ -1,30 +1,11 @@
 // Candidate for 0x00865B00 D3DDriver::D3DGraphicsDriverManager::GetEnumeration.
 
+#include "Graphics/GraphicsDriverManager.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 
-class ExternalDeviceCaps {
-public:
-    ExternalDeviceCaps();
-    int pad0[10];   // 0x28 bytes
-};
 
-class GraphicsDriverManager {
-public:
-    GraphicsDriverManager() {}
-    virtual ~GraphicsDriverManager();
-    virtual void AcquireGraphicsDriver() = 0;
-    virtual void ReleaseDriver() = 0;
-    virtual void Initialize() = 0;
-    virtual void Shutdown();
-    virtual void vf14() = 0;
-    virtual void DestroyDriver() = 0;
-    virtual void GetCurrentDriver() = 0;
-    virtual void BuildExternalDeviceCaps();
-    virtual void vf24();
-    ExternalDeviceCaps caps;   // +0x04
-    int direct3D9;             // +0x2C
-    int capabilitiesManager;   // +0x30
-};
+
+
 
 }
 

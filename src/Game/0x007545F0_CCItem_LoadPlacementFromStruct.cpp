@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
 class TemplateView {
@@ -15,27 +16,11 @@ public:
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual int FindRow(int row);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-struct CRules {
-    char pad0[4];
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 namespace SmartData {

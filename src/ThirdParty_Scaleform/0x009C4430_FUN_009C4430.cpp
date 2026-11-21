@@ -1,14 +1,11 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GASEnvironment {
 public:
     struct Data { char pad0[0x11C]; };
     Data* data;
 };
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int pad4[3];
-};
+
 
 class GASObjectInterface {
 public:

@@ -1,4 +1,5 @@
 #include "../../include/Graphics/MaterialEffectParamTemp.h"
+#include "Graphics/MaterialArtParameter.h"  // verified class header (tools/adopt.py)
 
 class String {
 public:
@@ -30,10 +31,7 @@ public:
 }
 
 namespace Graphics {
-class MaterialArtParameter {
-public:
-    void SetName(void* name);
-};
+
 }
 
 namespace Graphics {

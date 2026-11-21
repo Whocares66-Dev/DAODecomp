@@ -1,4 +1,5 @@
-struct MapTrailPoint { int unk0; float x; float y; };
+#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
+
 namespace std {
 struct TagC {};
 template<class I, class O, class A, class B, class C> O __cdecl _Copy_backward_opt(I, I, O, A, B, C);

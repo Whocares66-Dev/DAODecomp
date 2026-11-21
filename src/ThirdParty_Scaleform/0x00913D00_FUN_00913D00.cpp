@@ -1,18 +1,7 @@
 #include <windows.h>
+#include "GFxStream.h"  // verified class header (tools/adopt.py)
 
-class GFxStream {
-public:
-    int unk4, unk8, unkC;
-    int* unk10;
-    int unk14;
-    LONG* unk18;
-    int unk1C[5];
-    int unk30, unk34, unk38;
-    int* unk3C;
-    virtual ~GFxStream() throw();
-    void FUN_00915BA0(int, int, int) throw();
-    GFxStream(int*, int, int);
-};
+
 
 int** __fastcall FUN_0090F280(int**) throw();
 

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
@@ -51,11 +52,7 @@ template<class K, class V> struct map : public _Tree {
 struct Stub { void SetDword_0x18(void* obj); };
 namespace std { template<class A, class B> struct pair { A first; B second; pair() : first(0), second(0) {} }; }
 namespace Graphics { class MaterialSemantic;
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class TextureParameterMap {
 public:

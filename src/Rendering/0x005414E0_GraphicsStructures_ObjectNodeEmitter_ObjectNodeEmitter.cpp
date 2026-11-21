@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class vector {
@@ -32,10 +33,7 @@ class IAnimatableNode {
 public:
     virtual ~IAnimatableNode();
 };
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-};
+
 class IRenderableNode {
 public:
     virtual ~IRenderableNode();

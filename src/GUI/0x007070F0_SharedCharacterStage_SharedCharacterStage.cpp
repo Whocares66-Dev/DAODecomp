@@ -1,19 +1,12 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> struct vector {
-    vector() throw();
-    vector(const vector& other) throw();
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+
 }
 
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
-template<class T> class ECDynArray {
-public:
-    void Clear(int keep);
-};
+
 }
 
 class Stub {
@@ -68,13 +61,7 @@ public:
     virtual ~MessageReceiver();
     int pad0;
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    char pad0[0x10];
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual ~MessageObserver();

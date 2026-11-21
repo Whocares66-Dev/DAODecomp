@@ -1,11 +1,6 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-struct ScopedLock {
-    int unk0;
-    int unk4;
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
+
 }
 
 extern void* g_memoryManager;

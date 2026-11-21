@@ -1,3 +1,4 @@
+#include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class K, class V>
 struct ECHashMap {
@@ -5,10 +6,7 @@ struct ECHashMap {
 };
 }
 
-class AmbientDialogEntry {
-public:
-    bool IsReady();
-};
+
 
 class CAmbientDialogManager {
 public:

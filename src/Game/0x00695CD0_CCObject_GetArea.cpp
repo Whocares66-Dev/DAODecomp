@@ -1,11 +1,7 @@
 // Candidate for 0x00695CD0 CCObject::GetArea.
 
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual int vf08();
-};
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+
 
 class CGameObjectArray {
 public:

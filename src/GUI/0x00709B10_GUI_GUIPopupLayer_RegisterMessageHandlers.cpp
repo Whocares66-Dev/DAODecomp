@@ -1,10 +1,8 @@
 // Candidate for 0x00709B10 GUI::GUIPopupLayer::RegisterMessageHandlers. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class MessageRegistry {
-public:
-    static void* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
 
 namespace GUI {
 class GUIPopupLayer {

@@ -1,14 +1,12 @@
 // Candidate for 0x007A3130 CSSubActionHandler::StoreProgress.
 
+#include "SubAction.h"  // verified class header (tools/adopt.py)
 class ClampedUnitFloat {
 public:
     void SetValue(float value);
 };
 
-class SubAction {
-public:
-    float GetProgress();
-};
+
 
 class CSSubActionHandler {
 public:

@@ -1,3 +1,4 @@
+#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 namespace Stub {
@@ -36,10 +37,7 @@ public:
 }
 
 namespace Animation {
-class AnimationTree {
-public:
-	void* GetNodeName(unsigned int index);
-};
+
 
 class WeightTween {
 public:

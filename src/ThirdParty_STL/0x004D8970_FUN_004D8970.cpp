@@ -1,5 +1,6 @@
 #include <deque>
-namespace Messages { struct PostedMessage { int unk0; int unk4; }; }
+#include "Messages/PostedMessage.h"  // verified class header (tools/adopt.py)
+namespace Messages {  }
 struct Object { int pad[5]; std::deque<Messages::PostedMessage> deque; void FUN_004D8970(int); };
 // Removes every deque element whose first field equals the supplied value.
 // FUNCTION: 0x004D8970

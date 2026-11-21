@@ -1,7 +1,5 @@
-class MovementPath {
-public:
-    void Clear();
-};
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+
 
 class MovementController {
 public:

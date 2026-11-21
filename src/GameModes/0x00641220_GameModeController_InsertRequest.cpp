@@ -1,4 +1,5 @@
-namespace Gff4 { struct StructReader { int unk0[4]; }; }
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+namespace Gff4 {  }
 void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class allocator {};

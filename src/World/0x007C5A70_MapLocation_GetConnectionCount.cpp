@@ -1,6 +1,7 @@
 // Candidate for 0x007C5A70 MapLocation::GetConnectionCount.
 
-struct MapLocationConnection { char pad[0x10]; };
+#include "MapLocationConnection.h"  // verified class header (tools/adopt.py)
+
 
 class MapLocation {
 public:

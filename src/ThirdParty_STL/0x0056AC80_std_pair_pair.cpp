@@ -1,4 +1,5 @@
 #include <utility>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     wstring();
@@ -7,7 +8,7 @@ struct wstring {
     int pad[7];
 };
 }
-namespace Math { struct VectorUA4f { float x, y, z, w; }; }
+namespace Math {  }
 namespace ECBase {
 template<class T> struct ECDynArray {
     ECDynArray();

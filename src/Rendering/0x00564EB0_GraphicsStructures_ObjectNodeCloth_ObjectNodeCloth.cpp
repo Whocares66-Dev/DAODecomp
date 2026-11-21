@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 
 __forceinline void* operator new(unsigned int, void* p) throw() { return p; }
 __forceinline void operator delete(void*, void*) throw() {}
@@ -27,12 +28,7 @@ public:
     __forceinline Matrix4x4f() { __m128* p = (__m128*)GetIdentity(); data[0]=p[0]; data[1]=p[1]; data[2]=p[2]; data[3]=p[3]; }
 };
 
-class Sphere {
-public:
-    Sphere();
-    virtual ~Sphere();
-    char pad0[0x2c];
-};
+
 
 }
 

@@ -1,29 +1,15 @@
+#include "HideAllFloatiesMessage.h"  // verified class header (tools/adopt.py)
 struct ClassInfoRecord {
     int classId;
     ClassInfoRecord* parent;
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfoRecord s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 }
 
-class HideAllFloatiesMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 class MessageRegistry {
 public:

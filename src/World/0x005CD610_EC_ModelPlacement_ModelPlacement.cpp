@@ -1,10 +1,6 @@
+#include "EC/ModelPlacementOverrides.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    ~wstring();
-private:
-    int pad[7];
-};
+
 }
 
 namespace GraphicsStructures {
@@ -17,12 +13,7 @@ private:
 }
 
 namespace EC {
-class ModelPlacementOverrides {
-public:
-    ~ModelPlacementOverrides();
-private:
-    int pad[0x15];
-};
+
 
 class ModelPlacement {
 public:

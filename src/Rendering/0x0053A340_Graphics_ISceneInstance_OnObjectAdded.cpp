@@ -1,3 +1,5 @@
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T> struct vector {
     void push_back(const T& v);
@@ -5,8 +7,8 @@ template <class T> struct vector {
 };
 }
 namespace Graphics {
-class IAnimatable { public: virtual ~IAnimatable(); };
-class IRenderable { public: virtual ~IRenderable(); };
+
+
 class IBaseObject { public: virtual ~IBaseObject(); };
 class ISceneInstanceManager {
 public:

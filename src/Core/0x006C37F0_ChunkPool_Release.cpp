@@ -1,7 +1,8 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern unsigned int DAT_00c33ae4;
 void __cdecl _invalid_parameter_noinfo();
 namespace Multithreading {
-class ScopedLock { public: ScopedLock(void*, bool); ~ScopedLock(); bool Lock(int); int pad[2]; };
+
 }
 struct Core {
  template<class T> unsigned int VectorIndexOf(T* value);

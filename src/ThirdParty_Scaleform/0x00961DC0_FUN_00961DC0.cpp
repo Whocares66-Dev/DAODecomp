@@ -1,6 +1,7 @@
 #include <math.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
-class GFxResource { public: void Release(); };
+
 struct Entry { int hash; unsigned key; int unk8; GFxResource* resource; };
 struct Table { unsigned count; unsigned mask; Entry entries[1]; };
 class FUN_00961DC0_Context {

@@ -1,6 +1,7 @@
+#include "Multithreading/Thread.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 namespace Multithreading {
-class Thread { public: bool Resume(); };
+
 class Event { public: bool Wait(unsigned int timeoutMs); char pad0[5]; bool unk5; };
 }
 namespace ECBase {

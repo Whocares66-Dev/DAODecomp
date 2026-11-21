@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct GASObject;
 struct GASValue { unsigned char type; int pad[3]; void FUN_00983360() throw(); GASValue* FUN_00982B90(GASObject*) throw(); };
 struct FUN_00982C80 { void* Run(int*) throw(); };
@@ -6,7 +7,7 @@ typedef void (__thiscall *Invoke)(GASObjectInterface*, int**, void*, GASValue*, 
 struct Dispatch { void* pad[12]; Invoke invoke; };
 struct State { GASObject* object; int unk4; int unk8; void FUN_00980BA0(void*, unsigned char) throw(); void FUN_00980C30(unsigned char) throw(); };
 union Arg { GASValue* value; unsigned char type; };
-struct GRefCountBaseImpl { virtual ~GRefCountBaseImpl() throw() {} char pad[0xc]; };
+
 struct GASObject : GRefCountBaseImpl, GASObjectInterface { GASObject(int**) throw(); void FUN_009CB2C0(int**, Arg) throw(); };
 template<class T, class U> struct GASPrototype : T { State unk30; State unk3C; int unk48; GASPrototype(int**, int*) throw(); };
 struct GASEnvironment;

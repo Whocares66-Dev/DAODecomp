@@ -1,26 +1,11 @@
 #include <windows.h>
+#include "CountIngredientsMessage.h"  // verified class header (tools/adopt.py)
 
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void * GetType();
-    virtual void * Clone() = 0;
-    virtual void * InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-};
+
 }
 
-class CountIngredientsMessage : public Messages::Message {
-public:
-    CountIngredientsMessage() {}
-    virtual void* GetName();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-};
+
 
 class Inventory {
 public:

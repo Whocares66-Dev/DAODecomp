@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Graphics { class MaterialState; }
 namespace Multithreading {
@@ -18,7 +19,7 @@ template<class T> struct vector {
 };
 }
 namespace Graphics {
-class IMemoryFootprint { public: virtual ~IMemoryFootprint() {} virtual void GetMemoryFootprint(int*, int*) = 0; };
+
 class MaterialStateManager : public IMemoryFootprint {
 public:
     virtual void PurgeExpired();

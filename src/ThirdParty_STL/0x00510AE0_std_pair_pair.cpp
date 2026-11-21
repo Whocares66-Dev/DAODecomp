@@ -1,8 +1,9 @@
 // best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): NAME: 0x004C2510 std::wstring::wstring(const std::wstring&) cannot be right because VC8 std::wstring is a typedef of std::basic_string<wchar_t>, whose constructor is named std::basic_string<>::basic_string. Real VC8 pair instantiation with an explicit copy-constructor specialization declaration matches all 101 bytes; checker reports only this name mismatch (score 4).
 #include <string>
 #include <utility>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-struct GRefCountBaseImpl { void AddRef(); };
+
 struct GFxMovieDef : GRefCountBaseImpl {};
 template<class T> struct GPtr {
     T* pObject; GPtr() : pObject(0) {}

@@ -1,13 +1,10 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Graphics { class Material; }
 namespace Multithreading {
-class ScopedLock {
-public:
-    int unk[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-};
+
 
 template<class T> class SynchSafePointer {
 public:
@@ -42,11 +39,7 @@ public:
     void ReloadVertexShaders();
     void ReloadPixelShaders();
 };
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int*, int*);
-};
+
 class MaterialManager : public IMemoryFootprint {
 public:
     std::vector<Multithreading::SynchSafePointer<Material> > IMemoryFootprint_data;

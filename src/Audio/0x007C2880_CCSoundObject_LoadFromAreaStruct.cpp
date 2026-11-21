@@ -1,3 +1,4 @@
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -14,11 +15,7 @@ public:
 };
 }
 
-class ResRef {
-public:
-    ResRef();
-    char name[0x44];
-};
+
 
 namespace SmartData {
 class Attribute {

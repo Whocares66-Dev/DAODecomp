@@ -1,3 +1,4 @@
+#include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -8,11 +9,7 @@ public:
 }
 
 namespace Math {
-class Sphere {
-public:
-    int pad[0x30 / 4];
-    Sphere();
-};
+
 
 class AABB {
 public:

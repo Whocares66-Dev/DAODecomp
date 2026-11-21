@@ -1,15 +1,10 @@
 // best attempt, score 8 (0 = match), Claude Haiku 5.5: Bytes all match (0 differ, score 8 = only name flags). NAME: 0x00821520 Physics::GroupsMaskEquals cannot be right as a free function because every caller here sets ecx=this (mov ecx,esi) before the call with 2 stack args (stdcall-looking, ret 8); it is declared as member Physics::PhysicsScene::GroupsMaskEquals(void*, NxGroupsMask) and that reproduces the bytes. Also the second arg is the mask by value (pushed ebp). Remaining flags: 2 reference name warnings on that one callee.
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    int pad[2];
-};
+
 }
 
 struct NxGroupsMask {

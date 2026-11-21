@@ -1,13 +1,8 @@
 // Candidate for 0x006488A0 SaveGame::ParseData.
 
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class RootedFile {
-public:
-    char pad0[0x34];
-    RootedFile();
-    ~RootedFile();
-    bool Load(const void* data, unsigned int size);
-};
+
 }
 
 class SaveGame {

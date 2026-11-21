@@ -1,3 +1,4 @@
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
@@ -15,11 +16,7 @@ public:
     static ClassInfo s_classInfo;
     virtual ~GUICharGenBase() {}
 };
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister() {}
-    virtual void OnPaperdollChanged() = 0;
-};
+
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
     static ClassInfo s_classInfo;

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 extern "C" __declspec(dllimport) void __stdcall BinkClose(void* bink);
 
@@ -11,12 +12,7 @@ struct wstring {
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-};
+
 }
 
 namespace ECFileAccess {

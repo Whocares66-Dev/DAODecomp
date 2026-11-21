@@ -1,5 +1,6 @@
 // Candidate for 0x007A2650 CSSubActionHandler::Unequip.
 
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 class CCItem;
 class CCCreature;
 
@@ -22,10 +23,7 @@ public:
     virtual CCCreature *GetCreature();
 };
 
-class ItemMove {
-public:
-    ~ItemMove();
-};
+
 
 class CCCreature {
 public:

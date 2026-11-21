@@ -1,10 +1,6 @@
+#include "Physics/RigidBodyPrototype.h"  // verified class header (tools/adopt.py)
 namespace Physics {
-class RigidBodyPrototype {
-public:
-    RigidBodyPrototype();
-private:
-    char pad0[0x80];
-};
+
 }
 
 namespace GraphicsStructures {

@@ -2,6 +2,7 @@
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x007C2B20 CCSoundObjectPannable::CCSoundObjectPannable.
 #include <xmmintrin.h>
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 
 class CGameObject {
 public:
@@ -22,13 +23,7 @@ public:
     virtual ~MessageReceiver();
     int unk4;
 };
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual void* GetClassInfo();

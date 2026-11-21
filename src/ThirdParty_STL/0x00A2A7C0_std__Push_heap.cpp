@@ -1,6 +1,7 @@
 #include <algorithm>
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct Field { int data[3]; };
+
 struct FieldDesc;
 class FlatFile { public: bool FieldAlignmentGreater(const FieldDesc*, const FieldDesc*); };
 struct FieldAlignmentPredicate {

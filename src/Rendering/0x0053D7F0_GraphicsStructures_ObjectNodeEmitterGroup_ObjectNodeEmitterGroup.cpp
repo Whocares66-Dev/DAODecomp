@@ -1,3 +1,4 @@
+#include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     void _Tidy() throw();
@@ -14,12 +15,7 @@ public:
 }
 
 namespace Math {
-class Sphere {
-public:
-    Sphere();
-    virtual ~Sphere() {}
-    char pad[0x2c];
-};
+
 }
 
 namespace Graphics {

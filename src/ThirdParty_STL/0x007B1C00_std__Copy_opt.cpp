@@ -1,6 +1,7 @@
 #include <algorithm>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std { struct wstring { wstring& operator=(const wstring&); char pad[0x1c]; }; }
-namespace Math { struct VectorUA4f { VectorUA4f(const VectorUA4f&); float v[4]; }; }
+namespace Math {  }
 struct Rec4C {
     std::wstring name;
     std::wstring other;

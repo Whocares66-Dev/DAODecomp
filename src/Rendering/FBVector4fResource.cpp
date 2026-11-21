@@ -1,12 +1,8 @@
 #include "../../include/Renderer/FBVector4fResource.h"
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(float x, float y, float z, float w);
-    VectorUA4f(const VectorUA4f& src);
-    float v[4];
-};
+
 }
 
 inline void* operator new(unsigned, int* p) { return p; }

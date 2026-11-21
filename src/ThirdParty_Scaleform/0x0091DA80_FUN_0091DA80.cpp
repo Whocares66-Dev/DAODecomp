@@ -1,9 +1,6 @@
 #include <windows.h>
-struct GRefCountBaseImpl {
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4, unk8, unkC;
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct RefData { int unk0, unk4; LONG unk8; };
 struct GFxResourceFileInfo : GRefCountBaseImpl {
     int unk10, unk14;

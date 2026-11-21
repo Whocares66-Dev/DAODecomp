@@ -1,13 +1,8 @@
 // Candidate for 0x004684B0 Renderer::MoviePlayerInternal::SetHidden.
 
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class ScopedLock {
-public:
-    int unk0;
-    int unk4;
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-};
+
 }
 
 namespace Renderer {

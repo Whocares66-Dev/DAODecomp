@@ -1,3 +1,5 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace GUI { class GUIPaperdoll; }
 
 class MessageRegistry {
@@ -6,10 +8,7 @@ public:
 };
 
 namespace Messages {
-class Observer {
-public:
-    virtual ~Observer();
-};
+
 struct MessageClassNode {
     int unk0;
     void* parent;
@@ -18,10 +17,7 @@ class Message {
 public:
     static MessageClassNode s_classInfo;
 };
-class MessageReceiver {
-public:
-    static MessageClassNode s_classInfo;
-};
+
 }
 
 namespace GUI {

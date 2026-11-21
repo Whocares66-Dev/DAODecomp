@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -15,11 +16,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace GraphicsStructures {

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 namespace GMemory { void __stdcall Free(void*); }
@@ -12,7 +13,7 @@ struct InputThing { Object* thing; };
 struct ResultThing { Node* owner; unsigned index; };
 struct ThisThing { ResultThing* FUN_00918F60(ResultThing*, InputThing*); };
 struct SlotOwner {};
-struct GFxResource {};
+
 GFxResource* __fastcall FUN_00918190(unsigned*, void*, SlotOwner*);
 struct HashThing { char pad0[0x70]; int unk70; char pad74[0x50]; GLock lock; char padC5[0x17]; ThisThing table; };
 struct NodeThing { char pad0[0x1c]; HashThing* unk1C; };

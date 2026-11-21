@@ -1,12 +1,10 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 extern float g_lookDistanceLimitsSquared;
 extern float DAT_00C35788;
 extern float DAT_00C3578C;
 extern float DAT_00C35790;
 
-class CRules {
-public:
-    static float GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
-};
+
 
 class Animation {
 public:

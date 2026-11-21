@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "LoadModuleSkipUnauthorizedMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -42,10 +43,7 @@ public:
     stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> map;
 };
 
-class LoadModuleSkipUnauthorizedMessage {
-public:
-    static void* Create();
-};
+
 
 // FUNCTION: 0x005DC2C0
 template<class T>

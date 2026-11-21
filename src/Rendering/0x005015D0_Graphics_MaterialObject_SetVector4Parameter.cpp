@@ -1,10 +1,8 @@
 #include <new>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-struct VectorUA4f {
-    float v[4];
-    VectorUA4f(const void* src);
-};
+
 }
 
 namespace std {

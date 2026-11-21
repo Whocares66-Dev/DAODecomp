@@ -1,31 +1,17 @@
 // Candidate for 0x00759ED0 CCItem::RegisterHandler_DetachRuneFromItemMessage. Check: python tools/daocheck.py <this file>
 
+#include "DetachRuneFromItemMessage.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int unk0;
     ClassInfo* parent;
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
+
 }
 
-class DetachRuneFromItemMessage {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
+
 
 class CCItemBaseA {
 public:

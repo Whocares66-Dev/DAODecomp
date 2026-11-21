@@ -1,3 +1,4 @@
+#include "Math/Matrix4x4fArray.h"  // verified class header (tools/adopt.py)
 namespace Core {
 class PointerArray {
 public:
@@ -7,12 +8,7 @@ public:
 }
 
 namespace Math {
-class Matrix4x4fArray {
-public:
-    void Clear();
-    void Resize(unsigned int count);
-    int pad[2];
-};
+
 }
 
 namespace ECBase {

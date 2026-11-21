@@ -1,5 +1,6 @@
 #include <algorithm>
-namespace Gff4 { struct Field { int a,b,c; }; namespace FlatFile { struct FieldAlignmentGreater { bool operator()(const Field&, const Field&) const; }; } }
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+namespace Gff4 {  namespace FlatFile { struct FieldAlignmentGreater { bool operator()(const Field&, const Field&) const; }; } }
 void __cdecl FUN_00A2A900(Gff4::Field*, int, int, Gff4::Field, Gff4::FlatFile::FieldAlignmentGreater);
 void instantiate(Gff4::Field* first, Gff4::Field* last, Gff4::FlatFile::FieldAlignmentGreater pred) {
     std::_Make_heap(first, last, pred, (int*)0, (Gff4::Field*)0);

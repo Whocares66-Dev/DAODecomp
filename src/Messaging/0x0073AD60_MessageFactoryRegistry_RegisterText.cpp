@@ -1,3 +1,4 @@
+#include "CharGenUpdateBeardMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -27,10 +28,7 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class CharGenUpdateBeardMessage {
-public:
-    static void* Create();
-};
+
 
 class MessageFactoryRegistry {
 public:

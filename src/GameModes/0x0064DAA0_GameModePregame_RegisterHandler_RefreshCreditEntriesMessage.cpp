@@ -1,5 +1,7 @@
 // Candidate for 0x0064DAA0 GameModePregame::RegisterHandler_RefreshCreditEntriesMessage.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 class Message {
 public:
@@ -21,14 +23,8 @@ public:
         static unsigned s_guard;
     };
 };
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-};
-class Observer {
-public:
-    virtual ~Observer();
-};
+
+
 class MessageObserver : public MessageReceiver, public Observer {
 public:
     virtual ~MessageObserver();

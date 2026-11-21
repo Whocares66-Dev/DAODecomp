@@ -1,13 +1,9 @@
 // Candidate for 0x0084B280 TexManager::CreateTexture2DFromDDS. Check: python tools/daocheck.py <this file>
 #include <string.h>
+#include "Graphics/LockedRect.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
-class LockedRect {
-public:
-	int pitch;
-	void* bits;
-	LockedRect();
-};
+
 }
 
 class Stub {

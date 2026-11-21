@@ -1,3 +1,4 @@
+#include "OpenStoreMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 class Store {
@@ -8,11 +9,7 @@ public:
 };
 
 namespace Messages {
-class Message {
-public:
-    struct ClassInfo { int unk0; void* parent; };
-    static ClassInfo s_classInfo;
-};
+
 
 class MemberFunctionMessageHandler {
 public:
@@ -24,15 +21,7 @@ public:
 };
 }
 
-class OpenStoreMessage {
-public:
-    struct ClassInfo { int unk0; void* parent; };
-    static ClassInfo s_classInfo;
-    class GetType {
-    public:
-        static unsigned int s_guard;
-    };
-};
+
 
 class MessageRegistry {
 public:

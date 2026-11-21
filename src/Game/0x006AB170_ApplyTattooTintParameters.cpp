@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring {
@@ -11,9 +12,7 @@ struct wstring {
 int __cdecl atexit(void (__cdecl* func)(void));
 
 namespace Math {
-struct VectorUA4f {
-    VectorUA4f(const void* src);
-};
+
 }
 
 namespace ECBase {

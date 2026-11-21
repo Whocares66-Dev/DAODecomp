@@ -1,17 +1,9 @@
+#include "ECFileAccess/ImageTextInfo.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-    int pad[7];
-public:
-    wstring(const wstring&);
-    ~wstring();
-};
+
 }
 namespace ECFileAccess {
-class ImageTextInfo {
-public:
-    ImageTextInfo(const ImageTextInfo&);
-    ~ImageTextInfo();
-};
+
 }
 namespace Fesl {
 class FeslDate {

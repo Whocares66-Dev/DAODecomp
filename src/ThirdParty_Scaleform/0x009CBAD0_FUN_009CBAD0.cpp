@@ -1,4 +1,5 @@
-struct GRefCountBaseImpl { virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct GASObjectInterface { virtual ~GASObjectInterface() throw(); int pad; };
 struct State { int unk0, unk4, unk8; };
 struct Holder { int unk0; void FUN_00924F90(); };

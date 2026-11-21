@@ -1,10 +1,7 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
+
 }
 
 namespace Multithreading {
@@ -26,10 +23,7 @@ public:
 }
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-};
+
 }
 
 namespace ECResMan {

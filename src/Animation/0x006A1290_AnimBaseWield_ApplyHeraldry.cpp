@@ -1,5 +1,6 @@
 // Candidate for 0x006A1290 AnimBaseWield::ApplyHeraldry.
 
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -10,18 +11,7 @@ public:
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void GetStringByRowId(int rowId, int column, std::wstring* out);
-};
+
 
 class GdaStore {
 public:

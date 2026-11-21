@@ -1,6 +1,7 @@
 #include <map>
 #include <string>
-class GFxResource { public: void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 class GFxMovieDef : public GFxResource {};
 template<> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 typedef std::wstring ECString;

@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class DebugWorldSpaceTextFloaty {
@@ -38,13 +39,7 @@ template<class T> struct ECDynArray : public Core::Core {
 namespace Multithreading {
 
 
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(Mutex* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
+
 }
 
 namespace GUI {

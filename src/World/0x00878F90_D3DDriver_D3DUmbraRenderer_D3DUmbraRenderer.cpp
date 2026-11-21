@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <hash_map>
+#include "Renderer/IUmbraRenderer.h"  // verified class header (tools/adopt.py)
 
 namespace D3DDriver {
 struct D3DGraphicsDriver;
@@ -33,21 +34,7 @@ struct ECHashMap : stdext::hash_map<unsigned int, void*> {
 }
 
 namespace Renderer {
-class IUmbraRenderer {
-public:
-    virtual ~IUmbraRenderer();
-    virtual bool CreateQuery(unsigned int key);
-    virtual void DestroyQuery(unsigned int key);
-    virtual void BeginQuery(unsigned int key);
-    virtual int EndQuery(unsigned int key);
-    virtual bool GetQueryResult(unsigned int key, void* data, bool flush);
-    virtual void BeginBatch();
-    virtual void EndBatch();
-    virtual void DrawQuery(void* query);
-    virtual void SetCamera(void* unused, void* projection, void* eye, void* target, void* up);
-    virtual void DrawLine(void* from, void* to, void* color);
-    virtual void FlushLines();
-};
+
 }
 
 namespace D3DDriver {

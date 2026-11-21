@@ -1,6 +1,5 @@
-struct CRules {
-    bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float* out);
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
+
 extern CRules* g_rules;
 
 class CAppearance {

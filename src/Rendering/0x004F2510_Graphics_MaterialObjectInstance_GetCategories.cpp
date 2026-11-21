@@ -1,7 +1,6 @@
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-    struct MaterialSemantic {
-        unsigned long long GetCategories();
-    };
+
 
     class MaterialObjectInstance {
     public:

@@ -1,7 +1,8 @@
 #include <algorithm>
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
-struct Field { unsigned int a, b, c; };
+
 }
 
 typedef bool (__cdecl *FieldPred)(const Gff4::Field&, const Gff4::Field&);

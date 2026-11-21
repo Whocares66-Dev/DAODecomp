@@ -1,13 +1,10 @@
 #include <string.h>
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(strlen)
 
 // Candidate for 0x004B5410 TiXmlNode::CopyTo.
 
-class TiXmlString {
-public:
-  char* rep_;
-  void assign(const char* str, unsigned len);
-};
+
 
 class TiXmlNode {
 public:

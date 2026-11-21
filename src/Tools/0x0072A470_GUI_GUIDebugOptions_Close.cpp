@@ -1,16 +1,9 @@
+#include "CommitOptionsMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Message {
-public:
-    Message();
-    ~Message();
-    virtual int GetType();
-};
+
 }
 
-class CommitOptionsMessage : public Messages::Message {
-public:
-    virtual int GetType();
-};
+
 
 class CClientOptions {
 public:

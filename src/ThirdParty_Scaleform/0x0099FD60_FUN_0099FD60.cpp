@@ -1,6 +1,7 @@
 #include <stddef.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-class GRefCountBaseImpl { public: void AddRef(); };
+
 class GFxResource : public GRefCountBaseImpl { public: void Release(); };
 class Font { public: virtual void __fastcall destroy(int); };
 class GFxFontData { public: int unk0; int unk4; void (__fastcall **unk8)(GFxFontData*, int); char padC[0x3c]; GFxFontData(); };

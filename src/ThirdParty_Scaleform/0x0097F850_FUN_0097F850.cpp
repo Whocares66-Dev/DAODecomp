@@ -1,8 +1,10 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void __stdcall Free(void*); }
-class GFxResource { public: void Release(); };
+
 class CInstancePhysicsNode { public: int refs; void ClearPhysicsActor(); };
 struct FUN_0097B320_t { void ReleasePair(); };
-class GRefCountBaseImpl { public: int pad[3]; virtual ~GRefCountBaseImpl() throw(); };
+
 template<class T> class GFxLogBase { public: int pad[3]; virtual ~GFxLogBase() throw(); };
 class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> { public: char pad20[0x4c]; virtual ~GFxCharacter() throw(); };
 class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int unk4; };

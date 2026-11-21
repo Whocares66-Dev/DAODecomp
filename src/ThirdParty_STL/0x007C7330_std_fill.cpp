@@ -6,8 +6,9 @@
 #include <algorithm>
 #include <string>
 #include <vector>
+#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
 
-struct MapTrailPoint { int pad[4]; };
+
 
 struct MapTrail {
     int unk0;

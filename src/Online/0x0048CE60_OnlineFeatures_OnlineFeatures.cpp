@@ -1,5 +1,7 @@
 // Candidate for 0x0048CE60 OnlineFeatures::~OnlineFeatures. Check: python tools/daocheck.py <this file>
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Online/DatedRecord.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -17,11 +19,7 @@ public:
     ~deque();
     char pad[0x24];
 };
-class wstring {
-public:
-    ~wstring();
-    int pad[7];
-};
+
 struct Elem { int pad; };
 template<class T> class _Tree {
 public:
@@ -31,7 +29,7 @@ public:
 }
 
 namespace Online {
-struct DatedRecord { int pad[4]; };
+
 }
 
 namespace ECBase {
@@ -41,11 +39,7 @@ template<class K> struct ECHashParams { };
 }
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-    int pad;
-};
+
 class Observer {
 public:
     virtual void OnNotify(void*);

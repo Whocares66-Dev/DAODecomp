@@ -1,8 +1,9 @@
 #include <windows.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 class GMemory { public: static void __stdcall Free(void*); };
-class GRefCountBaseImpl { public: int unk4, unk8, unkC; virtual ~GRefCountBaseImpl() throw(); };
+
 struct Ref { void FUN_00924950(); };
 struct RefCounted { int unk0, unk4; volatile LONG unk8; };
 struct Embedded { int unk0[4]; void FUN_0099E960(); };

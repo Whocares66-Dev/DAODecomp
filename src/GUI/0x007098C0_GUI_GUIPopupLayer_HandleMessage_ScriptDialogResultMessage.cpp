@@ -1,6 +1,7 @@
 // Candidate for 0x007098C0 GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage
 
 #include <windows.h>
+#include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class Attribute {
@@ -50,16 +51,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read();
-};
+
 
 bool Send(void* param_1, void* param_2);
 }
@@ -70,13 +62,7 @@ public:
 };
 
 namespace GUI {
-class DialogBoxClosedMessage : public Messages::Message {
-public:
-    DialogBoxClosedMessage() {}
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-};
+
 
 class IncomingMessage {
 public:

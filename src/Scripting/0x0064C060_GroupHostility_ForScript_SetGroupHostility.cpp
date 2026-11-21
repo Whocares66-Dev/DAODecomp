@@ -1,8 +1,5 @@
-class HostilityRow {
-public:
-    void AddHostileGroup(unsigned int group);
-    bool RemoveHostileGroup(unsigned int group);
-};
+#include "HostilityRow.h"  // verified class header (tools/adopt.py)
+
 
 class AIMaster {
 public:

@@ -1,21 +1,11 @@
+#include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator new(unsigned int size);
 void __cdecl operator delete(void* p);
 namespace std {
-class wstring {
-public:
-    int unk00[7];
-    wstring(const wstring&);
-    ~wstring();
-};
+
 }
 
-struct CVirtualMachineScript {
-    char pad0[0x218];
-    void* code;   // +0x218
-    int codeSize;   // +0x21c
-    std::wstring name;
-    char pad1[4];
-};
+
 
 struct ResumeRecord;
 

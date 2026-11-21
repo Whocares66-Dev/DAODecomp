@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
@@ -30,11 +31,7 @@ public:
 class RefHandle;
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class MaterialObjectManager : public IMemoryFootprint {
 public:

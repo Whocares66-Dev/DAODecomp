@@ -1,11 +1,7 @@
+#include "Console/ConsoleFunc.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 template<class T> class vector {
 public:
     int allocator;
@@ -34,13 +30,7 @@ public:
 }
 
 namespace Console {
-class ConsoleFunc {
-public:
-    virtual void* ExecuteNoArguments() = 0;
-    virtual void* Execute(void* args) = 0;
-    virtual ~ConsoleFunc();
-    virtual const std::wstring& vf0C();
-};
+
 
 class Console {
 public:

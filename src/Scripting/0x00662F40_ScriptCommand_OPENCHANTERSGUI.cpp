@@ -1,12 +1,8 @@
 #include <windows.h>
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 }
 
 class CVirtualMachine {
@@ -30,12 +26,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class SetFullScreenGUIMessage {
-public:
-    char pad[0x20];
-    SetFullScreenGUIMessage(const std::wstring& n);
-    ~SetFullScreenGUIMessage();
-};
+
 
 namespace Messages {
     bool Send(void* param_1, void* param_2);

@@ -1,5 +1,6 @@
 // Candidate for 0x006BFB80 CCCreature::RegisterHandler_EquipItemMessage. Check: python tools/daocheck.py <this file>
 
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int unk0;
     ClassInfo* parent;
@@ -41,10 +42,7 @@ public:
     virtual ~CCObject() {}
 };
 
-class ItemPossessor {
-public:
-    virtual void OnItemAdded(void* item) {}
-};
+
 
 class CCCreature : public CCObject, public ItemPossessor {
 public:

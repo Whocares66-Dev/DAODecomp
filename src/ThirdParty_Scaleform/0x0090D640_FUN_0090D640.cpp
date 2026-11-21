@@ -1,9 +1,8 @@
 // Candidate for 0x0090D640 FUN_0090D640. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-struct GFxResource {
-    void Release();
-};
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 
 // Releases both resource pointers in the pair.
 // FUNCTION: 0x0090D640

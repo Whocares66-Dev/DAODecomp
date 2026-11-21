@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stddef.h>
+#include "TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 
 extern const char* DAT_00BF45E0[];
 
@@ -10,16 +11,9 @@ public:
     TiXmlString& operator=(const char* s) { assign(s, (size_t)strlen(s)); return *this; }
 };
 
-struct TiXmlCursor {
-    int row;
-    int col;
-};
 
-class TiXmlParsingData {
-public:
-    void Stamp(const char* pError, int encoding);
-    TiXmlCursor cursor;
-};
+
+
 
 void TiXmlParsingData::Stamp(const char* pError, int encoding)
 {

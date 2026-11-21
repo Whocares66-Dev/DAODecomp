@@ -1,5 +1,6 @@
 // Candidate for 0x0076D4A0 GameModeFlyCam::Enter.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -22,13 +23,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer() {}
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:
@@ -39,11 +34,7 @@ public:
     virtual void OnNotify(void* message);
 };
 
-class Observable {
-public:
-    virtual ~Observable() {}
-    virtual void AddObserver(void* o);
-};
+
 }
 
 namespace SmartData {

@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Messages {
@@ -16,10 +17,7 @@ class MemberFunctionMessageHandler;
 }
 
 namespace Messages {
-class Observer {
-public:
-    int unk0;
-};
+
 }
 
 namespace SmartData {

@@ -9,6 +9,7 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
-namespace Math { struct VectorUA4f { int d[4]; VectorUA4f(const VectorUA4f&); }; }
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+namespace Math {  }
 // FUNCTION: 0x0046BDF0 std::_Uninit_fill_n<Math::VectorUA4f *,unsigned int,Math::VectorUA4f>
 void* force_it = (void*)(void(*)(Math::VectorUA4f*, unsigned int, const Math::VectorUA4f&, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag))&std::_Uninit_fill_n<Math::VectorUA4f*, unsigned int, Math::VectorUA4f>;

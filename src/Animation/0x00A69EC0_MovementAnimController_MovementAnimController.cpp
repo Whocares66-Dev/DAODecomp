@@ -1,3 +1,4 @@
+#include "InclineController.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -18,10 +19,7 @@ public:
     virtual ~LeanController();
 };
 
-class InclineController {
-public:
-    virtual ~InclineController();
-};
+
 
 namespace Math {
 struct Vector4f {

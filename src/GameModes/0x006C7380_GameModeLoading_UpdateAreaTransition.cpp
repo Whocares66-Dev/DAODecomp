@@ -1,7 +1,5 @@
-struct GameModeLoadingState {
-    int failCode;
-    bool begun;
-};
+#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+
 
 class GameModeLoading {
 public:

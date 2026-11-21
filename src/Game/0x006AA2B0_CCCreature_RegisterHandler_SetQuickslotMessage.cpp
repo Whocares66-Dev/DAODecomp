@@ -1,25 +1,14 @@
 // Candidate for 0x006AA2B0 CCCreature::RegisterHandler_SetQuickslotMessage.
 
+#include "SetQuickslotMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Messages {
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
 
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
 
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
+
+
 
 class MessageRegistry {
 public:
@@ -34,13 +23,7 @@ public:
 }
 }
 
-class SetQuickslotMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
 
 class CCObjectBase {
 };

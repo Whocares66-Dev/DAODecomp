@@ -1,5 +1,6 @@
 // Candidate for 0x00748860 TintFile::GetFileNameFromGdaRow.
 
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 namespace std {
     class wstring {
     public:
@@ -9,18 +10,7 @@ namespace std {
     };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void GetStringByRowId(int row, unsigned int key, std::wstring* out);
-};
+
 
 class GdaStore {
 public:

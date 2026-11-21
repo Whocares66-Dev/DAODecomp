@@ -1,9 +1,7 @@
 // Candidate for 0x006AA8F0 CCCreature::FadeOutFinishedAnimation.
 
-class AnimationEvent {
-public:
-    int GetAnimationId();
-};
+#include "AnimationEvent.h"  // verified class header (tools/adopt.py)
+
 
 class CCCombatData {
 public:

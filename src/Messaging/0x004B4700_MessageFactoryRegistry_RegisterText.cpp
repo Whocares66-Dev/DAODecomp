@@ -1,5 +1,6 @@
 // Candidate for 0x004B4700 MessageFactoryRegistry::RegisterText<RefreshBalanceAndEntitlementsMessage>.
 
+#include "RefreshBalanceAndEntitlementsMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -15,10 +16,7 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class RefreshBalanceAndEntitlementsMessage {
-public:
-    static void* Create();
-};
+
 
 namespace Messages {
 class MessageFactoryEntry {

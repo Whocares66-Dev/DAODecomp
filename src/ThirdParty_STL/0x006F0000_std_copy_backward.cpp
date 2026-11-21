@@ -8,12 +8,13 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 struct NoMemberLookup {};
 class InternalStorage {};
 class ObserverNotification { public: virtual ~ObserverNotification(); };
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
+
 template<class T, class Lookup, class Storage, class Notification>
 class Attribute : public IAttribute, public Storage, public Notification {
 public:

@@ -1,3 +1,4 @@
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class FieldType {
 public:
@@ -9,10 +10,7 @@ class Template {
 public:
     void AddField(unsigned int id, FieldType typeWord);
 };
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
+
 int __stdcall DefineSaveprofileProfileStructFields(void* builder, void* file);
 }
 

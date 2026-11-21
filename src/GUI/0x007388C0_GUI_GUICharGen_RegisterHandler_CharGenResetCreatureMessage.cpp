@@ -1,13 +1,8 @@
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
+#include "CharGenResetCreatureMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-struct Message {
-    struct ClassNode { int unk0; void* parent; };
-    static ClassNode s_classInfo;
-};
-struct GameMessage {
-    struct GetType { static unsigned s_guard; };
-    struct ClassNode { int unk0; void* parent; };
-    static Message::ClassNode s_classInfo;
-};
+
+
 namespace Private {
 template<class C, class M> class MemberFunctionMessageHandler {
 public:
@@ -24,12 +19,7 @@ public:
     void Register(void* a, void* b, void* c);
 };
 
-class CharGenResetCreatureMessage {
-public:
-    struct GetType { static unsigned s_guard; };
-    struct ClassNode { int unk0; void* parent; };
-    static ClassNode s_classInfo;
-};
+
 
 namespace GUI {
 class GUIScene {
@@ -44,11 +34,7 @@ public:
     static ClassNode s_classInfo;
 };
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister();
-    virtual void OnPaperdollChanged() = 0;
-};
+
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:

@@ -1,5 +1,6 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std { struct wstring { int data[7]; wstring& operator=(const wstring&); }; }
-namespace Math { struct VectorUA4f { float x, y, z, w; VectorUA4f(const void* src); }; }
+namespace Math {  }
 namespace GUI { namespace HeadPreset {
 struct MaterialVector { std::wstring name; std::wstring texture; int unk38; Math::VectorUA4f vector; };
 }}

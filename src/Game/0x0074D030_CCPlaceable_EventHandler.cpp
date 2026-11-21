@@ -1,3 +1,4 @@
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
@@ -5,10 +6,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ItemMove {
-public:
-    ~ItemMove() throw();
-};
+
 
 class ItemPossessor {
 public:

@@ -1,10 +1,8 @@
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "OnMinimapScaleChangedMessage.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
-class CGameObject {
-public:
-    virtual ~CGameObject() {}
-    int pad0[4];
-};
+
 
 class CResARE {
 public:
@@ -13,11 +11,7 @@ public:
 };
 
 namespace Messages {
-class Message {
-public:
-    struct ClassInfo { int unk00; void* parent; int unk08[2]; };
-    static ClassInfo s_classInfo;
-};
+
 
 class MessageRegistry {
 public:
@@ -40,12 +34,7 @@ public:
 }
 }
 
-class OnMinimapScaleChangedMessage {
-public:
-    struct ClassInfo { int unk00; void* parent; int unk08[2]; };
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
+
 
 class CCArea : public CGameObject, public CResARE {
 public:

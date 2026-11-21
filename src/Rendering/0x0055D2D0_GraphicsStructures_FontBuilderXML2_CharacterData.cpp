@@ -1,14 +1,11 @@
 #include <string.h>
+#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
 
 void __cdecl operator_delete(void* p);
 void* __cdecl memcpy(void* dst, const void* src, size_t count);
 
 namespace XMLParser2 {
-class IBuilder {
-public:
-    virtual ~IBuilder();
-    virtual void CharacterData(const wchar_t* text, int count) = 0;
-};
+
 }
 
 namespace GraphicsStructures {

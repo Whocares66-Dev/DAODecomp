@@ -1,5 +1,6 @@
 // Candidate for 0x007F73E0 MapLocation::~MapLocation.
 
+#include "MapLocationConnection.h"  // verified class header (tools/adopt.py)
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
 class IAttribute; class NoMemberLookup; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
@@ -25,10 +26,7 @@ struct TlkString {
     int pad[10];
 };
 
-class MapLocationConnection {
-public:
-    int pad[4];
-};
+
 
 namespace std {
 template<class T> class vector {

@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -43,16 +44,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

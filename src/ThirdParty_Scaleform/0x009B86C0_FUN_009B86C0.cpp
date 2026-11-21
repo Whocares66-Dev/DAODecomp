@@ -1,5 +1,6 @@
 #include <windows.h>
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); char pad[12]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); char pad[4]; };
 class GMemory { public: static void __stdcall Free(void*); };
 struct State { char pad[12]; };

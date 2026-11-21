@@ -1,13 +1,11 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialTextureDeclaration.h"  // verified class header (tools/adopt.py)
 #define wstring wstring_unused_
 #include <map>
 #undef wstring
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
+
 template <class T>
 class vector {
 public:
@@ -58,7 +56,7 @@ struct ResourceHandle {
 };
 
 namespace Math {
-struct VectorUA4f { float v[4]; };
+
 }
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -108,7 +106,7 @@ public:
     ~TextureParameterMap();
 };
 
-struct MaterialTextureDeclaration { int pad[4]; };
+
 
 struct Vec4Map : std::map<unsigned int, Math::VectorUA4f> {
     unsigned int key;

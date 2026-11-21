@@ -1,3 +1,4 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     int unk0, unk4, unk8, unkC;
@@ -6,13 +7,7 @@ template<class T> struct vector {
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    int unk0, unk4;
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
+
 }
 
 namespace GraphicsStructures {

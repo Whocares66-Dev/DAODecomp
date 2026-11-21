@@ -1,3 +1,4 @@
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 class CResGFF {
 public:
     int AddStructField(int* outStructIndex, void* structRef, char* label, unsigned int structType);
@@ -9,10 +10,7 @@ public:
     int WriteToResGFF(void* resGff, unsigned int structId);
 };
 
-class CScriptLocation {
-public:
-    unsigned int WriteToGff(void* gff, void* gffStruct);
-};
+
 
 class Command {
 public:

@@ -1,3 +1,4 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 class MessageReceiver {
 public:
@@ -29,7 +30,7 @@ template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
 }
 namespace SmartData {
-class IAttribute {};
+
 class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};

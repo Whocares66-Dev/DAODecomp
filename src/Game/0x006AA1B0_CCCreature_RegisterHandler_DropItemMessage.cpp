@@ -1,5 +1,6 @@
 // Candidate for 0x006AA1B0 CCCreature::RegisterHandler_DropItemMessage.
 
+#include "DropItemMessage.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int unk0;
     ClassInfo* parent;
@@ -8,27 +9,12 @@ struct ClassInfo {
 class DropItemMessage;
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
 
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
+
 }
 
-class DropItemMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
 
 class CCObjectBase {
 public:

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 namespace Math { struct Vector4f; }
 class CCObject;
@@ -76,10 +77,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 extern CRules* g_rules;
 
 class AIMaster {

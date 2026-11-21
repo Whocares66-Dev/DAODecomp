@@ -1,5 +1,6 @@
 // Candidate for 0x00753800 CCItem::LoadFromListEntry. Check: python tools/daocheck.py <this file>
 
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 class CResGFF;
 
 namespace std {
@@ -12,7 +13,7 @@ public:
 };
 }
 
-class ResRef { public: char* ToCString(); };
+
 class CResRef {
 public:
     void* FromCString(char* name);

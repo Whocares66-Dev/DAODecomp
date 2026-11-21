@@ -1,12 +1,8 @@
 // Candidate for 0x007C4C80 AreaObjectsIterator::~AreaObjectsIterator. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class TargetIterator {
-public:
-    virtual ~TargetIterator();
-    virtual bool IsCandidate(void* object) = 0;
-    virtual void CollectCandidates(void* outObjects) = 0;
-};
+#include "TargetIterator.h"  // verified class header (tools/adopt.py)
+
 
 class AreaObjectsIterator : public TargetIterator {
 public:

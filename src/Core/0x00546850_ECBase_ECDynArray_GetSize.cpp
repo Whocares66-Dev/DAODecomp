@@ -1,7 +1,6 @@
+#include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-struct ExportValue {
-    int pad[12];
-};
+
 }
 
 namespace ECBase {

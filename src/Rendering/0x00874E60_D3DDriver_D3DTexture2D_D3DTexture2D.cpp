@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 class IDirect3DTexture9 {
 public:
@@ -15,11 +16,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class Texture2D : public General::Token, public IMemoryFootprint {
 public:

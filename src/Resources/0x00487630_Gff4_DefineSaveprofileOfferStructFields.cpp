@@ -1,9 +1,6 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct TypeWord {
-    unsigned int value;
-    TypeWord(unsigned int v) : value(v) {}
-    TypeWord(const TypeWord& o) : value(o.value) {}
-};
+
 
 class Template {
 public:

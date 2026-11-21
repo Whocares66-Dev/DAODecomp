@@ -1,23 +1,14 @@
 // Candidate for 0x00625720 GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementListMessage
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "RetrieveAchievementListMessage.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator new(unsigned int size);
 
 namespace Messages {
-class MessageReceiver {
-public:
-    int unkR;
-};
-class Observer {
-public:
-    int unkO;
-};
-class Message {
-public:
-    static struct {
-        int id;
-        void* parent;
-    } s_classInfo;
-};
+
+
+
 }
 
 namespace GUI {
@@ -40,16 +31,7 @@ public:
 };
 }
 
-class RetrieveAchievementListMessage {
-public:
-    static struct {
-        int id;
-        void* parent;
-    } s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 namespace Messages {
 namespace Private {

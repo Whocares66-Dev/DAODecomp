@@ -1,4 +1,5 @@
-namespace Math { struct VectorUA4f { float x,y,z,w; VectorUA4f(); }; }
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+namespace Math {  }
 Math::VectorUA4f::VectorUA4f() { x=0.0f; y=0.0f; z=0.0f; w=0.0f; }
 namespace GMemory { void __stdcall Free(void*); }
 struct GFxArrayData {

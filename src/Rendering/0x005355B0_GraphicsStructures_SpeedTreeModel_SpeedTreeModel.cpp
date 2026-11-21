@@ -1,12 +1,8 @@
 #include <windows.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(float x, float y, float z, float w);
-    VectorUA4f(const void* src);
-    int pad[4];
-};
+
 class Vector4f {
 public:
     int pad[4];

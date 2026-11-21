@@ -1,3 +1,4 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #pragma pointers_to_members(multiple_inheritance)
 struct ClassInfo {
     int id;
@@ -11,10 +12,7 @@ class Message {
 public:
     static ClassInfo s_classInfo;
 };
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
+
 namespace Private {
 class MemberFunctionMessageHandler;
 }

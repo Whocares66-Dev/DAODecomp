@@ -1,21 +1,13 @@
 #include <new>
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "PartyPlotItemsChangedMessage.h"  // verified class header (tools/adopt.py)
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
-class Message {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-};
 
-class Observer {
-public:
-    int unk0;
-};
+
+
 
 namespace Private {
 class MemberFunctionMessageHandler;
@@ -48,17 +40,7 @@ public:
 };
 }
 
-class PartyPlotItemsChangedMessage {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
 
 namespace Messages {
 namespace Private {
@@ -77,7 +59,7 @@ public:
 }
 }
 
-PartyPlotItemsChangedMessage::ClassNode PartyPlotItemsChangedMessage::s_classInfo;
+
 GUI::GUIInventory::ClassNode GUI::GUIInventory::s_classInfo;
 unsigned PartyPlotItemsChangedMessage::GetType::s_guard;
 unsigned GUI::GUIInventory::GetClassInfo::s_guard;

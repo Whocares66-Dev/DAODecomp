@@ -1,5 +1,6 @@
+#include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
 struct Guard { Guard() {} ~Guard(); };
-namespace Physics { struct ActorUserRecord { int objectId, owner, unk8, unkC; }; }
+namespace Physics {  }
 namespace std {
 template<class T> class vector {
 public:

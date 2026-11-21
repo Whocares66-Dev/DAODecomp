@@ -1,9 +1,6 @@
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace ECFileAccess {
-class FileAccess {
-public:
-    unsigned long Seek(unsigned char origin, long distance, long distanceHigh);
-    void Read(void* buf, unsigned int size, int count);
-};
+
 
 class JPGFileAccess : public FileAccess {
 public:

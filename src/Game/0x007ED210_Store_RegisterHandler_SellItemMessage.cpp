@@ -1,5 +1,6 @@
 // Candidate for 0x007ED210 Store::RegisterHandler_SellItemMessage. Check: python tools/daocheck.py <this file>
 
+#include "SellItemMessage.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
@@ -28,10 +29,7 @@ public:
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfoRec s_classInfo;
-};
+
 
 namespace Private {
 class MemberFunctionMessageHandler {
@@ -43,13 +41,7 @@ public:
 }
 }
 
-class SellItemMessage {
-public:
-    static ClassInfoRec s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
 
 class MessageRegistry {
 public:

@@ -1,4 +1,5 @@
 #include "../../include/MaterialObjectRef.h"
+#include "Graphics/Material.h"  // verified class header (tools/adopt.py)
 
 class VShader {
 public:
@@ -40,10 +41,7 @@ public:
 };
 
 namespace Graphics {
-class Material {
-public:
-    void* FindSemanticById(int id);
-};
+
 }
 
 // From src/Rendering/0x004F2710_MaterialObjectRef_GetName.cpp

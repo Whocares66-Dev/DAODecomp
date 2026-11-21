@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 extern int g_invalidCount;
 extern int g_invalidA;
@@ -27,13 +28,7 @@ public:
 };
 
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-private:
-    int pad[8];
-};
+
 }
 
 namespace stdext {

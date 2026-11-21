@@ -1,6 +1,7 @@
 #include <vector>
 #include <memory>
-struct MapTrailPoint { int d; };
+#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
+
 class MapTrail {
 public:
     virtual ~MapTrail();

@@ -1,11 +1,8 @@
 #include <intrin.h>
+#include "Renderer/RenderContext.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Renderer {
-class RenderContext {
-public:
-    void* GetCurrentShaderParam();
-    void* GetCameraPosition();
-};
+
 class FrameBufferEffects {
 public:
     static unsigned int s_mainWidth;

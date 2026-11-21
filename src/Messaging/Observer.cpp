@@ -1,14 +1,7 @@
 #include "../../include/Messages/Observer.h"
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-private:
-    int unk0;
-    int unk4;
-};
+
 }
 
 extern int g_observerMutex;

@@ -1,4 +1,5 @@
 #include <wchar.h>
+#include "Renderer/SubmissionClass.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class list {
@@ -20,10 +21,7 @@ private:
 namespace Renderer {
 
 class SubmissionCondition;
-class SubmissionClass {
-public:
-    void SetCondition(SubmissionCondition* cond);
-};
+
 
 class SubmissionStage : public SubmissionClass {};
 

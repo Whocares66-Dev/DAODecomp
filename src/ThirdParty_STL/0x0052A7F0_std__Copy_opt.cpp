@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 class GFxMovieView;
 template<class T> class GPtr {
 public:
@@ -10,11 +11,7 @@ public:
         return *this;
     }
 };
-class ResourceHandle {
-public:
-    int data[2];
-    ResourceHandle& operator=(const ResourceHandle&);
-};
+
 class GuiMovieEntry {
 public:
     GPtr<GFxMovieView> first;

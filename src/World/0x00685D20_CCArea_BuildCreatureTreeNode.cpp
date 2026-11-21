@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "KDCreatureBranch.h"  // verified class header (tools/adopt.py)
 
 class KDCreatureBranch;
 
@@ -11,10 +12,7 @@ public:
     static void PartitionAt(KDCreatureList* list, int flag, float split, int count, KDCreatureList* lo, KDCreatureList* hi);
 };
 
-class KDCreatureBranch {
-public:
-    void Set(void* p1, void* p2, int p3, float p4);
-};
+
 
 class CCArea {
 public:

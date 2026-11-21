@@ -1,14 +1,7 @@
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class StructReader {
-public:
-    void * GetTemplateView(void* out);
-    void * ReadStringPtr(void* field, void* defaultValue);
-    int pad[4];
-};
-class TemplateView {
-public:
-    void * FindFieldById(unsigned int fieldId);
-};
+
+
 }
 
 extern unsigned short DAT_00adef14;

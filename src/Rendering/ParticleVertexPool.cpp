@@ -1,4 +1,5 @@
 #include "../../include/GraphicsStructures/ParticleVertexPool.h"
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager;
@@ -109,12 +110,7 @@ public:
 void __cdecl operator_delete(void* p);
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    int pad[2];
-};
+
 }
 
 // From src/Rendering/0x00562310_GraphicsStructures_ParticleVertexPool_ParticleVertexPool.cpp

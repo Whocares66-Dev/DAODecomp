@@ -1,6 +1,7 @@
 #include <windows.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
-class GRefCountBaseImpl { public: void AddRef(); };
+
 struct RefData { int unk0; int unk4; volatile LONG refs; };
 struct Value {
     int unk0; RefData* unk4; int unk8; GRefCountBaseImpl* unkC;

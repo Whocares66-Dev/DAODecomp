@@ -1,45 +1,24 @@
 // Candidate for 0x00731EB0 GUI::GUIInventory::RegisterHandler_ContainerChangedMessage.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "ContainerChangedMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 void* operator new(unsigned int size);
 
 namespace Messages {
-class Message {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-};
 
-class MessageReceiver {
-public:
-    virtual void vf0();
-    virtual void vf1();
-};
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
+
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:
 };
 }
 
-class ContainerChangedMessage {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
 
 class MessageRegistry {
 public:
@@ -89,9 +68,9 @@ public:
 }
 }
 
-Messages::Message::ClassNode Messages::Message::s_classInfo;
+
 GUI::GUIInventory::ClassNode GUI::GUIInventory::s_classInfo;
-ContainerChangedMessage::ClassNode ContainerChangedMessage::s_classInfo;
+
 unsigned ContainerChangedMessage::GetType::s_guard;
 unsigned GUI::GUIInventory::GetClassInfo::s_guard;
 

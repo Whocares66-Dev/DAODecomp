@@ -1,3 +1,4 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
@@ -38,7 +39,7 @@ template <class K, class V, class P> struct ECHashMap {};
 template <class K> struct ECHashParams {};
 }
 namespace SmartData {
-struct IAttribute {};
+
 struct NamedMemberLookup {};
 template <class T, class S, class N>
 class Attribute<T, NamedMemberLookup, S, N> {

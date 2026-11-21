@@ -1,6 +1,7 @@
 // Candidate for 0x007E6630 SaveSchema::MakeAOE1Template.
 
 #include <string.h>
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector;
 template<> class vector<void*> {
@@ -35,10 +36,7 @@ public:
     void AddField(unsigned int id, FieldType typeWord);
     __forceinline void Add(unsigned int id, int type) { AddField(id, FieldType(type)); }
 };
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
+
 }
 
 namespace ListItemLocation {

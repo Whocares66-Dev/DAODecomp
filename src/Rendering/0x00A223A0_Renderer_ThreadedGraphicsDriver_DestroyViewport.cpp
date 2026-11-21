@@ -1,5 +1,6 @@
 // Candidate for 0x00A223A0 Renderer::ThreadedGraphicsDriver::DestroyViewport.
 
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
 }
@@ -18,14 +19,7 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
 
-struct GraphicsCommandRing {
-    char pad0[0x600000];
-    void* writeCursor;      // +0x600000
-    int unk600004;
-    int unk600008;
-    int freeBytes;          // +0x60000c
-    int pendingCommands;    // +0x600010
-};
+
 
 class ThreadedGraphicsDriver {
 public:

@@ -1,3 +1,4 @@
+#include "RawInputMessage.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
@@ -6,26 +7,11 @@ struct ClassInfo {
 void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 }
 
-class RawInputMessage : public Messages::GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 class OtherBase {
 public:

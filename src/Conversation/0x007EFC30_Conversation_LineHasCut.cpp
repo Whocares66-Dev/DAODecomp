@@ -1,10 +1,8 @@
 // Candidate for 0x007EFC30 Conversation::LineHasCut
 
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class StructReader {
-public:
-    void * GetValueRefById(void* out, unsigned int fieldId);
-};
+
 }
 
 class Conversation {

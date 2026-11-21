@@ -1,5 +1,6 @@
 // Candidate for 0x006A6740 CCCreature::ConsumeAmmunition. Check: python tools/daocheck.py <this file>
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class Equipment;
 
 namespace SmartData {
@@ -49,10 +50,7 @@ public:
     int GetActiveWeaponSet();
 };
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-};
+
 extern CRules* g_rules;
 
 class CCCreature {

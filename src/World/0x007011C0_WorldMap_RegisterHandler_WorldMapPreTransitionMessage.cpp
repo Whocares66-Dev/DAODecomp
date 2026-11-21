@@ -1,18 +1,10 @@
+#include "WorldMapPreTransitionMessage.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
-class Message {
-public:
-    struct ClassInfo { int unk00; void* parent; int unk08[2]; };
-    static ClassInfo s_classInfo;
-};
 
-class GameMessage {
-public:
-    struct ClassInfo { int unk00; void* parent; };
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
+
+
 
 class MessageRegistry {
 public:
@@ -36,12 +28,7 @@ public:
 }
 }
 
-class WorldMapPreTransitionMessage {
-public:
-    struct ClassInfo { int unk00; void* parent; };
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
+
 
 class MessageReceiverBase {
 public:

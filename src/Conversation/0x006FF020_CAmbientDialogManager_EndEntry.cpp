@@ -1,3 +1,4 @@
+#include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -100,16 +101,7 @@ public:
     int pad0[0x2c / 4];
     unsigned int otherId;
 };
-class AmbientDialogEntry {
-public:
-    ~AmbientDialogEntry();
-    int unk0;
-    unsigned int speaker;
-    int unk8;
-    Conversation* conversation;
-    int pad10[4];
-    unsigned int floatyId;
-};
+
 void operator delete(void* p);
 
 class CAmbientDialogManager {

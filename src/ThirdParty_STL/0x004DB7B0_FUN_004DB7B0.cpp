@@ -1,6 +1,7 @@
 #include <algorithm>
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-struct Field { int unk0, unk4, unk8; };
+
 class File {
 public:
     bool FieldLess(void*, void*);

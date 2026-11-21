@@ -1,3 +1,4 @@
+#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -11,11 +12,7 @@ public:
 	int _Myres;
 	int _Pad;
 };
-template<class T> class vector {
-public:
-	void push_back(const T& value);
-	int pad0[4];
-};
+
 }
 
 namespace ECBase {
@@ -35,10 +32,7 @@ public:
 class Stub { public: void* GetDword_0x0(); };
 
 namespace Animation {
-class AnimationTree {
-public:
-	void* GetNodeName(unsigned int index);
-};
+
 
 class ModelAnimationTree {
 public:

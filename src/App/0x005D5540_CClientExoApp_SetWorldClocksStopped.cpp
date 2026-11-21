@@ -1,5 +1,6 @@
 // Candidate for 0x005D5540 CClientExoApp::SetWorldClocksStopped.
 
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class PhysicsScene {
 public:
@@ -19,15 +20,7 @@ public:
 }
 
 namespace EC {
-class WorldTimer {
-public:
-    void Freeze();
-    void Advance();
-    unsigned long long TotalMicroseconds();
-    void Unfreeze();
-    char pad0[0x30];
-    unsigned long long previousWorldMicroseconds;
-};
+
 }
 
 namespace Animation {

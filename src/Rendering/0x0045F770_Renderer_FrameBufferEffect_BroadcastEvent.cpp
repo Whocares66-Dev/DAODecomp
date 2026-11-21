@@ -1,7 +1,8 @@
+#include "Renderer/FrameBufferResource.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-struct wstring { int pad[7]; };
+
 template<class T> class _Tree {
 public:
     struct _Node {
@@ -66,12 +67,7 @@ public:
     void* defaultValue;
 };
 namespace Renderer {
-class FrameBufferResource {
-public:
-    virtual void SetAttribute(int);
-    virtual void IsValid(int);
-    virtual void OnEvent(int event);
-};
+
 class FrameBufferEffect {
 public:
     void BroadcastEvent(int event);

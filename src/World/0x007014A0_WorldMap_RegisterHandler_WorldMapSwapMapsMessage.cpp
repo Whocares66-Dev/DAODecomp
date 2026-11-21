@@ -1,3 +1,5 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int id;
     ClassInfo* parent;
@@ -46,14 +48,8 @@ public:
 };
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual void Receive();
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
+
 }
 
 class WorldMap : public Messages::MessageReceiver, public Messages::Observer {

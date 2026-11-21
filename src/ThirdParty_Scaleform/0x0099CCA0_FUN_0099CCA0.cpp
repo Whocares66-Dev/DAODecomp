@@ -1,9 +1,11 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct GASObject;
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); virtual ~GRefCountBaseImpl() throw(); int unk4, unk8, unkC; };
+
 class GASObjectInterface { public: GASObjectInterface() throw(); virtual void v0(); int unk4; volatile int unk8; void FUN_00980BA0(void*, unsigned char) throw(); void FUN_00939640(GASObject**, int) throw(); };
 struct GASObject;
 struct GASRefVTable { void (__thiscall *AddRef)(GASObject*); void (__fastcall *Release)(GASObject*, int) throw(); };
-struct GASEnvironment { char pad[0x78]; void* unk78; };
+
 void __fastcall FUN_00939640(void*, void*, GASObject**, int);
 void __fastcall FUN_00980BA0(char*, void*, void*, unsigned char);
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface {

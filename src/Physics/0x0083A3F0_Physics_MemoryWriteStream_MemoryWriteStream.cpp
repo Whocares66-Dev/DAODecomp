@@ -1,4 +1,5 @@
 // best attempt, score 8 (0 = match), Claude Sonnet 5.5: NAME: 0x0083A560 Physics::MemoryWriteStream::~MemoryWriteStream cannot be right as the +4 vftable slot 0: it is the adjustor thunk (this-4) into the scalar deleting destructor, which the compiler names 'scalar deleting destructor'. Bytes 0 differ, score 8. Slot 9/10 storeDword fixed by declaring overloads storeDword(unsigned) and storeDword(int) in NxStream and MemoryWriteStream (the library names both slots storeDword).
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 class NxStream {
 public:
     virtual ~NxStream();
@@ -17,11 +18,7 @@ public:
 };
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 namespace Physics {

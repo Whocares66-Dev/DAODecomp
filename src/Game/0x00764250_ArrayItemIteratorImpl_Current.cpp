@@ -1,3 +1,4 @@
+#include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 class CCItem;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -28,14 +29,7 @@ struct ECDynArray {
 };
 }
 
-class ItemIteratorImpl {
-public:
-    virtual ~ItemIteratorImpl();
-    virtual void Next() = 0;
-    virtual void Previous() = 0;
-    virtual bool IsValid() = 0;
-    virtual CCItem* Current() = 0;
-};
+
 
 class ArrayItemIteratorImpl : public ItemIteratorImpl {
 public:

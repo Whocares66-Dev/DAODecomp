@@ -1,5 +1,6 @@
 #include <windows.h>
-class GFxResource { public: void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 class ScaleformWrapper { public: void FUN_0099ED30(int); };
 class GMemory { public: static void __stdcall Free(void*); };
 struct Ref { int unk0; ScaleformWrapper* unk4; int unk8; struct Shared* unkC; int unk10; GFxResource* unk14; GFxResource* unk18; };

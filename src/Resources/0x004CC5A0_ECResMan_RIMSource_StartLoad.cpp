@@ -1,3 +1,4 @@
+#include "ECResMan/ReadRequest.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -30,11 +31,7 @@ public:
 }
 
 namespace ECResMan {
-class ReadRequest {
-public:
-    int pad[10];
-    ReadRequest(void* resource);
-};
+
 
 class ResourceSource {
 public:

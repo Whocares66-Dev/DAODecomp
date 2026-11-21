@@ -1,3 +1,4 @@
+#include "SetOfferSeenMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -36,10 +37,7 @@ public:
 };
 }
 
-class SetOfferSeenMessage {
-public:
-    static void* Create();
-};
+
 
 class MessageFactoryRegistry {
 public:

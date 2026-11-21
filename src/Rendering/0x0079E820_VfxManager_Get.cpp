@@ -1,31 +1,17 @@
+#include "CCVisualEffectPool.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> struct vector {
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
+
 }
 
 namespace ECBase {
-template<class T> struct ECDynArray {
-    ECDynArray(unsigned int n);
-    void Reserve(unsigned int n);
-    ~ECDynArray();
-    int pad[4];
-};
+
 }
 
 struct ObjectId {
     unsigned int id;
 };
 
-class CCVisualEffectPool {
-public:
-    CCVisualEffectPool(unsigned int n);
-    ~CCVisualEffectPool();
-    int pad[0x11];
-};
+
 
 class VfxManager {
 public:

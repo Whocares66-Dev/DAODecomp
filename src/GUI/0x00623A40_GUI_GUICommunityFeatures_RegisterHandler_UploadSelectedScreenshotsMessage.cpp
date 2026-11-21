@@ -1,5 +1,7 @@
 // Candidate for 0x00623A40 GUI::GUICommunityFeatures::RegisterHandler_UploadSelectedScreenshotsMessage
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
@@ -19,14 +21,8 @@ public:
     void Register(ClassInfo* owner, ClassInfo* cls, void* handler);
 };
 
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+
+
 }
 
 namespace GUI {

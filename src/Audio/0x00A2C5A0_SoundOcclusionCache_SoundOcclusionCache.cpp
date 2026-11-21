@@ -1,7 +1,8 @@
 // Candidate for 0x00A2C5A0 SoundOcclusionCache::SoundOcclusionCache.
 
+#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 namespace Math {
-struct CollisionOutputParameter { int pad[12]; };
+
 }
 
 namespace std {

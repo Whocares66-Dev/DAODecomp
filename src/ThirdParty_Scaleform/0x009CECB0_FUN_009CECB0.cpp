@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct GradientColor {
     unsigned value;
     __forceinline GradientColor(const GradientColor& other) : value(other.value) {}
@@ -16,11 +17,7 @@ struct GradientRecord {
     }
 };
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int baseData[3];
-};
+
 
 class GFxGradientData : public GRefCountBaseImpl {
 public:

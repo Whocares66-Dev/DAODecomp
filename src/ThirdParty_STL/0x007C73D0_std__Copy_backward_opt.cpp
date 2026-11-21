@@ -1,7 +1,8 @@
 #include <string>
 #include <algorithm>
 #include <vector>
-struct MapTrailPoint { int data[3]; };
+#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
+
 template<> std::wstring& std::wstring::operator=(const std::wstring&);
 template<> std::vector<MapTrailPoint>& std::vector<MapTrailPoint>::operator=(const std::vector<MapTrailPoint>&);
 class MapTrail {

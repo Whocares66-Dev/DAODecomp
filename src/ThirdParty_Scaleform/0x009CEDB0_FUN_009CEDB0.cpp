@@ -1,5 +1,7 @@
-class GRefCountBaseImpl { public: void AddRef(); };
-class GFxResource { public: void Release(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
+
 typedef struct { void (__thiscall *add)(void*); void (__fastcall *release)(void*, int); } Callbacks;
 typedef struct { int unk0, unk4; Callbacks* unk8; } Data;
 typedef struct { unsigned char unk0, unk1; char pad2[2]; Data* unk4; int unk8; GFxResource* unkC; float unk10, unk14, unk18, unk1C, unk20, unk24; } Value;

@@ -1,14 +1,8 @@
 #include "../../include/SubActionPool.h"
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-bool Unlock();
-};
+
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

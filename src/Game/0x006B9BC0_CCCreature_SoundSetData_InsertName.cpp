@@ -1,24 +1,13 @@
 // Candidate for 0x006B9BC0 CCCreature::SoundSetData::InsertName.
 
+#include "StringHandlePair.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    ~wstring();
-};
+
 }
 
-class Resources {
-public:
-    void Release();
-};
 
-class StringHandlePair {
-public:
-    StringHandlePair(const std::wstring& name, const void* handle);
-    std::wstring text;
-    int pad0[6];
-    Resources res;
-    ~StringHandlePair();
-};
+
+
 
 namespace CCCreature {
 struct SoundSetData {

@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Messages {
@@ -20,11 +21,7 @@ public:
     static ClassInfo s_classInfo;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~Observer();
-};
+
 
 namespace Private {
 template<class C>

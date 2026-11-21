@@ -1,5 +1,6 @@
 // Candidate for 0x00A2F140 CVirtualMachine::StackPushNewArray.
 
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 void* operator new(unsigned int size);
 
 namespace Stub {
@@ -15,13 +16,7 @@ public:
     int GetDword_0x0();
 };
 
-class ScriptArray
-{
-public:
-    int unk0;
-    int unk4;
-    ScriptArray(int arrayType);
-};
+
 
 class CVirtualMachine
 {

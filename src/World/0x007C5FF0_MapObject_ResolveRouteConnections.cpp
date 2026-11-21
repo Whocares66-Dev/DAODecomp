@@ -1,13 +1,11 @@
 // Candidate for 0x007C5FF0 MapObject::ResolveRouteConnections.
 
+#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase { class ECString { public: int data[7]; }; }
 
-class MapTrailPoint {
-public:
-    int pad[3];
-};
+
 
 class MapTrail {
 public:

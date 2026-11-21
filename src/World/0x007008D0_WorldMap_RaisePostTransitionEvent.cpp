@@ -1,3 +1,4 @@
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 template <class T>
 class Attribute {
@@ -8,10 +9,7 @@ public:
 }
 
 namespace EC {
-class WorldTimer {
-public:
-    void WorldTime(int* a, unsigned int* b);
-};
+
 }
 
 class CScriptEvent {

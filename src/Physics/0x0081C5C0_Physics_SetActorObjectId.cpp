@@ -1,15 +1,11 @@
+#include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
 namespace Physics {
 
-class ActorUserRecord {
-public:
-    ActorUserRecord();
-    int objectId;
-    int unk4[3];
-};
+
 
 class ActorBase {
 public:

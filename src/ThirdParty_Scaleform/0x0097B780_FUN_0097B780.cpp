@@ -1,8 +1,5 @@
-class GRefCountBaseImpl {
-public:
-    int pad[3];
-    virtual ~GRefCountBaseImpl() throw();
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 
 template<class T>
 class GFxLogBase {

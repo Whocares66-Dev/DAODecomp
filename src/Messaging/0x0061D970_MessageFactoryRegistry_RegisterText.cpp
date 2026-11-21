@@ -1,3 +1,4 @@
+#include "DoLoginMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -33,10 +34,7 @@ public:
 };
 }
 
-class DoLoginMessage {
-public:
-    static void* Create();
-};
+
 
 class MessageFactoryRegistry {
 public:

@@ -1,5 +1,7 @@
-class GRefCountBaseImpl { public: void AddRef(); };
-class GFxResource { public: void AddRef(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
+
 struct ResourceHandle { unsigned unk0; int unk4; GRefCountBaseImpl* resource; __forceinline unsigned GetHash() const { return (unk0 >> 8) ^ unk0; } ResourceHandle& operator=(const ResourceHandle&); };
 struct GFxRecord4 { unsigned hash; ResourceHandle value; __forceinline unsigned GetHash(unsigned mask) const { return value.GetHash() & mask; } GFxRecord4& operator=(const GFxRecord4&); };
 struct Table { int count; unsigned mask; GFxRecord4 entries[1]; };

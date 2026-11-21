@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Physics { template<class T> class PhysicsNxClothVariableSet { public: virtual ~PhysicsNxClothVariableSet(); }; }
 namespace Core { class Core { public: template<class T> int VectorIndexOf(T* value); }; }
@@ -11,7 +12,7 @@ template<class T> struct ECDynArray : public Core::Core {
 }; }
 namespace Multithreading {
 
-class ScopedLock { public: int pad[2]; ScopedLock(Mutex*, bool); ~ScopedLock(); bool Lock(int); };
+
 }
 namespace Physics {
 template<class T> class VariableSetPool { public:

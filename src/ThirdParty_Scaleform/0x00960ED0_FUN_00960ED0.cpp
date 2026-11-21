@@ -1,10 +1,5 @@
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl() throw();
-    void SetRefCountMode(int) throw();
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4, unk8, unkC;
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GFxFont : public GRefCountBaseImpl {
 public:
     virtual ~GFxFont() throw();

@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "DirtyFlaggable.h"  // verified class header (tools/adopt.py)
 class ItemContainer;
 
 class ItemIterator {
@@ -74,11 +75,7 @@ public:
     int pad0[0x10];
 };
 
-class DirtyFlaggable {
-public:
-    virtual ~DirtyFlaggable();
-    virtual void vf04();
-};
+
 
 class ItemRepository : public ListItemLocation, public DirtyFlaggable {
 public:

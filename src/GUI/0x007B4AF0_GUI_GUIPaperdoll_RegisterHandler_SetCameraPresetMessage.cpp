@@ -1,3 +1,4 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 class MessageRegistry {
 public:
     void Register(void* guiClass, void* msgClass, void* handler);
@@ -12,10 +13,7 @@ class Message {
 public:
     static MessageClassNode s_classInfo;
 };
-class MessageReceiver {
-public:
-    static MessageClassNode s_classInfo;
-};
+
 }
 
 class CameraPresetMessage;

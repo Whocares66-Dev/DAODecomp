@@ -1,13 +1,11 @@
+#include "SelectedGUICharacterChangedMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 struct ClassNode {
     int unk0;
     void* parent;
 };
 
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
+
 
 namespace Private {
 class MessageHandler {
@@ -25,13 +23,7 @@ public:
 }
 }
 
-class SelectedGUICharacterChangedMessage {
-public:
-    struct GetType {
-        static unsigned s_guard;
-    };
-    static Messages::ClassNode s_classInfo;
-};
+
 
 class MessageRegistry {
 public:

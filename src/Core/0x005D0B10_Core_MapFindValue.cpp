@@ -1,7 +1,6 @@
+#include "EC/RoomBounds.h"  // verified class header (tools/adopt.py)
 namespace EC {
-struct RoomBounds {
-    int pad0[4];
-};
+
 }
 
 namespace std {

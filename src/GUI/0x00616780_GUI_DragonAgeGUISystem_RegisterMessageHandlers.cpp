@@ -1,7 +1,5 @@
-class MessageRegistry {
-public:
-    static MessageRegistry* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
 
 namespace GUI {
 class DragonAgeGUISystem {

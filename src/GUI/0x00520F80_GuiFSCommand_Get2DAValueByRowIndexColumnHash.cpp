@@ -1,5 +1,6 @@
 // Candidate for 0x00520F80 GuiFSCommand::Get2DAValueByRowIndexColumnHash.
 
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 namespace std {
 class ios_base {
 public:
@@ -54,16 +55,7 @@ public:
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual int FindColumn(unsigned int columnHash);
-};
+
 
 class GdaStore {
 public:

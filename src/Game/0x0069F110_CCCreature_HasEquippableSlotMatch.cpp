@@ -1,9 +1,7 @@
 // Candidate for 0x0069F110 CCCreature::HasEquippableSlotMatch.
 
-class CItem {
-public:
-    unsigned int GetEquippableSlots();
-};
+#include "CItem.h"  // verified class header (tools/adopt.py)
+
 
 class CCCreature {
 public:

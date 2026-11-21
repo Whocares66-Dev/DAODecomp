@@ -1,5 +1,6 @@
 // Candidate for 0x004600B0 Renderer::FrameBufferEffect::Run.
 
+#include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
 extern unsigned int g_graphicsDetailLevel;
 
 namespace std {
@@ -14,10 +15,7 @@ public:
 }
 
 namespace Renderer {
-class FrameBufferEventGroup {
-public:
-    void Run(int event);
-};
+
 
 class FrameBufferEffect {
 public:

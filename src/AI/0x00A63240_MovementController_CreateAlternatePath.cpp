@@ -1,9 +1,7 @@
+#include "MovementParameters.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding { class World; }
 
-class MovementParameters {
-public:
-    char pad0[0x50];
-};
+
 
 class MovementPath {
 public:

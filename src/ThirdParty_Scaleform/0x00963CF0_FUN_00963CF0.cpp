@@ -1,4 +1,5 @@
-struct GRefCountBaseImpl { void AddRef(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct GFxResource : GRefCountBaseImpl { void Release(); };
 struct ResourceValue { int unk0; GFxResource* unk4; };
 struct HashEntry { unsigned next; unsigned value; ResourceValue resource; };

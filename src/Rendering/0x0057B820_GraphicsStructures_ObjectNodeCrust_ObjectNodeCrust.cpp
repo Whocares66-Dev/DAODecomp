@@ -1,12 +1,10 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IAnimatableNode {
 public:
     virtual ~IAnimatableNode() {}
 };
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-};
+
 }
 
 namespace Physics {

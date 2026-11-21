@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class IRenderableNode {
@@ -91,8 +93,8 @@ public:
     virtual void unkA0();
     virtual unsigned char unkA4();
 };
-class IAnimatable { public: virtual ~IAnimatable(); };
-class IRenderable { public: virtual ~IRenderable(); };
+
+
 }
 namespace GraphicsStructures {
 class ObjectNode {

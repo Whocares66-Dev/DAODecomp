@@ -1,13 +1,8 @@
 #include <windows.h>
+#include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-private:
-    wchar_t pad[14];
-};
+
 }
 
 class CVirtualMachine {
@@ -18,10 +13,7 @@ public:
 
 extern CVirtualMachine* g_VirtualMachine;
 
-class CClientVirtualMachineCommands {
-public:
-    void LogScriptOutput(std::wstring* message, int logChannel);
-};
+
 
 class ClientScriptCommand {
 public:

@@ -1,8 +1,6 @@
+#include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class MaterialParam {
-public:
-    void GetMemoryFootprint(unsigned int* own, unsigned int* children);
-};
+
 
 class MaterialTextureParam : public MaterialParam {
 public:

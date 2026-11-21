@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -15,14 +16,7 @@ public:
 };
 
 namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-    SynchSafePointerListBase();
-    virtual ~SynchSafePointerListBase();
-    virtual bool IsUnreferenced();
-    int pad4[4];
-    unsigned strongCount;
-};
+
 
 template<class T>
 class SynchSafePointerList : public virtual SynchSafePointerListBase {

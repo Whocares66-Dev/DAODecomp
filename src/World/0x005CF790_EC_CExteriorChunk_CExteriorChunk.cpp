@@ -1,5 +1,6 @@
 // best attempt, score 8 (0 = match), Claude Haiku 5.5: NAME: 0x004C3420 std::operator+ cannot be right because the call passes the name in ecx with a hidden return pointer and L"_0" on the stack (ret 8): a thiscall member wstring::operator+(const wchar_t*), which is what the bytes need (0 bytes differ with that member form). Library names it a free std::operator+, which would take the name as a stack argument. Everything else matches: 0 bytes differ, score 8 from the two operator+ name references only. Needed: IRoomLayout base with virtual dtor/IsLoaded/EnsureFrameBufferEffects (vptr at 0, roomId 0x14) and CExteriorChunk fields at 0x2e0..0x370.
 #include <windows.h>
+#include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -22,12 +23,7 @@ public:
 }
 
 namespace EC {
-class ModelPlacementArray {
-public:
-    ModelPlacementArray(int count);
-    ~ModelPlacementArray();
-    int pad[3];
-};
+
 }
 
 class IRoomLayout {

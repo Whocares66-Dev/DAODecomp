@@ -1,3 +1,4 @@
+#include "HideUberAlertMessage.h"  // verified class header (tools/adopt.py)
 class CCPartyBaseA {
 public:
     int unk0;
@@ -14,10 +15,7 @@ void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace Messages {
-class Message {
-public:
-    static int s_classInfo;
-};
+
 }
 
 class MessageRegistry {
@@ -25,17 +23,7 @@ public:
     void Register(void* a, void* b, void* c);
 };
 
-class HideUberAlertMessage {
-public:
-    struct ClassInfoT {
-        int unk0;
-        int* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+
 
 class CCParty : public CCPartyBaseA, public CCPartyBaseB {
 public:

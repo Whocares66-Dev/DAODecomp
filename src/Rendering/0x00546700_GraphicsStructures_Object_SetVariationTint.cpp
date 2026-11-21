@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -10,12 +11,7 @@ private:
 }
 
 namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(const void* src);
-private:
-    int v[4];
-};
+
 }
 
 namespace GraphicsStructures {

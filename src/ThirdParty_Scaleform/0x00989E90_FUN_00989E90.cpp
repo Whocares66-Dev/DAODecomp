@@ -1,11 +1,7 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned int); }
 __forceinline void* operator new(unsigned int, void* p) throw() { return p; }
-class GRefCountBaseImpl {
-public:
-    int unk4, unk8, unkC;
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl() throw();
-};
+
 class GFxTextAllocator : public GRefCountBaseImpl {
 public:
     int unk10, unk14, unk18;

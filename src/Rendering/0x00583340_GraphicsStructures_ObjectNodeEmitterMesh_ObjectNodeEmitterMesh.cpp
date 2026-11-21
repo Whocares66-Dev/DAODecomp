@@ -1,11 +1,8 @@
 #include <windows.h>
+#include "Renderer/SubmissionQueueProgram.h"  // verified class header (tools/adopt.py)
 
 namespace Renderer {
-class SubmissionQueueProgram {
-public:
-    ~SubmissionQueueProgram();
-    int pad0[0x64 / 4];
-};
+
 }
 
 namespace GraphicsStructures {

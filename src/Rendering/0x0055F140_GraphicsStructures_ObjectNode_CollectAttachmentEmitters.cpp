@@ -1,3 +1,4 @@
+#include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 namespace std {
 template<class T> struct vector {
@@ -30,22 +31,7 @@ template<class T> struct ECDynArray {
 }
 
 namespace Graphics {
-class IAnimatableNode {
-public:
-    virtual ~IAnimatableNode() {}
-    virtual void GetModelSpaceMatrix() = 0;
-    virtual void GetWorldTranslation(float* pos4) = 0;
-    virtual void GetWorldRotation(float* quat4) = 0;
-    virtual void UpdateAndGetWorldTranslation(float* pos4) = 0;
-    virtual void UpdateAndGetWorldRotation(float* quat4) = 0;
-    virtual void EnsureTransformsUpdated() = 0;
-    virtual void GetVertexStreamMask() = 0;
-    virtual void GetLocalTranslation() = 0;
-    virtual void GetBindMatrices(float* bind16, float* inverseBind16) = 0;
-    virtual void* GetName() = 0;
-    virtual void vf2C();
-    virtual void vf30();
-};
+
 }
 
 namespace GraphicsStructures {

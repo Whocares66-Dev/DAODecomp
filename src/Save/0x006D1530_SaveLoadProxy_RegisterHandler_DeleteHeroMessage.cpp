@@ -1,3 +1,5 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "DeleteHeroMessage.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -9,18 +11,9 @@ class DeleteHeroMessage;
 class SaveLoadProxy;
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
 
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
+
 
 class MessageRegistry {
 public:
@@ -38,20 +31,10 @@ public:
 }
 }
 
-class DeleteHeroMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+
 
 namespace Messages {
-class Observer {
-public:
-    virtual ~Observer() {}
-    int unk4;
-};
+
 }
 class SaveLoadProxyBase {
 public:

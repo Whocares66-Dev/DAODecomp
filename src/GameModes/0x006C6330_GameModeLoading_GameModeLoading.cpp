@@ -1,3 +1,4 @@
+#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 class MessageReceiver {
 public:
@@ -75,11 +76,7 @@ public:
     int gmPad[(0x84 - 0x24) / 4];
 };
 
-struct GameModeLoadingState {
-    int failCode;
-    bool begun;
-    ~GameModeLoadingState();
-};
+
 
 class ArrivalPoint {
 public:

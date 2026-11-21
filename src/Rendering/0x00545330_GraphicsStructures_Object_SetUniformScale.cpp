@@ -1,6 +1,7 @@
 // Candidate for 0x00545330 GraphicsStructures::Object::SetUniformScale.
 
 #include <xmmintrin.h>
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f {
     float x;
@@ -59,7 +60,7 @@ public:
     virtual  void ResetHeadBaseNodeToRest();  
     virtual  void CountPlayingAnimationEntries();  
 };
-class IRenderable { public: virtual void UpdateTransforms(); };
+
 class IBaseObject { public: virtual ~IBaseObject(); virtual void GetMemoryFootprint();
     virtual void vf08();
     virtual void GetModelName();

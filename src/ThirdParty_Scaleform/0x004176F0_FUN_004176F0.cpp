@@ -1,10 +1,5 @@
-class GRefCountBaseImpl {
-public:
-    int unk4;
-    int unk8;
-    int unkC;
-    virtual ~GRefCountBaseImpl() throw();
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 class GWaitable : public GRefCountBaseImpl {
 public:
     class HandlerArray { public: void Release() throw(); };

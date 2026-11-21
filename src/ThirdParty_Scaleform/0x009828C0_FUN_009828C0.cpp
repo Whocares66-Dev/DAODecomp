@@ -1,5 +1,6 @@
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct GASObject { virtual ~GASObject() throw() {} int unk4, unk8, unkC; };
-struct GASEnvironment { virtual void vf0() { unk4 = 1; } int unk4, unk8, unkC; };
+
 extern int DAT_00B4EB80;
 template<class A, class B> struct GASPrototype : A, B {
     virtual ~GASPrototype() throw() {}

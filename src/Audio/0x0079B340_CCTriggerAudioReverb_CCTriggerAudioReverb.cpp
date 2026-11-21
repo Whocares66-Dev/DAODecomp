@@ -1,8 +1,9 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std { class wstring { public: int pad[7]; wstring(); ~wstring(); }; }
 class CGameObject { public: virtual ~CGameObject(); int pad[5]; };
 namespace Messages {
 class MessageReceiver { public: virtual int* __cdecl GetClassInfo(); int pad; };
-class Observer { public: virtual void OnNotify(void*); int pad[4]; };
+
 class MessageObserver : public MessageReceiver, public Observer { public: virtual int* __cdecl GetClassInfo(); virtual void OnNotify(void*); };
 }
 namespace ECBase { template<class T> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }

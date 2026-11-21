@@ -1,7 +1,8 @@
 #include <stddef.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 __forceinline void* __cdecl operator new(size_t, void* p) { return p; }
 namespace GMemory { void* __stdcall Alloc(unsigned int); }
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int a,b,c; GRefCountBaseImpl() throw(); bool SetRefCountMode(unsigned int); };
+
 int** __fastcall FUN_0090F280(int**);
 class GASActionBufferData : public GRefCountBaseImpl { public: volatile int a; int b,c; int* d; __forceinline GASActionBufferData() throw() : a(0),b(0),c(0) { FUN_0090F280(&d); SetRefCountMode(1); } void FUN_00936A50(void*); };
 class GStream { public: char pad[0x15]; char flag; char pad2[0x12]; int pos,end; char pad3[4]; unsigned char* data; void FUN_00915C40(int); };

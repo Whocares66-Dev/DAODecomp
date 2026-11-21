@@ -1,8 +1,9 @@
 #include <windows.h>
 #include <math.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-class GFxResource { public: void Release(); };
+
 struct GMemory { static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 struct StrNode { unsigned length; int unk4; LONG refs; };
 struct EntryValue { StrNode* key; int flag; GFxResource* res; };

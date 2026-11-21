@@ -1,11 +1,5 @@
-class CNetLayerIdQueue {
-public:
-    int unk0;
-    int unk4;
-    unsigned int size;
-    int unkC;
-    unsigned short PopFront();
-};
+#include "CNetLayerIdQueue.h"  // verified class header (tools/adopt.py)
+
 
 class CNetLayerWindow {
 public:

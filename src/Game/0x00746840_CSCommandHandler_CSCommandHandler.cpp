@@ -1,5 +1,6 @@
 // Stand-in declarations for CSCommandHandler's constructor.
 
+#include "CCommandController.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
 class vector {
@@ -24,13 +25,7 @@ public:
     int pad[0x14];
 };
 
-class CCommandController {
-public:
-    virtual ~CCommandController();
-    virtual void Initialize() = 0;
-    virtual int Start(void* object, void* command) = 0;
-    virtual int End(void* object, void* command, int result, int extra) = 0;
-};
+
 
 class CSCommandHandler : public CCommandController {
 public:

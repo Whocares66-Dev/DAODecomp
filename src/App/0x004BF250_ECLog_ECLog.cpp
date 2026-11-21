@@ -1,10 +1,7 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    ~wstring();
-    int pad[7];
-};
+
 }
 
 namespace Multithreading {
@@ -12,11 +9,7 @@ namespace Multithreading {
 }
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    bool Flush();
-};
+
 }
 
 class ECLog {

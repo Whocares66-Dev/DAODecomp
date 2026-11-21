@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class AnimWeightRequests {
 public:
     void SetRequest(unsigned int slot, int mode, float weight, float blendTime);
@@ -11,10 +12,7 @@ public:
     bool IsType3() { return IsType(3); }
 };
 
-class CRules {
-public:
-    static float __cdecl GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
-};
+
 
 class CCCreature {
 public:

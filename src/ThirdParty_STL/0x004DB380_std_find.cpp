@@ -1,6 +1,7 @@
 #include <algorithm>
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 bool FUN_004D5150(const int* a, const int* b);
-namespace Gff4 { struct Field { int unk; }; }
+namespace Gff4 {  }
 namespace std { template<class T> class vector { public: int storage[4]; bool operator==(void* other); }; }
 namespace Gff4 {
 struct Template {

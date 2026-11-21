@@ -1,9 +1,8 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Math {
-struct VectorUA4f {
-    float v[4];
-};
+
 }
 
 namespace ECBase {

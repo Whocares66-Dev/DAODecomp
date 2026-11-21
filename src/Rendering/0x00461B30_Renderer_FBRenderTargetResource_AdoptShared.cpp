@@ -1,5 +1,6 @@
 // Candidate for 0x00461B30 Renderer::FBRenderTargetResource::AdoptShared.
 
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 class Stub {
 public:
     void* GetDword_0x0();
@@ -11,10 +12,7 @@ public:
 };
 
 namespace Graphics {
-class Texture {
-public:
-    int GetType();
-};
+
 }
 
 namespace SmartData {

@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 int __cdecl rand();
 
@@ -26,29 +27,11 @@ public:
     void PlayOneShot(const float* a, const float* b, bool c, unsigned int* d);
 };
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual bool GetStringByRowId(unsigned int rowId, unsigned int key, std::wstring* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

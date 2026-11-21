@@ -1,15 +1,10 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 void Send(void* a, void* b);
 }
 
 namespace Messages {
-class Observer {
-public:
-    virtual void OnNotified(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 }
 
 namespace SmartData {

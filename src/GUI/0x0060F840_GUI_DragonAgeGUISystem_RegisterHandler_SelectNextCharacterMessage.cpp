@@ -1,3 +1,5 @@
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
@@ -7,15 +9,9 @@ public:
     static int s_classInfo;
 };
 
-class MessageReceiver {
-public:
-    int unk0;
-};
 
-class Observer {
-public:
-    int unk0;
-};
+
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

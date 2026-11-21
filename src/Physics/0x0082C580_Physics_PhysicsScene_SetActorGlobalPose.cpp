@@ -1,4 +1,5 @@
 // best attempt, score 4 (0 = match), Claude Haiku 5.5: NAME: 0x0082BEE0 Physics::PhysicsNxActorVariableSet<NxMat34>::PhysicsNxActorVariableSet<NxMat34> cannot be right because the call is a pool method (ecx=pool, no stack args, returns the new PhysicsNxActorVariableSet*, a value not an object constructed in place); the matched file src/Physics/0x0082BEE0 is a free Create() returning a pointer, so the library name is a constructor name for a non-constructor; the candidate is otherwise 0 bytes differ (score 4, only the callee-name reference problem). Match recipe: NxMat34 struct with user operator= (M = o.M; t.x/y/z copies give rep movsd 9 + fld/fstp 3), v->pose = *param_2, PhysicsNxActorVariableSet* tmp = v declared after the copies (before the if), ScopedLock 8 bytes, and __declspec(align(4)) bool mute (the 4-byte alignment puts the spilled mute at esp+0x14 as the original does). Checks: 14.
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -9,15 +10,7 @@ private:
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    bool Lock(int timeout);
-    ~ScopedLock();
-private:
-    int unk0;
-    int unk4;
-};
+
 }
 
 namespace Physics {

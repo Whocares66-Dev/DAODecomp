@@ -1,8 +1,6 @@
+#include "Online/DatedRecord.h"  // verified class header (tools/adopt.py)
 namespace Online {
-struct DatedRecord {
-    int padding[37];
-    ~DatedRecord();
-};
+
 }
 namespace std {
 template<class Iterator> void __stdcall _Destroy_range(Iterator first, Iterator last) {

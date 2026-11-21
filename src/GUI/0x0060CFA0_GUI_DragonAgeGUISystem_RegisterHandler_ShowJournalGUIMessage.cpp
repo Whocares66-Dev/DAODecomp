@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace Messages {
@@ -12,11 +13,7 @@ public:
 }
 
 namespace Messages {
-class Observer {
-public:
-    virtual ~Observer() {}
-    int unk4;
-};
+
 }
 
 namespace GUI {

@@ -1,5 +1,6 @@
 // Candidate for 0x00638D10 CCParty::ForScript_StorePartyInventory.
 
+#include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 class ItemContainer;
 class CCItem;
 class ItemMove;
@@ -31,15 +32,7 @@ public:
 };
 
 // Stand-in with the virtual slots used by the handle's item (slot 3, 4, 5 read; slot 1 advances).
-class ItemIteratorImpl {
-public:
-    virtual ~ItemIteratorImpl();
-    virtual void Next();
-    virtual void Previous();
-    virtual bool IsValid();
-    virtual CCItem* Current();
-    virtual unsigned int CurrentId();
-};
+
 
 class ItemIteratorHandle {
 public:

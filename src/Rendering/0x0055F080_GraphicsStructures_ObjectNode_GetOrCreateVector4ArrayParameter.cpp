@@ -1,3 +1,6 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
+#include "Physics/ISimulatableNode.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f {
     float x, y, z, w;
@@ -29,11 +32,11 @@ public:
     Vector4Array* GetVector4ArrayParameter(const std::wstring& name);
     void SetVector4ArrayParameter(const std::wstring& name, const Vector4Array& value, bool byReference);
 };
-class IAnimatableNode { public: virtual ~IAnimatableNode(); };
-class IMemoryFootprint { public: virtual ~IMemoryFootprint(); };
+
+
 }
 namespace Physics {
-class ISimulatableNode { public: virtual ~ISimulatableNode(); };
+
 }
 namespace FacialAnimation {
 class IFaceAnimatableNode {

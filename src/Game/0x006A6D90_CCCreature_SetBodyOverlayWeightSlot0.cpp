@@ -1,5 +1,6 @@
 // Candidate for 0x006A6D90 CCCreature::SetBodyOverlayWeightSlot0.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 class AnimBase;
 class AnimWeightRequests;
 class Equipment;
@@ -57,11 +58,7 @@ public:
     void SetWeightRequest(int slot, int mode, float value, float blend);
 };
 
-class CRules {
-public:
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-    static float __cdecl GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
-};
+
 
 extern CRules* g_rules;
 

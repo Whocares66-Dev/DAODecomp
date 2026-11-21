@@ -1,3 +1,4 @@
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4 {
@@ -47,10 +48,7 @@ public:
     void InsertRequest(const Gff4::StructReader& val, int index);
 };
 
-class C2DASource {
-public:
-    virtual ~C2DASource();
-};
+
 
 class M2DA : public C2DASource {
 public:

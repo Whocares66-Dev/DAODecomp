@@ -1,9 +1,7 @@
 // Candidate for 0x00696C50 CCObject::OnAnimEventAnimationDone.
 
-class AnimationEvent {
-public:
-    int GetAnimationId();
-};
+#include "AnimationEvent.h"  // verified class header (tools/adopt.py)
+
 
 struct RootMotion {
     int pad0[0x19];

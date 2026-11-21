@@ -1,4 +1,5 @@
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); virtual ~GRefCountBaseImpl() throw() {} int pad[3]; };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 template<class T> class GFxLogBase { public: virtual ~GFxLogBase() throw() {} };
 class GRenderer { public: class Cxform { public: Cxform() throw(); int pad[8]; }; };
 class GMatrix2D { public: void SetIdentity(); int pad[8]; };

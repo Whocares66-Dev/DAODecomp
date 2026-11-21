@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <wchar.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -16,11 +17,7 @@ public:
 }
 
 namespace Math {
-class VectorUA4f {
-public:
-    int pad[4];
-    VectorUA4f(const void* src);
-};
+
 }
 
 namespace GraphicsStructures {

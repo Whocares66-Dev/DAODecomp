@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace ECBase { class ECString; template<class K> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 
 namespace SmartData {
@@ -27,13 +28,7 @@ public:
     int pad4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 }
 
 namespace GUI {

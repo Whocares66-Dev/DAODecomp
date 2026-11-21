@@ -1,16 +1,11 @@
 // best attempt, score 4 (0 = match), GPT-6.2 Astra (Codex): NAME: 0x00A67B00 ModelDeleteTask::Queue cannot be right because all five callers pass their AnimModelLods receiver in ECX, and its constructor places LodOwner* at offset zero, incompatible with the ModelDeleteTask vptr. All 139 bytes match, score 4, sole name error at relocation +0x46. A scoped integer-map find result, checked iterator, by-value erase, and read barrier at currentModel reproduce all instructions. Using the filed static stdcall Queue, including its exact body or an inline forwarding member, drops mov ecx,edi at +0x43. A nonstatic AnimModelLods::Queue reproduces the call and register allocation. Confirmed call sites at 0xA67D35, 0xA67E72, 0xA67F7A, 0xA67FF6, 0xA68071, 0xA68750 and 0xA68B11.
 #include <intrin.h>
 #include <utility>
+#include "ILodRecycler.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class ILodRecycler {
-public:
-    virtual ~ILodRecycler();
-    virtual bool AcquireObject(unsigned int level, unsigned int id) = 0;
-    virtual void ReleaseObject(unsigned int level, unsigned int id) = 0;
-    static ILodRecycler* s_instance;
-};
+
 
 class AnimModelBase {
 public:

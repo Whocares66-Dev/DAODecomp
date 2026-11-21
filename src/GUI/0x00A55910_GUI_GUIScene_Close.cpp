@@ -1,5 +1,6 @@
 // Candidate for 0x00A55910 GUI::GUIScene::Close.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 struct ECString {
     int pad[1];
@@ -43,13 +44,7 @@ public:
     int pad[1];
 };
 
-class Observer {
-public:
-    virtual void OnNotified(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:

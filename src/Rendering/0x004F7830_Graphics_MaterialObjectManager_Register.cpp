@@ -1,4 +1,6 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class K, class V> class _Tree {
 public:
@@ -24,13 +26,7 @@ class RefHandle;
 namespace Multithreading {
 
 
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(void* mutex, bool lockNow);
-    bool Lock(int timeout);
-    ~ScopedLock();
-};
+
 
 template<class T> class SynchSafePointer {
 public:
@@ -50,11 +46,7 @@ public:
 };
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class MaterialObjectManager : public IMemoryFootprint {
 public:

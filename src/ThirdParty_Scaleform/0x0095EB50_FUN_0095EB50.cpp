@@ -1,10 +1,5 @@
-class GFxResourceData {
-public:
-    class DataInterface {
-    public:
-        virtual void FUN_0095EB50(void* value);
-    };
-};
+#include "GFxResourceData/DataInterface.h"  // verified class header (tools/adopt.py)
+
 // Invokes the second entry in the interface stored at offset 8.
 // FUNCTION: 0x0095EB50
 void GFxResourceData::DataInterface::FUN_0095EB50(void* value) {

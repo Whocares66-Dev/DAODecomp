@@ -1,13 +1,8 @@
 // Candidate for 0x0084C720 FacialAnimation::FacialAnimationManager::Initialize.
 
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class ScopedLock {
-public:
-    int pad0[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
+
 }
 
 namespace OC3Ent {

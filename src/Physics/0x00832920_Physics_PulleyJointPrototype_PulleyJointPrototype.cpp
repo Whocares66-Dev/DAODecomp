@@ -1,10 +1,7 @@
 // best attempt, score 4 (0 = match), Claude Sonnet 5.5: NAME: 0x008323e0 Physics::ShapePrototype::GetMemoryFootprint cannot be right for the Pulley vftable slot. It is a folded function shared by several classes, so the name depends on the class. The bytes match (0 differ). The ctor uses V3 members {x,y,z=0} at 0xA0 and 0xB0, then c0=0; cc=0; c4=1; c8=1.
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 }
 
 struct V3 {

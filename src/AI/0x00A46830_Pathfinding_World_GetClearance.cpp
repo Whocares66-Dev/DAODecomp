@@ -1,3 +1,4 @@
+#include "Pathfinding/AreaGridMap.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 
 struct AreaGrid {
@@ -8,10 +9,7 @@ struct AreaGrid {
     float clearance;
 };
 
-class AreaGridMap {
-public:
-    int Find(int key);
-};
+
 
 class World {
 public:
