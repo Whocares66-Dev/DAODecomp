@@ -1,3 +1,4 @@
+#include "GUI/HideCharGenGUIMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -13,13 +14,6 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace GUI {
-class HideCharGenGUIMessage {
-public:
-    static void* Create();
-};
-}
-
 namespace stdext {
 template<class K, class V> class hash_map {
 public:
@@ -27,14 +21,14 @@ public:
 };
 }
 
-class Messages {
+class MessageFactoryRegistry {
 public:
     class MessageFactoryEntry {
     public:
-        void* (*create)();
+        GUI::HideCharGenGUIMessage* (*create)();
         std::wstring name;
         int unk20;
-        MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
+        MessageFactoryEntry(GUI::HideCharGenGUIMessage* (*c)(), const std::wstring& n) : create(c), name(n) {
             unk20 = 0;
         }
         ~MessageFactoryEntry();
@@ -44,7 +38,7 @@ public:
 };
 
 // FUNCTION: 0x00612020
-template<> void Messages::RegisterText<GUI::HideCharGenGUIMessage>(const std::wstring& name) {
+template<> void MessageFactoryRegistry::RegisterText<GUI::HideCharGenGUIMessage>(const std::wstring& name) {
     int length = name.len;
     unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
     MessageFactoryEntry entry(GUI::HideCharGenGUIMessage::Create, name);

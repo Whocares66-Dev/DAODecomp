@@ -1,41 +1,36 @@
 // Candidate for 0x0076D4A0 GameModeFlyCam::Enter.
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[7];
-};
+// Reserve std::wstring for the ABI declaration used by InputModes. Only
+// the STL typedef spelling changes; basic_string itself is unaffected.
+#define wstring VC8WideString
+#include "Messages/MessageObserver.h"
+#undef wstring
+#include <windows.h>
+
+// Observer.h supplies Observable but describes its Observer and vector
+// independently of the versions used by MessageObserver.h.
+#define Observer ObservableObserver
+#define vector ObservableVector
+#include "Messages/Observer.h"
+#undef vector
+#undef Observer
+
+// Keep the standalone receiver declaration separate from the base in
+// MessageObserver.h, whose class-info methods have different signatures.
+namespace Standalone {
+#include "Messages/MessageReceiver.h"
 }
+
+// InputModes.h models the VC8 containers rather than including the STL.
+#define pair InputModePair
+// The layout header omits the wide-literal constructor used by Enter.
+// Declare the overload after the last field, without changing the layout.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"
+#undef cap
+#undef pair
 
 class CameraRig;
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver() {}
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver() {}
-    virtual void OnNotify(void* message);
-};
-
-
-}
 
 namespace SmartData {
 class Attr {
@@ -48,12 +43,6 @@ public:
 class CameraRig {
 public:
     void SetCollisionMode(int mode, bool clearPullIn);
-};
-
-class InputModes {
-public:
-    static void* Get();
-    void Activate(int* slot, std::wstring* name);
 };
 
 class GameMode : public Messages::MessageObserver, public SmartData::Attr, public Messages::Observable {
@@ -75,7 +64,7 @@ public:
 class GameModeFlyCam : public GameMode {
 public:
     GameModeFlyCam(int a, void* b);
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

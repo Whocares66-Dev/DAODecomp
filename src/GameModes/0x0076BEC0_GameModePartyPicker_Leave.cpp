@@ -1,14 +1,10 @@
-namespace Math { struct Vector4f { float x,y,z,w; }; }
-struct Quaternion { float x,y,z,w; };
+// Supply the wide-string constructor omitted from the shared declaration.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 class CCWayPoint {
 public:
@@ -74,12 +70,6 @@ class SoundManager {
 public:
     static SoundManager* Get();
     void SetCategoryPaused(std::wstring* name, bool paused);
-};
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Deactivate(int* slot, std::wstring* name);
 };
 
 class CCArea {
@@ -202,7 +192,7 @@ void GameModePartyPicker::Leave(int arg)
     {
         std::wstring name(L"GameModePartyPicker");
         int slot = 0;
-        InputModes::Get()->Deactivate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
     }
     GameMode::Leave(arg);
 }

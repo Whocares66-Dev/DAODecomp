@@ -1,24 +1,14 @@
 #include <windows.h>
-
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+// Add the wide-string constructor overload used by this function.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 
 class GameMode {
 public:
     virtual void Leave(int arg);
     int pad0[0x5c / 4];
     int modeNumber;
-};
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Deactivate(int* slot, std::wstring* name);
 };
 
 class Camera {
@@ -66,7 +56,7 @@ void GameModeFlyCam::Leave(int arg)
     {
         std::wstring name(L"GameModeFlyCam");
         int slot = 0;
-        InputModes::Get()->Deactivate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
     }
     Stub* s = (Stub*)g_graphics->vf24();
     Camera* cam = s->GetDword_0xC0();

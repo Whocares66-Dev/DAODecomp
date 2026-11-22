@@ -1,23 +1,20 @@
 // Candidate for 0x0076A980 GameModePartyPicker::~GameModePartyPicker. Check: python tools/daocheck.py <this file>
 
+// The standalone headers declare alternate versions of the bases embedded
+// in MessageObserver.h. Keep those versions and their containers scoped apart.
+namespace StandaloneMessageHeaders {
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+}
+#define wstring NativeWString
+#include "Messages/MessageObserver.h"
+#undef wstring
+#include "StdWString.h"
+
+// These STL members are supplied out of line by the executable.
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
-template<> class vector<void*> {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+template<> vector<int>::~vector();
+template<> void vector<void*>::_Tidy() throw();
 }
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
@@ -51,32 +48,6 @@ template<> class Attribute<char, int, int, int> { public: char pad[0x1c]; ~Attri
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual void FindMember(); virtual ~Attribute(); };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
-
-
 class AttrThird {
 public:
     virtual ~AttrThird();
@@ -90,9 +61,9 @@ public:
 
 class GameModePartyPicker : public GameMode {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     char pad0[0x88 - 0x84];
     std::vector<int> v88;

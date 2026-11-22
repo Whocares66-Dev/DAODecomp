@@ -1,11 +1,7 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[7];
-};
-}
+// Supply the wide-string constructor omitted by the shared declaration.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 
 class SceneAttr {
 public:
@@ -32,12 +28,6 @@ public:
     virtual void vf20();
     virtual void SetValue(bool value);
     int pad[3];
-};
-
-class InputModes {
-public:
-    static void* Get();
-    void Activate(int* slot, std::wstring* name);
 };
 
 namespace GUI {
@@ -97,3 +87,4 @@ void GameModeGUI::Enter()
         gui->ShowOnlyFullScreen(screen);
     }
 }
+

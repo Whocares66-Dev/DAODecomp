@@ -1,36 +1,26 @@
-namespace std {
-struct wstring {
-    int unk0;
-    wchar_t buffer[8];
-    unsigned size, capacity;
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-};
-}
-namespace ECBase {
-class ECString : public std::wstring {
+#include "C2DASource.h"
+#define wstring WideBasicString
+#include "ECBase/ECString.h"
+#undef wstring
+// Isolate the legacy dependency declarations supplied by InputWord.h.
+#define vector InputWordVector
+#define ECBase InputWordECBase
+#include "InputWord.h"
+#undef ECBase
+#undef vector
+// CRules.h carries its own shorter C2DASource declaration.
+#define C2DASource CRulesC2DASource
+#include "CRules.h"
+#undef C2DASource
+struct LocalTextStorage {};
+inline void* operator new(size_t, void* bytes, LocalTextStorage) { return bytes; }
+class LocalText {
+    __declspec(align(4)) unsigned char bytes[sizeof(ECBase::ECString)];
 public:
-    ECString() {}
-
-    ECString(const wchar_t* s);
-    unsigned Crc32();
-    ECString Left(unsigned n);
-    ECString Right(unsigned n);
-    bool operator==(const wchar_t*);
+    __forceinline LocalText() { new (bytes, LocalTextStorage()) ECBase::ECString; }
+    ~LocalText() { get().~ECString(); }
+    ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(bytes); }
 };
-}
-class C2DASource {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08();
-    virtual void vf0C(); virtual void vf10();
-    virtual int RowCount();
-    virtual int FindColumn(unsigned);
-    virtual void vf1C();
-    virtual bool GetStringByRowId(int, unsigned, ECBase::ECString*);
-};
-class GdaStore { public: C2DASource* FindTable(unsigned); };
-class CRules { public: int unk0; GdaStore* gdaStore; };
 class Stub { public: ECBase::ECString* GetAddress_0xC(); };
 class CClientOptions {
 public:
@@ -39,7 +29,6 @@ public:
 };
 extern CRules* g_rules;
 extern CClientOptions* g_ClientOptions;
-class InputWord { public: unsigned value; InputWord* Parse(const ECBase::ECString&); };
 namespace Eclipse {
 class GroupedInputMappings {
 public:
@@ -61,25 +50,26 @@ void Input::ResetKeys() {
     SetDefaultKeyBindings();
     GdaStore* store;
     if (g_rules && (store = g_rules->gdaStore) != 0) {
-        C2DASource* table = store->FindTable(0x124);
+        C2DASource* table = (C2DASource*)store->FindTable(0x124);
         if (table) {
             unsigned crc = g_ClientOptions->unk118.GetAddress_0xC()->Crc32();
             if (table->FindColumn(crc) == -1)
                 crc = ((ECBase::ECString&)std::wstring(L"EN-US")).Crc32();
-            for (int row = 0; row < table->RowCount(); ++row) {
-                ECBase::ECString action;
+            for (int row = 0; row < ((int (__thiscall*)(C2DASource*))(*(void***)table)[5])(table); ++row) {
+                LocalText actionStorage;
+                ECBase::ECString& action = actionStorage.get();
                 bool haveAction = table->GetStringByRowId(row, 0xb49ca166, &action);
-                ECBase::ECString key;
+                LocalText keyStorage;
+                ECBase::ECString& key = keyStorage.get();
                 bool haveKey = table->GetStringByRowId(row, crc, &key);
                 if (haveAction && haveKey) {
-                    if (action.Left(action.size-2) == L"TeleportPlayer--DEBUG")
+                    if (action.Left(action.size()-2) == L"TeleportPlayer--DEBUG")
                         continue;
                     InputWord word;
-                    mappings->SetKey(action.Left(action.size-2), word.Parse(key), !(action.Right(2) == L"_0"), false);
+                    mappings->SetKey(action.Left(action.size()-2), (InputWord*)word.Parse((InputWordECBase::ECString*)&key), !(action.Right(2) == L"_0"), false);
                 }
             }
             SetPerformActionKeys();
         }
     }
 }
-

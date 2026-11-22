@@ -1,5 +1,6 @@
 // Candidate for 0x0076D950 GameModeFlyCam::UpdateAnalogInput.
 #include "Quaternion.h"
+#include "GameModeData.h"  // verified class header (tools/adopt.py)
 
 class Input {
 public:
@@ -17,14 +18,10 @@ public:
     void SetPosition(const Math::Vector4f* p, float f, int i);
 };
 
-struct GameModeData {
-    CameraRig* cameraRig;
-};
-
 class GameModeFlyCam {
 public:
     char pad0[0x58];
-    GameModeData GameMode_data;
+    CameraRig* cameraRig;
     bool UpdateAnalogInput(float dt);
 };
 
@@ -68,7 +65,7 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
     *(int*)&motion.pitch = 0x28;
     motion.pitch = Input::Get()->FloatValue((int*)&motion.pitch);
 
-    Quaternion* source = &GameMode_data.cameraRig->orientation;
+    Quaternion* source = &cameraRig->orientation;
     motion.orientationCopy.x = source->x; motion.orientationCopy.y = source->y; motion.orientationCopy.z = source->z; motion.orientationCopy.w = source->w;
     motion.orientation.x = motion.orientationCopy.x;
     motion.orientation.y = motion.orientationCopy.y;
@@ -86,7 +83,7 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
     }
     if (motion.yaw != 0.0f || motion.pitch != 0.0f) {
         motion.orientationCopy.x = motion.orientation.x; motion.orientationCopy.y = motion.orientation.y; motion.orientationCopy.z = motion.orientation.z; motion.orientationCopy.w = motion.orientation.w;
-        GameMode_data.cameraRig->SetOrientation(&motion.orientationCopy, 0.0f, 0);
+        cameraRig->SetOrientation(&motion.orientationCopy, 0.0f, 0);
     }
 
     motion.yaw = GetAxis(0x29);
@@ -110,7 +107,7 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
     }
     float len = sqrtf(motion.direction.x * motion.direction.x + motion.direction.y * motion.direction.y + motion.direction.z * motion.direction.z);
     if (len > 0.0f) {
-    AxisVector3* originalPos = &GameMode_data.cameraRig->finalPosition;
+    AxisVector3* originalPos = &cameraRig->finalPosition;
     motion.position.x = originalPos->x; motion.position.y = originalPos->y; motion.position.z = originalPos->z;
     if (len > 1.0f) {
         *(__m128*)&motion.direction = *(__m128*)Vector3::Normalized((Vector3*)&motion.axis, (Vector3*)&motion.direction);
@@ -122,7 +119,7 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
     accumulated = _mm_mul_ps(*(__m128*)&motion.axis, accumulated);
     *(__m128*)&motion.direction = accumulated;
     *(__m128*)&motion.position = _mm_add_ps(*(__m128*)&motion.position, accumulated);
-    GameMode_data.cameraRig->SetPosition((Math::Vector4f*)&motion.position, 0.0f, 0);
+    cameraRig->SetPosition((Math::Vector4f*)&motion.position, 0.0f, 0);
     }
     return true;
 }

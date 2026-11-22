@@ -1,84 +1,46 @@
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+// The legacy registry's Messages utility predates the Messages namespace.
+#define Messages LegacyMessages
+#include "MessageRegistry.h"
+#undef Messages
+// Receiver-only declarations in this template header are kept separate from
+// the registration metadata declarations below.
+#define GameMode GameModeReceiver
+#define GameModeDead GameModeDeadReceiver
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeDead
+#undef GameMode
+#include "DeathResurrectPartyMessage.h"
 
 void* operator_new(unsigned int size);
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-namespace Private {
-template<class C, class M, bool (__stdcall *F)(void*)>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler() {}
-    int unk4;
-    struct Target {
-        bool (__stdcall *fn)(void*);
-        int adj;
-    } target;
-};
-}
-}
-
-class DeathResurrectPartyMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class GameMode {
 public:
     static void* StaticClassInfo();
 };
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* a, ClassInfo* b, void* handler);
-};
-
 class GameModeDead : public GameMode {
 public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
+    struct ClassNode { int unk0; void* parent; };
     static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
+    struct GetClassInfo { static int s_guard; };
     static bool __stdcall HandleMessage_DeathResurrectPartyMessage(void* message);
     void RegisterHandler_DeathResurrectPartyMessage();
 };
-
 GameModeDead::ClassNode GameModeDead::s_classInfo;
 
 // FUNCTION: 0x0076E4C0
 void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, int, &GameModeDead::HandleMessage_DeathResurrectPartyMessage> Handler;
+    typedef Messages::Private::MemberFunctionMessageHandler<GameModeDeadReceiver, DeathResurrectPartyMessage, &GameModeDeadReceiver::HandleMessage> Handler;
     Handler* p = (Handler*)operator_new(0x10);
     Handler* h;
     if (p != 0) {
-        Handler::Target v;
+        struct Target { bool (__stdcall *fn)(void*); int adj; };
+        Target v;
         v.fn = &GameModeDead::HandleMessage_DeathResurrectPartyMessage;
         v.adj = 0;
         p->Handler::MemberFunctionMessageHandler();
-        p->target = v;
+        *(Target*)&p->handlerFn = v;
         h = p;
     } else {
         h = 0;
@@ -95,5 +57,5 @@ void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
         GameModeDead::GetClassInfo::s_guard |= 1;
         GameModeDead::s_classInfo.parent = GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register((ClassInfo*)&GameModeDead::s_classInfo, &DeathResurrectPartyMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeDead::s_classInfo, (unsigned int*)&DeathResurrectPartyMessage::s_classInfo, (unsigned int)h);
 }

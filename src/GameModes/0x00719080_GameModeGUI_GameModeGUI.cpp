@@ -1,16 +1,30 @@
 // Candidate for 0x00719080 GameModeGUI::GameModeGUI(int, bool).
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk0;
-    int storage[4];
-    int size;
-    unsigned int capacity;
-};
+// These standalone headers reconstruct overlapping views of the messaging types.
+namespace ReceiverObserverDeclarations {
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
 }
+#include "Messages/MessageObserver.h"
+#include "SmartData/IAttribute.h"
+namespace ObservableDeclarations {
+#include "Messages/Observable.h"
+}
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+}
+
+// Use word-aligned storage for the engine string temporaries.
+struct WideStringStorage { void* address; };
+inline void* operator new(size_t, WideStringStorage slot) throw() { return slot.address; }
+class ScopedWideString {
+    unsigned int storage[sizeof(std::wstring) / sizeof(unsigned int)];
+public:
+    explicit __forceinline ScopedWideString(const wchar_t* text) { WideStringStorage slot = { storage }; new (slot) std::wstring(text); }
+    __forceinline ~ScopedWideString() { get().~basic_string(); }
+    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage); }
+};
 
 class MessageFactoryRegistry {
 public:
@@ -23,57 +37,9 @@ unsigned int __cdecl Crc32Wide(void* data, int length);
 class FindAbilityChainsMessage;
 class AreaTransitionMessage;
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-class Observable {
-public:
-    virtual void G0();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers(void* m);
-    virtual ~Observable();
-};
-}
-
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-};
-
 struct NoMemberLookup {};
 struct NamedMemberLookup {};
 struct InternalStorage {};
@@ -81,15 +47,27 @@ struct ObserverNotification {};
 template<class T, class L, class S, class N> class Attribute;
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
 public:
-    virtual void FindMember();
+    virtual int IAttribute::HasMember(unsigned int id);
+    virtual unsigned int IAttribute::GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
+    virtual void* FindMember(unsigned int token);
     virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
+    virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observable {
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public ObservableDeclarations::Messages::Observable {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -121,7 +99,7 @@ public:
     virtual void OnPausedChanged(bool paused);
     virtual bool ShouldShowSelectionRings();
     virtual bool ShouldUpdateLod();
-    virtual void vf48();
+    virtual void GameModeVf48();
     virtual void vf4C();
     virtual void vf50();
     virtual void vf54();
@@ -133,12 +111,12 @@ public:
     virtual void vf6C();
     virtual void UpdateCursorShape(float dt);
     virtual void UpdateInputContext();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
-    int pad0[(0x5c - 0x24) / 4];
+    int pad0[(0x5c - 0x28) / 4];
     int modeNumber;
     int pad1[(0x84 - 0x60) / 4];
 };
@@ -147,7 +125,7 @@ class GameModeGUI : public GameMode {
 public:
     GameModeGUI(int a, int b);
     GameModeGUI(const GameModeGUI& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -178,13 +156,13 @@ GameModeGUI::GameModeGUI(int a, int b)
     unk95 = 1;
     screen = -1;
     modeNumber = 3;
-    { std::wstring name(L"FindAbilityChainsMessage"); MessageFactoryRegistry::Get()->RegisterText<FindAbilityChainsMessage>(name); }
-    { std::wstring name(L"AreaTransitionMessage"); MessageFactoryRegistry::Get()->RegisterText<AreaTransitionMessage>(name); }
+    { ScopedWideString name(L"FindAbilityChainsMessage"); MessageFactoryRegistry::Get()->RegisterText<FindAbilityChainsMessage>(name.get()); }
+    { ScopedWideString name(L"AreaTransitionMessage"); MessageFactoryRegistry::Get()->RegisterText<AreaTransitionMessage>(name.get()); }
     {
-        std::wstring name(L"CloseSceneCompletely");
-        void* p; if (name.capacity >= 8) p = *(void**)&name.storage[0]; else p = &name.storage[0];
-        key = Crc32Wide(p, name.size);
+        ScopedWideString name(L"CloseSceneCompletely");
+        void* p = (void*)name.get().c_str();
+        key = Crc32Wide(p, name.get().size());
         ((SmartData::IAttribute*)this)->AddMember(key, &closeSceneCompletely);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, key);
+        ((SmartData::IAttribute*)this)->SetMemberName(&name.get(), key);
     }
 }

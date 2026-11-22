@@ -1,16 +1,7 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Deactivate(int* slot, void* name);
-};
+// Supply the wide-pointer constructor omitted by the recovered string declaration.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"
+#undef cap
 
 namespace GUI {
 }
@@ -74,7 +65,7 @@ void GameModeCharGen::Leave(int arg)
     {
         std::wstring name(L"GameModeCharGen");
         int slot = 0;
-        InputModes::Get()->Deactivate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
     }
     g_clientExoApp->guiSystem->SetSomething(1);
     GameMode::Leave(arg);

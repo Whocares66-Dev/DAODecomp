@@ -1,31 +1,23 @@
+#include "BuyDownloadMessage.h"  // verified class header (tools/adopt.py)
+// The registry uses the original 28-byte string ABI.  The verified message
+// header exposes only its 12-byte string prefix; retain the registry's tail.
 namespace std {
-class wstring {
+template<class Char> class basic_string {
 public:
-    int unk0;
-    void* p4;
-    int unk8[3];
-    int len14;
-    unsigned int cap18;
-    wstring(const wstring& other);
-    ~wstring();
     void operator=(const wstring& other);
 };
 }
 
 unsigned int Crc32Wide(void* data, int length);
 
-class BuyDownloadMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
+    void* (*create)();
     std::wstring name;
+    int stringTail[4];
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
         flag = 0;
     }
     ~MessageFactoryEntry();
@@ -48,13 +40,14 @@ public:
 // FUNCTION: 0x004B47C0
 template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& name)
 {
-    int len = name.len14;
-    const void* data = (name.cap18 >= 8) ? (const void*)name.p4 : (const void*)&name.p4;
+    int len = *(const int*)((const char*)&name + 0x14);
+    const void* data = (*(const unsigned int*)((const char*)&name + 0x18) >= 8)
+        ? *(const void* const*)((const char*)&name + 4) : (const char*)&name + 4;
     unsigned int key = Crc32Wide((void*)data, len);
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry& slot = entries[key];
     slot.create = entry.create;
-    slot.name = entry.name;
+    *(std::basic_string<wchar_t>*)&slot.name = entry.name;
     slot.flag = entry.flag;
 }
 

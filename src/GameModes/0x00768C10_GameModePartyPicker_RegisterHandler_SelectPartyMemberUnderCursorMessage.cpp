@@ -1,39 +1,18 @@
 // Candidate for 0x00768C10 GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage.
 
+// The registry's legacy sender class shares the message namespace's name.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "SelectPartyMemberUnderCursorMessage.h"
+
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct SelectPartyMemberUnderCursorMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+typedef Messages::ClassInfo ClassInfo;
+extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
 
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameModePartyPicker {
@@ -77,8 +56,8 @@ void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
     }
     if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0) {
         SelectPartyMemberUnderCursorMessage::GetType::s_guard = SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -87,5 +66,5 @@ void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
         GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModePartyPicker::s_classInfo, &SelectPartyMemberUnderCursorMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&SelectPartyMemberUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

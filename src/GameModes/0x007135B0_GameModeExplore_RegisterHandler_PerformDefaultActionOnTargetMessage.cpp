@@ -1,90 +1,44 @@
-class GameModeBaseA {
-public:
-    int unk0;
-};
+#include "PerformDefaultActionOnTargetMessage.h"
+// The registry header has a legacy global Messages facade.
+#define Messages LegacyMessages
+#include "MessageRegistry.h"
+#undef Messages
+// Receiver-only declarations in the template header are not the complete mode layouts.
+#define GameModeExplore HandlerGameModeExplore
+#define GameMode HandlerGameMode
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameMode
+#undef GameModeExplore
 
-class GameModeBaseB {
-public:
-    int unk0;
-};
-
-class GameModeExplore;
-
+class GameModeBaseA { public: int unk0; };
+class GameModeBaseB { public: int unk0; };
 void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
-namespace Messages {
-class Message {
-public:
-    static int s_classInfo;
-};
-namespace GameMessage {
-    struct ClassInfoT {
-        int unk0;
-        int* parent;
-    };
-    extern ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class GameMode {
-public:
-    static int* StaticClassInfo();
-};
-
-class PerformDefaultActionOnTargetMessage {
-public:
-    struct ClassInfoT {
-        int unk0;
-        int* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
-// keeps its own GameModeExplore: C2146 syntax error : missing ';' before identifier 's_classInfo'
+class GameMode { public: static int* StaticClassInfo(); };
 class GameModeExplore : public GameModeBaseA, public GameModeBaseB {
 public:
-    struct ClassInfoT {
-        int unk0;
-        int* parent;
-    };
+    struct ClassInfoT { int unk0; int* parent; };
     static ClassInfoT s_classInfo;
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
+    struct GetClassInfo { static unsigned int s_guard; };
     void RegisterHandler_PerformDefaultActionOnTargetMessage();
-    bool HandleMessage_PerformDefaultActionOnTargetMessage(void* message);
+    bool HandleMessage(const PerformDefaultActionOnTargetMessage& message);
+    bool HandleMessage_PerformDefaultActionOnTargetMessage(const PerformDefaultActionOnTargetMessage& message);
 };
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GameModeExplore::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GameModeExplore::*fn)(void*);
-};
-}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformDefaultActionOnTargetMessage, &GameModeExplore::HandleMessage> ActionHandler;
+__forceinline void* operator new(unsigned int, void* p) { return p; }
+inline Messages::Private::MessageHandler::MessageHandler() {}
+__forceinline ActionHandler* InitializeActionHandler(void* mem, bool (GameModeExplore::*pm)(const PerformDefaultActionOnTargetMessage&)) {
+    ActionHandler* h = new (mem) ActionHandler;
+    *(bool (GameModeExplore::**)(const PerformDefaultActionOnTargetMessage&))(&h->handlerFn) = pm;
+    return h;
 }
 
 // FUNCTION: 0x007135B0
 void GameModeExplore::RegisterHandler_PerformDefaultActionOnTargetMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    ActionHandler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage);
+        h = InitializeActionHandler(mem, &GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage);
     } else {
         h = 0;
     }
@@ -92,13 +46,13 @@ void GameModeExplore::RegisterHandler_PerformDefaultActionOnTargetMessage()
         PerformDefaultActionOnTargetMessage::GetType::s_guard |= 1;
         if (!(Messages::GameMessage::GetType::s_guard & 1)) {
             Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = (int*)&Messages::Message::s_classInfo;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        PerformDefaultActionOnTargetMessage::s_classInfo.parent = (int*)&Messages::GameMessage::s_classInfo;
+        PerformDefaultActionOnTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if (!(GameModeExplore::GetClassInfo::s_guard & 1)) {
         GameModeExplore::GetClassInfo::s_guard |= 1;
         GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &PerformDefaultActionOnTargetMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformDefaultActionOnTargetMessage::s_classInfo, (unsigned int)h);
 }

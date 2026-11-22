@@ -1,27 +1,24 @@
+#pragma inline_depth(1)
 #include <windows.h>
 #include <string.h>
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[6];
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
-}
+#define __forceinline __declspec(noinline)
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#undef __forceinline
+// The input-mode header's legacy STL declarations require their own namespace.
+#define std InputModesStd
+#include "InputModes.h"
+#undef std
 
 #include "ResRef.h"
 
 #pragma pack(push, 1)
-struct TelemetryLocals { char gap[7]; char copy[sizeof(ResRef)]; std::wstring text; };
+struct __declspec(align(4)) TelemetryLocals {
+    char gap[3]; char copy[sizeof(ResRef)]; std::wstring text;
+    inline TelemetryLocals() {}
+    inline ~TelemetryLocals() {}
+};
 #pragma pack(pop)
 #include "CGameObject.h"
 
@@ -60,12 +57,6 @@ class EclipseGame {
 public:
     static EclipseGame* Get();
     OnlineFeatures* GetOnlineFeatures();
-};
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Activate(int* slot, std::wstring* name);
 };
 
 class CCreature { public: int pad0[0x120 / 4]; float x, y, z; };
@@ -156,6 +147,11 @@ public:
     CameraRig* cameraRig;
 };
 
+struct GameModeName : std::wstring {
+    inline GameModeName(const wchar_t* s) : std::wstring(s) {}
+    inline ~GameModeName() {}
+};
+
 class GameModeDead : public GameMode {
 public:
     void Enter();
@@ -183,9 +179,10 @@ void GameModeDead::Enter()
     this->cameraRig->SetCollisionMode(0, true);
     g_clientExoApp->saveLoadProxy->ChooseHeroAndRefreshSaves();
     g_clientExoApp->guiSystem->NoOp_100();
-    std::wstring name(L"GameModeDead");
+    GameModeName name(L"GameModeDead");
     position.slot = 0;
-    InputModes::Get()->Activate(&position.slot, &name);
+    static_cast<InputModes*>(InputModes::Get())->Activate(
+        &position.slot, reinterpret_cast<InputModesStd::wstring*>(&name));
 }
 
 

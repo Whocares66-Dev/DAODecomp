@@ -1,5 +1,6 @@
 // Candidate for 0x00718210 GameModeGUI::HandleMessage_GiftItemMessage.
 
+#include "GiftItemMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 class CCParty {
@@ -41,12 +42,6 @@ public:
     bool HandleMessage_GiftItemMessage(void* message);
 };
 
-struct GiftItemMessage {
-    int pad0;
-    unsigned int a4;
-    unsigned int a8;
-};
-
 // FUNCTION: 0x00718210
 bool GameModeGUI::HandleMessage_GiftItemMessage(void* message)
 {
@@ -54,9 +49,9 @@ bool GameModeGUI::HandleMessage_GiftItemMessage(void* message)
     unsigned int hero = g_clientExoApp->GetParty()->GetHero();
     CScriptEvent* ev = new CScriptEvent();
     ev->target = hero;
-    ev->SetObject(0, msg->a8);
+    ev->SetObject(0, msg->field8);
     ev->type = 0x52;
-    g_clientExoApp->aiMaster->DeliverNow(hero, msg->a4, 10, ev);
+    g_clientExoApp->aiMaster->DeliverNow(hero, msg->field4, 10, ev);
     g_clientExoApp->aiMaster->Update(0);
     return true;
 }

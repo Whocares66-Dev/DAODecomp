@@ -1,18 +1,12 @@
 #include <xmmintrin.h>
-
-struct Vector3 {
-    float x, y, z;
-    static bool NotEquals(const Vector3* a, const Vector3* b);
-};
+// Supplement Quaternion.h with the member declared in 0x004D4EF0_Vector3_NotEquals.cpp.
+#define Equals(a, b) Equals(a, b); static bool NotEquals(a, b)
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#undef Equals
 
 struct __declspec(align(16)) Vector4 {
     Vector3 xyz;
     float w;
-};
-
-struct Quaternion {
-    float x, y, z, w;
-    static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
 };
 
 class Input {

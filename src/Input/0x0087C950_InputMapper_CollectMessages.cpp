@@ -1,5 +1,11 @@
-#include <intrin.h>
+// InputModes publishes a different reconstruction of the standard types.
+#define std InputModesStd
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef std
+#include "InputMapper/KeyWord.h"  // verified class header (tools/adopt.py)
+#include "InputMapper/Entry.h"  // verified class header (tools/adopt.py)
 
+extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -8,18 +14,6 @@ template<class A, class B> struct pair {
     pair();
     A first;
     B second;
-};
-
-struct wstring {
-    wstring(const wstring& source);
-    ~wstring();
-    int proxy;
-    union {
-        wchar_t buffer[8];
-        wchar_t* ptr;
-    } storage;
-    unsigned size;
-    unsigned capacity;
 };
 
 template<class T> struct list {
@@ -87,34 +81,33 @@ template<class T> struct ECList : std::list<T> {
 };
 }
 
-struct InputModes {
-    static InputModes* Get();
-    bool AllowsText(const std::wstring& text);
-};
-
 namespace Messages {
     class Message;
     Message* FromBindingText(const std::wstring& text);
 }
 
-class InputMapper {
+namespace InputMapper {
+class Mapper {
 public:
-    struct KeyWord {
-        unsigned word;
-        unsigned state;
-    };
-    struct Entry : KeyWord {
-        std::wstring text;
-        bool ignoreModifiers;
-    };
-
     void CollectMessages(ECBase::ECList<unsigned>* entries, std::vector<unsigned>* out);
     void* receiver;
     std::vector<Entry> texts;
 };
+}
+
+// Preserve the original character-buffer stack protection with the opaque string header.
+inline void* operator new(unsigned, void* storage) { return storage; }
+struct BindingText {
+    wchar_t storage[14];
+    __forceinline BindingText(const std::wstring& source) {
+        new (storage) std::wstring(source);
+    }
+    __forceinline ~BindingText() { value().~wstring(); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
+};
 
 // FUNCTION: 0x0087C950
-void InputMapper::CollectMessages(ECBase::ECList<unsigned>* entries, std::vector<unsigned>* out)
+void InputMapper::Mapper::CollectMessages(ECBase::ECList<unsigned>* entries, std::vector<unsigned>* out)
 {
     struct Iterator {
         ECBase::ECList<unsigned>::Position position;
@@ -137,9 +130,9 @@ void InputMapper::CollectMessages(ECBase::ECList<unsigned>* entries, std::vector
     entries->ListFrontOrDefault(&position);
     while (bool valid = position.second) {
         Entry& entry = texts.at(it.Get(valid, entries));
-        std::wstring text(entry.text);
-        if (InputModes::Get()->AllowsText(text)) {
-            unsigned message = reinterpret_cast<unsigned>(Messages::FromBindingText(text));
+        BindingText text(entry.text);
+        if (static_cast<InputModes*>(InputModes::Get())->AllowsText(reinterpret_cast<const InputModesStd::wstring&>(text.value()))) {
+            unsigned message = reinterpret_cast<unsigned>(Messages::FromBindingText(text.value()));
             if (message == 0) break;
             out->push_back(message);
         }

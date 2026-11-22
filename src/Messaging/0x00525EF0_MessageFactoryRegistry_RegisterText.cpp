@@ -1,36 +1,16 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    wstring(const wstring& s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-    int unk0;
-    union {
-        int buf[4];
-        void* ptr;
-    } storage;
-    unsigned size;
-    unsigned capacity;
-};
-}
-
+#include "GUI/PrintToConsoleMessage.h"  // verified class header (tools/adopt.py)
 unsigned int Crc32Wide(void* data, int length);
 
-namespace GUI {
-class PrintToConsoleMessage {
-public:
-    static void Create();
-};
-}
-
+// The registry uses the legacy wide-string ABI: its payload is 28 bytes.
+// The verified message header exposes only the first 20 bytes.
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n), flags(0) {}
+    MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n), flags(0) {}
     ~MessageFactoryEntry();
-    void (*create)();
+    void* (*create)();
     std::wstring name;
+    int nameTail[2];
     unsigned flags;
 };
 }
@@ -49,17 +29,20 @@ public:
     template<class T> void RegisterText(const std::wstring& name);
 };
 
+#pragma auto_inline(off)
+
 // FUNCTION: 0x00525EF0
 template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const std::wstring& name)
 {
-    int len = name.size;
+    int len = ((const int*)&name)[5];
     void* data;
-    if (name.capacity >= 8) data = name.storage.ptr;
-    else data = (void*)&name.storage;
+    if (((const unsigned*)&name)[6] >= 8) data = *(void* const*)((const char*)&name + 4);
+    else data = (void*)((const char*)&name + 4);
     unsigned key = Crc32Wide(data, len);
     Messages::MessageFactoryEntry temp(&GUI::PrintToConsoleMessage::Create, name);
     Messages::MessageFactoryEntry* e = map[&key];
     e->create = temp.create;
-    e->name = temp.name;
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (e->name.*assign)(temp.name);
     e->flags = temp.flags;
 }

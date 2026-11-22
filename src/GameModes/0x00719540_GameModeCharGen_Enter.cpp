@@ -1,13 +1,10 @@
 // Candidate for 0x00719540 GameModeCharGen::Enter.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+// Declare the out-of-line wide-string constructor omitted by InputModes.h.
+#include <windows.h>
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 
 class Stub {
 public:
@@ -42,12 +39,6 @@ extern CClientExoApp* g_clientExoApp;
 class CameraRig {
 public:
     void SetCollisionMode(int mode, bool clearPullIn);
-};
-
-class InputModes {
-public:
-    static void* Get();
-    void Activate(int* slot, std::wstring* name);
 };
 
 namespace Animation {

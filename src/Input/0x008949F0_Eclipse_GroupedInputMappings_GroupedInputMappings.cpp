@@ -1,80 +1,45 @@
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+// The legacy base headers declare alternate versions of the bases also supplied
+// by MessageObserver.h. Keep those declarations in their own namespaces.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+#include "Messages/MessageObserver.h"
+#include "SmartData/IAttribute.h"
 
+// These library operations are supplied out of line by the executable.
 namespace std {
-template <class T> struct vector {
-    vector(const vector& other);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-struct wstring {
-    wstring(const wchar_t* s);
-    wstring(const wstring& source);
-    ~wstring();
-    int pad[7];
-};
+template<> wstring::basic_string(const wchar_t*);
+template<> wstring::~basic_string();
+template<> void vector<void*>::_Tidy() throw();
+}
+namespace stdext {
+template<> void hash_map<int, int>::clear();
 }
 
-namespace stdext {
-template <class K, class V> struct hash_map {
-    void clear();
+// Integer storage keeps MSVC8's stack-buffer classification consistent with
+// the original while constructing and destroying the real library string.
+struct StringPlacementTag {};
+__forceinline void* operator new(size_t, void* storage, StringPlacementTag) throw() { return storage; }
+struct WideStringTemporary {
+    int storage[sizeof(std::wstring) / sizeof(int)];
+    __forceinline WideStringTemporary(const wchar_t* text) {
+        new (this, StringPlacementTag()) std::wstring(text);
+    }
+    __forceinline ~WideStringTemporary() {
+        ((std::wstring*)this)->~basic_string();
+    }
 };
-}
 
 namespace ECBase {
 template <class K, class V, class P> struct ECHashMap;
 template <class T> struct ECHashParams;
 struct ECString;
-template <class T> struct ECDynArray {
-    void DeleteAll(bool freeStorage);
-};
-}
-
-struct Stub {
-    void* GetAddress_0xC();
-};
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    std::vector<void*> observed;
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
 }
 
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual void vf04();
-    virtual void HasMember();
-    virtual void AddMember();
-    virtual void RemoveMember(unsigned int key);
-    virtual void SetMemberName();
-    virtual unsigned int GetMemberId(void* name);
-};
 class AttrB {
 public:
     virtual void GetOwnerB();
@@ -94,17 +59,29 @@ template <> struct Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase
 public:
     Attribute(void* src);
     ~Attribute();
-    virtual void FindMember();
-    virtual void AddMember() {}
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value) {}
     virtual void RemoveMember(unsigned int key) {}
-    virtual void SetMemberName() {}
+    virtual unsigned char SetMemberName(void* name, unsigned int key) { return 0; }
+    virtual int IAttribute::HasMember(unsigned int id);
+    virtual unsigned int IAttribute::GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void* CreateMemberIterator();
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     int pad[13];
 };
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     SmartObject(void* unused);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -133,12 +110,12 @@ namespace Eclipse {
 class GroupedInputMappings : public SmartData::SmartObject {
 public:
     GroupedInputMappings(const GroupedInputMappings& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GroupedInputMappings();
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrMap;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrString;
     std::wstring name;
@@ -151,19 +128,19 @@ Eclipse::GroupedInputMappings::~GroupedInputMappings()
 {
     SmartData::IAttribute* a = this;
     {
-        std::wstring s1(L"RemappingError");
+        WideStringTemporary s1(L"RemappingError");
         a->RemoveMember(a->GetMemberId(&s1));
     }
     {
-        std::wstring s2(L"Mappings");
+        WideStringTemporary s2(L"Mappings");
         a->RemoveMember(a->GetMemberId(&s2));
     }
     {
-        std::wstring s3(L"InputMappings");
+        WideStringTemporary s3(L"InputMappings");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
         tm->ClearObject(tm->tokenData.GetHash(&s3));
     }
     ((stdext::hash_map<int, int>*)((Stub*)&attrMap)->GetAddress_0xC())->clear();
-    ((ECBase::ECDynArray<void*>*)&ids)->DeleteAll(false);
+    ((ObserverHeader::ECBase::ECDynArray<void*>*)&ids)->Clear(false);
 }
 

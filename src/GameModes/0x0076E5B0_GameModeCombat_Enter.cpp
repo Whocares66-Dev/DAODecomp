@@ -1,18 +1,17 @@
 // Candidate for 0x0076E5B0 GameModeCombat::Enter. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wstring(const char* s);
-    ~wstring();
-    int pad0[7];
-};
-}
+#include "InputModes.h"
+#undef GetClassInfo
+#undef RegisterClass
 
-class InputModes {
+// The game's narrow-string constructor initializes a wstring in place.
+class CombatInputName {
+    int storage[sizeof(std::wstring) / sizeof(int)];
+    void FUN_004C4140(const char* text);
 public:
-    static void* Get();
-    void Activate(int* slot, std::wstring* name);
+    explicit CombatInputName(const char* text) { FUN_004C4140(text); }
+    ~CombatInputName() { value()->~wstring(); }
+    std::wstring* value() { return reinterpret_cast<std::wstring*>(storage); }
 };
 
 #include <GameModeExplore.h>
@@ -26,7 +25,7 @@ public:
 void GameModeCombat::Enter()
 {
     GameModeExplore::Enter();
-    std::wstring name("GameModeCombat");
+    CombatInputName name("GameModeCombat");
     int slot = 0;
-    ((InputModes*)InputModes::Get())->Activate(&slot, &name);
+    ((InputModes*)InputModes::Get())->Activate(&slot, name.value());
 }

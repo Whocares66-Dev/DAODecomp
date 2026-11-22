@@ -1,52 +1,22 @@
 // Candidate for 0x007197F0 GameModeCharGen::RegisterHandler_ExitToStartMenuMessage.
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-}
-
-class ExitToStartMenuMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* msgClass, ClassInfo* parentClass, void* handler);
-};
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-
-}
+#include <string.h>
+#include "Messages/Observer.h"
+// The registry retains separate legacy container and sender declarations.
+#define std RegistryContainers
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+#include "Messages/MessageReceiver.h"
+#include "Messages/Private/MessageHandler.h"
+#include "ExitToStartMenuMessage.h"
+// These abbreviated receiver declarations are superseded by the full layouts below.
+#define GameMode GameModeHandlerOverloads
+#define GameModeCharGen GameModeCharGenHandlerOverloads
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeCharGen
+#undef GameMode
 
 class MessageObserver : public Messages::Observer {
 public:
@@ -71,7 +41,7 @@ public:
     virtual void Leave(int arg);
     virtual void Update(float dt);
     virtual void vf48();
-    static ClassInfo* StaticClassInfo();
+    static Messages::ClassInfo* StaticClassInfo();
     int pad0[(0x5c - 0x24) / 4];
     int modeNumber;
     int pad1[(0x84 - 0x60) / 4];
@@ -81,9 +51,9 @@ class __multiple_inheritance GameModeCharGen : public GameMode {
 public:
     GameModeCharGen(int a, int b);
     GameModeCharGen(const GameModeCharGen& other);
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeCharGen();
     virtual void Enter();
@@ -91,40 +61,28 @@ public:
     virtual void Update(float dt);
     virtual unsigned char IsFinished();
     virtual int IsInterruptible();
-    bool HandleMessage_ExitToStartMenuMessage(void* message);
+    bool HandleMessage_ExitToStartMenuMessage(const ExitToStartMenuMessage& message);
     void RegisterHandler_ExitToStartMenuMessage();
 
     bool levelUp;
     bool wasPaused;
     bool finished;
 
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     struct GetClassInfo {
         static unsigned s_guard;
     };
 };
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual bool Handle(void* message);
-};
-
-#pragma pack(push, 4)
-template<class C, class M, bool (C::*F)(void*)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() : fn(F) {}
-    int unk4;
-    bool (C::*fn)(void*);
-};
-#pragma pack(pop)
-}
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, ExitToStartMenuMessage, &GameModeCharGen::HandleMessage_ExitToStartMenuMessage> ExitToStartHandler;
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+template<> inline ExitToStartHandler::MemberFunctionMessageHandler()
+{
+    bool (GameModeCharGen::*method)(const ExitToStartMenuMessage&) = &GameModeCharGen::HandleMessage_ExitToStartMenuMessage;
+    memcpy(&handlerFn, &method, sizeof(method));
+}
 
 // FUNCTION: 0x007197F0
 void GameModeCharGen::RegisterHandler_ExitToStartMenuMessage()
@@ -143,5 +101,6 @@ void GameModeCharGen::RegisterHandler_ExitToStartMenuMessage()
         GameModeCharGen::s_classInfo.parent = GameMode::StaticClassInfo();
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(&GameModeCharGen::s_classInfo, &ExitToStartMenuMessage::s_classInfo, h);
+    reg->Register((unsigned int*)&GameModeCharGen::s_classInfo, (unsigned int*)&ExitToStartMenuMessage::s_classInfo, (unsigned int)h);
 }
+

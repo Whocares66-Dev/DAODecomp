@@ -1,3 +1,5 @@
+#include "GUI/HideContainerGUIMessage.h"
+
 namespace std {
 class wstring {
 public:
@@ -13,13 +15,6 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace GUI {
-class HideContainerGUIMessage {
-public:
-    static void* Create();
-};
-}
-
 namespace stdext {
 template<class K, class V> class hash_map {
 public:
@@ -27,24 +22,26 @@ public:
 };
 }
 
-class Messages {
+namespace Messages {
+class MessageFactoryEntry {
 public:
-    class MessageFactoryEntry {
-    public:
-        void* (*create)();
-        std::wstring name;
-        int unk20;
-        MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
-            unk20 = 0;
-        }
-        ~MessageFactoryEntry();
-    };
+    Message* (*create)();
+    std::wstring name;
+    int unk20;
+    MessageFactoryEntry(Message* (*c)(), const std::wstring& n) : create(c), name(n) {
+        unk20 = 0;
+    }
+    ~MessageFactoryEntry();
+};
+class Registry {
+public:
     stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> table;
     template<class T> void RegisterText(const std::wstring& name);
 };
+}
 
 // FUNCTION: 0x00612320
-template<> void Messages::RegisterText<GUI::HideContainerGUIMessage>(const std::wstring& name) {
+template<> void Messages::Registry::RegisterText<GUI::HideContainerGUIMessage>(const std::wstring& name) {
     int length = name.len;
     unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
     Messages::MessageFactoryEntry entry(GUI::HideContainerGUIMessage::Create, name);

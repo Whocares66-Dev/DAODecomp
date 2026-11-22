@@ -1,29 +1,19 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
+#pragma inline_depth(1)
 // Candidate for 0x00718FC0 MessageFactoryRegistry::RegisterText<AreaTransitionMessage>.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
+#include "AreaTransitionMessage.h"  // verified class header (tools/adopt.py)
 unsigned int Crc32Wide(void* data, int length);
 
-class AreaTransitionMessage {
-public:
-    static void* Create();
-};
+__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
     void* create;
-    std::wstring name;
+    int nameStorage[sizeof(std::wstring) / sizeof(int)];
     int flags;
-    MessageFactoryEntry(void* c, const std::wstring& n) : create(c), name(n), flags(0) {}
+    MessageFactoryEntry(void* c, const std::wstring& n) : create(c) { new (nameStorage) std::wstring(n); flags = 0; }
     ~MessageFactoryEntry();
 };
 }
@@ -50,7 +40,8 @@ template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& 
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry& slot = entries[key];
     slot.create = entry.create;
-    slot.name = entry.name;
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (((std::wstring&)slot.nameStorage).*assign)((const std::wstring&)entry.nameStorage);
     slot.flags = entry.flags;
 }
 

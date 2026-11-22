@@ -1,3 +1,4 @@
+#include "ActivateLinearTargetModeMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -14,18 +15,13 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class ActivateLinearTargetModeMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
+    Messages::Message* (*create)();
     std::wstring name;
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(Messages::Message* (*c)(), const std::wstring& n) : create(c), name(n) {
         flag = 0;
     }
     ~MessageFactoryEntry();

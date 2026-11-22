@@ -1,4 +1,8 @@
 #include "ClearPartyPickerMessage.h"  // verified class header (tools/adopt.py)
+// The registry's legacy Messages facade conflicts with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -16,11 +20,6 @@ namespace Messages {
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameModePartyPicker {
@@ -73,5 +72,5 @@ void GameModePartyPicker::RegisterHandler_ClearPartyPickerMessage() {
         GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModePartyPicker::s_classInfo, &ClearPartyPickerMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&ClearPartyPickerMessage::s_classInfo, (unsigned int)h);
 }

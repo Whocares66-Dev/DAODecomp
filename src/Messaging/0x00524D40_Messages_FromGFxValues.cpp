@@ -1,31 +1,29 @@
 // Candidate for 0x00524D40 Messages::FromGFxValues.
 
+#include "Messages/DataStream.h"
+// The GFx header carries its older base declaration; give that base a distinct
+// name so both verified headers can be used without redefining DataStream.
+#define DataStream GFxValueDataStreamBase
+#include "Messages/GFxValueDataStream.h"
+#undef DataStream
+#include <new>
+
 namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } u;
-    unsigned int size;
-    unsigned int res;
-    ~wstring();
-};
+template<> __declspec(noinline) basic_string<wchar_t>::~basic_string();
 }
+
+struct StreamPlacement {};
+inline void* operator new(size_t, void* address, StreamPlacement) { return address; }
 
 namespace Messages {
 
-class DataStream {
-public:
-    int pad0[4];
-    ~DataStream();
-};
-
-class GFxValueDataStream : public DataStream {
-public:
-    GFxValueDataStream();
-    void SetValues(void* values, unsigned int count);
+// The original function destroys only the stream base. Keep that lifetime
+// behavior while constructing the complete verified stream in aligned storage.
+struct StreamStorage {
+    union { void* alignment; char bytes[sizeof(GFxValueDataStream)]; };
+    __forceinline StreamStorage() { new (bytes, StreamPlacement()) GFxValueDataStream; }
+    __forceinline ~StreamStorage() { reinterpret_cast<DataStream*>(bytes)->DataStream::~DataStream(); }
+    GFxValueDataStream* get() { return reinterpret_cast<GFxValueDataStream*>(bytes); }
 };
 
 struct Message {
@@ -57,18 +55,15 @@ unsigned int Crc32Wide(void* data, int length);
 namespace Messages {
 void* FromGFxValues(void* name, void* args, unsigned int count)
 {
-    GFxValueDataStream ds;
-    ds.SetValues(args, count);
+    StreamStorage ds;
+    ds.get()->SetValues(args, count);
     std::wstring s = EnsureMessageSuffix(name);
     MessageFactory* factory = MessageFactoryRegistry::Get();
-    wchar_t* p = s.u.ptr;
-    if (s.res < 8) {
-        p = s.u.buf;
-    }
-    unsigned int hash = Crc32Wide(p, s.size);
+    const wchar_t* p = s.c_str();
+    unsigned int hash = Crc32Wide((void*)p, s.size());
     Message* msg = (Message*)factory->CreateByHash(hash);
     if (msg != 0) {
-        msg->Read(&ds);
+        msg->Read(ds.get());
     }
     return msg;
 }

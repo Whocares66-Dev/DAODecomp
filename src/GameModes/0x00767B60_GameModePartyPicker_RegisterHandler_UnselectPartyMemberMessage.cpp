@@ -1,6 +1,10 @@
 // Candidate for 0x00767B60 GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage.
 
 #include "UnselectPartyMemberMessage.h"  // verified class header (tools/adopt.py)
+// Avoid the legacy sender facade colliding with the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -18,11 +22,6 @@ namespace Messages {
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameModePartyPicker {
@@ -75,5 +74,5 @@ void GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage() {
         GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModePartyPicker::s_classInfo, &UnselectPartyMemberMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&UnselectPartyMemberMessage::s_classInfo, (unsigned int)h);
 }

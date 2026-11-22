@@ -1,84 +1,66 @@
 // Candidate for 0x008948F0 Eclipse::GroupedInputMappings::RegisterHandler_EnableKeyRemappingMessage.
-
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-struct MemberPtrPair {
-    void* fn;
-    int adj;
-};
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "EnableKeyRemappingMessage.h"
+#include "Messages/Private/MessageHandler.h"
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual void Handle(void* msg) {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(MemberPtrPair p) throw() : pair(p) {}
-    int unk4;
-    MemberPtrPair pair;
-};
-}
 class MessageRegistry {
 public:
     void Register(void* info, ClassInfo* cls, void* handler);
 };
 }
+// The verified receiver exposes HandleMessage; the executable names this overload
+// HandleMessage_EnableKeyRemappingMessage. Keep its code address explicit.
+void FUN_008947F0();
+void* FUN_00892790(); // Eclipse::GroupedInputMappings::StaticClassInfo
 
-class EnableKeyRemappingMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
+namespace GameMessageType {
+struct GetType { static unsigned int s_guard; };
+}
 namespace Eclipse {
-namespace GroupedInputMappings {
-void* StaticClassInfo();
-bool HandleMessage_EnableKeyRemappingMessage(void* msg);
-class GroupedInputMappings {
+class GroupedInputMappingsRegistration : public GroupedInputMappings {
 public:
     void RegisterHandler_EnableKeyRemappingMessage();
 };
 }
-}
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<>
+inline MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, EnableKeyRemappingMessage,
+    &Eclipse::GroupedInputMappings::HandleMessage>::MemberFunctionMessageHandler()
+{
+}
+} }
+
+struct MemberPtrPair { void* fn; int adj; };
 __forceinline MemberPtrPair MakePair(void* f)
 {
-    MemberPtrPair p;
-    p.fn = f;
-    p.adj = 0;
-    return p;
+    MemberPtrPair p; p.fn = f; p.adj = 0; return p;
 }
+typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings,
+    EnableKeyRemappingMessage, &Eclipse::GroupedInputMappings::HandleMessage> Handler;
+struct InitializedHandler {
+    Handler value;
+    InitializedHandler(MemberPtrPair p) throw() {
+        *reinterpret_cast<MemberPtrPair*>(&value.handlerFn) = p;
+    }
+};
 
 // FUNCTION: 0x008948F0
-void Eclipse::GroupedInputMappings::GroupedInputMappings::RegisterHandler_EnableKeyRemappingMessage()
+void Eclipse::GroupedInputMappingsRegistration::RegisterHandler_EnableKeyRemappingMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(MakePair((void*)HandleMessage_EnableKeyRemappingMessage));
+    typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings,
+        EnableKeyRemappingMessage, &Eclipse::GroupedInputMappings::HandleMessage> Handler;
+    InitializedHandler* h = new InitializedHandler(MakePair((void*)FUN_008947F0));
     if ((EnableKeyRemappingMessage::GetType::s_guard & 1) == 0) {
         EnableKeyRemappingMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+        if ((GameMessageType::GetType::s_guard & 1) == 0) {
+            GameMessageType::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         EnableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((Messages::MessageRegistry*)this)->Register(Eclipse::GroupedInputMappings::StaticClassInfo(), &EnableKeyRemappingMessage::s_classInfo, h);
+    ((Messages::MessageRegistry*)this)->Register(FUN_00892790(), &EnableKeyRemappingMessage::s_classInfo, h);
 }
+

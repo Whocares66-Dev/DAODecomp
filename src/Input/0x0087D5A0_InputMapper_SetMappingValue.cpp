@@ -1,3 +1,14 @@
+// Isolate the header namespace from the legacy mapper class declaration.
+#define InputMapper InputMapperDeclarations
+#include "InputMapper/KeyWord.h"
+#include "InputMapper/Entry.h"
+#undef InputMapper
+// These legacy headers independently declare their standard-library helpers.
+#define wstring InputWordWString
+#define vector InputWordVector
+#include "InputWord.h"
+#undef vector
+#undef wstring
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -30,12 +41,6 @@ template<class T> struct vector {
     }
     static T s_default;
 };
-struct wstring {
-    wstring();
-    wstring(const wstring& source);
-    ~wstring();
-    int pad[7];
-};
 }
 
 class Core {
@@ -45,24 +50,10 @@ public:
     template<class T> void ListRemoveValue(T* value);
 };
 
-class InputWord {
-public:
-    unsigned int* StripModifiers(unsigned int* out) const;
-    unsigned int value;
-};
-
 class InputMapper {
 public:
-    struct KeyWord {
-        KeyWord(const unsigned int* first, const unsigned int* second);
-        unsigned int word;
-        int state;
-        bool operator!=(const KeyWord& other);
-    };
-    struct Entry : KeyWord {
-        std::wstring text;
-        bool ignoreModifiers;
-    };
+    typedef InputMapperDeclarations::KeyWord KeyWord;
+    typedef InputMapperDeclarations::Entry Entry;
     static KeyWord __cdecl MergeEvent(const unsigned int& word, const unsigned int& state);
     void SetMappingValue(unsigned int index, const InputWord& key);
     void* receiver;
@@ -77,16 +68,16 @@ void InputMapper::SetMappingValue(unsigned int index, const InputWord& key)
     _ReadWriteBarrier(); 
     Entry& e = texts.at(index);
     std::map<KeyWord, std::list<Entry*> >* m = &byKeyWithModifiers;
-    KeyWord kw = MergeEvent(key.value, e.state);
+    KeyWord kw = MergeEvent(key.value, (int)e.state);
     if (e.ignoreModifiers) {
         unsigned int stripped;
-        kw = MergeEvent(*key.StripModifiers(&stripped), e.state);
+        kw = MergeEvent(*key.StripModifiers(&stripped), (int)e.state);
         m = &byKeyWithoutModifiers;
     }
-    if (kw != e) {
-        ((Core&)(*m)[e]).ListRemoveValue(&index);
+    if (kw != &e.word) {
+        ((Core&)(*m)[*(KeyWord*)&e]).ListRemoveValue(&index);
         e.word = kw.word;
         e.state = kw.state;
-        (*m)[e].push_back(index);
+        (*m)[*(KeyWord*)&e].push_back(index);
     }
 }

@@ -1,5 +1,6 @@
 // Candidate for 0x00766600 GameModePartyPicker::RegisterHandler_PanCameraLeftMessage.
 
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -7,11 +8,7 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-}
+extern ClassInfo DAT_00BF0C2C;
 
 struct PanCameraLeftMessage {
     static ClassInfo s_classInfo;
@@ -23,11 +20,6 @@ struct PanCameraLeftMessage {
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameModePartyPicker {
@@ -70,11 +62,11 @@ void GameModePartyPicker::RegisterHandler_PanCameraLeftMessage() {
     }
     if ((PanCameraLeftMessage::GetType::s_guard & 1) == 0) {
         PanCameraLeftMessage::GetType::s_guard = PanCameraLeftMessage::GetType::s_guard | 1;
-        PanCameraLeftMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        PanCameraLeftMessage::s_classInfo.parent = &DAT_00BF0C2C;
     }
     if ((GameModePartyPicker::GetClassInfo::s_guard & 1) == 0) {
         GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModePartyPicker::s_classInfo, &PanCameraLeftMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&PanCameraLeftMessage::s_classInfo, (unsigned int)h);
 }

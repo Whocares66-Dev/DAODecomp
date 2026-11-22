@@ -1,5 +1,6 @@
 // Candidate for 0x00611DE0 Messages::RegisterText<GUI::ShowConversationGUIMessage>.
 
+#include "GUI/ShowConversationGUIMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -15,20 +16,13 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace GUI {
-class ShowConversationGUIMessage {
-public:
-    static void* Create();
-};
-}
-
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void* (*create)();
+    Messages::Message* (*create)();
     std::wstring name;
     int unk20;
-    MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(Messages::Message* (*c)(), const std::wstring& n) : create(c), name(n) {
         unk20 = 0;
     }
     ~MessageFactoryEntry();

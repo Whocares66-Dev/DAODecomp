@@ -1,18 +1,18 @@
 #include <new>
+#define wstring HeaderWideString
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
+// Preserve the game's out-of-line string lifetime on the verified standard layout.
 namespace std {
-class wstring {
+class wstring : public basic_string<wchar_t> {
 public:
     wstring();
     ~wstring();
-    int unk0;
-    wchar_t buffer[8];
-    unsigned length;
-    unsigned capacity;
 };
 }
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace SmartData {
 template<class T> class Attribute {
@@ -24,11 +24,6 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(std::wstring*, const wchar_t*, ...);
-};
-
 template<class T> class ECDynArray {
 public:
     virtual ~ECDynArray();
@@ -144,6 +139,7 @@ public:
     void ApplyPartyChanges();
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00766C10
 void GameModePartyPicker::ApplyPartyChanges()
 {
@@ -159,13 +155,13 @@ void GameModePartyPicker::ApplyPartyChanges()
             if (EclipseGame::Get()) {
                 unsigned id = entries.at(i).creature;
                 CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-                if (creature && creature->name.length && party->IsInPartyPool(creature->id.Get())
+                if (creature && creature->name.length() && party->IsInPartyPool(creature->id.Get())
                     && creature->id.Get() != party->GetHero()) {
                     std::wstring text;
                     int approval = party->ForScript_GetFollowerApproval(creature->id.Get());
-                    const wchar_t* name = creature->name.capacity >= 8
+                    const wchar_t* name = creature->name._Myres >= 8
                         ? *reinterpret_cast<wchar_t**>(creature->name.buffer) : creature->name.buffer;
-                    ECBase::ECString::Format(&text, L"%s/%d", name, approval);
+                    ECBase::ECString::Format(&text, (unsigned short*)L"%s/%d", name, approval);
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FRAT', &text, 0);
                 }
             }

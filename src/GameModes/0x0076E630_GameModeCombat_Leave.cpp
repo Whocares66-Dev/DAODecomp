@@ -1,18 +1,9 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* s);
-    ~wstring();
-    int pad0[7];
-};
-}
-
-class InputModes {
-public:
-    static void* Get();
-    void Deactivate(int* slot, std::wstring* name);
-};
-
+// Supply the narrow-string constructor while retaining the verified storage layout.
+#define cap cap; wstring(const char*)
+#include "InputModes.h"
+#undef cap
+#undef GetClassInfo
+#undef RegisterClass
 #include <GameModeExplore.h>
 
 class GameModeCombat : public GameModeExplore {
@@ -30,3 +21,4 @@ void GameModeCombat::Leave(int arg)
     }
     GameModeExplore::Leave(arg);
 }
+

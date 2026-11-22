@@ -1,29 +1,12 @@
 // Candidate for 0x0076D350 GameModeFixed::GetCameraPose.
 #include <xmmintrin.h>
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+// These headers carry incompatible definitions of MessageReceiver. Keep the
+// standalone declaration separate from MessageObserver's bundled base classes.
+namespace StandaloneReceiverHeader {
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 }
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class AttributeBase2 {
@@ -41,7 +24,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -77,7 +60,7 @@ public:
     virtual void vf6C();
     virtual void UpdateCursorShape(float dt);
     virtual void UpdateInputContext();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -98,11 +81,6 @@ public:
     virtual void GetCameraPose(void* outPosition, void* outOrientation);
 };
 
-class Quaternion {
-public:
-    static float* __cdecl FromYawPitchRoll(void* out, float yaw, float pitch, float roll);
-};
-
 // FUNCTION: 0x0076D350
 void GameModeFixed::GetCameraPose(void* outPosition, void* outOrientation)
 {
@@ -111,7 +89,7 @@ void GameModeFixed::GetCameraPose(void* outPosition, void* outOrientation)
     p[1] = 0.0f;
     p[2] = 6.0f;
     *(__m128*)outPosition = *(__m128*)p;
-    float* r = Quaternion::FromYawPitchRoll(p, 0.0f, 30.0f, 0.0f);
+    float* r = (float*)Quaternion::FromYawPitchRoll((Quaternion*)p, 0.0f, 30.0f, 0.0f);
     float* o = (float*)outOrientation;
     o[0] = r[0];
     o[1] = r[1];

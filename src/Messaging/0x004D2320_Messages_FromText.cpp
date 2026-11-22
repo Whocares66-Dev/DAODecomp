@@ -1,37 +1,15 @@
 // Candidate for 0x004D2320 Messages::FromText.
 
+#include "Messages/InputStringDataStream.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad0;
-    wchar_t buf[8];
-    int len;
-    unsigned int cap;
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+template<> __declspec(noinline) basic_string<wchar_t>::basic_string();
+template<> __declspec(noinline) basic_string<wchar_t>::~basic_string();
+template<> __declspec(noinline) basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }
 
 unsigned int Crc32Wide(void* data, int length);
 
-class Messages {
-public:
-    class InputStringDataStream {
-    public:
-        virtual void Slot0();
-        virtual void Slot1();
-        virtual void Slot2();
-        virtual void Slot3();
-        virtual void Slot4();
-        virtual void ReadString(std::wstring* out);
-        int unk4[0x22];
-        InputStringDataStream();
-        ~InputStringDataStream();
-        void SetText(void* text);
-    };
-
+namespace Messages {
     class Message {
     public:
         virtual void Slot0();
@@ -47,9 +25,9 @@ public:
         Message* CreateByHash(unsigned int hash);
     };
 
-    static std::wstring EnsureMessageSuffix(const std::wstring& in);
-    static void* FromText(void* text);
-};
+    std::wstring EnsureMessageSuffix(const std::wstring& in);
+    void* FromText(void* text);
+}
 
 class MessageFactoryRegistry {
 public:
@@ -59,13 +37,13 @@ public:
 // FUNCTION: 0x004D2320
 void* Messages::FromText(void* text) {
     InputStringDataStream stream;
-    stream.SetText(text);
+    stream.SetText(static_cast<const std::wstring*>(text));
     std::wstring name;
     InputStringDataStream* sp = &stream;
     sp->ReadString(&name);
     name = EnsureMessageSuffix(name);
     MessageFactory* factory = MessageFactoryRegistry::Get();
-    unsigned int hash = Crc32Wide(name.cap >= 8 ? *(void**)name.buf : (void*)name.buf, name.len);
+    unsigned int hash = Crc32Wide((void*)name.c_str(), name.size());
     Message* result = factory->CreateByHash(hash);
     if (result != 0) {
         result->Slot5(&stream);

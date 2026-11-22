@@ -1,20 +1,7 @@
 // Candidate for 0x00719200 GameModeCharGen::GameModeCharGen.
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-
-}
-
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 class MessageObserver : public Messages::Observer {
 public:
     virtual void OnNotify(void* message);
@@ -57,9 +44,9 @@ public:
 class GameModeCharGen : public GameMode {
 public:
     GameModeCharGen(int a, int b);
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeCharGen();
     virtual void Enter();

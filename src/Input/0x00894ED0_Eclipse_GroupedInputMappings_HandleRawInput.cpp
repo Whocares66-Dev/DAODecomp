@@ -1,41 +1,29 @@
 #include "DisableKeyRemappingMessage.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad0[7];
-    wstring(const wstring& source);
-    ~wstring() {}
-};
-}
+#include "ECBase/ECString.h"
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool FUN_004C0E80(const wchar_t* s);
-    void Assign(const wchar_t* s);
-};
-}
+// Isolate the older string and vector declarations bundled with InputWord.
+#define std InputWordStd
+#define ECBase InputWordECBase
+#include "InputWord.h"
+#undef ECBase
+#undef std
 
 extern wchar_t DAT_00adef14[];
-
-namespace Messages {
-
-}
-
-
 
 class Stub {
 public:
     unsigned char GetByte_0xC();
 };
 
-class InputWord {
-public:
-    InputWord() {}
-    unsigned int value;
-    unsigned int* StripModifiers(unsigned int* out) const;
-    unsigned int* MakeMouse(const unsigned int& code, const unsigned int& mods);
-    unsigned int* MakeKeyboard(const unsigned int& code, const unsigned int& mods);
+// Keep the output storage uninitialized until MakeMouse or MakeKeyboard fills it.
+struct InputWordResult : InputWord {
+    InputWordResult() {}
 };
+
+__forceinline unsigned int* InputArgument(const unsigned int& value)
+{
+    return const_cast<unsigned int*>(&value);
+}
 
 namespace Eclipse {
 namespace GroupedInputMappings {
@@ -73,10 +61,15 @@ public:
     ActionBase field68;
 };
 
+class MappingName : public ECBase::ECString {
+public:
+    bool FUN_004C0E80(const wchar_t* value);
+};
+
 class GroupedInputMappings {
 public:
     int pad0[0x2f];
-    ECBase::ECString name;
+    MappingName name;
     GroupedInputs* GetAction(std::wstring key);
     bool HandleMessage_DisableKeyRemappingMessage(void* msg);
     bool SetKey(const std::wstring& key, unsigned int* word, int a, bool b);
@@ -93,11 +86,11 @@ bool Eclipse::GroupedInputMappings::GroupedInputMappings::HandleRawInput(unsigne
         local_1c.value = *(unsigned int*)(param + 4);
         local_1c.StripModifiers(&param);
 
-        if (param != *InputWord().MakeMouse(0xd, 0)) {
-            if (param != *InputWord().MakeMouse(0xc, 0)) {
-                if (param != *InputWord().MakeKeyboard(0xdb, 0)) {
-                    if (param != *InputWord().MakeKeyboard(0xdc, 0)) {
-                        if (param != *InputWord().MakeKeyboard(0xdd, 0)) {
+        if (param != *InputWordResult().MakeMouse(InputArgument(0xd), InputArgument(0))) {
+            if (param != *InputWordResult().MakeMouse(InputArgument(0xc), InputArgument(0))) {
+                if (param != *InputWordResult().MakeKeyboard(InputArgument(0xdb), InputArgument(0))) {
+                    if (param != *InputWordResult().MakeKeyboard(InputArgument(0xdc), InputArgument(0))) {
+                        if (param != *InputWordResult().MakeKeyboard(InputArgument(0xdd), InputArgument(0))) {
                             if (SetKey(name, &local_1c.value, ((Stub*)&GetAction(std::wstring(name))->field58)->GetByte_0xC() == 0, true)) {
                                 DisableKeyRemappingMessage msg;
                                 HandleMessage_DisableKeyRemappingMessage(&msg);

@@ -1,3 +1,10 @@
+#include <xstring>
+#pragma push_macro("throw")
+// Preserve the executable's opaque, potentially throwing string destructor.
+#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma inline_depth(0)
+#pragma strict_gs_check(on)
 class LocString;
 #include <windows.h>
 
@@ -7,37 +14,12 @@ class NoMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class L,class S,class N> class Attribute;
 }
 typedef SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AttrString;
-namespace std {
-struct wstring {
-    wstring();
-    __forceinline wstring(AttrString& attr, const wchar_t* rhs, wstring*& result);
-    __forceinline wstring(const wstring& lhs, const LocString& rhs, wstring*& result);
-    wstring(const wstring& source);
-    wstring(const wchar_t* s);
-    ~wstring();
-    int hdr[3]; wchar_t buf[8];
-};
-wstring operator+(const wstring& left, const wchar_t* right);
-wstring operator+(const wstring& left, const wstring& right);
-}
-
-
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-    bool operator==(const wchar_t* other);
-    int pad[7];
-    __forceinline ~ECString() { ((std::wstring*)this)->~wstring(); }
-};
-}
-
 class LocString {
 public:
     LocString(unsigned int stringId);
+    __forceinline ~LocString() {}
     void* GetText();
-    int hdr[2]; ECBase::ECString text; int flags;
+    int hdr[2]; std::wstring text; int flags;
 };
 
 
@@ -71,16 +53,26 @@ public:
 };
 }
 
-// Preserve the executable's calling convention for the free operators.
-__forceinline std::wstring::wstring(AttrString& attr, const wchar_t* rhs, wstring*& result) {
-    typedef wstring* (__thiscall *Proc)(const wstring&, wstring*, const wchar_t*);
-    result = ((Proc)(wstring (*)(const wstring&, const wchar_t*))&std::operator+)(*(wstring*)attr.Get(), this, rhs);
+// Construct the concatenation directly into temporary string storage, preserving
+// the executable's hidden-result calling convention.
+namespace std {
+wstring operator+(const wstring& left, const wchar_t* right);
+wstring operator+(const wstring& left, const wstring& right);
 }
-__forceinline std::wstring::wstring(const wstring& lhs, const LocString& rhs, wstring*& result) {
-    typedef wstring* (__thiscall *Proc)(const wstring&, wstring*, const wstring&);
-    result = ((Proc)(wstring (*)(const wstring&, const wstring&))&std::operator+)(lhs, this, *(wstring*)((LocString&)rhs).GetText());
-}
-__forceinline const std::wstring& ConcatValue(const std::wstring&, std::wstring* const& result) { return *result; }
+class ConcatString {
+public:
+    char storage[sizeof(std::wstring)];
+    __forceinline ConcatString(AttrString& attr, const wchar_t* rhs, std::wstring*& result) {
+        typedef std::wstring* (__thiscall *Proc)(const std::wstring&, std::wstring*, const wchar_t*);
+        result = ((Proc)(std::wstring (*)(const std::wstring&, const wchar_t*))&std::operator+)(*attr.Get(), (std::wstring*)storage, rhs);
+    }
+    __forceinline ConcatString(const std::wstring& lhs, const LocString& rhs, std::wstring*& result) {
+        typedef std::wstring* (__thiscall *Proc)(const std::wstring&, std::wstring*, const std::wstring&);
+        result = ((Proc)(std::wstring (*)(const std::wstring&, const std::wstring&))&std::operator+)(lhs, (std::wstring*)storage, *(std::wstring*)((LocString&)rhs).GetText());
+    }
+    __forceinline ~ConcatString() { ((std::wstring*)storage)->std::wstring::~basic_string(); }
+};
+__forceinline const std::wstring& ConcatValue(const ConcatString&, std::wstring* const& result) { return *result; }
 
 namespace Eclipse {
 class GroupedInputMappings {
@@ -115,7 +107,7 @@ bool Eclipse::GroupedInputMappings::SetKey(const std::wstring& key, unsigned int
                 GroupedInputs* g2 = GetAction(keyName);
                 std::wstring* first;
                 std::wstring* second;
-                attrString.SetValue((void*)&ConcatValue(std::wstring(ConcatValue(std::wstring(g2->field78, L" ", first), first), LocString(0x5eab5), second), second));
+                attrString.SetValue((void*)&ConcatValue(ConcatString(ConcatValue(ConcatString(g2->field78, L" ", first), first), LocString(0x5eab5), second), second));
             }
         }
         return true;

@@ -1,40 +1,20 @@
 // Candidate for 0x00718B80 GameModeGUI::RegisterHandler_PerformAbilityMessage.
 
+// Isolate the registry header's legacy sender class from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#include "PerformAbilityMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+typedef Messages::ClassInfo ClassInfo;
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct PerformAbilityMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+extern int DAT_00C360C4; // PerformAbilityMessage::GetType initialization guard
+extern int DAT_00C1D264; // Messages::GameMessage::GetType initialization guard
 
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameModeGUI {
@@ -75,10 +55,10 @@ void GameModeGUI::RegisterHandler_PerformAbilityMessage() {
     } else {
         h = 0;
     }
-    if ((PerformAbilityMessage::GetType::s_guard & 1) == 0) {
-        PerformAbilityMessage::GetType::s_guard = PerformAbilityMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+    if ((DAT_00C360C4 & 1) == 0) {
+        DAT_00C360C4 = DAT_00C360C4 | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         PerformAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -87,5 +67,5 @@ void GameModeGUI::RegisterHandler_PerformAbilityMessage() {
         GameModeGUI::GetClassInfo::s_guard = GameModeGUI::GetClassInfo::s_guard | 1;
         GameModeGUI::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeGUI::s_classInfo, &PerformAbilityMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeGUI::s_classInfo, (unsigned int*)&PerformAbilityMessage::s_classInfo, (unsigned int)h);
 }

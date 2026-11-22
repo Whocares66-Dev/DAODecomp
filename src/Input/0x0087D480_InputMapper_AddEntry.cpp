@@ -1,3 +1,4 @@
+#include "InputWord.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct list {
     list(unsigned int n);
@@ -5,35 +6,13 @@ template<class T> struct list {
     void push_back(T const& v);
     int pad[4];
 };
-template<class T> struct vector {
-    vector(unsigned int n);
-    ~vector();
-    void push_back(const T& v);
-    int pad0;
-    T* first;
-    T* last;
-    int pad1;
-};
 template<class K, class V> struct map {
     map(V l);
     ~map();
     V& operator[](const K& k);
     int pad[9];
 };
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& source);
-    ~wstring();
-    int pad[7];
-};
 }
-
-class InputWord {
-public:
-    unsigned int* StripModifiers(unsigned int* out) const;
-    unsigned int word;
-};
 
 class InputMapper {
 public:
@@ -65,6 +44,15 @@ struct InputMapper::Entry {
     bool ignoreModifiers;
 };
 
+// Reuse the shared vector layout for the legacy append interface.
+// This view adds no storage and is used only to declare the external call.
+namespace std {
+template<> class vector<InputMapper::Entry*> : public vector<InputMapper::Entry> {
+public:
+    void push_back(const InputMapper::Entry& v);
+};
+}
+
 // FUNCTION: 0x0087D480
 unsigned int InputMapper::AddEntry(unsigned int* word, unsigned int* state, std::wstring* text, bool* flag)
 {
@@ -83,7 +71,7 @@ unsigned int InputMapper::AddEntry(unsigned int* word, unsigned int* state, std:
         count = (unsigned int)(v->last - v->first);
     }
     index = (Entry*)count;
-    v->push_back(Entry(key.word, key.state, *text, *flag));
+    static_cast<std::vector<Entry*>*>(v)->push_back(Entry(key.word, key.state, *text, *flag));
     (*m)[key].push_back(index);
     return count;
 }

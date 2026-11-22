@@ -1,72 +1,71 @@
 // Candidate for 0x007185F0 GameModeGUI::~GameModeGUI.
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-class Observable {
-public:
-    virtual void G0();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers(void* m);
-    virtual ~Observable();
-};
+// The standalone headers supply different declarations of the observer bases.
+// MessageObserver uses the base definitions in its own header.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
 }
+namespace StandaloneObserver {
+#include "Messages/Observer.h"
+}
+#include "Messages/MessageObserver.h"
+// Both defaults are defined in src/Data/IAttribute.cpp and inherited by this table.
+// Capture the header's pure specifiers on constants to retain its signatures and slots.
+#define HasMember(args) HasMember(args); static const int hasMemberPureSpecifier
+#define GetMemberId(args) GetMemberId(args); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#define std ObservableContainers
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
+#include <string>
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
+
+// The original stack frame holds an aligned string without a separate buffer cookie.
+struct StringStorage { unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)]; };
+inline void* operator new(size_t, StringStorage& storage) throw() { return &storage; }
+class LocalName {
+    StringStorage storage;
+public:
+    __forceinline LocalName(const wchar_t* text) { new (storage) std::wstring(text); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(&storage); }
+    __forceinline ~LocalName() { value().~basic_string(); }
+};
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 
 namespace SmartData {
 class NamedMemberLookup {}; class NoMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-};
 
 template<class T, class L, class S, class N> class Attribute : public IAttribute {
 public:
-    virtual void FindMember();
-    ~Attribute();
+    virtual void* FindMember(unsigned int token);
+    virtual ~Attribute();
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
 };
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observable {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -94,7 +93,7 @@ public:
 
 class GameMode : public SmartData::SmartObject {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -162,11 +161,11 @@ public:
 
 class GameModeGUI : public GameMode {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
-    int pad0[0x60 / 4];
+    int pad0[0x5c / 4];
     SceneAttr closeSceneCompletely;
     virtual ~GameModeGUI();
 };
@@ -175,8 +174,8 @@ public:
 GameModeGUI::~GameModeGUI()
 {
     g_clientExoApp->guiSystem->vf16();
-    std::wstring name(L"SaveLoad");
+    LocalName name(L"SaveLoad");
     SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    unsigned int h = tm->sub.GetHash(&name);
+    unsigned int h = tm->sub.GetHash(&name.value());
     tm->ClearObject(h);
 }

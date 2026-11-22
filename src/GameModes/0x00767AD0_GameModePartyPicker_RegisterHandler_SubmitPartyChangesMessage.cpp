@@ -1,5 +1,10 @@
 // Candidate for 0x00767AD0 GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage.
 
+#include "SubmitPartyChangesMessage.h"  // verified class header (tools/adopt.py)
+// The registry declares a legacy send facade with the namespace name.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -7,33 +12,9 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct SubmitPartyChangesMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameModePartyPicker {
@@ -57,6 +38,7 @@ public:
 };
 
 extern int DAT_00B1D1C4;
+extern int DAT_00c1d264; // Messages::GameMessage type initialization guard
 
 // FUNCTION: 0x00767AD0
 void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage() {
@@ -76,8 +58,8 @@ void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage() {
     }
     if ((SubmitPartyChangesMessage::GetType::s_guard & 1) == 0) {
         SubmitPartyChangesMessage::GetType::s_guard = SubmitPartyChangesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        if ((DAT_00c1d264 & 1) == 0) {
+            DAT_00c1d264 = DAT_00c1d264 | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SubmitPartyChangesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -86,5 +68,5 @@ void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage() {
         GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModePartyPicker::s_classInfo, &SubmitPartyChangesMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&SubmitPartyChangesMessage::s_classInfo, (unsigned int)h);
 }

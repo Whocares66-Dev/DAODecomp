@@ -1,3 +1,4 @@
+#include "Messages/PostedMessage.h"
 namespace Messages {
 
 struct MessageResource {
@@ -8,11 +9,18 @@ struct MessageResource {
     virtual void Slot4(int flags);
 };
 
-struct PostedMessage {
-    void* receiver;
-    MessageResource* message;
-    PostedMessage(void* r, void* m) : receiver(r), message((MessageResource*)m) {}
-    ~PostedMessage() { if (message) message->Slot4(1); }
+struct ScopedPostedMessage {
+    unsigned storage[sizeof(PostedMessage) / sizeof(unsigned)];
+    ScopedPostedMessage(void* r, void* m) {
+        PostedMessage& value = *(PostedMessage*)storage;
+        value.unk0 = (unsigned)r;
+        value.unk4 = m;
+    }
+    ~ScopedPostedMessage() {
+        MessageResource* message = (MessageResource*)((PostedMessage*)storage)->unk4;
+        if (message) message->Slot4(1);
+    }
+    const PostedMessage& value() const { return *(const PostedMessage*)storage; }
 };
 
 }
@@ -35,6 +43,6 @@ void Post(void* message, void* receiver);
 // FUNCTION: 0x004D20E0
 void Messages::Post(void* message, void* receiver)
 {
-    PostedMessage m(receiver, message);
-    MessageRegistry::Get()->push_back(m);
+    ScopedPostedMessage m(receiver, message);
+    MessageRegistry::Get()->push_back(m.value());
 }

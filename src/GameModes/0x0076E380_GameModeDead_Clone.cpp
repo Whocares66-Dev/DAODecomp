@@ -1,54 +1,67 @@
 // Candidate for 0x0076E380 GameModeDead::Clone.
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+// The recovered headers carry different declarations for their dependencies.
+// Keep each dependency local to the header that describes its layout.
+#include "Messages/MessageReceiver.h"
+// These two slots have inherited implementations at 0x00407230 and
+// 0x00406000. Bind the header's trailing "= 0" to layout-neutral constants
+// so the declarations retain their signatures and occupy their original slots.
+#define HasMember(parameter) HasMember(parameter); static const int hasMemberPureSpecifier
+#define GetMemberId(parameter) GetMemberId(parameter); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include <vector>
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    void* observed[4];
-};
+#define MessageReceiver MessageObserverReceiverBase
+#define Observer MessageObserverNotificationBase
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
 
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
+#define std ObserverContainers
+#define Observable ObservedObject
+#include "Messages/Observer.h"
+#undef Observable
+#undef std
+
+#define std ObservableContainers
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
 
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
 }
-namespace Messages { class Observable { public: virtual ~Observable(); }; }
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
 class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
 template<class T, class A, class B, class C>
 class Attribute : public IAttribute, public Messages::Observable {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -60,12 +73,12 @@ public:
     GameMode(const GameMode& other);
     virtual bool AcceptData(void* data);
     virtual ~GameMode();
-    int pad[(0x84 - 0x24) / 4];
+    int pad[(0x84 - sizeof(SmartData::SmartObject)) / 4];
 };
 
 class GameModeDead : public GameMode {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

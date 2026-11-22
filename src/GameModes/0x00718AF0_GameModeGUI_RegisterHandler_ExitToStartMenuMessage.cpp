@@ -1,6 +1,10 @@
 // Candidate for 0x00718AF0 GameModeGUI::RegisterHandler_ExitToStartMenuMessage.
 
 #include "ExitToStartMenuMessage.h"  // verified class header (tools/adopt.py)
+// The legacy send facade shares its name with the message namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -19,11 +23,6 @@ namespace Messages {
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameModeCharGen {
@@ -80,5 +79,5 @@ void GameModeGUI::RegisterHandler_ExitToStartMenuMessage() {
         GameModeGUI::GetClassInfo::s_guard = GameModeGUI::GetClassInfo::s_guard | 1;
         GameModeGUI::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeGUI::s_classInfo, &ExitToStartMenuMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeGUI::s_classInfo, (unsigned int*)&ExitToStartMenuMessage::s_classInfo, (unsigned int)h);
 }

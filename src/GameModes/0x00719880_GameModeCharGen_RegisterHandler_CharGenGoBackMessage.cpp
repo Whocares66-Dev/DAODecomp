@@ -1,5 +1,16 @@
 // Candidate for 0x00719760 GameModeCharGen::RegisterHandler_CharGenGoBackMessage.
 
+// The registry header uses a legacy class name for the messaging facade.
+#define Messages RegistryMessagesFacade
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+// Keep the header's receiver overload catalog distinct from the local receivers.
+#define GameMode HeaderGameMode
+#define GameModeCharGen HeaderGameModeCharGen
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef GameModeCharGen
+#undef GameMode
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -24,31 +35,9 @@ struct CharGenGoBackMessage {
     };
 };
 
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
 }
 
-class MessageRegistry {
-public:
-    void Register(ClassInfo* a, ClassInfo* b, void* c);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class GameMode {
 public:
@@ -76,10 +65,13 @@ void GameModeCharGen::RegisterHandler_CharGenGoBackMessage()
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();
         bool (GameModeCharGen::*pm)(const Messages::CharGenGoBackMessage&) = &GameModeCharGen::HandleMessage_CharGenGoBackMessage;
-        Handler::Target v;
-        v.fn = *(void**)&pm;
+        struct HandlerBinding {
+            bool (Messages::Private::Target::*fn)(void*);
+            int adj;
+        } v;
+        *(void**)&v.fn = *(void**)&pm;
         v.adj = 0;
-        p->target = v;
+        *(HandlerBinding*)&p->handlerFn = v;
         h = p;
     } else {
         h = 0;
@@ -96,5 +88,5 @@ void GameModeCharGen::RegisterHandler_CharGenGoBackMessage()
         GameModeCharGen::GetClassInfo::s_guard |= 1;
         GameModeCharGen::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeCharGen::s_classInfo, &Messages::CharGenGoBackMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeCharGen::s_classInfo, (unsigned int*)&Messages::CharGenGoBackMessage::s_classInfo, (unsigned int)h);
 }

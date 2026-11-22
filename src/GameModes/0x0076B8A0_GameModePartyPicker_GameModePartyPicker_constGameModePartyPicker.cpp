@@ -1,40 +1,10 @@
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    vector(const vector& other);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
+// MessageObserver supplies the base declarations used by this hierarchy.
+// Isolate the alternate base declarations and vector model in the standalone headers.
+namespace StandaloneMessageBases {
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
 }
-
-class StageEntry;
-
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
+#include "Messages/MessageObserver.h"
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -85,11 +55,20 @@ public:
 class GameModePartyPicker : public GameMode {
 public:
     GameModePartyPicker(const GameModePartyPicker& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     void* stageScene;
+    class StageEntry {
+    public:
+        unsigned int creature;
+        void* clone;
+        int state, sortKey;
+        bool isLeader;
+        int addAnimation, removeAnimation, addSound, removeSound, slot, stature, vfx, vfxHandle;
+        ~StageEntry();
+    };
     std::vector<StageEntry> v88;
     bool finished;
     char pad9c[0x9c - 0x99];

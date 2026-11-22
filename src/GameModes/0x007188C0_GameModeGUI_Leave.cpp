@@ -1,16 +1,7 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Deactivate(int* slot, void* name);
-};
+// Supply the wide-pointer constructor missing from the companion string declaration.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 
 class Stub {
 public:
@@ -71,7 +62,7 @@ void GameModeGUI::Leave(int arg)
     {
         std::wstring name(L"GameModeGUI");
         int slot = 0;
-        InputModes::Get()->Deactivate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
     }
     if (unk95) {
         g_clientExoApp->guiSystem->v16();

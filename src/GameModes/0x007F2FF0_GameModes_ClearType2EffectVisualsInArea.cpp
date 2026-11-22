@@ -1,25 +1,22 @@
 // Candidate for 0x007F2FF0 GameModes::ClearType2EffectVisualsInArea. Check: python tools/daocheck.py <this file>
 
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+// The verified vector primary template does not expose this specialization's size method.
 namespace std {
-template<class T> class vector {
+template<> class vector<unsigned int> {
 public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
+    vector(unsigned int);
+    void _Tidy() throw();
+    ~vector() throw() { _Tidy(); }
+    int unk00;
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
     unsigned int size();
 };
-template<> class vector<void*> {
-public:
-    vector(unsigned int) {}
-    void* first;
-    void* last;
-    void* end;
-    int unkC;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
 }
+
+template<> __forceinline std::vector<void*>::vector(unsigned int) {}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
@@ -40,35 +37,15 @@ public:
 };
 }
 
-class CGameEffect;
-
-struct EffectMatcher {
-    typedef bool (__stdcall* Fn)(CGameEffect*, int);
-    static bool __stdcall TypeIs(CGameEffect* effect, int type);
-    Fn fn;
-    int kind;
-    bool flag;
-};
-
-class EffectMatcherVector : public std::vector<void*> {
-public:
-    EffectMatcherVector(unsigned int count);
-    void PushBack(EffectMatcher* m);
-    // Initialize storage before beginning base cleanup protection, then append the matcher.
-    __forceinline EffectMatcherVector(EffectMatcher::Fn fn, int kind, bool flag)
-        : std::vector<void*>((this->EffectMatcherVector::EffectMatcherVector(0), 0)) {
-        EffectMatcher m;
-        m.fn = fn;
-        m.kind = kind;
-        m.flag = flag;
-        PushBack(&m);
-    }
-};
-
-class SEffectsHolder {
-public:
-    void StopEffectVisualsMatching(EffectMatcherVector* filter);
-};
+// Initialize storage before beginning base cleanup protection, then append the matcher.
+__forceinline EffectMatcherVector::EffectMatcherVector(EffectMatcher::Fn fn, int kind, bool flag)
+    : std::vector<void*>((this->EffectMatcherVector::EffectMatcherVector(0), 0)) {
+    EffectMatcher m;
+    m.fn = (void*)fn;
+    m.arg = kind;
+    m.flag = flag;
+    PushBack(m);
+}
 
 class CCObject {
 public:
@@ -111,7 +88,7 @@ public:
     virtual void vf90();
     virtual bool vf94();
     int pad0[27];
-    SEffectsHolder effects;
+    char effects[sizeof(SEffectsHolder)];
 };
 
 class CCArea {
@@ -150,8 +127,8 @@ void __cdecl GameModes::ClearType2EffectVisualsInArea()
             do {
                 CCObject* obj = g_clientExoApp->GetObjectById(ids[i]);
                 if (obj != 0 && obj->vf94()) {
-                    EffectMatcherVector vec(&EffectMatcher::TypeIs, 2, false);
-                    obj->effects.StopEffectVisualsMatching(&vec);
+                    EffectMatcherVector vec((EffectMatcher::Fn)&EffectMatcher::TypeIs, 2, false);
+                    ((SEffectsHolder*)obj->effects)->StopEffectVisualsMatching(&vec);
                 }
                 ++i;
             } while (i < ids.size());

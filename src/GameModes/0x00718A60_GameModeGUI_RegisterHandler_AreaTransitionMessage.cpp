@@ -1,55 +1,22 @@
 // Candidate for 0x00718A60 GameModeGUI::RegisterHandler_AreaTransitionMessage.
 
+// The registry header's legacy Send facade shares the message namespace's name.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "AreaTransitionMessage.h"
+// Keep the header's receiver-only declaration separate from the complete receiver below.
+#define GameMode GameModeReceiver
+#define GameModeGUI GameModeGUIReceiver
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeGUI
+#undef GameMode
+#include "Messages/Private/MessageHandler.h"
+
 void* operator_new(unsigned int size);
+typedef Messages::ClassInfo ClassInfo;
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
-
-struct AreaTransitionMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* a, ClassInfo* b, void* c);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class GameMode {
 public:
@@ -83,25 +50,22 @@ void GameModeGUI::RegisterHandler_AreaTransitionMessage()
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();
         bool (GameModeGUI::*pm)(char*) = &GameModeGUI::HandleMessage_AreaTransitionMessage;
-        Handler::Target v;
+        struct HandlerTarget { void* fn; int adj; } v;
         v.fn = *(void**)&pm;
         v.adj = 0;
-        p->target = v;
+        *(HandlerTarget*)&p->handlerFn = v;
         h = p;
     } else {
         h = 0;
     }
     if ((AreaTransitionMessage::GetType::s_guard & 1) == 0) {
         AreaTransitionMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
+        ((Messages::GameMessage*)0)->Messages::GameMessage::GetType();
         AreaTransitionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((GameModeGUI::GetClassInfo::s_guard & 1) == 0) {
         GameModeGUI::GetClassInfo::s_guard |= 1;
         GameModeGUI::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeGUI::s_classInfo, &AreaTransitionMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeGUI::s_classInfo, (unsigned int*)&AreaTransitionMessage::s_classInfo, (unsigned int)h);
 }

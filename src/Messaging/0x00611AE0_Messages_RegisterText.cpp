@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GUI/ShowInventoryGUIMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -16,16 +17,8 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace GUI {
-class ShowInventoryGUIMessage {
-public:
-    static void Create();
-};
-}
-
-class Messages {
-public:
-    typedef void (*CreateFn)();
+namespace Messages {
+    typedef void* (*CreateFn)();
 
     class MessageFactoryEntry {
     public:
@@ -36,6 +29,10 @@ public:
         ~MessageFactoryEntry();
     };
 
+}
+
+class MessageFactoryRegistry {
+public:
     template<class T> void RegisterText(const std::wstring* name);
 };
 
@@ -49,7 +46,7 @@ public:
 
 // FUNCTION: 0x00611AE0
 template<class T>
-void Messages::RegisterText(const std::wstring* name)
+void MessageFactoryRegistry::RegisterText(const std::wstring* name)
 {
     const void* data;
     int len = name->length;
@@ -68,4 +65,4 @@ void Messages::RegisterText(const std::wstring* name)
     e->unk20 = tmp.unk20;
 }
 
-template void Messages::RegisterText<GUI::ShowInventoryGUIMessage>(const std::wstring* name);
+template void MessageFactoryRegistry::RegisterText<GUI::ShowInventoryGUIMessage>(const std::wstring* name);

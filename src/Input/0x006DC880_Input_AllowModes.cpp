@@ -1,11 +1,12 @@
 #include "InputModeGroup.h"  // verified class header (tools/adopt.py)
-class InputModeGroup;
-
-class InputModes {
-public:
-    static InputModes* Get();
-    InputModeGroup* Group(void* name);
-};
+#include <windows.h>
+// InputModes carries older, self-contained dependency declarations. Keep
+// those separate from the consolidated InputModeGroup and standard types.
+#define std InputModesStd
+#define InputModeGroup InputModesGroupLayout
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef InputModeGroup
+#undef std
 
 
 
@@ -18,7 +19,9 @@ public:
 void Input::AllowModes(void* text, void* name, unsigned int count)
 {
     for (unsigned int i = count; i > 0; --i) {
-        InputModes::Get()->Group(name)->Allow(text);
+        typedef InputModeGroup* (__thiscall InputModes::*GroupResult)(void*);
+        (static_cast<InputModes*>(InputModes::Get())->*
+            reinterpret_cast<GroupResult>(&InputModes::Group))(name)->Allow(text);
         name = (char*)name + 0x1c;
     }
 }

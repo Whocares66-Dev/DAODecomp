@@ -1,23 +1,22 @@
 // Candidate for 0x0076D270 GameModeFixed::Leave.
 
+// Use the verified string layout while retaining the out-of-line literal
+// constructor and destructor used by this function.
+#define wstring InputModesWString
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef wstring
+
 namespace std {
-class wstring {
+class wstring : public InputModesWString {
 public:
     wstring(const wchar_t* s);
     ~wstring();
-    int pad0[7];
 };
 }
 
 class GameMode {
 public:
     void Leave(int arg);
-};
-
-class InputModes {
-public:
-    static void* Get();
-    void Deactivate(int* slot, std::wstring* name);
 };
 
 class GameModeFixed : public GameMode {

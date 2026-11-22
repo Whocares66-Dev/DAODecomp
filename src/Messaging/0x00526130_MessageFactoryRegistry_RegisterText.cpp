@@ -1,19 +1,10 @@
-namespace std {
-class wstring {
+#include "GUI/RunConsoleCommandMessage.h"  // verified class header (tools/adopt.py)
+// The verified opaque string declaration has no external assignment member.
+// Describe only the thiscall entry point of std::wstring::operator= (0x004c2ab0).
+class StringAssignmentABI {
 public:
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int unk0;
-    union {
-        int buf[4];
-        void* ptr;
-    } storage;
-    unsigned size;
-    unsigned capacity;
+    std::wstring& FUN_004c2ab0(const std::wstring& other);
 };
-}
 
 unsigned int Crc32Wide(void* data, int length);
 
@@ -24,6 +15,7 @@ public:
     ~MessageFactoryEntry();
     void* create;
     std::wstring name;
+    int stringCapacity; // The registry stores the extended string representation.
     int flag;
 };
 }
@@ -43,22 +35,15 @@ public:
     stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> entries;
 };
 
-namespace GUI {
-class RunConsoleCommandMessage {
-public:
-    static void* CreateDefault();
-};
-}
-
 // FUNCTION: 0x00526130
 template<> void MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>(const std::wstring& name)
 {
-    unsigned len = name.size;
-    void* data = name.capacity >= 8 ? name.storage.ptr : (void*)&name.storage;
+    unsigned len = ((const unsigned*)&name)[5];
+    void* data = ((const unsigned*)&name)[6] >= 8 ? *(void* const*)&name.pad[1] : (void*)&name.pad[1];
     unsigned key = Crc32Wide(data, len);
     Messages::MessageFactoryEntry entry(GUI::RunConsoleCommandMessage::CreateDefault, name);
     Messages::MessageFactoryEntry* dst = entries[&key];
     dst->create = entry.create;
-    dst->name = entry.name;
+    reinterpret_cast<StringAssignmentABI*>(&dst->name)->FUN_004c2ab0(entry.name);
     dst->flag = entry.flag;
 }

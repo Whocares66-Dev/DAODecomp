@@ -1,18 +1,9 @@
 #include <windows.h>
-
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Deactivate(int* slot, std::wstring* name);
-};
+// Supply the omitted literal-constructor declaration at the end of the
+// header's string fields, retaining the verified layout and all its members.
+#define cap cap; wstring(const wchar_t* s)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 
 class GuiSystem {
 public:
@@ -61,7 +52,7 @@ void GameModeDead::Leave(int arg)
     {
         std::wstring name(L"GameModeDead");
         int slot = 0;
-        InputModes::Get()->Deactivate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
     }
     GameMode::Leave(arg);
 }
