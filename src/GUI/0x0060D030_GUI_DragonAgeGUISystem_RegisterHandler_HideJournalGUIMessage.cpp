@@ -1,75 +1,41 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-struct ClassInfo {
-    void* name;
-    ClassInfo* parent;
-};
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {
-    }
-    int unk4;
-};
-
-template<class T>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (T::*f)(void*)) {
-        fn = f;
-    }
-    bool (T::*fn)(void*);
-};
-}
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-};
-}
+#include <string.h>
+void* operator_new(unsigned int size);
+// Keep the previously adopted observer declaration isolated from the STL-backed one.
+#define std ObserverStd
+#define Observer LegacyObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef std
+#include "Messages/MessageReceiver.h"
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
+#define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
+#define GUISystem GUISystemHandlerDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+#include "Messages/Private/MessageHandler.h"
+#define ClassInfo MessageClassInfo
+#include "GUI/HideJournalGUIMessage.h"
+#undef ClassInfo
+#define std RegistryStd
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
 
 namespace SmartData {
-class SmartObject : public Messages::MessageObserver {
-};
+class SmartObject : public Messages::MessageObserver {};
 }
-
-class MessageRegistry {
-public:
-    void Register(void* cls, void* msgCls, void* handler);
-};
-
 class IGUISystem : public SmartData::SmartObject {
 public:
     static Messages::ClassInfo* StaticClassIdPtr();
 };
-
 namespace GUI {
-class HideJournalGUIMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    static void* GetType() {
-        static unsigned int s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
 class GUISystem : public IGUISystem {
 public:
-    virtual void* GetClassInfo() {
+    virtual Messages::ClassInfo* GetClassInfo() {
         static unsigned int s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
@@ -79,10 +45,9 @@ public:
     }
     static Messages::ClassInfo s_classInfo;
 };
-
 class DragonAgeGUISystem : public GUISystem {
 public:
-    virtual void* GetClassInfo() {
+    virtual Messages::ClassInfo* GetClassInfo() {
         static unsigned int s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
@@ -91,17 +56,40 @@ public:
         }
         return &s_classInfo;
     }
-    bool HandleMessage_HideJournalGUIMessage(void* message);
+    bool HandleMessage(const HideJournalGUIMessage& message);
     void RegisterHandler_HideJournalGUIMessage();
     static Messages::ClassInfo s_classInfo;
 };
+inline void* HideJournalGUIMessage::GetType() {
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
 }
+}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
+namespace Messages { namespace Private {
+template<>
+inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::HideJournalGUIMessage,
+    &GUI::DragonAgeGUISystem::HandleMessage>::MemberFunctionMessageHandler() {
+    bool (GUI::DragonAgeGUISystem::*fn)(const GUI::HideJournalGUIMessage&) = &GUI::DragonAgeGUISystem::HandleMessage;
+    memcpy(&handlerFn, &fn, sizeof(fn));
+}
+}}
 // FUNCTION: 0x0060D030
 void GUI::DragonAgeGUISystem::RegisterHandler_HideJournalGUIMessage()
 {
     MessageRegistry* reg = (MessageRegistry*)this;
-    Messages::Private::MemberFunctionMessageHandler<DragonAgeGUISystem>* h =
-        new Messages::Private::MemberFunctionMessageHandler<DragonAgeGUISystem>(&DragonAgeGUISystem::HandleMessage_HideJournalGUIMessage);
-    reg->Register(DragonAgeGUISystem::GetClassInfo(), HideJournalGUIMessage::GetType(), h);
+    typedef Messages::Private::MemberFunctionMessageHandler<DragonAgeGUISystem,
+        HideJournalGUIMessage, &DragonAgeGUISystem::HandleMessage> Handler;
+    Handler* h = new Handler;
+    reg->Register(reinterpret_cast<unsigned int*>(DragonAgeGUISystem::GetClassInfo()),
+        reinterpret_cast<unsigned int*>(static_cast<HideJournalGUIMessage*>(0)->HideJournalGUIMessage::GetType()),
+        reinterpret_cast<unsigned int>(h));
 }
+
+
+

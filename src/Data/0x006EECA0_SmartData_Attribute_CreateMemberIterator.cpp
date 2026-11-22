@@ -1,26 +1,11 @@
-class JournalEntry;
-
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
+#include <new>
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
+void* __cdecl operator_new(unsigned int size);
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-class MemberIteratorImpl {
-public:
-    virtual ~MemberIteratorImpl() {}
-};
-
-template <class T>
-class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* o) : owner(o), unk8(0) {}
-    void* owner;
-    int unk8;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -34,5 +19,13 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry*> >((char*)this + 0xc);
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry*> > Impl;
+    Impl* p = (Impl*)operator_new(0xc);
+    if (p != 0) {
+        new (p) Impl;
+        p->view = (ECBase::ECDynArray<JournalEntry*>*)((char*)this + 0xc);
+        p->index = 0;
+        return p;
+    }
+    return 0;
 }

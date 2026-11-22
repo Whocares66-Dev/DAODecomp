@@ -1,15 +1,8 @@
-namespace std {
-template<class T> class vector {
-public:
- vector(const vector&);
- ~vector();
- int pad[4];
-};
-}
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include <vector>
 class CCObject;
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace SmartData {
-class IAttribute { public: virtual ~IAttribute() {} };
 
 class IndexedPointerMemberLookup {};
 class InternalStorage {
@@ -26,6 +19,24 @@ public:
 template<class T, class L, class S, class N> class Attribute : public IAttribute, public N {
 public:
  Attribute(void* other);
+ virtual void* FindMember(unsigned int token);
+ virtual int HasMember(unsigned int id);
+ virtual void AddMember(unsigned int key, void* value);
+ virtual void RemoveMember(unsigned int key);
+ virtual unsigned char SetMemberName(void* name, unsigned int key);
+ virtual unsigned int GetMemberId(void* name);
+ virtual void* GetMemberName(unsigned int key);
+ virtual void vf20();
+ virtual void NotifyObservers();
+ virtual void SetFromText(void* text);
+ virtual void* GetTextInto(void* outText);
+ virtual void* GetText(void* out);
+ virtual double GetNumber();
+ virtual int* GetTypeTag();
+ virtual bool SetFromAttribute(void* other);
+ virtual int GetMemberCount();
+ virtual void* CreateMemberIterator();
+ virtual void vf48();
  virtual ~Attribute() {}
 };
 }

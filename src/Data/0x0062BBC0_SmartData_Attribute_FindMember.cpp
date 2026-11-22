@@ -1,3 +1,4 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -16,11 +17,10 @@ namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-class IAttribute { public: virtual void vf00(); };
-extern IAttribute g_nullAttribute;
+extern int g_nullAttribute;
 class IndexedMemberLookup {
 public:
-    template<class T> static __forceinline IAttribute* FindMember(T* array, unsigned index) {
+    template<class T> static __forceinline void* FindMember(T* array, unsigned index) {
         if (array->size() > index) return &(*array)[index];
         return &g_nullAttribute;
     }
@@ -30,13 +30,13 @@ public:
     int unk04[2];
     T value;
     T* Get();
-    IAttribute* FindMember(unsigned token);
+    void* FindMember(unsigned token);
 };
 }
 typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IntAttribute;
 typedef ECBase::ECDynArray<IntAttribute> IntArray;
 // FUNCTION: 0x0062BBC0
-template<> SmartData::IAttribute* SmartData::Attribute<IntArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::FindMember(unsigned token) {
+template<> void* SmartData::Attribute<IntArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::FindMember(unsigned token) {
     return IndexedMemberLookup::FindMember(Get(), token);
 }
 

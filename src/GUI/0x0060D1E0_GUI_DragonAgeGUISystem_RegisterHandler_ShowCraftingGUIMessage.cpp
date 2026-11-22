@@ -1,88 +1,58 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// The observer and registry headers describe different legacy vector interfaces.
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "ShowCraftingGUIMessage.h"
+// The handler header supplies callback interfaces rather than receiver layouts.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+
 void* operator_new(unsigned int size);
-
-namespace Messages {
-class ClassInfo {
-public:
-    void* unk00;
-    ClassInfo* parent;
-};
-
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
-class GameMessage {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-
-
-
-namespace Private {
-template<class C>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (C::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    virtual void Handle(void* message);
-    bool (C::*fn)(void*);
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(void* registrant, void* classInfo, void* handler);
-};
+extern unsigned int DAT_00C1D264;
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
-class ShowCraftingGUIMessage {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-};
-
 namespace GUI {
 class GUISystem {
 public:
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
+    struct GetClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
 };
-
 class DragonAgeGUISystem : public GUISystem, public Messages::Observer {
 public:
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
+    struct GetClassInfo { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
     void RegisterHandler_ShowCraftingGUIMessage();
-    bool HandleMessage_ShowCraftingGUIMessage(void* message);
+    bool HandleMessage_ShowCraftingGUIMessage(const ShowCraftingGUIMessage& message);
 };
+}
+
+template<> inline Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    ShowCraftingGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage>::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::DragonAgeGUISystem::*Callback)(const ShowCraftingGUIMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage;
 }
 
 // FUNCTION: 0x0060D1E0
 void GUI::DragonAgeGUISystem::RegisterHandler_ShowCraftingGUIMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem>* h =
-        new Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem>(
-            &GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+        ShowCraftingGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage> Handler;
+    Handler* h = new Handler;
     if ((ShowCraftingGUIMessage::GetType::s_guard & 1) == 0) {
         ShowCraftingGUIMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         ShowCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -95,6 +65,6 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowCraftingGUIMessage()
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo,
-                                       &ShowCraftingGUIMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+                                       (unsigned int*)&ShowCraftingGUIMessage::s_classInfo, (unsigned int)h);
 }

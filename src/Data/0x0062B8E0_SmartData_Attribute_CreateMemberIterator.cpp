@@ -1,22 +1,12 @@
-void* __cdecl operator_new(unsigned int size);
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
+#include <new>
 
-namespace ECBase {
-class ECDynArray {};
-}
-class AbilityGUIInfo;
+void* __cdecl operator_new(unsigned int size);
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* o) : owner(o), index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -26,15 +16,16 @@ public:
 };
 }
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
 // FUNCTION: 0x0062B8E0
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    SmartData::PointerArrayMemberIteratorImpl* p = (SmartData::PointerArrayMemberIteratorImpl*)operator_new(12);
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo*> > Impl;
+    Impl* p = (Impl*)operator_new(12);
     if (p != 0) {
-        new (p) SmartData::PointerArrayMemberIteratorImpl((char*)this + 0x0c);
+        new (p) Impl;
+        p->view = (ECBase::ECDynArray<AbilityGUIInfo*>*)((char*)this + 0x0c);
+        p->index = 0;
         return p;
     }
     return 0;

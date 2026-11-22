@@ -1,15 +1,4 @@
-#include <sstream>
-
-namespace std {
-template<> basic_string<wchar_t>::basic_string();
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString* Assign(const wchar_t*);
-};
-}
+#include "ECBase/ECString.h"
 
 class String {
 public:
@@ -50,6 +39,7 @@ public:
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00413430
 template<>
 ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetText()
@@ -58,4 +48,3 @@ ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData:
     String::IntToText(Get(), text);
     return text;
 }
-

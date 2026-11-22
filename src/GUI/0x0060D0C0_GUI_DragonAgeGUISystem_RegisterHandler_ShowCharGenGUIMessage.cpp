@@ -1,101 +1,73 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
+// Isolate the registry's legacy global send facade and vector declarations.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/MessageReceiver.h"
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/Private/MessageHandler.h"
+#include "GUI/ShowCharGenGUIMessage.h"
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
 
-}
-
-namespace GUI {
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
+namespace Registration {
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
-class GUISystem {
+class GUISystem : public GUI::GUISystem {
 public:
-    static ClassNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
+            s_guard |= 1;
+            s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         return &s_classInfo;
     }
 };
-ClassNode GUISystem::s_classInfo;
-
-class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer {
+class DragonAgeGUISystem : public GUI::DragonAgeGUISystem {
 public:
-    bool HandleMessage_ShowCharGenGUIMessage(void* message);
     void RegisterHandler_ShowCharGenGUIMessage();
-    static ClassNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
+            s_guard |= 1;
             GUISystem::GetClassInfo();
             s_classInfo.parent = &GUISystem::s_classInfo;
         }
         return &s_classInfo;
     }
 };
-ClassNode DragonAgeGUISystem::s_classInfo;
-
-class ShowCharGenGUIMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode ShowCharGenGUIMessage::s_classInfo;
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn_(f) {}
-    virtual void Handle(void* message);
-    bool (GUI::DragonAgeGUISystem::*fn_)(void*);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::ShowCharGenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage> CharGenHandler;
+template<> inline CharGenHandler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::DragonAgeGUISystem::*Method)(const GUI::ShowCharGenGUIMessage&);
+    Method method = &GUI::DragonAgeGUISystem::HandleMessage;
+    *reinterpret_cast<Method*>(&handlerFn) = method;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
-
 // FUNCTION: 0x0060D0C0
-void GUI::DragonAgeGUISystem::RegisterHandler_ShowCharGenGUIMessage()
+void Registration::DragonAgeGUISystem::RegisterHandler_ShowCharGenGUIMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_ShowCharGenGUIMessage);
-    GUI::ShowCharGenGUIMessage::GetType();
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+        GUI::ShowCharGenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage> Handler;
+    Handler* h = new Handler();
+    if ((GUI::ShowCharGenGUIMessage::GetType::s_guard & 1) == 0) {
+        GUI::ShowCharGenGUIMessage::GetType::s_guard |= 1;
+        GUI::ShowCharGenGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &GUI::ShowCharGenGUIMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&GUI::ShowCharGenGUIMessage::s_classInfo, (unsigned int)h);
 }
+
+
+
+

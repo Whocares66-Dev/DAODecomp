@@ -1,4 +1,4 @@
-class AbilityInstance;
+#include "Destroyer/DestroyerHelper.h"
 
 namespace std {
 template<class T> struct list {
@@ -6,23 +6,18 @@ template<class T> struct list {
 };
 }
 
-class Destroyer {
-public:
-    template<class T>
-    class DestroyerHelper {
-    public:
-        DestroyerHelper(T* i) : instance(i) {}
-        virtual void Destroy();
-        T* instance;
-    };
+namespace Destroyer {
+typedef std::list<DestroyerHelperBase*> HelperList;
 
-    std::list<void*> helpers;
-    void AddAbilityInstance(AbilityInstance* instance);
-    __forceinline void Add(void* h) { helpers.push_back(h); }
-};
+__forceinline void Add(HelperList* helpers, DestroyerHelperBase* helper)
+{
+    helpers->push_back(helper);
+}
 
 // FUNCTION: 0x0062CF10
-void Destroyer::AddAbilityInstance(AbilityInstance* instance)
+void __fastcall AddAbilityInstance(HelperList* helpers, void*, AbilityInstance* instance)
 {
-    Add(new DestroyerHelper<AbilityInstance>(instance));
+    Add(helpers, new DestroyerHelper<AbilityInstance>(instance));
 }
+}
+

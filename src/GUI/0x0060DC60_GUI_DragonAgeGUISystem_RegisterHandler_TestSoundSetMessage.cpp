@@ -1,4 +1,10 @@
 #include "GUI/TestSoundSetMessage.h"  // verified class header (tools/adopt.py)
+// Import callback declarations separately from the registration class layout.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 namespace GUI {
 class StubBaseA { public: int unkA; };
 class StubBaseB { public: int unkB; };
@@ -33,7 +39,7 @@ public:
 
 class DragonAgeGUISystem : public StubBaseA, public StubBaseB {
 public:
-    bool HandleMessage_TestSoundSetMessage(void* message);
+    bool HandleMessage_TestSoundSetMessage(const TestSoundSetMessage& message);
     static Messages::ClassInfo s_classInfo;
     struct GetClassInfo {
         static unsigned int s_guard;
@@ -42,22 +48,20 @@ public:
 };
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : handler(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GUI::DragonAgeGUISystem::*handler)(void*);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::TestSoundSetMessage, &GUI::DragonAgeGUISystem::HandleMessage_TestSoundSetMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::DragonAgeGUISystem::*Callback)(const GUI::TestSoundSetMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_TestSoundSetMessage;
 }
-}
+} }
 
 // FUNCTION: 0x0060DC60
 void GUI::DragonAgeGUISystem::RegisterHandler_TestSoundSetMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&DragonAgeGUISystem::HandleMessage_TestSoundSetMessage);
+    Handler* h = new Handler;
     unsigned int bit = 1;
     if ((TestSoundSetMessage::GetType::s_guard & bit) == 0) {
         TestSoundSetMessage::GetType::s_guard = TestSoundSetMessage::GetType::s_guard | bit;

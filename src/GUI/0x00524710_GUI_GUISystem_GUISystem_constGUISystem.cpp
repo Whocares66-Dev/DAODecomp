@@ -1,57 +1,45 @@
 // Candidate for 0x00524710 GUI::GUISystem::GUISystem(const GUISystem&).
 
-namespace std {
-    class wstring {
-    public:
-        wstring();
-        ~wstring();
-        int pad[7];
-    };
-    template<class T> class vector {
-    public:
-        vector(unsigned int n);
-        ~vector();
-        int pad[4];
-    };
-    struct TreeNode {
-        void* p0;
-        void* p4;
-        void* p8;
-        char pad[9];
-        unsigned char isNil;   // +0x15
-    };
-    class _Tree {
-    public:
-        ~_Tree();
-        _Tree() {
-            TreeNode* n = _Buynode();
-            head = n;
-            n->isNil = 1;
-            head->p4 = head;
-            head->p0 = head;
-            head->p8 = head;
-            size = 0;
-            unk2 = 0;
-        }
-        TreeNode* _Buynode();
-        int unk0;
-        TreeNode* head;
-        int size;
-        int unk;
-        int unk2;
-    };
+#include <windows.h>
+#include <xstring>
+
+// The original caller maintains an unwind state across the string destructor.
+#define throw(...)
+#pragma optimize("", off)
+#include "ECBase/ECString.h"
+#pragma optimize("", on)
+#undef throw
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+// These two slots have concrete IAttribute implementations in this binary.
+// Retain their header signatures while consuming the legacy pure specifiers.
+#define HasMember(...) HasMember(__VA_ARGS__); static const int hasMemberPureSpecifier
+#define GetMemberId(...) GetMemberId(__VA_ARGS__); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#undef GetMemberId
+#undef HasMember
+#include <map>
+
+template<> std::vector<unsigned int>::vector(unsigned int count);
+
+// These standalone headers also describe the bases supplied by MessageObserver.h.
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"
+}
+namespace ObserverDeclarations {
+#include "Messages/Observer.h"
 }
 
-namespace Messages {
-class MessageReceiver { public: virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
-class Observer { public: virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int observed[4]; };
-class MessageObserver : public MessageReceiver, public Observer { public: virtual void OnNotify(void*); virtual ~MessageObserver(); };
-class Observable { public: virtual ~Observable(); virtual void AddObserver(); };
-}
-namespace ECBase { class ECString {}; template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
+// Observable uses a private vector declaration and a partial Observer interface.
+#define std ObservableContainers
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
+namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
-class IAttribute { public: virtual void* FindMember(unsigned int); virtual ~IAttribute(); };
 template<class T, class A, class B, class C> class Attribute {
 public: __declspec(nothrow) Attribute(const T& value); ~Attribute(); int pad[4];
 };
@@ -59,25 +47,45 @@ template<> class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, Ob
 public: Attribute(const std::wstring& value); ~Attribute(); int pad[10];
 };
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Messages::Observable {
-public: virtual void* FindMember(unsigned int); virtual ~Attribute(); int pad[0x34 / 4];
+public: virtual void* FindMember(unsigned int); virtual ~Attribute();
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
+    int pad[0x30 / 4];
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public: SmartObject(); virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject();
+public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject();
 };
 }
 class IGUISystem : public SmartData::SmartObject {};
 
 namespace GUI {
     class ScaleformManager;
+    class GUIScene;
+    struct SceneMap : std::map<int, GUIScene*> {
+        SceneMap() : field10(0) {}
+        int field0C;
+        int field10;
+    };
     class GUISystem : public IGUISystem {
     public:
         GUISystem(const GUISystem& other);
-        virtual void* GetClassInfo();
+        virtual Messages::ClassInfo* GetClassInfo();
         virtual void* Clone();
         virtual void* RegisterClass();
         virtual void RegisterMessageHandlers();
         virtual ~GUISystem();
-        std::_Tree scenes;                                                        // +0x58
+        SceneMap scenes;                                                        // +0x58
         std::vector<unsigned int> cachedSceneIds;                                 // +0x6c
         bool guiVisible;                                                          // +0x7c
         int field80;                                                              // +0x80

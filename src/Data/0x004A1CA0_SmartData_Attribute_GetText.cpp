@@ -1,14 +1,5 @@
-#include <sstream>
-namespace std {
-template<> basic_string<wchar_t>::basic_string();
-}
+#include "ECBase/ECString.h"
 class AbilityInstance;
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString* Assign(const wchar_t*);
-};
-}
 namespace SmartData {
 class PointerMemberLookup {};
 class InternalStorage {};
@@ -40,6 +31,7 @@ void IntegerToECString(int value, ECBase::ECString* out)
     stream << (unsigned __int64)(__int64)value;
     out->Assign(stream.str().c_str());
 }
+#pragma strict_gs_check(on)
 // FUNCTION: 0x004A1CA0
 template<> ECBase::ECString SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetText()
 {

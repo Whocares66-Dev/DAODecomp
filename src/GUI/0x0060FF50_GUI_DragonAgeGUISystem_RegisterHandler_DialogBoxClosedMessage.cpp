@@ -1,18 +1,14 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 struct ClassNode {
     int id;
     ClassNode* parent;
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-
 class MessageRegistry {
 public:
-    void Register(ClassNode* owner, ClassNode* msg, void* handler);
+    void Register(ClassNode* owner, ClassInfo* msg, void* handler);
 };
 
 
@@ -41,14 +37,6 @@ public:
     void RegisterHandler_DialogBoxClosedMessage();
     static ClassNode s_classInfo;
     struct GetClassInfo {
-        static unsigned s_guard;
-    };
-};
-
-class DialogBoxClosedMessage {
-public:
-    static ClassNode s_classInfo;
-    struct GetType {
         static unsigned s_guard;
     };
 };

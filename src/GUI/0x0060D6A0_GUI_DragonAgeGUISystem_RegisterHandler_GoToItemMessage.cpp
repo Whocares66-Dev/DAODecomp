@@ -1,107 +1,72 @@
-namespace GUI {
-struct ClassNode {
-    int id;
-    void* parent;
-};
-}
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-}
+#include "Messages/Private/MessageHandler.h"
+#include "GUI/GoToItemMessage.h"
+// The registry header also declares the legacy global sender facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// Import callback declarations while retaining the registration receiver layout.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+#undef GetClassInfo
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
 
-class StubBaseB {
-public:
-    int unkB;
-};
-
 namespace GUI {
-
-class GUISystem : public IGUISystem, public StubBaseB {
+class GUISystem : public IGUISystem {
 public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
+    struct GetClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
 };
-
-class StubBaseC {
+class StubObserver {
 public:
-    int unkC;
+    virtual void OnNotify(void* message);
+    int unkObs;
 };
-
-class DragonAgeGUISystem : public GUISystem, public StubBaseC {
+class DragonAgeGUISystem : public GUISystem, public StubObserver {
 public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_GoToItemMessage(void* message);
+    struct GetClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_GoToItemMessage(const GoToItemMessage& message);
     void RegisterHandler_GoToItemMessage();
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
 };
-
-class GoToItemMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
-ClassNode GUISystem::s_classInfo;
-ClassNode DragonAgeGUISystem::s_classInfo;
-ClassNode GoToItemMessage::s_classInfo;
+unsigned int GoToItemMessage::GetType::s_guard;
+unsigned int GUISystem::GetClassInfo::s_guard;
+unsigned int DragonAgeGUISystem::GetClassInfo::s_guard;
+Messages::ClassInfo GoToItemMessage::s_classInfo;
+Messages::ClassInfo GUISystem::s_classInfo;
+Messages::ClassInfo DragonAgeGUISystem::s_classInfo;
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler();
-    virtual void Handle(void* message);
-    bool (GUI::DragonAgeGUISystem::*fn_)(void*);
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn_(f) {}
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::GoToItemMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToItemMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::DragonAgeGUISystem::*Callback)(const GUI::GoToItemMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_GoToItemMessage;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(GUI::ClassNode* guiClass, GUI::ClassNode* msgClass, void* handler);
-};
 
 // FUNCTION: 0x0060D6A0
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToItemMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&DragonAgeGUISystem::HandleMessage_GoToItemMessage);
-    GoToItemMessage::GetType();
-    DragonAgeGUISystem::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&s_classInfo, &GoToItemMessage::s_classInfo, h);
+    Handler* h = new Handler();
+    if ((GUI::GoToItemMessage::GetType::s_guard & 1) == 0) {
+        GUI::GoToItemMessage::GetType::s_guard = GUI::GoToItemMessage::GetType::s_guard | 1;
+        GUI::GoToItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    if ((GUI::DragonAgeGUISystem::GetClassInfo::s_guard & 1) == 0) {
+        GUI::DragonAgeGUISystem::GetClassInfo::s_guard = GUI::DragonAgeGUISystem::GetClassInfo::s_guard | 1;
+        if ((GUI::GUISystem::GetClassInfo::s_guard & 1) == 0) {
+            GUI::GUISystem::GetClassInfo::s_guard = GUI::GUISystem::GetClassInfo::s_guard | 1;
+            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
+        }
+        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&GUI::GoToItemMessage::s_classInfo, (unsigned int)h);
 }

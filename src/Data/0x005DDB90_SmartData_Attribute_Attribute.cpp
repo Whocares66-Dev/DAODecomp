@@ -1,12 +1,4 @@
-namespace Messages {
-class Observable {
-public:
-    Observable() : observers(0) {}
-    virtual ~Observable();
-    virtual void AddObserver();
-    int observers;
-};
-}
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
@@ -15,7 +7,8 @@ public:
     virtual void FindMember();
     virtual ~IAttribute();
 };
-class ObserverNotification : public Messages::Observable { public: ObserverNotification(double v) : value(v) {} volatile float value; };
+class InitializedObservable : public Messages::Observable { public: InitializedObservable() { observers = 0; } };
+class ObserverNotification : public InitializedObservable { public: ObserverNotification(double v) : value(v) {} volatile float value; };
 class Storage {
 public:
     Storage(float* v) : value(*v) {}

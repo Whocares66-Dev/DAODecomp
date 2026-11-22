@@ -1,21 +1,11 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-    int pad[7];
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+struct StringAssignment {
+    std::wstring& FUN_004C2AB0(const std::wstring& other);
 };
-}
 
 struct Stub {
     void TailCallVirtual_0xC(void* self);
 };
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator!=(const ECString& other) const;
-};
-}
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -35,9 +25,9 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::Set(void* value)
 {
-    if (((ECBase::ECString*)value0C)->operator!=(*(ECBase::ECString*)value))
+    if (((ECBase::ECString*)value0C)->operator!=((ECBase::ECString*)value))
     {
-        ((std::wstring*)value0C)->operator=(*(std::wstring*)value);
+        static_cast<StringAssignment*>(value0C)->FUN_004C2AB0(*static_cast<const std::wstring*>(value));
         ((Stub*)((char*)this + 4))->TailCallVirtual_0xC(this);
     }
     return this;

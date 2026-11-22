@@ -1,117 +1,63 @@
 // Candidate for 0x0060DBB0 GUI::DragonAgeGUISystem::RegisterHandler_SetSoundSetMessage.
+#include "SetSoundSetMessage.h"
+#include "Messages/Private/MessageHandler.h"
+// Isolate the registry's legacy global sender facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// The shared receiver declarations supply callbacks, not registration members.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
-#pragma pointers_to_members(multiple_inheritance)
-
-struct ClassNode {
-    int unk0;
-    void* parent;
+namespace GUI {
+class StubBaseB { public: int unkB; };
+class GUISystem : public GUISystemCallbacks {
+public:
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned s_guard; };
 };
-
-void* operator_new(unsigned int size);
-
-class SoundSetMessage;
-
+class DragonAgeGUISystem : public GUISystem, public StubBaseB {
+public:
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned s_guard; };
+    bool HandleMessage_SetSoundSetMessage(const SetSoundSetMessage& message);
+    void RegisterHandler_SetSoundSetMessage();
+};
+}
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
-namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    SetSoundSetMessage, &GUI::DragonAgeGUISystem::HandleMessage_SetSoundSetMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    *reinterpret_cast<bool (GUI::DragonAgeGUISystem::**)(const SetSoundSetMessage&)>(&handlerFn) =
+        &GUI::DragonAgeGUISystem::HandleMessage_SetSoundSetMessage;
 }
-
-class SetSoundSetMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            Messages::GameMessage::GetType();
-            s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
-namespace GUI {
-class GUISystem {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-}
-
-class StubSecondBase {
-public:
-    int unkB;
-};
-
-namespace GUI {
-class DragonAgeGUISystem : public GUISystem, public StubSecondBase {
-public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_SetSoundSetMessage(::SoundSetMessage* msg);
-    void RegisterHandler_SetSoundSetMessage();
-    __forceinline static ClassNode* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-}
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(::SoundSetMessage*)) : fn(f) {}
-    int unk4;
-    bool (GUI::DragonAgeGUISystem::*fn)(::SoundSetMessage*);
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* dagui, ClassNode* soundSet, Messages::Private::MemberFunctionMessageHandler* handler);
-};
 
 // FUNCTION: 0x0060DBB0
-void GUI::DragonAgeGUISystem::RegisterHandler_SetSoundSetMessage() {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_SetSoundSetMessage);
-    SetSoundSetMessage::GetType();
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &SetSoundSetMessage::s_classInfo, h);
+void GUI::DragonAgeGUISystem::RegisterHandler_SetSoundSetMessage()
+{
+    Handler* h = new Handler;
+    if ((SetSoundSetMessage::GetType::s_guard & 1) == 0) {
+        SetSoundSetMessage::GetType::s_guard = SetSoundSetMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SetSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((DragonAgeGUISystem::GetClassInfo::s_guard & 1) == 0) {
+        DragonAgeGUISystem::GetClassInfo::s_guard = DragonAgeGUISystem::GetClassInfo::s_guard | 1;
+        if ((GUISystem::GetClassInfo::s_guard & 1) == 0) {
+            GUISystem::GetClassInfo::s_guard = GUISystem::GetClassInfo::s_guard | 1;
+            GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
+        }
+        DragonAgeGUISystem::s_classInfo.parent = &GUISystem::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)&DragonAgeGUISystem::s_classInfo, (unsigned int*)&SetSoundSetMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,35 +1,15 @@
-class AbilityInstance;
+#include "SmartData/ArrayMemberIteratorImpl.h"
+
+__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace SmartData {
-class PointerMemberLookup {};
-class IndexedMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
+class IndexedMemberLookup;
 
-template <class T, class L, class S, class N>
-class Attribute;
-}
-
-namespace ECBase {
 template <class T>
-class ECDynArray {};
-}
-
-namespace SmartData {
-template <class T, class L, class S, class N>
-class Attribute {
+class Attribute<T, IndexedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     char pad0[0xc];
     void* CreateMemberIterator();
-};
-
-template <class T>
-class ArrayMemberIteratorImpl {
-public:
-    ArrayMemberIteratorImpl(void* owner) : unk04(owner), unk08(0) {}
-    virtual ~ArrayMemberIteratorImpl() {}
-    void* unk04;
-    int unk08;
 };
 }
 
@@ -37,5 +17,14 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >((char*)this + 0xc);
+    typedef SmartData::ArrayMemberIteratorImpl<SmartData::AbilityArray> Iterator;
+    Iterator* iterator = (Iterator*)operator new(sizeof(Iterator));
+    if (iterator) {
+        iterator->container = (SmartData::AbilityArray*)((char*)this + 0xc);
+        new (iterator) Iterator;
+        iterator->index = 0;
+        return iterator;
+    }
+    return 0;
 }
+

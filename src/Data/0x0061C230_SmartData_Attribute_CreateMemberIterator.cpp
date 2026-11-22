@@ -1,22 +1,17 @@
-class GUIISOEntry;
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
+#include <new>
 
-namespace ECBase {
-template <class T> class ECDynArray {};
+inline void* operator new(size_t size, ECBase::ECDynArray<GUIISOEntry*>* owner) throw()
+{
+    void* storage = ::operator new(size);
+    if (storage)
+        ((SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*> >*)storage)->view = owner;
+    return storage;
 }
-
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* p) : owner(p), index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -30,5 +25,11 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*> >((char*)this + 0xc);
+    PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*> >* iterator =
+        new ((ECBase::ECDynArray<GUIISOEntry*>*)((char*)this + 0xc))
+            PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*> >;
+    if (iterator) {
+        iterator->index = 0;
+    }
+    return iterator;
 }

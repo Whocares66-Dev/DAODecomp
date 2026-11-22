@@ -1,66 +1,50 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#pragma pointers_to_members(multiple_inheritance)
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+// Candidate for 0x0060D610 GUI::DragonAgeGUISystem::RegisterHandler_GoToJournalPRCTabMessage.
+
+#include "Messages/Private/MessageHandler.h"
+#include "GUI/GoToJournalPRCTabMessage.h"
+// Isolate the legacy sender class from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// The shared header supplies callback declarations, not registration members.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 void* operator_new(unsigned int size);
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
-namespace Private {
-class MemberFunctionMessageHandler;
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* dagInfo, ClassInfo* msgInfo, Messages::Private::MemberFunctionMessageHandler* handler);
-};
-
 namespace GUI {
-class GoToJournalPRCTabMessage {
+class GUISystem : public GUISystemCallbacks {
 public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
 };
-
-class GUISystem {
+class DragonAgeGUISystem : public DragonAgeGUISystemCallbacks {
 public:
-    static ClassInfo s_classInfo;
-};
-class DragonAgeGUISystem {
-public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     char pad0[0x1e0];
-    bool HandleMessage_GoToJournalPRCTabMessage(void* message);
     void RegisterHandler_GoToJournalPRCTabMessage();
+    bool HandleMessage_GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage& message);
 };
 }
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::GoToJournalPRCTabMessage,
+    &GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler() {
+    *(bool (GUI::DragonAgeGUISystem::**)(const GUI::GoToJournalPRCTabMessage&))&handlerFn =
+        &GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage;
+}
+}}
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn(f) {}
-    int unk4;
-    bool (GUI::DragonAgeGUISystem::*fn)(void*);
-};
-}
-}
 
 extern int DAT_00c3340c;
 extern int DAT_00c335e0;
@@ -68,8 +52,7 @@ extern int DAT_00c31624;
 
 // FUNCTION: 0x0060D610
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToJournalPRCTabMessage() {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage);
+    Handler* h = new Handler();
     if ((DAT_00c3340c & 1) == 0) {
         DAT_00c3340c |= 1;
         GUI::GoToJournalPRCTabMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
@@ -78,9 +61,11 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToJournalPRCTabMessage() {
         DAT_00c335e0 |= 1;
         if ((DAT_00c31624 & 1) == 0) {
             DAT_00c31624 |= 1;
-            GUI::GUISystem::s_classInfo.parent = (ClassInfo*)IGUISystem::StaticClassIdPtr();
+            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &GUI::GoToJournalPRCTabMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&GUI::GoToJournalPRCTabMessage::s_classInfo, (unsigned int)h);
 }
+

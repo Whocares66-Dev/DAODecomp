@@ -1,97 +1,59 @@
-struct ClassInfo {
-    int id;
-    void* parent;
-};
-
-void* operator_new(unsigned int size);
-
-namespace Messages {
-class Message {
-public:
-    virtual void * GetType();
-    virtual void * Clone() = 0;
-    virtual void * InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-    int pad4;
-};
-template<class T, class M, bool (T::*F)(void*)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (T::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (T::*fn)(void*);
-};
-}
-}
+#include "Messages/Private/MessageHandler.h"
+#include "GUI/GoToLevelUpMessage.h"
+// The registry header also declares the legacy global sender facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// Import callback declarations while retaining the registration receiver layout.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
 
-class MessageRegistry {
-public:
-    void Register(ClassInfo* receiver, ClassInfo* type, void* handler);
-};
-
 namespace GUI {
-class GoToLevelUpMessage : public Messages::Message {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-
 class GUISystem : public IGUISystem {
 public:
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
 };
-
 class StubObserver {
 public:
     virtual void OnNotify(void* message);
     int unkObs;
 };
-
-class DragonAgeGUISystem : public GUI::GUISystem, public StubObserver {
+class DragonAgeGUISystem : public GUISystem, public StubObserver {
 public:
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-    bool HandleMessage_GoToLevelUpMessage(void* message);
+    struct GetClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_GoToLevelUpMessage(const GoToLevelUpMessage& message);
     void RegisterHandler_GoToLevelUpMessage();
 };
+unsigned int GoToLevelUpMessage::GetType::s_guard;
+unsigned int GUISystem::GetClassInfo::s_guard;
+unsigned int DragonAgeGUISystem::GetClassInfo::s_guard;
+Messages::ClassInfo GoToLevelUpMessage::s_classInfo;
+Messages::ClassInfo GUISystem::s_classInfo;
+Messages::ClassInfo DragonAgeGUISystem::s_classInfo;
 }
 
-namespace GUI {
-    unsigned int GoToLevelUpMessage::GetType::s_guard;
-    unsigned int GUISystem::GetClassInfo::s_guard;
-    unsigned int DragonAgeGUISystem::GetClassInfo::s_guard;
-    ClassInfo GoToLevelUpMessage::s_classInfo;
-    ClassInfo GUISystem::s_classInfo;
-    ClassInfo DragonAgeGUISystem::s_classInfo;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::GoToLevelUpMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToLevelUpMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::DragonAgeGUISystem::*Callback)(const GUI::GoToLevelUpMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_GoToLevelUpMessage;
 }
 
 // FUNCTION: 0x0060D730
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToLevelUpMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToLevelUpMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToLevelUpMessage> Handler;
-    Handler* h = new Handler(&GUI::DragonAgeGUISystem::HandleMessage_GoToLevelUpMessage);
+    Handler* h = new Handler();
     if ((GUI::GoToLevelUpMessage::GetType::s_guard & 1) == 0) {
         GUI::GoToLevelUpMessage::GetType::s_guard = GUI::GoToLevelUpMessage::GetType::s_guard | 1;
         GUI::GoToLevelUpMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
@@ -100,9 +62,10 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToLevelUpMessage()
         GUI::DragonAgeGUISystem::GetClassInfo::s_guard = GUI::DragonAgeGUISystem::GetClassInfo::s_guard | 1;
         if ((GUI::GUISystem::GetClassInfo::s_guard & 1) == 0) {
             GUI::GUISystem::GetClassInfo::s_guard = GUI::GUISystem::GetClassInfo::s_guard | 1;
-            GUI::GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
+            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &GUI::GoToLevelUpMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&GUI::GoToLevelUpMessage::s_classInfo, (unsigned int)h);
 }

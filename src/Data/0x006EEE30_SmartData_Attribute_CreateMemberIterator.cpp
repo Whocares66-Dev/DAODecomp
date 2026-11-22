@@ -1,23 +1,8 @@
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
-
-class PlotGroup;
-
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : owner(owner), unk8(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int unk8;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -36,7 +21,10 @@ void* SmartData::Attribute<ECBase::ECDynArray<PlotGroup*>, SmartData::IndexedPoi
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup*> > Impl;
     Impl* p = (Impl*)operator_new(12);
     if (p != 0) {
-        return new (p) Impl((char*)this + 0xc);
+        new (p) Impl;
+        p->view = (ECBase::ECDynArray<PlotGroup*>*)((char*)this + 0xc);
+        p->index = 0;
+        return p;
     }
     return 0;
 }

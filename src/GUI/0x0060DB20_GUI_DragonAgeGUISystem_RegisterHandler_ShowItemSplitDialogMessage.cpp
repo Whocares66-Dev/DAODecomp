@@ -1,106 +1,77 @@
+
+
+#include "Messages/Private/MessageHandler.h"
+#include "GUI/ShowItemSplitDialogMessage.h"
+
+// The registry describes a different VC8 vector and a global send facade.
+#define std RegistryStd
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+
+namespace GUI {
 class IGUISystem {
 public:
-    static void* StaticClassIdPtr();
+    static Messages::ClassInfo* StaticClassIdPtr();
 };
 
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
+class GUISystem : public GUISystemCallbacks {
 public:
-    static MessageClassNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
 };
 
-namespace Private {
-class MessageHandler {
+class DragonAgeGUISystem : public GUISystem,
+                           public DragonAgeGUISystemCallbacks {
 public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-}
-}
-
-namespace GUI {
-
-class StubBaseA { public: int unkA; };
-class StubBaseB { public: int unkB; };
-
-class GUISystem : public StubBaseA, public StubBaseB {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-
-class DragonAgeGUISystem : public GUISystem {
-public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_ShowItemSplitDialogMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_ShowItemSplitDialogMessage(const ShowItemSplitDialogMessage& message);
     void RegisterHandler_ShowItemSplitDialogMessage();
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GUISystem::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-};
-
-class ShowItemSplitDialogMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
-}
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn_(f) {}
-    bool (GUI::DragonAgeGUISystem::*fn_)(void*);
 };
 }
-}
 
-class MessageRegistry {
-public:
-    void Register(ClassNode* guiClass, Messages::MessageClassNode* msgClass, void* handler);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::ShowItemSplitDialogMessage, &GUI::DragonAgeGUISystem::HandleMessage_ShowItemSplitDialogMessage> Handler;
 
-namespace GUI {
-    ClassNode GUISystem::s_classInfo;
-    ClassNode DragonAgeGUISystem::s_classInfo;
-    ClassNode ShowItemSplitDialogMessage::s_classInfo;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::DragonAgeGUISystem::*Callback)(const GUI::ShowItemSplitDialogMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_ShowItemSplitDialogMessage;
 }
+}}
+
+
+extern unsigned DAT_00c335e0;
+extern unsigned DAT_00c31624;
 
 // FUNCTION: 0x0060DB20
 void GUI::DragonAgeGUISystem::RegisterHandler_ShowItemSplitDialogMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&DragonAgeGUISystem::HandleMessage_ShowItemSplitDialogMessage);
-    ShowItemSplitDialogMessage::GetType();
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register(&s_classInfo, (Messages::MessageClassNode*)&ShowItemSplitDialogMessage::s_classInfo, h);
+    Handler* h = new Handler;
+
+    if ((ShowItemSplitDialogMessage::GetType::s_guard & 1) == 0) {
+        ShowItemSplitDialogMessage::GetType::s_guard |= 1;
+        ShowItemSplitDialogMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    if ((DAT_00c335e0 & 1) == 0) {
+        DAT_00c335e0 |= 1;
+        if ((DAT_00c31624 & 1) == 0) {
+            DAT_00c31624 |= 1;
+            GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
+        }
+        s_classInfo.parent = &GUISystem::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&ShowItemSplitDialogMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
+

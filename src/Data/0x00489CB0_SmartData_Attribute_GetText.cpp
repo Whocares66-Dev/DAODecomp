@@ -1,16 +1,5 @@
-#include <sstream>
+#include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-template<> basic_string<wchar_t>::basic_string();
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t* s);
-};
-}
 
 void __cdecl FormatBoolToWString(const bool& value, ECBase::ECString& out)
 {
@@ -20,7 +9,6 @@ void __cdecl FormatBoolToWString(const bool& value, ECBase::ECString& out)
 }
 
 namespace SmartData {
-
 
 template<class T> class NoMemberLookup;
 template<class T> class InternalStorage;
@@ -38,6 +26,7 @@ private:
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00489CB0
 template<>
 ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetText()
@@ -46,3 +35,4 @@ ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData
     FormatBoolToWString(Get(), result);
     return result;
 }
+

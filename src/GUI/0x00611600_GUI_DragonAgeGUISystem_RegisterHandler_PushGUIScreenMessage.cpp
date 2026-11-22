@@ -1,31 +1,25 @@
 // Candidate for 0x00611600 GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage.
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+// Isolate the registry's legacy send facade from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+#include "PushGUIScreenMessage.h"
+// The template header lists callbacks without the receiver's layout.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+
+typedef Messages::ClassInfo ClassInfo;
 
 void* operator_new(unsigned int size);
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-};
-}
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
-};
-
-class PushGUIScreenMessage {
-public:
-    static ClassInfo s_classInfo;
 };
 
 namespace GUI {
@@ -47,30 +41,20 @@ public:
 class DragonAgeGUISystem : public FirstBase, public SecondBase {
 public:
     static ClassInfo s_classInfo;
-    bool HandleMessage_PushGUIScreenMessage(void* message);
+    bool HandleMessage_PushGUIScreenMessage(const PushGUIScreenMessage& message);
     void RegisterHandler_PushGUIScreenMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    int unk4;
-    bool (GUI::DragonAgeGUISystem::*fn)(void*);
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn(f) {}
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    PushGUIScreenMessage, &GUI::DragonAgeGUISystem::HandleMessage_PushGUIScreenMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler() {
+    *(bool (GUI::DragonAgeGUISystem::**)(const PushGUIScreenMessage&))&handlerFn =
+        &GUI::DragonAgeGUISystem::HandleMessage_PushGUIScreenMessage;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* dragonInfo, ClassInfo* pushInfo, Messages::Private::MemberFunctionMessageHandler* handler);
-};
+}}
 
 extern int DAT_00c313e0;
 extern int DAT_00c1d264;
@@ -79,13 +63,10 @@ extern int DAT_00c31624;
 
 // FUNCTION: 0x00611600
 void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage() {
-    typedef bool (GUI::DragonAgeGUISystem::*HandlerFn)(void*);
-    Messages::Private::MemberFunctionMessageHandler* raw =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
-    Messages::Private::MemberFunctionMessageHandler* h;
+    Handler* raw = (Handler*)operator_new(0x10);
+    Handler* h;
     if (raw) {
-        HandlerFn fp = &GUI::DragonAgeGUISystem::HandleMessage_PushGUIScreenMessage;
-        raw->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(fp);
+        raw->Handler::MemberFunctionMessageHandler();
         h = raw;
     } else {
         h = 0;
@@ -106,5 +87,5 @@ void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage() {
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &PushGUIScreenMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo, (unsigned int*)&PushGUIScreenMessage::s_classInfo, (unsigned int)h);
 }

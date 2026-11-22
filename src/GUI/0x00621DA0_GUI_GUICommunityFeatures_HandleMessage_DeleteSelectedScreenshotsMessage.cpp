@@ -1,24 +1,6 @@
-namespace ECBase {
-class ECString {
-public:
-    int pad0[7];
-    void Assign(const wchar_t* s);
-};
-}
-
-#include <LocString.h>
-
-class PopupData : public LocString {
-public:
-    LocString loc2c;
-    LocString loc54[3];
-    ECBase::ECString ecCC;
-    ECBase::ECString ecE8[3];
-    bool flag13c;
-    char pad2[0x28];
-    PopupData();
-    ~PopupData();
-};
+#include <ECBase/ECString.h>
+#define STDWSTRING_H
+#include <PopupData.h>
 
 namespace GUI {
 class DragonAgeGUISystem {
@@ -42,23 +24,24 @@ public:
 
 extern ClientExoApp* g_clientExoApp;
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00621DA0
 bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(void* message)
 {
     PopupData popup;
 
     if (field174 == 0) {
-        popup.SetStringId(0x5cf9e);
-        popup.flag13c = false;
-        popup.loc2c.SetStringId(0x4f76b);
-        popup.ecCC.Assign(L"GUI.DialogBoxClosed");
+        popup.first.SetStringId(0x5cf9e);
+        *(unsigned char*)&popup.pad138 = 0;
+        popup.locs28[0].SetStringId(0x4f76b);
+        ((ECBase::ECString&)popup.slots[0]).Assign(L"GUI.DialogBoxClosed");
     } else {
-        popup.SetStringId(0x5cf9f);
-        popup.flag13c = false;
-        popup.loc2c.SetStringId(0x4f770);
-        popup.ecCC.Assign(L"GUICommunityFeatures.GUICanDeleteSS 1");
-        popup.loc54[0].SetStringId(0x4f771);
-        popup.ecE8[0].Assign(L"GUICommunityFeatures.GUICanDeleteSS 0");
+        popup.first.SetStringId(0x5cf9f);
+        *(unsigned char*)&popup.pad138 = 0;
+        popup.locs28[0].SetStringId(0x4f770);
+        ((ECBase::ECString&)popup.slots[0]).Assign(L"GUICommunityFeatures.GUICanDeleteSS 1");
+        popup.locs28[1].SetStringId(0x4f771);
+        ((ECBase::ECString&)popup.slots[1]).Assign(L"GUICommunityFeatures.GUICanDeleteSS 0");
     }
     GUI::DragonAgeGUISystem* sys = g_clientExoApp->guiSystem;
     if (sys != 0) {
@@ -66,3 +49,4 @@ bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(v
     }
     return true;
 }
+

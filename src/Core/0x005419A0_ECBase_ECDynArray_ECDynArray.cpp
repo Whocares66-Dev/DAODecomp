@@ -1,35 +1,27 @@
-namespace GraphicsStructures {
-struct AgeMapKey {
-    AgeMapKey();
-    AgeMapKey(const AgeMapKey& other);
-    int pad[8];
+#include "GraphicsStructures/AgeMapKey.h"
+struct ArgumentStorage { void* address; ArgumentStorage(void* p) : address(p) {} };
+__forceinline void* operator new(size_t, ArgumentStorage storage) { return storage.address; }
+
+// The callee destroys the by-value element; construct it directly in its argument slot.
+template<class T> struct ValueArgument {
+    __declspec(align(4)) unsigned char storage[sizeof(T)];
+    __forceinline ValueArgument() { __assume(this != 0); ::new (ArgumentStorage(storage)) T; }
+    ValueArgument(const ValueArgument&);
 };
-}
 
 namespace std {
 template<class T> class vector {
+    int pad;
+    T *first, *last, *end;
 public:
-    void resize(unsigned int n, T v);
-    int pad0;
-    int unk4;
-    int unk8;
-    int unkC;
+    vector() : first(0), last(0), end(0) {}
+    ~vector();
+    void resize(unsigned int n, ValueArgument<T> v = ValueArgument<T>());
 };
 }
 
 namespace ECBase {
-struct DynBase {
-    DynBase() {
-        unk4 = 0;
-        unk8 = 0;
-        unkC = 0;
-    }
-    ~DynBase();
-    int pad0;
-    int unk4;
-    int unk8;
-    int unkC;
-};
+typedef std::vector<GraphicsStructures::AgeMapKey> DynBase;
 class ECDynArray : public DynBase {
 public:
     ECDynArray(unsigned int count);
@@ -40,6 +32,6 @@ public:
 ECBase::ECDynArray::ECDynArray(unsigned int count)
 {
     if (count > 0) {
-        ((std::vector<GraphicsStructures::AgeMapKey>*)this)->resize(count, GraphicsStructures::AgeMapKey());
+        resize(count);
     }
 }

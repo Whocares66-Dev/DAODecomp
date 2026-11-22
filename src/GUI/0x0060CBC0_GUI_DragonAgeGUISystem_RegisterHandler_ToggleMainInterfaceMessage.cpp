@@ -1,99 +1,78 @@
 // Candidate for 0x0060CBC0 GUI::DragonAgeGUISystem::RegisterHandler_ToggleMainInterfaceMessage.
-
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-void* operator_new(unsigned int size);
+#include "ToggleMainInterfaceMessage.h"
+#include "Messages/MessageReceiver.h"
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// The receiver declarations in this header contain only callback overloads.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-};
-
-
-}
-
 namespace GUI {
-class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer {
+class GUISystem : public GUISystemCallbacks {
 public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
+    __forceinline static void* GetClassInfo() {
+        static unsigned s_guard;
+        if ((s_guard & 1) == 0) {
+            s_guard |= 1;
+            s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
+        }
+        return &s_classInfo;
+    }
+};
+class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer, public DragonAgeGUISystemCallbacks {
+public:
+    static Messages::ClassInfo s_classInfo;
     char pad0[0x1f4];
-    bool HandleMessage_ToggleMainInterfaceMessage(void* message);
+    bool HandleMessage_ToggleMainInterfaceMessage(const ToggleMainInterfaceMessage& message);
     void RegisterHandler_ToggleMainInterfaceMessage();
+    __forceinline static void* GetClassInfo() {
+        static unsigned s_guard;
+        if ((s_guard & 1) == 0) {
+            s_guard |= 1;
+            GUISystem::GetClassInfo();
+            s_classInfo.parent = &GUISystem::s_classInfo;
+        }
+        return &s_classInfo;
+    }
 };
 }
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GUI::DragonAgeGUISystem::*fn)(void*);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    ToggleMainInterfaceMessage, &GUI::DragonAgeGUISystem::HandleMessage_ToggleMainInterfaceMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    bool (GUI::DragonAgeGUISystem::*callback)(const ToggleMainInterfaceMessage&) =
+        &GUI::DragonAgeGUISystem::HandleMessage_ToggleMainInterfaceMessage;
+    *reinterpret_cast<bool (GUI::DragonAgeGUISystem::**)(const ToggleMainInterfaceMessage&)>(&handlerFn) = callback;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* owner, ClassInfo* msg, Messages::Private::MemberFunctionMessageHandler* handler);
-};
-
-class ToggleMainInterfaceMessage {
-public:
-    static ClassInfo s_classInfo;
-};
-
-class GUISystem {
-public:
-    static ClassInfo s_classInfo;
-};
-
-extern int DAT_00c331d0;
-extern int DAT_00c1d264;
-extern int DAT_00c335e0;
-extern int DAT_00c31624;
 
 // FUNCTION: 0x0060CBC0
-void GUI::DragonAgeGUISystem::RegisterHandler_ToggleMainInterfaceMessage() {
-    Messages::Private::MemberFunctionMessageHandler* h;
-    Messages::Private::MemberFunctionMessageHandler* mem =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
-    if (mem) {
-        mem->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_ToggleMainInterfaceMessage);
-        h = mem;
-    } else {
-        h = 0;
-    }
-    if ((DAT_00c331d0 & 1) == 0) {
-        DAT_00c331d0 |= 1;
-        if ((DAT_00c1d264 & 1) == 0) {
-            DAT_00c1d264 |= 1;
+void GUI::DragonAgeGUISystem::RegisterHandler_ToggleMainInterfaceMessage()
+{
+    Handler* h = new Handler;
+    if ((ToggleMainInterfaceMessage::GetType::s_guard & 1) == 0) {
+        ToggleMainInterfaceMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         ToggleMainInterfaceMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((DAT_00c335e0 & 1) == 0) {
-        DAT_00c335e0 |= 1;
-        if ((DAT_00c31624 & 1) == 0) {
-            DAT_00c31624 |= 1;
-            GUISystem::s_classInfo.parent = (ClassInfo*)IGUISystem::StaticClassIdPtr();
-        }
-        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUISystem::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &ToggleMainInterfaceMessage::s_classInfo, h);
+    DragonAgeGUISystem::GetClassInfo();
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&ToggleMainInterfaceMessage::s_classInfo, (unsigned int)h);
 }
+
+

@@ -1,31 +1,26 @@
+#pragma optimize("", off)
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"
+#undef __forceinline
+#pragma optimize("", on)
+
+
 __forceinline unsigned Smaller(unsigned a, unsigned b)
 {
     return a < b ? a : b;
 }
 
-namespace std {
-class wstring {
+// Own temporary string storage without invoking the default constructor.
+class ElapsedString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
 public:
-    int unk0;
-    union {
-        wchar_t inlineText[8];
-        wchar_t* heapText;
-    };
-    unsigned length;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
+    __forceinline ElapsedString(const wchar_t* text) {
+        ((std::wstring*)this)->std::basic_string<wchar_t>::basic_string(text);
+    }
+    __forceinline ~ElapsedString() {
+        ((ECBase::ECString*)this)->~ECString();
+    }
 };
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline ECString(const wchar_t* text) : std::wstring(text) {}
-    void ReplaceAll(ECString* from, ECString* to);
-    static void __cdecl Format(ECString* dest, const wchar_t* format, ...);
-};
-}
 
 class DateTimeLocalization {
 public:
@@ -35,28 +30,30 @@ public:
 
 __forceinline const wchar_t* ElapsedFormatPtr(ECBase::ECString* s)
 {
-    if (s->capacity >= 8) {
-        return s->heapText;
+    if (s->_Myres >= 8) {
+        return s->heap;
     }
-    return s->inlineText;
+    return s->buffer;
 }
 
 __forceinline const wchar_t* ElapsedMinuteFormatPtr(ECBase::ECString* s)
 {
-    if (Smaller(s->capacity, 8) == 8) {
-        return s->heapText;
+    if (Smaller(s->_Myres, 8) == 8) {
+        return s->heap;
     }
-    return s->inlineText;
+    return s->buffer;
 }
 
 __forceinline const wchar_t* ElapsedFormatPtrLast(ECBase::ECString* s)
 {
-    const wchar_t* p = s->inlineText;
-    if (Smaller(s->capacity, 8) == 8) {
-        p = s->heapText;
+    const wchar_t* p = s->buffer;
+    if (Smaller(s->_Myres, 8) == 8) {
+        p = s->heap;
     }
     return p;
 }
+
+#pragma inline_depth(0)
 
 // FUNCTION: 0x0061FDB0
 void __cdecl DateTimeLocalization::FormatElapsedTime(int seconds, ECBase::ECString* outString)
@@ -72,21 +69,21 @@ void __cdecl DateTimeLocalization::FormatElapsedTime(int seconds, ECBase::ECStri
     }
     DateTimeLocalization::ReadColumn(0x9c75fe7c, outString);
     {
-        ECBase::ECString to(L"%d");
-        ECBase::ECString from(L"[hh]");
-        outString->ReplaceAll(&from, &to);
+        ElapsedString to(L"%d");
+        ElapsedString from(L"[hh]");
+        outString->ReplaceAll((ECBase::ECString*)&from, (ECBase::ECString*)&to);
     }
-    ECBase::ECString::Format(outString, ElapsedFormatPtr(outString), hours);
+    ECBase::ECString::Format(outString, (unsigned short*)ElapsedFormatPtr(outString), hours);
     {
-        ECBase::ECString to(L"%02d");
-        ECBase::ECString from(L"[mm]");
-        outString->ReplaceAll(&from, &to);
+        ElapsedString to(L"%02d");
+        ElapsedString from(L"[mm]");
+        outString->ReplaceAll((ECBase::ECString*)&from, (ECBase::ECString*)&to);
     }
-    ECBase::ECString::Format(outString, ElapsedMinuteFormatPtr(outString), minutes);
+    ECBase::ECString::Format(outString, (unsigned short*)ElapsedMinuteFormatPtr(outString), minutes);
     {
-        ECBase::ECString to(L"%02d");
-        ECBase::ECString from(L"[ss]");
-        outString->ReplaceAll(&from, &to);
+        ElapsedString to(L"%02d");
+        ElapsedString from(L"[ss]");
+        outString->ReplaceAll((ECBase::ECString*)&from, (ECBase::ECString*)&to);
     }
-    ECBase::ECString::Format(outString, ElapsedFormatPtrLast(outString), secs);
+    ECBase::ECString::Format(outString, (unsigned short*)ElapsedFormatPtrLast(outString), secs);
 }

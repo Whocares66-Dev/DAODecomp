@@ -1,15 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
-
-namespace ECBase {
-class ECString {};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class NoMemberLookup {};
 class ExternalStorage {};
@@ -23,11 +12,15 @@ public:
 };
 }
 
+#pragma inline_depth(0)
+#pragma auto_inline(off)
+
 // FUNCTION: 0x00696800
 template <>
 void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::GetTextInto(void* out)
 {
     std::wstring* s = Get();
-    ((std::wstring*)out)->operator=(*s);
+    std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+    (((std::wstring*)out)->*copy)(*s);
     return out;
 }

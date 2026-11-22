@@ -1,27 +1,19 @@
-namespace std {
-class vector {
-public:
-    vector(const vector& other);
-    ~vector();
-    int pad[4];
-};
-}
+#include "SmartData/IAttribute.h"
+#include <vector>
+
+template<> std::vector<unsigned int>::vector(const std::vector<unsigned int>& other);
+template<> std::vector<unsigned int>::~vector();
 
 namespace SmartData {
-class IAttribute {
-public:
-    IAttribute() { *(int*)this = 0xaddcfc; }
-    ~IAttribute() { vp = 0; }
-    int vp;
-};
+inline IAttribute::~IAttribute() { *(int*)this = 0; }
 
-class Attribute : public IAttribute {
+class __declspec(novtable) Attribute : public IAttribute {
 public:
     Attribute(const Attribute& other);
     ~Attribute() {}
     int pad04;
     int unk08;
-    std::vector vec;
+    std::vector<unsigned int> vec;
 };
 }
 
@@ -33,3 +25,4 @@ SmartData::Attribute::Attribute(const Attribute& other) : vec(other.vec)
     *(int*)this = 0xb006dc;
     pad04 = 0xb006c8;
 }
+

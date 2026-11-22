@@ -1,23 +1,11 @@
-struct PartyPickerEntry;
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
+void* operator_new(unsigned int size);
 
 namespace SmartData {
 class InternalStorage {};
 class ObserverNotification {};
 class IndexedPointerMemberLookup {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : owner(owner), index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -31,5 +19,15 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry*> >((char*)this + 0xc);
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry*> > Iterator;
+    Iterator* iterator = (Iterator*)operator_new(sizeof(Iterator));
+    if (iterator) {
+        iterator->view = (ECBase::ECDynArray<PartyPickerEntry*>*)((char*)this + 0xc);
+        iterator->Iterator::PointerArrayMemberIteratorImpl();
+        iterator->index = 0;
+        return iterator;
+    }
+    return 0;
 }
+
+

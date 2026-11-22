@@ -1,107 +1,73 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
+#include "Messages/MessageReceiver.h"
 
-namespace Messages {
-struct ClassInfo {
-    int id;
-    void* parent;
-};
+// The observer headers carry independent reconstructions of the same base types.
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#include "GUI/GoToCodexMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#define GUISystem GUISystemCallbacks
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef DragonAgeGUISystem
+#undef GUISystem
 
-class Message {
+#define std RegistryContainers
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+
+class IGUISystem : public Messages::MessageReceiver, public Messages::Observer {
 public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassIdPtr();
 };
-
-
-
-
-}
 
 namespace GUI {
-class GoToCodexMessage {
+class GUISystem : public IGUISystem {
 public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
     static Messages::ClassInfo s_classInfo;
 };
-
-class GUISystem {
+class DragonAgeGUISystem : public GUISystem {
 public:
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
     static Messages::ClassInfo s_classInfo;
-};
-
-class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_GoToCodexMessage(void* message);
+    bool HandleMessage_GoToCodexMessage(const GoToCodexMessage& message);
     void RegisterHandler_GoToCodexMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    typedef bool (GUI::DragonAgeGUISystem::*HandlerFn)(void*);
-    MemberFunctionMessageHandler(HandlerFn f) : fn(f) {}
-    virtual void Handle(void* message);
-    HandlerFn fn;
-};
+typedef GUI::DragonAgeGUISystemCallbacks Receiver;
+typedef bool (GUI::DragonAgeGUISystem::*CodexCallback)(const GUI::GoToCodexMessage&);
+typedef Messages::Private::MemberFunctionMessageHandler<Receiver,
+    GUI::GoToCodexMessage, &Receiver::HandleMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler() {
+    *reinterpret_cast<CodexCallback*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage;
 }
-}
+}}
 
-class MessageRegistry {
-public:
-    void Register(Messages::ClassInfo* owner, Messages::ClassInfo* type, void* handler);
-};
-
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
-
-unsigned int GUI::GoToCodexMessage::GetType::s_guard;
-unsigned int GUI::DragonAgeGUISystem::GetClassInfo::s_guard;
-unsigned int GUI::GUISystem::GetClassInfo::s_guard;
-Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo;
-Messages::ClassInfo GUI::GoToCodexMessage::s_classInfo;
-Messages::ClassInfo GUI::GUISystem::s_classInfo;
+extern int DAT_00c335e0;
+extern int DAT_00c31624;
 
 // FUNCTION: 0x0060D580
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToCodexMessage()
 {
-    void* p = operator_new(0x10);
-    Messages::Private::MemberFunctionMessageHandler* h;
-    if (p != 0) {
-        ((Messages::Private::MemberFunctionMessageHandler*)p)->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage);
-        h = (Messages::Private::MemberFunctionMessageHandler*)p;
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler;
     if ((GoToCodexMessage::GetType::s_guard & 1) == 0) {
-        GoToCodexMessage::GetType::s_guard = GoToCodexMessage::GetType::s_guard | 1;
+        GoToCodexMessage::GetType::s_guard |= 1;
         GoToCodexMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DragonAgeGUISystem::GetClassInfo::s_guard & 1) == 0) {
-        DragonAgeGUISystem::GetClassInfo::s_guard = DragonAgeGUISystem::GetClassInfo::s_guard | 1;
-        if ((GUISystem::GetClassInfo::s_guard & 1) == 0) {
-            GUISystem::GetClassInfo::s_guard = GUISystem::GetClassInfo::s_guard | 1;
+    if ((DAT_00c335e0 & 1) == 0) {
+        DAT_00c335e0 |= 1;
+        if ((DAT_00c31624 & 1) == 0) {
+            DAT_00c31624 |= 1;
             GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
         }
-        DragonAgeGUISystem::s_classInfo.parent = &GUISystem::s_classInfo;
+        s_classInfo.parent = &GUISystem::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&DragonAgeGUISystem::s_classInfo, &GoToCodexMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&GoToCodexMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

@@ -1,17 +1,13 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wchar_t buf[8];
-    int p0, p1, p2;
+#pragma strict_gs_check(on)
+#pragma inline_depth(1)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Preserve the original out-of-line operator= and potentially throwing destructor ABI.
+// The verified string supplies all storage and copy construction; this adapter adds no fields.
+struct TextTemporary_FUN_004C0DB0 : std::wstring {
+    TextTemporary_FUN_004C0DB0(const std::wstring& value) : std::wstring(value) {}
+    ~TextTemporary_FUN_004C0DB0();
+    std::wstring& FUN_004C2AB0(const std::wstring& value);
 };
-}
-
-namespace ECBase {
-class ECString {};
-}
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -52,7 +48,7 @@ public:
 template <>
 void SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::SetFromText(void* text)
 {
-    std::wstring local(*(std::wstring*)this->Get());
-    local = *(std::wstring*)text;
+    TextTemporary_FUN_004C0DB0 local(*(std::wstring*)this->Get());
+    local.FUN_004C2AB0(*(std::wstring*)text);
     this->vf54(&local);
 }

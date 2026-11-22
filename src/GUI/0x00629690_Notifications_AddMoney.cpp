@@ -1,3 +1,4 @@
+#include "AlertPool.h"  // verified class header (tools/adopt.py)
 class CClientExoApp {
 public:
     int GetGameMode();
@@ -15,50 +16,12 @@ public:
     virtual void SetType(int type);
 };
 
-class Alert;
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    int unk0;
-    T* first;
-    T* last;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
+inline Alert** ECBase::ECDynArray<Alert*>::At(unsigned int index)
+{
+    if (index < size()) {
+        return &(*this)[index];
     }
-    T* At(unsigned int index) {
-        if (index < size()) {
-            return &(*this)[index];
-        }
-        return &s_default;
-    }
-};
-}
-
-class Alert {
-public:
-    int pad0[0x58 / 4];
-    AlertType type;     // +0x58
-    int pad1[(0x150 - 0x5C) / 4];
-    AlertType sub150;   // +0x150
-    int pad2[(0x160 - 0x154) / 4];
-    AlertType sub160;   // +0x160
-};
-
-class AlertPool {
-public:
-    Alert* NewAlert();
-};
-
-namespace std {
-template <class T>
-struct vector {
-    void push_back(const T& value);
-};
+    return &s_default;
 }
 
 class NotifList {
@@ -90,7 +53,7 @@ void Notifications::AddMoney(int amount)
     if (idx == -1) {
         Alert* __restrict alert = pool.NewAlert();
         Alert* tmp = alert;
-        alert->type.SetType(5);
+        ((AlertType*)((char*)alert + 0x58))->SetType(5);
         ((std::vector<Alert*>*)alerts.GetAddress_0xC())->push_back(tmp);
         alerts.Refresh();
         a = alert;
@@ -98,8 +61,8 @@ void Notifications::AddMoney(int amount)
         a = *alerts.GetAddress_0xC()->At(idx);
     }
     if (a != 0) {
-        a->sub150.SetType(1);
-        a->sub160.SetType(amount);
+        ((AlertType*)((char*)a + 0x150))->SetType(1);
+        ((AlertType*)((char*)a + 0x160))->SetType(amount);
         alerts.Refresh();
     }
 }

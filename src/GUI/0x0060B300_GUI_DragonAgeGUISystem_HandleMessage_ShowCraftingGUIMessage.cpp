@@ -1,26 +1,23 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class SetFullScreenGUIMessage {
-public:
-    int pad[8];
-    SetFullScreenGUIMessage(const std::wstring& n);
-    ~SetFullScreenGUIMessage();
-};
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
 class MsgSlot {
 public:
     int pad[8];
     MsgSlot() {}
     ~MsgSlot();
+};
+
+__forceinline void* operator new(unsigned int, void* storage) { return storage; }
+
+template<class T> class StackObject {
+    int storage[(sizeof(T) + sizeof(int) - 1) / sizeof(int)];
+public:
+    template<class A> __forceinline StackObject(const A& arg) {
+        new (storage) T(arg);
+    }
+    __forceinline ~StackObject() { ((T*)storage)->T::~T(); }
+    __forceinline T& Get() { return *(T*)storage; }
 };
 
 __forceinline void* AddrOf(const SetFullScreenGUIMessage& m) { return (void*)&m; }
@@ -105,8 +102,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage(void* message
         void* arg = ((CraftingMessage*)message)->unk4;
         scene->child.vf54(arg);
         if (!scene->unkBC) {
-            std::wstring name(L"Crafting");
-            HandleMessage_SetFullScreenGUIMessage(AddrOf(SetFullScreenGUIMessage(name)));
+            StackObject<std::wstring> name(L"Crafting");
+            HandleMessage_SetFullScreenGUIMessage(AddrOf(SetFullScreenGUIMessage(name.Get())));
         }
     }
     return true;

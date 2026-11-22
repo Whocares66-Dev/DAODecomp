@@ -1,34 +1,31 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "GUI/GoToQuestMessage.h"
+// Adapt the legacy sender and vector declarations to coexist with Observer.
+#define Messages RegistryMessageSender
+#define vector RegistryVector
+#include "MessageRegistry.h"
+#undef vector
+#undef Messages
+// The catalog supplies callback interfaces rather than complete GUI systems.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+
 void* operator_new(unsigned int size);
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-
-
-
-
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
 namespace GUI {
 struct ClassNode {
     int unk0;
     void* parent;
 };
-
 class GUISystem {
 public:
     static ClassNode s_classInfo;
@@ -42,10 +39,9 @@ public:
     }
 };
 ClassNode GUISystem::s_classInfo;
-
 class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer {
 public:
-    bool HandleMessage_GoToQuestMessage(void* message);
+    bool HandleMessage_GoToQuestMessage(const GoToQuestMessage& message);
     void RegisterHandler_GoToQuestMessage();
     static ClassNode s_classInfo;
     __forceinline static void* GetClassInfo() {
@@ -59,44 +55,29 @@ public:
     }
 };
 ClassNode DragonAgeGUISystem::s_classInfo;
-
-class GoToQuestMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode GoToQuestMessage::s_classInfo;
 }
+Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo;
+unsigned int GUI::GoToQuestMessage::GetType::s_guard;
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    virtual void Handle(void* message);
-    bool (GUI::DragonAgeGUISystem::*fn)(void*);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::GoToQuestMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage> QuestHandler;
+namespace Messages { namespace Private {
+template<> __forceinline QuestHandler::MemberFunctionMessageHandler() {
+    *(bool (GUI::DragonAgeGUISystem::**)(const GUI::GoToQuestMessage&))(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
+} }
+__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x0060D4F0
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToQuestMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage);
-    GUI::GoToQuestMessage::GetType();
+    void* storage = operator_new(0x10);
+    QuestHandler* h = storage ? new(storage) QuestHandler : 0;
+    if ((GoToQuestMessage::GetType::s_guard & 1) == 0) {
+        GoToQuestMessage::GetType::s_guard |= 1;
+        GoToQuestMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &GUI::GoToQuestMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&GoToQuestMessage::s_classInfo, (unsigned int)h);
 }

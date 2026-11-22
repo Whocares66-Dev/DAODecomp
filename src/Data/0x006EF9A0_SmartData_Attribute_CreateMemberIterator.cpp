@@ -1,24 +1,13 @@
+#include "SmartData/PointerArrayMemberIteratorImpl.h"
+
 namespace ECBase {
 class CodexEntry;
-template <class T> class ECDynArray {
-public:
-    int pad[4];
-};
 }
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : owner(owner), index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -30,10 +19,20 @@ public:
 }
 
 void* __cdecl operator_new(unsigned int size);
+void* __cdecl operator new(unsigned int size);
+inline void* __cdecl operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x006EF9A0
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<ECBase::CodexEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::CodexEntry*> >((char*)this + 0xc);
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::CodexEntry*> > Iterator;
+    Iterator* result = (Iterator*)::operator new(sizeof(Iterator));
+    if (result) {
+        result->view = (ECBase::ECDynArray<ECBase::CodexEntry*>*)((char*)this + 0xc);
+        Iterator* constructed = new (result) Iterator;
+        constructed->index = 0;
+        return constructed;
+    }
+    return 0;
 }

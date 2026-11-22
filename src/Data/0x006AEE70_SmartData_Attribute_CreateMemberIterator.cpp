@@ -1,24 +1,11 @@
-class CCreatureAttribute {};
-
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
-
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* where) { return where; }
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* p) : unk4(p), unk8(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* unk4;
-    int unk8;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -32,5 +19,13 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute*> >((char*)this + 0xc);
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute*> > Iterator;
+    Iterator* p = (Iterator*)operator_new(sizeof(Iterator));
+    if (p) {
+        p->view = (ECBase::ECDynArray<CCreatureAttribute*>*)((char*)this + 0xc);
+        new (p) Iterator;
+        p->index = 0;
+        return p;
+    }
+    return 0;
 }

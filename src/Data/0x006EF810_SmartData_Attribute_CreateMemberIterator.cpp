@@ -1,26 +1,14 @@
 #include <new>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
-namespace ECBase {
-
-template <class T> class ECDynArray {};
-}
-class ChanterEntry;
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
 
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    virtual ~PointerArrayMemberIteratorImpl();
-    void* owner;
-    void* unk08;
-    PointerArrayMemberIteratorImpl(void* o) : owner(o), unk08(0) {}
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -37,7 +25,10 @@ void* SmartData::Attribute<ECBase::ECDynArray<ChanterEntry*>, SmartData::Indexed
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry*> > Impl;
     Impl* p = (Impl*)operator_new(0xc);
     if (p != 0) {
-        return new (p) Impl((char*)this + 0xc);
+        new (p) Impl;
+        p->view = (ECBase::ECDynArray<ChanterEntry*>*)((char*)this + 0xc);
+        p->index = 0;
+        return p;
     }
     return 0;
 }

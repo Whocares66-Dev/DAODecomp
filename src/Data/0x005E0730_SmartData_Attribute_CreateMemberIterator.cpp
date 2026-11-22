@@ -1,41 +1,26 @@
-namespace ECBase {
-template <class T> class ECDynArray {};
-class ECString {};
-}
+#include "ECBase/ECString.h"
+#include "SmartData/ArrayMemberIteratorImpl.h"
 
 namespace SmartData {
-class NoMemberLookup {};
-class IndexedMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T>
-class ArrayMemberIteratorImpl {
+class IndexedMemberLookup;
+template<class T, class S, class N>
+class Attribute<ECBase::ECDynArray<T>, IndexedMemberLookup, S, N> {
 public:
-    virtual ~ArrayMemberIteratorImpl() {}
-    ArrayMemberIteratorImpl(void* owner) : container(owner), index(0) {}
-    void* container;
-    int index;
-};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
+    int unk0[4];
     void* CreateMemberIterator();
 };
 }
-
-void* __cdecl operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* where) { return where; }
 
 // FUNCTION: 0x005E0730
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >* p =
-        (SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >*)operator_new(12);
+    typedef SmartData::ArrayMemberIteratorImpl<SmartData::IntArray> Impl;
+    Impl* p = (Impl*)operator_new(12);
     if (p != 0) {
-        new (p) SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >((char*)this + 0xc);
+        new (p) Impl;
+        p->container = (SmartData::IntArray*)((char*)this + 0xc);
+        p->index = 0;
         return p;
     }
     return 0;

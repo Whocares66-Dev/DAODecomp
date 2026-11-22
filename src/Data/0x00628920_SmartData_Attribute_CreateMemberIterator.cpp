@@ -1,27 +1,9 @@
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
-
-class Alert;
-
+#include <new>
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-class MemberIteratorImpl {
-public:
-    virtual ~MemberIteratorImpl();
-};
-
-template <class T>
-class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : owner(owner), index(0) {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -37,5 +19,15 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*>>(&value0C);
+    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >* iterator = static_cast<SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >*>(operator new(sizeof(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >)));
+    if (iterator) {
+    iterator->view = reinterpret_cast<ECBase::ECDynArray<Alert*>*>(&value0C);
+    new (iterator) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*> >;
+    iterator->index = 0;
+    return iterator;
+    }
+    return 0;
 }
+
+
+

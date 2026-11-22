@@ -1,23 +1,8 @@
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+#include "SetFullScreenGUIMessage.h"
+
+namespace Messages {
+    bool Send(void* param_1, void* param_2);
 }
-
-class SetFullScreenGUIMessage {
-public:
-    int pad0[8];
-    SetFullScreenGUIMessage(const std::wstring& n);
-    ~SetFullScreenGUIMessage();
-};
-
-class Messages {
-public:
-    static bool Send(void* param_1, void* param_2);
-};
 
 namespace GUI {
 class DragonAgeGUISystem {
@@ -34,9 +19,19 @@ public:
 // FUNCTION: 0x00606A70
 bool GUI::DragonAgeGUISystem::HandleMessage_GoToItemMessage(void* message)
 {
-    std::wstring name(L"Inventory");
+    struct InventoryName {
+        int storage[sizeof(std::wstring) / sizeof(int)];
+        __forceinline InventoryName() { ((std::wstring*)storage)->std::wstring::wstring(L"Inventory"); }
+        __forceinline ~InventoryName() { ((std::wstring*)storage)->std::wstring::~wstring(); }
+        __forceinline operator const std::wstring&() const { return *(const std::wstring*)storage; }
+    } name;
     {
         Messages::Send(&SetFullScreenGUIMessage(name), this);
     }
     return true;
 }
+
+
+
+
+

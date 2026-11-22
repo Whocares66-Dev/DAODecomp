@@ -1,24 +1,8 @@
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
-namespace GUI {
-namespace GUICommunityFeatures {
-class tagFilterData {};
-}
-}
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* c) : container(c), pos(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* container;
-    int pos;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -36,7 +20,10 @@ void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilt
 {
     void* p = operator_new(0xc);
     if (p != 0) {
-        return new (p) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >((char*)this + 0xc);
+        ((SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >*)p)->view = (ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>*)((char*)this + 0xc);
+        SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >* iterator = new (p) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*> >;
+        iterator->index = 0;
+        return iterator;
     }
     return 0;
 }

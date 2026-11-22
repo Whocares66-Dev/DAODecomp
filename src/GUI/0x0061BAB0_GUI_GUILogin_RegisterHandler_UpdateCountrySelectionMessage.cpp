@@ -1,60 +1,23 @@
-struct ClassInfoNode {
-    int unk0;
-    ClassInfoNode* parent;
-    int unk8;
-    int unkC;
-};
-
-void* operator_new(unsigned int size);
-
-class MessageRegistry {
-public:
-    void Register(ClassInfoNode* owner, ClassInfoNode* cls, void* handler);
-};
-
-struct MemberFuncPtr {
-    void* fn;
-    int adj;
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfoNode s_classInfo;
-};
-
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(MemberFuncPtr m) { mfp = m; }
-    virtual ~MemberFunctionMessageHandler() {}
-    int unk4;
-    MemberFuncPtr mfp;
-};
-}
-}
-
-class UpdateCountrySelectionMessage {
-public:
-    static ClassInfoNode s_classInfo;
-    class GetType {
-    public:
-        static unsigned s_guard;
-    };
-};
+// The registry header's legacy sender is separate from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "UpdateCountrySelectionMessage.h"
+#define GUILogin GUILoginCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUILogin
 
 namespace GUI {
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
 class GUILogin : public GUIScene {
 public:
     int pad0[0x110 / 4];
-    bool HandleMessage_UpdateCountrySelectionMessage(void* message);
+    bool HandleMessage_UpdateCountrySelectionMessage(const UpdateCountrySelectionMessage& message);
     void RegisterHandler_UpdateCountrySelectionMessage();
-    static ClassInfoNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     class GetClassInfo {
     public:
         static unsigned s_guard;
@@ -62,32 +25,29 @@ public:
 };
 }
 
+typedef GUI::GUILogin Receiver;
+typedef bool (Receiver::*CountryCallback)(const UpdateCountrySelectionMessage&);
+typedef Messages::Private::MemberFunctionMessageHandler<Receiver,
+    UpdateCountrySelectionMessage, &Receiver::HandleMessage_UpdateCountrySelectionMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+template<> inline Handler::MemberFunctionMessageHandler() {
+    *reinterpret_cast<CountryCallback*>(&handlerFn) = &Receiver::HandleMessage_UpdateCountrySelectionMessage;
+}
+
 // FUNCTION: 0x0061BAB0
 void GUI::GUILogin::RegisterHandler_UpdateCountrySelectionMessage() {
-    Messages::Private::MemberFunctionMessageHandler* h;
-    void* mem = operator_new(0x10);
-    if (mem != 0) {
-        union {
-            bool (GUI::GUILogin::*mp)(void*);
-            void* p;
-        } u;
-        u.mp = &GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage;
-        MemberFuncPtr m;
-        m.fn = u.p;
-        m.adj = 0;
-        Messages::Private::MemberFunctionMessageHandler* p = (Messages::Private::MemberFunctionMessageHandler*)mem;
-        p->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(m);
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0) {
-        UpdateCountrySelectionMessage::GetType::s_guard = UpdateCountrySelectionMessage::GetType::s_guard | 1;
+    Handler* h = new Handler;
+    if ((::GetType::s_guard & 1) == 0) {
+        ::GetType::s_guard |= 1;
         UpdateCountrySelectionMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
-        s_classInfo.parent = (ClassInfoNode*)GUIScene::GetClassInfo();
+        GetClassInfo::s_guard |= 1;
+        s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
     }
-    reinterpret_cast<MessageRegistry*>(this)->Register(&s_classInfo, &UpdateCountrySelectionMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&UpdateCountrySelectionMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
+

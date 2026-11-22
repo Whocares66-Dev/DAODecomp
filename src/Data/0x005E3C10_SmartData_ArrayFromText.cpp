@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
@@ -17,22 +18,6 @@ void ArrayFromText(void* text, void* dst);
 }
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator!=(const ECString& other);
-};
-}
-
-namespace std {
-template <class T>
-class vector {
-public:
-    ~vector();
-    int pad[4];
-};
-}
-
-namespace ECBase {
 template <class T>
 class ECDynArray : public std::vector<T> {
 public:
@@ -42,6 +27,9 @@ public:
 }
 
 typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AttrT;
+
+template <>
+std::vector<AttrT>::~vector();
 
 // FUNCTION: 0x005E3C10
 template <>

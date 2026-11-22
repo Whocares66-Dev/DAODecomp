@@ -1,14 +1,16 @@
 #include <windows.h>
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
+__forceinline void ConstructLocal(std::wstring* p, const wchar_t* s) { p->std::wstring::wstring(s); }
+// Preserve the original integer-aligned local storage without VC8 treating
+// the verified string header's character array as a new /GS buffer.
+template<class T> class LocalObject {
+    int storage[sizeof(T) / sizeof(int)];
 public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
+    template<class A> __forceinline LocalObject(const A& arg) { ConstructLocal((T*)storage, arg); }
+    __forceinline ~LocalObject() { ((T*)storage)->T::~T(); }
+    __forceinline T* get() { return (T*)storage; }
 };
-}
-
 namespace SmartData {
 class TokenManager {
 public:
@@ -22,13 +24,6 @@ public:
     int GetObjectById(unsigned int id);
 };
 extern CClientExoApp* g_clientExoApp;
-
-class SetFullScreenGUIMessage {
-public:
-    int pad0[8];
-    SetFullScreenGUIMessage(const std::wstring& name);
-    ~SetFullScreenGUIMessage();
-};
 
 struct ShowInventoryGUIMessage {
     int unk0;
@@ -113,8 +108,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowInventoryGUIMessage(ShowInventor
         if (message->flag4) {
             char* obj = (char*)g_clientExoApp->GetObjectById(message->objectId);
             if (obj != 0) {
-                std::wstring name(L"Container");
-                SmartData::TokenManager::Get()->RegisterToken(&name, obj + 0x18);
+                LocalObject<std::wstring> name(L"Container");
+                SmartData::TokenManager::Get()->RegisterToken(name.get(), obj + 0x18);
             }
             scene->child22C.vf54(1);
             scene->child24C.vf54(message->unkC);
@@ -122,8 +117,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowInventoryGUIMessage(ShowInventor
             scene->child22C.vf54(0);
         }
     }
-    std::wstring inv(L"Inventory");
-    HandleMessage_SetFullScreenGUIMessage(&SetFullScreenGUIMessage(inv));
+    LocalObject<std::wstring> inv(L"Inventory");
+    HandleMessage_SetFullScreenGUIMessage(&SetFullScreenGUIMessage(*inv.get()));
     return true;
 }
 

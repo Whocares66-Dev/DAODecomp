@@ -1,19 +1,13 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
-
-
-class MessageObserver {
-public:
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-};
+inline Messages::ClassInfo* Messages::MessageObserver::GetClassInfo()
+{
+    static int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+    }
+    return &s_classInfo;
 }
 
 namespace SmartData {
@@ -49,8 +43,7 @@ public:
 }
 
 
-Messages::ClassNode Messages::MessageObserver::s_classInfo;
-int Messages::MessageObserver::GetClassInfo::s_guard;
+Messages::ClassInfo Messages::MessageObserver::s_classInfo;
 SmartData::SmartObject::ClassNode SmartData::SmartObject::s_classInfo;
 SmartData::SmartObject::ClassNode GUI::GUIScene::s_classInfo;
 
@@ -64,10 +57,7 @@ void* GUI::GUIScene::GetClassInfo()
         s_guard = s_guard | 1;
         if ((DAT_00c1d1b8 & 1) == 0) {
             DAT_00c1d1b8 = DAT_00c1d1b8 | 1;
-            if ((Messages::MessageObserver::GetClassInfo::s_guard & 1) == 0) {
-                Messages::MessageObserver::GetClassInfo::s_guard = Messages::MessageObserver::GetClassInfo::s_guard | 1;
-                Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
-            }
+            static_cast<Messages::MessageObserver*>(0)->Messages::MessageObserver::GetClassInfo();
             SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
         }
         s_classInfo.parent = &SmartData::SmartObject::s_classInfo;

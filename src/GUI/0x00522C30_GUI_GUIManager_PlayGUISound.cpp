@@ -1,8 +1,7 @@
+#pragma strict_gs_check(on)
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std { class wstring { public: wstring(); ~wstring(); wchar_t buf[8]; int extra; unsigned size; unsigned capacity; }; }
-namespace ECBase { class ECString; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class String : public std::wstring { public: ECBase::ECString ToLowerAscii(); };
-namespace ECBase { class ECString : public String { public: String Trim(const wchar_t*); unsigned Crc32(); }; }
 
 
  extern CRules* g_rules;
@@ -16,9 +15,8 @@ void __stdcall GUI::GUIManager::PlayGUISound(int row, ECBase::ECString* column) 
  if (!store) return;
  C2DASource* table = store->FindTable(0x98);
  if (!table) return;
- std::wstring sound;
- table->GetStringByRowId(row, column->Trim(L" \t").ToLowerAscii().Crc32(), &sound);
- if (!sound.size) table->GetStringByRowId(0, column->Trim(L" \t").ToLowerAscii().Crc32(), &sound);
- if (sound.size) SoundManager::Get()->PlayOneShot((SoundName*)&sound, 0, false, 0);
+ ECBase::ECString sound;
+ table->GetStringByRowId(row, ((String*)&column->Trim((void*)L" \t"))->ToLowerAscii().Crc32(), &sound);
+ if (!sound.size()) table->GetStringByRowId(0, ((String*)&column->Trim((void*)L" \t"))->ToLowerAscii().Crc32(), &sound);
+ if (sound.size()) SoundManager::Get()->PlayOneShot((SoundName*)&sound, 0, false, 0);
 }
-

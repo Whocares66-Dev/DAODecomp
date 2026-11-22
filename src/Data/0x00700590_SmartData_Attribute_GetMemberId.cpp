@@ -1,18 +1,9 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 class CCCreature {};
 namespace SmartData {
 class PointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-class IAttribute {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual int vf18(void* name);
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -28,6 +19,6 @@ int SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup, SmartData:
 {
     char* g = (char*)Get();
     if (g != 0)
-        return ((IAttribute*)(g + 0x34))->vf18(name);
+        return ((IAttribute*)(g + 0x34))->GetMemberId(name);
     return 0;
 }

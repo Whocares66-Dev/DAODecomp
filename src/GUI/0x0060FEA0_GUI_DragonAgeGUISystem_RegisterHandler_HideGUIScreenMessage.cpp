@@ -1,44 +1,42 @@
-// Candidate for 0x0060CC70 GUI::DragonAgeGUISystem::RegisterHandler_HideGUIScreenMessage.
-
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
+// Candidate for 0x0060FEA0 GUI::DragonAgeGUISystem::RegisterHandler_HideGUIScreenMessage.
+#include "HideGUIScreenMessage.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// The receiver declarations in this header contain only callback overloads.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* owner, ClassNode* msgClass, void* handler);
-};
-
 namespace GUI {
-class GUISystem {
+class GUISystem : public GUISystemCallbacks {
 public:
-    static ClassNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
+            s_guard |= 1;
+            s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         return &s_classInfo;
     }
 };
-
-#pragma pointers_to_members(multiple_inheritance)
-class DragonAgeGUISystem {
+class DragonAgeGUISystem : public DragonAgeGUISystemCallbacks {
 public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_HideGUIScreenMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_HideGUIScreenMessage(const HideGUIScreenMessage& message);
     void RegisterHandler_HideGUIScreenMessage();
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
+            s_guard |= 1;
             GUISystem::GetClassInfo();
             s_classInfo.parent = &GUISystem::s_classInfo;
         }
@@ -46,58 +44,30 @@ public:
     }
 };
 }
-
-namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn_(f) {}
-    int unk4;
-    bool (GUI::DragonAgeGUISystem::*fn_)(void*);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    HideGUIScreenMessage, &GUI::DragonAgeGUISystem::HandleMessage_HideGUIScreenMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    bool (GUI::DragonAgeGUISystem::*callback)(const HideGUIScreenMessage&) =
+        &GUI::DragonAgeGUISystem::HandleMessage_HideGUIScreenMessage;
+    *reinterpret_cast<bool (GUI::DragonAgeGUISystem::**)(const HideGUIScreenMessage&)>(&handlerFn) = callback;
 }
-}
-
-class HideGUIScreenMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            Messages::GameMessage::GetType();
-            s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
 
 // FUNCTION: 0x0060FEA0
 void GUI::DragonAgeGUISystem::RegisterHandler_HideGUIScreenMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_HideGUIScreenMessage);
-    HideGUIScreenMessage::GetType();
+    Handler* h = new Handler;
+    if ((HideGUIScreenMessage::GetType::s_guard & 1) == 0) {
+        HideGUIScreenMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        HideGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
     DragonAgeGUISystem::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &HideGUIScreenMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&HideGUIScreenMessage::s_classInfo, (unsigned int)h);
 }
+
+
