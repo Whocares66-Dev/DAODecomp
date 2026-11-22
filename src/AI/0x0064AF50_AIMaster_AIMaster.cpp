@@ -1,15 +1,11 @@
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
     int pad[7];
     ~wstring();
 };
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+
 }
 
 class EffectsManager {
@@ -17,10 +13,7 @@ public:
     ~EffectsManager();
 };
 
-class CSCommandHandler {
-public:
-    virtual ~CSCommandHandler();
-};
+
 
 class CSSubActionHandler {
 public:

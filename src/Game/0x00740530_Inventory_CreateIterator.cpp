@@ -1,3 +1,4 @@
+#include "ListItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace std {
@@ -32,11 +33,7 @@ public:
 };
 }
 
-class ListItemIteratorImpl {
-public:
-    int pad0[6];
-    ListItemIteratorImpl(void* itemVector);
-};
+
 
 class Inventory {
 public:

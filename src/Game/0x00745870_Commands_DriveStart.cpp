@@ -1,3 +1,4 @@
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 class CCObject;
 
 class CDataArrays {
@@ -17,10 +18,7 @@ public:
     void AddSubAction(int a, int b, int front, unsigned char c, int d);
 };
 
-class CSCommandHandler {
-public:
-    int GetMovementMode(void* creature, unsigned int commandType);
-};
+
 
 class CCommandRec {
 public:

@@ -1,3 +1,4 @@
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 class CDataArrays {
 public:
     int pad0[8];
@@ -32,10 +33,7 @@ public:
     CDataArrays* data;
 };
 
-class CSCommandHandler {
-public:
-    int GetMovementMode(void* creature, int commandType);
-};
+
 
 class Commands {
 public:

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 
 void* operator new(unsigned int size);
 
@@ -26,10 +27,7 @@ public:
     CDataArrays* data4;
 };
 
-class CSCommandHandler {
-public:
-    int GetMovementMode(void* creature, unsigned int commandType);
-};
+
 
 class Commands : public CSCommandHandler {
 public:

@@ -1,10 +1,7 @@
+#include "ListItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
-class ListItemIteratorImpl {
-public:
-    int pad0[6];
-    ListItemIteratorImpl(void* itemVector);
-};
+
 
 class ListItemLocation {
 public:

@@ -1,0 +1,137 @@
+#include "Resources.h"
+#include "Gff4/ImageView.h"
+#include "ResourceHandle.h"
+
+extern float g_shadowRangeOverrideSq;
+extern unsigned int DAT_00AF046C;
+class CCArea;
+class Conversation;
+namespace Gff4 { class StructReader; }
+namespace Graphics { class ISceneInstance; }
+namespace EC { namespace Cutscene { class Actor; class Curve; } }
+namespace std {
+template<class T> class vector {
+public:
+    vector(unsigned int count = 0);
+    ~vector();
+    int unk[4];
+};
+}
+namespace Math {
+struct __declspec(align(16)) Vector4f {
+    float x, y, z, w;
+    __forceinline Vector4f() : x(0), y(0), z(0) {}
+};
+}
+struct Quaternion {
+    float x, y, z, w;
+    __forceinline Quaternion() : x(0), y(0), z(0), w(1) {}
+};
+class CutscenePlayer {
+public:
+    struct BindRecord;
+    CutscenePlayer(const std::wstring& resourceName);
+    void Load(Gff4::StructReader*, bool);
+    CCArea* area;
+    float fps, runTime, clock, accumulator;
+    int lastFrame;
+    bool ended;
+    Graphics::ISceneInstance *scene, *savedScene;
+    float savedShadowRangeSq;
+    bool lightOcclusion;
+    std::wstring unk2C, stageResRef;
+    Math::Vector4f viewPosition;
+    Quaternion viewOrientation;
+    float viewFov;
+    int state;
+    unsigned char unk98, flags;
+    Math::Vector4f stagePosition;
+    Quaternion stageOrientation;
+    Resources field0xC0;
+    void* stageData;
+    unsigned int stageSize;
+    std::wstring endScript;
+    int speakingLines;
+    std::vector<BindRecord> bindRecords;
+    std::vector<unsigned int> usedObjectIds;
+    Resources unk10C;
+    bool holdAtEnd, yieldWhileBinding;
+    int warmUp;
+    bool unk118, playedThrough, showLoadingScene, animSoundEvents, playUntilVoCompletes, stageAtCurrentLocation, unk11E;
+    unsigned int stageSpeakerId;
+    std::wstring animatic, blendtree, blendtreeName;
+    int unk178, henchmanCounter;
+    Math::Vector4f conversationTurnOffset;
+    std::vector<float> skipMarkers;
+    std::vector<std::wstring> soundProjects;
+    float jumpTarget;
+    bool skipped;
+    std::vector<ResourceHandle> preloads;
+    std::vector<EC::Cutscene::Actor*> actors;
+    EC::Cutscene::Actor* cameraActor;
+    std::vector<EC::Cutscene::Curve*> lodCurves;
+    Math::Vector4f lodOriginPos;
+    Quaternion lodOriginOri;
+    std::wstring henchmanTag;
+    EC::Cutscene::Actor* henchmanActor;
+    struct {
+        unsigned int* entries;
+        unsigned int data, size;
+        __forceinline void Clear() { entries = 0; data = 0; size = 0; }
+    } henchmanActions;
+    Conversation* conversation;
+    int lineId;
+    unsigned int ownerId;
+};
+
+struct ImageData { unsigned int* data; unsigned int size; };
+__forceinline bool ValidImage(const ImageData& image) {
+    return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
+}
+
+// FUNCTION: 0x007E26E0
+CutscenePlayer::CutscenePlayer(const std::wstring& resourceName)
+    : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f),
+      lastFrame(0), ended(false), scene(0), savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq),
+      lightOcclusion(false), unk2C(), stageResRef(),
+      viewPosition(), viewOrientation(),
+      viewFov(45.0f), state(2), unk98(0), flags(0),
+      stagePosition(), stageOrientation(),
+      field0xC0(), stageData(0), stageSize(0), endScript(),
+      speakingLines(0), bindRecords(), usedObjectIds(), unk10C(),
+      holdAtEnd(false), yieldWhileBinding(true), unk118(false), playedThrough(false),
+      showLoadingScene(true), animSoundEvents(true), unk11E(false),
+      animatic(), blendtree(), blendtreeName(),
+      unk178(0), henchmanCounter(0), conversationTurnOffset(),
+      skipMarkers(), soundProjects(), jumpTarget(0.0f), skipped(false),
+      preloads(), actors(), cameraActor(0), lodCurves(),
+      lodOriginPos(), lodOriginOri(), henchmanTag(), henchmanActor(0)
+{
+    henchmanActions.Clear();
+    conversation = 0;
+    lineId = -1;
+    ownerId = 0xffffffff;
+    if (EclipseGame::Get() != 0) {
+        if (*(float*)((char*)EclipseGame::Get() + 0x254) != 0.0f) {
+            fps = *(float*)((char*)EclipseGame::Get() + 0x254);
+        }
+    }
+    unk2C = resourceName;
+    unk10C = Resources::Find((void*)&resourceName, DAT_00AF046C);
+    if (!unk10C.resource) {
+        *(volatile int*)&state = 6;
+        return;
+    }
+    unsigned int size = unk10C.Size();
+    unsigned int* data = (unsigned int*)unk10C.Data();
+    ImageData image;
+    image.data = data;
+    image.size = size;
+    if (!ValidImage(image)) {
+        state = 6;
+        return;
+    }
+    int reader[4];
+    ((Gff4::ImageView*)&image)->GetRootStructReader(reader);
+    Load((Gff4::StructReader*)reader, true);
+}

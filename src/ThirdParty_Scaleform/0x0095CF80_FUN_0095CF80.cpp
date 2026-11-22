@@ -1,0 +1,29 @@
+namespace GMemory { void __stdcall Free(void*); }
+struct GFxMeshSet; struct ScaleformState; struct PointArray; struct Source;
+struct Obj { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual float f15(); void FUN_009489C0(GFxMeshSet*, PointArray*, int*, ScaleformState*); };
+struct Owner_0095BB00 { char pad[0x20]; char flag; char tail[3]; void FUN_0095BB00(PointArray*); };
+struct ScaleformSettings00947160 { int a[3]; unsigned count1; int b; void** ptr1; int c[2]; unsigned count2; int d; void** ptr2; int rest[8]; unsigned char saved; void FUN_009D5810(float); };
+ScaleformSettings00947160* __fastcall FUN_00947160(ScaleformSettings00947160*);
+void __fastcall FUN_009D5830(void*);
+
+struct ScaleformState { char pad[0x168]; int source[2]; void FUN_009D43F0(); void FUN_009D4D50(); float* FUN_009D4EB0(float*, float*); };
+struct GFxMeshSet { void FUN_009D3710(int*); void FUN_009D0B40(float*, float); };
+struct GFxMorphCharacterDef { char pad[0x10]; Obj obj; float bounds[4]; char pad24[0x18]; unsigned char flags; char pad3d[0x93]; Owner_0095BB00* entries; unsigned count; void FUN_0095CF80(GFxMeshSet*, float, int*, ScaleformState*); };
+// Builds mesh geometry from the morph character's paths.
+// FUNCTION: 0x0095CF80
+void GFxMorphCharacterDef::FUN_0095CF80(GFxMeshSet* mesh, float value, int* param, ScaleformState* state) {
+ float temp[4]; ScaleformSettings00947160 settings;
+ FUN_00947160(&settings); settings.FUN_009D5810(value);
+ settings.saved = (flags >> 3) & 1;
+ if(flags & 0x10) mesh->FUN_009D0B40(bounds, obj.f15());
+ if(state) { state->FUN_009D43F0(); if(flags & 0x10) mesh->FUN_009D0B40(state->FUN_009D4EB0(temp,bounds), obj.f15()); }
+ unsigned& n=*(unsigned*)&value;
+ if(count > 0) { unsigned off=0; n=count; do { Owner_0095BB00* entry=(Owner_0095BB00*)((char*)entries+off); if(((Owner_0095BB00*)((char*)entries+off))->flag) { obj.FUN_009489C0(mesh,(PointArray*)&settings,param,state); FUN_009D5830(&settings); } else entry->FUN_0095BB00((PointArray*)&settings); off+=0x24; } while(--n); }
+ obj.FUN_009489C0(mesh,(PointArray*)&settings,param,state);
+ if(state && state->source[1]) { state->FUN_009D4D50(); mesh->FUN_009D3710(state->source); }
+ if(settings.count2) { void** p=settings.ptr2+settings.count2-1; do { --settings.count2; if(*p) GMemory::Free(*p); --p; } while(settings.count2); settings.count2=-1; if(settings.ptr2) GMemory::Free(settings.ptr2); }
+ if(settings.count1) { void** p=settings.ptr1+settings.count1-1; do { --settings.count1; if(*p) GMemory::Free(*p); --p; } while(settings.count1); settings.count1=-1; if(settings.ptr1) GMemory::Free(settings.ptr1); }
+}
+
+
+
