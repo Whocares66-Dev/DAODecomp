@@ -1,9 +1,6 @@
-#include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
-class GASEnvironment;
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int unk4; };
-class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: GASObject(int) throw(); int pad18[6]; void FUN_00920440(GASEnvironment*, GASObject*); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual bool vf13(GASEnvironment*, char*, GASValue*); virtual void vf15(); GASObject(int) throw(); int pad18[6]; void FUN_00920440(GASEnvironment*, GASObject*); };
 struct Obj;
 struct Ops { void (__thiscall *add)(Obj*); void (__fastcall *release)(Obj*, int); };
 struct Obj { int pad[2]; Ops* ops; };

@@ -1,20 +1,25 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-class GASEnvironment {
-public:
-    struct Data { char pad0[0x11C]; };
-    Data* data;
-};
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+// This header describes the first word through a smaller environment view.
+#define GASEnvironment InterfaceEnvironmentView
 
-
-
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface() throw();
-    GASObjectInterface* unk4;
-};
+#include "GASObjectInterface.h"
+#undef GASEnvironment
 
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface {
 public:
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(InterfaceEnvironmentView*, char*, GASValue*);
+    virtual void vf15();
     GASObject(int) throw();
     void vfunction16(GASEnvironment*, GASObject*);
     int pad18[6];
@@ -36,22 +41,21 @@ struct TransformFields {
 class GASTransformObject : public GASObject {
 public:
     
+    virtual void vf4();
+    virtual void vf6();
     TransformFields fields;
 
     __forceinline GASTransformObject(GASEnvironment* env, GASObject*& prototype) throw()
         : GASObject(0), fields(this, env, prototype) {}
 };
 
-struct GASValue {
-    unsigned char type;
-    int payload[3];
 
+struct TransformValue : GASValue {
     GASValue* FUN_00982C80(int*);
     GASValue* FUN_00982B90(GASObject*);
-    void FUN_00983360();
 };
 
-struct State {
+struct PrototypeState {
     GASObject* object;
     GASObject* unk4;
     unsigned char unk8;
@@ -62,7 +66,11 @@ struct State {
 
 template<class T, class Env> class GASPrototype : public T {
 public:
-    State unk48, unk54;
+    virtual void vf6();
+    virtual bool vf13(InterfaceEnvironmentView*, char*, GASValue*);
+    virtual void vf18();
+    virtual void vf19();
+    PrototypeState unk48, unk54;
     void* unk60;
 
     GASPrototype(Env*, GASObject*, int*) throw();
@@ -83,7 +91,7 @@ template<> GASPrototype<GASTransformObject, GASEnvironment>::GASPrototype(
     unk54.FUN_00980C30(1);
     unk60 = 0;
 
-    GASValue temp;
+    TransformValue temp;
     temp.FUN_00982C80(value);
     FUN_009C3800(env, &temp);
     if (temp.type >= 5)
@@ -91,7 +99,7 @@ template<> GASPrototype<GASTransformObject, GASEnvironment>::GASPrototype(
 
     char* object = reinterpret_cast<char*>(unk48.object);
     GASObjectInterface* receiver = reinterpret_cast<GASObjectInterface*>(object + 0x10);
-    void* name = env->data + 1;
+    void* name = reinterpret_cast<InterfaceEnvironmentView*>(env)->unk0 + 0x11C;
     unsigned char& flags = reinterpret_cast<unsigned char&>(prototype);
     flags = 3;
     DispatchFn& assign = (*reinterpret_cast<DispatchFn**>(object + 0x10))[12];

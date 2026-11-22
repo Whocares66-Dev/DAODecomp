@@ -1,3 +1,5 @@
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 namespace GMemory {
     void* __stdcall Alloc(unsigned size);
 }
@@ -55,29 +57,8 @@ struct GASPointProto : Obj {
     GASPointProto(GASStringContext*, Obj*, Unknown980BD0*) throw();
 };
 
-struct GASValue {
-    unsigned char type;
-    int unk4, unk8, unkC;
-    GASValue* FUN_00982C80(Unknown980BD0*);
-    void FUN_00983360();
-};
-
+GASValue* __fastcall FUN_00982C80(GASValue*, void*, Unknown980BD0*);
 struct GASString { void* node; };
-struct GASObjectInterface {
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30(GASStringContext*, GASString*, GASValue*, const unsigned char*);
-};
 
 typedef void (__thiscall *PublishMethod)(GASObjectInterface*, GASStringContext*, GASString*, GASValue*, const unsigned char&);
 // Dispatch table for the package object interface at +0x10.
@@ -92,19 +73,10 @@ struct Pair {
 };
 
 struct Table { void FUN_00928250(const Pair*); };
-struct GASGlobalContext {
-    int pad0[0x12];
-    GASString pointName;
-    int pad4C[0x89];
-    Table table;
-    int pad274[3];
-    void* unk280;
-
-    __declspec(nothrow) Ptr* FUN_00939640(Ptr* result, unsigned key);
-};
+__declspec(nothrow) Ptr* __fastcall FUN_00939640(GASGlobalContext*, void*, Ptr*, unsigned);
 
 __forceinline Obj* Lookup(GASGlobalContext* ctx, const TempPtr& temp, unsigned key) {
-    return ctx->FUN_00939640(const_cast<TempPtr*>(&temp), key)->p;
+    return ((Ptr* (__thiscall *)(GASGlobalContext*, Ptr*, unsigned))FUN_00939640)(ctx, const_cast<TempPtr*>(&temp), key)->p;
 }
 
 // Registers the Point prototype and publishes its constructor in the package.
@@ -126,15 +98,15 @@ Unknown980BD0* FUN_009C7C90(Unknown980BD0* destination, GASGlobalContext* contex
     p.p = proto;
     key = 14;
     Pair pair = {&key, &p};
-    ctx->table.FUN_00928250(&pair);
+    reinterpret_cast<Table*>(&ctx->m270)->FUN_00928250(&pair);
     if (p.p)
         p.p->ops->release(p.p, 0);
 
-    void* package = ctx->unk280;
+    void* package = *reinterpret_cast<void**>(ctx->pad27c + 4);
     const unsigned char flags = 0;
     InterfaceOps* dispatch = *reinterpret_cast<InterfaceOps**>(static_cast<char*>(package) + 0x10);
     GASValue value;
-    dispatch->call(reinterpret_cast<GASObjectInterface*>(static_cast<char*>(ctx->unk280) + 0x10), &sc, &ctx->pointName, value.FUN_00982C80(out), flags);
+    dispatch->call(reinterpret_cast<GASObjectInterface*>(static_cast<char*>(*reinterpret_cast<void**>(ctx->pad27c + 4)) + 0x10), &sc, reinterpret_cast<GASString*>(ctx->pad14 + 0x34), ((GASValue* (__thiscall *)(GASValue*, Unknown980BD0*))FUN_00982C80)(&value, out), flags);
     if (value.type >= 5)
         value.FUN_00983360();
     if (proto)

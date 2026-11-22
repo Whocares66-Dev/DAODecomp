@@ -1,11 +1,12 @@
-__forceinline void* operator new(unsigned int, void* p) { return p; }
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 class Ctx;
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface() throw();
-    virtual void vf00();
-    bool FUN_009202F0(Ctx*, const char*, void*, void*) throw();
-};
+extern "C" {
+void __fastcall FUN_009202F0(GASObjectInterface*, void*, Ctx*, const char*, GASValue*, void*) throw();
+GASValue* __fastcall FUN_00982C30(GASValue*, void*, int*) throw();
+void __fastcall FUN_00983360(GASValue*) throw();
+typedef GASValue* (__thiscall *ValueConstructor)(GASValue*, int*);
+typedef void (__thiscall *MemberSetter)(GASObjectInterface*, Ctx*, const char*, GASValue*, void*);
+}
 class GASObject {
 public:
     virtual ~GASObject() throw();
@@ -16,7 +17,12 @@ class GASFunctionObject : public GASObject, public GASObjectInterface {
 public:
     GASFunctionObject(int);
     virtual ~GASFunctionObject() throw();
-    int pad10[7];
+    virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+    virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+    virtual void vf11(); virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
+    int pad10[6];
 };
 class GASCFunctionObject : public GASFunctionObject {
 public:
@@ -30,13 +36,6 @@ class GASAsBroadcasterCtorFunction : public GASCFunctionObject {
 public:
     GASAsBroadcasterCtorFunction(Ctx*);
     virtual ~GASAsBroadcasterCtorFunction() throw();
-};
-class GASValue {
-public:
-    unsigned int type;
-    int data0, data1, data2;
-    GASValue(int*) throw();
-    void FUN_00983360() throw();
 };
 struct Entry { const char* name; int* function; };
 extern Entry DAT_00B4FF74[];
@@ -52,8 +51,8 @@ GASAsBroadcasterCtorFunction::GASAsBroadcasterCtorFunction(Ctx* ctx) : GASCFunct
     do {
         int storage[4];
         GASValue* value = (GASValue*)storage;
-        FUN_009202F0(original, DAT_00B4FF74[i].name, new (value) GASValue(DAT_00B4FF74[i].function), ((*(unsigned char*)&ctx = 7), &ctx));
-        if ((unsigned char)value->type >= 5) value->FUN_00983360();
+        ((MemberSetter)FUN_009202F0)(this, original, DAT_00B4FF74[i].name, ((ValueConstructor)FUN_00982C30)(value, DAT_00B4FF74[i].function), ((*(unsigned char*)&ctx = 7), &ctx));
+        if ((unsigned char)value->type >= 5) FUN_00983360(value);
         ++i;
     } while (DAT_00B4FF74[i].name);
     }

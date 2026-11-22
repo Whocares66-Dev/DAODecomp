@@ -1,17 +1,16 @@
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct Node { int pad[2]; int value; };
 struct Context { char pad[0x124]; Node* a; Node* b; };
 struct Arg { Context* context; unsigned char type; };
 void __fastcall FUN_009808A0(Node*);
-struct Value { unsigned char type; unsigned char flag; short pad; int data[3]; void FUN_00983360(); void FUN_00983480(const Value*); };
 void __fastcall FUN_00983480(Value*, void*, const Value*);
-struct State { int data[3]; };
 void __fastcall FUN_00980BF0(State*);
 struct GASValue { int data[3]; void FUN_00980E00(const GASValue*, unsigned char); void FUN_00980E50(const GASValue&); void FUN_00983ED0(const GASValue*); };
 struct GASObject;
 struct ParentInterface { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual bool f13(Arg*, Node**, GASValue*); };
 struct Parent { char pad[16]; ParentInterface iface; };
 struct GASObject { char pad0[4]; Parent* parent; char pad8[0x48]; GASValue val; GASValue other; bool vfunction14(Arg*, Node**, GASValue*); bool vfunction8(Arg*, Node**, Value*); };
-struct GASDate {}; struct GASEnvironment {};
+struct GASDate {};
 template<class T, class U> struct GASPrototype : GASObject { bool FUN_009C3130(Arg*, Node**, GASValue*); };
 // Looks up either of two special values, falling back to the object or its parent.
 // FUNCTION: 0x009C3130
@@ -27,10 +26,11 @@ bool GASPrototype<GASDate,GASEnvironment>::FUN_009C3130(Arg* arg, Node** key, GA
   else { if ((*key)->value == 0) FUN_009808A0(*key); second = (*p)->value == (*key)->value; }
   if (!second) return GASObject::vfunction14(arg,key,out);
  }
- Value v, tmp;
- tmp.type = 0; tmp.flag = 0; v.type = 10;
- if (GASObject::vfunction8(arg,key,&tmp)) v.FUN_00983480(&tmp);
- if (v.type != 10) ((Value*)out)->FUN_00983480(&v);
+ int vStorage[4], tmpStorage[4];
+ Value& v = *(Value*)vStorage; Value& tmp = *(Value*)tmpStorage;
+ tmp.type = 0; tmp.pad[0] = 0; v.type = 10;
+ if (GASObject::vfunction8(arg,key,&tmp)) ((void (__thiscall*)(Value*, const Value*))FUN_00983480)(&v,&tmp);
+ if (v.type != 10) ((void (__thiscall*)(Value*, const Value*))FUN_00983480)((Value*)out,&v);
  else {
   GASValue s; s.FUN_00980E00(&val,0);
   if (first) s.FUN_00980E50(other);

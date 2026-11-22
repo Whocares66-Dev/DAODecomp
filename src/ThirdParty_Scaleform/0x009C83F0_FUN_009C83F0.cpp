@@ -1,7 +1,11 @@
+// The verified renderer header does not expose the legacy Cxform type.
+namespace Rendering {
+#include "GRenderer.h"
+}
 struct Log;
 struct Value; struct State { char pad[8]; char* unk08; char pad0c[12]; Log* unk18; int unk1c; Value* FUN_00983430(unsigned); bool FUN_00982E20(int); };
 struct Value { int FUN_00983120(Log*); };
-struct GRenderer { struct Cxform { float v[8]; Cxform(); }; };
+namespace GRenderer { struct Cxform { float v[8]; Cxform(); }; }
 struct Unknown { void Update(float*); };
 struct VTableObject { virtual void a(); virtual void b(); virtual int c(); };
 struct Object { char pad[0x10]; VTableObject obj; char pad14[0x1c]; float values[8]; };

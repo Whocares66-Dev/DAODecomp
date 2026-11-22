@@ -1,10 +1,16 @@
 #include <intrin.h>
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 template<class T> class GRefCountBase { public: virtual ~GRefCountBase() throw(); int pad[3]; };
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); };
+
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
-    int pad2[7];
+    virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+    virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+    virtual void vf11(); virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
+    int pad2[6];
     GASObject(int) throw();
     void vfunction16(void*, void*);
 };

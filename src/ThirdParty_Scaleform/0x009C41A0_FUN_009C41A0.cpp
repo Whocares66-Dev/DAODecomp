@@ -1,3 +1,4 @@
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 struct GMemory { static void __stdcall Free(void*); };
 struct Object; struct Dispatch { void* unk0; void (__fastcall *release)(Object*, int); }; struct Object { int unk0, unk4; Dispatch* unk8; };
 struct FUN_0097B320_t { int refs; void ReleasePair(); }; struct Ref { int refs; };
@@ -5,8 +6,12 @@ struct Table; void __fastcall FUN_00926390(Table**);
 struct State { int a,b,c; }; void __fastcall FUN_00980BF0(State*);
 struct Holder { Table* t; void FUN_00924F90(); };
 #include "GRefCountBaseImpl.h"
-struct GASObjectInterface { virtual ~GASObjectInterface() throw(); int pad; };
 struct GASObject : GRefCountBaseImpl, GASObjectInterface {
+ virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+ virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+ virtual void vf11(); virtual void vf12();
+ virtual bool vf13(GASEnvironment*, char*, GASValue*);
+ virtual void vf15();
  Holder holder; State state; Table** unk28; int unk2c;
  virtual ~GASObject() throw() { Table** p = unk28; if (p) { FUN_00926390(p); GMemory::Free(p); } FUN_00980BF0(&state); holder.FUN_00924F90(); }
 };

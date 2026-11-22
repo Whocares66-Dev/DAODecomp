@@ -1,4 +1,4 @@
-__forceinline void* operator new(unsigned, void* p) throw() { return p; }
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned) throw(); }
 struct Obj;
 struct Ops { void (__thiscall *add)(Obj*); void (__fastcall *release)(Obj*, int); };
@@ -7,10 +7,15 @@ struct Ptr { Obj* p; void release() { if(p) p->ops->release(p,0); } };
 struct TempPtr : Ptr { TempPtr() throw() {} Obj* Fetch(void*,unsigned) throw(); ~TempPtr() throw() { release(); } };
 Ptr* __fastcall FUN_00939640(void*,void*,Ptr*,unsigned) throw();
 __forceinline Obj* TempPtr::Fetch(void* c,unsigned key) throw() { return ((Ptr* (__thiscall *)(void*,Ptr*,unsigned))FUN_00939640)(c,(Ptr*)this,key)->p; }
-struct Value { int type; int data[2]; void FUN_00983360(); };
-class GASObjectInterface { public: virtual ~GASObjectInterface(); virtual void vf00(); };
 class GASObject { public: virtual ~GASObject(); virtual void vf00(); int pad[3]; };
-class GASFunctionObject : public GASObject, public GASObjectInterface { public: int pad[7]; };
+class GASFunctionObject : public GASObject, public GASObjectInterface { public:
+ virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+ virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+ virtual void vf11(); virtual void vf12();
+ virtual bool vf13(GASEnvironment*, char*, GASValue*);
+ virtual void vf15();
+ int pad[6];
+};
 class GASCFunctionObject : public GASFunctionObject { public:
  GASCFunctionObject(int*) throw(); int* field30;
  virtual ~GASCFunctionObject(); virtual void vf00();
@@ -42,7 +47,7 @@ Unknown980BD0* FUN_009C6570(Unknown980BD0* out, Context* volatile context) {
  unsigned char flag=0; void** v=*(void***)((char*)ctx->unk280+16);
  typedef void (__thiscall *Call)(void*,int*,int*,void*,unsigned char*);
  ((Call)v[12])((char*)ctx->unk280+16,(int*)&locals.ctx,&ctx->unk44,locals.value.Run((int*)result),&flag);
- if((unsigned char)locals.value.data[0]>=5) ((Value*)&locals.value)->FUN_00983360();
+ if((unsigned char)locals.value.data[0]>=5) ((GASValue*)&locals.value)->FUN_00983360();
  if(p) p->ops->release(p,0);
  return result;
 }

@@ -1,5 +1,13 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <windows.h>
+#define State GASEnvironmentState
+#define GFxLogConstants GASEnvironmentLogConstants
+#define GFxLogBase GASEnvironmentLogBase
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+#undef GFxLogBase
+#undef GFxLogConstants
+#undef State
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
 
 class RefObj {
 public:
@@ -20,22 +28,12 @@ public:
     FUN_009803E0Receiver receiver;
 };
 
-class GASEnvironment {
-public:
-    char pad[0x78];
-    GASStringContext* context;
-};
-
 struct StringData {
     unsigned int sizeAndFlags;
     int unk4;
     volatile long refs;
     char text[1];
 };
-
-namespace GMemory {
-    void __stdcall Free(void* ptr) throw();
-}
 
 struct RCPtr {
     StringData* p;
@@ -55,34 +53,20 @@ struct GString {
     ~GString() throw();
 };
 
-class GASValue {
-public:
-    unsigned char type;
-    unsigned char pad1, pad2, pad3;
-    RefObj* value;
-    int pad8[2];
-
-    GASValue() throw() { type = 0; }
-    ~GASValue() throw();
-    void FUN_00983360() throw();
-    GString* FUN_00983980(GString* out, GASEnvironment* env, int precision) const throw();
-};
+bool __fastcall FUN_00982E20(GASFnCall*, void*, int) throw();
+struct FUN_00982E40 { void Run(const char*, int, int) throw(); };
+GString* __fastcall FUN_00983980(const GASValue*, void*, GString*, GASEnvironment*, int) throw();
+void __fastcall FUN_00983360(GASValue*) throw();
+void __fastcall FUN_0091F990(void*) throw();
+typedef void (__thiscall *ValueDestructor)(void*);
+void __fastcall FUN_0041E120(void*) throw();
+void __stdcall FUN_00402A20(void*, int, int, ValueDestructor) throw();
+void __stdcall FUN_00416DA0(void*, int, int, ValueDestructor) throw();
+struct ValueStorage { int words[4]; };
 
 class GASPointObject {
 public:
     void FUN_009C6730(GASStringContext** ctx, GASValue* values) throw();
-};
-
-class GASFnCall {
-public:
-    int unk0;
-    GASValue* result;
-    char* object;
-    char pad[0xc];
-    GASEnvironment* env;
-
-    bool FUN_00982E20(int) throw();
-    void FUN_00982E40(const char*, int, int) throw();
 };
 
 class GASPointProto {
@@ -92,18 +76,20 @@ public:
 
 // FUNCTION: 0x009C6D80
 void GASPointProto::toString(GASFnCall* fn) {
-    if (!fn->FUN_00982E20(16)) {
-        fn->FUN_00982E40("Point", 0, 0);
+    if (!((bool (__thiscall *)(GASFnCall*, int))FUN_00982E20)(fn, 16)) {
+        ((FUN_00982E40*)fn)->Run("Point", 0, 0);
         return;
     }
-    if (fn->object) {
-        GASPointObject* point = (GASPointObject*)(fn->object - 0x10);
+    if (((char*)fn->unk08)) {
+        GASPointObject* point = (GASPointObject*)(((char*)fn->unk08) - 0x10);
         if (point) {
-            GASValue vals[2];
-            point->FUN_009C6730(&fn->env->context, vals);
+            ValueStorage vals[2];
+            FUN_00402A20(vals, 16, 2, (ValueDestructor)FUN_0041E120);
+            {
+            point->FUN_009C6730(&(*(GASStringContext**)&((GASEnvironment*)fn->unk18)->unk78), (GASValue*)vals);
             GString strs[2];
-            vals[0].FUN_00983980(&strs[0], fn->env, 6);
-            vals[1].FUN_00983980(&strs[1], fn->env, 6);
+            ((GString* (__thiscall *)(const GASValue*, GString*, GASEnvironment*, int))FUN_00983980)((GASValue*)&vals[0], &strs[0], ((GASEnvironment*)fn->unk18), 6);
+            ((GString* (__thiscall *)(const GASValue*, GString*, GASEnvironment*, int))FUN_00983980)((GASValue*)&vals[1], &strs[1], ((GASEnvironment*)fn->unk18), 6);
             RCPtr buf;
             FUN_0090F280((int**)&buf);
             buf.FUN_0090F970("(x=");
@@ -111,21 +97,23 @@ void GASPointProto::toString(GASFnCall* fn) {
             buf.FUN_0090F970(", y=");
             buf.FUN_0090F970(*strs[1].p);
             buf.FUN_0090F970(")");
-            GASStringContext* ctx = fn->env->context;
+            GASStringContext* ctx = (*(GASStringContext**)&((GASEnvironment*)fn->unk18)->unk78);
             unsigned int len = buf.p->sizeAndFlags & 0x7fffffff;
             const char* text = buf.p->text;
             RefObj* str = ctx->receiver.FUN_009803E0(text, len);
             ++*(volatile int*)&str->refs;
-            GASValue* result = fn->result;
+            GASValue* result = ((GASValue*)fn->unk04);
             if (result->type >= 5) {
-                result->FUN_00983360();
+                FUN_00983360(result);
             }
             result->type = 5;
-            result->value = str;
+            *(RefObj**)&result->pad[3] = str;
             ++*(volatile int*)&str->refs;
             if (--*(volatile int*)&str->refs == 0) {
                 str->FUN_009802B0();
             }
+            }
+            FUN_00416DA0(vals, 16, 2, (ValueDestructor)FUN_0091F990);
         }
     }
 }

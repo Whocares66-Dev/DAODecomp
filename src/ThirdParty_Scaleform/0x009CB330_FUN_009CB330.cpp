@@ -1,15 +1,13 @@
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-class GASValue {
-public:
- unsigned char type; int pad[3];
- GASValue() {}
- GASValue(int*);
-
- void FUN_00983360();
-};
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); };
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+GASValue* __fastcall FUN_00982C30(GASValue*, void*, int*);
 class GASObject { public: virtual ~GASObject() throw(); int pad[3]; };
-class GASFunctionObject : public GASObject, public GASObjectInterface { public: int pad[7]; };
+class GASFunctionObject : public GASObject, public GASObjectInterface { public:
+ virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+ virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+ virtual void vf11(); virtual void vf12();
+ virtual bool vf13(GASEnvironment*, char*, GASValue*);
+ virtual void vf15();
+ int pad[6]; };
 class GASCFunctionObject : public GASFunctionObject { public: GASCFunctionObject(int*) throw(); int* p; };
 class Ctx;
 class GASExternalInterfaceCtorFunction : public GASCFunctionObject {
@@ -32,7 +30,7 @@ GASExternalInterfaceCtorFunction::GASExternalInterfaceCtorFunction(Ctx* ctx) thr
  if (value.type >= 5) value.FUN_00983360();
  for (int i = 0; DAT_00B54C50[i].name; ++i) {
 
-  object->FUN_009202F0(saved, DAT_00B54C50[i].name, new (&value) GASValue(DAT_00B54C50[i].function), (*(unsigned char*)&ctx = 7, &ctx));
+  object->FUN_009202F0(saved, DAT_00B54C50[i].name, ((GASValue* (__thiscall*)(GASValue*, int*))FUN_00982C30)(&value, DAT_00B54C50[i].function), (*(unsigned char*)&ctx = 7, &ctx));
   if (value.type >= 5) value.FUN_00983360();
  }
 }

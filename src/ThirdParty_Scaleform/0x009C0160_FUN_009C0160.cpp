@@ -1,8 +1,9 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxASMouseListener.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 struct GASStringContext;
 struct GFxMovieRoot;
 struct GASFnCall;
-struct GASValue;
 typedef void (*NativeFunction)(GASFnCall&);
 
 void FUN_009BE430(GASFnCall&);
@@ -10,37 +11,28 @@ void FUN_009BF730(GASFnCall&);
 
 
 
-struct GASObjectInterface {
-    virtual ~GASObjectInterface() throw();
+struct ScriptObjectInterface : GASObjectInterface {
     bool FUN_009202F0(GASStringContext*, const char*, const GASValue&, const unsigned char&) throw();
 };
 
-struct GASObject : GRefCountBaseImpl, GASObjectInterface {
-    unsigned unk14[7];
-};
-
-struct GASFunctionObject : GASObject {};
-struct GASCFunctionObject : GASFunctionObject {
-    GASCFunctionObject(NativeFunction) throw();
+struct GASFunctionObject : GRefCountBaseImpl, ScriptObjectInterface {
+    unsigned unk18[6];
     NativeFunction function;
+
+    GASFunctionObject(NativeFunction) throw();  // 0x00981920
 };
 
-struct GFxASMouseListener {
-    virtual ~GFxASMouseListener() throw();
+struct NativeValue : GASValue {
+    NativeValue(NativeFunction) throw();  // 0x00982C30
+    __forceinline ~NativeValue() throw() {
+        if (type >= 5)
+            FUN_00983360();
+    }
 };
 
 struct GFxMovieRoot {
     char pad0[0x9c4];
     GFxASMouseListener* listener;
-};
-
-template<class T>
-struct GArrayDataBase {
-    T* data;
-    unsigned size;
-    unsigned capacity;
-
-    __forceinline GArrayDataBase() throw() : data(0), size(0), capacity(0) {}
 };
 
 struct FUN_00980C80_owner {
@@ -59,20 +51,6 @@ struct FUN_00980C80_owner {
     __forceinline ~FUN_00980C80_owner() throw() { FUN_00980BF0(); }
 };
 
-struct GASValue {
-    unsigned char type;
-    unsigned unk4[3];
-
-    GASValue(NativeFunction) throw();
-    FUN_00980C80_owner FUN_00983020(unsigned) throw();
-    void FUN_00983360() throw();
-
-    __forceinline ~GASValue() throw() {
-        if (type >= 5)
-            FUN_00983360();
-    }
-};
-
 struct Entry {
     const char* name;
     NativeFunction function;
@@ -80,24 +58,55 @@ struct Entry {
 
 extern Entry DAT_00B52F9C[];
 
-struct GASMouseCtorFunction : GASCFunctionObject, GFxASMouseListener {
-    GArrayDataBase<void> unk38;
-    GArrayDataBase<void> unk44;
+struct MouseArray : GArrayDataBase<void> {
+    __forceinline MouseArray() throw() {
+        value = 0;
+        size = 0;
+        capacity = 0;
+    }
+};
+
+struct GASMouseCtorFunction : GASFunctionObject, GFxASMouseListener {
+    MouseArray unk38;
+    MouseArray unk44;
     FUN_00980C80_owner unk50;
 
     GASMouseCtorFunction(GASStringContext*, GFxMovieRoot*) throw();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
     virtual ~GASMouseCtorFunction() throw();
 };
 
 // Installs the mouse listener, registers the native methods, and stores the cursor callback.
 // FUNCTION: 0x009C0160
 GASMouseCtorFunction::GASMouseCtorFunction(GASStringContext* context, GFxMovieRoot* movie) throw()
-    : GASCFunctionObject(FUN_009BE430), unk50(0, 0)
+    : GASFunctionObject(FUN_009BE430), unk38(), unk44(), unk50(0, 0)
 {
+    GASValue result;
     movie->listener = this;
     for (int i = 0; DAT_00B52F9C[i].name; ++i) {
         const unsigned char flags = 7;
-        FUN_009202F0(context, DAT_00B52F9C[i].name, GASValue(DAT_00B52F9C[i].function), flags);
+        FUN_009202F0(context, DAT_00B52F9C[i].name, *new (&result) NativeValue(DAT_00B52F9C[i].function), flags);
+        if (result.type >= 5)
+            result.FUN_00983360();
     }
-    unk50.FUN_00980E50(GASValue(FUN_009BF730).FUN_00983020(0));
+    GASValue storage;
+    unk50.FUN_00980E50(*reinterpret_cast<FUN_00980C80_owner*>((new (&storage) NativeValue(FUN_009BF730))->FUN_00983020(&result, 0)));
+    FUN_00980BF0(reinterpret_cast<State*>(&result));
+    if (storage.type >= 5)
+        storage.FUN_00983360();
 }
