@@ -152,7 +152,9 @@ def local_commands(addr, label):
 def cli_command(backend, model, effort, timeout, repo, workspace, prompt, commands, allowed, *, remote=False, writable=None):
     slug = codex_model(model) or AGY_ALIASES.get(model) or model
     if backend == 'codex':
-        cwd = repo / workspace if remote or writable else repo
+        # the repo root, never a per-job folder: Codex sets its Windows sandbox up once per new working folder, and
+        # class jobs each started one, all hanging at once (2026-11-22 01:57-03:00); the job folder is inside the repo
+        cwd = repo / workspace if remote else repo
         extra_dirs = []
         if remote:
             compile_tmp = repo / 'build/out/tmp'

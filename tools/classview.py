@@ -24,7 +24,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
 
 REPO = daodb.REPO
-RANK = {'own': 3, 'base-of-matched': 2, 'used': 1, 'structs.csv': 0}
+class _Rank(dict):
+    """A role's rank; an `-unnamed` role (export_layouts.py, 2026-11-21: the row's only class evidence is an unnamed
+    function) ranks just below its plain role, as weaker evidence."""
+    def __missing__(self, role):
+        if role.endswith('-unnamed'):
+            return self[role[:-len('-unnamed')]] - 0.5
+        raise KeyError(role)
+
+
+RANK = _Rank({'own': 3, 'base-of-matched': 2, 'used': 1, 'structs.csv': 0})
 FIX = {'uint': 'unsigned int', 'ushort': 'unsigned short', 'uchar': 'unsigned char', 'byte': 'unsigned char',
        'ulong': 'unsigned long', 'undefined4': 'int', 'undefined2': 'short', 'undefined1': 'char',
        'dword': 'unsigned int', 'word': 'unsigned short', 'longlong': '__int64', 'ulonglong': 'unsigned __int64',

@@ -183,7 +183,7 @@ class SourceTests(unittest.TestCase):
                 self.assertIn(cmd,stdin or ' '.join(argv))
                 self.assertNotIn('accept.py',stdin or ' '.join(argv))
                 if backend == 'codex':
-                    self.assertEqual(Path(argv[argv.index('-C')+1]),folder)
+                    self.assertEqual(Path(argv[argv.index('-C')+1]),repo)  # the repo root: one sandbox setup, not one per job
                 if backend == 'agy':
                     self.assertIn(header,argv[argv.index('--settings')+1])
 

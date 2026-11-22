@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import hashlib
 import json
+import shutil
 import os
 from pathlib import Path
 import re
@@ -210,6 +211,8 @@ def prepare(repo, job, *, delivered=False):
             if delivered:
                 for rel in outputs(prior):
                     relative_headers(repo, folder, rel)
+            else:
+                continue_from_best(repo, prior, folder)
             return prior
     folder.mkdir(parents=True, exist_ok=True)
     state.mkdir(parents=True, exist_ok=True)
@@ -265,6 +268,8 @@ def prepare(repo, job, *, delivered=False):
     details.insert(0, 'Edit only ' + ', '.join((folder/p).relative_to(repo).as_posix() for p in outputs(plan)))
     put(folder/'packet.md', ('\n\n'.join([job, *details])+'\n').encode())
     atomic_json(state/'plan.json', plan)
+    if not delivered:
+        continue_from_best(repo, plan, folder)
     return plan
 
 
@@ -369,12 +374,111 @@ def install_class(repo, plan, data):
             time.sleep(1 + attempt)
 
 
+
+# ---- failed attempts are kept and continued from (the user, 2026-11-22: "as with decompilation we get the output of
+# the failure so that we can analyze what's wrong and continue without starting over")
+
+def attempts_dir(repo, job):
+    return repo/'build/consolidate/attempts'/work_id.filename(job)
+
+
+def check_draft(repo, plan, folder):
+    """The checker's verdict on a draft, for ranking failed attempts; {} when it cannot run."""
+    try:
+        src = folder/plan['source']
+        if not src.is_file():
+            return {}
+        cmd = [sys.executable, str(repo/'tools'/checker(plan)), *check_args(plan, src)]
+        r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, errors='replace', timeout=1800)
+        return json.loads(r.stdout) if r.stdout.strip().startswith(('{', '[')) else {'error': (r.stdout or r.stderr)[-1500:]}
+    except Exception as exc:  # ranking is best effort; the attempt is still kept
+        return {'error': type(exc).__name__ + ': ' + str(exc)[:300]}
+
+
+def draft_score(report):
+    """Higher is closer: for a class, functions matched first, then compile/vftables/RTTI/size passing; for an
+    adopted function file, functions matching, then the fewest differing bytes."""
+    if isinstance(report, dict) and 'functions' in report:
+        f = report.get('functions') or {}
+        passes = sum(1 for k in ('compile', 'vftables', 'rtti', 'size') if (report.get(k) or {}).get('status') == 'pass')
+        return (f.get('matched') or 0) * 10 + passes
+    if isinstance(report, list):
+        return sum(1000 for r in report if r.get('match')) - sum(r.get('score') or 0 for r in report)
+    return -10**9
+
+
+def draft_summary(report):
+    if isinstance(report, dict) and 'functions' in report:
+        f = report.get('functions') or {}
+        parts = ['functions %s/%s matched' % (f.get('matched'), f.get('total'))]
+        for k in ('compile', 'vftables', 'rtti', 'size'):
+            v = report.get(k) or {}
+            if v.get('status') != 'pass':
+                parts.append('%s %s: %s' % (k, v.get('status'), str(v.get('reason', ''))[:200]))
+        if f.get('reason'):
+            parts.append('functions: ' + str(f['reason'])[:300])
+        return '; '.join(parts)
+    if isinstance(report, list):
+        bad = [r for r in report if not r.get('match')]
+        return '%d/%d functions match; ' % (len(report) - len(bad), len(report)) + '; '.join(
+            '%s score %s' % (r.get('address'), r.get('score')) for r in bad[:8])
+    return str((report or {}).get('error', 'no check result'))[:500]
+
+
+def keep_failure(repo, plan, data, report, rec, notes):
+    """Save one failed attempt under build/consolidate/attempts/<job>/attempt-NN/, append its notes, and make it the
+    best if it ranks higher than the best so far."""
+    base = attempts_dir(repo, plan['job'])
+    base.mkdir(parents=True, exist_ok=True)
+    n = len(list(base.glob('attempt-*'))) + 1
+    att = base/('attempt-%02d' % n)
+    for p, content in data.items():
+        put(att/p, content)
+    score = draft_score(report)
+    summary = draft_summary(report)
+    atomic_json(att/'check.json', report if report else {})
+    info = dict(attempt=n, when=rec.get('when'), model=rec.get('model'), result=rec.get('result'),
+                checks=rec.get('checks'), score=score, summary=summary)
+    atomic_json(att/'attempt.json', info)
+    with open(base/'notes.md', 'a', encoding='utf-8') as f:
+        f.write('\n## Attempt %d (%s, %s, %s)\n%s\n\nCheck: %s\n' % (n, info['when'], info['model'], info['result'],
+                                                                    notes or '(no notes)', summary))
+    best = read(base/'best.json', None)
+    if data and (best is None or score > best.get('score', -10**9)):
+        if (base/'best').exists():
+            shutil.rmtree(base/'best')
+        for p, content in data.items():
+            put(base/'best'/p, content)
+        atomic_json(base/'best.json', info)
+
+
+def continue_from_best(repo, plan, folder):
+    """A retry starts from the best earlier draft, and its packet says what is still wrong and what was tried."""
+    base = attempts_dir(repo, plan['job'])
+    best = read(base/'best.json', None)
+    if not best or not (base/'best').is_dir():
+        return
+    for p in outputs(plan):
+        if (base/'best'/p).is_file():
+            put(folder/p, (base/'best'/p).read_bytes())
+    notes = (base/'notes.md').read_text(encoding='utf-8') if (base/'notes.md').is_file() else ''
+    packet = folder/'packet.md'
+    original = packet.read_text(encoding='utf-8').split('\n## Earlier attempts\n', 1)[0]
+    put(packet, (original + '\n## Earlier attempts\n'
+                 'Your draft files hold the best earlier attempt (attempt %s by %s). Its check: %s\n'
+                 'Start from it; do not regenerate. Notes of all earlier attempts (latest last):\n%s\n'
+                 % (best.get('attempt'), best.get('model'), best.get('summary'), notes[-8000:])).encode())
+
+
 def finish(repo, row, event, *, batch=False, returned=None):
     """Serialize local/collected filings. Journal intent so replay after installation is idempotent."""
     job = row['address']
     state, folder = paths(repo, job)
     plan = read(state/'plan.json')
     root = repo/'build/consolidate'
+    failed_report = None
+    if plan and row.get('result') != 'match' and returned is None:
+        failed_report = check_draft(repo, plan, folder)  # outside the lock: a class check takes a minute
     with filing_lock(repo):
         journal = repo/'build/attempts.jsonl' if batch else root/'work.jsonl'
         old = next((r for r in records(journal) if r.get('event') == event), None)
@@ -452,5 +556,13 @@ def finish(repo, row, event, *, batch=False, returned=None):
                 rel = plan[label]
                 if rel and (folder/rel).is_file():
                     put(state/'attempts'/event/label, (folder/rel).read_bytes())
+        if plan and rec['result'] != 'match':
+            try:
+                data = returned if returned is not None else {
+                    p: (folder/p).read_bytes() for p in outputs(plan) if (folder/p).is_file()}
+                keep_failure(repo, plan, data, failed_report if failed_report is not None else {}, rec,
+                             row.get('report') or rec.get('notes'))
+            except Exception as exc:  # never lose the outcome over the archive
+                rec['notes'] = (rec.get('notes') or '') + ' [attempt not archived: %s]' % type(exc).__name__
         jsonlog.append(journal, json.dumps(rec))
         row.update(result=rec['result'], report=rec['notes'])
