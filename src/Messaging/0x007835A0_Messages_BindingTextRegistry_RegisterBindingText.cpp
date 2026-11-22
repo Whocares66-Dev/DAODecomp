@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GUICursorLeftButtonUpMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -24,19 +25,14 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class GUICursorLeftButtonUpMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
 
 class MessageFactoryEntry {
 public:
-    void (*unk0)();
+    Message* (*unk0)();
     std::wstring name;
     int unk1C;
-    MessageFactoryEntry(void (*f)(), const std::wstring& n) : unk0(f), name(n) {
+    MessageFactoryEntry(Message* (*f)(), const std::wstring& n) : unk0(f), name(n) {
         unk1C = 0;
     }
     ~MessageFactoryEntry();

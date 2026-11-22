@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "SelectHostileUnderCursorMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -29,21 +30,16 @@ namespace Messages {
 
 class MessageFactoryEntry {
 public:
-    void (*unk0)();
+    void* (*unk0)();
     std::wstring name;
     int unk1C;
-    MessageFactoryEntry(void (*f)(), const std::wstring& n) : unk0(f), name(n) {
+    MessageFactoryEntry(void* (*f)(), const std::wstring& n) : unk0(f), name(n) {
         unk1C = 0;
     }
     ~MessageFactoryEntry();
 };
 
 }
-
-class SelectHostileUnderCursorMessage {
-public:
-    static void Create();
-};
 
 // FUNCTION: 0x007813E0
 template<class K, class V> template<class T>

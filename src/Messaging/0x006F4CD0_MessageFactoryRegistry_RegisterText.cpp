@@ -1,21 +1,10 @@
 // Candidate for 0x006F4CD0 MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "SetActiveQuestMessage.h"  // verified class header (tools/adopt.py)
+
 
 unsigned int Crc32Wide(void* data, int length);
 
-class SetActiveQuestMessage {
-public:
-    static void* Create();
-};
 
 namespace Messages {
 class MessageFactoryEntry {
@@ -41,6 +30,7 @@ public:
     template<class T> void RegisterText(const std::wstring& name);
 };
 
+
 // FUNCTION: 0x006F4CD0
 template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& name)
 {
@@ -50,8 +40,14 @@ template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& 
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry& slot = entries[key];
     slot.create = entry.create;
-    slot.name = entry.name;
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (slot.name.*assign)(entry.name);
     slot.flags = entry.flags;
 }
 
 template void MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>(const std::wstring& name);
+
+
+
+
+

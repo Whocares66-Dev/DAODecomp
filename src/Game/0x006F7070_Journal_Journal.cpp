@@ -1,23 +1,39 @@
 // Candidate for 0x006F7070 Journal::~Journal.
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-template<class T> struct vector {
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
+// The headers describe different parts of the observer and container interfaces.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#define std ObserverStorage
+#define Observer StandaloneObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef std
+
+#include "CNetLayerSessionListEntry.h"
+#include <windows.h>
+#include <new>
+#define std PlotMapStorage
+#define ECBase PlotMapBase
+#include "PlotDestinationMap.h"
+#undef ECBase
+#undef std
+#undef GetClassInfo
+#undef RegisterClass
+
+#define Messages ObservableMessages
+#include "Messages/Observable.h"
+#undef Messages
+#define _VECTOR_
+#include "Messages/MessageObserver.h"
+#undef _VECTOR_
+
+namespace ECBase {
+template<> class ECDynArray<void*> : public ECDynArray<char*> {
+public:
+    void DestroyAll(char freeStorage);
 };
 }
-
-class PlotDestinationMap {
-public:
-    ~PlotDestinationMap();
-    int pad[0x38 / 4];
-};
 
 class JournalEntry;
 class PlotGroup;
@@ -30,11 +46,6 @@ class ChanterBoard;
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
-template<class T> class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-    void Clear(char freeStorage);
-};
 }
 
 namespace SmartData {
@@ -87,33 +98,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup> { public: virtual void FindMember(); virtual ~Attribute(); };
 class AttributeCore {
@@ -138,7 +122,7 @@ struct LocString {
 
 class Journal : public SmartData::SmartObject {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

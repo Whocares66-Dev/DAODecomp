@@ -1,27 +1,26 @@
+#include "CharGenSelectAppearanceAndSoundSetMessage.h"  // verified class header (tools/adopt.py)
+
+// VC8's wide-string implementation stores 28 bytes. The message header
+// exposes only the wstring interface, so retain the implementation layout here.
 namespace std {
-class wstring {
+template<class Char> class basic_string {
 public:
     int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
+    basic_string(const basic_string& other);
+    ~basic_string();
+    basic_string& operator=(const basic_string& other);
 };
 }
-
 unsigned int Crc32Wide(void* data, int length);
 
-class CharGenSelectAppearanceAndSoundSetMessage {
-public:
-    static void* Create();
-};
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
     void* create;
-    std::wstring name;
+    std::basic_string<wchar_t> name;
     int flags;
-    MessageFactoryEntry(void* c, const std::wstring& n) : create(c), name(n), flags(0) {}
+    MessageFactoryEntry(void* c, const std::wstring& n) : create(c), name(reinterpret_cast<const std::basic_string<wchar_t>&>(n)), flags(0) {}
     ~MessageFactoryEntry();
 };
 }

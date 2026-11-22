@@ -1,24 +1,28 @@
 // Candidate for 0x006124A0 Messages::RegisterText<GUI::GoToQuestMessage>.
+#include "GUI/GoToQuestMessage.h"
 
-namespace std {
-class wstring {
-public:
-    int pad0;
-    int buf[4];
-    int len;
-    unsigned int cap;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#pragma inline_depth(0)
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace GUI {
-class GoToQuestMessage {
+namespace Messages {
+class MessageFactoryEntry {
 public:
-    static void* CreateDefault();
+    void* (*create)();
+    std::wstring name;
+    int nameCapacity;
+    int unk20;
+    __forceinline MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
+        unk20 = 0;
+    }
+    ~MessageFactoryEntry();
+    __forceinline MessageFactoryEntry& operator=(const MessageFactoryEntry& other) {
+        create = other.create;
+        std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+        (name.*assign)(other.name);
+        unk20 = other.unk20;
+        return *this;
+    }
 };
 }
 
@@ -29,26 +33,23 @@ public:
 };
 }
 
-class Messages {
+class MessageFactoryRegistry {
 public:
-    class MessageFactoryEntry {
-    public:
-        void* (*create)();
-        std::wstring name;
-        int unk20;
-        MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
-            unk20 = 0;
-        }
-        ~MessageFactoryEntry();
-    };
-    stdext::hash_map<unsigned int, MessageFactoryEntry> table;
+    stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> table;
     template<class T> void RegisterText(const std::wstring& name);
 };
 
 // FUNCTION: 0x006124A0
-template<> void Messages::RegisterText<GUI::GoToQuestMessage>(const std::wstring& name) {
-    int length = name.len;
-    unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
+template<> void MessageFactoryRegistry::RegisterText<GUI::GoToQuestMessage>(const std::wstring& name) {
+    int length = name.pad[5];
+    unsigned int key = Crc32Wide(((const unsigned int*)&name)[6] >= 8 ? (void*)name.pad[1] : (void*)&name.pad[1], length);
     Messages::MessageFactoryEntry entry(GUI::GoToQuestMessage::CreateDefault, name);
     *table[&key] = entry;
 }
+
+
+
+
+
+
+
