@@ -1,38 +1,10 @@
 #include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& operator[](unsigned n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return first[n];
-    }
-    T& At(unsigned i) {
-        if (i < size()) return (*this)[i];
-        return s_default;
-    }
-};
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace EC { class ChunkTile {
-public:
-    ~ChunkTile();
-}; }
-
+// The tile header has partial definitions for the owner and placement records.
+#define CExteriorChunk ChunkTileOwner
+#define ModelPlacement ChunkTilePlacement
+#include "EC/ChunkTile.h"  // verified class header (tools/adopt.py)
+#undef ModelPlacement
+#undef CExteriorChunk
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -40,8 +12,25 @@ public:
 };
 }
 
-namespace EC {
-
+namespace std {
+template<> struct vector<EC::ChunkTile*> {
+    int unk0;
+    EC::ChunkTile** first;
+    EC::ChunkTile** last;
+    EC::ChunkTile** end;
+    static EC::ChunkTile* s_default;
+    void _Tidy() throw();
+    ~vector() { _Tidy(); }
+    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
+    EC::ChunkTile*& operator[](unsigned i) {
+        if (!(i < size())) _invalid_parameter_noinfo();
+        return first[i];
+    }
+    EC::ChunkTile*& At(unsigned i) {
+        if (i < size()) return (*this)[i];
+        return s_default;
+    }
+};
 }
 
 class IRoomLayout {

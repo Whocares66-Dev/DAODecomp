@@ -1,12 +1,7 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[5];
-    int size;
-    int pad2;
-};
 template<class T> class ECDynArray {
 public:
     int alloc;
@@ -59,7 +54,7 @@ void WorldMap::MergeLoadedMaps()
         MapObject* key = m;
         MapObject* found = FindLoadedMapByName(&m->parentMapName);
         if (found) {
-            if (found->parentMapName.size == 0)
+            if (found->parentMapName.size() == 0)
                 found->CopyPinsFrom(*maps.At(i));
             ((Core*)&maps)->VectorRemoveValue<void*>(&key);
             delete m;

@@ -1,31 +1,8 @@
-namespace std {
-class wstring {
-public:
-    int pad0;
-    wchar_t* ptr;
-    int pad1[4];
-    unsigned int capacity;
-    wstring();
-    wstring(const wstring& source);
-    ~wstring();
-};
-
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int unk1;
-    void push_back(T* v);
-    void InsertVectorElementAt(T* val, unsigned int index);
-    int size() const { return first == 0 ? 0 : (int)(last - first); }
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
+template<class T> class ECDynArray : public std::vector<T> {
 public:
-    std::wstring Left(int n);
+    void InsertVectorElementAt(const T& val, unsigned int index);
 };
 }
 
@@ -37,7 +14,7 @@ struct TagIndexEntry {
 class CCModule {
 public:
     char pad0[0x198];
-    std::vector<TagIndexEntry> tagIndex;
+    ECBase::ECDynArray<TagIndexEntry> tagIndex;
     unsigned int FindTagIndex(const wchar_t* tag);
     int SetNamedSlot(ECBase::ECString* a, int b);
 };
@@ -45,17 +22,17 @@ public:
 // FUNCTION: 0x00602650
 int CCModule::SetNamedSlot(ECBase::ECString* a, int b)
 {
-    std::wstring s = a->Left(0x40);
-    const wchar_t* tag = s.ptr;
-    if (s.capacity < 8) {
-        tag = (const wchar_t*)&s.ptr;
+    ECBase::ECString s = a->Left(0x40);
+    const wchar_t* tag = s.heap;
+    if (s._Myres < 8) {
+        tag = (const wchar_t*)&s.heap;
     }
     unsigned int index = FindTagIndex(tag);
     TagIndexEntry e;
     e.value = b;
-    const wchar_t* p = s.ptr;
-    if (s.capacity < 8) {
-        p = (const wchar_t*)&s.ptr;
+    const wchar_t* p = s.heap;
+    if (s._Myres < 8) {
+        p = (const wchar_t*)&s.heap;
     }
     wchar_t* d = e.name;
     wchar_t c;
@@ -65,10 +42,10 @@ int CCModule::SetNamedSlot(ECBase::ECString* a, int b)
         ++p;
         ++d;
     } while (c != 0);
-    if ((int)index < tagIndex.size()) {
-        tagIndex.InsertVectorElementAt(&e, index);
+    if ((int)index < (int)tagIndex.size()) {
+        tagIndex.InsertVectorElementAt(e, index);
     } else {
-        tagIndex.push_back(&e);
+        tagIndex.push_back(e);
     }
     return 1;
 }

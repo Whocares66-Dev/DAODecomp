@@ -1,17 +1,26 @@
 // Candidate for 0x0068AF30 CCArea::Update.
 
-namespace Graphics {
-class ISceneInstance {
+// The room-vector specializations expose operations absent from the shared
+// minimal container declarations and retain the VC8 container layout.
+namespace std {
+template<class T> struct allocator;
+template<class T, class A> class vector;
+template<> class vector<unsigned int, allocator<unsigned int> > {
 public:
-    void SetCutoff(float value, unsigned char flag);
+    int unk0;
+    union { unsigned int* first; unsigned int* _Myfirst; };
+    union { unsigned int* last; unsigned int* _Mylast; };
+    union { unsigned int* capacity; unsigned int* _Myend; };
+    void VectorClear(int flag);
+    bool operator!=(void* other);
 };
 }
-
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 class GameModeController {
 public:
     char pad0[0xd0];
     float roofFadeValueCopy;
-    unsigned char roofFadeFlag;
+    bool roofFadeFlag;
 };
 
 class CCParty {
@@ -42,23 +51,10 @@ public:
     static EclipseGame* Get();
 };
 
-namespace std {
-template<class T>
-struct vector {
-    int pad0[4];
-    bool operator!=(void* other);
-    void VectorClear(int flag);
-};
-}
-
 namespace ECBase {
-template<class T>
-class ECDynArray {
+template<> class ECDynArray<int> : public std::vector<int> {
 public:
-    int pad0[4];
     void* operator=(void* other);
-    bool operator!=(void* other);
-    void VectorClear(int flag);
 };
 }
 
@@ -157,3 +153,4 @@ int CCArea::Update(int unused)
     UpdateLayout();
     return 1;
 }
+

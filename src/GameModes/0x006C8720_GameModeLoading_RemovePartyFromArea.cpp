@@ -1,3 +1,5 @@
+
+// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #include <windows.h>
 
 namespace std {
@@ -14,8 +16,9 @@ public:
 }
 
 namespace ECBase {
-template<class T> class ECDynArray {
+template<class T> class ECDynArray : public std::vector<void*> {
 public:
+    ECDynArray(void* source);
     static T s_default;
 };
 }
@@ -25,7 +28,7 @@ public:
     void* GetAddress_0xC();
 };
 
-class CCreature {
+class CCCreature {
 public:
     virtual void vf00();
     virtual void vf04();
@@ -90,7 +93,7 @@ public:
     virtual void vfF0();
     virtual void vfF4();
     virtual void vfF8();
-    virtual void vfFC();
+    virtual void RemoveFromArea();
 };
 
 class CCParty {
@@ -102,7 +105,7 @@ public:
 class CClientExoApp {
 public:
     CCParty* GetParty();
-    CCreature* GetCreatureById(unsigned int id);
+    CCCreature* GetCreatureById(unsigned int id);
 };
 
 extern CClientExoApp* g_clientExoApp;
@@ -117,7 +120,7 @@ void GameModeLoading::RemovePartyFromArea()
 {
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0) {
-        std::vector<void*> ids(party->poolMembers.GetAddress_0xC());
+        ECBase::ECDynArray<unsigned int> ids(party->poolMembers.GetAddress_0xC());
         unsigned int n;
         if (ids.first == 0) {
             n = 0;
@@ -130,12 +133,13 @@ void GameModeLoading::RemovePartyFromArea()
                 void** p = (ids.first != 0 && i < (unsigned int)(ids.last - ids.first))
                     ? ids.first + i
                     : (void**)&ECBase::ECDynArray<unsigned int>::s_default;
-                CCreature* c = g_clientExoApp->GetCreatureById((unsigned int)*p);
+                CCCreature* c = g_clientExoApp->GetCreatureById((unsigned int)*p);
                 if (c != 0) {
-                    c->vfFC();
+                    c->RemoveFromArea();
                 }
                 i = i + 1;
             } while (i < n);
         }
     }
 }
+

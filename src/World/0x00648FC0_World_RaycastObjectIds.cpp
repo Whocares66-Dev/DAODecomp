@@ -1,26 +1,6 @@
 // Candidate for 0x00648FC0 World::RaycastObjectIds.
 
-namespace Math {
-class CollisionOutputParameter {
-public:
-    virtual ~CollisionOutputParameter() {}
-    int unk4;
-    float unk8;
-    float unkC;
-    float unk10;
-    float unk14;
-    float unk18;
-    float unk1C;
-    int unk20;
-    int unk24;
-    unsigned int objectId;
-    int unk2C;
-    float unk30;
-    int unk34;
-    int unk38;
-    int unk3C;
-};
-}
+#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 
 void _invalid_parameter_noinfo();
 
@@ -78,7 +58,7 @@ void __stdcall World::RaycastObjectIds(void* ids, void* p0, void* p1, unsigned i
         if (!hits.empty()) {
             Core::Vec* set = (Core::Vec*)ids;
             for (unsigned int i = 0; i < hits.size(); ++i) {
-                unsigned int id = hits[i].objectId;
+                unsigned int id = hits[i].i28;
                 if (set->VectorIndexOf<unsigned int>(&id) == -1) {
                     ((std::vector<unsigned int>*)set)->push_back(id);
                 }

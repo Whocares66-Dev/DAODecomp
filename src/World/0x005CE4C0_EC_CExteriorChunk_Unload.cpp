@@ -1,61 +1,59 @@
 #include <windows.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
+#define std MaterialHeaderStd
+#include "Graphics/MaterialStateOverride.h"
+#undef std
+// The one-argument Umbra method is named RemoveNode in the executable.
+#define SELECT_REMOVE_NAME(_1, _2, NAME, ...) NAME
+#define EXPAND_REMOVE_NAME(x) x
+#define RemoveObject(...) EXPAND_REMOVE_NAME(SELECT_REMOVE_NAME(__VA_ARGS__, RemoveObject, RemoveNode))(__VA_ARGS__)
+#include "Graphics/ISceneInstance.h"
+#undef RemoveObject
+#undef EXPAND_REMOVE_NAME
+#undef SELECT_REMOVE_NAME
+namespace ChunkHeaderStd { template<class T> class vector; }
+#define std ChunkHeaderStd
+#define CExteriorChunk ChunkTileExteriorChunk
+#include "EC/ChunkTile.h"
+#undef CExteriorChunk
+#undef std
+
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    __forceinline wstring(const wstring& lhs, const wchar_t* rhs, wstring*& value);
-    ~wstring();
-};
-std::wstring operator+(const std::wstring& a, const wchar_t* b);
-// This executable passes lhs in ecx and the result buffer and rhs on the stack.
-__forceinline wstring::wstring(const wstring& lhs, const wchar_t* rhs, wstring*& value)
-{
-    typedef wstring* (__thiscall *ConcatProc)(const wstring&, wstring*, const wchar_t*);
-    value = ((ConcatProc)&std::operator+)(lhs, this, rhs);
-}
-template<class T> struct vector {
-    int head;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
+template<> class vector<EC::ChunkTile*> {
+public:
+    int head; EC::ChunkTile** first; EC::ChunkTile** last; EC::ChunkTile** end;
+    static EC::ChunkTile* s_default;
     __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T& operator[](unsigned n) {
+    __forceinline EC::ChunkTile*& operator[](unsigned n) {
         if (!(n < size())) _invalid_parameter_noinfo();
         return first[n];
     }
-    __forceinline T& At(unsigned i) {
+    __forceinline EC::ChunkTile*& At(unsigned i) {
         if (i < size()) return (*this)[i];
         return s_default;
     }
 };
 }
+namespace ECBase {
+template<> class ECDynArray<unsigned int> : public std::vector<unsigned int> {
+public: void Clear(bool);
+};
+}
+
+namespace std { wstring operator+(const wstring&, const wchar_t*); }
+class RimName {
+    int storage[sizeof(std::wstring) / sizeof(int)];
+public:
+    __forceinline ~RimName() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+    __forceinline RimName(const std::wstring& lhs, const wchar_t* rhs, std::wstring*& value) {
+        typedef std::wstring* (__thiscall *ConcatProc)(const std::wstring&, std::wstring*, const wchar_t*);
+        value = ((ConcatProc)&std::operator+)(lhs, reinterpret_cast<std::wstring*>(storage), rhs);
+    }
+};
 
 namespace ECMemory {
 void __cdecl Free(void* p);
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int head;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T& at(unsigned n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return first[n];
-    }
-    __forceinline T& At(unsigned i) {
-        if (i < size()) return at(i);
-        return s_default;
-    }
-    void Clear(bool flag);
-};
 }
 
 namespace Core {
@@ -70,15 +68,7 @@ public:
 ResMan* __cdecl Manager();
 }
 
-namespace Graphics {
-class ISceneInstance {
-public:
-    void RemoveObject(void* obj, bool flag);
-};
-}
-
 namespace GraphicsStructures {
-class Object { public: virtual ~Object(); };
 class SpeedTreeForest {
 public:
     void DeleteAllInstances();
@@ -123,23 +113,7 @@ public:
 // Core::VectorClear also takes the array in ecx in this executable.
 typedef void (__thiscall *VectorClearProc)(ECBase::ECDynArray<GraphicsStructures::Object*>&, bool);
 
-namespace Renderer {
-class EclipseUmbraScene {
-public:
-    void RemoveNode(void* node);
-};
-}
-
 namespace EC {
-class ChunkTile {
-public:
-    ~ChunkTile();
-    int pad0[0x2bc / 4];
-    int unk2BC;
-    void RemoveOtherDetailModels(void* layout);
-    void DropToCoarseDetail(void* layout);
-};
-
 class CExteriorChunk {
 public:
     virtual ~CExteriorChunk();
@@ -192,7 +166,7 @@ void EC::CExteriorChunk::Unload(void* area, bool flag)
 rim:
         for (int k = 0; k < 2; k++) {
             std::wstring* value;
-            std::wstring name(names[k], L".rim", value);
+            RimName name(names[k], L".rim", value);
             ECResMan::Manager()->ReleaseRim(*value);
         }
     }

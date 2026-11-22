@@ -1,4 +1,9 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
+// Isolate the loading header's minimal string declaration from the constructor
+// declarations used here, as in GameModeLoading::AcceptData.
+#define std LoadingStateStd
+#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+#undef std
 namespace std {
 class wstring {
 public:
@@ -98,11 +103,6 @@ public:
     void WriteToSave(Gff4::BlockRef* saveStruct);
 };
 
-class GameModeLoadingState {
-public:
-    char pad0[0xc];
-    int saveKind;
-};
 class GameMode {};
 class GameModeLoading : public GameMode {
 public:

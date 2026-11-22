@@ -1,15 +1,11 @@
 // Candidate for 0x007C6110 MapObject::FindPinByTag.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class MapLocation;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-
-class ECString {
-public:
-    bool operator==(void* other);
-};
 
 template <class T>
 class ECDynArray {
@@ -70,7 +66,7 @@ void* MapObject::FindPinByTag(void* tag)
     unsigned count = arr->size();
     for (unsigned i = 0; i < count; ++i) {
         void* other = (*arr->GetOrDefault(i))->tag.GetAddress_0xC();
-        if (((ECBase::ECString*)tag)->operator==(other)) {
+        if (((ECBase::ECString*)tag)->operator==(*(const ECBase::ECString*)other)) {
             result = *arr->GetOrDefault(i);
         }
     }

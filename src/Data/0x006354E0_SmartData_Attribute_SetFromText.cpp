@@ -1,65 +1,55 @@
 namespace std {
-template <class T>
-class vector {
+template<class T> class vector {
 public:
-    vector(void* source);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
     int pad[4];
 };
 }
-
-struct Stub {
-    void* GetAddress_0xC();
-};
-
 namespace ECBase {
-template <class T>
-class ECDynArray {
+template<class T> class ECDynArray : public std::vector<void*> {
 public:
-    static void ClearAndFree(void* self, void* vec);
+    ECDynArray(const ECDynArray& source);
+    static void __cdecl ClearAndFree(int unused, ECDynArray* self);
 };
 }
-
 namespace SmartData {
 class ObjectIDArrayMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
+template<class T, class L, class S, class N> class Attribute {
 public:
     virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
     virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
     virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
     virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
     virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
     virtual void vf14();
-    virtual void Set(void* value);
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void Set(const T& value);
+    T* GetAddress_0xC();
     void SetFromText(void* text);
 };
 }
-
 // FUNCTION: 0x006354E0
-template <>
+template<>
 void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::ObjectIDArrayMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::SetFromText(void* text)
 {
-    std::vector<void*> local(((Stub*)this)->GetAddress_0xC());
-    ECBase::ECDynArray<unsigned int>::ClearAndFree(text, &local);
-    this->Set(&local);
+    ECBase::ECDynArray<unsigned int> local(*GetAddress_0xC());
+    ECBase::ECDynArray<unsigned int>::ClearAndFree((int)text, &local);
+    Set(local);
 }

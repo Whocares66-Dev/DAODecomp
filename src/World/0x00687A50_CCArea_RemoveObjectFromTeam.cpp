@@ -1,12 +1,6 @@
 #include <intrin.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
-namespace SmartData {
-class Attribute {
-public:
-    int pad0[4];
-    void* Get();
-};
-}
 namespace std {
 template<class T> struct vector {
     bool empty();
@@ -21,12 +15,6 @@ public:
     template<class K, class V> void MapEraseDeleteVector(const K& key);
 };
 typedef Map<int, std::vector<void*>*> TeamMap;
-class CGameObject {
-public:
-    int pad0;
-    SmartData::Attribute attr;
-    unsigned char objectType;
-};
 struct ObjectTypeArgument { int value; };
 class CCArea {
 public:
@@ -42,7 +30,7 @@ void CCArea::RemoveObjectFromTeam(CGameObject* object, int team)
         _ReadWriteBarrier();
         std::vector<void*>* vec = *map->FindValue(team);
         if (vec != 0) {
-            void* p = object->attr.Get();
+            void* p = (void*)object->CGameObject_data.Get();
             ((Core*)vec)->VectorRemoveValue<void*>(p);
             if (vec->empty()) {
                 ((Core*)map)->MapEraseDeleteVector<int, std::vector<void*>*>(team);

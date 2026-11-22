@@ -1,23 +1,8 @@
 #include <wchar.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    ~wstring();
-};
-}
 
 namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    wchar_t* chars;
-    char pad8[12];
-    unsigned length;
-    unsigned capacity;
-    ECString* Left(void* out, int count);
-};
-
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -50,27 +35,30 @@ public:
     int RemoveNamedSlot(ECBase::ECString* volatile tag, unsigned objectId);
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x00600270
 int CCModule::RemoveNamedSlot(ECBase::ECString* volatile tag, unsigned objectId)
 {
     unsigned index;
     {
         ECBase::ECString* t;
-        if ((t = tag)->length <= 0x40) {
-            if (t->capacity >= 8)
-                index = FindTagIndex(t->chars);
+        if ((t = tag)->_Mysize <= 0x40) {
+            if (t->_Myres >= 8)
+                index = FindTagIndex(t->heap);
             else
-                index = FindTagIndex((wchar_t*)&t->chars);
+                index = FindTagIndex((wchar_t*)&t->heap);
         } else {
             int local[7];
-            ECBase::ECString* s = ((ECBase::ECString*&)tag)->Left(local, 0x40);
+            typedef ECBase::ECString* (ECBase::ECString::*LeftInto)(void*, unsigned);
+            LeftInto left = reinterpret_cast<LeftInto>(&ECBase::ECString::Left);
+            ECBase::ECString* s = (((ECBase::ECString*&)tag)->*left)(local, 0x40);
             const wchar_t* name;
-            if (s->capacity >= 8)
-                name = s->chars;
+            if (s->_Myres >= 8)
+                name = s->heap;
             else
-                name = (wchar_t*)&s->chars;
+                name = (wchar_t*)&s->heap;
             index = FindTagIndex(name);
-            ((std::wstring*)local)->~wstring();
+            ((std::wstring*)local)->std::wstring::~basic_string();
         }
     }
 
@@ -84,10 +72,10 @@ int CCModule::RemoveNamedSlot(ECBase::ECString* volatile tag, unsigned objectId)
         TagIndexEntry* entry = &arr->at(index);
         ECBase::ECString* t = (ECBase::ECString* volatile&)tag;
         const wchar_t* name;
-        if (t->capacity >= 8)
-            name = t->chars;
+        if (t->_Myres >= 8)
+            name = t->heap;
         else
-            name = (wchar_t*)&t->chars;
+            name = (wchar_t*)&t->heap;
         if (!wcsncmp(name, (wchar_t*)entry, 0x40)) {
             tagIndex.RemoveAt(index);
             return 1;

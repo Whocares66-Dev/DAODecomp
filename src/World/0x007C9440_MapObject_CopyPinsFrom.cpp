@@ -1,32 +1,26 @@
 // Candidate for 0x007C9440 MapObject::CopyPinsFrom.
 
-namespace std {
-template <class T>
-class vector {
-public:
-    int pad0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size();
-    void push_back(T* value);
-    void clear(bool release);
-};
-}
-
+#include "MapTrail.h"  // verified class header (tools/adopt.py)
 class MapLocation;
 
-class MapTrail {
-public:
-    char pad0[0x4c];
-};
-
 namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
+template <> struct ECDynArray<unsigned int> {
+    int unk0; unsigned int* first; unsigned int* last; int unk1;
     void Clear(bool freeStorage);
+};
+template <> struct ECDynArray<MapLocation*> {
+    int unk0; MapLocation** first; MapLocation** last; int unk1;
     static unsigned int s_default;
+};
+}
+namespace std {
+template <> struct vector<unsigned int> : ECBase::ECDynArray<unsigned int> {
+    unsigned int size();
+};
+template <> struct vector<MapTrail> : ECBase::ECDynArray<MapTrail> {
+    unsigned int size();
+    void push_back(const MapTrail& value);
+    void clear(bool release);
 };
 }
 
@@ -116,9 +110,9 @@ void MapObject::CopyPinsFrom(MapObject* other)
             unsigned int value = *p;
             unsigned int key = value;
             ((MapLocation*)value)->field70 = this->field_0x4.Get();
-            dst->push_back((void**)&key);
+            dst->push_back(*(void**)&key);
         }
-        ((ECBase::ECDynArray<unsigned int>*)ids)->Clear(false);
+        ids->Clear(false);
         other->locations.vf24();
         this->locations.vf24();
 
@@ -126,7 +120,7 @@ void MapObject::CopyPinsFrom(MapObject* other)
         std::vector<MapTrail>* dstT = &this->trails;
         for (unsigned int n = 0; n < srcT->size(); n++) {
             MapTrail* v = TrailOrEmpty(srcT, n);
-            dstT->push_back(v);
+            dstT->push_back(*v);
         }
         srcT->clear(false);
     }

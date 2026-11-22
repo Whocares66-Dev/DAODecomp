@@ -1,28 +1,27 @@
 #include <xmmintrin.h>
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <set>
 #include <vector>
 #include "CGameObject.h"
-
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-    virtual void ReadFromSave(void*, void*, void*);
-    char pad4[4];
-};
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Isolate the independent ABI string and container declarations in these headers.
+#define wstring ArrivalWString
+#include "ArrivalPoint.h"
+#undef wstring
+#define wstring LoadingStateWString
+#include "GameModeLoadingState.h"
+#undef wstring
+#define std EffectsStd
+#include "SEffectsHolder.h"
+#undef std
 
 namespace Gff4 { class BlockRef; }
 
 void* operator new(unsigned int size);
-
-namespace ECBase {
-class ECString {
-public:
-    int unk0[5];
-    unsigned size;
-    unsigned capacity;
-    bool operator==(const ECString& other);
-};
-}
 
 class CResGFF {
 public:
@@ -54,7 +53,6 @@ public:
     int GetWaypointIdByTag(const ECBase::ECString* tag);
 };
 
-namespace Math { struct __declspec(align(16)) Vector4f { float x,y,z,w; }; }
 class CCObject {
 public:
     void SetPosition(const Math::Vector4f* position, bool force);
@@ -95,24 +93,10 @@ public:
     CameraRig* cameraRig;
 };
 
-class ArrivalPoint {
-public:
-    char pad0[0x44];
-    ECBase::ECString areaTag;
-    ECBase::ECString waypointTag;
-    Math::Vector4f position;
-    Math::Vector4f facing;
-};
-
 class GameModeLoading : public GameMode {
 public:
     char pad5C[0x90 - sizeof(GameMode)];
     ArrivalPoint arrivalPoint;
-};
-
-struct GameModeLoadingState {
-    char pad0[0x68];
-    bool loadedFromSave;
 };
 
 class GameModeController {
@@ -201,8 +185,8 @@ void CCArea::ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save)
     ReadWaypointList(areStruct, saveStructPtr);
 
     GameModeLoading* mode = static_cast<GameModeLoading*>(g_clientExoApp->gameModeController->modes[9]);
-    if (tag == mode->arrivalPoint.areaTag) {
-        unsigned tagLength = mode->arrivalPoint.waypointTag.size;
+    if (tag == (const ECBase::ECString&)mode->arrivalPoint.areaTag) {
+        unsigned tagLength = ((const std::wstring&)mode->arrivalPoint.waypointTag).size();
         Math::Vector4f pos;
         Math::Vector4f orient;
         pos.x = mode->arrivalPoint.position.x;
@@ -212,7 +196,7 @@ void CCArea::ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save)
         orient.y = mode->arrivalPoint.facing.y;
         orient.z = mode->arrivalPoint.facing.z;
         if (tagLength != 0) {
-            int wpId = g_clientExoApp->GetModule()->GetWaypointIdByTag(&mode->arrivalPoint.waypointTag);
+            int wpId = g_clientExoApp->GetModule()->GetWaypointIdByTag((const ECBase::ECString*)&mode->arrivalPoint.waypointTag);
             CCWayPoint* wp = g_clientExoApp->GetWayPointById(wpId);
             if (wp != 0) {
                 *(__m128*)&pos = *(__m128*)&wp->position;

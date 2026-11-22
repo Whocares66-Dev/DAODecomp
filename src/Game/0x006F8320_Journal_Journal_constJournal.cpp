@@ -1,3 +1,4 @@
+// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x006F8320 Journal::Journal(const Journal&).
 
 // These independently verified headers contain incompatible historical
@@ -113,7 +114,7 @@ public:
     SmartData::Attribute<JournalEntry*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> activePlot;
     SmartData::Attribute<ChanterBoard*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> chanterBoard;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> codexUpdated;
-    std::vector<void*> plotGiverIds;
+    ECBase::ECDynArray<unsigned int> plotGiverIds;
     PlotDestinationMap plotDestinationMap;
     SmartData::Attribute<ECBase::ECDynArray<CCObject*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotGivers;
     SmartData::Attribute<ECBase::ECDynArray<PlotTip*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotDestinations;
@@ -144,3 +145,4 @@ Journal::Journal(const Journal& source)
       maxConversationRecords(source.maxConversationRecords)
 {
 }
+

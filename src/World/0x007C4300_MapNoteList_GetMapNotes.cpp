@@ -1,6 +1,15 @@
 // Candidate for 0x007C4300 MapNoteList::GetMapNotes. Check: python tools/daocheck.py <this file>
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// Keep the independent legacy dependency declarations in their own namespaces.
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#include "Messages/MessageObserver.h"
 namespace ECBase {
 
 }
@@ -23,26 +32,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class BaseAt1C {
 public:
@@ -57,7 +46,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public BaseAt1C, public BaseAt20 {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

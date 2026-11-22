@@ -1,6 +1,7 @@
-#include <windows.h>
 #include <string.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "ResRef.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
 #pragma pack(push, 1)
 namespace std {
@@ -13,32 +14,15 @@ public:
 };
 }
 
-class ResRef {
-public:
-    int w[16];
-    char tail;
-    char* ToCString();
-};
-
 struct LocalRes {
     char a;
     char b;
     char c;
-    ResRef ref;
+    struct { int w[16]; char tail; } ref; // Unconstructed ResRef representation.
 };
 #pragma pack(pop)
 
 
-
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int GetDefaultEffectFlags();
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects(unsigned char param_1);
-};
 
 class CCArea : public CGameObject {
 public:
@@ -54,7 +38,7 @@ int CCArea::ApplyEffectsAfterLoad()
 {
     LocalRes local;
     memcpy(&local.ref, (char*)this + 0x80, 0x41);
-    std::wstring name(local.ref.ToCString());
+    std::wstring name(((ResRef*)&local.ref)->ToCString());
     ((SEffectsHolder*)((char*)this + 0xCC))->ApplyAllEffects(0);
     ((CGameObject*)this)->vf64();
     return 1;

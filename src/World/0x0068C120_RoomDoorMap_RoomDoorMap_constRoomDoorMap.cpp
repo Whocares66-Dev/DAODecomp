@@ -1,6 +1,5 @@
-// Candidate for 0x0068C120 RoomDoorMap::RoomDoorMap(const RoomDoorMap&).
-
 namespace std {
+class wstring;
 template<class T> struct vector {
     vector() {}
     vector(const vector& other);
@@ -14,7 +13,12 @@ template<class K, class V> struct map {
     int pad[3];
 };
 }
-
+namespace ECBase {
+template<class T> class ECDynArray : public std::vector<T> {
+public:
+    ECDynArray(const ECDynArray& other);
+};
+}
 class RoomDoorMap {
 public:
     RoomDoorMap(const RoomDoorMap& source);
@@ -22,9 +26,8 @@ public:
     std::map<unsigned long long, std::vector<unsigned int> > rooms;
     int unk0C;
     int unk10;
-    std::vector<unsigned int> doors;
+    ECBase::ECDynArray<std::wstring> doors;
 };
-
 // FUNCTION: 0x0068C120
 RoomDoorMap::RoomDoorMap(const RoomDoorMap& source)
     : rooms(source.rooms), unk0C(source.unk0C), unk10(source.unk10), doors(source.doors)

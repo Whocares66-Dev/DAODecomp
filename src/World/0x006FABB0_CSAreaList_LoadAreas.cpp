@@ -1,14 +1,18 @@
 // Candidate for 0x006FABB0 CSAreaList::LoadAreas.
 
 #include "ResRef.h"
+#define wstring HeaderWideString
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef wstring
 
+// Retain the out-of-line game string entry points on the verified standard layout.
 namespace std {
-class wstring {
+class wstring : public basic_string<wchar_t> {
 public:
-    char buf[16];
-    int pad[3];
-    wstring(const char* text);
     wstring();
+    wstring(const char* text);
     ~wstring();
 };
 }
@@ -37,10 +41,6 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
 template <class T>
 class ECDynArray {
 public:
@@ -49,7 +49,7 @@ public:
     T* last;
     int unkC;
     static T s_default;
-    int size() const { return first == 0 ? 0 : last - first; }
+    __forceinline int size() const { return first == 0 ? 0 : last - first; }
     T* At(unsigned int index);
 };
 }
@@ -84,6 +84,9 @@ public:
 
     int LoadAreas();
 };
+
+#pragma strict_gs_check(on)
+#pragma inline_depth(0)
 
 // FUNCTION: 0x006FABB0
 int CSAreaList::LoadAreas()

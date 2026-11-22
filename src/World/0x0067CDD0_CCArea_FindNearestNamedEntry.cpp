@@ -2,13 +2,12 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "AreaEntry.h"  // verified class header (tools/adopt.py)
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
-}
+// AreaEntry keeps its verified string storage; give the VC8 library type a distinct name.
+#define wstring vc8_wstring
+#define vector vc8_vector
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef wstring
 
 class __declspec(align(16)) Vector3 {
 public:
@@ -53,7 +52,7 @@ void* CCArea::FindNearestNamedEntry(void* name, float* position)
             break;
         char* src = (i < (unsigned)entries.Count()) ? (char*)entries.first + off : std::vector<AreaEntry>::s_default;
         ECBase::ECString* s = (ECBase::ECString*)(src + 0x18);
-        if (*s == nm) {
+        if (*s == *(const ECBase::ECString*)nm) {
             Vector3 v;
             v.CopyXYZ(src);
             Vector3 d;

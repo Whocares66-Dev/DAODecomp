@@ -1,19 +1,16 @@
 #include <windows.h>
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T>
-struct vector {
-    void* first; void* last; void* end;
+// The save frame uses the count constructor for this element type.
+template<> struct vector<void*> {
+    void** _Myfirst;
+    void** _Mylast;
+    void** _Myend;
+    int _Pad;
     explicit vector(unsigned int n);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
 };
 }
 
@@ -32,7 +29,6 @@ struct SaveHeader {
 struct SaveFrame {
     SaveHeader hdr;
     std::vector<void*> v;
-    int unk1C;
     SaveFrame() : hdr(), v(0) { hdr.tag = 0x54415254; }
 };
 

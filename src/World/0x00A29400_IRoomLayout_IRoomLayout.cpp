@@ -1,4 +1,5 @@
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+#include "Math/AABB.h"  // verified class header (tools/adopt.py)
 namespace EC { class ChunkManager; }
 namespace GraphicsStructures { class Object; class SpeedTreeForest; }
 namespace std {
@@ -25,43 +26,34 @@ public:
     ~TreeInstanceArray() { Clear(); }
 };
 
-namespace Math {
-class AABB {
-public:
-    virtual ~AABB() {}
-    int pad0[(0x110 - 4) / 4];
-    float unk110;
-    float unk114;
-    float unk118;
-    int unk11C;
-    float unk120;
-    float unk124;
-    float unk128;
-    int unk12C;
-    float unk130;
-    float unk134;
-    float unk138;
-    int unk13C;
-    AABB(): unk110(0.0f), unk114(0.0f), unk118(0.0f),
-      unk120(0.0f), unk124(0.0f), unk128(0.0f),
-      unk130(0.0f), unk134(0.0f), unk138(0.0f) {}
-
-};
-class Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f(): x(0.0f), y(0.0f), z(0.0f) {}
-    Vector4f(float a,float b,float c,float d): x(a),y(b),z(c),w(d) {}
-    Vector4f(const volatile Vector4f& v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
-
-};
-}
+#undef min
+#undef max
+__forceinline Math::CollisionObject::~CollisionObject() {}
+__forceinline Math::AABB::AABB()
+    : min(Vector4f::ZeroXYZ), max(Vector4f::ZeroXYZ), center(Vector4f::ZeroXYZ) {}
 
 namespace Renderer {
 
 }
 
-__forceinline Math::Vector4f UnitZWNegated() {
+// Storage preserves the room's four-byte alignment while using the header's vector.
+struct RoomVectorStorage {
+    int words[4];
+    __forceinline RoomVectorStorage() {
+        ((Math::Vector4f*)words)->Math::Vector4f::Vector4f(Math::Vector4f::ZeroXYZ);
+    }
+    __forceinline RoomVectorStorage(float a, float b, float c, float d) {
+        Math::Vector4f& out = *(Math::Vector4f*)words;
+        out.x = a; out.y = b; out.z = c; out.w = d;
+    }
+    __forceinline RoomVectorStorage(const volatile RoomVectorStorage& v) {
+        Math::Vector4f& out = *(Math::Vector4f*)words;
+        const volatile Math::Vector4f& value = *(const volatile Math::Vector4f*)v.words;
+        out.x = value.x; out.y = value.y; out.z = value.z; out.w = value.w;
+    }
+};
+
+__forceinline RoomVectorStorage UnitZWNegated() {
     if ((DAT_00C31990 & 1) == 0) {
         DAT_00C31990 = DAT_00C31990 | 1;
         DAT_00C31980 = 0.0f;
@@ -69,7 +61,7 @@ __forceinline Math::Vector4f UnitZWNegated() {
         DAT_00C3198C = 0.0f;
         DAT_00C31988 = 1.0f;
     }
-    return Math::Vector4f(-DAT_00C31980, -DAT_00C31984, -DAT_00C31988, DAT_00C3198C);
+    return RoomVectorStorage(-DAT_00C31980, -DAT_00C31984, -DAT_00C31988, DAT_00C3198C);
 }
 
 __forceinline float ZeroVec3X() {
@@ -81,6 +73,14 @@ __forceinline float ZeroVec3X() {
     }
     return DAT_00C1EF40;
 }
+
+// The room stores these math objects with four-byte alignment.
+class RoomBoundsStorage {
+public:
+    int words[0x140 / 4];
+    __forceinline RoomBoundsStorage() { ((Math::AABB*)words)->Math::AABB::AABB(); }
+    __forceinline ~RoomBoundsStorage() { ((Math::AABB*)words)->Math::AABB::~AABB(); }
+};
 
 class IRoomLayout {
 public:
@@ -129,7 +129,7 @@ public:
     float unk34;
     float unk38;
     float unk3C;
-    Math::Vector4f dynShadowDirection;
+    RoomVectorStorage dynShadowDirection;
     float unk50;
     float unk54;
     float unk58;
@@ -151,7 +151,7 @@ public:
     GraphicsStructures::SpeedTreeForest* volatile forest104;
     GraphicsStructures::SpeedTreeForest* volatile forest108;
     TreeInstanceArray treeInstances;
-    Math::AABB bounds;
+    RoomBoundsStorage bounds;
     Renderer::FrameBufferEffects* frameBufferEffects;
     int loadState;
     int requestedState;
@@ -163,10 +163,11 @@ public:
     unsigned int poolIds[4];
     std::vector<unsigned char> sceneObjects;
     int pad2B8[2];
-    Math::Vector4f boundsCenter;
+    RoomVectorStorage boundsCenter;
     float boundsRadius;
     unsigned char unk2D4;
 };
+
 
 // FUNCTION: 0x00A29400
 IRoomLayout::IRoomLayout()

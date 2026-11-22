@@ -1,45 +1,26 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
-
-namespace Gff4 {
-class StructReader {
-public:
-    int pad[4];
-    void* GetTemplateView(int* out);
-    unsigned int* GetStructField(int* out, void* field);
-};
-class ImageView {
-public:
-    int* data;
-    unsigned int size;
-    void GetRootStructReader(StructReader* out);
-};
-
-}
-
-namespace Pathfinding {
-struct AreaGridBounds {
-    unsigned int v[4];
-};
-class World {
-public:
-    bool AddAreaGrid(unsigned int areaId, unsigned int arg2, AreaGridBounds bounds, unsigned int arg7);
-};
-}
-
-class Resources {
-public:
-    unsigned int Size();
-    void* Data();
-    Resources* operator=(Resources* other);
-    std::wstring GetName();
-};
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
+// Isolate obsolete support declarations embedded in the verified headers.
+#define _interlockedbittestandset windows_interlockedbittestandset
+#define _interlockedbittestandreset windows_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define wchar_t unsigned short
+#include "Resources.h"
+#undef wchar_t
+#define wstring NativeWideString
+#include <map>
+#undef wstring
+#include "Gff4/TemplateView.h"
+#include "Gff4/ImageView.h"
+#define wstring StructReaderWideString
+#define TemplateView StructReaderTemplateView
+#define ImageView StructReaderImageView
+#include "Gff4/StructReader.h"
+#undef ImageView
+#undef TemplateView
+#undef wstring
+#include "Pathfinding/World.h"
 
 namespace SmartData { class Attribute {
 public:
@@ -48,12 +29,6 @@ public:
 };
 
 }
-struct CClientExoApp {
-    char pad[0x118];
-    Pathfinding::World* pathfindingWorld;
-};
-extern CClientExoApp* g_clientExoApp;
-
 class CCArea {
 public:
     int unk0;
@@ -68,7 +43,8 @@ public:
         unsigned int a = field_0x4.Get();
         unsigned int b = field_0x4.Get();
         int sBuf[4];
-        unsigned int* s = reader.GetStructField(sBuf, field);
+        typedef unsigned int* (__thiscall Gff4::StructReader::*ReadStruct)(int*, Gff4::Field*);
+        unsigned int* s = (reader.*reinterpret_cast<ReadStruct>(&Gff4::StructReader::GetStructField))(sBuf, (Gff4::Field*)field);
         return world->AddAreaGrid(b, a, *(Pathfinding::AreaGridBounds*)s, nameId);
     }
     unsigned char LoadPathfindExport(Resources* resource);
@@ -80,18 +56,19 @@ unsigned char CCArea::LoadPathfindExport(Resources* resource)
     bool result = false;
     Resources* res = resource;
     unsigned int size = res->Size();
-    Gff4::ImageView image;
-    image.data = (int*)resource->Data();
-    image.size = size;
-    if (image.data != 0 && size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456) {
+    int imageStorage[2];
+    Gff4::ImageView& image = *(Gff4::ImageView*)imageStorage;
+    image.unk0 = (unsigned int)resource->Data();
+    image.unk4 = size;
+    if (image.unk0 != 0 && size > 0x1c && ((int*)image.unk0)[0] == 0x20464647 && ((int*)image.unk0)[1] == 0x302e3456) {
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
         int tvBuf[4];
         void* field = ((Gff4::TemplateView*)reader.GetTemplateView(tvBuf))->FindFieldById(0xbcc);
         if (field != 0) {
-            Pathfinding::World* world = g_clientExoApp->pathfindingWorld;
+            Pathfinding::World* world = *(Pathfinding::World**)((char*)g_clientExoApp + 0x118);
             if (world != 0) {
-                this->resources.operator=(resource);
+                this->resources.operator=(*resource);
                 result = LoadGrid(world, reader, field, resource->GetName());
             }
         }

@@ -1,23 +1,42 @@
-namespace GMemory { void* __stdcall Alloc(unsigned); }
-struct GMatrix2D { float v[6]; __forceinline GMatrix2D& operator=(const GMatrix2D& x) { v[0]=x.v[0]; v[1]=x.v[1]; v[2]=x.v[2]; v[3]=x.v[3]; v[4]=x.v[4]; v[5]=x.v[5]; return *this; } };
+#include "GFxMeshSet.h"  // verified class header (tools/adopt.py)
+// GMemory::Alloc is absent from the verified header.
+void* __stdcall FUN_00419220(unsigned);
+struct GMatrix2D {
+    float v[6];
+    __forceinline GMatrix2D& operator=(const GMatrix2D& other) {
+        v[0] = other.v[0];
+        v[1] = other.v[1];
+        v[2] = other.v[2];
+        v[3] = other.v[3];
+        v[4] = other.v[4];
+        v[5] = other.v[5];
+        return *this;
+    }
+};
 struct Entry { int unk[4]; GMatrix2D value; };
 struct Source { Entry* entries; unsigned count; };
-struct GFxArrayData { GMatrix2D* data; unsigned count, capacity; void FUN_009D1930(unsigned); };
-struct GFxMeshSet { int pad0[0x19]; GFxArrayData* array; void FUN_009D3710(Source*); };
+
+struct MeshSetMatrixCopy : GFxMeshSet {
+    void FUN_009D3710(Source* src);
+};
 
 // Copies the six floating-point values from each source entry into the array.
 // FUNCTION: 0x009D3710
-void GFxMeshSet::FUN_009D3710(Source* src) {
-    if (!array) {
-        GFxArrayData* p = (GFxArrayData*)GMemory::Alloc(12);
-        if (p) { p->data = 0; p->count = 0; p->capacity = 0; } else p = 0;
-        array = p;
+void MeshSetMatrixCopy::FUN_009D3710(Source* src) {
+    if (!p64) {
+        GFxArrayData* p = (GFxArrayData*)FUN_00419220(12);
+        // The array header has size and capacity words at +4 and +8.
+        if (p) {
+            p->data = 0;
+            reinterpret_cast<unsigned*>(p)[1] = 0;
+            reinterpret_cast<unsigned*>(p)[2] = 0;
+        } else {
+            p = 0;
+        }
+        p64 = p;
     }
-    array->FUN_009D1930(src->count);
+    p64->FUN_009D1930(src->count);
     for (unsigned i = 0; i < src->count; ++i) {
-        array->data[i] = src->entries[i].value;
+        static_cast<GMatrix2D*>(p64->data)[i] = src->entries[i].value;
     }
 }
-
-
-

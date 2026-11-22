@@ -1,6 +1,6 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 extern unsigned DAT_00AF0468;
 
-namespace std { class wstring; }
 namespace ECBase {
 class ECString;
 template<class T> class ECDynArray {
@@ -10,14 +10,6 @@ public:
 }
 
 namespace std {
-class wstring {
-public:
-    wstring(const wstring&);
-    ~wstring();
-    void append(const wchar_t*);
-    wchar_t data[14];
-};
-
 template<class T> class vector {
 public:
     vector(unsigned int);
@@ -40,20 +32,8 @@ public:
 };
 }
 
-class Stub {
-public:
-    void ClearDword_0x0();
-};
-
-class Resources {
-public:
-    void* resource;
-    Resources() { ((Stub*)this)->ClearDword_0x0(); }
-    ~Resources() { Release(); }
-    void Release();
-    Resources& operator=(const Resources&);
-    static Resources FindNoWait(void*, unsigned);
-};
+inline Resources::Resources() { ((Stub*)this)->ClearDword_0x0(); }
+inline Resources::~Resources() { Release(); }
 
 class OfferManager {
 public:
@@ -66,17 +46,19 @@ public:
     OfferManager* offerMgr;
 };
 
-class AddInsManager {
+// Additional interfaces used by CIF preloading, absent from Resources.h.
+namespace CifInterfaces {
+class AddInsManager : public ::AddInsManager {
 public:
     void CollectEnabledAddInNames(void*, unsigned char, void*);
 };
 
-class EclipseGame {
+class EclipseGame : public ::EclipseGame {
 public:
-    static EclipseGame* Get();
-    AddInsManager* GetAddInManager();
     OnlineFeatures* GetOnlineFeatures();
 };
+
+} // namespace CifInterfaces
 
 class CCModule {
 public:
@@ -90,7 +72,7 @@ void CCModule::PreloadCifResources(void* name) {
     std::vector<std::wstring> unused(0);
     if (EclipseGame::Get()) {
         std::vector<std::wstring> names(0);
-        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(name, 1, &names);
+        ((CifInterfaces::AddInsManager*)EclipseGame::Get()->GetAddInManager())->CollectEnabledAddInNames(name, 1, &names);
         unsigned i = 0;
         while (i < names.count()) {
             {
@@ -102,9 +84,9 @@ void CCModule::PreloadCifResources(void* name) {
             }
             ++i;
         }
-        if (EclipseGame::Get()->GetOnlineFeatures()->offerMgr) {
+        if (((CifInterfaces::EclipseGame*)EclipseGame::Get())->GetOnlineFeatures()->offerMgr) {
             std::vector<std::wstring> offers(0);
-            OnlineFeatures* online = EclipseGame::Get()->GetOnlineFeatures();
+            OnlineFeatures* online = ((CifInterfaces::EclipseGame*)EclipseGame::Get())->GetOnlineFeatures();
             OfferManager* manager = online->offerMgr;
             manager->GetAddInUidsForModule(name, true, &offers);
             for (unsigned i = 0; i < offers.count(); ++i) {

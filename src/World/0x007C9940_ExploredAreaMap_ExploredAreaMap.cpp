@@ -1,12 +1,14 @@
 #include "MinimapRenderOperation.h"  // verified class header (tools/adopt.py)
+// This header carries independent dependency declarations, including a partial
+// ExploredAreaMap. Scope them to keep the complete local map layout intact.
+namespace minimap_refresh_header {
+#include "MinimapRefreshOperation.h"  // verified class header (tools/adopt.py)
+}
+using minimap_refresh_header::MinimapRefreshOperation;
 
 
 
 
-class MinimapRefreshOperation : public IGameRenderOperation {
-public:
-    virtual ~MinimapRefreshOperation() {}
-};
 
 class IGraphics {
 public:

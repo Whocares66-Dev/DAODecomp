@@ -1,33 +1,28 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Keep Windows SDK declarations distinct from the VC8 intrinsics.
+#define _interlockedbittestandset windows_interlockedbittestandset
+#define _interlockedbittestandreset windows_interlockedbittestandreset
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace std {
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate companion declarations supplied by the legacy verified headers.
+#define wstring StructReaderWString
+#define ImageView StructReaderImageView
+#define TemplateView StructReaderTemplateView
+#define ListReader StructReaderListReader
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ListReader
+#undef TemplateView
+#undef ImageView
+#undef wstring
+#define StructReader ListElementStructReader
+#define ImageView ListReaderImageView
+#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef StructReader
 
-}
-
-namespace ECBase {
-
-}
-
-namespace Gff4 {
-
-class StructReader {
-public:
-    void* image;
-    unsigned int imageSize;
-    unsigned int typeIndex;
-    void* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    void* ReadList(void* out, void* field);
-    const wchar_t* ReadStringPtr(void* field, void* defaultValue);
-    void* ReadFloatVector4(void* out, void* field, void* defaultValue);
-};
-class ListReader {
-public:
-    void* dataPtr;
-    int pad[3];
-    StructReader* GetStructElement(StructReader* out, unsigned int index);
-};
-}
+enum ReaderPlacement { readerPlacement };
+__forceinline void* operator new(unsigned int, void* p, ReaderPlacement) throw() { return p; }
 
 struct Vec4 {
     float x, y, z, w;
@@ -59,8 +54,8 @@ void EC::ChunkManager::ReadTreeControllers(void* gff)
         Gff4::ListReader list;
         Gff4::TemplateView view2;
     } l;
-    sr->ReadList(&l.list, sr->GetTemplateView(&l.u.tmp)->FindFieldById(0xd1b));
-    unsigned int* lp = (unsigned int*)l.list.dataPtr;
+    sr->ReadList(&l.list, ((Gff4::TemplateView*)sr->GetTemplateView(&l.u.tmp))->FindFieldById(0xd1b));
+    unsigned int* lp = (unsigned int*)l.list.base;
     if (lp != 0) {
         unsigned int count = *lp;
         if (count != 0) {
@@ -72,9 +67,9 @@ void EC::ChunkManager::ReadTreeControllers(void* gff)
             void* s = (void*)i;
             int off = 0;
             do {
-                l.list.GetStructElement(&l.u.tmp, i);
-                void* f2 = l.u.tmp.GetTemplateView(&l.out)->FindFieldById(0xd19);
-                const wchar_t* str = l.u.tmp.ReadStringPtr(f2, &s);
+                new (&l.u.tmp, readerPlacement) Gff4::ListElementStructReader(l.list.GetStructElement(i));
+                void* f2 = ((Gff4::TemplateView*)l.u.tmp.GetTemplateView(&l.out))->FindFieldById(0xd19);
+                const wchar_t* str = (const wchar_t*)l.u.tmp.ReadStringPtr(f2, &s);
                 ((ECBase::ECString*)((char*)this->field80 + off))->Assign(str);
                 off += 0x1c;
                 ++i;
@@ -82,12 +77,12 @@ void EC::ChunkManager::ReadTreeControllers(void* gff)
             }
         }
     }
-    if (sr->GetTemplateView(&l.u.tmp)->FindFieldById(0xd31) != 0) {
+    if (((Gff4::TemplateView*)sr->GetTemplateView(&l.u.tmp))->FindFieldById(0xd31) != 0) {
         l.u.def.x = 0.0f;
         l.u.def.y = 0.0f;
         l.u.def.z = 0.0f;
         l.u.def.w = 1.0f;
-        sr->ReadFloatVector4(&l.out, sr->GetTemplateView(&l.view2)->FindFieldById(0xd31), &l.u.def);
+        sr->ReadFloatVector4(&l.out, ((Gff4::TemplateView*)sr->GetTemplateView(&l.view2))->FindFieldById(0xd31), &l.u.def);
         if (&this->field90 != (Vec4*)&l.out) {
             this->field90 = *(Vec4*)&l.out;
         }

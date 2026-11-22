@@ -1,21 +1,17 @@
+#include "Messages/MessageObserver.h"
+
+// The observer header also declares MessageReceiver, with a different interface.
+// Isolate the standalone header so both verified declarations remain intact.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+
 struct ClassInfo {
     int id;
-    ClassInfo* parent;
+    void* parent;
 };
 
-namespace Messages {
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageObserver {
-public:
-    static ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-};
-}
+extern unsigned int DAT_00C1D1B4;
 
 namespace SmartData {
 class SmartObject {
@@ -41,9 +37,9 @@ void* WorldMap::StaticClassInfo()
         s_guard |= 1;
         if ((SmartData::SmartObject::GetClassInfo::s_guard & 1) == 0) {
             SmartData::SmartObject::GetClassInfo::s_guard |= 1;
-            if ((Messages::MessageObserver::GetClassInfo::s_guard & 1) == 0) {
-                Messages::MessageObserver::GetClassInfo::s_guard |= 1;
-                Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+            if ((DAT_00C1D1B4 & 1) == 0) {
+                DAT_00C1D1B4 |= 1;
+                Messages::MessageObserver::s_classInfo.parent = &ReceiverHeader::Messages::MessageReceiver::s_classInfo;
             }
             SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
         }

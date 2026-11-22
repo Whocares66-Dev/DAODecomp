@@ -1,43 +1,26 @@
 // Candidate for 0x00648C60 World::RaycastClosest.
 #include <xmmintrin.h>
+#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-class CollisionOutputParameter {
-public:
-    virtual ~CollisionOutputParameter() {}
-    int unk4;
-    float unk8;
-    float unkC;
-    float unk10;
-    float unk14;
-    float unk18;
-    float unk1C;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2C;
-    float unk30;
-    int unk34;
-    int unk38;
-    int unk3C;
-    CollisionOutputParameter() {
-        unk8 = 0.0f;
-        unkC = 0.0f;
-        unk3C = 0;
-        unk10 = 0.0f;
-        unk20 = 0;
-        unk14 = 0.0f;
-        unk24 = 0;
-        unk18 = 0.0f;
-        unk28 = -1;
-        unk2C = 0;
-        unk1C = 1.0f;
-        unk4 = 0;
-        unk34 = -1;
-        unk38 = -1;
-        unk30 = 0.0f;
-    }
-};
+inline CollisionOutputParameter::~CollisionOutputParameter() {}
+inline CollisionOutputParameter::CollisionOutputParameter(void*) {
+    f8 = 0.0f;
+    fC = 0.0f;
+    i3C = 0;
+    f10 = 0.0f;
+    i20 = 0;
+    f14 = 0.0f;
+    i24 = 0;
+    f18 = 0.0f;
+    i28 = -1;
+    i2C = 0;
+    f1C = 1.0f;
+    const_cast<int&>(unk4) = 0;
+    i34 = -1;
+    i38 = -1;
+    f30 = 0.0f;
+}
 }
 
 class Scene {
@@ -89,21 +72,21 @@ bool World::RaycastClosest(HitResult* record, float* p0, float* p1, unsigned int
 {
     Scene* scene = CurrentScene();
     if (scene != 0) {
-        Math::CollisionOutputParameter out;
+        Math::CollisionOutputParameter out(0);
         HitPoint16 hit;
         Vector3 tmp;
         char hitOk = scene->CollideRay(&out, p0, p1, mask, 0);
         if (hitOk != 0) {
-            tmp.x = out.unk8;
-            tmp.y = out.unkC;
-            tmp.z = out.unk10;
+            tmp.x = out.f8;
+            tmp.y = out.fC;
+            tmp.z = out.f10;
             hit.p.CopyXYZ(&tmp);
             *(__m128*)record = *(__m128*)&hit;
             ClassifyHit(record, &out);
-            record->unk18 = (char)(~((unsigned int)out.unk20 >> 0x18) & 1);
-            record->unk20[0] = out.unk24;
-            record->unk20[1] = out.unk20;
-            record->unk20[2] = out.unk38;
+            record->unk18 = (char)(~((unsigned int)out.i20 >> 0x18) & 1);
+            record->unk20[0] = out.i24;
+            record->unk20[1] = out.i20;
+            record->unk20[2] = out.i38;
             return true;
         }
     }

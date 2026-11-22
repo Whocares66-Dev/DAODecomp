@@ -1,20 +1,24 @@
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
+// The standalone headers carry alternate base and container declarations.
+namespace StandaloneMessageHeaders {
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
 }
+#include "Messages/MessageObserver.h"
 
 struct MapObject;
 struct unk_ptr;
+
+// These destructor specializations are supplied out of line by the game.
+namespace std {
+template<> basic_string<wchar_t>::~basic_string();
+template<> void vector<void*>::_Tidy() throw();
+struct WorldMapVectorCleanup : vector<void*> {
+    using vector<void*>::_Tidy;
+};
+template<> __forceinline vector<MapObject*>::~vector() {
+    ((WorldMapVectorCleanup*)this)->_Tidy();
+}
+}
 
 namespace ECBase {
 template<class T> class ECHashParams;
@@ -22,27 +26,6 @@ template<class K, class V, class P> class ECHashMap;
 template<class T> class ECDynArray {
 public:
     void DeleteAllVirtual(unsigned char freeStorage);
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    int pad[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
 };
 }
 
@@ -82,7 +65,7 @@ public:
 
 class WorldMap : public SmartData::SmartObject {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

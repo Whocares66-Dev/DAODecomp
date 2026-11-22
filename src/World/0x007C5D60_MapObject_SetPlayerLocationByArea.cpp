@@ -1,11 +1,7 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-
-class ECString {
-public:
-    bool operator==(const ECString& other) const;
-};
 
 template <class T>
 class ECDynArray {
@@ -90,7 +86,7 @@ bool MapObject::SetPlayerLocationByArea(const ECBase::ECString& areaTag)
     ECBase::ECDynArray<MapLocation*>* arr = locations.Get();
     unsigned count = arr->size();
     for (unsigned i = 0; i < count; ++i) {
-        found = areaTag.operator==(*(*arr->GetOrDefault(i))->areaTag.Get());
+        found = const_cast<ECBase::ECString&>(areaTag).operator==(*(*arr->GetOrDefault(i))->areaTag.Get());
         if (found) {
             playerLocation.Set(*arr->GetOrDefault(i));
             found = true;

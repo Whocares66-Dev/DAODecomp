@@ -1,18 +1,12 @@
 // Candidate for 0x0067F1C0 CCArea::RaiseAreaLoadSpecialEvent.
 
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace SmartData {
 class Attribute {
 public:
     void* Get();
-};
-}
-
-namespace EC {
-class WorldTimer {
-public:
-    void WorldTime(unsigned int* out, void* p);
 };
 }
 
@@ -52,11 +46,11 @@ public:
 // FUNCTION: 0x0067F1C0
 void CCArea::RaiseAreaLoadSpecialEvent(void* player, bool saved)
 {
-    unsigned int time;
+    int time;
     if (player != 0) {
         CCPlayer* pl = (CCPlayer*)player;
         EC::WorldTimer* wt = g_clientExoApp->worldTimer;
-        wt->WorldTime(&time, &player);
+        wt->WorldTime(&time, (unsigned int*)&player);
         CScriptEvent* p = new CScriptEvent();
         CCreature* c = pl->GetControlledCreature();
         ((int*)p)[8] = (saved != false) + 0x28;

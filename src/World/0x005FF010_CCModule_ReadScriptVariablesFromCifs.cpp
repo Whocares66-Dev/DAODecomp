@@ -1,4 +1,5 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 
@@ -27,13 +28,10 @@ public:
 };
 }
 
-namespace Gff4 {
-struct ImageView {
-    unsigned char* data;
-    unsigned int size;
-    ImageView(void* d, unsigned int s) : data((unsigned char*)d), size(s) {}
-    void* GetRootStructReader(void* out);
-};
+inline void InitImageView(Gff4::ImageView& view, void* data, unsigned int size)
+{
+    view.unk0 = (unsigned int)data;
+    view.unk4 = size;
 }
 
 struct StructReader {
@@ -61,9 +59,11 @@ void CCModule::ReadScriptVariablesFromCifs()
     int count = cifs.size();
     if (count > 0) {
         for (int i = count - 1; i >= 0; --i) {
-            Gff4::ImageView v(cifs[i].Data(), cifs[i].Size());
-            if (v.data != 0 && v.size > 0x1c && *(unsigned int*)v.data == 0x20464647 &&
-                ((unsigned int*)v.data)[1] == 0x302e3456) {
+            unsigned int image[2];
+            Gff4::ImageView& v = *(Gff4::ImageView*)image;
+            InitImageView(v, cifs[i].Data(), cifs[i].Size());
+            if (v.unk0 != 0 && v.unk4 > 0x1c && *(unsigned int*)v.unk0 == 0x20464647 &&
+                ((unsigned int*)v.unk0)[1] == 0x302e3456) {
                 StructReader reader;
                 v.GetRootStructReader(&reader);
                 variableTable.ReadFromListField17000(&reader, 1, false);

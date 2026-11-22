@@ -1,39 +1,12 @@
 #include "CGameObject.h"
-namespace std {
-class wstring {
-public:
-    int pad0;
-    union {
-        const wchar_t* ptr;
-        wchar_t buf[8];
-    } storage;
-    int pad1;
-    unsigned capacity;
-    wstring();
-    wstring(const wstring& source);
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-template<class T> class vector {
-public:
-    void push_back(T value);
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString(const std::wstring& s);
-    std::wstring Left(int n);
-    bool operator==(const ECString& other);
-};
-
 template<class T> class ECDynArray {
 public:
     static T s_default;
     T* first;
     T* last;
-    inline unsigned Size() const {
+    __forceinline unsigned Size() const {
         return first == 0 ? 0 : (unsigned)(((int)last - (int)first) / 0x88);
     }
 };
@@ -58,22 +31,24 @@ public:
     struct TagIndexEntry {
         std::wstring name;
         int pad[(0x84 - 0x1c) / 4];
-        int id84;
+        unsigned int id84;
     };
     char pad0[0x19c];
     ECBase::ECDynArray<TagIndexEntry> tagIndex;
     unsigned FindTagIndex(const wchar_t* tag);
-    void GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<void*>* out);
+    void GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out);
 };
 
+#pragma strict_gs_check(on)
+#pragma inline_depth(0)
 // FUNCTION: 0x00601860
-void CCModule::GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<void*>* out)
+void CCModule::GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out)
 {
     ECBase::ECString* savedTag = tag;
-    std::vector<void*>* savedOut = out;
-    std::wstring s = savedTag->Left(0x40);
-    const wchar_t* str = s.storage.ptr;
-    if (s.capacity < 8) str = s.storage.buf;
+    std::vector<unsigned int>* savedOut = out;
+    ECBase::ECString s = savedTag->Left(0x40);
+    const wchar_t* str = s.heap;
+    if (s._Myres < 8) str = s.buffer;
     unsigned i = FindTagIndex(str);
     int off = i * 0x88;
     while (i < tagIndex.Size() && ((ECBase::ECString&)std::wstring((i < tagIndex.Size() ?
@@ -84,7 +59,7 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vec
         if (obj && obj->GetArea() == typeId) {
             TagIndexEntry* e2 = (i < tagIndex.Size()) ?
                 (TagIndexEntry*)((char*)tagIndex.first + off) : &ECBase::ECDynArray<TagIndexEntry>::s_default;
-            out->push_back(&e2->id84);
+            out->push_back(e2->id84);
         }
         ++i;
         off += 0x88;

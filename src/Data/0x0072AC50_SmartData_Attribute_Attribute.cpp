@@ -1,9 +1,17 @@
-// Isolate the STL container pulled in by hash_map from the engine container.
-#define vector library_vector
-#include "SmartData/IAttribute.h"
-#undef vector
 #include "Messages/Observable.h"
-namespace ECBase { template<class T> class ECDynArray {}; }
+#define _HASH_MAP_
+#include "SmartData/IAttribute.h"
+namespace ECBase {
+template<class T> class ECDynArray {
+public:
+    ECDynArray(const ECDynArray& other);
+    ~ECDynArray();
+    int unk0;
+    T* first;
+    T* last;
+    T* end;
+};
+}
 class ObjectIDArrayMemberLookup {};
 namespace SmartData {
 class InternalStorage {};
@@ -13,9 +21,9 @@ public:
 };
 class Storage {
 public:
-    // Clear the observer slot before the notification base installs its vptr.
-    Storage(const void* other, Core::Vector** observers) : value(*(const std::vector<unsigned int>*)((const char*)other + 12)) { *observers = 0; }
-    std::vector<unsigned int> value;
+    Storage(const void* other, Core::Vector** observers)
+        : value(*(const ECBase::ECDynArray<unsigned int>*)((const char*)other + 12)) { *observers = 0; }
+    ECBase::ECDynArray<unsigned int> value;
 };
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public Storage, public N {
@@ -44,4 +52,5 @@ public:
 }
 // FUNCTION: 0x0072AC50
 template<>
-SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : Storage(&other, &observers) {}
+SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other)
+    : Storage(&other, &observers) {}

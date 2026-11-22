@@ -1,26 +1,10 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring operator+(const wchar_t* b) const;
-};
-}
-
-namespace ECFileAccess {
-class FileAccess {
-public:
-    int unk0;
-    HANDLE handle;
-    int pad[(0x48 - 8)/4];
-    FileAccess(const std::wstring* path, unsigned int access, unsigned int disposition, int accessHint);
-    ~FileAccess();
-    DWORD Read(void* buf, unsigned int size, unsigned int count);
-};
-}
+// These headers carry incompatible string stand-ins. Keep the unused FileAccess
+// string overload separate; this file uses its void* path constructor.
+#define wstring FileAccessWString
+#include "ECFileAccess/FileAccess.h"
+#undef wstring
+#include "Graphics/ISceneInstance.h"
 
 extern unsigned int DAT_00AF0444;
 extern int DAT_00AF0458;
@@ -66,13 +50,6 @@ public:
     virtual void LoadFromBuffer(void* buf, int flag);  // slot 0x90
 };
 
-namespace Graphics {
-class ISceneInstance {
-public:
-    PhysicsScene* GetPhysicsScene(int unused);
-};
-}
-
 namespace EC {
 class ChunkManager {
 public:
@@ -97,15 +74,20 @@ public:
 // FUNCTION: 0x0067B210
 void CCArea::LoadStaticPhysicsFile(void* position)
 {
+    unsigned int size;
     void* volatile pos = position;
     EC::ChunkManager* cm = *(EC::ChunkManager* volatile*)&chunkManager;
     if (cm) {
         if (scene != 0) {
-            PhysicsScene* physics = scene->GetPhysicsScene(0);
+            PhysicsScene* physics = static_cast<PhysicsScene*>(scene->GetPhysicsScene(0));
             if (physics != 0) {
                 cm = chunkManager;
-                std::wstring path = cm->layoutName + L".bin";
-                unsigned int size = 0;
+                struct ProtectedPath : std::wstring {
+                    char gs[0];
+                    __forceinline ProtectedPath(const std::wstring& name)
+                        : std::wstring(name + L".bin") {}
+                } path(cm->layoutName);
+                size = 0;
                 ECFileAccess::FileAccess file(&path, DAT_00AF0444, DAT_00AF0458, 2);
                 if (file.handle != INVALID_HANDLE_VALUE) {
 

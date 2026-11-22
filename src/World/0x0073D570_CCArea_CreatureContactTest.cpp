@@ -1,17 +1,6 @@
 #include <xmmintrin.h>
 #include <math.h>
-
-struct MovementPathParams {
-    int pad0;
-    float radius;
-};
-
-struct MovementPath {
-    char pad0[0x10];
-    MovementPathParams* parameters;
-    int pad14[(0x94-0x14)/4];
-    unsigned int unk94;
-};
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 
 class CCCreature {
 public:
@@ -59,7 +48,7 @@ int __stdcall CCArea::CreatureContactTest(MovementPath* mover, const float* posi
         *outId = id;
     }
     if (discMode == 1 && mover != 0) {
-        unsigned int moverId = mover->unk94;
+        unsigned int moverId = mover->targetId;
         CClientExoApp* app = g_clientExoApp;
         CCCreature* a = app->GetCreatureById(moverId);
         CCCreature* b = g_clientExoApp->GetCreatureById(id);

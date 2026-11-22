@@ -1,30 +1,11 @@
 class CCArea;
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t buf[8];
-    int size;
-    int unk1;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
-namespace Renderer {
-class FrameBufferEffect {
-public:
-    // The caller passes its area context in ecx, followed by three stack arguments.
-    static void __thiscall SetFloatParameter(CCArea* context, FrameBufferEffect* effect, const wchar_t* name, float value);
-};
-class FrameBufferEffects {
-public:
-    static void LoadFile(void* resource, FrameBufferEffects* manager);
-    FrameBufferEffect* Find(std::wstring* name);
-};
-}
+// Add the out-of-line calls used here that the shared header does not yet declare.
+// The zero-length buffer preserves the original string's GS classification and size.
+#define capacity capacity; wchar_t gsBuffer[0]; wstring(); wstring& operator=(const wstring& other)
+#define BlendFrom(other, t) BlendFrom(other, t); static void __thiscall SetFloatParameter(CCArea* context, FrameBufferEffect* effect, const wchar_t* name, float value)
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+#undef BlendFrom
+#undef capacity
 
 #include "CRules.h"
 
@@ -53,11 +34,11 @@ public:
 void CCArea::ApplyAreaDataGrade(void* param_1)
 {
     unsigned int id;
-    Renderer::FrameBufferEffects::LoadFile(param_1, frameEffects);
+    Renderer::FrameBufferEffects::LoadFile(static_cast<Resources*>(param_1), frameEffects);
     Renderer::FrameBufferEffect* effect = 0;
     if (frameEffects != 0) {
         LocalStringStorage name(L"da_hsvmatrix");
-        effect = frameEffects->Find(name.get());
+        effect = frameEffects->Find(reinterpret_cast<ECBase::ECString*>(name.get()));
     }
     id = areaId;
     std::wstring text;

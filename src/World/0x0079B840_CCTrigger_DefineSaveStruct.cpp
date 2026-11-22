@@ -1,16 +1,10 @@
-namespace Gff4 {
-class FieldType {
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+class SaveFieldType {
+    Gff4::FieldType field;
 public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
+    SaveFieldType(unsigned int v) { field.value = v; }
+    SaveFieldType(const SaveFieldType& other) { field.value = other.field.value; }
 };
-
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
 
 namespace SaveSchema {
 void __cdecl AddObjectEventScriptField(void* builder, void* arg);
@@ -45,6 +39,10 @@ void CCTrigger::DefineSaveStruct(void* templ, void* registry)
     SaveSchema::AddObjectEventScriptField(templ, registry);
     SaveSchema::AddCommandListAndActionQueueFields((Gff4::Template*)templ, registry);
     CCObject::SaveSchema_ScriptVarTable(templ, (int)registry);
-    ((Gff4::Template*)templ)->AddField(0x3ef0, Gff4::FieldType(5));
-    ((Gff4::Template*)templ)->AddField(0x3ee5, Gff4::FieldType(0x8000000a));
+    typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int, SaveFieldType);
+    SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(
+        static_cast<FieldMethod>(&Gff4::Template::AddField));
+    (((Gff4::Template*)templ)->*addField)(0x3ef0, SaveFieldType(5));
+    (((Gff4::Template*)templ)->*addField)(0x3ee5, SaveFieldType(0x8000000a));
 }

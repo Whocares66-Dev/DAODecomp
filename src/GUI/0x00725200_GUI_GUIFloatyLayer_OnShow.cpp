@@ -9,7 +9,7 @@ public:
     T* first;
     T* last;
     T* end;
-    vector(void* source);
+
     void _Tidy() throw();
     ~vector() { _Tidy(); }
     unsigned size() { return first == 0 ? 0 : (unsigned)(last - first); }
@@ -19,6 +19,8 @@ public:
     }
 };
 }
+
+namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray(const ECDynArray& source); }; }
 
 class CCObject {
 public:
@@ -149,7 +151,7 @@ void GUI::GUIFloatyLayer::OnShow()
 {
     GUIScene::OnShow();
     void* area = g_clientExoApp->GetControlledCreatureArea();
-    std::vector<void*> ids((char*)area + 0x690);
+    ECBase::ECDynArray<void*> ids(*(const ECBase::ECDynArray<void*>*)((char*)area + 0x690));
     unsigned i = 0;
     while (i < ids.size()) {
         void** e = &ids.first[i]; _ReadBarrier(); CCObject* obj = g_clientExoApp->GetObjectById((unsigned)*e);
@@ -159,3 +161,4 @@ void GUI::GUIFloatyLayer::OnShow()
         ++i;
     }
 }
+

@@ -1,21 +1,35 @@
-// Observable.h supplies vector; this file does not use the hash-map implementation.
-#define _HASH_MAP_
+#define vector ObservableVector
 #include "Messages/Observable.h"
+#undef vector
+#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
+#undef _HASH_MAP_
 
-namespace SmartData {
-class InitializeObservers { public: InitializeObservers(Messages::Observable* observable) { observable->observers = 0; } };
-class ObserverNotification : private InitializeObservers, public Messages::Observable {
+namespace ECBase {
+template<class T> class ECDynArray {
 public:
-    ObserverNotification() : InitializeObservers(this) {}
+    ECDynArray(const ECDynArray& other);
+    void _Tidy() throw();
+    ~ECDynArray() { _Tidy(); }
+    int unk0;
+    T* first;
+    T* last;
+    T* end;
 };
-
+}
+class ObjectIDArrayMemberLookup {};
+namespace SmartData {
+class InternalStorage {};
+class ObserverNotification : public Messages::Observable {
+public:
+    ObserverNotification() : Messages::Observable((observers = 0, *this)) {}
+};
 class Storage {
 public:
-    Storage(void* v) : vec(*static_cast<std::vector<unsigned int>*>(v)) {}
-    std::vector<unsigned int> vec;
+    Storage(void* v) : vec(*static_cast<ECBase::ECDynArray<unsigned int>*>(v)) {}
+    ECBase::ECDynArray<unsigned int> vec;
 };
-
+template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public Storage, public ObserverNotification {
 public:
     Attribute(void* value);
@@ -40,12 +54,6 @@ public:
     virtual void vf48();
 };
 }
-
 // FUNCTION: 0x00635000
-SmartData::Attribute::Attribute(void* value) : Storage(value)
-{
-}
-
-
-
-
+template<>
+SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value) {}

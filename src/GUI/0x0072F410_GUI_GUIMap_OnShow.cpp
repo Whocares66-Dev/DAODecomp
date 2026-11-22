@@ -1,11 +1,19 @@
+
+// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 namespace std {
 template<class T> class vector {
 public:
     int pad[4];
-    vector(void* source);
     void push_back(void* value);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
+};
+}
+
+namespace ECBase {
+template<class T> class ECDynArray : public std::vector<T> {
+public:
+    ECDynArray(void* source);
 };
 }
 
@@ -64,7 +72,7 @@ void GUI::GUIMap::OnShow()
 {
     GUIScene::OnShow();
     CCParty* party = g_clientExoApp->GetParty();
-    std::vector<void*> tracked(party->trackedCreatures.GetAddress_0xC());
+    ECBase::ECDynArray<void*> tracked(party->trackedCreatures.GetAddress_0xC());
     int id = g_clientExoApp->GetControlledCreatureId();
     tracked.push_back(&id);
     GUI::DragonAgeGUISystem* sys = *(GUI::DragonAgeGUISystem**)((char*)this + 0xb8);
@@ -80,3 +88,4 @@ void GUI::GUIMap::OnShow()
         }
     }
 }
+

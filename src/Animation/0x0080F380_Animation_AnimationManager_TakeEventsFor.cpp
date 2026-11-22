@@ -1,18 +1,12 @@
 #include <windows.h>
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
-namespace Multithreading {
-
-}
+#include "Multithreading/ScopedLock.h"
 
 namespace std {
 template<class A, class B> struct pair {
     pair();
     A first;
     B second;
-};
-template<class K, class V> struct map {
-    void* erase(void* outIterator, void* iterator);
 };
 template<class T> struct vector {
     void push_back(void* value);
@@ -25,9 +19,10 @@ public:
 };
 
 namespace ECBase {
-class ECList {
+template<class T> class ECList {
 public:
     void* GetNext_0xC(void* iterator);
+    void* erase(void* outIterator, void* iterator);
 };
 }
 
@@ -66,12 +61,12 @@ void Animation::AnimationManager::TakeEventsFor(int owner, void* out, void* whic
         if (which != 0 && *(int*)((char*)which + 0x14) == owner) {
             key.second = found.second;
             key.first = found.first;
-            void* next = *(void**)((ECBase::ECList*)list)->GetNext_0xC(&found);
+            void* next = *(void**)((ECBase::ECList<void*>*)list)->GetNext_0xC(&found);
             ((std::vector<void*>*)out)->push_back(&which);
-            ((std::map<int, void*>*)list)->erase(&tmp, &key);
+            ((ECBase::ECList<void*>*)list)->erase(&tmp, &key);
             which = next;
         } else {
-            which = *(void**)((ECBase::ECList*)list)->GetNext_0xC(&found);
+            which = *(void**)((ECBase::ECList<void*>*)list)->GetNext_0xC(&found);
         }
     }
 }

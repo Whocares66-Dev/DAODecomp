@@ -1,61 +1,30 @@
 #include <windows.h>
+#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-class CollisionOutputParameter {
-public:
-    CollisionOutputParameter()
-    {
-        unk08 = 0.0f;
-        unk0C = 0.0f;
-        unk3C = 0;
-        unk10 = 0.0f;
-        unk20 = 0;
-        unk14 = 0.0f;
-        unk24 = 0;
-        unk18 = 0.0f;
-        unk28 = -1;
-        unk2C = 0;
-        unk1C = 1.0f;
-        unk04 = 0;
-        unk34 = -1;
-        unk38 = -1;
-        unk30 = 0.0f;
+inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
+
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src = 0)
+{
+    if (src) {
+        *this = src;
+    } else {
+        f8 = 0.0f;
+        fC = 0.0f;
+        i3C = 0;
+        f10 = 0.0f;
+        i20 = 0;
+        f14 = 0.0f;
+        i24 = 0;
+        f18 = 0.0f;
+        i28 = -1;
+        i2C = 0;
+        f1C = 1.0f;
+        const_cast<int&>(unk4) = 0;
+        i34 = -1;
+        i38 = -1;
+        f30 = 0.0f;
     }
-    virtual ~CollisionOutputParameter() {}
-    int unk04;
-    float unk08;
-    float unk0C;
-    float unk10;
-    float unk14;
-    float unk18;
-    float unk1C;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2C;
-    float unk30;
-    int unk34;
-    int unk38;
-    int unk3C;
-};
-}
-
-namespace Physics {
-class PhysicsScene {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual bool vf10(void* out, void* from, void* to, int flags, int mask);
-};
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetPhysicsScene(int unused);
-};
 }
 
 class CCArea {
@@ -73,7 +42,9 @@ bool CCArea::IsSegmentClear(void* from, void* to)
         Physics::PhysicsScene* ps = (Physics::PhysicsScene*)scene->GetPhysicsScene(0);
         if (ps != 0) {
             Math::CollisionOutputParameter out;
-            if (!ps->vf10(&out, from, to, 0x24, 0)) {
+            // PhysicsScene::vf10 has an incomplete signature in the shared header.
+            typedef bool (__thiscall *SegmentQuery)(Physics::PhysicsScene*, void*, void*, void*, int, int);
+            if (!(*reinterpret_cast<SegmentQuery**>(ps))[4](ps, &out, from, to, 0x24, 0)) {
                 return true;
             }
         }

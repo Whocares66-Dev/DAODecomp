@@ -1,5 +1,7 @@
 // Candidate for 0x007C63C0 MapObject::RegisterObjects.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class GameObject;
 class CGameObjectArray;
@@ -7,7 +9,7 @@ class CCModule;
 class MapLocation;
 
 namespace ECBase {
-class ECString { public: int pad0[7]; };
+
 template<class T> struct ECDynArray;
 }
 namespace SmartData {
@@ -52,16 +54,6 @@ public:
 };
 }
 
-namespace std {
-template <class T>
-struct vector {
-    int hdr;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size();
-};
-}
 
 namespace ECBase {
 template <class T>

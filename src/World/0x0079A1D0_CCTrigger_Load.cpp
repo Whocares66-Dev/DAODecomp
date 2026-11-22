@@ -1,26 +1,35 @@
 // Candidate for 0x0079A1D0 CCTrigger::Load.
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union { wchar_t buf[8]; wchar_t* ptr; } storage;
-    unsigned int size;
-    unsigned int capacity;
-    const wchar_t* c_str() const { return capacity >= 8 ? storage.ptr : storage.buf; }
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include <windows.h>
+#include <xstring>
+// Preserve the original opaque string constructors and destructor.
+#define LOAD_JOIN_(a,b) a##b
+#define LOAD_JOIN(a,b) LOAD_JOIN_(a,b)
+#pragma push_macro("basic_string")
+#define basic_string(...) basic_string(__VA_ARGS__); void LOAD_JOIN(LegacyStringBody_,__LINE__)(__VA_ARGS__)
+#pragma push_macro("throw")
+#define throw(...) __pragma(pop_macro("basic_string")) __pragma(pop_macro("throw"))
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef __forceinline
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 
-namespace ECBase {
-class ECString : public std::wstring {
+// Constructor adapters retain the distinct temporary lifetimes of the loader.
+class TriggerDefaultString : public std::wstring {
 public:
-    ECString(const wchar_t* s) : std::wstring(s) {}
-    static void Format(void* dest, unsigned short* format, ...);
+    TriggerDefaultString(const wchar_t* s) : std::wstring(s) {}
 };
-}
+
+// Preserve the legacy /GS buffer classification and alignment of string values.
+struct TriggerStringValue {
+    typedef std::wstring WString;
+    unsigned alignment;
+    wchar_t gsBuffer[12];
+    TriggerStringValue() { ((WString*)this)->WString::basic_string(); }
+    ~TriggerStringValue() { ((WString*)this)->WString::~basic_string(); }
+    operator const std::wstring&() const { return *(const WString*)this; }
+    const wchar_t* c_str() const { return ((const WString*)this)->c_str(); }
+};
 
 class CCModule {
 public:
@@ -45,11 +54,9 @@ public:
     void* FromWString(void* wstring);
 };
 
-class ResRef : public CResRef {
+class TriggerDefaultResRef : public CResRef {
 public:
-    ResRef();
-    ResRef(const std::wstring& s) : CResRef(s) {}
-    ResRef(char* s) : CResRef(s) {}
+    TriggerDefaultResRef(char* s) : CResRef(s) {}
 };
 
 class CResGFF {
@@ -60,7 +67,7 @@ public:
 namespace Gff4 {
 class BlockRef {
 public:
-    std::wstring GetStringById(unsigned int id, const std::wstring& defaultValue);
+    TriggerStringValue GetStringById(unsigned int id, const std::wstring& defaultValue);
 };
 }
 
@@ -208,14 +215,14 @@ int CCTrigger::Load(void* gff, void* gffStruct, void* mode)
     int result = 0;
     this->vf68();
     if (*(int*)mode != 0) {
-        local54.CopyLowered(CResRef(((Gff4::BlockRef*)mode)->GetStringById(3, ECBase::ECString(L""))));
-        if (local54.IsNotEmpty()) {
+        ((CResRef*)&local54)->CopyLowered(CResRef(((Gff4::BlockRef*)mode)->GetStringById(3, TriggerDefaultString(L""))));
+        if (((CResRef*)&local54)->IsNotEmpty()) {
             result = this->LoadTemplate(&local54, true, 0);
         }
         result |= this->LoadFromStruct(mode);
     } else if (gff != 0) {
         int success;
-        local54.CopyLowered(((CResGFF*)gff)->ReadFieldCResRef(structHandle, (char*)"TemplateResRef", &success, ResRef("")));
+        ((CResRef*)&local54)->CopyLowered((const CResRef&)((CResGFF*)gff)->ReadFieldCResRef(structHandle, (char*)"TemplateResRef", &success, TriggerDefaultResRef("")));
         if (success != 0) {
             result = this->LoadTemplate(&local54, false, 0);
         }
@@ -224,7 +231,7 @@ int CCTrigger::Load(void* gff, void* gffStruct, void* mode)
     SmartData::Attribute* attr = (SmartData::Attribute*)((char*)this + 4);
     int id = attr->Get();
     g_clientExoApp->GetModule()->SetNamedSlot((ECBase::ECString*)&this->tagText, id);
-    std::wstring text;
+    TriggerStringValue text;
     ECBase::ECString::Format(&text, (unsigned short*)L"(%u)%ls", attr->Get(), tagText.c_str());
     vf70((void*)text.c_str());
     vf64();

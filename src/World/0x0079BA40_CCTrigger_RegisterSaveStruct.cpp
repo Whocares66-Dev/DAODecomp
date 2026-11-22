@@ -1,23 +1,16 @@
 // Candidate for 0x0079BA40 CCTrigger::RegisterSaveStruct.
 
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-class vector {
-public:
+// The save buffer uses the size constructor for this pointer specialization.
+template<> struct vector<void*> {
+    void** _Myfirst;
+    void** _Mylast;
+    void** _Myend;
+    int _Pad;
     vector(unsigned int n);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-    void* first;
-    void* last;
-    void* end;
-    void* proxy;
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
 };
 }
 

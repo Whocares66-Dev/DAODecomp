@@ -1,3 +1,5 @@
+
+// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x0069DDA0 CCPlayer::DestroyParty.
 
 namespace std {
@@ -16,13 +18,10 @@ public:
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-template<class T> class ECDynArray {
+template<class T> class ECDynArray : public std::vector<T> {
 public:
+    ECDynArray(void* source);
     static T s_default;
-    int unk0;
-    T* first;
-    T* last;
-    T* cap;
     __forceinline unsigned int Size() const { return first == 0 ? 0 : last - first; }
     __forceinline T& operator[](unsigned int i) { if (!(i < Size())) _invalid_parameter_noinfo(); return first[i]; }
     __forceinline T* At(unsigned int i) { if (i < Size()) return &(*this)[i]; return &s_default; }
@@ -76,7 +75,7 @@ void CCPlayer::DestroyParty()
 {
     CCParty* p = g_clientExoApp->GetParty();
     if (p != 0) {
-        std::vector<unsigned int> ids(p->poolMembers.GetAddress_0xC());
+        ECBase::ECDynArray<unsigned int> ids(p->poolMembers.GetAddress_0xC());
         unsigned int count;
         if (ids.first == 0) {
             count = 0;
@@ -117,3 +116,4 @@ void CCPlayer::DestroyParty()
     }
     party = 0;
 }
+

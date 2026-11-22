@@ -1,6 +1,6 @@
 // Candidate for 0x0065C7D0 IsObjectInArea. Check: python tools/daocheck.py <this file>
 
-class CGameObject;
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CAreaComponent;
 
 class CClientExoApp {
@@ -55,28 +55,17 @@ public:
     virtual void* GetArea();
 };
 
-class CGameObject {
-public:
-    virtual void* unkSlot0();
-    virtual void* unkSlot1();
-    virtual void* GetSlot2();
-    virtual void* unkSlot3();
-    virtual void* unkSlot4();
-    virtual void* unkSlot5();
-    virtual CAreaComponent* GetComponent();
-};
-
 // FUNCTION: 0x0065C7D0
 bool __stdcall IsObjectInArea(unsigned int objectId, void* area)
 {
     CGameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
     bool result = false;
     if (obj != 0) {
-        CAreaComponent* comp = obj->GetComponent();
+        CAreaComponent* comp = reinterpret_cast<CAreaComponent*>(obj->vf18());
         if (comp != 0)
             result = comp->GetArea() == area;
         else
-            result = obj->GetSlot2() == area;
+            result = reinterpret_cast<void*>(obj->vf08()) == area;
     }
     return result;
 }

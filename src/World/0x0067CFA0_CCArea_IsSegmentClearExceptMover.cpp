@@ -1,60 +1,35 @@
 #include <windows.h>
+#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-class CollisionOutputParameter {
-public:
-    virtual ~CollisionOutputParameter() {}
-    int unk04;
-    float unk08;
-    float unk0C;
-    float unk10;
-    float unk14;
-    float unk18;
-    float unk1C;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2C;
-    float unk30;
-    int unk34;
-    int unk38;
-    int unk3C;
-    CollisionOutputParameter() {
-        unk08 = 0.0f;
-        unk0C = 0.0f;
-        unk3C = 0;
-        unk10 = 0.0f;
-        unk20 = 0;
-        unk14 = 0.0f;
-        unk24 = 0;
-        unk18 = 0.0f;
-        unk28 = -1;
-        unk2C = 0;
-        unk1C = 1.0f;
-        unk04 = 0;
-        unk34 = -1;
-        unk38 = -1;
-        unk30 = 0.0f;
+inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
+
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src)
+{
+    if (src) {
+        const CollisionOutputParameter& s = *static_cast<const CollisionOutputParameter*>(src);
+        unk4 = s.unk4;
+        f8 = s.f8; fC = s.fC; f10 = s.f10;
+        f14 = s.f14; f18 = s.f18; f1C = s.f1C;
+        i20 = s.i20; i24 = s.i24; i28 = s.i28; i2C = s.i2C;
+        f30 = s.f30; i34 = s.i34; i38 = s.i38; i3C = s.i3C;
+    } else {
+        f8 = 0.0f;
+        fC = 0.0f;
+        i3C = 0;
+        f10 = 0.0f;
+        i20 = 0;
+        f14 = 0.0f;
+        i24 = 0;
+        f18 = 0.0f;
+        i28 = -1;
+        i2C = 0;
+        f1C = 1.0f;
+        const_cast<int&>(unk4) = 0;
+        i34 = -1;
+        i38 = -1;
+        f30 = 0.0f;
     }
-};
-}
-
-namespace Physics {
-class PhysicsScene {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual bool vf10(void* out, void* from, void* to, int flags, int mask);
-};
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetPhysicsScene(int unused);
-};
 }
 
 class CCArea {
@@ -101,11 +76,11 @@ bool CCArea::IsSegmentClearExceptMover(void* from, void* to, void* controller, b
             if (!excludeCreatures) {
                 mask = 0x2011134;
             }
-            Math::CollisionOutputParameter out;
-            if (!ps->vf10(&out, &b, &a, mask, 0)) {
+            Math::CollisionOutputParameter out(0);
+            if (!reinterpret_cast<bool (__thiscall*)(Physics::PhysicsScene*, void*, void*, void*, int, int)>((*reinterpret_cast<void***>(ps))[4])(ps, &out, &b, &a, mask, 0)) {
                 return true;
             }
-            if ((out.unk20 & 0x10) != 0 && out.unk28 == **(int**)((char*)controller + 0x10)) {
+            if ((out.i20 & 0x10) != 0 && out.i28 == **(int**)((char*)controller + 0x10)) {
                 return true;
             }
         }

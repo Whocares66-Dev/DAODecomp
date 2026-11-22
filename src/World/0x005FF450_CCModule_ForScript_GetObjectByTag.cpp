@@ -1,26 +1,15 @@
+#include <xstring>
+// Preserve the original out-of-line standard string destruction.
+#pragma push_macro("throw")
+#define throw(...) ; void unusedDestructorBody() __pragma(pop_macro("throw"))
+#pragma auto_inline(off)
+#include "ECBase/ECString.h"
+#pragma auto_inline(on)
+__forceinline ECBase::ECString::~ECString() {}
+#pragma strict_gs_check(on)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } storage;
-    unsigned size;
-    unsigned capacity;
-    ~wstring();
-};
-}
-
 namespace ECBase {
-class ECString {
-public:
-    std::wstring Left(int n);
-    bool operator==(unsigned short* text);
-};
-
 template<class T> class ECDynArray {
 public:
     static ECDynArray s_default;
@@ -49,14 +38,14 @@ public:
 // FUNCTION: 0x005FF450
 int CCModule::ForScript_GetObjectByTag(ECBase::ECString* tag, int offset)
 {
-    std::wstring s = tag->Left(0x40);
-    const wchar_t* p = s.storage.ptr;
-    if (s.capacity < 8)
-        p = (const wchar_t*)&s.storage;
+    ECBase::ECString s = tag->Left(0x40);
+    const wchar_t* p = s.heap;
+    if (s._Myres < 8)
+        p = (const wchar_t*)&s.buffer;
     unsigned idx = FindTagIndex(p);
     idx += offset;
     if (tagIndex.IsValid(idx)) {
-        if (((ECBase::ECString*)&s)->operator==((unsigned short*)&tagIndex.Get(idx))) {
+        if (((ECBase::ECString*)&s)->operator==((const wchar_t*)&tagIndex.Get(idx))) {
             return tagIndex.At(idx)->unk84;
         }
     }

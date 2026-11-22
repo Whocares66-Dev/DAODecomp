@@ -1,4 +1,6 @@
 #include "CGameObject.h"
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 // best attempt, score 33 (0 = match), GPT-6.1 Terra (Codex): Score 33, first difference +0x4f; offsets +0x4c-0x113, +0x185, +0x1c8 and +0x1f9 differ. Correct 627-byte size and frame, calls and branches. Shared count with GFF3 element and temporary with default, returned 1, moved index initialization and reordered zero stores; declaration and initialization permutations did not fix stack allocation. Compiler puts allocation temporary at esp+0x34 instead of +0x1c, shifting both BlockRefs by four bytes; default also occupies the temporary BlockRef slot. Suspect local lifetime or source scope shapes needed to reuse the allocation slot.
 namespace Gff4 {
@@ -7,16 +9,6 @@ struct FieldSize {
     unsigned int v;
     FieldSize(unsigned int x) { v = x; }
     FieldSize(const FieldSize& o) { v = o.v; }
-};
-struct Field {
-    unsigned int unk0;
-    FieldSize size;
-    unsigned int offset;
-    __forceinline unsigned int GetOffset() const { return offset; }
-};
-struct TemplateView {
-    int pad0[4];
-    Field* FindFieldById(unsigned int fieldId);
 };
 class File {
 public:
@@ -44,9 +36,9 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int* def
 {
     Gff4::TemplateView view;
     a->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field* field = view.FindFieldById(fieldId);
+    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
     if (field != 0) {
-        return a->ReadUint32Checked(b + field->GetOffset(), field->size);
+        return a->ReadUint32Checked(b + field->unk08, *reinterpret_cast<const FieldSize*>(&field->typeWord));
     }
     return *defaultValue;
 }

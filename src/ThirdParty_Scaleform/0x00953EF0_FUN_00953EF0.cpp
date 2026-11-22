@@ -1,51 +1,34 @@
 #include <windows.h>
 #include <new>
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
+#include "GFxLoadQueueEntryMT.h"
+#include "GRefCountBaseImpl.h"
+#include "GFxLoadStates.h"
+namespace TaskHeader {
+#include "GFxTask.h"
+}
+namespace CSSHeader {
+#include "GFxLoadCSSTask.h"
+}
+using CSSHeader::GFxLoadCSSTask;
 
-class GRefCountBaseImpl;
 struct RefCountOps {
     void (__fastcall *addRef)(GRefCountBaseImpl*);
     void (__fastcall *release)(GRefCountBaseImpl*, int);
 };
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    unsigned unk4;
-    union {
-        unsigned unk8;
-        RefCountOps* ops;
-    };
-    int unkC;
-
-    __forceinline void AddRef() { ops->addRef(this); }
-    __forceinline void Release() { ops->release(this, 0); }
-
-    __forceinline void* operator new(size_t size) throw() {
-        GRefCountBaseImpl* memory = static_cast<GRefCountBaseImpl*>(GMemory::Alloc(size));
-        if (memory) {
-            memory->unk4 = 0x56471e89;
-            memory->unk8 = 0x9fe1234a;
-        }
-        return memory;
-    }
-    __forceinline void* operator new(size_t, void* memory) throw() { return memory; }
-};
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-
-template<class T> struct Ptr {
+__forceinline void AddRef(GRefCountBaseImpl* p) {
+    ((RefCountOps*)p->unk8)->addRef(p);
+}
+__forceinline void Release(GRefCountBaseImpl* p) {
+    ((RefCountOps*)p->unk8)->release(p, 0);
+}
+template<class T> struct AdoptPtr {
     T* p;
-    __forceinline Ptr() : p(0) {}
+    __forceinline AdoptPtr() : p(0) {}
     __declspec(nothrow) __forceinline operator T*() const throw() { return p; }
     __forceinline void Attach(T* next) {
         if (p)
-            p->Release();
+            Release((GRefCountBaseImpl*)p);
         p = next;
     }
 };
@@ -81,7 +64,7 @@ struct ObjectRef {
     __forceinline ObjectRef(const ObjectRef& other) throw() {
         GRefCountBaseImpl* value = other.p;
         if (value)
-            value->AddRef();
+            AddRef(value);
         p = other.p;
     }
 };
@@ -98,34 +81,8 @@ struct LoadRequest {
     CSSTarget target;
 };
 
-class GFxTask : public GRefCountBase<GFxTask> {
-public:
-    int unk10, unk14;
-};
-
-class GFxLoadStates : public GRefCountBase<GFxLoadStates> {
-public:
-    int pad10[17];
-    GFxLoadStates(GRefCountBaseImpl*, void*, void*) throw();
-};
-
-class GFxLoadCSSTask : public GFxTask {
-public:
-    int pad18[5];
-    GFxLoadCSSTask(GFxLoadStates*, RefData*, RefData*, CSSTarget) throw();
-};
-
 struct TaskState : GRefCountBaseImpl {
-    virtual bool Submit(GFxTask*);
-};
-
-class GFxSharedState {
-public:
-    virtual void* vf00();
-    virtual ~GFxSharedState();
-    virtual void vf08();
-    virtual TaskState* vf0C(int);
-    __declspec(nothrow) __forceinline TaskState* GetTaskManager() throw() { return vf0C(0x16); }
+    virtual bool Submit(TaskHeader::GFxTask*);
 };
 
 struct GFxMovieDefImpl {
@@ -133,57 +90,66 @@ struct GFxMovieDefImpl {
     GRefCountBaseImpl* unk14;
 };
 
-class GFxMovie : public GRefCountBase<GFxMovie>, public GFxSharedState {};
+// Slot zero returns the movie's shared state in this caller.
+struct MovieStateAccess {
+    virtual GFxSharedState* GetSharedState();
+};
+class MovieSharedState : public GFxSharedState {
+public:
+    __declspec(nothrow) __forceinline TaskState* GetTaskManager() throw() {
+        return static_cast<TaskState*>(vfunction3(0x16));
+    }
+};
+class GFxMovie : public GRefCountBase<GFxMovie>, public MovieSharedState {};
 class GFxMovieView : public GFxMovie {};
 class GFxActionPriority {};
 class GFxMovieRoot : public GFxMovieView, public GFxActionPriority {
 public:
-    int pad14[5];
+    int pad1C[3];
     GFxMovieDefImpl* unk28;
     bool FUN_0094E4C0(RefData* path);
 };
 
-__forceinline GFxLoadCSSTask* ConstructCSSTask(GFxLoadCSSTask* memory, LoadRequest* entry, Ptr<GFxLoadStates>& states, RefData& path) {
-    return new (memory) GFxLoadCSSTask(states, &path, &entry->url, entry->target);
-}
-
-class GFxLoadQueueEntryMT {
-public:
-    GFxLoadQueueEntryMT(LoadRequest*, GFxMovieRoot*) throw();
-    virtual ~GFxLoadQueueEntryMT() throw();
-    int unk4, unk8;
-    GFxMovieRoot* root;
-    LoadRequest* request;
+// The verified constructor's last two arguments form the original 20-byte
+// CSS target. Keep its nontrivial aggregate copy at the call boundary.
+struct CSSConstructorABI {
+    GFxLoadCSSTask* FUN_0094F900(CSSHeader::GFxRCObj*, CSSHeader::GFxRCInner**,
+        CSSHeader::GFxRCInner**, CSSTarget) throw();
 };
+__forceinline GFxLoadCSSTask* ConstructCSSTask(GFxLoadCSSTask* memory, LoadRequest* entry, AdoptPtr<GFxLoadStates>& states, RefData& path) {
+    return ((CSSConstructorABI*)memory)->FUN_0094F900((CSSHeader::GFxRCObj*)(GFxLoadStates*)states,
+        (CSSHeader::GFxRCInner**)&path, (CSSHeader::GFxRCInner**)&entry->url,
+        entry->target);
+}
 
 class GFxLoadQueueEntryMT_LoadCSS : public GFxLoadQueueEntryMT {
 public:
     GFxLoadQueueEntryMT_LoadCSS(LoadRequest*, GFxMovieRoot*) throw();
     virtual ~GFxLoadQueueEntryMT_LoadCSS() throw();
-    Ptr<GFxLoadCSSTask> task;
-    Ptr<GFxLoadStates> states;
+    virtual void vf04();
+    AdoptPtr<GFxLoadCSSTask> task;
+    AdoptPtr<GFxLoadStates> states;
 };
 
 // Creates the CSS load task and submits it to the movie root's task manager.
 // FUNCTION: 0x00953EF0
 GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS(LoadRequest* entry, GFxMovieRoot* movie) throw()
-    : GFxLoadQueueEntryMT(entry, movie) {
-    GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GFxLoadStates::operator new(sizeof(GFxLoadStates)));
+    : GFxLoadQueueEntryMT((EntryData*)entry, (int)movie) {
+    GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GFxMovieDefBindStates::operator new(sizeof(GFxLoadStates)));
     if (loadStates) {
-        GRefCountBaseImpl* loader = root->unk28->unk14;
-        loadStates = new (loadStates) GFxLoadStates(loader, root->vf00(), 0);
+        GRefCountBaseImpl* loader = ((GFxMovieRoot*)unkC)->unk28->unk14;
+        loadStates = new (loadStates) GFxLoadStates((GFxLoaderImpl*)loader, ((MovieStateAccess*)(unkC + sizeof(GRefCountBaseImpl)))->GetSharedState(), 0);
     } else {
         loadStates = 0;
     }
     states.Attach(loadStates);
     RefData path;
-    root->FUN_0094E4C0(&path);
+    ((GFxMovieRoot*)unkC)->FUN_0094E4C0(&path);
 
-    GFxLoadCSSTask* memory = static_cast<GFxLoadCSSTask*>(GFxLoadCSSTask::operator new(sizeof(GFxLoadCSSTask)));
+    GFxLoadCSSTask* memory = static_cast<GFxLoadCSSTask*>(GFxMovieDefBindStates::operator new(sizeof(GFxLoadCSSTask)));
     GFxLoadCSSTask* loadTask = memory ? ConstructCSSTask(memory, entry, states, path) : 0;
     task.Attach(loadTask);
-    TaskState* manager = root->GetTaskManager();
-    manager->Submit(task.p);
-    manager->Release();
+    TaskState* manager = ((GFxMovieRoot*)unkC)->GetTaskManager();
+    manager->Submit((TaskHeader::GFxTask*)task.p);
+    Release(manager);
 }
-

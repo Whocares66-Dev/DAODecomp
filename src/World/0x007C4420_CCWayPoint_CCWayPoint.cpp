@@ -1,3 +1,4 @@
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 namespace ECBase { class ECString; }
 class TlkString;
 namespace SmartData {
@@ -28,17 +29,17 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 struct VBase0 { virtual ~VBase0(); int pad[5]; };
-namespace SmartData { class SmartObject { public: virtual void* GetClassInfo(); int pad[1]; }; }
-namespace Messages { class MessageObserver { public: virtual void OnNotify(void* message); int pad[4]; }; }
+namespace SmartData { class SmartObject : public Messages::MessageObserver { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); }; }
+
 typedef SmartData::SmartObject VBase18;
-typedef Messages::MessageObserver VBase20;
+
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData { class IAttribute; class NamedMemberLookup; template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual void FindMember(); }; }
 typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> VBase34;
 struct VBase38 { virtual void vf0(); int pad[13]; };
 struct VBase70 { virtual void vf0(); };
 
-class CCObject : public VBase0, public VBase18, public VBase20, public VBase34, public VBase38, public VBase70 {
+class CCObject : public VBase0, public VBase18, public VBase34, public VBase38, public VBase70 {
 public:
     virtual ~CCObject();
     CCArea* Area();

@@ -1,95 +1,49 @@
-void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring substr(unsigned pos, unsigned count) const;
-    wstring& operator=(const wstring& other);
-    int alloc;
-    union {
-        wchar_t sbuf[8];
-        wchar_t* ptr;
-    } bx;
-    unsigned int size;
-    unsigned int res;
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-    unsigned int Find(const wchar_t* s, unsigned int pos);
-    int pad[7];
-};
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : last - first; }
-    T& vec_at(unsigned int index) {
-        if (!(index < size())) {
-            _invalid_parameter_noinfo();
-        }
-        return first[index];
-    }
-    T& operator[](unsigned int index) {
-        if (index < size()) {
-            return vec_at(index);
-        }
-        return s_default;
-    }
-    int alval;
-    T* first;
-    T* last;
-    T* end;
-};
-}
-
-class Resources {
-public:
-    int Size();
-    void* Data();
-    std::wstring GetSourceName();
-    int unk0;
-};
-
-namespace Gff4 {
-struct ImageView {
-    unsigned char* data;
-    unsigned int size;
-    ImageView(void* d, unsigned int s) : data((unsigned char*)d), size(s) {}
-    void* GetRootStructReader(void* out);
-};
-class StructReader {
-public:
-    std::wstring ReadWStringById(unsigned int fieldId, const std::wstring& defaultText);
-    int pad[4];
-};
-}
-
-class RIMTreeManager {
-public:
-    bool ReadTree(void* structReader, void* parent);
-};
+// Isolate auxiliary declarations that differ between the verified headers.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#define ECString ResourceECString
+#define CClientExoApp ResourceClientExoApp
+#include "Resources.h"
+#undef CClientExoApp
+#undef ECString
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define wstring NativeWString
+#include "ECBase/ECString.h"
+#undef wstring
+#include "Gff4/ImageView.h"
+#define wstring RimWString
+#define ECString RimECString
+#define vector RimVector
+#define StructReader RimStructReader
+#define TemplateView RimTemplateView
+#include "RIMTreeManager.h"
+#undef TemplateView
+#undef StructReader
+#undef vector
+#undef ECString
+#undef wstring
+#define wstring ReaderWString
+#define ImageView ReaderImageView
+#include "Gff4/StructReader.h"
+#undef ImageView
+#undef wstring
 
 class ModuleResourceManager : public RIMTreeManager {
 public:
-    char pad0[8];
-    void* rootTree;
-    char pad1[0x60 - 12];
     ECBase::ECString loadedModuleName;
 };
-
-class CClientExoApp {
-public:
-    char pad0[0xc0];
-    ModuleResourceManager* moduleResourceManager;
-};
-
-extern CClientExoApp* g_clientExoApp;
 extern const wchar_t DAT_00ade368[];
+struct SmallImage { unsigned char* data; unsigned size; SmallImage(void* d, unsigned s) : data((unsigned char*)d), size(s) {} };
+
+// ReadWStringById constructs a string in caller-provided storage.
+struct ReadStringResult {
+    wchar_t storage[14];
+    __forceinline ReadStringResult(Gff4::StructReader& reader, unsigned id, const std::wstring& defaultText) {
+        reader.ReadWStringById(this, id, (void*)&defaultText);
+    }
+    __forceinline ~ReadStringResult() { ((std::wstring*)this)->~wstring(); }
+};
 
 class CCModule {
 public:
@@ -104,24 +58,26 @@ public:
 void CCModule::ReadRimTreesFromCifs(void* reader)
 {
     bool notSame = true;
-    ModuleResourceManager* mrm = g_clientExoApp->moduleResourceManager;
+    ModuleResourceManager* mrm = *(ModuleResourceManager**)((char*)g_clientExoApp + 0xc0);
     void* root = mrm->rootTree;
     if (root != 0) {
-        std::wstring text = structReader.ReadWStringById(0xcdd, std::wstring());
+        ReadStringResult text(structReader, 0xcdd, std::wstring());
         if (((ECBase::ECString*)&text)->EqualsNoCase(&mrm->loadedModuleName) == notSame)
             notSame = false;
     }
     if (notSame)
-        mrm->ReadTree(reader, 0);
+        mrm->ReadTree((Gff4::RimStructReader*)reader, 0);
     for (unsigned int i = 0; i < cifs.size(); ++i) {
-        Gff4::ImageView v(cifs[i].Data(), cifs[i].Size());
+        SmallImage v(cifs[i].Data(), cifs[i].Size());
         if (v.data != 0 && v.size > 0x1c && *(unsigned int*)v.data == 0x20464647 &&
             ((unsigned int*)v.data)[1] == 0x302e3456) {
             Gff4::StructReader buf;
-            v.GetRootStructReader(&buf);
+            ((Gff4::ImageView*)&v)->GetRootStructReader(&buf);
             std::wstring name = cifs[i].GetSourceName();
-            name = name.substr(0, ((ECBase::ECString*)&name)->Find(DAT_00ade368, 0));
-            mrm->ReadTree(&buf, &name);
+            typedef std::wstring (__thiscall std::NativeWString::*Substring)(unsigned, unsigned) const;
+            Substring substring = reinterpret_cast<Substring>(static_cast<std::NativeWString (std::NativeWString::*)(unsigned, unsigned) const>(&std::NativeWString::substr));
+            name = (((std::NativeWString*)&name)->*substring)(0, ((ECBase::ECString*)&name)->Find(DAT_00ade368, 0));
+            mrm->ReadTree((Gff4::RimStructReader*)&buf, (const std::RimWString*)&name);
         }
     }
 }

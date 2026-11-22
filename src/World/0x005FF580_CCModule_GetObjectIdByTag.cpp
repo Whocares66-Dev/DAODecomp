@@ -1,28 +1,12 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union { wchar_t* ptr; wchar_t buf[8]; } storage;
-    unsigned size;
-    unsigned capacity;
-    ~wstring();
-};
-}
-
 class CGameObjectArray { public: bool GetGameObject(unsigned id, CGameObject** out); };
 class CClientExoApp { public: char pad0[0xcc]; CGameObjectArray* stubObject; };
 extern CClientExoApp* g_clientExoApp;
 extern bool DAT_00B59409;
 namespace ECBase {
-class ECString {
-public:
-    std::wstring text;
-    ECString Left(unsigned n);
-    bool EqualsNoCase(const wchar_t* str);
-};
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -44,12 +28,22 @@ public:
     unsigned FindTagIndex(const wchar_t* tag);
     int GetObjectIdByTag(ECBase::ECString* tag, unsigned objectType, unsigned skip);
 };
+struct TagStringStorage {
+    unsigned char bytes[sizeof(ECBase::ECString)];
+    TagStringStorage(ECBase::ECString* tag);
+    __forceinline ~TagStringStorage() { ((ECBase::ECString*)bytes)->~ECString(); }
+};
+inline void* operator new(size_t, TagStringStorage& storage) throw() { return storage.bytes; }
+__forceinline TagStringStorage::TagStringStorage(ECBase::ECString* tag) {
+    new (*this) ECBase::ECString(tag->Left(0x40));
+}
 // FUNCTION: 0x005FF580
 int CCModule::GetObjectIdByTag(ECBase::ECString* tag, unsigned objectType, unsigned skip) {
-    ECBase::ECString s = tag->Left(0x40);
+    TagStringStorage storage(tag);
+    ECBase::ECString& s = *(ECBase::ECString*)storage.bytes;
     CGameObjectArray* objects = 0;
-    const wchar_t* p = s.text.storage.ptr;
-    if(s.text.capacity < 8) p = s.text.storage.buf;
+    const wchar_t* p = s.heap;
+    if(s._Myres < 8) p = s.buffer;
     unsigned index = FindTagIndex(p);
     volatile unsigned skipLeft = skip;
     for (; tagIndex.IsValid(index); ++index) {

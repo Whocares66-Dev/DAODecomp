@@ -1,43 +1,44 @@
 // Localised values occupy 0x28 bytes; TemplateView occupies 0x10 bytes.
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
-}
+// Isolate the legacy dependency declarations in the verified headers.
+#define wstring ECStringWString
+#include "ECBase/ECString.h"
+#undef wstring
+#define _interlockedbittestandset reader_interlockedbittestandset
+#define _interlockedbittestandreset reader_interlockedbittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#define wstring ReaderWString
+#define TemplateView ReaderTemplateView
+#include "Gff4/StructReader.h"
+#undef TemplateView
+#undef wstring
+#include "Gff4/TemplateView.h"
+#include "StdWString.h"
 
 struct TlkString {
     int pad[2]; std::wstring text; int tail;
 };
-
 class LocString {
 public:
     int pad[2]; std::wstring text; int tail;
     LocString();
 };
-
-#include "Gff4/TemplateView.h"
-
-namespace Gff4 {
-class StructReader {
-public:
-    TemplateView GetTemplateView();
-    unsigned char ReadByte(void* field, unsigned char* def);
-    int ReadDword(void* field, unsigned int* def);
-    std::wstring ReadWStringById(unsigned int fieldId, const std::wstring& def);
-    LocString GetLocalisedString(unsigned int fieldId, const LocString& def);
+struct StringResult {
+    int data[7];
+    __forceinline StringResult(Gff4::StructReader* reader, unsigned id, const std::wstring& def, void*& out) {
+        out = reader->ReadWStringById(this, id, (void*)&def);
+    }
+    ~StringResult() { ((std::wstring*)this)->~wstring(); }
 };
-}
-
+struct LocalisedResult {
+    int data[10];
+    __forceinline LocalisedResult(Gff4::StructReader* reader, unsigned id, const LocString& def, void*& out) {
+        out = reader->GetLocalisedString(this, id, &def);
+    }
+    ~LocalisedResult() { ((LocString*)this)->~LocString(); }
+};
+struct ViewStorage { int data[4]; ViewStorage() {} };
 namespace SmartData {
 template<class T> class Attribute {
 public:
@@ -151,7 +152,7 @@ void MapLocation::LoadFromResource(void* resourceStruct)
     Gff4::StructReader* reader = (Gff4::StructReader*)resourceStruct;
 
     unsigned char b = 0;
-    void* field = reader->GetTemplateView().FindFieldById(0x5dc3);
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(&ViewStorage()))->FindFieldById(0x5dc3);
     unsigned char first = reader->ReadByte(field, &b);
     state.vf54(first);
 
@@ -163,40 +164,45 @@ void MapLocation::LoadFromResource(void* resourceStruct)
 
     unsigned int dw;
     dw = 0;
-    field = reader->GetTemplateView().FindFieldById(0x5dc4);
-    dw = reader->ReadDword(field, &dw);
+    field = ((Gff4::TemplateView*)reader->GetTemplateView(&ViewStorage()))->FindFieldById(0x5dc4);
+    dw = reader->ReadDword((unsigned int*)field, &dw);
     x.vf54((float)(int)dw);
     dw = 0;
-    field = reader->GetTemplateView().FindFieldById(0x5dc5);
-    dw = reader->ReadDword(field, &dw);
+    field = ((Gff4::TemplateView*)reader->GetTemplateView(&ViewStorage()))->FindFieldById(0x5dc5);
+    dw = reader->ReadDword((unsigned int*)field, &dw);
     y.vf54((float)(int)dw);
 
     {
 
-        name.vf54(&reader->GetLocalisedString(0x5dc6, LocString()));
+        void* value;
+        name.vf54((LocalisedResult(reader, 0x5dc6, LocString(), value), value));
     }
     {
 
-        tooltip.vf54(&reader->GetLocalisedString(0x5dd4, LocString()));
+        void* value;
+        tooltip.vf54((LocalisedResult(reader, 0x5dd4, LocString(), value), value));
     }
     {
 
-        tag.vf54(&reader->ReadWStringById(0x5dc7, std::wstring()));
+        void* value;
+        tag.vf54((StringResult(reader, 0x5dc7, std::wstring(), value), value));
     }
     {
 
-        areaTag.vf54(&reader->ReadWStringById(0x5dc8, std::wstring()));
+        void* value;
+        areaTag.vf54((StringResult(reader, 0x5dc8, std::wstring(), value), value));
     }
     {
 
-        waypointOverride.vf54(&reader->ReadWStringById(0x5dcd, std::wstring()));
+        void* value;
+        waypointOverride.vf54((StringResult(reader, 0x5dcd, std::wstring(), value), value));
     }
 
     *(unsigned char*)&dw = 0;
-    field = reader->GetTemplateView().FindFieldById(0x5dc9);
+    field = ((Gff4::TemplateView*)reader->GetTemplateView(&ViewStorage()))->FindFieldById(0x5dc9);
     terrain = reader->ReadByte(field, (unsigned char*)&dw);
     *(unsigned char*)&dw = 0;
-    field = reader->GetTemplateView().FindFieldById(0x5dca);
+    field = ((Gff4::TemplateView*)reader->GetTemplateView(&ViewStorage()))->FindFieldById(0x5dca);
     unsigned char last = reader->ReadByte(field, (unsigned char*)&dw);
     type.vf54(last);
 }

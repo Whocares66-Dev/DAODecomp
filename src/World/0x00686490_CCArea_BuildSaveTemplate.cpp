@@ -1,37 +1,26 @@
 #include <string.h>
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy declarations from the verified standard-library types.
+#define vector RootedFileVector
+#define TypeWord RootedFileTypeWord
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#undef TypeWord
+#undef vector
+#include <vector>
+// Complete the inline operations omitted from the verified declarations.
+#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#undef Z
+#undef Flag
+#undef end
 
-namespace std {
-template<class T> class vector;
-template<> class vector<void*> {
-public:
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
-namespace Gff4 {
-
-struct Hdr {
-    unsigned int id;
-    int a, b, c;
-    Hdr() { memset(this, 0, 16); }
-};
-class Template {
-public:
-    Hdr h;
-    std::vector<void*> fields;
-    Template(unsigned int i) : fields(0) { h.id = i; }
-    void AddField(unsigned int id, TypeWord typeWord);
-    void AddField(unsigned int id, unsigned int tw) { AddField(id, TypeWord(tw)); }
-};
-
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
+__forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsigned int value) {
+    local.AddField(id, Gff4::FieldType(value));
 }
 
 namespace ScriptVariableTable {
@@ -80,25 +69,25 @@ public:
 void* __cdecl CCArea::BuildSaveTemplate(void* definition_arg)
 {
     Gff4::Template local(0x31455241);
-    local.AddField(1, 0xe);
-    local.AddField(0x17, 4);
+    AddFieldInline(local, 1, 0xe);
+    AddFieldInline(local, 0x17, 4);
     ScriptVariableTable::DefineSaveStruct(&local, definition_arg);
     EffectsHolder::AddEffectListField(&local, definition_arg);
-    local.AddField(0x3e8b, SaveSchema::MakeCRE1Template(definition_arg) | 0xc0000000);
-    local.AddField(0x3e94, 5);
-    local.AddField(0x3e8a, CCPlaceable::BuildSaveTemplate(definition_arg) | 0xc0000000);
+    AddFieldInline(local, 0x3e8b, SaveSchema::MakeCRE1Template(definition_arg) | 0xc0000000);
+    AddFieldInline(local, 0x3e94, 5);
+    AddFieldInline(local, 0x3e8a, CCPlaceable::BuildSaveTemplate(definition_arg) | 0xc0000000);
     CCTrigger::RegisterSaveStruct(definition_arg);
     CCTriggerTrap::RegisterSaveStruct(definition_arg);
     CCTriggerAreaTransition::RegisterSaveStruct(definition_arg);
     CCTriggerAudioReverb::RegisterSaveStruct(definition_arg);
     CCTriggerAudioVolume::RegisterSaveStruct(definition_arg);
     CCTriggerAudioMusicVolume::RegisterSaveStruct(definition_arg);
-    local.AddField(0x3e8c, 0xa000ffff);
-    local.AddField(0x3e8d, SaveSchema::MakeAOE1Template(definition_arg) | 0xc0000000);
-    local.AddField(0x3e8f, (unsigned int)SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
-    local.AddField(0x3e91, SaveSchema::MakeSTO1Template(definition_arg) | 0xc0000000);
-    local.AddField(0x3e93, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
-    local.AddField(0x3e90, 0x80000000);
-    local.AddField(0x3e92, 0x80000005);
+    AddFieldInline(local, 0x3e8c, 0xa000ffff);
+    AddFieldInline(local, 0x3e8d, SaveSchema::MakeAOE1Template(definition_arg) | 0xc0000000);
+    AddFieldInline(local, 0x3e8f, (unsigned int)SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
+    AddFieldInline(local, 0x3e91, SaveSchema::MakeSTO1Template(definition_arg) | 0xc0000000);
+    AddFieldInline(local, 0x3e93, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
+    AddFieldInline(local, 0x3e90, 0x80000000);
+    AddFieldInline(local, 0x3e92, 0x80000005);
     return SaveGame::s_areaTemplate = (void*)((Gff4::RootedFile*)definition_arg)->AddTemplate(&local);
 }

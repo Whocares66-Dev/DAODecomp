@@ -1,67 +1,66 @@
+// Match the concrete base slots used by SmartObject's verified constructor.
+#define HasMember(args) HasMember(args); static const int HasMemberPureMarker
+#define GetMemberId(args) GetMemberId(args); static const int GetMemberIdPureMarker
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"
+
+// These headers carry mutually exclusive declarations of the observer bases
+// and private vector implementations. Keep each set in its own scope.
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#define Observer ObservableObserver
+#define vector ObservableVector
+#include "Messages/Observable.h"
+#undef vector
+#undef Observer
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+}
+// Word-aligned storage keeps the VC8 constructor frame used for these temporaries.
+struct WideStringStorage { unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)]; };
+__forceinline void* operator new(size_t, WideStringStorage* storage) throw() { return storage->words; }
+class LocalWideString {
+    WideStringStorage storage;
+public:
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage.words); }
+    __forceinline LocalWideString(const wchar_t* text) { new (&storage) std::wstring(text); }
+    __forceinline ~LocalWideString() { value().~basic_string(); }
+};
 namespace Gff4 {
 class BlockRef;
 }
 
-namespace std {
-class wstring {
-public:
-    int pad0;
-    wchar_t* ptr;
-    int pad1[3];
-    unsigned int size;      // +0x14
-    unsigned int capacity;  // +0x18
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
 unsigned int Crc32Wide(void* data, int length);
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-};
 template<class T, class L, class S, class N>
-class Attribute : public IAttribute {
+class Attribute : public IAttribute, public Messages::Observable {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
+
     virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
+    virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
+
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void* CreateMemberIterator();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
 };
 template<> class Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification> {
 public:
@@ -71,12 +70,11 @@ public:
     int pad0[4];
 };
 }
-namespace Messages { class Observable { public: virtual ~Observable() {} int pad4; }; }
 namespace SmartData {
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observable {
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -101,20 +99,20 @@ MapTravelPoint::MapTravelPoint() : x(0.0f), y(0.0f)
 
     NamedAttr* attr = this;
     {
-        std::wstring a(L"X");
+        LocalWideString aStorage(L"X");
+        std::wstring& a = aStorage.value();
         unsigned int crc;
-        void* data = a.ptr;
-        if (a.capacity >= 8) data = a.ptr; else data = &a.ptr;
-        crc = Crc32Wide(data, a.size);
+        void* data = const_cast<wchar_t*>(a.c_str());
+        crc = Crc32Wide(data, a.size());
         attr->AddMember(crc, &x);
         attr->SetMemberName(&a, crc);
     }
     {
-        std::wstring b(L"Y");
+        LocalWideString bStorage(L"Y");
+        std::wstring& b = bStorage.value();
         unsigned int crc;
-        void* data = b.ptr;
-        if (b.capacity < 8) data = &b.ptr;
-        crc = Crc32Wide(data, b.size);
+        void* data = const_cast<wchar_t*>(b.c_str());
+        crc = Crc32Wide(data, b.size());
         attr->AddMember(crc, &y);
         attr->SetMemberName(&b, crc);
     }

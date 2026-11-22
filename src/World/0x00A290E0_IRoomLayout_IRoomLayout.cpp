@@ -1,4 +1,5 @@
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+#include "Math/AABB.h"  // verified class header (tools/adopt.py)
 namespace std {
 
 }
@@ -53,11 +54,7 @@ public:
 };
 
 namespace Math {
-class CollisionObject {
-public:
-    virtual ~CollisionObject() {}
-    int pad0[(0x140 - 4) / 4];
-};
+inline CollisionObject::~CollisionObject() {}
 }
 
 namespace Renderer {
@@ -103,7 +100,8 @@ public:
     virtual void vf74();
     virtual void vf78();
     virtual void vf7C();
-    int pad0[(0xB0 - 4) / 4];
+    // VC8 starts data at +0x10 for this class with an aligned AABB member.
+    int pad0[(0xB0 - 0x10) / 4];
     std::vector<void*> visibilityList;   // +0xB0
     std::vector<void*> lightVisList;     // +0xC0
     std::vector<void*> connectivityList; // +0xD0
@@ -111,7 +109,7 @@ public:
     GraphicsStructures::SpeedTreeForest* forest104; // +0x104
     GraphicsStructures::SpeedTreeForest* forest108; // +0x108
     TreeInstanceArray treeInstances;                // +0x10C
-    Math::CollisionObject bounds;                   // +0x120
+    Math::AABB bounds;                   // +0x120
     Renderer::FrameBufferEffects* frameBufferEffects; // +0x260
     int pad3[(0x298 - 0x264) / 4];
     unsigned int poolIds[4];                        // +0x298

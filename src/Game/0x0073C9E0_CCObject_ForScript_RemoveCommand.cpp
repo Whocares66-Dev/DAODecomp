@@ -1,3 +1,4 @@
+// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x0073C9E0 CCObject::ForScript_RemoveCommand.
 
 // These legacy headers carry independent dependency declarations. Keep their
@@ -31,6 +32,7 @@ namespace ECBase {
 template<class T> class ECList {
 public:
     void* GetNext_0xC(void* iterator);
+    void* erase(void* outIterator, void* iterator);
 };
 }
 
@@ -88,9 +90,10 @@ void CCObject::ForScript_RemoveCommand(short commandId)
          cmd = *(Command**)((ECBase::ECList<Command*>*)&commandQueue)->GetNext_0xC(&it)) {
         if (cmd->sequence == (unsigned short)commandId) {
             int outIt[3];
-            ((std::map<int, void*>*)&commandQueue)->erase(&outIt, &it);
+            ((ECBase::ECList<Command*>*)&commandQueue)->erase(&outIt, &it);
             reinterpret_cast<CommandPool*>(&g_clientExoApp->aiMaster->commandHandler->pool)->Release((unsigned int*)&cmd);
             return;
         }
     }
 }
+

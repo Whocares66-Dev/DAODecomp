@@ -1,6 +1,29 @@
 // Candidate for 0x0079ADD0 CCTrigger::~CCTrigger.
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include <string>
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverBase
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
+#include "CGameObject.h"
+
+// These legacy headers have independent declarations for shared types.
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#include "Messages/MessageReceiver.h"
+#define vector EffectVector
+// CCObject names this virtual slot StartEffectVfx.
+#define CreateVisualForEffect StartEffectVfx
+#include "SEffectsHolder.h"
+#undef CreateVisualForEffect
+#undef vector
+namespace std {
+template<> basic_string<wchar_t>::~basic_string();
+template<> void vector<void*>::_Tidy() throw();
+}
+
 class AIMaster {
 public:
     int ClearAILevel(void* object);
@@ -8,7 +31,7 @@ public:
 
 class CCModule {
 public:
-    void RemoveNamedSlot(void* a, void* b);
+    void RemoveNamedSlot(void* a, int objectId);
 };
 
 class CClientExoApp {
@@ -22,17 +45,6 @@ extern CClientExoApp* g_clientExoApp;
 
 void operator_delete(void* p);
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
-
-
-}
-
 struct Vector4f {
     float v[4];
 };
@@ -41,57 +53,44 @@ namespace ECBase {
 template<class K> struct ECHashParams {};
 template<class K, class V, class P> class ECHashMap;
 }
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
 
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void*);
-};
-}
 namespace SmartData {
 class IAttribute;
-struct NamedMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-template<class T, class L, class S, class N> class Attribute {
+class NamedMemberLookup;
+typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > MemberMap;
+template<> class Attribute<MemberMap, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     virtual void FindMember();
     virtual ~Attribute();
-    void* Get();
 };
+
 class AttrBase2 { public: virtual ~AttrBase2(); int unk4[13]; };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBase2 {
+class SmartObject : public Messages::MessageObserver, public Attribute<MemberMap, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBase2 {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    SmartData::Attribute<int, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
-    int attrPad[3];
-    int unk14;
-};
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-};
+
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
     virtual ~CCObject();
-    int pad0[(0xb8 - 0x74) / 4];
+    virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);
+    virtual void GetDebugString(void* outString);
+    virtual void QueueEffectAnimation(CGameEffect* effect);
+    virtual void PlayAnimation(unsigned int animId);
+    virtual int StartEffectVfx(void* effect);
+    virtual int CreateVisual(int a0, int a1, int a2, int a3, int a4);
+    virtual void ApplyCameraShake(void* effect);
+    virtual int GetModelLodLevel();
+    virtual int IsActive();
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int event_id);
+    virtual void* GetObjectTimer();
+    int pad0[(0xb8 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)) / 4];
     int namedSlotB8;
     int pad1[(0x440 - 0xbc) / 4];
     void ReleaseAnimation();
@@ -101,6 +100,8 @@ public:
 class CCTrigger : public CCObject {
 public:
     virtual ~CCTrigger();
+    virtual void SaveToStruct(void* saveBlock);
+    virtual int ReadFields(void* a1, void* a2, void* a3);
     std::wstring linkedTo;
     int pad2;
     std::wstring keyName;
@@ -119,7 +120,7 @@ CCTrigger::~CCTrigger()
     g_clientExoApp->aiMaster->ClearAILevel(this);
     CCModule* m = g_clientExoApp->GetModule();
     if (m != 0) {
-        m->RemoveNamedSlot(&this->namedSlotB8, attr.Get());
+        m->RemoveNamedSlot(&this->namedSlotB8, CGameObject_data.Get());
     }
     if (this->GetArea() != 0) {
         this->RemoveFromArea();

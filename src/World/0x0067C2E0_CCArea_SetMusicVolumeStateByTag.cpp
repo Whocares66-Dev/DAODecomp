@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
@@ -15,10 +16,6 @@ namespace ECBase {
     };
     template<class T> T ECDynArray<T>::s_default;
 
-    class ECString {
-    public:
-        bool operator==(void* other);
-    };
 }
 
 class CCTrigger {
@@ -163,11 +160,11 @@ class CCArea {
 public:
     int pad0[0x694 / 4];
     ECBase::ECDynArray<unsigned int> objectIds;
-    unsigned char SetMusicVolumeStateByTag(void* tag, int state);
+    unsigned char SetMusicVolumeStateByTag(const ECBase::ECString& tag, int state);
 };
 
 // FUNCTION: 0x0067C2E0
-unsigned char CCArea::SetMusicVolumeStateByTag(void* tag, int state)
+unsigned char CCArea::SetMusicVolumeStateByTag(const ECBase::ECString& tag, int state)
 {
     bool result = false;
     unsigned int count = objectIds.Size();

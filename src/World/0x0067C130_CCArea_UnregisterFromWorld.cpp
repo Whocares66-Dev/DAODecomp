@@ -1,27 +1,14 @@
+// Keep the compiler STL string distinct from Resources.h's legacy declaration.
+#define wstring NativeWString
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
-namespace Pathfinding {
-
-}
-
+#undef wstring
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
     unsigned int Get();
 };
 }
-
-class Resources {
-public:
-    void Release();
-};
-
-class CClientExoApp {
-public:
-    int pad0[0x118 / 4];
-    Pathfinding::World* pathfindingWorld;
-};
-
-extern CClientExoApp* g_clientExoApp;
 
 class CCArea {
 public:
@@ -35,7 +22,7 @@ public:
 // FUNCTION: 0x0067C130
 void CCArea::UnregisterFromWorld()
 {
-    Pathfinding::World* world = g_clientExoApp->pathfindingWorld;
+    Pathfinding::World* world = *reinterpret_cast<Pathfinding::World**>(reinterpret_cast<char*>(g_clientExoApp) + 0x118);
     if (world != 0) {
         unsigned int areaId = attribute.Get();
         world->RemoveAreaGrid(areaId);

@@ -1,33 +1,13 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int len, res, ptr;
-    wstring(const wstring& source);
-    wstring(const wchar_t* s);
-    ~wstring();
-    void append(const wchar_t* ptr);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool RemoveInvalidCharacters(bool lowercase, bool addAtDot, bool addPunctuation);
-    void Assign(const wchar_t* s);
-};
-}
+// Isolate the legacy ECString dependency supplied by Resources.h.
+#define ECString ResourcesECString
+#include "Resources.h"
+#undef ECString
+// Keep the standard-library typedef distinct from Resources.h's ABI string.
+#define wstring ECStringWString
+#include "ECBase/ECString.h"
+#undef wstring
 
 extern int DAT_00AF0468;
-
-class Resources {
-public:
-    int unk0;
-    void Release();
-    ~Resources();
-    Resources& operator=(const Resources& other);
-    static Resources FindNoWait(const std::wstring& name, unsigned int mode);
-};
 
 class CCModule {
 public:
@@ -43,11 +23,11 @@ void CCModule::OpenCampaignCif(const std::wstring& name)
     std::wstring local2c(name);
     ((ECBase::ECString*)&local2c)->RemoveInvalidCharacters(true, false, false);
     local2c.append(L".cif");
-    res = Resources::FindNoWait(local2c, DAT_00AF0468);
-    if (res.unk0 == 0) {
+    res = Resources::FindNoWait(&local2c, DAT_00AF0468);
+    if (res.resource == 0) {
         ((ECBase::ECString*)&local2c)->Assign(L"campaign.cif");
         res.Release();
-        res = Resources::FindNoWait(local2c, DAT_00AF0468);
+        res = Resources::FindNoWait(&local2c, DAT_00AF0468);
     }
     PreloadCifResources(name);
 }

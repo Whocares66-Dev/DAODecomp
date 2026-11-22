@@ -1,83 +1,23 @@
 #include "CGameObject.h"
 #include "ResRef.h"
 #include <xmmintrin.h>
-extern "C" void _invalid_parameter_noinfo();
-namespace std {
-    class wstring {
-    public:
-        int a;
-        wchar_t b[8];
-        int len;
-        unsigned cap;
-        wstring();
-        wstring(const wchar_t*);
-        wstring(const char*);
-        ~wstring();
-        bool FUN_004C1240(const wstring&);
-        wstring FUN_004C3BC0();
-        wstring& operator=(const wstring&);
-    };
-    template <class T> class vector {
-    public:
-        struct iterator {
-            vector* owner;
-            T* node;
-            iterator(T* p, vector* v) {
-                if (!(v && v->first <= p && p <= v->last)) {
-                    _invalid_parameter_noinfo();
-                }
-                owner = v;
-                node = p;
-            }
-        };
-        int a;
-        T* first;
-        T* last;
-        T* limit;
-        unsigned size() const {
-            return first == 0 ? 0 : last - first;
-        }
-        unsigned capacity() const {
-            return first == 0 ? 0 : limit - first;
-        }
-        iterator end() {
-            return iterator(last, this);
-        }
-        iterator insert(iterator, const T&);
-        T* _Ufill(T* p, unsigned count, const T& v) {
-            for (unsigned n = 0; n < count; ++n) {
-                p[n] = v;
-            }
-            return p+count;
-        }
-    };
-    template <class T> struct _Tset_traits {
-    };
-    template <class Traits> class _Tree {
-    public:
-        struct const_iterator {
-            _Tree* owner;
-            void* node;
-            const_iterator(void* n, _Tree* t):node(n) {
-                owner = t;
-            }
-            void _Dec();
-            const_iterator& operator--() {
-                _Dec();
-                return *this;
-            }
-        };
-        int a;
-        void* head;
-        int count;
-        const_iterator end() {
-            return const_iterator(head, this);
-        }
-        const_iterator FUN_00600F00(const_iterator, const int&);
-    };
-    template <class T> class set : public _Tree<_Tset_traits<T> > {
-    };
-}
+// The SDK typedef and the recovered game string share the spelling wstring.
+// Keep the tree specialization bound to the SDK basic_string.
+#define wstring SDKWideString
+#include <set>
+#include <vector>
+#include "std/_Tree/const_iterator.h"
+#undef wstring
+
+// ScriptCache.h models the original vector storage and a subset of the
+// game string interface. Supply the missing game methods at its accessor.
+#define vector ScriptCacheVector
+#define chars() chars(); wstring(const wchar_t*); wstring(const char*); \
+    bool FUN_004C1240(const wstring&); wstring FUN_004C3BC0(); \
+    __forceinline wchar_t* scriptCacheChars()
+#include "ScriptCache.h"
+#undef chars
+#undef vector
 class CResRef {
 public:
     char data[65];
@@ -119,10 +59,6 @@ public:
     char data[0xd4];
     void ReadFromGff3(CResGFF*, unsigned*, int, bool);
 };
-class ScriptCache {
-public:
-    void Preload(std::wstring*);
-};
 class CVirtualMachine {
 public:
     char pad[0x1974];
@@ -161,11 +97,7 @@ public:
         EventListener* entry = listener;
         listener->ReadFromGff3((CResGFF*)this, &element);
         std::vector<EventListener*>& entries = listeners;
-        if (entries.size() < entries.capacity()) {
-            entries.last = entries._Ufill(entries.last, 1, listener);
-        } else {
-            entries.insert(entries.end(), entry);
-        }
+        entries.push_back(entry);
     }
     int LoadModuleIFO();
 };
@@ -216,7 +148,7 @@ int CCModule::LoadModuleIFO() {
     for (int i = 0; i < GetListCount(&list); ++i) {
         GetListElement(&element, &list, i);
         int id = ReadFieldINT(&element, "EventId", &success, 0);
-        disabledEvents.FUN_00600F00(--disabledEvents.end(), id);
+        disabledEvents.insert(--disabledEvents.end(), id);
     }
 
     GetList(&list, (unsigned*)&eventStruct, "EventListeners");

@@ -1,39 +1,18 @@
 #include "ResRef.h"
+// Supplement string overloads absent from the shared header.
+#include <windows.h>
+#include <xstring>
+#pragma push_macro("replace")
+#define replace(...) replace(__VA_ARGS__); unsigned rfind(wchar_t); basic_string& operator=(const basic_string&)
+#pragma optimize("", off)
+#define throw(...)
+#pragma push_macro("__forceinline")
+#define __forceinline basic_string(const wchar_t*); template<class Unused> __pragma(pop_macro("__forceinline"))
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t buffer[8];
-    unsigned length, capacity;
-
-    wstring();
-    wstring(const wstring&);
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-    unsigned rfind(wchar_t);
-    wstring substr(unsigned, unsigned);
-};
-
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int unkC;
-
-    void resize(unsigned);
-    void push_back(const T&);
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline ECString(const wchar_t* s) : std::wstring(s) {}
-};
-}
+#undef throw
+#pragma optimize("", on)
+#pragma pop_macro("replace")
 
 #pragma pack(push, 1)
 class CResRef {
@@ -47,6 +26,18 @@ public:
 };
 #pragma pack(pop)
 
+struct WideString : std::wstring {
+    __forceinline WideString(const wchar_t* s) : std::wstring(s) {}
+    __forceinline ~WideString() {}
+};
+
+struct StackString : std::wstring {
+    wchar_t stackBuffer[0];
+    __forceinline StackString() {}
+    __forceinline ~StackString() {}
+    using std::wstring::operator=;
+};
+
 namespace Core {
 template<class T> class ListQueue {
 public:
@@ -58,7 +49,7 @@ public:
 namespace ECResMan {
 class NameList : public Core::ListQueue<std::wstring> {
 public:
-    std::wstring defaultValue;
+    StackString defaultValue;
     NameList(std::wstring);
     ~NameList();
 };
@@ -96,7 +87,7 @@ public:
     struct Entry {
         unsigned id;
         ResRef ref;
-        Entry() : id(-1) {}
+        __forceinline Entry() : id(-1) {}
     };
 
     std::vector<Entry> entries;
@@ -106,6 +97,16 @@ public:
     int ReadAreas(void*);
 };
 
+template<class T> struct VectorAccess : std::vector<T> {
+    static __forceinline bool HasEntries(std::vector<T>& v) {
+        T* std::vector<T>::* first = &VectorAccess::_Myfirst;
+        T* std::vector<T>::* last = &VectorAccess::_Mylast;
+        return v.*first && (v.*last - v.*first);
+    }
+};
+
+
+#pragma inline_depth(0)
 // FUNCTION: 0x006FBFF0
 int CSAreaList::ReadAreas(void*)
 {
@@ -120,8 +121,12 @@ int CSAreaList::ReadAreas(void*)
 
     CollectPRCScripts();
     std::vector<Entry>& e = entries;
-    if (e.first && e.last - e.first)
-        e.resize(0);
+    if (VectorAccess<Entry>::HasEntries(e))
+        {
+        typedef void (std::vector<Entry>::*HeaderResize)(unsigned, Entry);
+        typedef void (std::vector<Entry>::*CallerResize)(unsigned);
+        (e.*reinterpret_cast<CallerResize>(static_cast<HeaderResize>(&std::vector<Entry>::resize)))(0);
+    }
 
     void* loaded = unk5C;
     if (loaded) {
@@ -142,16 +147,16 @@ int CSAreaList::ReadAreas(void*)
         ECResMan::NameList names((std::wstring()));
         ECResMan::Manager()->ListNames(
             &names,
-            &g_clientExoApp->BuildModuleFolder(ECBase::ECString(L"OVERRIDE"), 0),
-            &ECBase::ECString(L"are"), 0, &g_emptyString);
+            &g_clientExoApp->BuildModuleFolder(WideString(L"OVERRIDE"), 0),
+            &WideString(L"are"), 0, &g_emptyString);
         if (!names.count)
             return 0;
 
         entry.id = -1;
-        std::wstring name;
+        StackString name;
         while (names.count) {
             name = names.PopFront();
-            name = name.substr(0, name.rfind(L'.'));
+            name = ((const std::wstring&)name).substr(0u, name.rfind(L'.'));
             ((CResRef*)&entry.ref)->SetFromWString(name);
             e.push_back(entry);
         }

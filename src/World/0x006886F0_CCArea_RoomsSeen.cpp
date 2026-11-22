@@ -1,20 +1,24 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-class Core {
-public:
-    template<class T> int VectorIndexOf(T* value);
-    template<class T> bool VectorContains(T* value);
-};
+#include "IAreaLayout.h"  // verified class header (tools/adopt.py)
+namespace Core {
+template<class T> int __fastcall VectorIndexOf(std::vector<T>* values, void*, T* value);
+template<class T> bool __fastcall VectorContains(std::vector<T>* values, void*, T* value);
+}
 namespace std {
-template<class T> class vector : public Core {
+template<> unsigned vector<int>::size() const;
+template<> class vector<void*> {
 public:
-    int unk0; T* first; T* last; T* end;
+    int unk0; void** first; void** last; void** end;
+    void _Tidy() throw();
+};
+template<> class vector<unsigned int> {
+public:
+    int unk0; unsigned int* first; unsigned int* last; unsigned int* end;
     vector(unsigned int n);
     void _Tidy() throw();
     ~vector() { ((vector<void*>*)this)->_Tidy(); }
     unsigned int size();
-    void push_back(T* value);
+    void push_back(unsigned int* value);
 };
-template<> unsigned int vector<unsigned int>::size();
 }
 namespace ECBase {
 template<class T> struct ECDynArray : public std::vector<T> {
@@ -25,49 +29,14 @@ template<class T> struct ECDynArray : public std::vector<T> {
 };
 }
 class Visitor;
-class IRoomLayout {
+class CRoom : public IRoomLayout {
 public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58(int state, int flag);
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C(int flag);
-    int pad4[4];
-    unsigned int id;
-};
-class IAreaLayout {
-public:
-    virtual ~IAreaLayout();
-    virtual unsigned int GetRoomCount();
-    virtual void RoomAt();
-    virtual IRoomLayout* GetRoomAtIndex(int index);
+    virtual void CountModelUses();
+    virtual void Show(int flag);
+    __forceinline void SetSeen(int state, int immediate) {
+        typedef void (__thiscall *SetSeenMethod)(IRoomLayout*, int, int);
+        reinterpret_cast<SetSeenMethod>((*reinterpret_cast<void***>(this))[0x58 / 4])(this, state, immediate);
+    }
 };
 namespace EC { class ChunkManager : public IAreaLayout {}; }
 class Room {
@@ -103,7 +72,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int>* param_1)
                 Room* room = self->GetRoomById((*param_1)[i]);
                 if (room != 0) {
                     unsigned int value = (*param_1)[i];
-                    if (found.VectorIndexOf(&value) == -1) {
+                    if (reinterpret_cast<int (__thiscall*)(std::vector<unsigned>*, unsigned*)>(Core::VectorIndexOf<unsigned>)(&found, &value) == -1) {
                         found.push_back(&value);
                     }
                     ECBase::ECDynArray<unsigned int>* r = &room->connected;
@@ -112,7 +81,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int>* param_1)
                         do {
                             if (self->RoomsConnectedForSight((Visitor*)room, (*r)[j])) {
                                 unsigned int* d = &(*r)[j];
-                                if (found.VectorIndexOf(d) == -1) {
+                                if (reinterpret_cast<int (__thiscall*)(std::vector<unsigned>*, unsigned*)>(Core::VectorIndexOf<unsigned>)(&found, d) == -1) {
                                     found.push_back(d);
                                 }
                             }
@@ -130,7 +99,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int>* param_1)
         if (n > 0) {
             do {
                 unsigned int* v = &found[k];
-                if (self->roomsViewed.VectorIndexOf(v) == -1) {
+                if (reinterpret_cast<int (__thiscall*)(std::vector<unsigned>*, unsigned*)>(Core::VectorIndexOf<unsigned>)(&self->roomsViewed, v) == -1) {
                     self->roomsViewed.push_back(v);
                 }
                 k++;
@@ -142,20 +111,20 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int>* param_1)
             int count = chunks->GetRoomCount();
             if (count > 0) {
                 do {
-                    IRoomLayout* room = chunks->GetRoomAtIndex(idx);
+                    CRoom* room = static_cast<CRoom*>(chunks->GetRoomAtIndex(idx));
                     if (room != 0) {
-                        unsigned int id = room->id;
-                        if (found.VectorContains(&id)) {
-                            room->vf58(1, 0);
-                            room->vf7C(1);
+                        unsigned int id = room->roomId;
+                        if (reinterpret_cast<bool (__thiscall*)(std::vector<unsigned>*, unsigned*)>(Core::VectorContains<unsigned>)(&found, &id)) {
+                            room->SetSeen(1, 0);
+                            room->Show(1);
                         } else {
-                            id = room->id;
-                            if (self->roomsViewed.VectorContains(&id)) {
-                                room->vf58(2, 0);
-                                room->vf7C(1);
+                            id = room->roomId;
+                            if (reinterpret_cast<bool (__thiscall*)(std::vector<unsigned>*, unsigned*)>(Core::VectorContains<unsigned>)(&self->roomsViewed, &id)) {
+                                room->SetSeen(2, 0);
+                                room->Show(1);
                             } else {
-                                room->vf58(0, 0);
-                                room->vf7C(0);
+                                room->SetSeen(0, 0);
+                                room->Show(0);
                             }
                         }
                     }

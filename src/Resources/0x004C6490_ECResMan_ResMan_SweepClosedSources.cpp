@@ -1,4 +1,3 @@
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct TreeIter {
     void* node;
@@ -18,6 +17,7 @@ namespace ECBase {
 template<class T> class ECList {
 public:
     void** GetNext_0xC(void* it);
+    std::pair<std::TreeIter, bool>* erase(void* out, void* key);
 };
 }
 
@@ -27,7 +27,11 @@ public:
 };
 
 namespace Multithreading {
-
+class Mutex {
+public:
+    bool Lock(int timeout);
+    bool Unlock();
+};
 }
 
 namespace ECResMan {
@@ -89,7 +93,7 @@ bool ECResMan::ResMan::SweepClosedSources(char flag) {
                     UnindexSourceByType(p);
                     p->Destroy(1);
                     struct { std::TreeIter first; bool second; } tmp;
-                    std::pair<std::TreeIter, bool>* r = ((std::map<int, void*>*)unk4)->erase(&tmp, &it);
+                    std::pair<std::TreeIter, bool>* r = ((ECBase::ECList<Source*>*)unk4)->erase(&tmp, &it);
                     valid = r->second;
                     void* n = r->first.node;
                     void* h = r->first.head;

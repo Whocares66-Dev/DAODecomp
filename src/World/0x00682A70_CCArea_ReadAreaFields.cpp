@@ -1,36 +1,40 @@
 #include "Quaternion.h"
 #include "ResRef.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-    class wstring {
-    public:
-        int allocator;
-        wchar_t buffer[8];
-        unsigned size, capacity;
-        wstring();
-        wstring(const wchar_t*);
-        ~wstring();
-        wstring& operator=(const wstring&);
-        wstring* append(const wchar_t*);
-        wstring FUN_004C3BC0();
-    };
-}
+// The game's external string entry points retain their call boundaries.
+// Storage follows the verified ECString layout.
+class AreaText {
+    void FUN_004C0D90();
+    void FUN_004C2480(const wchar_t*);
+    void FUN_004C0DB0();
+    AreaText& FUN_004C2AB0(const AreaText&);
+    AreaText* FUN_004C36C0(const wchar_t*);
+public:
+    struct { int allocator; wchar_t buffer[8]; unsigned size, capacity; } storage;
+    std::wstring& value() { return *reinterpret_cast<std::wstring*>(&storage); }
+    __forceinline AreaText() { FUN_004C0D90(); }
+    __forceinline AreaText(const wchar_t* s) { FUN_004C2480(s); }
+    __forceinline ~AreaText() { FUN_004C0DB0(); }
+    __forceinline AreaText& operator=(const AreaText& s) { return FUN_004C2AB0(s); }
+    __forceinline AreaText* append(const wchar_t* s) { return FUN_004C36C0(s); }
+    AreaText FUN_004C3BC0();
+};
 
-namespace ECBase {
-    class ECString : public std::wstring {
-    public:
-        explicit __forceinline ECString(const wchar_t* value) : std::wstring(value) {}
-    };
-}
+class EmptyAreaText : public AreaText {
+public:
+    explicit __forceinline EmptyAreaText(const wchar_t* s) : AreaText(s) {}
+};
+typedef char AreaText_size_matches_header[sizeof(AreaText) == sizeof(ECBase::ECString) ? 1 : -1];
 
 class LocString {
 public:
     unsigned char resolved;
     unsigned stringId;
-    std::wstring text;
+    AreaText text;
     unsigned char tlkFlag, hasText, isLiteral;
     LocString();
-    const std::wstring& GetText();
+    const AreaText& GetText();
 };
 
 class CResRef {
@@ -47,7 +51,7 @@ public:
     unsigned char ReadFieldBYTE(unsigned*, char*, int*, unsigned);
     unsigned short ReadFieldWORD(unsigned*, char*, int*, unsigned short);
     float ReadFieldFLOAT(unsigned*, char*, int*, float);
-    std::wstring ReadFieldCExoString(unsigned*, char*, int*, const std::wstring&);
+    AreaText ReadFieldCExoString(unsigned*, char*, int*, const AreaText&);
     LocString ReadFieldCExoLocString(unsigned*, char*, int*, const LocString&);
     ResRef ReadFieldCResRef(unsigned*, char*, int*, const CResRef&);
     int GetList(void*, unsigned*, char*);
@@ -90,14 +94,6 @@ namespace SmartData {
     };
 }
 
-namespace std {
-    template<class T> class vector {
-    public:
-        void push_back(const T&);
-        char pad[16];
-    };
-}
-
 class CCArea {
 public:
 
@@ -107,25 +103,25 @@ public:
     };
     struct StageEntry {
         Vector3 position, direction;
-        std::wstring tag, resource;
+        AreaText tag, resource;
     };
     char pad0[0x18];
     CResGFF gff;
     char pad1[0x13c - 0x19];
-    std::wstring comments;
+    AreaText comments;
     LocString areaName;
-    std::wstring tag;
+    AreaText tag;
     int* info;
     char pad3[0x1bc - 0x1a0];
     AIEventList expansions;
     char pad4[0x238 - 0x1bd];
     unsigned short loadScreenId;
     char pad5[0x38c - 0x23a];
-    std::wstring eventScriptName;
+    AreaText eventScriptName;
     char pad6[0x424 - 0x3a8];
-    std::wstring reverbPreset, musicPreset;
+    AreaText reverbPreset, musicPreset;
     char pad7[0x4a8 - 0x45c];
-    SmartData::Attribute<std::wstring> nameAttribute;
+    SmartData::Attribute<AreaText> nameAttribute;
     char pad8[0x4fc - 0x4ac];
     SmartData::Attribute<int> northAttribute;
     char pad9[0x660 - 0x500];
@@ -136,6 +132,8 @@ public:
     std::vector<StageEntry> stages;
     int ReadAreaFields(unsigned*);
 };
+
+template<> void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry&);
 
 // FUNCTION: 0x00682A70
 int CCArea::ReadAreaFields(unsigned* are_gff) {
@@ -148,7 +146,7 @@ int CCArea::ReadAreaFields(unsigned* are_gff) {
     info[0] = gff.ReadFieldINT(are_gff, "ID", &success, 0);
     info[1] = gff.ReadFieldINT(are_gff, "Creator_ID", &success, 0);
     info[2] = gff.ReadFieldDWORD(are_gff, "Version", &success, 0);
-    comments = gff.ReadFieldCExoString(are_gff, "Comments", &success, ECBase::ECString(L""));
+    comments = gff.ReadFieldCExoString(are_gff, "Comments", &success, EmptyAreaText(L""));
 
     if (gff.GetList(&list, are_gff, "Expansion_List") == 1) {
         int count = gff.GetListCount(&list);
@@ -162,7 +160,7 @@ int CCArea::ReadAreaFields(unsigned* are_gff) {
         }
     }
 
-    std::wstring script;
+    AreaText script;
     gff.ReadFieldCResRef(are_gff, "OnHeartbeat", &success, CResRef("")).ToString(&script);
     gff.ReadFieldCResRef(are_gff, "OnUserDefined", &success, CResRef("")).ToString(&script);
     gff.ReadFieldCResRef(are_gff, "OnEnter", &success, CResRef("")).ToString(&script);
@@ -173,7 +171,7 @@ int CCArea::ReadAreaFields(unsigned* are_gff) {
     areaName = gff.ReadFieldCExoLocString(are_gff, "Name", &success, LocString());
     nameAttribute.Set(areaName.GetText());
 
-    std::wstring rawTag = gff.ReadFieldCExoString(are_gff, "Tag", &success, ECBase::ECString(L""));
+    AreaText rawTag = gff.ReadFieldCExoString(are_gff, "Tag", &success, EmptyAreaText(L""));
     tag = rawTag.FUN_004C3BC0();
 
     flags = gff.ReadFieldDWORD(are_gff, "Flags", &success, 0);
@@ -205,14 +203,15 @@ int CCArea::ReadAreaFields(unsigned* are_gff) {
             ResRef resource = gff.ReadFieldCResRef(&element, "TemplateResRef", &success, CResRef(""));
             resource.ToString(&entry.resource);
             entry.resource.append(L".stg");
-            entry.tag = gff.ReadFieldCExoString(&element, "Tag", &success, ECBase::ECString(L""));
+            entry.tag = gff.ReadFieldCExoString(&element, "Tag", &success, EmptyAreaText(L""));
             stages.push_back(entry);
         }
     }
 
     northAttribute.Set(gff.ReadFieldINT(are_gff, "North", &success, 0));
-    reverbPreset = gff.ReadFieldCExoString(are_gff, "ReverbPreset", &success, ECBase::ECString(L""));
-    musicPreset = gff.ReadFieldCExoString(are_gff, "MusicPreset", &success, ECBase::ECString(L""));
+    reverbPreset = gff.ReadFieldCExoString(are_gff, "ReverbPreset", &success, EmptyAreaText(L""));
+    musicPreset = gff.ReadFieldCExoString(are_gff, "MusicPreset", &success, EmptyAreaText(L""));
 
     return 1;
 }
+

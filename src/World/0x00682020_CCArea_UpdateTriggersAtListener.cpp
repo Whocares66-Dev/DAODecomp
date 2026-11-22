@@ -1,3 +1,4 @@
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 namespace ECBase {
@@ -122,14 +123,6 @@ public:
     virtual void OnLeave(int a);
 };
 
-class CGameObject {
-public:
-    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
-    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
-    virtual void v08(); virtual void v09();
-    virtual CAreaListener* GetListener();
-};
-
 class CClientExoApp {
 public:
     CGameObject* GetGameObjectById(unsigned int id);
@@ -180,14 +173,14 @@ void CCArea::UpdateTriggersAtListener(void* position)
     for (unsigned int i = 0; i < n; i++) {
         if (!((Core*)reverbTriggersBefore)->VectorContains(reverbTriggersNow->At(i))) {
             CGameObject* o = g_clientExoApp->GetGameObjectById(*reverbTriggersNow->At(i));
-            if (o) o->GetListener()->OnEnter(1);
+            if (o) ((CAreaListener*)o->vf28())->OnEnter(1);
         }
     }
     n = reverbTriggersBefore->size();
     for (unsigned int i = 0; i < n; i++) {
         if (!((Core*)reverbTriggersNow)->VectorContains(reverbTriggersBefore->At(i))) {
             CGameObject* o = g_clientExoApp->GetGameObjectById(*reverbTriggersBefore->At(i));
-            if (o) o->GetListener()->OnLeave(1);
+            if (o) ((CAreaListener*)o->vf28())->OnLeave(1);
         }
     }
 }

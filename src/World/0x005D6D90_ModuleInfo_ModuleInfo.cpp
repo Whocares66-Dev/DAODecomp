@@ -1,33 +1,40 @@
 // Candidate for 0x005D6D90 ModuleInfo::ModuleInfo. Check: python tools/daocheck.py <this file>
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// The constructor and destructor of the field-name strings are out of line here.
+#pragma optimize("", off)
+#define __forceinline __declspec(noinline)
+#include <windows.h>
+#include <xstring>
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#undef __forceinline
+#pragma optimize("", on)
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+// MessageObserver.h embeds a receiver declaration with different virtual return types.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
+}
+typedef char ReceiverLayoutCheck[sizeof(StandaloneReceiver::Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
+// The map uses the out-of-line IAttribute defaults for these two slots.
+#define HasMember(id) HasMember(id); static const int hasMemberPureMarker
+#define GetMemberId(name) GetMemberId(name); static const int memberIdPureMarker
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+
 namespace ECBase {
-struct ECString { int pad[2]; };
 template<class K> struct ECHashParams { int pad; };
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 }
-
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t* ptr;
-    int unk8[3];
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-
 
 namespace SmartData {
 struct NoMemberLookup {};
 struct NamedMemberLookup {};
 struct InternalStorage {};
 class ObserverNotification { public: virtual ~ObserverNotification(); };
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); virtual void HasMember(); };
 
 template<class T, class L, class S, class N>
 class Attribute {
@@ -40,34 +47,21 @@ public:
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObserverNotification {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
+    virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     int pad[13];
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    MessageReceiver();
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    MessageObserver();
-    virtual void* Clone();
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
 };
 }
 
@@ -75,7 +69,7 @@ namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -91,7 +85,7 @@ public:
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrA8;
 };
 
-unsigned int Crc32Wide(void* data, int length);
+
 
 // FUNCTION: 0x005D6D90
 ModuleInfo::ModuleInfo(void* name, void* displayName, void* description)
@@ -101,19 +95,19 @@ ModuleInfo::ModuleInfo(void* name, void* displayName, void* description)
 
     {
         std::wstring s(L"Name");
-        unsigned int key = Crc32Wide(s.capacity >= 8 ? s.ptr : (void*)&s.ptr, s.size);
+        unsigned int key = Crc32Wide(s._Myres >= 8 ? s.heap : (void*)s.buffer, s._Mysize);
         map->AddMember(key, &attr58);
         map->SetMemberName(&s, key);
     }
     {
         std::wstring s(L"DisplayName");
-        unsigned int key = Crc32Wide(s.capacity >= 8 ? s.ptr : (void*)&s.ptr, s.size);
+        unsigned int key = Crc32Wide(s._Myres >= 8 ? s.heap : (void*)s.buffer, s._Mysize);
         map->AddMember(key, &attr80);
         map->SetMemberName(&s, key);
     }
     {
         std::wstring s(L"Description");
-        unsigned int key = Crc32Wide(s.capacity >= 8 ? s.ptr : (void*)&s.ptr, s.size);
+        unsigned int key = Crc32Wide(s._Myres >= 8 ? s.heap : (void*)s.buffer, s._Mysize);
         map->AddMember(key, &attrA8);
         map->SetMemberName(&s, key);
     }

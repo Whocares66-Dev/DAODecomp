@@ -1,25 +1,16 @@
 // Candidate for 0x007F73E0 MapLocation::~MapLocation.
 
 #include "MapLocationConnection.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+
+// Preserve engine method names after the Windows SDK included by ECString.
+#undef GetClassInfo
+#undef RegisterClass
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
 class IAttribute; class NoMemberLookup; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
-template<class T, class L = NoMemberLookup, class S = InternalStorage, class N = ObserverNotification> class Attribute {
-public:
-    virtual void vf00();
-    T Get();
-    void* observableVftable;
-    void* observers;
-    T value;
-    ~Attribute();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
 }
 
 struct TlkString {
@@ -28,13 +19,13 @@ struct TlkString {
 
 
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
+namespace SmartData {
+#define ATTR(T) template<> class Attribute<T, NoMemberLookup, InternalStorage, ObserverNotification> { public: virtual void vf00(); T Get(); void* observableVftable; void* observers; T value; ~Attribute(); };
+ATTR(float)
+ATTR(TlkString)
+ATTR(ECBase::ECString)
+ATTR(bool)
+#undef ATTR
 }
 
 class Stub {
@@ -61,32 +52,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    SmartData::Attribute<int> field4;
-    int pad14;
-};
-
-namespace SmartData {
-class SmartObject {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~SmartObject();
-    int pad;
-};
-}
-
-namespace Messages {
-class MessageObserver {
-public:
-    virtual void OnNotify(void* message);
-    int pad[4];
-};
-}
-
 namespace SmartData {
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
@@ -99,32 +64,44 @@ public:
     virtual void vf00();
 };
 
-class MapLocation : public CGameObject, public SmartData::SmartObject, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public Base38 {
+namespace SmartData {
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Base38 {
 public:
-    char pad0[0x74 - 0x3c];
-    SmartData::Attribute<int> type;
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
+    virtual ~SmartObject();
+    int pad[0x34 / 4];
+};
+}
+
+class MapLocation : public CGameObject, public SmartData::SmartObject {
+public:
+    int ownerMapId;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> type;
     int terrain;
-    SmartData::Attribute<int> state;
-    SmartData::Attribute<int> lastState;
-    SmartData::Attribute<float> x;
-    SmartData::Attribute<float> y;
-    SmartData::Attribute<TlkString> name;
-    SmartData::Attribute<TlkString> tooltip;
-    SmartData::Attribute<ECBase::ECString> tag;
-    SmartData::Attribute<ECBase::ECString> areaTag;
-    SmartData::Attribute<ECBase::ECString> waypointOverride;
-    SmartData::Attribute<bool> recentlyActivated;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> state;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> lastState;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> x;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> y;
+    SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> name;
+    SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> tooltip;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> tag;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> areaTag;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> waypointOverride;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> recentlyActivated;
     unsigned char activatedOnce;
     char pad1[3];
     std::vector<MapLocationConnection> connections;
     virtual ~MapLocation();
+    virtual void SaveToStruct(void* saveBlock);
 };
 
 // FUNCTION: 0x007F73E0
 MapLocation::~MapLocation()
 {
-    int id = field4.Get();
+    int id = CGameObject_data.Get();
     g_clientExoApp->GetModule()->RemoveNamedSlot(((Stub*)&this->tag)->GetAddress_0xC(), id);
     CGameObjectArray* arr = g_clientExoApp->objects;
-    arr->RemoveObject(field4.Get());
+    arr->RemoveObject(CGameObject_data.Get());
 }

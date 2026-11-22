@@ -1,20 +1,5 @@
 #include <windows.h>
-
-namespace std {
-template<class T> struct vector {
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int a, b, c, d;
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
-}
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 
 struct SaveHeader {
     int tag;
@@ -24,7 +9,7 @@ struct SaveHeader {
 struct SaveFrame {
     SaveHeader hdr;
     std::vector<void*> v;
-    SaveFrame() : hdr(), v(0) { hdr.tag = 0x50545254; }
+    SaveFrame() : hdr(), v(*static_cast<const std::vector<void*>*>(0)) { hdr.tag = 0x50545254; }
 };
 
 class CCTriggerTrap {
@@ -43,3 +28,4 @@ void CCTriggerTrap::RegisterSaveStruct(void* registry)
     DefineSaveStruct(&fr.hdr, registry);
     s_saveTemplate = ((Gff4::RootedFile*)registry)->AddTemplate(&fr.hdr);
 }
+

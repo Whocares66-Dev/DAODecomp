@@ -1,3 +1,5 @@
+
+// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #include <vector>
 // Observable.h carries legacy declarations that conflict with the STL and
 // the independently published observer and interface headers.
@@ -125,7 +127,7 @@ public:
     std::wstring str29c;
     int f2b8;
     Fade timeScale;
-    std::vector<unsigned> timeScaleHolds;
+    ECBase::ECDynArray<unsigned> timeScaleHolds;
 };
 
 // FUNCTION: 0x005DAF60
@@ -151,3 +153,5 @@ CClientExoApp::CClientExoApp(const CClientExoApp& o)
       timeScale(o.timeScale), timeScaleHolds(o.timeScaleHolds)
 {
 }
+
+

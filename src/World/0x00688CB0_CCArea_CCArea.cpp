@@ -1,17 +1,122 @@
+#define _interlockedbittestandset intrinsic_bittestandset
+#define _interlockedbittestandreset intrinsic_bittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include <windows.h>
+#define std ToolStd
+#include <vector>
+#include <hash_map>
+#undef std
+#include <xmmintrin.h>
+#include <new>
 #include "CGameObject.h"
 #include "ResRef.h"
-#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
-// Container12.h omits the destructor needed for constructor unwind states.
-class Container12 { public: Container12(); ~Container12(); void* data; };
+#include "ResourceHandle.h"
 #include "CPhysicsTriggerReport.h"
 #undef RegisterClass
+#define std ToolStd
+#include "ECBase/ECString.h"
+#undef std
+#define ECBase ResourceECBase
+#define Stub ResourceStub
+#include "Resources.h"
+#undef ECBase
+#undef Stub
+#define Stub AttributeStub
+#include "SmartData/IAttribute.h"
+#undef Stub
+#define Stub EffectStub
+// Supply the omitted default count and nontrivial copy declaration for the legacy vector ABI.
+#define AREA_DEFAULT
+#define intAREA_DEFAULT int = 0); vector(const vector&
+#define vector(arg) vector(arg##AREA_DEFAULT)
+#include "EffectsHolder.h"
+#undef vector
+#undef intAREA_DEFAULT
+#undef AREA_DEFAULT
+#undef Stub
+#define std FrameStd
+#define ECBase FrameECBase
+#define Core FrameCore
+#define Stub FrameStub
+#define Resources FrameResources
+#define ResourceHandle FrameResourceHandle
+#define Multithreading FrameMultithreading
+#define ICameraInternal FrameCameraInternal
+#define Crc32Wide FrameCrc32Wide
+#include "Renderer/FrameBufferEffects.h"
+#undef std
+#undef ECBase
+#undef Core
+#undef Stub
+#undef Resources
+#undef ResourceHandle
+#undef Multithreading
+#undef ICameraInternal
+#undef Crc32Wide
+#define std ToolStd
+#include "Messages/MessageObserver.h"
+#undef std
+#include "ObjectTimer.h"
+#define std ObserverStd
+#define ECBase ObserverECBase
+#define Core ObserverCore
+#define Observable ObserverObservable
+#define Observer StandaloneObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef std
+#undef ECBase
+#undef Core
+#undef Observable
+#include "Physics/IPhysicsScene.h"
+#include "Container12.h"
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
+#define std SceneStd
+#define ECBase SceneECBase
+#define Core SceneCore
+#define Multithreading SceneMultithreading
+#include "Graphics/ISceneInstance.h"
+#undef std
+#undef ECBase
+#undef Core
+#undef Multithreading
+#define std SEffectStd
+#define EffectsHolder SEffectsBase
+#define CGameEffect SGameEffect
+#define Stub SEffectStub
+#define EffectList SEffectList
+#define EffectMatcher SEffectMatcher
+#define EffectMatcherVector SEffectMatcherVector
+#include "SEffectsHolder.h"
+#undef std
+#undef EffectsHolder
+#undef CGameEffect
+#undef Stub
+#undef EffectList
+#undef EffectMatcher
+#undef EffectMatcherVector
+#define std ObservableStd
+#define Core ObservableCore
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef std
+#undef Core
+#undef Observer
+namespace AreaSupport {
+class ObjectTimer : public ::ObjectTimer { public: ObjectTimer(); };
+class Container12 : public ::Container12 { public: __forceinline Container12() : ::Container12() {} ~Container12(); };
+}
+namespace AreaSupport { class ISceneInstance : public Graphics::ISceneInstance { public: void SetName(const wchar_t*); }; }
+__forceinline const wchar_t* AreaStringChars(const std::wstring& s) { const wchar_t* p=*(wchar_t* const*)s.buffer; if(s.capacity < 8) p=s.buffer; return p; }
 namespace std {
-struct wstring { int unk0; wchar_t buf[8]; unsigned length, capacity; wstring(); wstring(const wchar_t*); wstring(const wstring&); ~wstring(); __forceinline const wchar_t* c_str() const { const wchar_t* p=*(wchar_t* const*)buf; if(capacity < 8) p=buf; return p; } };
-template<class T> struct vector { int unk0[4]; vector(unsigned int = 0); vector(const vector&); template<class U> void VectorReserveIfLarger(unsigned); void _Tidy() throw(); ~vector() throw() { ((vector<void*>*)this)->_Tidy(); } };
 template<class T> struct _Tree { struct Node { Node* left; Node* parent; Node* right; int key,value; char color,isnil; }; int unk0; Node* head; unsigned size; Node* _Buynode(); _Tree() { head=_Buynode(); head->isnil=1; head->parent=head; head->left=head; head->right=head; size=0; } ~_Tree(); };
 template<class T> struct set { struct Node { Node* left; Node* parent; Node* right; int value; char color,isnil; }; int unk0; Node* head; unsigned size; Node* _Buynode(); set() { head=_Buynode(); head->isnil=1; head->parent=head; head->left=head; head->right=head; size=0; } ~set(); };
 }
-namespace ECBase { struct ECString : std::wstring { void Assign(const wchar_t*); }; template<class T> struct ECDynArray { int unk0[4]; ECDynArray(unsigned int = 0); ECDynArray(const ECDynArray&); ~ECDynArray(); }; }
+namespace ECBase { template<class T> struct ECDynArray { int unk0[4]; ECDynArray(unsigned int = 0); ECDynArray(const ECDynArray&); ~ECDynArray(); }; }
 namespace SmartData {
 class NoMemberLookup; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class A=NoMemberLookup,class B=InternalStorage,class C=ObserverNotification> class Attribute;
@@ -20,28 +125,34 @@ template<> struct Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,Obse
 }
 class CResGFF { public: CResGFF(); CResGFF(const CResGFF&); virtual ~CResGFF(); int unk4[0x2c]; };
 class CResARE : public CResGFF { public: CResARE(const void*); virtual ~CResARE(); };
-class EffectsHolder { public: virtual ~EffectsHolder(); };
-class SEffectsHolder : public EffectsHolder { public: SEffectsHolder(); virtual ~SEffectsHolder(); unsigned char notify, immediate; };
 namespace Messages {
-class MessageReceiver { public: virtual void* GetClassInfo(); virtual void* Clone()=0; virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
-class Observer { public: virtual void OnNotify(void*)=0; virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int unk4[4]; };
-class MessageObserver : public MessageReceiver, public Observer { public: virtual ~MessageObserver(); virtual void OnNotify(void*); };
-class Observable { public: virtual ~Observable(); virtual void AddObserver(); int unk4; };
 }
 namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
+namespace AreaSupport {
+class IAttribute : public SmartData::IAttribute {
+public:
+ virtual int HasMember(unsigned);
+ virtual unsigned GetMemberId(void*);
+ virtual void vf20();
+ virtual void NotifyObservers();
+ virtual void* GetTextInto(void*);
+ virtual void* GetText(void*);
+ virtual double GetNumber();
+ virtual int* GetTypeTag();
+ virtual bool SetFromAttribute(void*);
+};
+}
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); virtual int HasMember(unsigned); };
-template<class K,class V,class P> class Attribute<ECBase::ECHashMap<K,V,P>,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
-public: virtual void FindMember(); virtual ~Attribute(); virtual void AddMember(unsigned,void*); virtual void RemoveMember(unsigned); virtual void SetMemberName(const std::wstring&,unsigned); int unkC[0x30/4];
+template<class K,class V,class P> class Attribute<ECBase::ECHashMap<K,V,P>,NamedMemberLookup,InternalStorage,ObserverNotification> : public AreaSupport::IAttribute, public Messages::Observable {
+public: virtual void* FindMember(unsigned); virtual ~Attribute(); virtual void AddMember(unsigned,void*); virtual void RemoveMember(unsigned); virtual unsigned char SetMemberName(void*,unsigned); virtual void* GetMemberName(unsigned); virtual void SetFromText(void*); virtual void* CreateMemberIterator(); int unkC[0x30/4];
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public:
- SmartObject(); SmartObject(const SmartObject&); virtual ~SmartObject(); virtual void* GetClassInfo();
+ SmartObject(); SmartObject(const SmartObject&); virtual ~SmartObject(); virtual Messages::ClassInfo* GetClassInfo();
 };
 }
 class Core { public: template<class T> class ListQueue { public: ListQueue(int); ~ListQueue(); int unk0[4]; }; template<class T> void VectorReserveIfLarger(unsigned); };
 template<class T> class StringMap { public: StringMap(T); ~StringMap(); int unk0[18]; };
 
-class Resources { public: Resources(); Resources(const Resources&); ~Resources(); int unk0; };
 namespace Multithreading { template<class T> class SynchSafePointer { public: SynchSafePointer(T* = 0); ~SynchSafePointer(); int unk0[2]; }; }
 
 struct unk_20byte { int unk0[5]; }; struct unk_8byte { int unk0[2]; };
@@ -55,7 +166,8 @@ class ScriptVariableTable { public: ScriptVariableTable(); std::vector<unk_20byt
 class ExploredAreaMap; class ObjectTimer; class CScriptEvent; class KDCreatureNode; class CPhysicsTriggerReport; class EffectList; class EventListenerEntry;
 namespace Graphics { class ISceneInstance; } namespace EC { class ChunkManager; } namespace Renderer { class FrameBufferEffects; }
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject { public:
- CCArea(ResRef,int,unsigned); void ResetCreatureTreePools(); virtual ~CCArea(); virtual void GetDebugString(void*); virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers();
+ virtual unsigned Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer(); virtual int CreateVisualForEffect(void*); virtual int CreateVisual(int,int,int,int,int);
+ CCArea(ResRef,int,unsigned); void ResetCreatureTreePools(); virtual ~CCArea(); virtual void GetDebugString(void*); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers();
  struct StageEntry { int unk0[4]; }; struct PooledVfx { int unk0[3]; };
  Core::ListQueue<unsigned int> reverbStack;
  std::wstring unk13C;
@@ -63,7 +175,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  std::wstring tag;
  void* unk19C;
  std::wstring unk1A0;
- Container12 unk1BC;
+ AreaSupport::Container12 unk1BC;
  std::vector<unsigned int> triggerAndAreaOfEffectIds;
  StringMap<void*> creaturePool;
  Map<int,void*> teamMaps;
@@ -165,33 +277,20 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
 };
 void* __cdecl operator new(unsigned);
 void __cdecl operator delete(void*);
-class ObjectTimer { public: ObjectTimer(); int unk0[3]; };
-namespace Physics { class IPhysicsScene { public:
- virtual ~IPhysicsScene();
- virtual void CreatePhysicsObject(); virtual void CreateTrigger(); virtual void CreateController();
- virtual void RaycastClosestSegment(); virtual void RaycastClosestSegmentMasked(); virtual void RaycastAllSegment();
- virtual void RaycastClosestRay(); virtual void RaycastAllRay(); virtual void RaycastAnySegment(); virtual void RaycastAnyRay(); virtual void RaycastActor();
- virtual void OverlapSphere(); virtual void OverlapCapsule(); virtual void OverlapBox(); virtual void SweepCapsule(); virtual void SweepBox();
- virtual void CreateMaterial(); virtual void ReleaseMaterial(); virtual void ReleaseMaterialAndPrototype(); virtual void ReleaseAllMaterials();
- virtual void EnableSimulation(); virtual void DisableSimulation(); virtual bool IsSimulationEnabled(); virtual void Pause(); virtual void Resume();
- virtual void SetTriggerReport(IPhysicsTriggerReport*);
-}; }
-namespace Graphics { class ISceneInstance { public: void SetPhysicsSimulationEnabled(bool); Physics::IPhysicsScene* GetPhysicsScene(int); void SetName(const wchar_t*); }; }
-class EclipseGame { public: static EclipseGame* Get(); Graphics::ISceneInstance* CreateScene(bool,bool); };
-namespace Renderer { class FrameBufferEffects { public: FrameBufferEffects(unsigned); int unk0[5]; }; }
+namespace AreaSupport { class EclipseGame : public ::EclipseGame { public: Graphics::ISceneInstance* CreateScene(bool,bool); }; }
 namespace EC { class ChunkManager { public: ChunkManager(); int unk0[0x590/4]; }; }
-class EffectList { public: EffectList(); int unk0[5]; };
+namespace AreaSupport { class EffectList : public ::EffectList { public: EffectList(); char storage[20]; }; }
 class CGameObjectArray { public: unsigned AddObject(unsigned,CGameObject*); };
-class CClientExoApp { public: int unk0[0xcc/4]; CGameObjectArray* stubObject; };
+struct AreaClientLayout { int unk0[0xcc/4]; CGameObjectArray* objects; };
 extern CClientExoApp* g_clientExoApp;
-unsigned __cdecl Crc32Wide(const void*,int);
+
 class OnMinimapScaleChangedMessage;
 class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterMessageFactory(const std::wstring&); };
 template<class T> __forceinline void RegisterAreaAttribute(CCArea* area,const wchar_t* text,T* attr) {
  std::wstring name(text);
- unsigned key=Crc32Wide(name.c_str(),name.length);
+ unsigned key=Crc32Wide((void*)AreaStringChars(name),name.size);
  typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AM;
- AM* map=area; map->AddMember(key,attr); map->SetMemberName(name,key);
+ AM* map=area; map->AddMember(key,attr); map->SetMemberName(&name,key);
 }
 // FUNCTION: 0x00688CB0
 CCArea::CCArea(ResRef resref,int unused,unsigned id)
@@ -199,19 +298,21 @@ CCArea::CCArea(ResRef resref,int unused,unsigned id)
 {
  unk19C=operator new(12);
  flags=0; unk668=0; unk664=0; unk22C=0; unk380=0; updateActive=1; isCurrent=0; unk384=0; unk388=0; unk3E8=0;
- CGameObjectArray* objects=g_clientExoApp->stubObject;
+ CGameObjectArray* objects=((AreaClientLayout*)g_clientExoApp)->objects;
  CGameObject_data.vf54(objects->AddObject(CGameObject_data.Get(),this));
  unk3F4=0; unk230=0; loadingFromSave=0; loadScreenId=0; importanceFilter=-1;
  northAttribute.vf54(0);
  currentEvent=0; redirectedEvent=0; unk3F8=0; creatureTree=0;
- objectTimer=new ObjectTimer;
+ objectTimer=new AreaSupport::ObjectTimer;
  sceneActive=0; exploredAreaMap=0; areaId=0;
- scene=EclipseGame::Get()->CreateScene(false,false);
+ scene=((AreaSupport::EclipseGame*)EclipseGame::Get())->CreateScene(false,false);
  if(scene) {
    scene->SetPhysicsSimulationEnabled(true);
    physicsTriggerReport=new CPhysicsTriggerReport;
-   scene->GetPhysicsScene(0)->SetTriggerReport(physicsTriggerReport);
-   std::wstring text; resref.ToString(&text); scene->SetName(text.c_str());
+   { Physics::IPhysicsScene* physics=(Physics::IPhysicsScene*)scene->GetPhysicsScene(0);
+   typedef void (__thiscall *SetReport)(Physics::IPhysicsScene*,Physics::IPhysicsTriggerReport*);
+   ((SetReport)(*(void***)physics)[26])(physics,physicsTriggerReport); }
+   std::wstring text; resref.ToString(&text); ((AreaSupport::ISceneInstance*)scene)->SetName(AreaStringChars(text));
  }
  roomsSeenDirty=1;
  ((Core*)&lastPartyRooms)->VectorReserveIfLarger<unsigned>(4);
@@ -229,7 +330,7 @@ CCArea::CCArea(ResRef resref,int unused,unsigned id)
  RegisterAreaAttribute(this,L"MinimapHeight",&minimapHeight);
  chunkManager=new EC::ChunkManager;
  flags=0; unk668=0; unk664=0; noRest=0;
- effectList=new EffectList;
+ effectList=new AreaSupport::EffectList;
  ResetCreatureTreePools();
  reverbTriggersNow=new std::vector<unsigned int>(0);
  reverbTriggersBefore=new std::vector<unsigned int>(0);

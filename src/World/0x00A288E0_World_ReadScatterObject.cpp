@@ -1,4 +1,14 @@
+// Isolate StructReader's unused legacy string declaration from the native STL type.
+#define wstring StructReaderLegacyWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+// The VC8 intrinsic and SDK headers expose conflicting bit-test overloads.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 inline void* operator new(unsigned int, void* p, int) { return p; }
 namespace Math {
 class Vector4f {
@@ -16,13 +26,7 @@ namespace Gff4 {
 
 }
 
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    void Assign(const wchar_t* s);
-};
-}
+
 
 // experiment only: the ctor at 0x004CC060 leaves its data pointer in eax
 class Vector4fInit {

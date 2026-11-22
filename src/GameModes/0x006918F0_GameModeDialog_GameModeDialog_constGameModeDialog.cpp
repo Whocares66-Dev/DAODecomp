@@ -1,6 +1,5 @@
 // Candidate for 0x006918F0 GameModeDialog::GameModeDialog(const GameModeDialog&).
 
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -10,11 +9,11 @@ public:
 };
 }
 
-namespace std { template<class T> class vector {
+namespace ECBase { template<class T> class ECDynArray {
 public:
     int pad[4];
-    vector(const vector& other);
-    ~vector();
+    ECDynArray(const ECDynArray& other);
+    ~ECDynArray();
 }; }
 
 class Conversation;
@@ -49,7 +48,15 @@ public:
 };
 
 namespace Messages {
-
+class MessageReceiver {
+public:
+    virtual void* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~MessageReceiver();
+    int pad;
+};
 
 class Observer {
 public:
@@ -90,10 +97,10 @@ public:
     float camOriZ;
     float camOriW;
     float savedCameraFov;
-    std::vector<unsigned> offeredReplies;
+    ECBase::ECDynArray<unsigned> offeredReplies;
     bool continueWaitsForClick;
     char pad1B5[3];
-    std::vector<unsigned> deactivatedHostiles;
+    ECBase::ECDynArray<unsigned> deactivatedHostiles;
     Conversation* conversation;
     Conversation* pendingConversation;
     std::wstring conversationName;
@@ -135,7 +142,7 @@ public:
     float boundsMaxY;
     float boundsMaxZ;
     float boundsMaxW;
-    std::vector<unsigned> keptCreatures;
+    ECBase::ECDynArray<unsigned> keptCreatures;
     Multithreading::SynchSafePointer field300;
     bool leaving;
     bool lineSkippedOnce;
@@ -209,6 +216,7 @@ GameModeDialog::GameModeDialog(const GameModeDialog& other)
       watchedCount(other.watchedCount)
 {
 }
+
 
 
 
