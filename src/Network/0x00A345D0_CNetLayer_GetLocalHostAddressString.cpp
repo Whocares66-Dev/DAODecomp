@@ -1,10 +1,8 @@
 // Candidate for 0x00A345D0 CNetLayer::GetLocalHostAddressString. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CNetLayerInternal {
-public:
-    void* GetLocalHostAddressString();
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 #include <CNetLayer.h>
 

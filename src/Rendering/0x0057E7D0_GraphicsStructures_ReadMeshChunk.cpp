@@ -1,5 +1,6 @@
 #include <math.h>
 #include <xmmintrin.h>
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f;
 }
@@ -13,10 +14,7 @@ struct TemplateView {
     int data[4];
     Field* FindFieldById(unsigned);
 };
-struct ImageView {
-    int pad[6];
-    int dataBase;
-};
+
 struct StructReader {
     ImageView* image;
     unsigned imageSize, typeIndex;

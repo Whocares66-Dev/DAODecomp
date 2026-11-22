@@ -1,6 +1,5 @@
-struct AddInItem {
-    int pad[0x1d0 / 4];
-};
+#include "AddInItem.h"  // verified class header (tools/adopt.py)
+
 
 namespace ECBase {
 template<class T> class ECDynArray {

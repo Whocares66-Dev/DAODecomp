@@ -1,7 +1,5 @@
-class CNetLayerInternal {
-public:
-    int ReceiveDatagram(int kind, int socket, int unused, int consume);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 #include <CNetLayer.h>
 

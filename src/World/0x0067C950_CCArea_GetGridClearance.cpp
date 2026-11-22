@@ -1,3 +1,4 @@
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 struct Attribute {
     int Get();
@@ -5,9 +6,7 @@ struct Attribute {
 }
 
 namespace Pathfinding {
-struct World {
-    float GetClearance(int* areaId);
-};
+
 }
 
 struct CClientExoApp {

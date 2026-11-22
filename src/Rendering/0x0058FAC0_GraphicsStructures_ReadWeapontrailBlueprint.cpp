@@ -1,5 +1,6 @@
 #include <new>
 #include <intrin.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadBarrier)
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
@@ -7,7 +8,7 @@ template<class T> struct vector { void* alloc; T* first; T* last; T* end; __decl
 }
 struct Entry { unsigned short type; unsigned short pad; int offset; };
 namespace Gff4 {
-struct TemplateView { int pad[4]; int GetLabel(); void* FindFieldById(unsigned); };
+
 struct StructReader { int pad[4]; std::wstring ReadWStringById(unsigned, const std::wstring&); __declspec(noalias) void GetListPtrById(void*, unsigned); TemplateView GetTemplateView(); float ReadFloat(void*, float*); unsigned char ReadByte(void*, unsigned char*); };
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(int x,int y,int z,int w){ c=z; a=x; b=y; d=w; } void GetStructReader(StructReader*); };
 }

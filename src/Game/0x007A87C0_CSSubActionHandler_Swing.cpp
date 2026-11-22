@@ -2,6 +2,7 @@
 #include <xmmintrin.h>
 #include <math.h>
 #include <intrin.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace std {
@@ -71,19 +72,9 @@ __forceinline V4 StrikeOffset(const V4& from, const V4& spot) {
     __m128 lhs = _mm_load_ps(&from.x); _ReadWriteBarrier(); V4 r; *(__m128*)&r = _mm_sub_ps(lhs, _mm_load_ps(&spot.x)); return r;
 }
 
-struct C2DASource {
-    V10(vf)
-    virtual int GetIntByRowId(unsigned int rowId, unsigned int column, int* out);
-};
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-class CRules {
-public:
-    int pad0[1];
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 class EffectsHolder {

@@ -1,9 +1,7 @@
 // Candidate for 0x0070BE60 GameModeExplore::UpdatePlayerSteering. Check: python tools/daocheck.py <this file>
 
-class PlayerSteering {
-public:
-    void Update(float dt);
-};
+#include "PlayerSteering.h"  // verified class header (tools/adopt.py)
+
 
 class ControlledCreature {
 public:

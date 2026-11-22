@@ -1,14 +1,9 @@
+#include "CreaturePool.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad[7];
-};
+
 }
 
-class CreaturePool {
-public:
-    CreaturePool(const std::wstring& name);
-    char pad0[0x20];
-};
+
 
 class CreaturePoolRef {
 public:

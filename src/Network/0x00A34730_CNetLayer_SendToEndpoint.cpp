@@ -1,7 +1,5 @@
-class CNetLayerInternal {
-public:
-    int SendDatagram(int endpointId, void* data, unsigned int size, int kind, unsigned short port);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 #include <CNetLayer.h>
 

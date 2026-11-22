@@ -1,3 +1,4 @@
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 class LightManagerDefault {
 public:
@@ -6,10 +7,7 @@ public:
 }
 
 namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetManager(int kind);
-};
+
 }
 
 namespace Eclipse {

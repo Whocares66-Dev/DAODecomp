@@ -1,9 +1,7 @@
 // Candidate for 0x0070B950 GameModeExplore::OnPausedChanged. Check: python tools/daocheck.py <this file>
 
-class PlayerSteering {
-public:
-    void StopIfNoInput();
-};
+#include "PlayerSteering.h"  // verified class header (tools/adopt.py)
+
 
 void* GetControlledCreature();
 

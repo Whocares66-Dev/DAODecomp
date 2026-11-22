@@ -1,7 +1,5 @@
-class CNetLayerInternal {
-public:
-    void EndResolveHost();
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 #include <CNetLayer.h>
 

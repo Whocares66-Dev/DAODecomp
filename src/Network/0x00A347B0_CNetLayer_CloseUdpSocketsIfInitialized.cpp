@@ -1,9 +1,7 @@
 // Candidate for 0x00A347B0 CNetLayer::CloseUdpSocketsIfInitialized.
 
-class CNetLayerInternal {
-public:
-    int CloseUdpSockets(int kind);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 struct CNetLayerData {
     int pad0[2];

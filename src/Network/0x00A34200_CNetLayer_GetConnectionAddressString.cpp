@@ -1,9 +1,7 @@
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 extern int g_emptyString;
 
-class CNetLayerInternal {
-public:
-    void* GetEndpointAddressString(unsigned int endpointId);
-};
+
 
 struct CNetLayerWindow {
     int pad0[3];

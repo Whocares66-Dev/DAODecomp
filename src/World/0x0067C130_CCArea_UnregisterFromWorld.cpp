@@ -1,8 +1,6 @@
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
-class World {
-public:
-    bool RemoveAreaGrid(unsigned int areaId);
-};
+
 }
 
 namespace SmartData {

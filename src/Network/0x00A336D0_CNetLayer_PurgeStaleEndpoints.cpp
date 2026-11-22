@@ -1,9 +1,5 @@
-class CNetLayerInternal {
-public:
-    void ClearEndpointPins();
-    int SetEndpointPin(unsigned int endpointId, int pinned);
-    void PurgeIdleEndpoints(unsigned int idleSeconds);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 #include <CNetLayer.h>
 

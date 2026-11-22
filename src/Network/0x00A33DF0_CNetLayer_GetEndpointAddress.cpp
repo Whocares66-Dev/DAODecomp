@@ -1,10 +1,8 @@
 // Candidate for 0x00A33DF0 CNetLayer::GetEndpointAddress. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CNetLayerInternal {
-public:
-    int GetEndpointAddress(unsigned int endpointId, int* outKind, void** outAddress, void* unused, unsigned int* outPort);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 #include <CNetLayer.h>
 

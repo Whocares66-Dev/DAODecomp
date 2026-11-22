@@ -1,8 +1,6 @@
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class ISceneInstance {
-public:
-    void RemoveObject(void* model, int flags);
-};
+
 }
 
 class AnimModelLods {

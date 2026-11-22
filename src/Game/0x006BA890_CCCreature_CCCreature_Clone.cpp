@@ -1,16 +1,13 @@
 // Reconstructed default initialization used by the clone constructor.
 #include "ItemPossessor.h"
+#include "MeleeRings.h"  // verified class header (tools/adopt.py)
 #undef RegisterClass
 extern unsigned char DAT_00B593FC;
 class CCCreature; class CCCreatureStats; class PortraitProperties; class CCreatureAttribute;
 class ClassRank; class EffectGUIInfo; class Equipment; class Inventory; class PartyTactics; class CreaturePool;
 namespace std {
 struct wstring { char pad[28]; wstring(); ~wstring(); };
-template<class T> struct vector {
- int unk0; T* first; T* last; T* end;
- vector(unsigned); void _Tidy() throw();
- ~vector() { ((vector<void*>*)this)->_Tidy(); }
-};
+
 template<class T> struct set { int pad[3]; set(unsigned); ~set(); };
 }
 namespace Messages {
@@ -36,7 +33,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
 struct LocString { int unk0,unk4; std::wstring text; int unk24; LocString(); };
 struct TlkString : LocString {};
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray(unsigned n) : std::vector<T>(n) {} };
+
 }
 namespace SmartData {
 template<> class Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> { public: Attribute(const std::wstring&); ~Attribute(); int pad[10]; };
@@ -55,7 +52,7 @@ template<> class ECDynArray<SmartData::Attribute<short> > { public: ECDynArray(u
 class SyncAlign { public: SyncAlign(CCCreature*); ~SyncAlign(); int pad[4]; };
 class SoundEmitter { public: SoundEmitter(); ~SoundEmitter(); int pad[24]; };
 class MovementController { public: MovementController(); ~MovementController(); int pad[64]; };
-class MeleeRings { public: MeleeRings(); ~MeleeRings(); int pad[4]; };
+
 class AttackRecordList { public: AttackRecordList(); ~AttackRecordList(); int pad[3]; };
 namespace Math { struct Vector4f { float x,y,z,w; Vector4f() : x(0.0),y(0.0),z(0.0) {} }; }
 struct Stub { Stub(); Stub(const Stub&); int value; };

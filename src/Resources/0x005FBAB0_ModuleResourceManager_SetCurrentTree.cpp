@@ -1,31 +1,12 @@
+#include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
-template<class T>
-struct vector {
-    int pad[4];
-    ~vector();
-};
+
+
 }
 
-class RIMTree {
-public:
-    char pad0[0x58];
-    RIMTree* parent;
-    bool AreAllRimsLoaded();
-};
 
-class RIMTreeManager {
-public:
-    virtual ~RIMTreeManager();
-    char pad0[0x5C];
-    RIMTree* FindNode(void* name);
-    void Unload(RIMTree* tree);
-    void RequestLoad(RIMTree* tree);
-    bool Update(float seconds);
-};
+
+
 
 class ModuleResourceManager : public RIMTreeManager {
 public:

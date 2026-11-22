@@ -1,8 +1,6 @@
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
-class World {
-public:
-    float GetCellHeight(int areaId, void* position);
-};
+
 }
 
 namespace SmartData {

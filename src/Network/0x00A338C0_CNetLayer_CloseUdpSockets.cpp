@@ -1,10 +1,8 @@
 // Candidate for 0x00A338C0 CNetLayer::CloseUdpSockets. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CNetLayerInternal {
-public:
-    int CloseUdpSockets(int kind);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 struct CNetLayerData {
     int pad0[2];

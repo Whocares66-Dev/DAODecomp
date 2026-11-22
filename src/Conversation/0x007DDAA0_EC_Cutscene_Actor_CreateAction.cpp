@@ -1,4 +1,5 @@
-namespace Gff4 { class TemplateView { public: void* FindFieldById(unsigned); }; class StructReader { public: TemplateView* GetTemplateView(void*); unsigned char ReadByte(void*, unsigned char*); }; }
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+namespace Gff4 {  class StructReader { public: TemplateView* GetTemplateView(void*); unsigned char ReadByte(void*, unsigned char*); }; }
 namespace EC { namespace Cutscene { class Actor { public:
 class Action {};
 class ActionSound : public Action { public: char pad[0x4c]; ActionSound(Gff4::StructReader*, Actor*); };

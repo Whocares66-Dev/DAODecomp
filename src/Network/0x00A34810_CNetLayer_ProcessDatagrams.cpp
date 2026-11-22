@@ -1,17 +1,12 @@
 // Candidate for 0x00A34810 CNetLayer::ProcessDatagrams. Check: python tools/daocheck.py <this file>
 
 #include <INetLayer.h>
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 
 class CClientExoApp;
 extern unsigned char DAT_00B58E1C;
 
-class CNetLayerInternal {
-public:
-    int BeginReadDatagrams();
-    int ReadNextDatagram(unsigned int* sender, void** data, unsigned int* size);
-    int AdvanceDatagramRead();
-    int EndReadDatagrams();
-};
+
 
 class CNetLayerWindow {
 public:

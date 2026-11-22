@@ -1,10 +1,8 @@
 // Candidate for 0x00A338B0 CNetLayer::OpenUdpSockets. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CNetLayerInternal {
-public:
-    int OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 #include <CNetLayer.h>
 

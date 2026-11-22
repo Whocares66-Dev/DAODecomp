@@ -1,10 +1,8 @@
 // Candidate for 0x00A34780 CNetLayer::CloseTcpSocket. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CNetLayerInternal {
-public:
-    int CloseTcpSocket(unsigned int index);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 struct CNetLayerData {
     int pad0[2];

@@ -1,5 +1,6 @@
 // Candidate for 0x005D6A50 CClientExoApp::UnloadModule.
 
+#include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class DragonAgeGUISystem {
 public:
@@ -27,10 +28,7 @@ public:
     void ClearEvents();
 };
 
-class RIMTreeManager {
-public:
-    void Clear();
-};
+
 
 class GroupHostility {
 public:

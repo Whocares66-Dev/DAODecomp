@@ -1,7 +1,8 @@
 #include <windows.h>
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 
 namespace Pathfinding {
-class World {};
+
 }
 
 struct StampVec3 {

@@ -1,9 +1,7 @@
 // Candidate for 0x00A34790 CNetLayer::OpenUdpSocketsIfInitialized. Check: python tools/daocheck.py <this file>
 
-class CNetLayerInternal {
-public:
-    int OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 struct CNetLayerData {
     int pad0[2];

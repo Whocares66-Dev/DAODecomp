@@ -1,11 +1,8 @@
 // Candidate for 0x00A338D0 CNetLayer::GetLocalAddressCount. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CNetLayerInternal
-{
-public:
-    int GetLocalAddressCount(int kind);  // 0x00A41080
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 class CNetLayerData
 {

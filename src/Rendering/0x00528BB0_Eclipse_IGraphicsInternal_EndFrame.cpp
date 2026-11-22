@@ -1,5 +1,6 @@
 #include "Eclipse/IGraphics.h"
 #include "IGameRenderOperation.h"
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x00528BB0 Eclipse::IGraphicsInternal::EndFrame.
 
 namespace std {
@@ -13,12 +14,7 @@ struct wstring {
 }
 
 namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    char pad0[0x14];
-};
+
 class ThreadManager {
 public:
     static ThreadManager* Get();
@@ -28,12 +24,7 @@ public:
 }
 
 namespace Eclipse {
-class UpdateAndRenderLoadingGUITask : public Multithreading::Task {
-public:
-    UpdateAndRenderLoadingGUITask() : Multithreading::Task(2) { flag18 = false; }
-    virtual ~UpdateAndRenderLoadingGUITask();
-    bool flag18;
-};
+
 }
 
 struct Quad { int a,b,c,d; Quad(int x=0, int y=0, int z=0, int w=0) : a(x),b(y),c(z),d(w) {} };

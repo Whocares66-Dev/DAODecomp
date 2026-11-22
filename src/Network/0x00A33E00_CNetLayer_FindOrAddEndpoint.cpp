@@ -1,9 +1,7 @@
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 extern int DAT_00B58DF4;
 
-class CNetLayerInternal {
-public:
-    int FindOrAddEndpoint(int kind, void* address, int unused, unsigned short port);
-};
+
 
 #include <CNetLayer.h>
 

@@ -1,3 +1,4 @@
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -7,10 +8,7 @@ public:
 }
 
 namespace Pathfinding {
-class World {
-public:
-    void StampPlaceablePatch(int a1, int areaId, void* position, void* orientation, void* patch, int mode);
-};
+
 }
 
 class CClientExoApp {

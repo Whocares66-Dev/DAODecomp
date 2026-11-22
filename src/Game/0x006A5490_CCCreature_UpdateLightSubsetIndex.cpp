@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) Vec4Raw {
     float x, y, z, w;
@@ -15,10 +16,7 @@ struct Frame {
 };
 
 namespace Pathfinding {
-class World {
-public:
-    bool GetCellData(void* location, void* soundOut, void* lightSubsetOut);
-};
+
 }
 
 class CClientExoApp {

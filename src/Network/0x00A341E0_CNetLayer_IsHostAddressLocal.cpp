@@ -1,7 +1,5 @@
-class CNetLayerInternal {
-public:
-    int IsEndpointAddressLocal(unsigned int endpointId);
-};
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+
 
 struct CNetLayerWindow {
     unsigned int endpointId;
