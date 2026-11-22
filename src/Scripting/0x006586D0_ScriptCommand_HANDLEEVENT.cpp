@@ -1,22 +1,9 @@
+#pragma inline_depth(0)
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    int find(wchar_t c, unsigned int off) const;
-    wstring& operator=(const wstring& other);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring Left(int count) const;
-};
+    template<> basic_string<unsigned short>::~basic_string();
 }
 
 class CScriptEvent {
@@ -27,7 +14,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopEngineStructure(int a, int* out);
-    int StackPopResource(std::wstring* out);
+    int StackPopResource(std::basic_string<unsigned short>* out);
 };
 extern CVirtualMachine* g_pVirtualMachine;
 
@@ -47,17 +34,17 @@ public:
 
 class CCObject : public GameObject {
 public:
-    void DeliverEventScript(CScriptEvent** ev, std::wstring* script);
+    void DeliverEventScript(CScriptEvent** ev, std::basic_string<unsigned short>* script);
 };
 
 class CCArea : public GameObject {
 public:
-    void RunEventScript(CScriptEvent* ev, std::wstring* script);
+    void RunEventScript(CScriptEvent* ev, std::basic_string<unsigned short>* script);
 };
 
 class CCModule : public GameObject {
 public:
-    void RunEventScript(CScriptEvent* ev, std::wstring* script, bool fire);
+    void RunEventScript(CScriptEvent* ev, std::basic_string<unsigned short>* script, bool fire);
 };
 
 class CClientExoApp {
@@ -74,10 +61,11 @@ public:
     int unk8;
 };
 
+
 // FUNCTION: 0x006586D0
 int ScriptCommand::HANDLEEVENT(int, int)
 {
-    std::wstring name;
+    std::basic_string<unsigned short> name;
     int zero = 0;
     CScriptEvent* ev;
     ev = (CScriptEvent*)zero;
@@ -85,28 +73,28 @@ int ScriptCommand::HANDLEEVENT(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopResource(&name) == zero)
         return -639;
-    std::wstring script(name);
+    std::basic_string<unsigned short> script(name);
     int pos = script.find(L'.', zero);
-    script = ((ECBase::ECString*)&script)->Left(pos);
+    script = (const std::basic_string<unsigned short>&)((ECBase::ECString*)&script)->Left(pos);
     GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(unk8);
 
     if (obj != (GameObject*)zero) {
         if (obj->v6() != (GameObject*)zero) {
             CCObject* o = (CCObject*)obj->v6();
             if (*(int*)((char*)&script + 0x14) == zero)
-                script = *(std::wstring*)((char*)o + 0x26c);
+                script = *(std::basic_string<unsigned short>*)((char*)o + 0x26c);
             o->DeliverEventScript(&ev, &script);
             ev = 0;
         } else if (obj->kind == 4) {
             CCArea* a = (CCArea*)obj->v2();
             if (*(int*)((char*)&script + 0x14) == zero)
-                script = *(std::wstring*)((char*)a + 0x38c);
+                script = *(std::basic_string<unsigned short>*)((char*)a + 0x38c);
             a->RunEventScript(ev, &script);
             ev = 0;
         } else if (obj->kind == 3) {
             CCModule* m = (CCModule*)obj->v7();
             if (*(int*)((char*)&script + 0x14) == zero)
-                script = *(std::wstring*)((char*)m + 0x1f8);
+                script = *(std::basic_string<unsigned short>*)((char*)m + 0x1f8);
             m->RunEventScript(ev, &script, true);
             ev = 0;
         }
@@ -114,4 +102,3 @@ int ScriptCommand::HANDLEEVENT(int, int)
     if (ev) { delete ev; ev = 0; }
     return 0;
 }
-

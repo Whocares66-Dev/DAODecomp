@@ -1,18 +1,14 @@
-#include <string>
+#include "ECBase/ECString.h"
 
-namespace ECBase {
-class ECString {
+class String : public ECBase::ECString {
 public:
-    std::wstring text;
-    int unk1C;
-    ECString& append(const ECString& right);
+    std::wstring& FUN_004C1820(const std::wstring& right, unsigned offset, unsigned count);
+    std::wstring& FUN_004C36A0(const std::wstring& right);
 };
-}
 
-// The game wrapper appends the embedded wide string and returns its own address.
 // FUNCTION: 0x004C36A0
-ECBase::ECString& ECBase::ECString::append(const ECString& right)
+std::wstring& String::FUN_004C36A0(const std::wstring& right)
 {
-    text.append(right.text);
+    FUN_004C1820(right, 0, ~0u);
     return *this;
 }

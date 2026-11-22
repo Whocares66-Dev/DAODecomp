@@ -1,24 +1,12 @@
+#include "DeleteHeroMessage.h"  // verified class header (tools/adopt.py)
+#define __forceinline inline
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef __forceinline
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <windows.h>
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union { wchar_t* ptr; wchar_t buf[8]; } bx;
-    unsigned size, res;
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    __forceinline const wchar_t* c_str() const { return res >= 8 ? bx.ptr : bx.buf; }
-};
-}
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString() : std::wstring() {}
-    ECString(const wchar_t* p) : std::wstring(p) {}
-    static void __cdecl Format(void*, unsigned short*, ...);
-};
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -40,12 +28,11 @@ namespace ECFileAccess {
 class Aliases {
 public:
     static Aliases* Get();
-    const ECBase::ECString& Find(const ECBase::ECString&);
+    const ECBase::ECString& Find(const std::wstring&);
 };
-void DeleteTree(const ECBase::ECString&, int,int,int,int);
+void DeleteTree(const std::wstring&, int,int,int,int);
 }
 struct HeroInfo { int pad0[0x98/4]; ECBase::ECString name98; };
-struct DeleteHeroMessage { int unk0; int index; };
 namespace SmartData {
 template<class T> class IndexedPointerMemberLookup {};
 template<class T> class NoMemberLookup {};
@@ -63,14 +50,19 @@ public:
     bool HandleMessage_DeleteHeroMessage(const DeleteHeroMessage&);
     void RefreshHeroes(bool);
 };
+__forceinline const wchar_t* WideText(const std::wstring& text) {
+    return text._Myres >= 8 ? *(const wchar_t* const*)text.buffer : text.buffer;
+}
+#pragma inline_depth(0)
+#pragma strict_gs_check(on)
 // FUNCTION: 0x006D0900
 bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(const DeleteHeroMessage& message)
 {
     ECBase::ECDynArray<HeroInfo*>* list = list150.Get();
-    if (message.index < list->size()) {
-        const ECBase::ECString& name = list->at(message.index)->name98;
-        ECBase::ECString path;
-        ECBase::ECString::Format(&path,(unsigned short*)L"%ls%ls",ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),name.c_str());
+    if (message.field_0x4 < list->size()) {
+        const ECBase::ECString& name = list->at(message.field_0x4)->name98;
+        std::wstring path;
+        ECBase::ECString::Format(&path,(unsigned short*)L"%ls%ls",WideText(ECFileAccess::Aliases::Get()->Find(L"PLAYERS")),WideText(name));
         ECFileAccess::DeleteTree(path,1,1,1,1);
         RefreshHeroes(false);
     }

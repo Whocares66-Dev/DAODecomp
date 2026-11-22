@@ -1,14 +1,9 @@
+// Keep VC8's unused wide-string typedef separate from the verified declaration.
+#define wstring VC8_wstring
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#undef wstring
+#include "SmartData/TokenPath.h"
 
-namespace SmartData { struct TokenPath { int d[35];   bool operator==(const TokenPath& o) const { return d[0] == o.d[0]; } bool operator<(const TokenPath& o) const { return d[0] < o.d[0]; } };  }
 // FUNCTION: 0x005C65E0 std::vector<SmartData::TokenPath>::_Ufill
-template class std::vector<SmartData::TokenPath >;
+template SmartData::TokenPath* std::vector<SmartData::TokenPath>::_Ufill(SmartData::TokenPath*, unsigned, const SmartData::TokenPath&);
+

@@ -1,14 +1,10 @@
-#include <vector>
-#include <list>
-#include <map>
-#include <set>
 #include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include <map>
+#include "Math/VectorUA4f.h"
 
-namespace Math { struct VectorUA4f { int d[5];   bool operator==(const VectorUA4f& o) const { return d[0] == o.d[0]; } bool operator<(const VectorUA4f& o) const { return d[0] < o.d[0]; } };  }
-// FUNCTION: 0x004BBE40 std::_Tree<std::_Tmap_traits<unsigned int,Math::VectorUA4f>>::_Max
-template class std::_Tree<std::_Tmap_traits<unsigned int,Math::VectorUA4f,std::less<unsigned int >,std::allocator<std::pair<const unsigned int,Math::VectorUA4f > >,false > >;
+namespace Multithreading { class Task; }
+typedef std::deque<Multithreading::Task*> TaskDeque;
+
+// FUNCTION: 0x004BBE40 std::_Tree::_Max
+template class std::_Tree<std::_Tmap_traits<unsigned int, TaskDeque, std::greater<unsigned int>,
+    std::allocator<std::pair<const unsigned int, TaskDeque> >, false> >;

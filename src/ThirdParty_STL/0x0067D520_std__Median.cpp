@@ -1,13 +1,10 @@
 #include <algorithm>
-
-struct KDCreatureNode {
-    int pad0[0x10];
-    float y;
-};
+#include "KDCreatureNode.h"  // verified class header (tools/adopt.py)
 
 struct KDCompareY {
     bool operator()(KDCreatureNode* a, KDCreatureNode* b) const {
-        return a->y < b->y;
+        return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(a) + 0x40) <
+               *reinterpret_cast<const float*>(reinterpret_cast<const char*>(b) + 0x40);
     }
 };
 

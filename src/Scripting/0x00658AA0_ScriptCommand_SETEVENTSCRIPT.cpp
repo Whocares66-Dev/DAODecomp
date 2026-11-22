@@ -1,25 +1,12 @@
+#pragma strict_gs_check(on)
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    unsigned int find(wchar_t c, unsigned int off);
-    wstring& operator=(const wstring& other);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    wchar_t pad[14];
-    std::wstring Left(int count);
-};
-}
-
+// Out-of-line standard-library entry points absent from the specialized header.
+void FUN_004c1000();
+void FUN_004c2ab0();
+typedef unsigned (__thiscall *StringFindChar)(const std::wstring*, wchar_t, unsigned);
+typedef std::wstring& (__thiscall *StringAssign)(std::wstring*, const std::wstring&);
 class GameObject {
 public:
     virtual void vf00();
@@ -53,32 +40,38 @@ public:
     int SETEVENTSCRIPT(int, int);
 };
 
-// FUNCTION: 0x00658AA0
-int ScriptCommand::SETEVENTSCRIPT(int, int)
+struct ObjectId { int value; ObjectId() {} };
+
+__forceinline int SetEventScript(const ObjectId& id)
 {
-    std::wstring resource;
-    int objId;
-    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
+    ECBase::ECString resource;
+    if (g_pVirtualMachine->StackPopObject(&const_cast<ObjectId&>(id).value) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopResource(&resource) == 0)
         return -639;
-    std::wstring script(resource);
-    script = ((ECBase::ECString*)&script)->Left(script.find(L'.', 0));
-    GameObject* obj = g_clientExoApp->GetGameObjectById(objId);
+    ECBase::ECString script(resource);
+    ((StringAssign)FUN_004c2ab0)(&script, script.Left(((StringFindChar)FUN_004c1000)(&script, L'.', 0)));
+    GameObject* obj = g_clientExoApp->GetGameObjectById(id.value);
     if (obj != 0) {
         if (obj->vf18() != 0) {
             char* p = obj->vf18();
-            ((std::wstring*)(p + 0x26c))->operator=(script);
+            ((StringAssign)FUN_004c2ab0)((std::wstring*)(p + 0x26c), script);
             p[0x288] = 1;
         } else {
             if (obj->kind == 4) {
                 char* p = obj->vf08();
-                ((std::wstring*)(p + 0x38c))->operator=(script);
+                ((StringAssign)FUN_004c2ab0)((std::wstring*)(p + 0x38c), script);
             } else if (obj->kind == 3) {
                 char* p = obj->vf1C();
-                ((std::wstring*)(p + 0x1f8))->operator=(script);
+                ((StringAssign)FUN_004c2ab0)((std::wstring*)(p + 0x1f8), script);
             }
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x00658AA0
+int ScriptCommand::SETEVENTSCRIPT(int, int)
+{
+    return SetEventScript(ObjectId());
 }

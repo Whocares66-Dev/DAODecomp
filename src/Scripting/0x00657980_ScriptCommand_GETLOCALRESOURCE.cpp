@@ -1,32 +1,31 @@
 #include <windows.h>
+// Supply the default constructor and assignment omitted by the verified string facade.
+#define pad0 pad0; wstring(); wstring& operator=(const wstring& other)
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#undef pad0
 
-namespace std {
-class wstring {
-public:
-    int pad0;
-    wchar_t buf[8];
-    int length;
-    unsigned capacity;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
+
+struct LocalString : std::wstring {
+    using std::wstring::operator=;
+    wchar_t gs[0];
 };
-}
 
 class Stub {
 public:
     static void* GetDword_0x0();
 };
 
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
-
 class ScriptVariableTable {
 public:
-    std::wstring ForScript_GetLocalResource(ScriptVariableKey* key);
+    std::wstring* ForScript_GetLocalResource(std::wstring* output, ScriptVariableKey* key);
+};
+
+struct ResourceLifetime {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+    ResourceLifetime(ScriptVariableTable* table, ScriptVariableKey* key, std::wstring*& value) {
+        value = table->ForScript_GetLocalResource(reinterpret_cast<std::wstring*>(storage), key);
+    }
+    ~ResourceLifetime() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
 };
 
 class GameObject {
@@ -64,13 +63,15 @@ public:
     int GETLOCALRESOURCE(int, int);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00657980
 int ScriptCommand::GETLOCALRESOURCE(int, int)
 {
     int id;
-    ScriptVariableKey key;
-    std::wstring name;
-    std::wstring result;
+    unsigned int keyStorage[2];
+    ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
+    LocalString name;
+    LocalString result;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -93,7 +94,9 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     }
     if (sb) {
         key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
-        result = sb->ForScript_GetLocalResource(&key);
+        std::wstring* value;
+        ResourceLifetime lifetime(sb, &key, value);
+        result = *value;
     }
     if (g_pVirtualMachine->StackPushResource(&result) == 0)
         return -638;

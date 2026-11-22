@@ -1,14 +1,8 @@
 #include "MeleeRings.h"
-
-// ScriptArray.h declares an incompatible shared vector stand-in.
-struct ScriptArrayRef;
-class ScriptArray {
-public:
-    ScriptArray(std::vector<int>* objectVector);
-    ~ScriptArray();
-    int tag;
-    ScriptArrayRef* ref;
-};
+// Isolate the header's abbreviated vector declaration from MeleeRings.h.
+#define vector ScriptArrayHeaderVector
+#include "ScriptArray.h"
+#undef vector
 
 namespace ECBase {
 template<class T> struct ECDynArray;
@@ -104,7 +98,7 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
             }
         }
     }
-    ScriptArray result(&bodies);
+    ScriptArray result(reinterpret_cast<std::ScriptArrayHeaderVector<int>*>(&bodies));
     if (g_pVirtualMachine->StackPushArray(&result.tag) == 0)
         return -638;
     return 0;

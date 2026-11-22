@@ -1,5 +1,5 @@
-class ResRef { public: int data[9]; ResRef(); };
-class CSAreaList { public: struct Entry { int unk0; ResRef resRef; char unk28[32]; Entry() : unk0(-1) {} }; };
+#include "ResRef.h"  // verified class header (tools/adopt.py)
+class CSAreaList { public: struct Entry { int unk0; ResRef resRef; Entry() : unk0(-1) {} }; };
 namespace std {
 struct Alloc { int unk0; ~Alloc(); };
 template<class T> struct vector {

@@ -1,25 +1,27 @@
-// This is the game's numeric-string overload, absent from VC8 basic_string.
-namespace std {
-class wstring {
-    char pad[28];
+#include "ECBase/ECString.h"
+
+class String : public ECBase::ECString {
 public:
-    wstring(unsigned long);
-    ~wstring() throw();
-    wstring& append(const wstring&);
-    wstring& append(unsigned long);
+    void FUN_004C2840(unsigned long, const wchar_t*);
+    void FUN_004C0DB0() throw();
+    std::wstring& FUN_004C36A0(const std::wstring&);
+    std::wstring& append(unsigned long);
 };
-}
-namespace ECBase {
-class ECString {
-public:
-    void FromUnsignedLong(unsigned long, const wchar_t*);
+
+struct NumericText {
+    char storage[sizeof(ECBase::ECString)];
+    __forceinline NumericText(unsigned long value) {
+        reinterpret_cast<String*>(this)->FUN_004C2840(value, 0);
+    }
+    __forceinline ~NumericText() throw() {
+        reinterpret_cast<String*>(this)->FUN_004C0DB0();
+    }
 };
-}
-inline std::wstring::wstring(unsigned long value) {
-    ((ECBase::ECString*)this)->FromUnsignedLong(value, 0);
-}
+
 // FUNCTION: 0x004C3780
-std::wstring& std::wstring::append(unsigned long value) {
-    wstring text(value);
-    return append(text);
+std::wstring& String::append(unsigned long value) {
+    NumericText text(value);
+    return FUN_004C36A0(*reinterpret_cast<std::wstring*>(&text));
 }
+
+

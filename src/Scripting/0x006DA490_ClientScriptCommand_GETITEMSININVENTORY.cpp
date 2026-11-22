@@ -2,11 +2,17 @@
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+// Isolate the header's minimal vector declarations from the VC8 library.
+#define vector ScriptArrayVector
+#define _interlockedbittestandset script_array_bittestandset
+#define _interlockedbittestandreset script_array_bittestandreset
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef vector
 namespace std {
 template<> class vector<int> { public: vector(unsigned int); ~vector() { _Tidy(); } void _Tidy() throw(); void push_back(const int&); int pad[4]; };
 }
-class ScriptArrayRef;
-class ScriptArray { public: ScriptArray(std::vector<int>*); ~ScriptArray(); int tag; ScriptArrayRef* ref; };
 class CCItem { public: char pad[0xb8]; ECBase::ECString tag; char pad2[0x464-0xd4]; unsigned short type; };
 class CCCreature { public: char pad[0xbe0]; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment; };
 class CPlaceable { public: char pad[0x678]; SmartData::Attribute<ItemContainer*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory; };
@@ -65,7 +71,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
    }
   }
  }
- ScriptArray* arr=new ScriptArray(&items);
+ ScriptArray* arr=new ScriptArray((std::ScriptArrayVector<int>*)&items);
  if(!g_VirtualMachine->StackPushArray(arr)) return -0x27e;
  delete arr; return 0;
 }

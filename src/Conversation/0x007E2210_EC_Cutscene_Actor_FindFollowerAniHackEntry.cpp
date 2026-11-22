@@ -1,6 +1,19 @@
 // best attempt, score 0 (0 = match), GPT-6.1 Sol (Codex): LTCG: free std::operator+ at 0x004C3420 receives lhs in ecx and hidden result plus rhs on stack (ret 8); no truthful per-file free-function declaration matches this calling convention. NAME: 0x004C3420 std::operator+ cannot be declared truthfully with that convention: __thiscall free declaration gives C3865. Best.cpp matches all 1096 bytes but requires the forbidden std::wstring::operator+ member masquerade, which the checker incorrectly accepts as ok for std::operator+. Do not accept that best without resolving the library name/convention. Check 9 was byte MATCH; check 10 free __fastcall differed; check 11 free __thiscall C3865; check 12 free cdecl differs. Matching changes: forceinline append helper separates map lookup from push_back; split g_rules store lookup from FindTableByName; At returns const wchar_t reference; fieldwise find-result assignment copies bool byte; String this points at cell itself. Baseline score884 improved642 then0.
 // Candidate for 0x007E2210 EC::Cutscene::Actor::FindFollowerAniHackEntry.
 
+// CRules.h has a partial C2DASource declaration and omits the named lookup.
+#define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
+#include "CRules.h"
+#undef LoadEnvironmentTables
+namespace table_interface {
+#include "C2DASource.h"
+}
+
+__forceinline int GetRowCount(table_interface::C2DASource* table) {
+    // vf14 returns the signed row count in the game ABI.
+    typedef int (__thiscall *RowCount)(table_interface::C2DASource*);
+    return (*reinterpret_cast<RowCount**>(table))[5](table);
+}
 namespace std {
 class wstring {
 public:
@@ -48,35 +61,6 @@ public:
     std::wstring ToLowerAscii();
 };
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual int GetRowCount();
-    virtual int FindColumn(unsigned int nameHash);
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual bool GetStringByIndices(int row, int col, std::wstring* out);
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-    C2DASource* FindTableByName(std::wstring* name);
-};
-
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
-
 extern CRules* g_rules;
 void __cdecl _invalid_parameter_noinfo();
 
@@ -108,13 +92,13 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(void** outEntry)
     static std::map<std::wstring, FollowerAniHackEntry> s_entries;
 
     if (!s_loaded) {
-        C2DASource* table = g_rules->gdaStore->FindTable(0x121);
+        table_interface::C2DASource* table = reinterpret_cast<table_interface::C2DASource*>(g_rules->gdaStore->FindTable(0x121));
         if (table != 0) {
             int colTag = table->FindColumn(0x88578372);
             int colTable = table->FindColumn(0x30420c44);
             int colAni = table->FindColumn(0x60b54bc5);
             int row = 0;
-            if (0 < table->GetRowCount()) {
+            if (0 < GetRowCount(table)) {
                 do {
                     std::wstring keyA, tableName, value;
                     if (table->GetStringByIndices(row, colTag, &keyA)
@@ -122,11 +106,11 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(void** outEntry)
                         && table->GetStringByIndices(row, colAni, &value)) {
                         s_entries[keyA].name = value;
                         GdaStore* store = g_rules->gdaStore;
-                        C2DASource* sub = store->FindTableByName(&tableName);
+                        table_interface::C2DASource* sub = static_cast<table_interface::C2DASource*>(store->FindTableByName(&tableName));
                         if (sub != 0) {
                             int colName = sub->FindColumn(0x43c8d895);
                             int j = 0;
-                            if (0 < sub->GetRowCount()) {
+                            if (0 < GetRowCount(sub)) {
                                 do {
                                     std::wstring cell;
                                     if (sub->GetStringByIndices(j, colName, &cell) && cell.length != 0) {
@@ -136,11 +120,11 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(void** outEntry)
                                             AppendFollowerAnimation(s_entries, keyA, ((String*)&cell)->ToLowerAscii() + L".ani", false);
                                         }
                                     }
-                                } while (++j < sub->GetRowCount());
+                                } while (++j < GetRowCount(sub));
                             }
                         }
                     }
-                } while (++row < table->GetRowCount());
+                } while (++row < GetRowCount(table));
             }
         }
         s_loaded = 1;

@@ -1,7 +1,10 @@
+// Keep VC8's unused string alias separate from Resources.h's declaration.
+#define wstring VC8WString
 #include <vector>
-#include <string>
+#undef wstring
+#include "Resources.h"  // verified class header (tools/adopt.py)
 
-struct Resources { void Release(); };
+
 struct Elem36 {
     int unk0;
     int unk4;
@@ -12,7 +15,7 @@ struct Elem36 {
     int unk2C;
     int unk30;
     int unk34;
-    ~Elem36() { res.Release(); }
+
 };
 
 // FUNCTION: 0x00561430 std::vector<Elem36>::_Tidy

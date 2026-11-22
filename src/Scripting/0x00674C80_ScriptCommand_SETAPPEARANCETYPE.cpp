@@ -1,5 +1,5 @@
 #include "ResourceHandle.h"
-#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -23,32 +23,6 @@ public:
     unsigned char flags;
 };
 
-// Animation interface extending the verified EffectsHolder base.
-class SEffectsHolder : public EffectsHolder {
-public:
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects(unsigned char);
-    virtual void RemoveAllEffects();
-    virtual void QueueEffectAnimation(CGameEffect*);
-    virtual unsigned int Get();
-    virtual unsigned char GetObjectType();
-    virtual void RunEventScript(int);
-    virtual void* GetObjectTimer();
-    virtual void PlayAnimation(unsigned int);
-    virtual void MarkEffectsDirty();
-    virtual void SetControllerInteractionCount();
-    virtual int CreateVisualForEffect(void*);
-    virtual int CreateVisual(int, int, int, int, int);
-    virtual void RemoveVfx(int, int);
-    virtual void ApplyCameraShake(void*);
-    virtual void SetAnimationPaused(unsigned char);
-    virtual void ApplyDeathEffect();
-    virtual void RemoveDeathEffects();
-    virtual void SetMovementSpeedMultiplier(float);
-    virtual void SetFadeScale(float);
-    virtual int GetAnimation();
-};
-
 class CAppearance {
 public:
     unsigned short GetAppearanceType() const { return appearanceType; }
@@ -70,7 +44,7 @@ public:
 class CCCreature {
 public:
     char pad0[0x70];
-    SEffectsHolder sub70;
+    unsigned char sub70[sizeof(SEffectsHolder)];
     char pad1[0x7b0 - 0x70 - sizeof(SEffectsHolder)];
     CAppearance* appearance;
     bool modelBuildAllowed;
@@ -128,8 +102,8 @@ int ScriptCommand::SETAPPEARANCETYPE(int, int argc)
             Multithreading::SynchSafePointer<int> ref(0);
             newApp->morphRef = *(ResourceHandle*)&ref;
         }
-        if (creature->sub70.GetAnimation()) {
-            unsigned char flags = ((CAnimation*)creature->sub70.GetAnimation())->flags;
+        if (((SEffectsHolder*)creature->sub70)->GetAnimation()) {
+            unsigned char flags = ((CAnimation*)((SEffectsHolder*)creature->sub70)->GetAnimation())->flags;
             if (!(flags & (unsigned char)newApp->GetModelKind(0)))
                 goto cleanup;
         }

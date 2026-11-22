@@ -1,13 +1,5 @@
 #include <memory>
-#include <StdWString.h>
-namespace InputMapper {
-struct Entry {
-    unsigned int word;
-    unsigned int state;
-    std::wstring text;
-    bool ignoreModifiers;
-};
-}
+#include "InputMapper/Entry.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<> void _Construct<InputMapper::Entry, InputMapper::Entry>(InputMapper::Entry*, const InputMapper::Entry&);
 }
