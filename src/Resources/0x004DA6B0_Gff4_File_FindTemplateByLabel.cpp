@@ -1,32 +1,11 @@
 #include <vector>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-namespace Gff4 {
-struct FieldEntry { int a; int b; int c; };
-class Template;
-
-class TemplateView {
-public:
-    int z0;
-    int z1;
-    const Template* owner;
-    const FieldEntry* field;
-    TemplateView(const Template* o, const FieldEntry* f) : z0(0), z1(0), owner(o), field(f) {}
-    int GetLabel();
-};
-
-class Template {
-public:
-    unsigned int templateId;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<FieldEntry> fields;
-    TemplateView GetView() const
-    {
-        const std::vector<FieldEntry>& v = fields;
-        return TemplateView(this, v.size() != 0 ? &*v.begin() : 0);
-    }
-};
+inline Gff4::View Gff4::Template::GetView() const
+{
+    const std::vector<FieldEntry>& v = reinterpret_cast<const std::vector<FieldEntry>&>(fields);
+    return View(this, v.size() != 0 ? &*v.begin() : 0);
 }
 
 namespace std {
@@ -49,7 +28,13 @@ public:
     TemplateView GetTemplateView(unsigned int i) const
     {
         const Template& t = i < templates.size() ? templates._Myfirst[i] : std::vector<Template>::s_default;
-        return t.GetView();
+        View v = t.GetView();
+        TemplateView result;
+        result.unk0 = v.z0;
+        result.unk4 = v.z1;
+        result.record = reinterpret_cast<TemplateRecord*>(const_cast<Template*>(v.owner));
+        result.fields = const_cast<FieldEntry*>(v.field);
+        return result;
     }
     int FindTemplateByLabel(unsigned int label);
 };

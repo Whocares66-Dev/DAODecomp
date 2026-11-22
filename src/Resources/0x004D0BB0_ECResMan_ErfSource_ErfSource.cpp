@@ -1,12 +1,4 @@
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
-
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace ECResMan {
 
 class FileAccess {
@@ -29,16 +21,24 @@ struct Resource {
     int unk[1];
 };
 
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    char pad0[0xa8 - 4];
-};
+}
+
+namespace std {
+template<> void vector<ECResMan::Resource>::_Tidy();
+}
+
+namespace ECResMan {
 
 class ErfSource : public ResourceSource {
 public:
     virtual ~ErfSource();
+    virtual bool RequestRead(::Resource*, unsigned int, unsigned int, bool);
+    virtual bool Empty(bool, bool);
+    virtual bool Add(void*, unsigned int);
     bool Decrypt(void* bytes, unsigned int size);
+    virtual void Close();
+    virtual int GetSortRank();
+    int pad8C[7];
     Cipher* cipher;
     int unkAC;
     int key[2];

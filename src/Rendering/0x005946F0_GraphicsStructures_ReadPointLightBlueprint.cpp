@@ -1,5 +1,14 @@
 #include <new>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate auxiliary stand-ins that conflict with the separately verified types.
+#define wstring ReaderWString
+#define TemplateView ReaderTemplateView
+// Preserve the original call purity attribute on the header declaration.
+#define GetListPtrById(out, id) UnusedListDeclaration(out, id); __declspec(noalias) void* GetListPtrById(out, id)
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef GetListPtrById
+#undef TemplateView
+#undef wstring
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };
@@ -8,9 +17,13 @@ struct ObjectNodeVector { float x,y,z,w; };
 struct Entry { unsigned short type; unsigned short pad; int offset; };
 namespace Gff4 {
 
-struct StructReader { int pad[4]; std::wstring ReadWStringById(unsigned, const std::wstring&); ObjectNodeVector ReadVector4ById(unsigned,const ObjectNodeVector&); float ReadFloat(void*,float*); unsigned char ReadByte(void*,unsigned char*); unsigned ReadDword(unsigned*,unsigned*); __declspec(noalias) void GetListPtrById(void*, unsigned); TemplateView GetTemplateView(); };
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(const int& x,const int& y,const Entry* entry){ c=entry->offset; a=x; b=y; d=entry->type; } void GetStructReader(StructReader*); };
 }
+// These value-return signatures describe the hidden output-buffer ABI.
+typedef std::wstring (Gff4::StructReader::*WStringValueReader)(unsigned, const std::wstring&);
+typedef ObjectNodeVector (Gff4::StructReader::*VectorValueReader)(unsigned, const ObjectNodeVector&);
+typedef Gff4::TemplateView (Gff4::StructReader::*TemplateValueReader)();
+
 class GraphicsStructures {
 public:
  struct ObjectNodePointLightBlueprint { char pad[0xc0]; std::wstring name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; ObjectNodeVector color; float unk140; float unk144; float unk148,unk14c,unk150; unsigned unk154; int unk158; bool unk15c; unsigned char unk15d; bool unk15e,unk15f; ObjectNodePointLightBlueprint(); };
@@ -26,25 +39,25 @@ GraphicsStructures::ObjectNodePointLightBlueprint* GraphicsStructures::ReadPoint
  std::vector<unsigned>* path; { unsigned tag=3; path = &stack; path->push_back(tag); }
  ObjectNodePointLightBlueprint* node = new ObjectNodePointLightBlueprint;
  if (!node) return 0;
- node->name = reader->ReadWStringById(6000, std::wstring());
- { ObjectNodeVector zero = {0.0,0.0,0.0,0.0}; node->color = reader->ReadVector4ById(0x1777,zero); }
+ node->name = (reader->*reinterpret_cast<WStringValueReader>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
+ { ObjectNodeVector zero = {0.0,0.0,0.0,0.0}; node->color = (reader->*reinterpret_cast<VectorValueReader>(&Gff4::StructReader::ReadVector4ById))(0x1777,zero); }
  { float def=0.0f;
- void* field=reader->GetTemplateView().FindFieldById(0x1778); node->unk140=reader->ReadFloat(field,&def); }
- { float def=0.0f; void* field=reader->GetTemplateView().FindFieldById(0x1869); node->unk148=reader->ReadFloat(field,&def); }
- { float def=0.0f; void* field=reader->GetTemplateView().FindFieldById(0x186a); node->unk14c=reader->ReadFloat(field,&def); }
- { float def=0.0f; void* field=reader->GetTemplateView().FindFieldById(0x186b); node->unk150=reader->ReadFloat(field,&def); }
- { unsigned char b=0; void* field=reader->GetTemplateView().FindFieldById(0x1779); node->unk15c=reader->ReadByte(field,&b)!=0; }
- { unsigned char b=0; void* field=reader->GetTemplateView().FindFieldById(0x18c4); node->unk15f=reader->ReadByte(field,&b)!=0; }
- { unsigned d=-2; void* field=reader->GetTemplateView().FindFieldById(0x1774); node->unk154=reader->ReadDword((unsigned*)field,&d); }
- { unsigned char b=0; void* field=reader->GetTemplateView().FindFieldById(0x18c3); node->unk15e=reader->ReadByte(field,&b)!=0; }
- { unsigned char b=0; void* field=reader->GetTemplateView().FindFieldById(0x18c9); node->unk15d=reader->ReadByte(field,&b); }
- { unsigned char b=0; void* field=reader->GetTemplateView().FindFieldById(0x1898); switch(reader->ReadByte(field,&b)) { case 0: node->unk158=0; break; case 1: node->unk158=1; break; case 2: node->unk158=2; break; default: node->unk158=0; } }
+ void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x1778); node->unk140=reader->ReadFloat(field,&def); }
+ { float def=0.0f; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x1869); node->unk148=reader->ReadFloat(field,&def); }
+ { float def=0.0f; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x186a); node->unk14c=reader->ReadFloat(field,&def); }
+ { float def=0.0f; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x186b); node->unk150=reader->ReadFloat(field,&def); }
+ { unsigned char b=0; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x1779); node->unk15c=reader->ReadByte(field,&b)!=0; }
+ { unsigned char b=0; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x18c4); node->unk15f=reader->ReadByte(field,&b)!=0; }
+ { unsigned d=-2; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x1774); node->unk154=reader->ReadDword((unsigned*)field,&d); }
+ { unsigned char b=0; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x18c3); node->unk15e=reader->ReadByte(field,&b)!=0; }
+ { unsigned char b=0; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x18c9); node->unk15d=reader->ReadByte(field,&b); }
+ { unsigned char b=0; void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x1898); switch(reader->ReadByte(field,&b)) { case 0: node->unk158=0; break; case 1: node->unk158=1; break; case 2: node->unk158=2; break; default: node->unk158=0; } }
  void* child=0; List list; reader->GetListPtrById(&list,6999);
  unsigned count = list.data ? *list.data : 0;
  for(unsigned i=0;i<count;++i) {
  Entry* entry=(Entry*)(list.data+1)+i;
  Gff4::StructReader sub; Gff4::GenericRef(list.a,list.b,entry).GetStructReader(&sub);
- unsigned label=sub.GetTemplateView().GetLabel();
+ unsigned label=(sub.*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().GetLabel();
 if(label<=0x70727375) {
 if(label!=0x70727375) {
 if(label<=0x6868736d) {

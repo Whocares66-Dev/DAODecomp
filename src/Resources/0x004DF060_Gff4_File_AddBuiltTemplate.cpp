@@ -1,6 +1,8 @@
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
-template<class T> class vector {
+template<> class vector<Gff4::Template, allocator<Gff4::Template> > {
+    typedef Gff4::Template T;
 public:
     int proxy;
     T* first;
@@ -16,35 +18,29 @@ public:
     unsigned int FUN_004DBA20(const T* v);
 };
 
-template<> class vector<void*> {
+template<> class vector<char*, allocator<char*> > {
 public:
     int proxy;
     void** first;
     void** last;
     void** end;
     __forceinline vector() {}
-    vector(const vector& o);
-    vector& operator=(const vector& o);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
 }
-
 namespace Gff4 {
-struct Template {
-    unsigned int templateId;
-    unsigned GetLabel() const { return templateId; }
+struct TemplateArg {
+    unsigned templateId;
     int fieldCount;
-    unsigned int unk8;
-    unsigned int unkC;
+    unsigned unk8;
+    unsigned unkC;
     std::vector<Template> fields;
-    __forceinline Template() {}
 };
-
 class File {
 public:
     int AddBuiltTemplate(const Template* templateByValue);
-    Template* MakeSortedStruct(void* out, Template value);
+    Template* MakeSortedStruct(void* out, TemplateArg value);
     bool ExpandStructTemplates(unsigned int templateIndex);
     char pad0[0x1c];
     std::vector<Template> templates;
@@ -55,8 +51,8 @@ public:
 int Gff4::File::AddBuiltTemplate(const Template* templateByValue)
 {
     unsigned int sorted[4];
-    MakeSortedStruct(sorted, *templateByValue);
-    std::vector<void*> fields;
+    MakeSortedStruct(sorted, *(const TemplateArg*)templateByValue);
+    std::vector<char*> fields;
     unsigned int index = 0;
     unsigned int wanted = sorted[0];
     if (wanted != 0) {
@@ -64,13 +60,13 @@ int Gff4::File::AddBuiltTemplate(const Template* templateByValue)
         {
             for (index = 0; index < count; ++index) {
                 Template* cur = &templates.getAt(index);
-                if (cur->GetLabel() == wanted) {
+                if (cur->templateId == wanted) {
                     Template* dst = &templates.getAt(index);
                     dst->templateId = sorted[0];
                     dst->fieldCount = sorted[1];
                     dst->unk8 = sorted[2];
-                    dst->unkC = sorted[3];
-                    dst->fields = *(std::vector<Template>*)&fields;
+                    dst->unkC.v = sorted[3];
+                    *(std::vector<Template>*)&dst->fields = *(std::vector<Template>*)&fields;
                     ExpandStructTemplates(index);
                     return (int)index;
                 }
@@ -80,8 +76,8 @@ int Gff4::File::AddBuiltTemplate(const Template* templateByValue)
     unsigned int found;
     {
     unsigned int sorted2[4];
-    Template& built = *MakeSortedStruct(sorted2, *templateByValue);
-    std::vector<void*> fields2;
+    Template& built = *MakeSortedStruct(sorted2, *(const TemplateArg*)templateByValue);
+    std::vector<char*> fields2;
     found = templates.FUN_004DBA20(&built);
     if (found == 0xffffffff) {
         found = templates.size();

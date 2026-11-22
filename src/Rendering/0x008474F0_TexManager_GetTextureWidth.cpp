@@ -1,14 +1,4 @@
-namespace Graphics {
-class TextureInternal {
-public:
- virtual ~TextureInternal();
- virtual void Get();
- virtual void BindToStageIfValid();
- virtual void BindToStage();
- virtual int vf10();
- virtual int vf14();
-};
-}
+#include "Graphics/TextureInternal.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -44,7 +34,10 @@ int TexManager::GetTextureWidth(void* name)
  } else {
   SmartData::Attribute* a = local.operator->();
   Graphics::TextureInternal* src = a->Get();
-  if (src) return src->vf10();
+  if (src) {
+   typedef int (__thiscall *GetWidth)(Graphics::TextureInternal*);
+   return reinterpret_cast<GetWidth>((*reinterpret_cast<void***>(src))[4])(src);
+  }
   return -1;
  }
 }

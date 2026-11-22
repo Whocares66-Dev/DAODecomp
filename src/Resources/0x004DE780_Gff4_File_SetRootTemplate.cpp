@@ -1,12 +1,14 @@
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-struct vector {
+template <>
+class vector<Gff4::Template, allocator<Gff4::Template> > {
+public:
     vector() {}
     vector(const vector&);
     vector& operator=(const vector&);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-    static T s_default;
+    static Gff4::Template s_default;
     void* first;
     void* last;
     void* end;
@@ -17,15 +19,6 @@ struct vector {
 void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4 {
-
-struct Template {
-    unsigned int a;
-    unsigned int b;
-    unsigned int c;
-    unsigned int d;
-    std::vector<Template> fields;
-};
-
 struct TemplateArgs {
     unsigned int a;
     unsigned int b;
@@ -50,7 +43,7 @@ int Gff4::File::SetRootTemplate(void* templateByValue)
     unsigned int out[4];
     unsigned int* p = (unsigned int*)MakeSortedStruct(out, *(TemplateArgs*)templateByValue);
     {
-        std::vector<void*> local;
+        std::vector<Template> local;
         Gff4::Template* t = (Gff4::Template*)templates.first;
         if (t == 0 || ((int)((char*)templates.last - (char*)t) >> 5) == 0) {
             t = &std::vector<Gff4::Template>::s_default;
@@ -60,13 +53,12 @@ int Gff4::File::SetRootTemplate(void* templateByValue)
             }
             t = (Gff4::Template*)templates.first;
         }
-        t->a = p[0];
-        t->b = p[1];
-        t->c = p[2];
-        t->d = p[3];
-        t->fields = *(std::vector<Template>*)(p + 4);
+        t->templateId = p[0];
+        t->fieldCount = p[1];
+        t->unk8 = p[2];
+        t->unkC.v = p[3];
+        *(std::vector<Template>*)&t->fields = *(std::vector<Template>*)(p + 4);
     }
     ExpandStructTemplates(0);
     return 0;
 }
-

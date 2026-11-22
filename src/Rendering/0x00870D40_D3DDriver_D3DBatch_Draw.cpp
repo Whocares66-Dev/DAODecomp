@@ -1,34 +1,11 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace General {
-class Token {
-public:
-    virtual ~Token();
-};
-}
-
-namespace Graphics {
-
-}
-
-namespace Graphics {
-class Batch : public General::Token, public Graphics::IMemoryFootprint {
-public:
-    virtual void vf04();
-    virtual void SetElementCount(unsigned count);
-    virtual void vf0C();
-    virtual void SetFirstVertex(unsigned v);
-    virtual void GetParam(unsigned a);
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void SetFont(unsigned a);
-    virtual void GetVertexCount(unsigned a);
-    virtual void vf28();
-    virtual void GetResourceContext(unsigned a);
-    virtual void AddVertexStream(unsigned a);
-    virtual void vf34();
-    virtual void CollectResourceFootprint(unsigned a);
-};
-}
+#include "General/Token.h"  // verified class header (tools/adopt.py)
+// Batch.h carries private dependency stand-ins; isolate them from the real headers.
+#define Token BatchHeaderToken
+#define IMemoryFootprint BatchHeaderMemoryFootprint
+#include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+#undef Token
 
 namespace D3DDriver {
 class D3DStateCache {
@@ -49,7 +26,6 @@ public:
 
 class D3DBatch : public Graphics::Batch {
 public:
-    char pad0[0x14];
     VertexDeclaration* vertexDeclaration;   // +0x1C
     char pad1[0x40];
     unsigned firstVertex;                   // +0x60

@@ -1,57 +1,83 @@
 // Candidate for 0x0054BBC0 GraphicsStructures::Object::GetUsePointCount.
-#include <vector>
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    T* Begin() { return !this->empty() ? &this->front() : 0; }
-    T* End() { return !this->empty() ? &this->back() + 1 : 0; }
-};
-}
+// Supply the missing nonvirtual member declaration while retaining Object's layout.
+#define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); unsigned GetUsePointCount()
+#include "GraphicsStructures/ObjectNode.h"
+#undef ReleaseNodePhysicsActor
 
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual int GetNodeType();
-    int pad0[3];
-    ECBase::ECDynArray<ObjectNode*> children;
-};
-
-class Object {
-public:
-    unsigned int GetUsePointCount();
-private:
-    int pad0[0x50 / 4];
+struct UsePointFields {
+    int pad30[(0x50 - 0x30) / 4];
     ObjectNode* rootNode;
-    int pad1[(0xC8 - 0x54) / 4];
-    std::vector<unsigned int> usePointNodes;
-    char pad2[2];
+    int pad54[(0xc8 - 0x54) / 4];
+    std::vector<unsigned> usePointNodes;
+    char padD8[2];
     bool usePointsBuilt;
 };
+
+struct ChildIterator {
+    std::vector<ObjectNode*>* owner;
+    ObjectNode** position;
+
+    ChildIterator(ObjectNode** p, std::vector<ObjectNode*>* v)
+    {
+        if (!v || v->first > p || p > v->last)
+            _invalid_parameter_noinfo();
+        owner = v;
+        position = p;
+    }
+
+    ChildIterator& operator+=(int offset)
+    {
+        if (!owner)
+            _invalid_parameter_noinfo();
+        if (position + offset > owner->last || position + offset < owner->first)
+            _invalid_parameter_noinfo();
+        position += offset;
+        return *this;
+    }
+
+    ChildIterator operator-(int offset) const
+    {
+        ChildIterator result = *this;
+        return result += -offset;
+    }
+
+    ObjectNode*& operator*() const
+    {
+        if (!owner)
+            _invalid_parameter_noinfo();
+        if (position >= owner->last)
+            _invalid_parameter_noinfo();
+        return *position;
+    }
+};
+
+static __forceinline ObjectNode** ChildrenBegin(std::vector<ObjectNode*>& children)
+{
+    if (children.size()) return &*ChildIterator(children.first, &children);
+    return 0;
+}
+
+static __forceinline ObjectNode** ChildrenEnd(std::vector<ObjectNode*>& children)
+{
+    return children.size() ? &*(ChildIterator(children.last, &children) - 1) + 1 : 0;
+}
 }
 
 // FUNCTION: 0x0054BBC0
 unsigned int GraphicsStructures::Object::GetUsePointCount()
 {
-    if (!usePointsBuilt) {
-        for (ObjectNode** it = rootNode->children.Begin(); it != rootNode->children.End(); ++it) {
-            if ((*it)->GetNodeType() == 0xf)
-                usePointNodes.push_back(*(unsigned int*)it);
+    UsePointFields& fields = *reinterpret_cast<UsePointFields*>(pad30);
+    if (!fields.usePointsBuilt) {
+        for (ObjectNode** it = ChildrenBegin(fields.rootNode->children); it != ChildrenEnd(fields.rootNode->children); ++it) {
+            if ((*it)->GetKind() == 0xf)
+                fields.usePointNodes.push_back(*reinterpret_cast<unsigned*>(it));
         }
-        usePointsBuilt = true;
+        fields.usePointsBuilt = true;
     }
-    return usePointNodes.size();
+    return fields.usePointNodes.size();
 }
+
+
+
+

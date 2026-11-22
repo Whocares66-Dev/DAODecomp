@@ -1,13 +1,10 @@
-struct Gff4 {
-    struct TemplateView {
-        unsigned int unk0, unk4, unk8, unk12;
-        int GetLabel();
-    };
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+namespace Gff4 {
     struct File {
         void* GetTemplateView(void* out, unsigned int index);
     };
-    static bool __stdcall StructTypesMatch(void* fileA, unsigned int typeA, void* fileB, unsigned int typeB);
-};
+    bool __stdcall StructTypesMatch(void* fileA, unsigned int typeA, void* fileB, unsigned int typeB);
+}
 
 // FUNCTION: 0x004D9E70
 bool __stdcall Gff4::StructTypesMatch(void* fileA, unsigned int typeA, void* fileB, unsigned int typeB)

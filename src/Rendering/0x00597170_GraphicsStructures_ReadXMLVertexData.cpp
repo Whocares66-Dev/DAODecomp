@@ -1,29 +1,9 @@
-namespace std {
-struct wstring {
-    union { wchar_t buf[8]; wchar_t* ptr; } bx;
-    unsigned size;
-    unsigned res;
-    int extra;
-    ~wstring();
-};
-}
-
-namespace ECBase {
-struct ECString {
-    union { wchar_t buf[8]; wchar_t* ptr; } bx;
-    unsigned size;
-    unsigned res;
-    int extra;
-    ~ECString();
-    std::wstring Trim(void* chars);
-};
-}
-
-class XML_Document_Node {
-public:
-    ECBase::ECString GetText();
-};
-
+#include "XML_Document_Node.h"
+#define wstring wstring_real
+#define ECString NativeECString
+#include "ECBase/ECString.h"
+#undef ECString
+#undef wstring
 extern int DAT_00af029c;
 
 class GraphicsStructures {
@@ -40,8 +20,15 @@ public:
 // FUNCTION: 0x00597170
 void GraphicsStructures::ReadXMLVertexData(void* xmlNode, void* flatRef)
 {
-    std::wstring trimmed = ((XML_Document_Node*)xmlNode)->GetText().Trim((void*)&DAT_00af029c);
+    typedef ECBase::NativeECString (XML_Document_Node::*GetTextValue)();
+    GetTextValue getText = reinterpret_cast<GetTextValue>(&XML_Document_Node::GetText);
+    ECBase::ECString trimmed = ((ECBase::ECString&)(static_cast<XML_Document_Node*>(xmlNode)->*getText)()).Trim((const wchar_t*)&DAT_00af029c);
     ParseFloatListText(&trimmed, unk5C);
     unk9C = 1;
 }
+
+
+
+
+
 

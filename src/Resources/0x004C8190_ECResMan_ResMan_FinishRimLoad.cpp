@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 
 extern int g_invalidCount;
 extern int g_invalidA;
@@ -11,25 +12,7 @@ __declspec(noinline) void __cdecl _invalid_parameter_noinfo() {
     g_invalidCount = a * b + c * a + b / c;
 }
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-private:
-    int pad[3];
-    wchar_t buf[8];
-};
-}
-
-class String {
-public:
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
-
-namespace Multithreading {
-
-}
+namespace ECResMan { struct RimEntry { int unk; }; }
 
 namespace stdext {
 struct FindPairResult {
@@ -37,33 +20,15 @@ struct FindPairResult {
     void* second;
     bool found;
 };
-template<class K, class V> class hash_map {
+template<> class hash_map<std::wstring, ECResMan::RimEntry> {
 public:
-    void find_pair(FindPairResult* out, const K* key);
+    void find_pair(FindPairResult* out, const std::wstring* key);
 private:
     int pad[0xa];
 };
 }
 
 namespace ECResMan {
-struct RimEntry { int unk; };
-
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    virtual bool RequestRead(void*, unsigned, unsigned, bool) = 0;
-    virtual void* Find(void*);
-    virtual bool Empty(bool, bool) = 0;
-    virtual bool Add(void*, unsigned) = 0;
-    virtual bool ListNames(void*, void*, unsigned char, unsigned);
-    virtual bool Decrypt(void*, unsigned);
-    virtual void Close();
-    virtual unsigned GetSortRank() = 0;
-    std::wstring name; char pad20[0x40]; int priority;
-    bool Lock(bool block);
-    bool Unlock();
-    std::wstring GetFileName();
-};
 class ErfSource {
 public:
     bool OpenFile();

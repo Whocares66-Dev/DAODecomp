@@ -1,36 +1,26 @@
 // 0x004CC020: a second copy of Math::Vector4f::UnitW (the address library lists both under that name; the
 // checker binds one symbol to one address, so this one is named by its address)
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+// ObjectNode.h carries its own versions of the three math types.
+#define Vector3 ObjectNodeVector3
+#define Vector4f ObjectNodeVector4f
+#define Quaternion ObjectNodeQuaternion
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+#undef Quaternion
+#undef Vector4f
+#undef Vector3
+#define Vector4f QuaternionVector4f
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#undef Vector4f
 void* FUN_004CC020();
-
 namespace Math {
-struct Vector4f {
-    float x, y, z, w;
+// The attachment code uses two additional operations on this vector layout.
+struct Vector4f : QuaternionVector4f {
     static void* UnitW();
     void* AddHomogeneous(void* other);
 };
-
 }
-
-struct Quaternion {
-    float x, y, z, w;
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-    static void* __cdecl RotateVector4(void* out, void* q, void* v);
-    Quaternion& operator=(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
-};
-
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual ~ObjectNode();
-    virtual void vf04();
-    virtual void vf08(void* p);
-    virtual void vf0C(void* p);
-    virtual void vf10();
-    virtual void vf14();
-    virtual bool vf18();
-};
-
 class ObjectPlaceable {
 public:
     virtual ~ObjectPlaceable();
@@ -66,7 +56,7 @@ public:
     char pad1[0x1c];
     bool appliedThisFrame;
     ObjectChild* child;
-    Math::Vector4f offsetTranslation;
+    Vec4 offsetTranslation;
     Quaternion offsetRotation;
 };
 }
@@ -81,17 +71,19 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     if (targetNode == 0) {
         return false;
     }
-    __declspec(align(16)) Math::Vector4f pos = { 0.0f, 0.0f, 0.0f, 1.0f };
-    __declspec(align(16)) Quaternion rot = { 0.0f, 0.0f, 0.0f, 1.0f };
-    bool r = targetNode->vf18();
-    targetNode->vf08(&pos);
-    targetNode->vf0C(&rot);
+    __declspec(align(16)) Vec4 pos = { 0.0f, 0.0f, 0.0f, 1.0f };
+    __declspec(align(16)) Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
+    // This caller consumes AL from the slot declared void in ObjectNode.h.
+    typedef bool (__thiscall *UpdateTransforms)(ObjectNode*);
+    bool r = (*reinterpret_cast<UpdateTransforms**>(targetNode))[6](targetNode);
+    targetNode->GetWorldTranslation(&pos.x);
+    targetNode->GetWorldRotation(&rot.x);
     if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, Math::Vector4f::UnitW())) {
-        __declspec(align(16)) Quaternion out;
+        __declspec(align(16)) Vec4 out;
         if (Math::VectorUA4f::NotEquals4(&rot.x, (float*)FUN_004CC020())) {
-            pos.AddHomogeneous(Quaternion::RotateVector4(&out, &rot, &offsetTranslation));
+            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous(Quaternion::RotateVector4(&out, &rot, &offsetTranslation));
         } else {
-            pos.AddHomogeneous(&offsetTranslation);
+            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous(&offsetTranslation);
         }
     }
     if (Math::VectorUA4f::NotEquals4(&offsetRotation.x, (float*)FUN_004CC020())) {

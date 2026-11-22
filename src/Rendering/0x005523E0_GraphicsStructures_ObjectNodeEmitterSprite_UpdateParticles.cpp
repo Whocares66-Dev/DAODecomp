@@ -1,52 +1,14 @@
+#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 
-struct ObjectNodeEmitterBlueprint {
-    char pad0[0x200];
-    unsigned char unk200;
-    unsigned char unk201;
-    unsigned char unk202;
-    char pad1;
-    float unk204;
-};
-
-class SpriteParticle;
-
-class ObjectNodeEmitter {
-public:
-    virtual ~ObjectNodeEmitter() {}
-    virtual void vf01() {} virtual void vf02() {} virtual void vf03() {} virtual void vf04() {}
-    virtual void vf05() {} virtual void vf06() {} virtual void vf07() {} virtual void vf08() {}
-    virtual void vf09() {} virtual void vf0A() {} virtual void vf0B() {} virtual void vf0C() {}
-    virtual void vf0D() {} virtual void vf0E() {} virtual void vf0F() {} virtual void vf10() {}
-    virtual void vf11() {} virtual void vf12() {} virtual void vf13() {} virtual void vf14() {}
-    virtual void vf15() {} virtual void vf16() {} virtual void vf17() {} virtual void vf18() {}
-    virtual void vf19() {} virtual void vf1A() {} virtual void vf1B() {} virtual void vf1C() {}
-    virtual void vf1D() {} virtual void vf1E() {} virtual void vf1F() {} virtual void vf20() {}
-    virtual void vf21() {} virtual void vf22() {} virtual void vf23() {} virtual void vf24() {}
-    virtual void vf25() {} virtual void vf26() {}
-    void UpdateSplats(float dt);
-    void SpawnSplat(SpriteParticle* particle);
-private:
-    int pad0[(0x180 - 4) / 4];
-};
-
-class SpriteParticle {
-public:
-    void UpdateOrientation(void* a, void* params, float dt);
-    char pad0[0x20];
-    float age;
-    float inverseLife;
-    char pad1[0x30 - 0x28];
-    float flipbookPosition;
-    char pad2[0x75 - 0x34];
-    unsigned char touchedWorld;
-    char pad76[0x80 - 0x76];
-};
-
-class PhysicsSpriteParticle : public SpriteParticle {
-public:
-    void UpdateFromPhysics(void* updateContext, void* emitterParams, float dt);
-};
+#pragma warning(disable: 4483)
+// These three member functions are omitted from the shared header.
+extern "C" void __cdecl __identifier("?UpdateSplats@ObjectNodeEmitter@GraphicsStructures@@QAEXM@Z")();
+extern "C" void __cdecl __identifier("?SpawnSplat@ObjectNodeEmitter@GraphicsStructures@@QAEXPAVSpriteParticle@2@@Z")();
+extern "C" void __cdecl __identifier("?UpdateOrientation@SpriteParticle@GraphicsStructures@@QAEXPAX0M@Z")();
+typedef void (__thiscall *UpdateSplatsMethod)(ObjectNodeEmitter*, float);
+typedef void (__thiscall *SpawnSplatMethod)(ObjectNodeEmitter*, SpriteParticle*);
+typedef void (__thiscall *UpdateOrientationMethod)(SpriteParticle*, void*, void*, float);
 
 template<class T> class Array {
 public:
@@ -58,15 +20,14 @@ private:
 template<class T>
 class ObjectNodeEmitterSprite : public ObjectNodeEmitter {
 public:
-    virtual ~ObjectNodeEmitterSprite() {}
-    virtual unsigned int GetParticleCount();
+    __forceinline unsigned int GetParticleCount() {
+        typedef unsigned int (__thiscall *CountMethod)(ObjectNodeEmitter*);
+        return (*reinterpret_cast<CountMethod**>(pad0))[0x27](this);
+    }
     void UpdateParticles(void* updateContext, float dt);
     void RemoveParticleSwapLast(unsigned int index, Array<T>* array);
 private:
-    int pad1[(0x310 - 0x180) / 4];
-    ObjectNodeEmitterBlueprint* emitterBlueprint;
-    int pad2[(0x330 - 0x314) / 4];
-    int unk330[(0x500 - 0x330) / 4];
+    char pad35c[0x500 - sizeof(ObjectNodeEmitter)];
     Array<T> particles;
 };
 
@@ -76,38 +37,39 @@ private:
 template<class T>
 void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateParticles(void* updateContext, float dt)
 {
-    UpdateSplats(dt);
+    reinterpret_cast<UpdateSplatsMethod>(&__identifier("?UpdateSplats@ObjectNodeEmitter@GraphicsStructures@@QAEXM@Z"))(this, dt);
     float rate = 0.0f;
     ObjectNodeEmitterBlueprint* ep = emitterBlueprint;
-    if (ep->unk200 != 0) {
-        unsigned int frameCount = ep->unk202 * ep->unk201;
-        rate = (ep->unk204 * dt) / (float)frameCount;
+    if (ep->pad0[0x200] != 0) {
+        unsigned int frameCount = static_cast<unsigned char>(ep->pad0[0x202]) * static_cast<unsigned char>(ep->pad0[0x201]);
+        rate = (*reinterpret_cast<const float*>(&ep->pad0[0x204]) * dt) / (float)frameCount;
     }
     unsigned int count = GetParticleCount();
     unsigned int index = 0;
     if (count > 0) {
         do {
             T* p = particles[index];
+            float& age = *reinterpret_cast<float*>(&p->pad20[0]);
             float zero = 0.0f;
-            if (p->age >= zero) {
-                p->age = p->age + dt;
+            if (age >= zero) {
+                age += dt;
             }
             bool updateOrientation = false;
-            if (p->touchedWorld == 1) {
-                SpawnSplat(p);
+            if (p->flag75 == 1) {
+                reinterpret_cast<SpawnSplatMethod>(&__identifier("?SpawnSplat@ObjectNodeEmitter@GraphicsStructures@@QAEXPAVSpriteParticle@2@@Z"))(this, p);
             removeParticle:
                 RemoveParticleSwapLast(index, &particles);
                 --index;
                 --count;
             } else {
-                if (p->age < zero || 1.0 <= p->inverseLife * p->age)
+                if (age < zero || 1.0 <= *reinterpret_cast<float*>(&p->pad20[4]) * age)
                     goto removeParticle;
-                p->UpdateFromPhysics(updateContext, &unk330, dt);
+                p->UpdateFromPhysics(updateContext, &pad314[0x330 - 0x314], dt);
                 updateOrientation = true;
             }
             if (updateOrientation) {
-                p->UpdateOrientation(updateContext, &unk330, dt);
-                p->flipbookPosition += static_cast<const volatile float&>(rate);
+                reinterpret_cast<UpdateOrientationMethod>(&__identifier("?UpdateOrientation@SpriteParticle@GraphicsStructures@@QAEXPAX0M@Z"))(p, updateContext, &pad314[0x330 - 0x314], dt);
+                *reinterpret_cast<float*>(&p->pad20[0x10]) += static_cast<const volatile float&>(rate);
             }
             ++index;
         } while (index < count);

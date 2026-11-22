@@ -1,17 +1,12 @@
 // Candidate for 0x004DDC70 Gff4::File::~File. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+#include "Gff4/Template.h"
 
 namespace std {
-template<class T> struct vector {
-    ~vector();   // separate function at 0x004DDC20, declared without body
-};
+// The vector destructor is compiled separately at 0x004DDC20.
+template<> vector<Gff4::Template>::~vector();
 }
 
 namespace Gff4 {
-struct Template {
-    int unk0;
-};
-
 class File {
 public:
     int pad0[7];                          // 0x00..0x1B

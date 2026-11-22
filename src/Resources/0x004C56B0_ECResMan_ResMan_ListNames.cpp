@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 
@@ -10,25 +11,11 @@ struct TreeIter {
     void* a;
     void* b;
 };
-template<class K, class V> struct pair {
-    K first;
-    V second;
-    pair();
-};
-class wstring {
-public:
-    int find(const wstring& s, unsigned pos);
-    int pad0[5];
-    int unk14;
-    int unk18;
-};
+template<> pair<TreeIter, bool>::pair();
+
 }
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
 class ECList {
 public:
     int pad[4];
@@ -70,16 +57,16 @@ private:
 
 // FUNCTION: 0x004C56B0
 bool ECResMan::ResMan::ListNames(void* a0, std::wstring* name, void* a2, void* a3, std::wstring* filter) {
-    bool bVar8 = name->unk14 != 0;
+    bool bVar8 = name->size() != 0;
     bool cVar4 = true;
-    bool iVar1 = filter->unk14 != 0;
+    bool iVar1 = filter->size() != 0;
     std::pair<std::TreeIter, bool> p;
     if (Lock(0) == cVar4) {
         Resource* node = *(Resource**)((Stub*)&list)->ListFrontOrDefault(&p);
         while (p.second && cVar4 == true) {
             if (node->flag68 == 0) {
-                if (!bVar8 || ((ECBase::ECString*)&node->name)->operator==(name)) {
-                    if (!iVar1 || node->name.find(*filter, 0) < 0) {
+                if (!bVar8 || ((ECBase::ECString*)&node->name)->operator==(*(ECBase::ECString*)name)) {
+                    if (!iVar1 || (int)node->name.find(*filter, 0) < 0) {
                         cVar4 = node->Visit(a0, a2, a3, bVar8);
                     }
                     if (bVar8 == true) break;

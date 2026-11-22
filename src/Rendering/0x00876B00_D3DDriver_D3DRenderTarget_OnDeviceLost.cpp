@@ -1,25 +1,9 @@
+#include "D3DDriver/D3DResetable.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DTextureMixIn.h"  // verified class header (tools/adopt.py)
+#include "Graphics/Texture2D.h"  // verified class header (tools/adopt.py)
+
 namespace D3DDriver {
-
-class IDirect3DSurface9 {
-public:
-    virtual long __stdcall QueryInterface(const void* riid, void** ppv);
-    virtual unsigned long __stdcall AddRef();
-    virtual unsigned long __stdcall Release();
-};
-
-class D3DResetable {
-public:
-    virtual void vf00();
-    virtual void ReleaseForReset();
-    virtual void OnDeviceReset();
-    virtual void OnDeviceLost(int unused);
-    virtual void IsLost();
-};
-
-class D3DTexture2D {
-public:
-    int pad0[14];
-    D3DResetable resetable;   // +0x38
+class D3DTexture2D : public Graphics::Texture2D, public D3DTextureMixIn, public D3DResetable {
 };
 
 class D3DRenderTarget {
@@ -54,6 +38,7 @@ void D3DDriver::D3DRenderTarget::OnDeviceLost(int unused)
         depthSurface = 0;
     }
     if (!isBackBuffer && texture != 0) {
-        texture->resetable.OnDeviceLost(unused);
+        texture->OnDeviceLost(unused);
     }
 }
+

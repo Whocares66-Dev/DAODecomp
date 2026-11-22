@@ -1,10 +1,4 @@
-namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
-}
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace ECResMan {
 class ResMan {
@@ -17,7 +11,6 @@ public:
 private:
     int pad0[0x17];
     Multithreading::Mutex mutex;
-    int pad1[(0x7c - 0x5c - sizeof(Multithreading::Mutex)) / 4];
     int mapStorage[4];
 };
 }

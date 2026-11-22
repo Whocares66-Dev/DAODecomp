@@ -1,25 +1,6 @@
 #include <windows.h>
-
-namespace std {
-struct wstring {
-    int unk0[7];
-    ~wstring();
-    wstring substr(unsigned pos, unsigned count);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    wchar_t* ptr4;
-    int unk8[3];
-    unsigned size14;
-    unsigned cap18;
-    bool operator==(const wchar_t* text);
-    int Find(const wchar_t* text, int start);
-};
-}
+#include "ECBase/ECString.h"
+#pragma inline_depth(0)
 
 namespace ECFileAccess {
 bool __cdecl CreateDirectory(const std::wstring& path, bool recursive);
@@ -36,10 +17,10 @@ bool __cdecl ECFileAccess::CreateDirectory(const std::wstring& pathRef, bool rec
     bool bl = true;
     if (!recursive) {
         const wchar_t* p;
-        if (s->cap18 >= 8) {
-            p = s->ptr4;
+        if (s->_Myres >= 8) {
+            p = s->heap;
         } else {
-            p = (const wchar_t*)&s->ptr4;
+            p = (const wchar_t*)s->buffer;
         }
         BOOL ok = CreateDirectoryW(p, 0);
         if (ok == 0 && GetLastError() != 0xb7) {
@@ -61,3 +42,6 @@ bool __cdecl ECFileAccess::CreateDirectory(const std::wstring& pathRef, bool rec
     }
     return bl;
 }
+
+
+

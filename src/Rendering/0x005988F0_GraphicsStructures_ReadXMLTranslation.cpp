@@ -1,32 +1,13 @@
 #include <windows.h>
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    int pad[3];
-    ~wstring();
+struct XMLTextResult {
+    wchar_t storage[14];
+
+    __forceinline XMLTextResult(XML_Document_Node* node, const std::wstring*& result) { result = (const std::wstring*)node->GetText(storage); }
+    __forceinline ~XMLTextResult() { ((std::wstring*)storage)->~wstring(); }
 };
-}
-
-class XML_Document_Node {
-public:
-    std::wstring GetText();
-};
-
-namespace Gff4 {
-
-
-class FlatRef {
-public:
-    void* GetTemplateView(void* out);
-    void SetVector4Field(void* fieldRef, const float* value);
-};
-}
 
 class GraphicsStructures {
 public:
@@ -43,7 +24,10 @@ void GraphicsStructures::ReadXMLTranslation(void* xmlNode, void* flatRef)
     value[1] = 0.0f;
     value[2] = 0.0f;
     value[3] = 1.0f;
-    this->ParseVector4Text(((XML_Document_Node*)xmlNode)->GetText(), value);
+    const std::wstring* text;
+    this->ParseVector4Text((XMLTextResult((XML_Document_Node*)xmlNode, text), *text), value);
     Gff4::FlatRef* ref = (Gff4::FlatRef*)flatRef;
     ref->SetVector4Field(((Gff4::TemplateView*)ref->GetTemplateView(tmp))->FindFieldById(0x179f), value);
 }
+
+

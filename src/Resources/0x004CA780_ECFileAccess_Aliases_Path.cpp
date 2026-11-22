@@ -1,26 +1,19 @@
-namespace std {
-class wstring {
-public:
-    int pad0[5];
-    unsigned int length;
-    __forceinline unsigned int size() const { return length; }
-    wchar_t pad1[2];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    unsigned find(wchar_t c, unsigned pos) const;
-    wstring substr(unsigned pos, unsigned count) const;
-    wstring& operator=(const wstring& right);
-    wstring& append(const wchar_t* ptr);
-    wstring& append(const wstring& right);
-};
-}
+#define wstring HeaderWideString
+#include "ECBase/ECString.h"
+#undef wstring
 
-namespace ECBase {
-class ECString {
+// Retain the out-of-line string operations on the verified standard layout.
+namespace std {
+class wstring : public basic_string<wchar_t> {
 public:
-    char pad0[0x1c];
-    bool operator==(const ECString& other);
+    wstring();
+    wstring(const wchar_t*);
+    ~wstring();
+    unsigned find(wchar_t, unsigned) const;
+    wstring substr(unsigned, unsigned) const;
+    wstring& operator=(const wstring&);
+    wstring& append(const wchar_t*);
+    wstring& append(const wstring&);
 };
 }
 
@@ -54,6 +47,7 @@ public:
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x004CA780
 std::wstring ECFileAccess::Aliases::Path(const std::wstring& name)
 {
@@ -75,3 +69,6 @@ std::wstring ECFileAccess::Aliases::Path(const std::wstring& name)
     }
     return result;
 }
+
+
+

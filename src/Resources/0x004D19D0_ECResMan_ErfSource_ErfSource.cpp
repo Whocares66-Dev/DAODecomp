@@ -1,18 +1,14 @@
 // Candidate for 0x004D19D0 ECResMan::ErfSource::ErfSource.
 
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
+// Isolate the older FileAccess header's legacy string stand-in.
+#define wstring FileAccessWString
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#undef wstring
+
 namespace std {
-
-template<class T>
-struct vector {
-    int pad[4];
-    vector(unsigned int count);
-    ~vector();
-};
-}
-
-namespace ECFileAccess {
-
+template<> vector<int>::vector(size_type);
+template<> vector<int>::~vector();
 }
 
 class EclipseGame {
@@ -28,33 +24,16 @@ public:
 
 namespace ECResMan {
 
-class ResourceSource {
-public:
-    ResourceSource(void* name, int priority, unsigned int flag);
-    virtual ~ResourceSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate) = 0;
-    virtual void* Find(void* name);
-    virtual bool Empty(bool a, bool b) = 0;
-    virtual bool Add(void* name, unsigned int size) = 0;
-    virtual bool ListNames(void* names, void* type, unsigned char loaded, unsigned int unread);
-    virtual bool Decrypt(void* bytes, unsigned int size);
-    virtual void Close();
-    virtual bool GetSortRank() = 0;
-    char pad0[0x69 - 4];
-    bool open;
-    char pad1[0x8c - 0x6a];
-};
-
 class ErfSource : public ResourceSource {
 public:
     ErfSource(void* name, unsigned int arg2, unsigned int arg3);
     virtual ~ErfSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
     virtual bool Empty(bool a, bool b);
     virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     bool OpenFile();
     bool ReadHeader(unsigned int* outCount, unsigned int* outUnused, unsigned short* outFlags);
     bool ReadDirectory(unsigned int count, std::wstring* entries);
@@ -75,7 +54,7 @@ public:
 
 // FUNCTION: 0x004D19D0
 ECResMan::ErfSource::ErfSource(void* name, unsigned int arg2, unsigned int arg3)
-    : ResourceSource(name, arg2, arg3),
+    : ResourceSource(*(const std::wstring*)name, arg2, (unsigned char)arg3),
       unk8C(0), unk90(0), unk94(0), unkA8(0), unkB0(0), unkB4(0), resources(0)
 {
     if (OpenFile() == 1) {

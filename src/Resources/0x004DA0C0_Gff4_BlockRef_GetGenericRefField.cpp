@@ -1,19 +1,7 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-
-struct TypeWord {
-    unsigned int v;
-};
-
-struct Field {
-    unsigned int unk0;
-    TypeWord typeWord;   // +4
-    unsigned int offset; // +8
-};
-
-struct TemplateView {
-    int pad0[4];
-    Field* FindFieldById(unsigned int fieldId);
-};
 
 class File {
 public:
@@ -47,12 +35,13 @@ Gff4::RefOut Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
 {
     Gff4::TemplateView view;
     Gff4::File* file = block->file;
-    Gff4::Field* field = ((Gff4::TemplateView*)file->GetTemplateViewRef(&view, offset))->FindFieldById(fieldId);
+    Gff4::Field* field = (Gff4::Field*)((Gff4::TemplateView*)file->GetTemplateViewRef(&view, offset))->FindFieldById(fieldId);
     if (field != 0) {
-        unsigned char hi = (unsigned char)(field->typeWord.v >> 29);
-        if ((hi & 1) != 0 && (field->typeWord.v & 0xffff) == 0xffff) {
-            return Gff4::RefOut(field->offset + unk4, block);
+        unsigned char hi = (unsigned char)(field->typeWord >> 29);
+        if ((hi & 1) != 0 && (field->typeWord & 0xffff) == 0xffff) {
+            return Gff4::RefOut(field->unk08 + unk4, block);
         }
     }
     return Gff4::RefOut();
 }
+

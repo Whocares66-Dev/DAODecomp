@@ -1,27 +1,11 @@
 #include <windows.h>
 #include <new>
-
-namespace std {
-struct wstring {
-    wchar_t pad[14];
-    wstring() {}
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 
 extern int DAT_00AF0444;
 extern int DAT_00AF0458;
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    FileAccess(std::wstring* path, unsigned int access, unsigned int disposition, int accessHint);
-    virtual ~FileAccess();
-    void* handle;
-    char pad[0x48 - 8];
-};
-
 class Aliases {
 public:
     static Aliases* Get();
@@ -51,6 +35,7 @@ public:
 
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x004D0800
 int ECResMan::ErfSource::OpenFile()
 {
@@ -65,7 +50,7 @@ int ECResMan::ErfSource::OpenFile()
         }
         if (ok)
             disp = 0;
-        file = new ECFileAccess::FileAccess(&path, DAT_00AF0444, DAT_00AF0458, disp);
+        file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, disp);
     }
     ECFileAccess::FileAccess* f = file;
     if (f == 0 || f->handle == (void*)-1)

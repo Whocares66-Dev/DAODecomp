@@ -1,11 +1,4 @@
-class CBWCBlowFish {
-public:
-    class Block {
-    public:
-        unsigned int a;
-        unsigned int b;
-    };
-};
+#include "CBWCBlowFish/Block.h"  // verified class header (tools/adopt.py)
 
 __declspec(noinline) unsigned char __stdcall vfunction7(unsigned int v) { return (unsigned char)(v >> (v & 7)); }
 

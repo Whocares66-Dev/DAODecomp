@@ -1,4 +1,5 @@
 #include <hash_map>
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -21,42 +22,16 @@ struct DirEntry {
     char pad[0x1c];
 };
 
-class ResourceMap : public stdext::hash_map<void*, void*> {
-public:
-    typedef std::pair<iterator, bool> Position;
-    __forceinline Position FirstPosition() {
-        return Position(begin(), true);
+__forceinline std::wstring* const& NextKey(ResourceMap& map, ResourceMap::Position& p) {
+    ResourceMap::Position old(p.first, p.second);
+    if (p.second) {
+        ++p.first;
+        if (p.first == map.end())
+            p.second = false;
+        return old.first->first;
     }
-    __forceinline void* const& NextKey(Position& p) {
-        Position old(p.first, p.second);
-        if (p.second) {
-            ++p.first;
-            if (p.first == end())
-                p.second = false;
-            return old.first->first;
-        }
-        return unk28;
-    }
-    void* unk28;
-    void* unk2C;
-};
-
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
-    virtual void* Find(void* name);
-    virtual bool Empty(bool a, bool b);
-    virtual bool Add(void* name, unsigned int size);
-    virtual bool ListNames(void* out, void* type, unsigned char loaded, void* without);
-    virtual bool Decrypt(void* bytes, unsigned int size);
-    virtual void Close();
-    virtual bool GetSortRank();
-    char pad0[0x1C];
-    ResourceMap map20;
-    char pad50[0x8C - 0x50];
-};
-
+    return map.unk28;
+}
 class DirectorySource : public ResourceSource {
 public:
     virtual bool Remove(void* name);
@@ -88,13 +63,16 @@ void ECResMan::DirectorySource::ReleaseChildren()
 void ECResMan::DirectorySource::Rescan()
 {
     ReleaseChildren();
-    if (!map20.empty()) {
-        ResourceMap::Position pos = map20.FirstPosition();
+    if (!map.empty()) {
+        ResourceMap::Position pos(map.begin(), true);
         do {
-            void* name = map20.NextKey(pos);
+            std::wstring* name = NextKey(map, pos);
             Manager()->NoOp_4(name);
             Remove(name);
         } while (pos.second);
     }
     Scan(0);
 }
+
+
+

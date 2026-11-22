@@ -1,29 +1,10 @@
 // Candidate for 0x008678A0 D3DDriver::D3DGraphicsDriverManager::D3DGraphicsDriverManager.
 
-#include "Graphics/ExternalDeviceCaps.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-
-
-
-class GraphicsDriverManager {
-public:
-    GraphicsDriverManager() {}
-    virtual ~GraphicsDriverManager();
-    virtual void AcquireGraphicsDriver() = 0;
-    virtual void ReleaseDriver() = 0;
-    virtual void Initialize() = 0;
-    virtual void Shutdown();
-    virtual void vf14() = 0;
-    virtual void DestroyDriver() = 0;
-    virtual void GetCurrentDriver() = 0;
-    virtual void BuildExternalDeviceCaps();
-    virtual void vf24();
-    ExternalDeviceCaps caps;   // +0x04
-    int direct3D9;             // +0x2C
-    int capabilitiesManager;   // +0x30
-};
-
-}
+// The embedded ExternalDeviceCaps declaration omits the out-of-line constructor
+// declared by Graphics/ExternalDeviceCaps.h. Supply it alongside the last member.
+#define unk24 unk24; ExternalDeviceCaps()
+#include "Graphics/GraphicsDriverManager.h"
+#undef unk24
 
 namespace D3DDriver {
 

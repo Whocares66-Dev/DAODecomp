@@ -1,4 +1,13 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+// Each header carries a partial declaration of the driver used by its class.
+#define D3DGraphicsDriver ResetableDriverView
+#include "D3DDriver/D3DResetable.h"  // verified class header (tools/adopt.py)
+#undef D3DGraphicsDriver
+#define D3DGraphicsDriver UmbraDriverView
+#define D3DStateCache UmbraStateCacheView
+#include "D3DDriver/D3DUmbraRenderer.h"  // verified class header (tools/adopt.py)
+#undef D3DStateCache
+#undef D3DGraphicsDriver
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <windows.h>
@@ -8,34 +17,19 @@ extern "C" void _ReadWriteBarrier();
 namespace D3DDriver { class D3DGraphicsDriver; }
 
 namespace std {
-template<class T> class vector {
+template<> class vector<D3DDriver::D3DResetable*> {
 public:
-    static T s_default;
+    static D3DDriver::D3DResetable* s_default;
 };
 }
 
-namespace Multithreading {
 
-}
 
 namespace D3DDriver {
 
-class D3DResetable {
-public:
-    virtual void s0();
-    virtual void OnDeviceLost(IDirect3DDevice9* dev);
-    virtual void OnDeviceReset(IDirect3DDevice9* dev);
-};
-
-class D3DUmbraRenderer {
-public:
-    void ReleaseResources(IDirect3DDevice9* dev);
-    void RecreateQueries(IDirect3DDevice9* dev);
-};
-
 class D3DStateCache {
 public:
-    void Reset(D3DGraphicsDriver* drv);
+    void Reset(D3DGraphicsDriver* driver);
 };
 
 class D3DGraphicsDriver {
@@ -150,6 +144,9 @@ public:
 
     bool ResetDevice();
 
+    // These two reset slots receive the device on the stack in this build.
+    typedef void (__thiscall *ResetCallback)(D3DResetable*, IDirect3DDevice9*);
+
     __forceinline int ResetableCount() { return first == 0 ? 0 : ((int)last - (int)first) >> 2; }
     __forceinline D3DResetable** ResetableAt(unsigned i)
     {
@@ -187,10 +184,10 @@ bool D3DDriver::D3DGraphicsDriver::ResetDevice()
     unsigned n = ResetableCount();
     for (unsigned i = 0; i < n; ++i) {
         D3DResetable* r = *ResetableAt(i);
-        r->OnDeviceLost(device);
+        (*reinterpret_cast<ResetCallback**>(r))[1](r, device);
     }
     if (umbraRenderer != 0)
-        umbraRenderer->ReleaseResources(device);
+        umbraRenderer->ReleaseResources((int)device);
     int hr = dev->TestCooperativeLevel();
     while (hr != (int)0x88760869 && hr != 0) {
         Sleep(100);
@@ -201,11 +198,11 @@ bool D3DDriver::D3DGraphicsDriver::ResetDevice()
     unsigned m = ResetableCount();
     for (unsigned j = 0; j < m; ++j) {
         D3DResetable* r = *ResetableAt(j);
-        r->OnDeviceReset(device);
+        (*reinterpret_cast<ResetCallback**>(r))[2](r, device);
     }
     lock.Unlock();
     if (umbraRenderer != 0)
-        umbraRenderer->RecreateQueries(device);
+        umbraRenderer->RecreateQueries((int)device);
     stateCache.Reset(this);
     ApplyWindowStyle();
     return true;

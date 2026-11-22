@@ -1,31 +1,13 @@
 #include <vector>
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
+#include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
 
-namespace Physics {
-class MemoryReadStream {
-public:
-    virtual ~MemoryReadStream() {}
-    const void* data;
-    int pad8;
-    unsigned int size;
-};
-class MemoryStream {
-public:
-    virtual ~MemoryStream();
-    MemoryReadStream MakeReadStream();
-};
-}
+inline NxStream::~NxStream() {}
 
-namespace Gff4 {
-class FlatFile {
-public:
-    unsigned int AppendByteArray(unsigned int count, const void* src);
-};
-class FlatRef {
-public:
-    FlatFile* file;
-    void SetOffsetFieldById(int fieldId, unsigned int offset);
-};
-}
+// FlatRef.h omits FlatFile::AppendByteArray. Bind to its existing member symbol.
+#pragma warning(disable: 4483)
+extern "C" unsigned int __cdecl __identifier("?AppendByteArray@FlatFile@Gff4@@QAEIIPBX@Z")(Gff4::FlatFile*, unsigned int, const void*);
+typedef unsigned int (__thiscall *AppendByteArrayFn)(Gff4::FlatFile*, unsigned int, const void*);
 
 class GraphicsStructures {
 public:
@@ -43,11 +25,6 @@ public:
     void StorePHYMeshShapeCookedData(void* node, Gff4::FlatRef* out);
 };
 
-static __forceinline unsigned int AppendRS(Gff4::FlatFile* f, const Physics::MemoryReadStream& rs)
-{
-    return f->AppendByteArray(rs.size, rs.data);
-}
-
 // FUNCTION: 0x0059DBB0
 void GraphicsStructures::StorePHYMeshShapeCookedData(void* node, Gff4::FlatRef* out)
 {
@@ -56,7 +33,8 @@ void GraphicsStructures::StorePHYMeshShapeCookedData(void* node, Gff4::FlatRef* 
         if (s) {
             Physics::MemoryReadStream rs = s->MakeReadStream();
             Gff4::FlatFile* f = out->file;
-            unsigned int offset = f->AppendByteArray(rs.size, rs.data);
+            AppendByteArrayFn append = reinterpret_cast<AppendByteArrayFn>(&__identifier("?AppendByteArray@FlatFile@Gff4@@QAEIIPBX@Z"));
+            unsigned int offset = append(f, rs.unkC, reinterpret_cast<const void*>(rs.unk4));
             out->SetOffsetFieldById(0x17bd, offset);
             delete s;
         }

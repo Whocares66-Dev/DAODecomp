@@ -1,17 +1,10 @@
 #include <string.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "MD5.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 
 }
-
-class WString;
-
-class MD5 {
-public:
-    void HashString(WString* s, unsigned char* out);
-    int pad0[0xa8 / 4];
-};
 
 namespace ECResMan {
 

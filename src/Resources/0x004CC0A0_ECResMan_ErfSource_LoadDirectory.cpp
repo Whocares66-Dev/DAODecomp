@@ -1,15 +1,8 @@
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
-
-namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-};
-}
-
+// FileAccess declares its own wide-string layout alongside the VC8 typedef.
+#define wstring FileAccessWideString
+#include "ECFileAccess/FileAccess.h"
+#undef wstring
 namespace ECResMan {
 
 

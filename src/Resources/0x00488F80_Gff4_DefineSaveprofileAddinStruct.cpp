@@ -1,37 +1,35 @@
 #include <string.h>
-namespace std {
-template <class T>
-struct vector {
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+// Isolate the rooted-file header's minimal vector from the STL declaration.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Restore the recovered specialization's inline cleanup.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#include "Gff4/Template.h"
+#undef end
+
+inline Gff4::Template::Template(unsigned int id)
+    : unkC((memset(&templateId, 0, 16), unkC)), fields(0)
+{
+    templateId = id;
 }
 
-struct Gff4 {
-    struct Hdr {
-        unsigned int id;
-        int a, b, c;
-        Hdr() { memset(this, 0, 16); }
-    };
-    struct Template {
-        Hdr h;
-        std::vector<void*> fields;
-        Template(unsigned int i) : fields(0) { h.id = i; }
-    };
-    struct RootedFile {
-        int AddTemplate(Template* templateByValue);
-    };
-    void DefineSaveprofileAddinStructFields(Template* builder, void* file);
-    int DefineSaveprofileAddinStruct(void* file);
-};
+class OnlineFeatures;
+namespace Gff4 {
+struct FileArgument { RootedFile* file; };
+struct TemplateArgument { Template* builder; };
+void __fastcall DefineSaveprofileAddinStructFields(OnlineFeatures* context, TemplateArgument builder, FileArgument file);
+int __fastcall DefineSaveprofileAddinStruct(OnlineFeatures* context, FileArgument file);
+}
 
 // FUNCTION: 0x00488F80
-int Gff4::DefineSaveprofileAddinStruct(void* file)
+int __fastcall Gff4::DefineSaveprofileAddinStruct(OnlineFeatures* context, FileArgument file)
 {
     Template t(0x4e494441);
-    DefineSaveprofileAddinStructFields(&t, file);
-    int r = ((RootedFile*)file)->AddTemplate(&t);
+    TemplateArgument builder = { &t };
+    DefineSaveprofileAddinStructFields(context, builder, file);
+    int r = file.file->AddTemplate(&t);
     return r;
 }
+

@@ -1,46 +1,31 @@
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-template<class T> struct vector {
+template<> class vector<Gff4::Template, allocator<Gff4::Template> > {
+public:
     int allocator;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
+    Gff4::Template* first;
+    Gff4::Template* last;
+    Gff4::Template* end;
+    static Gff4::Template s_default;
 
-    __forceinline const T* getAt(unsigned index) const {
+    __forceinline const Gff4::Template* getAt(unsigned index) const {
         return index < (first == 0 ? 0u : unsigned(last - first)) ? &(*this)[index] : &s_default;
     }
 
     __forceinline unsigned size() const {
         return first ? static_cast<unsigned>(last - first) : 0;
     }
-    __forceinline const T& operator[](unsigned index) const {
+    __forceinline const Gff4::Template& operator[](unsigned index) const {
         if (!(index < size()))
             _invalid_parameter_noinfo();
         return first[index];
     }
-
 };
 }
 
 namespace Gff4 {
-struct FieldEntry { int a, b, c; };
-class Template;
-struct View {
-    int z0, z1;
-    const Template* owner;
-    const FieldEntry* field;
-};
-class Template {
-public:
-    unsigned templateId;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<FieldEntry> fields;
-    View GetView() const;
-};
 class File {
 public:
     int pad0[7];

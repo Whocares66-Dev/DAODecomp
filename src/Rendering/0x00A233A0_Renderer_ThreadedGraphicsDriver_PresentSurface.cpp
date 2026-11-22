@@ -1,5 +1,6 @@
 // Candidate for 0x00A233A0 Renderer::ThreadedGraphicsDriver::PresentSurface.
 
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class GraphicsDriver {
 public:
@@ -19,15 +20,6 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* addend);
 
 namespace Renderer {
-
-class GraphicsCommandRing {
-public:
-    char pad0[0x600000];
-    void** writeCursor;
-    int pad1[2];
-    int freeBytes;
-    long pendingCommands;
-};
 
 class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
 public:
@@ -50,9 +42,9 @@ void Renderer::ThreadedGraphicsDriver::PresentSurface(void* surface)
     }
     ring = commandRing;
     *(int*)ring->writeCursor = 7;
-    ring->writeCursor++;
+    ring->writeCursor = (char*)ring->writeCursor + sizeof(void*);
     ring = commandRing;
-    *ring->writeCursor = surface;
-    ring->writeCursor++;
-    InterlockedIncrement(&commandRing->pendingCommands);
+    *(void**)ring->writeCursor = surface;
+    ring->writeCursor = (char*)ring->writeCursor + sizeof(void*);
+    InterlockedIncrement((long volatile*)&commandRing->pendingCommands);
 }

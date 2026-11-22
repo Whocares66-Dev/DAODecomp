@@ -1,21 +1,7 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) : v(x) {}
-    TypeWord(const TypeWord& x) : v(x.v) {}
-    __forceinline TypeWord Unref() const { return TypeWord(v & 0x7fffffff); }
-};
-struct Field {
-    unsigned int unk0;
-    TypeWord typeWord;   // +4
-    unsigned int offset;  // +8
-};
-
-struct TemplateView {
-    int pad0[4];
-    Field* FindFieldById(unsigned int fieldId);
-};
 
 class File {
 public:
@@ -38,7 +24,7 @@ public:
     Block* block;        // +0
     unsigned int unk4;   // +4
     unsigned int offset; // +8
-    __forceinline BlockRef(Block* b, unsigned int o, TypeWord t) : block(b), unk4(o), offset(t.v) {}
+    __forceinline BlockRef(Block* b, unsigned int o, TypeWord t) : block(b), unk4(o), offset(t.value) {}
     BlockRef* GetGenericListField(BlockRef* out, unsigned int id);
 };
 
@@ -49,12 +35,12 @@ Gff4::BlockRef* Gff4::BlockRef::GetGenericListField(BlockRef* out, unsigned int 
 {
     Gff4::TemplateView view;
     Gff4::File* file = block->file;
-    Gff4::Field* field = file->GetTemplateViewRef(&view, offset)->FindFieldById(id);
+    Gff4::Field* field = static_cast<Gff4::Field*>(file->GetTemplateViewRef(&view, offset)->FindFieldById(id));
     if (field) {
-        unsigned int fieldOffset = field->offset;
-        unsigned int flags = field->typeWord.v;
+        unsigned int fieldOffset = field->unk08;
+        unsigned int flags = field->typeWord;
         if (((unsigned char)(flags >> 31) & 1) && ((unsigned char)(flags >> 29) & 1) && (flags & 0xffff) == 0xffff) {
-            out->BlockRef::BlockRef(block, field->offset + unk4, field->typeWord.Unref());
+            out->BlockRef::BlockRef(block, field->unk08 + unk4, TypeWord(field->typeWord & 0x7fffffff));
             return out;
         }
     }

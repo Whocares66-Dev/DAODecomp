@@ -1,17 +1,20 @@
 // Candidate for 0x004DEF00 Gff4::File::Reset. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Gff4/Template.h"
+
 namespace std {
-template<class T> struct vector {
+template<> class vector<Gff4::Template, allocator<Gff4::Template> > {
+public:
+    void* unk0;
+    Gff4::Template* first;
+    Gff4::Template* last;
+    Gff4::Template* end;
     void _Tidy(bool release);
 };
 }
 
 namespace Gff4 {
-struct Template {
-    int unk0;
-};
-
 class File {
 public:
     int pad0[5];                          // 0x00..0x13
