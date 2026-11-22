@@ -139,6 +139,17 @@ def requeue_setasides(verified_before):
 _last_ship = [0.0]
 
 
+def mech_running():
+    """Is a mechanical adoption pass (tools/adopt.py --all) running?"""
+    r = subprocess.run(['powershell', '-NoProfile', '-Command',
+                        "@(Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object "
+                        "{ $_.CommandLine -match 'adopt.py --all' }).Count"], capture_output=True, text=True)
+    try:
+        return int(r.stdout.strip() or 0) > 0
+    except ValueError:
+        return False
+
+
 def ship(why):
     """Commit and push what was filed: drive.py commits only after 50 new function matches, so adopted and consolidated
     files were not being shipped (2026-11-22 14:23: 106 files waiting)."""
@@ -188,28 +199,47 @@ def main():
             state['current'] = dict(round=rnd, start=start, verified_before=verified_before)
             STATE.write_text(json.dumps(state), encoding='utf-8')
             log('round %d begins: %s' % (rnd, start))
-        # 1. decompile: functions (and any class jobs) until the function queue is empty on both machines
-        set_work('both')
-        time.sleep(120)
+        # a restart resumes at the phase it was in, not the first (2026-11-22 14:24: a restart in the adopt phase went
+        # back to decompile and would have redone consolidation)
+        done = state['current'].setdefault('done', [])
+
+        def finished(phase):
+            done.append(phase)
+            STATE.write_text(json.dumps(state), encoding='utf-8')
+            log('phase %s done' % phase)
+        if 'decompile' not in done:
+            # 1. decompile: functions (and any class jobs) until the function queue is empty on both machines
+            set_work('both')
+            time.sleep(120)
         # done when nothing is running on either machine: the queue also lists functions whose last attempt gave up,
         # which the pipeline does not retry until they are requeued, so it never reaches zero (2026-11-22)
         # a phase is done when at most 5 jobs are left on both machines: the last deep retries take up to 40 minutes
         # and the next phase runs alongside them instead of both machines idling (2026-11-22 12:41)
-        wait(lambda: active_kinds()['function'] + vm_left() <= 5, 'decompile')
-        # 2. consolidate: mechanical pass, then class jobs until none is left
-        rc, out = run(['tools/consolidate_drive.py', 'script'])
-        rc, out = run(['tools/consolidate_drive.py', 'recheck'])
-        if inventory('classes'):
-            set_work('classes')
-            time.sleep(120)
-            wait(lambda: inventory('classes') == 0 and active_kinds()['class'] + vm_left() <= 5, 'consolidate')
+            wait(lambda: active_kinds()['function'] + vm_left() <= 5, 'decompile')
+            finished('decompile')
+        if 'consolidate' not in done:
+            # 2. consolidate: mechanical pass, then class jobs until none is left
+            rc, out = run(['tools/consolidate_drive.py', 'script'])
+            rc, out = run(['tools/consolidate_drive.py', 'recheck'])
+            if inventory('classes'):
+                set_work('classes')
+                time.sleep(120)
+                wait(lambda: inventory('classes') == 0 and active_kinds()['class'] + vm_left() <= 5, 'consolidate')
+            finished('consolidate')
         # 3. adopt: the mechanical pass in the background and adoption jobs at once (the pass can take hours; a job
         # whose file the pass changes is rejected and retried, so the two are safe together; 2026-11-22)
-        mech = subprocess.Popen([sys.executable, 'tools/adopt.py', '--all', '--min-files', '2'], cwd=REPO,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        set_work('adopt')
-        time.sleep(120)  # let both machines dispatch before judging; files that failed every layer stay counted
-        wait(lambda: mech.poll() is not None and active_kinds()['adopt'] + vm_left() <= 5, 'adopt', limit=6 * 3600)
+        if 'adopt' not in done:
+            # a pass left running by a previous loop process is waited for, not started twice
+            if mech_running():
+                mech_done = lambda: not mech_running()
+            else:
+                mech = subprocess.Popen([sys.executable, 'tools/adopt.py', '--all', '--min-files', '2'], cwd=REPO,
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                mech_done = lambda: mech.poll() is not None
+            set_work('adopt')
+            time.sleep(120)  # let both machines dispatch before judging; files that failed every layer stay counted
+            wait(lambda: mech_done() and active_kinds()['adopt'] + vm_left() <= 5, 'adopt', limit=6 * 3600)
+            finished('adopt')
         end = metrics()
         gained = dict(functions=end['functions'] - start['functions'], classes=end['classes'] - start['classes'],
                       adopted=end['adopted'] - start['adopted'])
