@@ -1,12 +1,6 @@
 // Candidate for 0x006ACA10 CCCreature::UpdateCanLevelUp.
 
-class CreatureProperty {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual float GetMaxValue();
-};
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class CreatureProperties {
@@ -26,7 +20,7 @@ public:
     }
     static CreatureProperty* dflt;
     __forceinline float Value(unsigned id) {
-        if (id < size() && *AtI(id)) return (*GetProperty(id))->GetMaxValue();
+        if (id < size() && *AtI(id)) return (*GetProperty(id))->GetTotal();
         return 0.0f;
     }
 };

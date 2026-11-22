@@ -2,6 +2,15 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Messages/MessageReceiver.h"
+// Recovered dependency headers expose different partial vector declarations.
+#define vector EffectVector
+#define Stub EffectStub
+#include "PlayerSteering.h"  // verified class header (tools/adopt.py)
+#undef Stub
+#undef vector
+#define vector MovementRouteVector
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#undef vector
 namespace SmartData { class NoMemberLookup; class InternalStorage; class ObserverNotification; template<class T, class A=NoMemberLookup, class B=InternalStorage, class C=ObserverNotification> class Attribute; }
 #include "CGameObject.h"
 class CCCreature;
@@ -146,7 +155,6 @@ template<> class Attribute<PartyTactics*> { public:
 }
 extern "C" void __cdecl _invalid_parameter_noinfo();
 unsigned __cdecl Crc32Wide(const void*,int);
-class PlayerSteering { int pad[0x60/4]; public: PlayerSteering(CCCreature*); };
 class CAppearance { int pad[0x1f0/4]; public: CAppearance(); };
 class SoundEventInstance { int pad[0xc8/4]; public: SoundEventInstance(); };
 class CCCreatureStats { int pad[0x1c0/4]; public: CCCreatureStats(CCCreature*); };
@@ -156,9 +164,8 @@ class SoundEmitter { public: void AttachInstance(SoundEventInstance*); };
 class PortraitProperties { int pad[0x80/4]; public: PortraitProperties(); };
 class Equipment { public: int pad[0x10/4]; SmartData::Attribute<unsigned> activeWeaponSet; int pad20[0x38/4]; Equipment(CCCreature*); };
 class Inventory { int pad[0x54/4]; public: Inventory(unsigned,int,int); };
-class MovementPath { public: int unk0,unk4,unk8; void* world; };
-class MovementController { public: int pad0[4]; MovementPath* path; MovementPath* primaryPath; int pad18[(0x100-0x18)/4]; __forceinline void InitWorld(void* world) { MovementPath*& current=path; MovementPath* primary=primaryPath; primary->world=world; current=primaryPath; } };
-class CClientExoApp { public: int pad[0x118/4]; void* pathfindingWorld; };
+class MovementController { public: int pad0[4]; MovementPath* path; MovementPath* primaryPath; int pad18[(0x100-0x18)/4]; __forceinline void InitWorld(Pathfinding::World* world) { MovementPath*& current=path; MovementPath* primary=primaryPath; primary->world=world; current=primaryPath; } };
+class CClientExoApp { public: int pad[0x118/4]; Pathfinding::World* pathfindingWorld; };
 extern CClientExoApp* g_clientExoApp;
 class Stub { public: std::vector<CCreatureAttribute*>* GetAddress_0xC(); };
 struct __declspec(align(16)) Vec4f { union { struct { float x,y,z,w; }; __m128 data; }; Vec4f() {} __forceinline Vec4f& operator=(const Vec4f& other) { data=other.data; return *this; } };
@@ -405,7 +412,7 @@ void CCCreature::InitMembers() {
  inventory.Set(new Inventory(InventoryOwnerId(),9,12));
  combatData=new CCCombatData;
  treasureCategory=0; combatantType=0; unkC10=0; unkC14=0; canDiePermanently=0;
- if(g_clientExoApp) { void* world=g_clientExoApp->pathfindingWorld; _ReadWriteBarrier(); movementController.InitWorld(world); }
+ if(g_clientExoApp) { Pathfinding::World* world=g_clientExoApp->pathfindingWorld; _ReadWriteBarrier(); movementController.InitWorld(world); }
  stealthRadius=3.0f; unkBDC=-1; charType=0; stealthMode=0; unkC50=0; spawnEventSent=0; unkC5C=255; loading=0;
  { std::set<int> empty(-1); perceivedIds=*(std::set<unsigned>*)&empty; }
  SetCombatState(0);

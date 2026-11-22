@@ -1,3 +1,4 @@
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class CCCreatureStats;
 namespace SmartData {
@@ -7,13 +8,6 @@ public:
     CCCreatureStats* Get();
 };
 }
-class CreatureProperty {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual float vf3();
-};
 class CreatureProperties {
 public:
     int pad0;
@@ -31,7 +25,7 @@ public:
     }
     __forceinline float GetFloat(unsigned index) {
         if (index < size() && *AtInline(index))
-            return (*GetProperty(index))->vf3();
+            return (*GetProperty(index))->GetTotal();
         return 0.0f;
     }
 };

@@ -1,12 +1,11 @@
 #include <xmmintrin.h>
+#define Vector3 PathfindingVector3
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
+#undef Vector3
 
 namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace Math {
@@ -77,13 +76,6 @@ public:
     SmartData::Attribute attr4;
     void GetReverbPresetAtPoint(float* point, std::wstring* outName);
 };
-
-namespace Pathfinding {
-class World {
-public:
-    bool GetCellData(void* location, unsigned char* soundOut, void* lightSubsetOut);
-};
-}
 
 class GameModeController {
 public:

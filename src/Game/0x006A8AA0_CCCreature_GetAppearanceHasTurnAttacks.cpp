@@ -1,11 +1,8 @@
 // Candidate for 0x006A8AA0 CCCreature::GetAppearanceHasTurnAttacks.
 
-class TwoDimArrayCache {
-public:
-    void * GetEntry(unsigned int key);
-};
-
-extern TwoDimArrayCache g_appearanceCache;
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+class AppearanceCache;
+extern AppearanceCache g_appearanceCache;
 
 class CAppearance {
 public:
@@ -24,6 +21,6 @@ public:
 bool CCCreature::GetAppearanceHasTurnAttacks()
 {
     unsigned int key = appearance->appearanceType;
-    void* p = g_appearanceCache.GetEntry(key);
+    void* p = reinterpret_cast<TwoDimArrayCache*>(&g_appearanceCache)->GetEntry(key);
     return *(bool*)((char*)p + 0x98);
 }

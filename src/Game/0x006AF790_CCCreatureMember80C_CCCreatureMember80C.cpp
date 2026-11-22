@@ -1,9 +1,10 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "SwapRemoveList.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> struct ECDynArray { static T s_default; };
 }
 void operator_delete(void* p);
-extern "C" void __cdecl _invalid_parameter_noinfo();
+
 namespace std {
 template<class T> struct vector {
     int unk0;
@@ -27,8 +28,8 @@ template<class T> struct vector {
 namespace Multithreading {
 
 }
-struct SwapRemoveList { void Clear(); };
-class CCCreatureMember80C : public SwapRemoveList {
+
+class CCCreatureMember80C {
 public:
     std::vector<unsigned int> list0;
     std::vector<void*> list10;
@@ -39,7 +40,7 @@ public:
 // FUNCTION: 0x006AF790
 CCCreatureMember80C::~CCCreatureMember80C()
 {
-    SwapRemoveList::Clear();
+    reinterpret_cast<SwapRemoveList*>(this)->Clear();
     unsigned int i = 0;
     if (list0.size() > 0) {
         do {

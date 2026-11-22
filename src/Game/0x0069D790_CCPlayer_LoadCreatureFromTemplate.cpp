@@ -1,30 +1,25 @@
 // Candidate for 0x0069D790 CCPlayer::LoadCreatureFromTemplate.
 
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+using ECBase::ECString;
+
+// The null-terminated narrow constructor and copy assignment are out of line.
+class CreatureNameTemporary {
+    __declspec(align(4)) char storage[sizeof(ECString)];
+    void FUN_004C0D90();
+    void FUN_004C4140(const char*);
 public:
-    wstring();
-    wstring(const char* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int head;
-    void* ptr;
-    wchar_t tail[6];
-    unsigned size;
-    unsigned capacity;
+    __forceinline CreatureNameTemporary() { FUN_004C0D90(); }
+    explicit CreatureNameTemporary(const char* text) { FUN_004C4140(text); }
+    ECString& value() { return *reinterpret_cast<ECString*>(storage); }
+    ~CreatureNameTemporary() { value().~ECString(); }
 };
-}
 
-
-
-namespace ECBase {
-class ECString {
+class CreatureName : public ECString {
 public:
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
+    ECString& FUN_004C2AB0(const ECString&);
 };
-}
-
 class CResGFF {
 public:
     virtual void Slot0(int flags);
@@ -143,7 +138,7 @@ public:
     virtual void Slot86();
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     char pad1[0x1cc - 0x8];
-    std::wstring name1cc;
+    CreatureName name1cc;
     int Load(CExoGFF* reader, unsigned int* root, void* gff, int flag);
 };
 
@@ -152,12 +147,13 @@ public:
     static unsigned int __stdcall LoadCreatureFromTemplate(void* templateName, CCCreature* cr, void* gffStruct, int flag);
 };
 
+
 // FUNCTION: 0x0069D790
 unsigned int __stdcall CCPlayer::LoadCreatureFromTemplate(void* templateName, CCCreature* cr, void* gffStruct, int flag)
 {
 
-    unsigned int root;
     CExoGFF* reader = 0;
+    unsigned int root;
     if (cr == 0) {
         return 0xf917;
     }
@@ -173,15 +169,15 @@ unsigned int __stdcall CCPlayer::LoadCreatureFromTemplate(void* templateName, CC
                     reader->Slot0(1);
                     ResRef* name = (ResRef*)templateName;
                     char* text = name->ToCString();
-                    std::wstring tmp(text);
-                    cr->name1cc = tmp;
+                    CreatureNameTemporary tmp(text);
+                    cr->name1cc.FUN_004C2AB0(tmp.value());
                     cr->Slot86();
-                    std::wstring result;
-                    void* data = tmp.ptr;
-                    if (tmp.capacity < 8) {
-                        data = &tmp.ptr;
+                    CreatureNameTemporary result;
+                    void* data = tmp.value().layout().data4;
+                    if (tmp.value().layout().capacity18 < 8) {
+                        data = &tmp.value().layout().data4;
                     }
-                    ECBase::ECString::Format(&result, (unsigned short*)L"(%u)%ls", cr->attr4.Get(), data);
+                    ECBase::ECString::Format(&result.value(), (unsigned short*)L"(%u)%ls", cr->attr4.Get(), data);
                     return 0;
                 }
             }

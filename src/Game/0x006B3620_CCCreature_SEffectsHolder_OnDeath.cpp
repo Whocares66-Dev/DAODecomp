@@ -1,6 +1,10 @@
 // Candidate for 0x006B3620 CCCreature::SEffectsHolder_OnDeath.
 
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
+// The verified headers carry different vector stand-ins; neither is used here.
+#define vector EffectsVector
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef vector
 class LookAt {
 public:
     void ResetToNeutralNoRestart();
@@ -14,40 +18,6 @@ public:
     char pad[0x100];
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual void vf29();
-    virtual void SEffectsHolder_OnDeath();
-};
 
 class CCCreature {
 public:
@@ -144,8 +114,8 @@ public:
     int RefreshTriggerMembership(void* oldPos, void* newPos);
 
     int pad0[(0x70 - 4) / 4];
-    SEffectsHolder effects;  // 0x070
-    char pad1[0x7C0 - 0x74];
+    char effects[sizeof(SEffectsHolder)];  // 0x070 abstract interface storage
+    char pad1[0x7C0 - 0x70 - sizeof(SEffectsHolder)];
     MovementPath* movementPath;  // 0x7C0 (stand-in)
     char pad2[0xA30 - 0x7C4];
     MovementController movementController;  // 0xA30
@@ -173,3 +143,4 @@ void SEffectsHolder::SEffectsHolder_OnDeath()
     }
     self->UpdateAILevel();
 }
+

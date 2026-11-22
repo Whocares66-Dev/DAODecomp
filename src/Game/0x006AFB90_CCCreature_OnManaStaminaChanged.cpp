@@ -1,3 +1,4 @@
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x006AFB90 CCCreature::OnManaStaminaChanged. Check: python tools/daocheck.py <this file>
 
@@ -23,20 +24,6 @@ public:
     AIMaster* aiMaster;
 };
 
-class CreatureProperty {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual float vf9();
-};
-
 class CreatureProperties {
 public:
     int unk0;
@@ -51,7 +38,7 @@ public:
     __forceinline float Value(unsigned id) {
         static CreatureProperty* const empty = 0;
         CreatureProperty* const* p = id < size() ? &(*this)[id] : &empty;
-        if(*p) return (*GetProperty(id))->vf9();
+        if(*p) return (*GetProperty(id))->GetCurrent();
         return 0.0f;
     }
 };

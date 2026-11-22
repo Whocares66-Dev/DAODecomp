@@ -1,4 +1,5 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "SetBackpackSortMessage.h"  // verified class header (tools/adopt.py)
 // Add the registration members to the shared receiver's callback declarations.
 #define HandleMessage(arg) HandleMessage(arg); __if_exists(GUIStore) { __if_not_exists(GUIStore::RegisterHandler_SetBackpackSortMessage) { struct ClassNode { int unk0; void* parent; }; static ClassNode s_classInfo; struct GetClassInfo { static unsigned s_guard; }; void RegisterHandler_SetBackpackSortMessage(); bool HandleMessage_SetBackpackSortMessage(const ::SetBackpackSortMessage&); } }
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
@@ -7,15 +8,6 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
-class Message {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-};
-
 class MessageRegistry {
 public:
     void Register(void* receiverClass, void* messageClass, void* handler);
@@ -36,18 +28,6 @@ public:
 
 
 }
-
-class SetBackpackSortMessage {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
 
 // FUNCTION: 0x00729CC0
 void GUI::GUIStore::RegisterHandler_SetBackpackSortMessage()

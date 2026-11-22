@@ -1,24 +1,8 @@
+// FLAGS: /O2 /Ob0 /Oy /GS /EHsc /Gy /GF /MT /GR
 // Candidate for 0x006AB040 CCCreature::OnAttackImpactReactionEvent.
 
-namespace std {
-class wstring {
-public:
-    wchar_t* bufPtr;
-    unsigned int length;
-    unsigned int capacity;
-    wchar_t buf[8];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int Find(const wchar_t* s, unsigned int start);
-};
-}
-
+#pragma strict_gs_check(on)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class CCCreature {
 public:
     void* GetMainHandAttackRecord();
@@ -44,3 +28,7 @@ void CCCreature::OnAttackImpactReactionEvent(void* event)
         handRecord = GetOffHandAttackRecord();
     PlayMissEvadeReaction(event, handRecord);
 }
+
+
+
+

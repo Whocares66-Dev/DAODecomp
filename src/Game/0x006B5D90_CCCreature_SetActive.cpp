@@ -1,20 +1,14 @@
 // Candidate for 0x006B5D90 CCCreature::SetActive. Check: python tools/daocheck.py <this file>
 
+// These two verified headers have distinct legacy Vector3 declarations.
+#define Vector3 MovementVector3
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    unsigned int Get();
-};
-}
-
-class SyncAlign {
-public:
-    void SetRate(float rate);
-    void StopPartnerRate();
-    int pad[4];
-};
+#undef Vector3
+class CCParty;
+// Extend the shared creature declaration with methods only; retain its layout.
+#define unk7B0 unk7B0; void SetActive(bool on); CCParty* GetParty(); MovementPath* Movement(); void PlaceObstacle(); void SetSelectionVfx(int row, bool on); int RefreshTriggerMembership(void* oldPos, void* newPos); void CreatePhysicsController(float a, float b); void DestroyPhysicsController()
+#include "SyncAlign.h"  // verified class header (tools/adopt.py)
+#undef unk7B0
 
 class CreaturePoolRef {
 public:
@@ -85,34 +79,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCCreature : public CCObject {
-public:
-    SmartData::Attribute idAttr;   // 0x004
-    char pad0[0x120 - 0x14];
-    int position[4];               // 0x120
-    char pad1[0x2C5 - 0x130];
-    unsigned char active;          // 0x2C5
-    char pad2[0x421 - 0x2C6];
-    unsigned char deactivationPending;  // 0x421
-    char pad3[0x744 - 0x422];
-    SyncAlign syncAlign;           // 0x744
-    char pad4[0x7B0 - 0x754];
-    CAppearance* appearance;       // 0x7B0
-    char pad5[0xA0C - 0x7B4];
-    int selectionVfxRow;           // 0xA0C
-    char pad6[0xB60 - 0xA10];
-    CreaturePoolRef creaturePoolRef;  // 0xB60
-
-    virtual void SetActive(bool on);
-    CCParty* GetParty();
-    MovementPath* Movement();
-    void PlaceObstacle();
-    void SetSelectionVfx(int row, bool on);
-    int RefreshTriggerMembership(void* oldPos, void* newPos);
-    void CreatePhysicsController(float a, float b);
-    void DestroyPhysicsController();
-};
-
 __declspec(noinline) MovementPath* CCCreature::Movement() { return 0; }
 
 // FUNCTION: 0x006B5D90
@@ -120,23 +86,23 @@ void CCCreature::SetActive(bool on)
 {
     if (!on) {
         if (GetParty() != 0) {
-            if (GetParty()->IsInParty(idAttr.Get())) {
-                deactivationPending = 0;
+            if (GetParty()->IsInParty(attr.Get())) {
+                reinterpret_cast<unsigned char*>(this)[0x421] = 0;
                 return;
             }
         }
     } else {
-        if (active != 0 && deactivationPending != 0) {
-            deactivationPending = 0;
+        if (reinterpret_cast<unsigned char*>(this)[0x2C5] != 0 && reinterpret_cast<unsigned char*>(this)[0x421] != 0) {
+            reinterpret_cast<unsigned char*>(this)[0x421] = 0;
             return;
         }
     }
 
-    bool changed = (active != on);
-    CCObject::SetActive(on);
+    bool changed = (reinterpret_cast<unsigned char*>(this)[0x2C5] != on);
+    reinterpret_cast<CCObject*>(this)->CCObject::SetActive(on);
 
-    syncAlign.SetRate(0.0f);
-    syncAlign.StopPartnerRate();
+    reinterpret_cast<SyncAlign*>(pad744)->SetRate(0.0f);
+    reinterpret_cast<SyncAlign*>(pad744)->StopPartnerRate();
 
     MovementPath* mp = Movement();
     if (mp != 0) {
@@ -148,17 +114,17 @@ void CCCreature::SetActive(bool on)
     }
 
     if ((g_clientExoApp == 0 || g_clientExoApp->modeHolder->currentMode->ReturnFalse()) && on) {
-        SetSelectionVfx(selectionVfxRow, true);
+        SetSelectionVfx(*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0xA0C), true);
     } else {
         SetSelectionVfx(0, false);
     }
 
-    if (GetArea() != 0) {
-        RefreshTriggerMembership(position, position);
+    if (reinterpret_cast<CCObject*>(this)->GetArea() != 0) {
+        RefreshTriggerMembership(&unk120, &unk120);
     }
 
-    if (creaturePoolRef.pool != 0 && !on && appearance->decapitated == 0) {
-        creaturePoolRef.SetAvailable(1);
+    if (reinterpret_cast<CreaturePoolRef*>(reinterpret_cast<char*>(this) + 0xB60)->pool != 0 && !on && reinterpret_cast<CAppearance*>(unk7B0)->decapitated == 0) {
+        reinterpret_cast<CreaturePoolRef*>(reinterpret_cast<char*>(this) + 0xB60)->SetAvailable(1);
     }
 
     if (changed) {

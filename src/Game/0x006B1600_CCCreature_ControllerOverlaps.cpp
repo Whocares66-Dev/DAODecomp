@@ -1,19 +1,14 @@
 // Candidate for 0x006B1600 CCCreature::ControllerOverlaps.
 
 #include <xmmintrin.h>
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T> class vector {
-public:
-    T* unk0;
-    T* last;
-    T* end;
-    int unk12;
-    vector() : last(0), end(0), unk12(0) {}
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void push_back(T const& v);
-};
+template<class T, class A>
+__forceinline vector<T,A>::vector(unsigned count) : first(0), last(0), capacity(0)
+{
+    if (count != 0) resize(count);
+}
 }
 
 namespace SmartData {
@@ -23,17 +18,6 @@ public:
     void* Get();
 };
 }
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetPhysicsScene(int unused);
-};
-}
-
-__declspec(align(16)) struct Vec4 {
-    float x, y, z, w;
-};
 
 class PhysicsScene {
 public:
@@ -151,14 +135,14 @@ bool CCCreature::ControllerOverlaps(void* position)
             if (scene != 0) {
                 float radius = ctrl->GetRadius();
                 float height = ctrl->GetHeight();
-                Vec4 a;
-                Vec4 b;
+                __declspec(align(16)) Vec4 a;
+                __declspec(align(16)) Vec4 b;
                 a.x = 0.0f;
                 a.y = 0.0f;
                 a.z = 0.0f;
                 b.x = 0.0f;
                 b.y = 0.0f;
-                std::vector<void*> hits;
+                std::vector<void*> hits(0);
                 b.z = 0.0f;
                 void* attr = attr4.Get();
                 hits.push_back(attr);
@@ -168,7 +152,7 @@ bool CCCreature::ControllerOverlaps(void* position)
                     *(__m128*)&a = *(__m128*)position;
                     a.z = controllerCenterY + a.z;
                 } else {
-                    Vec4 t;
+                    __declspec(align(16)) Vec4 t;
                     *(__m128*)&a = *(__m128*)ctrl->GetPosition(&t);
                 }
 

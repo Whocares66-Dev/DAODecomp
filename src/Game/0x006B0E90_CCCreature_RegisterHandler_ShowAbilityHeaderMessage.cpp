@@ -1,70 +1,44 @@
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#include "ShowAbilityHeaderMessage.h"
+#define CCCreature CCCreatureCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CCCreature
+// The registry header independently declares the Messages::Send facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-class ShowAbilityHeaderMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-// Two direct bases: pointers to members of CCCreature are 8 bytes (function + this delta).
 class CCObject {
 public:
     int pad0;
 };
 
-
 class CCCreature : public CCObject, public ItemPossessor {
 public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     static void* StaticClassInfo();
     bool HandleMessage_ShowAbilityHeaderMessage(const ShowAbilityHeaderMessage& msg);
     void RegisterHandler_ShowAbilityHeaderMessage();
 };
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (CCCreature::*f)(const ShowAbilityHeaderMessage&)) : handler(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (CCCreature::*handler)(const ShowAbilityHeaderMessage&);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<CCCreatureCallbacks,
+    ShowAbilityHeaderMessage, &CCCreatureCallbacks::HandleMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (CCCreature::*Callback)(const ShowAbilityHeaderMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCCreature::HandleMessage_ShowAbilityHeaderMessage;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(void* result, ClassInfo* info, void* handler);
-};
+}}
 
 // FUNCTION: 0x006B0E90
 void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
-        h->MemberFunctionMessageHandler::MemberFunctionMessageHandler(&CCCreature::HandleMessage_ShowAbilityHeaderMessage);
+        new (h) Handler();
     } else {
         h = 0;
     }
@@ -76,5 +50,8 @@ void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
         }
         ShowAbilityHeaderMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &ShowAbilityHeaderMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&ShowAbilityHeaderMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
+

@@ -1,19 +1,16 @@
 // Candidate for 0x006AAC50 CCCreature::UpdateSelectionRing.
 
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCCreature;
 class CCCreatureStats;
 class CCParty;
 class CClientExoApp;
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
-
 namespace SmartData { class Attribute {
 public:
     int unk0;
     unsigned int Get();
+    bool GetByte_0xC();
 }; }
 
 class GameMode {
@@ -64,38 +61,6 @@ public:
 class CCCreatureStats {
 public:
     bool HasAbility(unsigned int ability, int abilityType);
-};
-
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual unsigned char IsActive();
 };
 
 class CCCreature {
@@ -220,8 +185,9 @@ public:
 
     SmartData::Attribute attr4;                  // 0x004
     char pad0[0x70 - 8];
-    SEffectsHolder effects;           // 0x070
-    char pad1[0x421 - 0x74];
+    // The effects interface is abstract; reserve its embedded storage.
+    char effects[sizeof(SEffectsHolder)];  // 0x070
+    char pad1[0x421 - 0x70 - sizeof(SEffectsHolder)];
     unsigned char deactivationPending;  // 0x421
     char pad2[0x42C - 0x422];
     unsigned char interactive;        // 0x42C
@@ -254,16 +220,16 @@ void CCCreature::UpdateSelectionRing(bool param_1)
     int zero = 0;
     volatile int value = zero;
     CCParty* party = g_clientExoApp->GetParty();
-    unsigned char inParty = ((Stub*)&isInParty)->GetByte_0xC();
+    unsigned char inParty = isInParty.GetByte_0xC();
     unsigned char sel;
     if (inParty != 0 && party->IsSelected(attr4.Get()) != false)
         sel = 1;
     else
         sel = 0;
-    bool hostile = ((Stub*)&isHostile)->GetByte_0xC();
+    bool hostile = isHostile.GetByte_0xC();
     if (IsDead() != 1)
     {
-        unsigned char active = effects.IsActive();
+        unsigned char active = reinterpret_cast<SEffectsHolder*>(effects)->IsActive();
         if (active != 0 && deactivationPending == 0)
         {
             if (inParty)
@@ -295,7 +261,7 @@ void CCCreature::UpdateSelectionRing(bool param_1)
                     else
                         value = (bVar1 ? 14 : 0) + 0x753b;
                 }
-                else if (((Stub*)&inCombatAttribute)->GetByte_0xC())
+                else if (inCombatAttribute.GetByte_0xC())
                     value = 0x7532;
             }
         }

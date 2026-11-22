@@ -1,33 +1,32 @@
 // Candidate for 0x006A0220 CCCreature::PlayImpactSound. Check: python tools/daocheck.py <this file>
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    void operator=(const wstring& other);
-    wchar_t buf[8];
-    int pad0;
-    int size;
-    int pad1;
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace ECBase {
-class ECString : public std::wstring {
+// Own the verified string layout using the game's out-of-line lifetime routines.
+class StringTemporary {
+    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    StringTemporary* FUN_004C0D90();
+    void FUN_004C2AB0(const StringTemporary&);
+    StringTemporary* FUN_004C4140(const char*);
+    void FUN_004C0DB0();
 public:
-    ECString(const char* text) : std::wstring(text) {}
-    bool operator==(const ECString& other);
-    std::wstring Trim(const wchar_t* chars);
-    unsigned int Crc32();
+    __forceinline StringTemporary() { FUN_004C0D90(); }
+    __forceinline void operator=(const StringTemporary& value) { FUN_004C2AB0(value); }
+    __forceinline unsigned size() const { return ((const std::wstring*)this)->_Mysize; }
+    __forceinline StringTemporary(const char* text) { FUN_004C4140(text); }
+    __forceinline ~StringTemporary() { FUN_004C0DB0(); }
+    __forceinline operator const ECBase::ECString&() const { return *(const ECBase::ECString*)this; }
 };
-}
-
+class NarrowString_FUN_004C4140 : public StringTemporary {
+public:
+    explicit NarrowString_FUN_004C4140(const char*);
+};
+// Trim returns the same verified string layout; retain the game's out-of-line cleanup.
+typedef StringTemporary (ECBase::ECString::*TrimWithGameLifetime)(void*);
 class String {
 public:
-    std::wstring ToLowerAscii();
+    StringTemporary ToLowerAscii();
 };
 
 
@@ -60,6 +59,7 @@ public:
     void PlayImpactSound(int weaponMaterial, int eventId);
 };
 
+
 // FUNCTION: 0x006A0220
 void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
 {
@@ -72,16 +72,16 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
     {
         table->GetIntByRowId(local_88, 0xbb8ad13b, &local_88);
     }
-    std::wstring name;
+    StringTemporary name;
     table = g_rules->gdaStore->FindTable(0x99);
     if (table != 0)
     {
         table->GetStringByRowId(local_88, 0xb49ca166, &name);
     }
-    if (name.size == 0 || ((ECBase::ECString*)&name)->operator==(ECBase::ECString("INVALID")))
-        name = std::wstring("Unknown");
-    unsigned int crc = ((ECBase::ECString*)&((String*)&((ECBase::ECString*)&name)->Trim(&DAT_00ADEE0C))->ToLowerAscii())->Crc32();
-    std::wstring result;
+    if (name.size() == 0 || ((ECBase::ECString*)&name)->operator==(StringTemporary("INVALID")))
+        name = NarrowString_FUN_004C4140("Unknown");
+    unsigned int crc = ((ECBase::ECString*)&((String*)&(((ECBase::ECString*)&name)->*reinterpret_cast<TrimWithGameLifetime>(&ECBase::ECString::Trim))(&DAT_00ADEE0C))->ToLowerAscii())->Crc32();
+    StringTemporary result;
     table = g_rules->gdaStore->FindTable(0x9a);
     if (table != 0)
     {
@@ -91,6 +91,12 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
         }
     }
 }
+
+
+
+
+
+
 
 
 

@@ -1,5 +1,7 @@
 // Candidate for 0x006B9970 CCCreature::SwitchModalAbilityOff.
 
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -32,30 +34,12 @@ public:
     void* attachedPointers;
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int unk0[4];
-};
-}
-
 class CCCreature;
 struct AnimationBlock;
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCCreature* vf10();
-    SmartData::Attribute objectId;
-    __forceinline unsigned int GetId() { return objectId.Get(); }
-};
-
 class CCObject : public CGameObject {
 public:
+    __forceinline unsigned int GetId() { return CGameObject_data.Get(); }
     void RunEventScript(CScriptEvent*& ev);
     int GetCurrentCommandType();
     int QueuePlayAnimation(AnimationBlock* block, int a2, int a3, int a4);
@@ -76,11 +60,6 @@ struct AnimationBlock {
     __forceinline AnimationBlock() { speed = 1.0f; }
 };
 
-class CRules {
-public:
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, std::wstring& value);
-};
-
 extern CRules* g_rules;
 
 // FUNCTION: 0x006B9970
@@ -96,7 +75,7 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
     ev->SetObject(1, GetId());
     RunEventScript(ev);
     std::wstring animationName;
-    g_rules->GetString(1, abilityId, 0x70f463fa, animationName);
+    g_rules->GetString(1, abilityId, 0x70f463fa, &animationName);
     if (animationName.size != 0)
     {
         bool idle = GetCurrentCommandType() == 0;
@@ -111,7 +90,7 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
         }
         else
         {
-            CCCreature* creature = vf10();
+            CCCreature* creature = reinterpret_cast<CCCreature*>(vf10());
             if (creature != 0)
                 creature->ApplyAnimationTree(2, animationName, false);
         }

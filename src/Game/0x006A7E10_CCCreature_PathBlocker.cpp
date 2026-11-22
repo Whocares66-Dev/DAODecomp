@@ -1,23 +1,19 @@
 #include <xmmintrin.h>
+#include <windows.h>
+#include <vector>
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-};
-}
+// Both reconstructed headers embed private versions of these declarations.
+#define vector MovementRouteVector
+#define Pathfinding MovementPathfinding
+#define Vector3 MovementVector3
+#include "MovementPath.h"
+#undef Vector3
+#undef Pathfinding
+#undef vector
 
-namespace Pathfinding {
-class Path {
-public:
-    Math::Vector4f* GetBarredPosition();
-};
-}
-
-class MovementPath {
-public:
-    char pad0[0x14];
-    Pathfinding::Path* path;  // 0x14
-};
+#define vector PathVector
+#include "Pathfinding/Path.h"
+#undef vector
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
@@ -49,35 +45,21 @@ extern CClientExoApp* g_clientExoApp;
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    unsigned int size();
-};
-}
-
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+template<> struct ECDynArray<unsigned int> : public std::vector<unsigned int> {
 public:
-    static T s_default;
-    unsigned int Size() const { return this->_Myfirst == 0 ? 0 : (unsigned int)(this->_Mylast - this->_Myfirst); }
-    T& ElementAt(unsigned int n) {
-        if (!(n < Size())) _invalid_parameter_noinfo();
-        return *(this->_Myfirst + n);
+    static unsigned int s_default;
+    unsigned int Size() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
+    unsigned int& ElementAt(unsigned int index) {
+        if (!(index < Size())) _invalid_parameter_noinfo();
+        return _Myfirst[index];
     }
-    T& operator[](unsigned int index) {
-        if (this->_Myfirst != 0) {
-            if (index < Size()) {
-                return ElementAt(index);
-            }
-        }
+    unsigned int& operator[](unsigned int index) {
+        if (_Myfirst && index < Size()) return ElementAt(index);
         return s_default;
     }
 };
+
 }
 
 class CCArea {
@@ -144,7 +126,7 @@ int CCCreature::PathBlocker()
     if (area != 0)
     {
         MovementPath* mp = Movement();
-        Math::Vector4f* bp = mp->path->GetBarredPosition();
+        Math::Vector4f* bp = reinterpret_cast<Pathfinding::Path*>(mp->path)->GetBarredPosition();
         Vec4 pos;
         pos.x = bp->x;
         pos.y = bp->y;

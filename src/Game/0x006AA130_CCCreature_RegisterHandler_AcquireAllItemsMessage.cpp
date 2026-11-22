@@ -1,6 +1,11 @@
 // Candidate for 0x006AA1B0 CCCreature::RegisterHandler_AcquireAllItemsMessage.
 
 #include "AcquireAllItemsMessage.h"  // verified class header (tools/adopt.py)
+// The registry header declares an unrelated legacy sender with the namespace name.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int unk0;
     ClassInfo* parent;
@@ -35,24 +40,14 @@ public:
 
 typedef bool (CCCreature::*HandlerFn)(const AcquireAllItemsMessage&);
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-}
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class MemberFunctionMessageHandler : public Messages::Private::MessageHandler {
 public:
-    HandlerFn fn;
-    MemberFunctionMessageHandler(HandlerFn f) : fn(f) {}
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, MemberFunctionMessageHandler* h);
+    MemberFunctionMessageHandler(HandlerFn f) {
+        *reinterpret_cast<HandlerFn*>(&handlerFn) = f;
+    }
+    virtual bool Handle(void* receiver, void* message);
 };
 
 void* operator_new(unsigned int size);
@@ -80,5 +75,6 @@ void CCCreature::RegisterHandler_AcquireAllItemsMessage()
         AcquireAllItemsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     MessageRegistry* r = (MessageRegistry*)this;
-    r->Register(StaticClassInfo(), &AcquireAllItemsMessage::s_classInfo, h);
+    r->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&AcquireAllItemsMessage::s_classInfo, (unsigned int)h);
 }

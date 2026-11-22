@@ -1,16 +1,8 @@
-#include <xmmintrin.h>
-
-__declspec(align(16)) struct Vec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
-class MeleeRings {
-public:
-    Vec4f* NearestUsableRing(unsigned int* p);
-};
+// The shared header lacks this nonvirtual lookup. Keep At and add the
+// declaration beside it until the shared header includes both methods.
+#define At(index) At(index); MeleeRing* NearestUsableRing(unsigned int* point)
+#include "MeleeRings.h"
+#undef At
 
 class CCCreature {
 public:
@@ -26,16 +18,16 @@ public:
 // FUNCTION: 0x006A4EA0
 Vec4f* CCCreature::GetStrikePoint(Vec4f* out, unsigned int* p)
 {
-    Vec4f* r;
+    MeleeRing* r;
     out->x = x;
     out->y = y;
     out->z = z;
     r = meleeRings.NearestUsableRing(p);
     if (r) {
         Vec4f t;
-        t.x = r->x;
-        t.y = r->y;
-        t.z = r->z;
+        t.x = r->position.x;
+        t.y = r->position.y;
+        t.z = r->position.z;
         *(__m128*)out = *(__m128*)&t;
     }
     return out;

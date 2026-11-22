@@ -1,29 +1,31 @@
 // Candidate for 0x006A8EE0 CCCreature::MeleeRingSpot.
 
+// The collection header carries abbreviated versions of the ring and its helpers.
 #include "MeleeRing.h"  // verified class header (tools/adopt.py)
+#define vector RingCollectionVector
+#define ECDynArray RingCollectionDynArray
+#define FixedArray RingCollectionFixedArray
+#define Vector3 RingCollectionPosition
+#define Vec4f RingCollectionVec4
+#define MeleeRing RingCollectionEntry
+// Supply the member declaration missing from the collection header.
+#define At(index) At(index); unsigned char ClaimNearest(void*, unsigned int, void*, void*, float, float, unsigned char)
+#include "MeleeRings.h"  // verified class header (tools/adopt.py)
+#undef At
+#undef MeleeRing
+#undef Vec4f
+#undef Vector3
+#undef FixedArray
+#undef ECDynArray
+#undef vector
+
+#define vector MovementPathVector
+#define Vector3 MovementPathVector3
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#undef Vector3
+#undef vector
 struct Vec4 {
     float x, y, z, w;
-};
-
-struct MovementSub {
-    int pad0[0x40 / 4];
-    unsigned char flag;
-};
-
-class MovementPath {
-public:
-    int pad0[4];
-    MovementSub* sub;
-    void LiftObstacle();
-};
-
-
-
-class MeleeRings {
-public:
-    int pad0[4];
-    MeleeRing* At(int index);
-    unsigned char ClaimNearest(void* out, unsigned int attackerId, void* area, void* position, float space, float offset, unsigned char claim);
 };
 
 class CCCreature;
@@ -97,8 +99,8 @@ unsigned char CCCreature::MeleeRingSpot(unsigned int attackerId, void* out, floa
     CCCreature* creature = g_clientExoApp->GetCreatureById(attackerId);
     if (creature != 0)
     {
-        float offset = creature->meleeRings.At(0)->offset;
-        lifted = creature->Movement()->sub->flag;
+        float offset = reinterpret_cast<MeleeRing*>(creature->meleeRings.At(0))->offset;
+        lifted = creature->Movement()->parameters->stamped;
         if (lifted)
         {
             MovementPath* path = creature->Movement();

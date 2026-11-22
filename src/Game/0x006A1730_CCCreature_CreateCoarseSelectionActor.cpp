@@ -1,23 +1,42 @@
 #include <xmmintrin.h>
+#include "Physics/ISimulatable.h"
+
+// PhysicsObject describes only the fields it reads in a body prototype.
+#define wstring PhysicsObjectWideString
+#define RigidBodyPrototype PhysicsObjectBodyView
+#include "Physics/PhysicsObject.h"
+#undef RigidBodyPrototype
+#undef wstring
+
+// Keep the prototype header's container and footprint declarations local
+// to its layout. Its Zero namespace holds the backing data for Vector3::Zero().
+#define vector PrototypeVector
+#define Graphics PrototypeGraphics
+#define ECBase PrototypeECBase
+#define ShapePrototype BodyShapePrototype
+#define Vector3 Vector3Storage
+#include "Physics/RigidBodyPrototype.h"
+#undef Vector3
+#undef ShapePrototype
+#undef ECBase
+#undef Graphics
+#undef vector
+
+#define std EffectsContainers
 #include "SEffectsHolder.h"
-#ifndef WIN32
-#define WIN32
-#endif
-#define NxMat34 DAO_Excluded_NxMat34
-#include <NxMat34.h>
-#undef NxMat34
-#include "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h"
-#include <NxPhysics.h>
+#undef std
 
-namespace std {
-class wstring {
+class Vector3 {
 public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
+    static float* Zero();
 };
-}
 
+template<class Result, class Object>
+__forceinline Result GetVirtualValue(Object* object, unsigned slot)
+{
+    typedef Result (__thiscall *Method)(Object*);
+    return reinterpret_cast<Method**>(object)[0][slot](object);
+}
 namespace Math {
 class Vector4f {
 public:
@@ -27,25 +46,7 @@ public:
 };
 }
 
-class Vector3 {
-public:
-    static float* Zero();
-};
-
 namespace Physics {
-// The verified RigidBodyPrototype header declares Vector3::Zero as a namespace,
-// conflicting with the actual Vector3::Zero() function used here.
-class RigidBodyPrototype {
-public:
-    virtual ~RigidBodyPrototype();
-    int pad0[(0x30 - 4) / 4];
-    __m128 vec40;
-    int unk50;
-    unsigned char unk54;
-    char pad2[11];
-    int unk60;
-    void SetName(const std::wstring& n);
-};
 RigidBodyPrototype* MakeCapsuleBody(float radius, float height, float* pos, const Math::Vector4f& ori);
 class PhysicsActor;
 PhysicsActor* GetActorOwner(NxActor* obj);
@@ -59,45 +60,7 @@ public:
     float radius;
 };
 
-namespace Physics { class ISimulatable; }
-namespace Physics {
-class PhysicsActor {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual ISimulatable* GetOwnerSimulatable(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual void vf60(int flags);
-    virtual void vf64(); virtual void vf68(); virtual void vf6C();
-    virtual NxActor* GetNxActor(int a);
-};
-}
-
-namespace Physics {
-class PhysicsObject {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08();
-    virtual PhysicsActor* CreateActor(Physics::RigidBodyPrototype* rb, const std::wstring& s, int flag);
-    virtual PhysicsActor* FindActorByName(const std::wstring& s);
-};
-}
-
-
-
 namespace GraphicsStructures { class Object; }
-namespace Physics {
-class ISimulatable {
-public:
-    virtual void vf00();
-    virtual GraphicsStructures::Object* GetAnimatable();
-    virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14();
-    virtual void vf18(); virtual void vf1C();
-    virtual unsigned int GetSimulatableObjectId();
-};
-}
-
 namespace Graphics {
 class IBaseObject {
 public:
@@ -184,13 +147,13 @@ void CCCreature::CreateCoarseSelectionActor()
             Physics::ISimulatable* simulatable = model->AsSimulatable();
             if (simulatable != 0)
             {
-                GraphicsStructures::Object* object = simulatable->GetAnimatable();
+                GraphicsStructures::Object* object = GetVirtualValue<GraphicsStructures::Object*>(simulatable, 1);
                 if (object != 0)
                 {
                     Physics::PhysicsObject* physicsObject = object->physicsObject;
                     if (physicsObject != 0)
                     {
-                        bool found = physicsObject->FindActorByName(std::wstring(s_actorName)) != 0;
+                        bool found = physicsObject->FindActorByLooseName(reinterpret_cast<const ECBase::ECString&>(static_cast<const std::wstring&>(std::wstring(s_actorName)))) != 0;
                         if (!found)
                         {
                             float radius = appearance->radius;
@@ -202,20 +165,21 @@ void CCCreature::CreateCoarseSelectionActor()
                             {
                                 { std::wstring name(s_actorName); rb->SetName(name); }
                                 { std::wstring name(L"CoarseSelectionActor"); rb->SetName(name); }
-                                rb->unk60 = 3;
-                                rb->unk50 = 1;
-                                rb->unk54 = 0;
+                                rb->tail.i60 = 3;
+                                rb->tail.i50 = 1;
+                                rb->tail.b54 = 0;
                                 Physics::PhysicsActor* actor;
-                                { std::wstring empty(L""); actor = physicsObject->CreateActor(rb, empty, 0); }
+                                { std::wstring empty(L""); actor = physicsObject->CreateActor(reinterpret_cast<Physics::PhysicsObjectBodyView*>(rb), reinterpret_cast<int>(&empty), false); }
                                 delete rb;
                                 if (actor != 0)
                                 {
-                                    unsigned int id = simulatable->GetSimulatableObjectId();
-                                    Physics::SetActorObjectId(actor->GetNxActor(0), id);
-                                    actor->vf60(0x20000);
-                                    Physics::PhysicsActor* owner = Physics::GetActorOwner(actor->GetNxActor(0));
-                                    Physics::ISimulatable* ownerSimulatable = owner->GetOwnerSimulatable();
-                                    Physics::GetActorRoomId(actor->GetNxActor(0));
+                                    unsigned int id = GetVirtualValue<unsigned int>(simulatable, 8);
+                                    Physics::SetActorObjectId(actor->vf70(0), id);
+                                    typedef void (__thiscall *SetMask)(Physics::PhysicsActor*, int);
+                                    reinterpret_cast<SetMask**>(actor)[0][24](actor, 0x20000);
+                                    Physics::PhysicsActor* owner = Physics::GetActorOwner(actor->vf70(0));
+                                    Physics::ISimulatable* ownerSimulatable = GetVirtualValue<Physics::ISimulatable*>(owner, 18);
+                                    Physics::GetActorRoomId(actor->vf70(0));
                                     if (ownerSimulatable != 0)
                                     {
                                         ownerSimulatable->GetAnimatable();

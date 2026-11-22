@@ -1,63 +1,38 @@
-#include <windows.h>
-#include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
+// The registry header also declares a global sender facade named Messages.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "DisplayFloatyMessage.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-class DisplayFloatyMessage;
-
-void* __cdecl operator_new(unsigned int size);
-
-class MessageRegistry {
+namespace Registration {
+class CCCreature : public ::CCCreature {
 public:
-    void Register(void* staticInfo, void* classInfo, void* handler);
-};
-
-namespace Messages {
-
-
-}
-
-
-
-class CCObjectBase {
-public:
-    virtual void vf00();
-};
-class ItemPossessorBase {
-public:
-    virtual void vf00();
-};
-
-class CCCreature : public CCObjectBase, public ItemPossessorBase {
-public:
-    static void* StaticClassInfo();
-    bool HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage* msg);
+    static unsigned int* StaticClassInfo();
+    bool HandleMessage_DisplayFloatyMessage(const DisplayFloatyMessage& message);
     void RegisterHandler_DisplayFloatyMessage();
 };
-
-namespace Messages {
-namespace Private {
-template <class C, class M, bool (C::*F)(M*)>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() : handler(F) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (C::*handler)(M*);
-};
-}
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, DisplayFloatyMessage, &CCCreature::HandleMessage_DisplayFloatyMessage> DisplayFloatyHandler;
+void* __cdecl operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* storage) { return storage; }
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCCreature, DisplayFloatyMessage, &CCCreature::HandleMessage> DisplayFloatyHandler;
+
+template<> inline DisplayFloatyHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::CCCreature::*Callback)(const DisplayFloatyMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCCreature::HandleMessage_DisplayFloatyMessage;
+}
 
 // FUNCTION: 0x006AA230
-void CCCreature::RegisterHandler_DisplayFloatyMessage()
+void Registration::CCCreature::RegisterHandler_DisplayFloatyMessage()
 {
     DisplayFloatyHandler* h = (DisplayFloatyHandler*)operator_new(0x10);
     if (h != 0) {
-        h->DisplayFloatyHandler::MemberFunctionMessageHandler();
+        new (h) DisplayFloatyHandler();
     } else {
         h = 0;
     }
@@ -69,5 +44,5 @@ void CCCreature::RegisterHandler_DisplayFloatyMessage()
         }
         DisplayFloatyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(CCCreature::StaticClassInfo(), &DisplayFloatyMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register(StaticClassInfo(), (unsigned int*)&DisplayFloatyMessage::s_classInfo, (unsigned int)h);
 }

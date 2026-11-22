@@ -1,8 +1,13 @@
 // Candidate for 0x006A72E0 CCCreature::HandleMessage_DropItemMessage.
 
-class CCItem {
-public:
-    virtual ~CCItem();
+// Supply the missing static member alongside the shared ItemLocation declaration.
+#define MoveItemFindingPlace RemoveItemFromItsLocation(CCItem* item, int count); static ItemMove MoveItemFindingPlace
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
+#undef MoveItemFindingPlace
+
+// The first CCItem vtable slot is its deleting destructor.
+struct ItemDestructionView {
+    virtual ~ItemDestructionView();
 };
 
 class CCCreatureStats {
@@ -16,20 +21,6 @@ public:
     CCCreatureStats* Get();
 };
 }
-
-class ItemMove {
-public:
-    unsigned char success;   // 0x00
-    int pad0[6];             // 0x04 - 0x1B
-    CCItem* item;            // 0x1C
-    char pad1[0x60 - 0x20];
-    ~ItemMove();
-};
-
-class ItemLocation {
-public:
-    static ItemMove RemoveItemFromItsLocation(CCItem* item, int count);
-};
 
 class CClientExoApp {
 public:
@@ -53,6 +44,7 @@ public:
     ~InventoryFlagsScope() throw() { g_inventoryFlags = saved; }
 };
 
+#pragma strict_gs_check(push, on)
 // FUNCTION: 0x006A72E0
 bool CCCreature::HandleMessage_DropItemMessage(unsigned int* msg)
 {
@@ -67,12 +59,13 @@ bool CCCreature::HandleMessage_DropItemMessage(unsigned int* msg)
             CCItem* old = move.item;
             if (old != 0)
             {
-                delete old;
+                delete reinterpret_cast<ItemDestructionView*>(old);
             }
             return true;
         }
     }
     return false;
 }
+#pragma strict_gs_check(pop)
 
 

@@ -1,71 +1,44 @@
-#include <Messages/MessageObserver.h>
-#include <Messages/IObservable.h>
-#include <hash_map>
-// Local correction: the shared header marks HasMember and GetMemberId pure,
-// but this vftable inherits their named IAttribute implementations.
-class Stub {
-public:
-    void* GetAddress_0xC();
-    class TailCallVirtual {
-    public:
-        void TailCallVirtual_0xC(void* owner);
-    };
-};
-namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int token) = 0;
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value) = 0;
-    virtual void RemoveMember(unsigned int key) = 0;
-    virtual unsigned char SetMemberName(void* name, unsigned int key) = 0;
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key) = 0;
-    virtual void vf20() = 0;
-    virtual void NotifyObservers() = 0;
-    virtual void SetFromText(void* text) = 0;
-    virtual void* GetTextInto(void* outText) = 0;
-    virtual void* GetText(void* out) = 0;
-    virtual double GetNumber() = 0;
-    virtual int* GetTypeTag() = 0;
-    virtual bool SetFromAttribute(void* other) = 0;
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
+// These slots inherit the named IAttribute implementations.
+#define HasMember(id) HasMember(id); static const int hasMemberPureMarker
+#define GetMemberId(name) GetMemberId(name); static const int memberIdPureMarker
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"
+// Isolate the embedded container and observer views from the receiver header.
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+// Load the standard dependencies before adapting the specialization's declarations.
+#include <windows.h>
+#include <xstring>
+#include <xlocale>
+namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
+#include <string>
+#include <sstream>
+#include <memory>
+#include <vector>
+// Retain out-of-line lifetime operations and the standard copy assignment slot.
+#define __forceinline template<class Unused> inline
+#define s_emptyChars s_emptyChars[]; unsigned GetLength() const { return textref().length(); } static wchar_t s_emptyCharsDeclaration
+#define throw(...) ; void AdoptedUnusedDestructorBody()
+#define size_type size_type; basic_string(const wchar_t*); basic_string& operator=(const basic_string&); typedef unsigned AdoptedStringSize
+#include "ECBase/ECString.h"
+#undef s_emptyChars
+#undef size_type
+#undef throw
+#undef __forceinline
+#undef GetClassInfo
+#undef RegisterClass
 
 
-};
-}
-
-namespace std {
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
-}
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline ECString(const wchar_t* text) : std::wstring(text) {}
-};
 template<class T> struct ECHashParams : stdext::hash_compare<T> {};
 template<class K, class V, class P> class ECHashMap : public stdext::hash_map<K,V,P> {
     int unk28, unk2C;
-};
-}
-
-namespace Messages {
-class Observable : public IObservable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers(void*);
-    void* observers;
 };
 }
 
@@ -115,7 +88,7 @@ public:
 };
 }
 
-unsigned int Crc32Wide(const wchar_t* data, int length);
+
 
 namespace GUI {
 class GUIScreenshotInfo;
@@ -136,8 +109,10 @@ public:
 }
 
 template<class A>
-__forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, ECBase::ECString key);
+__forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, std::wstring key);
 
+
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00623060
 GUI::GUICommunityFeatures::tagFilterData::tagFilterData(std::wstring name, ShotFilter value)
     : sFilterName(std::wstring())
@@ -148,9 +123,9 @@ GUI::GUICommunityFeatures::tagFilterData::tagFilterData(std::wstring name, ShotF
 }
 
 template<class A>
-__forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, ECBase::ECString key)
+__forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, std::wstring key)
 {
-    unsigned int id = Crc32Wide(key.c_str(), key.length());
+    unsigned int id = Crc32Wide((void*)(key._Myres >= 8 ? key.heap : key.buffer), key._Mysize);
     attributes->AddMember(id, member);
     attributes->SetMemberName(&key, id);
 }

@@ -1,22 +1,8 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int unk10;
-    int size;
-    int res;
-    wstring();
-    ~wstring();
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// The executable passes the left operand in ECX and the numeric suffix on the stack.
+struct NumberedNameOperand {
+    ECBase::ECString FUN_004C3510(long value) const;
 };
-}
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring Left(int count);
-    std::wstring FUN_004C3510(int i);
-};
-}
 
 namespace Graphics {
 class IRenderableNode {
@@ -65,6 +51,7 @@ public:
 
 Graphics::IRenderableNode* FindEquipmentPartNode(CAppearance* app, ModelRef* obj, unsigned char part);
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x006A6B90
 void __cdecl CAppearance::UpdateHeadPartVisibility(void* appearance, void* model)
 {
@@ -74,13 +61,13 @@ void __cdecl CAppearance::UpdateHeadPartVisibility(void* appearance, void* model
             unsigned char decap = ((CAppearance*)appearance)->decapitated;
             unsigned char part = 0;
             for (; part < 6; ++part) {
-                std::wstring name;
+                ECBase::ECString name;
                 ((CAppearance*)appearance)->HeadPartName(&name, part);
-                if (name.size == 0) continue;
+                if (name.size() == 0) continue;
                 {
                     int i;
                     for (i = 1; i < 10; ++i) {
-                        std::wstring key = ((ECBase::ECString*)&((ECBase::ECString*)&name)->Left(name.size - 1))->FUN_004C3510(i);
+                        ECBase::ECString key = reinterpret_cast<const NumberedNameOperand&>(name.Left(name.size() - 1)).FUN_004C3510(i);
                         Graphics::IRenderableNode* node = holderModel->FindNode(&key);
                         if (node == 0) {
                             break;
@@ -104,4 +91,9 @@ void __cdecl CAppearance::UpdateHeadPartVisibility(void* appearance, void* model
         }
     }
 }
+
+
+
+
+
 

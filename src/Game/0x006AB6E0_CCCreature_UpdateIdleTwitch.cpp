@@ -1,3 +1,4 @@
+#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 class CCCreatureStats {
 public:
     unsigned char HasActiveBlendTreeAbility();
@@ -32,12 +33,6 @@ public:
     CDataArrays();
     void SetInteger(unsigned index, int value);
     void SetFlag(unsigned index, int value);
-};
-
-class ObjectTimer {
-public:
-    int pad0[2];
-    int deltaMilliseconds;
 };
 
 class CCObject {
@@ -97,7 +92,7 @@ void CCCreature::UpdateIdleTwitch()
     }
 
     int* countdown = &idleTwitchCountdown;
-    int delta = objectTimer->deltaMilliseconds;
+    int delta = objectTimer->unk8;
     *countdown -= delta;
     if (*countdown > 0)
         return;

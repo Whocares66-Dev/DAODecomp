@@ -1,5 +1,6 @@
 // Candidate for 0x006AF630 CCCreature::CanEquipItemInSlot.
 
+#include "CItem.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 template<class T> class Attribute {
 public:
@@ -36,18 +37,11 @@ public:
     int IsInPartyPool(unsigned int value);
 };
 
-class CItem {
-public:
-    unsigned int GetEquippableSlots();
-    bool IsTwoHanded();
-    bool IsHeavyOneHanded();
-};
-
 class CCItem {
 public:
     char pad0[0x440];
     CItem item;
-    char pad1[0x630 - 0x441];
+    char pad1[0x630 - 0x440 - sizeof(CItem)];
     Stub unk630;
 };
 

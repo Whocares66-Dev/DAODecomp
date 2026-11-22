@@ -1,61 +1,60 @@
 // Candidate for 0x006B3540 CCCreature::ForScript_RemoveItemProperty.
 
+#include <vector>
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
     class NoMemberLookup {};
     class InternalStorage {};
     class ObserverNotification { public: virtual ~ObserverNotification(); };
     template<class T, class L, class S, class N> class Attribute;
-    class IAttribute {
-    public:
-        IAttribute(const int& v) throw();
-        virtual ~IAttribute() throw();
-    };
     template<class T, class L, class S, class N>
     class Attribute : public IAttribute, public ObserverNotification {
     public:
         __declspec(noinline) Attribute(const int& v) throw();
         virtual ~Attribute() throw();
+        virtual void* FindMember(unsigned int token);
+        virtual int HasMember(unsigned int id);
+        virtual void AddMember(unsigned int key, void* value);
+        virtual void RemoveMember(unsigned int key);
+        virtual unsigned char SetMemberName(void* name, unsigned int key);
+        virtual unsigned int GetMemberId(void* name);
+        virtual void* GetMemberName(unsigned int key);
+        virtual void vf20();
+        virtual void NotifyObservers();
+        virtual void SetFromText(void* text);
+        virtual void* GetTextInto(void* outText);
+        virtual void* GetText(void* out);
+        virtual double GetNumber();
+        virtual int* GetTypeTag();
+        virtual bool SetFromAttribute(void* other);
         virtual void Set(int value);
         int Get();
         int unk08;
         int value;
     };
-    inline IAttribute::IAttribute(const int& v) throw() {
-        Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification>* self =
-            (Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification>*)this;
-        self->value = v;
-        self->unk08 = 0;
-    }
     template<> __declspec(noinline)
-    Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification>::Attribute(const int& v) throw() : IAttribute(v) {}
+    Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification>::Attribute(const int& v) throw() {
+        value = v;
+        unk08 = 0;
+    }
 }
 
 typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AttrInt;
 typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AttrUInt;
 
 namespace std {
-    template<class T>
-    class vector {
-    public:
-        void _Tidy();
-    };
+    template<> void vector<AttrUInt>::_Tidy();
 }
 
 namespace ECBase {
     template<class T>
-    class ECDynArray {
+    class ECDynArray : public std::vector<AttrUInt> {
     public:
         ECDynArray(const ECDynArray& source);
-        ~ECDynArray() { ((std::vector<AttrUInt>*)this)->_Tidy(); }
+        ~ECDynArray() {}
         unsigned int IndexOf(const AttrInt& value) throw();
-        int pad[4];
     };
 }
-
-class Stub {
-public:
-    ECBase::ECDynArray<AttrInt>* GetAddress_0xC();
-};
 
 class CCCreature;
 
@@ -79,7 +78,7 @@ void CCCreature::ForScript_RemoveItemProperty(CCItem* self, unsigned int propert
 {
     unsigned int index;
     CCItem* item = self;
-    ECBase::ECDynArray<AttrInt> list(*item->props.GetAddress_0xC());
+    ECBase::ECDynArray<AttrInt> list(*(ECBase::ECDynArray<AttrInt>*)item->props.GetAddress_0xC());
     {
         AttrInt attr(*(int*)&(self = (CCItem*)propertyId));
         index = ((ECBase::ECDynArray<AttrUInt>*)&list)->IndexOf(attr);

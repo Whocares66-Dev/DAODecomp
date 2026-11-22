@@ -1,39 +1,11 @@
 // Candidate for 0x006B6BC0 CCCreature::SetLocation.
 #include <xmmintrin.h>
 #include <CGameObject.h>
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
 class CCArea;
 class CCCreature;
 class CGameObject;
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetPhysicsScene(int unused);
-};
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    T* first;
-    T* last;
-    unsigned int size() const { unsigned int n = 0; if (first) n = (unsigned int)(last-first); return n; }
-    T& checked(unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T& operator[](unsigned int i) { if (i < size()) return checked(i); return s_default; }
-};
-}
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring() {}
-    ~wstring();
-};
-}
 
 class CreaturePoolRef {
 public:
@@ -130,9 +102,9 @@ public:
     int selectionVfxRow;                     // 0xa0c
     char pada10[0xb60 - 0xa10];
     void* creaturePoolRef;                   // 0xb60
-    char padb64[0xb9c - 0xb64];
-    ECBase::ECDynArray<unsigned int> ownedAreasOfEffect; // 0xb9c
-    char pada4[0xc54 - 0xba4];
+    char padb64[0xb98 - 0xb64];
+    ECBase::ECDynArray<unsigned int> ownedAreasOfEffect; // 0xb98 (first at 0xb9c)
+    char padba8[0xc54 - 0xba8];
     int spawnEventSent;                      // 0xc54
     char padc58[0xd10 - 0xc58];
     __m128 mapIconPosition;                  // 0xd10
@@ -170,7 +142,7 @@ void CCCreature::SetLocation(CCArea* area, void* position, int flag)
     CCObject::SetLocation(area, position, flag);
     for (unsigned int i = 0; i < ownedAreasOfEffect.size(); ++i)
     {
-        unsigned int* p = &ownedAreasOfEffect[i];
+        unsigned int* p = &ownedAreasOfEffect.At(i);
         CGameObject* o = (CGameObject*)g_clientExoApp->GetGameObjectById(*p);
         if (o != 0)
         {

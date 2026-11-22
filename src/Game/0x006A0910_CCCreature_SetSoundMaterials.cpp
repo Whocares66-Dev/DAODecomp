@@ -1,30 +1,25 @@
 // Candidate for 0x006A0910 CCCreature::SetSoundMaterials.
 
-namespace std {
-class wstring {
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// These temporaries use the game's out-of-line construction and destruction.
+class StringTemporary {
+    wchar_t buffer[8];
+    unsigned tail[(sizeof(std::wstring) - sizeof(wchar_t[8])) / sizeof(unsigned)];
+    void FUN_004C4140(const char*);
+    void FUN_004C0DB0();
 public:
-    wstring() {}
-    wstring(const char* text);
-    ~wstring();
-    wchar_t buf[8];
-    int pad[3];
-};
-}
+    explicit StringTemporary(const char* text) { FUN_004C4140(text); }
+    ~StringTemporary() { FUN_004C0DB0(); }
+    ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(this); }
 
-class String;
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString() {}
-    ECString(const char* text) : std::wstring(text) {}
-    String Trim(const wchar_t* chars);
-    unsigned int Crc32();
 };
-}
-class String : public ECBase::ECString {
+
+class String {
 public:
-    ECBase::ECString ToLowerAscii();
+    StringTemporary ToLowerAscii();
 };
+
+typedef StringTemporary (ECBase::ECString::*TrimMethod)(void*);
 
 #include "CRules.h"
 
@@ -60,12 +55,12 @@ void CCCreature::SetSoundMaterials(bool keepFootstepAndSize)
     CAppearance* app = appearance;
     unsigned short appearanceType = app->appearanceType;
     if (!keepFootstepAndSize) {
-        std::wstring name1("Unknown");
+        StringTemporary name1("Unknown");
         g_rules->GetString(2, appearanceType, 0xda48e219, &name1);
-        field950 = ((ECBase::ECString&)name1).Trim((const wchar_t*)DAT_00ADEE0C).ToLowerAscii().Crc32();
-        std::wstring name2("Unknown");
+        field950 = ((String*)&(name1.value().*reinterpret_cast<TrimMethod>(&ECBase::ECString::Trim))(DAT_00ADEE0C))->ToLowerAscii().value().Crc32();
+        StringTemporary name2("Unknown");
         g_rules->GetString(2, appearanceType, 0xc7cb6561, &name2);
-        field934 = ((ECBase::ECString&)name2).Trim((const wchar_t*)DAT_00ADEE0C).ToLowerAscii().Crc32();
+        field934 = ((String*)&(name2.value().*reinterpret_cast<TrimMethod>(&ECBase::ECString::Trim))(DAT_00ADEE0C))->ToLowerAscii().value().Crc32();
     }
     mainHandSoundMaterial = -1;
     offHandSoundMaterial = -1;
@@ -123,5 +118,3 @@ LAB_006a0bff:
         *out = 0x10;
     }
 }
-
-

@@ -1,15 +1,6 @@
 // Candidate for 0x006B2F70 CCCreature::RefreshTriggerMembership.
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
-
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -25,38 +16,6 @@ public:
 class CCArea {
 public:
     int GetAreasOfEffectAffecting(void* pos, void* outIds);
-};
-
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual unsigned char IsActive();
 };
 
 class CCObject {
@@ -186,8 +145,8 @@ public:
     virtual int IsDead();
 
     char pad0[0x70 - 4];
-    SEffectsHolder effects;                               // 0x70
-    char pad1[0xBA8 - 0x74];
+    int effects[sizeof(SEffectsHolder) / sizeof(int)];                               // 0x70
+    char pad1[0xBA8 - 0x70 - sizeof(SEffectsHolder)];
     ECBase::ECDynArray<unsigned int> triggerSet;          // 0xBA8
 
     char UpdateTriggerSet(void* ids);
@@ -206,7 +165,7 @@ int CCCreature::RefreshTriggerMembership(void* oldPos, void* newPos)
     int result = 0;
     int oldCount = 0u < (unsigned)triggerSet.size();
     int gotAreas = 0;
-    if (effects.IsActive() && !IsDead())
+    if (static_cast<unsigned char>(reinterpret_cast<SEffectsHolder*>(effects)->IsActive()) && !IsDead())
     {
         gotAreas = area->GetAreasOfEffectAffecting(newPos, &ids);
     }

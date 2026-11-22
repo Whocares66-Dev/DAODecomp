@@ -1,6 +1,10 @@
 // Candidate for 0x006A6740 CCCreature::ConsumeAmmunition. Check: python tools/daocheck.py <this file>
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
+// Supply the missing static method declaration inside ItemLocation.
+#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); static ItemMove RemoveItemFromItsLocation(CCItem*, int)
+#include "ItemMove.h"
+#undef MoveItemFindingPlace
 class Equipment;
 
 namespace SmartData {
@@ -15,27 +19,10 @@ public:
     unsigned char GetByte_0xC();
 };
 
-class CCItem {
+// The first vtable slot is the deleting destructor.
+class ItemDestructor {
 public:
-    virtual ~CCItem();
-    char pad0[0x464 - 4];
-    unsigned short baseItem;   // 0x464
-    char pad1[0x5d0 - 0x466];
-    Stub stub5d0;              // 0x5d0
-};
-
-class ItemMove {
-public:
-    unsigned char success;     // 0x00
-    char pad0[0x1b];
-    CCItem* item;              // 0x1c
-    char pad1[0x60 - 0x20];
-    ~ItemMove();
-};
-
-class ItemLocation {
-public:
-    static ItemMove __cdecl RemoveItemFromItsLocation(CCItem* item, int count);
+    virtual ~ItemDestructor();
 };
 
 class SlotItemLocation {
@@ -61,6 +48,7 @@ public:
     void ConsumeAmmunition();
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x006A6740
 void CCCreature::ConsumeAmmunition()
 {
@@ -68,17 +56,17 @@ void CCCreature::ConsumeAmmunition()
     CCItem* loc = eq->slots.ItemIn(2);
     if (loc != 0)
     {
-        if (!loc->stub5d0.GetByte_0xC())
+        if (!reinterpret_cast<Stub*>(reinterpret_cast<char*>(loc) + 0x5d0)->GetByte_0xC())
         {
             int rule = 0;
-            unsigned short row = loc->baseItem;
+            unsigned short row = *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(loc) + 0x464);
             g_rules->GetInt(6, row, 0x15032bb, &rule);
             if (rule != 0)
             {
                 ItemMove move = ItemLocation::RemoveItemFromItsLocation(loc, 1);
                 if (move.success == 1 && move.item != 0)
                 {
-                    delete move.item;
+                    delete reinterpret_cast<ItemDestructor*>(move.item);
                 }
                 eq = equipment.Get();
                 if (eq->slots.ItemIn(2) == 0)
@@ -88,7 +76,7 @@ void CCCreature::ConsumeAmmunition()
                     if (w != 0)
                     {
                         void* ammo = 0;
-                        unsigned short row2 = w->baseItem;
+                        unsigned short row2 = *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(w) + 0x464);
                         g_rules->GetInt(6, row2, 0xe6203b7e, (int*)&ammo);
                         if (ammo != 0)
                         {

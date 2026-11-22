@@ -1,12 +1,12 @@
 // Candidate for 0x006B1790 CCCreature::SnapToGround.
 
+// Supplement the shared Vector3 with the static operation used here.
+#define CopyXYZ(src) CopyXYZ(src); static Vector3* Normalized(Vector3* out, const Vector3* v)
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#undef CopyXYZ
+#include "Physics/PhysicsControllerCapsule.h"  // verified class header (tools/adopt.py)
 namespace Math { struct Vector4f { float x,y,z,w; }; }
 typedef Math::Vector4f Vec4;
-struct Vector3 {
-    float x, y, z;
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-};
-
 struct __declspec(align(16)) AlignedVector {
     float x, y, z, w;
 };
@@ -18,17 +18,6 @@ public:
     int Get();
 };
 }
-
-class MovementParams {
-public:
-    int moverId;
-};
-
-class MovementPath {
-public:
-    char pad0[0x10];
-    MovementParams* parameters;
-};
 
 class MovementController {
 public:
@@ -43,42 +32,6 @@ public:
     int NearestFree(const Vec4* pos, const Vec4* dir, float radius, MovementPath* path, int reachable, Vec4* out);
     int GetSafeLocation(const Vec4* position, float maxRadius, MovementPath* path, int reachable, Vec4* out, bool snap, int creatureCheck, float minRadius);
 };
-
-namespace Physics {
-class PhysicsControllerCapsule {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void SetPosition(const Vec4* pos);
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual float GetRadius();
-    virtual void SetRadius(float v);
-    virtual float GetHeight();
-    virtual void SetHeight(float v);
-};
-
-}
 
 class CCObject {
 public:
@@ -203,7 +156,7 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
         }
     }
     p.z = controllerCenterY + p.z;
-    physicsController->SetPosition(&p);
+    physicsController->SetPosition(&p.x);
 }
 
 
