@@ -1,13 +1,21 @@
 #include "../../include/Eclipse/InitializeTask.h"
 
-namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task*, Task*);
-    void RequestShutdown();
-};
-}
+// Both headers repeat Task. Keep the base from InitializeTask.h in the
+// queue signatures and in UpdateTask's inheritance list.
+#pragma push_macro("Task")
+#define Task ThreadManagerHeaderTask
+#pragma push_macro("TaskPriorityMap")
+#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
+#include <Multithreading/ThreadManager.h>
+
+#pragma push_macro("Task")
+#define Task UpdateTaskHeaderTask
+#pragma push_macro("Eclipse")
+#define Eclipse Eclipse {} __pragma(pop_macro("Task")) __pragma(pop_macro("Eclipse")) namespace Eclipse
+// Supply the inline constructor omitted from UpdateTask.h.
+#define flag18 flag18; UpdateTask() : Multithreading::Task(1), flag18(0) {}
+#include <Eclipse/UpdateTask.h>
+#undef flag18
 
 namespace Eclipse {
 class PlatformWin32 {
@@ -22,16 +30,6 @@ public:
     virtual void DestroySplashScreen();
     virtual int SetForegroundWindow();
     virtual int ShowMainWindow();
-};
-}
-
-namespace Eclipse {
-class UpdateTask : public Multithreading::Task {
-public:
-    UpdateTask() : Multithreading::Task(1), flag18(0) {}
-    virtual int Execute(float dt);
-    virtual void* GetName();
-    unsigned char flag18;
 };
 }
 
@@ -69,7 +67,7 @@ int Eclipse::InitializeTask::Execute(float dt)
         if (!Stub::ReturnFalse() && EngineServices::Get())
             ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16, L"Initialize - Initialization Complete");
         Multithreading::Task* task = new Eclipse::UpdateTask();
-        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+        reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
         EclipseGame* game = EclipseGame::Get();
         game->platform->ShowMainWindow();
         EclipseGame::Get()->unk1F0 = 1;
@@ -77,7 +75,7 @@ int Eclipse::InitializeTask::Execute(float dt)
     } else {
         if (!Stub::ReturnFalse() && EngineServices::Get())
             ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0, L"Failed to Initialize Eclipse");
-        Multithreading::ThreadManager::Get()->RequestShutdown();
+        reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->RequestShutdown();
         result = 5;
     }
     delete (Multithreading::Task*)this;

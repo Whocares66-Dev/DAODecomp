@@ -1,13 +1,8 @@
 #include <windows.h>
 #include <new>
+#include "EclipsePrivate/CContent_FMOD.h"  // verified class header (tools/adopt.py)
 
 namespace EclipsePrivate {
-class CContent_FMOD {
-public:
-    int pad0[0x38];
-    CContent_FMOD();
-};
-
 class CContentRenderer_FMOD {
 public:
     void* CreateContent();

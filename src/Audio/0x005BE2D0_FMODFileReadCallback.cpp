@@ -1,13 +1,8 @@
+// The legacy headers both declare std::wstring; isolate FileAccess's unused string type.
+#define wstring FileAccessWString
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-namespace ECFileAccess {
-
-}
-
-struct Resources {
-    int unk0;
-    void* Data();
-};
-
+#undef wstring
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 struct Semaphore {
     bool Wait(unsigned int timeoutMs);

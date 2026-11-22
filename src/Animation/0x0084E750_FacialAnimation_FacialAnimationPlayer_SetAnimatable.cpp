@@ -1,12 +1,5 @@
+#include "FacialAnimation/IFaceAnimatable.h"  // verified class header (tools/adopt.py)
 namespace FacialAnimation {
-class IFaceAnimatable {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual bool BindPlayer(void* player);
-};
-
 class FacialAnimationPlayer {
 public:
     virtual ~FacialAnimationPlayer();
@@ -28,7 +21,10 @@ bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(void* animatable, boo
     }
     this->animatable = (IFaceAnimatable*)animatable;
     if (bind) {
-        return this->animatable->BindPlayer(this);
+        // vfunction3's binding call takes the player and returns a bool here.
+        typedef bool (__thiscall *BindPlayerFunction)(IFaceAnimatable*, FacialAnimationPlayer*);
+        return reinterpret_cast<BindPlayerFunction>(
+            (*reinterpret_cast<void***>(this->animatable))[3])(this->animatable, this);
     }
     return true;
 }

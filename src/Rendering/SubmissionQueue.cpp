@@ -1,24 +1,16 @@
+extern "C" void _ReadWriteBarrier();
 #include "../../include/Renderer/SubmissionQueue.h"
 
-extern "C" void _ReadWriteBarrier();
+// Each derived header supplies a different declaration of its base.
+#define SubmissionQueue SubmissionQueueProgramBase
+#include "Renderer/SubmissionQueueProgram.h"
+#undef SubmissionQueue
 
-void __cdecl _invalid_parameter_noinfo();
-
-namespace Renderer {
-class SubmissionQueueNULL {
-public:
-    SubmissionQueueNULL();
-    int pad0[0x30 / 4];
-};
-}
-
-namespace Renderer {
-class SubmissionQueueProgram {
-public:
-    SubmissionQueueProgram();
-    int pad0[0x58 / 4];
-};
-}
+#define SubmissionQueue SubmissionQueueNULLBase
+#define std SubmissionQueueNULLContainers
+#include "Renderer/SubmissionQueueNULL.h"
+#undef std
+#undef SubmissionQueue
 
 // From src/Rendering/0x004696D0_Renderer_SubmissionQueue_AddAll.cpp
 // FUNCTION: 0x004696D0

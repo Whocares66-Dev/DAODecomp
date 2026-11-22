@@ -1,8 +1,30 @@
 #include "../../include/GraphicsStructures/FontBuilderXML2.h"
 
-int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
+// The consolidated header owns the legacy container declarations.
+#define wstring vc8_wstring
+#define vector vc8_vector
+#include "std/basic_ios.h"
+#include "ECBase/ECString.h"
+#undef vector
+#undef wstring
 
-int __cdecl _wtoi(const wchar_t* s);
+namespace std {
+template<> wistream& wistream::operator>>(float&);
+template<> wistream& wistream::get(wchar_t&);
+}
+
+
+
+unsigned char __fastcall FUN_004D29D0(std::wistream*);
+int __fastcall FUN_004D29C0(std::wistream*);
+
+namespace {
+struct FontTextStream {
+    __declspec(noinline) FontTextStream() {}
+    __declspec(noinline) ~FontTextStream() {}
+    std::wstringstream stream;
+};
+}
 
 struct ElementSink {
     virtual void Slot0();
@@ -13,9 +35,7 @@ struct ElementSink {
     virtual void SetSpacing(int value);
 };
 
-void __cdecl operator_delete(void* p);
 
-void* __cdecl memcpy(void* dst, const void* src, size_t count);
 
 namespace ECMemory {
 void operator_delete(void* p) throw();
@@ -53,78 +73,6 @@ struct ParserFactory {
     virtual void* Create();
 };
 
-int __cdecl isdigit(int c);
-
-namespace ECBase {
-class ECString {
-public:
-    char EqualsNoCase(const wchar_t* s);
-};
-}
-
-namespace std {
-// VC8 <string>: error C2953: 'std::vector' : class template has already been defined. Keep the matched layout.
-template<class C> struct char_traits;
-}
-
-namespace std {
-template<class C> struct allocator;
-}
-
-namespace std {
-class ios_base {
-public:
-    void clear(int state, bool reraise);
-    ~ios_base();
-    int pad[1];
-};
-}
-
-namespace std {
-template<class C, class Traits = char_traits<C> >
-class basic_ios : public ios_base {
-public:
-    int pad[9];
-    void* buffer;
-    __forceinline void clear(int state = 0, bool reraise = false) {
-        ios_base::clear(buffer == 0 ? state | 4 : state, reraise);
-    }
-};
-}
-
-namespace std {
-template<class C, class Traits = char_traits<C> >
-class basic_istream : public virtual basic_ios<C, Traits> {
-public:
-    void get(wchar_t* c);
-    void operator>>(float& f);
-    int pad[1];
-};
-}
-
-namespace std {
-template<class C, class Traits = char_traits<C> >
-class basic_ostream {
-public:
-    int pad[1];
-};
-}
-
-namespace std {
-template<class C, class Traits = char_traits<C>, class Alloc = allocator<C> >
-class basic_stringstream : public ios_base {
-public:
-    basic_stringstream();
-    char FUN_004D29D0();
-    int FUN_004D29C0();
-    int pad2[(0x88 - 4) / 4];
-};
-}
-
-namespace std {
-template<class C, class Traits>
-basic_ostream<C, Traits>& operator<<(basic_ostream<C, Traits>& os, const C* text);
-}
 
 // From src/Rendering/0x0055D280_GraphicsStructures_FontBuilderXML2_ReadAttributes.cpp
 // FUNCTION: 0x0055D280
@@ -229,21 +177,22 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t* name)
     ECBase::ECString* top = (ECBase::ECString*)items.back();
     if (top->EqualsNoCase(L"Font") == 1) {
         wchar_t ch;
-        std::basic_stringstream<wchar_t> ss;
+        FontTextStream input;
+        std::wstringstream& ss = input.stream;
         wchar_t* text = unk81C;
-        ((std::basic_istream<wchar_t>*)&ss)->clear();
-        std::operator<<(*(std::basic_ostream<wchar_t>*)((char*)&ss + 8), text);
+        ss.clear();
+        ss << text;
         float* start = (float*)(pad19 + 3);
         float* value = start;
         for (;;) {
-            while (!ss.FUN_004D29D0()) {
-                if (isdigit(ss.FUN_004D29C0()) != 0 || (short)ss.FUN_004D29C0() == 0x2e)
+            while (!FUN_004D29D0(&ss)) {
+                if (isdigit(FUN_004D29C0(&ss)) != 0 || (short)FUN_004D29C0(&ss) == 0x2e)
                     break;
-                ((std::basic_istream<wchar_t>*)&ss)->get(&ch);
+                ss.get(ch);
             }
-            if (ss.FUN_004D29D0() == 1)
+            if (FUN_004D29D0(&ss) == 1)
                 break;
-            ((std::basic_istream<wchar_t>*)&ss)->operator>>(*value);
+            ss >> *value;
             value = value + 1;
         }
         ((ElementSink*)unk4)->Slot4((void*)start);
@@ -251,4 +200,3 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t* name)
     items.pop_back();
     unk18 = true;
 }
-

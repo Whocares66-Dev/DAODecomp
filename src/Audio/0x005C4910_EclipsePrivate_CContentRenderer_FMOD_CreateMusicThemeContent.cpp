@@ -1,13 +1,7 @@
 #include <windows.h>
+#include "EclipsePrivate/CMusicThemeContent_FMOD.h"  // verified class header (tools/adopt.py)
 
 namespace EclipsePrivate {
-class CMusicThemeContent_FMOD {
-public:
-    CMusicThemeContent_FMOD();
-private:
-    char pad[0x160];
-};
-
 class CContentRenderer_FMOD {
 public:
     CMusicThemeContent_FMOD* CreateMusicThemeContent();

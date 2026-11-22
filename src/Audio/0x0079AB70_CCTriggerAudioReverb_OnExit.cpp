@@ -1,3 +1,4 @@
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct _Tree_iterator { int* container; int* node; };
 template<class T, class B> struct pair {
@@ -17,39 +18,6 @@ struct wstring {
 
 class CCArea;
 class CCTrigger;
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-};
-
 class CCObject : public CGameObject {
 public:
     virtual void vf74();
@@ -65,13 +33,6 @@ public:
     virtual void vf9C();
     virtual CCArea* GetArea();
 };
-
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
 
 class Core {
 public:
@@ -110,8 +71,7 @@ class CCTrigger : public CCObject {};
 
 class CCTriggerAudioReverb : public CCTrigger {
 public:
-    SmartData::Attribute unk4;
-    int pad0[(0x510 - 8) / 4];
+    char pad0[0x510 - sizeof(CCTrigger)];
     std::wstring reverbString;
     void OnExit(bool controlled);
 };
@@ -129,7 +89,7 @@ void CCTriggerAudioReverb::OnExit(bool controlled)
     if (controlled) {
         CCArea* area = GetArea();
         if (area != 0) {
-            unsigned int v = unk4.Get();
+            unsigned int v = CGameObject_data.Get();
             area->reverbStack.ListRemoveValue(&v);
             std::pair<std::_Tree_iterator<int>, bool> it;
             area->reverbStack.Top(&it);

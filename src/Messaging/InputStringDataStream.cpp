@@ -1,6 +1,12 @@
+#include "ECBase/ECString.h"
+namespace std { template<> istreambuf_iterator<wchar_t> num_get<wchar_t>::do_get(istreambuf_iterator<wchar_t>, istreambuf_iterator<wchar_t>, ios_base&, ios_base::iostate&, bool&) const; }
 #include "../../include/Messages/InputStringDataStream.h"
 extern template class std::basic_istream<wchar_t>;
-extern template const std::ctype<wchar_t>& __cdecl std::use_facet<std::ctype<wchar_t> >(const std::locale&);
+// The recovered helper is defined as a member in the ThirdParty_STL translation unit.
+struct WideStringExtraction {
+    void* FUN_004C4BE0(void* stream);
+};
+#pragma comment(linker, "/alternatename:?FUN_004C4BE0@WideStringExtraction@@QAEPAXPAX@Z=?FUN_004C4BE0@wstring@std@@QAEPAXPAX@Z")
 
 namespace std {
 basic_istream<wchar_t, char_traits<wchar_t> >& operator>>(basic_istream<wchar_t, char_traits<wchar_t> >& s, unsigned char& v);
@@ -26,14 +32,6 @@ namespace std {
 basic_istream<wchar_t, char_traits<wchar_t> >& operator>>(basic_istream<wchar_t, char_traits<wchar_t> >& s, wchar_t& v);
 }
 
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-    void FUN_004C4BE0(void* stream);
-
-};
-}
 
 struct BasicIosStub {
     wchar_t FUN_00409CC0(int c);
@@ -109,7 +107,7 @@ void InputStringDataStream::ReadString(void* out) {
         ((ECBase::ECString*)out)->Assign(buf);
     } else {
         InputStringDataStream_data.unget();
-        ((ECBase::ECString*)out)->FUN_004C4BE0(&InputStringDataStream_data);
+        reinterpret_cast<WideStringExtraction*>(&static_cast<ECBase::ECString*>(out)->textref())->FUN_004C4BE0(&InputStringDataStream_data);
     }
 }
 }

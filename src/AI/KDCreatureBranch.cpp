@@ -1,10 +1,10 @@
 #include "../../include/KDCreatureBranch.h"
+// Both headers declare IKDNode. Keep the branch's base name for its RTTI.
+#define IKDNode KDCreatureNodeHeaderBase
+#include "KDCreatureNode.h"  // verified class header (tools/adopt.py)
+#undef IKDNode
 
-class IKDNodeQuery {
-public:
-    virtual ~IKDNodeQuery();
-    virtual int vf04();
-};
+typedef int (__thiscall *NodeKindQuery)(void*);
 
 class KDEntrySub {
 public:
@@ -16,11 +16,6 @@ class KDEntry {
 public:
     char pad0[0x41c];
     KDEntrySub* sub;
-};
-
-class KDCreatureNode {
-public:
-    void GetEntry(unsigned int* out);
 };
 
 // From src/AI/0x0067A2D0_KDCreatureBranch_GetSplit.cpp
@@ -50,7 +45,8 @@ KDCreatureBranch::KDCreatureBranch() {
 // From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
 // FUNCTION: 0x0067E420
 NodeMask8* KDCreatureBranch::GetNodeMasks(NodeMask8* out, void* node) {
-    if (((IKDNodeQuery*)node)->vf04() == 1) {
+    // The binary reads the result of slot 1, which the headers declare void.
+    if ((*(NodeKindQuery**)node)[1](node) == 1) {
         *out = *(NodeMask8*)((KDCreatureBranch*)node)->roomMask;
         return out;
     }

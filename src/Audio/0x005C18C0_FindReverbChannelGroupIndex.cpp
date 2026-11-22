@@ -1,17 +1,4 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wstring& source);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-struct ECString : std::wstring {
-    bool operator==(void* other);
-};
-}
+#include "ECBase/ECString.h"
 
 class ReverbChannelGroup {
 public:
@@ -28,7 +15,7 @@ extern ReverbChannelGroup* g_nullReverbChannelGroup;
 }
 
 // FUNCTION: 0x005C18C0
-bool __cdecl FindReverbChannelGroupIndex(void* name, unsigned int* index) {
+bool __cdecl FindReverbChannelGroupIndex(const ECBase::ECString& name, unsigned int* index) {
     ReverbChannelGroup** first = EclipsePrivate::s_reverbChannelGroups._First;
     int count = first == 0 ? 0 : (int)(EclipsePrivate::s_reverbChannelGroups._Last - first);
     unsigned int i = 0;

@@ -1,5 +1,18 @@
 #include "../../include/Renderer/CShadowCasterCuller.h"
+struct PaddingByte { unsigned char value; };
+#define char PaddingByte
+#define Vector4f SphereVector4f
+#include "Math/Sphere.h"
+#undef char
+#undef Vector4f
+#define Vector4f SceneVector4f
+#include "Graphics/ISceneInstance.h"
+#undef Vector4f
+#define Vector4f MatrixVector4f
+#include "Math/Matrix4x4f.h"
+#undef Vector4f
 
+__forceinline Math::Sphere::~Sphere() {}
 class IObjectStandIn { public: virtual void vf00(); virtual void vf04(); virtual void* vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual bool vf1C(float*,float*); };
 class IRenderable { public: virtual void vf00(); virtual void vf04(); virtual float* GetMatrix(); virtual void vf0c(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual int GetKind(); };
 namespace Renderer {
@@ -31,12 +44,6 @@ namespace Graphics {
 unsigned long long ParseMaterialCategories(const wchar_t* name);
 }
 
-namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetManager(int kind);
-};
-}
 
 namespace Graphics {
 class IGraphics {
@@ -106,14 +113,10 @@ __declspec(align(16)) struct Matrix { float a[16]; };
 struct Four { float x,y,z,w; };
 
 
-namespace Math {
-__declspec(align(16)) class Sphere { public: Sphere(); virtual ~Sphere() {} float pad[3]; float x,y,z,pad1,radius; };
-}
 
 
-namespace Math {
-class Matrix4x4f { public: static float* __cdecl MultiplyVector4(float*,float*,float*); };
-}
+
+
 
 namespace GraphicsStructures {
 class SpeedTreeForest { public: unsigned int GetModelGroupCount(); };
@@ -360,11 +363,11 @@ bool Renderer::CShadowCasterCuller::TestNode(IRenderable* node) {
             float* m = ((IRenderable*)((char*)object + 0x180))->GetMatrix();
             Four v, out;
             Matrix rows;
-            *(__m128*)&rows.a[0] = *(__m128*)(m+0); v.x = sphere.x;
-            *(__m128*)&rows.a[4] = *(__m128*)(m+4); v.y = sphere.y;
-            *(__m128*)&rows.a[8] = *(__m128*)(m+8); v.z = sphere.z; v.w = 1.0f;
+            *(__m128*)&rows.a[0] = *(__m128*)(m+0); v.x = sphere.center.x;
+            *(__m128*)&rows.a[4] = *(__m128*)(m+4); v.y = sphere.center.y;
+            *(__m128*)&rows.a[8] = *(__m128*)(m+8); v.z = sphere.center.z; v.w = 1.0f;
             *(__m128*)&rows.a[12] = *(__m128*)(m+12);
-            center.NormalizedW(Math::Matrix4x4f::MultiplyVector4((float*)&out,rows.a,(float*)&v));
+            center.NormalizedW(reinterpret_cast<float* (__cdecl *)(float*, float*, float*)>(&Math::Matrix4x4f::MultiplyVector4)((float*)&out,rows.a,(float*)&v));
             radius = sphere.radius;
             char* p = *(char**)((char*)object+0x154);
             if (!MatchesCategory(p ? p+8 : 0)) {

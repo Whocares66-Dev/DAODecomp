@@ -1,24 +1,10 @@
 #include "../../include/Renderer/FBIAssignFloat32FromResource.h"
+// The filter header has a shorter instruction declaration used only through pointers.
+#define FrameBufferInstruction FrameBufferFilterInstruction
+#include "Renderer/FrameBufferFilter.h"  // verified class header (tools/adopt.py)
+#undef FrameBufferInstruction
 
-namespace std {
-class wstring {
-public:
-    int pad[5];
-    wchar_t buf[4];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace Renderer {
-class FrameBufferFilter {
-public:
-    float* GetFloatParameter(void* name);
-    float* SetFloatParameter(void* name, float initial);
-};
-}
-
-
+#pragma strict_gs_check(on)
 
 // From src/Rendering/0x0045F3A0_Renderer_FBIAssignFloat32FromResource_FBIAssignFloat32FromResource.cpp
 // FUNCTION: 0x0045F3A0
@@ -37,15 +23,12 @@ Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(void* resou
     }
 }
 
-#define enabled field4
-#define target field0C
-#define resource field10
 // From src/Rendering/0x0045F490_Renderer_FBIAssignFloat32FromResource_Execute.cpp
 // FUNCTION: 0x0045F490
 void Renderer::FBIAssignFloat32FromResource::Execute()
 {
-    if (this->enabled != 0) {
-        *this->target = this->resource->GetValue();
+    if (field4 != 0) {
+        *field0C = field10->GetValue();
     }
 }
 

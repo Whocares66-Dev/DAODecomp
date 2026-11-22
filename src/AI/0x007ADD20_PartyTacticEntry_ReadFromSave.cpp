@@ -1,13 +1,16 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    __declspec(noalias) ~wstring();
-    wstring& operator=(const wstring& s);
-    int pad[7];
-};
+#include "ECBase/ECString.h"
+typedef std::basic_string<unsigned short> SaveString;
+template<> SaveString& SaveString::operator=(const SaveString&);
+template<> __declspec(noalias) SaveString::~basic_string();
+#include "Messages/MessageObserver.h"
+
+// The standalone headers describe the same base subobjects independently.
+namespace Standalone {
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
 }
+typedef char ReceiverLayoutCheck[sizeof(Messages::MessageReceiver) == sizeof(Standalone::Messages::MessageReceiver) ? 1 : -1];
+typedef char ObserverLayoutCheck[sizeof(Messages::Observer) == sizeof(Standalone::Messages::Observer) ? 1 : -1];
 
 namespace Gff4 {
 class BlockRef {
@@ -16,38 +19,13 @@ public:
     unsigned short GetUInt16(int fieldId, short* defaultValue);
     unsigned int GetRawDword(unsigned int fieldId, unsigned int* defaultValue);
     bool HasField(unsigned int id);
-    __declspec(noalias) std::wstring GetStringById(unsigned int id, void* defaultValue);
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
+    __declspec(noalias) SaveString GetStringById(unsigned int id, void* defaultValue);
 };
 }
 
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-    int pad[10];
-};
 }
 
 namespace SmartData {
@@ -107,7 +85,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, int*, ECBase::ECHashParams<uns
 
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -129,8 +107,8 @@ public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> commandItem;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemName;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemIcon;
-    std::wstring itemTag;
-    std::wstring itemResRef;
+    SaveString itemTag;
+    SaveString itemResRef;
 };
 
 // FUNCTION: 0x007ADD20

@@ -1,19 +1,16 @@
 // Candidate for 0x0079BBF0 CCTriggerAudioReverb::RegisterSaveStruct.
 
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T>
-struct vector {
-    void* first; void* last; void* end; int pad;
+// This specialization needs the size constructor used by the save buffer.
+template<> struct vector<void*> {
+    void** _Myfirst;
+    void** _Mylast;
+    void** _Myend;
+    int _Pad;
     explicit vector(unsigned int n);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
 };
 }
 

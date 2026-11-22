@@ -1,18 +1,16 @@
+// Keep the consolidated header's string declaration alongside the STL vector.
+#define wstring MsvcWideString
+#include <string>
+#undef wstring
+#define vector MorphTaskLegacyVector
 #include "../../include/GraphicsStructures/ConstructMorphMergeObjectTask.h"
+#undef vector
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 
-namespace Multithreading {
 
-}
 
-namespace Multithreading {
-class SynchSafeDeleteQueue {
-public:
-    char pad0[0x10];
-    Mutex mutex;
-    static SynchSafeDeleteQueue* Get();
-};
-}
+extern template class std::vector<std::wstring>;
 
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int id);
@@ -59,12 +57,12 @@ int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
 {
     PoolScope scope(field5C);
     Multithreading::SynchSafeDeleteQueue* q = Multithreading::SynchSafeDeleteQueue::Get();
-    q->mutex.Lock(-1);
+    q->drainMutex.Lock(-1);
     GraphicsStructuresManager* mgr = GraphicsStructuresManager::Get();
     field18 = mgr->Slot12(field20, &field30, field58, field5C, field4C, field50, field54);
     field18->Slot49(&field24, field2C);
     q = Multithreading::SynchSafeDeleteQueue::Get();
-    q->mutex.Unlock();
+    q->drainMutex.Unlock();
     if (field1C != 0) {
         field1C->Set();
     }

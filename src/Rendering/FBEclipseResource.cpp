@@ -1,4 +1,12 @@
 #include "../../include/Renderer/FBEclipseResource.h"
+#include <math.h>
+
+// Graphics.h imports a second framebuffer base declaration through this
+// header. Keep that unused resource family local to its own namespace.
+namespace Float32Header {
+#include "Renderer/FBFloat32Resource.h"
+}
+#include "Graphics.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring;
@@ -26,10 +34,6 @@ struct wstring {
 };
 }
 
-int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
-
-int __cdecl swscanf(const wchar_t* buffer, const wchar_t* format, ...);
-
 struct Vec3i {
     int x;
     int y;
@@ -45,13 +49,6 @@ public:
     virtual void vf10();
     virtual void vf14();
     virtual Vec3i vf18();
-};
-
-class Graphics {
-public:
-    int pad0[0xf];
-    float f3c;
-    static void* __cdecl GetCurrentDriver();
 };
 
 extern Graphics* g_graphics;
@@ -146,7 +143,7 @@ void Renderer::FBEclipseResource::OnEvent(int event)
             return;
         }
         if (e == 2) {
-            value = g_graphics->f3c + value;
+            value = g_graphics->unk3C + value;
             return;
         }
         if (e == 3) {

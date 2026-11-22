@@ -1,17 +1,15 @@
+#include "Gff4/RootedFile.h"
+
 namespace std {
-template<class T>
-struct vector {
-    void* first; void* last; void* end; int pad;
+// This element specialization uses the count constructor at its call site.
+template<> struct vector<void*> {
+    void** _Myfirst;
+    void** _Mylast;
+    void** _Myend;
+    int _Pad;
     explicit vector(unsigned int n);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
 };
 }
 

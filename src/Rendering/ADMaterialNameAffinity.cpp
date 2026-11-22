@@ -1,17 +1,8 @@
+#define wstring NativeWideString
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
 #include "../../include/Renderer/ADMaterialNameAffinity.h"
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
-
-
-
-namespace ECBase {
-class ECString {
-public:
-    char EqualsNoCase(void* other);
-void Assign(const wchar_t* s);
-};
-}
-
-
 
 class ADNodeBase {
 public:
@@ -28,7 +19,7 @@ public:
 // FUNCTION: 0x0046E320
 bool Renderer::ADMaterialNameAffinity::Matches(void* node)
 {
-    char r = ((ECBase::ECString*)((ADNodeBase*)node)->GetMaterial()->GetName())->EqualsNoCase(&name);
+    char r = ((ECBase::ECString*)((ADNodeBase*)node)->GetMaterial()->GetName())->EqualsNoCase(reinterpret_cast<ECBase::ECString*>(&name));
     if (r == 1) return true;
     return false;
 }
@@ -43,5 +34,3 @@ Renderer::ADMaterialNameAffinity::ADMaterialNameAffinity(const wchar_t* n)
 // From src/Rendering/0x0046E480_Renderer_ADMaterialNameAffinity_ADMaterialNameAffinity.cpp
 // FUNCTION: 0x0046E480
 Renderer::ADMaterialNameAffinity::~ADMaterialNameAffinity() {}
-
-

@@ -1,16 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <windows.h>
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-
-}
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
 
 namespace EclipsePrivate {
 

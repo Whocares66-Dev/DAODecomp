@@ -1,11 +1,13 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// MessageObserver.h embeds a receiver declaration with ClassInfo-based virtuals.
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#undef MessageReceiver
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include <string>
+
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace ECBase {
@@ -14,11 +16,10 @@ template<class K, class V, class P> class ECHashMap {};
 }
 namespace SmartData {
 class IAttribute; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
-template<class A, class B, class C, class D> class Attribute {
+template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     virtual void FindMember();
     virtual ~Attribute();
-    unsigned int Get();
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> AttributeType;
 }
@@ -38,32 +39,6 @@ struct ListBase {
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
-
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    int pad[5];
-};
-
 class SEffectsHolderBase {
 public:
     virtual ~SEffectsHolderBase();
@@ -73,7 +48,7 @@ public:
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public SmartData::AttributeType, public Attr38 {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -83,6 +58,8 @@ public:
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolderBase {
 public:
     virtual ~CCObject();
+    virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);
+    virtual void GetDebugString(void* outString);
     int GetArea();
 };
 
@@ -97,6 +74,8 @@ public:
     std::wstring reverbString;
     int pad[(0x530 - 0x510 - sizeof(std::wstring)) / 4];
     virtual ~CCTriggerAudioReverb();
+    virtual void SaveToStruct(void* saveBlock);
+    virtual int ReadFields(void* a1, void* a2, void* a3);
 };
 
 // FUNCTION: 0x0079AF50
@@ -104,7 +83,7 @@ CCTriggerAudioReverb::~CCTriggerAudioReverb()
 {
     int area = this->GetArea();
     if (area != 0) {
-        unsigned int v = ((SmartData::AttributeType*)((char*)this + 4))->Get();
+        unsigned int v = CGameObject_data.Get();
         ((Core::ListBase<unsigned int>*)((char*)area + 0x12c))->ListRemoveValue(&v);
     }
 }

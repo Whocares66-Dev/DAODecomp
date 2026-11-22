@@ -1,41 +1,14 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+#include "Messages/MessageReceiver.h"
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
-
+// MessageObserver.h supplies its own receiver base with class-info pointer returns.
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-    int pad[10];
-};
+
 }
 
 namespace SmartData {
@@ -95,7 +68,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, int*, ECBase::ECHashParams<uns
 
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

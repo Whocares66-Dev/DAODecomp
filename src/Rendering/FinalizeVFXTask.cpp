@@ -1,15 +1,15 @@
 #include "../../include/FinalizeVFXTask.h"
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+// The cache header carries an older base with the same object layout.
+#define TwoDimArrayCache VisualEffectCacheBase
+#include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
+#undef TwoDimArrayCache
 
-class VisualEffectCache : public TwoDimArrayCache {
-public:
-    class VisualEffectEntry : public TwoDimArrayCache::Entry {
-    public:
-        VisualEffectEntry();
-        char pad0C[0xb8];
-    };
-    virtual VisualEffectEntry* CreateEntry();
-};
+// Keep the entry header's namespace-based declarations separate from the
+// class-based cache declarations and the standard library already included.
+namespace VisualEffectEntryDeclarations {
+#include "VisualEffectCache/VisualEffectEntry.h"  // verified class header (tools/adopt.py)
+}
 
 extern VisualEffectCache g_visualEffectCache;
 
@@ -34,7 +34,7 @@ int FinalizeVFXTask::Execute(float unused)
 {
     void* local = this->holder->attr.Get();
     VfxManager::Get()->list54.VectorRemoveValue<void*>(local);
-    g_visualEffectCache.ReleaseReference(this->holder->cacheKey);
+    reinterpret_cast<TwoDimArrayCache*>(&g_visualEffectCache)->ReleaseReference(this->holder->cacheKey);
     VfxManager::Get()->FinishPlacement((void**)&this->holder, this->ownerId, this->loaded, 0);
     delete this;
     return 3;

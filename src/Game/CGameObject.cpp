@@ -1,9 +1,6 @@
 #include "../../include/CGameObject.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-
-namespace ECBase {
-
-}
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
 class BlockRef {
@@ -12,20 +9,6 @@ public:
 };
 }
 
-namespace Gff4 {
-struct FieldId {
-        unsigned int value;
-        FieldId(unsigned int v) : value(v) {}
-        FieldId(const FieldId& o) : value(o.value) {}
-    };
-}
-
-namespace Gff4 {
-class Template {
-    public:
-        void AddField(unsigned int typeWord, FieldId id);
-    };
-}
 
 // From src/Game/0x006042C0_CGameObject_ReadFields.cpp
 // FUNCTION: 0x006042C0
@@ -111,8 +94,19 @@ void CGameObject::SaveToStruct(void* saveBlock)
     ((Gff4::BlockRef*)saveBlock)->SetInt32(0x17, &value);
 }
 
+namespace {
+struct SaveFieldType : Gff4::FieldType {
+    explicit SaveFieldType(unsigned int word) { value = word; }
+    SaveFieldType(const SaveFieldType& other) { value = other.value; }
+};
+}
+
 // From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp
 // FUNCTION: 0x00A582E0
 void CGameObject::DefineObjectIdField(void* saveTemplate) {
-    ((Gff4::Template*)saveTemplate)->AddField(0x17, Gff4::FieldId(5));
+    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddSaveField)(unsigned int, SaveFieldType);
+    AddField addField = &Gff4::Template::AddField;
+    Gff4::Template* schema = static_cast<Gff4::Template*>(saveTemplate);
+    (schema->*reinterpret_cast<AddSaveField>(addField))(0x17, SaveFieldType(5));
 }

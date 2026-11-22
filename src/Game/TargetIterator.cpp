@@ -1,20 +1,17 @@
-#include "../../include/TargetIterator.h"
+#include <TargetIterator.h>
+#include "AreaObjectsIterator.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T> class vector {
+// The object-pointer specialization shares the verified vector storage and
+// supplies the out-of-line lifetime operations used by this translation unit.
+template<> class vector<CCObject*> : public vector<CCObject* const> {
 public:
     explicit vector(unsigned int count);
     ~vector() { _Tidy(); }
     void _Tidy() throw();
     bool empty() const;
-    int pad0;
-    T* first;
-    T* last;
-    T* end;
 };
-}
 
-namespace std {
 template<class A, class B, class C> void _Sort(A first, A last, B ideal, C pred);
 }
 
@@ -22,13 +19,6 @@ namespace SmartData {
 class Attribute {
 public:
     int Get();
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
 };
 }
 
@@ -43,18 +33,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-void _invalid_parameter_noinfo();
-
-class AreaObjectsIterator : public TargetIterator {
-public:
-    AreaObjectsIterator(unsigned int referenceId, void* filter);
-    virtual ~AreaObjectsIterator();
-    virtual bool IsCandidate(CCObject* object);
-    virtual void CollectCandidates(void* outObjects);
-    void* filter;
-    static bool LessByScreenX(CCObject* a, CCObject* b);
-};
 
 // From src/Game/0x007C4C30_TargetIterator_TargetIterator.cpp
 // FUNCTION: 0x007C4C30
@@ -73,10 +51,10 @@ int TargetIterator::StepSortedTarget(int step)
 {
     std::vector<CCObject*> cands(0);
     CollectCandidates(&cands);
-    CCObject** last = cands.last;
+    CCObject* const* last = cands.last;
     if (cands.first > last)
         _invalid_parameter_noinfo();
-    CCObject** first = cands.first;
+    CCObject* const* first = cands.first;
     if (first > cands.last)
         _invalid_parameter_noinfo();
     std::_Sort(first, last, last - first, AreaObjectsIterator::LessByScreenX);
@@ -93,7 +71,7 @@ int TargetIterator::StepSortedTarget(int step)
         else
             r=(cands.first == 0 ? 0 : (int)(cands.last-cands.first))-1;
         int size = (cands.first == 0 ? 0 : (int)(cands.last-cands.first));
-        CCObject** p;
+        CCObject* const* p;
         if (cands.first == 0 || (unsigned int)r >= (unsigned int)size)
             p = &ECBase::ECDynArray<CCObject*>::s_default;
         else {

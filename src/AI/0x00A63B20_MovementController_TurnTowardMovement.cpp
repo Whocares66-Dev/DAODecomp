@@ -1,28 +1,16 @@
 #include <math.h>
 #include <xmmintrin.h>
-
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-    static float ToAngle(const Vector3& v);
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-};
+// Supply the missing static declaration from 0x004EE570_Vector3_ToAngle.cpp
+// alongside Vector3's other static helpers until the shared header declares it.
+#define NormalizedOrXAxis(out, in) NormalizedOrXAxis(out, in); static float ToAngle(const Vector3& v)
+#include "Quaternion.h"
+#undef NormalizedOrXAxis
 
 __declspec(align(16)) struct Vector4f {
     float x;
     float y;
     float z;
     float w;
-};
-
-struct Quaternion {
-    float x;
-    float y;
-    float z;
-    float w;
-    static Quaternion* FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
-    static Vector3* RotateVector(Vector3* out, const Quaternion& q, const Vector3* v);
 };
 
 struct Angle {
@@ -56,8 +44,8 @@ void MovementController::TurnTowardMovement(void* param_1)
         return;
     }
     Vector4f* v = (Vector4f*)((char*)param_1 + 0x10);
-    float a = Vector3::ToAngle(*(Vector3*)v);
-    float b = Vector3::ToAngle(*(Vector3*)&desiredDirection);
+    float a = Vector3::ToAngle(*(const Vector3*)v);
+    float b = Vector3::ToAngle(*(const Vector3*)&desiredDirection);
     float d = Angle::Wrap(b - a, -180.0f, 180.0f);
     float absoluteDelta = fabsf(d);
     float magnitude = absoluteDelta;
@@ -74,8 +62,8 @@ void MovementController::TurnTowardMovement(void* param_1)
         }
         volatile float yaw = (float)t;
         // The quaternion and normalized direction share the temporary buffer.
-        union { Quaternion rotation; Vector4f normalized; } scratch;
-        Quaternion::RotateVector((Vector3*)&rotatedDirection, *Quaternion::FromYawPitchRoll(&scratch.rotation, yaw, 0.0f, 0.0f), (Vector3*)v);
-        *(__m128*)v = *(__m128*)Vector3::Normalized((Vector3*)&scratch.normalized, (Vector3*)&rotatedDirection);
+        Vector4f scratch;
+        Quaternion::RotateVector((Vector3*)&rotatedDirection, Quaternion::FromYawPitchRoll((Quaternion*)&scratch, yaw, 0.0f, 0.0f), (Vector3*)v);
+        *(__m128*)v = *(__m128*)Vector3::Normalized((Vector3*)&scratch, (Vector3*)&rotatedDirection);
     }
 }

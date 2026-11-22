@@ -1,17 +1,8 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-
-}
-
-struct Quat4 {
-    float x, y, z, w;
-};
-
-class Quaternion {
-public:
-    float* Negate(Quat4* out);
-    static void* __cdecl Slerp(void* out, void* a, void* b, float t);
-};
+// Supply the missing static declaration alongside Negate until Quaternion.h includes it.
+#define Negate() Negate(); static void* __cdecl Slerp(void* out, void* a, void* b, float t)
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#undef Negate
 
 class AnimClip {
 public:
@@ -23,11 +14,11 @@ float* __cdecl AnimClip::InterpolateRotationKeys(float* out, float t0, float t1,
 {
     float t = (x - t0) / (t1 - t0);
     float d = Math::VectorUA4f::Dot4(q0, q1);
-    Quat4 local;
     if (d < 0.0f) {
-        Quaternion::Slerp(out, q0, ((Quaternion*)q1)->Negate(&local), t);
+        Quaternion::Slerp(out, q0, &((Quaternion*)q1)->Negate(), t);
     } else {
         Quaternion::Slerp(out, q0, q1, t);
     }
     return out;
 }
+

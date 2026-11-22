@@ -1,20 +1,23 @@
-#include <windows.h>
+// The standalone base header describes a second layout with a field at 0x4c.
+// Keep its declarations distinct from the base embedded by the FMOD header.
+#define CContentBank CContentBankStandalone
+#define wstring StandaloneBankWstring
+#include "EclipsePrivate/CContentBank.h"
+#undef wstring
+#undef CContentBank
+
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+// Supply the construction declarations omitted by the FMOD header.
+#define CContentBank_data CContentBank_data; CContentBank()
+#define handle handle; CContentBank_FMOD() : handle(0) {}
+#include "EclipsePrivate/CContentBank_FMOD.h"
+#undef handle
+#undef CContentBank_data
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 
 namespace EclipsePrivate {
-class CContentBank {
-public:
-    CContentBank();
-    virtual ~CContentBank();
-    char pad[0x48];
-};
-
-class CContentBank_FMOD : public CContentBank {
-public:
-    CContentBank_FMOD() : unk4C(0) {}
-    virtual ~CContentBank_FMOD() {}
-    int unk4C;
-};
-
 class CContentRenderer_FMOD {
 public:
     CContentBank* CreateContentBank();

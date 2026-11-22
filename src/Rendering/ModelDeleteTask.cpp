@@ -1,15 +1,16 @@
 #include "../../include/ModelDeleteTask.h"
 
-namespace Multithreading {
-unsigned int GetCurrentThreadId();
-}
+// Keep the complete Task base for both ModelDeleteTask and QueueTask's arguments.
+// Restore its name at the first declaration after the manager's partial Task.
+#pragma push_macro("Task")
+#define Task ThreadManagerHeaderTask
+#pragma push_macro("TaskPriorityMap")
+#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef TaskPriorityMap
 
 namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
-};
+unsigned int GetCurrentThreadId();
 }
 
 class KeyedEntryList {
@@ -33,7 +34,7 @@ void __stdcall ModelDeleteTask::Queue(void* model)
     if (!KeyedEntryList::ReleaseIfListed(model)) {
         if ((int)Multithreading::GetCurrentThreadId() != g_graphicsThreadId) {
             Multithreading::Task* task = new ModelDeleteTask(model);
-            Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+            reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
             return;
         }
         if (model) {

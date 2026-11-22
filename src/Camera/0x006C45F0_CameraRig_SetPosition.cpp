@@ -1,12 +1,7 @@
 #include <math.h>
 #include <xmmintrin.h>
+#include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
 namespace Math { struct __declspec(align(16)) Vector4f { float x,y,z,w; }; }
-class CameraRigBehaviour {
-public:
- int pad0[4]; Math::Vector4f targetOrOffset, startOrFocus;
- int pad1[20]; float blendProgress, blendDuration;
- int pad2[2]; int easeOrObject;
-};
 extern CameraRigBehaviour* DAT_00c33ae4;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
@@ -41,8 +36,8 @@ void CameraRig::SetPosition(const Math::Vector4f* p,float seconds,int easeKind) 
   return;
  }
  unsigned i = AddBehaviour(0,0);
- behaviours.At(i)->blendProgress = 0.0f;
- behaviours.At(i)->blendDuration = seconds;
+ behaviours.At(i)->progress = 0.0f;
+ behaviours.At(i)->duration = seconds;
  *(__m128*)&behaviours.At(i)->targetOrOffset = *(const __m128*)p;
  *(__m128*)&behaviours.At(i)->startOrFocus = *(__m128*)&finalPosition;
  behaviours.At(i)->easeOrObject = easeKind;

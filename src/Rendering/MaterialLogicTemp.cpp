@@ -1,18 +1,21 @@
+// The temp header carries a Validate-only declaration for the technique.
+#define MaterialTechnique TempTechniqueDeclaration
 #include "../../include/Graphics/MaterialLogicTemp.h"
+#undef MaterialTechnique
 
+// Both headers define their own container templates. Keep the temp container
+// names for its emitted constructor and destructor.
+#define vector LogicBlockVector
+#define ECDynArray LogicBlockArray
+// These nonvirtual methods are called by Build but omitted from the block header.
+#define ValidatePasses() ValidatePasses(); bool Validate()
+#define AddChild(child) AddChild(child); void SetName(const std::wstring&); void SetTestFlags(unsigned int)
+#include "Graphics/MaterialLogicBlock.h"
+#undef AddChild
+#undef ValidatePasses
+#undef ECDynArray
+#undef vector
 int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
-
-namespace Graphics {
-class MaterialLogicBlock {
-public:
- int pad0[8];
- MaterialLogicBlock();
- void SetName(const std::wstring&);
- void SetTestFlags(unsigned int);
- void SetTechnique(void*);
- void AddChild(unsigned int);
-};
-}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -58,7 +61,7 @@ void Graphics::MaterialLogicTemp::SetTechnique(void* child)
 // FUNCTION: 0x0050AE10
 void Graphics::MaterialLogicTemp::Build() {
  unk38 = new MaterialLogicBlock();
- unk38->SetName(*(const std::wstring*)((char*)this+8));
+ unk38->SetName(name);
  unk38->SetTestFlags(unk34);
  unsigned n = size();
  for (unsigned i=0; i<n; ++i) {

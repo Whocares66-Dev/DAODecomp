@@ -1,12 +1,8 @@
 #include "../../include/Eclipse/UpdateTask.h"
-
-namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool IsShuttingDown();
-};
-}
+// The manager header also declares a shorter Task used by its queue API.
+#define Task ThreadManagerQueueTask
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef Task
 
 namespace Eclipse {
 class EclipseGame {
@@ -27,7 +23,7 @@ const char* Eclipse::UpdateTask::GetName()
 // FUNCTION: 0x00413310
 int Eclipse::UpdateTask::Execute(float step)
 {
-    if (Multithreading::ThreadManager::Get()->IsShuttingDown()) {
+    if (reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->IsShuttingDown()) {
         return 4;
     }
     int result;

@@ -1,15 +1,17 @@
+#include "SoundPlayParams.h"  // verified class header (tools/adopt.py)
 #define wstring VC8WString
 #include <xtree>
 #undef wstring
 void __cdecl _invalid_parameter_noinfo();
 namespace std {
-struct wstring {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
+public:
     int allocator;
     wchar_t buffer[8];
     int length;
     int capacity;
-    wstring(const wchar_t*);
-    ~wstring();
+    basic_string(const wchar_t*);
+    ~basic_string();
 };
 
 template <class T>
@@ -39,10 +41,6 @@ void __cdecl _invalid_parameter_noinfo();
 struct SoundName {
     char pad0[0x14];
     int length;
-};
-
-struct SoundPlayParams {
-    int flags;
 };
 
 struct DuckEntry;
@@ -89,7 +87,7 @@ template<class Key, class Value, class Compare = less<Key>,
          class Alloc = allocator<pair<const Key, Value> > >
 class map : public _Tree<_Tmap_traits<Key, Value, Compare, Alloc, false> > {};
 }
-typedef std::map<std::wstring, void*> DuckMap;
+typedef std::map<std::VC8WString, void*> DuckMap;
 struct DuckIter {
     DuckMap::const_iterator pos;
     bool valid;
@@ -127,9 +125,9 @@ public:
     WStringMap<void*> categoryDuckingEvents;
     MusicController* music;
 
-    bool PlayOneShot(const std::wstring& path, void* pos, bool loadProject, SoundPlayParams* params);
+    bool PlayOneShot(const std::VC8WString& path, void* pos, bool loadProject, SoundPlayParams* params);
     bool SetCategory(void* name, float* gain, float* volume, float* pitch);
-    void StopByPath(const std::wstring& path);
+    void StopByPath(const std::VC8WString& path);
     void UpdateDucking(float dt);
 };
 
@@ -178,7 +176,7 @@ void SoundManager::UpdateDucking(float dt)
             else e->inst->Stop(0);
         } while (categoryDuckingEvents.Next(&it));
     }
-    std::wstring empty(L"");
+    std::VC8WString empty(L"");
     float gain = 1.0f;
     float pitch = 0.0f;
     SetCategory(&empty, &gain, 0, &pitch);

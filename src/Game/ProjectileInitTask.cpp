@@ -1,5 +1,9 @@
 #include "../../include/ProjectileInitTask.h"
 #include "TwoDimArrayCache.h"
+// Isolate the cache header auxiliary base skeleton from the full cache API.
+#define TwoDimArrayCache ProjectileCacheHeaderBase
+#include "ProjectileCache.h"
+#undef TwoDimArrayCache
 
 // The published headers carry incompatible auxiliary skeletons. Keep their
 // unused dependencies distinct while adopting the two owner declarations.
@@ -27,10 +31,6 @@ public:
 };
 }
 
-class ProjectileCache : public TwoDimArrayCache {
-public:
-    virtual Entry* CreateEntry();
-};
 extern ProjectileCache g_projectileCache;
 
 ProjectileInitTask::ProjectileInitTask(ProjectileObj* projectile, void* area) : Multithreading::Task(1)
@@ -48,7 +48,7 @@ int ProjectileInitTask::Execute(float arg)
     if (mgr != 0) {
         void* v = p->attr.Get();
         reinterpret_cast<Core::VectorHolder<void*>*>(&mgr->loading)->VectorRemoveValue(&v);
-        g_projectileCache.ReleaseReference(this->projectile->key);
+        reinterpret_cast<TwoDimArrayCache*>(&g_projectileCache)->ReleaseReference(this->projectile->key);
         mgr->StartProjectile(this->projectile, this->area);
     } else {
         if (p != 0) {

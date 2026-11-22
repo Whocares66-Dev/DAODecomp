@@ -1,4 +1,6 @@
-class Graphics {
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+namespace Eclipse {
+class IGraphicsInternal {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
@@ -9,9 +11,10 @@ public:
     virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
     virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
     virtual void v32(); virtual void v33();
-    virtual void* CreateModel(int a, int b, void* t, int c, int d, int e);
+    virtual void* CreateModelNode(int a, int b, void* t, int c, int d, int e);
 };
-extern Graphics* g_graphics;
+}
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 struct LodOwner {
     char pad[0x150];
@@ -32,7 +35,7 @@ public:
 bool AnimModelLods::LoadCrustModel(int a, int b, int c, int d, int e, void* crustTarget)
 {
     ReleaseCurrentLod();
-    pendingModel = g_graphics->CreateModel(a, b, crustTarget, c, d, e);
+    pendingModel = g_graphics->CreateModelNode(a, b, crustTarget, c, d, e);
     ActivatePendingModel(0, owner->level);
     return true;
 }

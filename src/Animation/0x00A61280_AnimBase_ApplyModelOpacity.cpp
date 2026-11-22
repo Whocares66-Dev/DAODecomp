@@ -1,27 +1,29 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-class Graphics {
-public:
- class MaterialStateOverride { public: bool IsIdle(); void End(); void Reset(int); void AddState(int,int); };
- class IRenderableNode {
- public:
-  virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual Graphics* f18();
-  int pad4[8]; unsigned flags;
-  void SyncUmbraProperties(unsigned);
- };
- int pad0[0xb4/4]; MaterialStateOverride state;
- bool SetMaterialOpacity(int, float);
-};
-namespace std {
- template<class T> class vector {
- public:
-  void* proxy; T* first; T* last; T* end;
-  vector(int); void _Tidy() throw(); ~vector() { _Tidy(); }
-  unsigned size() const { if (first == 0) return 0; return last - first; }
-  bool empty() const { return size() == 0; }
-  T& at0() { T* p=first; if (first>last) _invalid_parameter_noinfo(); if (p>=last) _invalid_parameter_noinfo(); return *p; }
-  T* data() { if (!empty()) return &at0(); return 0; }
- };
+// Distinguish the graphics device class from the material namespace in this translation unit.
+#define Graphics GraphicsDevice
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+#undef Graphics
+#include "Graphics/MaterialStateOverride.h"  // verified class header (tools/adopt.py)
+// The headers disagree on whether Graphics is a class or a namespace. Bind
+// the original entry point using the member-pointer type from Graphics.h.
+namespace Graphics { void SetMaterialOpacity(); }
+#pragma comment(linker, "/alternatename:?SetMaterialOpacity@Graphics@@YAXXZ=?SetMaterialOpacity@Graphics@@QAE_NHM@Z")
+
+template<class Member>
+static __forceinline Member BindDeviceMethod(void (*entry)(), Member)
+{
+    union { void (*address)(); Member method; } binding;
+    binding.address = entry;
+    return binding.method;
 }
+namespace Graphics {
+class IRenderableNode : public GraphicsDevice::IRenderableNode {
+public:
+    int pad4[8];
+    unsigned flags;
+    void SyncUmbraProperties(unsigned oldFlags);
+};
+}
+
 class AnimModelInstance {
  public:
   virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2c(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3c(); virtual void f40(); virtual void f44(); virtual void f48(); virtual void f4c(); virtual void f50(); virtual void f54(); virtual void f58(); virtual void f5c(); virtual void f60(); virtual void f64(); virtual void f68(int,std::vector<void*>*); virtual void f6c(); virtual void f70(); virtual void f74(); virtual void f78(); virtual void f7c(); virtual void f80(); virtual void f84(); virtual void f88(); virtual void f8c(); virtual void f90(); virtual void f94(); virtual void f98(); virtual void f9c(int); virtual void fa0(int);
@@ -32,6 +34,7 @@ class AnimBase { public: bool ApplyModelOpacity(AnimModelInstance*,float,bool);
 bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool flag)
 {
  static float s_lastOpacity;
+
  std::vector<void*> nodes(0);
  if (model) {
  model->f68(1,&nodes);
@@ -42,11 +45,11 @@ bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool fla
  if (opacity < 1.0f) {
   unsigned bits=0x10; if (flag) bits=0x80010;
   for(unsigned i=0;i<count;++i) {
-   Graphics::MaterialStateOverride* state=&list[i]->f18()->state;
-   if (!((Graphics*)state)->SetMaterialOpacity(4,opacity)) {
+   Graphics::MaterialStateOverride* state=(Graphics::MaterialStateOverride*)((char*)list[i]->vf06() + 0xb4);
+   if (!(((GraphicsDevice*)state)->*BindDeviceMethod(Graphics::SetMaterialOpacity, &GraphicsDevice::SetMaterialOpacity))(4, opacity)) {
     if (state->IsIdle()) {
      state->Reset(4); state->AddState(11,1); state->AddState(5,12); state->AddState(6,13);
-     ((Graphics*)state)->SetMaterialOpacity(4,opacity);
+     (((GraphicsDevice*)state)->*BindDeviceMethod(Graphics::SetMaterialOpacity, &GraphicsDevice::SetMaterialOpacity))(4, opacity);
      Graphics::IRenderableNode* node=list[i]; unsigned old=node->flags; unsigned value=old|bits; node->flags=value;
      if (value != old) node->SyncUmbraProperties(old);
     }
@@ -61,9 +64,9 @@ bool AnimBase::ApplyModelOpacity(AnimModelInstance* model,float opacity,bool fla
   }
   model->fa0(0x4000);
  } else {
-  unsigned count2=nodes.size(); list=nodes.empty() ? 0 : (Graphics::IRenderableNode**)&nodes.at0();
+  unsigned count2=nodes.size(); list=nodes.empty() ? 0 : (Graphics::IRenderableNode**)&nodes.front();
   for(unsigned i=0;i<count2;++i) {
-   Graphics* g=list[i]->f18(); ((Graphics::MaterialStateOverride*)((char*)g + 0xb4))->End();
+   void* g=list[i]->vf06(); ((Graphics::MaterialStateOverride*)((char*)g + 0xb4))->End();
    Graphics::IRenderableNode* node=list[i]; unsigned old=node->flags; unsigned value=old & ~0x80010; node->flags=value;
    if (value != old) node->SyncUmbraProperties(old);
   }

@@ -1,23 +1,17 @@
 #include "../../include/GraphicsStructures/ConstructObjectTask.h"
+#undef vector
+// Keep the task header's legacy container names for its out-of-line calls.
+#define vector MsvcVector
+#define wstring MsvcWideString
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-
-namespace Multithreading {
-
-}
+#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef vector
 
 namespace Multithreading {
 class Event {
 public:
     bool Set();
-};
-}
-
-namespace Multithreading {
-class SynchSafeDeleteQueue {
-public:
-    static SynchSafeDeleteQueue* Get();
-    int pad0[4];
-    Mutex mutex;
 };
 }
 
@@ -56,14 +50,14 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
 {
     GraphicsStructures::PoolScope scope(unkB0);
     Multithreading::SynchSafeDeleteQueue* q = Multithreading::SynchSafeDeleteQueue::Get();
-    q->mutex.Lock(-1);
+    q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructuresManager::Get();
     char* self = (char*)this;
     unk18 = mgr->vf10(&unk20, self + 0x3C, *(int*)(self + 0xAC), unkB0,
                       *(int*)(self + 0x58), *(int*)(self + 0x5C), *(int*)(self + 0x60),
                       self + 0x64, self + 0x80, self + 0x9C);
     Multithreading::SynchSafeDeleteQueue* q2 = Multithreading::SynchSafeDeleteQueue::Get();
-    q2->mutex.Unlock();
+    q2->drainMutex.Unlock();
     if (unk1C != 0) {
         ((Multithreading::Event*)unk1C)->Set();
     }

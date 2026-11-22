@@ -1,34 +1,14 @@
+#pragma inline_depth(0)
+// The reader header declares its legacy string and vector layouts.
+// Keep the verified string specialization under its standard template name.
+#define wstring AtlasWideString
+#include "ECBase/ECString.h"
+#undef wstring
+#define vector AtlasNameVector
 #include "../../include/ScaleformAtlasReader.h"
-
+#undef vector
 namespace std {
-class ios_base {
-public:
-    ~ios_base();
-};
-}
-
-namespace std {
-template<class C, class T, class A>
-class basic_stringstream : public ios_base {
-public:
-    basic_stringstream();
-    int pad[0x88 / 4];
-};
-}
-
-namespace std {
-template<class C, class T>
-class basic_istream {
-public:
-    void* operator>>(float& value);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(unsigned short* text);
-};
+template<> wistream& wistream::operator>>(float&);
 }
 
 class StringMap {
@@ -38,6 +18,7 @@ public:
 
 class WideStringStream {
 public:
+    std::wstringstream stream;
     void* ResetWideStringStream(std::wstring s);
 };
 
@@ -46,7 +27,7 @@ public:
 ScaleformAtlasReader::ScaleformAtlasReader(void* xmlName, void* atlasTable, void* textureNames)
     : XMLParser2::SimpleXMLBuilder(xmlName, (void*)1, (void*)0) {
     this->atlasTable = (ScaleformAtlasMap*)atlasTable;
-    this->textureNames = (std::vector<std::wstring>*)textureNames;
+    this->textureNames = (std::AtlasNameVector<std::wstring>*)textureNames;
 }
 
 // From src/GUI/0x00526620_ScaleformAtlasReader_ScaleformAtlasReader.cpp
@@ -58,24 +39,24 @@ ScaleformAtlasReader::~ScaleformAtlasReader() {
 // FUNCTION: 0x00526E80
 void ScaleformAtlasReader::StartElement(void* elementName, void* attributes)
 {
-    if (((ECBase::ECString*)elementName)->operator==((unsigned short*)L"AtlasTexture")) {
+    if (((ECBase::ECString*)elementName)->operator==(L"AtlasTexture")) {
         std::wstring key(L"Name");
         void* v = ((StringMap*)attributes)->FindOrDefault(&key);
-        textureNames->push_back(*(std::wstring*)v);
+        reinterpret_cast<std::vector<std::AtlasWideString>*>(textureNames)->push_back(*static_cast<std::AtlasWideString*>(v));
     }
-    else if (((ECBase::ECString*)elementName)->operator==((unsigned short*)L"SourceTexture")) {
-        std::basic_stringstream<wchar_t, int, int> ss;
+    else if (((ECBase::ECString*)elementName)->operator==(L"SourceTexture")) {
+        WideStringStream ss;
         {
             std::wstring key(L"OffsetAndScale");
             void* v = ((StringMap*)attributes)->FindOrDefault(&key);
-            ((WideStringStream*)&ss)->ResetWideStringStream(*(std::wstring*)v);
+            ss.ResetWideStringStream(*(std::wstring*)v);
         }
         Range5 rec;
         rec.a = 0.0f; rec.b = 0.0f; rec.idx = -1; rec.c = 0.0f; rec.d = 0.0f;
         std::wstring* first = textureNames->first;
         int n = first == 0 ? 0 : (int)(textureNames->last - first);
         rec.idx = n - 1;
-        std::basic_istream<wchar_t, int>* is = (std::basic_istream<wchar_t, int>*)&ss;
+        std::wistream* is = &ss.stream;
         is->operator>>(rec.a);
         is->operator>>(rec.b);
         is->operator>>(rec.c);
@@ -86,4 +67,3 @@ void ScaleformAtlasReader::StartElement(void* elementName, void* attributes)
         }
     }
 }
-

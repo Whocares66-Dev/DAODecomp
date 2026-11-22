@@ -1,14 +1,24 @@
+#pragma optimize("", off)
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#pragma optimize("", on)
+namespace MaterialStorage { typedef std::wstring wstring; }
+#define std MaterialStorage
+#define MATERIAL_STRING_0 MaterialString
+#define MATERIAL_STRING_1 MaterialString
+#define MATERIAL_STRING_2 MaterialString
+#define MATERIAL_STRING_3 wstring
+#define MATERIAL_STRING_4 wstring
+#define MATERIAL_JOIN_IMPL(a, b) a##b
+#define MATERIAL_JOIN(a, b) MATERIAL_JOIN_IMPL(a, b)
+#define wstring MATERIAL_JOIN(MATERIAL_STRING_, __COUNTER__)
 #include "../../include/Graphics/Material.h"
-
+#undef wstring
+#undef std
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-bool operator==(const ECString& other);
-};
-}
+
 
 class Stub {
 public:
@@ -118,7 +128,7 @@ void Graphics::Material::GetMemoryFootprint(int* systemBytes, int* otherBytes) {
     *piVar2 = 0;
     *otherBytes = 0;
     *piVar2 = *piVar2 + GetVectorByteSize_0x8() + 0x78;
-    *piVar2 = *piVar2 + unk30 * 2;
+    *piVar2 = *piVar2 + unk1C._Mysize * 2;
     int count = semantics.count();
     int i = 0;
     if (count > 0) {
@@ -165,7 +175,7 @@ void Graphics::Material::AddSemantic(MaterialSemantic* semantic) {
 // From src/Rendering/0x005035E0_Graphics_Material_DeleteSemantics.cpp
 // FUNCTION: 0x005035E0
 void Graphics::Material::DeleteSemantics() {
-    std::vector<MaterialSemantic*>* v = &semantics;
+    MaterialStorage::vector<MaterialSemantic*>* v = &semantics;
     if (v->first != 0) {
         int n = v->last - v->first;
         if (n != 0) {
@@ -190,6 +200,17 @@ Graphics::Material::Material() : Multithreading::SynchSafePointerListBase(), unk
 
 // From src/Rendering/0x00503860_Graphics_Material_Material.cpp
 // FUNCTION: 0x00503860
+
 Graphics::Material::~Material() {
     DeleteSemantics();
 }
+
+
+
+
+
+
+
+
+
+

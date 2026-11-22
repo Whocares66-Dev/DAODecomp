@@ -1,13 +1,13 @@
 #include "../../include/GraphicsStructures/Dependency.h"
+// Dependency.h already declares a layout-compatible struct named std::wstring.
+// Use a distinct typedef name for the standard library's basic_string here.
+#define wstring StandardWideString
+#include "ECBase/ECString.h"
+#undef wstring
 
-namespace ECBase {
-class ECString {
-public:
-    void Assign(void* s);
-};
-}
 
-extern int DAT_00adef14;
+
+extern const wchar_t DAT_00adef14;
 
 // From src/Rendering/0x00542CE0_GraphicsStructures_Dependency_Dependency.cpp
 // FUNCTION: 0x00542CE0

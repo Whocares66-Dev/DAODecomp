@@ -1,20 +1,17 @@
 // Candidate for 0x005BD660 SoundManager::Initialize.
 
+// SoundProjectMap uses an opaque string key in its recovered map declaration.
+#define wstring SoundProjectMapStringKey
 #include "SoundProjectMap.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
+
 namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    explicit vector(unsigned int count);
-    ~vector();
-    void push_back(const T& v);
-};
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+template<> vector<wstring>::vector(size_type);
+template<> vector<wstring>::~vector();
+template<> void vector<wstring>::push_back(const wstring&);
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace ECBase {
@@ -29,11 +26,6 @@ struct Stub {
 };
 
 namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    virtual void vf0();
-    virtual bool vf1(float* vol, unsigned int a, unsigned int c);
-};
 void* __cdecl CreateContentRenderer_FMOD();
 }
 
@@ -87,7 +79,9 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     if (projects == 0) {
         projects = new SoundProjectMap();
     }
-    if (!renderer->vf1(&stealthVolumeDb, a, c)) {
+    // Init is slot 1. Its argument list is still unresolved in the base header.
+    typedef bool (__thiscall *InitFn)(EclipsePrivate::CContentRenderer*, float*, unsigned, unsigned);
+    if (!(*reinterpret_cast<InitFn**>(renderer))[1](renderer, &stealthVolumeDb, a, c)) {
         Shutdown();
         goto LAB_end;
     }

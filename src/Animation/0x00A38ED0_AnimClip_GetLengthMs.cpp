@@ -1,16 +1,18 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
+#include "Gff4/TemplateView.h"
+#include "Gff4/ImageView.h"
 
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    float ReadFloat(void* field, float* defaultValue);
-};
-class ImageView {
-public:
-    static StructReader* __stdcall GetRootStructReader(void* out);
-};
-}
+// StructReader.h embeds older definitions of both views. Rename only those
+// definitions so its member declarations still refer to the verified views.
+#include <intrin.h>
+#include <stddef.h>
+#include <xmmintrin.h>
+#pragma push_macro("class")
+#pragma push_macro("TemplateView")
+#pragma push_macro("ImageView")
+#define TemplateView StructReaderLegacyTemplateView
+#define ImageView StructReaderLegacyImageView
+#define class __pragma(pop_macro("TemplateView")) __pragma(pop_macro("ImageView")) __pragma(pop_macro("class")) class
+#include "Gff4/StructReader.h"
 
 class AnimClip {
 public:
@@ -21,9 +23,11 @@ public:
 int AnimClip::GetLengthMs()
 {
     float local24 = 0.0f;
-    int local20[4];
-    int local10[4];
-    Gff4::StructReader* reader = Gff4::ImageView::GetRootStructReader(local20);
-    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local10))->FindFieldById(0xfa9);
+    Gff4::StructReader local20;
+    Gff4::TemplateView local10;
+    Gff4::ImageView* image = reinterpret_cast<Gff4::ImageView*>(this);
+    Gff4::StructReader* reader = static_cast<Gff4::StructReader*>(image->GetRootStructReader(&local20));
+    void* field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
     return (int)(reader->ReadFloat(field, &local24) * 1000.0);
 }
+

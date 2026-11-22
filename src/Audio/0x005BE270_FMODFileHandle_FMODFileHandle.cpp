@@ -1,5 +1,6 @@
 // Candidate for 0x005BE270 FMODFileHandle::~FMODFileHandle.
 
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 class Semaphore {
 public:
@@ -7,17 +8,12 @@ public:
 };
 }
 
-class Resources {
-public:
-    ~Resources();
-};
-
 class FMODFileHandle {
 public:
     ~FMODFileHandle();
     int unk0;
     Resources unk4;
-    char pad5[0xb];
+    char pad8[0x8];
     Multithreading::Semaphore sem10;
 };
 

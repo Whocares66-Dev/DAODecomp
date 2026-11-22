@@ -1,22 +1,6 @@
 #include <xmmintrin.h>
 #include <math.h>
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
-
-namespace Camera {
-class VectorEase {
-public:
-    void Start(const __m128* from, const __m128* to, float seconds);
-    int pad0[0x60 / 4];
-};
-}
+#include "Camera/VectorEase.h"  // verified class header (tools/adopt.py)
 
 class CameraControllerExplore {
 public:
