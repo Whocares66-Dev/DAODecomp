@@ -1,11 +1,12 @@
 """Transfer durable batches to the independent Windows VM driver. Run from the repository root."""
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 import json
 import os
 import re
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -20,13 +21,14 @@ import work_id
 import source_jobs
 import class_edits
 import accept
+import triage
 import daodb
 import drive
 import jsonlog
 import batch_host as protocol
 from cloud import remote
 from cloud.worker_host import atomic, digest
-from drive_jobs import contain_worker, read
+from drive_jobs import FileLock, contain_worker, read
 
 VM_DIR = 'C:/dao/batch/'
 VM_STATUS = 'C:/dao/DAODecomp/build/vm-status.json'
@@ -234,7 +236,7 @@ class Coordinator:
                 elif policies:
                     for job, policy in policies.items():
                         rows.append(json.dumps(dict(address=job, when=clock(), layer=policy['layer'],
-                                    hint=policy.get('why',''), **policy.get('explicit',{}))))
+                                    hint=policy.get('why',''), kind=policy.get('kind'), **policy.get('explicit',{}))))
                 z.writestr(name, ''.join(r+'\n' for r in rows))
             z.writestr('queue-include.txt', '\n'.join(addrs))
             for addr in addrs:
@@ -269,7 +271,20 @@ class Coordinator:
         plans = self.manifests()
         outstanding = sum(self.owned(addr, m['id']) for m in plans for addr in m['addresses'])
         if not pending_path.exists() and outstanding >= n/4:
-            return 0
+            status = read(self.vm/'vm-status.json', {})
+            if time.time() - status.get('time', 0) > 90:
+                try:
+                    status = self.health()
+                except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+                    pass
+            if 'left' not in status or time.time() - status.get('time', 0) > 180:
+                return 0
+            # Claims include completed results awaiting local verification. Count VM work instead.
+            # A heartbeat sampled before a publish cannot include that delivery.
+            unseen = sum(len(m['addresses']) for m in plans
+                         if (self.plans/(m['id']+'.json')).stat().st_mtime > status['time'])
+            if status['left'] + unseen >= n/4:
+                return 0
         self.transport.bootstrap()
         inventory = self.held()
         if not pending_path.exists() and any(m['id'] not in inventory and any(self.owned(a, m['id']) for a in m['addresses'])
@@ -350,13 +365,149 @@ class Coordinator:
                     raise ValueError('corrupt VM result transfer')
                 return self.import_results(z, d, plans, cursors)
 
-    def import_results(self, z, temp, plans, cursors):
+    def reject(self, path, record):
+        """Replay the disposition independently of the result cursor and the accept journal."""
+        addr, event = record['address'], record['vm_event']
+        dest = self.build/'triage'/(work_id.filename(addr)+'.json')
+        reason = record['reason'].splitlines()[0]
+        for prefix in ('Verification/filing failed: ', 'Class edit rejected: '):
+            reason = reason.removeprefix(prefix)
+        if reason.startswith(('inputs changed since dispatch', 'adoption input changed since dispatch',
+                              'class membership changed since dispatch', 'adoption input changed during verification',
+                              'sources changed during verification', 'verified providers changed since dispatch',
+                              'header changed during review')):
+            conflict = 'inputs changed since dispatch'
+        elif reason.startswith('merge conflict in '):
+            conflict = 'merge conflict'
+        elif reason.startswith('dependent file '):
+            conflict = 'dependent file broke'
+        else:
+            conflict = None
+        if record.get('disposed'):
+            return
+        if conflict:
+            prior = next((r for r in source_jobs.records(self.build/'requeue.jsonl')
+                          if r['address'] == addr and r.get('vm_conflict') == conflict), {})
+            if prior.get('vm_event') == event:
+                if read(dest, {}).get('vm_event') == event:
+                    dest.unlink()
+                write(path, dict(record, disposed=True))
+                return
+        write(dest, record)
+        if conflict and not prior:
+            hint = 'Rebase onto the current files and resubmit. '+reason
+            triage.requeue(addr, None, hint, repo=self.repo, release_claim=False, kind='retry', layer=1,
+                           effort='medium', budget=15, why=hint, vm_event=event, vm_conflict=conflict)
+        else:
+            verdict = 'MATCH' if work_id.kind(addr) == 'function' else 'VERIFIED'
+            self.alarm('VM '+verdict+' failed local re-check '+addr+' batch '+event.split('/')[0]+': '+reason)
+        write(path, dict(record, disposed=True))
+
+    def source_match_files(self, z, key, addr, plan):
+        prefix = key+'/match/'+work_id.filename(addr)+'.'
+        return {plan[label]: z.read(prefix+label) for label in ('source','header')
+                if plan[label] and prefix+label in z.NameToInfo}
+
+    def rejected_source(self, row, key, event, data, report):
+        addr = row['address']
+        folder = self.vm/'rejected'/key/work_id.filename(addr)
+        for rel, content in data.items():
+            atomic(folder/rel, content)
+        return dict(address=addr, name=addr.split(':',1)[1], size=0, vm_event=event,
+                    reason=report.splitlines()[0], attempts=[row], runs=[], **source_jobs.triage_details(self.repo, addr))
+
+    def prepare_result(self, z, temp, key, end, row):
+        """Run only local checks in the pool. Return the same filing call for the ordered consumer."""
+        addr = row['address']
+        event = key+'/'+str(end)
+        token = work_id.filename(addr)
+        envelope = self.envelope(z, key, end, row)
+        cache = source_jobs.ReturnChecks()
+        rejected = self.vm/'rejected'/key
+        if work_id.kind(addr) == 'function':
+            folder = temp/key/str(end)
+            folder.mkdir(parents=True, exist_ok=True)
+            candidate = folder/(addr+'.cpp')
+            content = z.read(key+'/match/'+addr+'.cpp')
+            candidate.write_bytes(content)
+            if envelope and content != envelope['candidate'].encode():
+                raise ValueError('returned function disagrees with class proposal')
+            annotations = accept.ANNOT.findall(candidate.read_text(errors='replace'))
+            correct = len(annotations) == 1 and int(annotations[0], 16) == int(addr, 16)
+            meta = dict(host=self.name, vm_event=event, when=row['when'])
+            changes = envelope.get('changes', {})
+            pins = self.vm/'dispatch-bases'/key
+            bases = class_edits.returned_bases(read(pins/(addr+'.json'), {}), changes,
+                                               read(pins/'verified.json', {}) if changes else {})
+            check = partial(accept.main, [str(candidate), '--model', row['model'], '--checks', str(row['checks']),
+                            '--notes='+row.get('notes','')], provenance=meta, changes=changes, bases=bases, checks=cache)
+            def file_result():
+                if correct and not check() and 'rejection' not in meta:
+                    return
+                atomic(rejected/(addr+'.cpp'), content)
+                number = int(addr, 16)
+                return dict(address=addr, size=daodb.extent(number), name=row.get('name') or
+                            daodb.table().get(number, {}).get('name') or 'FUN_%08X' % number,
+                            reason=meta.get('rejection', 'VM MATCH failed local re-check'), attempts=[row], runs=[],
+                            best_code=(rejected/(addr+'.cpp')).relative_to(self.repo).as_posix(), **meta)
+        else:
+            state, _ = source_jobs.paths(self.repo, addr)
+            plan = read(state/'plan.json')
+            reports = None
+            if row['result'] == 'match':
+                data = self.source_match_files(z, key, addr, plan)
+            else:
+                data = {}
+                prefix = key+'/draft/'+str(end)+'/'
+                if prefix+'best.json' in z.NameToInfo:
+                    reports = (json.loads(z.read(prefix+'best.json')), json.loads(z.read(prefix+'last.json')),
+                              json.loads(z.read(prefix+'agent-last.json')) if prefix+'agent-last.json' in z.NameToInfo else None)
+                for label in ('source','header'):
+                    member = prefix+label
+                    if plan[label] and member in z.NameToInfo:
+                        data[plan[label]] = z.read(member)
+            outcome = dict(row, report=row.get('notes',''))
+            check = partial(source_jobs.finish, self.repo, outcome, event, returned=data, returned_checks=reports, checks=cache,
+                            returned_edits=envelope.get('changes'),
+                            dispatch_hashes=read(self.vm/'dispatch-bases'/key/'verified.json', {}) if envelope else None)
+            correct = row['result'] == 'match' or reports is None
+            def file_result():
+                check()
+                if row['result'] != 'match' or outcome['result'] == 'match':
+                    return
+                return self.rejected_source(row, key, event, data, outcome['report'])
+
+        if correct:
+            try:
+                check(preview=True)
+            except (ValueError, OSError, subprocess.SubprocessError):
+                pass  # Serialize the authoritative disposition against current inputs, including failures.
+        return file_result
+
+    def envelope(self, z, key, end, row):
+        if not row.get('class_proposal'):
+            return {}
+        artifact = z.read(key+'/proposals/'+str(end)+'.json')
+        if class_edits.digest(artifact) != row['class_proposal']:
+            raise ValueError('corrupt class proposal')
+        envelope = json.loads(artifact)
+        if not isinstance(envelope['changes'], dict) or not envelope['changes']:
+            raise ValueError('empty class proposal')
+        return envelope
+
+    def import_results(self, z, temp, plans, cursors, workers=8):
+        (self.build/'consolidate').mkdir(exist_ok=True)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            return self._import_results(z, temp, plans, cursors, pool)
+
+    def _import_results(self, z, temp, plans, cursors, pool):
         filed = {}
         count = 0
         original = json.dumps(cursors, sort_keys=True)
         info = json.loads(z.read('results.json'))
         if any(w['rows'] for w in info):
-            filed = {r['vm_event']:r for r in drive.read_jsonl(self.build/'attempts.jsonl') if r.get('vm_event')}
+            for journal in ('attempts.jsonl', 'consolidate/work.jsonl'):
+                filed.update((r['vm_event'], r) for r in source_jobs.records(self.build/journal) if r.get('vm_event'))
         for wave in info:
             key = protocol.batch_id(wave['id'])
             if key not in plans:  # publication may have raced an interrupted send; resume send first
@@ -372,129 +523,72 @@ class Coordinator:
             terminal = set(wave['done'])
             if terminal - addresses:
                 raise ValueError('terminal address outside batch')
+            pending = {}
+            last_row = {}
+            released = set()
+            offset = cursor['offset']
             for end, row in wave['rows']:
                 addr = protocol.address(row['address'])
-                if addr not in addresses or not isinstance(end, int) or end <= cursor['offset']:
+                if addr not in addresses or not isinstance(end, int) or end <= offset:
                     raise ValueError('unexpected attempt address or position')
+                offset = last_row[addr] = end
+                source_job = work_id.kind(addr) != 'function'
+                if source_job and row['result'] not in ('match','giveup','error','no-result','refused','timeout'):
+                    raise ValueError('invalid source job result')
+                event = key+'/'+str(end)
+                if ((source_job or row['result'] == 'match') and event not in filed and self.owned(addr, key)
+                        and read(self.vm/'rejected'/key/(work_id.filename(addr)+'.json'), {}).get('vm_event') != event):
+                    pending[end] = pool.submit(self.prepare_result, z, temp, key, end, row)
+            for end, row in wave['rows']:
+                addr = row['address']
                 event = key+'/'+str(end)
                 token = work_id.filename(addr)
                 rejected_path = self.vm/'rejected'/key/(token+'.json')
                 rejected = read(rejected_path, {})
                 previous = filed.get(event, {})
-                if (previous.get('result') == 'giveup' and row['result'] == 'match' and previous.get('class_proposal')
-                        and not rejected):
-                    # Recovery after accept journaled a rejection but before collection finished triage.
-                    rejected = dict(address=addr, vm_event=event, name=previous['name'], size=daodb.extent(int(addr,16)),
-                                    reason=previous['notes'], attempts=[previous], runs=[])
-                    write(self.build/'triage'/(token+'.json'), rejected)
+                if previous.get('result') == 'giveup' and row['result'] == 'match' and not rejected:
+                    # The local filing journal may have reached disk before the quarantine receipt.
+                    if work_id.kind(addr) != 'function':
+                        state, _ = source_jobs.paths(self.repo, addr)
+                        data = self.source_match_files(z, key, addr, read(state/'plan.json'))
+                        rejected = self.rejected_source(row, key, event, data, previous['notes'])
+                    else:
+                        candidate = self.vm/'rejected'/key/(addr+'.cpp')
+                        atomic(candidate, z.read(key+'/match/'+addr+'.cpp'))
+                        rejected = dict(address=addr, vm_event=event, name=previous['name'], size=daodb.extent(int(addr,16)),
+                                        reason=previous['notes'], attempts=[previous], runs=[],
+                                        best_code=candidate.relative_to(self.repo).as_posix())
                     write(rejected_path, rejected)
                 if event not in filed and event != rejected.get('vm_event'):
                     if not self.owned(addr, key):
                         raise RuntimeError('lost ownership of '+addr)
-                    envelope = {}
-                    if row.get('class_proposal'):
-                        artifact = z.read(key+'/proposals/'+str(end)+'.json')
-                        if class_edits.digest(artifact) != row['class_proposal']:
-                            raise ValueError('corrupt class proposal')
-                        envelope = json.loads(artifact)
-                        changes = envelope['changes']
-                        if not isinstance(changes, dict) or not changes:
-                            raise ValueError('empty class proposal')
-                        class_edits.archive(self.repo, changes, envelope.get('candidate'))
-                    if work_id.kind(addr) != 'function':
-                        if row['result'] not in ('match','giveup','error','no-result','refused','timeout'):
-                            raise ValueError('invalid source job result')
-                        state, _ = source_jobs.paths(self.repo, addr)
-                        plan = read(state/'plan.json')
-                        data = {plan[label]: z.read(key+'/match/'+token+'.'+label)
-                                for label in ('source','header') if plan[label] and key+'/match/'+token+'.'+label in z.NameToInfo
-                                } if row['result'] == 'match' else {}
-                        checks = None
-                        if row['result'] != 'match':
-                            prefix = key+'/draft/'+str(end)+'/'
-                            if prefix+'best.json' in z.NameToInfo:
-                                checks = (json.loads(z.read(prefix+'best.json')), json.loads(z.read(prefix+'last.json')),
-                                          json.loads(z.read(prefix+'agent-last.json')) if prefix+'agent-last.json' in z.NameToInfo else None)
-                            for label in ('source','header'):
-                                member = prefix+label
-                                if plan[label] and member in z.NameToInfo:
-                                    data[plan[label]] = z.read(member)
-                        outcome = dict(row, report=row.get('notes',''))
-                        source_jobs.finish(self.repo, outcome, event, returned=data, returned_checks=checks, returned_edits=envelope.get('changes'),
-                                           dispatch_hashes=read(self.vm/'dispatch-bases'/key/'verified.json', {}) if envelope else None)
-                        if row['result'] == 'match' and outcome['result'] != 'match':
-                            self.alarm('VM VERIFIED failed local re-check '+addr)
-                            record = dict(address=addr, name=addr.split(':',1)[1], size=0, vm_event=event,
-                                          reason=outcome['report'].splitlines()[0], attempts=[row], runs=[],
-                                          **source_jobs.triage_details(self.repo, addr))
-                            for rel, content in data.items():
-                                atomic(rejected_path.parent/token/rel,content)
-                            write(rejected_path, record)
-                            write(self.build/'triage'/(token+'.json'), record)
-                    elif row['result'] == 'match':
-                        candidate = temp/(addr+'.cpp')
-                        candidate.write_bytes(z.read(key+'/match/'+addr+'.cpp'))
-                        if envelope and candidate.read_bytes() != envelope['candidate'].encode():
-                            raise ValueError('returned function disagrees with class proposal')
-                        annotations = accept.ANNOT.findall(candidate.read_text(errors='replace'))
-                        correct = len(annotations) == 1 and int(annotations[0], 16) == int(addr, 16)
-                        meta = dict(host=self.name, vm_event=event, when=row['when'])
-                        rc = accept.main([str(candidate), '--model', row['model'], '--checks', str(row['checks']),
-                                          '--notes='+row.get('notes', '')], provenance=meta,
-                                          changes=envelope.get('changes', {}),
-                                          bases=class_edits.returned_bases(read(self.vm/'dispatch-bases'/key/(addr+'.json'), {}),
-                                                envelope.get('changes', {}), read(self.vm/'dispatch-bases'/key/'verified.json', {})
-                                                if envelope else {})) if correct else 1
-                        if rc or 'rejection' in meta:
-                            self.alarm('VM MATCH failed local re-check '+addr+' batch '+key)
-                            folder = self.vm/'rejected'/key
-                            atomic(folder/(addr+'.cpp'), candidate.read_bytes())
-                            number = int(addr, 16)
-                            record = dict(address=addr, size=daodb.extent(number), name=row.get('name') or
-                                          daodb.table().get(number, {}).get('name') or 'FUN_%08X' % number,
-                                          reason=meta.get('rejection', 'VM MATCH failed local re-check'), attempts=[row], runs=[],
-                                          best_code=(folder/(addr+'.cpp')).relative_to(self.repo).as_posix(), **meta)
-                            write(self.build/'triage'/(work_id.filename(addr)+'.json'), record)
-                            write(folder/(addr+'.json'), record)
+                    if end in pending:
+                        file_result = pending.pop(end).result()
+                        rejected = file_result() or {}
+                        if rejected:
+                            write(rejected_path, rejected)
                     elif row['result'] in ('giveup', 'note'):
                         record = dict(row, vm_event=event, host=self.name)
+                        envelope = self.envelope(z, key, end, row)
                         if envelope:
+                            class_edits.archive(self.repo, envelope['changes'], envelope.get('candidate'))
                             atomic(self.build/'work-packets'/addr/'retry-edits.json', class_edits.encode(row['class_proposal']))
                         jsonlog.append(self.build/'attempts.jsonl', json.dumps(record))
                     else:
                         raise ValueError('unknown VM attempt result')
                     count += 1
-                if row['result'] == 'match' and not (self.vm/'rejected'/key/(work_id.filename(addr)+'.json')).exists():
+                if rejected.get('vm_event') == event:
+                    self.reject(rejected_path, rejected)
+                    if addr in terminal and end == last_row[addr]:
+                        # Retry can be picked up during this collect as soon as its evidence is durable.
+                        self.import_artifacts(z, key, addr)
+                        self.release(addr, key)
+                        released.add(addr)
+                if row['result'] == 'match' and not rejected:
                     verified.add(addr)  # either accepted here or already present in the local attempt journal
                 cursor['offset'] = end
-            for addr in terminal | {r['address'] for _,r in wave['rows']}:
-                name = key+'/attempts/'+work_id.filename(addr)+'.cpp'
-                if name in z.NameToInfo:
-                    data = z.read(name)
-                    if work_id.kind(addr) != 'function':
-                        raise ValueError('unexpected function attempt for '+addr)
-                    dest = self.build/'attempts'/(addr+'.cpp')
-                    score = re.match(rb'// best attempt, score (\d+)', data)
-                    previous = re.match(rb'// best attempt, score (\d+)', dest.read_bytes()) if dest.exists() else None
-                    marker = re.search(rb' \[class-proposal ([0-9a-f]{64})\]', data.splitlines()[0])
-                    if marker:
-                        artifact = marker[1].decode()
-                        payload = z.read(key+'/best-proposals/'+artifact+'.json')
-                        if class_edits.digest(payload) != artifact:
-                            raise ValueError('corrupt best class proposal')
-                        atomic(self.build/'class-proposals'/(artifact+'.json'), payload)
-                    if not score and not (marker and data.startswith(b'// best attempt, score None')):
-                        raise ValueError('missing best attempt score for '+addr)
-                    if not previous or (score and int(score[1]) < int(previous[1])):
-                        atomic(dest, data)
-                triage = key+'/triage/'+work_id.filename(addr)+'.json'
-                if triage in z.NameToInfo and not (self.vm/'rejected'/key/(work_id.filename(addr)+'.json')).exists():
-                    record = json.loads(z.read(triage))
-                    if record['address'] != addr:
-                        raise ValueError('triage address mismatch')
-                    if work_id.kind(addr) != 'function':
-                        record.update(source_jobs.triage_details(self.repo, addr))
-                    write(self.build/'triage'/(work_id.filename(addr)+'.json'), dict(record, host=self.name, vm_batch=key))
+            for addr in (terminal | last_row.keys()) - released:
+                self.import_artifacts(z, key, addr)
             for addr in terminal - verified:
                 if (key+'/triage/'+work_id.filename(addr)+'.json' not in z.NameToInfo and
                         not (self.vm/'rejected'/key/(work_id.filename(addr)+'.json')).exists()):
@@ -507,6 +601,35 @@ class Coordinator:
             for addr in cursor['done']:
                 self.release(addr, key)
         return count
+
+    def import_artifacts(self, z, key, addr):
+        name = key+'/attempts/'+work_id.filename(addr)+'.cpp'
+        if name in z.NameToInfo:
+            data = z.read(name)
+            if work_id.kind(addr) != 'function':
+                raise ValueError('unexpected function attempt for '+addr)
+            dest = self.build/'attempts'/(addr+'.cpp')
+            score = re.match(rb'// best attempt, score (\d+)', data)
+            previous = re.match(rb'// best attempt, score (\d+)', dest.read_bytes()) if dest.exists() else None
+            marker = re.search(rb' \[class-proposal ([0-9a-f]{64})\]', data.splitlines()[0])
+            if marker:
+                artifact = marker[1].decode()
+                payload = z.read(key+'/best-proposals/'+artifact+'.json')
+                if class_edits.digest(payload) != artifact:
+                    raise ValueError('corrupt best class proposal')
+                atomic(self.build/'class-proposals'/(artifact+'.json'), payload)
+            if not score and not (marker and data.startswith(b'// best attempt, score None')):
+                raise ValueError('missing best attempt score for '+addr)
+            if not previous or (score and int(score[1]) < int(previous[1])):
+                atomic(dest, data)
+        triage = key+'/triage/'+work_id.filename(addr)+'.json'
+        if triage in z.NameToInfo and not (self.vm/'rejected'/key/(work_id.filename(addr)+'.json')).exists():
+            record = json.loads(z.read(triage))
+            if record['address'] != addr:
+                raise ValueError('triage address mismatch')
+            if work_id.kind(addr) != 'function':
+                record.update(source_jobs.triage_details(self.repo, addr))
+            write(self.build/'triage'/(work_id.filename(addr)+'.json'), dict(record, host=self.name, vm_batch=key))
 
     def reclaim(self):
         self.transport.bootstrap()
@@ -585,27 +708,58 @@ class Coordinator:
         return '\n'.join(lines+self.evaluate(s))
 
     def operation(self, name, fn):
-        path = self.vm/'failures.json'
-        failures = read(path, {})
+        started = time.monotonic()
+        error = None
         try:
             result = fn()
         except Exception as exc:
-            failures[name] = failures.get(name, 0)+1
-            write(path, failures)
-            detail = str(exc).splitlines()[0][:240] if str(exc) else type(exc).__name__
-            message = '%s failed (%d consecutive): %s' % (name, failures[name], detail)
-            jsonlog.append(self.vm/'rounds.log', clock()+' '+message)
-            if failures[name] == 2:
+            error = str(exc).splitlines()[0][:240] if str(exc) else type(exc).__name__
+        elapsed = time.monotonic() - started
+        # Send and collect have independent owners. Serialize just the shared counter update.
+        lock = FileLock(self.vm/'failures.lock')
+        while not lock.acquire():
+            time.sleep(.02)
+        try:
+            path = self.vm/'failures.json'
+            failures = read(path, {})
+            if error is not None:
+                streak = failures[name] = failures.get(name, 0)+1
+                write(path, failures)
+            elif failures.pop(name, None):
+                write(path, failures)
+        finally:
+            lock.close()
+        if error is None:
+            message = '%s %s' % (name, result)
+        else:
+            message = '%s failed (%d consecutive): %s' % (name, streak, error)
+            if streak == 2:
                 self.alarm(message)
-            return False
-        if failures.pop(name, None):
-            write(path, failures)
-        jsonlog.append(self.vm/'rounds.log', '%s %s %s' % (clock(), name, result))
-        return True
+        jsonlog.append(self.vm/'rounds.log', '%s %s (%.1fs)' % (clock(), message, elapsed))
+        return error is None
+
+    def transfer(self, name, fn):
+        # Send and export use disjoint VM spool files. A slow export or a local checker
+        # must never own the sender's journal, and two collectors must never share a cursor.
+        lock = FileLock(self.vm/('collect.lock' if name == 'collect' else 'transfer.lock'))
+        if lock.acquire():
+            try:
+                return self.operation(name, fn)
+            finally:
+                lock.close()
+
+    def refill(self, n):
+        return self.transfer('send', lambda: self.send(n))
 
     def round(self, n):
-        if self.operation('collect', self.collect):
-            self.operation('send', lambda:self.send(n))
+        self.refill(n)
+        self.transfer('collect', self.collect)
+
+    def periodic_refill(self, check, stop, interval=90):
+        deadline = time.monotonic() + interval
+        while not stop.wait(max(0, deadline - time.monotonic())):
+            deadline = time.monotonic() + interval
+            check()
 
     def run(self, n):
         def monitor():
@@ -623,16 +777,27 @@ class Coordinator:
                     pass  # a concurrent collect can own the health alarm lock
                 time.sleep(45)
         threading.Thread(target=monitor, daemon=True).start()
+        stop = threading.Event()
+        threading.Thread(target=self.periodic_refill, args=(lambda: self.child('refill', n), stop), daemon=True).start()
+        try:
+            self.cycles(n)
+        finally:
+            stop.set()
+
+    def child(self, command, n):
+        # Start with fresh planner caches and contain each transfer's SSH/SCP descendants.
+        subprocess.run([sys.executable, str(HERE/'batch.py'), command, '--instance', self.name, '--n', str(n)])
+
+    def cycles(self, n):
         while True:
             started = time.monotonic()
-            # Each round owns its SSH, SCP and IAP descendants. Exiting also closes their Windows job.
-            subprocess.run([sys.executable, str(HERE/'batch.py'), 'cycle', '--instance', self.name, '--n', str(n)])
+            self.child('cycle', n)
             time.sleep(max(1, 600 - (time.monotonic() - started)))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('command', choices=['send', 'collect', 'reclaim', 'run', 'status', 'heartbeat', 'cycle', 'start', 'stop', 'query'])
+    p.add_argument('command', choices=['send', 'collect', 'reclaim', 'run', 'status', 'heartbeat', 'cycle', 'refill', 'start', 'stop', 'query'])
     p.add_argument('--n', type=int, default=200)
     p.add_argument('--instance', default=remote.VM)
     a = p.parse_args()
@@ -648,23 +813,22 @@ def main():
         print(c.summary())
     elif a.command in ('start','stop','query'):
         print(target.task(a.command))
+    elif a.command == 'refill':
+        c.refill(a.n)
     elif a.command == 'cycle':
-        try:
-            with protocol.exclusive(c.vm/'transfer.lock'):
-                if not c.manifests() or (c.vm/'pending.json').exists():
-                    c.operation('send', lambda: c.send(a.n))
-                    c.operation('collect', c.collect)
-                else:
-                    c.round(a.n)
-        except PermissionError:
-            print('Another transfer owns this round', file=sys.stderr)
+        c.round(a.n)
     elif a.command == 'run':
         with protocol.exclusive(c.vm/'run.lock'):
             c.run(a.n)
+    elif a.command == 'reclaim':
+        with protocol.exclusive(c.vm/'collect.lock'), protocol.exclusive(c.vm/'transfer.lock'):
+            print('reclaim', c.reclaim())
     else:
-        with protocol.exclusive(c.vm/'transfer.lock'):
-            count = c.send(a.n) if a.command == 'send' else getattr(c, a.command)()
-            print(a.command, count)
+        lock = 'collect.lock' if a.command == 'collect' else 'transfer.lock'
+        with protocol.exclusive(c.vm/lock):
+            started = time.monotonic()
+            count = c.send(a.n) if a.command == 'send' else c.collect()
+            print('%s %d (%.1fs)' % (a.command, count, time.monotonic()-started))
 
 
 if __name__ == '__main__':

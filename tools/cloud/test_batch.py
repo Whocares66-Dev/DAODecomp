@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -296,6 +297,7 @@ class BatchTests(unittest.TestCase):
             self.assertTrue((c.vm/'rejected'/key/(C+'.cpp')).exists())
             self.assertFalse(list((repo/'src').glob('*/'+C+'_*.cpp')))
             self.assertIn('VM MATCH failed local re-check '+C, (c.vm/'alarms.log').read_text())
+            self.assertFalse((c.build/'requeue.jsonl').exists())
             self.assertEqual([p.name for p in (c.build/'claims').iterdir()], [D])
             self.assertFalse((b/'jobs/commit-request.json').exists())
             self.assertFalse((b/'jobs/sync.json').exists())
@@ -326,6 +328,157 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(c.reclaim(), 0)
         self.assertEqual(foreign.read_text(), 'other owner')
         print('verified overlapping runners, interrupted transfer and filing, retry, re-check, quarantine, refill and reclaim')
+
+    def test_refill_during_collect(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            base = Path(tmp)
+            c = batch.Coordinator(base/'local', FolderTransport(base))
+            key = 'a'*32
+            claims = c.build/'claims'
+            claims.mkdir()
+            write(c.plans/(key+'.json'), dict(id=key, addresses=[A,B,C]))
+            for addr in (A,B,C):
+                (claims/addr).write_text(c.label(key))
+            write(c.vm/'vm-status.json', dict(time=time.time(), left=3))
+            collecting, sent, stop = (threading.Event() for _ in range(3))
+            calls = []
+            def collect():
+                calls.append('collect')
+                write(c.vm/'vm-status.json', dict(time=time.time(), left=0))
+                collecting.set()
+                if not sent.wait(10):
+                    raise AssertionError('no refill during collect')
+                return 3
+            def reserve(n):
+                self.assertTrue(collecting.is_set())
+                calls.append('reserve')
+                sent.set()
+                pending = dict(id='b'*32, addresses=[])
+                write(c.vm/'pending.json', pending)
+                return pending
+            real_send = c.send
+            def send(n):
+                calls.append('send')
+                return real_send(n)
+            with patch.object(c, 'collect', collect), patch.object(c, 'send', send), patch.object(c, 'reserve', reserve), \
+                 patch.object(c.transport, 'host', side_effect=lambda op: json.dumps({key:[A,B,C]})), \
+                 patch.object(c.transport, 'get', side_effect=lambda source, dest: write(dest, {})):
+                cycle = threading.Thread(target=c.round, args=(8,))
+                cycle.start()
+                try:
+                    self.assertTrue(collecting.wait(5))
+                    sender = threading.Thread(target=c.periodic_refill, args=(lambda:c.refill(8),stop,.02))
+                    sender.start()
+                    try:
+                        self.assertTrue(sent.wait(5))
+                    finally:
+                        stop.set()
+                        sender.join(5)
+                finally:
+                    sent.set()
+                    cycle.join(5)
+            self.assertEqual(calls[:4], ['send','collect','send','reserve'])
+            self.assertRegex((c.vm/'rounds.log').read_text(), r'collect 3 \(\d+\.\ds\)')
+
+    def test_parallel_recheck_files_serial_results(self):
+        from io import BytesIO
+        key = 'c'*32
+        addrs = [A,B,C]
+        rows = [[i, dict(address=a, model='fixture', checks=1, when='2026-01-01', result='match')]
+                for i,a in enumerate(addrs,1)]
+        def run(base, workers):
+            c = batch.Coordinator(base, FolderTransport(base))
+            (c.build/'claims').mkdir()
+            archive = BytesIO()
+            with zipfile.ZipFile(archive,'w') as z:
+                z.writestr('results.json',json.dumps([dict(id=key,start=0,rows=rows,done=addrs)]))
+                for addr in addrs:
+                    z.writestr(key+'/match/'+addr+'.cpp','// FUNCTION: '+addr+'\nint f() { return 1; }')
+                    (c.build/'claims'/addr).write_text(c.label(key))
+            barrier = threading.Barrier(len(addrs)) if workers > 1 else None
+            checked = []
+            def compare(src, addr, env=None):
+                checked.append(addr)
+                if barrier:
+                    barrier.wait(8)
+                return dict(match=addr!=int(C,16), score=int(addr==int(C,16)))
+            with patch.object(daodb, 'REPO', base), patch.object(batch.accept,'compare', compare), zipfile.ZipFile(archive) as z:
+                self.assertEqual(c.import_results(z, base, {key:dict(addresses=addrs)}, {}, workers), 3)
+            self.assertCountEqual(checked, [int(a,16) for a in addrs])
+            self.assertEqual(list((c.build/'claims').iterdir()), [])
+            files = {p.relative_to(base):p.read_bytes() for p in (base/'src').rglob('*.cpp')}
+            return (drive.read_jsonl(c.build/'attempts.jsonl'), files, read(c.vm/'cursors.json'),
+                    read(c.build/'triage'/(C+'.json')), (c.vm/'rejected'/key/(C+'.cpp')).read_bytes())
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            root = Path(tmp)
+            self.assertEqual(run(root/'parallel', 8), run(root/'serial', 1))
+
+    def test_recheck_uses_current_header(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            repo = Path(tmp)
+            (repo/'build').mkdir()
+            folder = repo/'candidate'
+            source = folder/'unit.cpp'
+            header = repo/'include/Shared.h'
+            batch.source_jobs.put(header, b'#define VALUE 1')
+            batch.source_jobs.put(source, b'#include <Shared.h>\nint f() { return VALUE; }')
+            checks = batch.source_jobs.ReturnChecks()
+            compiled = []
+            def compile_source():
+                compiled.append(header.read_bytes())
+                return compiled[-1]
+            def check():
+                return checks.run(repo, folder, 'candidate', compile_source, source=source)
+            self.assertEqual(check(), b'#define VALUE 1')
+            self.assertEqual(check(), b'#define VALUE 1')
+            previous = header.stat()
+            header.write_bytes(b'#define VALUE 2')
+            os.utime(header, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+            self.assertEqual(check(), b'#define VALUE 2')
+            self.assertEqual(len(compiled), 2)
+
+    def test_conflict_requeues_once_and_survives_replay(self):
+        from io import BytesIO
+        jobs = batch.source_jobs
+        job = 'adopt:src/Test/Example.cpp'
+        rel = job[6:]
+        token = batch.work_id.filename(job)
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            base = Path(tmp)
+            c = batch.Coordinator(base/'local', FolderTransport(base))
+            jobs.put(c.repo/rel,b'changed since dispatch')
+            state, _ = jobs.paths(c.repo, job)
+            write(state/'plan.json',dict(job=job,source=rel,header=None,cls=None,heads={},expected=[1],
+                                        hashes={rel:'stale'},text_hashes={rel:'stale'}))
+            for idx in (1,2):
+                key = str(idx)*32
+                jobs.put(c.build/'claims'/token, c.label(key).encode())
+                row = dict(address=job,result='match',model='fixture',checks=1,when='2026-01-01',notes='')
+                archive = BytesIO()
+                with zipfile.ZipFile(archive,'w') as z:
+                    z.writestr('results.json',json.dumps([dict(id=key,start=0,rows=[[1,row]],done=[job])]))
+                    z.writestr(key+'/match/'+token+'.source','// FUNCTION: 0x01\nint f() {return 1;}')
+                with zipfile.ZipFile(archive) as z, patch.object(jobs,'check_draft',return_value=([dict(address='0x01',score=0,match=True)],0)):
+                    def collect():
+                        return c.import_results(z,base,{key:dict(addresses=[job])},{})
+                    if idx == 1:
+                        original_write = batch.write
+                        def interrupt(path, record):
+                            if record.get('disposed'):
+                                raise InterruptedError('lost disposition receipt')
+                            original_write(path, record)
+                        with patch.object(batch,'write',interrupt), self.assertRaises(InterruptedError):
+                            collect()
+                    else:
+                        self.assertEqual(collect(),1)
+                    self.assertEqual(collect(),0)
+                self.assertFalse((c.build/'claims'/token).exists())
+                retry, = drive.read_jsonl(c.build/'requeue.jsonl')
+                self.assertEqual([retry[k] for k in ('kind','layer','effort','budget')],['retry',1,'medium',15])
+                self.assertIn('Rebase onto the current files and resubmit',retry['hint'])
+                self.assertIn('inputs changed since dispatch',retry['hint'])
+                self.assertEqual((c.build/'triage'/(token+'.json')).exists(),idx==2)
+                self.assertEqual((c.vm/'alarms.log').exists(),idx==2)
 
     def test_scp_arguments(self):
         with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
@@ -381,7 +534,7 @@ if __name__ == '__main__':
             t.vm.supervise()
         else:
             c = batch.Coordinator(base/'local', t)
-            with protocol.exclusive(c.vm/'transfer.lock'):
+            with protocol.exclusive(c.vm/'collect.lock'):
                 c.collect()
     else:
         unittest.main(verbosity=2)
