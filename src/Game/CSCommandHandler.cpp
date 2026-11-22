@@ -1,4 +1,8 @@
 #include "../../include/CSCommandHandler.h"
+// CRules.h embeds an older table interface; keep the complete interface above.
+#define C2DASource CRulesTableSource
+#include "CRules.h"
+#undef C2DASource
 
 class CCCreature {
 public:
@@ -6,11 +10,6 @@ public:
 };
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
 class Commands {
 public:
@@ -80,7 +79,6 @@ public:
     template<class T> int VectorIndexOf(T* value);
 };
 
-class CRules { public: virtual ~CRules(); GdaStore* gdaStore; };
 extern CRules* g_rules;
 
 __forceinline void AppendColumn(std::vector<unsigned long>& v, const unsigned int& value)
@@ -295,7 +293,7 @@ void CSCommandHandler::Initialize()
     if (((Core*)&movingCommandTypes)->VectorIndexOf<unsigned int>(&type) == -1)
         movingCommandTypes.push_back(type);
 
-    C2DASource* table = g_rules->gdaStore->FindTable(0x5e);
+    C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(0x5e));
     int column = table->FindColumn(0x2e34881);
     unsigned char flag;
     for (int row = 0; row < 0x2b; ++row)

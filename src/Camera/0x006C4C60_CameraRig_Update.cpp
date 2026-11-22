@@ -1,26 +1,19 @@
 // Candidate for 0x006C4C60 CameraRig::Update.
 #include "CameraRigShake.h"
 #include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
-
-extern int DAT_00c33ae4;
-extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
-template<class T> class ECDynArray {
+template<class T> class ECDynArray;
+template<> class ECDynArray<unsigned int> {
 public:
-    int unk0;
-    T* first;
-    T* last;
-    __forceinline unsigned Size() const { unsigned n = 0; if (first) n = (unsigned)(last-first); return n; }
-    __forceinline T& At(unsigned i) {
-        if (i < Size()) { if (!(i < Size())) _invalid_parameter_noinfo(); return first[i]; }
-        return *(T*)&DAT_00c33ae4;
-    }
-
+    int pad0;
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
     void RemoveAt(unsigned int index);
-    int unk1;
 };
 }
-extern int DAT_00c33ae4;
+#include "ChunkPool.h"  // verified class header (tools/adopt.py)
+
 extern const float s_maxStep;
 extern const double s_substepSeconds;
 extern const double s_negativeSubstepSeconds;
@@ -30,12 +23,6 @@ extern const float s_substepSecondsFloat;
 class ScalarBlend;
 class PositionBlend;
 class RotationBlendSource;
-
-template<int N> class ChunkPool {
-public:
-    int pad[0x11];
-    void Release(unsigned int* record);
-};
 
 struct Vec4 {
     float x,y,z,w;
@@ -75,8 +62,21 @@ public:
     void Update(float dtSeconds);
 };
 
+template<class T> __forceinline unsigned ArraySize(const ECBase::ECDynArray<T>& a) {
+    unsigned n = 0;
+    if (a.first) n = (unsigned)(a.last - a.first);
+    return n;
+}
+template<class T> __forceinline T& ArrayAt(ECBase::ECDynArray<T>& a, unsigned i) {
+    if (i < ArraySize(a)) {
+        if (!(i < ArraySize(a))) _invalid_parameter_noinfo();
+        return a.first[i];
+    }
+    return *(T*)&DAT_00c33ae4;
+}
+
 __forceinline void UpdateBehaviour(CameraRig* rig, float stepSeconds, unsigned& index, volatile bool& completed) {
-                CameraRigBehaviour* record = rig->behaviours.At(index);
+                CameraRigBehaviour* record = ArrayAt(rig->behaviours, index);
                 unsigned kind = record->kind;
                 CameraRigBehaviour* behaviour = record;
                 switch (kind) {
@@ -128,7 +128,7 @@ void CameraRig::Update(float dtSeconds)
             if (remainingSeconds < 0.014999999664723873) stepSeconds = remainingSeconds;
             else stepSeconds = 0.014999999664723873f;
             for (unsigned index = 0;
-                 index < list->Size();
+                 index < ArraySize(*list);
                  index = index + 1) {
                 UpdateBehaviour(this, stepSeconds, index, completed);
             }

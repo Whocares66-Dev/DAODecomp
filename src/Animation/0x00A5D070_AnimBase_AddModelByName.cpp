@@ -1,5 +1,5 @@
-namespace std { class wstring { public: int pad0[2]; wchar_t buf[8]; int pad1; ~wstring(); wstring& operator+=(long); }; }
-namespace ECBase { class ECString { public: char pad0[0x14]; int len; std::wstring Right(int); std::wstring Left(int); bool operator==(const ECString&); }; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+class StringAppendLong : public ECBase::ECString { public: void AppendLong(long); };
 class AnimModel { public:
 virtual void vf1();
 virtual void vf2();
@@ -77,19 +77,24 @@ virtual void vf40();
 virtual void vf41();
 virtual bool SetTintMaskColors(void*, void*);
 char pad0[0x14]; AnimModelLods* modelLods;
+struct AddModelByName { static ECBase::ECString s_m1Suffix; };
 bool AddModelByName(ECBase::ECString*, int);
 };
+
+
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00A5D070
 bool AnimBase::AddModelByName(ECBase::ECString* name, int flag) {
  static int s_m1SuffixLength;
- static ECBase::ECString s_m1Suffix;
+
+
  AnimModel* model = modelLods->currentModel;
  if (model) {
-  if (((ECBase::ECString&)name->Right(s_m1SuffixLength)) == s_m1Suffix) {
+  if (((ECBase::ECString&)name->Right(s_m1SuffixLength)) == AddModelByName::s_m1Suffix) {
    bool result = true;
    for (int i = 1; ; ++i) {
-    int n = name->len - s_m1SuffixLength + 1; std::wstring s = name->Left(n);
-    s += i;
+    int n = name->size() - s_m1SuffixLength + 1; ECBase::ECString s = name->Left(n);
+    static_cast<StringAppendLong&>(s).AppendLong(i);
     void* p = modelLods->currentModel->FindModel(&s);
     if (!p) break;
     result &= SetTintMaskColors(p, (void*)flag);
@@ -102,6 +107,10 @@ bool AnimBase::AddModelByName(ECBase::ECString* name, int flag) {
  }
  return false;
 }
+
+
+
+
 
 
 

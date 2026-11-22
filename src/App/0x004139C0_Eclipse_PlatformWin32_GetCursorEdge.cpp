@@ -1,6 +1,12 @@
+#include <intrin.h>
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
 #include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Graphics.h"  // verified class header (tools/adopt.py)
 
-class Graphics {
+class IGraphicsInternal {
 public:
     virtual void vf00();
     virtual void vf04();
@@ -21,7 +27,7 @@ public:
     virtual int vf40();
 };
 
-extern Graphics* g_graphics;
+extern IGraphicsInternal* g_graphics;
 
 namespace Eclipse {
 class PlatformWin32 {

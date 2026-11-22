@@ -1,3 +1,4 @@
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 namespace std {
     struct wstring {
         int pad[7];
@@ -46,13 +47,17 @@ struct PartConfig {
     float maxSpeed;
 };
 
-struct Quaternion {
-    float x, y, z, w;
-    Quaternion() {}
-    Quaternion(const Quaternion& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
-};
-
 extern double g_secondsPerAnimationFrame;
+
+// Retain scalar construction of the original by-value quaternion argument.
+struct QuaternionArgument : Quaternion {
+    QuaternionArgument(const Quaternion& q) {
+        x = q.x;
+        y = q.y;
+        z = q.z;
+        w = q.w;
+    }
+};
 
 class PartLookAtController {
 public:
@@ -71,7 +76,7 @@ public:
     float lastDown;
     float lastTime;
     void StartClips();
-    void Update(float dt, Quaternion q, bool forceApply);
+    void Update(float dt, QuaternionArgument q, bool forceApply);
 };
 
 // FUNCTION: 0x007F5A20

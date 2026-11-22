@@ -1,9 +1,11 @@
 #include "CameraRigBehaviour.h"
+#include "ChunkPool.h"  // verified class header (tools/adopt.py)
 
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-template<class T> class vector {
+template<> class vector<CameraRigBehaviour*> {
+    typedef CameraRigBehaviour* T;
 public:
     int unk0;
     T* first;
@@ -51,7 +53,8 @@ public:
 }
 
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+template<> class ECDynArray<CameraRigBehaviour*> : public std::vector<CameraRigBehaviour*> {
+    typedef CameraRigBehaviour* T;
 public:
     static T s_default;
 
@@ -65,13 +68,6 @@ public:
     __declspec(noalias) void InsertAt(const T&, unsigned int);
 };
 }
-
-template<int N> class ChunkPool {
-public:
-    int pad0[0x11];
-    __declspec(noalias) void* AcquireAndInit();
-    __declspec(noalias) void Release(unsigned int*);
-};
 
 class CameraRig {
 public:

@@ -1,58 +1,45 @@
-void __cdecl _invalid_parameter_noinfo();
+#pragma optimize("", off)
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"
+#undef __forceinline
+#pragma optimize("", on)
+#include "EclipsePrivate/CContentRenderer.h"
+#include "SoundDuck.h"
+
 
 namespace std {
-struct wstring {
+// The engine's pointer vectors return a shared default slot for an absent index.
+template<class T> class vector<T*, allocator<T*> > {
+public:
     int allocator;
-    wchar_t buffer[8];
-    unsigned length, capacity;
-    wstring();
-    wstring(const wchar_t* text);
-    ~wstring();
-};
-
-template<class T> struct vector {
-    int alloc;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : static_cast<unsigned>(last - first);
-    }
-    __forceinline T& ElementAt(unsigned index) {
-        if (!(index < size()))
-            _invalid_parameter_noinfo();
+    T** first;
+    T** last;
+    T** end;
+    static T* s_default;
+    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
+    __forceinline T*& ElementAt(unsigned index) {
+        if (!(index < size())) _invalid_parameter_noinfo();
         return *(first + index);
     }
-    __forceinline T* GetOrDefault(unsigned index) {
-        if (first != 0 && index < size())
-            return &ElementAt(index);
+    __forceinline T** GetOrDefault(unsigned index) {
+        if (first != 0 && index < size()) return &ElementAt(index);
         return &s_default;
     }
-    __forceinline T& operator[](unsigned index) {
-        return *GetOrDefault(index);
-    }
+    __forceinline T*& operator[](unsigned index) { return *GetOrDefault(index); }
 };
 }
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString() {}
-    bool operator==(const wchar_t* text);
+// Preserve the string local's stack protection without changing its size.
+struct SoundCategoryName : std::wstring {
+    wchar_t protection[0];
+    __forceinline SoundCategoryName() {}
+    __forceinline ~SoundCategoryName() {}
+    __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)this; }
 };
-}
 
 struct ParameterInfo {
     const char* name;
     float value, rangeMin, rangeMax, seekSpeed, velocity;
-};
-
-class SoundDuck {
-public:
-    char pad0[0x40];
-    int state;
 };
 
 class SoundEmitter {
@@ -97,16 +84,6 @@ class SoundOcclusionCache {
 public:
     void Invalidate();
 };
-
-namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void Update(float dt);
-};
-}
 
 class SoundManager {
 public:
@@ -184,7 +161,7 @@ void SoundManager::Update(int mode, float dt) {
                         }
                     }
 
-                    if (!inst->pauseCategories.size() && !keep) {
+                    if (!(inst->pauseCategories.pad[1] == 0 ? 0u : (unsigned)((std::wstring*)inst->pauseCategories.pad[2] - (std::wstring*)inst->pauseCategories.pad[1])) && !keep) {
                         delete inst;
                         --i;
                     }
@@ -196,10 +173,10 @@ void SoundManager::Update(int mode, float dt) {
                     inst->timeSinceStart >= info.rangeMax + 3.0)
                     inst->Stop(0);
 
-                ECBase::ECString category;
-                inst->GetCategoryName(&category);
-                if (category == L"VOambient" || category == L"VOambient_ss" ||
-                    category == L"CRambient_ss")
+                SoundCategoryName category;
+                inst->GetCategoryName(&category.value());
+                if (category.value() == L"VOambient" || category.value() == L"VOambient_ss" ||
+                    category.value() == L"CRambient_ss")
                     ++ambientVoicesPlaying;
 
                 if (inst->timeAudible < 0.0f)

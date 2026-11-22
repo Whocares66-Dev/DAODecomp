@@ -1,6 +1,11 @@
 // Candidate for 0x00412EB0 EclipseGame::Update
 
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+// Isolate the manager header's legacy STL stand-ins from the real STL
+// already included by SynchSafeDeleteQueue.h. No STL members are used here.
+#define std ThreadManagerLegacyStd
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef std
 class OnlineFeatures {
 public:
     char pad0[0xed];
@@ -66,15 +71,6 @@ public:
     void SendResumeGame();
     void SendLoadExternalSave(void* path);
 };
-
-namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool IsShuttingDown();
-};
-
-}
 
 namespace ECResMan {
 class ResMan {
@@ -209,7 +205,7 @@ bool EclipseGame::Update()
     }
     if (bl) {
         if (g_clientExoApp->FrameUpdate()) goto quit;
-        bool shutdown = Multithreading::ThreadManager::Get()->IsShuttingDown();
+        bool shutdown = reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->IsShuttingDown();
         if (!shutdown) pumped = shutdown; else goto quit;
     }
     FrameStep();

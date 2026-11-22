@@ -2,14 +2,16 @@
 
 #include "MovementParameters.h"  // verified class header (tools/adopt.py)
 #include "MovementAnimController.h"  // verified class header (tools/adopt.py)
+// Isolate helper declarations duplicated by the verified path header.
+#define MovementParameters MovementPathParameters
+#define Vector3 MovementPathVector3
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#undef Vector3
+#undef MovementParameters
 namespace ECMemory {
 void __cdecl operator_delete(void* p);
 }
 
-class MovementPath {
-public:
-    void Free();
-};
 
 
 

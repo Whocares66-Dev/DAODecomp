@@ -1,35 +1,23 @@
 #include <intrin.h>
 #include <wchar.h>
+__forceinline void* operator new(size_t, void* p) throw() { return p; }
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+// Keep each header's auxiliary declarations distinct from the verified classes.
+#define StructReader ListElementReader
+#define ImageView ListImageView
+#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef StructReader
+#define TemplateView StructTemplateView
+#define ImageView StructImageView
+#define ListReader StructListReader
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ListReader
+#undef ImageView
+#undef TemplateView
 // Candidate for 0x00A38F70 AnimClip::GetGobRotation. Check: python tools/daocheck.py <this file>
-
-namespace Gff4 {
-
-
-class StructReader {
-public:
-    int unk0[4];
-    void* GetTemplateView(void* out);
-    void* ReadList(void* out, void* field);
-    wchar_t* ReadStringPtr(void* field, void* out);
-    void* MakeListReader(void* out, void* field);
-};
-
-class ListReader {
-public:
-    unsigned int* count;
-    unsigned int pad[3];
-    void GetStructElement(StructReader* out, unsigned int index);
-};
-
-
-}
-
-
-
-
 
 class AnimClip {
 public:
@@ -51,11 +39,11 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion* out)
 
     unsigned int i = 0;
     for (;;) {
-        if (i >= (locals.list.count ? *locals.list.count : 0)) return false;
-        locals.list.GetStructElement(&locals.root, i);
+        if (i >= (locals.list.first ? *locals.list.first : 0)) return false;
+        new (&locals.root) Gff4::ListElementReader(locals.list.GetStructElement(i));
         locals.ref.offset = 0;
         field = ((Gff4::TemplateView*)locals.root.GetTemplateView(locals.tmp))->FindFieldById(4000);
-        int r = wcscmp(locals.root.ReadStringPtr(field, &locals.ref), L"gob_gobrotation");
+        int r = wcscmp((wchar_t*)locals.root.ReadStringPtr(field, &locals.ref), L"gob_gobrotation");
         if (r == 0) {
             field = ((Gff4::TemplateView*)locals.root.GetTemplateView(locals.tmp))->FindFieldById(0xfa4);
             locals.root.MakeListReader(&locals.ref, field);

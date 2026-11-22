@@ -1,3 +1,4 @@
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template <class T>
 class ECDynArray {
@@ -13,12 +14,6 @@ public:
 }
 
 namespace Animation {
-class WeightTween {
-public:
-	void SetEased(float target, float blend);
-	int pad0[1];
-};
-
 class IModelAnimationTree {
 public:
 };
@@ -30,7 +25,7 @@ public:
 		float GetClipLength();
 		int pad0[2];
 		WeightTween tween;
-		int pad1[10];
+		int pad1[5];
 	};
 
 	virtual ~ModelAnimationTree();

@@ -1,32 +1,16 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /EHsc /Gy /GF /MT /GR
 #include <xmmintrin.h>
-
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-    bool IsZeroXYZ() const;
-    static float AngleBetween(const Vector3* a, const Vector3* b);
-};
+// Supplement Vector3's declaration locally until IsZeroXYZ is in the shared
+// header. This nonvirtual member does not change Vector3's layout.
+#define Magnitude(arg) Magnitude(arg); bool IsZeroXYZ() const
+#include "MovementAnimController.h"
+#undef Magnitude
 
 __declspec(align(16)) struct Vector4f {
     float x;
     float y;
     float z;
     float w;
-};
-
-struct AnimInner {
-    char pad0[0xc0];
-    int v;
-};
-
-class MovementAnimController {
-public:
-    char pad0[0x10];
-    AnimInner* inner;
-    char pad1[0x54 - 0x14];
-    unsigned char flags54;
 };
 
 struct UpdateParams {
@@ -92,16 +76,16 @@ bool MovementController::Update(UpdateParams* p)
     UpdateAnimController(p);
     int st2 = state;
     if (st2 == 3) {
-        if (!visible || (animationController->flags54 & 0x1c) == 0) {
+        if (!visible || (animationController->data.mode & 0x1c) == 0) {
             SetState(0);
             SetDesiredFacing(&desiredFacing.x);
             return moving;
         }
     } else if (st2 == 4) {
-        bool turning = !((Vector3*)&desiredFacing)->IsZeroXYZ() &&
+        bool turning = !((const Vector3*)&desiredFacing)->IsZeroXYZ() &&
             !(Vector3::AngleBetween((Vector3*)&p->facing, (Vector3*)&desiredFacing) < g_minTurnAngleDegrees);
         if (!turning) {
-            if (!visible || animationController->inner == 0 || animationController->inner->v == 0) {
+            if (!visible || animationController->data.animBase == 0 || animationController->data.animBase->transition == 0) {
                 SetState(0);
             }
         }

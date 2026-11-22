@@ -1,6 +1,4 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-class HostilityRow { public: void Clear(); ~HostilityRow() { Clear(); } };
-namespace ECBase { template<class T> class ECDynArray { public: void RemoveAt(unsigned int); }; }
+#include "HostilityRow.h"  // verified class header (tools/adopt.py)
 namespace std { template<class T> class vector { public:
  int unk0; T* first; T* last; static T s_default;
  void resize(unsigned int);
@@ -15,7 +13,7 @@ void GroupHostility::ClearHostility() {
   int count; if (!hostility->first) count = 0; else count = hostility->last - hostility->first;
   for (int i = count - 1; i >= 0; --i) {
    HostilityRow* row = (*hostility)[i];
-   if (row) delete row;
+   if (row) { row->Clear(); delete row; }
    ((ECBase::ECDynArray<unsigned int>*)hostility)->RemoveAt(i);
   }
   ((std::vector<unsigned int>*)hostility)->resize(0);

@@ -1,32 +1,6 @@
 #include <windows.h>
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& s);
-    ~wstring();
-    int unk0;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } storage;
-    int size;
-    unsigned capacity;
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring text;
-    ECString* Assign(const wchar_t* s);
-    static void __cdecl Format(ECString* dest, const wchar_t* format, ...);
-};
-}
-
-void operator_delete(void* p);
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {
 
@@ -52,21 +26,21 @@ std::wstring Eclipse::PlatformWin32::GetExecutableVersion()
     unsigned translation;
 
     static ECBase::ECString s_version;
-    if (s_version.text.size != 0)
-        return s_version.text;
+    if (s_version.textref()._Mysize != 0)
+        return s_version.textref();
     s_version.Assign(L"1.0");
     GetModuleFileNameW(NULL, modulePath, MAX_PATH);
     DWORD handle;
     infoSize = GetFileVersionInfoSizeW(modulePath, &handle);
     if (infoSize == 0)
-        return s_version.text;
+        return s_version.textref();
     info = new wchar_t[infoSize];
     success = GetFileVersionInfoW(modulePath, handle, infoSize, info);
     if (success == 0) {
         if (info != 0) {
             operator_delete(info);
         }
-        return s_version.text;
+        return s_version.textref();
     }
     translation = 0xffffffff;
     unsigned* translations;
@@ -85,13 +59,13 @@ std::wstring Eclipse::PlatformWin32::GetExecutableVersion()
     {
         ECBase::ECString key;
         ECBase::ECString::Format(&key,
-                                 L"\\StringFileInfo\\%04X%04X\\FileVersion",
+                                 (unsigned short*)L"\\StringFileInfo\\%04X%04X\\FileVersion",
                                  translation & 0xffff, translation >> 16);
 
         versionText = 0;
-        const wchar_t* text = key.text.storage.ptr;
-        if (key.text.capacity < 8)
-            text = key.text.storage.buf;
+        const wchar_t* text = key.textref().heap;
+        if (key.textref()._Myres < 8)
+            text = key.textref().buffer;
         success = VerQueryValueW(info, text, (LPVOID*)&versionText, &valueLength);
         if (success != 0) {
             s_version.Assign(versionText);
@@ -100,5 +74,5 @@ std::wstring Eclipse::PlatformWin32::GetExecutableVersion()
             operator_delete(info);
         }
     }
-    return s_version.text;
+    return s_version.textref();
 }

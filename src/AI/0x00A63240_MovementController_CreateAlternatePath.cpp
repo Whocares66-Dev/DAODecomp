@@ -1,16 +1,8 @@
-#include "MovementParameters.h"  // verified class header (tools/adopt.py)
-namespace Pathfinding { class World; }
-
-
-
-class MovementPath {
-public:
-    char pad0[0x0c];
-    Pathfinding::World* world;
-    char pad1[0xa0 - 0x10];
-    Pathfinding::World* GetWorld() { return world; }
-    MovementPath(Pathfinding::World* w, MovementParameters* p);
-};
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+static __forceinline Pathfinding::World* GetWorld(MovementPath* path)
+{
+    return path->world;
+}
 
 class MovementController {
 public:
@@ -28,7 +20,7 @@ public:
 void MovementController::CreateAlternatePath()
 {
     if (alternatePath == 0) {
-        alternatePath = new MovementPath(primaryPath->GetWorld(), &parameters);
+        alternatePath = new MovementPath(GetWorld(primaryPath), &parameters);
     }
     path = alternatePath;
     alternateInUse = true;

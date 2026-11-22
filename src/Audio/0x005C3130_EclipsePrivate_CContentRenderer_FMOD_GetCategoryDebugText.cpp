@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "EclipsePrivate/CContentRenderer.h"
 #include <xtree>
 
@@ -21,17 +22,11 @@ class map : public _Tree<_Tmap_traits<Key, Value, Compare, Alloc, false> > {};
 }
 
 namespace std {
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::append(const basic_string<wchar_t>&);
+template<> basic_string<unsigned short>::basic_string();
+template<> basic_string<unsigned short>::~basic_string();
+template<> basic_string<unsigned short>& basic_string<unsigned short>::append(const basic_string<unsigned short>&);
 }
 
-namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(std::wstring*, const wchar_t*, ...);
-};
-}
 
 struct CategoryData {
     int pad0[7];
@@ -83,14 +78,14 @@ public:
 // FUNCTION: 0x005C3130
 void CContentRenderer_FMOD::GetCategoryDebugText(void* output)
 {
-    std::wstring* out = static_cast<std::wstring*>(output);
+    std::basic_string<unsigned short>* out = static_cast<std::basic_string<unsigned short>*>(output);
     CategoryIterator iter;
     iter.Begin();
     while (iter.valid) {
         CategoryData* category = iter.Value();
-        std::wstring line;
+        std::basic_string<unsigned short> line;
         const wchar_t* name = iter.Name().c_str();
-        ECBase::ECString::Format(&line, L" Category: %s, vol = %2.2f, duckvol = %2.2f, duckPitch = %2.2f\n",
+        ECBase::ECString::Format(&line, (unsigned short*)L" Category: %s, vol = %2.2f, duckvol = %2.2f, duckPitch = %2.2f\n",
                                  name, category->volume, category->duckVolume, category->duckPitch);
         out->append(line);
         iter.Next();

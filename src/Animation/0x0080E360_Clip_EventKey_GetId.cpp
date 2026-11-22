@@ -1,11 +1,8 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-struct StructReader {
-    Gff4::TemplateView* GetTemplateView(void* out);
-    unsigned int ReadDword(void* field, unsigned int* out);
-};
-}
+// StructReader.h carries a minimal TemplateView declaration of its own.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 namespace Clip {
 class EventKey : public Gff4::StructReader {
@@ -19,6 +16,7 @@ unsigned int Clip::EventKey::GetId()
 {
     int buf[4];
     unsigned int value = 0;
-    void* field = GetTemplateView(buf)->GetFieldByIndex(1);
+    unsigned int* field = static_cast<unsigned int*>(
+        reinterpret_cast<Gff4::TemplateView*>(GetTemplateView(buf))->GetFieldByIndex(1));
     return ReadDword(field, &value);
 }

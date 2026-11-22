@@ -3,18 +3,17 @@
 
 #include <windows.h>
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
+// The reconstructed headers carry different vector declarations.
+#define vector RawInputVector
+#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
+#undef vector
+
+// Keep DeviceStates bound to the verified raw-input interface while isolating
+// the legacy interface declaration in its header.
+namespace Input { namespace DeviceStatesHeaderInterfaces = ::ECInput; }
+#define ECInput DeviceStatesHeaderInterfaces
 #include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
-
-namespace Input {
-
-}
-
-namespace ECInput {
-class RawInputWin32 {
-public:
-    void SetHeldCursorPoint(void* point);
-};
-}
+#undef ECInput
 
 namespace Eclipse {
 

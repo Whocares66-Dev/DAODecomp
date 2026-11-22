@@ -1,4 +1,7 @@
+#include "CAIEvent.h"  // verified class header (tools/adopt.py)
+namespace EventQueueSave {
 namespace Gff4 {
+// Local storage and queue API view; CAIEvent uses the shared header declaration.
 class BlockRef {
 public:
     int pad[3];
@@ -9,12 +12,9 @@ public:
     void* ResolveStruct(void* outHandle);
 };
 }
+}
 
-class CAIEvent {
-public:
-    unsigned int GetSaveStructType();
-    void WriteToSave(void* saveStruct);
-};
+
 
 class AIEventList {
 public:
@@ -49,10 +49,10 @@ void AIMaster::WriteEventQueue(void* saveRef)
     ElemPair elem;
     ElemPair out;
     SaveRec rec;
-    Gff4::BlockRef list;
-    Gff4::BlockRef handle;
+    EventQueueSave::Gff4::BlockRef list;
+    EventQueueSave::Gff4::BlockRef handle;
     unsigned int index;
-    ((Gff4::BlockRef*)saveRef)->GetGenericListField(&list, 0x40f6);
+    ((EventQueueSave::Gff4::BlockRef*)saveRef)->GetGenericListField(&list, 0x40f6);
     index = 0;
     elem.a = 0;
     if (list.pad[0] != 0) {
@@ -69,8 +69,8 @@ void AIMaster::WriteEventQueue(void* saveRef)
             elem = *ep;
             if (elem.a != 0) {
                 unsigned int t = ev->GetSaveStructType();
-                ((Gff4::BlockRef*)&elem)->NewStructBlock(t);
-                SaveRec* sr = (SaveRec*)((Gff4::BlockRef*)&elem)->ResolveStruct(&handle);
+                ((EventQueueSave::Gff4::BlockRef*)&elem)->NewStructBlock(t);
+                SaveRec* sr = (SaveRec*)((EventQueueSave::Gff4::BlockRef*)&elem)->ResolveStruct(&handle);
                 rec = *sr;
                 if (rec.a != 0) {
                     ev->WriteToSave(&rec);

@@ -1,19 +1,16 @@
 // best attempt, score 8 (0 = match), Claude Haiku 5.5: 0 bytes differ (score 8 from 2 reference-name warnings only). Shape: SetHeldCursorPoint(&x) with the this-chain GetRawInputDevice(Get()) evaluated after the arg push; HWND at +0x48 via pad0[0x44]. NAME: 0x00ADA4A0 user32.dll!ClientToScreen and 0x00ADA4A4 user32.dll!SetCursorPos cannot be declared under that exact name in C++ (dotted import name); checker wants the import form, windows.h globals are the truthful declaration. Bytes match; only the import-name warnings remain.
 #include <windows.h>
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
+// Isolate the headers' independent reconstructed container declarations.
+#define vector RawInputVector
+#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
+#undef vector
+
+// Bind DeviceStates to the verified interface while isolating its legacy copy.
+namespace Input { namespace DeviceStatesHeaderInterfaces = ::ECInput; }
+#define ECInput DeviceStatesHeaderInterfaces
 #include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
-
-namespace Input {
-
-}
-
-namespace ECInput {
-class RawInputWin32 {
-public:
-    void SetHeldCursorPoint(void* point);
-};
-}
-
+#undef ECInput
 namespace Eclipse {
 
 
@@ -60,3 +57,4 @@ void Eclipse::PlatformWin32::SetCursorClientPosition(int x, int y)
         ((ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice())->SetHeldCursorPoint(&x);
     }
 }
+

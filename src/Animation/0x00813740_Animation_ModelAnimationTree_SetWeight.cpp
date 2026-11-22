@@ -1,3 +1,4 @@
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 namespace GraphicsStructures {
 class Object;
@@ -29,15 +30,6 @@ public:
 }
 
 namespace Animation {
-class WeightTween {
-public:
-	WeightTween();
-	~WeightTween();
-	void SetImmediate(float value);
-	void SetLinear(float target, float blend);
-	int pad0[1];
-};
-
 class IModelAnimationTree {
 public:
 };
@@ -48,11 +40,6 @@ public:
 	public:
 		int pad0[2];
 		WeightTween tween;
-		float weight;
-		int unk10;
-		int unk14;
-		int unk18;
-		int unk1C;
 		float rate;
 		float unk24;
 		int unk28;

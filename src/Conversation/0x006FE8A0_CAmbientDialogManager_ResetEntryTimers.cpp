@@ -1,10 +1,6 @@
 #include <string.h>
+#include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
-class AmbientDialogEntry {
-public:
-    int pad0[4];
-    float unk10;
-};
 namespace ECBase {
 template<class K, class V>
 class ECHashMap {
@@ -56,7 +52,7 @@ void CAmbientDialogManager::ResetEntryTimers()
         ECBase::ECHashMap<unsigned int, AmbientDialogEntry*>::iterator it = entries.begin();
         do {
             AmbientDialogEntry* entry = it->second;
-            if (entry) entry->unk10 = 0.0;
+            if (entry) entry->timer = 0.0;
             ++it;
         } while (it != entries.end());
     }

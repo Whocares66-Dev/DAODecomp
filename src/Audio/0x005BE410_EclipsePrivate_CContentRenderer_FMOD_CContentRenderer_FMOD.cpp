@@ -1,51 +1,54 @@
 #include <windows.h>
-
-namespace std {
-struct wstring {
-    int unk0[7];
-    wstring();
-    ~wstring();
-};
-}
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
 extern void* g_fmodSystem;
 extern void* g_fmodEventSystem;
 
 namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    CContentRenderer() {
-        f10 = 0;
-        f14 = 0;
-        f18 = 0;
-        f20 = 0;
-        f24 = 0;
-        f28 = 0;
-        f30 = 0;
-        f34 = 0;
-        f38 = 0;
+class __declspec(novtable) InitializedRenderer : public CContentRenderer {
+protected:
+    InitializedRenderer() {
+        listenerPosition.x = 0;
+        listenerPosition.y = 0;
+        listenerPosition.z = 0;
+        listenerForward.x = 0;
+        listenerForward.y = 0;
+        listenerForward.z = 0;
+        listenerUp.x = 0;
+        listenerUp.y = 0;
+        listenerUp.z = 0;
     }
-    virtual ~CContentRenderer();
-private:
-    char pad4[0xc];
-    float f10;
-    float f14;
-    float f18;
-    int pad1C;
-    float f20;
-    float f24;
-    float f28;
-    int pad2C;
-    float f30;
-    float f34;
-    float f38;
-    int pad3C;
 };
 
-class CContentRenderer_FMOD : public CContentRenderer {
+class CContentRenderer_FMOD : public InitializedRenderer {
 public:
     CContentRenderer_FMOD();
     virtual ~CContentRenderer_FMOD();
+    virtual void Init();
+    virtual bool GetInitFlag();
+    virtual void Update(float dt);
+    virtual void Pause();
+    virtual void Resume();
+    virtual void SetListenerPosition(const float* position);
+    virtual void SetListenerOrientation(const float* forward, const float* up);
+    virtual void vf20();
+    virtual EclipsePrivate::CContentBank* CreateContentBank();
+    virtual void* CreateContent();
+    virtual EclipsePrivate::CMusicThemeContent_FMOD* CreateMusicThemeContent();
+    virtual void SetCategory();
+    virtual bool SetCategoryPaused(int id, int paused);
+    virtual bool SetReverb(void* nameWString, float unused, float time);
+    virtual void SetReverbPresets(void* names);
+    virtual void GetProjectEventNames();
+    virtual bool GetReverbPresetNames(std::vector<std::wstring>* out);
+    virtual bool GetCPUUsage(float* dsp, float* stream, float* update, float* total);
+    virtual int GetMemoryStats();
+    virtual void GetWaveBankDebugText();
+    virtual bool GetReverbDebugText(void* out);
+    virtual void GetCategoryDebugText(void* out);
+    virtual bool StopEvent(void* event);
+    virtual void* GetOutputHandle();
+    virtual bool GetSpeakerModeName(ECBase::ECString* outName);
 private:
     int unk40;
     int unk44;
@@ -54,6 +57,7 @@ private:
 };
 }
 
+#pragma optimize("p", on)
 // FUNCTION: 0x005BE410
 EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
 {
@@ -64,3 +68,6 @@ EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
     unk9C = (char)zero;
     unk40 = -1;
 }
+
+
+

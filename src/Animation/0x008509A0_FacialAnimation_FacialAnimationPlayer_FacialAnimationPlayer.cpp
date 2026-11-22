@@ -1,3 +1,7 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 namespace std {
 struct wstring {
     int pad[7];
@@ -12,13 +16,6 @@ struct vector {
 };
 }
 
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* size, int unused);
-};
-}
 
 class Footprint {
 public:
@@ -27,12 +24,6 @@ public:
     virtual void Slot2(int x);
 };
 
-namespace Math {
-struct VectorUA4f {
-    float x, y, z, w;
-    void Set(float x, float y, float z, float w);
-};
-}
 
 namespace FacialAnimation {
 struct PoseVector : public std::vector<void*> {
@@ -44,7 +35,7 @@ class FacialAnimationPlayer : public Graphics::IMemoryFootprint {
 public:
     FacialAnimationPlayer();
     virtual ~FacialAnimationPlayer();
-    virtual void GetMemoryFootprint(int* size, int unused);
+    virtual void GetMemoryFootprint(int* size, int* unused);
     virtual bool SetAnimatable(void* animatable, bool bind);
     virtual bool BindBone(void* name, void* node, int level);
     virtual bool SetPoseStore(void* store);
@@ -62,10 +53,10 @@ public:
     void* soundInstance;
     PoseVector poses;
     void* poseStore;
-    Math::VectorUA4f v28;
-    Math::VectorUA4f v38;
-    Math::VectorUA4f v48;
-    Math::VectorUA4f v58;
+    int v28Storage[sizeof(Math::VectorUA4f) / sizeof(int)];
+    int v38Storage[sizeof(Math::VectorUA4f) / sizeof(int)];
+    int v48Storage[sizeof(Math::VectorUA4f) / sizeof(int)];
+    int v58Storage[sizeof(Math::VectorUA4f) / sizeof(int)];
     double fadeOutStartTime;
     double currentTime;
     int pad78;
@@ -86,8 +77,8 @@ FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
       fadeOutStartTime(-1.0), currentTime(0.0), looping(false), fadingOut(false), field80(2)
 {
     unk4 = 0;
-    v28.Set(0.0f, 0.0f, 0.0f, 0.0f);
-    v38.Set(0.0f, 0.0f, 0.0f, 0.0f);
-    v48.Set(0.0f, 0.0f, 0.0f, 0.0f);
-    v58.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    reinterpret_cast<Math::VectorUA4f*>(v28Storage)->Set(0.0f, 0.0f, 0.0f, 0.0f);
+    reinterpret_cast<Math::VectorUA4f*>(v38Storage)->Set(0.0f, 0.0f, 0.0f, 0.0f);
+    reinterpret_cast<Math::VectorUA4f*>(v48Storage)->Set(0.0f, 0.0f, 0.0f, 0.0f);
+    reinterpret_cast<Math::VectorUA4f*>(v58Storage)->Set(0.0f, 0.0f, 0.0f, 0.0f);
 }

@@ -1,4 +1,5 @@
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
+#include "Container12.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -8,13 +9,6 @@ public:
 };
 
 }
-
-class Container12 {
-public:
-    int unk0;
-    Container12();
-    ~Container12();
-};
 
 class EffectsManager {
 public:
@@ -41,12 +35,18 @@ public:
     int unk10;
 };
 
+// Preserve the queue's nontrivial exception cleanup and four-byte layout.
+class AIMasterEventQueue : public Container12 {
+public:
+    ~AIMasterEventQueue();
+};
+
 class AIMaster {
 public:
     AIMaster();
     ~AIMaster();
     LevelList levelLists[5];
-    Container12 eventQueue;
+    AIMasterEventQueue eventQueue;
     EffectsManager* effectsManager;
     CSCommandHandler* commandHandler;
     CSSubActionHandler* subActionHandler;

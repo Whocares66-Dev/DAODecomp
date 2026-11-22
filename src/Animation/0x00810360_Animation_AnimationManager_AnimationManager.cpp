@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Stub {
 class Stub {
 public:
@@ -18,13 +19,8 @@ public:
 };
 }
 
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b);
-};
-}
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Animation {
 class Obj90 {

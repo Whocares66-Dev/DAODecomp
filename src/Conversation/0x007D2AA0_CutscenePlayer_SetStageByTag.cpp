@@ -1,30 +1,15 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#define NormalizedOrXAxis(out, in) NormalizedOrXAxis(out, in); void* CopyXYZ(void* src); static float ToAngle(const Vector3& v)
+#include "Quaternion.h"
+#undef NormalizedOrXAxis
+class CCParty;
+class CCCreature;
+#define GetGameMode() GetGameMode(); CCParty* GetParty(); CCCreature* GetCreatureById(unsigned int id)
+#include "Resources.h"
+#undef GetGameMode
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[5];
-    int size;
-    int pad1;
-};
-}
-
-__declspec(align(16)) struct Vector3 {
-    float x, y, z, w;
-    void* CopyXYZ(void* src);
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-    static float ToAngle(const Vector3& v);
-};
-
-__declspec(align(16)) struct Quaternion {
-    float x, y, z, w;
-    Quaternion* FromAxisAngle(const float* axis, float angle);
-};
 
 class CCArea {
 public:
@@ -34,7 +19,8 @@ public:
 class CCObject {
 public:
     char pad0[0x120];
-    Vector3 position;
+    __declspec(align(16)) Vector3 position;
+    float positionW;
     CCArea* Area();
 };
 
@@ -54,24 +40,7 @@ public:
 
 class CCCreature : public CCObject {};
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    CCCreature* GetCreatureById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
 extern int DAT_00AF046C;
-
-class Resources {
-public:
-    int unk0;
-    Resources& operator=(const Resources& other);
-    ~Resources();
-    void* Data();
-    int Size();
-    static Resources Find(void* name, int n);
-};
 
 class CutscenePlayer {
 public:
@@ -98,10 +67,10 @@ bool CutscenePlayer::SetStageByTag(void* stageName)
         unsigned int leaderId = party->leader.Get();
         CCCreature* __restrict creature = g_clientExoApp->GetCreatureById(leaderId);
         CCArea* area = creature->Area();
-        struct { Vector3 up; float pad0, pad1, pad2; float angle; float x, y, z, w; } facing;
+        __declspec(align(16)) struct { Vector3 up; float upW; float pad0, pad1, pad2; float angle; float x, y, z, w; } facing;
         Vector3& up = facing.up;
         Vector3& dir = *(Vector3*)&facing.x;
-        struct { Vector3 pos; Quaternion q; } placement;
+        __declspec(align(16)) struct { Vector3 pos; float posW; Quaternion q; } placement;
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = 0.0f;
@@ -130,7 +99,7 @@ bool CutscenePlayer::SetStageByTag(void* stageName)
         Quaternion* orientation = placement.q.FromAxisAngle(&up.x, facing.angle);
         SetStage(&placement.pos, orientation);
         field0xc0 = Resources::Find(&stageResRef, DAT_00AF046C);
-        if (field0xc0.unk0 != 0) {
+        if (field0xc0.resource != 0) {
             unsigned int sz = field0xc0.Size();
             stageData = field0xc0.Data();
             stageSize = sz;

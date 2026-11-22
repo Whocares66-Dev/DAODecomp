@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -15,14 +16,6 @@ public:
     int pad[4];
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-};
-}
-
-namespace Multithreading {
-class Mutex {
-public:
-    char pad[0x34];
-    ~Mutex();
 };
 }
 
@@ -45,7 +38,7 @@ public:
     void* guiScene;                   // +0x50
     char pad1[0x90 - 0x54];
     Multithreading::Mutex mutex90;    // +0x90
-    char pad2[0xd4 - 0xc4];
+    char pad2[0xd4 - 0xb0];
     std::wstring strD4;
     std::wstring strF0;
     std::wstring str10C;

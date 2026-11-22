@@ -1,9 +1,8 @@
-class AnimWeightRequests {
-public:
-    void SetRequest(unsigned int slot, int mode, float weight, float blendTime);
-};
+#include "AnimWeightRequests.h"
 
-class AnimBase {
+// Layout of the request-bearing portion of an AnimBase instance.  The
+// AnimBase declaration supplied by AnimWeightRequests.h only exposes calls.
+class AnimBaseWeightRequestLayout {
 public:
     char pad0[0x208];
     AnimWeightRequests weightRequests;
@@ -11,7 +10,7 @@ public:
 };
 
 // FUNCTION: 0x0069F620
-void AnimBase::SetWeightRequest(int slot, int mode, float value, float blend)
+void AnimBaseWeightRequestLayout::SetWeightRequest(int slot, int mode, float value, float blend)
 {
     weightRequests.SetRequest(slot, mode, value, blend);
 }

@@ -1,14 +1,8 @@
-namespace Gff4 {
-class TemplateView {
-public:
-    void * FindFieldById();
-};
-class StructReader {
-public:
-    void * GetTemplateView(void* out, unsigned int fieldId);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
-}
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declaration bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 class Conversation {
 public:
@@ -25,8 +19,7 @@ bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
     int local20[4];
     int local10[4];
     Gff4::StructReader* reader = reinterpret_cast<Conversation*>(&dlgData)->GetLine(local20, lineIndex);
-    void* view = reader->GetTemplateView(local10, 0x2fb8);
-    void* field = ((Gff4::TemplateView*)view)->FindFieldById();
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local10))->FindFieldById(0x2fb8);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;
 }

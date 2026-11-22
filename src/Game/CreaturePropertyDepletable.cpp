@@ -1,4 +1,5 @@
 #include "../../include/CreaturePropertyDepletable.h"
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
 __declspec(noinline) bool CreaturePropertyAttribute::IsModified()
 {
@@ -24,8 +25,6 @@ __declspec(noinline) void CreaturePropertyAttribute::ClearModified()
 
 void* operator_new(unsigned int size);
 
-inline void* operator new(unsigned int, void* where) { return where; }
-
 namespace Math {
 float __cdecl Clamp(float value, float maximum, float minimum);
 }
@@ -41,16 +40,6 @@ int GetRawDword(unsigned int fieldId, int* value);
 }
 
 
-
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
-class Template { public: void AddField(unsigned int, FieldType); };
-}
 
 // From src/Game/0x0079C490_CreaturePropertyDepletable_SetMinimumCurrent.cpp
 // FUNCTION: 0x0079C490
@@ -135,7 +124,7 @@ void* CreaturePropertyDepletable::Clone(void* stats)
 {
     void* mem = operator_new(0x7c);
     if (mem != 0) {
-        return new (mem) CreaturePropertyDepletable(*this, stats);
+        return &((CreaturePropertyDepletable*)mem)->CreaturePropertyDepletable::CreaturePropertyDepletable((void*)this, stats);
     }
     return 0;
 }
@@ -226,14 +215,28 @@ void CreaturePropertyDepletable::ReadFromSave(void* structReaderOrWriter)
     regenerationPropertyCombat = r->GetRawDword(0x3faf, &regenerationPropertyCombat);
 }
 
+namespace {
+struct SaveFieldType : Gff4::FieldType {
+    explicit SaveFieldType(unsigned int word) { value = word; }
+    SaveFieldType(const SaveFieldType& other) { value = other.value; }
+};
+
+__forceinline void AddSaveField(Gff4::Template* schema, unsigned int id, unsigned int word)
+{
+    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddTypedField)(unsigned int, SaveFieldType);
+    AddField addField = &Gff4::Template::AddField;
+    (schema->*reinterpret_cast<AddTypedField>(addField))(id, SaveFieldType(word));
+}
+}
+
 // From src/Game/0x0079D300_CreaturePropertyDepletable_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D300
 void CreaturePropertyDepletable::DefineSaveStruct(void* templ, void* registry)
 {
     CreaturePropertyAttribute::DefineSaveStruct(templ, registry);
-    ((Gff4::Template*)templ)->AddField(0x3fae, Gff4::FieldType(8));
-    ((Gff4::Template*)templ)->AddField(0x3faf, Gff4::FieldType(5));
-    ((Gff4::Template*)templ)->AddField(0x3fb0, Gff4::FieldType(5));
+    Gff4::Template* schema = static_cast<Gff4::Template*>(templ);
+    AddSaveField(schema, 0x3fae, 8);
+    AddSaveField(schema, 0x3faf, 5);
+    AddSaveField(schema, 0x3fb0, 5);
 }
-
-

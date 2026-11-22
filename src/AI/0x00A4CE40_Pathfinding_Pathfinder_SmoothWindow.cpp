@@ -1,10 +1,5 @@
+#include "Pathfinding/Path.h"
 namespace Pathfinding {
-
-struct Path {
-    int pad0[0x1d];
-    int unk74;
-    int unk78;
-};
 
 struct PathSearch {
     int pad0[12];
@@ -26,16 +21,16 @@ public:
 // FUNCTION: 0x00A4CE40
 int Pathfinding::Pathfinder::SmoothWindow(PathSearch* s, Path** holder) {
     Pathfinding::Path* path = *holder;
-    int n = path->unk74;
+    int n = (int)path->waypoints.first;
     if (n != 0) {
-        n = (path->unk78 - n) / 12;
+        n = ((int)path->waypoints.last - n) / 12;
     }
     int first = s->unk30;
     int last = first + 10;
     if (last >= n - 1) {
-        int c = *(volatile int*)&path->unk74;
+        int c = *(volatile int*)&path->waypoints.first;
         if (c != 0) {
-            c = (path->unk78 - c) / 12;
+            c = ((int)path->waypoints.last - c) / 12;
         }
         last = c - 1;
     }

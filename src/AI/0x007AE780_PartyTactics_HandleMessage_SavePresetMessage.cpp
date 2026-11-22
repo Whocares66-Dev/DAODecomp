@@ -1,3 +1,4 @@
+#include "SavePresetMessage.h"  // verified class header (tools/adopt.py)
 struct PartyTacticEntry;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -45,11 +46,6 @@ public:
 };
 }
 
-struct SavePresetMessage {
-    int pad0;
-    int index;
-};
-
 class PartyTactics {
 public:
     int pad0[0x6c / 4];
@@ -70,13 +66,13 @@ bool PartyTactics::HandleMessage_SavePresetMessage(void* message)
 {
     ECBase::ECDynArray<PartyTacticEntry*>* src;
     SavePresetMessage* m = (SavePresetMessage*)message;
-    int index = m->index;
+    int index = m->field4;
     if (index >= 0) {
         if (index < (int)customPresets.size()) {
             src = &customPresets[index];
             CopyEntryValues(src, tacticsList.GetAddress_0xC());
             int* pi = (int*)presetIndex.GetAddress_0xC();
-            *pi = m->index;
+            *pi = m->field4;
             int* pt = (int*)presetType.GetAddress_0xC();
             *pt = 1;
             unsigned char* pd = (unsigned char*)dirty.GetAddress_0xC();

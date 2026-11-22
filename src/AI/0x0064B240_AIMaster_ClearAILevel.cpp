@@ -1,13 +1,12 @@
 // Candidate for 0x0064B240 AIMaster::ClearAILevel. Check: python tools/daocheck.py <this file>
 
+#include "AIMaster/LevelList.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
     unsigned int Get();
 };
 }
-
-class AIMaster;
 
 class AIObjectStandIn {
 public:
@@ -17,15 +16,11 @@ public:
     unsigned int level;
 };
 
+namespace {
 class AIMaster {
 public:
-    class LevelList {
-    public:
-        int Remove(unsigned int objectId);
-        int unk0[5];
-    };
     int ClearAILevel(void* object);
-    LevelList levelLists[5];
+    ::AIMaster::LevelList levelLists[5];
 };
 
 // FUNCTION: 0x0064B240
@@ -46,3 +41,5 @@ int AIMaster::ClearAILevel(void* object)
     }
     return 0;
 }
+
+} // namespace

@@ -1,35 +1,34 @@
 #include "../../include/SubAction.h"
+// Isolate legacy declarations that conflict with the Template header's STL.
+#define vector RootedFileVector
+#define TypeWord RootedFileTypeWord
+#include "Gff4/RootedFile.h"
+#undef TypeWord
+#undef vector
+#include <vector>
+// The verified vector specialization omits its nonthrowing cleanup declaration.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#include "Gff4/Template.h"
+#undef end
 
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+inline Gff4::Template::Template(unsigned int id) : unkC(unkC), fields((memset(this, 0, 16), 0))
+{
+    templateId = id;
 }
 
-namespace Gff4 {
-struct Hdr {
-    unsigned int id;
-    int a, b, c;
-    Hdr() { memset(this, 0, 16); }
-};
+// Both field words occupy one stack word; retain construction of the save
+// format's TypeWord while selecting the verified AddField declaration.
+typedef void (Gff4::Template::*SaveAdder)(unsigned int, Gff4::RootedFileTypeWord);
+__forceinline SaveAdder SaveFieldAdder()
+{
+    typedef void (Gff4::Template::*HeaderAdder)(unsigned int, Gff4::FieldType);
+    HeaderAdder add = &Gff4::Template::AddField;
+    return reinterpret_cast<SaveAdder>(add);
 }
 
-namespace Gff4 {
-class Template {
-public:
-    Hdr h;
-    std::vector<void*> fields;
-    Template(unsigned int i) : fields(0) { h.id = i; }
-    void AddField(unsigned int id, TypeWord typeWord);
-    void AddField(unsigned int id, unsigned int tw) { AddField(id, TypeWord(tw)); }
-};
-}
-
-namespace Gff4 {
-class RootedFile { public: int AddTemplate(void* templateByValue); };
+__forceinline void AddSaveField(Gff4::Template& t, unsigned int id, unsigned int word)
+{
+    (t.*SaveFieldAdder())(id, Gff4::RootedFileTypeWord(word));
 }
 
 // From src/Game/0x00742120_SubAction_SubAction.cpp
@@ -105,14 +104,14 @@ void SubAction::Write(Gff4::BlockRef* structRef)
 int __cdecl SubAction::BuildSaveTemplate(void* builder)
 {
     Gff4::Template t(0x31434153);
-    t.AddField(0x415b, 4);
-    t.AddField(0x415c, 0);
-    t.AddField(0x415d, 0);
-    t.AddField(0x415e, 5);
-    t.AddField(0x415f, 5);
-    t.AddField(0x4160, 5);
-    t.AddField(0x4161, 5);
-    t.AddField(0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
+    AddSaveField(t, 0x415b, 4);
+    AddSaveField(t, 0x415c, 0);
+    AddSaveField(t, 0x415d, 0);
+    AddSaveField(t, 0x415e, 5);
+    AddSaveField(t, 0x415f, 5);
+    AddSaveField(t, 0x4160, 5);
+    AddSaveField(t, 0x4161, 5);
+    AddSaveField(t, 0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
     return ((Gff4::RootedFile*)builder)->AddTemplate(&t);
 }
 

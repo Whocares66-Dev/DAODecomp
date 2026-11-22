@@ -1,3 +1,11 @@
+#include <winsock2.h>
+// The network header retains ABI-only std::string/wstring declarations.
+// Give the library typedefs distinct names while loading the verified class.
+#define string LibraryString
+#define wstring LibraryWString
+#include "ECBase/ECString.h"
+#undef wstring
+#undef string
 #include "../../include/CNetLayerInternal.h"
 
 struct EndpointRecord {
@@ -60,13 +68,7 @@ extern unsigned char DAT_00B58DF0;
 
 extern unsigned char DAT_00B58DF1;
 
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-static void Format(void* dest, unsigned short* format, ...);
-};
-}
+
 
 
 

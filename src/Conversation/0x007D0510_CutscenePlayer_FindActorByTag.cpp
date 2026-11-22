@@ -1,19 +1,5 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad0;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    unsigned int size() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(_Myfirst + n);
-    }
-};
-}
 
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
@@ -26,7 +12,7 @@ public:
 };
 }
 
-namespace ECBase { class ECString { public: bool operator==(const ECString&); }; }
+
 
 namespace EC {
 namespace Cutscene {

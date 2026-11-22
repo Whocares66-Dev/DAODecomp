@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring {
@@ -32,10 +33,9 @@ template<class T> struct ListQueue {
 };
 }
 
-struct ObjectTimer {
-    int pad[3];
-    ObjectTimer();
-    void NoOp();
+// Construction is provided out of line by the engine.
+struct ConstructedObjectTimer : ObjectTimer {
+    ConstructedObjectTimer();
 };
 
 void* operator_new(unsigned int size);
@@ -57,6 +57,6 @@ public:
 ClientAIMaster::ClientAIMaster() : objectIds(-1), deferredRemovals(0), delayedEvents(0)
 {
     walking = 0;
-    timer = new ObjectTimer();
+    timer = new ConstructedObjectTimer();
 }
 

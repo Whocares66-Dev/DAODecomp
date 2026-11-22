@@ -1,4 +1,14 @@
+// The verified header has the string layout but omits its literal overload.
+// Extend that declaration without replacing the type or changing its layout.
+#define buffer buffer[8]; wstring(const wchar_t*); typedef wchar_t LiteralBufferExtent
+#include "Graphics/MaterialObjectManager.h"
+#undef buffer
+// The VC8 SDK and compiler intrinsic headers disagree on these signatures.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "../../include/GraphicsStructures/SelectionBox.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 
 namespace Graphics {
 void* GetSubmitDriver();
@@ -228,14 +238,7 @@ extern GraphicsDevice* g_graphics;
 
 
 
-namespace std {
-class wstring {
-public:
-	int pad[7];
-	wstring(const wchar_t* s);
-	~wstring();
-};
-}
+
 
 namespace std {
 template<class T> class vector {
@@ -248,13 +251,7 @@ public:
 };
 }
 
-namespace Graphics {
-class MaterialObjectManager {
-public:
-	static MaterialObjectManager* Get();
-	void* CreateInstance(std::wstring* name);
-};
-}
+
 
 
 
@@ -280,7 +277,14 @@ struct VectorStorage {
 
 __forceinline void* operator new(unsigned int, void* p) { __assume(p != 0); return p; }
 
-__forceinline void operator delete(void*, void*) {}
+
+
+// Integer backing storage retains the original function's non-GS stack frame.
+struct LiteralWString {
+	unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+	__forceinline LiteralWString(const wchar_t* s) { new (storage) std::wstring(s); }
+	__forceinline ~LiteralWString() { ((std::wstring*)storage)->~wstring(); }
+};
 
 
 
@@ -361,8 +365,8 @@ bool SelectionBox::CreateGraphics()
 	if (this->drawBatch == 0) {
 		Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
 		{
-			std::wstring name(L"ScreenSpace");
-			this->materialInstance = mgr->CreateInstance(&name);
+			LiteralWString name(L"ScreenSpace");
+			this->materialInstance = mgr->CreateInstance((std::wstring*)name.storage);
 		}
 		if (this->materialInstance != 0) {
 			int* ptr = (int*)new VertexElement[3];

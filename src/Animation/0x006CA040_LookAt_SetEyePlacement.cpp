@@ -1,10 +1,6 @@
 // Candidate for 0x006CA040 LookAt::SetEyePlacement.
 #include <xmmintrin.h>
-
-struct Quaternion {
-    float x, y, z, w;
-    static Quaternion* Multiply(Quaternion* out, const Quaternion* a, const Quaternion* b);
-};
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 struct LookAt {
     char pad0[0xe0];
@@ -36,8 +32,7 @@ void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
         eyeOffsetRotation.z = ((float *)offset)[2];
         eyeOffsetRotation.w = ((float *)offset)[3];
     }
-    Quaternion tmp;
-    Quaternion* p = Quaternion::Multiply(&tmp, &eyeRotation, &eyeOffsetRotation);
+    Quaternion* p = &Quaternion::Multiply(eyeRotation, eyeOffsetRotation);
     float* src = (float*)p;
     float* dst = (float*)&eyeOrientation;
     dst[0] = src[0];

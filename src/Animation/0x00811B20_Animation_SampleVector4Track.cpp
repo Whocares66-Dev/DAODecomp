@@ -1,4 +1,5 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "Animation/KeyTrack.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f {
     float x, y, z, w;
@@ -7,13 +8,8 @@ struct Vector4f {
 
 }
 
-class Animation {
+class AnimationSampler {
 public:
-    class KeyTrack {
-    public:
-        void FindKeyPair(void* key0, void* key1, float* blend, unsigned int time, unsigned short* cache);
-    };
-
     void* SampleVector4Track(void* out, unsigned int time, unsigned short* cache, void* entry);
 };
 
@@ -24,12 +20,12 @@ struct Work {
 };
 
 // FUNCTION: 0x00811B20
-void* Animation::SampleVector4Track(void* out, unsigned int time, unsigned short* cache, void* entry)
+void* AnimationSampler::SampleVector4Track(void* out, unsigned int time, unsigned short* cache, void* entry)
 {
     Math::Vector4f key0;
     Math::Vector4f key1;
     Work w;
-    reinterpret_cast<KeyTrack*>(this)->FindKeyPair(&key0, &key1, (float*)&cache, time, cache);
+    reinterpret_cast<Animation::KeyTrack*>(this)->FindKeyPair((unsigned int*)&key0, (float*)&key1, (float*)&cache, time, cache);
     w.a.x = key0.x;
     w.a.y = key0.y;
     w.a.z = key0.z;

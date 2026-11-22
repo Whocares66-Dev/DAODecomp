@@ -1,4 +1,8 @@
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
+// The verified headers carry incompatible auxiliary RootedFile declarations.
+#define RootedFile CAIEventRootedFile
+#include "CAIEvent.h"  // verified class header (tools/adopt.py)
+#undef RootedFile
 namespace EC {
 
 }
@@ -10,22 +14,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CAIEvent {
-public:
-    CAIEvent();
-    int CompareTime(int day, int ms)
-    {
-        return g_clientExoApp->worldTimer->CompareTimes(f4, f8, day, ms);
-    }
-    int unk0;
-    int f4;
-    int f8;
-    int fC;
-    int f10;
-    int f14;
-    int f18;
-};
 
 class AIEventList {
 public:
@@ -47,12 +35,12 @@ public:
 int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, int param_6)
 {
     CAIEvent* node = new CAIEvent();
-    node->f4 = param_1;
-    node->f8 = param_2;
-    node->fC = param_3;
-    node->f10 = param_4;
-    node->f14 = param_5;
-    node->f18 = param_6;
+    node->dueDay = param_1;
+    node->dueMilliseconds = param_2;
+    node->callerId = param_3;
+    node->targetId = param_4;
+    node->kind = param_5;
+    node->data = (void*)param_6;
     int found = 0;
     void* it = eventQueue.GetFrontNode();
     while (it != 0 && !found) {

@@ -1,5 +1,13 @@
 #include "../../include/GFxLoadVarsTask.h"
 
+// These headers describe different generations of the reference-count base.
+// Keep the task's compact base layout, and isolate the loader's larger base.
+#define GRefCountBaseImpl LoaderRefCountBaseImpl
+#define GRefCountBase LoaderRefCountBase
+#include "GFxLoader.h"
+#undef GRefCountBase
+#undef GRefCountBaseImpl
+
 extern "C" void _ReadWriteBarrier();
 
 int** __fastcall FUN_0090F280(int**);
@@ -10,7 +18,8 @@ void __stdcall Free(void*) throw();
 
 struct Data;
 
-class GFxLoader { public: int FUN_0091DD20(const char*, unsigned); void FUN_0091DDC0(void*, void*); };
+// The task owns a load-state context, not the public GFxLoader facade.
+class LoadStateContext { public: int FUN_0091DD20(const char*, unsigned); void FUN_0091DDC0(void*, void*); };
 
 bool __cdecl FUN_0094EFC0(int, void*, void*);
 
@@ -41,8 +50,8 @@ void GFxLoadVarsTask::FUN_00952330() {
  Args args; args.a=unk20; args.flags=4; InterlockedExchangeAdd(&args.a->count,1);
  args.b=unk1C; InterlockedExchangeAdd(&args.b->count,1);
  Holder c; FUN_0090F280((int**)&c.p);
- loader->FUN_0091DDC0(&c, &args.flags);
- const char* filename=c.p->data; int result=loader->FUN_0091DD20(filename,0);
+ reinterpret_cast<LoadStateContext*>(unk18)->FUN_0091DDC0(&c, &args.flags);
+ const char* filename=c.p->data; int result=reinterpret_cast<LoadStateContext*>(unk18)->FUN_0091DD20(filename,0);
  if (result) unk30=FUN_0094EFC0(result,&unk24,&unk28); else unk30=true;
  InterlockedExchange(&unk2C,1);
  if (result) { typedef void (__fastcall *Release)(int, int); Release f=(*(Release**)(result+8))[1]; f(result,0); }

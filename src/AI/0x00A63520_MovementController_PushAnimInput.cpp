@@ -1,34 +1,11 @@
 #include <xmmintrin.h>
+#include "MovementAnimController.h"
 
 __declspec(align(16)) struct Vector4f {
     float x;
     float y;
     float z;
     float w;
-};
-
-struct MovementInput {
-    Vector4f position;
-    Vector4f movementDirection;
-    Vector4f desiredFacing;
-    Vector4f facing;
-    Vector4f groundNormal;
-    float distanceLeft;
-    float speedScale;
-    float targetSpeed;
-    int zero;
-};
-
-class MovementAnimController {
-public:
-    char pad0[0x6c];
-    bool unk6C;
-    bool unk6D;
-    bool unk6E;
-    bool unk6F;
-    void SetInput(const MovementInput* in);
-    // inline in the original: the argument is read before animationController
-    void SetHasMoveTarget(bool b) { unk6F = unk6C ? b : false; }
 };
 
 class MovementController {
@@ -58,17 +35,20 @@ void MovementController::PushAnimInput(void* position)
     if (!visible) {
         return;
     }
-    MovementInput in;
+    __declspec(align(16)) int inputStorage[sizeof(MovementInput) / sizeof(int)];
+    MovementInput& in = *(MovementInput*)inputStorage;
     float scale = speed * slopeFactor;
-    *(__m128*)&in.position = *(__m128*)position;
-    *(__m128*)&in.movementDirection = *(__m128*)&movementDirection;
-    *(__m128*)&in.desiredFacing = *(__m128*)&desiredFacing;
-    *(__m128*)&in.facing = *(__m128*)&facing;
-    in.speedScale = scale;
+    *(__m128*)&in.vecs[0] = *(__m128*)position;
+    *(__m128*)&in.vecs[1] = *(__m128*)&movementDirection;
+    *(__m128*)&in.vecs[2] = *(__m128*)&desiredFacing;
+    *(__m128*)&in.vecs[3] = *(__m128*)&facing;
+    in.speed = scale;
     in.targetSpeed = targetSpeed;
-    in.distanceLeft = distanceLeft;
-    in.zero = 0;
-    *(__m128*)&in.groundNormal = *(__m128*)&groundNormal;
+    in.remainingDistance = distanceLeft;
+    *(int*)((char*)&in + 0x5c) = 0;
+    *(__m128*)&in.vecs[4] = *(__m128*)&groundNormal;
     animationController->SetInput(&in);
-    animationController->SetHasMoveTarget(hasMoveTarget);
+    bool moveTarget = hasMoveTarget;
+    MovementAnimController* controller = animationController;
+    controller->data.strafing = controller->data.combat ? moveTarget : false;
 }

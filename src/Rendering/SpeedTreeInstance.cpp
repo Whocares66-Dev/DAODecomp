@@ -1,4 +1,34 @@
 #include "../../include/GraphicsStructures/SpeedTreeInstance.h"
+// These independently verified headers carry different supporting declarations.
+#define Matrix4x4f ShapeMatrix4x4f
+#include "Physics/ShapePrototype.h"
+#undef Matrix4x4f
+#define IMemoryFootprint SphereMemoryFootprint
+#define ShapePrototype SphereShapeBase
+#include "Physics/SphereShapePrototype.h"
+#undef ShapePrototype
+#undef IMemoryFootprint
+#define IMemoryFootprint CapsuleMemoryFootprint
+#define ShapePrototype CapsuleShapeBase
+#define Vec4f CapsuleVec4f
+#include "Physics/CapsuleShapePrototype.h"
+#undef Vec4f
+#undef ShapePrototype
+#undef IMemoryFootprint
+#define IMemoryFootprint RigidBodyMemoryFootprint
+#define ShapePrototype RigidBodyShapeBase
+#define wstring RigidBodyWstring
+#include "Physics/RigidBodyPrototype.h"
+#undef wstring
+#undef ShapePrototype
+#undef IMemoryFootprint
+#define IMemoryFootprint BoxMemoryFootprint
+#define ShapePrototype BoxShapeBase
+#define Vec4f BoxVec4f
+#include "Physics/BoxShapePrototype.h"
+#undef Vec4f
+#undef ShapePrototype
+#undef IMemoryFootprint
 
 class CSpeedWind {
 public:
@@ -65,19 +95,17 @@ struct V4 { float x, y, z, w; __forceinline void Set(float a, float b, float c) 
 
 struct __declspec(align(16)) A16 { float v[4]; };
 
-struct IntVec4 { int x, y, z, w; };
 
-struct Vec4;
-namespace Physics { class ShapePrototype { public: char pad[0xD0]; unsigned unkD0; char pad2[0x1c]; void SetPose(const IntVec4&, const Vec4&); }; class BoxShapePrototype : public ShapePrototype { public: BoxShapePrototype(float*); }; class CapsuleShapePrototype : public ShapePrototype { public: CapsuleShapePrototype(float,float); }; class SphereShapePrototype : public ShapePrototype { public: SphereShapePrototype(float); }; class RigidBodyPrototype { public: char pad0[0x50]; int f50; char pad1[0xc]; int f60; char pad2[0x20]; RigidBodyPrototype(); ~RigidBodyPrototype(); }; }
+
 
 namespace Eclipse {
 class IGraphicsInternal { public: void RegisterObject(unsigned int obj); };
 }
 
 
-__forceinline void* operator new(unsigned int, void* p) { __assume(p != 0); return p; }
 
-__forceinline void operator delete(void*, void*) {}
+
+
 
 extern "C" {
     __int64 __cdecl _time64(__int64 *timer);
@@ -333,7 +361,8 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
     if (physicsScene && !physicsActor) {
         int n = model->GetNumCollisionObjects();
         if (n != 0) {
-            Physics::RigidBodyPrototype proto;
+            struct { Physics::RigidBodyPrototype proto; char reserved[8]; } storage;
+            Physics::RigidBodyPrototype& proto = storage.proto;
             V4 p;
             float dim[3];
             int type;
@@ -346,21 +375,21 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             dims.y = 0.0f;
             dims.z = 0.0f;
             Physics::ShapePrototype* shape = 0;
-            proto.f50 = 2;
-            proto.f60 = 5;
+            proto.tail.i50 = 2;
+            proto.tail.i60 = 5;
             for (int i = 0; i < n; i++) {
                 model->GetCollisionObject(i, &type, pos, dim, rot);
                 switch (type) {
                 case 2: {
                     dims.Set(scale * dim[0], scale * dim[1], scale * dim[2]);
-                    shape = new Physics::BoxShapePrototype(&dims.x);
+                    shape = (Physics::ShapePrototype*)new Physics::BoxShapePrototype(&dims.x);
                     break;
                 }
                 case 0:
-                    shape = new Physics::SphereShapePrototype(scale * dim[0]);
+                    shape = (Physics::ShapePrototype*)new Physics::SphereShapePrototype(scale * dim[0]);
                     break;
                 case 1:
-                    shape = new Physics::CapsuleShapePrototype(scale * dim[0], scale * dim[1]);
+                    shape = (Physics::ShapePrototype*)new Physics::CapsuleShapePrototype(scale * dim[0], scale * dim[1]);
                     break;
                 }
                 if (shape) {

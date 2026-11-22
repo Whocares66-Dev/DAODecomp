@@ -1,30 +1,6 @@
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 #include "Resources.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
-
-
-
-namespace Multithreading {
-
-
-template<class T>
-class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
-    SynchSafePointerList();
-    ~SynchSafePointerList();
-    int unk8;
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int* bytes, unsigned int* other) = 0;
-};
-}
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointerList.h"  // verified class header (tools/adopt.py)
 
 struct Vec16 {
     Vec16() : a(0), b(0), c(0), d(0) {}
@@ -36,9 +12,10 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
 public:
     ModelAnimation(Resources* res1, Resources* res2);
     virtual ~ModelAnimation();
-    virtual void GetMemoryFootprint(unsigned int* bytes, unsigned int* other);
+    virtual void GetMemoryFootprint(int* bytes, int* other);
     void Load();
 private:
+    int basePadding;
     std::wstring name;
     int unk28;
     unsigned char flag2c;

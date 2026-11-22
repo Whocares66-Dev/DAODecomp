@@ -1,11 +1,7 @@
+// Texture.h supplies Mutex too; use that declaration for the task header dependency.
+#pragma include_alias(<Multithreading/Mutex.h>, <Graphics/Texture.h>)
+#include "Graphics/Texture.h"
 #include "../../include/TexManager/TextureLoadTask.h"
-
-namespace Graphics {
-class Texture {
-public:
-    void LockMutex();
-};
-}
 
 namespace SmartData {
 class Attribute {

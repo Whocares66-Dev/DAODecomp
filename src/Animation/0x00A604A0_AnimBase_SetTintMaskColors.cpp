@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Vec4Vector.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
     struct Vector4f { float x, y, z, w; };
@@ -24,11 +25,10 @@ namespace std {
     };
 }
 
-class Vec4Vector : public std::vector<Math::Vector4f> {
-public:
-    Vec4Vector(unsigned int n) : std::vector<Math::Vector4f>(n) {}
-    void Reserve(unsigned int n);
+struct TintMaskValues {
+    std::vector<Math::Vector4f> vector;
     int pad;
+    TintMaskValues(unsigned int n) : vector(n) {}
 };
 
 namespace Graphics {
@@ -58,8 +58,9 @@ public:
 bool AnimBase::SetTintMaskColors(void* node, void* tintBlock)
 {
     if (node != 0) {
-        Vec4Vector values(0);
-        values.Reserve(10);
+        TintMaskValues storage(0);
+        std::vector<Math::Vector4f>& values = storage.vector;
+        reinterpret_cast<Vec4Vector*>(&values)->Reserve(10);
         values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x1c));
         values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x2c));
         values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x4c));
@@ -71,7 +72,7 @@ bool AnimBase::SetTintMaskColors(void* node, void* tintBlock)
         values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x3c));
         values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x7c));
         std::wstring name(L"mml_vTintMaskColours");
-        ((ObjectWithMaterial*)node)->GetMaterialInstance()->SetVector4ArrayParameter(&name, &values, false);
+        ((ObjectWithMaterial*)node)->GetMaterialInstance()->SetVector4ArrayParameter(&name, reinterpret_cast<Vec4Vector*>(&values), false);
     }
     return true;
 }

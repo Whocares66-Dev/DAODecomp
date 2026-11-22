@@ -1,32 +1,29 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-class StructReader {
-public:
-	void* image;
-	unsigned imageSize;
-	unsigned typeIndex;
-	void* dataPtr;
-	void* GetTemplateView(void* out);
-	double ReadDouble(void* field, double* default_);
-	inline double ReadDoubleAt(int index, double def);
-};
+// Isolate the companion declarations bundled with the verified headers.
+#define StructReader ListStructReader
+#define ImageView ListImageView
+#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef StructReader
+#define TemplateView StructTemplateView
+#define ImageView StructImageView
+#define ListReader StructListReader
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ListReader
+#undef ImageView
+#undef TemplateView
 
-
-
-inline double StructReader::ReadDoubleAt(int index, double def)
+inline double ReadDoubleAt(Gff4::StructReader* reader, int index, double def)
 {
-	unsigned tv[4];
-	void* field = ((TemplateView*)GetTemplateView(tv))->GetFieldByIndex(index);
-	return ReadDouble(field, &def);
+    unsigned tv[4];
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(tv))->GetFieldByIndex(index);
+    return reader->ReadDouble(field, &def);
 }
 
-class ListReader {
-public:
-	unsigned* head;
-	StructReader GetStructElement(unsigned int index);
-	StructReader Element(unsigned int index) { return GetStructElement(index); }
-	unsigned GetCount() const { unsigned* p = *(unsigned* volatile*)&head; return p ? *p : 0; }
-};
+inline unsigned GetListCount(Gff4::ListReader* reader)
+{
+    unsigned* p = *(unsigned* volatile*)&reader->first;
+    return p ? *p : 0;
 }
 
 namespace Animation {
@@ -47,13 +44,13 @@ int Animation::ModelAnimation::FindEventIndex(double t)
 	bool found = false;
 	unsigned count = 0;
 	int result = -1;
-	if (lr->head != 0) {
-		count = lr->GetCount();
+	if (lr->first != 0) {
+		count = GetListCount(lr);
 	}
 	for (; !found && t > 0.0 && i < count; ++i) {
 		Gff4::StructReader rd;
-		rd = lr->GetStructElement(i);
-		double dv = rd.ReadDoubleAt(0, 0.0);
+		rd = (const Gff4::StructReader&)lr->GetStructElement(i);
+		double dv = ReadDoubleAt(&rd, 0, 0.0);
 		if (t > dv) {
 			result = (int)i;
 		} else {

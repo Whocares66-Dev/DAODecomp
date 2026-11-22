@@ -1,12 +1,7 @@
 // Candidate for 0x00A635D0 MovementController::UpdateSpeed.
 
 #include <xmmintrin.h>
-
-class MovementAnimController {
-public:
-    char pad0[0x54];
-    int state54;
-};
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
 
 struct Vector4f {
     float x, y, z, w;
@@ -43,7 +38,7 @@ void MovementController::UpdateSpeed(int dt, int unused)
     float step = (float)(dt * 0.0010000000474974513);
     float target = GetSpeed();
     targetSpeed = target;
-    if (visible && 4 == animationController->state54) {
+    if (visible && 4 == animationController->data.mode) {
         speed = target;
     } else if (target > speed) {
         double tmp4827 = speed + 8.0 * step; speed = (float)Min(tmp4827, (double)target);

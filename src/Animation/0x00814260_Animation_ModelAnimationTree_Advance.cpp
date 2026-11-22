@@ -1,4 +1,5 @@
 #include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 namespace Stub {
@@ -39,22 +40,12 @@ public:
 namespace Animation {
 
 
-class WeightTween {
-public:
-	int pad0[1];
-};
-
 class ModelAnimationTree {
 public:
 	class Entry {
 	public:
 		int pad0[2];
 		WeightTween tween;
-		float weight;
-		int unk10;
-		int unk14;
-		int unk18;
-		int unk1C;
 		float rate;
 		float unk24;
 		int unk28;

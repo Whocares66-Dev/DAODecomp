@@ -1,13 +1,6 @@
 #include <xmmintrin.h>
+#include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class CameraRigBehaviour {
-public:
-    char pad0[0x10];
-    __m128 targetOrOffset;
-    __m128 startOrFocus;
-    char pad1[0x90 - 0x30];
-    unsigned int easeKind;
-};
 extern CameraRigBehaviour* DAT_00C33AE4;
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -40,8 +33,8 @@ void CameraRig::StartLookAt(unsigned int objectId, __m128* offset, __m128* focus
         return;
     }
     unsigned int idx = AddBehaviour(3, 1);
-    behaviours.At(idx)->easeKind = objectId;
-    behaviours.At(idx)->targetOrOffset = *offset;
+    behaviours.At(idx)->easeOrObject = objectId;
+    *reinterpret_cast<__m128*>(&behaviours.At(idx)->targetOrOffset) = *offset;
     if (focus != 0)
-        behaviours.At(idx)->startOrFocus = *focus;
+        *reinterpret_cast<__m128*>(&behaviours.At(idx)->startOrFocus) = *focus;
 }

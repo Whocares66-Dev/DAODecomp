@@ -1,10 +1,9 @@
 #include <windows.h>
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointerList.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-
-}
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 
 
@@ -28,30 +27,12 @@ public:
     int* ptr;
 };
 
-namespace Multithreading {
-
-
-template<class T>
-class SynchSafePointerList {
-public:
-    ~SynchSafePointerList();
-    int pad[1];
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b) = 0;
-};
-}
-
 namespace Animation {
 class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimation>, public Graphics::IMemoryFootprint, public virtual Multithreading::SynchSafePointerListBase {
 public:
     virtual ~ModelAnimation();
-    virtual void GetMemoryFootprint(unsigned int* bytes, unsigned int* other);
+    virtual void GetMemoryFootprint(int* bytes, int* other);
+    int pad8;
     std::wstring name;
     char pad28[8];
     Resources r30;

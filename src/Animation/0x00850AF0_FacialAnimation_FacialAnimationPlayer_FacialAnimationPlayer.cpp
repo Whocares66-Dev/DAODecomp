@@ -1,3 +1,7 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 namespace std {
 struct wstring {
     int pad[7];
@@ -8,14 +12,6 @@ struct vector {
     int pad[4];
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* size, int unused);
 };
 }
 
@@ -34,7 +30,7 @@ struct PoseVector : public std::vector<void*> {
 class FacialAnimationPlayer : public Graphics::IMemoryFootprint {
 public:
     virtual ~FacialAnimationPlayer();
-    virtual void GetMemoryFootprint(int* size, int unused);
+    virtual void GetMemoryFootprint(int* size, int* unused);
     virtual bool SetAnimatable(void* animatable, bool bind);
     virtual bool BindBone(void* name, void* node, int level);
     virtual bool SetPoseStore(void* store);

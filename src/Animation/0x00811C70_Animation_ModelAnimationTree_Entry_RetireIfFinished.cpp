@@ -1,3 +1,4 @@
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template <class T>
 class SynchSafePointer {
@@ -16,25 +17,12 @@ public:
 }
 
 namespace Animation {
-class WeightTween {
-public:
-	WeightTween();
-	~WeightTween();
-	void SetImmediate(float value);
-	int pad0[1];
-};
-
 class ModelAnimationTree {
 public:
 	class Entry : public Multithreading::SynchSafePointer<int> {
 	public:
 		void RetireIfFinished(void* model, unsigned int flags);
 		WeightTween tween;
-		float weight;
-		int unk10;
-		int unk14;
-		int unk18;
-		int unk1C;
 		float rate;
 		float unk24;
 		int unk28;
@@ -53,7 +41,7 @@ void ModelAnimationTree::Entry::RetireIfFinished(void* model, unsigned int flags
 {
 	if (alive) {
 		float zero = 0.0f;
-		int keep = ((flags & 1) == 0) || playhead != 0xffff || weight > zero;
+		int keep = ((flags & 1) == 0) || playhead != 0xffff || tween.unk4 > zero;
 		unsigned char keepByte = (unsigned char)keep;
 		*(unsigned char*)&alive = keepByte;
 		if (!keepByte) {

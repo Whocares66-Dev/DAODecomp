@@ -1,4 +1,26 @@
+// Keep each header's private support declarations separate.
+#define NOMINMAX
+#include <windows.h>
+#include <xmmintrin.h>
+#include <new>
+#include "ECBase/ECString.h"
+#define std MaterialHeaderStd
+#include "Graphics/MaterialStateOverride.h"
+#undef std
 #include "../../include/EC/ChunkTile.h"
+#define std SceneHeaderStd
+#include "Graphics/ISceneInstance.h"
+#undef std
+#define std ThreadHeaderStd
+#define ECDynArray ThreadHeaderDynArray
+#define Event ThreadHeaderEvent
+#define Task ThreadHeaderTask
+#include "Multithreading/ThreadManager.h"
+#undef Task
+#undef Event
+#undef ECDynArray
+#undef std
+#undef far
 
 namespace GraphicsStructures {
 class GraphicsStructuresManager {
@@ -30,13 +52,6 @@ namespace Stub {
 int __cdecl ReturnMaxInt();
 }
 
-namespace Graphics {
-class ISceneInstance {
-public:
-    void RemoveObject(void* obj, int flag);
-void PlaceModelObject(void* object, void* parent, void* placement);
-};
-}
 
 namespace Graphics {
 bool __cdecl SetMaterialOpacity(MaterialStateOverride* self, int id, float opacity);
@@ -69,21 +84,7 @@ __forceinline void ReleaseModel(DetailModel* p) {
 
 void* operator_new(unsigned int size);
 
-namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* __cdecl Get();
-    bool IsShuttingDown();
-    bool QueueTask(Task* waiter, Task* task);
-};
-}
 
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-};
-}
 
 namespace EC {
 __forceinline float Sq(float x) { return x * x; }
@@ -255,7 +256,7 @@ void ChunkTile::PlaceModel(DetailModel* model, void* layout, bool flag) {
         model->vslot37(unk288);
         Graphics::ISceneInstance* scene = *(Graphics::ISceneInstance**)((char*)layout + 0x4e0);
         if (!model->vslot17(scene)) {
-            scene->PlaceModelObject(model, unk288, (char*)this + unk2BC * 0x140);
+            scene->PlaceModelObject((Graphics::IBaseObject*)model, unk288, (char*)this + unk2BC * 0x140);
         }
         SetModelOpacity(model, 0.0f, false);
         if (model->vslot41() & 0x400) {
@@ -332,8 +333,8 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(&waitEvent, records[d].pad1, oldModel, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
-        if (!Multithreading::ThreadManager::Get()->IsShuttingDown())
-            Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task*)task, 0);
+        if (!((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->IsShuttingDown())
+            ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadHeaderTask*)task, 0);
         return;
     } else {
         unk288->AddDetailRef(unk2BC);
@@ -346,10 +347,10 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
             new GraphicsStructures::ConstructObjectTask(
                 &waitEvent, records[d].pad1, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
     }
-    if (Multithreading::ThreadManager::Get()->IsShuttingDown()) {
+    if (((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->IsShuttingDown()) {
         return;
     }
-    Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task*)task, 0);
+    ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadHeaderTask*)task, 0);
 }
 
 }

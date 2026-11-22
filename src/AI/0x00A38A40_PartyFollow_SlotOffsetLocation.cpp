@@ -1,22 +1,10 @@
 #include <math.h>
 #include <xmmintrin.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
-    static float ToAngle(const Vector3& v);
-};
-
-struct Quaternion {
-    float x;
-    float y;
-    float z;
-    float w;
-    static Quaternion* FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
-    static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
-};
+// Quaternion.h omits Vector3::ToAngle. Bind to the static method defined in Core.
+extern "C" float __cdecl FUN_004EE570(const Vector3& v);
+#pragma comment(linker, "/alternatename:_FUN_004EE570=?ToAngle@Vector3@@SAMABV1@@Z")
 
 class PartyFollow {
 public:
@@ -44,7 +32,7 @@ float* PartyFollow::SlotOffsetLocation(float* out, float* leaderPos, float* lead
     buf.x = slotLength[0];
     buf.y = slotLength[1];
     buf.z = slotLength[2];
-    Quaternion::RotateVector((Vector3*)&rot, Quaternion::FromYawPitchRoll((Quaternion*)&buf, Vector3::ToAngle(*(const Vector3*)leaderDir), 0.0f, 0.0f), Vector3::Normalized((Vector3*)&nrm, (Vector3*)&buf));
+    Quaternion::RotateVector((Vector3*)&rot, Quaternion::FromYawPitchRoll((Quaternion*)&buf, FUN_004EE570(*(const Vector3*)leaderDir), 0.0f, 0.0f), Vector3::Normalized((Vector3*)&nrm, (Vector3*)&buf));
     buf.x = slotLength[0];
     buf.y = slotLength[1];
     buf.z = slotLength[2];

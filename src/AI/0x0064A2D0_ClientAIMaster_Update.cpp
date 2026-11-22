@@ -1,14 +1,19 @@
 #include <windows.h>
 #include "ObjectTimer.h"
+// Isolate ancillary declarations that conflict with the adopted headers.
+#define vector WorldTimerVector
+#define RootedFile WorldTimerRootedFile
 #include "EC/WorldTimer.h"
+#undef RootedFile
+#undef vector
+#define CClientExoApp ProjectileClientExoApp
+#define g_clientExoApp g_projectileClientExoApp
+#include "CProjectileManager.h"  // verified class header (tools/adopt.py)
+#undef g_clientExoApp
+#undef CClientExoApp
+#include "CAIEvent.h"  // verified class header (tools/adopt.py)
 
 #define V(n) virtual void vf##n() {}
-
-class CProjectileManager {
-public:
-    V(00) V(01) V(02)
-    virtual void Update(float dt) {}
-};
 
 class CVirtualMachine {
 public:
@@ -31,17 +36,6 @@ public:
     V(87)
     virtual void AIUpdate(float dt) {}
     void UpdateFade();
-};
-
-class CAIEvent {
-public:
-    virtual ~CAIEvent() {}
-    int unk4;
-    int unk8;
-    int t;
-    int target;
-    int kind;
-    void* payload;
 };
 
 class CClientExoApp {
@@ -79,15 +73,6 @@ public:
     unsigned int* ListFrontOrDefault(int* cursor);
 };
 
-namespace ECBase {
-template<class T> class ECList {
-public:
-    int unk0[4];
-    T& GetFirst(void* it);
-    T& GetNext_0xC(void* it);
-};
-}
-
 class ClientAIMaster {
 public:
     ECBase::ECList<unsigned int> objectIds;
@@ -114,19 +99,19 @@ void ClientAIMaster::Update()
         UpdateObjectsPaused();
         return;
     }
-    int* cursor;
+    std::pair<std::_Tree_iterator_stub, unsigned char>* cursor;
     int day;
     unsigned int ms;
     g_clientExoApp->worldTimer->WorldTime(&day, &ms);
     if (IsFrontEventDue(day, ms) == 1) do {
         CAIEvent* ev = (CAIEvent*)PopFrontEvent();
         if (ev) {
-            a4 = ev->unk4;
-            a8 = ev->unk8;
-            t = ev->t;
+            a4 = ev->dueDay;
+            a8 = ev->dueMilliseconds;
+            t = ev->callerId;
             kind = ev->kind;
-            target = ev->target;
-            payload = (void**)ev->payload;
+            target = ev->targetId;
+            payload = (void**)ev->data;
             delete ev;
             CCObject* obj = (CCObject*)g_clientExoApp->GetGameObjectById(target);
             if (obj && obj->vf06()) {
@@ -143,12 +128,12 @@ void ClientAIMaster::Update()
         }
     } while (IsFrontEventDue(day, ms) == 1);
     walking = 1;
-    cursor = walkCursor;
-    unsigned int first = objectIds.GetFirst(cursor);
+    cursor = (std::pair<std::_Tree_iterator_stub, unsigned char>*)walkCursor;
+    unsigned int first = *objectIds.ListFrontOrDefault(cursor);
     unsigned int id;
     CCObject* obj = g_clientExoApp->GetObjectById(first);
     while (obj) {
-        id = objectIds.GetNext_0xC(cursor);
+        id = *objectIds.GetNext_0xC(cursor);
         obj->UpdateFade();
         obj->AIUpdate(dt);
         obj = (CCObject*)g_clientExoApp->GetObjectById(id);

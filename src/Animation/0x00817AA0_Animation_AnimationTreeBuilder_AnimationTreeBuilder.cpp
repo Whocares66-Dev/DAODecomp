@@ -1,31 +1,11 @@
-#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
+#include "XMLParser2/XMLBuilderBase.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    wstring();
-    ~wstring();
-    int pad[7];
-};
 template <class T>
 struct vector {
     vector(unsigned int n);
     void _Tidy();
     ~vector() { _Tidy(); }
     int pad[4];
-};
-}
-
-namespace XMLParser2 {
-
-
-class XMLBuilderBase : public IBuilder {
-public:
-    XMLBuilderBase(void* parser);
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void StartElement(unsigned short* name, unsigned short** attrs);
-    virtual void EndElement(unsigned short* name);
-    virtual void CharacterData(const wchar_t* text, int count);
 };
 }
 
@@ -45,11 +25,10 @@ public:
     };
     AnimationTreeBuilder(void* parser);
     virtual ~AnimationTreeBuilder();
-    virtual void StartElement(unsigned short* name, unsigned short** attrs);
+    virtual void StartElement(void* name, void* attrs);
     virtual void EndElement(unsigned short* name);
-    virtual void CharacterData(const wchar_t* text, int count);
+    virtual void Characters(void* text, int count);
 private:
-    int unk04;                 // +0x04
     NodeVector nodesA;         // +0x08
     NodeVector nodesB;         // +0x18
     std::vector<void*> ptrs;   // +0x28

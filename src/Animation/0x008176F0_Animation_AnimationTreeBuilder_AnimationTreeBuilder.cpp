@@ -1,9 +1,11 @@
+#include "XMLParser2/XMLBuilderBase.h"
+// The standalone header describes a different version of the interface.
+// Retain it under a distinct name without redeclaring the base's IBuilder.
+#define IBuilder StandaloneIBuilder
+#include "XMLParser2/IBuilder.h"
+#undef IBuilder
+
 namespace std {
-struct wstring {
-    wstring();
-    ~wstring();
-    int pad[7];
-};
 template <class T>
 struct vector {
     void _Tidy();
@@ -18,26 +20,6 @@ struct vector<void*> {
 };
 }
 
-namespace XMLParser2 {
-class IBuilder {
-public:
-    virtual ~IBuilder() {}
-    virtual void StartElement(unsigned short* name, unsigned short** attrs) = 0;
-    virtual void EndElement(unsigned short* name) = 0;
-    virtual void CharacterData(const wchar_t* text, int count) = 0;
-};
-
-class XMLBuilderBase : public IBuilder {
-public:
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void StartElement(unsigned short* name, unsigned short** attrs);
-    virtual void EndElement(unsigned short* name);
-    virtual void CharacterData(const wchar_t* text, int count);
-};
-}
-
 namespace Animation {
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {
 public:
@@ -48,11 +30,10 @@ public:
         int pad[0x13];
     };
     virtual ~AnimationTreeBuilder();
-    virtual void StartElement(unsigned short* name, unsigned short** attrs);
+    virtual void StartElement(void* name, void* attrs);
     virtual void EndElement(unsigned short* name);
-    virtual void CharacterData(const wchar_t* text, int count);
+    virtual void Characters(void* text, int count);
 private:
-    int unk04;                 // +0x04
     std::vector<Node> nodesA;  // +0x08
     std::vector<Node> nodesB;  // +0x18
     std::vector<void*> ptrs;   // +0x28

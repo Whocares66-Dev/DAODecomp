@@ -1,5 +1,6 @@
 #include "../../include/Gff4/RootedFile.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 
 using namespace Gff4;
 
@@ -13,18 +14,9 @@ namespace Gff4 {
 
 }
 
-namespace Gff4 {
-class ImageView {
-public:
-    const void* data;
-    unsigned int size;
-    ImageView(const void* d, unsigned int s) : data(d), size(s) {}
-    void* GetTemplateView(void* out, unsigned int index);
-    __forceinline bool IsGff4() const
-    {
-        return data != 0 && size > 0x1c && *(const int*)data == 0x20464647 && ((const int*)data)[1] == 0x302e3456;
-    }
-};
+__forceinline bool IsGff4(const ImageView& view)
+{
+    return view.unk0 != 0 && view.unk4 > 0x1c && *(const int*)view.unk0 == 0x20464647 && ((const int*)view.unk0)[1] == 0x302e3456;
 }
 
 // From src/Resources/0x004DEAC0_Gff4_RootedFile_DefineRootTemplate.cpp
@@ -114,15 +106,18 @@ void Gff4::RootedFile::Reset()
 bool Gff4::RootedFile::Load(const void* volatile image, unsigned int size)
 {
     const void* data = image;
-    ImageView view(data, size);
-    if (!view.IsGff4()) {
+    unsigned int viewStorage[2];
+    ImageView& view = *(ImageView*)viewStorage;
+    view.unk0 = (unsigned int)data;
+    view.unk4 = size;
+    if (!IsGff4(view)) {
         return false;
     } else {
         Reset();
         bool ok = ReadTemplates(data, size);
         Block* out = 0;
         if (ok) {
-            unsigned int hdr = ((const unsigned int*)view.data)[6];
+            unsigned int hdr = ((const unsigned int*)view.unk0)[6];
             TemplateView tv;
             view.GetTemplateView(&tv, 0);
             unsigned int label = (unsigned int)tv.GetLabel();

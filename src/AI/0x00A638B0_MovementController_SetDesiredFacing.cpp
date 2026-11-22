@@ -1,12 +1,8 @@
 #include <xmmintrin.h>
+#include "MovementAnimController.h"
 
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-    static float AngleBetween(const Vector3* a, const Vector3* b);
-};
+// Normalization helper is not part of the shared Vector3 declaration.
+extern Vector3* FUN_00451a30(Vector3* out, const Vector3* v);
 
 struct Vector4f {
     float x;
@@ -16,18 +12,6 @@ struct Vector4f {
 };
 
 extern double g_minTurnAngleDegrees;
-
-class MovementAnimInner {
-public:
-    char pad0[0xc0];
-    int unkC0;
-};
-
-class MovementAnimController {
-public:
-    char pad0[0x10];
-    MovementAnimInner* inner;
-};
 
 class MovementController {
 public:
@@ -58,10 +42,10 @@ void MovementController::SetDesiredFacing(float* dir)
         v.x = dir[0];
         v.y = dir[1];
         v.z = 0.0f;
-        *(__m128*)&desiredFacing = *(__m128*)Vector3::Normalized((Vector3*)&n, (const Vector3*)&v);
+        *(__m128*)&desiredFacing = *(__m128*)FUN_00451a30((Vector3*)&n, (const Vector3*)&v);
         float dot = DotPair(&facing, &facing);
         if (dot <= 1e-6f || Vector3::AngleBetween((const Vector3*)&desiredFacing, (const Vector3*)&facing) > g_minTurnAngleDegrees) {
-            if (state == 0 && (!visible || animationController->inner->unkC0 == 0)) {
+            if (state == 0 && (!visible || animationController->data.animBase->transition == 0)) {
                 SetState(4);
             }
         }

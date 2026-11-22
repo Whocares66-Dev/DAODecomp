@@ -1,44 +1,19 @@
 #include "../../include/DebugWorldSpaceTextFloaty.h"
+#include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
+// The scene header also carries legacy declarations of these unrelated types.
+// Keep those separate from the floaty's string and the camera's own interface.
+#define wstring SceneWstring
+#define ICamera SceneCamera
+#define Vector4f SceneVector4f
+#include "Graphics/ISceneInstance.h"
+#undef Vector4f
+#undef ICamera
+#undef wstring
+// ICamera.h leaves the output parameter off slot 14 (see Renderer/ICameraInternal.h).
+#define Slot14() Slot14(float* position)
+#include "Graphics/ICamera.h"
+#undef Slot14
 
-namespace Graphics {
-class ICamera {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void* GetPosition(void* out);
-};
-class ISceneInstance {
-public:
-    ICamera* GetCamera(); // Folded getter at 0x0086E0F0, member +0xC0.
-};
-}
-namespace Eclipse {
-class IGraphics {
-public:
-    virtual void EnableGameRendering();
-    virtual void StartRenderer();
-    virtual void ChangeDisplayMode();
-    virtual void StopRenderer();
-    virtual void DestroyRegisteredObjects();
-    virtual void ApplyLightQuality();
-    virtual void AddFrameBufferEffect();
-    virtual void RemoveFrameBufferEffect();
-    virtual void SetCurrentScene();
-    virtual Graphics::ISceneInstance* GetCurrentScene();
-};
-}
 extern Eclipse::IGraphics* g_graphics;
 
 struct GFxValue {
@@ -115,7 +90,7 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
     float x = 0.0f;
     float y = 0.0f;
     bool onScreen = false;
-    Graphics::ICamera* camera = g_graphics->GetCurrentScene()->GetCamera();
+    Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(static_cast<Graphics::ISceneInstance*>(g_graphics->GetCurrentScene())->GetCamera());
     if (camera != 0) {
         ((GUI::GUIFloatyLayer*)FloatyLayer::Get())->WorldToStage(
             (const float*)&data, &x, &y, &onScreen);
@@ -132,7 +107,8 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
                 position.x = 0.0f;
                 position.y = 0.0f;
                 position.z = 0.0f;
-                camera->GetPosition(&position);
+                // Slot 14 is the position query on the world camera interface.
+                camera->Slot14(&position.x);
                 distance = Math::Vector4f::Distance(&data, &position);
                 movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
                 if (movie != 0) {

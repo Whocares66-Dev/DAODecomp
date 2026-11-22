@@ -1,26 +1,32 @@
+// Keep the verified string header's STL vector separate from AnimationTree's vector.
+#define vector vcvector
+#define wstring VerifiedWString
+#include "ECBase/ECString.h"
+#undef vector
+#undef wstring
+// The SDK and compiler disagree on the pointer types of these unused intrinsics.
+#define _interlockedbittestandset animation_bittestandset
+#define _interlockedbittestandreset animation_bittestandreset
 #include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-	wstring();
-	wstring(const wchar_t* s);
-	~wstring();
-	void* append(const wstring& right);
-	void* append(const wchar_t* ptr);
-	union { wchar_t _Buf[8]; wchar_t* _Ptr; } _Bx;
-	int _Mysize;
-	int _Myres;
-	int _Pad;
-};
 
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+
+// Preserve the out-of-line string calls used by this function while taking
+// the string representation from the verified header.
+namespace std {
+class wstring : public VerifiedWString {
+public:
+    wchar_t gsBuffer[0];
+    wstring();
+    wstring(const wchar_t*);
+    ~wstring();
+    void* append(const std::wstring&);
+    void* append(const wchar_t*);
+};
 }
 
 namespace ECBase {
-class ECString {
-public:
-	void Assign(const wchar_t* s);
-	static void Format(void* dest, unsigned short* format, ...);
-};
 void __cdecl ECStringFormat(void* dest, unsigned short* format, ...);
 template<class T> class ECDynArray {
 public:

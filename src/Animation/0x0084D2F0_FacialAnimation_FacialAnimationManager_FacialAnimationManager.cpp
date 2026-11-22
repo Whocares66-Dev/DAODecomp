@@ -1,6 +1,8 @@
 // Candidate for 0x0084D2F0 FacialAnimation::FacialAnimationManager::~FacialAnimationManager.
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace Multithreading {
 
 }
@@ -11,13 +13,6 @@ public:
     int pad[4];
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
 };
 }
 
@@ -41,6 +36,7 @@ public:
     char pad61[0xa8 - 0x61];
     Multithreading::Mutex mutexA8;
     virtual ~FacialAnimationManager();
+    virtual void GetMemoryFootprint(int*, int*);
 };
 }
 

@@ -1,6 +1,13 @@
 // Candidate for 0x007AEB50 PartyTactics::ListConditions. Check: python tools/daocheck.py <this file>
 
 #include <intrin.h>
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
+// CRules.h carries a legacy, shorter C2DASource declaration.
+// Keep it isolated from the full interface used by this translation unit.
+namespace RulesHeader {
+#include "CRules.h"
+}
+using RulesHeader::CRules;
 #pragma intrinsic(_ReadWriteBarrier)
 namespace std {
 template<class T> class vector {
@@ -27,38 +34,7 @@ public:
 
 }
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual int GetRowCount();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual bool GetIntByRowId(unsigned rowId, unsigned column, int* out);
-    virtual bool GetBoolByRowId(unsigned rowId, unsigned column, unsigned char* out);
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual bool GetIntByRowIndex(int row, unsigned column, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-struct CRules {
-    int pad0;
-    GdaStore* gdaStore;
-};
 extern CRules* g_rules;
 
 namespace SmartData {
@@ -94,10 +70,12 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
 {
     struct { int active; int base; unsigned object; int count; } values;
     bool result = false;
-    C2DASource* table = g_rules->gdaStore->FindTable(0x89);
+    C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(0x89));
     if (table != 0) {
         CCParty* party = g_clientExoApp->GetParty();
-        values.count = table->GetRowCount();
+        // Slot vf14 returns the row count in this table implementation.
+        typedef int (__thiscall *RowCountMethod)(C2DASource*);
+        values.count = reinterpret_cast<RowCountMethod>((*reinterpret_cast<void***>(table))[5])(table);
         int row = 0;
         if (values.count > 0) do {
             unsigned int rowId = 0;

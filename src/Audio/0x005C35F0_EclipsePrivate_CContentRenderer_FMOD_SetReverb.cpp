@@ -1,33 +1,18 @@
-namespace std {
-struct wstring {
-    int unk0;
-    wchar_t buf[8];
-    unsigned length;
-    unsigned capacity;
-    ~wstring();
-};
-}
+#pragma inline_depth(0)
+#include "ECBase/ECString.h"
+#include "EclipsePrivate/CContentRenderer.h"
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator==(const ECString& other);
-};
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> struct vector {
-    T* _First;
-    T* _Last;
-    __forceinline unsigned size() const { return _First == 0 ? 0 : (unsigned)(_Last - _First); }
-    __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return _First[i]; }
-};
-}
 namespace EclipsePrivate {
 class ReverbChannelGroup;
 extern ReverbChannelGroup* g_nullReverbChannelGroup;
-extern std::vector<ReverbChannelGroup*> s_reverbChannelGroups;
+// This engine container stores its first pointer at offset zero.
+struct ReverbGroupVector {
+    ReverbChannelGroup** _First;
+    ReverbChannelGroup** _Last;
+    __forceinline unsigned size() const { return _First == 0 ? 0 : (unsigned)(_Last - _First); }
+    __forceinline ReverbChannelGroup*& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return _First[i]; }
+};
+extern ReverbGroupVector s_reverbChannelGroups;
 __forceinline ReverbChannelGroup*& ReverbGroupAt(unsigned i) {
     if (i < s_reverbChannelGroups.size()) return s_reverbChannelGroups[i];
     return g_nullReverbChannelGroup;
@@ -38,16 +23,9 @@ public:
     ECBase::ECString GetName();
 };
 
-class CContentRenderer {
-public:
-    virtual ~CContentRenderer();
-private:
-    int pad4[15];
-};
-
 class CContentRenderer_FMOD : public CContentRenderer {
 public:
-    virtual bool SetReverb(const ECBase::ECString& name, float unused, float time);
+    virtual bool SetReverb(void* nameWString, float unused, float time);
 private:
     int unk40;
     int unk44;
@@ -58,9 +36,11 @@ private:
 
 bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString& name, float unused, float time);
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005C35F0
-bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(const ECBase::ECString& name, float unused, float time)
+bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(void* nameWString, float unused, float time)
 {
+    const ECBase::ECString& name = *(const ECBase::ECString*)nameWString;
     if (s_reverbChannelGroups.size() >= 2) {
         ReverbChannelGroup* primary = ReverbGroupAt(1);
         ECBase::ECString previous = primary->GetName();
@@ -69,12 +49,12 @@ bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(const ECBase::ECString& na
             for (int i = 1; i < 3; ++i, ++channel) {
                 ReverbChannelGroup* group = ReverbGroupAt(channel);
                 ECBase::ECString current = group->GetName();
-                if (current == name) {
+                if (((ECBase::ECString&)current) == name) {
                     int j = 0;
                     ECBase::ECString* preset = names;
                     bool found = false;
                     for (; j < 3; ++j, ++preset) {
-                        if (*preset == previous) {
+                        if (*preset == (const ECBase::ECString&)previous) {
                             found = true;
                             break;
                         }
@@ -90,7 +70,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(const ECBase::ECString& na
                             }
                         }
                     } else {
-                        SetReverbChannelGroupPreset(i + 1, previous, 0.0f, -1.0f);
+                        SetReverbChannelGroupPreset(i + 1, (const ECBase::ECString&)previous, 0.0f, -1.0f);
                     }
                     return true;
                 }

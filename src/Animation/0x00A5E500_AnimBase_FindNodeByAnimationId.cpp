@@ -1,12 +1,9 @@
 #include <Multithreading/ScopedLock.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-struct wstring {
-    int pad[7];
-};
-
 template<class K, class V>
 struct map {
     struct Node {
@@ -38,10 +35,6 @@ struct map {
 }
 
 namespace ECBase {
-struct ECString {
-    std::wstring text;
-};
-
 template<class T>
 struct ECDynArray {
     int unk0;
@@ -75,7 +68,7 @@ struct WStringMap {
     V defaultValue;
 
     __forceinline V& Find(const ECBase::ECString& key, Iterator& last, Iterator& found) {
-        Iterator it = *map.find(&found, key.text);
+        Iterator it = *map.find(&found, key.textref());
         last.node = map.head;
         if (!it.owner || it.owner != &map)
             _invalid_parameter_noinfo();

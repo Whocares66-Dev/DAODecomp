@@ -1,62 +1,38 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "LoadPresetMessage.h"  // verified class header (tools/adopt.py)
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-class PartyTactics;
-
-namespace Messages {
-
-
-}
-
-class MessageRegistry {
-public:
-    void Register(void* classInfo, void* loadClassInfo, void* handler);
-};
-
-namespace Messages {
-
-
-}
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "LoadPresetMessage.h"
+// These legacy declarations name unrelated sender and vector types.
+#define Messages RegistryMessageSender
+#define vector RegistryVector
+#include "MessageRegistry.h"
+#undef vector
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// The specialization catalog also declares a minimal receiver interface.
+#define PartyTactics PartyTacticsHandlerInterface
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef PartyTactics
 
 class PartyTactics : public Messages::MessageReceiver, public Messages::Observer {
 public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     static void* StaticClassInfo();
-    bool HandleMessage_LoadPresetMessage(void* message);
+    bool HandleMessage_LoadPresetMessage(const LoadPresetMessage& message);
     void RegisterHandler_LoadPresetMessage();
 };
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (PartyTactics::*f)(void*)) : fn(f) {}
-    virtual void Dispatch(void* message);
-    bool (PartyTactics::*fn)(void*);
-};
-}
-}
-
-
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 void* operator_new(unsigned int size);
 
 // FUNCTION: 0x007AE850
 void PartyTactics::RegisterHandler_LoadPresetMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, LoadPresetMessage, &PartyTactics::HandleMessage_LoadPresetMessage> Handler;
+    Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&PartyTactics::HandleMessage_LoadPresetMessage);
+        h->Handler::MemberFunctionMessageHandler();
+        *(bool (PartyTactics::**)(const LoadPresetMessage&))(&h->handlerFn) = &PartyTactics::HandleMessage_LoadPresetMessage;
     } else {
         h = 0;
     }
@@ -68,5 +44,5 @@ void PartyTactics::RegisterHandler_LoadPresetMessage()
         }
         LoadPresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &LoadPresetMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&LoadPresetMessage::s_classInfo, (unsigned int)h);
 }

@@ -2,13 +2,17 @@
 #define LOCSTRING_GETTEXT_VOID
 #include "LocString.h"
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    using std::wstring::operator=;
-    void Assign(const wchar_t* s);
-};
-}
+// Keep the shared LocString VC8 string declaration separate from the STL
+// implementation dependencies brought in by the verified ECString header.
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define std NativeStd
+#include "ECBase/ECString.h"
+#undef std
+#include "SEffectsHolder.h"
 
 class Conversation {
 public:
@@ -24,7 +28,7 @@ public:
     bool GetRevertAnim(unsigned int index);
 };
 
-class Stub {
+class ConversationDebug {
 public:
     static bool ReturnFalse();
     std::wstring GetString_0x0();
@@ -86,40 +90,9 @@ public:
 extern CClientOptions* g_ClientOptions;
 
 class AnimBase;
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
-
 class CCCreature {
 public:
-    int pad0[0x70/4];
-    SEffectsHolder effects;
-    int pad74[(0x870-0x74)/4];
+    int pad0[0x870/4];
     std::wstring reverbPreset;
     void SetLookAtTarget(int id, int slot);
 };
@@ -196,28 +169,28 @@ bool CAmbientDialogManager::PlayLine(void* entryArg)
     }
     LocString line = entry->conversation->GetLineLocString(entry->line);
     std::wstring bank(entry->conversation->GetVOBank());
-    if (Stub::ReturnFalse()) {
+    if (ConversationDebug::ReturnFalse()) {
         
         ECLog::Log(EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
                    L"RESREF: %ls AMBIENT_STATEMENT (%ls): %ls",
-                   WChars(&reinterpret_cast<Stub*>(entry->conversation)->GetString_0x0()), WChars(&speakerObject->unkB8), WChars(line.GetText()));
+                   WChars(&reinterpret_cast<ConversationDebug*>(entry->conversation)->GetString_0x0()), WChars(&speakerObject->unkB8), WChars(line.GetText()));
     }
-    ECBase::ECString name;
+    std::wstring name;
     std::wstring lineName;
     std::wstring eventPath;
     if (!entry->projectLoaded) {
         SoundManager::Get()->LoadProject(&bank, false);
         entry->projectLoaded = true;
     }
-    name.Assign(entry->conversation->GetVOBank());
+    ((ECBase::ECString*)&name)->Assign(entry->conversation->GetVOBank());
     Conversation::BuildVoiceOverName(line.stringId, bank, &eventPath, &lineName);
     name = lineName;
     CCCreature* creature = g_clientExoApp->GetCreatureById(entry->speaker);
     if (creature != 0) {
-        AnimBase* anim = creature->effects.GetAnimation();
+        AnimBase* anim = (AnimBase*)((SEffectsHolder*)((char*)creature + 0x70))->GetAnimation();
         if (!entry->conversation->IsLineNoVOIngame(entry->line)) {
             if (entry->faceResource.resource != 0) {
-                FacialAnimation::FacialAnimationManager::Get()->LoadAnimSetFromHandle(&name, &entry->faceResource);
+                FacialAnimation::FacialAnimationManager::Get()->LoadAnimSetFromHandle((ECBase::ECString*)&name, &entry->faceResource);
             }
             if (anim->PlayVoice(name, lineName, eventPath, !EclipseGame::Get()->IsCapturingMovie(), true, &creature->reverbPreset)) {
                 entry->timer = 2.0f;

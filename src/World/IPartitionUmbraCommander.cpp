@@ -1,6 +1,23 @@
 #include "../../include/Renderer/IPartitionUmbraCommander.h"
+// These legacy headers each declare their own vector facade.
+#define Vector4f SphereVector4f
+#include "Math/Sphere.h"
+#undef Vector4f
+#define Vector4f MatrixVector4f
+#include "Math/Matrix4x4f.h"
+#undef Vector4f
+__forceinline Math::Sphere::~Sphere() {}
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 
 void* operator_new(unsigned int size);
+inline void* operator new(unsigned int, void* p) { return p; }
+// Word storage avoids treating the header's opaque character padding as a buffer.
+template<class T> struct __declspec(align(16)) InPlace {
+    unsigned words[sizeof(T) / sizeof(unsigned)];
+    __forceinline InPlace() { new (words) T; }
+    __forceinline ~InPlace() { ((T*)words)->T::~T(); }
+    __forceinline T& get() { return *(T*)words; }
+};
 
 extern Renderer::IPartitionUmbraCommander* g_pIPartitionUmbraCommander;
 
@@ -11,12 +28,6 @@ struct Vector4f {
 };
 }
 
-namespace Math {
-struct Matrix4x4f {
-    static float* __cdecl MultiplyVector4(float* out, float* matrix, float* v);
-
-};
-}
 
 struct Core {
     template<class T> void GetVectorRange(T** outBegin, T** outEnd);
@@ -34,32 +45,10 @@ void __cdecl GetFrameStamp(int* out);
 }
 }
 
-namespace Graphics {
-struct IRenderable {
-    virtual void UpdateTransforms();
-    virtual Core* vf04();
-    virtual void GetAnimatable();
-    virtual void GetPlace();
-    virtual void GetOrientation();
-    virtual void GetBounds();
-    virtual void GetWorldBoundingBoxCorners();
-    virtual bool GetWorldBoundingSphere(Math::Vector4f*, float*);
-};
-}
 namespace GraphicsStructures {
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject {};
 }
 
-namespace Math {
-__declspec(align(16)) class Sphere {
-public:
-    virtual ~Sphere() {}
-    int pad0[3];
-    Vector4f center;
-    float radius;
-    Sphere();
-};
-}
 
 extern "C" void _ReadWriteBarrier();
 
@@ -103,9 +92,11 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
 
     GraphicsStructures::Object* renderable = static_cast<GraphicsStructures::Object*>(object);
 
-    if (renderable->GetWorldBoundingSphere(&center, &bounds.radius)) {
+    // The verified interface leaves these virtual signatures opaque.
+    Graphics::IRenderable* iface = reinterpret_cast<Graphics::IRenderable*>(reinterpret_cast<char*>(renderable) + 4);
+    if (((bool (__thiscall*)(Graphics::IRenderable*, Math::Vector4f*, float*))(*(void***)iface)[7])(iface, &center, &bounds.radius)) {
         bool any = false;
-        Core* core = renderable->vf04();
+        Core* core = ((Core* (__thiscall*)(Graphics::IRenderable*))(*(void***)iface)[1])(iface);
         core->GetVectorRange(&bounds.begin, &bounds.end);
         Graphics::IRenderableNode** it = bounds.begin;
         if (it < bounds.end) {
@@ -152,7 +143,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
             in.z = center.z;
             in.w = 1.0f;
             __declspec(align(16)) Math::Vector4f outv;
-            float* transformed = Math::Matrix4x4f::MultiplyVector4(
+            float* transformed = ((float* (__cdecl*)(float*, float*, float*))Math::Matrix4x4f::MultiplyVector4)(
                 &outv.x, ShadowMaps::s_lightViewMatrix, &in.x);
             center.NormalizedW(transformed);
             partition8->AddSphere(&center.x, bounds.radius);
@@ -167,7 +158,8 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
     Math::Vector4f v;
     Math::Vector4f vs;
     Math::Vector4f out;
-    Math::Sphere sphere;
+    InPlace<Math::Sphere> sphereStorage;
+    Math::Sphere& sphere = sphereStorage.get();
     Graphics::IRenderableNode* n = node;
 
     Graphics::IRenderableNode_data* data = &n->data;
@@ -187,7 +179,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                 v.y = sphere.center.y;
                 v.z = sphere.center.z;
                 v.w = 1.0f;
-                vs.NormalizedW(Math::Matrix4x4f::MultiplyVector4((float*)&out, ShadowMaps::s_lightViewMatrix, (float*)&v));
+                vs.NormalizedW(((float* (__cdecl*)(float*, float*, float*))Math::Matrix4x4f::MultiplyVector4)((float*)&out, ShadowMaps::s_lightViewMatrix, (float*)&v));
                 partition8->AddSphere((float*)&vs, sphere.radius);
                 unsigned int b = bounds->GetFlags();
                 unsigned int flags = n->flags;

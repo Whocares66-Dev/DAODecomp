@@ -1,6 +1,6 @@
 // Candidate for 0x006A1290 AnimBaseWield::ApplyHeraldry.
 
-#include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -12,20 +12,6 @@ public:
 }
 
 
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-struct CRulesData {
-    int pad0;
-    GdaStore* gdaStore;
-};
-
-struct CRules {
-    CRulesData CRules_data;
-};
 
 extern CRules* g_rules;
 
@@ -50,7 +36,7 @@ bool AnimBaseWield::ApplyHeraldry(AnimBaseWield* wield, int slot, unsigned char 
     bool result = false;
     if (wield != 0 && (wield->flags & 2) != 0) {
         std::wstring text;
-        C2DASource* table = g_rules->CRules_data.gdaStore->FindTable(99);
+        C2DASource* table = g_rules->gdaStore->FindTable(99);
         table->GetStringByRowId(heraldryId, 0x34312823, &text);
         result = wield->SetWeaponHeraldryMap((unsigned char)slot, &text);
     }

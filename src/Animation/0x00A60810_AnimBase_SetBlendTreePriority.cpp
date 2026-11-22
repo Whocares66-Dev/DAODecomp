@@ -1,33 +1,14 @@
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#pragma optimize("", off)
+#pragma push_macro("__forceinline")
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma pop_macro("__forceinline")
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t buf[8];
-    int length;
-    int capacity;
-    wstring(const wchar_t* s);
-    wstring(const wstring& s);
-    ~wstring();
-    bool FUN_004C0F10(const wstring& s, int n);
-    void resize(int n);
-};
-
-template<class T> class vector {
-public:
-    int pad0[4];
-    unsigned int size();
-    void push_back(const T& v);
-};
-}
+#pragma optimize("", on)
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline ECString(const wchar_t* s) : std::wstring(s) {}
-};
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     void RemoveAt(unsigned int index);
@@ -35,9 +16,15 @@ public:
 };
 }
 
-namespace Multithreading {
-
-}
+class TreeNameCopy {
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+public:
+    __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline TreeNameCopy(const ECBase::ECString& source) {
+        value().ECString::ECString(source);
+    }
+    __forceinline ~TreeNameCopy() { value().~ECString(); }
+};
 
 class Core {
 public:
@@ -54,25 +41,32 @@ public:
     void MoveTreeToPosition(void* treeName, int position);
 };
 
+
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00A60810
 void AnimBase::MoveTreeToPosition(void* treeName, int position)
 {
     std::wstring* tree = (std::wstring*)treeName;
-    if (tree->length != 0) {
-        std::wstring name = *tree;
-        bool hasExt = name.FUN_004C0F10(ECBase::ECString(L".anb"), 4);
+    if (tree->_Mysize != 0) {
+        TreeNameCopy copy(*(ECBase::ECString*)tree);
+        ECBase::ECString& name = copy.value();
+        bool hasExt;
+        {
+            std::wstring extension(L".anb");
+            hasExt = name.EndsWith(&extension, 4);
+        }
         if (hasExt) {
-            name.resize(name.length - 4);
+            name.resize(name._Mysize - 4);
         }
         Multithreading::ScopedLock lock(mutex, true);
         ECBase::ECDynArray<std::wstring>* arr = &treeNames;
-        int idx = ((Core*)arr)->VectorIndexOf(name);
+        int idx = ((Core*)arr)->VectorIndexOf((std::wstring&)name);
         if (idx != -1) {
             if (position != 0) {
                 if (position != 0x7fffffff) {
                     if (idx != position) { arr->RemoveAt(idx); arr->InsertAt(&name, position); }
                 } else {
-                    if (idx != (int)(arr->size() - 1)) {
+                    if (idx != (int)(((std::vector<ECBase::ECString>*)arr)->size() - 1)) {
                         arr->RemoveAt(idx);
                         arr->push_back(name);
                     }

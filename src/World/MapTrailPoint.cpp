@@ -1,17 +1,9 @@
 #include "../../include/MapTrailPoint.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-
-namespace Gff4 {
-
-}
-
-namespace Gff4 {
-class StructReader {
-public:
-    TemplateView* GetTemplateView(void* out);
-    int ReadDword(void* field, unsigned int* out);
-};
-}
+// StructReader.h embeds a distinct, minimal TemplateView declaration.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 // From src/World/0x0080D410_MapTrailPoint_MapTrailPoint.cpp
 // FUNCTION: 0x0080D410
@@ -28,12 +20,12 @@ void MapTrailPoint::LoadFromResource(void* resourceStruct) {
     Gff4::StructReader* reader = (Gff4::StructReader*)resourceStruct;
     unsigned int local14 = 0;
     int buf[4];
-    void* field = reader->GetTemplateView(buf)->FindFieldById(0x5dd2);
-    int v = reader->ReadDword(field, &local14);
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(buf))->FindFieldById(0x5dd2);
+    int v = reader->ReadDword((unsigned int*)field, &local14);
     x = (float)v;
 
     unsigned int local28 = 0;
-    field = reader->GetTemplateView(buf)->FindFieldById(0x5dd3);
-    v = reader->ReadDword(field, &local28);
+    field = ((Gff4::TemplateView*)reader->GetTemplateView(buf))->FindFieldById(0x5dd3);
+    v = reader->ReadDword((unsigned int*)field, &local28);
     y = (float)v;
 }

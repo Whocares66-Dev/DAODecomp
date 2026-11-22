@@ -1,13 +1,5 @@
 #include <new>
-
-namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(const void* src);
-    static bool __cdecl NotEquals4(const void* a, const void* b);
-    float v[4];
-};
-}
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 class AnimModel {
 public:
@@ -102,7 +94,7 @@ public:
 // FUNCTION: 0x00A5D7A0
 void AnimBase::SetColor(void* vec4)
 {
-    if (Math::VectorUA4f::NotEquals4(vec4, &color)) {
+    if (Math::VectorUA4f::NotEquals4(static_cast<float*>(vec4), &color.x)) {
         color.Math::VectorUA4f::VectorUA4f(vec4);
         AnimModel* model = modelLods->currentModel;
         if (model != 0) {

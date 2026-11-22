@@ -1,4 +1,6 @@
 #include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -43,46 +45,6 @@ public:
 };
 
 class CCObject;
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual CCObject* vf18();
-    int pad4[27];
-};
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
-class CCObject : public CGameObject, public SEffectsHolder {};
 class CCCreature {
 public:
     void SetLookAtTarget(int id, int slot);
@@ -123,8 +85,8 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
             entry->floatyId = 0xffffffff;
         }
         if (gameObject) {
-            CCObject* object = gameObject->vf18();
-            if (object) object->GetAnimation()->StopVoice(true, flag);
+            CCObject* object = (CCObject*)gameObject->vf18();
+            if (object) ((AnimBase*)((SEffectsHolder*)((char*)object + 0x70))->GetAnimation())->StopVoice(true, flag);
         }
         {
             std::wstring bank(entry->conversation->GetVOBank());

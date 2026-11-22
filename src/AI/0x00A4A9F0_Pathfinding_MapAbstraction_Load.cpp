@@ -1,15 +1,4 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-class StructReader {
-public:
-    TemplateView* GetTemplateView(void* out);
-    void* MakeListReader(void* valueRef, void* result);
-    void* ReadList(void* valueRef, void* field);
-    unsigned int ReadDword(void* field, unsigned int* out);
-};
-}
-
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 struct ListRef {
     union { unsigned int* ptr; unsigned int count; };
@@ -47,7 +36,7 @@ Pathfinding::MapAbstraction* Pathfinding::MapAbstraction::Load(Gff4::StructReade
                 unsigned int* next = res + 1;
                 {
                     unsigned int dw = 0x10;
-                    void* field = sr->GetTemplateView(bufB)->FindFieldById(0xc16);
+                    unsigned int* field = (unsigned int*)sr->GetTemplateView(bufB)->FindFieldById(0xc16);
                     count = sr->ReadDword(field, &dw);
                 }
                 return new MapAbstraction(param2, count, (void* const*)next, a.count, (const unsigned char*)after, value);

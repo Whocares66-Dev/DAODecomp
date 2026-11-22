@@ -1,10 +1,7 @@
 #include <windows.h>
+#include "Resources.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-
-namespace std {
-struct wstring { int pad[7]; };
-}
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -89,13 +86,6 @@ public:
 };
 }
 
-class Resources {
-public:
-    void* unk0;
-    void* Data();
-    int Size();
-};
-
 namespace FacialAnimation {
 class FacialAnimationManager {
 public:
@@ -115,7 +105,7 @@ public:
 bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource(void* name, Resources* res)
 {
     Resources* resource = res;
-    if (resource->unk0 == 0) {
+    if (resource->resource == 0) {
         return false;
     }
     OC3Ent::Face::FxAnimSet* set = CreateFxAnimSet();

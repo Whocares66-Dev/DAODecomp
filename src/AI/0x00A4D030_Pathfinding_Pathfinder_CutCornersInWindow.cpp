@@ -1,20 +1,4 @@
-struct Vector3 {
-    float x, y, z;
-};
-
-namespace ECBase {
-template <class T>
-struct ECDynArray {
-    int unk0;
-    T* first;
-    T* last;
-    int Count() {
-        if (first == 0)
-            return 0;
-        return ((int)last - (int)first) / 12;
-    }
-};
-}
+#include "Pathfinding/Path.h"
 
 namespace Pathfinding {
 
@@ -25,28 +9,27 @@ struct PathfinderState {
     int unk44;
 };
 
-class Path {
-public:
-    char pad0[0x70];
-    ECBase::ECDynArray<Vector3> waypoints;
-    int GetPointCount();
-};
-
 class Pathfinder {
 public:
     void CutCorner(Path* path, int i0, int i1, int i2, float size, int* outAdded, int* outChanged);
     int CutCornersInWindow(PathfinderState* state, Path* path, float size, unsigned char* outMore);
 };
 
+static inline int WaypointCount(const std::vector<Vector3>& points) {
+    if (points.first == 0)
+        return 0;
+    return ((int)points.last - (int)points.first) / 12;
+}
+
 }
 
 // FUNCTION: 0x00A4D030
 int Pathfinding::Pathfinder::CutCornersInWindow(PathfinderState* state, Path* path, float size, unsigned char* outMore) {
     int total = 0;
-    int count = path->waypoints.Count();
+    int count = WaypointCount(path->waypoints);
     int endIdx = state->unk30;
     if (count < endIdx) {
-        endIdx = path->waypoints.Count();
+        endIdx = WaypointCount(path->waypoints);
     }
     if (endIdx - state->unk44 - 1 > 10) {
         endIdx = state->unk44 + 11;

@@ -1,3 +1,4 @@
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template <class T>
 class SynchSafePointer {
@@ -9,11 +10,9 @@ public:
 }
 
 namespace Animation {
-class WeightTween {
+class EntryWeightTween : public WeightTween {
 public:
-	WeightTween();
-	~WeightTween();
-	int pad0[1];
+	~EntryWeightTween();
 };
 
 class ModelAnimationTree {
@@ -22,12 +21,7 @@ public:
 	public:
 		Entry(bool flag, float time);
 		float GetClipLength();
-		WeightTween tween;
-		float weight;
-		int unk10;
-		int unk14;
-		int unk18;
-		int unk1C;
+		EntryWeightTween tween;
 		float rate;
 		float unk24;
 		int unk28;

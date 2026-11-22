@@ -1,5 +1,13 @@
 #include "../../include/Multithreading/ThreadManager.h"
-namespace Eclipse { class DAThreadManager { public: DAThreadManager(); char pad0[0x6c]; }; }
+// The derived header carries an older snapshot of its dependency layouts.
+// Keep those declarations distinct from the consolidated manager declarations.
+#define Thread DAThreadManagerThread
+#define ECDynArray DAThreadManagerArray
+#define ThreadManager DAThreadManagerBase
+#include "Eclipse/DAThreadManager.h"
+#undef ThreadManager
+#undef ECDynArray
+#undef Thread
 extern void* g_threadManager;
 extern "C" char* __cdecl _strdup(const char*);
 struct ThreadNameInfo { unsigned int dwType; char* szName; unsigned int dwThreadID; unsigned int dwFlags; };

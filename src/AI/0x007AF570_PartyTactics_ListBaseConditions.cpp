@@ -1,5 +1,6 @@
 // Candidate for 0x007AF570 PartyTactics::ListBaseConditions. Check: python tools/daocheck.py <this file>
 
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T>
 class vector {
@@ -7,29 +8,6 @@ public:
     void push_back(const T& v);
 };
 }
-
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual int GetRowCount();                                   // slot 5 (+0x14)
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual bool GetIntByRowId(int rowId, unsigned int key, int* out);   // slot 10 (+0x28)
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int key, int* out); // slot 18 (+0x48)
-};
 
 class GdaStore {
 public:
@@ -59,7 +37,8 @@ bool __cdecl PartyTactics::ListBaseConditions(int target, void* out)
         unsigned int baseMask;
         baseMask = 0;
         if (b->GetIntByRowId(target, 0x12a02374, (int*)&baseMask) && baseMask != 0) {
-            int count = a->GetRowCount();
+            // Slot 0x14 returns the row count; the verified header leaves its return type void.
+            int count = reinterpret_cast<int (__thiscall *)(C2DASource*)>((*reinterpret_cast<void***>(a))[5])(a);
             for (int i = 0; i < count; ++i) {
                 unsigned int rowId;
                 rowId = 0;

@@ -1,13 +1,11 @@
+// Isolate the legacy string stand-in from the verified standard string type.
+#define wstring XMLBuilderWideString
 #include "XMLParser2/XMLBuilderBase.h"
+#undef wstring
 #include <wchar.h>
 #include <stdlib.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace ECBase {
-class ECString {
-public:
-    ECString* Assign(const wchar_t* s);
-};
-}
 namespace Animation {
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {
 public:

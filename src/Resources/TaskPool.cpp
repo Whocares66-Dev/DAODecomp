@@ -1,15 +1,12 @@
 #include "../../include/ECResMan/TaskPool.h"
-
-namespace Multithreading {
-struct ScopedLock {
-    int pad[2];
-    ScopedLock(Mutex* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-ScopedLock(void* mutex, bool lockNow);
-bool Unlock();
-};
-}
+// Isolate the dependency name already declared by the consolidated TaskPool header.
+#define Mutex ScopedLockMutex
+#define _interlockedbittestandset taskpool_windows_bittestandset
+#define _interlockedbittestandreset taskpool_windows_bittestandreset
+#include "Multithreading/ScopedLock.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#undef Mutex
 
 class TaskObj {
 public:

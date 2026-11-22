@@ -1,21 +1,16 @@
-namespace Gff4 {
-class BlockRef {
-public:
-    int pad0[3];
-    void GetGenericListField(void* out, unsigned int id);
-    void* GetGenericListElement(void* out, unsigned int index);
-    unsigned int GetListCount();
-    void* ResolveStruct(void* outHandle);
-};
-}
-
-class CAIEvent {
-public:
-    CAIEvent();
-    virtual ~CAIEvent();
-    char pad0[0x1c - 4];
-    int ReadFromSave(Gff4::BlockRef* saveStruct);
-};
+// CAIEvent.h declares only the scalar BlockRef accessors. Complete that
+// declaration locally with the layout and list operations used by Load.
+namespace Gff4 { class Block; }
+#define GetRawDword(id, out) GetRawDword(id, out); \
+    Block* block; \
+    unsigned int unk4; \
+    unsigned int offset; \
+    BlockRef* GetGenericListField(BlockRef* result, unsigned int fieldId); \
+    void* GetGenericListElement(void* result, unsigned int index); \
+    unsigned int GetListCount(); \
+    void* ResolveStruct(void* outHandle)
+#include "CAIEvent.h"
+#undef GetRawDword
 
 class AIEventList {
 public:

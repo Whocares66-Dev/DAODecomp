@@ -1,4 +1,5 @@
 #include <new>
+#include "HostilityRow.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class vector {
@@ -11,12 +12,7 @@ public:
 
 void* operator_new(unsigned int size);
 
-class HostilityRow {
-public:
-    HostilityRow() throw();
-    void* first;
-    int pad;
-};
+
 
 class AIMaster {
 public:
@@ -28,8 +24,9 @@ public:
 void* AIMaster::InitHostilityTable()
 {
     hostilityTable = new std::vector<void*>(0);
-    HostilityRow* row = new HostilityRow();
-    row->first = 0;
+    HostilityRow* row = static_cast<HostilityRow*>(::operator new(sizeof(HostilityRow)));
+    row = row ? &row->HostilityRow::HostilityRow() : 0;
+    row->unk0 = 0;
     hostilityTable->push_back(row);
     return this;
 }

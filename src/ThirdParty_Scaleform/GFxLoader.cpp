@@ -1,4 +1,10 @@
+#define GRefCountBaseImpl GFxLoaderRefCountBaseImpl
+#define GRefCountBase GFxLoaderRefCountBase
 #include "../../include/GFxLoader.h"
+#undef GRefCountBase
+#undef GRefCountBaseImpl
+template<class T> class __declspec(novtable) GRefCountBase;
+#include "GFxState.h"  // verified class header (tools/adopt.py)
 
 unsigned char FUN_0090C340(unsigned int value, unsigned int* outValue);
 
@@ -8,9 +14,9 @@ namespace GMemory {
 void* __stdcall Alloc(unsigned int);
 }
 
-class GFxState : public GRefCountBase<GFxState> { public: int unk10; __forceinline GFxState() throw() { unk10=13; SetRefCountMode(1); } };
+__forceinline GFxState::GFxState(int stateType) { unk10=stateType; SetRefCountMode(1); }
 
-class GFxParseControl : public GFxState { public: int unk14; __forceinline GFxParseControl() throw() { unk14=0; } };
+class GFxParseControl : public GFxState { public: int unk14; static void* operator new(unsigned int n) { return GFxLoaderRefCountBaseImpl::operator new(n); } __forceinline GFxParseControl() throw() : GFxState(13) { unk14=0; } };
 
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C400

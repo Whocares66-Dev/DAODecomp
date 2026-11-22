@@ -1,4 +1,5 @@
 // Candidate for 0x006CACD0 LookAt::FillAttackTargetSlot.
+#include "LookAt/AimInfo.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 struct Attribute {
     int pad0[3];
@@ -48,11 +49,8 @@ namespace std {
 template<class T> struct list { T* front(); };
 }
 
-struct LookAt {
-    struct AimInfo {
-        unsigned int targetHook;
-        Math::Vector4f* position;
-    };
+namespace LookAt {
+struct Controller {
     CCCreature* owner;
     char pad0[0x14c - 4];
     int targetSlots[4];
@@ -60,7 +58,7 @@ struct LookAt {
 };
 
 // FUNCTION: 0x006CACD0
-unsigned int LookAt::FillAttackTargetSlot(AimInfo* aimInfo)
+unsigned int Controller::FillAttackTargetSlot(AimInfo* aimInfo)
 {
     Math::Vector4f* buf;
     const CProjectile* p;
@@ -81,8 +79,9 @@ unsigned int LookAt::FillAttackTargetSlot(AimInfo* aimInfo)
         } else {
             buf = 0;
         }
-        aimInfo->position = buf;
+        aimInfo->buffer = buf;
         return targetSlots[0] = owner->field_0x4.Get();
     }
     // The original falls through without a return value when no projectile is found.
 }
+} // namespace LookAt

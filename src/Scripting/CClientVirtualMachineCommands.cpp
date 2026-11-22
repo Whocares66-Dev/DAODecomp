@@ -1,5 +1,30 @@
 #include "../../include/CClientVirtualMachineCommands.h"
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
+// These standalone headers carry incompatible copies of auxiliary declarations.
+#define vector CommandPoolHeaderVector
+#define Command CommandPoolHeaderCommand
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef Command
+#undef vector
+#pragma push_macro("small")
+#undef small
+#define vector CommandHeaderVector
+#define wstring CommandHeaderWstring
+#define Template CommandHeaderTemplate
+#define RootedFile CommandHeaderRootedFile
+#include "Command.h"  // verified class header (tools/adopt.py)
+#pragma pop_macro("small")
+#undef RootedFile
+#undef Template
+#undef wstring
+#undef vector
+#define vector CommandHandlerHeaderVector
+#define CommandPool CommandHandlerHeaderPool
+#define C2DASource CommandHandlerHeader2DASource
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
+#undef C2DASource
+#undef CommandPool
+#undef vector
 
 struct Clock {
     static unsigned __int64 Microseconds();
@@ -75,18 +100,6 @@ public:
 };
 
 
-class CommandPool {
-public:
-    void Release(int* item);
-void* AllocateCommand();
-};
-
-class CSCommandHandler {
-public:
-    char pad0[4];
-    CommandPool pool;
-
-};
 
 class CClientAIMaster {
 public:
@@ -112,10 +125,6 @@ public:
     int pad[0x7c / 4];
 };
 
-class Command {
-public:
-    Command* CopyFrom(const Command* source);
-};
 
 class CAIMaster {
 public:
@@ -297,7 +306,7 @@ int __stdcall CClientVirtualMachineCommands::AddCommand(int a, int paramCount)
     CCObject* obj = g_clientExoApp->GetObjectById(local_c);
     if (obj == 0 || local_14 == 0) {
         if (pCVar1 != 0 && local_14 != 0) {
-            pCVar1->pool.Release(&local_14);
+            reinterpret_cast<CommandPool*>(&pCVar1->pool)->Release(reinterpret_cast<unsigned int*>(&local_14));
         }
     } else {
         *(int*)(local_14 + 0xc) = local_8;
@@ -319,7 +328,7 @@ void* CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
         if (source != 0) {
             CSCommandHandler* h = g_clientExoApp->aiMaster->commandHandler;
             if (h != 0) {
-                Command* c = (Command*)h->pool.AllocateCommand();
+                Command* c = (Command*)reinterpret_cast<CommandPool*>(&h->pool)->AllocateCommand();
                 c->CopyFrom((const Command*)source);
                 return c;
             }

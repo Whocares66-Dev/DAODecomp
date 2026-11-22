@@ -1,10 +1,7 @@
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-class HostilityRow {
-public:
-    void Save(void* saveStruct);
-};
-
+// The verified BlockRef header omits these two nonvirtual operations.
+#define GetStructFieldRef(outBlockRef, fieldId) GetStructFieldRef(outBlockRef, fieldId); void GetStructListField(void* out, unsigned int id); void* GetStructListElement(void* out, unsigned int index)
+#include "HostilityRow.h"
+#undef GetStructFieldRef
 namespace std {
 template<class T> class vector {
 public:
@@ -22,18 +19,6 @@ public:
             return at(index);
         return s_default;
     }
-};
-}
-
-namespace Gff4 {
-class BlockRef {
-public:
-    void GetStructListField(void* out, unsigned int id);
-    void* GetStructListElement(void* out, unsigned int index);
-    void ResizeList(unsigned int count);
-    int a;
-    int b;
-    int c;
 };
 }
 

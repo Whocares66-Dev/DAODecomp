@@ -1,12 +1,10 @@
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-    static float __cdecl Distance(void* a, void* b);
-};
+#include "FloatRamp.h"  // verified class header (tools/adopt.py)
+#include "Camera/VectorEase.h"  // verified class header (tools/adopt.py)
+// VectorEase.h declares the vector fields. The distance routine is defined in Core.
+namespace Vector4f {
+    float __cdecl Distance(void* a, void* b);
 }
+#pragma comment(linker, "/alternatename:?Distance@Vector4f@@YAMPAX0@Z=?Distance@Vector4f@Math@@SAMPAX0@Z")
 
 namespace SmartData {
 class Attribute {
@@ -140,48 +138,7 @@ public:
 };
 }
 
-namespace Camera {
-class VectorEase {
-public:
-    char pad0[0x20];
-    float length;
-    char pad1[0x30 - 0x24];
-    Math::Vector4f current;
-    char pad2[0x50 - 0x40];
-    float elapsed;
-    float fraction;
-    unsigned char active;
-    char pad3[0x60 - 0x59];
-    __forceinline void Stop() {
-        active = 0;
-        fraction = 0.0;
-        elapsed = 0.0;
-        length = 0.0;
-    }
-    void Start(const Math::Vector4f* from, const Math::Vector4f* to, float seconds);
-};
-}
-
-class FloatRamp {
-public:
-    char pad0[0x8];
-    float duration;
-    float current;
-    char pad1[0x14 - 0x10];
-    float elapsed;
-    float fraction;
-    unsigned char active;
-    char pad2[0x20 - 0x1d];
-    __forceinline void Stop() {
-        fraction = 0.0;
-        active = 0;
-        elapsed = 0.0;
-        duration = 0.0;
-    }
-    void Begin(float* from, float* to, float duration);
-};
-
-class CameraControllerExplore {
+class CameraControllerExploreBase {
 public:
     virtual void vf0();
     virtual void vf04();
@@ -204,6 +161,10 @@ public:
     int tacticalViewFlag;
     char pad1[0x120 - 0x94];
     Math::Vector4f flatRight;
+};
+
+class CameraControllerExplore : public CameraControllerExploreBase {
+public:
     Camera::VectorEase focusEase;
     FloatRamp heightRamp;
     float usageTimer;
@@ -212,6 +173,20 @@ public:
     static float s_focusEaseMaxDistance;
     void BeginFocusEase(CCObject* target, CCObject* from);
 };
+
+static __forceinline void Stop(Camera::VectorEase& ease) {
+    ease.active = 0;
+    ease.fraction = 0.0f;
+    ease.elapsed = 0.0f;
+    ease.length = 0.0f;
+}
+
+static __forceinline void Stop(FloatRamp& ramp) {
+    ramp.t = 0.0f;
+    ramp.active = 0;
+    ramp.elapsed = 0.0f;
+    ramp.duration = 0.0f;
+}
 
 // FUNCTION: 0x007707D0
 void CameraControllerExplore::BeginFocusEase(CCObject* param1, CCObject* from)
@@ -226,17 +201,17 @@ void CameraControllerExplore::BeginFocusEase(CCObject* param1, CCObject* from)
     Math::Vector4f* startPosition;
     if (focusEase.active) {
         endPosition = &target->position;
-        startPosition = &focusEase.current;
-        *(float*)&param1 = Math::Vector4f::Distance(startPosition, endPosition);
+        startPosition = (Math::Vector4f*)&focusEase.current;
+        *(float*)&param1 = Vector4f::Distance(startPosition, endPosition);
         if (*(float*)&param1 > s_focusEaseMaxDistance) {
-            focusEase.Stop();
-            heightRamp.Stop();
+            Stop(focusEase);
+            Stop(heightRamp);
             return;
         }
 
         double t = (1.0 - *(float*)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
         *(float*)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
-        focusEase.Start(startPosition, endPosition, *(float*)&param1);
+        focusEase.Start((const __m128*)startPosition, (const __m128*)endPosition, *(float*)&param1);
         *(float*)&from = target->GetHeight(temp.followed);
         heightRamp.Begin(&heightRamp.current, (float*)&from, *(float*)&param1);
         return;
@@ -244,11 +219,11 @@ void CameraControllerExplore::BeginFocusEase(CCObject* param1, CCObject* from)
     }
     endPosition = &target->position;
     startPosition = &from->position;
-    *(float*)&param1 = Math::Vector4f::Distance(startPosition, endPosition);
+    *(float*)&param1 = Vector4f::Distance(startPosition, endPosition);
     if (*(float*)&param1 <= s_focusEaseMaxDistance) {
         double t = (1.0 - *(float*)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
         *(float*)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
-        focusEase.Start(startPosition, endPosition, *(float*)&param1);
+        focusEase.Start((const __m128*)startPosition, (const __m128*)endPosition, *(float*)&param1);
         *(float*)&from = target->GetHeight(temp.followed);
         temp.start = targetHeight;
         heightRamp.Begin(&temp.start, (float*)&from, *(float*)&param1);

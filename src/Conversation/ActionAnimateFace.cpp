@@ -1,18 +1,25 @@
+// The consolidated action header retains its original std::wstring ABI.
+// Give the verified header's basic_string typedef a distinct local spelling.
+#define wstring VerifiedWString
+#include "ECBase/ECString.h"
+#undef wstring
 #include "../../include/EC/Cutscene/Actor/ActionAnimateFace.h"
 
 namespace FacialAnimation { class FacialAnimationManager { public: virtual ~FacialAnimationManager(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(); virtual void Slot4(); virtual void Slot5(); virtual void Slot6(); virtual void Slot7(); virtual bool LoadAnimSet(void*); virtual void Slot9(void*); static FacialAnimationManager* Get(); }; }
 
-namespace ECBase {
-class ECString {
-public:
-    ECString() {}
-    ECString(unsigned long value, const wchar_t* format, ECString*& result) { result = &FromUnsignedLong(value, format); }
-    ~ECString() { ((std::wstring*)this)->~wstring(); }
-    ECString& FromUnsignedLong(unsigned long value, const wchar_t* format);
-    std::wstring operator+(const wchar_t* rhs);
-    int pad[7];
+// Numeric formatting and concatenation are game-specific string entry points.
+// They operate on the same 0x1c-byte storage as the verified ECString.
+struct FaceStringOperations {
+    ECBase::ECString& FUN_004C2840(unsigned long value, const wchar_t* format);
+    std::wstring FUN_004C3420(const wchar_t* rhs);
 };
-}
+struct FaceFormattedString {
+    unsigned long storage[sizeof(ECBase::ECString) / sizeof(unsigned long)];
+    FaceFormattedString(unsigned long value, ECBase::ECString*& result) {
+        result = &((FaceStringOperations*)storage)->FUN_004C2840(value, 0);
+    }
+    ~FaceFormattedString() { ((std::wstring*)storage)->~wstring(); }
+};
 
 #include <stddef.h>
 namespace {
@@ -115,7 +122,7 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader* gf
 
     Gff4::StructReader* reader = (Gff4::StructReader*)gffStruct;
     loc68 = reader->GetLocalisedString(0x16, LocString());
-    { ECBase::ECString* formatted; ECBase::ECString text(loc68.i4, 0, formatted); wsB = formatted->operator+(L"_m"); }
+    { ECBase::ECString* formatted; FaceFormattedString text(loc68.i4, formatted); wsB = ((FaceStringOperations*)formatted)->FUN_004C3420(L"_m"); }
     field_0x60 = 0;
     field_0x64 = 0;
     int view;

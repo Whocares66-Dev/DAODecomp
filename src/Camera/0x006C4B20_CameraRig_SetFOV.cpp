@@ -1,9 +1,5 @@
+#include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-struct CameraRigBehaviour {
-    char pad0[0x80];
-    float blendProgress, blendDuration, fromValue, toValue;
-    int easeKind;
-};
 extern CameraRigBehaviour* DAT_00c33ae4;
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -37,9 +33,9 @@ void CameraRig::SetFOV(float fov, float seconds, int easeKind) {
         return;
     }
     unsigned i = AddBehaviour(5,3);
-    behaviours.At(i)->easeKind = easeKind;
-    behaviours.At(i)->blendProgress = 0.0f;
-    behaviours.At(i)->blendDuration = seconds;
+    behaviours.At(i)->easeOrObject = easeKind;
+    behaviours.At(i)->progress = 0.0f;
+    behaviours.At(i)->duration = seconds;
     behaviours.At(i)->fromValue = fieldOfViewDegrees;
     behaviours.At(i)->toValue = fov;
 }

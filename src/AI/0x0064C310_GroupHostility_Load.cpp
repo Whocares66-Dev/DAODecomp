@@ -1,3 +1,10 @@
+// The shared BlockRef declaration omits these two nonvirtual list accessors.
+// Supply their declarations without changing the verified class layout.
+#define GetListCount() GetListCount(); \
+    void GetStructListField(void* out, unsigned int id); \
+    void GetStructListElement(void* out, unsigned int index)
+#include "HostilityRow.h"
+#undef GetListCount
 namespace std {
 template <class T>
 class vector {
@@ -6,27 +13,8 @@ public:
 };
 }
 
-namespace Gff4 {
-class BlockRef {
-public:
-    void GetStructListField(void* out, unsigned int id);
-    unsigned int GetListCount();
-    void GetStructListElement(void* out, unsigned int index);
-    void* a;
-    int b;
-    int c;
-};
-}
-
-void* operator_new(unsigned int size);
-
-class HostilityRow {
-public:
-    HostilityRow() throw();
-    void Load(void* saveStruct);
-    int unk0;
-    int unk4;
-};
+void* operator new(unsigned int size);
+inline void* operator new(unsigned int, void* p) { return p; }
 
 class GroupHostility {
 public:
@@ -52,7 +40,8 @@ void GroupHostility::Load(void* saveReader)
                         int elem[3];
                         local.GetStructListElement(elem, index);
                         if (elem[0] != 0) {
-                            HostilityRow* row = new HostilityRow();
+                            void* storage = ::operator new(sizeof(HostilityRow));
+                            HostilityRow* row = storage ? new(storage) HostilityRow() : 0;
                             saveReader = row;
                             if (saveReader != 0) {
                                 ((HostilityRow*)saveReader)->Load(elem);

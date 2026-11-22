@@ -1,76 +1,51 @@
 // Candidate for 0x007B0810 PartyTactics::RegisterHandler_ValidateActionMessage.
 
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include "ValidateActionMessage.h"
+// The registry header carries its own legacy vector and dispatch facade.
+#define std RegistryContainers
+#define Messages RegistryDispatch
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+
+// The observer header carries a separate two-word class-info declaration.
+#define ClassInfo ObserverClassInfo
+#include "Messages/MessageObserver.h"
+#undef ClassInfo
+
+namespace SmartData {
+class SmartObject : public Messages::MessageObserver {};
+}
+
+// Add the registration members to the header's receiver overload declarations.
+#define PartyTactics PartyTactics : public SmartData::SmartObject
+#define HandleMessage(arg) HandleMessage(arg); \
+    __if_exists(SmartObject) { __if_not_exists(StaticClassInfo) { \
+        void RegisterHandler_ValidateActionMessage(); \
+        bool HandleMessage_ValidateActionMessage(const ::ValidateActionMessage&); \
+        static void* StaticClassInfo(); } }
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef HandleMessage
+#undef PartyTactics
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 void* operator_new(unsigned int size);
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-};
-}
-
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {
-};
-}
-
-class PartyTactics : public SmartData::SmartObject {
-public:
-    void RegisterHandler_ValidateActionMessage();
-    bool HandleMessage_ValidateActionMessage(void* message);
-    static void* StaticClassInfo();
-};
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (PartyTactics::*f)(void*)) throw() : handler(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (PartyTactics::*handler)(void*);
-};
-}
-}
-
-class ValidateActionMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* info, ClassInfo* classInfo, void* handler);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<
+    PartyTactics, ValidateActionMessage,
+    &PartyTactics::HandleMessage> ValidateActionHandler;
 
 // FUNCTION: 0x007B0810
 void PartyTactics::RegisterHandler_ValidateActionMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    ValidateActionHandler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        h = (Messages::Private::MemberFunctionMessageHandler*)mem;
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&PartyTactics::HandleMessage_ValidateActionMessage);
+        h = (ValidateActionHandler*)mem;
+        h->ValidateActionHandler::MemberFunctionMessageHandler();
+        bool (PartyTactics::*callback)(const ValidateActionMessage&) = &PartyTactics::HandleMessage_ValidateActionMessage;
+        memcpy(&h->handlerFn, &callback, sizeof(callback));
     } else {
         h = 0;
     }
@@ -82,5 +57,5 @@ void PartyTactics::RegisterHandler_ValidateActionMessage()
         }
         ValidateActionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &ValidateActionMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&ValidateActionMessage::s_classInfo, (unsigned int)h);
 }

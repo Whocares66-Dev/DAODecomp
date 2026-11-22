@@ -1,3 +1,5 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Stub {
 class Stub {
 public:
@@ -14,12 +16,6 @@ public:
     SynchSafePointer(const SynchSafePointer& o) : a(o.a), b(o.b) {}
 };
 
-class Mutex {
-public:
-    int pad0[8];
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-};
 }
 
 namespace Core {
@@ -28,14 +24,6 @@ public:
     int pad0[4];
     ListQueue(int unused);
     ~ListQueue() throw();
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b);
 };
 }
 

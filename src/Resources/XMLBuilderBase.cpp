@@ -1,3 +1,8 @@
+// The owner header retains its legacy std::wstring declaration. Give the
+// verified header's basic_string typedef a distinct local spelling.
+#define wstring ECStringWideString
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
 #include "../../include/XMLParser2/XMLBuilderBase.h"
 
 void __cdecl XML_SetUserData(void* parser, void* userData);
@@ -18,34 +23,11 @@ public:
 }
 
 namespace std {
-template <class C> struct char_traits {};
-}
-
-namespace std {
-template <class C> struct allocator {};
-}
-
-namespace std {
-class ios_base {
-public:
-    ~ios_base();
-};
-}
-
-namespace std {
-template <class C, class T, class A>
-class basic_stringstream : public ios_base {
+template<> class basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > : public ios_base {
 public:
     basic_stringstream();
     void* ResetWideStringStream(wstring s);
-    int pad[0x22];
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
+    int pad[(0x88 - sizeof(ios_base)) / 4];
 };
 }
 
@@ -115,6 +97,7 @@ XMLParser2::XMLBuilderBase::XMLBuilderBase(void* parser) {
     parserData = 0;
 }
 
+#pragma inline_depth(0)
 // From src/Resources/0x00852530_XMLParser2_XMLBuilderBase_Characters.cpp
 // FUNCTION: 0x00852530
 void XMLParser2::XMLBuilderBase::Characters(void* text, int length) {
@@ -123,6 +106,7 @@ void XMLParser2::XMLBuilderBase::Characters(void* text, int length) {
     this->vf18(&ss);
 }
 
+#pragma inline_depth(255)
 // From src/Resources/0x008525E0_XMLParser2_XMLBuilderBase_StartElement.cpp
 // FUNCTION: 0x008525E0
 void XMLParser2::XMLBuilderBase::StartElement(void* name, void* attributes)

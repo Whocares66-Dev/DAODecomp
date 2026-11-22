@@ -1,12 +1,9 @@
 #include <windows.h>
 #include <xmmintrin.h>
-
-namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x, y, z, w;
-};
-}
+// World.h carries a partial Vector3 declaration used only for UnitY.
+#define Vector3 PathfindingUnitYDeclaration
+#include "Pathfinding/World.h"
+#undef Vector3
 
 class Vector3 {
 public:
@@ -14,10 +11,10 @@ public:
     float x, y, z;
 };
 
-namespace Pathfinding {
-class World {
+namespace Math {
+class __declspec(align(16)) Vector4f {
 public:
-    bool GetCellData(void* location, void* soundOut, void* lightSubsetOut);
+    float x, y, z, w;
 };
 }
 

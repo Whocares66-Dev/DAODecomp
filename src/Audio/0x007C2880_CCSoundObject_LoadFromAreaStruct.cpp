@@ -1,22 +1,5 @@
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
-
-
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -62,7 +45,7 @@ int CCSoundObject::LoadFromAreaStruct(void* gff, void* gffStruct)
     int b = attr.Get();
     int* slot = field_B8;
     g_clientExoApp->GetModule()->SetNamedSlot((int)slot, b);
-    std::wstring text;
+    ECBase::ECString text;
     void* p;
     if ((unsigned int)slot[6] >= 8) {
         p = (void*)slot[1];

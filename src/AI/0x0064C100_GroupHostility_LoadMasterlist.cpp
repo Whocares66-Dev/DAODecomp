@@ -1,5 +1,6 @@
 // Candidate for 0x0064C100 GroupHostility::LoadMasterlist.
 
+#include "HostilityRow.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
 class vector {
@@ -18,14 +19,8 @@ public:
 };
 
 void* operator_new(unsigned int size);
-
-class HostilityRow {
-public:
-    HostilityRow() throw();
-    void AddHostileGroup(unsigned int group);
-    int unk0;
-    int unk4;
-};
+void* operator new(unsigned int size);
+inline void* operator new(unsigned int, void* p) { return p; }
 
 class GroupHostility {
 public:
@@ -53,7 +48,8 @@ int GroupHostility::LoadMasterlist(void* dataSource)
         i = 0;
         if (count > 0) {
             do {
-                HostilityRow* made = new HostilityRow();
+                void* storage = operator new(sizeof(HostilityRow));
+                HostilityRow* made = storage ? new (storage) HostilityRow() : 0;
                 row = made;
                 src->GetListElement(&elem, list1, i);
                 made->unk0 = src->ReadFieldDWORD(&elem, "GroupID", &ok, 0);

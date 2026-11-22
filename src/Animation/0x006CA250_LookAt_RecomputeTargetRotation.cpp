@@ -1,32 +1,15 @@
 // Candidate for 0x006CA250 LookAt::RecomputeTargetRotation.
 #include <xmmintrin.h>
+// Add declarations used by this caller until the shared header exposes them.
+#define Equals(...) Equals(__VA_ARGS__); static float ToAngle(const Vector3&); static float Elevation(const Vector3*)
+#define Dot4(...) Dot4(__VA_ARGS__); static void* UnitW()
+#define Conjugate(...) Conjugate(__VA_ARGS__); Quaternion Conjugate()
+#include "Quaternion.h"
+#undef Conjugate
+#undef Dot4
+#undef Equals
 
 extern float g_minPitchDegrees;
-
-__declspec(align(16)) struct Vector3 {
-    float x, y, z;
-    static void Normalized(Vector3* __restrict out, const Vector3* v);
-    static float Elevation(const Vector3* v);
-    static float ToAngle(const Vector3& v);
-};
-
-struct Quaternion {
-    float x, y, z, w;
-    __forceinline void Set(const Quaternion& q) { x=q.x; y=q.y; z=q.z; w=q.w; }
-    Quaternion* Conjugate(Quaternion* __restrict out);
-    void Normalize();
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-    static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
-    static float Yaw(Quaternion* q);
-    static float Pitch(Quaternion* q);
-};
-
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    static void* UnitW();
-};
-}
 
 struct LookAt {
     char pad0[0xdc];
@@ -61,7 +44,7 @@ void LookAt::RecomputeTargetRotation()
 {
     if (state == 1) {
         if (hasTarget != 0) {
-            Vector3 dir;
+            struct __declspec(align(16)) Direction : Vector3 {} dir;
             {
                 AlignedVec4 diff;
                 _mm_store_ps((float*)&diff, _mm_sub_ps(*(__m128*)&targetPosition, *(__m128*)&eyePosition));
@@ -69,17 +52,16 @@ void LookAt::RecomputeTargetRotation()
             }
             {
                 Quaternion r = Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f);
-                Quaternion conj;
-                targetRotation.Set(Quaternion::Multiply(*eyeOrientation.Conjugate(&conj), r));
+                targetRotation = Quaternion::Multiply(eyeOrientation.Conjugate(), r);
             }
             targetRotation.Normalize();
             float yaw2 = Quaternion::Yaw(&targetRotation);
             float pitch2 = Quaternion::Pitch(&targetRotation);
-            targetRotation.Set(Quaternion::FromYawPitchRoll(Clamp(yaw2, 90.0f, -90.0f), Clamp(pitch2, 90.0f, -90.0f), 0.0f));
+            targetRotation = Quaternion::FromYawPitchRoll(Clamp(yaw2, 90.0f, -90.0f), Clamp(pitch2, 90.0f, -90.0f), 0.0f);
             dirty = 0;
             return;
         }
-        targetRotation.Set(neutralOffset);
+        targetRotation = neutralOffset;
         dirty = 0;
         return;
     }

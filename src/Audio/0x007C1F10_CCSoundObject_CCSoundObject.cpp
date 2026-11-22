@@ -1,28 +1,91 @@
-namespace std { class wstring { public: int pad[7]; wstring(); ~wstring(); }; }
+#include <string>
+#include <intrin.h>
+#include "Gff4/TypeWord.h"
+#include "CGameObject.h"
+// The sound object's table inherits both IAttribute implementations.
+// Consume the header's pure specifiers without changing either slot.
+#define HasMember(arg) HasMember(arg); static const int hasMemberPureSpecifier
+#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"
+
+// These headers carry different views of the same helper classes.
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+
+#define Stub EffectListStub
+#define std EffectContainers
+#define CreateVisualForEffect StartEffectVfx
+#include "SEffectsHolder.h"
+#undef CreateVisualForEffect
+#undef std
+#undef Stub
+namespace EffectsHeader {
+namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectsHolder.h"
+}
+namespace std {
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
+}
 extern unsigned char DAT_00B59404;
 namespace ECBase { template<class T> class ECHashParams; template<class K,class V,class P> class ECHashMap; }
-namespace Messages {
-class MessageReceiver { public: virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int pad[1]; };
-class Observer { public: virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int pad[4]; };
-class Observable { public: virtual ~Observable(); int pad[13]; };
-class MessageObserver : public MessageReceiver, public Observer { public: virtual void OnNotify(void*); };
-}
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
 class NamedMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class L,class S,class N> class Attribute;
-template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable { public: virtual void FindMember(); };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); };
+template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable { public: 
+    virtual void* FindMember(unsigned int token);
+
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
+    int pad[(0x3C - sizeof(IAttribute) - sizeof(Messages::Observable)) / 4]; };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); };
 }
-class CGameObject { public: virtual ~CGameObject(); int pad[5]; };
-class EffectsHolder { public: virtual ~EffectsHolder(); };
-class SEffectsHolder : public EffectsHolder {};
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
-public: CCObject(unsigned char kind, int id); virtual ~CCObject(); void SetVisible(unsigned char visible); int pad[(0x440-0x74)/4];
+public:
+    virtual unsigned char LoadPlacementFromStruct(void*, int);
+    virtual void GetDebugString(void*);
+    virtual void QueueEffectAnimation(CGameEffect*);
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+    virtual void PlayAnimation(unsigned int);
+    virtual int StartEffectVfx(void*);
+    virtual int CreateVisual(int, int, int, int, int);
+    virtual void ApplyCameraShake(void*);
+    virtual int GetModelLodLevel();
+    virtual int IsActive();
+    CCObject(unsigned char kind, int id); virtual ~CCObject(); void SetVisible(unsigned char visible); int pad[(0x440 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)) / 4];
 };
 class SoundEventInstance;
 class CCSoundObject : public CCObject {
 public:
+    virtual void SaveToStruct(void*);
+    virtual int ReadFields(void*, void*, void*);
     CCSoundObject(int objectId); virtual ~CCSoundObject();
     SoundEventInstance* eventInstance;
     std::wstring sound; std::wstring reverbPreset;

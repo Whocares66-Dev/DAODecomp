@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "EC/ITimer.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -23,15 +24,7 @@ namespace Multithreading {
 
 }
 
-namespace EC {
-class ITimer {
-public:
-    int pad[7];
-    ITimer();
-    virtual void unk0();
-    virtual float SetTime(float t);
-};
-}
+
 
 class Stub {
 public:
@@ -86,9 +79,9 @@ public:
 bool EclipseGame::InitializeGame()
 {
     timerB4 = new EC::ITimer();
-    timerB4->SetTime(0.0f);
+    reinterpret_cast<double (__thiscall *)(EC::ITimer*, float)>((*reinterpret_cast<void***>(timerB4))[1])(timerB4, 0.0f);
     timerB8 = new EC::ITimer();
-    timerB8->SetTime(0.0f);
+    reinterpret_cast<double (__thiscall *)(EC::ITimer*, float)>((*reinterpret_cast<void***>(timerB8))[1])(timerB8, 0.0f);
     if (!Stub::ReturnFalse()) {
         if (EngineServices::Get() != 0) {
             ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x58f, 0x16, L"Initialize - ClientApp Start Services");

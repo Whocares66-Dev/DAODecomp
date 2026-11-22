@@ -1,3 +1,4 @@
+#include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
 namespace stdext {
 template<class K, class V>
 struct hash_map {
@@ -22,14 +23,6 @@ public:
     TimeSource* timeSource;
 };
 
-class AmbientDialogEntry {
-public:
-    AmbientDialogEntry(unsigned int owner, void* conversation, double time);
-    char pad0[0x2d];
-    bool flag;
-    char pad1[0x38 - 0x2e];
-};
-
 void* operator_new(unsigned int size);
 
 __forceinline double NowFrom(EclipseGame* game)
@@ -52,7 +45,7 @@ void CAmbientDialogManager::StartAmbient(int ownerId, void* conversation, bool f
     int result[3];
     Clear(ownerId, false, 0);
     AmbientDialogEntry* entry = new AmbientDialogEntry(ownerId, conversation, NowFrom(EclipseGame::Get()));
-    entry->flag = flag;
+    entry->projectLoaded = flag;
     struct { unsigned int key; AmbientDialogEntry* value; } pair;
     pair.key = ownerId;
     pair.value = entry;

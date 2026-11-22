@@ -1,27 +1,9 @@
 #include "Graphics/IMemoryFootprint.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-
-    int unk0;
-    union {
-        wchar_t* heap;
-        wchar_t local[8];
-    } storage;
-    unsigned length;
-    unsigned capacity;
-};
-
-template<class K, class V> struct pair {
-    K first;
-    V second;
-};
-
 template<class T> class list {
 public:
     struct _Node {
@@ -55,14 +37,6 @@ class String : public std::wstring {
 public:
     std::wstring* ToLowerAscii(std::wstring* out);
 };
-
-namespace ECBase {
-class ECString : public String {
-public:
-    bool FUN_004C0F10(const ECString& suffix, unsigned count) const;
-    ECString Left(unsigned count);
-};
-}
 
 namespace OC3Ent { namespace Face {
 class FxName {
@@ -155,15 +129,16 @@ public:
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x0084E270
 bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECString* name)
 {
-    std::wstring lower;
-    if (name->FUN_004C0F10(s_fxeExtension, s_fxeExtension.length)) {
-        int length = name->length - s_fxeExtension.length;
-        name->Left(length).ToLowerAscii(&lower);
+    ECBase::ECString lower;
+    if (name->EndsWith(&s_fxeExtension, s_fxeExtension.length())) {
+        int length = name->length() - s_fxeExtension.length();
+        ((String&)name->Left(length)).ToLowerAscii(&lower);
     } else {
-        name->ToLowerAscii(&lower);
+        ((String*)name)->ToLowerAscii(&lower);
     }
 
     OC3Ent::Face::FxAnimSet* found = *unk8.FindOrDefault(lower);

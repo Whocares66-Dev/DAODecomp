@@ -1,4 +1,8 @@
 #include "../../include/XMLParser2/SimpleXMLBuilder.h"
+// Isolate the verified header's CRT declarations from the consolidated legacy containers.
+#define std ECStringStd
+#include "ECBase/ECString.h"
+#undef std
 
 void operator_delete(void* p);
 
@@ -11,11 +15,7 @@ __declspec(noinline) void __cdecl DestroyXMLParser(XMLParserBase* parser)
 }
 }
 
-namespace ECBase {
-struct ECString {
-    bool operator==(unsigned short* text);
-};
-}
+
 
 // From src/Resources/0x00852060_XMLParser2_SimpleXMLBuilder_Parse.cpp
 // FUNCTION: 0x00852060
@@ -43,7 +43,7 @@ void XMLParser2::SimpleXMLBuilder::EndElement(unsigned short* name)
 {
     XMLBuilderBase::EndElement(name);
     if (!stack.empty()) {
-        if (reinterpret_cast<ECBase::ECString*>(stack.back())->operator==(name)) {
+        if (reinterpret_cast<ECBase::ECString*>(stack.back())->operator==(reinterpret_cast<const wchar_t*>(name))) {
             stack.pop_back();
         }
     }

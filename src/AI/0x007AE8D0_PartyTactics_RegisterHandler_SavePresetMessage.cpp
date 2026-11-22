@@ -1,59 +1,34 @@
 #include <new>
-#include "SavePresetMessage.h"  // verified class header (tools/adopt.py)
+#include <string.h>
+#include "SavePresetMessage.h"
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+// The registry header also declares an unrelated global Messages facade.
+#define Messages RegistryMessagesFacade
+#include "MessageRegistry.h"
+#undef Messages
 
-namespace Messages {
+// Supplement the receiver overload list with the registration members and the named handler entry point.
+#define HandleMessage(arg) HandleMessage(arg); __if_exists(PartyTactics) { __if_not_exists(PartyTactics::StaticClassInfo) { static void* StaticClassInfo(); void RegisterHandler_SavePresetMessage(); bool HandleMessage_SavePresetMessage(const ::SavePresetMessage&); } }
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef HandleMessage
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
+typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, SavePresetMessage, &PartyTactics::HandleMessage> Handler;
 
-namespace Private {
-template<class C, class M, bool (C::*F)(const M&)>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-        union { bool (C::*m)(const M&); void* v; } u;
-        u.m = F;
-        PMF p;
-        p.fn = u.v;
-        p.adj = 0;
-        pm = p;
-    }
-    virtual ~MemberFunctionMessageHandler() {}
-    int unk4;
-    struct PMF { void* fn; int adj; };
-    PMF pm;
-};
+namespace Messages { namespace Private {
+template<>
+inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (PartyTactics::*Method)(const SavePresetMessage&);
+    Method method = &PartyTactics::HandleMessage_SavePresetMessage;
+    memcpy(&handlerFn, &method, sizeof(method));
 }
-}
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-namespace SmartData {
-class SmartObject {
-public:
-};
-}
-
-class PartyTactics : public SmartData::SmartObject {
-public:
-    bool HandleMessage_SavePresetMessage(const SavePresetMessage& message);
-    void RegisterHandler_SavePresetMessage();
-    static void* StaticClassInfo();
-};
+} }
 
 // FUNCTION: 0x007AE8D0
 void PartyTactics::RegisterHandler_SavePresetMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, SavePresetMessage, &PartyTactics::HandleMessage_SavePresetMessage> Handler;
     Handler* h = new Handler();
     if ((SavePresetMessage::GetType::s_guard & 1) == 0) {
         SavePresetMessage::GetType::s_guard |= 1;
@@ -63,5 +38,6 @@ void PartyTactics::RegisterHandler_SavePresetMessage()
         }
         SavePresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(PartyTactics::StaticClassInfo(), &SavePresetMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)PartyTactics::StaticClassInfo(), (unsigned int*)&SavePresetMessage::s_classInfo, (unsigned int)h);
 }
+

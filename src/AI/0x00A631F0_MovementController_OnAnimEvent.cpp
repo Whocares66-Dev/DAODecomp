@@ -1,18 +1,15 @@
-class MovementAnimController {
-public:
-    bool OnAnimEvent(int event);
-};
+#include "MovementAnimController.h"
 
 class MovementController {
 public:
     int pad0[0x1c];
     MovementAnimController* animationController;
     bool visible;
-    bool OnAnimEvent(int event);
+    bool OnAnimEvent(AnimEvent* event);
 };
 
 // FUNCTION: 0x00A631F0
-bool MovementController::OnAnimEvent(int event)
+bool MovementController::OnAnimEvent(AnimEvent* event)
 {
     bool handled = false;
     if (visible) {

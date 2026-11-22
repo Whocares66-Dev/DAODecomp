@@ -1,11 +1,9 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+// StructReader.h embeds a second ImageView layout under the same name.
+#define ImageView StructReaderImageView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
 namespace Gff4 {
-class StructReader {
-public:
-    void * GetListPtrById(void* out, unsigned int id);
-    int pad[4];
-};
-
 class GenericRef {
 public:
     void GetStructReader(void* out);

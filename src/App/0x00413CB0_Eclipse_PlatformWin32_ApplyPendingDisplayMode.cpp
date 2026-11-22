@@ -1,4 +1,10 @@
+#include <intrin.h>
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
 #include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Graphics.h"  // verified class header (tools/adopt.py)
 
 class Driver {
 public:
@@ -20,17 +26,18 @@ struct GfxSub {
     GfxInner* inner;
 };
 
-class Graphics {
+namespace Eclipse {
+class IGraphicsInternal {
 public:
     virtual void vf00(); virtual void vf04();
     virtual bool vf08(int a, int b, int c, bool d);
     virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18();
     virtual void vf1C(); virtual void vf20();
     virtual GfxSub* vf24();
-    static Driver* __cdecl GetCurrentDriver();
 };
+}
 
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Eclipse {
 class PlatformWin32 {
@@ -90,7 +97,7 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
     inner->flag = true;
     bool busy = true;
     while (busy) {
-        busy = Graphics::GetCurrentDriver()->vf50();
+        busy = static_cast<Driver*>(Graphics::GetCurrentDriver())->vf50();
         if (busy) {
             sleepFn(10);
         }

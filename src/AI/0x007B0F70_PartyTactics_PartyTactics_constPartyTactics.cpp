@@ -1,53 +1,22 @@
 // Candidate for 0x007B0F70 PartyTactics::PartyTactics(const PartyTactics&).
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    vector(const vector& other);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+// The legacy headers contain overlapping declarations. Keep the independent
+// receiver and observer interfaces in separate namespaces.
+#define Messages ReceiverInterface
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#define Messages ObserverInterface
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+#include "Messages/MessageObserver.h"
 
 class PartyTacticEntry;
 
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
-template<class T> class ECDynArray {
-public:
-    int pad[4];
-};
 }
 
 namespace SmartData {
@@ -103,9 +72,9 @@ public:
 class SmartObject : public Messages::MessageObserver, public AttrBase {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
@@ -119,15 +88,15 @@ public:
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> enabled;
     SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> tacticsList;
     SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> presetIdList;
-    std::vector<ECBase::ECDynArray<PartyTacticEntry*>> customPresets;
+    std::vector<ECBase::ECDynArray<PartyTacticEntry*> > customPresets;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> numCustomSlots;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> presetIndex;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> presetType;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> dirty;
 
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PartyTactics();
 };
@@ -146,4 +115,3 @@ PartyTactics::PartyTactics(const PartyTactics& other)
       dirty((void*)&other.dirty)
 {
 }
-

@@ -1,3 +1,8 @@
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include "PooledList.h"  // verified class header (tools/adopt.py)
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
@@ -20,10 +25,14 @@ public:
     virtual ~CSSubActionHandler();
 };
 
-class PooledList {
+// The event queue owns a heap-allocated list. The pooled-list destructor
+// takes the address of this one-pointer handle and releases its list.
+class AIEventList {
 public:
-    int unk0;
-    ~PooledList();
+    PooledList* list;
+    __forceinline ~AIEventList() {
+        reinterpret_cast<PooledList*>(this)->~PooledList();
+    }
 };
 
 class LevelList {
@@ -38,7 +47,7 @@ class AIMaster {
 public:
     ~AIMaster();
     LevelList levelLists[5];
-    PooledList eventQueue;
+    AIEventList eventQueue;
     EffectsManager* effectsManager;
     CSCommandHandler* commandHandler;
     CSSubActionHandler* subActionHandler;

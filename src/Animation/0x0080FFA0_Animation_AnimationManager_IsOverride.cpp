@@ -1,24 +1,13 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class SynchSafePointer {
+class SynchSafePointer : public ResourceHandle {
 public:
-    int unk0;
-    int unk4;
     void Release();
     ~SynchSafePointer() {
         this->Release();
     }
 };
 }
-
-class ResourceHandle {
-public:
-    void* target;
-    int pad4;
-    void operator=(const Multithreading::SynchSafePointer& p);
-    ~ResourceHandle() {
-        ((Multithreading::SynchSafePointer*)this)->Release();
-    }
-};
 
 class Stub {
 public:
@@ -60,7 +49,7 @@ public:
     virtual void SetTimeScale(double scale);
     virtual void* GetTree(void* out, void* name);
     virtual void* GetAnimation(void* out, void* name);
-    virtual ResourceHandle FindAnimation(void* name);
+    virtual Multithreading::SynchSafePointer FindAnimation(void* name);
     virtual void* FindTree(void* out, void* name);
     virtual void* CreateTreeFromXml(void* out, void* xml, unsigned int size);
     virtual void ListTreeClips(void* treeName, void* nodeNames, void* clipNames);
@@ -83,7 +72,7 @@ public:
 // FUNCTION: 0x0080FFA0
 unsigned char Animation::AnimationManager::IsOverride(void* clipName)
 {
-    ResourceHandle h = this->FindAnimation(clipName);
+    Multithreading::SynchSafePointer h = this->FindAnimation(clipName);
     if (h.target == 0) {
         h = this->LoadAnimation(clipName);
     }

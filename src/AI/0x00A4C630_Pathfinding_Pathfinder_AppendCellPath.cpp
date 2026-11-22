@@ -1,16 +1,18 @@
+#include "Pathfinding/Path.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-template<class T> class vector {
+template<> class vector<unsigned int> {
 public:
     int unk0;
-    T* first;
-    T* last;
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
     unsigned int size() const;
     __forceinline unsigned int checkedSize() const {
         return first == 0 ? 0 : (unsigned int)(last - first);
     }
-    __forceinline const T& operator[](unsigned int index) const {
+    __forceinline const unsigned int& operator[](unsigned int index) const {
         if (!(index < checkedSize())) {
             _invalid_parameter_noinfo();
         }
@@ -20,12 +22,6 @@ public:
 }
 
 namespace Pathfinding {
-
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-};
 
 __declspec(align(16)) struct Vector4A {
     float x;
@@ -46,13 +42,6 @@ public:
 
 struct AreaGridEntry {
     Grid* grid;
-};
-
-class Path {
-public:
-    void* GetWaypoint(int index);
-    int GetPointCount();
-    void AddWaypoint(const Vector3& point);
 };
 
 class Pathfinder {

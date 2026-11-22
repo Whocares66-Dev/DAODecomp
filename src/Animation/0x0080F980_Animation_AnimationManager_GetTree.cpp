@@ -1,23 +1,56 @@
+// The SDK and intrin.h declare these intrinsics with different pointer types.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "Resources.h"
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 #include "Gff4/ImageView.h"
 #include <new>
-namespace General { class SafePointer { public: SafePointer& Assign(void*); }; }
+
+// Use the complete Resources interface for AnimationTree's member and constructor.
+namespace Animation { typedef ::Resources TreeResources; }
+#define Resources TreeResources
+#include "Animation/AnimationTree.h"
+#undef Resources
+
+// These headers describe different portions of the list implementation.
+#define vector HolderVector
+#define Mutex HolderMutex
+#define SynchSafePointerListBase HolderListBase
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef SynchSafePointerListBase
+#undef Mutex
+#undef vector
+
+#define vector PointerListVector
+#define SynchSafePointerListBase PointerListBase
+#define SynchSafePointerList PointerList
+#include "Multithreading/SynchSafePointerList.h"
+#undef SynchSafePointerList
+#undef SynchSafePointerListBase
+#undef vector
+
+#define wstring ReaderWString
+#define ImageView ReaderImageView
+#include "Gff4/StructReader.h"
+#undef ImageView
+#undef wstring
+
+// FindTree returns the owning, two-word handle by value.
 namespace Multithreading {
-class SynchSafePointerListBase { public: virtual ~SynchSafePointerListBase(); int pad[13]; };
-template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase { public: virtual ~SynchSafePointerList(); };
-template<class T> class SynchSafePointer : public General::SafePointer { public:
+template<> class SynchSafePointer<int> : public General::SafePointer {
+public:
     SynchSafePointer(const SynchSafePointer&);
     ~SynchSafePointer() { Release(); }
     void Release();
-    void* target; int unk4;
+    void* target;
+    int weak;
 };
 }
-namespace Gff4 { class StructReader { public: void* image; unsigned int imageSize; int pad[2]; bool HasGff4Header(); }; }
 class XMLParserBase { public: virtual void vf00(); virtual bool vf04(); };
 namespace XMLParser2 { XMLParserBase* __cdecl CreateXMLParser(void*, unsigned int); void __cdecl DestroyXMLParser(XMLParserBase*); }
 extern int DAT_00AF046C;
 namespace Animation {
-class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree> { public: AnimationTree(void*, const Resources&); AnimationTree(void*, void*); int pad[20]; };
 class AnimationTreeBuilder { public: char pad[0x5c]; AnimationTreeBuilder(void*); ~AnimationTreeBuilder(); void LinkParents(); bool WriteGff(void**, unsigned int*, unsigned int); };
 class AnimationManager { public:
     virtual ~AnimationManager(); virtual void GetMemoryFootprint(int*,int*); virtual void Update(double); virtual double GetTime(bool); virtual double GetFrameDelta(bool); virtual void SetPaused(unsigned char); virtual void SetTimeScale(double);
@@ -52,7 +85,7 @@ Multithreading::SynchSafePointer<int> Animation::AnimationManager::GetTree(void*
                 unsigned int outSize = 0;
                 builder.WriteGff(&outData, &outSize, 0x20204350);
                 SmallImage view; view.data = outData; view.size = outSize;
-                if (((Gff4::StructReader*)&view)->HasGff4Header()) {
+                if (static_cast<unsigned char>(((Gff4::StructReader*)&view)->HasGff4Header())) {
                     int aux[4];
                     ((Gff4::ImageView*)&view)->GetRootStructReader(aux);
                     AnimationTree* t = new AnimationTree(aux, outData);

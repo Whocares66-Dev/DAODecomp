@@ -2,91 +2,90 @@
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x007C2B20 CCSoundObjectPannable::CCSoundObjectPannable.
 #include <xmmintrin.h>
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf18();
-    virtual void* AsEffectsHolder();
-    int unk4, unk8, unkC, unk10, unk14;
-};
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
+// Isolate incompatible support declarations carried by the verified headers.
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#include "Messages/MessageReceiver.h"
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverObserver
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
+// Other matched SmartObject constructors inherit these two concrete methods.
+// Turn the incorrect pure specifiers into static constants without changing layout.
+#define HasMember(arg) HasMember(arg); static const int unusedPureHasMember
+#define GetMemberId(arg) GetMemberId(arg); static const int unusedPureGetMemberId
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#define Stub EffectsStub
+#define vector EffectsVector
+#define CreateVisualForEffect StartEffectVfx
+#include "SEffectsHolder.h"
+#undef CreateVisualForEffect
+#undef vector
+#undef Stub
+#include "CGameObject.h"
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); virtual void HasMember(); };
 class NamedMemberLookup; class InternalStorage;
 class ObserverNotification {
 public:
     virtual ~ObserverNotification();
     int pad[13];
 };
-template<class A, class B, class C, class D> class Attribute : public IAttribute, public D {
+template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObserverNotification {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
+    virtual void AddMember(unsigned int, void*);
+    virtual void RemoveMember(unsigned int);
+    virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void*);
+    virtual int GetMemberCount();
+    virtual void* CreateMemberIterator();
+    virtual void vf48();
+    virtual void* GetOwner();
+    virtual void RefreshData();
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
 
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int GetDefaultEffectFlags();
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects(unsigned char param_1);
-    virtual void RemoveAllEffects();
-    virtual void QueueEffectAnimation();
-    virtual unsigned int Get();
-    virtual unsigned char GetObjectType();
-    virtual void RunEventScript(int event_id);
-    virtual void* GetObjectTimer();
-    virtual void PlayAnimation(unsigned int animId);
-    unsigned char notify;
-    unsigned char immediate;
-    char pad[2];
-};
-
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
-    virtual void SetId(unsigned int id);
-    virtual void vf18();
+    virtual void SetId(int id);
+    virtual int vf18();
     virtual void* AsEffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
+    virtual unsigned char LoadPlacementFromStruct(void*, int);
+    virtual void GetDebugString(void*);
+    virtual void GetStrikePoint(float* out, int unused);
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+    virtual int StartEffectVfx(void*);
+    virtual int CreateVisual(int, int, int, int, int);
+    virtual void ApplyCameraShake(void*);
+    virtual int GetModelLodLevel();
+    virtual int IsActive();
     virtual unsigned int Get();
     virtual void PlayAnimation(unsigned int animId);
-    virtual void QueueEffectAnimation();
+    virtual void QueueEffectAnimation(CGameEffect* effect);
     virtual ~CCObject();
     char pad0[0x440 - 0x78];
 };
@@ -95,6 +94,8 @@ class CCSoundObject : public CCObject {
 public:
     CCSoundObject(int objectId);
     virtual ~CCSoundObject();
+    virtual void SaveToStruct(void*);
+    virtual int ReadFields(void*, void*, void*);
     char pad0[0x4b0 - 0x440];
 };
 
@@ -108,7 +109,6 @@ public:
     CCSoundObjectPannable(void* owner, int objectId);
     virtual ~CCSoundObjectPannable();
     virtual void vf44();
-    virtual void AIUpdate(float seconds);
     float unk4B0;
     float unk4B4;
     void* owner4B8;

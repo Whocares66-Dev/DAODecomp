@@ -1,20 +1,8 @@
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
-struct WorldTime {
-    int day;
-    int ms;
-};
-
-class CAIEvent {
-public:
-    CAIEvent();
-    int unk0;
-    WorldTime time;
-    int fC;
-    int f10;
-    int f14;
-    int f18;
-};
-
+// The two verified headers carry incompatible, unused RootedFile declarations.
+#define RootedFile CAIEventRootedFile
+#include "CAIEvent.h"  // verified class header (tools/adopt.py)
+#undef RootedFile
 class AIEventList {
 public:
     void** list;
@@ -46,7 +34,7 @@ public:
 
 __forceinline int CompareEventTime(CAIEvent* ev, int day, int ms)
 {
-    return g_clientExoApp->worldTimer->CompareTimes(ev->time.day, ev->time.ms, day, ms);
+    return g_clientExoApp->worldTimer->CompareTimes(ev->dueDay, ev->dueMilliseconds, day, ms);
 }
 
 // FUNCTION: 0x0064A740
@@ -55,20 +43,20 @@ int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int par
     int inserted;
     CAIEvent* node = new CAIEvent();
     inserted = 0;
-    node->time.day = day;
-    node->time.ms = time;
-    node->fC = param_3;
-    node->f10 = param_4;
-    node->f14 = param_5;
-    node->f18 = param_6;
+    node->dueDay = day;
+    node->dueMilliseconds = time;
+    node->callerId = param_3;
+    node->targetId = param_4;
+    node->kind = param_5;
+    node->data = (void*)param_6;
     void* back = eventQueue.GetBackNode();
     if (back != 0) {
         do {
             if (inserted)
                 break;
             CAIEvent* ev = eventQueue.GetNodeValue(back);
-            int ms1 = ev->time.ms;
-            int day1 = ev->time.day;
+            int ms1 = ev->dueMilliseconds;
+            int day1 = ev->dueDay;
             EC::WorldTimer* wt = g_clientExoApp->worldTimer;
             if (wt->CompareTimes(day1, ms1, day, time) == -1) {
                 eventQueue.InsertAfter(node, back);

@@ -1,12 +1,9 @@
 #include <xmmintrin.h>
+#include "Animation/KeyTrack.h"  // verified class header (tools/adopt.py)
 
-class Animation {
+// The sampler uses a KeyTrack as its implicit this argument.
+class AnimationVector3TrackSampler {
 public:
-    class KeyTrack {
-    public:
-        void FindKeyPair(void* key0, void* key1, float* blend, unsigned short time, unsigned short* cache);
-    };
-
     void* SampleVector3Track(void* out, unsigned int time, unsigned short* cache, void* entry);
 };
 
@@ -19,12 +16,12 @@ __declspec(align(16)) struct Vec4a {
 };
 
 // FUNCTION: 0x00811A60
-void* Animation::SampleVector3Track(void* out, unsigned int time, unsigned short* cache, void* entry)
+void* AnimationVector3TrackSampler::SampleVector3Track(void* out, unsigned int time, unsigned short* cache, void* entry)
 {
     Vec4a key0;
     Vec4a key1;
     float blend;
-    KeyTrack* track = (KeyTrack*)this;
+    Animation::KeyTrack* track = (Animation::KeyTrack*)this;
     track->FindKeyPair(&key0, &key1, &blend, (unsigned short)time, cache);
     Vec3f* o = (Vec3f*)out;
     const Vec3f* e = (const Vec3f*)entry;

@@ -1,12 +1,10 @@
+#include "Animation/ModelAnimationNode.h"
+
+namespace {
 struct Quat;
 
 class Animation {
 public:
-    class ModelAnimationNode {
-    public:
-        float* SampleRotation(void* out, unsigned short index, void* track, void* entry);
-    };
-
     float* GetNeutralRotation();
     void ComposeAdditiveRotation(void* dest, void* quat, float weight);
 
@@ -43,9 +41,9 @@ void Animation::ApplyAdditiveRotation(Quat* out, void* entries, unsigned int cou
             if (weight > 0.0f) {
                 unsigned int idx = puVar2[0] + base;
                 unsigned int* track = (unsigned int*)((char*)tracks + idx * 8);
-                ModelAnimationNode* node = (ModelAnimationNode*)track[0];
+                ::Animation::ModelAnimationNode* node = (::Animation::ModelAnimationNode*)track[0];
                 if (node) {
-                    pfVar1 = node->SampleRotation(&local_10, puVar2[1], track + 1, puVar2 - 8);
+                    pfVar1 = (float*)node->SampleRotation(&local_10, puVar2[1], (unsigned short*)(track + 1), (int)(puVar2 - 8));
                     local_20.x = pfVar1[0]; local_20.y = pfVar1[1]; local_20.z = pfVar1[2]; local_20.w = pfVar1[3];
                     self->ComposeAdditiveRotation(out, &local_20, weight);
                 }
@@ -54,4 +52,6 @@ void Animation::ApplyAdditiveRotation(Quat* out, void* entries, unsigned int cou
             entries = (void*)((char*)entries - 1);
         } while (entries != 0);
     }
+}
+
 }

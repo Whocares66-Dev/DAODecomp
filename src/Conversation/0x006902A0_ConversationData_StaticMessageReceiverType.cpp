@@ -1,22 +1,11 @@
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+// The observer header declares its own version of the receiver base class.
+#define MessageReceiver MessageObserverReceiverBase
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#undef MessageReceiver
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+extern unsigned int DAT_00C1D1B4;
 
-namespace Messages {
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageObserver {
-public:
-    // function-local static guard of MessageObserver::GetClassInfo
-    struct GetClassInfo {
-        static int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-}
+typedef Messages::ClassInfo ClassInfo;
 
 namespace SmartData {
 class SmartObject {
@@ -46,8 +35,8 @@ void* ConversationData::StaticMessageReceiverType()
         ConversationData::StaticMessageReceiverType::s_guard = ConversationData::StaticMessageReceiverType::s_guard | 1;
         if ((SmartData::SmartObject::GetClassInfo::s_guard & 1) == 0) {
             SmartData::SmartObject::GetClassInfo::s_guard = SmartData::SmartObject::GetClassInfo::s_guard | 1;
-            if ((Messages::MessageObserver::GetClassInfo::s_guard & 1) == 0) {
-                Messages::MessageObserver::GetClassInfo::s_guard = Messages::MessageObserver::GetClassInfo::s_guard | 1;
+            if ((DAT_00C1D1B4 & 1) == 0) {
+                DAT_00C1D1B4 = DAT_00C1D1B4 | 1;
                 Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
             }
             SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
@@ -56,3 +45,4 @@ void* ConversationData::StaticMessageReceiverType()
     }
     return &s_classInfo;
 }
+

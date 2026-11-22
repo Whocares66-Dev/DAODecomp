@@ -1,38 +1,9 @@
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x00A676F0 AnimBaseWield::SetWeaponTrailsEnabled.
 
-namespace Graphics { class IRenderableNode; }
-namespace std {
-template<class T>
-class vector {
-public:
-    vector(unsigned int count);
-    ~vector();
-    void resize(unsigned int newSize);
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-    __forceinline T& vec_at(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (first == 0 || !(i < size())) return s_default;
-        return vec_at(i);
-    }
-    static T s_default;
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
-
 namespace Graphics {
-
-
 class IBaseObject {
 public:
     virtual ~IBaseObject();
@@ -63,12 +34,9 @@ public:
     virtual void GetSingleMeshInterface();
     virtual void GetNodesOfKind(int id, void* list);
 };
+class IRenderableNode { public: virtual ~IRenderableNode(); int unk4[10]; };
 }
-
-namespace Graphics { class IRenderableNode { public: virtual ~IRenderableNode(); int unk4[10]; }; }
 namespace GraphicsStructures {
-class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject {};
-class ObjectNode { public: virtual ~ObjectNode(); int unk4[0x17c/4]; };
 struct ObjectNodeWeapontrail : public ObjectNode, public Graphics::IRenderableNode {
     float length;
     void* segments;
@@ -83,6 +51,12 @@ struct ObjectNodeWeapontrail : public ObjectNode, public Graphics::IRenderableNo
     float fadeProgress;
 };
 }
+
+class RenderableNodeList : public std::vector<Graphics::IRenderableNode*> {
+public:
+    RenderableNodeList(unsigned n) : std::vector<Graphics::IRenderableNode*>(n) {}
+    void resize(unsigned);
+};
 
 class AnimBase {
 public:
@@ -106,11 +80,11 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
     do {
         Graphics::IBaseObject* w = GetWeapon(slot);
         if (w != 0) {
-            GraphicsStructures::Object* weapon = static_cast<GraphicsStructures::Object*>(w);
+            GraphicsStructures::Object* weapon = reinterpret_cast<GraphicsStructures::Object*>(reinterpret_cast<char*>(w) - 8);
             if (weapon != 0) {
-                static std::vector<Graphics::IRenderableNode*> s_nodeList(0);
+                static RenderableNodeList s_nodeList(0);
                 s_nodeList.resize(0);
-                Graphics::IBaseObject* host = weapon;
+                Graphics::IBaseObject* host = reinterpret_cast<Graphics::IBaseObject*>(reinterpret_cast<char*>(weapon) + 8);
                 host->GetNodesOfKind(0x15, &s_nodeList);
                 for (unsigned j = 0; j < s_nodeList.size(); ++j) {
                     Graphics::IRenderableNode* elem = s_nodeList[j];

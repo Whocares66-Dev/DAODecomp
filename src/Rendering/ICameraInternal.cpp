@@ -1,10 +1,24 @@
 #include "../../include/Renderer/ICameraInternal.h"
 
-namespace Renderer {
-struct FrameBufferEffects {
-    static void OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force);
-};
-}
+// These published headers carry private support declarations that overlap
+// with the camera header. Keep those unused declarations local to each header.
+#define std FrameBufferEffectsStd
+#define ICameraInternal FrameBufferEffectsCamera
+#define Core FrameBufferEffectsCore
+#define ECBase FrameBufferEffectsECBase
+#define Resources FrameBufferEffectsResources
+#include "Renderer/FrameBufferEffects.h"
+#undef Resources
+#undef ECBase
+#undef Core
+#undef ICameraInternal
+#undef std
+
+#define std SubmissionProgramStd
+#define SubmissionQueue SubmissionProgramQueue
+#include "Renderer/SubmissionQueueProgram.h"
+#undef SubmissionQueue
+#undef std
 
 namespace D3DDriver {
 struct D3DGraphicsObject {
@@ -36,20 +50,6 @@ struct SubmitDriver {
     virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7();
     virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11(); virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
     virtual void SetViewport(void* viewport);
-};
-}
-
-namespace Graphics {
-SubmitDriver* GetSubmitDriver();
-}
-
-extern char* g_graphics;
-
-namespace Renderer {
-struct SubmissionQueueProgram {
-    int pad0;
-    int kind;
-    bool Load(void* name, bool clearFirst);
 };
 }
 
@@ -182,7 +182,7 @@ Renderer::ICameraInternal::~ICameraInternal()
     if (data) {
         delete data;
     }
-    Graphics::GetSubmitDriver()->SetViewport(viewport);
+    ((Graphics::SubmitDriver*)Graphics::GetSubmitDriver())->SetViewport(viewport);
 }
 
 // From src/Rendering/0x00465850_Renderer_ICameraInternal_SetVec120.cpp
@@ -363,7 +363,7 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
     if (p) {
         int kind = p->kind;
         if (kind == 1) {
-            std::wstring name(*(std::wstring*)(g_graphics + 0xd0));
+            std::wstring name(*(std::wstring*)((char*)g_graphics + 0xd0));
             if (name.size != 0) {
                 SubmissionQueueProgram* q = program;
                 q->Load(&name, true);

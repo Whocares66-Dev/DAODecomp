@@ -1,20 +1,8 @@
 #include <math.h>
 #include "Math/VectorUA4f.h"
-#include "Quaternion.h"
+#include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class CameraRigBehaviour {
-public:
-    char pad0[0x60];
-    Quaternion targetOrientation;
-    Quaternion startOrientation;
-    float blendProgress;
-    float blendDuration;
-    float scalarFrom;
-    float unk8C;
-    int easeOrObject;
-};
 
 extern CameraRigBehaviour* DAT_00c33ae4;
 
@@ -48,19 +36,28 @@ public:
     void SetOrientation(Quaternion* q, float seconds, bool easeKind);
 };
 
+__forceinline Quaternion& AssignQuaternion(Quaternion& dst, const Quaternion& src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    dst.w = src.w;
+    return dst;
+}
+
 // FUNCTION: 0x006C4EC0
 void CameraRig::SetOrientation(Quaternion* q, float seconds, bool easeKind)
 {
     unsigned int i = AddBehaviour(1, 0);
-    behaviours.At(i)->targetOrientation = *q;
-    behaviours.At(i)->blendProgress = seconds;
+    AssignQuaternion(behaviours.At(i)->targetOrientation, *q);
+    behaviours.At(i)->progress = seconds;
     behaviours.At(i)->easeOrObject = easeKind;
-    behaviours.At(i)->startOrientation = orientation;
+    AssignQuaternion(behaviours.At(i)->startOrientation, orientation);
     if (seconds == 0.0f) {
         Update(0.0f);
         return;
     }
-    behaviours.At(i)->scalarFrom = 0.0f;
+    behaviours.At(i)->fromValue = 0.0f;
     float duration = 0.0f;
     if (!easeKind) {
         float c = Math::VectorUA4f::Dot4(&orientation.x, &q->x) < 1.0f
@@ -68,5 +65,5 @@ void CameraRig::SetOrientation(Quaternion* q, float seconds, bool easeKind)
             : 1.0f;
         duration = (float)((float)acos((double)c) * 57.29582595825195);
     }
-    behaviours.At(i)->blendDuration = duration;
+    behaviours.At(i)->duration = duration;
 }

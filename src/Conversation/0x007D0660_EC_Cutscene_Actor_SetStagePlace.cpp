@@ -1,19 +1,11 @@
 #include <xmmintrin.h>
-
-struct __declspec(align(16)) Vec4 {
-    float x, y, z, w;
-};
-
-class Quaternion {
-public:
-    static Vec4* RotateVector(Vec4* out, const Vec4* q, const Vec4* v);
-};
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 class CutscenePlayer {
 public:
     int pad0[0xa0 / 4];
     Vec4 stagePosition;
-    Vec4 stageOrientation;
+    Quaternion stageOrientation;
 };
 
 namespace EC {
@@ -33,9 +25,9 @@ public:
 void EC::Cutscene::Actor::SetStagePlace(const Vec4* localPosition, int flag)
 {
     CutscenePlayer* p = player;
-    Vec4 tmp;
-    Vec4* r = Quaternion::RotateVector(&tmp, &p->stageOrientation, localPosition);
-    Vec4 out;
+    __declspec(align(16)) Vec4 tmp;
+    Vec4* r = (Vec4*)Quaternion::RotateVector((Vector3*)&tmp, &p->stageOrientation, (const Vector3*)localPosition);
+    __declspec(align(16)) Vec4 out;
     _mm_store_ps(&out.x, _mm_add_ps(_mm_load_ps(&p->stagePosition.x), _mm_load_ps(&r->x)));
     SetModelPlace(&out, (unsigned char)flag);
 }

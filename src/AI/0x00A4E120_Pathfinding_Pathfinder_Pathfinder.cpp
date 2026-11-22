@@ -1,25 +1,6 @@
+#include "Pathfinding/FineSearchBase.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void operator_delete(void* p) throw();
-}
-
-namespace std {
-template<class T>
-class vector {
-public:
-    void _Tidy() {
-        if (first != 0) {
-            ECMemory::operator_delete(first);
-        }
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-    ~vector() { _Tidy(); }
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
 }
 
 namespace Pathfinding {
@@ -32,18 +13,29 @@ public:
 
 class AbstractSearch : public AStarSearch {
 public:
+    ~AbstractSearch() {
+        if (neighbours.first != 0) {
+            ECMemory::operator_delete(neighbours.first);
+        }
+        neighbours.first = 0;
+        neighbours.last = 0;
+        neighbours.end = 0;
+    }
     int unk50;
     std::vector<unsigned int> neighbours;
 };
 
-class FineSearchBase {
-public:
-    ~FineSearchBase();
-    int pad0[0x12];
-};
-
 class FineSearch : public FineSearchBase {
 public:
+    ~FineSearch() {
+        if (successors.first != 0) {
+            ECMemory::operator_delete(successors.first);
+        }
+        successors.first = 0;
+        successors.last = 0;
+        successors.end = 0;
+    }
+    int unk3C[3];
     std::vector<unsigned> successors;
 };
 

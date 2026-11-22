@@ -1,3 +1,4 @@
+#include "AIMaster/LevelList.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -98,6 +99,7 @@ public:
     int aiLevel;                    // +0x2b0
 };
 
+namespace AIImplementation {
 class AIMaster {
 public:
     class LevelList {
@@ -105,9 +107,10 @@ public:
         int AddUnique(unsigned int objectId);
         int unk0[5];
     };
+
     int ClearAILevel(void* object);
     int SetAILevel(CCObject* object, unsigned int level);
-    LevelList levelLists[5];
+    ::AIMaster::LevelList levelLists[5];
 };
 
 __forceinline int SetAILevelImpl(AIMaster* self, CCObject* object, unsigned int level)
@@ -123,3 +126,5 @@ __forceinline int SetAILevelImpl(AIMaster* self, CCObject* object, unsigned int 
 // FUNCTION: 0x0064B400
 int AIMaster::SetAILevel(CCObject* object, unsigned int level)
 { return SetAILevelImpl(this, object, level); }
+
+} // namespace AIImplementation

@@ -1,5 +1,9 @@
 #include <math.h>
 #include <xmmintrin.h>
+// Complete the partial CDataArrays interface with the accessor from SubAction.h.
+#define GetInteger(index) GetInteger(index); int GetFlag(unsigned int)
+#include "Command.h"
+#undef GetInteger
 
 namespace std {
 template<class T>
@@ -156,14 +160,13 @@ public:
     CCParty* GetParty();
 };
 
+// Isolate the overlapping declarations while retaining the SubAction layout.
+#define CDataArrays SubActionDataArrays
+#define BlockRef SubActionBlockRef
 #include <SubAction.h>
+#undef BlockRef
+#undef CDataArrays
 
-struct Command {
-    unsigned short sequence;
-    unsigned char type;
-    unsigned char unk3;
-    CDataArrays* data;
-};
 class CurrentActionQueue {
 public:
     Command* command;
@@ -184,11 +187,12 @@ struct __declspec(align(16)) Vec3f {
     float z;
 };
 
-namespace std {
-template<class T> struct vector {
-    int unk0; T* first; T* last; T* end;
-    __forceinline int size() const { return first == 0 ? 0 : last - first; }
-};
+// Command.h exposes the four vector storage words.
+__forceinline int PathSize(const std::vector<Vec3>* points)
+{
+    const Vec3* first = reinterpret_cast<const Vec3*>(points->pad[1]);
+    const Vec3* last = reinterpret_cast<const Vec3*>(points->pad[2]);
+    return first == 0 ? 0 : last - first;
 }
 
 class PartyFollow {
@@ -220,7 +224,7 @@ bool PartyFollow::ShouldMove(CCCreature* follower, CCCreature* leader, int slot)
     char* mv = (char*)((CCCreature*)leader)->Movement();
     if (mv != 0) {
         char* path = *(char**)(mv + 0x14);
-        if (((std::vector<Vec3>*)(path + 0x70))->size() > 1) {
+        if (PathSize((std::vector<Vec3>*)(path + 0x70)) > 1) {
             if (*(unsigned char*)(l + 0xb24) == 0) {
                 int st = *(int*)(l + 0xb20);
                 if (st != 0 && st != 4) {
@@ -278,7 +282,7 @@ bool PartyFollow::ShouldMove(CCCreature* follower, CCCreature* leader, int slot)
                 CDataArrays* arr;
                 if (!actions->empty()) {
                     SubAction* sub = *reinterpret_cast<SubAction**>(actions->front());
-                    arr = sub->data;
+                    arr = reinterpret_cast<CDataArrays*>(sub->data);
                     if (!arr) goto decided;
                 } else {
                     Command* command = (Command*)*((std::list<unsigned int>*)(f + 0x2cc))->front();

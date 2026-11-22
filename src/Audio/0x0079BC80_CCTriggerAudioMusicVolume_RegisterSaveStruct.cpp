@@ -1,21 +1,15 @@
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+
 namespace std {
-template <class T>
-class vector {
-public:
-    vector(unsigned int n);
+// The save frame uses the count constructor for this element type.
+template<> struct vector<void*> {
+    void** _Myfirst;
+    void** _Mylast;
+    void** _Myend;
+    int _Pad;
+    explicit vector(unsigned int n);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-    T* first;
-    T* last;
-    T* end;
-    unsigned char _Alval;
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
 };
 }
 
@@ -44,3 +38,4 @@ void __cdecl CCTriggerAudioMusicVolume::RegisterSaveStruct(void* registry)
     CCTriggerAudioMusicVolume::DefineSaveStruct(&fr.hdr, registry);
     s_dataClass = (void*)((Gff4::RootedFile*)registry)->AddTemplate(&fr.hdr);
 }
+

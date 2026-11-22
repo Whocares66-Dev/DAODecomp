@@ -1,40 +1,29 @@
 #include "MovementParameters.h"  // verified class header (tools/adopt.py)
+// MovementPath.h carries an older parameter record; retain the verified
+// MovementParameters declaration for the controller member and its lifetime.
+#define MovementParameters MovementPathParameters
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#undef MovementParameters
 class MovementAnimController;
 
 namespace Pathfinding {
 class World;
 }
 
-struct Vector3 {
-    __forceinline Vector3(float a = 0.0f, float b = 0.0f, float c = 0.0f) : x(a), y(b), z(c) {}
-    float x;
-    float y;
-    float z;
-};
-
-struct Vector4f {
-    __forceinline Vector4f(float a = 0.0f, float b = 0.0f, float c = 0.0f) : x(a), y(b), z(c) {}
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
-
-
-class MovementPath {
-public:
-    char pad0[0xa0];
-    MovementPath(Pathfinding::World* w, MovementParameters* p);
-};
-
 void* operator_new(unsigned int size);
 
+// Restore the scalar construction used by controller vectors.
+struct ControllerGroundNormal : Vector4f {
+    __forceinline ControllerGroundNormal() { z = 1.0f; }
+};
+struct ControllerTargetPoint : Vector3 {
+    __forceinline ControllerTargetPoint() { x = 0.0f; y = 0.0f; z = 0.0f; }
+};
 class MovementController {
 public:
     MovementController();
     virtual ~MovementController();
-    char pad0[0xc];
+    // Vector alignment supplies the twelve bytes following the vptr.
     MovementPath* path;
     MovementPath* primaryPath;
     MovementPath* alternatePath;
@@ -49,8 +38,8 @@ public:
     Vector4f movementDirection;
     Vector4f desiredFacing;
     Vector4f facing;
-    Vector4f groundNormal;
-    Vector3 moveTargetPoint;
+    ControllerGroundNormal groundNormal;
+    ControllerTargetPoint moveTargetPoint;
     char pad4[0xd0 - 0xcc];
     int moveTargetId;
     float speedMultiplier;
@@ -74,7 +63,7 @@ public:
 MovementController::MovementController()
     : path(0), primaryPath(0), alternatePath(0), alternateInUse(false),
       animationController(0), visible(false), enabled(true), stateNotIdle(false),
-      movementDirection(), desiredFacing(), facing(), groundNormal(0.0f, 0.0f, 1.0f),
+      movementDirection(), desiredFacing(), facing(), groundNormal(),
       moveTargetPoint(), moveTargetId(-1), speedMultiplier(1.0f)
 {
     appearanceType = 0;
@@ -90,7 +79,7 @@ MovementController::MovementController()
     hasMoveTarget = false;
     distanceLeft = 0.0f;
     combatSpeed = false;
-    primaryPath = new MovementPath(0, &parameters);
+    primaryPath = new MovementPath(0, reinterpret_cast<MovementPathParameters*>(&parameters));
     path = primaryPath;
 }
 

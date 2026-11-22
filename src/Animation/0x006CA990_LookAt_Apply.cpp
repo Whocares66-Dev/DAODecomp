@@ -1,11 +1,4 @@
-struct Quaternion {
-    float x, y, z, w;
-    Quaternion() {}
-    Quaternion(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
-    Quaternion& operator=(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
-    ~Quaternion() {}
-};
-
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 struct PartLookAtController {
     char pad0[0x44];
 };
@@ -48,7 +41,8 @@ void LookAt::Apply(float param_1, bool param_2)
         if (shotLoaded == 0) {
             puVar1 = &followEyes;
         }
-        Quaternion q = targetRotation;
+        Quaternion q;
+        q = targetRotation;
         ApplyPart(&bodyController, puVar1[2], param_1, (float*)&q, param_2);
         ApplyPart(&headController, puVar1[1], param_1, (float*)&q, param_2);
         ApplyPart(&eyesController, *puVar1, param_1, (float*)&q, param_2);

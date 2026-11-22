@@ -1,49 +1,23 @@
 #include <string.h>
-
-namespace std {
-template<class T>
-struct vector {
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    char _Alval;
-};
+// RootedFile's legacy vector declaration is independent of Template's VC8 vector.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Complete the verified vector specialization's cleanup declarations.
+#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#include "Gff4/Template.h"
+#undef Flag
+#undef Z
+#undef end
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
+__forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsigned int value) {
+    Gff4::FieldType typeWord(value);
+    local.AddField(id, typeWord);
 }
-
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
-
-class Template {
-public:
-    int kind;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<void*> fields;
-    Template(int k) : fields((memset(&kind, 0, 16), 0)) {
-        kind = k;
-    }
-    ~Template() throw() {}
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
-        AddField(id, FieldType(v));
-    }
-};
-
-class RootedFile {
-public:
-    int AddTemplate(Template* t);
-};
-}
-
 class CAmbientDialogManager {
 public:
     static int DefineSaveStruct(Gff4::Template* param_1, Gff4::RootedFile* param_2);
@@ -53,11 +27,11 @@ public:
 int CAmbientDialogManager::DefineSaveStruct(Gff4::Template* param_1, Gff4::RootedFile* param_2)
 {
     Gff4::Template local(0x44424d41);
-    local.AddFieldInline(0x4093, 4);
-    local.AddFieldInline(0x4094, 4);
-    local.AddFieldInline(0x4095, 0xe);
-    local.AddFieldInline(0x4096, 4);
+    AddFieldInline(local, 0x4093, 4);
+    AddFieldInline(local, 0x4094, 4);
+    AddFieldInline(local, 0x4095, 0xe);
+    AddFieldInline(local, 0x4096, 4);
     unsigned int r = param_2->AddTemplate(&local);
-    param_1->AddFieldInline(0x4092, r | 0xc0000000);
+    AddFieldInline(*param_1, 0x4092, r | 0xc0000000);
     return 0;
 }

@@ -1,12 +1,6 @@
 // Candidate for 0x0064A230 ClientAIMaster::AddEventDeltaTime.
 
-namespace EC {
-class WorldTimer {
-public:
-    void WorldTime(int* day, int* ms);
-    int AddTime(int day1, int ms1, int day2, int ms2, int* outDay, int* outMs);
-};
-}
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 
 class CClientExoApp_data_stub {
 public:
@@ -32,7 +26,7 @@ public:
 int ClientAIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, int kind, void* state)
 {
     int local_4;
-    int local_8;
+    unsigned int local_8;
     int local_c;
     int local_10;
     g_clientExoApp->CClientExoApp_data.worldTimer->WorldTime(&local_4, &local_8);

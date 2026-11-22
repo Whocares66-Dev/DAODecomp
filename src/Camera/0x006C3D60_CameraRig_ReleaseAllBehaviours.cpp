@@ -1,30 +1,15 @@
-class CameraRigBehaviour;
-extern CameraRigBehaviour* DAT_00C33AE4;
-extern "C" void __cdecl _invalid_parameter_noinfo();
-template<int N> class ChunkPool {
-public:
-    int unk0[0x44/4];
-    void Release(unsigned int* value);
-};
 namespace ECBase {
-template<class T> class ECDynArray {
+template<class T> class ECDynArray;
+template<> class ECDynArray<unsigned int> {
 public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
+    int pad0;
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
     void Clear(bool freeMemory);
-    unsigned Size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    T& operator[](unsigned i) {
-        if (!(i < Size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    T& At(unsigned i) {
-        if (i < Size()) return (*this)[i];
-        return *(T*)&DAT_00C33AE4;
-    }
 };
 }
+#include "ChunkPool.h"  // verified class header (tools/adopt.py)
 class CameraRig {
 public:
     int pad0[0xBC/4];
@@ -36,9 +21,12 @@ public:
 void CameraRig::ReleaseAllBehaviours()
 {
     ECBase::ECDynArray<CameraRigBehaviour*>* arr = &behaviours;
-    unsigned count = arr->Size();
+    unsigned count = arr->size();
     for (unsigned i=0; i<count; ++i) {
-        behaviourPool.Release((unsigned int*)&arr->At(i));
+        behaviourPool.Release((unsigned int*)arr->At(i));
     }
     ((ECBase::ECDynArray<unsigned int>*)arr)->Clear(false);
 }
+
+
+

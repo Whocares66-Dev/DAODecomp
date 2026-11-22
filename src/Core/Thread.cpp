@@ -1,32 +1,10 @@
 #include "../../include/Multithreading/Thread.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-
-namespace Multithreading {
-
-}
-
-namespace Multithreading {
-class Task {
-public:
-    virtual ~Task();
-    virtual void Slot1();
-    virtual int Execute(float dt);
-    int unk4;
-    Task* unk8;
-};
-}
-
-namespace Multithreading {
-class ThreadManager {
-public:
-    virtual ~ThreadManager();
-    virtual Task* GetNextTask(unsigned mask);
-    static ThreadManager* Get();
-    void SetThreadName(unsigned threadId, const char* name);
-    bool IsShuttingDown();
-    bool QueueTask(Task* waiter, Task* task);
-};
-}
+#define Thread ThreadManagerThreadDeclaration
+#define wstring ThreadManagerWstringDeclaration
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef Thread
 
 // From src/Core/0x004E6180_Multithreading_Thread_ThreadProc.cpp
 // FUNCTION: 0x004E6180
@@ -96,30 +74,30 @@ Multithreading::Thread::~Thread()
 // FUNCTION: 0x004E63A0
 int Multithreading::Thread::Run()
 {
-    ThreadManager* mgr = ThreadManager::Get();
+    ThreadManager* mgr = (ThreadManager*)ThreadManager::Get();
     {
-        mgr->SetThreadName(0xffffffff, name.FUN_004C3AE0().c_str());
+        reinterpret_cast<void (__thiscall *)(ThreadManager*, unsigned int, const char*)>(&ThreadManager::SetThreadName)(mgr, 0xffffffff, name.FUN_004C3AE0().c_str());
     }
     for (;;) {
-        Task* waiter = mgr->GetNextTask(unk4C);
+        Task* waiter = (Task*)mgr->GetNextTask(unk4C);
         if (mgr->IsShuttingDown()) {
             if (waiter == 0) {
                 if (unk52 == true) {
                     unk54 = true;
                     Task* p;
                     do {
-                        p = mgr->GetNextTask(unk4C);
+                        p = (Task*)mgr->GetNextTask(unk4C);
                     } while (p == 0);
-                    p->Execute(100.0f);
+                    reinterpret_cast<int (__thiscall *)(Task*, float)>((*reinterpret_cast<void***>(p))[2])(p, 100.0f);
                 }
                 unk51 = true;
                 return 0;
             }
         }
         if (waiter != 0) {
-            if (waiter->Execute(1.0f / 60.0f) == 2) {
+            if (reinterpret_cast<int (__thiscall *)(Task*, float)>((*reinterpret_cast<void***>(waiter))[2])(waiter, 1.0f / 60.0f) == 2) {
                 Task* task = waiter->unk8;
-                ThreadManager::Get()->QueueTask(waiter, task);
+                ((ThreadManager*)ThreadManager::Get())->QueueTask(waiter, task);
             }
         }
     }

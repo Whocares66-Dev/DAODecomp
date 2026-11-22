@@ -1,10 +1,5 @@
-namespace std { class wstring { public: int pad[5]; unsigned size; unsigned capacity; }; }
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-};
-}
+#include "RootMotion.h"
+#include "ECBase/ECString.h"
 
 class GdaTables {
 public:
@@ -41,24 +36,12 @@ public:
     AnimModel* currentModel;
 };
 
-class RootMotion {
-public:
-    char pad0[0x40];
-    void Reset();
-};
-
-struct AnimClip {
-    char pad0[0xc];
-    unsigned int animId;
-};
-
 class AnimBase {
 public:
     int pad0[0x18 / 4];
     AnimModelLods* modelLods;
     int pad1[(0x80 - 0x1C) / 4];
     RootMotion rootMotion;
-    AnimClip* rootMotionClip;
 
     const ECBase::ECString* FindTreeNameForClip(const ECBase::ECString& clipName);
     void ReleaseClipAttachments(const std::wstring& clip);
@@ -70,8 +53,8 @@ bool AnimBase::StopAnimation(ECBase::ECString& clip, const ECBase::ECString* tre
 {
     AnimModel* model;
     bool result = false;
-    if (rootMotionClip != 0) {
-        void* name = GdaTables::GetAnimNameOrEmpty(rootMotionClip->animId);
+    if (rootMotion.clip != 0) {
+        void* name = GdaTables::GetAnimNameOrEmpty(*(unsigned int*)((char*)rootMotion.clip + 0xc));
         if (clip.operator==(*(ECBase::ECString*)name)) {
             rootMotion.Reset();
         }
@@ -92,4 +75,3 @@ bool AnimBase::StopAnimation(ECBase::ECString& clip, const ECBase::ECString* tre
     }
     return result;
 }
-

@@ -1,11 +1,4 @@
-namespace Math {
-class VectorUA4f {
-public:
-    static bool __cdecl NotEquals4(const void* a, const void* b);
-    float v[4];
-};
-}
-
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 class AnimModel {
 public:
     virtual void unk00();
@@ -105,7 +98,7 @@ public:
 // FUNCTION: 0x00A670D0
 void AnimBaseWield::SetColor(void* colour)
 {
-    if (Math::VectorUA4f::NotEquals4(colour, &color)) {
+    if (Math::VectorUA4f::NotEquals4(static_cast<float*>(colour), &color.x)) {
         AnimModelLods** p = weaponLods;
         int n = 2;
         do {

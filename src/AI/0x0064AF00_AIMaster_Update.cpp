@@ -1,9 +1,4 @@
-namespace EC {
-class WorldTimer {
-public:
-    void WorldTime(unsigned int* b, int* a);
-};
-}
+#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 
 class CClientExoApp {
 public:
@@ -22,8 +17,8 @@ public:
 // FUNCTION: 0x0064AF00
 void AIMaster::Update(unsigned char param_1)
 {
-    unsigned int b = 0;
-    int a = 0;
+    int b = 0;
+    unsigned int a = 0;
     g_clientExoApp->worldTimer->WorldTime(&b, &a);
     UpdateState(b, a, param_1);
 }

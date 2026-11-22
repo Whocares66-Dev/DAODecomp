@@ -1,57 +1,42 @@
 // Candidate for 0x007D1AF0 Stage::GetCameraCount.
 
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-struct FieldDesc {
-    unsigned int id;
-    unsigned short type;
-    unsigned short flags;
-    int offset;
-};
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate legacy companion declarations bundled with the reader headers.
+#define ImageView StructReaderImageView
+#define TemplateView StructReaderTemplateView
+#define ListReader StructReaderListReader
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ListReader
+#undef TemplateView
+#undef ImageView
+#define StructReader ListElementStructReader
+#define ImageView ListReaderImageView
+#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef StructReader
 
-struct TemplateView {
-    FieldDesc* FindFieldById(unsigned int fieldId);
-};
-
-
-
-struct ListReader {
-    unsigned int* dataPtr;
-    ImageView* image;
-    unsigned int imageSize;
-    unsigned int flags;
-
-    __forceinline unsigned int GetCount() {
-        if (dataPtr != 0)
-            return *dataPtr;
-        return 0;
+__forceinline Gff4::ListReader GetList(Gff4::StructReader* reader, Gff4::Field* f) {
+    Gff4::ListReader r;
+    int iVar1 = 0;
+    if (f == 0 || (iVar1 = *(int*)(reader->dataPtr + f->offset)) == -1) {
+        r.first = 0;
+        r.unk4 = 0;
+        r.unk8 = 0;
+        r.unkC = 0xffffffff;
+    } else {
+        r.first = (unsigned int*)((char*)reader->image + reader->image->dataBase + iVar1);
+        r.unk4 = (unsigned int)reader->image;
+        r.unk8 = reader->imageSize;
+        r.unkC = f->unk6;
     }
-};
+    return r;
+}
 
-struct StructReader {
-    ImageView* image;
-    unsigned int imageSize;
-    unsigned int unk8;
-    char* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-
-    __forceinline ListReader GetList(FieldDesc* f) {
-        ListReader r;
-        int iVar1 = 0;
-        if (f == 0 || (iVar1 = *(int*)(dataPtr + f->offset)) == -1) {
-            r.dataPtr = 0;
-            r.image = 0;
-            r.imageSize = 0;
-            r.flags = 0xffffffff;
-        } else {
-            r.dataPtr = (unsigned int*)((char*)image + image->dataBase + iVar1);
-            r.image = image;
-            r.imageSize = imageSize;
-            r.flags = f->flags;
-        }
-        return r;
-    }
-};
+__forceinline unsigned int Gff4::ListReader::GetCount() {
+    if (first != 0)
+        return *first;
+    return 0;
 }
 
 class Stage {
@@ -70,7 +55,7 @@ unsigned int Stage::GetCameraCount()
 
     Gff4::ImageView* view = (Gff4::ImageView*)this;
     view->GetRootStructReader(&local20);
-    Gff4::FieldDesc* field = local20.GetTemplateView(local10)->FindFieldById(0x2af9);
-    Gff4::ListReader list = local20.GetList(field);
+    Gff4::Field* field = (Gff4::Field*)reinterpret_cast<Gff4::TemplateView*>(local20.GetTemplateView(local10))->FindFieldById(0x2af9);
+    Gff4::ListReader list = GetList(&local20, field);
     return list.GetCount();
 }

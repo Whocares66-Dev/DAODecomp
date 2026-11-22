@@ -1,90 +1,52 @@
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+// The registry's sender declaration predates the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+#include "DirtyPresetMessage.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class DirtyPresetMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, ClassInfo* b, void* c);
-};
-
-namespace Messages {
-class ExtraBase {
-public:
-    virtual void Extra();
-};
-}
-
-namespace Messages {
-class ExtraBase2 {
-public:
-    int pad;
-};
-}
-
-namespace SmartData {
-class SmartObject : public Messages::ExtraBase, public Messages::ExtraBase2 {
-public:
-};
-}
-
-class PartyTactics : public SmartData::SmartObject {
+// Registration entry point for the receiver declared by the shared header.
+namespace Registration {
+class PartyTactics : public ::PartyTactics {
 public:
     void RegisterHandler_DirtyPresetMessage();
-    bool HandleMessage_DirtyPresetMessage(void* message);
     static void* StaticClassInfo();
+    bool HandleMessage_DirtyPresetMessage(const DirtyPresetMessage& message);
 };
+}
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual void Handle(void* message);
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() { handler = &PartyTactics::HandleMessage_DirtyPresetMessage; }
-    bool (PartyTactics::*handler)(void*);
-};
+
+typedef Messages::Private::MemberFunctionMessageHandler<Registration::PartyTactics, DirtyPresetMessage,
+    &Registration::PartyTactics::HandleMessage_DirtyPresetMessage> DirtyPresetHandler;
+
+template<> inline DirtyPresetHandler::MemberFunctionMessageHandler()
+{
+    union { bool (Registration::PartyTactics::*method)(const DirtyPresetMessage&); void* address; } fn;
+    fn.method = &Registration::PartyTactics::HandleMessage_DirtyPresetMessage;
+    struct MemberPointer { void* address; int adjustment; } value;
+    value.address = fn.address;
+    value.adjustment = 0;
+    *reinterpret_cast<MemberPointer*>(&handlerFn) = value;
 }
-}
+
+extern int DAT_00c389dc;
+extern int DAT_00c1d264;
 
 // FUNCTION: 0x007AD190
-void PartyTactics::RegisterHandler_DirtyPresetMessage()
+void Registration::PartyTactics::RegisterHandler_DirtyPresetMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler();
-    if ((DirtyPresetMessage::GetType::s_guard & 1) == 0) {
-        DirtyPresetMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+    DirtyPresetHandler* h = new DirtyPresetHandler();
+    if ((DAT_00c389dc & 1) == 0) {
+        DAT_00c389dc |= 1;
+        if ((DAT_00c1d264 & 1) == 0) {
+            DAT_00c1d264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         DirtyPresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(PartyTactics::StaticClassInfo(), &DirtyPresetMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&DirtyPresetMessage::s_classInfo, (unsigned int)h);
 }

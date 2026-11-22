@@ -1,10 +1,5 @@
-namespace Graphics {
-class IMemoryFootprint {
-public:
-	virtual ~IMemoryFootprint() {}
-};
-}
-
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace Multithreading {
 template <class T>
 class SynchSafePointer {
@@ -39,6 +34,7 @@ public:
 		int pad[4];
 	};
 	virtual ~ModelAnimationTree();
+	virtual void GetMemoryFootprint(int*, int*);
 	int pad0[1];
 	Multithreading::SynchSafePointer<int> unk8;
 	std::vector<Entry> entries;

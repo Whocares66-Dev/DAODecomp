@@ -1,21 +1,10 @@
 // Candidate for 0x006CA450 LookAt::GetModelEyePlacement.
 #include <xmmintrin.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-
-struct Quaternion {
-    float x, y, z, w;
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-    Quaternion Conjugate();
-    Quaternion& operator=(const Quaternion& o) { x=o.x; y=o.y; z=o.z; w=o.w; return *this; }
-};
-
-namespace Math {
-
-struct Vector4f {
-    static void* UnitW();
-};
-}
-
+// The shared Vector4f declaration is missing UnitW, defined in Core.
+#define NormalizedXYZ(...) NormalizedXYZ(__VA_ARGS__); static void* __cdecl UnitW()
+#include "Quaternion.h"
+#undef NormalizedXYZ
 struct ObjA {
     virtual void vf0();
     virtual void vf1();
@@ -156,8 +145,11 @@ bool __cdecl LookAt::GetModelEyePlacement(LookAtCfg* cfg, void* model, Quaternio
                         v.x = 0.0; v.y = 0.0; v.z = 0.0; v.w = 1.0;
                         p->vf3(&v);
                         v = Quaternion::Multiply(v, s_modelEyeRotation);
-                        v = Quaternion::Multiply(v, cfg->rot.Conjugate());
-                        ((Math::VectorUA4f*)outUp)->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f*)&Quaternion::Multiply(t0.Conjugate(), v));
+                        // This caller uses the VC8 hidden result buffer ABI for Conjugate.
+                        typedef Quaternion (Quaternion::*ConjugateValue)();
+                        ConjugateValue conjugate = reinterpret_cast<ConjugateValue>(&Quaternion::Conjugate);
+                        v = Quaternion::Multiply(v, (cfg->rot.*conjugate)());
+                        ((Math::VectorUA4f*)outUp)->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f*)&Quaternion::Multiply((t0.*conjugate)(), v));
                         return true;
                     }
                 }

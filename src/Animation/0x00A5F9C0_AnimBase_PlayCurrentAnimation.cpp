@@ -1,15 +1,7 @@
 // Candidate for 0x00A5F9C0 AnimBase::PlayCurrentAnimation
 
 #include "RootMotion.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-class ECString {
-public:
-    int pad0[5];
-    int size;
-    int pad1;
-    bool EqualsNoCase(ECString* other);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class StringList {
 public:
@@ -179,7 +171,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
     if (looping == true && !idChanged && !notEqual) {
         return;
     }
-    if (currentAnimName.size != 0) {
+    if (currentAnimName.size() != 0) {
         ok = PlayAnimationByName(&currentAnimName, &currentRootTree, speed, startOffset, 1.0f, blend);
         if (startRootMotion && ok) {
             void* node = GetNodeById(currentAnimId);

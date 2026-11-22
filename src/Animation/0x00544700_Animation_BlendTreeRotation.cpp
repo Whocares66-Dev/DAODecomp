@@ -1,5 +1,6 @@
 // Candidate for 0x00544700 Animation::BlendTreeRotation.
 
+#include "Animation/ModelAnimationNode.h"  // verified class header (tools/adopt.py)
 struct Quat {
     float x, y, z, w;
 };
@@ -21,12 +22,9 @@ struct BlendLayer {
     unsigned short track,time; int unk2C;
 };
 
+namespace Animation {
 class Animation {
 public:
-    class ModelAnimationNode {
-    public:
-        void* SampleRotation(void* out, unsigned short time, unsigned short* cache, int unk4);
-    };
     void AccumulateWeightedRotation(Quat* accum, Quat* sample, float* totalWeight, float weight);
     void BlendTreeRotation(Quat* out, void* entries, unsigned int count, void* tracks, unsigned int base);
 private:
@@ -35,8 +33,10 @@ private:
     Quat* outVector;     // +0x10
 };
 
+} // namespace Animation
+
 // FUNCTION: 0x00544700
-void Animation::BlendTreeRotation(Quat* out, void* entries, unsigned int count, void* tracks, unsigned int base)
+void Animation::Animation::BlendTreeRotation(Quat* out, void* entries, unsigned int count, void* tracks, unsigned int base)
 {
     Quat sample;
     Quat accum;
@@ -59,7 +59,7 @@ void Animation::BlendTreeRotation(Quat* out, void* entries, unsigned int count, 
                 int* piVar1 = (int*)((int)tracks + (*(unsigned short*)((char*)node + 0x28) + base) * 8);
                 if (*piVar1 != 0) {
                     Quat tmp;
-                    Quat* p = (Quat*)((Animation::ModelAnimationNode*)*piVar1)->SampleRotation(&tmp, *(unsigned short*)((char*)node + 0x2a), (unsigned short*)(piVar1 + 1), (int)((char*)node + 0x10));
+                    Quat* p = (Quat*)((::Animation::ModelAnimationNode*)*piVar1)->SampleRotation(&tmp, *(unsigned short*)((char*)node + 0x2a), (unsigned short*)(piVar1 + 1), (int)((char*)node + 0x10));
                     CopyQuat((Quat*)node, p);
                 } else {
                     CopyQuat((Quat*)node, &restRotation);

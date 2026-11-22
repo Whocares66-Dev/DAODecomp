@@ -1,9 +1,4 @@
-namespace Graphics {
-class ISceneInstance {
-public:
-    void AddObject(void* object, int flag);
-};
-}
+#include "Graphics/ISceneInstance.h"
 
 class AnimModelLods {
 public:
@@ -28,7 +23,7 @@ void AnimBase::AddToScene(void* scene)
         sceneInstance = (Graphics::ISceneInstance*)scene;
         void* model = modelLods->currentModel;
         if (model != 0) {
-            sceneInstance->AddObject(model, 1);
+            sceneInstance->AddObject(static_cast<Graphics::IBaseObject*>(model), true);
         }
     }
 }

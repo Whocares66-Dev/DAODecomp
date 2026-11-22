@@ -1,25 +1,15 @@
 #include <windows.h>
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
+// Keep the headers' independent container models separate in this translation unit.
+#define std DeviceStatesStd
+#define IRawInput DeviceStatesRawInput
 #include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
-
-namespace Input {
-
-}
-
-namespace ECInput {
-class RawInputWin32 {
-public:
-    void ClearTypedInput();
-};
-}
-
-namespace Multithreading {
-class ThreadManager {
-public:
-    static void* Get();
-    void RequestShutdown();
-};
-}
+#undef IRawInput
+#undef std
+#define std ThreadManagerStd
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef std
+#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {
 

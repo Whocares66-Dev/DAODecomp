@@ -1,4 +1,8 @@
 #include "../../include/GraphicsStructures/MeshChunkXMLBuilder.h"
+// The consolidated builder header reserves std::wstring for its ABI layout.
+#define wstring internal_wstring
+#include "ECBase/ECString.h"
+#undef wstring
 
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
@@ -104,10 +108,6 @@ __forceinline void WriteVertexDeclaratorElement(const VertexDeclarator& e, Gff4:
 }
 }
 
-namespace ECBase {
-struct ECString { std::wstring text; __forceinline ECString(const wchar_t* s):text(s){} __forceinline operator const std::wstring&() const { return text; } };
-}
-
 void _invalid_parameter_noinfo();
 
 namespace std {
@@ -150,6 +150,12 @@ __forceinline void WriteDwordField(Gff4::FlatRef* fr, unsigned int id, const uns
 }
 
 namespace {
+// Preserve the by-value argument construction used by the attribute-map ABI.
+struct AttributeKeyTemporary {
+    std::wstring text;
+    __forceinline AttributeKeyTemporary(const wchar_t* s) : text(s) {}
+    __forceinline operator const std::wstring&() const { return text; }
+};
 struct StringTemporary {
     int storage[7];
     __forceinline StringTemporary(const wchar_t* const& s) { ((std::wstring*)storage)->std::wstring::wstring(s); }
@@ -316,7 +322,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::AddStream(ChunkElement* streamBuil
 void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(void* attributeMap) {
  stdext::hash_map<std::wstring, std::wstring>& map = *(stdext::hash_map<std::wstring, std::wstring>*)attributeMap;
  std::wstring value;
- bool assigned = map.contains(ECBase::ECString(L"Name")) && (value = map[ECBase::ECString(L"Name")]).res != 0;
+ bool assigned = map.contains(AttributeKeyTemporary(L"Name")) && (value = map[AttributeKeyTemporary(L"Name")]).res != 0;
  if (assigned) vf0C(value);
 }
 

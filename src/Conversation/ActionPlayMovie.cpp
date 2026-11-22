@@ -1,4 +1,8 @@
 #include "../../include/EC/Cutscene/Actor/ActionPlayMovie.h"
+// Keep the consolidated header's legacy wstring layout; give the VC8 typedef a distinct name.
+#define wstring ECStringWString
+#include "ECBase/ECString.h"
+#undef wstring
 
 class SoundManager {
 public:
@@ -78,11 +82,6 @@ public:
 
 extern GraphicsDevice* g_graphics;
 
-namespace ECBase {
-struct ECString {
-    void Assign(const wchar_t* s);
-};
-}
 
 namespace ECResMan {
 struct ResMan {

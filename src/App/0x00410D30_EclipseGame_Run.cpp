@@ -1,51 +1,30 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "Eclipse/InitializeTask.h"
+// These legacy headers each carry their own version of the task base.
+#define Task ThreadManagerTask
+#include "Multithreading/ThreadManager.h"
+#undef Task
+// Retain the canonical Task already supplied by InitializeTask.h.  The
+// shutdown header predates shared base-header guards, so guard its base class
+// with MSVC's declaration-existence extension while importing ShutdownTask.
+#define ADOPT_JOIN_I(a,b) a##b
+#define ADOPT_JOIN(a,b) ADOPT_JOIN_I(a,b)
+#define ADOPT_TOKEN_0 namespace
+#define ADOPT_TOKEN_1 __if_not_exists(Multithreading::Task) { class
+#define ADOPT_TOKEN_2 } namespace
+#define ADOPT_TOKEN_3 class
+#define namespace ADOPT_JOIN(ADOPT_TOKEN_,__COUNTER__)
+#define class ADOPT_JOIN(ADOPT_TOKEN_,__COUNTER__)
+#include "Eclipse/ShutdownTask.h"
+#undef class
+#undef namespace
+#undef ADOPT_TOKEN_0
+#undef ADOPT_TOKEN_1
+#undef ADOPT_TOKEN_2
+#undef ADOPT_TOKEN_3
+#undef ADOPT_JOIN
+#undef ADOPT_JOIN_I
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    virtual void RunInline();
-    virtual int Execute(float dt);
-    int unk4;
-    Task* unk8;
-    int pad[3];
-};
-
-class ThreadManager {
-public:
-    virtual ~ThreadManager();
-    virtual Task* GetNextTask(unsigned mask);
-    virtual void Initialize(unsigned char enable);
-    static ThreadManager* Get();
-    void StartAndWait();
-    void DrainWorkerQueues();
-    bool ResetEvent();
-    bool WaitEvent();
-    bool QueueTask(Task* waiter, Task* task);
-    bool StopWorkerThreads();
-};
-}
-
-namespace Eclipse {
-class InitializeTask : public Multithreading::Task {
-public:
-    InitializeTask() : Multithreading::Task(1) {}
-    virtual int Execute(float dt);
-};
-class ShutdownTask : public Multithreading::Task {
-public:
-    ShutdownTask() : Multithreading::Task(1) {}
-    virtual int Execute(float dt);
-};
-}
+inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1) {}
 
 class ECLog {
 public:
@@ -108,15 +87,15 @@ int EclipseGame::Run(void* commandLine)
     }
     ProcessCommandLine(commandLine, false);
     ProcessCommandIni();
-    Multithreading::ThreadManager* tm = Multithreading::ThreadManager::Get();
+    Multithreading::ThreadManager* tm = (Multithreading::ThreadManager*)Multithreading::ThreadManager::Get();
     unsigned char mode = field1F4;
-    tm->Initialize(mode);
-    Multithreading::Task* t1 = new Eclipse::InitializeTask();
+    tm->Initialize(reinterpret_cast<bool&>(mode));
+    Multithreading::ThreadManagerTask* t1 = (Multithreading::ThreadManagerTask*)new Eclipse::InitializeTask();
     tm->QueueTask(t1, 0);
     tm->StartAndWait();
     tm->DrainWorkerQueues();
     tm->ResetEvent();
-    Multithreading::Task* t2 = new Eclipse::ShutdownTask();
+    Multithreading::ThreadManagerTask* t2 = (Multithreading::ThreadManagerTask*)new Eclipse::ShutdownTask();
     tm->QueueTask(t2, 0);
     tm->WaitEvent();
     tm->StopWorkerThreads();

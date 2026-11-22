@@ -1,38 +1,10 @@
 // Candidate for 0x00A636B0 MovementController::StopClipTravelLeft.
 
-struct Vector3 {
-    float x;
-    float y;
-    float z;
-};
-
-class AnimClip {
-public:
-    char pad0[0x20];
-    Vector3 endTranslation;
-    bool GetGobTranslation(int timeMs, Vector3* out);
-};
-
-namespace Math {
-    struct Vector4f {
-        static float Distance(void* a, void* b);
-    };
-}
-
-class AnimBase {
-public:
-    char pad0[0xbc];
-    int rootMotionTimeMs;
-    AnimClip* rootMotionClip;
-    AnimClip* GetNodeById(int id);
-};
-
-class MovementAnimController {
-public:
-    char pad0[0x10];
-    AnimBase* animBase;
-    int GetTransitionClipId(char param_1);
-};
+// Supply the omitted static Distance declaration while retaining the shared layouts.
+// Static members add no storage; the macro is confined to this header inclusion.
+#define w w; static float __cdecl Distance(void*, void*)
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
+#undef w
 
 class MovementController {
 public:
@@ -52,7 +24,7 @@ float MovementController::StopClipTravelLeft()
     float result = 0.0f;
     if (visible && speed > result) {
         MovementAnimController* anim = animationController;
-        AnimBase* base = anim->animBase;
+        AnimBase* base = anim->data.animBase;
         if (base != 0) {
             int timeMs = 0;
             int id = anim->GetTransitionClipId(0);
@@ -60,8 +32,8 @@ float MovementController::StopClipTravelLeft()
             if (id != 0) {
                 clip = base->GetNodeById(id);
             } else if (state == 3) {
-                clip = base->rootMotionClip;
-                timeMs = base->rootMotionTimeMs;
+                clip = reinterpret_cast<AnimClip*>(base->transition);
+                timeMs = *reinterpret_cast<int*>(&base->root.pad38[4]);
             }
             if (clip != 0) {
                 __declspec(align(16)) Vector3 v = { 0.0f, 0.0f, 0.0f };

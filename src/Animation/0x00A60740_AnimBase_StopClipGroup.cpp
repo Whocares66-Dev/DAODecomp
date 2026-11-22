@@ -1,19 +1,18 @@
-namespace std {
-    struct wstring { int pad[7]; wstring(const wchar_t*); ~wstring(); };
-    template<class T> struct vector {
+#include "ECBase/ECString.h"
+
+namespace ECBase {
+    template<class T> struct ECDynArray {
         int pad0;
         char* first;
         char* last;
-        unsigned int size();
+        
         void* VectorAtOrEmpty(unsigned int index);
         __forceinline unsigned int count() { return first == 0 ? 0 : (unsigned)((last - first) / 0x1c); }
-        __forceinline char* at(unsigned int i) { if (i < count()) return first + i * 0x1c; return 0; }
+        static char s_default[];
     };
 }
-
-namespace ECBase {
-    struct ECString { int pad[7]; };
-    template<class T> struct ECDynArray { static char s_default[]; };
+namespace std {
+    template<> vector<ECBase::ECString>::size_type vector<ECBase::ECString>::size() const;
 }
 
 class AnimModelInst {
@@ -60,7 +59,7 @@ public:
 bool AnimBase::StopClipGroup(void* clips)
 {
     AnimBase* volatile self = this;
-    std::vector<std::wstring>* v = (std::vector<std::wstring>*)clips;
+    ECBase::ECDynArray<ECBase::ECString>* v = (ECBase::ECDynArray<ECBase::ECString>*)clips;
     bool result = false;
     AnimModelInst* model = modelLods->currentModel;
     if (model != 0) {
@@ -70,7 +69,7 @@ bool AnimBase::StopClipGroup(void* clips)
             if (tree != 0) {
                 result = m->ClipGroupTree(tree, clips);
                 unsigned int i = 0;
-                if (v->size() > 0) {
+                if (((std::vector<ECBase::ECString>*)clips)->size() > 0) {
                     unsigned int off = 0;
                     do {
                         char* clip;
@@ -82,7 +81,7 @@ bool AnimBase::StopClipGroup(void* clips)
                         self->ReleaseClipAttachments(clip);
                         ++i;
                         off += 0x1c;
-                    } while (i < v->size());
+                    } while (i < ((std::vector<ECBase::ECString>*)clips)->size());
                 }
             }
         }

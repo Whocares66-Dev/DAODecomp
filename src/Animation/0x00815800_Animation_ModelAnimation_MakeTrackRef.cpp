@@ -1,10 +1,4 @@
-namespace Gff4 {
-class StructReader {
-public:
-	unsigned short* GetFieldTypeWord(unsigned short* tmp, void* arg);
-	unsigned GetFieldRawDword(void* arg);
-};
-}
+#include "Gff4/StructReader.h"
 
 struct TrackRef {
 	void* vf;
@@ -29,9 +23,9 @@ void* Animation::ModelAnimation::MakeTrackRef(void* out, void* arg)
 	TrackRef* o = (TrackRef*)out;
 	if (arg != 0) {
 		Gff4::StructReader* reader = (Gff4::StructReader*)this;
-		unsigned short tmp;
-		unsigned typeWord = *reader->GetFieldTypeWord(&tmp, arg);
-		unsigned raw = reader->GetFieldRawDword(arg);
+		unsigned tmp;
+		unsigned typeWord = *(unsigned short*)reader->GetFieldTypeWord(&tmp, (Gff4::Field*)arg);
+		unsigned raw = reader->GetFieldRawDword((Gff4::Field*)arg);
 		o->vf = ((void**)this)[0];
 		o->typeWord = typeWord;
 		o->vb = ((void**)this)[1];

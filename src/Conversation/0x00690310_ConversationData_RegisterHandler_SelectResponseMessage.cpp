@@ -1,72 +1,49 @@
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include "Messages/Private/MessageHandler.h"
+#define ConversationData ConversationDataHandlerInterface
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef ConversationData
+#include "SelectResponseMessage.h"
 
-class MessageRegistry {
-public:
-    void Register(void* recvType, ClassInfo* info, void* handler);
-};
+// The registry's legacy sender class shares the messaging namespace's name.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    struct GetType {
-        static int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-}
+extern unsigned int DAT_00C1D264;
 
-class SelectResponseMessage {
+class ConversationData : public ConversationDataHandlerInterface {
 public:
-    struct GetType {
-        static int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-
-class BaseA { public: virtual void unkA(); int a; };
-class BaseB { public: virtual void unkB(); int b; };
-
-class ConversationData : public BaseA, public BaseB {
-public:
+    bool HandleMessage(const SelectResponseMessage& message);
     static void* StaticMessageReceiverType();
-    unsigned char HandleMessage_SelectResponseMessage(const void* msg);
     void RegisterHandler_SelectResponseMessage();
 };
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(unsigned char (ConversationData::*f)(const void*)) : fn(f) {}
-    unsigned char (ConversationData::*fn)(const void*);
-};
-}
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00690310
 void ConversationData::RegisterHandler_SelectResponseMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* handler =
-        new Messages::Private::MemberFunctionMessageHandler(&ConversationData::HandleMessage_SelectResponseMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
+        &ConversationData::HandleMessage> Handler;
+    Handler* handler = (Handler*)operator_new(sizeof(Handler));
+    if (handler) {
+        handler->Handler::MemberFunctionMessageHandler();
+        typedef bool (ConversationData::*Callback)(const SelectResponseMessage&);
+        *reinterpret_cast<Callback*>(&handler->handlerFn) = &ConversationData::HandleMessage;
+    } else {
+        handler = 0;
+    }
     if ((SelectResponseMessage::GetType::s_guard & 1) == 0) {
         SelectResponseMessage::GetType::s_guard = SelectResponseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(StaticMessageReceiverType(), &SelectResponseMessage::s_classInfo, handler);
+    reg->Register((unsigned int*)StaticMessageReceiverType(),
+        (unsigned int*)&SelectResponseMessage::s_classInfo, (unsigned int)handler);
 }

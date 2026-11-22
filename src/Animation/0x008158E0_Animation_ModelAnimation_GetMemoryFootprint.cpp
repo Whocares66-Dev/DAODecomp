@@ -1,12 +1,8 @@
-class Resources {
-public:
-    int Size();
-};
-
-class Stub {
-public:
-    int GetVectorByteSize_0x8();
-};
+#include "Resources.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
+namespace Multithreading {
+unsigned __fastcall GetVectorByteSize_0x8(const SynchSafePointerListBase* holders);
+}
 
 namespace Animation {
 class ModelAnimation {
@@ -30,8 +26,8 @@ void Animation::ModelAnimation::GetMemoryFootprint(unsigned int* bytes, unsigned
     *bytes = 0;
     *other = 0;
     int* q = unk4;
-    Stub* s = reinterpret_cast<Stub*>(reinterpret_cast<char*>(this) + 4 + q[1]);
-    *bytes = *bytes + s->GetVectorByteSize_0x8() + 0x88;
+    Multithreading::SynchSafePointerListBase* s = reinterpret_cast<Multithreading::SynchSafePointerListBase*>(reinterpret_cast<char*>(this) + 4 + q[1]);
+    *bytes = *bytes + Multithreading::GetVectorByteSize_0x8(s) + 0x88;
     *bytes = *bytes + unk20 * 2;
     if (unk34 != 0) {
         Resources* r = reinterpret_cast<Resources*>(&unk34);

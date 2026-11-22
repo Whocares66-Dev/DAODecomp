@@ -1,48 +1,24 @@
 #include <string.h>
+// Keep the rooted-file header's minimal vector separate from the STL declaration.
+#define vector RootedVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Supply the inline operations omitted from the verified template declaration.
+#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#define fields fields; ~Template() throw() {}
+#include "Gff4/Template.h"
+#undef fields
+#undef Z
+#undef Flag
+#undef end
 
-namespace std {
-template<class T>
-struct vector {
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    char _Alval;
-};
-}
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
-
-class Template {
-public:
-    int kind;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<void*> fields;
-    Template(int k) : fields((memset(&kind, 0, 16), 0)) {
-        kind = k;
-    }
-    ~Template() throw() {}
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
-        AddField(id, FieldType(v));
-    }
-};
-
-class RootedFile {
-public:
-    int AddTemplate(Template* t);
-};
-}
+__forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v) { t.AddField(id, Gff4::FieldType(v)); }
 
 namespace CAIEvent {
 void RegisterSaveStructs(void* registry);
@@ -58,6 +34,8 @@ int AIMaster::DefineSaveStruct(void* gffSchema)
 {
     CAIEvent::RegisterSaveStructs(gffSchema);
     Gff4::Template local(0x534d4941);
-    local.AddFieldInline(0x40f6, 0xa000ffff);
+    AddFieldInline(local, 0x40f6, 0xa000ffff);
     return ((Gff4::RootedFile*)gffSchema)->AddTemplate(&local);
 }
+
+

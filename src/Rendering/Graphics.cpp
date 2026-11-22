@@ -1,4 +1,30 @@
+// The legacy effects header carries private dependency stand-ins that conflict
+// with the consolidated Graphics class and the standard library.
+#include <intrin.h>
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "ECBase/ECString.h"
+#include "Math/Matrix4x4f.h"
+#define Vector4f RenderContextVector4f
+#include "../../include/Renderer/RenderContext.h"
+#undef Vector4f
 #include "../../include/Graphics.h"
+#define std FrameBufferStd
+#define ECBase FrameBufferECBase
+#define Graphics FrameBufferGraphics
+#define Core FrameBufferCore
+#define FrameBufferResource EffectFrameBufferResource
+#define g_graphics g_effectGraphics
+#include "Renderer/FrameBufferEffects.h"
+#undef g_graphics
+#undef FrameBufferResource
+#undef Core
+#undef Graphics
+#undef ECBase
+#undef std
 
 extern "C" int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 
@@ -7,51 +33,6 @@ extern "C" void* __cdecl memcpy(void* dst, const void* src, size_t count);
 extern "C" wchar_t* __cdecl wcstok(wchar_t* string, const wchar_t* delimiters);
 
 void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-class wstring {
-public:
-    typedef __w64 unsigned size_type;
-    unsigned unk0;
-    union { wchar_t* ptr; wchar_t buf[8]; } data4;
-    size_type mysize;
-    size_type myres;
-    size_type length() const { return mysize; }
-    const wchar_t* _Myptr() const { return 8 <= myres ? data4.ptr : data4.buf; }
-    const wchar_t& operator[](size_type i) const {
-        if (!(i <= mysize)) _invalid_parameter_noinfo();
-        return _Myptr()[i];
-    }
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator==(const wchar_t*);
-    bool operator==(unsigned short*);
-    __forceinline unsigned GetLength() const { return (unsigned)length(); }
-    __forceinline wchar_t CharAt(unsigned i) const {
-        if (i <= GetLength()) return std::wstring::operator[](i);
-        return 0;
-    }
-};
-}
-
-namespace Math {
-__declspec(align(16)) class Matrix4x4f {
-public:
-    struct Row {
-        float x, y, z, w;
-    };
-    Row row0, row1, row2, row3;
-    Matrix4x4f& operator=(const Matrix4x4f& src);
-    Matrix4x4f* Transpose(Matrix4x4f* out);
-    Matrix4x4f* InverseRigid(Matrix4x4f* out);
-    static Matrix4x4f* Multiply(Matrix4x4f* out, void* a, void* b);
-    static void* GetIdentity();
-};
-}
 
 class ShaderParam {
 public:
@@ -112,16 +93,6 @@ void __cdecl GetInstanceLeafAngles(void* instance, void** outData, unsigned int*
 
 namespace SpeedTree {
 void __cdecl GetInstanceWindMatrices(void* instance, void** outData, unsigned int* outSize);
-}
-
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void vf00(); virtual void vf01(); virtual void vf02();
-    virtual void vf03(); virtual void vf04(); virtual void vf05();
-    virtual void vf06(); virtual void vf07(); virtual void vf08();
-    virtual Graphics::ISceneInstance* GetCurrentScene();
-};
 }
 
 namespace GraphicsStructures {
@@ -215,50 +186,40 @@ public:
     virtual void Provide(Vec4* v);
 };
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
+namespace std {
+template<> vector<Math::Vector4f>::vector(size_type count);
+template<> vector<Math::Vector4f>::~vector();
+template<> void vector<Math::Vector4f>::resize(size_type count);
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad0;
-    T* first;
-    T* last;
-    T* end;
-    vector(unsigned int count = 0);
-    ~vector();
-    void resize(unsigned int n);
-};
-}
+namespace ECBase { template<class T> class ECDynArray { public: static T s_default; }; }
+
+struct VectorStorage { int pad; Math::Vector4f *first, *last, *end; };
 
 __forceinline float* ConstAt0(std::vector<Math::Vector4f>& v)
 {
-    if (v.first == 0 || v.last - v.first == 0)
+    if (((VectorStorage*)&v)->first == 0 || ((VectorStorage*)&v)->last - ((VectorStorage*)&v)->first == 0)
         return (float*)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
-    if (!((unsigned int)(v.last - v.first) > 0u))
+    if (!((unsigned int)(((VectorStorage*)&v)->last - ((VectorStorage*)&v)->first) > 0u))
         _invalid_parameter_noinfo();
-    return (float*)v.first;
+    return (float*)((VectorStorage*)&v)->first;
 }
 
 __forceinline float* ConstAt1(std::vector<Math::Vector4f>& v)
 {
-    unsigned n = v.first == 0 ? 0 : v.last - v.first;
-    return n > 1 ? (float*)(v.first + 1)
+    unsigned n = ((VectorStorage*)&v)->first == 0 ? 0 : ((VectorStorage*)&v)->last - ((VectorStorage*)&v)->first;
+    return n > 1 ? (float*)(((VectorStorage*)&v)->first + 1)
                  : (float*)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
 __forceinline Math::Vector4f* Data(std::vector<Math::Vector4f>& v)
 {
-    unsigned n = v.first == 0 ? 0 : v.last - v.first;
+    unsigned n = ((VectorStorage*)&v)->first == 0 ? 0 : ((VectorStorage*)&v)->last - ((VectorStorage*)&v)->first;
     if (n) {
-        Math::Vector4f* ptr = v.first;
-        if (ptr > v.last)
+        Math::Vector4f* ptr = ((VectorStorage*)&v)->first;
+        if (ptr > ((VectorStorage*)&v)->last)
             _invalid_parameter_noinfo();
-        if (ptr >= v.last)
+        if (ptr >= ((VectorStorage*)&v)->last)
             _invalid_parameter_noinfo();
         return ptr;
     } else {
@@ -288,17 +249,6 @@ extern float g_fogOverrideIntensity;
 extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
-
-namespace Renderer {
-
-class FrameBufferEffects {
-public:
-    static unsigned int s_mainWidth;
-    static unsigned int s_mainHeight;
-    static float s_viewportScaleX;
-    static float s_viewportScaleY;
-};
-}
 
 // From src/Rendering/0x004F4900_Graphics_SetMaterialOpacity.cpp
 // FUNCTION: 0x004F4900
@@ -381,13 +331,18 @@ unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t* list
     return r.q;
 }
 
+__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString& name, unsigned i) {
+    if (i <= name.GetLength()) return name.textref()[i];
+    return 0;
+}
+
 // From src/Rendering/0x004F7AA0_Graphics_IsValidResourceName.cpp
 // FUNCTION: 0x004F7AA0
 bool __cdecl Graphics::IsValidResourceName(const ECBase::ECString& name)
 {
     unsigned length = name.GetLength();
     for (unsigned i = 0; i < length; ++i) {
-        unsigned c = name.CharAt(i);
+        unsigned c = ResourceNameCharAt(name, i);
         if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
               (c >= 'A' && c <= 'Z') || c == '_' || c == '-' ||
               c == '(' || c == ')' || c == '.'))
@@ -396,16 +351,23 @@ bool __cdecl Graphics::IsValidResourceName(const ECBase::ECString& name)
     return true;
 }
 
+struct __declspec(align(16)) MatrixStorage { Math::Vector4f row0, row1, row2, row3; };
+
 // From src/Rendering/0x004F85D0_Graphics_ProvideMatrixParameter.cpp
 // FUNCTION: 0x004F85D0
 bool __cdecl Graphics::ProvideMatrixParameter(int usageId, void* renderContext, void* parameter, int arg4)
 {
     bool bl = false;
-    Math::Matrix4x4f local350;
-    Math::Matrix4x4f local290;
-    Math::Matrix4x4f temps[9];
-    Math::Matrix4x4f local2d0;
-    Math::Matrix4x4f local310;
+    MatrixStorage local350Value;
+    Math::Matrix4x4f& local350 = *(Math::Matrix4x4f*)&local350Value;
+    MatrixStorage local290Value;
+    Math::Matrix4x4f& local290 = *(Math::Matrix4x4f*)&local290Value;
+    MatrixStorage tempsValue[9];
+    Math::Matrix4x4f* temps = (Math::Matrix4x4f*)tempsValue;
+    MatrixStorage local2d0Value;
+    Math::Matrix4x4f& local2d0 = *(Math::Matrix4x4f*)&local2d0Value;
+    MatrixStorage local310Value;
+    Math::Matrix4x4f& local310 = *(Math::Matrix4x4f*)&local310Value;
 
     switch (usageId) {
     case 0x22:
@@ -422,7 +384,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, void* renderContext, 
         bl = true;
     case 0x25:
         local350 = *(Math::Matrix4x4f*)((Renderer::RenderContext*)renderContext)->GetViewMatrix();
-        local350 = *local350.InverseRigid(&temps[3]);
+        local350 = *(Math::Matrix4x4f*)local350.InverseRigid((float*)&temps[3]);
         break;
     case 2:
         bl = true;
@@ -437,35 +399,35 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, void* renderContext, 
     case 6:
         bl = true;
     case 5:
-        local350 = *((Math::Matrix4x4f*)((char*)renderContext + 0x80))->InverseRigid(&temps[8]);
+        local350 = *(Math::Matrix4x4f*)((Math::Matrix4x4f*)((char*)renderContext + 0x80))->InverseRigid((float*)&temps[8]);
         break;
     case 8:
         bl = true;
     case 7:
-        local350 = *Math::Matrix4x4f::Multiply(&temps[0], Math::Matrix4x4f::Multiply(&temps[5], renderContext, ((Renderer::RenderContext*)renderContext)->GetViewMatrix()), (char*)renderContext + 0x80);
+        local350 = *Math::Matrix4x4f::Multiply(&temps[0], Math::Matrix4x4f::Multiply(&temps[5], (Math::Matrix4x4f*)renderContext, (Math::Matrix4x4f*)((Renderer::RenderContext*)renderContext)->GetViewMatrix()), (Math::Matrix4x4f*)((char*)renderContext + 0x80));
         break;
     case 10:
         bl = true;
     case 9:
-        local350 = *Math::Matrix4x4f::Multiply(&temps[7], ((Renderer::RenderContext*)renderContext)->GetViewMatrix(), (char*)renderContext + 0x80);
+        local350 = *Math::Matrix4x4f::Multiply(&temps[7], (Math::Matrix4x4f*)((Renderer::RenderContext*)renderContext)->GetViewMatrix(), (Math::Matrix4x4f*)((char*)renderContext + 0x80));
         break;
     case 12:
         bl = true;
     case 11:
-        local350 = *Math::Matrix4x4f::Multiply(&temps[2], ((Renderer::RenderContext*)renderContext)->GetViewMatrix(), (char*)renderContext + 0x80)->InverseRigid(&temps[1]);
+        local350 = *(Math::Matrix4x4f*)Math::Matrix4x4f::Multiply(&temps[2], (Math::Matrix4x4f*)((Renderer::RenderContext*)renderContext)->GetViewMatrix(), (Math::Matrix4x4f*)((char*)renderContext + 0x80))->InverseRigid((float*)&temps[1]);
         break;
     case 0x27:
-        local350 = *Math::Matrix4x4f::Multiply(&temps[4], renderContext, ((Renderer::RenderContext*)renderContext)->GetViewMatrix());
+        local350 = *Math::Matrix4x4f::Multiply(&temps[4], (Math::Matrix4x4f*)renderContext, (Math::Matrix4x4f*)((Renderer::RenderContext*)renderContext)->GetViewMatrix());
         break;
     case 14:
         bl = true;
     case 13:
-        local2d0 = *Math::Matrix4x4f::Multiply(&temps[6], ((Renderer::RenderContext*)renderContext)->GetViewMatrix(), (char*)renderContext + 0x80);
+        local2d0 = *Math::Matrix4x4f::Multiply(&temps[6], (Math::Matrix4x4f*)((Renderer::RenderContext*)renderContext)->GetViewMatrix(), (Math::Matrix4x4f*)((char*)renderContext + 0x80));
         local310 = *(Math::Matrix4x4f*)Math::Matrix4x4f::GetIdentity();
         local310.row0.w = local2d0.row0.w;
         local310.row1.w = local2d0.row1.w;
         local310.row2.w = local2d0.row2.w;
-        local350 = *Math::Matrix4x4f::Multiply(&local290, renderContext, &local310);
+        local350 = *Math::Matrix4x4f::Multiply(&local290, (Math::Matrix4x4f*)renderContext, &local310);
         break;
     case 0x13:
         local350 = *(Math::Matrix4x4f*)((Renderer::RenderContext*)renderContext)->GetCurrentShaderParam();
@@ -557,22 +519,22 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void* render
         return true;
     case 0x2c: {
         Eclipse::IGraphicsInternal* g = reinterpret_cast<Eclipse::IGraphicsInternal*>(g_graphics);
-        g->GetCurrentScene()->GetSkyParameters(outData, outSize);
+        ((Graphics::ISceneInstance*)g->vf24())->GetSkyParameters(outData, outSize);
         return true;
     }
     case 0x2d: {
         Eclipse::IGraphicsInternal* g = reinterpret_cast<Eclipse::IGraphicsInternal*>(g_graphics);
-        g->GetCurrentScene()->GetCloudParameters(outData, outSize);
+        ((Graphics::ISceneInstance*)g->vf24())->GetCloudParameters(outData, outSize);
         return true;
     }
     case 0x2e: {
         Eclipse::IGraphicsInternal* g = reinterpret_cast<Eclipse::IGraphicsInternal*>(g_graphics);
-        g->GetCurrentScene()->GetFogParameters(outData, outSize);
+        ((Graphics::ISceneInstance*)g->vf24())->GetFogParameters(outData, outSize);
         return true;
     }
     case 0x2f: {
         Eclipse::IGraphicsInternal* g = reinterpret_cast<Eclipse::IGraphicsInternal*>(g_graphics);
-        g->GetCurrentScene()->GetWaterFogParameters(outData, (int*)outSize);
+        ((Graphics::ISceneInstance*)g->vf24())->GetWaterFogParameters(outData, (int*)outSize);
         return true;
     }
     case 0x11: {
@@ -698,8 +660,8 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void* renderContext,
         v = *pfVar2;
         break;
     case 0x30:
-        v.x = (float)Renderer::FrameBufferEffects::s_mainWidth;
-        v.y = (float)Renderer::FrameBufferEffects::s_mainHeight;
+        v.x = (float)(unsigned)Renderer::FrameBufferEffects::s_mainWidth;
+        v.y = (float)(unsigned)Renderer::FrameBufferEffects::s_mainHeight;
         v.z = Renderer::FrameBufferEffects::s_viewportScaleX;
         v.w = Renderer::FrameBufferEffects::s_viewportScaleY;
         break;
@@ -729,7 +691,7 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void* renderContext,
 // FUNCTION: 0x004F8F50
 bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, void* renderContext, void* parameter, int arg4)
 {
-    static std::vector<Math::Vector4f> s_constants;
+    static std::vector<Math::Vector4f> s_constants(0u);
     if (usageId != 0x1f)
         return false;
 
@@ -786,30 +748,30 @@ bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam* param, Re
         renderContext->SetCurrentShaderParam(data);
         switch (type) {
         case 5:
-            return Graphics::ProvideMatrixParameter(usage, renderContext, parameter, (int)passBlock);
+            return Graphics::ProvideMatrixParameter(usage, (Math::Matrix4x4f*)renderContext, parameter, (int)passBlock);
         case 1:
-            return Graphics::ProvideFloatParameter(usage, renderContext, parameter, (int)passBlock);
+            return Graphics::ProvideFloatParameter(usage, (Math::Matrix4x4f*)renderContext, parameter, (int)passBlock);
         case 4:
-            return Graphics::ProvideColorParameter(usage, renderContext, parameter, (int)passBlock);
+            return Graphics::ProvideColorParameter(usage, (Math::Matrix4x4f*)renderContext, parameter, (int)passBlock);
         case 2:
-            return Graphics::ProvideVector4Parameter(usage, renderContext, (Sink*)parameter, (int)passBlock);
+            return Graphics::ProvideVector4Parameter(usage, (Math::Matrix4x4f*)renderContext, (Sink*)parameter, (int)passBlock);
         case 7: {
             resourceSize.flag = parameter->flag;
-            if (Graphics::ProvideBufferParameter(usage, resourceSize.flag, renderContext, &outData, &resourceSize.size)) {
+            if (Graphics::ProvideBufferParameter(usage, resourceSize.flag, (Math::Matrix4x4f*)renderContext, &outData, &resourceSize.size)) {
                 parameter->SetValue(outData, resourceSize.size, passBlock);
                 return true;
             }
             return false;
         }
         case 0: {
-            if (Graphics::ProvideTextureParameter(usage, renderContext, &outData, &resourceSize.size)) {
+            if (Graphics::ProvideTextureParameter(usage, (Math::Matrix4x4f*)renderContext, &outData, &resourceSize.size)) {
                 parameter->SetValue(outData, resourceSize.size, passBlock);
                 return true;
             }
             return false;
         }
         case 3:
-            return Graphics::ProvideRemoteMaterialParams(usage, renderContext, parameter, (int)passBlock);
+            return Graphics::ProvideRemoteMaterialParams(usage, (Math::Matrix4x4f*)renderContext, parameter, (int)passBlock);
         default:
             return false;
         }
@@ -940,49 +902,49 @@ int __stdcall Graphics::ParseSamplerStateName(void* name)
 {
     bool bVar1;
 
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_ADDRESSU");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_ADDRESSU");
     if (bVar1) {
         return 0;
     }
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_ADDRESSV");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_ADDRESSV");
     if (bVar1) {
         return 1;
     }
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_ADDRESSW");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_ADDRESSW");
     if (bVar1) {
         return 2;
     }
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_MAGFILTER");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_MAGFILTER");
     if (bVar1) {
         return 3;
     }
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_MINFILTER");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_MINFILTER");
     if (bVar1) {
         return 4;
     }
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_MIPFILTER");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_MIPFILTER");
     if (bVar1) {
         return 5;
     }
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_MIPMAPLODBIAS");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_MIPMAPLODBIAS");
     if (bVar1) {
         return 6;
     }
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_MAXMIPLEVEL");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_MAXMIPLEVEL");
     if (bVar1) {
         return 7;
     }
-    bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_MAXANISOTROPY");
+    bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_MAXANISOTROPY");
     if (!bVar1) {
-        bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_SRGBTEXTURE");
+        bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_SRGBTEXTURE");
         if (bVar1) {
             return 9;
         }
-        bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_ELEMENTINDEX");
+        bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_ELEMENTINDEX");
         if (bVar1) {
             return 10;
         }
-        bVar1 = ((ECBase::ECString*)name)->operator==((unsigned short*)L"SAMP_BORDERCOLOR");
+        bVar1 = ((ECBase::ECString*)name)->operator==((const wchar_t*)L"SAMP_BORDERCOLOR");
         if (bVar1) {
             return 0xb;
         }
@@ -995,17 +957,17 @@ int __stdcall Graphics::ParseSamplerStateName(void* name)
 unsigned int __stdcall Graphics::ParseSamplerStateValue(void* value)
 {
     ECBase::ECString* s = (ECBase::ECString*)value;
-    if (s->operator==((unsigned short*)L"TEXADD_WRAP")) return 0;
-    if (s->operator==((unsigned short*)L"TEXADD_MIRROR")) return 1;
-    if (s->operator==((unsigned short*)L"TEXADD_CLAMP")) return 2;
-    if (s->operator==((unsigned short*)L"TEXADD_BORDER")) return 3;
-    if (s->operator==((unsigned short*)L"TEXADD_MIRRORONCE")) return 4;
-    if (s->operator==((unsigned short*)L"TEXFILT_NONE")) return 5;
-    if (s->operator==((unsigned short*)L"TEXFILT_POINT")) return 6;
-    if (s->operator==((unsigned short*)L"TEXFILT_LINEAR")) return 7;
-    if (s->operator==((unsigned short*)L"TEXFILT_ANISOTROPIC")) return 8;
-    if (s->operator==((unsigned short*)L"TEXFILT_PYRAMIDALQUAD")) return 9;
-    if (s->operator==((unsigned short*)L"TEXFILT_GAUSSIANQUAD")) return 10;
+    if (s->operator==((const wchar_t*)L"TEXADD_WRAP")) return 0;
+    if (s->operator==((const wchar_t*)L"TEXADD_MIRROR")) return 1;
+    if (s->operator==((const wchar_t*)L"TEXADD_CLAMP")) return 2;
+    if (s->operator==((const wchar_t*)L"TEXADD_BORDER")) return 3;
+    if (s->operator==((const wchar_t*)L"TEXADD_MIRRORONCE")) return 4;
+    if (s->operator==((const wchar_t*)L"TEXFILT_NONE")) return 5;
+    if (s->operator==((const wchar_t*)L"TEXFILT_POINT")) return 6;
+    if (s->operator==((const wchar_t*)L"TEXFILT_LINEAR")) return 7;
+    if (s->operator==((const wchar_t*)L"TEXFILT_ANISOTROPIC")) return 8;
+    if (s->operator==((const wchar_t*)L"TEXFILT_PYRAMIDALQUAD")) return 9;
+    if (s->operator==((const wchar_t*)L"TEXFILT_GAUSSIANQUAD")) return 10;
     int result = ((String*)value)->WideToLong();
     if (result == 0) {
         float f = ((String*)value)->WideToFloat();

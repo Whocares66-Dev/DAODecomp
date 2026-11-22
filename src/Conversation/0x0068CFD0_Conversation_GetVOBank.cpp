@@ -1,15 +1,11 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-class StructReader {
-public:
-    void * GetTemplateView(void* out);
-    void * ReadStringPtr(void* field, void* defaultValue);
-    int pad[4];
-};
-
-
-}
+// Isolate the legacy companion declarations bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#define ImageView StructReaderImageView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef TemplateView
 
 extern unsigned short DAT_00adef14;
 
@@ -24,8 +20,8 @@ void * Conversation::GetVOBank()
 {
     void* defaultValue = &DAT_00adef14;
     Gff4::StructReader root;
-    int tmp[4];
+    Gff4::TemplateView tmp;
     reinterpret_cast<Gff4::ImageView*>(reinterpret_cast<char*>(this) + 0x20)->GetRootStructReader(&root);
-    void* field = ((Gff4::TemplateView*)root.GetTemplateView(tmp))->FindFieldById(0x2ee4);
+    void* field = reinterpret_cast<Gff4::TemplateView*>(root.GetTemplateView(&tmp))->FindFieldById(0x2ee4);
     return root.ReadStringPtr(field, &defaultValue);
 }

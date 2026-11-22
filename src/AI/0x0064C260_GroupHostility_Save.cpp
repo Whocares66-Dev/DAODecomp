@@ -1,53 +1,29 @@
 #include <string.h>
+#include <vector>
+// Complete the cleanup declarations omitted by the verified specialization.
+#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#define GetView() GetView() const; ~Template() throw() {} View HeaderGetView()
+#include "Gff4/Template.h"
+#undef GetView
+#undef Z
+#undef Flag
+#undef end
+// RootedFile's private vector model is independent of the standard vector.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+// HostilityRow exposes only an opaque schema pointer; isolate its schema model.
+extern "C" void __cdecl _invalid_parameter_noinfo();
+#define Gff4 HostilityRowSchema
+#include "HostilityRow.h"
+#undef Gff4
 
-namespace std {
-template<class T>
-struct vector {
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    char _Alval;
-};
-}
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
-
-class Template {
-public:
-    int kind;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<void*> fields;
-    Template(int k) : fields((memset(&kind, 0, 16), 0)) {
-        kind = k;
-    }
-    ~Template() throw() {}
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
-        AddField(id, FieldType(v));
-    }
-};
-
-class RootedFile {
-public:
-    int AddTemplate(Template* t);
-};
-}
-
-class HostilityRow {
-public:
-    static void DefineSaveStruct(Gff4::Template* schema, Gff4::RootedFile* file);
-};
+__forceinline void AddFieldInline(Gff4::Template* parent, unsigned int id, unsigned int v) { parent->AddField(id, Gff4::FieldType(v)); }
 
 class GroupHostility {
 public:
@@ -58,6 +34,8 @@ public:
 void GroupHostility::Save(Gff4::Template* parent, Gff4::RootedFile* file)
 {
     Gff4::Template local(0x31474d47);
-    HostilityRow::DefineSaveStruct(&local, file);
-    parent->AddFieldInline(0x4042, file->AddTemplate(&local) | 0xc0000000);
+    reinterpret_cast<void (__cdecl *)(void*, Gff4::RootedFile*)>(&HostilityRow::DefineSaveStruct)(&local, file);
+    AddFieldInline(parent, 0x4042, file->AddTemplate(&local) | 0xc0000000);
 }
+
+
