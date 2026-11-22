@@ -307,10 +307,15 @@ class Host:
                             for label in ('source','header'):
                                 if plan.get(label) and (path := sync.safe_path(archive, plan[label])).is_file():
                                     z.write(path, prefix+label)
-                            z.write(archive/'check.json', prefix+'best.json')
-                            if (archive/'agent-last.json').is_file():
-                                z.write(archive/'agent-last.json', prefix+'agent-last.json')
-                            z.write(archive/('classcheck.json' if plan['cls'] else 'daocheck.json'), prefix+'last.json')
+                            # a missing file in one job's archive must not abort the whole export (2026-11-22 14:43:
+                            # a header job with no classcheck.json stopped every collect)
+                            # header adoption jobs write their last check as source_check.json
+                            last = next((archive/n for n in (('classcheck.json' if plan.get('cls') else 'daocheck.json'),
+                                                             'source_check.json') if (archive/n).is_file()), None)
+                            for src, dst in ((archive/'check.json', 'best.json'), (archive/'agent-last.json', 'agent-last.json'),
+                                             (last, 'last.json')):
+                                if src is not None and src.is_file():
+                                    z.write(src, prefix+dst)
                         else:  # wave produced by the earlier worker
                             for label in ('source','header'):
                                 if plan.get(label) and (path := attempt/label).is_file():
