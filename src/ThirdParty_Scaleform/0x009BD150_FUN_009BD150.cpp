@@ -1,6 +1,7 @@
-#include <intrin.h>
+
 #include <new>
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct GMemory { static void* __stdcall Alloc(unsigned); };
 struct Obj;
 struct Ops { void (__thiscall *add)(Obj*); void (__fastcall *release)(Obj*, int); };
@@ -16,7 +17,7 @@ __forceinline Obj* TempPtr::Fetch(void* c,unsigned key) throw() { return ((Ptr* 
 struct Table { void FUN_00928250(void*); };
 struct FUN_00982C80 { unsigned char type; char a,b,c; int data[3]; void* Run(int*); };
 struct Value { unsigned char type; char a,b,c; int data[2]; void FUN_00983360(); };
-struct GRefCountBaseImpl { virtual ~GRefCountBaseImpl(); int pad[3]; };
+;
 
 struct Handler : GRefCountBaseImpl, GASObjectInterface {};
 struct Context { char pad[0x8c]; int unk8C; char pad90[0x1e0]; Table table; char pad274[0x1c]; Handler* handler; TempPtr FUN_00939640(unsigned) throw(); };

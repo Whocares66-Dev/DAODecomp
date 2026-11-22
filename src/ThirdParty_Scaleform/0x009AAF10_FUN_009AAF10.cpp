@@ -1,11 +1,6 @@
-#include <intrin.h>
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    bool SetRefCountMode(unsigned);
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4, unk8, unkC;
-};
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 int** __fastcall FUN_0090F280(int**);
 class GFxTextParagraphFormat : public GRefCountBaseImpl {
 public:

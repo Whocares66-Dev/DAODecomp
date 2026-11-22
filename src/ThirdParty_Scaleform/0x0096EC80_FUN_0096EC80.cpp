@@ -1,36 +1,30 @@
+#include "GFxStream.h"  // verified class header (tools/adopt.py)
 struct GMatrix2D {
     float m[6];
 };
 
-class GFxStream {
+// Operations absent from the shared header; storage comes from GFxStream.
+class GFxStreamOperations : public GFxStream {
 public:
-    char pad0[0x15];
-    unsigned char unk15;
-    char pad16[0x12];
-    int pos;
-    int size;
-    int unk30;
-    unsigned char* buffer;
-
     void FUN_00915D20();
     bool FUN_00915C40(int);
     void FUN_009162E0(GMatrix2D*);
     void FUN_009164B0(float*);
 
     __forceinline unsigned char ReadByte() {
-        unk15 = 0;
-        if (size - pos < 1)
+        reinterpret_cast<unsigned char*>(&unk14)[1] = 0;
+        if (unk2C - unk28 < 1)
             FUN_00915D20();
-        return buffer[pos++];
+        return reinterpret_cast<unsigned char*>(unk34)[unk28++];
     }
 
     __forceinline unsigned short ReadShort() {
-        unk15 = 0;
-        if (size - pos < 2)
+        reinterpret_cast<unsigned char*>(&unk14)[1] = 0;
+        if (unk2C - unk28 < 2)
             FUN_00915C40(2);
-        unsigned short v = (unsigned short)(buffer[pos + 1] << 8);
-        v |= buffer[pos];
-        pos += 2;
+        unsigned short v = (unsigned short)(reinterpret_cast<unsigned char*>(unk34)[unk28 + 1] << 8);
+        v |= reinterpret_cast<unsigned char*>(unk34)[unk28];
+        unk28 += 2;
         return v;
     }
 };
@@ -41,8 +35,8 @@ struct FUN_0096EC80_Input {
     char pad68[0x310 - 0x30 - sizeof(GFxStream)];
     GFxStream* other;
 
-    __forceinline GFxStream* GetStream() {
-        return other ? other : &stream;
+    __forceinline GFxStreamOperations* GetStream() {
+        return static_cast<GFxStreamOperations*>(other ? other : &stream);
     }
 };
 
@@ -68,7 +62,7 @@ bool FUN_0096EC80_Object::FUN_0096EC80(FUN_0096EC80_Input* input, int type) {
     if (!flags)
         return false;
 
-    GFxStream* stream = input->GetStream();
+    GFxStreamOperations* stream = input->GetStream();
     unk44 = 0;
     if (flags & 8)
         unk44 = 1;

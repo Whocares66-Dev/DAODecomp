@@ -1,3 +1,5 @@
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct GASStringNode {
     int pad0[3];
     unsigned refCount;
@@ -98,15 +100,9 @@ struct GASValue {
     void FUN_00983360();
 };
 
-struct GASGlobalContext {
-    char pad0[0x23c];
-    FUN_009804B0Receiver strings;
-};
-
-struct GASEnvironment {
-    char pad0[0x78];
-    GASGlobalContext* global;
-
+// The verified environment exposes the context as the raw unk78 field.
+// This receiver supplies the lookup operation absent from that header.
+struct FUN_0093D7E0Receiver {
     bool FUN_0093D7E0(const GASString&, GASValue*, int, int, int, int) throw();
 };
 
@@ -128,8 +124,8 @@ bool GFxMovieRoot::FUN_0094D680(const char* name, int arg1, int arg2)
     const char* text = name;
     GASValue value;
     value.type = 0;
-    GASGlobalContext* global = env->global;
-    bool found = env->FUN_0093D7E0(GASString(global->strings, text), &value, 0, 0, 0, 0);
+    GASGlobalContext* global = reinterpret_cast<GASGlobalContext*>(env->unk78);
+    bool found = reinterpret_cast<FUN_0093D7E0Receiver*>(env)->FUN_0093D7E0(GASString(*reinterpret_cast<FUN_009804B0Receiver*>(reinterpret_cast<char*>(global) + 0x23c), text), &value, 0, 0, 0, 0);
     if (found) {
         GFxASCharacter* character = value.FUN_00982CA0(env);
         if (character) {

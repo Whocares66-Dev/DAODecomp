@@ -1,13 +1,14 @@
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 class RefCountedObject;
 void __fastcall FUN_00948990(RefCountedObject*);
 namespace GMemory { void __stdcall Free(void*); }
-class GFxResource { public: virtual ~GFxResource() throw() {} char pad[12]; };
+inline GFxResource::~GFxResource() {}
 class GFxShapeWithStyles { public: ~GFxShapeWithStyles() throw(); char pad[0x88]; };
 class ArrayA { public: void* p; int a,b; void FUN_009478A0(int); ~ArrayA() throw() { FUN_009478A0(0); if(p) GMemory::Free(p); } };
 class ArrayB { public: void* p; int a,b; void FUN_00947970(int); ~ArrayB() throw() { FUN_00947970(0); if(p) GMemory::Free(p); } };
 class ArrayC { public: void* p; int a,b; void FUN_0095D220(int); ~ArrayC() throw() { FUN_0095D220(0); if(p) GMemory::Free(p); } };
 class Object { public: virtual ~Object() {} };
-class GFxMorphCharacterDef : public GFxResource { public: GFxShapeWithStyles shape; RefCountedObject *p98, *p9c; ArrayA a0, ac; ArrayB b8,c4; ArrayC d0; int dc; Object* e0; virtual ~GFxMorphCharacterDef() throw(); };
+class GFxMorphCharacterDef : public GFxResource { public: char resourcePadding[4]; GFxShapeWithStyles shape; RefCountedObject *p98, *p9c; ArrayA a0, ac; ArrayB b8,c4; ArrayC d0; int dc; Object* e0; virtual ~GFxMorphCharacterDef() throw(); virtual int vf08(); };
 // Releases the morph definition's resources and arrays.
 // FUNCTION: 0x0095DC80
 GFxMorphCharacterDef::~GFxMorphCharacterDef() throw() { FUN_00948990(p9c); FUN_00948990(p98); if(e0) delete e0; }

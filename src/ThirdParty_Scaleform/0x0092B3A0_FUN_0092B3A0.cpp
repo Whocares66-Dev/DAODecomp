@@ -1,13 +1,15 @@
-struct GFxTextEditorKit {
-    char pad0[0x64];
-    unsigned char : 1;
-    unsigned char unk64Bit1 : 1;
-};
+#include "GFxTextEditorKit.h"
+// The independently verified headers use different private helper layouts.
+#define GRefCountBaseImpl DocViewRefCountBaseImpl
+#define GRefCountBase DocViewRefCountBase
+#define Obj DocViewObj
+#include "GFxTextDocView.h"
+#undef Obj
+#undef GRefCountBase
+#undef GRefCountBaseImpl
 
-struct GFxTextDocView {
-    char pad0[0x11c];
-    GFxTextEditorKit* editorKit;
-
+// Operations used by this caller that are absent from the verified view header.
+struct TextDocViewOperations : GFxTextDocView {
     int FUN_00996600();
     unsigned FUN_009918A0();
     bool FUN_00991C50(unsigned position);
@@ -44,14 +46,14 @@ public:
 bool GFxEditTextCharacter::FUN_0092B3A0(int amount)
 {
     if ((unsigned char)(unkC4 >> 7) & 1) {
-        GFxTextEditorKit* kit = view->editorKit;
-        if (kit ? kit->unk64Bit1 : unk98->unk50Bit5) {
-            int pos = view->FUN_00996600() - amount;
+        GFxTextEditorKit* kit = reinterpret_cast<GFxTextEditorKit*>(view->p11c.p);
+        if (kit ? (unsigned char)kit->Flag1() : unk98->unk50Bit5) {
+            int pos = static_cast<TextDocViewOperations*>(view)->FUN_00996600() - amount;
             if (pos < 0)
                 pos = 0;
-            if (pos > (int)view->FUN_009918A0())
-                pos = view->FUN_009918A0();
-            view->FUN_00991C50(pos);
+            if (pos > (int)static_cast<TextDocViewOperations*>(view)->FUN_009918A0())
+                pos = static_cast<TextDocViewOperations*>(view)->FUN_009918A0();
+            static_cast<TextDocViewOperations*>(view)->FUN_00991C50(pos);
             GFxMovieRoot* root = vfunction17();
             if (root)
                 root->unk9CA = true;
@@ -60,3 +62,5 @@ bool GFxEditTextCharacter::FUN_0092B3A0(int amount)
     }
     return false;
 }
+
+

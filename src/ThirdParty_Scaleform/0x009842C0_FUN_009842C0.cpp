@@ -1,8 +1,4 @@
-struct GASEnvironment {
-    int pad0[0x7C / 4];
-    unsigned char unk7C;
-};
-
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct RefObj {
     int pad0[3];
     int refs;
@@ -58,7 +54,7 @@ void GASValue::FUN_009842C0(GASEnvironment* env, GASValue* other) {
         type = 3;
         number = sum;
     } else {
-        int mode = env->unk7C;
+        int mode = *reinterpret_cast<unsigned char*>(const_cast<char*>(&env->unk7c));
         left.FUN_00983E30(env, mode);
 
         RefObj* temporary;

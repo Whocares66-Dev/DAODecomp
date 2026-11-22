@@ -1,10 +1,11 @@
 #include <stddef.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 class GMemory { public: static void* __stdcall Alloc(unsigned int); };
-class GFxResource { public: virtual ~GFxResource() throw(); int unk4,unk8,unkC; GFxResource() throw() { _ReadWriteBarrier(); unk4=1; unk8=0; unkC=0x40000; _ReadWriteBarrier(); } };
 class GFxShapeWithStyles { public: char data[0x88]; GFxShapeWithStyles(unsigned int) throw(); };
-class GFxShapeCharacterDef : public GFxResource { public: GFxShapeWithStyles shape; GFxShapeCharacterDef() throw() : shape(0x1fe2) {} };
+class GFxResourceTypeFlags { public: int unkC; GFxResourceTypeFlags(GFxResource* resource) throw() { _ReadWriteBarrier(); resource->unk4=1; resource->unk8=0; unkC=0x40000; _ReadWriteBarrier(); } };
+class GFxShapeCharacterDef : public GFxResource, public GFxResourceTypeFlags { public: virtual int vf08(); GFxShapeWithStyles shape; GFxShapeCharacterDef() throw() : GFxResource(*this), GFxResourceTypeFlags(this), shape(0x1fe2) {} };
 class GFxShapeBase { public: virtual ~GFxShapeBase() throw(); char data[0x2c]; GFxShapeBase() throw(); };
 class GFxConstShapeNoStyles : public GFxShapeBase { public: int unk30; static void* operator new(size_t n) throw() { return GMemory::Alloc(n); } GFxConstShapeNoStyles() throw() : unk30(0) {} };
 class GFxMorphCharacterDef : public GFxShapeCharacterDef { public: GFxConstShapeNoStyles *unk98,*unk9C; int unkA0,unkA4,unkA8,unkAC,unkB0,unkB4,unkB8,unkBC,unkC0,unkC4,unkC8,unkCC,unkD0,unkD4,unkD8; volatile float unkDC; int unkE0; GFxMorphCharacterDef() throw(); };

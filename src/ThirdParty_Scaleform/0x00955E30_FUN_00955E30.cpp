@@ -1,13 +1,12 @@
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct Log;
 struct GASLoadVarsObject;
-struct GASEnvironment;
 
 struct RefObj;
 struct GASString { RefObj* data; };
 struct RefObj { int length,unk4,unk8,refs; void FUN_009802B0(); __forceinline void Release() { --refs; if (refs == 0) FUN_009802B0(); } };
 struct StringManager { char pad[0x23c]; RefObj* FUN_009803E0(const char*, int); };
-struct GASGlobalContext { int pad[0x23c/4]; StringManager strings; };
-struct GASEnvironment { char pad[0x78]; GASGlobalContext* manager; };
 struct Movie {
     virtual void f00();
     virtual void f04();
@@ -33,7 +32,7 @@ struct Movie {
     virtual void f54();
     virtual void f58();
     virtual GASEnvironment* f5c(); };
-struct Value { GASLoadVarsObject* FUN_00983120(Log*); };
+GASLoadVarsObject* __fastcall FUN_00983120(Value*, void*, Log*);
 struct LookupData;
 struct ScaleformOwner { GASLoadVarsObject* Method(LookupData*); };
 struct Arg { char pad[0x10]; int key; ScaleformOwner* owner; char pad18[0x14]; Value value; };
@@ -94,14 +93,14 @@ __forceinline GASLoadVarsObject* Retain(GASLoadVarsObject* obj) { if (obj) ((voi
 // FUNCTION: 0x00955E30
 void LookupData::FUN_00955E30(Arg* arg, void* p, GASString* str, int n) {
     GASLoadVarsObject* obj;
-    if (arg->value.FUN_00983120(0)) {
-        obj = arg->value.FUN_00983120(0);
+    if (((GASLoadVarsObject* (__thiscall *)(Value*, Log*))FUN_00983120)(&arg->value, 0)) {
+        obj = ((GASLoadVarsObject* (__thiscall *)(Value*, Log*))FUN_00983120)(&arg->value, 0);
         GASEnvironment* env = movie->f5c();
         RefObj* text = str->data;
         int len = text->length & 0x7fffffff;
-        GASGlobalContext* global = env->manager;
+        GASGlobalContext* global = (GASGlobalContext*)env->unk78;
         GASString data;
-        data.data = global->strings.FUN_009803E0((const char*)text + 12, len);
+        data.data = ((StringManager*)((char*)global + 0x23c))->FUN_009803E0((const char*)text + 12, len);
         ++data.data->refs;
         double amount = n;
         if (obj->total < 0.0) obj->total = 0.0;

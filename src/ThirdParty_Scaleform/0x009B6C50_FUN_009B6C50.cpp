@@ -1,15 +1,9 @@
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned int);
-};
-
-struct Value {
-    unsigned char unk0;
-    int unk4, unk8, unkC;
-
-    double FUN_00983A20(int) const;
-    void* operator new(unsigned int size) { return GMemory::Alloc(size); }
-    Value() : unk0(0) {}
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+void* __stdcall FUN_00419220(unsigned int);
+double __fastcall FUN_00983A20(const Value*, void*, int);
+struct ArrayElementValue : Value {
+    ArrayElementValue() { type = 0; }
+    void* operator new(unsigned int size) { return FUN_00419220(size); }
 };
 
 struct GASStringNode {
@@ -24,12 +18,6 @@ struct GASContext {
     char pad0[0x238];
     GASString length;
 };
-struct GASEnvironment {
-    char pad0[0x78];
-    GASContext* context;
-    unsigned char version;
-};
-
 void __fastcall FUN_009808A0(int*);
 void __fastcall FUN_00983480(Value*, void*, const Value*);
 int FUN_009B5DE0(char***);
@@ -50,9 +38,9 @@ struct GASArrayObject : GASObject {
 };
 
 __forceinline bool assignArrayProperty(GASEnvironment* env, const GASString& name, const Value& value, GASArrayObject* array, void* flags) {
-    const GASString& length = env->context->length;
+    const GASString& length = (*reinterpret_cast<GASContext* const*>(reinterpret_cast<const char*>(env) + 0x78))->length;
     bool equal;
-    if (env->version > 6) {
+    if (*reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(env) + 0x7c) > 6) {
         equal = length.node == name.node;
     } else {
         if (!name.node->lower)
@@ -61,7 +49,7 @@ __forceinline bool assignArrayProperty(GASEnvironment* env, const GASString& nam
     }
 
     if (equal) {
-        int n = (int)value.FUN_00983A20(0);
+        int n = (int)reinterpret_cast<double (__thiscall *)(const Value*, int)>(&FUN_00983A20)(&value, 0);
         ((Object*)((char*)array - 0x10))->FUN_009B67F0(n < 0 ? 0 : n);
         return array->GASObject::vfunction5(env, name, value, flags);
     }
@@ -71,7 +59,7 @@ __forceinline bool assignArrayProperty(GASEnvironment* env, const GASString& nam
         if (index >= array->count)
             ((Object*)((char*)array - 0x10))->FUN_009B67F0(index + 1);
         if (!array->elements[index]) {
-            Value* p = new Value;
+            Value* p = new ArrayElementValue;
             array->elements[index] = p;
         }
         // The copy consumes ecx and one stack argument. Its fastcall stand-in ignores edx.

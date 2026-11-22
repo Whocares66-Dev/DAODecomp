@@ -1,11 +1,16 @@
+// The context header carries its own legacy refcount declaration.
+namespace ContextHeader {
+#include "GASGlobalContext.h"
+}
+using ContextHeader::GASGlobalContext;
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory {
     void* __stdcall Alloc(unsigned size) throw();
 }
 
 struct GASFnCall;
 class GASObject;
-class GASGlobalContext;
-class GASValue;
 struct GASString;
 
 struct GASStringContext {
@@ -19,13 +24,15 @@ struct RefCountOps {
     void (__fastcall *release)(GRefCountBaseImpl*, int);
 };
 
-class GRefCountBaseImpl {
+// Preserve the allocation instrumentation used by the object hierarchy.
+class GASObject : public GRefCountBaseImpl, public GASObjectInterface {
 public:
-    virtual ~GRefCountBaseImpl();
-    unsigned unk4;
-    RefCountOps* ops;
-    int unkC;
-
+    virtual void vf3(); virtual void vf4(); virtual void vf5();
+    virtual void vf6(); virtual void vf7(); virtual void vf8();
+    virtual void vf9(); virtual void vf10(); virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
     static __forceinline void* operator new(unsigned size) throw() {
         void* p = GMemory::Alloc(size);
         if (p) {
@@ -36,29 +43,8 @@ public:
         return p;
     }
 };
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30(GASStringContext*, GASString*, GASValue*, unsigned char*);
-};
-
-class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {};
 class GASFunctionObject : public GASObject {
-    int unk14[7];
+    int unk18[6];
 };
 
 typedef void (*NativeFunction)(const GASFnCall&);
@@ -81,7 +67,7 @@ struct GASFunctionRef {
 };
 
 class GASTextFieldProto : public GASObject {
-    int unk14[17];
+    int unk18[16];
 public:
     GASTextFieldProto(GASStringContext*, GASObject*, GASFunctionRef*) throw();
 };
@@ -100,7 +86,7 @@ template<class T> struct GPtr {
     T* p;
     __forceinline void release() {
         if (p)
-            p->ops->release(p, 0);
+            reinterpret_cast<RefCountOps*>(p->unk8)->release(p, 0);
     }
 };
 
@@ -110,30 +96,18 @@ struct LookupPtr : GPtr<GASObject> {
     ~LookupPtr() throw() { release(); }
 };
 
-class GASGlobalContext {
-public:
-    char pad0[0x38];
-    GASString unk38;
-    char pad3C[0x234];
-    PrototypeTable prototypes;
-    char pad271[0x1f];
-    GASObject* unk290;
-
+// Operations absent from the published context and value headers.
+struct ContextOperations {
     void FUN_00928B10(GASStringContext*, GASFunctionObject*);
     GPtr<GASObject>* FUN_00939640(GPtr<GASObject>*, unsigned) throw();
 };
+struct ValueOperations {
+    GASValue* FUN_00982C80(GASFunctionRef*);
+};
 
 __forceinline GASObject* LookupPtr::fetch(GASGlobalContext* global, unsigned key) throw() {
-    return global->FUN_00939640(this, key)->p;
+    return reinterpret_cast<ContextOperations*>(global)->FUN_00939640(this, key)->p;
 }
-
-class GASValue {
-public:
-    unsigned char type;
-    int unk4[3];
-    GASValue* FUN_00982C80(GASFunctionRef*);
-    void FUN_00983360();
-};
 
 struct RegistrationLocals {
     GASStringContext strings;
@@ -156,23 +130,23 @@ GASFunctionRef* FUN_00929F30(GASFunctionRef* out, GASGlobalContext* volatile inp
         &locals.strings, LookupPtr().fetch(global, 1), out);
 
     if (proto)
-        proto->ops->add(proto);
+        reinterpret_cast<RefCountOps*>(proto->unk8)->add(proto);
     held.p = proto;
     int key = 10;
     locals.entry.key = &key;
     locals.entry.object = &held.p;
-    global->prototypes.FUN_00928250(&locals.entry);
+    reinterpret_cast<PrototypeTable*>(&global->m270)->FUN_00928250(&locals.entry);
     held.release();
 
     unsigned char& flags = *(unsigned char*)&input;
-    GASObject* receiver = global->unk290;
+    GASObject* receiver = reinterpret_cast<GASObject*>(global->o290);
     __assume(receiver);
     GASObjectInterface* object = receiver;
     typedef void (__thiscall *Method)(GASObjectInterface*, GASStringContext*, GASString*, GASValue*, unsigned char*);
     flags = 0;
     Method* slot = *(Method**)object + 12;
-    (*slot)(object, &locals.strings, &global->unk38,
-                         locals.value.FUN_00982C80(out), &flags);
+    (*slot)(object, &locals.strings, reinterpret_cast<GASString*>(reinterpret_cast<char*>(global) + 0x38),
+                         reinterpret_cast<ValueOperations*>(&locals.value)->FUN_00982C80(out), &flags);
     GASFunctionObject* function;
     if (locals.value.type >= 5) {
         locals.value.FUN_00983360();
@@ -180,9 +154,9 @@ GASFunctionRef* FUN_00929F30(GASFunctionRef* out, GASGlobalContext* volatile inp
     } else {
         function = out->function;
     }
-    global->FUN_00928B10(&locals.strings, function);
+    reinterpret_cast<ContextOperations*>(global)->FUN_00928B10(&locals.strings, function);
     if (proto)
-        proto->ops->release(proto, 0);
+        reinterpret_cast<RefCountOps*>(proto->unk8)->release(proto, 0);
     return out;
 }
 

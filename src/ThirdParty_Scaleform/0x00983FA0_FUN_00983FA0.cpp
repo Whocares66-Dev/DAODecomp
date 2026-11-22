@@ -1,12 +1,11 @@
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct RefObj { char pad[12]; int refs; void FUN_009802B0() throw(); __forceinline void AddRef() { ++refs; } __forceinline void Release() { if (--refs==0) FUN_009802B0(); } };
-struct GASEnvironment;
 struct GASValue;
 struct GFxHolder;
 struct ObjectPart { virtual void unused() throw(); virtual const char* get(GASEnvironment*) throw(); }; struct Object { int pad[4]; ObjectPart part; };
 struct Target { virtual void f0() throw(); virtual void f1() throw(); virtual void f2() throw(); virtual void f3() throw(); virtual void f4() throw(); virtual void f5() throw(); virtual void f6() throw(); virtual void f7() throw(); virtual void f8() throw(); virtual void f9() throw(); virtual void f10() throw(); virtual void f11() throw(); virtual void f12() throw(); virtual bool get(void*, void*, GASValue*) throw(); };
 struct FUN_009804B0Receiver { RefObj* FUN_009804B0(const char*) throw(); };
 struct EnvData { char pad[0x144]; char unk144; char pad145[0xf7]; FUN_009804B0Receiver strings; };
-struct GASEnvironment { char pad[0x78]; EnvData* data; };
 struct GASValue {
  union { unsigned char type; int tag; }; Object* object; int unk8; int unkC;
  GASValue* FUN_00982A50(const GASValue*) throw();
@@ -27,8 +26,8 @@ GASValue GASValue::FUN_00983FA0(GASEnvironment* env, int unused) throw() {
 
  bool found=false;
  if (env && target) {
-  EnvData* data=env->data;
-  found=target->get(&env->data, &data->unk144, &value);
+  EnvData* data=(*(EnvData**)((char*)env + 0x78));
+  found=target->get(((char*)env + 0x78), &data->unk144, &value);
  }
  if (found) {
   GASValue result;
@@ -43,7 +42,7 @@ GASValue GASValue::FUN_00983FA0(GASEnvironment* env, int unused) throw() {
    if (result.type >= 5) result.FUN_00983360();
    result.type=5; RefObj* q=*p; result.object=(Object*)q; q->AddRef();
   } else if (type == 6 && object && (text = object->part.get(env)) != 0) {
-   env=(GASEnvironment*)env->data;
+   env=(GASEnvironment*)(*(EnvData**)((char*)env + 0x78));
    RefObj* p=((EnvData*)env)->strings.FUN_009804B0(text);
    p->AddRef();
    if (result.type >= 5) result.FUN_00983360();

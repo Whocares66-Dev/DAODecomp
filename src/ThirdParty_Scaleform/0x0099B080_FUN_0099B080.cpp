@@ -1,10 +1,7 @@
-struct GASEnvironment { char pad[0x78]; };
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct RefObj { char pad[12]; int refs; void FUN_009802B0(); };
-struct State;
+struct CallState;
 struct GASValue { int a,b; unsigned char c; GASValue* FUN_00983020(GASValue*, unsigned); int* FUN_00983980(int*, GASEnvironment*, int) const; };
-#pragma pack(push, 4)
-struct Value { unsigned char type; union { unsigned char b; double d; int i; } data; int unkC; void FUN_00983360(); void FUN_00983480(const Value*); };
-#pragma pack(pop)
 struct Dispatch { void* pad[21]; unsigned char (__thiscall *call)(void*, void*, int*, GASValue*, Value*); };
 struct Object {
  virtual void vf00();
@@ -30,38 +27,39 @@ struct Object {
  virtual void vf50();
  virtual unsigned char vf54(void*, int*, GASValue*, Value*);
 };
-struct State { int unk0; Value* result; Object* object; char pad[12]; GASEnvironment* env; int count; GASValue* FUN_00983430(unsigned); };
+struct CallState { int unk0; Value* result; Object* object; char pad[12]; GASEnvironment* env; int count; GASValue* FUN_00983430(unsigned); };
 void __fastcall FUN_00980BF0(GASValue*);
-GASValue* __fastcall FUN_00983430(State*, void*, unsigned);
+GASValue* __fastcall FUN_00983430(CallState*, void*, unsigned);
 void __fastcall FUN_00983480(Value*, void*, const Value*);
-__forceinline unsigned char perform(Object* obj, void* context, State* state, GASValue* local, Value* value, int** str) {
- return state->object->vf54(context, state->FUN_00983430(0)->FUN_00983980((int*)str, state->env, -1), local, value);
+__forceinline unsigned char perform(Object* obj, void* context, CallState* state, GASValue* local, Value* value, int** str) {
+ Dispatch* dispatch = *(Dispatch**)state->object;
+ return dispatch->call(state->object, context, state->FUN_00983430(0)->FUN_00983980((int*)str, state->env, -1), local, value);
 }
 // Evaluates arguments and returns a boolean result.
 // FUNCTION: 0x0099B080
-void FUN_0099B080(State* state) {
+void FUN_0099B080(CallState* state) {
  if (state->count >= 2) {
   GASValue local;
   state->FUN_00983430(1)->FUN_00983020(&local, (unsigned)state->env);
   if (local.a) {
-   Value value; value.type = 0;
-   if (state->count >= 3) value.FUN_00983480((Value*)state->FUN_00983430(2));
+   struct { int a, b, c, d; } storage; Value& value = *reinterpret_cast<Value*>(&storage); value.type = 0;
+   if (state->count >= 3) ((void (__thiscall *)(Value*, const Value*))FUN_00983480)(&value, (Value*)state->FUN_00983430(2));
 
    int* str;
-   unsigned char result = perform(state->object, (char*)state->env + 0x78, state, &local, &value, &str);
+   unsigned char result = perform(state->object, &state->env->unk78, state, &local, &value, &str);
    Value* out = state->result;
    out->FUN_00983360();
-   out->data.b = result;
+   out->pad[3] = result;
    out->type = 2;
    RefObj* ref = (RefObj*)str;
    if (--ref->refs == 0) ref->FUN_009802B0();
    if (value.type >= 5) value.FUN_00983360();
   } else {
-   Value* out = state->result; out->FUN_00983360(); out->type = 2; out->data.b = 0;
+   Value* out = state->result; out->FUN_00983360(); out->type = 2; out->pad[3] = 0;
   }
   FUN_00980BF0(&local);
  } else {
-  Value* out = state->result; out->FUN_00983360(); out->type = 2; out->data.b = 0;
+  Value* out = state->result; out->FUN_00983360(); out->type = 2; out->pad[3] = 0;
  }
 }
 

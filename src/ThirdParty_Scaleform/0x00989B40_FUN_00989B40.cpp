@@ -1,16 +1,12 @@
-#include <intrin.h>
-struct GRefCountBaseImpl {
-    virtual ~GRefCountBaseImpl() throw();
-    char pad[12];
-    GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned int) throw();
-};
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 int** __fastcall FUN_0090F280(int**) throw();
 struct GFxTextFormat : GRefCountBaseImpl {
     virtual ~GFxTextFormat() throw();
     int* unk10; int* unk14; volatile int unk18, unk1C; int unk20;
     short unk24, unk26; char unk28, pad29; short unk2A;
-    __forceinline GFxTextFormat() : GRefCountBaseImpl() {
+    __forceinline GFxTextFormat() throw() : GRefCountBaseImpl() {
         FUN_0090F280(&unk10); FUN_0090F280(&unk14);
         unk18 = 0; unk1C = 0; _ReadWriteBarrier(); unk20 = 0xff000000;
         unk24 = 0; unk26 = 0; unk28 = 0; unk2A = 0;
@@ -21,7 +17,7 @@ struct GFxTextParagraphFormat : GRefCountBaseImpl {
     virtual ~GFxTextParagraphFormat() throw();
     int unk10; short unk14, unk16, unk18, unk1A, unk1C, pad1E;
     int unk20, unk24; char unk28, pad29; short unk2A;
-    __forceinline GFxTextParagraphFormat() : GRefCountBaseImpl() {
+    __forceinline GFxTextParagraphFormat() throw() : GRefCountBaseImpl() {
         unk10=0; unk14=0; unk16=0; unk18=0; unk1A=0; unk1C=0;
         unk20=0; unk24=0; unk28=0; unk2A=0;
     }

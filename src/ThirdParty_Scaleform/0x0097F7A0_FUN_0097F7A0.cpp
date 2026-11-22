@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 struct GFxLogConstants { int value; GFxLogConstants(const GFxLogConstants& other) : value(other.value) {} };
 class __declspec(novtable) GRefCountBaseImpl { public: void AddRef() throw(); virtual ~GRefCountBaseImpl() throw() {} int pad[3]; };
 template<class T> class __declspec(novtable) GFxLogBase { public: virtual ~GFxLogBase() throw() {} };
@@ -8,12 +9,17 @@ public:
     GFxCharacter(int*, GFxLogConstants) throw();
     __forceinline GFxCharacter(const GFxLogConstants&, int*) throw();
 };
-class GASObjectInterface { public: GASObjectInterface() throw(); virtual ~GASObjectInterface() throw() {} int unk4; };
+
 class GFxASCharacter : public GFxCharacter, public GASObjectInterface {
 public:
     GRefCountBaseImpl* unk74; int unk78, unk7C, unk80, unk84, unk88; unsigned short unk8C; unsigned char unk8E, unk8F; int unk90, unk94;
     GFxASCharacter(GRefCountBaseImpl*, int*, GFxLogConstants);
     virtual ~GFxASCharacter() throw() {}
+    virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+    virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+    virtual void vf11(); virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
 };
 static __forceinline void ConstructCharacter(GFxCharacter* target, int* parent, const GFxLogConstants& constants) throw() {
     target->GFxCharacter::GFxCharacter(parent, constants);

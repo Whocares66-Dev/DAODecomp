@@ -1,21 +1,13 @@
 #include <string.h>
-#include "GRefCountBaseImpl.h"
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 
 struct Args;
 typedef void (*NativeFunction)(Args*);
 
-struct GASValue {
-    unsigned char type;
-    int data0, data1, data2;
-
-    GASValue() {}
-    explicit GASValue(NativeFunction);
-    void FUN_00983360();
-    ~GASValue() {
-        if (type >= 5)
-            FUN_00983360();
-    }
-};
+struct Ctx;
+GASValue* __fastcall FUN_00982C30(GASValue*, void*, NativeFunction);
+void __fastcall FUN_009202F0(GASObjectInterface*, void*, Ctx*, const char*, GASValue*, unsigned char*);
 
 struct RefObj {
     int pad0[3];
@@ -23,44 +15,29 @@ struct RefObj {
     void FUN_009802B0();
 };
 
+struct MemberWriter {
+    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
+    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
+    virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11();
+    virtual bool vf12(Ctx*, RefObj**, GASValue*, unsigned char*);
+};
+
 struct StringManager {
     RefObj* FUN_00980310(const char*, int, unsigned);
 };
-
-struct M10 {
-    int pad0[0x22c / 4];
-    StringManager strings;
-};
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-
-class GASGlobalContext : public GRefCountBase<GASGlobalContext> { public: M10 m10; };
 
 struct Ctx {
     GASGlobalContext* global;
 };
 
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface() throw();
-    virtual void vf04();
-    virtual void GetKind();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual bool vfunction13(Ctx*, RefObj**, GASValue*, unsigned char*);
-    bool FUN_009202F0(Ctx*, const char*, const GASValue&, unsigned char*);
-    void* unk4;
-};
-
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {};
 class GASFunctionObject : public GASObject {
+public:
+    virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+    virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+    virtual void vf11(); virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
     int pad18[6];
 };
 
@@ -94,7 +71,11 @@ GASImeCtorFunction::GASImeCtorFunction(Ctx* ctx) throw()
 
     for (int i = 0; DAT_00B549F0[i].name; ++i) {
         unsigned char flags = 7;
-        obj->FUN_009202F0(saved, DAT_00B549F0[i].name, GASValue(DAT_00B549F0[i].fn), &flags);
+        typedef void (__thiscall *Setter)(GASObjectInterface*, Ctx*, const char*, GASValue*, unsigned char*);
+        GASValue value;
+        typedef GASValue* (__thiscall *Constructor)(GASValue*, NativeFunction);
+        ((Setter)FUN_009202F0)(obj, saved, DAT_00B549F0[i].name, ((Constructor)FUN_00982C30)(&value, DAT_00B549F0[i].fn), &flags);
+        if (value.type >= 5) value.FUN_00983360();
     }
 
     for (int i = 0; DAT_00B549A8[i].name; ++i) {
@@ -105,12 +86,15 @@ GASImeCtorFunction::GASImeCtorFunction(Ctx* ctx) throw()
         M10* manager = &saved->global->m10;
         value.data0 = DAT_00B549A8[i].value;
 
-        RefObj* ref = manager->strings.FUN_00980310(name, (int)strlen(name), 0);
+        RefObj* ref = ((StringManager*)((char*)manager + 0x22c))->FUN_00980310(name, (int)strlen(name), 0);
         ++ref->refs;
-        obj->vfunction13(saved, &ref, &value, &flags);
+        // vf12 is slot 0x30 in the verified header. This caller supplies the
+        // setter arguments missing from that header's provisional signature.
+        reinterpret_cast<MemberWriter*>(obj)->vf12(saved, &ref, &value, &flags);
         RefObj* node = ref;
         if (--node->refs == 0)
             node->FUN_009802B0();
+        if (value.type >= 5) value.FUN_00983360();
     }
 }
 

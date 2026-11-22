@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 class GFxTextParagraphFormat;
 struct ParagraphFormatOps {
@@ -24,19 +25,10 @@ struct HashSet {
     void FUN_0098B710(const Ptr* key);
 };
 
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl();
-    unsigned unk4;
-    ParagraphFormatOps* unk8;
-    int unkC;
-};
-
 class GFxTextParagraphFormat : public GRefCountBaseImpl {
 public:
     GFxTextParagraphFormat(const GFxTextParagraphFormat& other);
-    virtual ~GFxTextParagraphFormat();
+    virtual ~GFxTextParagraphFormat() throw();
     int unk10;
     short unk14;
     short unk16;
@@ -67,7 +59,7 @@ GFxTextParagraphFormat* __fastcall FUN_0098B850(void* self, void*, GFxTextParagr
     if (idx >= 0) {
         Entry* e = &set->table->entries[idx];
         if (e) {
-            e->key.p->unk8->AddRef(e->key.p);
+            ((ParagraphFormatOps*)e->key.p->unk8)->AddRef(e->key.p);
             return e->key.p;
         }
     }
@@ -75,7 +67,7 @@ GFxTextParagraphFormat* __fastcall FUN_0098B850(void* self, void*, GFxTextParagr
     if (n) {
         // Allocation markers, overwritten by the copy constructor.
         n->unk4 = 0x56471e89;
-        n->unk8 = (ParagraphFormatOps*)0x9fe1234a;
+        n->unk8 = (int)0x9fe1234a;
         n = new (n) GFxTextParagraphFormat(*original);
     } else {
         n = 0;

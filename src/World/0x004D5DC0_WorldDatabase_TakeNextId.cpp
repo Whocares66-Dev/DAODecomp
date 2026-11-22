@@ -1,4 +1,4 @@
-class WorldDatabase;
+#include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class K, class V> class ECHashMap {
@@ -7,16 +7,9 @@ public:
 };
 }
 
+namespace WorldDatabase {
 class WorldDatabase : public ECBase::ECHashMap<unsigned int, int> {
 public:
-    class IdPool {
-    public:
-        unsigned int first;
-        unsigned int last;
-        unsigned int lastGiven;
-        unsigned char wrapped;
-    };
-
     int TakeNextId(int poolIndex);
 
 private:
@@ -61,8 +54,4 @@ int WorldDatabase::TakeNextId(int poolIndex)
     }
     return result;
 }
-
-
-
-
-
+}

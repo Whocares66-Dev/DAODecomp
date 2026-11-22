@@ -1,27 +1,19 @@
+#include "GASGlobalContext.h"
+#include "GASObjectInterface.h"
+#include <windows.h>
+// Both published headers provide a base definition; isolate the standalone one.
+namespace RefCountDeclarations {
+#include "GRefCountBaseImpl.h"
+}
 namespace GMemory {
     void* __stdcall Alloc(unsigned size);
 }
 
-class GRefCountBaseImpl;
 struct RefCountOps {
     void (__thiscall *add)(GRefCountBaseImpl*);
     void (__fastcall *release)(GRefCountBaseImpl*, int);
 };
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    int unk4;
-    RefCountOps* ops;
-    int unkC;
-};
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBase();
-};
-
-struct GASGlobalContext;
 struct Ptr {
     GRefCountBaseImpl* p;
 
@@ -30,7 +22,7 @@ struct Ptr {
     __forceinline operator GRefCountBaseImpl*() const throw() { return p; }
     ~Ptr() throw() {
         if (p)
-            p->ops->release(p, 0);
+            ((RefCountOps*)p->unk8)->release(p, 0);
     }
 };
 
@@ -55,17 +47,10 @@ struct Table {
     void FUN_00928250(void*);
 };
 
-class GASObject;
-struct GASGlobalContext {
-    char pad0[0x270];
-    Table table;
-    char pad274[0x1c];
-    GASObject* unk290;
-    Ptr* FUN_00939640(Ptr*, unsigned) throw();
-};
+Ptr* __fastcall FUN_00939640(void*, void*, Ptr*, unsigned);
 
 __forceinline Ptr& Ptr::Init(GASGlobalContext* env, unsigned key) throw() {
-    return *env->FUN_00939640(this, key);
+    return *((Ptr* (__thiscall *)(GASGlobalContext*, Ptr*, unsigned))FUN_00939640)(env, this, key);
 }
 
 struct FUN_00982C80 {
@@ -90,39 +75,28 @@ __forceinline void* Allocate(unsigned size) {
     return p;
 }
 
-class GASObjectInterface {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual int GetKind();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30(Context*, void*, void*, unsigned char*);
-};
-
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
-    virtual ~GASObject();
+    virtual ~GASObject() throw();
+    virtual void vf3(); virtual void vf4(); virtual void vf5();
+    virtual void vf6(); virtual void vf7(); virtual void vf8();
+    virtual void vf9(); virtual void vf10(); virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
 };
 
 class GASFunctionObject : public GASObject {
 public:
-    int pad14[7];
-    virtual ~GASFunctionObject();
+    int pad18[6];
+    virtual ~GASFunctionObject() throw();
 };
 
 class GASCFunctionObject : public GASFunctionObject {
 public:
     int* unk30;
     GASCFunctionObject(int*) throw();
-    virtual ~GASCFunctionObject();
+    virtual ~GASCFunctionObject() throw();
 };
 
 class GASSoundCtorFunction : public GASCFunctionObject {
@@ -130,12 +104,12 @@ public:
     void operator delete(void*) throw() {}
     void* operator new(unsigned size) throw() { return Allocate(size); }
     GASSoundCtorFunction() throw() : GASCFunctionObject((int*)Stub::NoOp) {}
-    virtual ~GASSoundCtorFunction();
+    virtual ~GASSoundCtorFunction() throw();
 };
 
 class GASSoundProto : public GASObject {
 public:
-    int pad14[16];
+    int pad18[15];
     void operator delete(void*) throw() {}
     void* operator new(unsigned size) throw() { return Allocate(size); }
     GASSoundProto(int*, int, int) throw();
@@ -167,28 +141,30 @@ int* FUN_009B9CE0(Unknown980BD0* __restrict target, GASGlobalContext* volatile i
 
     GRefCountBaseImpl* obj = proto;
     if (obj)
-        obj->ops->add(obj);
+        ((RefCountOps*)obj->unk8)->add(obj);
     {
         tmp = obj;
         type = 8;
         f.params.type = &type;
         f.params.obj = &tmp;
-        env->table.FUN_00928250(&f.params);
+        ((Table*)&env->m270)->FUN_00928250(&f.params);
         if (tmp)
-            tmp->ops->release(tmp, 0);
+            ((RefCountOps*)tmp->unk8)->release(tmp, 0);
     }
 
-    GASObject* global = env->unk290;
+    GASObject* global = (GASObject*)env->o290;
     __assume(global != 0);
     GASObjectInterface& slot = static_cast<GASObjectInterface&>(*global);
     unsigned char& flag = *(unsigned char*)&input;
     FUN_00982C80& helper = f.helper;
-    slot.vf30(&context, (char*)env + 0x30,
+    // vf12 occupies byte offset 0x30; this caller supplies the registration arguments.
+    typedef void (__thiscall *Register)(GASObjectInterface*, Context*, void*, void*, unsigned char*);
+    (*(Register*)(*(char**)&slot + 0x30))(&slot, &context, (char*)env + 0x30,
         helper.Run(*(int* volatile*)&target), (flag = 0, &flag));
     if (*(unsigned char*)&helper >= 5)
         ((Value*)&helper)->FUN_00983360();
     if (obj)
-        obj->ops->release(obj, 0);
+        ((RefCountOps*)obj->unk8)->release(obj, 0);
     return *(int* volatile*)&target;
 }
 

@@ -1,11 +1,9 @@
 #include <windows.h>
+#include "GFile.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 struct RCPtr { int* p; void FUN_0090F560(const unsigned short*, int); void FUN_0090F610(const char*, int); };
-struct GFile;
-struct GFileVtbl { void* slots[6]; int (__thiscall *size)(GFile*); void* slots2[3]; void (__thiscall *read)(GFile*, void*, int); };
-struct GFile { GFileVtbl* vtable; };
 int** __fastcall FUN_0090F280(int**);
 
 
@@ -13,12 +11,12 @@ void FUN_00930B10(unsigned char*, int, RCPtr*);
 // Reads text from a file, detects its encoding, and converts it into the output.
 // FUNCTION: 0x0094EFC0
 bool FUN_0094EFC0(GFile* file, RCPtr* out, int* size) {
- *size = file->vtable->size(file);
+ *size = ((int (__thiscall *)(GFile*))(*(void***)file)[6])(file);
  if (!*size) return false;
  RCPtr str;
  FUN_0090F280(&str.p);
  unsigned short* data = (unsigned short*)GMemory::Alloc(*size);
- file->vtable->read(file, data, *size);
+ ((void (__thiscall *)(GFile*, void*, int))(*(void***)file)[10])(file, data, *size);
  int length = *size;
  unsigned short bom = *data;
  if (bom == 0xfeff) {

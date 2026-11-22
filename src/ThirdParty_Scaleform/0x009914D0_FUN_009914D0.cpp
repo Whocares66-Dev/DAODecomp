@@ -1,14 +1,5 @@
 #include <new>
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-struct GFxTextEditorKit;
-struct Arg { int pad[2]; void (__thiscall **vt)(Arg*) throw(); };
-
-class GFxTextEditorKit : public GRefCountBaseImpl {
-public:
- GFxTextEditorKit(Arg* p) throw();
- virtual ~GFxTextEditorKit();
- int pad2[0x58/4];
-};
+#include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned int size); }
 struct GFxEditHost { char pad[0x11c]; GFxTextEditorKit* kit; GFxTextEditorKit* GetKit(); };
 struct KitRel { int pad[2]; void (__fastcall **vt)(KitRel*, int); };

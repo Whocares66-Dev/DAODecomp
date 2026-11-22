@@ -1,11 +1,10 @@
-namespace GMemory { void __stdcall Free(void*); }
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct RefObj { int pad0, pad4, pad8; int refs; int unk10, unk14; void FUN_009802B0(); };
-struct State { RefObj* node; void* other; unsigned char flags; void FUN_00980BA0(void*, unsigned char); };
-void __fastcall FUN_00980BF0(State*);
+struct CommandState { RefObj* node; void* other; unsigned char flags; void FUN_00980BA0(void*, unsigned char); };
+void __fastcall FUN_00980BF0(CommandState*);
 struct NodeValue {};
 struct FUN_00980C80_owner { void FUN_00980E50(const FUN_00980C80_owner&); };
 struct FUN_00939120_owner { bool FUN_00939120(const unsigned char*, NodeValue**, FUN_00980C80_owner*); };
-struct GASEnvironment { int pad[0x78/4]; FUN_00939120_owner* owner; };
 struct GASString { RefObj* node; };
 struct GASValue { GASString FUN_00983980(GASEnvironment*, int) const; };
 struct Inner; struct GFxASCharacter; struct Arg;
@@ -18,7 +17,7 @@ struct Inner { GFxASCharacter* ToOuter(); };
 struct Color { short a; char b,c,d,e; short pad6; };
 struct ColorTransform { int a,b; Color color; };
 struct ScaleformCommand {
- int unk0, kind; Result* ref; GFxASCharacter* object; ColorTransform transform; State state; int unk2C; int tail0,tail1,tail2; int last;
+ int unk0, kind; Result* ref; GFxASCharacter* object; ColorTransform transform; CommandState state; int unk2C; int tail0,tail1,tail2; int last;
  void FUN_0094E5F0(ScaleformTarget*);
 };
 void __fastcall FUN_00927540(ScaleformCommand*);
@@ -38,16 +37,16 @@ __forceinline void InitCommand(ScaleformCommand& cmd, int kind) {
 __forceinline void SetColor(ScaleformCommand& cmd, const ColorTransform& color) {
  cmd.transform=color; cmd.last=0;
 }
-__forceinline bool Lookup(FUN_00939120_owner* owner, GASEnvironment* env, NodeValue** key, State* result) { return owner->FUN_00939120((unsigned char*)&env->owner,key,(FUN_00980C80_owner*)result); }
+__forceinline bool Lookup(FUN_00939120_owner* owner, GASEnvironment* env, NodeValue** key, CommandState* result) { return owner->FUN_00939120((unsigned char*)&env->unk78,key,(FUN_00980C80_owner*)result); }
 // Looks up a value and dispatches color and value commands to the character.
 // FUNCTION: 0x0096BEE0
 void FUN_0096BEE0(StateContext* context) {
- FUN_00939120_owner* owner=context->env->owner;
- State result; result.FUN_00980BA0(0,0);
+ FUN_00939120_owner* owner=(FUN_00939120_owner*)context->env->unk78;
+ CommandState result; result.FUN_00980BA0(0,0);
  GASString key=context->FUN_00983430(0)->FUN_00983980(context->env,-1);
  if (key.node->unk14) {
   GASEnvironment* env=context->env;
-  const unsigned char* type=(unsigned char*)&env->owner;
+  const unsigned char* type=(unsigned char*)&env->unk78;
   if(owner->FUN_00939120(type,(NodeValue**)&key,(FUN_00980C80_owner*)&result)) {
    GFxASCharacter* obj=context->inner->ToOuter();
    if(obj) obj->ops->add(obj);

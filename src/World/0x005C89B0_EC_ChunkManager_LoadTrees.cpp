@@ -1,4 +1,20 @@
 #include <xmmintrin.h>
+// Isolate incompatible support declarations supplied by the verified headers.
+#define wstring ContentWString
+#include "EclipsePrivate/CContent.h"
+#undef wstring
+#include "GraphicsStructures/CSpeedTreeWind.h"
+#define wstring SceneWString
+#define Vector3 SceneVector3
+#define Vector4f SceneVector4f
+#define ECDynArray SceneDynArray
+#include "Graphics/ISceneInstance.h"
+#undef ECDynArray
+#undef Vector4f
+#undef Vector3
+#undef wstring
+
+__forceinline Math::VectorUA4f::VectorUA4f() {}
 // Candidate for 0x005C89B0 EC::ChunkManager::LoadTrees.
 
 class __declspec(align(16)) Vec4f {
@@ -6,7 +22,7 @@ public:
     union { __m128 v; struct { float x, y, z, w; }; };
 };
 
-class Vector3 { public: static Vec4f* Normalized(Vec4f* out, const Vec4f* v); };
+
 
 namespace GraphicsStructures {
 class SpeedTreeLibrary {
@@ -17,37 +33,6 @@ public:
     void LoadWinds(void* windSettings);
     bool AddTree(void* sptName, float size, float sizeVariance);
     bool FinishLoading();
-};
-class CSpeedTreeWind {
-public:
-    void GetStrengthAndDirection(float* outStrength, void* outDirection);
-    void GetGustDurationMinMax(float* minDuration, float* maxDuration);
-    float GetGustFrequency();
-};
-}
-
-namespace EclipsePrivate {
-class CContent {
-public:
-    void GetOcclusion(float* direct, float* reverb);
-};
-}
-
-namespace Math {
-class __declspec(align(16)) VectorUA4f {
-public:
-    VectorUA4f() {}
-    VectorUA4f(float x, float y, float z, float w);
-    VectorUA4f(const void* src);
-    void Set(float x, float y, float z, float w);
-    float x, y, z, w;
-};
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetManager(int kind);
 };
 }
 
@@ -104,9 +89,9 @@ void EC::ChunkManager::LoadTrees()
     if (wind != 0) {
         wind->GetStrengthAndDirection(&settings.strength, &dir);
         Vec4f tmp;
-        dir.v = Vector3::Normalized(&tmp, &dir)->v;
+        dir.v = *reinterpret_cast<__m128*>(Vector3::Normalized(reinterpret_cast<Vector3*>(&tmp), reinterpret_cast<const Vector3*>(&dir)));
         wind->GetGustDurationMinMax(&settings.gustMin, &settings.gustMax);
-        ((EclipsePrivate::CContent*)wind)->GetOcclusion(&settings.occDirect, &settings.occReverb);
+        ((EclipsePrivate::CContent*)wind)->EclipsePrivate::CContent::GetOcclusion(&settings.occDirect, &settings.occReverb);
         settings.gustFreq = wind->GetGustFrequency();
     }
     f534->LoadWinds(&settings);
@@ -130,13 +115,13 @@ void EC::ChunkManager::LoadTrees()
     if (mgr != 0) {
         sunOk = static_cast<Renderer::LightManagerDefault*>(mgr)->GetSun(&sun[0], diffuseColor, figure, &sunFlag);
     }
-    Math::VectorUA4f light;
+    __declspec(align(16)) Math::VectorUA4f light;
     if (sunOk) {
         light.Set(-sun[0], -sun[1], -sun[2], 1.0f);
     } else {
         light.Set(0.5773502f, 0.5773502f, 0.5773502f, 0.0f);
     }
     SpeedTree::SetLightDirection(&light.x);
-    Math::VectorUA4f diffuse(diffuseColor[0], diffuseColor[1], diffuseColor[2], diffuseColor[3]);
+    __declspec(align(16)) Math::VectorUA4f diffuse(diffuseColor[0], diffuseColor[1], diffuseColor[2], diffuseColor[3]);
     SpeedTree::LightDiffuse.Math::VectorUA4f::VectorUA4f(&diffuse);
 }

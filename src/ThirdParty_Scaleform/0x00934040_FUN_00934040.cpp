@@ -1,38 +1,29 @@
+// FLAGS: /O2 /Ob1 /Oy /GS- /EHsc /Gy /GF /MT /GR
+template<class T> class __declspec(novtable) GFxLogBase;
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
 struct GFxHolder { virtual void f(); virtual bool test(); };
-struct GASFnCall;
-struct State { int a,b,c; void FUN_00980BA0(void*, unsigned char); void FUN_00980BF0(); };
-struct GASValue {
- int a,b,c;
- GASValue* FUN_00983020(GASValue*, unsigned);
+struct ValueOps {
  void FUN_00983360();
  bool FUN_00980F10(int);
  void FUN_00980CD0(GASFnCall*, int) throw();
-};
-struct GASFnCall {
- GASValue* result;
- void* object;
- State state;
- GFxHolder* holder;
- int arg5, arg6;
- GASFnCall(GASValue* r, void* o, GFxHolder* h, int a, int b) throw();
- virtual ~GASFnCall() throw();
 };
 void __fastcall FUN_00980BA0(State*, void*, void*, unsigned char);
 void __fastcall FUN_00980BF0(State*);
 void __fastcall FUN_00980CD0(GASValue*, void*, GASFnCall*, int);
 bool __fastcall FUN_00980F10(GASValue*, void*, int);
 void __cdecl FUN_009333D0(GFxHolder*, const char*, ...);
-inline GASFnCall::GASFnCall(GASValue* r, void* o, GFxHolder* h, int a, int b) throw() : result(r), object(o) { state.FUN_00980BA0(0, 0); holder=h; arg5=a; arg6=b; }
-inline GASFnCall::~GASFnCall() throw() { state.FUN_00980BF0(); }
+__forceinline GASFnCall::GASFnCall(int r, GASValue* o, unsigned int h, int a, int b) throw() : unk04(r), unk08((int)o) { unk0C.FUN_00980BA0(0, 0); unk18=h; unk1C=a; unk20=b; }
+__forceinline GASFnCall::~GASFnCall() throw() { unk0C.FUN_00980BF0(); }
+inline bool GASFnCall::vf04() { return true; }
 // Invokes a function value and reports a non-function invocation.
 // FUNCTION: 0x00934040
 bool FUN_00934040(GASValue* value, GASValue* result, void* object, GFxHolder* holder, int a, int b, int c) {
  GASValue local;
  value->FUN_00983020(&local, (unsigned)holder);
- if (result) { result->FUN_00983360(); *(char*)result=0; }
- if (local.FUN_00980F10(0)) {
-  { GASFnCall call(result, object, holder, a, b);
-  local.FUN_00980CD0(&call, c); }
+ if (result) { ((ValueOps*)result)->FUN_00983360(); *(char*)result=0; }
+ if (((ValueOps*)&local)->FUN_00980F10(0)) {
+  { int storage[9]; GASFnCall* call = (GASFnCall*)storage; call->GASFnCall::GASFnCall((int)result, (GASValue*)object, (unsigned)holder, a, b);
+  ((ValueOps*)&local)->FUN_00980CD0(call, c); call->GASFnCall::~GASFnCall(); }
   FUN_00980BF0((State*)&local);
   return true;
  }
@@ -40,6 +31,7 @@ bool FUN_00934040(GASValue* value, GASValue* result, void* object, GFxHolder* ho
  FUN_00980BF0((State*)&local);
  return false;
 }
+
 
 
 

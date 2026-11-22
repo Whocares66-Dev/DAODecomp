@@ -1,25 +1,12 @@
-class Graphics {
-public:
-    struct MaterialStateOverride {
-        bool IsIdle();
-        void Reset(int m);
-        void AddState(int state, int value);
-    };
-    int unk0;
-    char pad4[0x18];
-    bool unk1C;
-    bool SetMaterialOpacity(int id, float opacity);
-};
+#include "Graphics.h"
 
-class IRenderableNode {
+// The material header uses Graphics as a namespace alongside the engine class.
+namespace MaterialDeclarations {
+#include "Graphics/MaterialStateOverride.h"
+}
+
+class IRenderableNode : public Graphics::IRenderableNode {
 public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual char* unk18();
     int pad4[8];
     unsigned flags24;
     void SyncUmbraProperties(unsigned flags);
@@ -39,8 +26,8 @@ public:
 bool Renderer::EclipseUmbraScene::ApplyCutoffToMesh(void* meshNode)
 {
     IRenderableNode* node = (IRenderableNode*)((char*)meshNode + 0x180);
-    Graphics* g = (Graphics*)(node->unk18() + 0xb4);
-    Graphics::MaterialStateOverride* m = (Graphics::MaterialStateOverride*)g;
+    Graphics* g = (Graphics*)(static_cast<char*>(node->vf06()) + 0xb4);
+    MaterialDeclarations::Graphics::MaterialStateOverride* m = (MaterialDeclarations::Graphics::MaterialStateOverride*)g;
     unsigned old = node->flags24;
     unsigned nw = old & 0xfffffffeu;
     node->flags24 = nw;

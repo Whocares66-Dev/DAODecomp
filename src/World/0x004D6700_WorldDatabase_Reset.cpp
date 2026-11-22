@@ -1,17 +1,11 @@
+#include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void operator_delete(void* p);
 }
 
+namespace WorldDatabase {
 class WorldDatabase {
 public:
-    class IdPool {
-    public:
-        unsigned int first;
-        unsigned int last;
-        unsigned int lastGiven;
-        unsigned char wrapped;
-    };
-
     void DeleteAllObjects();
     void CreateIdPools();
     void Reset(bool recreatePools);
@@ -42,4 +36,5 @@ void WorldDatabase::Reset(bool recreatePools)
     if (recreatePools) {
         CreateIdPools();
     }
+}
 }

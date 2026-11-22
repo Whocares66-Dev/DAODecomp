@@ -1,8 +1,7 @@
-class GFxResource {
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
+class GFxSpriteResource : public GFxResource {
 public:
-    virtual void Slot00();
-    virtual void Slot04();
-    virtual void Slot08();
     virtual void Slot0C();
     virtual void Slot10();
     virtual void Slot14();
@@ -27,5 +26,5 @@ public:
 // FUNCTION: 0x0096BE10
 // Forwards to the object's virtual function at slot 0x38.
 void GFxSpriteDef::FUN_0096BE10() {
-    unk10->Slot38();
+    static_cast<GFxSpriteResource*>(unk10)->Slot38();
 }

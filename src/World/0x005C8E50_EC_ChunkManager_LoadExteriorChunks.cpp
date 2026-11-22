@@ -1,59 +1,25 @@
 // Candidate for 0x005C8E50 EC::ChunkManager::LoadExteriorChunks.
 
-class IRoomLayout;
-
-template<class T> class FixedArray {
-public:
-    void* data;
-    unsigned int count;
-    void Resize(unsigned int n);
-};
-
-namespace ECBase {
-template<class T> class ECStaticArray {
-public:
-    static T s_default;
-};
-}
+// Supply the two out-of-line member declarations missing from the shared header.
+#define GetItems() GetItems(); void Resize(unsigned count)
+#define vf00() vf00(); void BuildVisibilityMasks(IAreaLayout* layout)
+#include "IAreaLayout.h"
+#undef vf00
+#undef GetItems
 
 class RoomStateListener {
 public:
     virtual ~RoomStateListener();
 };
 
-class IRoomLayout {
-public:
-    virtual ~IRoomLayout();
-    void BuildVisibilityMasks(int* p);
-    char pad0[0x264 - 4];
-    int loadState;
-};
-
 namespace EC {
 class CExteriorChunk : public IRoomLayout {
 public:
-    virtual ~CExteriorChunk();
     bool LoadTiles(void* layout);
+    char pad0[0x264 - sizeof(IRoomLayout)];
+    int loadState;
 };
 }
-
-class IAreaLayout {
-public:
-    virtual ~IAreaLayout();
-    virtual unsigned int GetRoomCount();
-    virtual void* RoomAt();
-    virtual void* GetRoomAtIndex(int index);
-    virtual void* GetRoomById(int id);
-    virtual void* GetLayoutChunk();
-    virtual bool Load(void* name, int arg2);
-    virtual void Clear();
-    char pad0[0xA0 - 0x4];
-    int unkA0;
-    int unkA4;
-    char pad1[0x424 - 0xA8];
-    FixedArray<unsigned int> roomArray;
-    char pad2[0x430 - 0x42C];
-};
 
 namespace EC {
 class ChunkManager : public IAreaLayout {
@@ -64,10 +30,12 @@ public:
     void* GetRoomName(int roomId);
     int GetRoomIdOfCell(int key);
     void LoadExteriorChunks();
-    char pad3[0x4E4 - 0x430];
+    // MSVC places derived members directly after the last base field.
+    char pad3[0x4E4 - (offsetof(IAreaLayout, p4a4) + sizeof(int))];
     RoomStateListener* listener4E4;
 };
 }
+
 
 // FUNCTION: 0x005C8E50
 void EC::ChunkManager::LoadExteriorChunks()
@@ -76,11 +44,11 @@ void EC::ChunkManager::LoadExteriorChunks()
         delete listener4E4;
     }
     listener4E4 = 0;
-    int iVar2 = unkA4;
-    int iStack_4 = unkA0;
+    int iVar2 = ia4;
+    int iStack_4 = ia0;
     if (iVar2 > 0 && iStack_4 > 0) {
-        FixedArray<unsigned int>* rooms = &roomArray;
-        rooms->Resize(iStack_4 * iVar2);
+        FixedArray<unsigned int>* roomSlots = &this->rooms;
+        roomSlots->Resize(iStack_4 * iVar2);
         if (iStack_4 > 0) {
             for (int y = 0; y < iStack_4; ++y) {
                 for (int iStack_c = 0; iStack_c < iVar2; ++iStack_c) {
@@ -93,11 +61,12 @@ void EC::ChunkManager::LoadExteriorChunks()
                             ch->BuildVisibilityMasks(0);
                             ch->LoadTiles(this);
                             if (ch->loadState != 3) {
-                                IRoomLayout** slot = key >= rooms->count ? &ECBase::ECStaticArray<IRoomLayout*>::s_default : &((IRoomLayout**)rooms->data)[key];
+                                IRoomLayout** slot = key >= roomSlots->count ? &ECBase::ECStaticArray<IRoomLayout*>::s_default : &roomSlots->items[key];
                                 *slot = ch;
                             } else {
-                                delete ch;
-                                IRoomLayout** slot = key >= rooms->count ? &ECBase::ECStaticArray<IRoomLayout*>::s_default : &((IRoomLayout**)rooms->data)[key];
+                                typedef void (__thiscall *DeletingDestructor)(IRoomLayout*, unsigned);
+                                (*reinterpret_cast<DeletingDestructor**>(ch))[0](ch, 1);
+                                IRoomLayout** slot = key >= roomSlots->count ? &ECBase::ECStaticArray<IRoomLayout*>::s_default : &roomSlots->items[key];
                                 *slot = 0;
                             }
                         }

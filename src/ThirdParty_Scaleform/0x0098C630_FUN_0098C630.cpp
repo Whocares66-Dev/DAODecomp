@@ -1,19 +1,4 @@
-#include "GRefCountBaseImpl.h"
-
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
-
-struct GFxTextParagraphFormat;
-struct CallbackTable {
-    void* unk0;
-    void (__fastcall *unk4)(GFxTextParagraphFormat*, int);
-};
-struct GFxTextParagraphFormat {
-    int unk0[2];
-    CallbackTable* unk8;
-};
+#include "GFxStyledText.h"
 
 struct Entry;
 
@@ -82,32 +67,26 @@ struct GFxTextAllocator {
     ScaleformUnknown* FUN_0098B930(const ScaleformUnknown*);
 };
 
-struct GFxStyledText : GRefCountBaseImpl {
-    GFxTextAllocator* unk10;
-    List list;
-
-    GFxTextAllocator* FUN_00989E90();
-    ScaleformUnknown* FUN_0098C4A0(const ScaleformUnknown*);
-    ScaleformUnknown* FUN_0098C630(const Iterator&, const ScaleformUnknown*);
-};
+GFxTextAllocator* __fastcall FUN_00989E90(void*);
+ScaleformUnknown* __fastcall FUN_0098C4A0(void*, void*, const ScaleformUnknown*);
 
 // Inserts a copy at the iterator and sets its starting text offset, or appends it at the end.
 // FUNCTION: 0x0098C630
-ScaleformUnknown* GFxStyledText::FUN_0098C630(const Iterator& it, const ScaleformUnknown* source) {
+ScaleformUnknown* __fastcall FUN_0098C630(GFxStyledText* self, void*, const Iterator& it, const ScaleformUnknown* source) {
     if (!it.Valid())
-        return FUN_0098C4A0(source);
+        return ((ScaleformUnknown* (__thiscall *)(GFxStyledText*, const ScaleformUnknown*))FUN_0098C4A0)(self, source);
 
     unsigned index = it.index;
     unsigned offset = 0;
     if (index > 0) {
-        ScaleformUnknown* prev = list.unk0[--index].unk0;
+        ScaleformUnknown* prev = reinterpret_cast<List*>(&self->b)->unk0[--index].unk0;
         index = it.index;
         offset = prev->FUN_00985120();
         offset += prev->unk1C;
     }
 
-    Owner temp = { FUN_00989E90()->FUN_0098B930(source) };
-    List* paragraphs = &list;
+    Owner temp = { FUN_00989E90(self)->FUN_0098B930(source) };
+    List* paragraphs = reinterpret_cast<List*>(&self->b);
     List* savedList = paragraphs;
     paragraphs->FUN_0098C2F0(index, temp);
     ScaleformUnknown* remaining = static_cast<ScaleformUnknown* volatile&>(temp.unk0);
@@ -117,7 +96,7 @@ ScaleformUnknown* GFxStyledText::FUN_0098C630(const Iterator& it, const Scalefor
         void* mem = ranges->unk0;
         if (mem) GMemory::Free(mem);
         GFxTextParagraphFormat* cb = remaining->unkC;
-        if (cb) cb->unk8->unk4(cb, 0);
+        if (cb) ((Ops*)cb->unk8)->Release(cb, 0);
         GMemory::Free(remaining);
         paragraphs = static_cast<List* volatile&>(savedList);
     }

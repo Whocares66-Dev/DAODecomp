@@ -1,22 +1,20 @@
-namespace Gff4 {
-class BlockRef {
-public:
-    void* a;
-    unsigned int unk4;
-    unsigned int offset;
-    BlockRef* GetStructListField(BlockRef* out, unsigned int id);
-    unsigned int GetListCount();
-    void* GetStructListElement(void* out, unsigned int index);
-    unsigned int GetRawDword(unsigned int fieldId, unsigned int* defaultValue);
-};
-}
+// The shared BlockRef declaration only covers scalar access. Complete its
+// declaration here with the layout and list operations used by this reader.
+#define GetRawDword \
+    unk4; \
+    unsigned int offset; \
+    BlockRef* GetStructListField(BlockRef* out, unsigned int id); \
+    unsigned int GetListCount(); \
+    void* GetStructListElement(void* out, unsigned int index); \
+    unsigned int GetRawDword
+#define SetUInt32 *a; void SetUInt32
+#include "WorldDatabase/IdPool.h"
+#undef SetUInt32
+#undef GetRawDword
 
+namespace WorldDatabase {
 class WorldDatabase {
 public:
-    class IdPool {
-    public:
-        void Load(void* saveStruct);
-    };
     char pad0[0x30];
     IdPool* idPoolGroup0;
     IdPool* idPoolGroup1;
@@ -52,4 +50,5 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef* saveRef)
             }
         }
     }
+}
 }

@@ -1,4 +1,4 @@
-class WorldDatabase;
+#include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
 
 class IdProxy {
 public:
@@ -18,16 +18,9 @@ public:
 };
 }
 
+namespace WorldDatabase {
 class WorldDatabase : public stdext::hash_map<unsigned int, int> {
 public:
-    class IdPool {
-    public:
-        unsigned int first;
-        unsigned int last;
-        unsigned int lastGiven;
-        unsigned char wrapped;
-    };
-
     int TakeNextId(int poolIndex);
     bool TakeId(unsigned int id, int poolIndex);
 
@@ -73,4 +66,5 @@ int WorldDatabase::AddObjectWithId(void* proxy, int askedId)
         result = id;
     }
     return result;
+}
 }

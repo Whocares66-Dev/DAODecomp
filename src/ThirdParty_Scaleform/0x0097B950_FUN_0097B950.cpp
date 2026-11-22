@@ -1,6 +1,7 @@
 #include <windows.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct RCPtr { int* p; void FUN_0090F970(const char*); };
-struct GRefCountBaseImpl { void FUN_0097B3D0(RCPtr*); };
+struct CharacterPath : GRefCountBaseImpl { void FUN_0097B3D0(RCPtr*); };
 struct RefObj { const char* text; void* owner; int unk8; int refs; void FUN_009802B0(); };
 struct StringView { const char* data; unsigned size; };
 struct Context { RefObj* FUN_009803E0(StringView); };
@@ -9,7 +10,7 @@ namespace GMemory { void __stdcall Free(void*); }
 int** __fastcall FUN_0090F280(int**);
 // Updates the retained objects and builds their qualified name.
 // FUNCTION: 0x0097B950
-void __fastcall FUN_0097B950(Holder* self, void*, RefObj** input, GRefCountBaseImpl* parent) {
+void __fastcall FUN_0097B950(Holder* self, void*, RefObj** input, CharacterPath* parent) {
  RefObj* obj = *input;
  ++obj->refs;
  RefObj* old = self->first;

@@ -1,10 +1,4 @@
-namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
-}
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T>
@@ -19,7 +13,6 @@ public:
     bool HasPendingRooms();
     char pad0[0x4b0];
     Multithreading::Mutex roomMutex;
-    char pad1[0x1f];
     std::vector<void*> pendingRooms;
 };
 }

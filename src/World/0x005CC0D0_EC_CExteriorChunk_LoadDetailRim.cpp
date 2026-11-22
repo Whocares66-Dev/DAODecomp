@@ -1,16 +1,13 @@
-namespace std {
-class wstring {
-public:
- int unk0; wchar_t data[8]; unsigned size; unsigned capacity;
- wstring(const wstring&);
- ~wstring();
- wstring operator+(const wchar_t*) const;
- wstring& operator=(const wstring&);
- bool FUN_004C0E80(const wchar_t*);
- wstring* append(const wchar_t*);
-};
-}
-namespace ECBase { class ECString : public std::wstring { public: ECString Right(unsigned); }; }
+#pragma strict_gs_check(on)
+#include <xstring>
+// Additional executable-specific wide-string operations.
+#define replace(...) replace(__VA_ARGS__); basic_string operator+(const wchar_t*) const; basic_string& operator=(const basic_string&); bool FUN_004C0E80(const wchar_t*); basic_string* append(const wchar_t*)
+#pragma push_macro("throw")
+#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
+#include "ECBase/ECString.h"
+#undef throw
+#undef replace
+#undef Yield
 namespace ECResMan {
 class ResMan { public: bool IsRimRegistered(void*); int GetRimLoadState(void*); void LoadRim(void*,bool,int,int,int,int,int); };
 ResMan* Manager(); void GpuRimName(void*);
@@ -31,8 +28,8 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool block)
  ECResMan::GpuRimName(&gpu);
  bool gpuRegistered = mgr->IsRimRegistered(&gpu);
  if (!mgr->IsRimRegistered(&rim)) {
-  if (gpu.size && gpuRegistered) {
-   unsigned length = names[detail].size;
+  if (gpu._Mysize && gpuRegistered) {
+   unsigned length = names[detail]._Mysize;
    if (length < 4 || name.Right(4).FUN_004C0E80(L".gpu")) name.append(L".gpu");
    rim = name + L".rim";
   } else return true;

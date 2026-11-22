@@ -1,6 +1,8 @@
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+#include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned,void* p,int) throw() { return p; }
-#include "GRefCountBaseImpl.h"
-struct GASEnvironment;
+
+
 struct GFxTextFormat;
 struct GFxTextParagraphFormat;
 struct Ref;
@@ -9,7 +11,7 @@ struct RefOps {
     void (__fastcall *Release)(Ref*,int);
 };
 
-struct Ref { int unk0,unk4; RefOps* unk8; };
+
 struct RefObj {
     int unk0,unk4,unk8,refs;
     int* text;
@@ -52,15 +54,12 @@ struct RefProvider {
     virtual Ref* vf4C() throw();
 };
 
-struct GASEnvironment {
-    int pad[0x74/4];
-    Ref* unk74;
-    int unk78;
-    unsigned char unk7C;
+// Additional operations on the verified environment; no additional storage.
+struct EnvironmentOps : GASEnvironment {
     Ref* FUN_00930D10() throw();
 };
 
-struct State {
+struct GASCallState {
     int unk0;
     GASValue* result;
     char* unk8;
@@ -116,12 +115,8 @@ struct FontManager {
     FontRef* FUN_009A00F0(const char*,int,char,int*);
 };
 
-struct GFxTextDocView : GRefCountBaseImpl {
-    struct DocumentText;
-    FormatOwner* owner;
-    FontManager* fonts;
-    int pad18[(0x14c-0x18)/4];
-    unsigned char unk14C,flags;
+// Operations absent from the minimal verified declaration, with its layout intact.
+struct TextDocOps : GFxTextDocView {
     void FUN_00990B30();
     void FUN_00990B50();
     void FUN_00990B70();
@@ -131,21 +126,20 @@ struct GFxTextDocView : GRefCountBaseImpl {
     float FUN_00996620();
     float FUN_00996660();
 };
-
-struct GFxTextDocView::DocumentText : GFxTextDocView {
+struct DocumentText : TextDocOps {
     DocumentText(Ref*,Ref*,Ref*) throw();
 };
 
-namespace GMemory { void* __stdcall Alloc(unsigned); }
+namespace MemoryAllocation { void* __stdcall Alloc(unsigned); }
 bool __fastcall FUN_00982E20(void*,void*,int);
 
-GASValue* __fastcall FUN_00983430(State*,void*,unsigned);
+GASValue* __fastcall FUN_00983430(GASCallState*,void*,unsigned);
 Ref* __fastcall FUN_00956180(Ref*) throw();
 float FUN_00915B20(float); float FUN_00920110(float); double FUN_00920130(double); double FUN_00920140(double);
 void __fastcall FUN_00924950(FontRef*);
 // Computes text field dimensions and font ascent and descent for the supplied text format.
 // FUNCTION: 0x009A20C0
-void FUN_009A20C0(State* state) {
+void FUN_009A20C0(GASCallState* state) {
     union { char* format; unsigned char italic; } source;
     union { float value; int integer; } scratch;
     double descent;
@@ -166,33 +160,33 @@ void FUN_009A20C0(State* state) {
     }
 
     source.format = state->unk8 ? state->unk8 - 16 : 0;
-    Ref* ref = state->env->unk74;
+    Ref* ref = (Ref*)state->env->unk74;
     if (!ref)
         return;
-    ref->unk8->AddRef(ref);
+    ((RefOps*)ref->vtable)->AddRef(ref);
 
     GASObject* object;
-    GASObject* objmem = (GASObject*)GMemory::Alloc(0x30);
+    GASObject* objmem = (GASObject*)MemoryAllocation::Alloc(0x30);
     if (objmem) {
-        objmem->unk4 = 0x56471e89;
-        objmem->unk8 = 0x9fe1234a;
+        ((int*)objmem)[1] = 0x56471e89;
+        ((int*)objmem)[2] = 0x9fe1234a;
         object = new(objmem, 0) GASObject(state->env);
     } else {
         object = 0;
     }
     state->FUN_00983430(0)->FUN_00983980(&numeric.text, state->env, -1);
 
-    GFxTextDocView* doc;
-    GFxTextDocView* docmem = (GFxTextDocView*)GMemory::Alloc(0x150);
+    TextDocOps* doc;
+    TextDocOps* docmem = (TextDocOps*)MemoryAllocation::Alloc(0x150);
     if (docmem) {
-        docmem->unk4 = 0x56471e89;
-        docmem->unk8 = 0x9fe1234a;
-        doc = new(docmem, 0) GFxTextDocView::DocumentText(
-            FUN_00956180(state->env->FUN_00930D10()), ((RefProvider*)ref)->vf4C(), 0);
+        ((int*)docmem)[1] = 0x56471e89;
+        ((int*)docmem)[2] = 0x9fe1234a;
+        doc = new(docmem, 0) DocumentText(
+            FUN_00956180(((EnvironmentOps*)state->env)->FUN_00930D10()), ((RefProvider*)ref)->vf4C(), 0);
     } else {
         doc = 0;
     }
-    doc->owner->flags |= 2;
+    ((FormatOwner*)doc->p10.p)->flags |= 2;
     doc->FUN_00990B30();
     doc->FUN_00990B50();
 
@@ -205,9 +199,9 @@ void FUN_009A20C0(State* state) {
     GFxTextParagraphFormat& pf = *(GFxTextParagraphFormat*)temps.pfmem;
     {
         GASValue fieldWidth;
-        if (state->env->unk7C >= 7 && state->count >= 2) {
+        if (*(unsigned char*)&state->env->unk7c >= 7 && state->count >= 2) {
             numeric.n = state->FUN_00983430(1)->FUN_00983A20(state->env);
-            doc->flags &= ~1;
+            ((unsigned char*)doc)[0x14d] &= ~1;
             doc->FUN_00990B70();
             scratch.value = (float)numeric.n;
             numeric.w = FUN_00920110(scratch.value);
@@ -215,7 +209,7 @@ void FUN_009A20C0(State* state) {
             Rect r = {zero, zero, numeric.w + zero, zero + zero};
             doc->FUN_00991E80(r, 1);
         }
-        doc->flags |= 4;
+        ((unsigned char*)doc)[0x14d] |= 4;
 
         tf.GFxTextFormat::GFxTextFormat();
         pf.GFxTextParagraphFormat::GFxTextParagraphFormat();
@@ -227,8 +221,8 @@ void FUN_009A20C0(State* state) {
         GFxTextParagraphFormat* pfTemp = (GFxTextParagraphFormat*)temps.pfTempMem;
         pf.FUN_009A0710(*pf.FUN_009A08C0(pfTemp, (GFxTextParagraphFormat*)(source.format + 0x5c)));
         pfTemp->GFxTextParagraphFormat::~GFxTextParagraphFormat();
-        doc->owner->FUN_0098BFC0(&tf);
-        doc->owner->FUN_0098C0B0(&pf);
+        ((FormatOwner*)doc->p10.p)->FUN_0098BFC0(&tf);
+        ((FormatOwner*)doc->p10.p)->FUN_0098C0B0(&pf);
         doc->FUN_00990D60((int*)numeric.text->unk0, -1);
         doc->FUN_00995980();
 
@@ -259,7 +253,7 @@ void FUN_009A20C0(State* state) {
     source.italic = (tf.unk28 >> 1) & 1;
     unsigned char bold = tf.unk28 & 1;
     const char* fontName = (const char*)tf.FUN_009A0850().p + 12;
-    FontManager* fonts = doc->fonts;
+    FontManager* fonts = ((FontManager*)doc->p14.p);
     int fontFlags = (bold ? 2 : 0) | (source.italic ? 1 : 0) | 16;
     FontRef* font = fonts->FUN_009A00F0(fontName, fontFlags, 1, 0);
     descent = 0;
@@ -297,12 +291,12 @@ void FUN_009A20C0(State* state) {
         FUN_00924950(font);
     pf.GFxTextParagraphFormat::~GFxTextParagraphFormat();
     tf.GFxTextFormat::~GFxTextFormat();
-    ((Ref*)doc)->unk8->Release((Ref*)doc, 0);
+    ((RefOps*)((Ref*)doc)->vtable)->Release((Ref*)doc, 0);
     RefObj* saved = numeric.text;
     --saved->refs;
     if (*(&saved->refs) == 0)
         saved->FUN_009802B0();
     if (object)
-        ((Ref*)object)->unk8->Release((Ref*)object, 0);
-    ref->unk8->Release(ref, 0);
+        ((RefOps*)((Ref*)object)->vtable)->Release((Ref*)object, 0);
+    ((RefOps*)ref->vtable)->Release(ref, 0);
 }

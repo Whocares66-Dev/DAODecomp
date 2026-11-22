@@ -1,12 +1,9 @@
 #include <new>
 #include <intrin.h>
+#include "GFxLineStyle.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
-class GFxLineStyle {
-public:
-    virtual ~GFxLineStyle() throw();
-    GFxLineStyle() throw();
-    char pad[20];
-};
+struct LineStylePlacement {};
+__forceinline void* operator new(size_t, void* p, LineStylePlacement) throw() { return p; }
 namespace GMemory { void __stdcall Free(void*); }
 class GFxArrayData {
 public:
@@ -49,7 +46,7 @@ void GFxArrayData::FUN_00947970(unsigned n) {
     if (old < n) {
         for (unsigned i = old; i < n; ++i) {
             GFxLineStyle* p = data + i;
-            if (p) new (p) GFxLineStyle;
+            if (p) new (p, LineStylePlacement()) GFxLineStyle;
         }
     }
 }

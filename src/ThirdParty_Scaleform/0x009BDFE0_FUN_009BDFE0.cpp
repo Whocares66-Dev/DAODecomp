@@ -1,7 +1,8 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 class GMemory { public: static void __stdcall Free(void*); };
 
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int unk4; };
+
 struct State { int unk0, unk4, unk8; };
 struct Holder { int unk0; void FUN_00924F90(); };
 struct Table;
@@ -10,6 +11,11 @@ void __fastcall FUN_00926390(Table**);
 struct Storage { void* unk0; void FUN_00924580(int); };
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface {
 public:
+ virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+ virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+ virtual void vf11(); virtual void vf12();
+ virtual bool vf13(GASEnvironment*, char*, GASValue*);
+ virtual void vf15();
  Holder unk18; State unk1C; Table** unk28; int unk2C;
  virtual ~GASObject() throw() {
   Table** p = unk28;
@@ -18,9 +24,12 @@ public:
  }
 };
 class GASStageObject : public GASObject {};
-class GASEnvironment;
+struct GASEnvironment;
 template<class T, class E> class GASPrototype : public T {
 public:
+ virtual void vf2();
+ virtual bool vf13(GASEnvironment*, char*, GASValue*);
+ virtual void vf18(); virtual void vf19();
  State unk30, unk3C; Storage* unk48;
  virtual ~GASPrototype() throw();
 };

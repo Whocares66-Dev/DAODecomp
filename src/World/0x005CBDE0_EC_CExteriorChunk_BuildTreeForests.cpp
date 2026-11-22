@@ -3,12 +3,29 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
 #include "Quaternion.h"
-extern bool g_captureMovie;
 
-class CSpeedTreeRT {
-public:
-    int GetNumCollisionObjects();
-};
+// The scene and tree headers each carry local versions of these support types.
+#define Vector3 SceneVector3
+#define Vec4 SceneVec4
+#define Quaternion SceneQuaternion
+#define Vector4f SceneVector4f
+// This caller also uses the forest-node overload missing from the scene header.
+#define UpdateEmitters() UpdateEmitters(); void AddNode(void*)
+#include "Graphics/ISceneInstance.h"
+#undef UpdateEmitters
+#undef Vector4f
+#undef Quaternion
+#undef Vec4
+#undef Vector3
+
+#define Quaternion TreeQuaternion
+#define Vector4f TreeVector4f
+#define ISimulatable TreeISimulatable
+#include "GraphicsStructures/SpeedTreeInstance.h"
+#undef ISimulatable
+#undef Vector4f
+#undef Quaternion
+extern bool g_captureMovie;
 
 class SpeedTreeModel {
 public:
@@ -21,22 +38,6 @@ public:
 };
 
 namespace GraphicsStructures {
-class SpeedTreeInstance {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void AttachToPhysicsScene(void* scene);
-    char pad0[0x64];
-    float windMatrixOffset;   // +0x68
-    void SetPosition(void* pos);
-    void SetOrientation(void* quaternion);
-    void SetScale(float s);
-    void SetTint(const float* tint);
-    void SetDrawDistance(int step);
-};
-
 class SpeedTreeForest {
 public:
     char pad0[0x600];
@@ -46,27 +47,13 @@ public:
 };
 }
 
-namespace Renderer {
-class EclipseUmbraScene {
-public:
-    void AddNode(void* node);
-};
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    char pad0[0xd4];
-    Renderer::EclipseUmbraScene* umbra;   // +0xd4
-    void* GetPhysicsScene(int unused);
-};
-}
-
-class Stub {
+namespace Stub {
+class Buffer4 {
 public:
     int unk;
     char* GetDword_0x0();
 };
+}
 
 struct ChunkManager {
     char pad0[0x4e0];
@@ -100,7 +87,7 @@ public:
     char pad4[0x104 - 0xe4];
     GraphicsStructures::SpeedTreeForest* forest104;   // +0x104
     GraphicsStructures::SpeedTreeForest* forest108;   // +0x108
-    Stub stub10C;                         // +0x10c
+    Stub::Buffer4 stub10C;                         // +0x10c
     int count110;                         // +0x110
     char pad3[0x308 - 0x114];
     int unk308;                           // +0x308
@@ -148,7 +135,12 @@ void EC::CExteriorChunk::BuildTreeForests(void* chunkManager)
                         r = r % divisor;
                         inst->windMatrixOffset = (float)r;
                         inst->SetTint(rec->tint);
-                        inst->SetDrawDistance(rec->drawDistance);
+                        typedef GraphicsStructures::SpeedTreeInstance Instance;
+                        // The x86 caller sign-extends the record byte in its stack slot.
+                        typedef void (Instance::*SignedDistanceSetter)(int);
+                        SignedDistanceSetter setDistance =
+                            reinterpret_cast<SignedDistanceSetter>(&Instance::SetDrawDistance);
+                        (inst->*setDistance)(rec->drawDistance);
                         if (roomId != -3) {
                             void* scene = mgr->scene4e0->GetPhysicsScene(0);
                             inst->AttachToPhysicsScene(scene);
@@ -164,8 +156,8 @@ void EC::CExteriorChunk::BuildTreeForests(void* chunkManager)
             forest108->BuildBillboards(billboard);
             if (count) {
                 flags0E0 |= 1;
-                mgr->scene4e0->umbra->AddNode(forest104);
-                mgr->scene4e0->umbra->AddNode(forest108);
+                mgr->scene4e0->umbraScene->AddNode(forest104);
+                mgr->scene4e0->umbraScene->AddNode(forest108);
             }
         }
     }

@@ -1,4 +1,5 @@
 #include <math.h>
+#include "GFxMeshSet.h"  // verified class header (tools/adopt.py)
 template<class T> struct GPoint { T x,y; GPoint(T a,T b):x(a),y(b){} GPoint(){} };
 struct GMatrix2D { float M[2][3]; void SetIdentity(); void Transform(GPoint<float>*, const GPoint<float>&) const; };
 struct Entry { char data[40]; void FUN_009D0350(void*, void*, float, int); };
@@ -6,7 +7,8 @@ struct Arg;
 struct Runs;
 struct PointArray { void FUN_009D59B0(float); void FUN_009D5860(float*, float*, float*, float*); };
 struct ScaleformState { char pad[100]; char unk64; void FUN_009D5140(Runs*, Entry*, unsigned); };
-struct GFxMeshSet { char pad[8]; float unk8, unkC; void FUN_009D3840(const void*); void FUN_009D3B10(PointArray*, Entry*, unsigned, void*, int); };
+void __fastcall FUN_009D3840(GFxMeshSet*, void*, const void*);
+void __fastcall FUN_009D3B10(GFxMeshSet*, void*, PointArray*, Entry*, unsigned, void*, int);
 struct Result { int data[84]; void FUN_009D5230(ScaleformState*, float*, float, int); };
 struct Obj { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual Entry* f10(unsigned*); char pad[0x28]; unsigned char flags; int FUN_009461D0(PointArray*); void FUN_009489C0(GFxMeshSet*, PointArray*, int*, ScaleformState*); };
 void FUN_00945FA0(PointArray*, ScaleformState*);
@@ -35,7 +37,7 @@ void Obj::FUN_009489C0(GFxMeshSet* mesh, PointArray* points, int* param, Scalefo
                     points->FUN_009D5860( &v.bounds[0], &v.bounds[1], &v.bounds[2], &v.bounds[3]);
 
                     v.result.FUN_009D5230(state, v.bounds, mesh->unkC, index);
-                    mesh->FUN_009D3840(&v.result);
+                    ((void (__thiscall*)(GFxMeshSet*, const void*))FUN_009D3840)(mesh, &v.result);
                     return;
                 }
             }
@@ -44,7 +46,7 @@ void Obj::FUN_009489C0(GFxMeshSet* mesh, PointArray* points, int* param, Scalefo
     if (state) { state->FUN_009D5140((Runs*)points, entries, v.count); FUN_00945FA0(points, state); }
 ordinary:
     points->FUN_009D59B0((float)(mesh->unk8 * 0.25));
-    mesh->FUN_009D3B10(points, entries, v.count, param, *param);
+    ((void (__thiscall*)(GFxMeshSet*, PointArray*, Entry*, unsigned, void*, int))FUN_009D3B10)(mesh, points, entries, v.count, param, *param);
 }
 
 

@@ -2,6 +2,17 @@
 
 #include <windows.h>
 #include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
+// Isolate the headers' private support declarations, as in ChunkTile.cpp.
+#define std ThreadHeaderStd
+#define ECDynArray ThreadHeaderDynArray
+#define Task ThreadHeaderTask
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef Task
+#undef ECDynArray
+#undef std
+#define std ConstructHeaderStd
+#include "GraphicsStructures/ConstructObjectTask.h"  // verified class header (tools/adopt.py)
+#undef std
 
 namespace Stub { void NoOp(int); int ReturnMaxInt(); }
 namespace ECMemory { unsigned int __cdecl GetCurrentPoolId(); }
@@ -16,23 +27,6 @@ namespace ECBase {
 template<class T> class ECDynArray {
 public:
     void ReserveIfAboveSize(unsigned int n);
-};
-}
-
-namespace Multithreading {
-class Task;
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
-};
-}
-
-namespace GraphicsStructures {
-class ConstructObjectTask {
-public:
-    ConstructObjectTask(void* event, void* params, int word, int pool);
-    char pad[0xb4];
 };
 }
 
@@ -51,7 +45,7 @@ public:
 __forceinline void QueueAndAppend(std::vector<void*>* vec, GraphicsStructures::ConstructObjectTask* task)
 {
             void* value = task;
-            Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task*)task, 0);
+            ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadHeaderTask*)task, 0);
             if ((vec->first == 0 ? 0 : (unsigned int)(vec->last - vec->first)) < (vec->first == 0 ? 0 : (unsigned int)(vec->end - vec->first))) {
                 void** end = vec->last;
                 *end = task;

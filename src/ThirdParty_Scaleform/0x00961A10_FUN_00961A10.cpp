@@ -1,26 +1,49 @@
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
+#include "GFxFont.h"
 
-struct GFxStream {
-    char pad0[0x38];
-    int FUN_00915D70(char* destination, unsigned size);
-};
+struct Tag;
+class GFxLoadProcess;
 
-struct GFxLoadProcess {
-    char pad0[0x30];
-    GFxStream stream;
-    char pad68[0x310 - 0x68];
-    GFxStream* alternateStream;
+// The compacted-font header describes its base independently of GFxFont.h.
+#define GFxFont GfxFontBase
+#define GMemory GfxFontMemory
+#define GRefCountBaseImpl GFxFontDataCompactedGfxRefImpl
+#define GRefCountBase GFxFontDataCompactedGfxRefBase
+#define pad60 pad60; void FUN_00961A10(GFxLoadProcess*, const Tag&)
+#define vf38() const* vf38() const
+#include "GFxFontDataCompactedGfx.h"
+#undef vf38
+#undef pad60
+#undef GRefCountBase
+#undef GRefCountBaseImpl
+#undef GMemory
+#undef GFxFont
 
-    __forceinline GFxStream* GetStream() {
-        if (!alternateStream)
-            return &stream;
-        return alternateStream;
-    }
-};
+#define unk3C unk3C; int FUN_00915D70(char*, unsigned)
+#include "GFxStream.h"
+#undef unk3C
+
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#define GFxLogConstants LoadLogConstants
+#define GFxLogBase LoadLogBase
+#define GRefCountBaseImpl GFxLoadProcessRefImpl
+#define GRefCountBase GFxLoadProcessRefBase
+#include "GFxLoadProcess.h"
+#undef GRefCountBase
+#undef GRefCountBaseImpl
+#undef GFxLogBase
+#undef GFxLogConstants
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+
+// This header supplies the complete GMemory allocation interface.
+#define GRefCountBaseImpl FontDataRefImpl
+#define GRefCountBase FontDataRefBase
+#define GFxFont FontDataBase
+#include "GFxFontData.h"
+#undef GFxFont
+#undef GRefCountBase
+#undef GRefCountBaseImpl
 
 struct Tag {
     unsigned pad0[2];
@@ -58,76 +81,45 @@ template<class Container> struct GFxCompactedFont {
     unsigned FUN_009613D0(unsigned position);
 };
 
-class GFxFont {
-public:
-    virtual ~GFxFont();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual const char* GetName() const;
+enum { BufferSize = 4096 };
 
-    char pad4[0xC];
-    float unk10, unk14, unk18;
-    int unk1C;
-};
-
-class GFxFontDataCompactedGfx : public GFxFont {
-public:
-    enum { BufferSize = 4096 };
-
-    int unk20;
-    GPodVector<unsigned char> bytes;
-    GFxCompactedFont<GPodVector<unsigned char> > font;
-
-    __forceinline void ReadBytes(GFxStream* stream, unsigned size, unsigned char* buffer) {
-        bytes.ClearAndReserve(size);
-        int total = 0;
-        do {
-            int count = (int)(size - total) > BufferSize ? BufferSize : size - total;
-            int read = stream->FUN_00915D70(reinterpret_cast<char*>(buffer), count);
-            total += read;
-            if (read > 0) {
-                // Indexing from the end preserves VC8's base and index register order.
-                const unsigned char* end = buffer + BufferSize;
-                for (int i = 0; i < read; ++i)
-                    bytes.PushBack(end[i - BufferSize]);
-            }
-            if (read != count) {
-                FUN_0090CDB0(stream, "Could not read tag DefineCompactedFont. Broken gfx file.\n");
-                break;
-            }
-        } while (total < (int)size);
-    }
-
-    void FUN_00961A10(GFxLoadProcess* input, const Tag& tag);
-};
+__forceinline void ReadBytes(GPodVector<unsigned char>& bytes, GFxStream* stream, unsigned size, unsigned char* buffer) {
+    bytes.ClearAndReserve(size);
+    int total = 0;
+    do {
+        int count = (int)(size - total) > BufferSize ? BufferSize : size - total;
+        int read = stream->FUN_00915D70(reinterpret_cast<char*>(buffer), count);
+        total += read;
+        if (read > 0) {
+            // Indexing from the end preserves VC8's base and index register order.
+            const unsigned char* end = buffer + BufferSize;
+            for (int i = 0; i < read; ++i)
+                bytes.PushBack(end[i - BufferSize]);
+        }
+        if (read != count) {
+            FUN_0090CDB0(stream, "Could not read tag DefineCompactedFont. Broken gfx file.\n");
+            break;
+        }
+    } while (total < (int)size);
+}
 
 // Reads the DefineCompactedFont payload and copies its metrics into the font.
 // FUNCTION: 0x00961A10
 void GFxFontDataCompactedGfx::FUN_00961A10(GFxLoadProcess* input, const Tag& tag) {
-    GFxStream* stream = input->GetStream();
+    GFxStream* stream = !input->unk310 ? reinterpret_cast<GFxStream*>(&input->stream) : reinterpret_cast<GFxStream*>(input->unk310);
     FUN_00910540(stream, "reading DefineCompactedFont:\n");
 
     unsigned size = tag.size - 2;
     unsigned char* buffer = static_cast<unsigned char*>(GMemory::Alloc(BufferSize));
-    ReadBytes(stream, size, buffer);
+    ReadBytes(*reinterpret_cast<GPodVector<unsigned char>*>(pad24), stream, size, buffer);
 
-    font.FUN_009613D0(0);
-    unk18 = font.unk40;
-    unk10 = font.unk38;
-    unk14 = font.unk3C;
-    FUN_00910540(stream, "read font \"%s\"\n", GetName());
-    unk1C = font.unk30;
+    typedef GFxCompactedFont<GPodVector<unsigned char> > CompactedFont;
+    reinterpret_cast<CompactedFont*>(&data)->FUN_009613D0(0);
+    reinterpret_cast<float&>(pad[5]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x70);
+    reinterpret_cast<float&>(pad[3]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x68);
+    reinterpret_cast<float&>(pad[4]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x6c);
+    FUN_00910540(stream, "read font \"%s\"\n", static_cast<const char*>(vf38()));
+    pad[6] = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x60);
     if (buffer)
         GMemory::Free(buffer);
 }

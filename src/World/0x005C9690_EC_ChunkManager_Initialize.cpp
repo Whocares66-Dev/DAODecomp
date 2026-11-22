@@ -1,10 +1,10 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-template<class T> class ECDynArray {
+template<> class ECDynArray<unsigned char> : public std::vector<unsigned char> {
 public:
-    char pad0[0x10];
     void ReserveIfAboveSize(unsigned int n);
 };
 }
@@ -32,19 +32,6 @@ class Stub {
 public:
     void SetDword_0x64(void* p);
 };
-
-namespace Graphics {
-class UmbraScene {
-public:
-    char pad0[0x4c];
-    unsigned char field4C;
-};
-class ISceneInstance {
-public:
-    char pad0[0xd4];
-    UmbraScene* umbraScene;
-};
-}
 
 namespace EC {
 
@@ -105,6 +92,6 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance* scene)
     } else {
         LoadInteriorRooms();
     }
-    scene4E0->umbraScene->field4C = field74;
+    reinterpret_cast<unsigned char*>(&scene4E0->umbraScene->pad[18])[0] = field74;
     flag510 = 1;
 }

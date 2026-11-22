@@ -1,9 +1,9 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class Object;
 class RefPtr { public: int* p; void Release(); __forceinline char* Get() const { return (char*)p+12; } };
 typedef RefPtr RCPtr;
 int** __fastcall FUN_0090F280(int**);
-class GRefCountBaseImpl { public:
-virtual void vf0();
+class GFxCharacter : public GRefCountBaseImpl { public:
 virtual void vf4();
 virtual void vf8();
 virtual void vfC();
@@ -105,10 +105,10 @@ virtual bool vf38(char*);
 virtual bool vf3C(char*);
 void FUN_009AE860();
 void FUN_009AE7B0(bool);
-GRefCountBaseImpl* FUN_009AE890(void*, GRefCountBaseImpl*, GRefCountBaseImpl*, GRefCountBaseImpl*); };
+GFxCharacter* FUN_009AE890(void*, GFxCharacter*, GFxCharacter*, GFxCharacter*); };
 // Selects an object and updates its associated state.
 // FUNCTION: 0x009AE890
-GRefCountBaseImpl* Object::FUN_009AE890(void* arg, GRefCountBaseImpl* a, GRefCountBaseImpl* b, GRefCountBaseImpl* c) {
+GFxCharacter* Object::FUN_009AE890(void* arg, GFxCharacter* a, GFxCharacter* b, GFxCharacter* c) {
  if (vf28(arg)) {
   if (a && a->vf94() == 4) {
    if (!b) {
@@ -136,3 +136,5 @@ GRefCountBaseImpl* Object::FUN_009AE890(void* arg, GRefCountBaseImpl* a, GRefCou
  }
  return b;
 }
+
+

@@ -1,20 +1,17 @@
 #include "KDCreatureBranch.h"  // verified class header (tools/adopt.py)
+// Both verified headers declare IKDNode; retain the branch header's base name.
+#define IKDNode KDCreatureNodeHeaderBase
+#include "KDCreatureNode.h"  // verified class header (tools/adopt.py)
+#undef IKDNode
+
+// Slot 1 returns the node kind in the binary; the headers still declare void.
+typedef int (__thiscall *NodeKindQuery)(void*);
+
 struct KDCreature {
     int pad0[0x48];
     float f120;
     float f124;
 };
-
-class KDCreatureNode {
-public:
-    virtual void vf0();
-    virtual int IsBranch();
-    void GetEntry(unsigned int* out);
-    KDCreatureNode* left;
-    KDCreatureNode* right;
-};
-
-
 
 class KDCreatureTree {
 public:
@@ -25,20 +22,19 @@ public:
 void __stdcall KDCreatureTree::RemoveCreature(KDCreatureNode* node, void* creature)
 {
     unsigned int entry[2];
-    int branch = node->IsBranch();
+    int branch = (*(NodeKindQuery**)node)[1](node);
     KDCreature* c = (KDCreature*)creature;
     if (branch) {
         do {
             float split;
             ((KDCreatureBranch*)node)->GetSplit((int*)&creature, &split);
             if (split >= (creature == 0 ? (double)c->f120 : (double)c->f124))
-                node = node->left;
+                node = (KDCreatureNode*)((KDCreatureBranch*)node)->left;
             else
-                node = node->right;
-        } while (node->IsBranch());
+                node = (KDCreatureNode*)((KDCreatureBranch*)node)->right;
+        } while ((*(NodeKindQuery**)node)[1](node));
     }
     node->GetEntry(entry);
     if (entry[0] == (unsigned int)c)
-        node->left = 0;
+        node->creature = 0;
 }
-

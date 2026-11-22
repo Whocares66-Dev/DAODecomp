@@ -1,13 +1,15 @@
-#include <intrin.h>
-struct GRefCountBaseImpl { int unk0[3]; int unkC; void FUN_009802B0(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+struct RefObj { int unk0[3]; int unkC; void FUN_009802B0(); };
 struct FUN_009804B0Receiver { int FUN_009804B0(const char*); };
 struct GFxMovieRoot;
 struct FUN_00939720Receiver {
     char pad0[0x78];
     struct { char pad0[0x23c]; FUN_009804B0Receiver unk23C; } *unk78;
-    bool FUN_00939720(GRefCountBaseImpl**, int);
+    bool FUN_00939720(RefObj**, int);
 };
-__forceinline void release(GRefCountBaseImpl* r) { int* count = &r->unkC; --*count; _ReadWriteBarrier(); if (*count == 0) r->FUN_009802B0(); }
+__forceinline void release(RefObj* r) { int* count = &r->unkC; --*count; _ReadWriteBarrier(); if (*count == 0) r->FUN_009802B0(); }
 class GFxMovieRoot {
 public:
     char pad0[0x24];
@@ -28,7 +30,7 @@ bool GFxMovieRoot::IsAvailable(const char* name)
     if (!unk24) return false;
     FUN_00939720Receiver* p = unk24->f23();
     void* context = p->unk78;
-    GRefCountBaseImpl* ref = (GRefCountBaseImpl*)((FUN_009804B0Receiver*)((char*)context + 0x23c))[0].FUN_009804B0(name);
+    RefObj* ref = (RefObj*)((FUN_009804B0Receiver*)((char*)context + 0x23c))[0].FUN_009804B0(name);
     ++ref->unkC;
     bool result = p->FUN_00939720(&ref, 0);
     release(ref);

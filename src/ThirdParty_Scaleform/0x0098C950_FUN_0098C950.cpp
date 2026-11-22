@@ -1,6 +1,5 @@
 #include <string.h>
-class GFxTextFormat;
-class GFxTextParagraphFormat;
+#include "GFxStyledText.h"  // verified class header (tools/adopt.py)
 unsigned __cdecl FUN_0091F8A0(const wchar_t*);
 struct FormatOwner {
  wchar_t* data; unsigned count; int pad8[5]; unsigned unk1C;
@@ -9,10 +8,8 @@ struct FormatOwner {
  void FUN_0098B960(void*, GFxTextFormat*, unsigned, unsigned);
  void FUN_0098BD20(void*, GFxTextFormat*);
 };
-class GFxStyledText {
+class StyledTextAppender : public GFxStyledText {
 public:
- virtual void vf0(); virtual void vf4(); virtual void vf8(unsigned, unsigned, const wchar_t*);
- char pad4[12]; void* unk10; char pad14[20]; unsigned char unk28;
  FormatOwner* FUN_00986B60() const;
  FormatOwner* FUN_0098C3D0(GFxTextParagraphFormat*);
  unsigned FUN_0098C950(const wchar_t*, unsigned, int, GFxTextFormat*, GFxTextParagraphFormat*);
@@ -31,14 +28,14 @@ unsigned FormatOwner::FUN_00985120() {
 }
 // Appends text split into paragraphs.
 // FUNCTION: 0x0098C950
-unsigned GFxStyledText::FUN_0098C950(const wchar_t* text, unsigned length, int mode, GFxTextFormat* format, GFxTextParagraphFormat* paragraphFormat) {
+unsigned StyledTextAppender::FUN_0098C950(const wchar_t* text, unsigned length, int mode, GFxTextFormat* format, GFxTextParagraphFormat* paragraphFormat) {
 
  unsigned ch = 0;
  if (length == (unsigned)-1) length = FUN_0091F8A0(text);
  const wchar_t* end = text + length;
  FormatOwner* paragraph = FUN_00986B60();
  unsigned pos; if (!paragraph) pos = 0; else pos = paragraph->unk1C;
- const wchar_t* initial = text; unsigned initialPos = pos; vf8(initialPos, length, initial);
+ const wchar_t* initial = text; unsigned initialPos = pos; ((void (__thiscall *)(GFxStyledText*, unsigned, unsigned, const wchar_t*))(*(void***)this)[2])(this, initialPos, length, initial);
  unsigned total = 0; unsigned index = 0;
  do {
   unsigned previous;
@@ -52,7 +49,7 @@ unsigned GFxStyledText::FUN_0098C950(const wchar_t* text, unsigned length, int m
   memcpy(dest, text, n * 2);
   text += n; length -= n;
   if (ch == 10 || ch == 13) {
-   bool flag = (unk28 >> 1) & 1;
+   bool flag = ((unsigned char)unk28 >> 1) & 1;
    if (ch != (flag ? 13 : 10)) {
     unsigned size = paragraph->FUN_00985120();
     if (size > 0) paragraph->data[size-1] = (unsigned char)(flag ? 13 : 10);

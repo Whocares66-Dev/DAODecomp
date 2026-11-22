@@ -2,12 +2,8 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-
-class GFxResource : public GRefCountBaseImpl {
-public:
-    void Release();
-};
 
 class GFxInner {
 public:
@@ -36,7 +32,7 @@ void GFxOwner::FUN_00964CA0(unsigned int p1, GFxResource* p2)
     L.out = 0;
     L.res = p2;
     if (p2 != 0) {
-        p2->AddRef();
+        reinterpret_cast<GRefCountBaseImpl*>(p2)->AddRef();
     }
     GFxPair pr;
     pr.a = &p1;

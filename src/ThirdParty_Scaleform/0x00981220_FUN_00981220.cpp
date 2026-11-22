@@ -1,29 +1,24 @@
 #include <new>
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
 struct Object;
 struct Dispatch { void (__thiscall *retain)(Object*); void (__fastcall *release)(Object*, int); };
 struct Object { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void invoke(void*, int, int) throw(); int unk4; Dispatch* unk8; };
 struct Interface { virtual void f0(); virtual void f1(); virtual int f2(); };
 struct Value { unsigned char type; int rest[3]; void FUN_00983360(); void FUN_00983480(const Value*); };
-struct RefThingCtor { int FUN_00983240(int); };
 struct Block { int pad[2]; char* end; char* begin; int pad10[3]; int count; };
 struct Wrapper { Object* object; int unk4; void FUN_00980CD0(int,int) throw(); };
-struct State { int pad0; Value* result; Interface* object; Wrapper wrapper; int pad14; Block* block; int count; char* FUN_00983430(unsigned); };
+struct ExecutionState { int pad0; Value* result; Interface* object; Wrapper wrapper; int pad14; Block* block; int count; char* FUN_00983430(unsigned); };
 void __fastcall FUN_00980BA0(char*, void*, void*, unsigned char) throw();
 void __fastcall FUN_00980BF0(void*) throw();
 void __fastcall FUN_00980CD0(Wrapper*, void*, int, int) throw();
-char* __fastcall FUN_00983430(State*, void*, unsigned);
+char* __fastcall FUN_00983430(ExecutionState*, void*, unsigned);
 void __fastcall FUN_00983480(Value*, void*, const Value*);
 void* __fastcall FUN_0099AD70(Interface*);
-struct CallState { int data[3]; void FUN_00980BA0(void*, unsigned char) throw(); };
-struct GASFnCall {
- virtual ~GASFnCall() throw();
- Value* result; Interface* object; CallState state; Block* block; int count; int index;
- GASFnCall(Value* r, Interface* o, Block* b, int n, int i) throw() : result(r), object(o) { state.FUN_00980BA0(0, 0); block=b; count=n; index=i; }
-};
-inline GASFnCall::~GASFnCall() throw() { FUN_00980BF0(&state); }
+inline GASFnCall::GASFnCall(int r, int o, int b, int n, int i) : unk04(r), unk08(o) { unk0C.FUN_00980BA0(0, 0); unk18=b; unk1C=n; unk20=i; }
+inline GASFnCall::~GASFnCall() { FUN_00980BF0(&unk0C); }
 // Invokes a function with arguments from the current execution state.
 // FUNCTION: 0x00981220
-void FUN_00981220(State* self) {
+void FUN_00981220(ExecutionState* self) {
  Object* a=0; Object* b=0; Interface* obj=0; int count=0;
  Value* result=self->result; result->FUN_00983360(); result->type=0;
  if (self->count >= 1) {
@@ -37,14 +32,14 @@ void FUN_00981220(State* self) {
  if(self->wrapper.object) {
   Block* block=self->block;
   int index=((block->end-block->begin)>>4)+block->count*32-32;
-  int storage[9]; GASFnCall* call = new (storage) GASFnCall(&value,obj,block,count,index-4);
+  int storage[9]; GASFnCall* call = new (storage) GASFnCall((int)&value,(int)obj,(int)block,count,index-4);
   self->wrapper.FUN_00980CD0((int)call,0); call->GASFnCall::~GASFnCall();
  } else {
   Object* target=self->object ? (Object*)((char*)self->object-16) : 0;
   if(target) target->unk8->retain(target);
   Block* block=self->block;
   int index=((block->end-block->begin)>>4)+block->count*32-32;
-  { int storage[9]; GASFnCall* call = new (storage) GASFnCall(&value,obj,block,count,index-4); target->invoke(call,0,0); call->GASFnCall::~GASFnCall(); }
+  { int storage[9]; GASFnCall* call = new (storage) GASFnCall((int)&value,(int)obj,(int)block,count,index-4); target->invoke(call,0,0); call->GASFnCall::~GASFnCall(); }
   target->unk8->release(target,0);
  }
  self->result->FUN_00983480(&value);

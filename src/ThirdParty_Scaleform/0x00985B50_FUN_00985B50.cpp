@@ -1,19 +1,19 @@
-struct GRefCountBaseImpl;
+#include "GRefCountBaseImpl.h"
+
+// These legacy headers each carry their own base declarations.
+namespace ImageDescHeader {
+#include "GFxTextImageDesc.h"
+}
+namespace HTMLImageTagDescHeader {
+#include "GFxTextHTMLImageTagDesc.h"
+}
+using ImageDescHeader::GFxTextImageDesc;
+using HTMLImageTagDescHeader::GFxTextHTMLImageTagDesc;
 
 struct RefCountDispatch {
     void (__fastcall *addRef)(GRefCountBaseImpl*, int);
     void (__fastcall *release)(GRefCountBaseImpl*, int);
 };
-
-struct GRefCountBaseImpl {
-    virtual ~GRefCountBaseImpl();
-    int unk4;
-    RefCountDispatch* unk8;
-    void* unkC;
-};
-
-struct GFxTextImageDesc : GRefCountBaseImpl {};
-struct GFxTextHTMLImageTagDesc : GFxTextImageDesc {};
 
 template<class T>
 struct GPtr {
@@ -27,8 +27,10 @@ struct GPtr {
     }
 
     ~GPtr() {
-        if (p)
-            p->unk8->release(p, 0);
+        if (p) {
+            GRefCountBaseImpl* base = reinterpret_cast<GRefCountBaseImpl*>(p);
+            reinterpret_cast<RefCountDispatch*>(base->unk8)->release(base, 0);
+        }
     }
 };
 

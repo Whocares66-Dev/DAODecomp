@@ -1,3 +1,5 @@
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 class GASEnvironment;
 class GASObject;
 
@@ -6,21 +8,21 @@ public:
     static void __stdcall Free(void* ptr);
 };
 
-template<class T>
-class GRefCountBase {
-public:
-    virtual ~GRefCountBase() throw();
-    int pad4[3];
-};
-
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface() throw();
-    int pad4[7];
-};
-
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
+    int pad18[6];
     GASObject(int) throw();
     void vfunction16(GASEnvironment*, GASObject*);
 };
@@ -59,9 +61,7 @@ struct GFxASCharacter {
     virtual char* vf5c();
 };
 
-struct GASGlobalContext {
-    GASObject** FUN_00939640(GASObject** prototype, int type);
-};
+GASObject** __fastcall FUN_00939640(void*, void*, GASObject**, int);
 
 struct CounterPtr {
     int* counter;
@@ -98,7 +98,7 @@ GASButtonObject::GASButtonObject(GASGlobalContext* context, GFxASCharacter* vola
     char* env = saved->vf5c();
 
     // The prototype lookup reuses the character argument's stack slot.
-    GASObject** prototype = context->FUN_00939640((GASObject**)&input, 9);
+    GASObject** prototype = ((GASObject** (__thiscall *)(GASGlobalContext*, GASObject**, int))FUN_00939640)(context, (GASObject**)&input, 9);
     GASObjectInterface* iface = this;
     reinterpret_cast<GASObject*>(iface)->GASObject::vfunction16((GASEnvironment*)(env + 0x78), *prototype);
 

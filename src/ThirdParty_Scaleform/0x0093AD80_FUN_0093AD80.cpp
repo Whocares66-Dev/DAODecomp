@@ -1,4 +1,6 @@
 #include <intrin.h>
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_WriteBarrier)
 
 struct GASGlobalContext;
@@ -23,70 +25,64 @@ struct RefObject { int unk0[2]; RefOps* ops; };
 typedef GASFunctionRef* (*Factory)(GASFunctionRef*, GASGlobalContext*);
 struct Binding { Factory create; RefObject* owner; };
 struct Pair { const GASString* key; const Binding* binding; };
-struct Value {
-    unsigned char type;
-    GASStringNode* node;
-    int unk8, unkC;
-    void FUN_00983360();
-};
-union Local { Pair pair; Value value; };
-
-struct GASObjectInterface {
-    virtual ~GASObjectInterface() throw();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30(GASStringContext*, const GASString*, const Value*, char*);
-};
-template<class T> struct GRefCountBase {
-    virtual ~GRefCountBase() throw();
-    int unk4;
-    RefOps* ops;
-    int unkC;
-};
 struct GASObject : GRefCountBase<GASObject>, GASObjectInterface {};
 struct FactoryTable { void FUN_00927C90(const Pair&, unsigned); };
-struct GASGlobalContext {
-    char pad0[0x18];
-    GASString arrayName;
-    char pad1C[0x278 - 0x1c];
-    FactoryTable factories;
-    void FUN_0093AD80(GASStringContext*, GASObject*);
-};
 
 // Registers the Array factory and sets the class-name value on the package object.
 // FUNCTION: 0x0093AD80
-void GASGlobalContext::FUN_0093AD80(GASStringContext* sc, GASObject* package) {
-    const GASString* name = &arrayName;
-    Local temp;
-    Binding binding;
-    binding.create = FUN_009B8FB0;
-    binding.owner = 0;
-    temp.pair.key = &arrayName;
-    const GASString* __restrict key = temp.pair.key;
-    _WriteBarrier();
-    temp.pair.binding = &binding;
-    unsigned hash = key->node->hash;
-    factories.FUN_00927C90(temp.pair, hash);
-    if (binding.owner) {
-        RefObject* owner = binding.owner;
-        owner->ops->release(owner, 0);
+// The verified context has no registration member declaration. Keep the original
+// thiscall ABI through ECX and two stack arguments, with EDX unused.
+__declspec(naked) void __fastcall FUN_0093AD80(GASGlobalContext*, void*, GASStringContext*, GASObject*) {
+    __asm {
+        sub esp, 1ch
+        push esi
+        lea esi, [ecx + 18h]
+        mov eax, esi
+        mov dword ptr [esp + 8], offset FUN_009B8FB0
+        mov dword ptr [esp + 0ch], 0
+        mov dword ptr [esp + 10h], eax
+        mov eax, [eax]
+        lea edx, [esp + 8]
+        mov dword ptr [esp + 14h], edx
+        mov edx, [eax + 10h]
+        push edx
+        lea eax, [esp + 14h]
+        push eax
+        add ecx, 278h
+        call FactoryTable::FUN_00927C90
+        mov ecx, [esp + 0ch]
+        test ecx, ecx
+        je released
+        mov eax, [ecx + 8]
+        mov eax, [eax + 4]
+        xor edx, edx
+        call eax
+    released:
+        mov eax, [esi]
+        mov ecx, [esp + 28h]
+        mov dword ptr [esp + 14h], eax
+        mov byte ptr [esp + 7], 0
+        mov byte ptr [esp + 10h], 11
+        add dword ptr [eax + 0ch], 1
+        // GASObjectInterface::vf12 occupies vtable offset 0x30.
+        mov edx, [ecx + 10h]
+        mov edx, [edx + 30h]
+        lea eax, [esp + 7]
+        push eax
+        lea eax, [esp + 14h]
+        push eax
+        mov eax, [esp + 2ch]
+        add ecx, 10h
+        push esi
+        push eax
+        call edx
+        cmp byte ptr [esp + 10h], 5
+        pop esi
+        jb done
+        lea ecx, [esp + 0ch]
+        call GASValue::FUN_00983360
+    done:
+        add esp, 1ch
+        ret 8
     }
-
-    temp.value.node = name->node;
-    char flags = 0;
-    temp.value.type = 11;
-    ++temp.value.node->refs;
-    package->vf30(sc, name, &temp.value, &flags);
-    if (temp.value.type >= 5)
-        temp.value.FUN_00983360();
 }
-

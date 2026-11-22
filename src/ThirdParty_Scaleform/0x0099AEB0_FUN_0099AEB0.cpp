@@ -1,6 +1,7 @@
-struct GASEnvironment { int pad[0x1e]; };
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+
 struct RefObj { char pad[12]; int refs; void FUN_009802B0(); };
-struct State { int a,b,c; void FUN_00980BF0(); };
+struct CallbackState { int a,b,c; void FUN_00980BF0(); };
 
 
 struct FUN_00980C80_owner { int a,b,c; void FUN_00980BA0(void*, unsigned char); void FUN_00980E50(const FUN_00980C80_owner&); };
@@ -17,7 +18,7 @@ struct Context { int unk0; GASValue* result; Interface* iface; char pad[12]; GAS
 // Invokes a callback with converted arguments and writes its success state.
 // FUNCTION: 0x0099AEB0
 void FUN_0099AEB0(Context* ctx) {
- int str; State arg; FUN_00980C80_owner opt; State temp;
+ int str; CallbackState arg; FUN_00980C80_owner opt; CallbackState temp;
  if (ctx->count >= 2) {
   
 
@@ -41,7 +42,7 @@ void FUN_0099AEB0(Context* ctx) {
    GASValue* out=ctx->result;
    out->FUN_00983360(); out->type=2; *(unsigned char*)&out->value=1;
    if (val.type >= 5) val.FUN_00983360();
-   ((State*)&opt)->FUN_00980BF0();
+   ((CallbackState*)&opt)->FUN_00980BF0();
   } else {
    GASValue* out=ctx->result;
    out->FUN_00983360(); out->type=2; *(unsigned char*)&out->value=0;

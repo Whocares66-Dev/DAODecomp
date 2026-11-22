@@ -1,5 +1,11 @@
 #include <windows.h>
 #include <math.h>
+// This header's matrix declaration lacks two out-of-line operations used here.
+#define ToQuaternion(quaternion, scale) ToQuaternion(quaternion, scale); \
+    void SetRow(unsigned row, float* values); \
+    void Inverse(Matrix4x4f& out, const Matrix4x4f& in)
+#include "Renderer/ICameraInternal.h"
+#undef ToQuaternion
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -32,19 +38,12 @@ void Vector3::Normalized(Vector3* __restrict out,const Vector3* v) {
     float r=1.0f/len;
     out->x=v->x*r; out->y=v->y*r; out->z=v->z*r;
 }
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x,y,z,w;
-    __forceinline Vector4f(float a,float b,float c,float d):x(a),y(b),z(c),w(d) {}
-    __forceinline operator float*() { return &x; }
-};
-class __declspec(align(16)) Matrix4x4f {
-public:
-    void SetRow(unsigned int row,float* v);
-    void Inverse(Matrix4x4f& out,const Matrix4x4f& in);
-    struct Row { float x,y,z,w; } row0,row1,row2,row3;
-};
+static __forceinline void SetSceneRow(Math::Matrix4x4f& matrix, unsigned row,
+                                     float x, float y, float z, float w) {
+    Math::Vector4f values = {x,y,z,w};
+    matrix.SetRow(row,&values.x);
 }
+
 namespace Umbra {
 class Frustum {
 public:
@@ -60,47 +59,6 @@ public:
 };
 }
 namespace Renderer {
-class ICameraInternal {
-public:
-    virtual void unk00()=0;
-    virtual void unk04()=0;
-    virtual void unk08()=0;
-    virtual void unk0C()=0;
-    virtual void unk10()=0;
-    virtual void unk14()=0;
-    virtual void unk18()=0;
-    virtual void unk1C()=0;
-    virtual void unk20()=0;
-    virtual void unk24()=0;
-    virtual void unk28()=0;
-    virtual void GetForward(Vector3* out)=0;
-    virtual void GetUp(Vector3* out)=0;
-    virtual void unk34()=0;
-    virtual void GetPosition(Vector3* out)=0;
-    virtual void unk3C()=0;
-    virtual float GetFar()=0;
-    virtual void unk44()=0;
-    virtual void unk48()=0;
-    virtual void unk4C()=0;
-    virtual void unk50()=0;
-    virtual void unk54()=0;
-    virtual void unk58()=0;
-    virtual void unk5C()=0;
-    virtual void unk60()=0;
-    virtual void unk64()=0;
-    virtual void unk68()=0;
-    virtual bool unk6C()=0;
-    virtual void* unk70()=0;
-    virtual void unk74()=0;
-    virtual void unk78()=0;
-    virtual void unk7C()=0;
-    virtual void unk80()=0;
-    virtual void unk84()=0;
-    virtual Math::Matrix4x4f* GetProjectionMatrix(Math::Matrix4x4f* out)=0;
-    virtual void unk8C()=0;
-    virtual void unk90()=0;
-    virtual float GetNear()=0;
-};
 class EclipseUmbraScene {
 public:
     void UpdateUmbraCamera(ICameraInternal* camera);
@@ -139,32 +97,37 @@ extern const double DAT_00AE7D48;
 // FUNCTION: 0x00466A20
 void Renderer::EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal* cam) {
     Vector3 forward(0,0,0);
-    cam->GetForward(&forward);
+    cam->GetForward(&forward.x);
     Vector3 up(0,0,0);
-    cam->GetUp(&up);
+    cam->GetUp(&up.x);
     Vector3 position(0,0,0);
-    cam->GetPosition(&position);
+    cam->GetPosition(&position.x);
     Vector3 f=Vector3::Unit(forward);
     Vector3 r=Vector3::Unit(Vector3::Cross(up,f));
     Vector3 u=Vector3::Cross(f,r);
     Math::Matrix4x4f matrix;
-    matrix.SetRow(0,Math::Vector4f(r.x,u.x,f.x,0));
-    matrix.SetRow(1,Math::Vector4f(r.y,u.y,f.y,0));
-    matrix.SetRow(2,Math::Vector4f(r.z,u.z,f.z,0));
+    SetSceneRow(matrix,0,r.x,u.x,f.x,0);
+    SetSceneRow(matrix,1,r.y,u.y,f.y,0);
+    SetSceneRow(matrix,2,r.z,u.z,f.z,0);
     Vector3 translation(-Vector3::Dot(position,r),-Vector3::Dot(position,u),-Vector3::Dot(position,f));
-    matrix.SetRow(3,Math::Vector4f(translation.x,translation.y,translation.z,1));
-    Math::Matrix4x4f copy=matrix,inverse;
+    SetSceneRow(matrix,3,translation.x,translation.y,translation.z,1);
+    Math::Matrix4x4f copy,inverse;
+    memcpy(copy.m,matrix.m,sizeof(copy.m));
     _ReadWriteBarrier();
     reinterpret_cast<Math::Matrix4x4f*>(this)->Inverse(inverse,copy);
     camera->setCameraToCellMatrix(&inverse);
     float nearPlane=cam->GetNear()<9.999999747378752e-05?0.0001f:cam->GetNear();
     float farPlane=cam->GetFar()<DAT_00AE7D48?10.0f:cam->GetFar();
-    Math::Matrix4x4f* projection=cam->GetProjectionMatrix(&copy);
-    float width=(nearPlane+nearPlane)/((float*)projection)[0];
-    float height=(nearPlane+nearPlane)/((float*)cam->GetProjectionMatrix(&copy))[5];
+    typedef Math::Matrix4x4f* (__thiscall *GetProjection)(ICameraInternal*, Math::Matrix4x4f*);
+    Math::Matrix4x4f* projection=reinterpret_cast<GetProjection>((*reinterpret_cast<void***>(cam))[34])(cam,&copy);
+    float width=(nearPlane+nearPlane)/projection->m[0];
+    float height=(nearPlane+nearPlane)/reinterpret_cast<GetProjection>((*reinterpret_cast<void***>(cam))[34])(cam,&copy)->m[5];
     Umbra::Frustum frustum;
-    if (cam->unk6C()) {
-        float* p=(float*)cam->unk70();
+    // Slots 27 and 28 return the orthographic flag and camera in the game ABI.
+    typedef bool (__thiscall *IsOrthographic)(ICameraInternal*);
+    typedef float* (__thiscall *GetOrthographicCamera)(ICameraInternal*);
+    if (reinterpret_cast<IsOrthographic>((*reinterpret_cast<void***>(cam))[27])(cam)) {
+        float* p=reinterpret_cast<GetOrthographicCamera>((*reinterpret_cast<void***>(cam))[28])(cam);
         frustum.orthographic=1;
         frustum.left=p[0x140/4]; frustum.right=p[0x144/4];
         frustum.top=p[0x148/4]; frustum.bottom=p[0x14c/4];

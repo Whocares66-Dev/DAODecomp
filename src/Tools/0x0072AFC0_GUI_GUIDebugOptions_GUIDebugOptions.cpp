@@ -1,26 +1,30 @@
 // Candidate for 0x0072AFC0 GUI::GUIDebugOptions::GUIDebugOptions().
 
+#include "Messages/MessageObserver.h"
+
+// MessageObserver supplies its own declarations for both base classes.
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
+
+#define Observer StandaloneObserver
+#define vector ObservedVector
+#include "Messages/Observer.h"
+#undef vector
+#undef Observer
+
 class CCCreature;
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+template<> vector<CCCreature*>::vector(size_type count);
+template<> vector<unsigned int>::vector(size_type count);
+template<> void vector<CCCreature*>::_Tidy() throw();
+template<> void vector<unsigned int>::_Tidy() throw();
+}
 class TestMessage;
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-template<class T> class vector {
-public:
-    int pad[6];
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-};
-}
-
 namespace ECBase {
-template<class T> class ECDynArray { public: char pad[0xC]; };
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 }
@@ -56,31 +60,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual int* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    char observed[0x10];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-};
-}
-
 namespace GUI {
 class AttrBase20 {
 public:
@@ -98,7 +77,7 @@ public:
 class GUIDebugOptions : public GUIScene {
 public:
     GUIDebugOptions();
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

@@ -1,44 +1,37 @@
 // Candidate for 0x005C8830 EC::ChunkManager::LoadWind.
 
+#include <stddef.h>
+
+// Isolate incompatible private support declarations in the verified headers.
+#define Vector3 WindVector3
+#define ECDynArray WindDynArray
+#define PointerArray WindPointerArray
+#define FixedArray WindFixedArray
 #include "GraphicsStructures/CSpeedTreeWind.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class ISpeedTreeWorld {
-public:
-    virtual ~ISpeedTreeWorld();
-    virtual void SetWind(void* wind);
-};
+#undef FixedArray
+#undef PointerArray
+#undef ECDynArray
+#undef Vector3
 
-class ISceneInstance {
-public:
-    char pad0[0x80];
-    ISpeedTreeWorld* speedTreeWorld;
-    void EnableSpeedTreeWorld(bool enable);
-};
-}
+#define ISceneInstance AreaPhysicsSceneInstance
+#define Vector4f AreaVector4f
+#include "IAreaLayout.h"  // verified class header (tools/adopt.py)
+#undef Vector4f
+#undef ISceneInstance
 
-namespace GraphicsStructures {
-
-}
-
-class IAreaLayout {
-public:
-    virtual ~IAreaLayout();
-    virtual unsigned int GetRoomCount();
-    virtual void RoomAt();
-    virtual void* GetRoomAtIndex(int index);
-    virtual void* GetRoomById(int id);
-    virtual void* GetLayoutChunk();
-    virtual bool Load(void* name, int arg2);
-    virtual void Clear();
-    char pad0[0x2C - 0x4];
-    int field2C[5];
-    int field40;
-};
+#define wstring SceneWideString
+#define vector SceneVector
+#define IRoomLayout SceneRoomLayout
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#undef IRoomLayout
+#undef vector
+#undef wstring
 
 namespace EC {
 class ChunkManager : public IAreaLayout {
 public:
-    char pad1[0x4E0 - 0x44];
+    // MSVC reuses the base class tail padding for derived members.
+    char pad1[0x4E0 - (offsetof(IAreaLayout, p4a4) + sizeof(int))];
     Graphics::ISceneInstance* scene4E0;
     char pad2[0x53C - 0x4E4];
     GraphicsStructures::CSpeedTreeWind* speedTreeWind;
@@ -51,16 +44,17 @@ public:
 // FUNCTION: 0x005C8830
 void EC::ChunkManager::LoadWind()
 {
-    if (field40 != 0) {
+    // The legacy area header has no named fields at these wind-name offsets.
+    if (*(int*)((char*)this + 0x40) != 0) {
         scene4E0->EnableSpeedTreeWorld(true);
-        Graphics::ISpeedTreeWorld* world = scene4E0->speedTreeWorld;
+        GraphicsStructures::SpeedTreeWorld* world = scene4E0->speedTreeWorld;
         if (speedTreeWind != 0) {
             world->SetWind(0);
             delete speedTreeWind;
         }
         GraphicsStructures::CSpeedTreeWind* w =
             (GraphicsStructures::CSpeedTreeWind*)GraphicsStructures::CSpeedTreeWind::Create((void*)5);
-        bool ok = w->LoadWnd((void*)&field2C);
+        bool ok = w->LoadWnd((void*)((char*)this + 0x2C));
         if (ok) {
             speedTreeWind = w;
             world->SetWind(w);

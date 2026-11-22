@@ -1,10 +1,10 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 class GASStringContext;
 class GASObject;
 class GMemory { public: static void __stdcall Free(void*); };
 
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int pad[7]; };
-class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: GASObject(int) throw(); };
+class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: int pad[6]; GASObject(int) throw(); };
 struct RefVTable { void (__fastcall *unused)(void*, int); void (__fastcall *release)(void*, int); };
 struct RefObject { int pad[2]; RefVTable* vtable; };
 struct RefThing { int* FUN_00419080(); };
@@ -16,7 +16,7 @@ struct GFxASCharacter {
  virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4c();
  virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual char* vf5c();
 };
-struct GASGlobalContext { GASObject** FUN_00939640(GASObject**, int); };
+GASObject** __fastcall FUN_00939640(GASGlobalContext*, void*, GASObject**, int);
 struct CounterPtr {
  int* counter;
  __forceinline CounterPtr() : counter(0) {}
@@ -28,6 +28,11 @@ struct CounterPtr {
 };
 class GASMovieClipObject : public GASObject { public:
  virtual ~GASMovieClipObject() throw();
+ virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+ virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+ virtual void vf11(); virtual void vf12();
+ virtual bool vf13(GASEnvironment*, char*, GASValue*);
+ virtual void vf15();
  CounterPtr unk30; GFxASCharacter* unk34;
  GASMovieClipObject(GASGlobalContext*, GFxASCharacter*) throw();
  void FUN_0096A1D0(GASStringContext*, GASObject*);
@@ -41,7 +46,7 @@ GASMovieClipObject::GASMovieClipObject(GASGlobalContext* context, GFxASCharacter
  GFxASCharacter* saved = unk30.Set(character);
  FUN_00965B00(this);
  char* env = saved->vf5c();
- GASObject** prototype = context->FUN_00939640((GASObject**)&input, 6);
+ GASObject** prototype = ((GASObject** (__thiscall *)(GASGlobalContext*, GASObject**, int))FUN_00939640)(context, (GASObject**)&input, 6);
  GASObjectInterface* iface = this;
  reinterpret_cast<GASMovieClipObject*>(iface)->FUN_0096A1D0((GASStringContext*)(env + 0x78), *prototype);
  GASObject* ref = (GASObject*)input;

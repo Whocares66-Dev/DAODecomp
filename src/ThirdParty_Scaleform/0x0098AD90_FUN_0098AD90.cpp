@@ -1,8 +1,12 @@
+#include "GRefCountBaseImpl.h"
+// VC8 SDK and CRT declare different signatures for these intrinsics.
+#define _interlockedbittestandset crt_interlockedbittestandset
+#define _interlockedbittestandreset crt_interlockedbittestandreset
 #include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <new>
-class GRefCountBaseImpl;
 struct RefOps { void (__thiscall *addRef)(GRefCountBaseImpl*); void (__fastcall *release)(GRefCountBaseImpl*, int); };
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); unsigned unk4; RefOps* unk8; int unkC; };
 class GFxTextParagraphFormat : public GRefCountBaseImpl {};
 struct Value { Value(const Value&); int next; unsigned bucket; GFxTextParagraphFormat* format; };
 struct Table { unsigned count, mask; Value entries[1]; };
@@ -18,7 +22,7 @@ void TableRef::FUN_0098AD90(GFxTextParagraphFormat* const* value, unsigned hash)
     Value* entry = &p->entries[hash];
     if (entry->next == -2) {
         entry->next = -1;
-        if (*value) (*value)->unk8->addRef(*value);
+        if (*value) reinterpret_cast<RefOps*>((*value)->unk8)->addRef(*value);
         entry->format = *value; _ReadWriteBarrier(); entry->bucket = hash;
         return;
     }
@@ -29,8 +33,8 @@ void TableRef::FUN_0098AD90(GFxTextParagraphFormat* const* value, unsigned hash)
     if (oldBucket == hash) {
         if (freeEntry) freeEntry->Value::Value(*entry);
         GFxTextParagraphFormat* v = *value;
-        if (v) v->unk8->addRef(v);
-        if (entry->format) entry->format->unk8->release(entry->format, 0);
+        if (v) reinterpret_cast<RefOps*>(v->unk8)->addRef(v);
+        if (entry->format) reinterpret_cast<RefOps*>(entry->format->unk8)->release(entry->format, 0);
         entry->format = v;
         entry->next = freeIndex;
         entry->bucket = hash;
@@ -40,8 +44,8 @@ void TableRef::FUN_0098AD90(GFxTextParagraphFormat* const* value, unsigned hash)
         if (freeEntry) freeEntry->Value::Value(*entry);
         prev->next = freeIndex;
         GFxTextParagraphFormat* v = *value;
-        if (v) v->unk8->addRef(v);
-        if (entry->format) entry->format->unk8->release(entry->format, 0);
+        if (v) reinterpret_cast<RefOps*>(v->unk8)->addRef(v);
+        if (entry->format) reinterpret_cast<RefOps*>(entry->format->unk8)->release(entry->format, 0);
         entry->format = v; _ReadWriteBarrier();
         entry->bucket = hash;
         entry->next = -1;

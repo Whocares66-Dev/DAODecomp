@@ -1,17 +1,12 @@
 #include <windows.h>
+#include "GFxLoadQueueEntryMT.h"  // verified class header (tools/adopt.py)
+#include "GFxLoadStates.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace GMemory {
-    void* __stdcall Alloc(unsigned size);
-    void __stdcall Free(void* memory);
-}
-
-struct Ref {
-    int unk0, unk4;
-    LONG count;
-};
+#include <new>
 
 int** __fastcall FUN_0090F280(int** output);
 
@@ -21,42 +16,9 @@ struct Node {
     void FUN_0094F6F0();
 };
 
-struct GRefCountBaseImpl;
-struct RefCountOps {
-    void (__fastcall *addRef)(GRefCountBaseImpl*);
-    void (__fastcall *release)(GRefCountBaseImpl*, int);
-};
-
-struct GRefCountBaseImpl {
-    virtual ~GRefCountBaseImpl();
-    unsigned unk4;
-    RefCountOps* ops;
-    int unkC;
-};
-
-template<class T> struct GRefCountBase : GRefCountBaseImpl {};
-
-struct GFxLoadStates : GRefCountBase<GFxLoadStates> {
-    int pad10[17];
-
-    GFxLoadStates(GRefCountBaseImpl* loader, void* states, int flags) throw();
-
-    __forceinline void* operator new(unsigned, void* memory) throw() {
-        return memory;
-    }
-};
-
 struct GFxMovieDefImpl {
     int pad0[5];
     GRefCountBaseImpl* unk14;
-};
-
-struct GFxLoadQueueEntryMT {
-    virtual ~GFxLoadQueueEntryMT() throw();
-    virtual bool Run();
-    virtual bool vf08();
-    GFxLoadQueueEntryMT* next;
-    GFxLoadQueueEntryMT* prev;
 };
 
 // The caller is GFxMovieRoot::Advance, with the same this pointer.
@@ -90,8 +52,8 @@ void GFxMovieRoot::FUN_00959390() {
         if (memory) {
             ((unsigned*)memory)[1] = 0x56471e89;
             ((unsigned*)memory)[2] = 0x9fe1234a;
-            void* second = unkC0 ? (char*)unkC0 + 0x10 : 0;
-            GRefCountBaseImpl* first = unk28->unk14;
+            GFxSharedState* second = unkC0 ? (GFxSharedState*)((char*)unkC0 + 0x10) : 0;
+            GFxLoaderImpl* first = (GFxLoaderImpl*)unk28->unk14;
             // Keep both argument loads ahead of constructor argument pushes.
             _ReadWriteBarrier();
             s = new(memory) GFxLoadStates(first, second, 0);
@@ -113,32 +75,32 @@ void GFxMovieRoot::FUN_00959390() {
         n->FUN_0094F6F0();
         GMemory::Free(n);
         Ref* released = r;
-        if (InterlockedExchangeAdd(&released->count, -1) - 1 == 0)
+        if (InterlockedExchangeAdd(&((Block*)released)->refs, -1) - 1 == 0)
             GMemory::Free(released);
         if (s)
-            s->ops->release(s, 0);
+            ((Ref*)s)->vt->release(s, 0);
     }
 
     GFxLoadQueueEntryMT* e = entries;
     while (e) {
-        if (!e->vf08())
+        if (!((bool (__thiscall *)(GFxLoadQueueEntryMT*))(*(void***)e)[2])(e))
             return;
-        e = e->next;
+        e = ((GFxLoadQueueEntryMT*&)e->unk4);
     }
     e = entries;
     while (e) {
-        if (e->Run()) {
-            GFxLoadQueueEntryMT* next = e->next;
+        if (((bool (__thiscall *)(GFxLoadQueueEntryMT*))(*(void***)e)[1])(e)) {
+            GFxLoadQueueEntryMT* next = ((GFxLoadQueueEntryMT*&)e->unk4);
             if (next)
-                next->prev = e->prev;
-            if (e->prev)
-                e->prev->next = next;
+                ((GFxLoadQueueEntryMT*&)next->unk8) = ((GFxLoadQueueEntryMT*&)e->unk8);
+            if (((GFxLoadQueueEntryMT*&)e->unk8))
+                ((GFxLoadQueueEntryMT*&)((GFxLoadQueueEntryMT*)e->unk8)->unk4) = next;
             if (entries == e)
                 entries = next;
             delete e;
             e = next;
         } else {
-            e = e->next;
+            e = ((GFxLoadQueueEntryMT*&)e->unk4);
         }
     }
 }

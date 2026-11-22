@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void __stdcall Free(void*); }
 struct RefObj { void* unk0; void* unk4; void* unk8; int unkC; void FUN_009802B0(); };
 struct Text { const char* value; };
@@ -7,11 +8,12 @@ struct Item { const char* name; Owner* owner; int unk8; int refs; };
 struct StringData { unsigned size; int unk4; volatile LONG refs; char text[1]; };
 struct RCPtr { StringData* p; void FUN_0090F970(const char*); };
 int** __fastcall FUN_0090F280(int**);
-class GRefCountBaseImpl { public: void FUN_0097B3D0(RCPtr*); };
-struct Result { int unk0; int unk4; Item* item; RefObj* ref; Result* FUN_0097B880(Item**, GRefCountBaseImpl*, int); };
+// Character paths belong to GFxCharacter, not its reference-counting base.
+class GFxCharacter { public: void FUN_0097B3D0(RCPtr*); };
+struct Result { int unk0; int unk4; Item* item; RefObj* ref; Result* FUN_0097B880(Item**, GFxCharacter*, int); };
 // Initializes references and resolves a path to a referenced object.
 // FUNCTION: 0x0097B880
-Result* Result::FUN_0097B880(Item** source, GRefCountBaseImpl* parent, int value) {
+Result* Result::FUN_0097B880(Item** source, GFxCharacter* parent, int value) {
  item = *source; ++item->refs;
  ref = &(*source)->owner->root; ++ref->unkC;
  unk4 = value; unk0 = 1;

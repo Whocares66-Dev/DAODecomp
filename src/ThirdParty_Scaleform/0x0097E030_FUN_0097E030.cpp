@@ -1,9 +1,10 @@
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 struct EventKey {
     unsigned type, data;
     union { int word; struct { short s; char b2, b3; }; };
     union { int tail; struct { char b4, b5; }; };
 };
-struct GASValue { int unk0, unk4, unk8, unkC; };
+
 struct GFxHolder { int pad[2]; char* end; char* start; int pad10[3]; int count; };
 bool FUN_00934040(GASValue*, GASValue*, void*, GFxHolder*, int, int, int);
 struct Array { GASValue* data; unsigned count; int capacity; };
@@ -28,8 +29,9 @@ struct Table {
     }
 };
 struct GFxCharacter { virtual void vf00(); int unk4[26]; };
-struct GASObjectInterface { virtual void vf00(); int unk4[6]; };
+
 struct GFxASCharacter : GFxCharacter, GASObjectInterface {
+    int interfacePadding[5];
     Table table;
     bool FUN_0097E030(GFxHolder*, const EventKey*);
 };

@@ -1,32 +1,27 @@
+// The legacy headers carry independent helper layouts.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 #include <intrin.h>
+#define Vector3 WindVector3
+#define ECDynArray WindDynArray
+#define PointerArray WindPointerArray
+#include "GraphicsStructures/CSpeedTreeWind.h"
+#undef PointerArray
+#undef ECDynArray
+#undef Vector3
+#define wstring SceneWString
+#define IRoomLayout SceneRoomLayout
+#include "Graphics/ISceneInstance.h"
+#undef IRoomLayout
+#undef wstring
+
 // Candidate for 0x005C8670 EC::ChunkManager::Unload.
 
 class IRoomLayout;
 namespace EC { class ChunkManager; }
-namespace Graphics {
-class ISpeedTreeWorld {
-public:
-    virtual ~ISpeedTreeWorld();
-    virtual void SetWind(void* wind);
-};
-
-class ISceneInstance {
-public:
-    virtual ~ISceneInstance();
-    char pad0[0x80 - 4];
-    ISpeedTreeWorld* speedTreeWorld;
-    void RemoveObject(void* obj, bool flag);
-    void RemoveLayoutObjects(IRoomLayout* roomLayout);
-};
-}
-
-namespace GraphicsStructures {
-class CSpeedTreeWind {
-public:
-    virtual ~CSpeedTreeWind();
-};
-}
-
 class IRoomLayout {
 public:
     virtual ~IRoomLayout();
@@ -81,7 +76,7 @@ public:
     char pad3[0x530 - 0x511];
     IRoomLayout* layoutChunk;
     GraphicsStructures::SpeedTreeLibrary* field534;
-    Graphics::ISceneInstance* scene538;
+    Graphics::IBaseObject* scene538;
     GraphicsStructures::CSpeedTreeWind* speedTreeWind;
 
     __forceinline IRoomLayout** roomSlot(unsigned int i)
@@ -105,7 +100,7 @@ void EC::ChunkManager::Unload()
             }
             speedTreeWind = 0;
         }
-        Graphics::ISceneInstance* s = scene538;
+        Graphics::IBaseObject* s = scene538;
         if (s != 0) {
             scene4E0->RemoveObject(s, false);
             s = scene538;
@@ -117,7 +112,7 @@ void EC::ChunkManager::Unload()
         IRoomLayout* lc = layoutChunk;
         if (lc != 0) {
             lc->Unload(this, false);
-            scene4E0->RemoveLayoutObjects(layoutChunk);
+            scene4E0->RemoveLayoutObjects((SceneRoomLayout*)layoutChunk);
             lc = layoutChunk;
             if (lc != 0) {
                 delete lc;
@@ -129,7 +124,7 @@ void EC::ChunkManager::Unload()
                 // Reload the array bounds before invoking the room callback.
                 _ReadWriteBarrier();
                 (*roomSlot(i))->Unload(this, false);
-                scene4E0->RemoveLayoutObjects(*roomSlot(i));
+                scene4E0->RemoveLayoutObjects((SceneRoomLayout*)*roomSlot(i));
             }
         }
         rooms424.DeleteAll();

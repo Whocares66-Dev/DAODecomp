@@ -1,19 +1,10 @@
 #include <string.h>
-class GFxTextImageDesc;
-class GRefCountBaseImpl;
-struct RefCountDispatch { void (__fastcall *f0)(GRefCountBaseImpl*, int); void (__fastcall *f1)(GRefCountBaseImpl*, int); };
-class GRefCountBaseImpl {
-public:
- virtual ~GRefCountBaseImpl();
- int unk4;
- RefCountDispatch* unk8;
- void* unkC;
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-class GFxTextImageDesc : public GRefCountBase<GFxTextImageDesc> {
-public:
- virtual ~GFxTextImageDesc();
-};
+#include "GRefCountBaseImpl.h"
+// This header also declares its own base; isolate that declaration.
+#define GRefCountBaseImpl TextImageRefCountBaseImpl
+#include "GFxTextImageDesc.h"
+#undef GRefCountBaseImpl
+struct RefCountDispatch { void (__fastcall *f0)(GFxTextImageDesc*, int); void (__fastcall *f1)(GFxTextImageDesc*, int); };
 struct Entry { int pad0[10]; GFxTextImageDesc* object; int unk2C; };
 // Stand-in for the unnamed image-substitution array; no class name is proposed.
 class Container {
@@ -33,7 +24,7 @@ void Container::FUN_009936E0(GFxTextImageDesc* object) {
    if (count == 1) FUN_009244B0(0);
    else {
     GFxTextImageDesc* p = *(GFxTextImageDesc* volatile*)entry;
-    if (p) p->unk8->f1(p, 0);
+    if (p) reinterpret_cast<RefCountDispatch*>(p->unk8)->f1(p, 0);
     memmove(&entries[i], &entries[i+1], (count-i-1)*sizeof(Entry));
     --count;
    }

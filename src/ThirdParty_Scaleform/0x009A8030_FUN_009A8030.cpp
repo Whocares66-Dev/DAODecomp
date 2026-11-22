@@ -1,6 +1,7 @@
 // Candidate for 0x009A8030 FUN_009A8030. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 namespace GMemory {
     void* __stdcall Alloc(unsigned int size);
 }
@@ -24,32 +25,14 @@ public:
     int unkC;
 };
 
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface() throw();
-    virtual void vf04();
-    virtual int vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual bool vf48();
-};
-
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
-    int pad2[7];
+    virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+    virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+    virtual void vf11(); virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
+    int pad2[6];
 };
 
 class GASRectangleObject : public GASObject {
@@ -76,13 +59,13 @@ struct Value {
     void FUN_00983480(const Value* src) throw();
 };
 
-struct GASValue {
+struct GASValueEx : GASValue {
     void FUN_00984200(GASRectangleObject* obj);
 };
 
 struct State {
     int unk0;
-    GASValue* unk4;
+    GASValueEx* unk4;
     GASObjectInterface* unk8;
     int unkC;
     int unk10;
@@ -95,13 +78,13 @@ struct State {
 // FUNCTION: 0x009A8030
 void FUN_009A8030(State* p) {
     GASRectangleObject* rect;
-    if (!p->unk8 || p->unk8->vf08() != 0x11 || p->unk8->vf48()) {
+    if (!p->unk8 || ((int (__thiscall *)(GASObjectInterface*))(*(void***)p->unk8)[2])(p->unk8) != 0x11 || ((bool (__thiscall *)(GASObjectInterface*))(*(void***)p->unk8)[18])(p->unk8)) {
         GASRectangleObject* r = new GASRectangleObject(p->unk18);
         rect = r;
     } else {
         rect = static_cast<GASRectangleObject*>(p->unk8);
         if (rect) {
-            rect->unk8->addRef(rect);
+            rect->GRefCountBase<GASObject>::unk8->addRef(rect);
         }
     }
     p->unk4->FUN_00984200(rect);
@@ -133,6 +116,6 @@ void FUN_009A8030(State* p) {
         } while (i >= 0);
     }
     if (rect) {
-        rect->unk8->release(rect, 0);
+        rect->GRefCountBase<GASObject>::unk8->release(rect, 0);
     }
 }

@@ -1,4 +1,5 @@
 #include <math.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 class GMemory {
 public:
@@ -6,18 +7,9 @@ public:
     static void __stdcall Free(void* ptr);
 };
 
-class GRefCountBaseImpl;
 struct RefOps {
     void (__thiscall *addRef)(GRefCountBaseImpl*);
     void (__fastcall *release)(GRefCountBaseImpl*, int);
-};
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    unsigned unk4;
-    RefOps* unk8;
-    int unkC;
 };
 
 class GFxTextFormat : public GRefCountBaseImpl {};
@@ -82,7 +74,7 @@ void TableRef::FUN_00989BD0(unsigned size)
                 FormatHash hash;
                 result.FUN_0098AC40(&entry->format, hash.FUN_009A0530(entry->format));
                 if (entry->format)
-                    entry->format->unk8->release(entry->format, 0);
+                    reinterpret_cast<RefOps*>(entry->format->unk8)->release(entry->format, 0);
                 entry->next = -2;
             }
         }

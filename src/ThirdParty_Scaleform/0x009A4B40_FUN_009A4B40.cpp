@@ -1,5 +1,11 @@
-class GASValue;
-class GASEnvironment;
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+#include <new>
+// This header carries a minimal environment view; keep it separate from the full environment.
+namespace ObjectInterfaceHeader {
+#include "GASObjectInterface.h"
+}
+using ObjectInterfaceHeader::GASObjectInterface;
+using ObjectInterfaceHeader::GASValue;
 class GASObject;
 
 template<class T>
@@ -9,39 +15,34 @@ public:
     int pad[3];
 };
 
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface() throw();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30(GASEnvironment*, void*, GASValue*, unsigned char*);
-};
-
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
-    int pad[7];
+    int pad[6];
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(ObjectInterfaceHeader::GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
     GASObject(int) throw();
     void vfunction16(GASEnvironment*, GASObject*);
 };
 
-struct Array {
+struct BroadcasterListeners {
     GASObject** items;
     unsigned size, capacity;
-    __forceinline Array() : items(0), size(0), capacity(0) {}
+    __forceinline BroadcasterListeners() : items(0), size(0), capacity(0) {}
 };
 
 class GASAsBroadcaster : public GASObject {
 public:
-    Array listeners;
+    BroadcasterListeners listeners;
 
     __forceinline void init(GASEnvironment* env, GASObject* obj) {
         reinterpret_cast<GASObject*>(static_cast<GASObjectInterface*>(this))
@@ -54,15 +55,10 @@ public:
     }
 };
 
-class GASValue {
-public:
-    unsigned char type;
-    unsigned char pad1;
-    short pad2;
-    int unk4, unk8, unkC;
+// Additional value operations used by this prototype, with storage supplied by the header.
+struct GASValueOperations : GASValue {
     void* FUN_00982C80(int*);
     GASValue* FUN_00982B90(GASObject*);
-    void FUN_00983360();
 };
 
 union Arg {
@@ -70,32 +66,26 @@ union Arg {
     unsigned char type;
 };
 
-struct State {
+struct PrototypeState {
     GASObject* object;
     int unk4, unk8;
     void FUN_00980BA0(void*, unsigned char);
     void FUN_00980C30(unsigned char);
 
-    __forceinline State() throw() {
+    __forceinline PrototypeState() throw() {
         FUN_00980BA0(0, 2);
         FUN_00980C30(1);
     }
 };
 
-struct GASEnvironmentData {
-    int pad[0x11c / 4];
-};
-
-class GASEnvironment {
-public:
-    GASEnvironmentData* data;
-};
-
 template<class T, class U>
 class GASPrototype : public T {
 public:
-    State unk3C, unk48;
+    PrototypeState unk3C, unk48;
     int unk54;
+    virtual bool vf13(ObjectInterfaceHeader::GASEnvironment*, char*, GASValue*);
+    virtual void vf18();
+    virtual void vf19();
 
     GASPrototype(GASEnvironment*, GASObject*, int*) throw();
     bool FUN_009200A0(GASEnvironment*, Arg);
@@ -107,7 +97,7 @@ template<> GASPrototype<GASAsBroadcaster, GASEnvironment>::GASPrototype(
     GASEnvironment* env, GASObject* obj, int* source) throw()
     : GASAsBroadcaster(env, obj) {
     unk54 = 0;
-    GASValue value;
+    GASValueOperations value;
     value.FUN_00982C80(source);
     Arg arg;
     arg.value = &value;
@@ -118,7 +108,7 @@ template<> GASPrototype<GASAsBroadcaster, GASEnvironment>::GASPrototype(
     GASObject* object = unk3C.object;
     __assume(object != 0);
     GASObjectInterface* receiver = static_cast<GASObjectInterface*>(object);
-    void* name = reinterpret_cast<char*>(env->data) + 0x11c;
+    void* name = reinterpret_cast<char*>(*reinterpret_cast<void**>(env)) + 0x11c;
     *reinterpret_cast<unsigned char*>(&obj) = 3;
 
     typedef void (__thiscall *Operation)(GASObjectInterface*, GASEnvironment*,

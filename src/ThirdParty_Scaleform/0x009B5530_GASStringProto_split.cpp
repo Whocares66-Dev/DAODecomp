@@ -1,6 +1,7 @@
 #include <intrin.h>
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct RefObj { char* text; int unk4, unk8, unkC; void FUN_009802B0(); };
-struct GASEnvironment { char pad[0x78]; struct Context* context; };
+
 struct Context { int pad[4]; RefObj* empty; };
 struct Object { int pad[2]; struct ObjectVtable* vtable; };
 struct ObjectVtable { int unk0; void (__fastcall *release)(Object*, int); };
@@ -8,7 +9,7 @@ struct GASValue { RefObj** FUN_00983980(RefObj**, GASEnvironment*, int) const; d
 struct Args { int unk0; GASValue* result; char* object; char pad[12]; GASEnvironment* env; int count; };
 bool __fastcall FUN_00982E20(void*, void*, int);
 struct FUN_00982E40 { void Run(const char*, int, int); };
-struct State {};
+
 char* __fastcall FUN_00983430(State*, void*, unsigned);
 Object** FUN_009B4FA0(Object**, GASEnvironment*, void*, char*, int);
 class GASStringProto { public: static void split(Args*); };
@@ -18,7 +19,7 @@ void GASStringProto::split(Args* args) {
  union { char* obj; Object* result; } local;
  local.obj = args->object ? args->object - 0x10 : 0;
  char* separator = 0;
- RefObj* ref = args->env->context->empty; ++ref->unkC;
+ RefObj* ref = ((Context*)args->env->unk78)->empty; ++ref->unkC;
  if (args->count >= 1) {
   RefObj* tmp;
   RefObj* next = *((GASValue*)((char* (__thiscall *)(void*, unsigned))FUN_00983430)(args, 0))->FUN_00983980(&tmp, args->env, -1);

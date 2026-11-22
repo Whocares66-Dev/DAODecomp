@@ -1,19 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    char pad0[0x14];
-    int length14;
-    char pad1[4];
-};
 template<class T> class ECDynArray {
 public:
     static T s_default;
@@ -55,7 +41,7 @@ void CCModule::RunEventScripts(void* event)
             p = (ECBase::ECString*)((char*)extraEventScriptNames.first + off);
         else
             p = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-        if (p->length14 != 0) {
+        if (p->size() != 0) {
             ECBase::ECString* q;
             if (i < extraEventScriptNames.Size())
                 q = (ECBase::ECString*)((char*)extraEventScriptNames.first + off);

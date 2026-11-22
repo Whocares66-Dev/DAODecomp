@@ -1,43 +1,74 @@
 #include <new>
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
+#include "GRefCountBaseImpl.h"
+namespace DocumentTextLayout {
+#include "GFxTextDocView/DocumentText.h"
+}
+#define GRefCountBaseImpl FilterRefCountBaseImpl
+#define GRefCountBase FilterRefCountBase
+#include "GFxTextFilter.h"
+#undef GRefCountBase
+#undef GRefCountBaseImpl
+#define GRefCountBaseImpl StyledRefCountBaseImpl
+#include "GFxStyledText.h"
+#undef GRefCountBaseImpl
+class GFxTextDocView;
+class __declspec(novtable) ViewRefCountBaseImpl;
+template<class T> class ViewRefCountBase;
+template<> class __declspec(novtable) ViewRefCountBase<GFxTextDocView> : public GRefCountBaseImpl {};
+#define GRefCountBaseImpl ViewRefCountBaseImpl
+#define GRefCountBase ViewRefCountBase
+typedef Ref StyledRef;
+#define unk14E unk14E; GFxTextDocView(StyledRef*, StyledRef*, StyledRef*) throw()
+#undef Ref
+#define Ref ViewRef
 
-struct Ops { void (__thiscall *AddRef)(void*); void (__fastcall *Release)(void*, int); };
-struct Ref { int unk0, unk4; Ops* unk8; };
-class GFxStyledText : public GRefCountBaseImpl { public: char pad10[0x1c]; GFxStyledText(Ref*) throw(); };
-class GFxTextFilter { public: char pad[0x24]; GFxTextFilter(); };
+#include "GFxTextDocView.h"
+#undef unk14E
+#undef Ref
+#undef GRefCountBase
+#undef GRefCountBaseImpl
 namespace GMemory { void* __stdcall Alloc(unsigned); }
 void* __fastcall FUN_009B28A0(char*, void*);
 void __fastcall FUN_00991400(char*, void*, float);
 void __fastcall FUN_00990CD0(void*);
-class GFxTextDocView : public GRefCountBaseImpl {
-public:
- class DocumentText : public GFxStyledText { public: GFxTextDocView* unk2C; DocumentText(Ref* p, GFxTextDocView* owner) : GFxStyledText(p), unk2C(owner) {} virtual ~DocumentText(); };
- DocumentText* unk10; Ref* unk14; int unk18, unk1C, unk20, unk24, unk28;
- char unk2C[0xcc]; float unkF8, unkFC, unk100, unk104; int unk108, unk10C, unk110, unk114; short unk118; int unk11C; char unk120[0x24]; Ref* unk144; short unk148; short unk14A; volatile unsigned char unk14C : 6; unsigned char : 2; unsigned char unk14D, unk14E;
- GFxTextDocView(Ref*, Ref*, Ref*) throw();
-};
 // Constructs a document view and its owned styled text.
 // FUNCTION: 0x00998530
 GFxTextDocView::GFxTextDocView(Ref* a, Ref* b, Ref* c) throw() {
- unk10=0;
+ p10.p=0;
  if (b) b->unk8->AddRef(b);
- unk14=b; unk18=0; _ReadWriteBarrier(); unk1C=0;
- ((void* (__thiscall *)(char*))FUN_009B28A0)(unk2C);
- unk118=0; _ReadWriteBarrier(); unk11C=0;
- ((GFxTextFilter*)unk120)->GFxTextFilter::GFxTextFilter();
+ p14.p=(ViewRef*)b; p18.p=0; _ReadWriteBarrier(); p1c=0;
+ ((void* (__thiscall *)(Obj*))FUN_009B28A0)(&unk2C);
+ *(short*)&unk2C.pad[0xe4]=0; _ReadWriteBarrier(); p11c.p=0;
+ ((GFxTextFilter*)&ref120)->GFxTextFilter::GFxTextFilter();
  if (c) c->unk8->AddRef(c);
- unk144=c;
+ p144.p=(ViewRef*)c;
  void* mem=GMemory::Alloc(0x30);
+ typedef DocumentTextLayout::GFxTextDocView::DocumentText DocumentText;
  DocumentText* p;
- if (mem) { ((int*)mem)[1]=0x56471e89; ((unsigned*)mem)[2]=0x9fe1234a; p=new(mem) DocumentText(a,this); } else p=0;
- if (unk10) ((Ref*)unk10)->unk8->Release(unk10,0);
- *(DocumentText* volatile*)&unk10=p; unk14C=0; *(volatile short*)&unk148=1; *(volatile int*)&unk28=-1; *(volatile int*)&unk24=-1; unk14E=0; unk14D=0;
- *(volatile float*)&unkF8=0.0; *(volatile float*)&unkFC=0.0; *(float*)&b = 0.0f; *(float*)&b += *(float*)&b; unk100=*(float*)&b; unk104=*(float*)&b; *(volatile int*)&unk20=0;
- ((void (__thiscall *)(char*,float))FUN_00991400)((char*)this,1.0f); unk14D |= 0x80; unk110=0; FUN_00990CD0(this); unk10C=0; unk108=0;
+ if (mem) {
+  ((int*)mem)[1]=0x56471e89;
+  ((unsigned*)mem)[2]=0x9fe1234a;
+  new(mem) GFxStyledText(a);
+  p=new(mem) DocumentText;
+  p->target=(DocumentTextLayout::CommandTarget*)this;
+ } else p=0;
+ if (p10.p) ((Ref*)p10.p)->unk8->Release(p10.p,0);
+ *(DocumentText* volatile*)&p10.p=p;
+ struct TextFlags { volatile unsigned char mode : 6; };
+ ((TextFlags*)&pad148[4])->mode=0;
+ *(volatile short*)pad148=1;
+ *(volatile int*)&pad24[4]=-1;
+ *(volatile int*)pad24=-1;
+ unk14E=0; pad148[5]=0;
+ *(volatile float*)&unk2C.pad[0xc4]=0.0f;
+ *(volatile float*)&unk2C.pad[0xc8]=0.0f;
+ *(float*)&b=0.0f; *(float*)&b+=*(float*)&b;
+ *(float*)&unk2C.pad[0xcc]=*(float*)&b;
+ *(float*)&unk2C.pad[0xd0]=*(float*)&b;
+ *(Item* volatile*)&p20=0;
+ ((void (__thiscall *)(GFxTextDocView*,float))FUN_00991400)(this,1.0f);
+ pad148[5] |= 0x80;
+ *(int*)&unk2C.pad[0xdc]=0;
+ FUN_00990CD0(this);
+ *(int*)&unk2C.pad[0xd8]=0; *(int*)&unk2C.pad[0xd4]=0;
 }
-
-
-
-

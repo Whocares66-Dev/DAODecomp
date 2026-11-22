@@ -1,4 +1,5 @@
-struct GFxHolder; struct Value; struct State { int a,b,c; void FUN_00980BA0(void*,unsigned char) throw(); }; struct PathData { int pad[3]; int refs; }; struct PathRef { PathData* data; };
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
+struct GFxHolder; struct Value; struct PathData { int pad[3]; int refs; }; struct PathRef { PathData* data; };
 struct Vtable { void (__fastcall *add)(void*); void (__fastcall *release)(void*, void*); };
 struct Ref { int pad[2]; Vtable* table; char padc[0x60]; };
 struct Value { unsigned char type; int pad[3]; void FUN_00983360(); int FUN_00983120(GFxHolder*); int FUN_00982CA0(GFxHolder*); void FUN_00982CD0(Value*); void FUN_00980CD0(void*,int) throw(); bool FUN_00983070(GFxHolder*,void*,Value*); };
@@ -8,8 +9,8 @@ struct Root { char pad[0xe0]; PathRef path; };
 struct GFxHolder { char pad[8]; Stack stack; char pad20[0x54]; Ref* ref; Root* root; bool FUN_00933650(Args*); bool FUN_0093CD50(Args*); bool FUN_0093D7E0(PathRef*,Value&,int,int,int,int); };
 void __fastcall FUN_00980BA0(State*,void*,void*,unsigned char) throw(); void __fastcall FUN_00980BF0(State*) throw(); void __fastcall FUN_00980CD0(Value*,void*,void*,int) throw();
 bool __fastcall FUN_00983070(Value*,void*,GFxHolder*,void*,Value*);
-struct GASFnCall { virtual ~GASFnCall() throw(); Value* value; void* object; State state; GFxHolder* holder; int count; int index; };
-inline GASFnCall::~GASFnCall() throw() { FUN_00980BF0(&state); }
+inline GASFnCall::GASFnCall(int a,int b,int c,int d,int e) : unk04(a), unk08(b) { unk0C.FUN_00980BA0(0,0); unk18=c; unk1C=d; unk20=e; }
+inline GASFnCall::~GASFnCall() { FUN_00980BF0(&unk0C); }
 __forceinline Ref* Retain(Ref* p) { if(p) p->table->add(p); return p; }
 // Resolves a value and invokes its accessor when necessary.
 // FUNCTION: 0x0093D7E0
@@ -32,7 +33,7 @@ bool GFxHolder::FUN_0093D7E0(PathRef* path, Value& value, int a, int b, int c, i
   value.FUN_00983360(); value.type=0;
   context=obj ? (char*)obj+0x6c : (void*)b;
   int index=(st.top-st.base)+st.index*32-32;
-  { GASFnCall call; call.value=&value; call.object=context; call.state.FUN_00980BA0(0,0); call.holder=this; call.count=1; call.index=index; temp.FUN_00980CD0(&call,0); }
+  { GASFnCall call((int)&value,(int)context,(int)this,1,index); temp.FUN_00980CD0(&call,0); }
   if(st.top->type>=5) st.top->FUN_00983360(); --st.top; if(st.top<st.base) st.FUN_00926290();
   FUN_00980BF0((State*)&temp);
   if(local.type>=5) local.FUN_00983360(); if(obj) obj->table->release(obj,0);

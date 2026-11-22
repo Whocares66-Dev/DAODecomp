@@ -1,10 +1,11 @@
+#include "GRenderer.h"  // verified class header (tools/adopt.py)
 struct GRect { float x1,y1,x2,y2; };
 struct GMatrix2D { float m[6]; void SetIdentity(); void EncloseTransform(GRect*, GRect*); };
-struct GRenderer { struct Cxform { int v[8]; Cxform(); }; };
+struct Cxform { int v[8]; Cxform(); };
 struct AnonymousThis {
  virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void* f16();
  char pad4[0x64]; unsigned short unk68;
- void FUN_0097B100(GRenderer::Cxform*); void FUN_0097B040(GMatrix2D*); int FUN_0097B140();
+ void FUN_0097B100(Cxform*); void FUN_0097B040(GMatrix2D*); int FUN_0097B140();
 };
 struct Context { int pad[7]; int flags; };
 struct Color { int v[8]; };
@@ -18,7 +19,7 @@ struct GFxShapeBase {
 // Builds display parameters and draws the shape if it intersects the viewport.
 // FUNCTION: 0x0094C8F0
 void GFxShapeBase::FUN_0094C8F0(Context** context, AnonymousThis* display) {
- GRenderer::Cxform color;
+ Cxform color;
  display->FUN_0097B100(&color);
  GMatrix2D matrix;
  matrix.SetIdentity();

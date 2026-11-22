@@ -1,29 +1,17 @@
 // Candidate for 0x005D2230 IRoomLayout::QueueFreeLevelMemory.
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    char pad0[0x14];
-};
-class ThreadManager {
-public:
-    static ThreadManager* __cdecl Get();
-    bool QueueTask(Task* waiter, void* task);
-};
-}
+// Keep the thread header's older Task declaration separate.
+#define Task ThreadHeaderTask
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef Task
+#include "FreeLODMemoryTask.h"  // verified class header (tools/adopt.py)
 
-class FreeLODMemoryTask : public Multithreading::Task {
-public:
-    FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7) {
-        unk18 = b;
-        unk1C = a;
-    }
-    virtual ~FreeLODMemoryTask();
-    unsigned int unk18;
-    unsigned int unk1C;
-};
+inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b)
+    : Multithreading::Task(7)
+{
+    poolA = (void*)b;
+    poolB = (void*)a;
+}
 
 class IRoomLayout {
 public:
@@ -37,7 +25,8 @@ void IRoomLayout::QueueFreeLevelMemory(int level)
 {
     unsigned int b = visibleBits[level + 4];
     unsigned int a = visibleBits[level + 6];
-    Multithreading::ThreadManager::Get()->QueueTask(new FreeLODMemoryTask(a, b), 0);
+    ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask(
+        (Multithreading::ThreadHeaderTask*)new FreeLODMemoryTask(a, b), 0);
     visibleBits[level + 4] = 0xffffffff;
     visibleBits[level + 6] = 0xffffffff;
 }

@@ -1,35 +1,23 @@
 // Candidate for 0x009442C0 FUN_009442C0. Check: python tools/daocheck.py <this file>
 
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+extern "C" void _ReadBarrier();
+#pragma intrinsic(_ReadBarrier)
+
 class GMatrix2D
 {
 public:
     float M[2][3];
-    void SetIdentity();
+    void SetIdentity() throw();
 };
 
-class GFxResource
-{
-public:
-    static int vftable;
-    int vptr;
-    GFxResource()
-    {
-        *(volatile int *)this = (int)&GFxResource::vftable;
-        *(volatile int *)&unk4 = 1;
-        unk8 = 0;
-        unkC = 0x40000;
-    }
-    int unk4;
-    int unk8;
-    int unkC;
-    int pad10[4];
-};
-
-class GFxStaticTextCharacterDef : public GFxResource
+class __declspec(novtable) GFxStaticTextCharacterDef : public GFxResource
 {
 public:
     static int vftable;
     GFxStaticTextCharacterDef();
+    int unkC;
+    int pad10[4];
     GMatrix2D mat20;
     int unk38;
     int unk3C;
@@ -40,6 +28,10 @@ public:
 // FUNCTION: 0x009442C0
 GFxStaticTextCharacterDef::GFxStaticTextCharacterDef()
 {
+    _ReadBarrier();
+    unk4 = 1;
+    unk8 = 0;
+    unkC = 0x40000;
     *(volatile int *)this = (int)&GFxStaticTextCharacterDef::vftable;
     mat20.SetIdentity();
     unk38 = 0;

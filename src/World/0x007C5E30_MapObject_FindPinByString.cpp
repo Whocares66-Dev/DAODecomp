@@ -1,13 +1,9 @@
 // Candidate for 0x007C5E30 MapObject::FindPinByString.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-
-class ECString {
-public:
-    bool operator==(void* other);
-};
 
 template <class T>
 class ECDynArray {
@@ -64,7 +60,7 @@ void* MapObject::FindPinByString(void* areaTag)
     for (unsigned int i = 0; i < count; ++i) {
         MapLocation** slot = arr->GetOrDefault(i);
         void* other = ((LocationsAttr*)((char*)*slot + 0x158))->GetAddress_0xC();
-        if (((ECBase::ECString*)areaTag)->operator==(other)) {
+        if (((ECBase::ECString*)areaTag)->operator==(*(const ECBase::ECString*)other)) {
             return *arr->GetOrDefault(i);
         }
     }

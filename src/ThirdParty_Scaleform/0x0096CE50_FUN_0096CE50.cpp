@@ -1,11 +1,22 @@
 #include "GFxResource.h"
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-struct GASEnvironment { char pad[0xe4]; ~GASEnvironment() throw(); };
-class GMemory { public: static void __stdcall Free(void*); };
+#include "GFxLogBase.h"  // verified class header (tools/adopt.py)
+// Isolate legacy dependency declarations duplicated by this header.
+#define GArrayDataBase GASEnvironmentArrayDataBase
+#define GNewOverrideBase GASEnvironmentNewOverrideBase
+#define GFxLogConstants GASEnvironmentLogConstants
+#define GFxLogBase GASEnvironmentLogBase
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+#undef GFxLogBase
+#undef GFxLogConstants
+#undef GNewOverrideBase
+#undef GArrayDataBase
+// The interface header carries a minimal environment declaration of its own.
+#define GASEnvironment GASObjectInterfaceEnvironment
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+#undef GASEnvironment
 
-template<class T> class GFxLogBase { public: virtual ~GFxLogBase() throw(); char pad[0x58]; };
-class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> { public: virtual ~GFxCharacter() throw(); };
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int unk4; };
+class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> { public: char pad14[0x58]; virtual ~GFxCharacter() throw(); };
 class GFxASCharacter : public GFxCharacter, public GASObjectInterface { public: char pad74[0x24]; virtual ~GFxASCharacter() throw(); };
 struct Context { int FUN_00965460(); void FUN_009665D0(Context*); };
 int __fastcall FUN_009654D0(int*);
@@ -24,6 +35,9 @@ struct Holder { RefObj* p; ~Holder() throw() { if (p && --p->refs == 0) p->FUN_0
 class GFxSprite : public GFxASCharacter { public:
  ResourcePtr resource; int unk9c; void* unka0; ArrayData array; char padb0[8]; GArrayDataBase<void*> other; GASEnvironment environment; char pad1a8[4]; Node* node; Ptr ptr1b0, ptr1b4; int unk1b8; PairPtr pair; int unk1c0; Holder* holder;
  virtual ~GFxSprite() throw();
+ virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
+ virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12();
+ virtual bool vf13(GASObjectInterfaceEnvironment*, char*, GASValue*); virtual void vf15();
 };
 // Cleans up sprite relationships and owned resources.
 // FUNCTION: 0x0096CE50

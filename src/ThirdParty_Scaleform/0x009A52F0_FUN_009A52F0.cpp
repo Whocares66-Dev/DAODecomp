@@ -1,7 +1,6 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-
-struct GASObjectInterface { virtual ~GASObjectInterface() throw(); int pad; };
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 
 struct State { int unk0, unk4, unk8; };
 void __fastcall FUN_00980BF0(State*);
@@ -9,6 +8,18 @@ void __fastcall FUN_00924F90(void*);
 void __fastcall FUN_00926390(void*);
 namespace GMemory { void __stdcall Free(void*); }
 struct GASObject : GRefCountBaseImpl, GASObjectInterface {
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
     int unk18;
     State unk1C;
     void* unk28;

@@ -1,33 +1,25 @@
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
-struct GFxStyledText;
-
-struct RefCountOps {
-    void (__thiscall *AddRef)(GFxStyledText*);
-    void (__fastcall *Release)(GFxStyledText*, int);
-};
-
-struct GFxStyledText {
-    char pad00[8];
-    RefCountOps* ops;
-    unsigned FUN_009884B0();
-};
+#include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
+// These independently consolidated headers have private helper types with shared names.
+namespace ClipboardHeader {
+#include "GFxTextClipboard.h"  // verified class header (tools/adopt.py)
+}
+namespace StyledHeader {
+#include "GFxStyledText.h"  // verified class header (tools/adopt.py)
+}
+namespace VectorHeader {
+#include "Graphics/MaterialArtVector4f.h"  // verified class header (tools/adopt.py)
+}
+namespace DocHeader {
+#include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
+}
+using ClipboardHeader::GFxTextClipboard;
+using StyledHeader::GFxStyledText;
 
 struct WideText {
     const wchar_t* data;
     unsigned length;
 };
-
-struct GFxTextClipboard {
-    char pad00[0x24];
-    GFxStyledText* styledText;
-};
-
-// These two clipboard accessors share machine code with the named graphics getters.
-namespace Graphics {
-
-    struct MaterialArtVector4f { int* GetValuePointer(); };
-}
-
 struct EditArgs {
     union {
         struct { unsigned pos; GFxStyledText* text; } insertStyled;
@@ -36,18 +28,11 @@ struct EditArgs {
         struct { unsigned pos, end; const wchar_t* text; unsigned length; } replacePlain;
     };
 };
-
-struct GFxTextDocView {
+// Additional operations absent from the consolidated declarations; no added state.
+struct DocCommands : DocHeader::GFxTextDocView {
     unsigned FUN_00992550(unsigned command, const void* arguments);
 };
-
-struct GFxTextEditorKit {
-    char pad00[0x10];
-    GFxTextDocView* view;
-    GFxTextClipboard* clipboard;
-    char pad18[0x4c];
-    unsigned short flags;
-
+struct EditorCommands : GFxTextEditorKit {
     unsigned PasteFromClipboard(unsigned start, unsigned end, bool richText);
 };
 
@@ -55,50 +40,50 @@ extern const wchar_t DAT_00ADEF14;
 
 // Pastes plain or styled clipboard text into the selection and returns the new cursor position.
 // FUNCTION: 0x00998AF0
-unsigned GFxTextEditorKit::PasteFromClipboard(unsigned start, unsigned end, bool richText)
+unsigned EditorCommands::PasteFromClipboard(unsigned start, unsigned end, bool richText)
 {
     EditArgs args;
     unsigned result = ~0u;
     GFxTextClipboard* source;
-    if (!(flags & 1) && (source = clipboard)) {
+    if (!(unk64 & 1) && (source = reinterpret_cast<GFxTextClipboard*>(unk14.p))) {
         unsigned last = end;
         if (last < start) {
             end = start;
             start = last;
         }
 
-        if (richText && source->styledText) {
+        if (richText && source->unk24) {
             GFxStyledText* text = reinterpret_cast<GFxStyledText*>(
                 reinterpret_cast<Graphics::MaterialSemantic*>(source)->GetTechnique());
             if (text) {
-                text->ops->AddRef(text);
-                if (text->FUN_009884B0() > 0) {
-                    flags &= ~0x40;
+                reinterpret_cast<StyledHeader::Ref*>(text)->unk8->AddRef(text);
+                if (static_cast<unsigned>(reinterpret_cast<ScaleformUnknown*>(text)->FUN_009884B0()) > 0) {
+                    unk64 &= ~0x40;
                     if (start == end) {
-                        GFxTextDocView* target = view;
+                        DocCommands* target = reinterpret_cast<DocCommands*>(unk10.p);
                         args.insertStyled.pos = start;
                         args.insertStyled.text = text;
                         result = target->FUN_00992550(2, &args.insertStyled) + start;
                     } else {
-                        GFxTextDocView* target = view;
+                        DocCommands* target = reinterpret_cast<DocCommands*>(unk10.p);
                         args.replaceStyled.pos = start;
                         args.replaceStyled.end = end;
                         args.replaceStyled.text = text;
                         result = target->FUN_00992550(7, &args.replaceStyled) + start;
                     }
                 }
-                text->ops->Release(text, 0);
+                reinterpret_cast<StyledHeader::Ref*>(text)->unk8->Release(text, 0);
             }
         } else {
             const WideText* value = reinterpret_cast<const WideText*>(
-                reinterpret_cast<Graphics::MaterialArtVector4f*>(source)->GetValuePointer());
+                reinterpret_cast<VectorHeader::Graphics::MaterialArtVector4f*>(source)->VectorHeader::Graphics::MaterialArtVector4f::GetValuePointer());
             if (value->length > 0) {
-                flags &= ~0x40;
+                unk64 &= ~0x40;
                 if (start == end) {
                     unsigned length = value->length;
                     const wchar_t* data = value->data ? value->data : &DAT_00ADEF14;
                     args.insertPlain.length = length;
-                    GFxTextDocView* target = view;
+                    DocCommands* target = reinterpret_cast<DocCommands*>(unk10.p);
                     args.insertPlain.pos = start;
                     args.insertPlain.text = data;
                     result = target->FUN_00992550(1, &args.insertPlain) + start;
@@ -108,7 +93,7 @@ unsigned GFxTextEditorKit::PasteFromClipboard(unsigned start, unsigned end, bool
 
                     args.replacePlain.text = data;
                     args.replacePlain.length = length;
-                    GFxTextDocView* target = view;
+                    DocCommands* target = reinterpret_cast<DocCommands*>(unk10.p);
                     args.replacePlain.pos = start;
                     args.replacePlain.end = end;
                     result = target->FUN_00992550(6, &args.replacePlain) + start;

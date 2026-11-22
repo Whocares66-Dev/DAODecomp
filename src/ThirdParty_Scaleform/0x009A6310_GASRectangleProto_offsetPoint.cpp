@@ -1,8 +1,10 @@
 #include "GRefCountBaseImpl.h"
 #include "GASObjectInterface.h"
+#define GASValue GASFnCallValue
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
+#undef GASValue
 
 struct GASObject : GRefCountBaseImpl, GASObjectInterface {};
-struct GASFnCall;
 struct GASStringContext;
 typedef void (__thiscall *Callback)(void*);
 void __stdcall FUN_00416DA0(char*, int, int, Callback);
@@ -26,16 +28,12 @@ struct Value : GASValue {
         if (temp.type >= 5) temp.FUN_00983360();
     }
 };
-struct GASFnCall {
-    int unk0; GASValue* result;
-    GASObjectInterface* object;
-    char padC[12];
-    GASEnvironment* context; int count;
-    Value* FUN_00983430(unsigned) throw();
-    bool FUN_00982E20(int) throw();
-    void FUN_00982E40(const char*, int, int) throw();
-    __forceinline GASStringContext* StringContext() { return reinterpret_cast<GASStringContext*>((char*)context + 0x78); }
-};
+Value* __fastcall FUN_00983430(GASFnCall*, void*, unsigned) throw();
+bool __fastcall FUN_00982E20(GASFnCall*, void*, int) throw();
+void __fastcall FUN_00982E40(GASFnCall*, void*, const char*, int, int) throw();
+__forceinline GASStringContext* StringContext(GASFnCall* s) {
+    return reinterpret_cast<GASStringContext*>(s->unk18 + 0x78);
+}
 struct GASNumberCtorFunction { static double NaN() throw(); };
 struct GASRectangleObject : GASObject {
     void FUN_009A5FE0(GASStringContext*, Value*) throw();
@@ -48,41 +46,41 @@ class GASRectangleProto { public: static void offsetPoint(void*); };
 // FUNCTION: 0x009A6310
 void GASRectangleProto::offsetPoint(void* param) {
     GASFnCall* s = (GASFnCall*)param;
-    if (s->count <= 0) return;
-    if (!s->FUN_00982E20(17)) {
-        s->FUN_00982E40("Rectangle", 0, 0); return;
+    if (s->unk1C <= 0) return;
+    if (!((bool (__thiscall *)(GASFnCall*, int))FUN_00982E20)(s, 17)) {
+        ((void (__thiscall *)(GASFnCall*, const char*, int, int))FUN_00982E40)(s, "Rectangle", 0, 0); return;
     }
-    GASRectangleObject* self = static_cast<GASRectangleObject*>(s->object);
-    GASObject* obj = s->FUN_00983430(0)->FUN_00983120(s->context);
+    GASRectangleObject* self = static_cast<GASRectangleObject*>(reinterpret_cast<GASObjectInterface*>(s->unk08));
+    GASObject* obj = ((Value* (__thiscall *)(GASFnCall*, unsigned))FUN_00983430)(s, 0)->FUN_00983120(reinterpret_cast<GASEnvironment*>(s->unk18));
     Value values[4];
     if (!obj) {
-        self->FUN_009A5FE0(s->StringContext(), values);
+        self->FUN_009A5FE0(StringContext(s), values);
         values[0].SetNumber(GASNumberCtorFunction::NaN());
         values[1].SetNumber(GASNumberCtorFunction::NaN());
-        self->FUN_009A6040(s->StringContext(), values);
+        self->FUN_009A6040(StringContext(s), values);
         Destroy(values); return;
     }
     Value pt[2];
-    FUN_009C66E0(s->context, obj, pt);
+    FUN_009C66E0(reinterpret_cast<GASEnvironment*>(s->unk18), obj, pt);
     if (ObjectType(*obj) != 16 && (pt[0].type == 0 || pt[1].type == 0)) {
-        self->FUN_009A5FE0(s->StringContext(), values);
+        self->FUN_009A5FE0(StringContext(s), values);
         values[0].SetNumber(GASNumberCtorFunction::NaN());
         values[1].SetNumber(GASNumberCtorFunction::NaN());
-        self->FUN_009A6040(s->StringContext(), values);
+        self->FUN_009A6040(StringContext(s), values);
         Destroy(pt); Destroy(values); return;
     } else {
-        self->FUN_009A5FE0(s->StringContext(), values);
+        self->FUN_009A5FE0(StringContext(s), values);
         {
-            Value temp(pt[0].FUN_00983A20(s->context) + values[0].FUN_00983A20(s->context));
+            Value temp(pt[0].FUN_00983A20(reinterpret_cast<GASEnvironment*>(s->unk18)) + values[0].FUN_00983A20(reinterpret_cast<GASEnvironment*>(s->unk18)));
             values[0].FUN_00983480(&temp);
             if (temp.type >= 5) temp.FUN_00983360();
         }
         {
-            Value temp(pt[1].FUN_00983A20(s->context) + values[1].FUN_00983A20(s->context));
+            Value temp(pt[1].FUN_00983A20(reinterpret_cast<GASEnvironment*>(s->unk18)) + values[1].FUN_00983A20(reinterpret_cast<GASEnvironment*>(s->unk18)));
             values[1].FUN_00983480(&temp);
             if (temp.type >= 5) temp.FUN_00983360();
         }
     }
-    self->FUN_009A6040(s->StringContext(), values);
+    self->FUN_009A6040(StringContext(s), values);
     Destroy(pt); Destroy(values);
 }

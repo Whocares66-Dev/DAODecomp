@@ -1,3 +1,12 @@
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#define State EnvironmentState
+#define GFxLogConstants EnvironmentLogConstants
+#define GFxLogBase EnvironmentLogBase
+#include "GASEnvironment.h"
+#undef GFxLogBase
+#undef GFxLogConstants
+#undef State
 struct GASObject;
 struct GASEnvironment;
 struct GASArrayObject;
@@ -12,32 +21,13 @@ struct GASArrayObject {
     Dispatch* unk8;
     void FUN_009B6E70(GASEnvironment*, struct GASValue*);
 };
-struct GASValue {
-    unsigned char type;
-    unsigned char p1, p2, p3;
-    int v1, v2, v3;
+struct ArrayValue : GASValue {
+    int extra;
     GASValue* FUN_00982B90(GASArrayObject*);
     void FUN_00983360();
     void FUN_00984200(GASArrayObject*);
 };
-struct GASGlobalContext {
-    char pad[0x18];
-    GASString unk18;
-    char pad1[0x274];
-    GASObject* unk290;
-};
-struct GASStringContext { GASGlobalContext* global; };
-struct GASEnvironment {
-    char pad[0x78];
-    GASStringContext context;
-};
-struct GASFnCall {
-    int unk0;
-    GASValue* result;
-    GASArrayObject* object;
-    char pad[12];
-    GASEnvironment* env;
-    int nargs;
+struct ArrayCall : GASFnCall {
     bool FUN_00982E20(int);
     void FUN_00982E40(const char*, int, int);
     GASValue* FUN_00983430(unsigned);
@@ -48,7 +38,7 @@ GASArrayObject* __fastcall FUN_0093ACF0(
 
 
 __forceinline GASObject* GetConstructor(GASEnvironment* env) {
-    return (reinterpret_cast<GASGlobalContext*>(reinterpret_cast<unsigned&>(env->context.global)))->unk290;
+    return reinterpret_cast<GASObject*>(reinterpret_cast<GASGlobalContext*>(env->unk78)->o290);
 }
 __forceinline GASArrayObject* MakeArray(GASEnvironment* e, const GASString& name) {
     GASObject* constructor = GetConstructor(e);
@@ -61,25 +51,26 @@ public:
 
 // FUNCTION: 0x009B6FD0
 void GASArrayProto::concat(GASFnCall* fn) {
-    if (!fn->FUN_00982E20(7)) {
-        fn->FUN_00982E40("Array", 0, 0);
+    if (!static_cast<ArrayCall*>(fn)->FUN_00982E20(7)) {
+        static_cast<ArrayCall*>(fn)->FUN_00982E40("Array", 0, 0);
         return;
     }
 
-    GASArrayObject* array = fn->object
-        ? (GASArrayObject*)((char*)fn->object - 0x10) : 0;
-    GASGlobalContext* c = fn->env->context.global;
-    GASArrayObject* result = MakeArray(fn->env, c->unk18);
+    GASArrayObject* array = fn->unk08
+        ? (GASArrayObject*)((char*)fn->unk08 - 0x10) : 0;
+    GASGlobalContext* c = reinterpret_cast<GASGlobalContext*>(reinterpret_cast<GASEnvironment*>(fn->unk18)->unk78);
+    GASArrayObject* result = MakeArray(reinterpret_cast<GASEnvironment*>(fn->unk18), *reinterpret_cast<GASString*>(reinterpret_cast<char*>(c) + 0x18));
     if (result) {
-        GASValue value;
+        int valueStorage[4];
+        ArrayValue& value = *reinterpret_cast<ArrayValue*>(valueStorage);
         value.FUN_00982B90(array);
-        result->FUN_009B6E70(fn->env, &value);
+        result->FUN_009B6E70(reinterpret_cast<GASEnvironment*>(fn->unk18), &value);
         if (value.type >= 5)
             value.FUN_00983360();
-        for (int i = 0; i < fn->nargs; ++i)
-            result->FUN_009B6E70(fn->env, fn->FUN_00983430(i));
+        for (int i = 0; i < fn->unk1C; ++i)
+            result->FUN_009B6E70(reinterpret_cast<GASEnvironment*>(fn->unk18), static_cast<ArrayCall*>(fn)->FUN_00983430(i));
     }
-    fn->result->FUN_00984200(result);
+    reinterpret_cast<ArrayValue*>(fn->unk04)->FUN_00984200(result);
     if (result)
         result->unk8->release(result, 0);
 }

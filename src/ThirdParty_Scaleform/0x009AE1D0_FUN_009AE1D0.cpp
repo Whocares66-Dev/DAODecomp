@@ -1,22 +1,23 @@
 #include <new.h>
 #include <intrin.h>
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct Input;
 struct GASObject;
 struct RefTarget { void (__thiscall *addref)(GASObject*); void (__fastcall *release)(GASObject*, int); };
 struct GASObject { int unk0; int unk4; RefTarget* unk8; int unkC; };
-struct GASObjectInterface;
-struct InterfaceVtable { void* unk0; void* unk4; int (__thiscall *type)(GASObjectInterface*); void* pad[15]; bool (__thiscall *check)(GASObjectInterface*); };
-struct GASObjectInterface { InterfaceVtable* vtable; };
-struct GASValue { void FUN_00984200(GASObject*); };
+
+
+
+struct GASValueEx : GASValue { void FUN_00984200(GASObject*); };
 struct GASStyleSheetObject : GASObject { char pad10[0x24]; GASStyleSheetObject(Input*) throw(); };
-struct Args { int unk0; GASValue* value; GASObjectInterface* object; int pad[3]; Input* input; };
+struct Args { int unk0; GASValueEx* value; GASObjectInterface* object; int pad[3]; Input* input; };
 // Assigns an existing stylesheet object or creates one for the value.
 // FUNCTION: 0x009AE1D0
 void FUN_009AE1D0(Args* args) {
  GASObject* object;
- if (args->object && args->object->vtable->type(args->object) == 0x1f && !args->object->vtable->check(args->object)) {
+ if (args->object && ((int (__thiscall *)(GASObjectInterface*))(*(void***)args->object)[2])(args->object) == 0x1f && !((bool (__thiscall *)(GASObjectInterface*))(*(void***)args->object)[18])(args->object)) {
   if (args->object) { object = (GASObject*)((char*)args->object - 0x10); if (object) object->unk8->addref(object); }
   else { object = 0; _ReadWriteBarrier(); }
  } else {
@@ -33,6 +34,7 @@ void FUN_009AE1D0(Args* args) {
  args->value->FUN_00984200(object);
  if (object) object->unk8->release(object, 0);
 }
+
 
 
 

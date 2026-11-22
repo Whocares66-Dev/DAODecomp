@@ -1,6 +1,7 @@
 #include <crtdbg.h>
 #include <stdlib.h>
 #include <yvals.h>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -67,11 +68,6 @@ public:
     stdext::hash_map<std::wstring, T> map;
 };
 
-class ResRef {
-public:
-    void ToString(std::wstring& outString);
-};
-
 class CClientExoApp {
 public:
     int GetGameMode();
@@ -102,7 +98,7 @@ bool CCArea::CreatePool(ResRef* name, unsigned int size)
 {
     if (g_clientExoApp->GetGameMode() == 9 && size != 0 && size <= 50) {
         std::wstring key;
-        name->ToString(key);
+        name->ToString(&key);
         StringMap<CreaturePool*>& pools = creaturePool;
         if (static_cast<unsigned char>(pools.map.count(key)) == 0) {
             CreaturePool* pool = new CreaturePool(size);

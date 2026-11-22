@@ -1,4 +1,11 @@
 #include "GFxLogBase.h"  // verified class header (tools/adopt.py)
+namespace CallDeclarations {
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
+}
+namespace EnvironmentDeclarations {
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+}
+inline CallDeclarations::GASFnCall::~GASFnCall() { unk0C.FUN_00980BF0(); }
 struct RefCount {
     int unk0, unk4, unk8;
     int count;
@@ -6,16 +13,14 @@ struct RefCount {
     __forceinline int GetCount() const { return count; }
 };
 
-struct GASFnCall;
 struct GFxASCharacter;
-struct GASEnvironment;
 
 struct State {
     void* function;
     void* frame;
     unsigned flags;
     void FUN_00980BF0() throw();
-    void FUN_00980CD0(const GASFnCall&, int);
+    void FUN_00980CD0(const CallDeclarations::GASFnCall&, int);
 };
 
 struct GASValue {
@@ -32,17 +37,6 @@ struct GASValue {
 
 
 
-struct GASFnCall : GFxLogBase<GASFnCall> {
-    GASValue* result;
-    void* receiver;
-    State state;
-    GASEnvironment* environment;
-    int count, index;
-    GASFnCall(GASValue*, const GASValue&, GASEnvironment*, int, int);
-    __forceinline ~GASFnCall() throw() { state.FUN_00980BF0(); }
-    virtual bool vf04();
-};
-
 struct Context {
     GASValue* top;
     GASValue* begin;
@@ -54,11 +48,9 @@ struct Context {
     __forceinline int GetTopIndex() const { return (top - begin) + pageCount * 32 - 32; }
 };
 
-struct GASEnvironment {
-    int unk0, unk4;
-    Context stack;
-    char pad20[0x58];
-    struct Table { int pad0[4]; RefCount* entries[0x50]; } *table;
+struct Table { int pad0[4]; RefCount* entries[0x50]; };
+// Methods absent from the verified environment declaration.
+struct EnvironmentOperations {
     void FUN_00926F20(const GASValue&);
     void FUN_00936EF0(const int&);
 };
@@ -68,7 +60,7 @@ struct Lookup {
     virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1C();
     virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2C();
     virtual void f30();
-    virtual bool f34(GASEnvironment::Table*&, RefCount* const&, GASValue&);
+    virtual bool f34(Table*&, RefCount* const&, GASValue&);
 };
 
 struct GFxASCharacter {
@@ -78,7 +70,7 @@ struct GFxASCharacter {
     virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3C();
     virtual void f40(); virtual void f44(); virtual void f48(); virtual void f4C();
     virtual void f50(); virtual void f54(); virtual void f58();
-    virtual GASEnvironment* f5C();
+    virtual EnvironmentDeclarations::GASEnvironment* f5C();
     char pad04[0x68];
     Lookup lookup;
     void FUN_0097E910(int, GFxASCharacter*, int);
@@ -97,27 +89,27 @@ void GFxASCharacter::FUN_0097E910(int event, GFxASCharacter* other, int)
         struct { int result, receiver, frame, state0, state1, state2, env, count, index; } callStorage;
     } locals;
     locals.member.type = 0;
-    GASEnvironment* env = f5C();
+    EnvironmentDeclarations::GASEnvironment* env = f5C();
     if (env) {
         int id = event == 1 ? 0x4e : 0x4f;
-        locals.name = env->table->entries[id];
+        locals.name = reinterpret_cast<Table*&>(env->unk78)->entries[id];
         ++locals.name->count;
-        if (lookup.f34(env->table, locals.name, locals.member)) {
+        if (lookup.f34(reinterpret_cast<Table*&>(env->unk78), locals.name, locals.member)) {
             locals.member.FUN_00983020(&locals.handler, 0);
             if (locals.handler.function) {
                 if (other) {
-                    env->FUN_00926F20(*locals.receiver.FUN_00982C00(other));
+                    reinterpret_cast<EnvironmentOperations*>(env)->FUN_00926F20(*locals.receiver.FUN_00982C00(other));
                     locals.receiver.Release();
                 } else {
                     const int nullType = 1;
-                    env->FUN_00936EF0(nullType);
+                    reinterpret_cast<EnvironmentOperations*>(env)->FUN_00936EF0(nullType);
                 }
-                Context* stack = &env->stack;
+                Context* stack = reinterpret_cast<Context*>(reinterpret_cast<char*>(env) + 8);
                 int index = stack->GetTopIndex();
                 locals.result.type = 0;
-                GASFnCall* call = reinterpret_cast<GASFnCall*>(&locals.callStorage);
+                CallDeclarations::GASFnCall* call = reinterpret_cast<CallDeclarations::GASFnCall*>(&locals.callStorage);
                 locals.handler.FUN_00980CD0(call->GASFnCall::GASFnCall(
-                    &locals.result, *locals.receiver.FUN_00982C00(this), env, 1, index), 0);
+                    reinterpret_cast<int>(&locals.result), reinterpret_cast<CallDeclarations::GASValue*>(locals.receiver.FUN_00982C00(this)), reinterpret_cast<unsigned>(env), 1, index), 0);
                 call->GASFnCall::~GASFnCall();
                 locals.receiver.Release();
                 stack->top->Release();

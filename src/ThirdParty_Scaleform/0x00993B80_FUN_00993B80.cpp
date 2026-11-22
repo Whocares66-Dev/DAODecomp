@@ -1,5 +1,5 @@
 #include "GFxLineStyle.h"  // verified class header (tools/adopt.py)
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 struct Data { char data[0x28]; __forceinline ~Data(); };
 struct RefCountedObject;
@@ -13,7 +13,7 @@ struct RefHolder { RefCountedObject* p; __forceinline ~RefHolder() { if (p) FUN_
 struct Buffer { void* p; char pad[0x18]; __forceinline ~Buffer() { ((void (__thiscall *)(void*, int))FUN_00947A50)(this, 0); if (p) GMemory::Free(p); } };
 class GFxDrawingContext : public GRefCountBaseImpl {
 public:
- char pad04[0xc]; RefHolder unk10; char pad14[0x1c]; Buffer unk30; Data unk4C; GFxLineStyle unk74;
+ RefHolder unk10; char pad14[0x1c]; Buffer unk30; Data unk4C; GFxLineStyle unk74;
  __forceinline virtual ~GFxDrawingContext() throw() {}
 };
 // Destroys the embedded drawing context and releases its containing buffer.

@@ -1,6 +1,7 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
+
 struct ResourceRef { int type; GFxResource* resource; };
 struct Pair { void* key; ResourceRef* value; };
 void __fastcall FUN_00963CF0(void*, void*, Pair*);
@@ -9,7 +10,7 @@ void __fastcall FUN_00963CF0(void*, void*, Pair*);
 void __fastcall FUN_00964D00(char* self, void*, int key, ResourceRef* ref) {
     ResourceRef local = {0, 0};
     if (ref->type == 0 && ref->resource) {
-        ref->resource->AddRef();
+        reinterpret_cast<GRefCountBaseImpl*>(ref->resource)->AddRef();
         if (local.type == 0 && local.resource) local.resource->Release();
     }
     local = *ref;

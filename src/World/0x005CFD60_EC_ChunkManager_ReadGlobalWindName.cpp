@@ -1,16 +1,23 @@
+#include "Gff4/StructReader.h"
+
+#define wstring native_wstring
+#include <string>
+#undef wstring
+
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+template<> __declspec(noinline) native_wstring::basic_string();
+template<> __declspec(noinline) native_wstring::~basic_string();
+template<> __declspec(noinline) native_wstring& native_wstring::operator=(const native_wstring&);
 }
-namespace Gff4 {
-struct StructReader {
-    std::wstring ReadWStringById(unsigned int fieldId, const std::wstring& defaultText);
+
+// ReadWStringById constructs the returned string in caller-provided storage.
+struct ReadText {
+    int storage[sizeof(std::wstring) / sizeof(int)];
+    __forceinline ReadText(Gff4::StructReader* reader, const std::native_wstring& fallback, std::native_wstring*& result) {
+        result = (std::native_wstring*)reader->ReadWStringById(storage, 0xbd3, (void*)&fallback);
+    }
+    __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
 };
-}
 namespace EC {
 class ChunkManager {
 public:
@@ -22,5 +29,7 @@ public:
 // FUNCTION: 0x005CFD60
 void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader* gff)
 {
-    windName = gff->ReadWStringById(0xbd3, std::wstring());
+    std::native_wstring* result;
+    *(std::native_wstring*)&windName = (ReadText(gff, std::native_wstring(), result), *result);
 }
+

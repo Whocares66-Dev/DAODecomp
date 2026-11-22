@@ -1,15 +1,13 @@
+#include "GRenderer.h"  // verified class header (tools/adopt.py)
 class Color {
 public:
     unsigned char b, g, r, a;
 };
 
-class GRenderer {
+class GRenderer_Cxform {
 public:
-    class Cxform {
-    public:
-        float m[8];
-        Color Transform(unsigned int color);
-    };
+    float m[8];
+    Color Transform(unsigned int color);
 };
 
 __forceinline float clamp(float x)
@@ -23,7 +21,7 @@ __forceinline float clamp(float x)
 }
 
 // FUNCTION: 0x009791E0
-Color GRenderer::Cxform::Transform(unsigned int color)
+Color GRenderer_Cxform::Transform(unsigned int color)
 {
     float a = clamp((float)(int)(color >> 24) * m[6] + m[7]);
     float b = clamp((float)(unsigned char)color * m[4] + m[5]);

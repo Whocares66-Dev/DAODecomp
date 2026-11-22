@@ -1,10 +1,11 @@
-namespace GMemory { void __stdcall Free(void*); }
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+
 struct RefObj { int a,b,c,refs; void FUN_009802B0(); };
 struct Node;
-struct GASEnvironment;
+
 struct GASValue { int* FUN_00983980(int*, GASEnvironment*, int) const; };
 struct ContextOwner { bool FUN_0092A6D0(RefObj**, const char*); bool FUN_009BD2B0(Node**,const char*); };
-struct GASEnvironment { char pad[0x78]; ContextOwner context; };
+;
 struct ScaleformStringRef { unsigned FUN_0097FCF0(); int FUN_0097FD20(int); };
 struct Holder { void FUN_00980750(RefObj**); };
 struct Receiver { void FUN_009BDA30(GASEnvironment*); };
@@ -33,7 +34,7 @@ bool GASStageCtorFunction::FUN_009BDC20(GASEnvironment* env, RefObj** name, GASV
  if (movie && !weak->dead) { Weak* w=weak; if (w && --w->refs == 0) GMemory::Free(w); weak=0; movie=0; }
  Movie* m=movie;
  if (m) { m->secondary->add(m); m->secondary->add(m); m->secondary->release(m,0); }
- ContextOwner* context=&env->context;
+ ContextOwner* context=(ContextOwner*)&env->unk78;
  if (context->FUN_0092A6D0(name,"scaleMode")) {
   value->FUN_00983980((int*)&value,env,-1);
   int old=m->GetScale();

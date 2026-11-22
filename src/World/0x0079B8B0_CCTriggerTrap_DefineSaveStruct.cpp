@@ -1,16 +1,8 @@
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+struct FieldTypeArgument : Gff4::FieldType {
+    FieldTypeArgument(unsigned int word) { value = word; }
+    FieldTypeArgument(const FieldTypeArgument& other) { value = other.value; }
 };
-
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
 
 class CCTrigger {
 public:
@@ -27,9 +19,13 @@ void CCTriggerTrap::DefineSaveStruct(void* templ, void* registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
     Gff4::Template* t = (Gff4::Template*)templ;
-    t->AddField(0x3ee7, Gff4::FieldType(0));
-    t->AddField(0x3ee8, Gff4::FieldType(0));
-    t->AddField(0x3ee9, Gff4::FieldType(5));
-    t->AddField(0x3eea, Gff4::FieldType(5));
-    t->AddField(0x3eeb, Gff4::FieldType(5));
+    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddFieldArgumentMethod)(unsigned int, FieldTypeArgument);
+    AddFieldArgumentMethod addField = reinterpret_cast<AddFieldArgumentMethod>(
+        static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    (t->*addField)(0x3ee7, FieldTypeArgument(0));
+    (t->*addField)(0x3ee8, FieldTypeArgument(0));
+    (t->*addField)(0x3ee9, FieldTypeArgument(5));
+    (t->*addField)(0x3eea, FieldTypeArgument(5));
+    (t->*addField)(0x3eeb, FieldTypeArgument(5));
 }

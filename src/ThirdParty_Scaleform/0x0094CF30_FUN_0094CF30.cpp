@@ -1,3 +1,4 @@
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void __stdcall Free(void*); }
 struct GMatrix2D { float a,b,c,d,e,f; void SetIdentity(); };
 struct GFxResource;
@@ -9,7 +10,7 @@ unsigned* __fastcall FUN_0094CA60(unsigned* p) { p[7]=0; p[8]=0; p[9]=0; FUN_009
 struct GFxArrayData { State* data; int size, capacity; void FUN_009478A0(unsigned); };
 struct FUN_00944980_context { int a,b; short c,d; void FUN_00944980(unsigned short); };
 struct Image { virtual void f0(); virtual int width(); virtual int height(); };
-struct GFxResource { int pad[3]; Image* image; };
+struct ImageResource : GFxResource { Image* image; };
 struct Rect { float x,y,w,h; };
 struct Path { union { unsigned p[7]; struct { int x,y,z; }; }; unsigned q[7]; void FUN_00946840(int,int,int); void FUN_0094BE20(int,int,int); void FUN_00946330(FUN_00944980_context*, void*); };
 struct Array { void* data; int size, capacity; void FUN_00947A50(unsigned); };
@@ -18,8 +19,8 @@ __forceinline void SetRect(Rect* r, int w, int h) { flags |= 1; r->x=0.0; r->y=0
 // Initializes the resource and builds its rectangular outline.
 // FUNCTION: 0x0094CF30
 __declspec(noinline) void FUN_0094CF30(GFxResource* resource, bool mode) {
- Image* image = resource->image; int w = image ? image->width() : 0;
- image = resource->image; int h = image ? image->height() : 0;
+ Image* image = static_cast<ImageResource*>(resource)->image; int w = image ? image->width() : 0;
+ image = static_cast<ImageResource*>(resource)->image; int h = image ? image->height() : 0;
  array.FUN_009478A0(1);
  GMatrix2D matrix; matrix.SetIdentity();
  array.data->FUN_009CEE50(mode ? 0x41 : 0x43, resource, &matrix.a);

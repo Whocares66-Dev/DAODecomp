@@ -1,4 +1,4 @@
-struct GASObjectInterface { virtual ~GASObjectInterface(); };
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 
 template<class T>
 struct RefVTable {
@@ -55,13 +55,7 @@ struct ScaleformOwner {
     GFxASCharacter* FUN_0097B360(GFxMovieRoot*);
 };
 
-struct GASValue {
-    unsigned char type;
-    int unk04[3];
-
-    GASValue* FUN_00982C80(int*);
-    void FUN_00983360();
-};
+struct FUN_00982C80 { GASValue* Run(int*); };
 
 struct Args {
     GASObject* ref;
@@ -100,7 +94,7 @@ unsigned char GFxMovieRoot::FUN_0094E9A0(const char* name, Args* args, GASValue*
                                          : static_cast<GASObjectInterface*>(character);
         GASEnvironment* env = unk24->vf5C();
         GASValue value;
-        value.FUN_00982C80(&args->value);
+        ((FUN_00982C80*)&value)->Run(&args->value);
         unsigned char result = FUN_009376C0(&value, out, object, env, format, arguments, name);
 
         if (value.type >= 5)

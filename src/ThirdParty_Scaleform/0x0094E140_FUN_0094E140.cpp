@@ -1,6 +1,7 @@
 #include <new>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+#include "GFxLoadStates.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-struct GFxResource { void Release(); };
 struct GFxResourceData {
  struct Interface { virtual void vf0(); virtual void vf4(); virtual void Release(void*); };
  Interface* iface; void* key; GFxResourceData(const GFxResourceData&);
@@ -10,17 +11,13 @@ GFxResourceData FUN_00917AE0(int,int,int,int,int,int);
 struct GFxMovieDataDef : GFxResource {
  struct ResourceKey { int a,b; };
  struct LoadTaskData { void FUN_0091C750(int,GFxResource*,int); };
- char pad[0x1c]; LoadTaskData* unk1C;
+ char pad[0x10]; LoadTaskData* unk1C;
  GFxMovieDataDef(const ResourceKey&,int,int) throw();
 };
 struct GFxMovieDefImpl { GFxMovieDefImpl(int*,int*,int*,int,int*,int) throw(); };
 __forceinline GFxMovieDefImpl* makeMovie(void* p, int* a, int* b, int* c, int* d) { return new(p) GFxMovieDefImpl(a,b,c,0,d,1); }
-struct GFxLoadStates {
- int unk0,unk4,unk8; char padC[4]; int* unk10; char pad14[0x28]; int* unk3C;
- GFxLoadStates(int,void*,int) throw();
- void FUN_0091DCE0(GFxMovieDataDef*);
-};
-__forceinline GFxLoadStates* makeStates(void* p, int a, void* b) { return new(p) GFxLoadStates(a,b,0); }
+struct LoadStateOperations { void FUN_0091DCE0(GFxMovieDataDef*); };
+__forceinline GFxLoadStates* makeStates(void* p, int a, void* b) { return new(p) GFxLoadStates((GFxLoaderImpl*)a,(GFxSharedState*)b,0); }
 struct Context { char pad0[0x1c]; int* unk1C; };
 struct Owner { char pad0[0x14]; int unk14; };
 struct Outer { char pad0[0x28]; Owner* unk28; char pad2C[0x94]; Context* unkC0;
@@ -43,9 +40,9 @@ GFxMovieDefImpl* Outer::FUN_0094E140(GFxResource* image,int mode,int arg,GFxLoad
   GFxMovieDataDef* movie=p ? new(p) GFxMovieDataDef(*(GFxMovieDataDef::ResourceKey*)&data,2,arg) : 0;
   if (!movie) { data.Clear(); if(local) ((void (__fastcall *)(GFxLoadStates*,int))(((int**)local->unk8)[1]))(local,0); return 0; }
   movie->unk1C->FUN_0091C750(0,image,mode);
-  states->FUN_0091DCE0(movie);
+  ((LoadStateOperations*)states)->FUN_0091DCE0(movie);
   p=GMemory::Alloc(0x20);
-  result=p ? makeMovie(p,(int*)movie,states->unk10,states->unk3C,unkC0->unk1C) : 0;
+  result=p ? makeMovie(p,(int*)movie,(int*)states->unk10.p,(int*)states->unk3C.p,unkC0->unk1C) : 0;
   movie->Release();
   data.Clear();
  }

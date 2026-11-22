@@ -1,9 +1,4 @@
-struct MapLocationConnection {
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-};
+#include "MapLocationConnection.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template <class T>
@@ -36,9 +31,9 @@ bool MapLocation::GetConnection(unsigned int index, void* outConnection)
     if (outConnection != 0) {
         if (index < connections.Count()) {
             MapLocationConnection* c = (MapLocationConnection*)connections[index];
-            ((MapLocationConnection*)outConnection)->unk4 = c->unk4;
-            ((MapLocationConnection*)outConnection)->unk8 = c->unk8;
-            ((MapLocationConnection*)outConnection)->unkC = c->unkC;
+            ((MapLocationConnection*)outConnection)->otherPinIndex = c->otherPinIndex;
+            ((MapLocationConnection*)outConnection)->trailIndex = c->trailIndex;
+            ((MapLocationConnection*)outConnection)->cost = c->cost;
             result = true;
         }
     }

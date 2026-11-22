@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "IAreaLayout.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
@@ -25,19 +26,6 @@ template<> struct vector<unsigned int> {
 };
 }
 
-class IAreaLayout {
-public:
-    IAreaLayout();
-    char pad0[0x42C];
-    virtual ~IAreaLayout();
-    virtual unsigned int GetRoomCount();
-    virtual void RoomAt();
-    virtual void* GetRoomAtIndex(int index);
-    virtual void* GetRoomById(int id);
-    virtual void* GetLayoutChunk();
-    virtual bool Load(void* name, int arg2);
-    virtual void Clear();
-};
 
 namespace Graphics { class ISceneInstance; }
 class RoomStateListener;
@@ -53,7 +41,7 @@ namespace EC {
 class ChunkManager : public IAreaLayout {
 public:
     ChunkManager();
-    char pad1[0x4B0 - 0x430];
+    char pad1[0x4B0 - 0x4A8];
     Multithreading::Mutex mutex4B0;
     std::vector<unsigned int> field4D0;
     Graphics::ISceneInstance* scene4E0;

@@ -1,14 +1,45 @@
 // Candidate for 0x0072AD50 GUI::GUIDebugOptions::GUIDebugOptions(const GUI::GUIDebugOptions&).
 
+// These headers carry overlapping declarations from different reconstructions.
+// Keep the MessageObserver inheritance chain and the full Observable definition.
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
+// IAttribute.cpp defines these inherited defaults. In this translation unit
+// they must occupy concrete vtable slots. Consume the header's pure specifier
+// as a static constant initializer, without adding instance data.
+#define HasMember(id) HasMember(id); static const int hasMemberDefault
+#define GetMemberId(name) GetMemberId(name); static const int memberIdDefault
+#define NotifyObservers() NotifyObservers(); static const int notifyDefault
+#define GetTypeTag() GetTypeTag(); static const int typeTagDefault
+#define SetFromAttribute(other) SetFromAttribute(other); static const int setFromAttributeDefault
+#include "SmartData/IAttribute.h"
+#undef SetFromAttribute
+#undef GetTypeTag
+#undef NotifyObservers
+#undef GetMemberId
+#undef HasMember
+
+#define Observer ObservableObserverDeclaration
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+
 class CCCreature;
 class ObjectIDArrayMemberLookup;
 namespace ECBase {
-template<class T> class ECDynArray { public: char pad[0xC]; };
 template<class K, class V, class P> class ECHashMap { public: char pad[0x10]; };
 template<class K> class ECHashParams { public: char pad[4]; };
 }
 namespace SmartData {
-class IAttribute;
 class NoMemberLookup;
 class PointerMemberLookup;
 class IndexedPointerMemberLookup;
@@ -31,38 +62,21 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual int* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    char observed[0x10];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-};
-}
-
-namespace Messages { class Observable { public: virtual ~Observable(); }; }
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Messages::Observable {
 public:
     virtual ~Attribute();
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual void* CreateMemberIterator();
 };
 }
 namespace GUI {
@@ -71,13 +85,13 @@ public:
     GUIScene(const GUIScene& other);
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
-    char pad0[0xC0 - 0x24];
+    char pad0[0xC0 - 0x28];
 };
 
 class GUIDebugOptions : public GUIScene {
 public:
     GUIDebugOptions(const GUIDebugOptions& other);
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

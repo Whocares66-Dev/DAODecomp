@@ -1,7 +1,5 @@
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int unk04[3];
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+class SharedStateOwner : public GRefCountBaseImpl { public:
     void FUN_0094DE00();
 };
 class GFxSharedState {
@@ -14,7 +12,7 @@ __forceinline void release(void* p) {
 }
 // Releases four state references and destroys the shared state and reference-counted base.
 // FUNCTION: 0x0094DE00
-void GRefCountBaseImpl::FUN_0094DE00()
+void SharedStateOwner::FUN_0094DE00()
 {
     void** states = (void**)((char*)this + 0x14);
     release(states[3]);

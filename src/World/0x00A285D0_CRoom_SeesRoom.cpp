@@ -1,8 +1,4 @@
-class RoomMask {
-public:
-    bool Intersects(RoomMask* other);
-};
-
+#include "RoomMask.h"  // verified class header (tools/adopt.py)
 class CRoom {
 public:
     virtual ~CRoom() {}
@@ -15,6 +11,6 @@ public:
 bool CRoom::SeesRoom(CRoom* otherRoom)
 {
     if (otherRoom != 0)
-        return mask.Intersects(&otherRoom->mask);
+        return mask.IntersectsRoomMask(&otherRoom->mask);
     return false;
 }

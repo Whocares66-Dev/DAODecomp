@@ -1,6 +1,7 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
+
 struct ResourceData {
     char pad[16];
     int unk10;
@@ -10,7 +11,7 @@ struct ResourceData {
 // Copies a resource reference and its associated float values.
 // FUNCTION: 0x0095FF70
 ResourceData* __fastcall FUN_0095FF70(ResourceData* self, void*, const ResourceData* other) {
-    if (!other->unk10 && other->unk14) other->unk14->AddRef();
+    if (!other->unk10 && other->unk14) reinterpret_cast<GRefCountBaseImpl*>(other->unk14)->AddRef();
     if (!self->unk10 && self->unk14) self->unk14->Release();
     self->unk10 = other->unk10;
     self->unk14 = other->unk14;

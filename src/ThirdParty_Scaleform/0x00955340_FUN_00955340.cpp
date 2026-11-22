@@ -1,10 +1,9 @@
 #include <string.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct RefOps { void (__thiscall *AddRef)(void*); void (__fastcall *Release)(void*, int); };
-struct GFxResource;
-struct GRefCountBaseImpl { void AddRef(); };
 struct ResourceVTable { void* slots[5]; float (__thiscall *Height)(GFxResource*); float (__thiscall *Width)(GFxResource*); void* slot7; float (__thiscall *Rate)(GFxResource*); };
-struct GFxResource : GRefCountBaseImpl { ResourceVTable* vtable; int pad[3]; void* data; void Release(); };
-template<class T> struct GPtr { T* p; __forceinline T* GetPtr() const {return p;} __forceinline T* operator->() const {return p;} __forceinline GPtr& operator=(T* value) {if(value) value->AddRef(); if(p) p->Release(); p=value; return *this;} };
+template<class T> struct GPtr { T* p; __forceinline T* GetPtr() const {return p;} __forceinline T* operator->() const {return p;} __forceinline GPtr& operator=(T* value) {if(value) reinterpret_cast<GRefCountBaseImpl*>(value)->AddRef(); if(p) p->Release(); p=value; return *this;} };
 struct GFxSprite;
 struct ObjectVTable { void* slots[18]; GFxResource* (__thiscall *GetResource)(GFxSprite*); void* slots2[60]; void (__thiscall *SetIndex)(GFxSprite*, int); };
 struct GFxSprite { ObjectVTable* vtable; int pad; RefOps* refs; };
@@ -34,16 +33,16 @@ bool GFxMovieRoot::FUN_00955340(int index, GFxSprite* object) {
  if(index==0) {
   current=object;
   GFxResource* r=object->vtable->GetResource(object);
-  resource=r; GFxResource* q=resource.GetPtr(); GFxSprite* d=(GFxSprite*)q->data;
+  resource=r; GFxResource* q=resource.GetPtr(); GFxSprite* d=*reinterpret_cast<GFxSprite**>(reinterpret_cast<char*>(q) + 0x10);
   GFxSprite** target=&state->object;
   if(d) d->refs->AddRef(d);
   if(*target) (*target)->refs->Release(*target,0);
   *target=d;
-  inverseRate=1.0f/resource->vtable->Rate(resource.GetPtr());
+  inverseRate=1.0f/(*reinterpret_cast<ResourceVTable**>(resource.GetPtr()))->Rate(resource.GetPtr());
   if(!flag) {
    r=object->vtable->GetResource(object);
-   int h=(int)r->vtable->Width(r); int w=(int)r->vtable->Height(r);
-   int h2=(int)r->vtable->Width(r); int w2=(int)r->vtable->Height(r);
+   int h=(int)(*reinterpret_cast<ResourceVTable**>(r))->Width(r); int w=(int)(*reinterpret_cast<ResourceVTable**>(r))->Height(r);
+   int h2=(int)(*reinterpret_cast<ResourceVTable**>(r))->Width(r); int w2=(int)(*reinterpret_cast<ResourceVTable**>(r))->Height(r);
    View v; v.x=w2; v.y=h2; v.z=0;v.w=0;v.a=w;v.b=h;v.sy=1.0f;v.sx=1.0f;v.tail=0;v.pad[3]=0;v.pad[2]=0;v.pad[1]=0;v.pad[0]=0;
    SetView(&v);
   }

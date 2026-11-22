@@ -1,3 +1,4 @@
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 struct Log;
 struct RefThing { char pad[8]; void** table; int* FUN_00419080(); };
@@ -5,10 +6,7 @@ struct Entry { int* ref; RefThing* object; };
 struct ArrayData { Entry* entries; int a,b; void FUN_00924580(unsigned); };
 struct Value { union { unsigned char type; int word; }; int a,b,c; RefThing* FUN_00983120(Log*); void FUN_00983360(); };
 struct GASArrayObject; struct GASEnvironment;
-struct GASObjectInterface { virtual ~GASObjectInterface() throw();
- virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual bool vf34(int**, int*, Value*);
-};
-struct GASObject { int pad[4]; GASObjectInterface interface; __forceinline bool lookup(int** p, int* name, Value* v) { return interface.vf34(p,name,v); } };
+struct GASObject { int pad[4]; char interface[sizeof(GASObjectInterface)]; __forceinline bool lookup(int** p, int* name, Value* v) { return reinterpret_cast<GASObjectInterface*>(interface)->vf13(reinterpret_cast<GASEnvironment*>(p), reinterpret_cast<char*>(name), reinterpret_cast<GASValue*>(v)); } };
 
 template<class T, class U> struct GASPrototype { char pad[0x50]; ArrayData* data; void FUN_009B8CF0(int**, unsigned, GASObject*); };
 // Initializes array data or updates an entry from a resolved value.
@@ -27,4 +25,5 @@ void GASPrototype<GASArrayObject,GASEnvironment>::FUN_009B8CF0(int** p, unsigned
  }
  if (v.type>=5) v.FUN_00983360();
 }
+
 

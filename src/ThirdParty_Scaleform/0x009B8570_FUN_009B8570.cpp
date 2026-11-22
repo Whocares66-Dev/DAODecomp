@@ -1,45 +1,22 @@
+// The global-context header also owns a legacy refcount declaration.
+#define GRefCountBaseImpl GASGlobalContextRefCountBaseImpl
+#include "GASGlobalContext.h"
+#undef GRefCountBaseImpl
+#include "GASObjectInterface.h"
+#include "GRefCountBaseImpl.h"
 class GASObject;
 struct GASStringContext;
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4;
-    struct RefCountOps {
-        void (__thiscall *addRef)(GRefCountBaseImpl*);
-        void (__fastcall *release)(GRefCountBaseImpl*, int);
-    }* unk8;
-    int unkC;
-};
-
-template<class T>
-class GRefCountBase : public GRefCountBaseImpl {};
-
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface() throw();
-    virtual void vf04();
-    virtual int GetKind();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vfunction16(GASStringContext*, GASObject*);
-    GASObject* unk4;
-};
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
     GASObject(GASObject*) throw();
-    virtual void vfunction16(GASStringContext*, GASObject*);
+    void vfunction16(GASStringContext*, GASObject*);
+    virtual void vf3(); virtual void vf4(); virtual void vf5();
+    virtual void vf6(); virtual void vf7(); virtual void vf8();
+    virtual void vf9(); virtual void vf10(); virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
     int pad18[6];
 };
 
@@ -54,17 +31,16 @@ public:
     __forceinline GPtr(GASGlobalContext*, unsigned);
     __forceinline ~GPtr() throw() {
         if (object)
-            object->unk8->release(object, 0);
+            ((GASObjectInterface::Data::VTable*)object->unk8)->release(
+                (GASObjectInterface::Data*)object, 0);
     }
 };
 
-struct GASGlobalContext {
-    void FUN_00939640(GPtr<GASObject>*, unsigned type);
-};
+void __fastcall FUN_00939640(void*, void*, GPtr<GASObject>*, unsigned);
 
 template<class T>
 __forceinline GPtr<T>::GPtr(GASGlobalContext* g, unsigned type) {
-    g->FUN_00939640((GPtr<GASObject>*)this, type);
+    ((void (__thiscall *)(void*, GPtr<GASObject>*, unsigned))FUN_00939640)(g, (GPtr<GASObject>*)this, type);
 }
 
 struct GASStringContext {
@@ -105,6 +81,6 @@ GASArrayObject::GASArrayObject(GFxHolder* holder) throw()
     : GASObject(0), unk30(holder->Forward()) {
     FUN_0090F280(&unk40);
     recursionDepth = 0;
-    GASObject::vfunction16(&holder->context, GPtr<GASObject>(holder->context.global, 2).object);
+    ((GASObject*)((char*)this + sizeof(GRefCountBaseImpl)))->GASObject::vfunction16(&holder->context, GPtr<GASObject>(holder->context.global, 2).object);
 }
 

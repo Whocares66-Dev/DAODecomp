@@ -1,9 +1,8 @@
-#include <intrin.h>
+extern "C" void _ReadWriteBarrier(void);
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
-class GASEnvironment;
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); bool SetRefCountMode(unsigned); virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int unk4; };
-class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: GASObject(int) throw(); void FUN_00920440(GASEnvironment*, GASObject*); int pad18[6]; };
+class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual bool vf13(GASEnvironment*, char*, GASValue*); virtual void vf15(); GASObject(int) throw(); void FUN_00920440(GASEnvironment*, GASObject*); int pad18[6]; };
 int** __fastcall FUN_0090F280(int**);
 class GFxTextFormat : public GRefCountBaseImpl { public:
  virtual ~GFxTextFormat() throw(); int* unk10; int* unk14; volatile int unk18,unk1C; unsigned unk20; short unk24,unk26; char unk28,pad29; short unk2A;

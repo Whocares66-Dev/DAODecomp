@@ -1,15 +1,23 @@
 // Parses a style string with a TextStyleParserHandler; returns the parse result.
-struct GArrayDataBase { int a, b, c; GArrayDataBase() : a(0), b(0), c(0) {} void Clear() throw(); };
+#include "CSSHandler.h"  // verified class header (tools/adopt.py)
+template<class T> struct GArrayDataBase { int a, b, c; GArrayDataBase() : a(0), b(0), c(0) {} void Clear() throw(); };
 
-struct CSSHandler {
-    virtual ~CSSHandler() { arr.Clear(); }
-    virtual void OnRule(int) = 0;
+template<> CSSHandler<wchar_t>::~CSSHandler();
+
+struct TextStyleParserHandlerData {
     void* owner;
-    GArrayDataBase arr;
+    GArrayDataBase<GFxTextFormat*> arr;
 };
-struct TextStyleParserHandler : CSSHandler {
-    virtual void OnRule(int) {}
+
+struct TextStyleParserHandler : CSSHandler<wchar_t>, TextStyleParserHandlerData {
+    virtual void OnSelector(Token*, GArrayDataBase<GFxTextFormat*>*) {}
+    virtual void OnEndRule(GArrayDataBase<GFxTextFormat*>*) {}
+    virtual void OnDeclaration(Token*, GArrayDataBase<Token>*, GArrayDataBase<GFxTextFormat*>*) {}
 };
+
+template<> inline CSSHandler<wchar_t>::~CSSHandler() {
+    static_cast<TextStyleParserHandler*>(this)->arr.Clear();
+}
 
 struct BufHolder {
     void* p;
@@ -24,7 +32,7 @@ struct StyleParseState {
     bool i, j;
     int pad[2];
     StyleParseState() : a(0xb), b(0), c(0), d(0xb), e(0), f(0), g(0), h(0), i(false), j(false) {}
-    bool FUN_009AB2F0(int p1, int p2, CSSHandler* h, GArrayDataBase* arr) throw();
+    bool FUN_009AB2F0(int p1, int p2, CSSHandler<wchar_t>* h, GArrayDataBase<GFxTextFormat*>* arr) throw();
 };
 
 namespace GMemory { void __stdcall Free(void* ptr) throw(); }

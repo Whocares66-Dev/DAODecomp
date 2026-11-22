@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 struct RefObj { int pad[3]; int unkC; void FUN_009802B0(); };
 struct FUN_009804B0Receiver { RefObj* FUN_009804B0(const char*); };
 struct FUN_00939720Receiver;
@@ -7,8 +8,12 @@ struct Value {
  void FUN_00983360();
  void* FUN_00983120(FUN_00939720Receiver*);
 };
-struct GASObjectInterface { virtual void f0(); virtual void f1(); virtual int f2(); };
-struct GASObject { char pad[0x10]; GASObjectInterface iface; char pad14[0x24]; unsigned size; };
+struct GASObject { char pad[0x38]; unsigned size; };
+// vf2 has a void declaration; this call site consumes its integer ABI result.
+__forceinline int GetObjectType(GASObjectInterface* iface) {
+ typedef int (__thiscall *GetType)(GASObjectInterface*);
+ return (*reinterpret_cast<GetType**>(iface))[2](iface);
+}
 struct FUN_00939720Receiver {
  char pad[0x78]; struct { char pad[0x23c]; FUN_009804B0Receiver unk23C; } *unk78;
  bool FUN_0093D7E0(RefObj**, Value*, int, int, int, int);
@@ -31,7 +36,7 @@ unsigned GFxMovieRoot::GetVariableArraySize(const char* name) {
  Value value; value.type = 0;
  if (p->FUN_0093D7E0(&ref, &value, 0, 0, 0, 0) && value.type == 6) {
   GASObject* obj = (GASObject*)value.FUN_00983120(p);
-  if (obj && obj->iface.f2() == 7) {
+  if (obj && GetObjectType(reinterpret_cast<GASObjectInterface*>(reinterpret_cast<char*>(obj) + 0x10)) == 7) {
    unsigned size = obj->size;
    if (value.type >= 5) value.FUN_00983360();
    release(ref); return size;

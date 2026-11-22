@@ -1,11 +1,9 @@
+#include "GColor.h"  // verified class header (tools/adopt.py)
+#include "GFxGradientData.h"  // verified class header (tools/adopt.py)
+#include "GFxStream.h"  // verified class header (tools/adopt.py)
 inline void* __cdecl operator new(unsigned, void* p, int) { return p; }
 namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct GMatrix2D { char data[24]; };
-struct GColor {
-    unsigned value;
-    GColor() {}
-    GColor(const GColor& c) : value(c.value) {}
-};
 struct ResourceEntry { int data[2]; };
 struct RefHandle { int data[2]; RefHandle* Assign(const RefHandle&); };
 struct ResourceKey {
@@ -14,36 +12,35 @@ struct ResourceKey {
     ResourceKey(const ResourceKey& r) : value(r.value) {}
 };
 struct ResourceTable { bool FUN_0091A880(ResourceEntry*, ResourceKey); };
-struct GFxStream {
-    char pad0[0x15];
-    unsigned char unk15;
-    char pad16[0x12];
-    int pos, end;
-    char pad30[4];
-    unsigned char* data;
+// Stream entry points not yet declared in the shared header.
+extern void FUN_00915D20();
+extern bool FUN_00915C40();
+extern void FUN_009162E0();
+extern void FUN_009166C0();
+extern void FUN_00916700();
+extern void FUN_009CEFE0();
 
-    void FUN_00915D20();
-    bool FUN_00915C40(int);
-    void FUN_009162E0(GMatrix2D*);
-    void FUN_009166C0(unsigned char*);
-    void FUN_00916700(GColor);
-
-    __forceinline unsigned char ReadByte() {
-        unk15 = 0;
-        if (end - pos < 1)
-            FUN_00915D20();
-        return data[pos++];
-    }
-
-    __forceinline unsigned short ReadWord() {
-        unk15 = 0;
-        if (end - pos < 2)
-            FUN_00915C40(2);
-        unsigned short value = data[pos] | (data[pos + 1] << 8);
-        pos += 2;
-        return value;
-    }
+// Preserve the nontrivial by-value color argument used by this call site.
+struct ColorArgument : GColor {
+    ColorArgument(const GColor& color) { value = color.value; }
+    ColorArgument(const ColorArgument& color) { value = color.value; }
 };
+
+__forceinline unsigned char ReadByte(GFxStream* stream) {
+    reinterpret_cast<unsigned char*>(&stream->unk14)[1] = 0;
+    if (stream->unk2C - stream->unk28 < 1)
+        reinterpret_cast<void (__thiscall *)(GFxStream*)>(FUN_00915D20)(stream);
+    return reinterpret_cast<unsigned char*>(stream->unk34)[stream->unk28++];
+}
+
+__forceinline unsigned short ReadWord(GFxStream* stream) {
+    reinterpret_cast<unsigned char*>(&stream->unk14)[1] = 0;
+    if (stream->unk2C - stream->unk28 < 2)
+        reinterpret_cast<bool (__thiscall *)(GFxStream*, int)>(FUN_00915C40)(stream, 2);
+    unsigned short value = reinterpret_cast<unsigned char*>(stream->unk34)[stream->unk28] | (reinterpret_cast<unsigned char*>(stream->unk34)[stream->unk28 + 1] << 8);
+    stream->unk28 += 2;
+    return value;
+}
 
 struct Reader {
     char pad0[0x28];
@@ -59,14 +56,6 @@ struct Output {
     void FUN_009CE1E0(Reader*, int);
 };
 
-struct GFxGradientData {
-    virtual ~GFxGradientData() throw();
-    unsigned magic1, magic2;
-    char padC[8];
-    Output* entries;
-    float focal;
-    GFxGradientData(unsigned char, unsigned short, unsigned char);
-};
 
 struct FillStyle {
     unsigned char type;
@@ -87,27 +76,27 @@ void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillS
     else
         stream = reader->other;
 
-    unsigned char type = stream->ReadByte();
+    unsigned char type = ReadByte(stream);
     start->type = type;
     end->type = type;
     FUN_00910540(stream, "morph fill style type = 0x%X\n", start->type);
     if (!start->type) {
         struct ColorPair { GColor start, end; } colors;
-        stream->FUN_009166C0((unsigned char*)&colors.start);
-        stream->FUN_009166C0((unsigned char*)&colors.end);
+        reinterpret_cast<void (__thiscall *)(GFxStream*, unsigned char*)>(FUN_009166C0)(stream, (unsigned char*)&colors.start);
+        reinterpret_cast<void (__thiscall *)(GFxStream*, unsigned char*)>(FUN_009166C0)(stream, (unsigned char*)&colors.end);
         start->color = colors.start.value;
         end->color = colors.end.value;
         FUN_00910540(stream, "morph fill style begin color: ");
-        stream->FUN_00916700(colors.start);
+        reinterpret_cast<void (__thiscall *)(GFxStream*, ColorArgument)>(FUN_00916700)(stream, colors.start);
         FUN_00910540(stream, "morph fill style end color: ");
-        stream->FUN_00916700(colors.end);
+        reinterpret_cast<void (__thiscall *)(GFxStream*, ColorArgument)>(FUN_00916700)(stream, colors.end);
         return;
     }
 
     if (start->type & 0x10) {
-        stream->FUN_009162E0(&start->matrix);
-        stream->FUN_009162E0(&end->matrix);
-        unsigned char count = stream->ReadByte();
+        reinterpret_cast<void (__thiscall *)(GFxStream*, GMatrix2D*)>(FUN_009162E0)(stream, &start->matrix);
+        reinterpret_cast<void (__thiscall *)(GFxStream*, GMatrix2D*)>(FUN_009162E0)(stream, &end->matrix);
+        unsigned char count = ReadByte(stream);
         struct { unsigned reserved; unsigned char linearRGB; } flags;
         flags.linearRGB = 0;
         if (version == 0x54 || start->type == 0x13) {
@@ -119,9 +108,9 @@ void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillS
         void* storage = GMemory::Alloc(sizeof(GFxGradientData));
         GFxGradientData* gradient;
         if (storage) {
-            ((GFxGradientData*)storage)->magic1 = 0x56471e89;
-            ((GFxGradientData*)storage)->magic2 = 0x9fe1234a;
-            gradient = new(storage, 0) GFxGradientData(start->type, count, flags.linearRGB);
+            ((GFxGradientData*)storage)->baseData[0] = 0x56471e89;
+            ((GFxGradientData*)storage)->baseData[1] = 0x9fe1234a;
+            gradient = reinterpret_cast<GFxGradientData* (__thiscall *)(GFxGradientData*, unsigned char, unsigned short, unsigned char)>(FUN_009CEFE0)(static_cast<GFxGradientData*>(storage), start->type, count, flags.linearRGB);
         } else {
             gradient = 0;
         }
@@ -129,9 +118,9 @@ void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillS
 
         storage = GMemory::Alloc(sizeof(GFxGradientData));
         if (storage) {
-            ((GFxGradientData*)storage)->magic1 = 0x56471e89;
-            ((GFxGradientData*)storage)->magic2 = 0x9fe1234a;
-            gradient = new(storage, 0) GFxGradientData(end->type, count, flags.linearRGB);
+            ((GFxGradientData*)storage)->baseData[0] = 0x56471e89;
+            ((GFxGradientData*)storage)->baseData[1] = 0x9fe1234a;
+            gradient = reinterpret_cast<GFxGradientData* (__thiscall *)(GFxGradientData*, unsigned char, unsigned short, unsigned char)>(FUN_009CEFE0)(static_cast<GFxGradientData*>(storage), end->type, count, flags.linearRGB);
         } else {
             gradient = 0;
         }
@@ -143,20 +132,20 @@ void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillS
             return;
         }
         for (unsigned i = 0; i < count; ++i) {
-            start->gradient->entries[i].FUN_009CE1E0(reader, version);
-            end->gradient->entries[i].FUN_009CE1E0(reader, version);
+            static_cast<Output*>(start->gradient->data)[i].FUN_009CE1E0(reader, version);
+            static_cast<Output*>(end->gradient->data)[i].FUN_009CE1E0(reader, version);
         }
         FUN_00910540(stream, "morph fsr: numGradients = %d\n", (unsigned)count);
         if (start->type == 0x13) {
-            start->gradient->focal = (float)(short)stream->ReadWord() * 0.00390625;
-            end->gradient->focal = (float)(short)stream->ReadWord() * 0.00390625;
+            start->gradient->field_18 = (float)(short)ReadWord(stream) * 0.00390625;
+            end->gradient->field_18 = (float)(short)ReadWord(stream) * 0.00390625;
         }
     } else if (start->type & 0x40) {
-        unsigned id = stream->ReadWord();
+        unsigned id = ReadWord(stream);
         FUN_00910540(stream, "morph fsr BitmapChar = %d\n", id);
         reader->table->FUN_0091A880((ResourceEntry*)&start->handle, id);
         end->handle.Assign(start->handle);
-        stream->FUN_009162E0(&start->matrix);
-        stream->FUN_009162E0(&end->matrix);
+        reinterpret_cast<void (__thiscall *)(GFxStream*, GMatrix2D*)>(FUN_009162E0)(stream, &start->matrix);
+        reinterpret_cast<void (__thiscall *)(GFxStream*, GMatrix2D*)>(FUN_009162E0)(stream, &end->matrix);
     }
 }

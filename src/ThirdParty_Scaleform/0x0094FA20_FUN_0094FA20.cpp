@@ -1,21 +1,16 @@
 // Destroys the task object and frees it when bit 0 of the flag is set.
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
+#include "GFxLoadXMLTask.h"  // verified class header (tools/adopt.py)
 
-class GFxLoadXMLTask {
-public:
-    ~GFxLoadXMLTask();
-    GFxLoadXMLTask* vfunction1(unsigned char flags);
-};
+// The out-of-line destructor used by this deleting-destructor entry point.
+void __fastcall DestroyGFxLoadXMLTask(GFxLoadXMLTask* task);
 
 // FUNCTION: 0x0094FA20
-GFxLoadXMLTask* GFxLoadXMLTask::vfunction1(unsigned char flags)
+GFxLoadXMLTask* __fastcall FUN_0094FA20(GFxLoadXMLTask* task, void*, unsigned char flags)
 {
-    this->GFxLoadXMLTask::~GFxLoadXMLTask();
+    DestroyGFxLoadXMLTask(task);
     if (flags & 1) {
-        GMemory::Free(this);
+        GMemory::Free(task);
     }
-    return this;
+    return task;
 }
+

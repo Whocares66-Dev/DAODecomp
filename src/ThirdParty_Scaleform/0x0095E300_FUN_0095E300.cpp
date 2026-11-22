@@ -1,23 +1,16 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-
-
-struct ResourceHandle {
-    int unk0;
-    int unk4;
-    GFxResource* resource;
-    ResourceHandle& operator=(const ResourceHandle& other);
-};
+#include "ResourceHandle.h"
 
 // Copies a resource handle, retaining the incoming resource and releasing the old one.
 // FUNCTION: 0x0095E300
 ResourceHandle& ResourceHandle::operator=(const ResourceHandle& other) {
-    unk0 = other.unk0;
-    if (other.unk4 == 0 && other.resource != 0)
-        ((GRefCountBaseImpl*)other.resource)->AddRef();
-    if (unk4 == 0 && resource != 0)
-        resource->Release();
-    unk4 = other.unk4;
-    resource = other.resource;
+    target = other.target;
+    if (*reinterpret_cast<const int*>(&other.weak) == 0 && reinterpret_cast<GFxResource* const*>(&other)[2] != 0)
+        ((GRefCountBaseImpl*)reinterpret_cast<GFxResource* const*>(&other)[2])->AddRef();
+    if (*reinterpret_cast<const int*>(&weak) == 0 && reinterpret_cast<GFxResource**>(this)[2] != 0)
+        reinterpret_cast<GFxResource**>(this)[2]->Release();
+    *reinterpret_cast<int*>(&weak) = *reinterpret_cast<const int*>(&other.weak);
+    reinterpret_cast<GFxResource**>(this)[2] = reinterpret_cast<GFxResource* const*>(&other)[2];
     return *this;
 }

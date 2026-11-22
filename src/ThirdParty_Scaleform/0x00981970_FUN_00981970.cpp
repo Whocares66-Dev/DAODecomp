@@ -1,6 +1,7 @@
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 template<class T> class GRefCountBase { public: virtual ~GRefCountBase() throw(); int pad[3]; };
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); };
-class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface { public: char pad14[0x1c]; GASObject(int); ~GASObject() throw(); };
+
+class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface { public: char pad18[0x18]; virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual bool vf13(GASEnvironment*, char*, GASValue*); virtual void vf15(); GASObject(int); ~GASObject() throw(); };
 class GASFunctionObject : public GASObject { public: GASFunctionObject(int); virtual ~GASFunctionObject() throw(); };
 struct RefObj { int pad[3]; volatile int refs; void FUN_009802B0() throw(); };
 struct FUN_0097B320_t { int refs; void ReleasePair() throw(); };

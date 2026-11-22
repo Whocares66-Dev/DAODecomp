@@ -1,6 +1,7 @@
 #include <new>
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-struct GASGlobalContext { char pad[0x12c]; };
+
 struct GASStringContext { GASGlobalContext* global; };
 struct Object;
 struct RefOps { void* add; void (__fastcall *release)(Object*, int); };
@@ -30,7 +31,7 @@ bool FUN_009A4200(GASStringContext* context, Interface* target) {
         array = new (array) GASArrayObject(context);
     } else array = 0;
     bool flag = true;
-    void* global = &context->global->pad[0x12c];
+    void* global = (char*)context->global + 0x12c;
     GASValue value;
     target->f30(context, global, value.FUN_00982B90(array), &flag);
     if ((unsigned char)value.type >= 5) value.FUN_00983360();

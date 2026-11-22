@@ -1,7 +1,8 @@
+#include "GFxStream.h"  // verified class header (tools/adopt.py)
 class GMemory { public: static void __stdcall Free(void*); };
 struct Stub;
 void FUN_00910540(Stub*, const char*, ...);
-struct GFxStream { bool FUN_00915C40(int); };
+struct GFxStreamOperations : GFxStream { bool FUN_00915C40(int); };
 struct FUN_00916630_Stream {
     char pad0[0x15]; unsigned char unk15; char pad16[0x12];
     int unk28, unk2C, unk30; unsigned char* unk34;
@@ -10,7 +11,7 @@ struct FUN_00916630_Stream {
     __forceinline unsigned Read32() {
         int avail = unk2C - unk28;
         unk15 = 0;
-        if (avail < 4) ((GFxStream*)this)->FUN_00915C40(4);
+        if (avail < 4) ((GFxStreamOperations*)this)->FUN_00915C40(4);
         unsigned val = (unsigned)unk34[unk28] | ((unsigned)unk34[unk28 + 1] << 8) | ((unsigned)unk34[unk28 + 2] << 16) | ((unsigned)unk34[unk28 + 3] << 24);
         unk28 += 4;
         return val;
@@ -18,7 +19,7 @@ struct FUN_00916630_Stream {
     __forceinline unsigned short Read16() {
         int avail = unk2C - unk28;
         unk15 = 0;
-        if (avail < 2) ((GFxStream*)this)->FUN_00915C40(2);
+        if (avail < 2) ((GFxStreamOperations*)this)->FUN_00915C40(2);
         unsigned short val = unk34[unk28] | (unk34[unk28 + 1] << 8);
         unk28 += 2;
         return val;

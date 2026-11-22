@@ -1,23 +1,21 @@
 // Parses a text/CSS style string with a TextStyleParserHandler and returns the parser's result.
+#include "CSSHandler.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void __stdcall Free(void* ptr) throw(); }
-struct GArrayDataBase {
-    void* Data;
+template<class T> struct GArrayDataBase {
+    T* Data;
     int Size;
     int Policy;
     void Clear() throw();
     ~GArrayDataBase() throw() { Clear(); }
 };
 
-template<class C> struct CSSHandler {
-    virtual ~CSSHandler() throw() {}
-    virtual void Dummy() = 0;
-};
-
 template<class C> struct TextStyleParserHandler : CSSHandler<C> {
     void* owner;
     TextStyleParserHandler(void* o) : owner(o) {}
     virtual ~TextStyleParserHandler() throw() {}
-    virtual void Dummy();
+    virtual void OnSelector(Token*, GArrayDataBase<GFxTextFormat*>*);
+    virtual void OnEndRule(GArrayDataBase<GFxTextFormat*>*);
+    virtual void OnDeclaration(Token*, GArrayDataBase<Token>*, GArrayDataBase<GFxTextFormat*>*);
 };
 
 struct GArrayBuf {
@@ -39,7 +37,7 @@ struct StyleParser {
     bool f0, f1;
     int spare0, spare1;
     StyleParser() : unk0(11), unk4(0), unk8(0), unkC(11), unk10(0), unk14(0), f0(false), f1(false) {}
-    char FUN_009AAFA0(int a, int b, CSSHandler<char>* h, GArrayDataBase* arr) throw();
+    char FUN_009AAFA0(int a, int b, CSSHandler<char>* h, GArrayDataBase<GFxTextFormat*>* arr) throw();
 };
 
 namespace GMemory { void __stdcall Free(void* ptr) throw(); }
@@ -50,7 +48,7 @@ char Owner::FUN_009ABEF0(int a, int b)
 {
     void* self = this;
     StyleParser p;
-    GArrayDataBase arr;
+    GArrayDataBase<GFxTextFormat*> arr;
     arr.Data = 0; arr.Size = 0; arr.Policy = 0;
     TextStyleParserHandler<char> handler(self);
     char r = p.FUN_009AAFA0(a, b, &handler, &arr);

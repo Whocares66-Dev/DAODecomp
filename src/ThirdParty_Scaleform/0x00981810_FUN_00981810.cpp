@@ -1,17 +1,25 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface() throw();
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-};
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface {
 public:
     virtual ~GASObject() throw();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
+    int unk18;
+    int unk1C;
+    int unk20;
+    int unk24;
     void* unk28;
 };
 void __fastcall FUN_00926390(void* p);

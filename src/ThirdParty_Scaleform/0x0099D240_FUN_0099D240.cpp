@@ -1,10 +1,11 @@
-struct GRefCountBaseImpl { void FUN_0099C240(int* a, int* b); void FUN_0099C290(int** a, int* b); };
-struct GASObject { int unk0[2]; GRefCountBaseImpl GRefCountBaseImpl_data; void vfunction8(int*, int*, int*); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+struct MemberTable { int* table; bool FUN_0099C240(int* a, int* b); bool FUN_0099C290(int** a, int* b); };
+struct GASObject { int unk0[2]; MemberTable memberTable; void vfunction8(int*, int*, int*); };
 void __fastcall FUN_009808A0(int* self);
 // Selects the member-table lookup path based on the environment byte at +4.
 // FUNCTION: 0x0099D240
 void GASObject::vfunction8(int* param_1, int* param_2, int* param_3) {
-    GRefCountBaseImpl* object = &GRefCountBaseImpl_data;
+    MemberTable* object = &memberTable;
     if (*((unsigned char*)param_1 + 4) > 6) {
         object->FUN_0099C240(param_2, param_3);
         return;

@@ -1,15 +1,4 @@
-namespace Renderer {
-class FrameBufferEffects {
-public:
-    int unk0;
-    int* first;
-    int* last;
-    void BlendValuesFrom(void* other, float t);
-};
-}
-
-extern Renderer::FrameBufferEffects* g_currentFrameBufferEffects;
-
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 class CCArea {
 public:
     char pad0[0x5F4];
@@ -23,8 +12,8 @@ void CCArea::SelectFrameBufferEffects(void* source)
     Renderer::FrameBufferEffects* effects = this->frameEffects;
     if (source != 0) {
         Renderer::FrameBufferEffects* p = *(Renderer::FrameBufferEffects**)((char*)source + 0x260);
-        if (p->first != 0) {
-            long count = (char*)p->last - (char*)p->first;
+        if (p->effects.first != 0) {
+            long count = (char*)p->effects.last - (char*)p->effects.first;
             if ((unsigned)(count >> 2) > 0) {
                 effects = p;
             }
@@ -35,3 +24,4 @@ void CCArea::SelectFrameBufferEffects(void* source)
     }
     g_currentFrameBufferEffects = effects;
 }
+

@@ -1,9 +1,9 @@
 #include <windows.h>
+#include "GFxLoader.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void __stdcall Free(void*); }
 struct Ref { int a,b; volatile LONG refs; char data[1]; };
 struct Value { unsigned char type; void FUN_00983360(); };
 struct Node { char pad[12]; Ref* ref; char pad2[28]; Value value; };
-struct GFxLoader { int FUN_0091DD20(const char*, unsigned); };
 int** __fastcall FUN_0090F280(int**);
 int __fastcall FUN_0090EEA0(void*);
 void __fastcall FUN_00913500(void**);
@@ -28,8 +28,8 @@ void __fastcall FUN_00956640(void* self, void*, Node* node, GFxLoader* loader, R
         InterlockedExchangeAdd(&args.copy->refs, 1);
         FUN_0090F280((int**)&node);
         FUN_0091DDC0(loader, &node, &node, &args);
-        const char* filename = (const char*)node + 12;
-        int object = loader->FUN_0091DD20(filename, 0);
+        char* filename = (char*)node + 12;
+        int object = loader->CreateMovie(filename, 0);
         if (object) {
             if (original->value.type == 6) {
                 if (!FUN_0094EFC0(object, &result, &tag)) original->value.FUN_00983360();

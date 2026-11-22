@@ -1,15 +1,24 @@
 #include "GraphicsStructures/VertexElement.h"
 #include <stddef.h>
+#include "Graphics/MaterialShader.h"  // verified class header (tools/adopt.py)
 inline void* operator new(size_t, void* p) { return p; }
+// The verified header omits these two out-of-line entry points.
+struct FUN_004C2480 : std::wstring {
+    FUN_004C2480(const wchar_t*);
+};
+#pragma comment(linker, "/alternatename:??0FUN_004C2480@@QAE@PB_W@Z=??0wstring@std@@QAE@PB_W@Z")
+
+struct ShaderHandleEntry : Graphics::MaterialShader { void* GetDword_0x34(); };
+#pragma comment(linker, "/alternatename:?GetDword_0x34@ShaderHandleEntry@@QAEPAXXZ=?GetDword_0x34@MaterialShader@Graphics@@QAEPAXXZ")
 namespace Math { struct Vector4f { int a,b,c,d; }; }
 namespace D3DDriver { struct D3DStateChange { int a,b,c,d; }; }
 namespace std {
 template<class T> struct vector { void* proxy; T* first; T* last; T* end; vector(unsigned); void resize(unsigned); void _Tidy(); };
-struct wstring { int data[7]; wstring(const wchar_t*); ~wstring(); };
+
 struct string { int proxy; union { int buf[4]; char* ptr; }; unsigned size, capacity; string& assign(const char*, unsigned); };
 }
 namespace Multithreading { template<class T> struct SynchSafePointer { T* ptr; void* counter; SynchSafePointer& operator=(const SynchSafePointer&); void Release(); T* GetDword_0x0(); }; }
-namespace Graphics { class MaterialShader { public: void* GetDword_0x34(); }; class MaterialShaderManager { public: static MaterialShaderManager* Get(); Multithreading::SynchSafePointer<MaterialShader>* GetPixelShader(Multithreading::SynchSafePointer<MaterialShader>*, const std::wstring&); Multithreading::SynchSafePointer<MaterialShader>* GetVertexShader(Multithreading::SynchSafePointer<MaterialShader>*, const std::wstring&); }; class GraphicsDriver {
+namespace Graphics { class MaterialShaderManager { public: static MaterialShaderManager* Get(); Multithreading::SynchSafePointer<MaterialShader>* GetPixelShader(Multithreading::SynchSafePointer<MaterialShader>*, const std::wstring&); Multithreading::SynchSafePointer<MaterialShader>* GetVertexShader(Multithreading::SynchSafePointer<MaterialShader>*, const std::wstring&); }; class GraphicsDriver {
 public:
     virtual ~GraphicsDriver();
     virtual void ToggleFullscreen();
@@ -50,7 +59,7 @@ typedef int (__thiscall *CreateBatch)(void*,void*,int,int,int,void*,int);
 typedef int (__thiscall *GetParam)(void*,void*,std::string*);
 __forceinline int* element(std::vector<Math::Vector4f>& v) { if (v.first && (v.last-v.first)) { if ((unsigned)(v.last-v.first) <= 0) _invalid_parameter_noinfo(); return (int*)v.first; } return DAT_00c2c088; }
 __forceinline void param(int& out, Graphics::GraphicsDriver* device, void* shader, const char* name, unsigned len, int slot) { std::string s; s.capacity=15; s.size=0; *(char*)s.buf=0; s.assign(name,len); out=((GetParam)(*(void***)device)[slot/4])(device,shader,&s); if(s.capacity>=16) operator delete(s.ptr); }
-__forceinline void vertexParam(int& out, Graphics::GraphicsDriver* device, Multithreading::SynchSafePointer<Graphics::MaterialShader>& shader, const char* name, unsigned len, int slot) { std::string s; s.capacity=15; s.size=0; *(char*)s.buf=0; s.assign(name,len); out=((GetParam)(*(void***)device)[slot/4])(device,shader.GetDword_0x0()->GetDword_0x34(),&s); if(s.capacity>=16) operator delete(s.ptr); }
+__forceinline void vertexParam(int& out, Graphics::GraphicsDriver* device, Multithreading::SynchSafePointer<Graphics::MaterialShader>& shader, const char* name, unsigned len, int slot) { std::string s; s.capacity=15; s.size=0; *(char*)s.buf=0; s.assign(name,len); out=((GetParam)(*(void***)device)[slot/4])(device,static_cast<ShaderHandleEntry*>(shader.GetDword_0x0())->GetDword_0x34(),&s); if(s.capacity>=16) operator delete(s.ptr); }
 // FUNCTION: 0x004D7540
 void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver* device, unsigned width, unsigned height) {
  g_binkTargetWidth=(float)width; g_binkTargetHeight=(float)height;
@@ -61,12 +70,12 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver* device, unsigned w
  elems[0].unk8=3; elems[0].unk4=0; elems[0].stream=0; elems[0].usage=9; elems[0].usageIndex=0;
  elems[1].unk8=1; elems[1].unk4=16; elems[1].stream=0; elems[1].usage=5; elems[1].usageIndex=0; elems[2].stream=-1;
  g_binkVertexDeclaration=device->CreateBatch(&v,4,1,0,elems,0);
- { int storage[7]; std::wstring& name=*(std::wstring*)storage; name.std::wstring::wstring(L"binkNoAlpha.psh"); Multithreading::SynchSafePointer<Graphics::MaterialShader> tmp; g_binkNoAlphaPixelShader=*Graphics::MaterialShaderManager::Get()->GetPixelShader(&tmp,name); tmp.Release(); name.~wstring(); }
- { int storage[7]; std::wstring& name=*(std::wstring*)storage; name.std::wstring::wstring(L"binkAlpha.psh"); Multithreading::SynchSafePointer<Graphics::MaterialShader> tmp; g_binkAlphaPixelShader=*Graphics::MaterialShaderManager::Get()->GetPixelShader(&tmp,name); tmp.Release(); name.~wstring(); }
- { int storage[7]; std::wstring& name=*(std::wstring*)storage; name.std::wstring::wstring(L"bink.vsh"); Multithreading::SynchSafePointer<Graphics::MaterialShader> tmp; g_binkVertexShader=*Graphics::MaterialShaderManager::Get()->GetVertexShader(&tmp,name); tmp.Release(); name.~wstring(); }
- void* shader=g_binkNoAlphaPixelShader.GetDword_0x0()->GetDword_0x34();
+ { int storage[7]; std::wstring& name=*(std::wstring*)storage; reinterpret_cast<FUN_004C2480*>(&name)->FUN_004C2480::FUN_004C2480(L"binkNoAlpha.psh"); Multithreading::SynchSafePointer<Graphics::MaterialShader> tmp; g_binkNoAlphaPixelShader=*Graphics::MaterialShaderManager::Get()->GetPixelShader(&tmp,name); tmp.Release(); name.~wstring(); }
+ { int storage[7]; std::wstring& name=*(std::wstring*)storage; reinterpret_cast<FUN_004C2480*>(&name)->FUN_004C2480::FUN_004C2480(L"binkAlpha.psh"); Multithreading::SynchSafePointer<Graphics::MaterialShader> tmp; g_binkAlphaPixelShader=*Graphics::MaterialShaderManager::Get()->GetPixelShader(&tmp,name); tmp.Release(); name.~wstring(); }
+ { int storage[7]; std::wstring& name=*(std::wstring*)storage; reinterpret_cast<FUN_004C2480*>(&name)->FUN_004C2480::FUN_004C2480(L"bink.vsh"); Multithreading::SynchSafePointer<Graphics::MaterialShader> tmp; g_binkVertexShader=*Graphics::MaterialShaderManager::Get()->GetVertexShader(&tmp,name); tmp.Release(); name.~wstring(); }
+ void* shader=static_cast<ShaderHandleEntry*>(g_binkNoAlphaPixelShader.GetDword_0x0())->GetDword_0x34();
  param(s_noAlphaPsYplane,device,shader,"YplaneNPA",9,0x114); param(s_noAlphaPsCrplane,device,shader,"cRplaneNPA",10,0x114); param(s_noAlphaPsCbplane,device,shader,"cBplaneNPA",10,0x114); param(s_noAlphaPsAlpha,device,shader,"AlphaNPA",8,0x118);
- shader=g_binkAlphaPixelShader.GetDword_0x0()->GetDword_0x34();
+ shader=static_cast<ShaderHandleEntry*>(g_binkAlphaPixelShader.GetDword_0x0())->GetDword_0x34();
  param(s_alphaPsYplane,device,shader,"Yplane",6,0x114); param(s_alphaPsCrplane,device,shader,"cRplane",7,0x114); param(s_alphaPsCbplane,device,shader,"cBplane",7,0x114); param(s_alphaPsAplane,device,shader,"Aplane",6,0x114); param(s_alphaPsAlpha,device,shader,"Alpha",5,0x118);
  static int s_vsAdjustParam; vertexParam(s_vsAdjustParam,device,g_binkVertexShader,"AdjustParam",11,0x118);
  ((std::vector<void*>&)v)._Tidy();

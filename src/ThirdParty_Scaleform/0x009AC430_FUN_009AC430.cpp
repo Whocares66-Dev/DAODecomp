@@ -1,4 +1,5 @@
 #include <string.h>
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 
 class GMemory {
 public:
@@ -22,16 +23,13 @@ struct GASStringManager {
     GASStringNode* FUN_00980310(const char* name, int length, unsigned flags);
 };
 
-struct GASGlobalContext {
-    int pad0[4];
-    struct {
-        char pad0[0x22c];
-        GASStringManager strings;
+struct StringInternView {
+    char pad0[0x22c];
+    GASStringManager strings;
 
-        __forceinline GASStringNode* Intern(const char* name) {
-            return strings.FUN_00980310(name, strlen(name), 0);
-        }
-    } unk10;
+    __forceinline GASStringNode* Intern(const char* name) {
+        return strings.FUN_00980310(name, strlen(name), 0);
+    }
 };
 
 struct GASStringContext {
@@ -101,7 +99,7 @@ void __fastcall FUN_009AC430(char* self, void*, GASStringContext* context, const
             value.FUN_00982C80(&state);
 
             const char* name = entries[i].name;
-            GASStringNode* entry = savedContext->global->unk10.Intern(name);
+            GASStringNode* entry = reinterpret_cast<StringInternView*>(&savedContext->global->m10)->Intern(name);
             ++entry->refCount;
             object.vfunction13(savedContext, &entry, &value, &flags);
             entry->Release();

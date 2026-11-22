@@ -1,29 +1,24 @@
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
+// IdPool.h supplies the FieldType copy constructor used by AddField's ABI.
+#define vector IdPoolHeaderVector
+#define Template IdPoolHeaderTemplate
+#include "WorldDatabase/IdPool.h"
+#undef Template
+#undef vector
 
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
+// Isolate Template.h's duplicate FieldType definition. Its subsequent uses
+// of FieldType, including the AddField parameter, refer to the class above.
+#pragma push_macro("FieldType")
+#define FieldType TemplateHeaderFieldType; __pragma(pop_macro("FieldType")) struct TemplateHeaderFieldType
+#include "Gff4/Template.h"
 
-class WorldDatabase {
-public:
-    class IdPool {
-    public:
-        static unsigned int DefineSaveStruct(void* registry);
-    };
-    static void DefineSaveStruct(Gff4::Template* templ, void* registry);
-};
+namespace WorldDatabase {
 
 // FUNCTION: 0x004D6570
-void WorldDatabase::DefineSaveStruct(Gff4::Template* templ, void* registry)
+void DefineSaveStruct(Gff4::Template* templ, Gff4::RootedFile* registry)
 {
-    unsigned int v = WorldDatabase::IdPool::DefineSaveStruct(registry);
+    unsigned int v = IdPool::DefineSaveStruct(registry);
     templ->AddField(0x4074, Gff4::FieldType(v | 0xc0000000));
 }
+
+}
+

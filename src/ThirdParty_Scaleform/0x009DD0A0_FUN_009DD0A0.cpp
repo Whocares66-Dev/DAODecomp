@@ -1,24 +1,15 @@
-#include <intrin.h>
+#include "GRefCountBaseImpl.h"
+extern "C" void _ReadBarrier();
+#pragma intrinsic(_ReadBarrier)
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    int pad4[3];
-};
+// GImage.h carries a compact base declaration with its padding in GRefCountBase.
+#define GRefCountBaseImpl GImageRefCountBaseImpl
+#include "GImage.h"
+#undef GRefCountBaseImpl
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-
-class GImageBase {
-public:
-    int format, width, height, pitch;
-    unsigned char* data;
-
-    __forceinline unsigned char* Scanline(unsigned row) const {
-        return data + pitch * row;
-    }
-};
-
-class GImage : public GRefCountBase<GImage>, public GImageBase {};
+__forceinline unsigned char* Scanline(const GImageBase& image, unsigned row) {
+    return static_cast<unsigned char*>(image.unk20) + image.unk1C * row;
+}
 
 // The cache passes this to 0x009DC960, which stores it in its TextureEventHandler.
 class GFxGlyphRasterCache {
@@ -38,8 +29,8 @@ void GFxGlyphRasterCache::FUN_009DD0A0(GImage* dst, int left, int top, unsigned 
     if (height > 0) {
         unsigned remaining = width;
         do {
-            const unsigned char* src = image->Scanline(y);
-            unsigned char* out = left + dst->Scanline(top + y);
+            const unsigned char* src = Scanline(*reinterpret_cast<const GImageBase*>(&image->unk10), y);
+            unsigned char* out = left + Scanline(*reinterpret_cast<const GImageBase*>(&dst->unk10), top + y);
             if (remaining > 0) {
                 for (unsigned x = 0; x < remaining; ++x) {
                     unsigned inverse = 255u - *src;
@@ -55,4 +46,3 @@ void GFxGlyphRasterCache::FUN_009DD0A0(GImage* dst, int left, int top, unsigned 
         } while (y < height);
     }
 }
-

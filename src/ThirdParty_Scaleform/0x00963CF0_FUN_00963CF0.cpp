@@ -1,6 +1,7 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-struct GFxResource : GRefCountBaseImpl { void Release(); };
+
 struct ResourceValue { int unk0; GFxResource* unk4; };
 struct HashEntry { unsigned next; unsigned value; ResourceValue resource; };
 struct HashTableData { unsigned unk0; unsigned mask; HashEntry entries[1]; };
@@ -27,7 +28,7 @@ void HashTable::FUN_00963CF0(HashArg* arg)
             unsigned* entry = &table->entries[index].value;
             entry[0] = *key;
             ResourceValue* value = arg->value;
-            if (value->unk0 == 0 && value->unk4) value->unk4->AddRef();
+            if (value->unk0 == 0 && value->unk4) reinterpret_cast<GRefCountBaseImpl*>(value->unk4)->AddRef();
             if (((ResourceValue*)(entry + 1))->unk0 == 0 && ((ResourceValue*)(entry + 1))->unk4) ((ResourceValue*)(entry + 1))->unk4->Release();
             ((ResourceValue*)(entry + 1))->unk0 = value->unk0;
             ((ResourceValue*)(entry + 1))->unk4 = value->unk4;

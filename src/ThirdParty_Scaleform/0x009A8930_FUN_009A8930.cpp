@@ -1,11 +1,17 @@
+namespace ContextHeader {
+#include "GASGlobalContext.h"
+}
+using ContextHeader::GASGlobalContext;
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory {
     void* __stdcall Alloc(unsigned size) throw();
 }
 
 struct GASFnCall;
 class GASObject;
-class GASGlobalContext;
-class GASValue;
+
+
 struct GASString;
 
 struct GASStringContext {
@@ -13,19 +19,19 @@ struct GASStringContext {
     unsigned char version;
 };
 
-class GRefCountBaseImpl;
 struct RefCountOps {
     void (__thiscall *add)(GRefCountBaseImpl*);
     void (__fastcall *release)(GRefCountBaseImpl*, int);
 };
+template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
-class GRefCountBaseImpl {
+class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
-    virtual ~GRefCountBaseImpl();
-    unsigned unk4;
-    RefCountOps* ops;
-    int unkC;
-
+    virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+    virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+    virtual void vf11(); virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
     static __forceinline void* operator new(unsigned size) throw() {
         void* p = GMemory::Alloc(size);
         if (p) {
@@ -36,29 +42,8 @@ public:
         return p;
     }
 };
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-
-class GASObjectInterface {
-public:
-    virtual ~GASObjectInterface();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30(GASStringContext*, GASString*, GASValue*, unsigned char*);
-};
-
-class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {};
 class GASFunctionObject : public GASObject {
-    int unk14[7];
+    int unk14[6];
 };
 
 typedef void (*NativeFunction)(const GASFnCall&);
@@ -80,7 +65,7 @@ struct GASFunctionRef {
 };
 
 class GASRectangleProto : public GASObject {
-    int unk14[14];
+    int unk14[13];
 public:
     GASRectangleProto(GASStringContext*, GASObject*, GASFunctionRef*) throw();
 };
@@ -99,7 +84,7 @@ template<class T> struct GPtr {
     T* p;
     __forceinline void release() {
         if (p)
-            p->ops->release(p, 0);
+            reinterpret_cast<RefCountOps*>(p->unk8)->release(p, 0);
     }
 };
 
@@ -109,7 +94,22 @@ struct LookupPtr : GPtr<GASObject> {
     ~LookupPtr() throw() { release(); }
 };
 
-class GASGlobalContext {
+struct RegistrationObjectCalls {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void vf30(GASStringContext*, GASString*, GASValue*, unsigned char*);
+};
+struct RegistrationContextView {
 public:
     char pad0[0x4c];
     GASString unk4C;
@@ -122,15 +122,11 @@ public:
 };
 
 __forceinline GASObject* LookupPtr::fetch(GASGlobalContext* global, unsigned key) throw() {
-    return global->FUN_00939640(this, key)->p;
+    return reinterpret_cast<RegistrationContextView*>(global)->FUN_00939640(this, key)->p;
 }
 
-class GASValue {
-public:
-    unsigned char type;
-    int unk4[3];
+struct RegistrationValueOps {
     GASValue* FUN_00982C80(GASFunctionRef*);
-    void FUN_00983360();
 };
 
 struct RegistrationLocals {
@@ -154,21 +150,21 @@ GASFunctionRef* FUN_009A8930(GASFunctionRef* out, GASGlobalContext* volatile inp
         &locals.strings, LookupPtr().fetch(global, 1), out);
 
     if (proto)
-        proto->ops->add(proto);
+        reinterpret_cast<RefCountOps*>(proto->unk8)->add(proto);
     held.p = proto;
     int key = 15;
     locals.entry.key = &key;
     locals.entry.object = &held.p;
-    global->prototypes.FUN_00928250(&locals.entry);
+    reinterpret_cast<PrototypeTable*>(&global->m270)->FUN_00928250(&locals.entry);
     held.release();
 
     unsigned char flags = 0;
-    global->unk280->vf30(&locals.strings, &global->unk4C,
-                         locals.value.FUN_00982C80(out), &flags);
+    reinterpret_cast<RegistrationObjectCalls*>(reinterpret_cast<char*>(reinterpret_cast<RegistrationContextView*>(global)->unk280) + 0x10)->vf30(&locals.strings, &reinterpret_cast<RegistrationContextView*>(global)->unk4C,
+                         reinterpret_cast<RegistrationValueOps*>(&locals.value)->FUN_00982C80(out), &flags);
     if (locals.value.type >= 5)
         locals.value.FUN_00983360();
     if (proto)
-        proto->ops->release(proto, 0);
+        reinterpret_cast<RefCountOps*>(proto->unk8)->release(proto, 0);
     return out;
 }
 

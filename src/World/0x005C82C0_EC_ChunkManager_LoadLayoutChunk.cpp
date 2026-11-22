@@ -1,24 +1,11 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring operator+(const wchar_t* s) const;
-};
-}
+class IAreaLayout;
+// The shared declaration omits the layout's virtual destructor and mask builder.
+#define NoOp() NoOp(); virtual ~IRoomLayout(); void BuildVisibilityMasks(IAreaLayout*)
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#undef NoOp
 
 namespace EC { class ChunkManager; }
-class IRoomLayout;
-namespace Graphics {
-class ISceneInstance {
-public:
-    void RemoveLayoutObjects(IRoomLayout* roomLayout);
-};
-}
 
 namespace ECResMan {
 class ResMan {
@@ -29,9 +16,10 @@ public:
 ResMan* Manager();
 }
 
-class IRoomLayout {
+namespace EC {
+class CExteriorChunk : public IRoomLayout {
 public:
-    virtual ~IRoomLayout();
+    virtual ~CExteriorChunk();
     virtual void vf04();
     virtual void vf08();
     virtual void vf0C();
@@ -39,22 +27,13 @@ public:
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
-    virtual void Unload(EC::ChunkManager* owner, bool flag);
+    virtual void Unload(ChunkManager* owner, bool flag);
     char pad0[0x264 - 4];
     int loadState;
     char pad1[0x298 - 0x268];
     int field298;
     char pad2[4];
     int field2A0;
-    void BuildVisibilityMasks(int* p);
-};
-
-namespace EC {
-class CExteriorChunk : public IRoomLayout {
-public:
-    virtual ~CExteriorChunk();
-    virtual void vf04();
-    virtual void vf08();
     void LoadRml(ChunkManager* parent);
     void BuildTreeForests(ChunkManager* chunkManager);
 };
@@ -67,12 +46,13 @@ public:
     char pad1[0x4E0 - (0x42C + 0x1C)];
     Graphics::ISceneInstance* scene4E0;
     char pad2[0x530 - 0x4E4];
-    IRoomLayout* layoutChunk;
+    CExteriorChunk* layoutChunk;
     CExteriorChunk* NewExteriorChunk(int id, int cellIndex, void* name);
     void LoadLayoutChunk();
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005C82C0
 void EC::ChunkManager::LoadLayoutChunk()
 {
