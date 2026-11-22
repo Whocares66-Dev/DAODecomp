@@ -1,5 +1,16 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-namespace ECBase { struct ECString { int unk0; }; template<class T> struct ECHashParams {}; template<class K, class V, class P> struct ECHashMap {}; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy dependency stand-ins supplied by Resources.h.
+#define wstring ResourceHeaderWString
+#define ECString ResourceHeaderECString
+#define Stub ResourceHeaderStub
+#include "Resources.h"  // verified class header (tools/adopt.py)
+#undef Stub
+#undef ECString
+#undef wstring
+#undef GetClassInfo
+#undef RegisterClass
+namespace ECBase { template<class T> struct ECHashParams {}; template<class K, class V, class P> struct ECHashMap {}; }
 namespace SmartData {
  struct NamedMemberLookup {};
 struct NoMemberLookup {};
@@ -20,12 +31,6 @@ public:
 };
 }
 
-class Resources {
-public:
-    Resources(const Resources& other);
-    ~Resources();
-    int unk0;
-};
 
 namespace Stand {
 class Prim {
@@ -80,6 +85,9 @@ GUI::GUIAchievementUnlocked::GUIAchievementUnlocked(const GUIAchievementUnlocked
 {
     loaded = other.loaded;
 }
+
+
+
 
 
 

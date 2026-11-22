@@ -1,6 +1,5 @@
 #define wstring dao_header_wstring
 #include "Messages/MessageObserver.h"
-#include "Messages/IObservable.h"
 // These two methods have inherited implementations, despite the shared header's pure specifiers.
 #define HasMember(...) HasMember(__VA_ARGS__); static const int hasMemberPureMarker
 #define GetMemberId(...) GetMemberId(__VA_ARGS__); static const int getMemberIdPureMarker
@@ -8,6 +7,12 @@
 #undef HasMember
 #undef GetMemberId
 #undef wstring
+// Observable carries independent container and partial observer declarations.
+#define std ObservableContainers
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
 namespace std {
 class wstring {
 public:
@@ -27,15 +32,6 @@ class ECString;
 }
 namespace SmartData {
 class NoMemberLookup; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
-}
-namespace Messages {
-class Observable : public IObservable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers(void*);
-};
 }
 namespace SmartData {
 template<class T,class L,class S,class N> class Attribute {
@@ -71,7 +67,7 @@ public:
     virtual void vf48();
     virtual void* GetOwner();
     virtual void RefreshData();
-    int pad[13];
+    int pad[12];
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
 public:

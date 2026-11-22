@@ -1,22 +1,34 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+// These slots have out-of-line IAttribute implementations in src/Data/IAttribute.cpp.
+#define INHERITED_SLOT(method, args) method args; static const int method##PureSpecifier
+#define HasMember(id) INHERITED_SLOT(HasMember, (id))
+#define GetMemberId(name) INHERITED_SLOT(GetMemberId, (name))
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#undef INHERITED_SLOT
+// Preserve the standalone observer's ECDynArray declaration without colliding
+// with MessageObserver's standard-vector observer base.
+#define Observer StandaloneObserver
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Observer
+namespace StandaloneMessageHeaders {
+#include "Messages/MessageReceiver.h"
+}
 class GUIISOEntry;
 
 namespace ECBase {
-class ECString {};
 
 template <class K, class V, class P> class ECHashMap {};
 template <class K> class ECHashParams {};
 }
 
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual void unk2();
-    virtual void HasMember();
-    virtual void AddMember();
-    ~IAttribute() {}
-};
 class NoMemberLookup {};
 class NamedMemberLookup {};
 class IndexedPointerMemberLookup {};
@@ -33,27 +45,20 @@ template <class T, class L, class S, class N>
 class Attribute : public IAttribute, public Observable {
 public:
     ~Attribute();
-    virtual void FindMember();
-    virtual void AddMember();
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 }
 
@@ -81,9 +86,9 @@ typedef SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry*>, SmartData::Indexe
 class GUILogin : public GUIScene {
 public:
     virtual ~GUILogin();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     void ClearCountryList();
     void ClearLanguageList();

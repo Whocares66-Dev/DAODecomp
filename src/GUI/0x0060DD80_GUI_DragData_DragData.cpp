@@ -1,116 +1,28 @@
-#include "Messages/MessageReceiver.h"
-// Local correction: Observable is supplied by its IObservable hierarchy.
-namespace Messages { class Observable; class Observer; }
-namespace Core {
-template<class T> struct VectorOps {
-    void VectorRemoveValue(T& value);
-    int VectorIndexOf(T* value);
-    void push_back(T* value);
-};
+// Observer.h carries an older Observable and vector family; keep that
+// unused family isolated from MessageObserver's canonical base declarations.
+namespace ObserverHeader {
+#include "Messages/Observer.h"
 }
-namespace std {
-template<class T> struct vector : public Core::VectorOps<void*> {
-    explicit vector(unsigned int count);
-    void _Tidy() throw();
-    static T s_default;
-    __forceinline ~vector() throw() { ((vector<void*>*)this)->_Tidy(); }
-};
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    explicit ECDynArray(unsigned int count) : std::vector<T>(count) {}
-    int unk0;
-    T* begin;
-    T* end;
-    int cap;
-    void Clear(bool keep);
-    __forceinline unsigned int size() const { return begin == 0 ? 0 : (unsigned int)(((int)end - (int)begin) >> 2); }
-    __forceinline T& operator[](unsigned int i) {
-        if (begin == 0 || i >= size()) return std::vector<T>::s_default;
-        T* volatile* p = (T* volatile*)&begin;
-        return (*p)[i];
-    }
-};
-}
-namespace Messages {
-class Observer {
-public:
-    Observer();
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    void StopObserving(void* observable);
-    void ObservableDestroyed(void* observable);
-    void Observe(void* observable);
-    void StopObservingAll();
-private:
-    ECBase::ECDynArray<Observable*> observed;
-};
-}
+#define wstring vc8_wstring
+// These two inherited slots have out-of-line base implementations in this
+// hierarchy. Convert only their pure specifiers to static constant initializers;
+// the included class still owns the declarations and its layout is unchanged.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"
+#undef wstring
+// Observable.h supplies the concrete observable, with independent support types.
+#define Observer ObservableObserver
+#define std ObservableHeaderStd
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
 
-
-#include "Messages/IObservable.h"
-// Local header correction: IAttribute's HasMember and GetMemberId have implementations.
-
-
-class Stub {
-public:
-    void* GetAddress_0xC();
-    class TailCallVirtual {
-    public:
-        void TailCallVirtual_0xC(void* owner);
-    };
-};
-namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int token) = 0;
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value) = 0;
-    virtual void RemoveMember(unsigned int key) = 0;
-    virtual unsigned char SetMemberName(void* name, unsigned int key) = 0;
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key) = 0;
-    virtual void vf20() = 0;
-    virtual void NotifyObservers() = 0;
-    virtual void SetFromText(void* text) = 0;
-    virtual void* GetTextInto(void* outText) = 0;
-    virtual void* GetText(void* out) = 0;
-    virtual double GetNumber() = 0;
-    virtual int* GetTypeTag() = 0;
-    virtual bool SetFromAttribute(void* other) = 0;
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
-
-
-};
-}
-
-
-
-namespace Messages {
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual int* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-class Observable : public IObservable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers(void*);
-    void* observers;
-};
-}
+// The imported STL's string family is unused by the adopted interfaces.
+// Retain the original ABI declaration for the game's out-of-line string calls.
 namespace std {
 class wstring {
 public:
@@ -202,9 +114,9 @@ typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParam
 class SmartObject : public Messages::MessageObserver, public NamedAttribute {
 public:
     SmartObject();
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual int RegisterClass();
+    virtual void* RegisterClass();
     virtual ~SmartObject();
    
 };

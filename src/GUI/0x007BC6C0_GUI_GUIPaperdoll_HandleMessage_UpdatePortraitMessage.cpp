@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 class CCObject {
 public:
@@ -19,11 +20,6 @@ public:
     CCCreature* Get();
 };
 }
-
-class ResourceHandle {
-public:
-    void operator=(void* h);
-};
 
 namespace Multithreading {
 class SynchSafePointer {
@@ -57,15 +53,15 @@ bool GUI::GUIPaperdoll::GUIPaperdoll::HandleMessage_UpdatePortraitMessage(void* 
             char* edi = m ? (char*)m - 8 : 0;
             CCCreature* c = attr.Get();
             char* ebx = (char*)c->unk7b0;
-            typedef void* (__thiscall *Fn)(void*);
-            void* r = ((Fn)((*(void***)edi)[57]))(edi);
-            ((ResourceHandle*)(ebx + 0x1e4))->operator=(r);
+            typedef const ResourceHandle* (__thiscall *Fn)(void*);
+            const ResourceHandle* r = ((Fn)((*(void***)edi)[57]))(edi);
+            ((ResourceHandle*)(ebx + 0x1e4))->operator=(*r);
             CCCreature* u = attr.Get();
             u->UpdatePortrait();
             Multithreading::SynchSafePointer tmp(0);
             CCCreature* c2 = attr.Get();
             char* ebx2 = (char*)c2->unk7b0;
-            ((ResourceHandle*)(ebx2 + 0x1e4))->operator=(&tmp);
+            ((ResourceHandle*)(ebx2 + 0x1e4))->operator=(*(const ResourceHandle*)&tmp);
         }
     }
     return true;

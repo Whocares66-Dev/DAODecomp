@@ -1,24 +1,13 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// Isolate Observer's legacy vector declaration from the standard library.
+#define vector ObserverVector
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef vector
+#include <string>
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-
-
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace ECBase {
@@ -26,7 +15,6 @@ template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
 }
 namespace SmartData {
-class IAttribute {};
 class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
@@ -59,9 +47,9 @@ public:
 class GUIArmyControl : public GUIScene {
 public:
     GUIArmyControl();
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIArmyControl();
     virtual void OnShow();
 };

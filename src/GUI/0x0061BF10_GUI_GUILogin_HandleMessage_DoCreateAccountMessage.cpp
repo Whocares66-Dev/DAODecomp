@@ -1,42 +1,9 @@
-namespace std {
-class wstring {
-public:
-    int pad[5];
-    ~wstring();
-};
-}
-
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    LocString* AssignText(const wchar_t* text);
-    void* SetStringId(unsigned int stringId);
-    void* GetText();
-    int pad0[2];
-    std::wstring text;
-    int pad[3];
-};
-
-namespace ECBase {
-class ECString {
-public:
-    int buf[7];
-    void Assign(const wchar_t* s);
-};
-}
-
-class PopupData {
-public:
-    PopupData();
-    ~PopupData();
-    LocString text;
-    LocString b;
-    int padB[(0xc8 - 0x28 - 0x28) / 4];
-    ECBase::ECString ecCC;
-    int padC[(0x138 - 0xc8 - 0x1c) / 4];
-    bool flag13c;
-    char padD[0x1b + 0xc + 4];
-};
+#include "ECBase/ECString.h"
+#define STDWSTRING_H
+#define LOCSTRING_GETTEXT_VOID
+#include "PopupData.h"
+#pragma strict_gs_check(on)
+#pragma inline_depth(1)
 
 class OnlineFeatures {
 public:
@@ -101,11 +68,13 @@ bool GUI::GUILogin::HandleMessage_DoCreateAccountMessage(void* message) {
     GUI::DragonAgeGUISystem* sys = g_clientExoApp->guiSystem;
     if (sys != 0) {
         PopupData popup;
-        popup.text.AssignText((const wchar_t*)LocString(0x5b68a).GetText());
-        popup.flag13c = false;
-        popup.b.SetStringId(0x4f76b);
-        popup.ecCC.Assign(L"GUILogin.ErrorResult");
+        popup.first.AssignText((const wchar_t*)LocString(0x5b68a).GetText());
+        *(unsigned char*)&popup.pad138 = 0;
+        popup.locs28[0].SetStringId(0x4f76b);
+        ((ECBase::ECString&)popup.slots[0]).Assign(L"GUILogin.ErrorResult");
         sys->ShowPopup(&popup);
     }
     return false;
 }
+
+

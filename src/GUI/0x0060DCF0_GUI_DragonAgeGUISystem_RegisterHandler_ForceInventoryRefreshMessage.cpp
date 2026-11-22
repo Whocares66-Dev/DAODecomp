@@ -1,22 +1,27 @@
+#include "GUI/ForceInventoryRefreshMessage.h"
+// The shared template supplies minimal receiver overload lists, not their layouts.
+#define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
+#define GUISystem GUISystemHandlerDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+// The registry header's legacy send facade conflicts with namespace Messages.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+
 void* __cdecl operator_new(unsigned int size);
-
-namespace Messages {
-struct ClassNode {
-    int id;
-    void* parent;
-};
-
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-ClassNode Message::s_classInfo;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+ClassInfo Messages::Message::s_classInfo;
+ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo;
+inline void* GUI::ForceInventoryRefreshMessage::GetType() {
+    static unsigned s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard |= 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
 }
-
-class MessageRegistry {
-public:
-    void Register(void* receiverClass, void* msgClass, void* handler);
-};
 
 class IGUISystem {
 public:
@@ -24,24 +29,10 @@ public:
 };
 
 namespace GUI {
-class ForceInventoryRefreshMessage : public Messages::Message {
-public:
-    static Messages::ClassNode s_classInfo;
-    static Messages::ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::ClassNode ForceInventoryRefreshMessage::s_classInfo;
-
 class GUISystem {
 public:
-    static Messages::ClassNode s_classInfo;
-    static Messages::ClassNode* GetClassInfo() {
+    static ClassInfo s_classInfo;
+    static ClassInfo* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
@@ -50,7 +41,7 @@ public:
         return &s_classInfo;
     }
 };
-Messages::ClassNode GUISystem::s_classInfo;
+ClassInfo GUISystem::s_classInfo;
 
 class MsgBaseA {
 public:
@@ -63,8 +54,8 @@ public:
 
 class DragonAgeGUISystem : public MsgBaseA, public MsgBaseB {
 public:
-    static Messages::ClassNode s_classInfo;
-    static Messages::ClassNode* GetClassInfo() {
+    static ClassInfo s_classInfo;
+    static ClassInfo* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
@@ -72,35 +63,37 @@ public:
         }
         return &s_classInfo;
     }
-    bool HandleMessage_ForceInventoryRefreshMessage(void* message);
+    bool HandleMessage_ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage& message);
     void RegisterHandler_ForceInventoryRefreshMessage();
 };
-Messages::ClassNode DragonAgeGUISystem::s_classInfo;
+ClassInfo DragonAgeGUISystem::s_classInfo;
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn(f) {}
-    bool (GUI::DragonAgeGUISystem::*fn)(void*);
-};
-}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::ForceInventoryRefreshMessage, &GUI::DragonAgeGUISystem::HandleMessage_ForceInventoryRefreshMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler() {
+    union {
+        bool (GUI::DragonAgeGUISystem::*method)(const GUI::ForceInventoryRefreshMessage&);
+        struct { int address; int adjustment; } parts;
+    } fn;
+    fn.method = &GUI::DragonAgeGUISystem::HandleMessage_ForceInventoryRefreshMessage;
+    *reinterpret_cast<__int64*>(&handlerFn) = *reinterpret_cast<__int64*>(&fn.method);
 }
 
 // FUNCTION: 0x0060DCF0
 void GUI::DragonAgeGUISystem::RegisterHandler_ForceInventoryRefreshMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* p =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
-    Messages::Private::MemberFunctionMessageHandler* h;
+    Handler* p = (Handler*)operator_new(0x10);
+    Handler* h;
     if (p != 0) {
-        p->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&DragonAgeGUISystem::HandleMessage_ForceInventoryRefreshMessage);
+        p->Handler::MemberFunctionMessageHandler();
         h = p;
     } else {
         h = 0;
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(DragonAgeGUISystem::GetClassInfo(), ForceInventoryRefreshMessage::GetType(), h);
+    reg->Register(reinterpret_cast<unsigned int*>(DragonAgeGUISystem::GetClassInfo()),
+        reinterpret_cast<unsigned int*>(((ForceInventoryRefreshMessage*)0)->ForceInventoryRefreshMessage::GetType()),
+        reinterpret_cast<unsigned int>(h));
 }

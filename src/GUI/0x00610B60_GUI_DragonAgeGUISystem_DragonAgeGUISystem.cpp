@@ -1,20 +1,15 @@
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+// These standalone views conflict with the bases embedded in MessageObserver.
+namespace StandaloneMessageHeaders {
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+}
 namespace std {
-template <class T> class vector {
-public:
-    int pad[4];
-};
-template <> class vector<void*> {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+template<> basic_string<unsigned short>::~basic_string();
+template<> void vector<void*, allocator<void*> >::_Tidy() throw();
 }
 
 namespace SmartData {
@@ -50,7 +45,7 @@ template <class T> class ECDynArray {
 public:
     void DestroyAll(char freeStorage);
 };
-class ECString {};
+
 }
 
 namespace GUI {
@@ -62,30 +57,6 @@ class Stub {
 public:
     void* GetAddress_0xC();
 };
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData { class IAttribute; class NamedMemberLookup {};
@@ -120,9 +91,9 @@ public:
 
 class DragonAgeGUISystem : public GUISystem {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~DragonAgeGUISystem();
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr138;
@@ -141,8 +112,8 @@ public:
     bool mainInterfaceOn;
     bool popupPending;
     bool dialogBoxUp;
-    std::wstring str1fc;
-    std::wstring str218;
+    std::basic_string<unsigned short> str1fc;
+    std::basic_string<unsigned short> str218;
     int pad234;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr238;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr248;

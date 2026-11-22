@@ -1,3 +1,4 @@
+#include "SelectScreenshotMessage.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace GUI {
@@ -84,22 +85,16 @@ public:
 };
 }
 
-struct SelectScreenshotMessage {
-    virtual void* GetType();
-    int index;
-    bool flag;
-};
-
 // FUNCTION: 0x00623240
 bool GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage(void* message)
 {
     const SelectScreenshotMessage* m = static_cast<const SelectScreenshotMessage*>(message);
-    if (m->index >= 0 &&
-        m->index < static_cast<int>(attr128.GetAddress()->size()) &&
-        attr128.GetAddress()->Get(m->index) != 0 &&
-        (*attr128.GetAddress()->At(m->index))->attr1b8.GetValue() != m->flag) {
-        (*attr128.GetMutableAddress()->At(m->index))->attr1b8.SetValue(m->flag);
-        field174 += (m->flag == true) ? 1 : -1;
+    if (m->unk4 >= 0 &&
+        m->unk4 < static_cast<int>(attr128.GetAddress()->size()) &&
+        attr128.GetAddress()->Get(m->unk4) != 0 &&
+        (*attr128.GetAddress()->At(m->unk4))->attr1b8.GetValue() != m->unk8) {
+        (*attr128.GetMutableAddress()->At(m->unk4))->attr1b8.SetValue(reinterpret_cast<const bool&>(m->unk8));
+        field174 += (m->unk8 == true) ? 1 : -1;
         return true;
     }
     return false;

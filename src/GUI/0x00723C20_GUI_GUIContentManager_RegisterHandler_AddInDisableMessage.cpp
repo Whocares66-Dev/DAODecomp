@@ -1,79 +1,57 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "AddInDisableMessage.h"
+// Isolate the registry header's legacy sender and container declarations.
+#define std RegistryContainers
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+// Import the callback template without replacing the receiver's two-base layout.
+#define GUIContentManager GUIContentManagerCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIContentManager
+#include "Messages/Private/MessageHandler.h"
+
 struct ClassNode {
     int unk0;
     void* parent;
 };
-
-namespace Messages {
-
-
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-}
-
-class AddInDisableMessage {
-public:
-    static ClassNode s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
 namespace GUI {
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
-// Two bases: a multiple-inheritance class, so a pointer to its member function is 8 bytes.
 class GUIContentManager : public Messages::MessageReceiver, public Messages::Observer {
 public:
     static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
+    struct GetClassInfo { static int s_guard; };
     bool HandleMessage_AddInDisableMessage(const AddInDisableMessage& msg);
     void RegisterHandler_AddInDisableMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual void Handle() = 0;
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    virtual void Handle();
-    bool (GUI::GUIContentManager::*fn)(const AddInDisableMessage&);
-    MemberFunctionMessageHandler(bool (GUI::GUIContentManager::*f)(const AddInDisableMessage&)) {
-        fn = f;
-    }
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* a, ClassNode* b, void* handler);
-};
-
-ClassNode Messages::Message::s_classInfo;
-ClassNode AddInDisableMessage::s_classInfo;
+Messages::ClassInfo Messages::Message::s_classInfo;
+Messages::ClassInfo AddInDisableMessage::s_classInfo;
 ClassNode GUI::GUIContentManager::s_classInfo;
-int AddInDisableMessage::GetType::s_guard;
+unsigned int AddInDisableMessage::GetType::s_guard;
 int GUI::GUIContentManager::GetClassInfo::s_guard;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDisableMessage,
+    &GUI::GUIContentManager::HandleMessage_AddInDisableMessage>::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUIContentManager::*HandlerFn)(const AddInDisableMessage&);
+    *reinterpret_cast<HandlerFn*>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInDisableMessage;
+}
+} }
 
 // FUNCTION: 0x00723C20
 void GUI::GUIContentManager::RegisterHandler_AddInDisableMessage()
 {
-    void* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::GUIContentManager::HandleMessage_AddInDisableMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDisableMessage,
+        &GUI::GUIContentManager::HandleMessage_AddInDisableMessage> Handler;
+    void* h = new Handler;
     if ((AddInDisableMessage::GetType::s_guard & 1) == 0) {
         AddInDisableMessage::GetType::s_guard = AddInDisableMessage::GetType::s_guard | 1;
         AddInDisableMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
@@ -83,5 +61,6 @@ void GUI::GUIContentManager::RegisterHandler_AddInDisableMessage()
         GUI::GUIContentManager::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
     }
     MessageRegistry* self = (MessageRegistry*)this;
-    self->Register(&GUI::GUIContentManager::s_classInfo, &AddInDisableMessage::s_classInfo, h);
+    self->Register(reinterpret_cast<unsigned int*>(&GUI::GUIContentManager::s_classInfo),
+        reinterpret_cast<unsigned int*>(&AddInDisableMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

@@ -1,44 +1,23 @@
-void operator_delete(void* p) throw();
+#pragma strict_gs_check(on)
+#include <windows.h>
+#include <xstring>
+#include <xlocale>
+namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
+#include <string>
+#include <sstream>
+#include <memory>
+#include <vector>
+// Retain an external wide-string destructor, as used by this caller.
+#define throw() ; __forceinline void DestroyStorage()
+#include "ECBase/ECString.h"
+#undef throw
+// This message header retains a 20-byte string declaration plus explicit padding.
+#define wstring InvokeCallbackWideString
+#include "GUI/InvokeCallbackMessage.h"
+#undef wstring
 
-namespace std {
-class wstring {
-public:
-    int hdr;
-    wchar_t buf[8];
-    unsigned size;
-    unsigned res;
-    wstring() {}
-    ~wstring();
-};
-class string {
-public:
-    int hdr;
-    char buf[16];
-    unsigned size;
-    unsigned res;
-    void _Tidy() {
-        if (res >= 16) {
-            operator_delete(*(void**)buf);
-        }
-        res = 15;
-        size = 0;
-        buf[0] = 0;
-    }
-    __forceinline ~string() throw() { _Tidy(); }
-    const char* c_str() const { return (res >= 16) ? *(const char* const*)buf : buf; }
-};
-}
 
 extern int DAT_00ADEE0C;
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring Trim(const wchar_t* chars);
-    std::string FUN_004C3AE0();
-    char pad0[0x1c];
-};
-}
 
 namespace GUI {
 class GuiMovie {
@@ -49,14 +28,6 @@ public:
 class ScaleformManager {
 public:
     GuiMovie* FindMovie(void* name);
-};
-
-class InvokeCallbackMessage {
-public:
-    int pad0;
-    char name[0x1c];
-    ECBase::ECString str20;
-    ECBase::ECString str3c;
 };
 
 class DragonAgeGUISystem {
@@ -70,16 +41,29 @@ public:
 // FUNCTION: 0x0060ED40
 bool GUI::DragonAgeGUISystem::HandleMessage_InvokeCallbackMessage(InvokeCallbackMessage* message)
 {
-    GuiMovie* movie = scaleformManager->FindMovie(&message->name);
+    GuiMovie* movie = scaleformManager->FindMovie(&message->name4);
     if (movie != 0) {
-        std::wstring a = message->str3c.Trim((const wchar_t*)&DAT_00ADEE0C);
         struct V { int type; int p1; const wchar_t* str; int p3;
-            __forceinline V() : type(0) {}
+            __forceinline V() {}
             __forceinline V(const wchar_t* s) : type(5), str(s) {} };
-        V result;
-        V args((a.res >= 8) ? *(wchar_t**)a.buf : a.buf);
-        movie->Invoke(message->str20.FUN_004C3AE0().c_str(), &result, &args, 1);
+        struct Locals { V result; std::wstring a; };
+        Locals local = { V(), reinterpret_cast<ECBase::ECString&>(message->name3C).Trim(&DAT_00ADEE0C) };
+        local.result.type = 0;
+        V args(local.a.c_str());
+        movie->Invoke(reinterpret_cast<ECBase::ECString&>(message->name20).ToUtf8().c_str(), &local.result, &args, 1);
+
         return true;
+#pragma inline_depth(255)
     }
     return false;
 }
+
+
+
+
+
+
+
+
+
+

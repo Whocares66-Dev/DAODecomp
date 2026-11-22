@@ -1,27 +1,34 @@
+#include "Messages/MessageReceiver.h"
+#include <windows.h>
+#include <xstring>
+
+// Keep the string destructor out of line with the original unwind behavior.
+#define throw(...)
+#pragma optimize("", off)
+#include "ECBase/ECString.h"
+#pragma optimize("", on)
+#undef throw
+#undef GetClassInfo
+#undef RegisterClass
+
 namespace std {
-template <class T> class vector {
-public:
-    vector();
-    vector(unsigned int count);
-    ~vector();
-    int pad[4];
-};
-template <> class vector<void*> {
-public:
-    vector();
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+template<> vector<unsigned int>::vector(size_type);
+template<> vector<unsigned int>::~vector();
+template<> vector<void*>::vector(size_type);
+template<> void vector<void*>::_Tidy() throw();
 }
+
+// Observer.h reconstructs its own vector template.
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+
+// MessageObserver carries separate declarations of both base classes.
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverBase
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -40,12 +47,6 @@ public:
     virtual void vfC();
     virtual void vf10(int x);
 };
-
-namespace ECBase {
-class unk_ptr;
-template <class T> class ECDynArray;
-class ECString;
-}
 
 namespace SmartData {
 template <class T, class L, class S, class N> class Attribute {
@@ -71,18 +72,6 @@ public:
 };
 }
 
-namespace ECBase {
-template <class T> class ECDynArray : public std::vector<void*> {
-public:
-    ECDynArray(unsigned int count) : std::vector<void*>(count) {}
-    void DestroyAll(char freeStorage);
-};
-class ECString : public std::wstring {
-public:
-    ECString() : std::wstring() {}
-};
-}
-
 namespace GUI {
 class HighlightInfo;
 class DragData;
@@ -92,30 +81,6 @@ class Stub {
 public:
     void* GetAddress_0xC();
 };
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -154,9 +119,9 @@ public:
 class DragonAgeGUISystem : public GUISystem {
 public:
     DragonAgeGUISystem(const DragonAgeGUISystem& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~DragonAgeGUISystem();
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr138;

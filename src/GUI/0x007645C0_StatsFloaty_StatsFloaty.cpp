@@ -2,25 +2,13 @@
 // Candidate for 0x007645C0 StatsFloaty::StatsFloaty. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class Floaty {
-public:
-    Floaty();
-    virtual ~Floaty();
-    virtual void Init();
-    virtual bool IsKind(int kind) = 0;
-    virtual void HasStyle();
-    virtual void Update();
-    virtual void SetMessage();
-    virtual void SetIcon();
-    virtual void OnSignalDamage();
-};
-
+#include "Floaty.h"  // verified class header (tools/adopt.py)
 class StatsFloaty : public Floaty {
 public:
     StatsFloaty();
-    virtual void Init();
+    virtual void Init(bool announce, void* obj, unsigned int id);
     virtual bool IsKind(int kind);
-    virtual void Update();
+    virtual void Update(float dt);
 };
 
 __declspec(noinline) Floaty::Floaty() {}

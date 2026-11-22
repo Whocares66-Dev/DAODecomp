@@ -1,29 +1,15 @@
 // Candidate for 0x0061B8B0 GUI::GUILogin::RegisterHandler_DoLogoutMessage.
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
-
-class DoLogoutMessage {
-public:
-    static ClassInfo s_classInfo;
-    __forceinline static ClassInfo* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
+// The registry's legacy sender is distinct from the messaging namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "DoLogoutMessage.h"
+#include "Messages/Private/MessageHandler.h"
+// The shared header provides callback declarations without the receiver layout.
+#define GUILogin GUILoginCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUILogin
 
 class StubBaseA { public: int unkA; };
 class StubBaseB { public: int unkB; };
@@ -38,53 +24,38 @@ public:
 class GUILogin : public StubBaseA, public StubBaseB {
 public:
     int pad0[0x110 / 4];
-    static ClassInfo s_classInfo;
-    bool HandleMessage_DoLogoutMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_DoLogoutMessage(const DoLogoutMessage& message);
     void RegisterHandler_DoLogoutMessage();
-    __forceinline static ClassInfo* GetClassInfo() {
+    __forceinline static Messages::ClassInfo* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
-            s_classInfo.parent = (ClassInfo*)GUIScene::GetClassInfo();
+            s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
         }
         return &s_classInfo;
     }
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    int pad4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    bool (GUI::GUILogin::*fn)(void*);
-    MemberFunctionMessageHandler(bool (GUI::GUILogin::*f)(void*)) : fn(f) {}
-};
-}
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin,
+    DoLogoutMessage, &GUI::GUILogin::HandleMessage_DoLogoutMessage> LogoutHandler;
 
-void* operator_new(unsigned int size);
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* guiClass, ClassInfo* msgClass, Messages::Private::MemberFunctionMessageHandler* handler);
-};
+template<> inline LogoutHandler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUILogin::*Callback)(const DoLogoutMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILogin::HandleMessage_DoLogoutMessage;
+}
 
 // FUNCTION: 0x0061B8B0
 void GUI::GUILogin::RegisterHandler_DoLogoutMessage() {
-    Messages::Private::MemberFunctionMessageHandler* h;
-    void* mem = operator_new(0x10);
-    if (mem != 0) {
-        ((Messages::Private::MemberFunctionMessageHandler*)mem)->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GUI::GUILogin::HandleMessage_DoLogoutMessage);
-        h = (Messages::Private::MemberFunctionMessageHandler*)mem;
-    } else {
-        h = 0;
+    LogoutHandler* h = new LogoutHandler;
+    if ((DoLogoutMessage::GetType::s_guard & 1) == 0) {
+        DoLogoutMessage::GetType::s_guard |= 1;
+        DoLogoutMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    DoLogoutMessage::GetType();
     GUI::GUILogin::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::GUILogin::s_classInfo, &DoLogoutMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUILogin::s_classInfo,
+        (unsigned int*)&DoLogoutMessage::s_classInfo, (unsigned int)h);
 }
+

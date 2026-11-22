@@ -1,85 +1,62 @@
 // Candidate for 0x007214E0 GUI::GUIScreenshots::RegisterHandler_DeleteScreenshotsMessage.
 
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
+#include "Messages/Private/MessageHandler.h"
+#include "DeleteScreenshotsMessage.h"
 
-class DeleteScreenshotsMessage;
-
-namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* guiClass, ClassNode* msgClass, void* handler);
-};
+// Keep the registry's global facade distinct from the Messages namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
 
 namespace GUI {
-class StubBaseA { public: int unkA; };
-class StubBaseB { public: int unkB; };
-
 class GUIScene {
 public:
-    static void* GetClassInfo();
-};
-
-class GUIScreenshots : public StubBaseA, public StubBaseB {
-public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_DeleteScreenshotsMessage(const DeleteScreenshotsMessage& m);
-    void RegisterHandler_DeleteScreenshotsMessage();
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
+    static Messages::ClassInfo* GetClassInfo();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    int unk4;
-    bool (GUI::GUIScreenshots::*fn_)(const DeleteScreenshotsMessage&);
-    MemberFunctionMessageHandler(bool (GUI::GUIScreenshots::*f)(const DeleteScreenshotsMessage&)) : fn_(f) {}
-};
-}
+// Supply the registration declarations at the receiver's first overload.
+#pragma push_macro("HandleMessage")
+#define HandleMessage(args) HandleMessage(args); \
+    bool HandleMessage_DeleteScreenshotsMessage(args); \
+    static Messages::ClassInfo s_classInfo; \
+    struct GetClassInfo { static unsigned int s_guard; }; \
+    void RegisterHandler_DeleteScreenshotsMessage(); \
+    __pragma(pop_macro("HandleMessage"))
+#pragma push_macro("HandleMessage")
+#undef HandleMessage
+#define GUIScreenshots GUIScreenshots; __pragma(pop_macro("HandleMessage")) class GUIScreenshots
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIScreenshots
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots,
+    DeleteScreenshotsMessage, &GUI::GUIScreenshots::HandleMessage> Handler;
+typedef bool (GUI::GUIScreenshots::*ScreenshotMethod)(const DeleteScreenshotsMessage&);
+
+template<>
+inline Handler::MemberFunctionMessageHandler()
+{
+    ScreenshotMethod method = &GUI::GUIScreenshots::HandleMessage_DeleteScreenshotsMessage;
+    *reinterpret_cast<ScreenshotMethod*>(&handlerFn) = method;
 }
 
-class DeleteScreenshotsMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
-ClassNode GUI::GUIScreenshots::s_classInfo;
-ClassNode DeleteScreenshotsMessage::s_classInfo;
+Messages::ClassInfo GUI::GUIScreenshots::s_classInfo;
+Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo;
 
 // FUNCTION: 0x007214E0
 void GUI::GUIScreenshots::RegisterHandler_DeleteScreenshotsMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUIScreenshots::HandleMessage_DeleteScreenshotsMessage);
-    DeleteScreenshotsMessage::GetType();
-    GUIScreenshots::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUIScreenshots::s_classInfo, &DeleteScreenshotsMessage::s_classInfo, h);
+    Handler* h = new Handler;
+    if ((DeleteScreenshotsMessage::GetType::s_guard & 1) == 0) {
+        DeleteScreenshotsMessage::GetType::s_guard |= 1;
+        DeleteScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    if ((GetClassInfo::s_guard & 1) == 0) {
+        GetClassInfo::s_guard |= 1;
+        s_classInfo.parent = GUIScene::GetClassInfo();
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo,
+        (unsigned int*)&DeleteScreenshotsMessage::s_classInfo, (unsigned int)h);
 }

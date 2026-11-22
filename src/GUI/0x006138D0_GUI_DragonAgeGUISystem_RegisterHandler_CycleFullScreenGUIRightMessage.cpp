@@ -1,116 +1,83 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageObserver {
-};
+#include "CycleFullScreenGUIRightMessage.h"
 
-}
+// The observer headers describe the same base with different container declarations.
+#define ClassInfo ReceiverClassInfo
+#include "Messages/MessageObserver.h"
+#undef ClassInfo
+#define Observer LegacyObserver
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#undef Observer
 
-class IGUISystem : public Messages::MessageObserver, public Messages::Observer {
+// Isolate the registry's local container declarations and send facade.
+#define std RegistryContainers
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+
+#include "Messages/Private/MessageHandler.h"
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+
+class IGUISystem : public Messages::MessageObserver {
 public:
     static void* StaticClassIdPtr();
 };
 
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-class GameMessage {
-public:
-    static MessageClassNode s_classInfo;
-    __forceinline static MessageClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-}
-
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
-
-class CycleFullScreenGUIRightMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static Messages::MessageClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            Messages::GameMessage::GetType();
-            s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
 namespace GUI {
-struct ClassNode {
-    int unk0;
-    void* parent;
+class GUISystem : public IGUISystem, public GUISystemCallbacks {
+public:
+    static Messages::ClassInfo s_classInfo;
 };
 
-class GUISystem : public IGUISystem {
+class DragonAgeGUISystem : public GUISystem, public DragonAgeGUISystemCallbacks {
 public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
-
-class DragonAgeGUISystem : public GUISystem {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUISystem::GetClassInfo();
-            s_classInfo.parent = &GUISystem::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage_CycleFullScreenGUIRightMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_CycleFullScreenGUIRightMessage(const CycleFullScreenGUIRightMessage& message);
     void RegisterHandler_CycleFullScreenGUIRightMessage();
 };
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    CycleFullScreenGUIRightMessage, &GUI::DragonAgeGUISystem::HandleMessage_CycleFullScreenGUIRightMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::DragonAgeGUISystem::*Callback)(const CycleFullScreenGUIRightMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_CycleFullScreenGUIRightMessage;
+}
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn_(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GUI::DragonAgeGUISystem::*fn_)(void*);
-};
-}
-}
+extern unsigned DAT_00c331e8;
+extern unsigned DAT_00c1d264;
+extern unsigned DAT_00c335e0;
+extern unsigned DAT_00c31624;
 
 // FUNCTION: 0x006138D0
 void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUIRightMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_CycleFullScreenGUIRightMessage);
-    CycleFullScreenGUIRightMessage::GetType();
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &CycleFullScreenGUIRightMessage::s_classInfo, h);
+    Handler* h = new Handler;
+    if ((DAT_00c331e8 & 1) == 0) {
+        DAT_00c331e8 |= 1;
+        if ((DAT_00c1d264 & 1) == 0) {
+            DAT_00c1d264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CycleFullScreenGUIRightMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((DAT_00c335e0 & 1) == 0) {
+        DAT_00c335e0 |= 1;
+        if ((DAT_00c31624 & 1) == 0) {
+            DAT_00c31624 |= 1;
+            GUISystem::s_classInfo.parent = static_cast<Messages::ClassInfo*>(IGUISystem::StaticClassIdPtr());
+        }
+        s_classInfo.parent = &GUISystem::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&CycleFullScreenGUIRightMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

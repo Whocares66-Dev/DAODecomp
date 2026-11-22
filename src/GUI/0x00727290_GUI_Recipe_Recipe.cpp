@@ -1,39 +1,23 @@
 // Candidate for 0x00727290 GUI::Recipe::~Recipe.
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-};
+// Isolate the older observer container family from VC8's standard containers.
+#define std ObserverHeaderStd
+#define Observer HeaderObserver
+// The address library names this out-of-line array operation DestroyAll.
+#define Clear DestroyAll
+#include "Messages/Observer.h"
+#undef Clear
+#undef Observer
+#undef std
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"
 }
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
 
 namespace ECBase {
-class ECString {
-public:
-    char pad0[0x28];
-};
 struct unk_ptr {};
-template<class T> class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
 template<class K> struct ECHashParams {};
 template<class K, class V, class P> class ECHashMap;
 }
@@ -70,7 +54,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBase2 {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -108,7 +92,7 @@ public:
 // FUNCTION: 0x00727290
 GUI::Recipe::~Recipe()
 {
-    list.GetAddress_0xC()->DestroyAll(0);
+    list.GetAddress_0xC()->DestroyAll(false);
 }
 
 

@@ -1,11 +1,7 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "ActionBarFloaty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class ActionBarFloaty {
-public:
-    virtual ~ActionBarFloaty();
-};
 
 namespace Core {
 class Core {

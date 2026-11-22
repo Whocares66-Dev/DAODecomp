@@ -1,4 +1,5 @@
 // Observer and MessageRegistry publish incompatible vector facades.
+#include "GUI/ShowContainerGUIMessage.h"  // verified class header (tools/adopt.py)
 #define vector ObserverVector
 #include "Messages/Observer.h"
 #undef vector
@@ -33,16 +34,6 @@ public:
     char pad0[0x1e0];
     bool HandleMessage_ShowContainerGUIMessage(const ShowContainerGUIMessage& message);
     void RegisterHandler_ShowContainerGUIMessage();
-};
-class ShowContainerGUIMessage {
-public:
-    static ClassInfo s_classInfo;
-};
-}
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
 };
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}

@@ -1,7 +1,24 @@
 // Candidate for 0x006243D0 GUI::GUICommunityFeatures::GUIAchievementInfo::~GUIAchievementInfo
 
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+
+// Standalone headers also describe bases owned by MessageObserver.h.
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"
+}
+namespace ObserverDeclarations {
+#include "Messages/Observer.h"
+}
+// Observable's private containers and partial observer view are independent.
+#define std ObservableContainers
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
 namespace ECBase {
-class ECString { public: char pad[0x28]; };
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 }
@@ -27,35 +44,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class IAttribute;
 template<>
@@ -65,24 +53,15 @@ public:
     virtual ~Attribute();
 };
 }
-namespace Messages {
-class Observable {
-public:
-    virtual void GetOwner3();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers();
-};
-}
 namespace SmartData {
 typedef Messages::Observable AttrBaseB;
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBaseB {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-    char pad[0x58 - 0x24];
+    char pad[0x58 - 0x28];
 };
 }
 

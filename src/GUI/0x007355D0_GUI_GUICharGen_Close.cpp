@@ -1,5 +1,6 @@
 // Candidate for 0x007355D0 GUI::GUICharGen::Close.
 
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -9,18 +10,7 @@ public:
 };
 }
 
-namespace Messages {
-class Observer {
-public:
-    virtual void o0();
-    void StopObservingAll();
-};
-}
-
 class IUnk150 : public Messages::Observer {
-public:
-    virtual void o1();
-    virtual void Delete(int flags);
 };
 
 namespace SmartData {
@@ -96,7 +86,7 @@ void GUI::GUICharGen::Close()
     if (unk150 != 0) {
         unk150->StopObservingAll();
         if (unk150 != 0) {
-            unk150->Delete(1);
+            delete unk150;
         }
         unk150 = 0;
     }

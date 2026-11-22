@@ -1,60 +1,30 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
+#include "Messages/MessageObserver.h"
+// Observer.h and MessageObserver.h carry independent observer declarations.
+#define std ObservableContainers
+#define Observer StandaloneObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef std
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
+#define ClassInfo MessageClassInfo
+#include "SelectPreviousCharacterMessage.h"
+#undef ClassInfo
 
-namespace Messages {
-class Message {
-public:
-    static int s_classInfo;
-};
+#define std RegistryContainers
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
+#include "Messages/Private/MessageHandler.h"
 
-
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    int unk0;
-};
-
-class GameMessage {
-public:
-    struct ClassInfoT {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-}
-
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {
-public:
-    int unk0;
-};
-}
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class SelectPreviousCharacterMessage {
-public:
-    struct ClassInfoT {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
+namespace SmartData { class SmartObject : public Messages::MessageObserver { public: int unk0; }; }
 class IGUISystem : public SmartData::SmartObject {
 public:
     static void* StaticClassIdPtr();
@@ -63,67 +33,73 @@ public:
 namespace GUI {
 class GUISystem : public IGUISystem {
 public:
-    struct ClassInfoT {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
+    static Messages::ClassInfo s_classInfo;
+    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
+        static unsigned s_guard;
+        if ((s_guard & 1) == 0) {
+            s_guard = s_guard | 1;
+            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
+        }
+        return &s_classInfo;
+    }
 };
 
 class DragonAgeGUISystem : public GUISystem {
 public:
-    struct ClassInfoT {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
+    static Messages::ClassInfo s_classInfo;
+    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
+        static unsigned s_guard;
+        if ((s_guard & 1) == 0) {
+            s_guard = s_guard | 1;
+            GUISystem::GetClassInfo();
+            s_classInfo.parent = &GUISystem::s_classInfo;
+        }
+        return &s_classInfo;
+    }
+    bool HandleMessage_SelectPreviousCharacterMessage(const SelectPreviousCharacterMessage& message);
     void RegisterHandler_SelectPreviousCharacterMessage();
-    bool HandleMessage_SelectPreviousCharacterMessage(void* message);
 };
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GUI::DragonAgeGUISystem::*fn)(void*);
-};
-}
+
+Messages::ClassInfo GUI::GUISystem::s_classInfo;
+Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo;
+Messages::MessageClassInfo Messages::Message::s_classInfo;
+Messages::MessageClassInfo Messages::GameMessage::s_classInfo;
+Messages::MessageClassInfo SelectPreviousCharacterMessage::s_classInfo;
+unsigned int Messages::GameMessage::GetType::s_guard;
+unsigned int SelectPreviousCharacterMessage::GetType::s_guard;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    SelectPreviousCharacterMessage, &GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage> PreviousCharacterHandler;
+template<> inline PreviousCharacterHandler::MemberFunctionMessageHandler() {}
+__forceinline PreviousCharacterHandler* ConstructHandler(PreviousCharacterHandler* h,
+    bool (GUI::DragonAgeGUISystem::*callback)(const SelectPreviousCharacterMessage&)) {
+    h->PreviousCharacterHandler::MemberFunctionMessageHandler();
+    *reinterpret_cast<bool (GUI::DragonAgeGUISystem::**)(const SelectPreviousCharacterMessage&)>(&h->handlerFn) = callback;
+    return h;
 }
 
 // FUNCTION: 0x0060F8F0
 void GUI::DragonAgeGUISystem::RegisterHandler_SelectPreviousCharacterMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
-    void* mem = operator_new(0x10);
-    if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SelectPreviousCharacterMessage, &GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage> Handler;
+    void* memory = operator_new(sizeof(Handler));
+    Handler* h;
+    if (memory) {
+        h = ConstructHandler(static_cast<Handler*>(memory), &GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage);
     } else {
         h = 0;
     }
-    if (!(SelectPreviousCharacterMessage::GetType::s_guard & 1)) {
+    if ((SelectPreviousCharacterMessage::GetType::s_guard & 1) == 0) {
         SelectPreviousCharacterMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (!(GUI::DragonAgeGUISystem::GetClassInfo::s_guard & 1)) {
-        GUI::DragonAgeGUISystem::GetClassInfo::s_guard |= 1;
-        if (!(GUI::GUISystem::GetClassInfo::s_guard & 1)) {
-            GUI::GUISystem::GetClassInfo::s_guard |= 1;
-            GUI::GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &SelectPreviousCharacterMessage::s_classInfo, h);
+    GUI::DragonAgeGUISystem::GetClassInfo();
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUI::DragonAgeGUISystem::s_classInfo), reinterpret_cast<unsigned int*>(&SelectPreviousCharacterMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
