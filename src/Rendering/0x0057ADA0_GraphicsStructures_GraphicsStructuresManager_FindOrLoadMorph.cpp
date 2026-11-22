@@ -1,5 +1,6 @@
 #include <Multithreading/ScopedLock.h>
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures { class Morph; }
 namespace Multithreading {
 template<class T> class SynchSafePointer { public:
@@ -9,12 +10,12 @@ template<class T> class SynchSafePointer { public:
 }; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std { template<class T> class vector { public: int unk0; T* first; T* last; T* end; void push_back(const T&); }; }
-namespace ECBase { class ECString { public: bool EqualsNoCase(ECString*); };
+namespace std { template<> void vector<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::push_back(const Multithreading::SynchSafePointer<GraphicsStructures::Morph>&); }
+namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> { public: static T s_default;
- __forceinline unsigned size() { return first == 0 ? 0 : last-first; }
- __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
- __forceinline T* at(unsigned i) { if (first == 0 || i >= size()) return &s_default; return &(*this)[i]; }
+ __forceinline unsigned size() { return this->_Myfirst == 0 ? 0 : this->_Mylast-this->_Myfirst; }
+ __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return this->_Myfirst[i]; }
+ __forceinline T* at(unsigned i) { if (this->_Myfirst == 0 || i >= size()) return &s_default; return &(*this)[i]; }
 
 }; }
 namespace Core { template<class T> class VectorHelper { public: T* VectorBackOrDefault(); }; }

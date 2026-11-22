@@ -1,30 +1,21 @@
-namespace std {
-template<class T> struct vector {
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+#include "CCVisualEffectPool.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-template<class T> struct ECDynArray {
+// The pool header does not declare the owning array operations used here.
+template<> struct ECDynArray<unsigned int> : Core::Core {
     ECDynArray(unsigned int n);
     void Reserve(unsigned int n);
     ~ECDynArray();
-    int pad[4];
+    int unk0;
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
+    static unsigned int s_default;
 };
 }
 
 struct ObjectId {
     unsigned int id;
-};
-
-class CCVisualEffectPool {
-public:
-    CCVisualEffectPool(unsigned int n);
-    ~CCVisualEffectPool();
-    int pad[0x11];
 };
 
 class VfxManager {

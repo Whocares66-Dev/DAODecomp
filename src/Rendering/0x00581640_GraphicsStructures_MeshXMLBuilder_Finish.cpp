@@ -1,14 +1,23 @@
 #include <stddef.h>
 #include <string.h>
-#include "GraphicsStructures/XMLBuilder.h"
-void __cdecl _invalid_parameter_noinfo();
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "GraphicsStructures/MeshChunkXMLBuilder.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define wstring MeshChunkWideString
+#include "GraphicsStructures/MeshChunk.h"
+#undef wstring
+namespace std { typedef basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > ECStringWideString; }
+#define wstring ECStringWideString
+#include "ECBase/ECString.h"
+#undef wstring
 void* __cdecl operator_new(unsigned int);
-void __cdecl operator_delete(void*);
+namespace GraphicsStructures { class MeshChunkXMLBuilder; }
 namespace std {
-class wstring { public: int pad[7]; wstring& operator=(const wstring&); };
-
-template<class T> class vector { public:
- int allocator; T* first; T* last; T* limit;
+template<> class vector<unsigned int, allocator<unsigned int> > { public:
+ typedef unsigned int T;
+ int allocatorStorage; T* first; T* last; T* limit;
  class iterator { public:
  const vector* owner; T* ptr;
  iterator(T* p, const vector* v) { if (!(v != 0 && v->first <= p && p <= v->last)) _invalid_parameter_noinfo(); owner = v; ptr = p; }
@@ -27,8 +36,30 @@ template<class T> class vector { public:
  iterator insert(iterator, const T&);
  void push_back(T value, const T& slowValue) { if(size() < capacity()) { T* dest = last; *dest++ = value; last = dest; } else insert(end(),slowValue); }
 };
+
+template<> class vector<GraphicsStructures::MeshChunkXMLBuilder*, allocator<GraphicsStructures::MeshChunkXMLBuilder*> > { public:
+ typedef GraphicsStructures::MeshChunkXMLBuilder* T;
+ int allocatorStorage; T* first; T* last; T* limit;
+ class iterator { public:
+ const vector* owner; T* ptr;
+ iterator(T* p, const vector* v) { if (!(v != 0 && v->first <= p && p <= v->last)) _invalid_parameter_noinfo(); owner = v; ptr = p; }
+ T& operator*() const { if (!owner) _invalid_parameter_noinfo(); if (!(ptr < owner->last)) _invalid_parameter_noinfo(); return *ptr; }
+ T* operator->() const { return &**this; }
+ iterator& operator++() { if (!owner) _invalid_parameter_noinfo(); if (!(ptr < owner->last)) _invalid_parameter_noinfo(); ++ptr; return *this; }
+ bool operator==(const iterator& other) const { if (!(owner != 0 && owner == other.owner)) _invalid_parameter_noinfo(); return ptr == other.ptr; }
+ bool operator!=(const iterator& other) const { return !(*this == other); }
+ };
+ iterator begin() { return iterator(first,this); }
+ iterator end() { return iterator(last,this); }
+ unsigned size() const { return first == 0 ? 0 : last-first; }
+ unsigned capacity() const { return first == 0 ? 0 : limit-first; }
+ bool empty() const { return size() == 0; }
+ T& front() { return *begin(); }
+ iterator insert(iterator, const T&);
+ void push_back(T value, const T& slowValue) { if(size() < capacity()) { T* dest = last; *dest++ = value; last = dest; } else insert(end(),slowValue); }
+};
+
 }
-namespace ECBase { class ECString { public: int pad[7]; ECString& operator=(const ECString&); }; }
 namespace Graphics {
 class GraphicsDriver { public:
 virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15(); virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19(); virtual void vf20();
@@ -38,8 +69,6 @@ class Model { public: char pad0[8]; std::wstring name; int version; GraphicsDriv
 }
 namespace Stub { class Holder { public: Graphics::Model* GetDword_0x0(); }; }
 namespace GraphicsStructures {
-class MeshChunk { public: char pad0[0x24]; unsigned int stride; int unk28; int indexCount; char pad30[0x10]; int unk40; int vertexOffset; char pad48[8]; int indexOffset; };
-class MeshChunkXMLBuilder { public: virtual void vf0(); virtual void vf4(); virtual void vf8(); virtual void vfC(); virtual MeshChunk* TakeMeshChunk(); char pad4[0x14]; MeshChunk* chunk; char pad1C[0x1c]; int indexFormat; char pad3C[0x10]; unsigned int indexCount; unsigned int vertexCount; int unk54; void* vertices; void* indices; char pad60[0x24]; bool flag; };
 class MeshXMLBuilder : public XMLBuilder { public: std::wstring name; int version; Stub::Holder model; int pad2c; std::vector<MeshChunkXMLBuilder*> chunks; void Finish(); void WriteIndexFormat(); void WriteVertexAndIndexData(int,int,int,int,bool); };
 }
 // FUNCTION: 0x00581640
@@ -56,20 +85,20 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
         bool submitFlag;
         submitFlag = false;
         MeshChunkXMLBuilder* firstChunk = chunks.front();
-        model.GetDword_0x0()->indexFormat = firstChunk->indexFormat;
+        model.GetDword_0x0()->indexFormat = firstChunk->streams.unk0;
         union { void* vertices; union { unsigned __int64 q; struct { unsigned low, high; } w; } n; } storage;
         std::vector<MeshChunkXMLBuilder*>::iterator it = chunks.begin();
         while (it != chunks.end()) {
-            (*it)->chunk->unk40 = 0;
-            (*it)->chunk->vertexOffset = vertexBytes;
-            (*it)->chunk->indexOffset = indexOffset;
+            ((MeshChunk*)(*it)->meshChunk)->unk40 = 0;
+            ((MeshChunk*)(*it)->meshChunk)->unk44 = vertexBytes;
+            ((MeshChunk*)(*it)->meshChunk)->unk50 = indexOffset;
 
-            storage.n.q = ((*it)->indexFormat == 0 ? 2u : 4u) * (*it)->indexCount;
+            storage.n.q = ((*it)->streams.unk0 == 0 ? 2u : 4u) * (*it)->unk4C;
             indexBytes += 16 + storage.n.w.low - (storage.n.w.low & 15);
-            storage.n.q = (*it)->chunk->stride * (*it)->vertexCount;
+            storage.n.q = ((MeshChunk*)(*it)->meshChunk)->vertexSize * (*it)->unk50;
             vertexBytes += 16 + storage.n.w.low - (storage.n.w.low & 15);
-            indexOffset += (*it)->indexCount;
-            submitFlag = (*it)->flag;
+            indexOffset += (*it)->unk4C;
+            submitFlag = (*it)->unk84;
             ++it;
         }
         storage.vertices = operator_new(vertexBytes);
@@ -79,13 +108,13 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
         std::vector<MeshChunkXMLBuilder*>::iterator it2 = chunks.begin();
         while (it2 != chunks.end()) {
             MeshChunkXMLBuilder* chunk = *it2;
-            const unsigned vertexCount = chunk->vertexCount;
-            MeshChunk* descriptor = chunk->chunk;
-            const unsigned bytes = vertexCount * descriptor->stride;
-            memcpy((char*)storage.vertices + descriptor->vertexOffset,chunk->vertices,bytes);
-            if (chunk->chunk->indexCount > 0) {
-                int size = 2 + 2 * (chunk->indexFormat != 0);
-                memcpy((char*)indices + chunk->chunk->indexOffset * size,chunk->indices,chunk->indexCount * size);
+            const unsigned vertexCount = chunk->unk50;
+            MeshChunk* descriptor = ((MeshChunk*)chunk->meshChunk);
+            const unsigned bytes = vertexCount * descriptor->vertexSize;
+            memcpy((char*)storage.vertices + descriptor->unk44,chunk->buf58,bytes);
+            if ((int)((MeshChunk*)chunk->meshChunk)->indexCount > 0) {
+                int size = 2 + 2 * (chunk->streams.unk0 != 0);
+                memcpy((char*)indices + ((MeshChunk*)chunk->meshChunk)->unk50 * size,chunk->buf5c,chunk->unk4C * size);
             }
             unsigned int chunkValue = reinterpret_cast<unsigned>(chunk->TakeMeshChunk());
             finish.value = chunkValue;

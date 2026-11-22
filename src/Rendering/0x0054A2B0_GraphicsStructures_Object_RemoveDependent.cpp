@@ -1,17 +1,9 @@
-namespace GraphicsStructures {
+// Isolate the incidental Object declaration supplied by Dependency.h.
+#define Object DependencyObjectHeaderView
+#include "GraphicsStructures/Dependency.h"
+#undef Object
 
-class Dependency {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-};
+namespace GraphicsStructures {
 
 namespace Core {
 template <class T>
@@ -34,6 +26,9 @@ private:
 // FUNCTION: 0x0054A2B0
 void GraphicsStructures::Object::RemoveDependent(Dependency* dependency)
 {
-    dependency->vf20();
+    typedef void (__thiscall *DetachedCallback)(Dependency*);
+    // OnDetached is slot 0x20; this call site passes no stack argument.
+    (*reinterpret_cast<DetachedCallback**>(dependency))[8](dependency);
     dependents.VectorRemoveValue(dependency);
 }
+

@@ -1,3 +1,6 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 namespace std {
 template<class T> class vector {
 public:
@@ -51,14 +54,6 @@ class PhysStandIn {
 public:
     virtual ~PhysStandIn();
 };
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-}
 
 namespace GraphicsStructures {
 

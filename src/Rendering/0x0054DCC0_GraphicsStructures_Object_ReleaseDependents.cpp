@@ -1,20 +1,7 @@
+#define Object DependencyObjectHeaderView
+#include "GraphicsStructures/Dependency.h"
+#undef Object
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace GraphicsStructures {
-class Dependency {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void RemoveFromFollower();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void NoOp_20();
-    void Clear();
-};
-}
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -96,8 +83,12 @@ void GraphicsStructures::Object::ReleaseDependents()
         it = f;
     }
     while (it != d->end()) {
-        (*it)->NoOp_20();
-        (*it)->RemoveFromFollower();
+        // These two virtual calls take no stack arguments at this call site.
+        typedef void (__thiscall *Callback)(Dependency*);
+        Dependency* dependency = *it;
+        reinterpret_cast<Callback>((*reinterpret_cast<void***>(dependency))[8])(dependency);
+        dependency = *it;
+        reinterpret_cast<Callback>((*reinterpret_cast<void***>(dependency))[2])(dependency);
         (*it)->Clear();
         ++it;
     }

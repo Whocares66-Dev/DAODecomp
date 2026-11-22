@@ -1,14 +1,4 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-
-class FlatRef {
-public:
-    TemplateView* GetTemplateView(void* out);
-    void SetDwordField(void* field, const unsigned int* v);
-};
-}
-
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 class GraphicsStructures {
 public:
     virtual void vf00();
@@ -33,12 +23,12 @@ void __stdcall GraphicsStructures::WriteVertexDeclaratorElement(void* element, v
     Gff4::FlatRef* ref = (Gff4::FlatRef*)flatRef;
     unsigned int* e = (unsigned int*)element;
     int buf[4];
-    ref->SetDwordField(ref->GetTemplateView(buf)->FindFieldById(0x1f5a), e);
-    ref->SetDwordField(ref->GetTemplateView(buf)->FindFieldById(0x1f5b), e + 1);
+    ref->SetDwordField(((Gff4::TemplateView*)ref->GetTemplateView(buf))->FindFieldById(0x1f5a), e);
+    ref->SetDwordField(((Gff4::TemplateView*)ref->GetTemplateView(buf))->FindFieldById(0x1f5b), e + 1);
     unsigned int v = e[2];
-    ref->SetDwordField(ref->GetTemplateView(buf)->FindFieldById(0x1f5c), &v);
+    ref->SetDwordField(((Gff4::TemplateView*)ref->GetTemplateView(buf))->FindFieldById(0x1f5c), &v);
     v = e[3];
-    ref->SetDwordField(ref->GetTemplateView(buf)->FindFieldById(0x1f5d), &v);
-    ref->SetDwordField(ref->GetTemplateView(buf)->FindFieldById(0x1f5e), e + 4);
-    ref->SetDwordField(ref->GetTemplateView(buf)->FindFieldById(0x1f5f), e + 5);
+    ref->SetDwordField(((Gff4::TemplateView*)ref->GetTemplateView(buf))->FindFieldById(0x1f5d), &v);
+    ref->SetDwordField(((Gff4::TemplateView*)ref->GetTemplateView(buf))->FindFieldById(0x1f5e), e + 4);
+    ref->SetDwordField(((Gff4::TemplateView*)ref->GetTemplateView(buf))->FindFieldById(0x1f5f), e + 5);
 }

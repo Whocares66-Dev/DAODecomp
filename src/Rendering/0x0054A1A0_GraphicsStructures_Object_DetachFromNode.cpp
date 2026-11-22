@@ -1,7 +1,17 @@
-void __cdecl _invalid_parameter_noinfo();
+// These headers each carry a partial declaration of the owning Object.
+#define Object NodeOwner
+#include "GraphicsStructures/ObjectNode.h"
+#undef Object
+
+#define Object DependencyOwner
+#define wstring DependencyWideString
+#define IMemoryFootprint DependencyMemoryFootprint
+#include "GraphicsStructures/Dependency.h"
+#undef IMemoryFootprint
+#undef wstring
+#undef Object
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
-#include "Graphics/IMemoryFootprint.h"
 #include "Physics/ISimulatable.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 
@@ -9,37 +19,6 @@ namespace GraphicsStructures {
 class Dependency;
 class Object;
 class ObjectNode;
-}
-
-class Core {
-public:
-    template<class T> void VectorRemoveValue(T value);
-};
-
-namespace ECBase {
-template<class T> class ECDynArray : public Core {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int unkC;
-    static T s_default;
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : last - first;
-    }
-
-    __forceinline T& at(unsigned i) {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-
-    __forceinline T& operator[](unsigned i) {
-        if (i < size())
-            return at(i);
-        return s_default;
-    }
-};
 }
 
 namespace Graphics {
@@ -110,26 +89,6 @@ public:
 }
 
 namespace GraphicsStructures {
-class Dependency : public Graphics::IMemoryFootprint {
-public:
-    virtual ~Dependency();
-    virtual void RemoveFromFollower(void* follower) = 0;
-    virtual void SetTarget(Object* target);
-    virtual void Update(void* context) = 0;
-    virtual void vf14();
-    virtual void vf18();
-    virtual void OnAttached(void* object);
-    virtual void OnDetached();
-    bool IsBoundToNode(ObjectNode* node);
-    void Detach();
-};
-
-class ObjectNode {
-public:
-    int pad0[0x154 / 4];
-    Object* owner;
-};
-
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject,
                public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
@@ -139,11 +98,16 @@ public:
 };
 }
 
+class CoreVectorRemove {
+public:
+    template<class T> void VectorRemoveValue(T value);
+};
+
 // FUNCTION: 0x0054A1A0
 bool GraphicsStructures::Object::DetachFromNode(ObjectNode* node)
 {
     if (node)
-        node->owner->UnbindEmittersFromPhysics(this);
+        reinterpret_cast<Object*>(node->owner)->UnbindEmittersFromPhysics(this);
 
     ECBase::ECDynArray<Dependency*>& deps = dependencies;
     bool found = false;
@@ -171,9 +135,11 @@ bool GraphicsStructures::Object::DetachFromNode(ObjectNode* node)
             removeKey = dep;
         }
 
-        dep->OnDetached();
+        // ObjectAttachDependency implements slot 0x20 without a stack argument.
+        typedef void (__thiscall *DetachedCallback)(Dependency*);
+        (*reinterpret_cast<DetachedCallback**>(dep))[0x20 / sizeof(void*)](dep);
         dep->Detach();
-        deps.VectorRemoveValue<void*>(&removeKey);
+        reinterpret_cast<CoreVectorRemove*>(&deps)->VectorRemoveValue<void*>(&removeKey);
         delete dep;
     }
 done:

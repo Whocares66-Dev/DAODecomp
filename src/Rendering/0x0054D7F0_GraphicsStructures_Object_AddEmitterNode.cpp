@@ -1,45 +1,15 @@
-#include <intrin.h>
-namespace std {
-template<class T> class vector {
-public:
-    void push_back(const T&);
-    int pad[4];
-};
-}
+// The shared Object declaration omits this nonvirtual member.
+#define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); void AddEmitterNode(ObjectNode* volatile node)
+#include "GraphicsStructures/ObjectNode.h"
+#undef ReleaseNodePhysicsActor
+
+namespace Core {
 class Core {
 public:
-    template<class T> int VectorIndexOf(T* value);
-    int pad[4];
-};
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {};
-}
-namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual ~ObjectNode();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual int GetKind();
-};
-class ObjectNodeEmitter;
-class Object {
-public:
-    void AddEmitterNode(ObjectNode* volatile node);
-    int pad0[0xA0/4];
-    ECBase::ECDynArray<ObjectNodeEmitter*> emitters;
+    template<class T> int VectorIndexOf(T*);
 };
 }
+
 // FUNCTION: 0x0054D7F0
 void GraphicsStructures::Object::AddEmitterNode(ObjectNode* volatile node)
 {
@@ -47,6 +17,10 @@ void GraphicsStructures::Object::AddEmitterNode(ObjectNode* volatile node)
     if (n->GetKind() != 6 && n->GetKind() != 7 &&
         n->GetKind() != 0x13 && n->GetKind() != 0x14)
         return;
-    if (((Core*)&emitters)->VectorIndexOf((unsigned int*)&node) == -1)
-        ((std::vector<unsigned int>*)&emitters)->push_back((unsigned int&)node);
+
+    std::vector<unsigned int>* emitters =
+        reinterpret_cast<std::vector<unsigned int>*>(&pad30[(0xA0 - 0x30) / 4]);
+    if (reinterpret_cast<Core::Core*>(emitters)->VectorIndexOf( (unsigned int*)&node) == -1)
+        emitters->push_back((unsigned int&)node);
 }
+

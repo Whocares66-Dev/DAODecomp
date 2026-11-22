@@ -1,27 +1,9 @@
 // Candidate for 0x005A20C0 GraphicsStructures::ReadXMLNodeEmitterGroup.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "XML_Document_Node.h"
+#include "Gff4/FlatRef.h"
 
-extern wchar_t g_emptyString[];
-
-namespace Gff4 {
-class FlatRef {
-public:
-    void SetStringField(unsigned int fieldId, void* text);
-};
-}
-
-class XML_Document_Node {
-public:
-    void* GetAttribute(const void* name, void* defaultValue);
-};
+extern ECBase::ECString g_emptyString;
 
 namespace GraphicsStructures {
 
@@ -32,12 +14,12 @@ void __stdcall ReadXMLNodeEmitterGroup(void* node, void* out)
     Gff4::FlatRef* ref = (Gff4::FlatRef*)out;
     {
         std::wstring name(L"Name");
-        void* text = n->GetAttribute(&name, g_emptyString);
+        void* text = &n->GetAttribute((const ECBase::ECString&)name, g_emptyString);
         ref->SetStringField(0x1770, text);
     }
     {
         std::wstring name(L"MaterialObject");
-        void* text = n->GetAttribute(&name, g_emptyString);
+        void* text = &n->GetAttribute((const ECBase::ECString&)name, g_emptyString);
         ref->SetStringField(0x1771, text);
     }
 }

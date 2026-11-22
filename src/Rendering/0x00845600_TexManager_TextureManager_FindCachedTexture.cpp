@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "SafePointerNameMap.h"  // verified class header (tools/adopt.py)
 
 class RefHandle { public: int unk0, unk4; };
 namespace std {
@@ -13,19 +15,8 @@ public:
 };
 }
 
-class SafePointerNameMap {
-public:
-    char pad0[0x30];
-    RefHandle& FindOrDefault(const std::wstring& name);
-};
 
 namespace Graphics { class Texture; }
-class ResourceHandle {
-public:
-    Graphics::Texture* object;
-    unsigned char weak;
-    ResourceHandle& operator=(const ResourceHandle& p);
-};
 namespace Multithreading {
 template<class T> class SynchSafePointer : public ResourceHandle {
 public:
@@ -72,10 +63,10 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
         node = &second->value;
         out.ResourceHandle::operator=(*(const ResourceHandle*)node);
     } else {
-        out.ResourceHandle::operator=(*(const ResourceHandle*)&this->map34.FindOrDefault(name));
+        out.ResourceHandle::operator=(*(const ResourceHandle*)this->map34.FindOrDefault((void*)&name));
     }
 
-    if (out.object != 0) {
+    if (out.target != 0) {
         out.CommitReference();
     }
     return out;

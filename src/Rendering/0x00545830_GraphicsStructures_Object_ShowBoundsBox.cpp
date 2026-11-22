@@ -1,112 +1,39 @@
 // Candidate for 0x00545830 GraphicsStructures::Object::ShowBoundsBox.
 
 #include "Math/VectorUA4f.h"
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IRenderable.h"
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+// Both headers carry partial declarations for their own dependencies.
+#define Object NodeOwner
+#include "GraphicsStructures/ObjectNode.h"
+#undef Object
 
-}
-
-namespace Graphics { class IBaseObject; class ISceneInstance; class IRenderableNode; }
+#define __PLACEMENT_NEW_INLINE
+#include <new>
 namespace GraphicsStructures { class Object; }
+typedef GraphicsStructures::Object BoundsBoxOwner;
+typedef ECBase::ECString BoundsNodeName;
+#define Object SceneObject
+// The scene header identifies this virtual slot but omits its parameters.
+#define vfF0() vfF0(BoundsBoxOwner*, GraphicsStructures::ObjectNode*, BoundsNodeName*, void*, void*)
+#define Vector3 SceneVector3
+#define Quaternion SceneQuaternion
+#define Vector4f SceneVector4f
+#define std SceneStd
+#define ECBase SceneECBase
+#define Core SceneCore
+#include "Graphics/ISceneInstance.h"
+#undef vfF0
+#undef Core
+#undef ECBase
+#undef std
+#undef Vector4f
+#undef Quaternion
+#undef Vector3
+#undef Object
+namespace Graphics { class IRenderableNode; }
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void* GetName();
-};
-
 Graphics::IBaseObject* CreateBoxPrimitive(const Math::Vector4f* corner, const Math::Vector4f* size, int physics, int ownerId, int flagA, int flagB, float lifetime);
 void SetPrimitiveColor(const void* colour);
 void SetPrimitiveMaterialFlags(int wireframe, int flagB);
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void AddObject(IBaseObject* obj, bool flag);
-    void RemoveObject(void* obj, bool flag);
-};
-
-class IBaseObject {
-public:
-    virtual ~IBaseObject();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void SetFlagBits(unsigned int bits);
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void AttachToObjectNode(GraphicsStructures::Object* owner, GraphicsStructures::ObjectNode* node, void* name, void* position, void* rotation);
-};
 }
 
 namespace Eclipse {
@@ -168,7 +95,7 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
             Object* box = static_cast<Object*>(CreateBoxPrimitive(&bounds.corner, &bounds.size, 0, -1, 0, 0, 10.0f));
             GraphicsStructures::ObjectNode* node = rootNode;
             boundsBox = box;
-            ((Graphics::IBaseObject*)((char*)boundsBox + 8))->AttachToObjectNode(this, node, node->GetName(), 0, 0);
+            ((Graphics::IBaseObject*)((char*)boundsBox + 8))->vfF0(this, node, node->GetName(), 0, 0);
             Graphics::IRenderableNode** first = renderableFirst;
             unsigned count = first == 0 ? 0 : renderableLast - first;
             if (count == 0) {

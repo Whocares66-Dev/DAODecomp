@@ -10,32 +10,17 @@ public:
 };
 }
 
-namespace GraphicsStructures {
-class Dependency {
-public:
-    virtual ~Dependency();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-};
-
-class Object {
-public:
-    void RemoveDependency(void* dependency);
-private:
-    int pad0[0x1f8 / 4];
-    ECBase::ECDynArray<void*> dependencies;
-};
-}
+// The shared Object declaration ends before its dependency array.
+#define vf88(argument) vf88(argument); void RemoveDependency(void* dependency); private: char pad0[0x1f8 - sizeof(void*)]; ECBase::ECDynArray<void*> dependencies
+// The detach call at 0x0054A280 uses the zero-argument slot 0x20 ABI.
+#define OnDetached(argument) OnDetached()
+#include "GraphicsStructures/Dependency.h"
+#undef OnDetached
+#undef vf88
 
 // FUNCTION: 0x0054A280
 void GraphicsStructures::Object::RemoveDependency(void* dependency)
 {
-    static_cast<GraphicsStructures::Dependency*>(dependency)->vf20();
+    static_cast<GraphicsStructures::Dependency*>(dependency)->OnDetached();
     dependencies.VectorRemoveValue(&dependency);
 }

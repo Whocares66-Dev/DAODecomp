@@ -1,81 +1,56 @@
 // Candidate for 0x00543660 GraphicsStructures::Object::AttachEmitterTargetToObjectNode.
 
+// Keep the dependency header's string type and its separate owner-bearing layout.
+#define Object DependencyOwner
+#define Dependency OwnerDependency
+#define IMemoryFootprint OwnerMemoryFootprint
+#include "GraphicsStructures/Dependency.h"
+#undef IMemoryFootprint
+#undef Dependency
+#undef Object
+
+// The node attachment uses offset 0x2C for the follower. Its header omits
+// the out-of-line base constructor and initialization member.
+#define ObjectNode AttachmentFollower
+#define OnDetached() OnDetached(); Dependency(); void Initialize(void*, void*, const std::wstring*)
+#define followerNode followerNode; __forceinline NodeAttachDependency(AttachmentFollower* follower) : followerNode(follower) {}
+#include "GraphicsStructures/NodeAttachDependency.h"
+#undef followerNode
+#undef OnDetached
+#undef ObjectNode
+
+#define wstring NodeString
+#define Object NodeOwner
+#define IMemoryFootprint NodeMemoryFootprint
+#include "GraphicsStructures/ObjectNode.h"
+#undef IMemoryFootprint
+#undef Object
+#undef wstring
+
+// This header carries narrower base-class declarations for the emitter target.
+#define Math EmitterMath
+#define ECBase EmitterECBase
+#define Graphics EmitterGraphics
+#define Physics EmitterPhysics
+#define FacialAnimation EmitterFacialAnimation
+#define ObjectNode EmitterTargetBase
+namespace GraphicsStructures { typedef Dependency DependencyForFollow; }
+#define Dependency EmitterDependency
+#define SetFollowObject(parameter) SetFollowObject(GraphicsStructures::DependencyForFollow*)
+#include "GraphicsStructures/ObjectNodeEmitterTarget.h"
+#undef SetFollowObject
+#undef Dependency
+#undef ObjectNode
+#undef FacialAnimation
+#undef Physics
+#undef Graphics
+#undef ECBase
+#undef Math
+
 void* operator new(unsigned int size);
 void operator delete(void* p);
 
 namespace GraphicsStructures {
-class ObjectNodeEmitterTarget;
-
-class Dependency {
-public:
-    Dependency();
-    virtual ~Dependency();
-    void Initialize(void* target, void* node, const void* nodeName);
-private:
-    int pad0[(0x2C - 4) / 4];
-};
-
-class NodeAttachDependency : public Dependency {
-public:
-    __forceinline NodeAttachDependency(ObjectNodeEmitterTarget* t) : Dependency(), target(t) {}
-    ObjectNodeEmitterTarget* target;
-};
-
-class ObjectNodeEmitterTarget {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void DeleteAttachDependency();   // slot 27 (+0x6C)
-    void SetFollowObject(Dependency* target);
-};
-
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual const void* GetNodeName();   // slot 10 (+0x28)
-    virtual void vf2C();
-    virtual void vf30();
-    virtual int GetType();               // slot 13 (+0x34)
-private:
-    int pad0[(0x418 - 4) / 4];
-public:
-    ObjectNodeEmitterTarget* emitterTarget;
-};
-
 class Object {
 public:
     bool AttachEmitterTargetToObjectNode(const void* emitterNodeName, void* targetObject, void* targetNode);
@@ -90,13 +65,13 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const void* emi
     bool result = false;
     ObjectNode* node = (ObjectNode*)((Object*)((char*)this - 8))->FindRootNodeByName(emitterNodeName);
     if (node != 0) {
-        if (node->GetType() == 6 || node->GetType() == 0x13) {
-            ObjectNodeEmitterTarget* target = node->emitterTarget;
+        if (node->GetKind() == 6 || node->GetKind() == 0x13) {
+            ObjectNodeEmitterTarget* target = *reinterpret_cast<ObjectNodeEmitterTarget**>((char*)node + 0x418);
             if (target != 0) {
                 target->DeleteAttachDependency();
                 if (targetObject != 0) {
-                    Dependency* dep = new NodeAttachDependency(target);
-                    const void* name = ((ObjectNode*)targetNode)->GetNodeName();
+                    NodeAttachDependency* dep = new NodeAttachDependency(reinterpret_cast<AttachmentFollower*>(target));
+                    const std::wstring* name = reinterpret_cast<const std::wstring*>(((ObjectNode*)targetNode)->GetName());
                     dep->Initialize(targetObject, targetNode, name);
                     target->SetFollowObject(dep);
                 }
@@ -106,3 +81,4 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const void* emi
     }
     return result;
 }
+

@@ -1,3 +1,4 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 
 class Obj {
@@ -20,11 +21,6 @@ public:
 
 namespace GraphicsStructures {
 
-class ObjectNode {
-public:
-    void CollectResourceFootprint(void* visitor);
-};
-
 class ObjectNodeMesh {
 public:
     char pad0[0x179];
@@ -45,7 +41,7 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void* visitor)
     if (flag179 != 0) {
         *(unsigned*)((char*)visitor + 0x24) = saved | 1;
     }
-    ((ObjectNode*)this)->CollectResourceFootprint(visitor);
+    ((ObjectNode*)this)->ObjectNode::CollectResourceFootprint(visitor);
     if (stub1c0.unk0 != 0) {
         stub1c0.GetDword_0x0()->Unk4(visitor);
     }

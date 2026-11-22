@@ -1,51 +1,29 @@
-namespace Physics {
-class PhysicsObject {
-public:
-    virtual void vf00() {}
-    virtual void vf04() {}
-    virtual void vf08() {}
-    virtual void vf0C() {}
-    virtual void vf10() {}
-    virtual void vf14() {}
-    virtual void vf18() {}
-    virtual void vf1C() {}
-    virtual void vf20() {}
-    virtual void vf24() {}
-    virtual void vf28() {}
-    virtual void vf2C() {}
-    virtual void vf30() {}
-    virtual void vf34() {}
-    virtual void SetDword_0x2c(int value);
-};
-}
+// ObjectNode.h supplies private substitutes for types also defined by the physics header.
+#include <xmmintrin.h>
+#include <intrin.h>
+#define std ObjectNodeStd
+#define ECBase ObjectNodeECBase
+#define Core ObjectNodeCore
+#define Quaternion ObjectNodeQuaternion
+#define IMemoryFootprint ObjectNodeMemoryFootprint
+#define PhysicsObject ObjectNodePhysicsObject
+#define Object ObjectNodeOwnerView
+#include "GraphicsStructures/ObjectNode.h"
+#undef Object
+#undef PhysicsObject
+#undef IMemoryFootprint
+#undef Quaternion
+#undef Core
+#undef ECBase
+#undef std
 
+// ObjectNode.h has already provided the scalar placement new overload.
+#define __PLACEMENT_NEW_INLINE
+// This caller supplies the state argument to the partially recovered slot 0x38.
+#define vf38() vf38(int state)
+#include "Physics/PhysicsObject.h"
+#undef vf38
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual void vf00() {}
-    virtual void vf04() {}
-    virtual void vf08() {}
-    virtual void vf0C() {}
-    virtual void vf10() {}
-    virtual void vf14() {}
-    virtual void vf18() {}
-    virtual void vf1C() {}
-    virtual void vf20() {}
-    virtual void vf24() {}
-    virtual void vf28() {}
-    virtual void vf2C() {}
-    virtual void vf30() {}
-    virtual void vf34() {}
-    virtual void vf38() {}
-    virtual void vf3C() {}
-    virtual void vf40() {}
-    virtual void vf44() {}
-    virtual void vf48() {}
-    virtual void vf4C() {}
-    virtual void vf50() {}
-    virtual void CreatePhysicsActors(Physics::PhysicsObject* physics);
-};
-
 class Object {
 public:
     virtual ~Object();
@@ -69,11 +47,12 @@ void NoOp(int);
 void GraphicsStructures::Object::CreateNodePhysicsActors()
 {
     if (blueprintRef != 0 && physicsObject != 0) {
-        physicsObject->SetDword_0x2c(1);
+        physicsObject->vf38(1);
         Stub::NoOp(7);
         rootNode->CreatePhysicsActors(physicsObject);
-        physicsObject->SetDword_0x2c(1);
+        physicsObject->vf38(1);
         HasPhysicsNodes();
         Stub::NoOp(7);
     }
 }
+

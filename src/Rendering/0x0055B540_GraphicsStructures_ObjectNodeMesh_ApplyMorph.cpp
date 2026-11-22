@@ -1,5 +1,6 @@
 // Candidate for 0x0055B540 GraphicsStructures::ObjectNodeMesh::ApplyMorph.
 
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 namespace Morph {
 class NodeInfo {
@@ -9,11 +10,6 @@ public:
     void ApplyMaterialParams(void* material, bool flag);
 };
 }
-
-class ObjectNode {
-public:
-    bool ApplyMorph(void* p1, bool p2, int p3);
-};
 
 class StringMap {
 public:
@@ -50,14 +46,14 @@ public:
     int f1a0;
     void* GetAddress_0xC0();
     void ApplyMorphVertices(void* owner, int a, int b);
-    bool ApplyMorph(void* p1, bool p2, int p3);
+    bool ApplyMorph(void* p1, int p2, int p3);
 };
 }
 
 // FUNCTION: 0x0055B540
-bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void* p1, bool p2, int p3)
+bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void* p1, int p2, int p3)
 {
-    bool result = ((GraphicsStructures::ObjectNode*)this)->ApplyMorph(p1, p2, p3);
+    bool result = ((GraphicsStructures::ObjectNode*)this)->GraphicsStructures::ObjectNode::ApplyMorph(p1, p2, p3);
     GraphicsStructures::ObjectNodeMesh* bp = field174;
     if (bp->chunk14C != 0) {
         void* key = bp->GetAddress_0xC0();
@@ -66,7 +62,7 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void* p1, bool p2, int p3)
         switch (p3) {
         case 0:
             info->ApplyMaterialParams(sub180.GetMaterialInstance(), false);
-            if (info->f10 != 0 && !p2)
+            if (info->f10 != 0 && !(unsigned char)p2)
                 bp->ApplyMorphVertices(this, bp->f19c, bp->f1a0);
             break;
         case 1:
@@ -74,7 +70,7 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void* p1, bool p2, int p3)
             break;
         case 2:
             info->ApplyMaterialParams(sub180.GetMaterialInstance(), true);
-            if (info->f10 != 0 && !p2)
+            if (info->f10 != 0 && !(unsigned char)p2)
                 bp->ApplyMorphVertices(this, bp->f19c, bp->f1a0);
             break;
         }

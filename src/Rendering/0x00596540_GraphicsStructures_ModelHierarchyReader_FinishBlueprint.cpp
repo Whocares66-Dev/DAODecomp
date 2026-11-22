@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 class SynchSafePointer {
 public:
@@ -8,7 +9,7 @@ public:
 };
 }
 namespace std {
-template<class T> struct vector { void push_back(const T& v); };
+template<> void vector<Multithreading::SynchSafePointer>::push_back(const Multithreading::SynchSafePointer& v);
 }
 namespace Math {
 struct Vector4f { int v[4]; Vector4f(bool unitW); };
@@ -16,7 +17,7 @@ struct Vector4f { int v[4]; Vector4f(bool unitW); };
 struct Vector3 { float x, y, z; Vector3() : x(0), y(0), z(0) {}
     static const Vector3& Zero() { static Vector3 s_vector; return s_vector; } };
 namespace ECBase {
-struct ECString { int pad[7]; };
+
 template<class T> struct ECDynArray { static ECDynArray s_default; int unk0; T* first; T* last;
     unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
     const T& At(unsigned i) const { if (i < size()) return first[i]; return *(const T*)&s_default; } };
@@ -55,7 +56,7 @@ struct Blueprint {
     ECBase::ECDynArray<ECBase::ECString> names;
     char pad1[0x34 - 0x30];
     std::vector<Multithreading::SynchSafePointer> syncs;
-    char pad2[0x44 - 0x35];
+
     Node* node;
     int unk48;
     int unk4c;

@@ -1,32 +1,28 @@
 // Candidate for 0x0079DF10 VfxManager::DestroyEffect. Check: python tools/daocheck.py <this file>
 
+#include "CCVisualEffectPool.h"  // verified class header (tools/adopt.py)
 extern "C" unsigned long __stdcall GetTickCount();
 struct unk_8byte { unsigned int a; void* b; unk_8byte(unsigned int x, void* y) { b = y; a = x; } };
 typedef unk_8byte Pair;
 
-class CCVisualEffect;
-namespace std { template<class A, class B> struct pair { A first; B second; }; template<class T> class vector { public: int pad; unsigned int* first; unsigned int* last; unsigned int* end; void push_back(const T&); }; }
-class Core : public std::vector<unk_8byte> {
+namespace std { template<class A, class B> struct pair { A first; B second; }; }
+namespace Core {
+class VectorHolder : public std::vector<unk_8byte> {
 public:
     template<class T> void VectorRemoveValue(T value);
     template<class T> bool VectorContains(T* value);
     template<class T> void GetVectorRange(unsigned int** a, unsigned int** b);
-
 };
-
-namespace ECBase { template<class T> class ECDynArray : public Core { public: T* At(unsigned int); }; }
+}
+namespace ECBase {
+template<> std::pair<unsigned int, CCVisualEffect*>* ECDynArray<std::pair<unsigned int, CCVisualEffect*> >::At(unsigned int);
+}
 namespace SmartData {
 class Attribute {
 public:
     unsigned int Get();
 };
 }
-
-class CCVisualEffectPool {
-public:
-    int pad[0x11];
-    void Release(void* slot);
-};
 
 class CClientExoApp {
 public:
@@ -39,8 +35,8 @@ class VfxManager {
 public:
     void DestroyEffect(void* effect);
     CCVisualEffectPool pool;
-    Core list44;
-    Core pendingLoads;
+    Core::VectorHolder list44;
+    Core::VectorHolder pendingLoads;
     ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect*> > kept;
     unsigned int keptCap;
 };
@@ -155,7 +151,7 @@ void VfxManager::DestroyEffect(void* effectArg)
         unsigned int count = 0;
         unsigned int* cur;
         unsigned int* stop;
-        k->GetVectorRange<int>(&cur, &stop);
+        ((Core::VectorHolder*)k)->GetVectorRange<int>(&cur, &stop);
         for (unsigned int* p = cur; p < stop; p += 2) {
             if (*(unsigned int*)(p[1] + 0x44c) == stamp) {
                 p[0] = tick;
@@ -180,7 +176,7 @@ void VfxManager::DestroyEffect(void* effectArg)
             slot[1] = (unsigned int)effect;
             return;
         }
-        k->push_back(Pair(tick, effect));
+        ((std::vector<unk_8byte>*)k)->push_back(Pair(tick, effect));
     }
 }
 

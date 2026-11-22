@@ -1,6 +1,8 @@
 // Candidate for 0x0057AFB0 GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTargets.
 
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IObjectIface {
 public:
@@ -60,19 +62,8 @@ public:
 
 
 
-class SynchSafeDeleteQueue {
-public:
-    static SynchSafeDeleteQueue* Get();
-    void DeleteUnreferenced(bool b);
-};
 }
 
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-};
-}
 
 class Stub {
 public:
@@ -85,11 +76,7 @@ public:
 };
 
 namespace std {
-template<class T> class vector : public Core {
-public:
-    void push_back(void* v);
-    int pad[4];
-};
+template<> void vector<Multithreading::SynchSafePointer<int> >::push_back(const Multithreading::SynchSafePointer<int>& v);
 }
 
 namespace GraphicsStructures {
@@ -132,8 +119,8 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTarge
                 Multithreading::ScopedLock lock(&this->mutex88, false);
                 lock.Lock(-1);
                 void* ptr = wrap->vfE4();
-                this->list48.push_back(ptr);
-                ((Multithreading::SynchSafePointer<int>*)this->list48.VectorBackOrDefault())->MakeWeak();
+                this->list48.push_back(*(Multithreading::SynchSafePointer<int>*)ptr);
+                ((Multithreading::SynchSafePointer<int>*)((Core*)&this->list48)->VectorBackOrDefault())->MakeWeak();
             }
         }
         return *(int*)wrap->vfE4() != 0;

@@ -1,7 +1,14 @@
+// Isolate the incidental Object declaration while adopting Dependency.
+#define Object DependencyObjectHeaderView
+#include "GraphicsStructures/Dependency.h"
+#undef Object
+
+// The dependency header supplies its own wide-string layout.
+#define wstring StandardWideString
 #include <vector>
+#undef wstring
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
-#include "Graphics/IMemoryFootprint.h"
 
 namespace Graphics {
 class IBaseObject : public IMemoryFootprint {
@@ -62,25 +69,6 @@ public:
 };
 }
 
-namespace GraphicsStructures {
-class Object;
-
-class Dependency {
-public:
-    virtual ~Dependency();
-    virtual void GetMemoryFootprint(int*, int*);
-    virtual void RemoveFromFollower(void*);
-    virtual void SetTarget(void*);
-    virtual void Update(void*);
-    virtual void vf14();
-    virtual void vf18();
-    virtual void OnAttached(void*);
-    virtual void OnDetached();
-    void Detach();
-    Object* target;
-};
-}
-
 namespace ECBase {
 template<class T>
 class ECDynArray : public std::vector<T> {
@@ -113,9 +101,11 @@ void GraphicsStructures::Object::ReleaseDependencies()
     if (count > 0) {
         do {
             Dependency* d = deps[i];
-            d->OnDetached();
+            // This caller uses the no-argument form of the OnDetached slot.
+            typedef void (__thiscall *OnDetachedMethod)(Dependency*);
+            (*reinterpret_cast<OnDetachedMethod**>(d))[8](d);
             Graphics::IBaseObject* self = this;
-            d->target->UnbindEmittersFromPhysics(self);
+            reinterpret_cast<Object*>(d->target)->UnbindEmittersFromPhysics(self);
             d->Detach();
             ++i;
         } while (i < (unsigned)count);

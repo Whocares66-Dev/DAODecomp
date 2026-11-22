@@ -1,21 +1,25 @@
-void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
+// ObjectNode supplies placement new and has its own declarations of three shared types.
+#define _Insert_n(a,b,c) _Insert_n(a,b,c); static T s_default
+#define wstring NodeWideString
+#define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); bool HasPhysicsNodes(); unsigned int GetPhysicsDescriptionNames(void*)
+#include "GraphicsStructures/ObjectNode.h"
+#undef ReleaseNodePhysicsActor
+#undef wstring
+#undef _Insert_n
 
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    class iterator {
+#define __PLACEMENT_NEW_INLINE
+#define IMemoryFootprint ShapeMemoryFootprint
+#define Matrix4x4f ShapeMatrix4x4f
+#include "Physics/ShapePrototype.h"
+#undef Matrix4x4f
+#undef IMemoryFootprint
+
+template<> unsigned std::vector<unsigned>::size() const;
+    template<class T> class iterator {
     public:
-        vector* owner;
+        std::vector<T>* owner;
         T* ptr;
-        __forceinline iterator(T* p, vector* v) {
+        __forceinline iterator(T* p, std::vector<T>* v) {
             if (!(v != 0 && v->first <= p && p <= v->last)) _invalid_parameter_noinfo();
             owner=v; ptr=p;
         }
@@ -31,73 +35,39 @@ public:
         }
         __forceinline iterator operator-(int n) const { iterator t=*this; t+=-n; return t; }
     };
-    __forceinline iterator begin() { return iterator(first,this); }
-    __forceinline iterator finish() { return iterator(last,this); }
-    __forceinline unsigned int count() { unsigned int n=0; if (first) n=unsigned(last-first); return n; }
-    __forceinline void Begin(T*& p) { if (count()) p = &*begin(); else p = 0; }
-    __forceinline T* End() { return count() ? &*(finish()-1)+1 : 0; }
-    __forceinline T& operator[](unsigned i) { if (i<count()) { T*& p=first; return p[i]; } return s_default; }
-    unsigned int size();
-    void push_back(const T& value);
-    static T s_default;
-};
+template<class T> __forceinline unsigned count(std::vector<T>* v) {
+    unsigned n = 0;
+    if (v->first) n = unsigned(v->last - v->first);
+    return n;
 }
-
-void __cdecl _invalid_parameter_noinfo();
-
-namespace Physics {
-class ShapePrototype {
-public:
-    int pad0[2];
-    std::wstring name;
-};
+template<class T> __forceinline T& entryAt(std::vector<T>* entries, unsigned i) {
+    if (i < count(entries)) {
+        T*& p = entries->first;
+        return p[i];
+    }
+    return std::vector<T>::s_default;
 }
-
-namespace GraphicsStructures {
-class ObjectNodeBlueprint {
-public:
-    char pad0[0x11c];
-    struct PhysicsDescription* physicsDescription;
-};
-
-class ObjectNode {
-public:
-    char pad0[0x174];
-    ObjectNodeBlueprint* blueprint;
-};
-
-struct PhysicsDescription {
-    int pad0;
-    std::vector<unsigned int> shapes;
-};
-
-
-class Object {
-public:
-    unsigned int GetPhysicsDescriptionNames(void* outNames);
-    bool HasPhysicsNodes();
-private:
-    char pad0[0xA4];
-    std::vector<ObjectNode*> physicsNodes;
-};
-}
-
 // FUNCTION: 0x0054DB60
 unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(void* outNames)
 {
     std::vector<std::wstring>* out = (std::vector<std::wstring>*)outNames;
     ((Object*)((char*)this - 0xC))->HasPhysicsNodes();
-    std::vector<ObjectNode*>* vec = &physicsNodes;
-    ObjectNode** cur; vec->Begin(cur);
+    std::vector<ObjectNode*>* vec = reinterpret_cast<std::vector<ObjectNode*>*>((char*)this + 0xA4);
+    ObjectNode** cur; if (count(vec)) cur = &*iterator<ObjectNode*>(vec->first, vec); else cur = 0;
     for (;;) {
-        ObjectNode** endp = vec->End();
+        ObjectNode** endp = count(vec) ? &*(iterator<ObjectNode*>(vec->last, vec)-1)+1 : 0;
         if (cur == endp) break;
-        std::vector<unsigned int>* shapes = &(*cur)->blueprint->physicsDescription->shapes;
+        std::vector<unsigned int>* shapes = reinterpret_cast<std::vector<unsigned>*>((char*)(*cur)->blueprint->physicsDescription + 4);
         for (unsigned int i = 0; i < shapes->size(); ++i) {
-            out->push_back((*(std::vector<Physics::ShapePrototype*>*)shapes)[i]->name);
+            std::vector<Physics::ShapePrototype*>* entries = reinterpret_cast<std::vector<Physics::ShapePrototype*>*>(shapes);
+            Physics::ShapePrototype* shape = entryAt(entries, i);
+            out->push_back(shape->name8);
         }
         cur = cur + 1;
     }
     if (!out->first) return 0;
     return (unsigned int)((int)((char*)out->last - (char*)out->first) / 0x1c);
 }
+
+
+

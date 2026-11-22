@@ -1,18 +1,13 @@
 #include <xmmintrin.h>
+// The array ABI requires 16-byte alignment and an out-of-line destructor.
+// Apply both requirements locally while taking the member layout from the header.
+#define class class __declspec(align(16))
+#define Splat() Splat(); ~Splat()
+#include "GraphicsStructures/Splat.h"
+#undef Splat
+#undef class
 
 namespace GraphicsStructures {
-class Splat {
-public:
-    Splat();
-    ~Splat();
-    __m128 v0;
-    __m128 v1;
-    float f20, f24, f28, f2c, f30;
-    int pad34[3];
-    int i40;
-    int pad44[3];
-};
-
 class Array {
 public:
     Splat* data;
@@ -31,14 +26,14 @@ void GraphicsStructures::Array::SetCapacity(unsigned int n)
     for (unsigned int i = 0; i < size; ++i) {
         Splat* d = &data[i];
         Splat* s = &old[i];
-        d->v0 = s->v0;
-        d->v1 = s->v1;
-        d->f20 = s->f20;
-        d->f24 = s->f24;
-        d->f28 = s->f28;
-        d->f2c = s->f2c;
-        d->f30 = s->f30;
-        d->i40 = s->i40;
+        *reinterpret_cast<__m128*>(&d->unk0) = *reinterpret_cast<const __m128*>(&s->unk0);
+        *reinterpret_cast<__m128*>(&d->unk10) = *reinterpret_cast<const __m128*>(&s->unk10);
+        d->age = s->age;
+        d->inverseLife = s->inverseLife;
+        d->unk28 = s->unk28;
+        d->unk2C = s->unk2C;
+        d->unk30 = s->unk30;
+        d->poolSlot = s->poolSlot;
     }
     if (old != 0) {
         delete[] old;

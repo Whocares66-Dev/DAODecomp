@@ -1,5 +1,9 @@
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
+// Isolate the incidental partial Object declaration, as in InvalidateDependencies.
+#define Object DependencyObjectHeaderView
+#include "GraphicsStructures/Dependency.h"
+#undef Object
 void __cdecl _invalid_parameter_noinfo();
 namespace Graphics {
 class IBaseObject {
@@ -66,7 +70,6 @@ public:
 #include "Math/VectorUA4f.h"
 
 namespace std {
-struct wstring { int pad[5]; unsigned size; unsigned capacity; };
 template<class T> class vector {
 public:
     void* unk0;
@@ -97,27 +100,11 @@ public:
 class Object;
 class ObjectNode;
 
-class Dependency {
-public:
-    virtual ~Dependency();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual bool ReturnFalse();
-    virtual bool ReturnFalse_18();
-    virtual void OnAttached();
-    virtual void NoOp_20();
-    void Detach();
-    void Initialize(Object* targetObject, ObjectNode* targetNode, const std::wstring* nodeName);
-    Object* target;           // +4
-    ObjectNode* targetNode;      // +8
-    char pad0[0x1c];
-    bool appliedThisFrame; // +0x28
-};
-
 class ObjectAttachDependency : public Dependency {
 public:
+    virtual void GetMemoryFootprint(int* a, int* b);
+    virtual void RemoveFromFollower(void* a);
+    virtual void Update(void* a);
     char pad1[0x50 - sizeof(Dependency)];
     ObjectAttachDependency(Object* owner);
     void SetOffsetTranslation(const void* translation);
@@ -144,9 +131,20 @@ public:
     template<class T> __declspec(noalias) void VectorRemoveValue(T value);
 };
 
+// Slot 0x18 is a boolean predicate at this call site.
+static __forceinline bool DependencySupportsOffset(GraphicsStructures::Dependency* dependency)
+{
+    typedef bool (__thiscall *Predicate)(GraphicsStructures::Dependency*);
+    return (*reinterpret_cast<Predicate**>(dependency))[6](dependency);
+}
+
 // FUNCTION: 0x0054D860
 bool GraphicsStructures::Object::AttachToObjectNode(Object* targetObject, ObjectNode* targetNode, const std::wstring* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation)
 {
+    // The verified header leaves the predicate slots void and gives the hooks
+    // an unused argument; this call site uses their original no-argument ABI.
+    typedef bool (__thiscall *DependencyPredicate)(Dependency*);
+    typedef void (__thiscall *DependencyHook)(Dependency*);
     if (targetObject == 0) return false;
     if (targetNode == 0) return false;
     if (((const int*)nodeName)[5] == 0) return false;
@@ -161,11 +159,11 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object* targetObject, Object
             if(i >= count) break;
             Dependency* __restrict d = (*array)[i];
             Dependency* value = d;
-            bool ok = d->ReturnFalse();
-            if (ok && d->target == targetObject) {
+            bool ok = (*reinterpret_cast<DependencyPredicate**>(d))[5](d);
+            if (ok && (void*)d->target == targetObject) {
                 foundTarget = true;
                 if (d->targetNode != targetNode) {
-                    d->NoOp_20();
+                    (*reinterpret_cast<DependencyHook**>(d))[8](d);
                     d->Detach();
                     ((Core*)array)->VectorRemoveValue<void*>(&value);
                     delete d;
@@ -182,15 +180,15 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object* targetObject, Object
             attach = created;
             created->Initialize(targetObject, targetNode, nodeName);
             ((std::vector<unsigned int>*)array)->push_back(*(unsigned int*)&attach);
-            created->OnAttached();
+            (*reinterpret_cast<DependencyHook**>(created))[7](created);
         }
         if (offsetTranslation != 0) {
-            if (((ObjectAttachDependency* volatile&)attach)->ReturnFalse_18()) {
+            if (DependencySupportsOffset((ObjectAttachDependency* volatile&)attach)) {
                 ((ObjectAttachDependency* volatile&)attach)->SetOffsetTranslation(offsetTranslation);
             }
         }
         if (offsetRotation != 0) {
-            if (((ObjectAttachDependency* volatile&)attach)->ReturnFalse_18()) {
+            if (DependencySupportsOffset((ObjectAttachDependency* volatile&)attach)) {
                 ((ObjectAttachDependency* volatile&)attach)->SetOffsetRotation(Math::VectorUA4f(*(const Math::VectorUA4f*)offsetRotation));
             }
         }

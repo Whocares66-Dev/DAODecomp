@@ -1,5 +1,6 @@
 // Candidate for 0x00A23200 Renderer::ThreadedGraphicsDriver::UnbindRenderTarget.
 
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 namespace Eclipse {
 class IGraphicsInternal {
 public:
@@ -12,16 +13,6 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 #include <windows.h>
 
 namespace Renderer {
-
-class GraphicsCommandRing {
-public:
-    int pad0[0x600000 / 4];
-    void* writeCursor;
-    int unk04;
-    int unk08;
-    int freeBytes;
-    long pendingCommands;
-};
 
 class ThreadedGraphicsDriver {
 public:
@@ -48,5 +39,5 @@ void Renderer::ThreadedGraphicsDriver::UnbindRenderTarget(int index)
     r = commandRing;
     *(int*)r->writeCursor = index;
     r->writeCursor = (char*)r->writeCursor + 4;
-    InterlockedIncrement(&commandRing->pendingCommands);
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(&commandRing->pendingCommands));
 }

@@ -1,5 +1,12 @@
 #include <windows.h>
 #include <d3d9.h>
+namespace D3DDriver { class D3DGraphicsDriver; }
+#include "D3DDriver/D3DTextureVolume.h"  // verified class header (tools/adopt.py)
+
+class Stub {
+public:
+    void SetDword_0x10(int v);
+};
 
 namespace Graphics {
 class GraphicsDriver {
@@ -12,12 +19,7 @@ namespace D3DDriver {
 
 class D3DGraphicsDriver;
 
-class D3DTextureVolume {
-public:
-    D3DTextureVolume(IDirect3DVolumeTexture9* tex, unsigned int width, unsigned int height, unsigned int depth, unsigned int levels, D3DFORMAT d3dFmt, unsigned int elemSize, D3DGraphicsDriver* gd);
-    void SetDword_0x10(int v);
-    int pad0[0x54 / 4];
-};
+
 
 class D3DGraphicsDriver : public Graphics::GraphicsDriver {
 public:
@@ -86,6 +88,7 @@ D3DDriver::D3DTextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTexture(u
     device->CreateVolumeTexture(width, height, depth, levels, bits, d3dFmt, D3DPOOL_MANAGED, &d3dTex, 0);
     usage = s_formatElementSize[format];
     D3DTextureVolume* obj = new D3DTextureVolume(d3dTex, width, height, depth, levels, d3dFmt, usage, this);
-    obj->SetDword_0x10(format);
+    ((Stub*)obj)->SetDword_0x10(format);
     return obj;
 }
+

@@ -1,37 +1,13 @@
 #include <windows.h>
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* text);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
 extern int g_emptyString;
-
-class XML_Document_Node {
-public:
-    void* GetAttribute(const std::wstring& name, void* defaultValue);
-};
 
 class String {
 public:
     int WideToLongSigned();
 };
-
-namespace Gff4 {
-
-class FlatRef {
-public:
-    void SetStringField(unsigned int fieldId, void* text);
-    void* GetTemplateView(void* out);
-    void SetDword4Field(void* field, void* src);
-    void SetByteField(void* fieldRef, const unsigned char* value);
-};
-}
 
 class GraphicsStructures {
 public:
@@ -48,7 +24,7 @@ void GraphicsStructures::ReadXMLNodeAmbientLight(void* node, void* out)
     color[2] = 0.0;
     {
         std::wstring colorName(L"Color");
-        this->ParseVector3Text(((XML_Document_Node*)node)->GetAttribute(colorName, &g_emptyString), color);
+        this->ParseVector3Text(&((XML_Document_Node*)node)->GetAttribute((const ECBase::ECString&)colorName, (ECBase::ECString&)g_emptyString), color);
     }
     float v4[4];
     v4[0] = color[0];
@@ -57,17 +33,17 @@ void GraphicsStructures::ReadXMLNodeAmbientLight(void* node, void* out)
     v4[3] = 1.0f;
     {
         std::wstring nameStr(L"Name");
-        ((Gff4::FlatRef*)out)->SetStringField(6000, ((XML_Document_Node*)node)->GetAttribute(nameStr, &g_emptyString));
+        ((Gff4::FlatRef*)out)->SetStringField(6000, &((XML_Document_Node*)node)->GetAttribute((const ECBase::ECString&)nameStr, (ECBase::ECString&)g_emptyString));
     }
     {
         int key[4];
-        ((Gff4::FlatRef*)out)->SetDword4Field(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(key))->FindFieldById(0x177a), v4);
+        ((Gff4::FlatRef*)out)->SetDword4Field(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(key))->FindFieldById(0x177a), (const unsigned int*)v4);
     }
     unsigned char tint;
     {
         std::wstring tintName(L"UseVariationTint");
         int key2[4];
         ((Gff4::FlatRef*)out)->SetByteField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(key2))->FindFieldById(0x18c4),
-            &(tint = ((String*)((XML_Document_Node*)node)->GetAttribute(tintName, &g_emptyString))->WideToLongSigned() != 0));
+            &(tint = ((String*)&((XML_Document_Node*)node)->GetAttribute((const ECBase::ECString&)tintName, (ECBase::ECString&)g_emptyString))->WideToLongSigned() != 0));
     }
 }

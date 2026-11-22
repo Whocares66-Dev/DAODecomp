@@ -1,5 +1,11 @@
 // Candidate for 0x00581550 GraphicsStructures::MeshBuilderXML2::~MeshBuilderXML2
 
+// Keep the standalone interface distinct from the version embedded in XMLBuilderBase.h.
+#define IBuilder StandaloneIBuilder
+#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
+#undef IBuilder
+#include "XMLParser2/XMLBuilderBase.h"  // verified class header (tools/adopt.py)
+
 namespace std {
 template<class T> struct vector {
     int pad[3];
@@ -32,27 +38,9 @@ struct FlatFile {
 };
 }
 
-namespace XMLParser2 {
-class IBuilder {
-public:
-    virtual ~IBuilder() {}
-    virtual void StartElement(void* name, void* attributes) {}
-    virtual void EndElement(void* name) {}
-    virtual void Characters(void* text, int length) {}
-};
-
-class XMLBuilderBase : public XMLParser2::IBuilder {
-public:
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-};
-}
-
 namespace GraphicsStructures {
 class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase {
 public:
-    int pad4;
     Multithreading::SynchSafePointer<int> unk8;
     ECBase::ECDynArray<int> unk1C;
     int pad28[7];
@@ -61,7 +49,7 @@ public:
     virtual void * TakeResult(void*outResult);
     virtual ~MeshBuilderXML2();
     virtual void StartElement(void* name, void* attributes);
-    virtual void EndElement(void* name);
+    virtual void EndElement(unsigned short* name);
     virtual void Characters(void* text, int length);
 };
 }

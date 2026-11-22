@@ -1,32 +1,8 @@
 #include <windows.h>
 #include <new>
-#include "Graphics/ExternalDeviceCaps.h"  // verified class header (tools/adopt.py)
+#include "Graphics/GraphicsDriverManager.h"  // verified class header (tools/adopt.py)
 
 void* operator_new(unsigned int size);
-
-namespace Graphics {
-
-
-
-class GraphicsDriverManager {
-public:
-    GraphicsDriverManager() {}
-    virtual ~GraphicsDriverManager();
-    virtual void AcquireGraphicsDriver() = 0;
-    virtual void ReleaseDriver() = 0;
-    virtual bool Initialize() = 0;
-    virtual void Shutdown();
-    virtual void vf14() = 0;
-    virtual void DestroyDriver() = 0;
-    virtual void GetCurrentDriver() = 0;
-    virtual void BuildExternalDeviceCaps();
-    virtual void vf24();
-    ExternalDeviceCaps caps;   // +0x04
-    int direct3D9;             // +0x2C
-    int capabilitiesManager;   // +0x30
-};
-
-}
 
 namespace D3DDriver {
 
@@ -44,7 +20,7 @@ public:
     virtual ~D3DGraphicsDriverManager();
     virtual void AcquireGraphicsDriver();
     virtual void ReleaseDriver();
-    virtual bool Initialize();
+    virtual void Initialize();
     virtual void Shutdown();
     virtual void vf14();
     virtual void DestroyDriver();
@@ -68,7 +44,9 @@ D3DGraphicsDriverManager* D3DGraphicsDriverManager::Get()
 {
     static D3DGraphicsDriverManager s_instance;
     if (!s_instance.initialized) {
-        if (!s_instance.Initialize()) {
+        // The verified interface declares void; this implementation returns status in AL.
+        typedef bool (D3DGraphicsDriverManager::*InitializeStatus)();
+        if (!(s_instance.*reinterpret_cast<InitializeStatus>(&D3DGraphicsDriverManager::Initialize))()) {
             return 0;
         }
     }

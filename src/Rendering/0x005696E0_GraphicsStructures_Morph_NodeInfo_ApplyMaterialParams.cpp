@@ -1,12 +1,12 @@
 #include <Graphics/IMemoryFootprint.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class IResourceVisitable; }
 #include <stdlib.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Multithreading { template<class T> struct SynchSafePointer { T* ptr; int unk4; }; }
 namespace Math {  }
 namespace ECBase { template<class T> struct ECDynArray { T* data; int size, capacity, unkC; }; }
-namespace std { struct wstring { int pad[7]; }; }
 namespace Graphics {
 class Texture;
 class MaterialParameterNames { public: static MaterialParameterNames* Get(); void* GetName(unsigned); };
@@ -19,59 +19,6 @@ class MaterialObjectInstance { public:
 };
 }
 namespace TexManager { class TextureManager { public: static TextureManager* Get(); const std::wstring& FindNameByTexture(const Multithreading::SynchSafePointer<Graphics::Texture>&); }; }
-namespace std {
-template<class T> struct less;
-template<class T> class allocator;
-template<class K, class V> struct pair;
-template<class K, class V, class Compare, class Allocator, bool Multi>
-struct _Tmap_traits {
-    typedef K key_type;
-    typedef V mapped_type;
-};
-
-template<class Traits> class _Tree {
-public:
-    struct _Node {
-        _Node* left;
-        _Node* parent;
-        _Node* right;
-        typename Traits::key_type key;
-        typename Traits::mapped_type second;
-        unsigned char color,isNil;
-    };
-    class const_iterator {
-    public:
-        __forceinline const_iterator() : owner(0), ptr(0) {}
-        __forceinline const_iterator(const _Tree* c, _Node* p) : owner(c), ptr(p) {}
-        __declspec(noalias) void _Inc();
-        __forceinline _Node* operator->() const {
-            const _Tree* c = owner;
-            _Node* p = ptr;
-            if (!c) _invalid_parameter_noinfo();
-            if (p == c->head) _invalid_parameter_noinfo();
-            return p;
-        }
-        __forceinline bool operator==(const const_iterator& other) const {
-            const _Tree* c = owner;
-            _Node* end = other.ptr;
-            if (!c || c != other.owner) _invalid_parameter_noinfo();
-            return ptr == end;
-        }
-        const _Tree* owner;
-        _Node* ptr;
-    };
-    __forceinline _Node*& _Lmost() const { return head->left; }
-    __forceinline const_iterator begin() const { return const_iterator(this, _Lmost()); }
-    __forceinline const_iterator end() const { return const_iterator(this, head); }
-    int unk0;
-    _Node* head;
-    unsigned count;
-};
-
-template<class K, class V>
-class map : public _Tree<_Tmap_traits<K, V, less<K>, allocator<pair<const K, V> >, false> > {};
-}
-
 namespace Core {
 template<class K, class V> class Map {
 public:
@@ -80,7 +27,7 @@ public:
         bool valid;
     };
     __forceinline void Begin(Iterator& i) const {
-        if (entries.count == 0) {
+        if (entries.size() == 0) {
             i.valid = false;
         } else {
             i.it = entries.begin();
@@ -88,7 +35,7 @@ public:
         }
     }
     __forceinline V& Value(const Iterator& i) {
-        return i.valid ? i.it->second : defaultValue;
+        return i.valid ? const_cast<V&>(i.it->second) : defaultValue;
     }
     __forceinline void Next(Iterator& i) const {
         if (i.valid) {
@@ -97,7 +44,7 @@ public:
         }
     }
     __forceinline K const& Key(const Iterator& i) const {
-        return i.valid ? i.it->key : defaultKey;
+        return i.valid ? i.it->first : defaultKey;
     }
     std::map<K, V> entries;
     K defaultKey;
@@ -106,13 +53,6 @@ public:
 }
 
 
-template<class Traits> void std::_Tree<Traits>::const_iterator::_Inc() {
- _Node* p=ptr;
- if(!owner) _invalid_parameter_noinfo();
- if(p->isNil) _invalid_parameter_noinfo();
- else if(!p->right->isNil) {p=p->right;while(!p->left->isNil) p=p->left;ptr=p;}
- else { _Node* parent;while(!(parent=p->parent)->isNil && p==parent->right) p=parent;ptr=parent; }
-}
 namespace Graphics {
 class MaterialObject {
 public:

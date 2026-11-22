@@ -1,4 +1,15 @@
 #include <windows.h>
+#include "Renderer/LightStatePool.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+
+template<> inline std::vector<int>::~vector()
+{
+    void (std::vector<int>::*tidy)() = &std::vector<int>::_Tidy;
+    (this->*tidy)();
+}
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace stdext {
 template<class T> class _Hash {
@@ -8,55 +19,18 @@ public:
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-template<> class vector<void*> {
-public:
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    int pad[4];
-};
-}
-
-namespace Multithreading {
-class Mutex {
-public:
-    ~Mutex();
-    int pad[10];
-};
-}
-
-namespace Renderer {
-class LightStatePool {
-public:
-    ~LightStatePool();
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b);
-};
-}
-
 namespace GraphicsStructures {
 class GraphicsStructuresManager : public Graphics::IMemoryFootprint {
 public:
     virtual ~GraphicsStructuresManager();
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b);
+    virtual void GetMemoryFootprint(int* a, int* b);
     stdext::_Hash<int> hash;
     std::vector<int> vec48;
     std::vector<int> vec58;
     std::vector<int> vec68;
     std::vector<void*> vec78;
     Multithreading::Mutex mutex88;
+    char padA8[8];
     Renderer::LightStatePool lightStatePoolB0;
 };
 }

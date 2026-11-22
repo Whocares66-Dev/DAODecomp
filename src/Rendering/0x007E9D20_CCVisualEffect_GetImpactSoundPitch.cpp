@@ -1,12 +1,18 @@
 // Candidate for 0x007E9D20 CCVisualEffect::GetImpactSoundPitch. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class TwoDimArrayCache {
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+class VisualEffectCache : public TwoDimArrayCache {
 public:
-    void* GetEntry(unsigned int key); // 0x004E1140
+    class VisualEffectEntry : public TwoDimArrayCache::Entry {
+    public:
+        VisualEffectEntry();
+        char pad0C[0xb8];
+    };
+    virtual VisualEffectEntry* CreateEntry();
 };
 
-extern TwoDimArrayCache g_visualEffectCache; // 0x00C11978
+extern VisualEffectCache g_visualEffectCache; // 0x00C11978
 
 class CCVisualEffect {
 public:

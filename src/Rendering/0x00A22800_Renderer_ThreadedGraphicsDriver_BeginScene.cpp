@@ -2,6 +2,7 @@
 // Candidate for 0x00A22800 Renderer::ThreadedGraphicsDriver::BeginScene.
 
 #include <windows.h>
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -20,15 +21,6 @@ public:
 }
 
 namespace Renderer {
-
-class GraphicsCommandRing {
-public:
-    int pad0[0x600000 / 4];
-    int* writeCursor;       // +0x600000
-    int pad1[(0x60000c - 0x600004) / 4];
-    int freeBytes;          // +0x60000c
-    long pendingCommands;   // +0x600010
-};
 
 class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
 public:
@@ -50,7 +42,7 @@ void Renderer::ThreadedGraphicsDriver::BeginScene()
         ring->freeBytes = ring->freeBytes - 4;
     }
     ring = commandRing;
-    *ring->writeCursor = 0;
-    ring->writeCursor = ring->writeCursor + 1;
-    InterlockedIncrement(&commandRing->pendingCommands);
+    *static_cast<int*>(ring->writeCursor) = 0;
+    ring->writeCursor = static_cast<int*>(ring->writeCursor) + 1;
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(&commandRing->pendingCommands));
 }

@@ -1,16 +1,8 @@
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace General {
 class SafePointer {
 public:
     void* Assign(void* target);
-};
-}
-
-namespace Gff4 {
-class ImageView {
-public:
-    const void* data;
-    unsigned int size;
-    void* GetRootStructReader(void* out);
 };
 }
 
@@ -36,9 +28,10 @@ static __forceinline bool CheckHeader(const void* image, unsigned int size)
 bool GraphicsStructures::ModelHierarchyReader::ReadGff4(const void* image, unsigned int size)
 {
     int reader[4];
-    Gff4::ImageView view;
-    view.data = image;
-    view.size = size;
+    unsigned int viewStorage[2];
+    Gff4::ImageView& view = *(Gff4::ImageView*)viewStorage;
+    view.unk0 = (unsigned int)image;
+    view.unk4 = size;
     bool valid = image != 0 && size > 0x1c && *(const int*)image == 0x20464647 && *(const int*)((const char*)image + 4) == 0x302e3456;
     if (!valid) {
         return false;

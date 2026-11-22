@@ -1,23 +1,28 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
+// Supply the literal constructor absent from the consolidated string declaration.
+#define buffer buffer[8]; wstring(const wchar_t*); typedef wchar_t LiteralBufferExtent
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
+#undef buffer
+
+// Keep the string temporary in word storage, as in the original declaration,
+// so the header's character buffer does not introduce a /GS cookie.
+struct MaterialSemanticName {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+    __forceinline MaterialSemanticName(const wchar_t* text) {
+        ((std::wstring*)storage)->std::wstring::wstring(text);
+    }
+    __forceinline ~MaterialSemanticName() {
+        ((std::wstring*)storage)->std::wstring::~wstring();
+    }
+    __forceinline operator const std::wstring&() const {
+        return *(const std::wstring*)storage;
+    }
 };
-}
 
 namespace Graphics {
 class MaterialObjectInstance {
 public:
     virtual void vf0(int flags);
     unsigned long long GetCategories();
-};
-
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    MaterialObjectInstance* CreateInstance(void* name);
 };
 
 class MaterialObjectRef {
@@ -62,7 +67,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(void* materialNa
     if (material150 != 0) {
         material150->vf0(1);
     }
-    Graphics::MaterialObjectInstance* inst = mgr->CreateInstance(materialName);
+    Graphics::MaterialObjectInstance* inst = static_cast<Graphics::MaterialObjectInstance*>(mgr->CreateInstance(materialName));
     material150 = inst;
     if (inst != 0) {
         static unsigned long long s_terrainCategory = Graphics::ParseMaterialCategory(L"terrain");
@@ -104,7 +109,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(void* materialNa
         }
         void* found;
         {
-            std::wstring name(L"PSSM");
+            MaterialSemanticName name(L"PSSM");
             found = sub180.GetMaterialInstance()->FindSemantic(name);
         }
         if (found != 0) {

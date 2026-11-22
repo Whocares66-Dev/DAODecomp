@@ -1,3 +1,4 @@
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 namespace Animation {
 class ModelAnimationTree {
 public:
@@ -14,38 +15,22 @@ public:
 };
 }
 
-namespace Physics {
-class PhysicsObject {
+namespace GraphicsStructures {
+class Controller {
 public:
-    virtual ~PhysicsObject();
+    virtual ~Controller();
     virtual void Step(double dt);
 };
-}
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    T* first;
-    T* last;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int i) {
-        if (i < size()) return first[i];
-        return s_default;
-    }
-    static T s_default;
-};
-}
-
-namespace GraphicsStructures {
 class Object {
 public:
     void UpdateControllers(double dt);
 private:
-    int pad0[0x180 / 4];
+    int pad0[(0x180 - offsetof(ECBase::ECDynArray<Animation::ModelAnimationTree*>, _Myfirst)) / 4];
     ECBase::ECDynArray<Animation::ModelAnimationTree*> animationTrees;
-    int pad1[(0x1B0 - 0x188) / 4];
-    ECBase::ECDynArray<Physics::PhysicsObject*> physicsObjects;
-    int pad2[(0x2A0 - 0x1B8) / 4];
+    int pad1[(0x1B0 - 0x180 - sizeof(ECBase::ECDynArray<Animation::ModelAnimationTree*>)) / 4];
+    ECBase::ECDynArray<Controller*> controllers;
+    int pad2[(0x2A0 - 0x1B0 - sizeof(ECBase::ECDynArray<Controller*>) + offsetof(ECBase::ECDynArray<Controller*>, _Myfirst)) / 4];
     bool applyAnimationTrees;
 };
 }
@@ -55,14 +40,14 @@ void GraphicsStructures::Object::UpdateControllers(double dt)
 {
     for (unsigned int i = 0; i < animationTrees.size(); ++i) {
         Animation::ModelAnimationTree** r = (i < animationTrees.size())
-            ? animationTrees.first + i
+            ? animationTrees._Myfirst + i
             : &ECBase::ECDynArray<Animation::ModelAnimationTree*>::s_default;
         (*r)->Advance(dt, applyAnimationTrees);
     }
-    for (unsigned int i = 0; i < physicsObjects.size(); ++i) {
-        Physics::PhysicsObject** r = (i < physicsObjects.size())
-            ? physicsObjects.first + i
-            : &ECBase::ECDynArray<Physics::PhysicsObject*>::s_default;
+    for (unsigned int i = 0; i < controllers.size(); ++i) {
+        Controller** r = (i < controllers.size())
+            ? controllers._Myfirst + i
+            : &ECBase::ECDynArray<Controller*>::s_default;
         (*r)->Step(dt);
     }
 }
