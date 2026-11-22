@@ -1,14 +1,10 @@
-class EffectsHolder {
-public:
-    int AddEffectListField(int);
-};
-
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCObject {
 public:
-    int SaveSchema_EffectList(int a0);
+    static void __cdecl SaveSchema_EffectList(void* schema, void* builder);
 };
 // FUNCTION: 0x00695290
-int CCObject::SaveSchema_EffectList(int a0)
+void __cdecl CCObject::SaveSchema_EffectList(void* schema, void* builder)
 {
-    return ((EffectsHolder*)this)->AddEffectListField(a0);
+    EffectsHolder::AddEffectListField(schema, builder);
 }

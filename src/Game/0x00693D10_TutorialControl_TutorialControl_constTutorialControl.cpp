@@ -1,5 +1,33 @@
 // Candidate for 0x00693D10 TutorialControl::TutorialControl(const TutorialControl&).
 
+// The game supplies base implementations for these two slots. Keep the
+// signatures from the header while accounting for its pure specifiers.
+#define HasMember(arg) HasMember(arg); static const int hasMemberPureSpecifier
+#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"
+
+// These headers carry their own overlapping declarations of the observer
+// bases and vector internals. Keep those header-specific types distinct.
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
+
+#define Observer StandaloneObserver
+#define Observable ObservedObservable
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Observable
+#undef Observer
 class Tutorial;
 
 namespace ECBase {
@@ -7,68 +35,11 @@ template <class T>
 class ECDynArray;
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-
-class Observable {
-public:
-    virtual void Slot0();
-    virtual void AddObserver(void* observer);
-    virtual void RemoveObserver(void* observer);
-    virtual void NotifyObservers(void* message);
-    int pad[13];
-};
-}
-
 namespace SmartData {
 struct NamedMemberLookup {};
 struct InternalStorage {};
 struct ObserverNotification {};
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-    virtual void AddMember();
-    virtual void RemoveMember();
-    virtual void SetMemberName();
-    virtual void GetMemberId();
-    virtual void GetMemberName();
-    virtual void Slot8();
-    virtual void NotifyObservers();
-    virtual void SetFromText();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void GetTypeTag();
-    virtual void SetFromAttribute();
-    virtual void Slot16();
-    virtual void CreateMemberIterator();
-    virtual void Slot18();
-    virtual void GetOwner();
-};
+
 }
 namespace ECBase {
 template <class K> struct ECHashParams {};
@@ -84,20 +55,28 @@ public:
 template <class T, class S, class N>
 class Attribute<T, NamedMemberLookup, S, N> : public IAttribute {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
-    virtual void AddMember();
-    virtual void RemoveMember();
-    virtual void SetMemberName();
-    virtual void GetMemberName();
-    virtual void SetFromText();
-    virtual void CreateMemberIterator();
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> AttrIface;
 
 class AttrOwner : public AttrIface, public Messages::Observable {
 public:
     virtual ~AttrOwner();
+    int unk28[12];
 };
 
 class SmartObject : public Messages::MessageObserver, public AttrOwner {
@@ -120,7 +99,7 @@ public:
 class TutorialControl : public SmartData::SmartObject {
 public:
     TutorialControl(const TutorialControl& other);
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

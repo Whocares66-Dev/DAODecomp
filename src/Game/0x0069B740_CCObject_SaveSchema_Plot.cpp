@@ -1,17 +1,10 @@
 // Candidate for 0x0069B740 CCObject::SaveSchema_Plot. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace Gff4 {
-struct FieldType {
-    unsigned int word;
-    FieldType() : word(0) {}
-    FieldType(const FieldType& o) : word(o.word) {}
-};
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
+// Supply the inline constructors omitted from the verified declaration.
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } FieldType() : value(0) {} FieldType(const FieldType& other) : value(other.value) {} bool HeaderFlag()
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#undef Flag
 
 class CCObject {
 public:

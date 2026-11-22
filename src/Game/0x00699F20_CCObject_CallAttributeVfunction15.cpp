@@ -1,25 +1,6 @@
 // Candidate for 0x00699F20 CCObject::CallAttributeVfunction15.
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    int pad0[14];
-};
-
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 class SEffectsHolderLike {
 public:
     virtual ~SEffectsHolderLike();
@@ -42,5 +23,8 @@ public:
 // FUNCTION: 0x00699F20
 void CCObject::CallAttributeVfunction15()
 {
-    vf38();
+    // This entry receives the interface subobject at owner offset 0x3c.
+    CGameObject* owner = reinterpret_cast<CGameObject*>(
+        reinterpret_cast<char*>(this) - (0x3c - sizeof(CGameObject)));
+    owner->vf38();
 }

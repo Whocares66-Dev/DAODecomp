@@ -1,37 +1,22 @@
 // Candidate for 0x00699F30 CCObject::PlayAnimation.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-class CGameObject {
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+// SmartObject occupies +0x18 through +0x6F in the CCObject constructors.
+namespace SmartData {
+class SmartObject {
 public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void SaveToStruct(void* saveBlock);
-    virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);
-    virtual bool ReadFields(void* a1, void* a2, void* a3);
-    virtual void GetDebugString(void* outString);
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
+    virtual void* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~SmartObject();
+    int pad0[0x54 / 4];
+};
+}
+
+class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
+public:
     virtual void vf74();
     virtual void vf78();
     virtual void vf7C();
@@ -48,13 +33,6 @@ public:
     virtual void vfA8();
     virtual void vfAC();
     virtual void Play(int animId, float speed, float blend, unsigned char flag);
-    int pad0[0x1B];
-};
-
-
-
-class CCObject : public CGameObject, public SEffectsHolder {
-public:
     void PlayAnimation(unsigned int animId);
 };
 
@@ -63,3 +41,5 @@ void CCObject::PlayAnimation(unsigned int animId)
 {
     Play(animId, 1.0f, -2.0f, 1);
 }
+
+

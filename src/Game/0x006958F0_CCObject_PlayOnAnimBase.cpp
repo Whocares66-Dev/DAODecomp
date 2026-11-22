@@ -1,9 +1,5 @@
+#include "RootMotion.h"  // verified class header (tools/adopt.py)
 class AnimBase;
-
-class RootMotion {
-public:
-    void Init(void* position, void* orientation);
-};
 
 class AnimBase {
 public:
@@ -46,8 +42,9 @@ public:
     int pad0[0x1C];
     SEffectsHolderStub fx;
     int pad1[0x2B];
-    float position[4];
-    float orientation[4];
+    Math::Vector4f position;
+    Vector3 orientation;
+    float orientationPadding;
     void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, void* name1, void* name2, int rootMotion);
 };
 
@@ -57,6 +54,6 @@ void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float
     fx.GetAnimation()->SetCurrentAnimation(anim, speed, blend, zero, name1, name2, rootMotion);
     if ((unsigned char)rootMotion != 0) {
         AnimBase* b = fx.GetAnimation();
-        b->rootMotion.Init(position, orientation);
+        b->rootMotion.Init(&position, &orientation);
     }
 }

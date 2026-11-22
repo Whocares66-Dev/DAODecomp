@@ -1,20 +1,17 @@
 // Candidate for 0x00695E70 CCObject::StartEffectVfx.
 
+#include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
 class Stub {
 public:
     void FreeBuffer_0xC();
 };
 
-class VisualEffectParams {
+// Retain the original local initialization and scoped cleanup.
+class ScopedVisualEffectParams : public VisualEffectParams {
 public:
-    int row;
-    int owner;
-    float scale;
-    void* tint;
-    VisualEffectParams() : row(0), owner(-1), scale(1.0f), tint(0) {}
-    ~VisualEffectParams() { ((Stub*)this)->FreeBuffer_0xC(); }
+    ScopedVisualEffectParams() { f0 = 0; owner = -1; scale = 1.0f; tint = 0; }
+    ~ScopedVisualEffectParams() { ((Stub*)this)->FreeBuffer_0xC(); }
 };
-
 class CGameEffect {
 public:
     char pad0[0x74];
@@ -128,10 +125,11 @@ public:
 // FUNCTION: 0x00695E70
 void* CCObject::StartEffectVfx(void* effect)
 {
-    VisualEffectParams p;
+    ScopedVisualEffectParams p;
     CGameEffect* e = (CGameEffect*)effect;
     int out;
     ((CGameEffect*)this)->GetVisualParams(e, &p, &out);
     int h = e->field74;
     return (void*)CreateVisual(&p, h, out, 0, 0);
 }
+

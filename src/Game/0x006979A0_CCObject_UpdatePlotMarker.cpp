@@ -1,20 +1,16 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
-namespace ECBase {
-class ECString {
+// Retain the verified string layout and this caller's out-of-line lifetime routines.
+class StringTemporary {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+    void FUN_004C2480(const wchar_t* text);
+    void FUN_004C0DB0();
 public:
-    void Assign(const wchar_t* s);
+    __forceinline StringTemporary(const wchar_t* text) { FUN_004C2480(text); }
+    __forceinline ~StringTemporary() { FUN_004C0DB0(); }
 };
-}
 
+#pragma strict_gs_check(on)
 namespace SmartData {
 class Attribute {
 public:
@@ -69,7 +65,7 @@ public:
 // FUNCTION: 0x006979A0
 void CCObject::UpdatePlotMarker()
 {
-    std::wstring icon(L"");
+    StringTemporary icon(L"");
     if (visible != 0 && g_ClientOptions != 0) {
         if (g_ClientOptions->attr.Get() != 0) {
             CCParty* party = g_clientExoApp->GetParty();

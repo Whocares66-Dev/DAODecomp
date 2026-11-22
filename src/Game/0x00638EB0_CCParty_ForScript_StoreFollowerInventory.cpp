@@ -1,10 +1,13 @@
 // Candidate for 0x00638EB0 CCParty::ForScript_StorePartyInventory.
 
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
-class ItemContainer;
-class CCItem;
-class ItemMove;
-class CCObject;
+#include "ItemIteratorHandle.h"  // verified class header (tools/adopt.py)
+// Supplement the partial ItemLocation declaration with the inventory transfer
+// member also declared in ItemPossessor.h.
+#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); \
+    static ItemMove MoveAllItems(ItemLocation* src, ItemLocation* dst)
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
+#undef MoveItemFindingPlace
 
 namespace SmartData {
 class Attribute {
@@ -31,30 +34,10 @@ public:
     void* CopyPointeeVfunc6Struct24(void* out);
 };
 
-// Stand-in with the virtual slots used by the handle's item (slot 3, 4, 5 read; slot 1 advances).
-
-
-class ItemIteratorHandle {
-public:
-    ItemIteratorHandle(ItemContainer* container);
-    ~ItemIteratorHandle();
-    __forceinline bool Valid() { if (handle) { if (handle->IsValid()) return true; } return false; }
-    __forceinline CCItem* Current() { return handle ? handle->Current() : 0; }
-    __forceinline void Next() { if (handle) handle->Next(); }
-    __forceinline unsigned int CurrentId() { return handle ? handle->CurrentId() : -1; }
-    ItemIteratorImpl* handle;
-};
-
-class ItemMove {
-public:
-    int pad0[0x60 / 4];
-    ~ItemMove();
-};
-
-class ItemLocation {
-public:
-    static ItemMove MoveAllItems(ItemContainer* src, ItemContainer* dst);
-};
+__forceinline bool IteratorValid(const ItemIteratorHandle& it) { if (it.handle) { if (((ItemIteratorImpl*)it.handle)->IsValid()) return true; } return false; }
+__forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0; }
+__forceinline void IteratorNext(const ItemIteratorHandle& it) { if (it.handle) ((ItemIteratorImpl*)it.handle)->Next(); }
+__forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; }
 
 class Inventory { public: int pad0[2]; SmartData::Attribute backpack; };
 
@@ -108,23 +91,24 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature* follower, CCPlaceable
         ItemContainer* local88 = *target->inventory.GetAddress_0xC();
         {
             ItemIteratorHandle it(container);
-            while (it.Valid()) {
-                CCItem* r = it.Current();
+            while (IteratorValid(it)) {
+                CCItem* r = IteratorCurrent(it);
                 if (r != 0) {
                     PartyRecord buf;
                     reinterpret_cast<Stub*>(&it)->CopyPointeeVfunc6Struct24(&buf);
                     unsigned int key;
-                    key = it.CurrentId();
+                    key = IteratorCurrentId(it);
                     PartyStoredItem* __restrict item = &storedItems[key];
                     item->unk0 = ((SmartData::Attribute*)((char*)follower + 4))->Get();
                     item->unk4 = buf.pad0[2];
                     item->unk8 = buf.pad0[3];
                 }
-                it.Next();
+                IteratorNext(it);
             }
         }
         InventoryFlagsGuard guard;
-        ItemLocation::MoveAllItems(container, local88);
+        ItemLocation::MoveAllItems(reinterpret_cast<ItemLocation*>(container),
+                                   reinterpret_cast<ItemLocation*>(local88));
         follower->inventory.NotifyObservers();
         target->inventory.NotifyObservers();
         target->SetObjectInteractive(1);

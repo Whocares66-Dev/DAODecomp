@@ -1,22 +1,7 @@
 #include <intrin.h>
 #include "DirtyFlaggable.h"  // verified class header (tools/adopt.py)
-class ItemContainer;
-
-class ItemIterator {
-public:
-    virtual ~ItemIterator();
-    virtual void Next();
-    virtual void vf08();
-    virtual bool HasMore();
-    virtual void* Current();
-};
-
-class ItemIteratorHandle {
-public:
-    ItemIteratorHandle(ItemContainer* container);
-    ~ItemIteratorHandle();
-    ItemIterator* cursor;
-};
+#include "ItemIteratorHandle.h"  // verified class header (tools/adopt.py)
+#include "ItemIteratorImpl.h"
 
 class ItemLocation {
 public:
@@ -91,6 +76,6 @@ int ItemRepository::CountItemsIf(bool (*predicate)(void*)) {
  int count=0;
  ItemIteratorHandle handle(reinterpret_cast<ItemContainer*>(this));
 
-while (handle.cursor ? handle.cursor->HasMore() : false) { if (!handle.cursor) break; void* item=handle.cursor->Current(); if(item && predicate(item)) ++count; if (!handle.cursor) break; handle.cursor->Next(); }
+while (handle.handle ? reinterpret_cast<ItemIteratorImpl*>(handle.handle)->IsValid() : false) { if (!handle.handle) break; void* item=reinterpret_cast<ItemIteratorImpl*>(handle.handle)->Current(); if(item && predicate(item)) ++count; if (!handle.handle) break; reinterpret_cast<ItemIteratorImpl*>(handle.handle)->Next(); }
  return count;
 }

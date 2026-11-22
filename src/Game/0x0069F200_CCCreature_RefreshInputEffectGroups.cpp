@@ -1,25 +1,14 @@
+// Avoid the Windows SDK's conflicting declarations of the VC8 intrinsics.
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class InputModes {
-public:
-    void Pop(void* name);
-    void Push(std::wstring* name);
-    static InputModes* Get();
-};
-
-class EffectsHolder {
-public:
-    unsigned int GetEffectsFlags();
-};
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+// Supply the wide-pointer constructor missing from the companion string declaration.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 class CCCreature {
 public:
@@ -33,21 +22,21 @@ void CCCreature::RefreshInputEffectGroups()
 {
     {
         std::wstring name(L"Effect_DisableInput");
-        InputModes::Get()->Pop(&name);
+        static_cast<InputModes*>(InputModes::Get())->Pop(&name);
     }
     {
         std::wstring name(L"Effect_DisableMovement");
-        InputModes::Get()->Pop(&name);
+        static_cast<InputModes*>(InputModes::Get())->Pop(&name);
     }
     unsigned int flags = effects.GetEffectsFlags();
     if (flags & 0x80)
     {
         std::wstring name(L"Effect_DisableInput");
-        InputModes::Get()->Push(&name);
+        static_cast<InputModes*>(InputModes::Get())->Push(&name);
     }
     if (flags & 1)
     {
         std::wstring name(L"Effect_DisableMovement");
-        InputModes::Get()->Push(&name);
+        static_cast<InputModes*>(InputModes::Get())->Push(&name);
     }
 }

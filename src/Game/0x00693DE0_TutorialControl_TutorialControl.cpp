@@ -1,14 +1,36 @@
 // Candidate for 0x00693DE0 TutorialControl::~TutorialControl.
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#define wstring VectorHeaderWideString
+#include "Messages/MessageObserver.h"
+#undef wstring
 
+#include "StdWString.h"
+
+// Separate overlapping helper declarations in the recovered headers.
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
+
+#define std ObservableStorage
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
+
+#define std ObserverStorage
+#define Observable ObservedObservable
+#define Observer StandaloneObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef Observable
+#undef std
+
+#include <windows.h>
+#undef GetClassInfo
+#undef RegisterClass
+#define std InputModeStorage
+#include "InputModes.h"
+#undef std
 class Stub {
 public:
     void* GetAddress_0xC();
@@ -18,48 +40,12 @@ class Tutorial;
 
 namespace ECBase {
 class unk_ptr;
-template <class T> class ECHashParams;
-template <class K, class V, class P> class ECHashMap;
-template <class T>
-class ECDynArray {
+template<> class ECDynArray<unk_ptr> {
 public:
     void DestroyAll(char freeStorage);
 };
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-
-class Observable {
-public:
-    virtual void Slot0();
-    virtual void AddObserver(void* observer);
-    virtual void RemoveObserver(void* observer);
-    virtual void NotifyObservers(void* message);
-    int pad[13];
-};
+template <class T> class ECHashParams;
+template <class K, class V, class P> class ECHashMap;
 }
 
 namespace SmartData {
@@ -85,6 +71,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParam
 public:
     virtual void FindMember();
     virtual ~Attribute();
+    int padObservable[12];
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
@@ -129,15 +116,9 @@ public:
 };
 }
 
-class InputModes {
-public:
-    static void* Get();
-    void Pop(void* name);
-};
-
 class TutorialControl : public SmartData::SmartObject {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

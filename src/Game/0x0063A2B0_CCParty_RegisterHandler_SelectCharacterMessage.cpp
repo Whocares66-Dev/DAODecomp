@@ -1,69 +1,46 @@
-class MessageRegistry {
-public:
-    void Register(int* classInfo, int* messageClassInfo, void* handler);
-};
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "SelectCharacterMessage.h"
+// The callback catalog does not describe CCParty's multiple-inheritance layout.
+#define CCParty CCPartyCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CCParty
 
 void* operator_new(unsigned int size);
-
-class CharacterSelectMessage;
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class PartyBaseA {
 public:
     virtual ~PartyBaseA();
     int padA[3];
 };
-
 class PartyBaseB {
 public:
     virtual ~PartyBaseB();
     int padB[3];
 };
-
 class CCParty : public PartyBaseA, public PartyBaseB {
 public:
     void RegisterHandler_SelectCharacterMessage();
     static int* StaticClassInfo();
-    bool HandleMessage_SelectCharacterMessage(CharacterSelectMessage* message);
+    bool HandleMessage_SelectCharacterMessage(const SelectCharacterMessage& message);
 };
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (CCParty::*fn)(CharacterSelectMessage*);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectCharacterMessage,
+    &CCParty::HandleMessage_SelectCharacterMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Fn)(const SelectCharacterMessage&);
+    Fn fn = &CCParty::HandleMessage_SelectCharacterMessage;
+    *(Fn*)&handlerFn = fn;
 }
-class Message {
-public:
-    static int s_classInfo[];
-};
-class GameMessage {
-public:
-    static int s_classInfo[];
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-}
-
-class SelectCharacterMessage {
-public:
-    static int s_classInfo[2];
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
 
 // FUNCTION: 0x0063A2B0
 void CCParty::RegisterHandler_SelectCharacterMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
-        h->fn = &CCParty::HandleMessage_SelectCharacterMessage;
+        h->Handler::MemberFunctionMessageHandler();
     } else {
         h = 0;
     }
@@ -71,9 +48,11 @@ void CCParty::RegisterHandler_SelectCharacterMessage()
         SelectCharacterMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo[1] = (int)Messages::Message::s_classInfo;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        SelectCharacterMessage::s_classInfo[1] = (int)Messages::GameMessage::s_classInfo;
+        SelectCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(CCParty::StaticClassInfo(), SelectCharacterMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)CCParty::StaticClassInfo(),
+        (unsigned int*)&SelectCharacterMessage::s_classInfo, (unsigned int)h);
 }
+

@@ -1,32 +1,6 @@
 // Candidate for 0x0069F4A0 CCCreature::SetIsStatue.
 
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void SetAnimationPaused(bool paused);
-    virtual void vf20();
-    virtual void vf21();
-    virtual void SetMovementSpeedMultiplier(float value);
-};
-
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCObject {
 public:
     virtual void vf0();
@@ -77,13 +51,13 @@ public:
 
     void ForScript_ClearAllCommands(int a, int b);
     unsigned int GetNextAnimation();
+
+    int pad0[(0x70 - 4) / 4];
 };
 
-class CCCreature : public CCObject {
+class CCCreature : public CCObject, public SEffectsHolder {
 public:
-    int pad0[(0x70 - 4) / 4];
-    SEffectsHolder effects;  // 0x070
-    int pad1[(0xC94 - 0x74) / 4];
+    int pad1[(0xC94 - 0x70 - sizeof(SEffectsHolder)) / 4];
     bool isStatue;           // 0xC94
 
     void SetIsStatue(bool on);
@@ -96,11 +70,11 @@ void CCCreature::SetIsStatue(bool on)
     if (on)
     {
         ForScript_ClearAllCommands(1, 1);
-        effects.SetAnimationPaused(true);
+        static_cast<SEffectsHolder*>(this)->SetAnimationPaused(true);
         Play(GetNextAnimation(), 1.0f, -2.0f, 1);
-        effects.SetMovementSpeedMultiplier(0.0f);
+        static_cast<SEffectsHolder*>(this)->SetMovementSpeedMultiplier(0.0f);
         return;
     }
-    effects.SetAnimationPaused(false);
-    effects.SetMovementSpeedMultiplier(1.0f);
+    static_cast<SEffectsHolder*>(this)->SetAnimationPaused(false);
+    static_cast<SEffectsHolder*>(this)->SetMovementSpeedMultiplier(1.0f);
 }

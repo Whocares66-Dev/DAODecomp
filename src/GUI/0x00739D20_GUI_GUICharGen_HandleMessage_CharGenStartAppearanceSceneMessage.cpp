@@ -1,33 +1,14 @@
 #include <windows.h>
 #include "CharGenUpdateBeardMessage.h"
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
+namespace TableInterface {
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
+}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "CRules.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const char* s);
-    ~wstring();
-    void* append(const wchar_t* ptr);
-    void FUN_004C3700(long value);
-};
-template<class T> class vector {
-public:
-    int pad[4];
-    vector(int alloc);
-    void _Tidy() throw();
-    ~vector();
-};
-}
-
 namespace ECBase {
-struct ECString {
-    int pad[1];
-    bool EqualsNoCase(ECString* other);
-};
 template<class T> class ECDynArray {
 public:
     void DestroyAll(char freeStorage);
@@ -120,42 +101,31 @@ public:
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> sub8c;
 };
 }
-class C2DASource {
+// The game calls out-of-line string overloads absent from the VC8 specialization.
+class __declspec(align(4)) AppearanceSceneString {
+    char storage[sizeof(std::wstring)];
+    void FUN_004C0D90();
+    ECBase::ECString* FUN_004C4140(const char*);
+
+    void FUN_004C2480(const wchar_t*);
+    void FUN_004C0DB0();
 public:
-    virtual ~C2DASource();
-    virtual bool IsLoaded() = 0;
-    virtual bool Load() = 0;
-    virtual bool Reset() = 0;
-    virtual unsigned int GetColumnCount() = 0;
-    virtual int vf14() = 0;
-    virtual int FindColumn(unsigned int columnHash) = 0;
-    virtual int FindRow(int rowId) = 0;
-    virtual bool GetStringByRowId(int rowId, unsigned int columnHash, void* out) = 0;
-    virtual bool GetFloatByRowId(int rowId, unsigned int columnHash, float* out) = 0;
-    virtual bool GetIntByRowId(int rowId, unsigned int columnHash, int* out) = 0;
-    virtual bool GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char* out) = 0;
-    virtual bool GetStringByIndices(int rowIndex, int columnIndex, void* out) = 0;
-    virtual bool GetFloatByIndices(int rowIndex, int columnIndex, float* out) = 0;
-    virtual bool GetIntByIndices(int rowIndex, int columnIndex, int* out) = 0;
-    virtual bool GetBoolByIndices(int rowIndex, int columnIndex, unsigned char* out) = 0;
-    virtual bool GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out) = 0;
-    virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out) = 0;
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash, int* out) = 0;
-    virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char* out) = 0;
-    virtual bool GetCellTypeByRowId(int rowId, unsigned int columnHash, int* out) = 0;
-    virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int* out) = 0;
+    __forceinline AppearanceSceneString(const char* text, ECBase::ECString*& result) { result = FUN_004C4140(text); }
+    __forceinline AppearanceSceneString() { FUN_004C0D90(); }
+
+    __forceinline AppearanceSceneString(const wchar_t* text) { FUN_004C2480(text); }
+    __forceinline ~AppearanceSceneString() { FUN_004C0DB0(); }
+    ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
+    void FUN_004C3700(long);
+    void FUN_004C36C0(const wchar_t*);
 };
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
+namespace GUI { struct SliderEntry; }
+namespace std {
+template<> vector<GUI::SliderEntry>::vector(size_type);
+template<> vector<GUI::SliderEntry>::~vector();
+}
 
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
 extern CRules* g_rules;
 
 class CAppearance {
@@ -258,14 +228,20 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int* msg)
             if (msg[1] == 1) {
                 if (msg[2] == 0)
                     paperdoll110->LoadHeadPreset(0.0f, false, false);
-                C2DASource* table = g_rules->gdaStore->FindTable(7);
+                TableInterface::C2DASource* table = reinterpret_cast<TableInterface::C2DASource*>(g_rules->gdaStore->FindTable(7));
                 if (table != 0 && msg[2] == 0) {
                     int row = 1;
-                    int rowCount = table->vf14();
-                    std::wstring name;
+                    typedef int (__thiscall *RowCount)(TableInterface::C2DASource*);
+                    int rowCount = (*reinterpret_cast<RowCount**>(table))[5](table);
+                    AppearanceSceneString name;
                     for (int i = 0; i < rowCount; ++i) {
                         table->GetStringByRowIndex(i, 0xb49ca166, &name);
-                        bool eq = ((ECBase::ECString*)&name)->EqualsNoCase((ECBase::ECString*)&std::wstring("default"));
+                        bool eq;
+                        {
+                            ECBase::ECString* text;
+                            AppearanceSceneString literal("default", text);
+                            eq = name.value()->EqualsNoCase(text);
+                        }
                         if (eq) {
                             row = i;
                             break;
@@ -354,9 +330,9 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int* msg)
         AddAppearanceSlider(56, 8, &entries);
         AddAppearanceSlider(57, 8, &entries);
         if (!unk150 && unk114 >= 0) {
-            std::wstring path(L"GUICharGen.AppearanceSliders.");
+            AppearanceSceneString path(L"GUICharGen.AppearanceSliders.");
             path.FUN_004C3700(unk114);
-            path.append(L".Value");
+            path.FUN_004C36C0(L".Value");
             unk150 = new SmartData::TokenStringNotifier(&path, new CharGenUpdateBeardMessage, this);
             unk150->Refresh();
         }

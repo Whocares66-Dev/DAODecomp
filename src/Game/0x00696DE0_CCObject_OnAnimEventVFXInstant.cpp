@@ -1,4 +1,9 @@
-#include <windows.h>
+// Supplement the header's missing static helper declaration, as defined in
+// src/Game/0x0079F410_CGameEffect_SetCreatorFromObjectId.cpp.
+// This adds no data or virtual slots to the verified class layout.
+#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef SetCreator
 
 namespace std {
 class wstring {
@@ -15,21 +20,6 @@ public:
     int WideToLongSigned();
 };
 
-class CDataArrays {
-public:
-    int pad[10];
-    void SetInteger(int index, int value);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int kind);
-    int durationType;
-    int duration;
-    int pad2[(0x7c - 0x30) / 4];
-    static void SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-};
-
 namespace Lod {
 unsigned char __cdecl IsModelLevelAtMost2(void* object);
 }
@@ -41,11 +31,6 @@ public:
     int pad[4];
 };
 }
-
-class SEffectsHolder {
-public:
-    int AddEffect(void* effect);
-};
 
 class CCObject {
 public:
@@ -178,7 +163,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(void* eventRecord)
             if (effect != 0) {
                 effect->durationType = 1;
                 effect->SetInteger(0, value);
-                effect->duration = 0;
+                *(int*)effect->pad1 = 0;
                 int creatorId = ((SmartData::Attribute*)((char*)this + 4))->Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 ((SEffectsHolder*)((char*)this + 0x70))->AddEffect(effect);

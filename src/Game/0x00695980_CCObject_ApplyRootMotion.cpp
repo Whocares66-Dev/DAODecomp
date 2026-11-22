@@ -1,21 +1,12 @@
 // Candidate for 0x00695980 CCObject::ApplyRootMotion.
 #include <xmmintrin.h>
+#include "RootMotion.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) Vec4f {
     float x, y, z, w;
 };
 
-class Vector3 {
-public:
-    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
-};
-
 class AnimBase;
-
-class RootMotion {
-public:
-    unsigned char Update(void* pos, void* orient, int ticks);
-};
 
 class AnimBase {
 public:
@@ -77,7 +68,7 @@ void CCObject::ApplyRootMotion(float dt)
     orient.y = orientation.y;
     *(__m128*)&pos = p;
     orient.z = orientation.z;
-    if (!rm->Update(&pos, &orient, (int)(dt * 1000.0))) {
+    if (!rm->Update((Math::Vector4f*)&pos, (Math::Vector4f*)&orient, (int)(dt * 1000.0))) {
         return;
     }
     if (manualPlacement == 0) {

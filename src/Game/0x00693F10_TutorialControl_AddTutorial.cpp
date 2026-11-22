@@ -1,19 +1,12 @@
-#include <StdWString.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class LocString {
 public:
-    int resolved; int stringId; std::wstring text; char flags[4];
+    int resolved; int stringId; ECBase::ECString text; char flags[4];
 };
 
 class Tutorial;
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator!=(ECString* other);
-};
-template<class T> class ECDynArray;
-}
 namespace std {
-template<class T> class vector {
+template<class T> class vector<T, allocator<T> > {
 public:
     int unk0;
     T* begin;
@@ -21,6 +14,9 @@ public:
     unsigned size();
     void push_back(const T& value);
 };
+}
+namespace ECBase {
+template<class T> class ECDynArray;
 }
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
@@ -88,6 +84,7 @@ __forceinline void TutorialControl::InsertTutorial(Tutorial* tut, ECBase::ECStri
     }
     arr->push_back(tut);
 }
+#pragma inline_depth(1)
 // FUNCTION: 0x00693F10
 void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
 {
@@ -108,3 +105,8 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
         }
     }
 }
+
+
+
+
+

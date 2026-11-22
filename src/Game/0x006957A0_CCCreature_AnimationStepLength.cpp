@@ -1,17 +1,16 @@
 #include "CGameObject.h"
+#include "AnimBase/ClipEventsEntry.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x006957A0 CCCreature::AnimationStepLength.
 
 class CCCreature;
 
+namespace AnimBase {
 class AnimBase {
 public:
-    class ClipEventsEntry {
-    public:
-        int GetEventTimeMs(int eventId);
-    };
     int GetNodeLengthById(unsigned int animId);
     ClipEventsEntry* FindNodeByAnimationId(unsigned int animId);
 };
+}
 
 class GdaTables {
 public:
@@ -21,7 +20,7 @@ public:
 class CCObject : public CGameObject {
 public:
     int pad0[(0x154 - 0x18) / 4];
-    AnimBase* animBase;
+    AnimBase::AnimBase* animBase;
     unsigned char IsAnimationLooping(int animId);
 };
 class CCCreature : public CCObject {

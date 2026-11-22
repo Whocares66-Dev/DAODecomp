@@ -1,3 +1,4 @@
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -7,38 +8,6 @@ public:
 }
 
 class CCArea;
-
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void ApplyAllEffects(unsigned char param_1);
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual unsigned char IsActive();
-};
 
 class CCObject {
 public:
@@ -133,8 +102,8 @@ public:
     void SetPosition(void* position, bool force);
 
     SmartData::Attribute attr4;
-    SEffectsHolder seh70;
-    int pad1[(0x1AC - 0x74) / 4];
+    int seh70[sizeof(SEffectsHolder) / sizeof(int)];  // abstract secondary subobject at 0x70
+    int pad1[(0x1AC - 0x70 - sizeof(SEffectsHolder)) / 4];
     unsigned char visible;
     char pad2[0x254 - 0x1AD];
     unsigned int areaId;
@@ -169,11 +138,11 @@ void CCObject::SetLocation(CCArea* area, void* position, int flag)
                 area->AddObject((void*)attr4.Get(), 0);
             else
                 area->AddObject((void*)attr4.Get(), 1);
-            if (seh70.IsActive() && visible != 0)
+            if ((unsigned char)((SEffectsHolder*)seh70)->IsActive() && visible != 0)
                 AddToScene(area->field62c);
         }
         area->AddObjectToTeam(this, teamId);
         UpdateAILevel();
-        seh70.ApplyAllEffects(0);
+        ((SEffectsHolder*)seh70)->ApplyAllEffects(0);
     }
 }

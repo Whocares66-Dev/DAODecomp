@@ -1,4 +1,13 @@
-#define STDWSTRING_GS_BUFFER
+#define STDWSTRING_H
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <set>
+namespace std {
+template<> basic_string<wchar_t>::~basic_string();
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
+template<> void set<int>::_Mybase::const_iterator::_Dec();
+template<> set<int>::iterator set<int>::_Mybase::insert(set<int>::iterator, const int&);
+}
 #include "Quaternion.h"
 #include "ResRef.h"
 #include <new>
@@ -14,9 +23,7 @@ namespace std { template<> class vector<unsigned int> { typedef unsigned int T; 
  unsigned capacity() const { return first==0 ? 0 : end-first; }
  static __forceinline T* Fill(T* dest,const T& v) { *dest=v; return dest+1; }
  void push_back(const T& v) { if(size()<capacity()) last=Fill(last,v); else insert(iterator(last,this),v); }
- }; template<class T> struct _Tset_traits;
- template<class Traits> class _Tree { public: struct const_iterator { _Tree* owner; void* node; void _Dec(); }; int pad; void* head; int size; const_iterator insert(const_iterator, const int&); };
- template<class T> class set : public _Tree<_Tset_traits<T> > {}; }
+ }; }
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 
@@ -108,16 +115,19 @@ int CCObject::ReadFields(CResGFF* gff,unsigned* handle,unsigned flags) {
  placementRotation.w=gff->ReadFieldFLOAT(handle,"WOrientation",&success,1.0f); result &= success;
  { __declspec(align(16)) Math::Vector4f axis; SetOrientation((__m128*)placementRotation.GetYAxis((Vector3*)&axis)); }
  ForScript_SetLocName(gff->ReadFieldCExoLocString(handle,"LocName",&success,nameAttribute.GetAddress_0xC())); result &= success;
- std::wstring tag=gff->ReadFieldCExoString(handle,"Tag",&success,tagText); if(tag.size) tagText=tag;
+ std::wstring tag=gff->ReadFieldCExoString(handle,"Tag",&success,tagText); if(tag.size()) tagText=tag;
  int a=gff->ReadFieldINT(handle,"Active",&success,0); if(success) active=a!=0;
  ResRef temp=gff->ReadFieldCResRef(handle,"TemplateResRef",&success,CResRef("")); if(success) temp.ToString(&templateName);
  ResRef event=gff->ReadFieldCResRef(handle,"EventScript",&success,CResRef("")); if(success && ((CResRef*)&event)->GetLength()) { std::wstring s; event.ToString(&s); eventScriptName=s; eventScriptSet=0; }
  destroyable=gff->ReadFieldBYTE(handle,"IsDestroyable",&success,destroyable)!=0; plot=gff->ReadFieldBYTE(handle,"Plot",&success,plot)!=0; immortal=gff->ReadFieldBYTE(handle,"Immortal",&success,(unsigned char)immortal);
  unsigned es, item; struct { unsigned handle; char label[16]; } list; gff->GetStruct(&es,handle,"EventScripts"); gff->GetList(&list,&es,"EnabledEvents");
- int i=0; while(i<gff->GetListCount(&list)) { gff->GetListElement(&item,&list,i); int id=gff->ReadFieldINT(&item,"EventId",&success,0); std::set<int>::const_iterator it={&disabledEvents,disabledEvents.head}; it._Dec(); disabledEvents.insert(it,id); ++i; }
+ int i=0; while(i<gff->GetListCount(&list)) { gff->GetListElement(&item,&list,i); int id=gff->ReadFieldINT(&item,"EventId",&success,0); std::set<int>::iterator it=disabledEvents.end(); it._Dec(); disabledEvents.insert(it,id); ++i; }
  gff->GetList(&list,&es,"EventListeners"); for(i=0;i<gff->GetListCount(&list);++i) { gff->GetListElement(&item,&list,i); EventListener* listener=new EventListener; ReadAndPushEventListener(eventListeners,listener,(unsigned int)listener,gff,&item); }
  lastHostileActor=gff->ReadFieldDWORD(handle,"LastHostileActor",&success,lastHostileActor); reactionOverrideSet=gff->ReadFieldBYTE(handle,"GroupOverridden",&success,(unsigned char)reactionOverrideSet); reactionOverrideValue=gff->ReadFieldBYTE(handle,"GroupForceHsti",&success,(unsigned char)reactionOverrideValue); groupId=gff->ReadFieldDWORD(handle,"GroupId",&success,groupId); teamId=gff->ReadFieldINT(handle,"TeamId",&success,teamId); field3c8=teamId; _ReadWriteBarrier();
  int level=aiLevel; level=gff->ReadFieldINT(handle,"AILevel",&success,level); if(success) { SetAILevel(level); aiLevelLock=1; } interactionRadius=gff->ReadFieldFLOAT(handle,"InteractRadius",&success,interactionRadius);
  int effect[3]={0,0,0}; static_cast<SEffectsHolder*>(this)->ReadFromSave(gff,handle,effect); scriptVariables.ReadFromGff3(gff,handle,1,(flags&1)!=1); resRef.CopyLowered(gff->ReadFieldCResRef(handle,"Conversation",&success,resRef)); return result;
 }
+
+
+
 

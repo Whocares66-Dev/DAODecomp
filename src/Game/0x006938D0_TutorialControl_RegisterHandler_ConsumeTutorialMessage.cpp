@@ -1,74 +1,48 @@
-class MessageRegistry {
-public:
-    void Register(int* classInfo, int* messageClassInfo, void* handler);
-};
+// The registry header uses Messages as the name of its legacy sender class.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "ConsumeTutorialMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-void* operator_new(unsigned int size);
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class TutorialBaseA {
+namespace Registration {
+class TutorialControl : public ::TutorialControl {
 public:
-    int padA[3];
-};
-
-class TutorialBaseB {
-public:
-    int padB[3];
-};
-
-class TutorialControl : public TutorialBaseA, public TutorialBaseB {
-public:
+    bool HandleMessage_ConsumeTutorialMessage(const ConsumeTutorialMessage& message);
     void RegisterHandler_ConsumeTutorialMessage();
-    static int* StaticClassInfo();
-    void HandleMessage_ConsumeTutorialMessage();
-};
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    __forceinline MemberFunctionMessageHandler(void (TutorialControl::*f)()) { fn = f; }
-    virtual ~MemberFunctionMessageHandler();
-    void (TutorialControl::*fn)();
-};
-}
-class Message {
-public:
-    static int s_classInfo[];
-};
-class GameMessage {
-public:
-    static int s_classInfo[];
-    struct GetType {
-        static unsigned int s_guard;
-    };
+    static Messages::ClassInfo* StaticClassInfo();
 };
 }
 
-class ConsumeTutorialMessage {
-public:
-    static int s_classInfo[2];
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+extern unsigned int DAT_00C35034;
+extern unsigned int DAT_00C1D264;
+
+typedef Messages::Private::MemberFunctionMessageHandler<TutorialControl, ConsumeTutorialMessage,
+    &TutorialControl::HandleMessage> TutorialHandler;
+
+template<> inline TutorialHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::TutorialControl::*Callback)(const ConsumeTutorialMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::TutorialControl::HandleMessage_ConsumeTutorialMessage;
+}
 
 // FUNCTION: 0x006938D0
-void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
+void Registration::TutorialControl::RegisterHandler_ConsumeTutorialMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
-    if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&TutorialControl::HandleMessage_ConsumeTutorialMessage);
-    } else {
-        h = 0;
-    }
-    if ((ConsumeTutorialMessage::GetType::s_guard & 1) == 0) {
-        ConsumeTutorialMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo[1] = (int)Messages::Message::s_classInfo;
+    TutorialHandler* handler = new TutorialHandler();
+    if ((DAT_00C35034 & 1) == 0) {
+        DAT_00C35034 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        ConsumeTutorialMessage::s_classInfo[1] = (int)Messages::GameMessage::s_classInfo;
+        ConsumeTutorialMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(TutorialControl::StaticClassInfo(), ConsumeTutorialMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&ConsumeTutorialMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(handler));
 }

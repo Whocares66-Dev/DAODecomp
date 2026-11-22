@@ -1,13 +1,16 @@
 // Candidate for 0x00698A50 CCObject::EventHandler.
 
-class CScriptEvent;
-class CDataArrays;
-class CVirtualMachine;
-
 namespace std {
 class wstring;
 }
 
+// The shared header has a partial CDataArrays declaration. Add the two
+// nonvirtual accessors used here at its GetFlag declaration.
+#define GetFlag(indexType) GetFlag(indexType); int GetObject(unsigned int); std::wstring* GetString(unsigned int)
+#include "SEffectsHolder.h"
+#undef GetFlag
+
+class CScriptEvent;
 namespace SmartData {
 class Attribute {
 public:
@@ -24,19 +27,6 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CVirtualMachine* g_VirtualMachine;
-
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    std::wstring* GetString(unsigned int index);
-};
-
-class SEffectsHolder {
-public:
-    int pad[2];
-    int AddEffect(void* effect);
-    void RemoveEffectById(int effectId);
-};
 
 struct EffectRec {
     char pad[0x20];
@@ -115,8 +105,8 @@ public:
     SmartData::Attribute attr4;      // 0x04
     unsigned char typeId;            // 0x14
     char pad0[0x70 - 0x15];
-    SEffectsHolder fx;               // 0x70
-    char pad1[0x2a8 - 0x78];
+    char fx[sizeof(SEffectsHolder)];               // 0x70
+    char pad1[0x2a8 - (0x70 + sizeof(SEffectsHolder))];
     CScriptEvent* currentScriptEvent; // 0x2a8
     char pad2[0x2bc - 0x2ac];
     unsigned char destroyable;       // 0x2bc
@@ -176,14 +166,14 @@ void CCObject::EventHandler(int event, int a, void* data, int b, int c)
                 return;
             }
             if (event == 5) {
-                fx.AddEffect(data);
+                reinterpret_cast<SEffectsHolder*>(fx)->AddEffect(data);
                 return;
             }
             if (event == 0xe) {
                 if (data == 0) {
                     return;
                 }
-                fx.RemoveEffectById(((EffectRec*)data)->id);
+                reinterpret_cast<SEffectsHolder*>(fx)->RemoveEffectById(((EffectRec*)data)->id);
                 return;
             }
             if (event == 2) {

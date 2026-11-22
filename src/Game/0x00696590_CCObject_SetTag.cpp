@@ -1,17 +1,4 @@
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(unsigned short* text);
-};
-}
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
 
 class CCObject {
 public:
@@ -31,8 +18,12 @@ public:
 void CCObject::SetTag(void* tagWstring)
 {
     void* pvVar2 = vf10();
-    bool bVar1 = ((ECBase::ECString*)tagWstring)->operator==((unsigned short*)L"player");
+    bool bVar1 = ((ECBase::ECString*)tagWstring)->operator==(L"player");
     if (!bVar1 || (pvVar2 != 0 && ((CCObject*)pvVar2)->unk7D4 == 1)) {
-        tagText = *(std::wstring*)tagWstring;
+        std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+        (tagText.*copy)(*(std::wstring*)tagWstring);
     }
 }
+
+
+

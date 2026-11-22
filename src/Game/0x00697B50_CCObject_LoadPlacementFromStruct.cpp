@@ -1,23 +1,8 @@
 #include <xmmintrin.h>
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-};
-}
-
-class Quaternion {
-public:
-    float x, y, z, w;
-    float* GetYAxis(float* out);
-};
-
-namespace Gff4 {
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 
-
-}
 
 class CCObject {
 public:
@@ -44,6 +29,7 @@ unsigned char CCObject::LoadPlacementFromStruct(void* gff4Struct, int b)
     rot->y = pfVar1[1];
     rot->z = pfVar1[2];
     rot->w = pfVar1[3];
-    SetOrientation((const __m128*)rot->GetYAxis(local20));
+    SetOrientation((const __m128*)rot->GetYAxis((Vector3*)local20));
     return 1;
 }
+

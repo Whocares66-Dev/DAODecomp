@@ -1,54 +1,52 @@
 // Candidate for 0x0069F930 CCCreature::StaticClassInfo.
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// MessageObserver.h embeds its own ABI declaration of the receiver base.
+#define MessageReceiver MessageObserverReceiverBase
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
 
-namespace Messages {
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageObserver {
-public:
-    static ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-};
+typedef Messages::ClassInfo ClassRecord;
+
+inline Messages::ClassInfo* Messages::MessageObserver::GetClassInfo()
+{
+    static int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard |= 1;
+        s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+    }
+    return &s_classInfo;
 }
 
 namespace SmartData {
 class SmartObject {
 public:
-    static ClassInfo s_classInfo;
-    struct GetClassInfo {
+    static ClassRecord s_classInfo;
+    static ClassRecord* GetClassInfo() {
         static int s_guard;
-    };
+        if ((s_guard & 1) == 0) {
+            s_guard |= 1;
+            static_cast<Messages::MessageObserver*>(0)->Messages::MessageObserver::GetClassInfo();
+            s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
+        }
+        return &s_classInfo;
+    }
 };
 }
 
 class CCCreature {
 public:
-    static ClassInfo s_classInfo;
-    static void* StaticClassInfo();
+    static ClassRecord s_classInfo;
+    static ClassRecord* StaticClassInfo();
 };
 
 // FUNCTION: 0x0069F930
-void* CCCreature::StaticClassInfo()
+ClassRecord* CCCreature::StaticClassInfo()
 {
     static int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard |= 1;
-        if ((SmartData::SmartObject::GetClassInfo::s_guard & 1) == 0) {
-            SmartData::SmartObject::GetClassInfo::s_guard |= 1;
-            if ((Messages::MessageObserver::GetClassInfo::s_guard & 1) == 0) {
-                Messages::MessageObserver::GetClassInfo::s_guard |= 1;
-                Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
-            }
-            SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
-        }
+        SmartData::SmartObject::GetClassInfo();
         s_classInfo.parent = &SmartData::SmartObject::s_classInfo;
     }
     return &s_classInfo;

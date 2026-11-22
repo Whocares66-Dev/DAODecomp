@@ -1,28 +1,21 @@
 // Candidate for 0x00692E00 TutorialControl::StaticClassInfo.
 
-struct ClassRecord {
-    int id;
-    ClassRecord* parent;
-};
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// MessageObserver.h embeds its own ABI declaration of the receiver base.
+#define MessageReceiver MessageObserverReceiverBase
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
 
-namespace Messages {
-class MessageReceiver {
-public:
-    static ClassRecord s_classInfo;
-};
+typedef Messages::ClassInfo ClassRecord;
 
-class MessageObserver {
-public:
-    static ClassRecord s_classInfo;
-    static ClassRecord* GetClassInfo() {
-        static int s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard |= 1;
-            s_classInfo.parent = &MessageReceiver::s_classInfo;
-        }
-        return &s_classInfo;
+inline Messages::ClassInfo* Messages::MessageObserver::GetClassInfo()
+{
+    static int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard |= 1;
+        s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
     }
-};
+    return &s_classInfo;
 }
 
 namespace SmartData {
@@ -33,7 +26,7 @@ public:
         static int s_guard;
         if ((s_guard & 1) == 0) {
             s_guard |= 1;
-            Messages::MessageObserver::GetClassInfo();
+            static_cast<Messages::MessageObserver*>(0)->Messages::MessageObserver::GetClassInfo();
             s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
         }
         return &s_classInfo;

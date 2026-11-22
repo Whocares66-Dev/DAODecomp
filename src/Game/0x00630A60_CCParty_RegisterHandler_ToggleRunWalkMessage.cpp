@@ -1,77 +1,43 @@
-class CCPartyBaseA {
-public:
-    int unk0;
-};
+#include "ToggleRunWalkMessage.h"
+// The registry header also declares a legacy sender class named Messages.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// Use the executable's name for the receiver overload instantiated here.
+#define HandleMessage HandleMessage_ToggleRunWalkMessage
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef HandleMessage
 
-class CCPartyBaseB {
+namespace Registration {
+class CCParty : public ::CCParty {
 public:
-    int unk0;
+    static int* StaticClassInfo();
+    void RegisterHandler_ToggleRunWalkMessage();
 };
-
-class CCParty;
+}
 
 void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
-namespace Messages {
-class Message {
-public:
-    static int s_classInfo;
-};
-namespace GameMessage {
-    struct ClassInfoT {
-        int unk0;
-        int* parent;
-    };
-    extern ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-}
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage_ToggleRunWalkMessage> ToggleRunWalkHandler;
 
-class ToggleRunWalkMessage {
-public:
-    struct ClassInfoT {
-        int unk0;
-        int* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
-class CCParty : public CCPartyBaseA, public CCPartyBaseB {
-public:
-    static int* StaticClassInfo();
-    void RegisterHandler_ToggleRunWalkMessage();
-    bool HandleMessage_ToggleRunWalkMessage(void* message);
-};
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (CCParty::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (CCParty::*fn)(void*);
-};
-}
+template<> inline ToggleRunWalkHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(const ToggleRunWalkMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage_ToggleRunWalkMessage;
 }
 
 // FUNCTION: 0x00630A60
-void CCParty::RegisterHandler_ToggleRunWalkMessage()
+void Registration::CCParty::RegisterHandler_ToggleRunWalkMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
-    void* mem = operator_new(0x10);
+    ToggleRunWalkHandler* h;
+    void* mem = operator_new(sizeof(ToggleRunWalkHandler));
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&CCParty::HandleMessage_ToggleRunWalkMessage);
+        h = new (mem) ToggleRunWalkHandler();
     } else {
         h = 0;
     }
@@ -79,9 +45,10 @@ void CCParty::RegisterHandler_ToggleRunWalkMessage()
         ToggleRunWalkMessage::GetType::s_guard |= 1;
         if (!(Messages::GameMessage::GetType::s_guard & 1)) {
             Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = (int*)&Messages::Message::s_classInfo;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        ToggleRunWalkMessage::s_classInfo.parent = (int*)&Messages::GameMessage::s_classInfo;
+        ToggleRunWalkMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &ToggleRunWalkMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ToggleRunWalkMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,16 +1,30 @@
+#include "BuyDownloadMessage.h"  // verified class header (tools/adopt.py)
+
+
+// The message header already declares std::wstring. Keep the VC8 template
+// available under its full name without redeclaring that typedef.
+#define wstring VC8WideString
+#include <xstring>
+#undef wstring
+
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > LoginString;
 namespace std {
-class wstring {
+template<> LoginString& LoginString::operator=(const LoginString&);
+}
+
+namespace ECBase {
+class ECString : public std::wstring {
 public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
+    __forceinline ECString(const wchar_t* value) : std::wstring(value) {}
+
+    ECString& operator=(const ECString& other);
+    unsigned int storage0, storage1, length, capacity;
 };
 }
 
 class Stub {
 public:
-    void* GetAddress_0xC();
+    ECBase::ECString* GetAddress_0xC();
     virtual void unk0();
     virtual void unk1();
     virtual void unk2();
@@ -50,12 +64,6 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class BuyDownloadMessage {
-public:
-    BuyDownloadMessage();
-    ~BuyDownloadMessage();
-    char pad[0x20];
-};
 
 namespace Messages {
 bool Send(void* param_1, void* param_2);
@@ -76,6 +84,21 @@ public:
 };
 }
 
+struct DownloadMessageStorage {
+    __declspec(align(4)) char bytes[sizeof(BuyDownloadMessage)];
+};
+__forceinline void* operator new(unsigned int, DownloadMessageStorage& storage) {
+    return storage.bytes;
+}
+
+class LoginDownloadMessage {
+public:
+    __forceinline LoginDownloadMessage() { new (storage) BuyDownloadMessage; }
+    __forceinline ~LoginDownloadMessage() { get().BuyDownloadMessage::~BuyDownloadMessage(); }
+    __forceinline BuyDownloadMessage& get() { return *reinterpret_cast<BuyDownloadMessage*>(storage.bytes); }
+private:
+    DownloadMessageStorage storage;
+};
 // FUNCTION: 0x0061AC20
 void GUI::GUILogin::Close() {
     GUIScene::Close();
@@ -84,14 +107,16 @@ void GUI::GUILogin::Close() {
             OnlineFeatures* features = EclipseGame::Get()->GetOnlineFeatures();
             void* p = features->ptr6d24;
             if (p != 0) {
-                BuyDownloadMessage msg;
-                ((std::wstring*)((char*)&msg + 4))->operator=(*(std::wstring*)stub2e0.GetAddress_0xC());
+                LoginDownloadMessage message;
+                BuyDownloadMessage& msg = message.get();
+                reinterpret_cast<LoginString&>(msg.name) = *reinterpret_cast<LoginString*>(stub2e0.GetAddress_0xC());
                 Messages::Send(&msg, p);
             }
         }
         if (!flag308) {
-            std::wstring tmp(L"");
+            ECBase::ECString tmp(L"");
             stub2e0.Slot21(&tmp);
         }
+
     }
 }

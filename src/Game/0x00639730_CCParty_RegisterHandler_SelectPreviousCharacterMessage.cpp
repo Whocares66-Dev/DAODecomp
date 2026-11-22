@@ -1,79 +1,38 @@
-class CCPartyBaseA {
+// The registry header uses Messages for its global sender facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "SelectPreviousCharacterMessage.h"
+#define CCParty CCPartyHandlerInterface
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CCParty
+
+class CCParty : public CCPartyHandlerInterface {
 public:
-    int unk0;
-};
-
-class CCPartyBaseB {
-public:
-    int unk0;
-};
-
-class CCParty;
-
-void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
-namespace Messages {
-class Message {
-public:
-    static int s_classInfo;
-};
-
-class GameMessage {
-public:
-    struct ClassInfoT {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-}
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class SelectPreviousCharacterMessage {
-public:
-    struct ClassInfoT {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
-class CCParty : public CCPartyBaseA, public CCPartyBaseB {
-public:
+    bool HandleMessage(const SelectPreviousCharacterMessage& message);
     static int* StaticClassInfo();
     void RegisterHandler_SelectPreviousCharacterMessage();
-    bool HandleMessage_SelectPreviousCharacterMessage(void* message);
 };
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (CCParty::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (CCParty::*fn)(void*);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
+
+typedef bool (CCParty::*PartyHandler)(const SelectPreviousCharacterMessage&);
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPreviousCharacterMessage, &CCParty::HandleMessage> Handler;
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    *reinterpret_cast<PartyHandler*>(&handlerFn) = &CCParty::HandleMessage;
 }
-}
+} }
 
 // FUNCTION: 0x00639730
 void CCParty::RegisterHandler_SelectPreviousCharacterMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    Handler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&CCParty::HandleMessage_SelectPreviousCharacterMessage);
+        h = new (mem) Handler();
     } else {
         h = 0;
     }
@@ -85,5 +44,5 @@ void CCParty::RegisterHandler_SelectPreviousCharacterMessage()
         }
         SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()), reinterpret_cast<unsigned int*>(&SelectPreviousCharacterMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

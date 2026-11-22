@@ -1,5 +1,6 @@
 // Candidate for 0x0069A950 CCObject::SetVisible.
 
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCObject;
 class Scene;
 class CCArea {
@@ -15,16 +16,6 @@ public:
     unsigned int Get();
 };
 }
-
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void ApplyAllEffects(unsigned char param_1);
-};
 
 class ClientAIMaster {
 public:
@@ -166,8 +157,8 @@ public:
     virtual void vf1BC();
 
     SmartData::Attribute attr4;
-    SEffectsHolder fx70;
-    char pad1[0x1AC - 0x74];
+    int fx70[sizeof(SEffectsHolder) / sizeof(int)]; // Abstract secondary subobject at +0x70.
+    char pad1[0x1AC - 0x70 - sizeof(SEffectsHolder)];
     unsigned char visible;
     char pad2[0x254 - 0x1AD];
     unsigned int areaId;
@@ -203,7 +194,7 @@ void CCObject::SetVisible(bool show)
         if (area != 0) {
             AddToScene(area->scene);
             if (!g_clientExoApp->IsObjectInDialogOrCutscene(attr4.Get())) {
-                fx70.ApplyAllEffects(0);
+                reinterpret_cast<SEffectsHolder*>(fx70)->ApplyAllEffects(0);
             }
             if (immediate) {
                 SetVisibilityTarget(1);

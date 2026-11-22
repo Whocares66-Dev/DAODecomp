@@ -1,22 +1,27 @@
 // Renders a creature portrait, optionally selecting a preset portrait or camera.
-namespace std {
-class wstring {
-public:
-    char pad0[20];
-    unsigned size;
-    int capacity;
-    wstring();
-    ~wstring();
-};
-}
-namespace ECBase {
-class ECString {
-public:
-    int pad0[7];
-    bool operator==(const ECString& other);
-    bool operator!=(ECString* other);
-};
-}
+#define NOMINMAX
+#include "ECBase/ECString.h"
+#include "C2DASource.h"
+// CRules embeds an older declaration of the table interface.
+#define C2DASource RulesTableInterface
+#include "CRules.h"
+#undef C2DASource
+
+// Keep the reconstructed container declarations local to their respective headers.
+#include <xmmintrin.h>
+#include <new>
+#define std SceneContainers
+#include "Graphics/ISceneInstance.h"
+#undef std
+#define _interlockedbittestandset _effects_interlockedbittestandset
+#define _interlockedbittestandreset _effects_interlockedbittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define std EffectContainers
+#include "SEffectsHolder.h"
+#undef std
+#include "CGameObject.h"
 class AnimBase {
 public:
     bool SetAnimationTimeById(int animId, float time);
@@ -34,10 +39,10 @@ namespace SmartData {
 class NoMemberLookup;
 class InternalStorage;
 class ObserverNotification;
-template<class T, class Lookup, class Storage, class Notification>
-class Attribute {
+template<class Lookup, class Storage, class Notification>
+class Attribute<PortraitProperties, Lookup, Storage, Notification> {
 public:
-    T* Get();
+    PortraitProperties* Get();
     int pad0;
 };
 template<class Lookup, class Storage, class Notification>
@@ -61,68 +66,7 @@ public:
     unsigned short appearanceType;
     __forceinline unsigned short GetType() const { return appearanceType; }
 };
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    int pad4[5];
-};
 namespace SmartData {
 class SmartObject { public: virtual void* GetClassInfo(); int pad4[21]; };
 }
@@ -188,7 +132,11 @@ public:
 
 class CCCreature : public CCObject {
 public:
-    char pad74[0xB8 - 0x74];
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int event_id);
+    virtual void* GetObjectTimer();
+    char pad78[0xB8 - sizeof(CCObject)];
     ECBase::ECString tag;
     char padD4[0x4C0 - 0xD4];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
@@ -204,38 +152,8 @@ public:
     __forceinline const CAppearance& GetAppearance() const { return *appearance; }
     __forceinline ECBase::ECString* GetTag() { return &tag; }
 };
-class C2DASource {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08();
-    virtual void vf0C(); virtual void vf10();
-    virtual int GetRowCount();
-    virtual void vf18(); virtual void vf1C(); virtual void vf20();
-    virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38();
-    virtual void vf3C();
-    virtual bool GetStringByRowIndex(int row, int column, std::wstring* out);
-    virtual void vf44();
-    virtual bool GetIntByRowIndex(int row, int column, int* out);
-};
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned tableId);
-};
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
 extern CRules* g_rules;
 extern ECBase::ECString g_TagPaperdoll, g_TagPlayer;
-namespace Graphics {
-class ISceneInstance {
-public:
-    int pad0[4];
-    char unk10;
-    char unk11;
-};
-}
 class PortraitRenderer {
 public:
     char pad0[0x18];
@@ -253,18 +171,20 @@ public:
     unsigned char Render(char refreshClone, char placeCamera, char usePresetPortrait);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x007F46E0
 unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char usePresetPortrait)
 {
     if (!sourceCreature || !sourceCreature->GetAnimation() ||
-        !sourceCreature->GetAnimation()->unk18[1] || !sourceCreature->appearance)
+        !((AnimBase*)sourceCreature->GetAnimation())->unk18[1] || !sourceCreature->appearance)
         return 0;
 
     if (usePresetPortrait) {
-        C2DASource* table = g_rules->gdaStore->FindTable(7);
-        std::wstring name;
+        C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(7));
+        ECBase::ECString name;
         if (table) {
-            int count = table->GetRowCount();
+            typedef int (__thiscall *RowCount)(C2DASource*);
+            int count = reinterpret_cast<RowCount**>(table)[0][5](table);
             for (int row = 1; row < count; ++row) {
                 int value;
                 if (table->GetIntByRowIndex(row, 0x52bea01, &value) == true &&
@@ -274,7 +194,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
                 }
             }
         }
-        if (name.size > 0) {
+        if (name.size() > 0) {
             sourceCreature->portrait.Set(name);
             sourceCreature->portrait.NotifyObservers();
             return 1;
@@ -293,7 +213,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
         if (sourceCreature->GetGender() == 2)
             animId = 0x2a6;
         creature.Play(animId, 0.0f, -1.0f, true);
-        creature.GetAnimation()->SetAnimationTimeById(
+        ((AnimBase*)creature.GetAnimation())->SetAnimationTimeById(
             animId, sourceCreature->portraitProperties.Get()->expressionTime);
     }
     if (placeCamera == 1) {
@@ -311,6 +231,6 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
                 65505.0f, 65505.0f, 65505.0f, 65505.0f);
         }
     }
-    unk18->unk11 = 1;
+    unk18->drawOnce = 1;
     return 1;
 }

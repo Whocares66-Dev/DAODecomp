@@ -1,3 +1,4 @@
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
@@ -17,30 +18,26 @@ template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::
 public:
     virtual void FindMember();
 };
-class SmartObject {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SmartObject();
-    char pad0[4];
-};
 }
 namespace Messages {
-class MessageObserver {
-public:
-    virtual void OnNotify(void* message);
-    char pad0[0x10];
-};
 class Observer4 {
 public:
     virtual void OnNotify(void* message);
     char pad0[0x34];
 };
 }
+namespace SmartData {
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observer4 {
+public:
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~SmartObject();
+};
+}
 class CCParty { public: virtual ~CCParty(); };
-class CCPlayer : public SmartData::SmartObject, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public Messages::Observer4 {
+class CCPlayer : public SmartData::SmartObject {
 public:
     CCParty* party;
     unsigned int controlledId;

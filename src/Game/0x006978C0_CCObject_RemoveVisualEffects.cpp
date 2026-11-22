@@ -1,14 +1,12 @@
 // Candidate for 0x006978C0 CCObject::RemoveVisualEffects. Check: python tools/daocheck.py <this file>
 
-class SEffectsHolder {
-public:
-    void StopAllEffectVisuals();
-};
-
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
-class Attribute {
+class SmartObject {
 public:
-    unsigned int Get();
+    virtual void* GetClassInfo();
+    int pad4[0x54 / 4];
 };
 }
 
@@ -18,20 +16,16 @@ public:
     void RemoveEffectsOfObject(unsigned int objectId, bool stopGracefully);
 };
 
-class CCObject {
+class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
-    int pad0;
-    SmartData::Attribute attr4;
-    int pad8[0x1a];
-    SEffectsHolder effects70;
     void RemoveVisualEffects();
 };
 
 // FUNCTION: 0x006978C0
 void CCObject::RemoveVisualEffects()
 {
-    effects70.StopAllEffectVisuals();
-    unsigned int objectId = attr4.Get();
+    StopAllEffectVisuals();
+    unsigned int objectId = CGameObject_data.Get();
     bool stop = false;
     VfxManager::Get()->RemoveEffectsOfObject(objectId, stop);
 }
