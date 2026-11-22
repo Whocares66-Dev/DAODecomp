@@ -1,6 +1,7 @@
 """Build one class translation unit, verify it, and optionally stage the replacement."""
 import argparse
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -105,9 +106,104 @@ def units(text):
 
 def type_name(block):
     # Ignore template parameter declarations before finding the declared class.
-    head = re.sub(r"^\s*template\s*<[^{};]*?>\s*", "", mask(block), count=1)
+    head = mask(block).lstrip()
+    if head.startswith("template"):
+        depth = 0
+        for m in re.finditer("[<>]", head):
+            depth += 1 if m[0] == "<" else -1
+            if depth == 0:
+                head = head[m.end():].lstrip()
+                break
     match = CLASS.match(head)
     return match[1] if match else None
+
+
+# The public VC8 headers own both the templates and aliases such as wstring.
+STD_HEADER = {name: header for header, names in {
+    "string": "basic_string string wstring char_traits",
+    "vector": "vector", "list": "list", "deque": "deque",
+    "map": "map multimap", "set": "set multiset", "utility": "pair make_pair",
+    "memory": "auto_ptr allocator", "functional": "less greater",
+    "queue": "queue priority_queue", "stack": "stack", "bitset": "bitset",
+    "sstream": "basic_stringstream basic_istringstream basic_ostringstream "
+               "stringstream istringstream ostringstream wstringstream wistringstream wostringstream",
+    "ios": "ios_base basic_ios ios wios", "istream": "basic_istream istream wistream",
+    "ostream": "basic_ostream ostream wostream", "exception": "exception bad_exception",
+    "stdexcept": "logic_error runtime_error domain_error invalid_argument length_error "
+                 "out_of_range range_error overflow_error underflow_error",
+    "new": "bad_alloc", "typeinfo": "bad_cast bad_typeid",
+    "xtree": "_Tree", "iterator": "iterator iterator_traits reverse_iterator",
+}.items() for name in names.split()}
+
+
+def std_declaration(ns, block):
+    if ns != ("std",):
+        return None
+    return STD_HEADER.get(dependency_name(block))
+
+
+def dependency_name(block):
+    name = type_name(block)
+    if not name and block.startswith("typedef "):
+        alias = re.search(r"(\w+)\s*;$", mask(block))
+        name = alias[1] if alias else None
+    return name
+
+
+def used_std_headers(text):
+    return {STD_HEADER[n] for n in re.findall(r"\bstd\s*::\s*(\w+)", mask(text))
+            if n in STD_HEADER}
+
+
+def class_layout(header, text, selected, names, work):
+    """Ask the same VC8 compiler for size and member offsets, including inherited fields."""
+    header.write_text(text, encoding="utf-8")
+    probe = work / "std_layout.cpp"
+    force = ", ".join("sizeof(" + cls + ")" for cls in selected)
+    probe.write_text(f'#include "{header.as_posix()}"\nunsigned sizes[] = {{{force}}};\n', encoding="utf-8")
+    flags = [*daocheck.DEFAULT_FLAGS.split(), "/d1reportAllClassLayout"]
+    rc, log, _, _ = daocheck.compile_unit(probe, flags, work)
+    layouts = defaultdict(list)
+    pattern = r"^class ([^\t\n]+)\tsize\((\d+)\):\n\t\+---\n(.*?)^\t\+---"
+    for name, size, body in re.findall(pattern, log, re.M | re.S):
+        short = name.removeprefix("?$").split("@", 1)[0]
+        if short in names:
+            # Compare the enclosing members. The implementation of a standard base is allowed to change.
+            fields = [(field.split()[-1], int(offset)) for offset, field in
+                      re.findall(r"^ *(\d+)\t\| (?!\|)(.+)$", body, re.M)]
+            layouts[short].append((int(size), fields))
+    error = re.search(r"(?:fatal )?error C\d+: [^\r\n]+", log) if rc else None
+    return layouts, error[0] if error else ("VC8 layout probe failed" if rc else None)
+
+
+def layout_difference(old, new, target, offsets, known_size):
+    for cls, layouts in old.items():
+        if len(layouts) != len(new.get(cls, [])):
+            continue  # The sets of template instantiations can differ.
+        for (size, fields), (new_size, new_fields) in zip(layouts, new[cls]):
+            actual = dict(new_fields)
+            # Prefer proven offsets/size over a potentially incomplete draft stand-in.
+            corrects_layout = False
+            if cls == target:
+                original = dict(fields)
+                for field, expected in offsets.items():
+                    if field in actual and actual[field] != expected:
+                        return f"{cls}::{field} is at +0x{actual[field]:X}, expected +0x{expected:X}"
+                    if field in original and field in actual and original[field] != expected:
+                        corrects_layout = True
+                if known_size is not None:
+                    if new_size != known_size:
+                        return f"sizeof({cls}) is {new_size}, expected {known_size}"
+                    corrects_layout |= size != known_size
+            if size != new_size and not corrects_layout:
+                return f"sizeof({cls}) changes from {size} to {new_size}"
+            for field, offset in fields:
+                if cls == target and field in offsets:
+                    continue
+                new_offset = actual.get(field, offset)
+                if offset != new_offset:
+                    return f"{cls}::{field} moves from +0x{offset:X} to +0x{new_offset:X}"
+    return None
 
 
 def members(block):
@@ -324,7 +420,7 @@ def generate(cls, selected, work):
     for ns, block, path in dependencies:
         name = type_name(block)
         dep = Path(*ns, name + ".h") if name else None
-        if dep and (ROOT / "include" / dep).is_file():
+        if dep and not std_declaration(ns, block) and (ROOT / "include" / dep).is_file():
             published.add("#include <" + dep.as_posix() + ">")
         else:
             local.append((ns, block, path))
@@ -335,26 +431,131 @@ def generate(cls, selected, work):
     selected_deps = set()
     while True:
         before = len(selected_deps)
-        for i, (_, block, _) in enumerate(dependencies):
-            name = type_name(block)
+        for i, (ns, block, _) in enumerate(dependencies):
+            name = dependency_name(block)
             if i not in selected_deps and name and name in needed:
                 selected_deps.add(i)
                 needed.update(re.findall(IDENT, mask(block)))
         if before == len(selected_deps):
             break
-    hdr, cpp = [], []
-    seen = set()
-    for i, (ns, block, path) in enumerate(dependencies):
-        key = (ns, re.sub(r"\s+", " ", block).strip())
-        if key in seen:
-            continue
-        seen.add(key)
-        out = hdr if i in selected_deps else cpp
-        out.append(wrap(ns, block))
-    includes = "\n".join([*dict.fromkeys(direct), *sorted(published)])
-    header_text = "\n\n".join(s.rstrip() for s in ["#pragma once", includes, *hdr, declaration] if s) + "\n"
-    include_rel = Path(os.path.relpath(header, source.parent)).as_posix()
-    source_text = f'#include "{include_rel}"\n\n' + "\n".join(cpp + bodies)
+    public = [wrap(ns, block) for i, (ns, block, _) in enumerate(dependencies) if i in selected_deps]
+    public_headers = used_std_headers("\n".join([declaration, *public]))
+    libraries = [std_declaration(ns, block) for ns, block, _ in dependencies]
+    public_headers.update(libraries[i] for i in selected_deps if libraries[i])
+    target_library = STD_HEADER.get(parts[-1]) if parts[:-1] == ["std"] else None
+    if cls == "std::ios_base::failure":
+        target_library = "ios"
+    if target_library:
+        public_headers.add(target_library)
+    # A baseline draft may itself be incomplete. Keep the offsets from the merged view
+    # enforceable in the final classcheck compile, even when no paired layout dump exists.
+    offsets = re.findall(r"(\w+)(?:\s*\[[^\]\n]*\])*\s*;\s*// \+0x([0-9A-Fa-f]+)\b", declaration)
+    # A family-wide classview merges evidence from different T instantiations.
+    # Compare each instantiated VC8 layout; only pin numeric offsets for a single concrete class.
+    if len(selected) > 1:
+        offsets = []
+    offset_checks = []
+    if offsets and public_headers and not target_library:
+        offset_checks = ["#include <stddef.h>", "namespace {"]
+        for i, cls_name in enumerate(selected):
+            offset_checks.append(f"typedef {cls_name} StdLayoutClass{i};")
+            for field, offset in offsets:
+                offset_checks.append(f"typedef char StdOffset{i}_{field}["
+                                     f"offsetof(StdLayoutClass{i}, {field}) == 0x{offset} ? 1 : -1];")
+        offset_checks.append("}\n")
+    # Historical matched files also share a stand-in through this include guard.
+    wstring_wrapper = re.compile(r'#\s*include\s*[<"](?:[^">]*/)?StdWString\.h[>"]', re.I)
+    has_wrapper = any(wstring_wrapper.fullmatch(d) for d in direct)
+    if has_wrapper and "wstring" in needed:
+        public_headers.add("string")
+
+    def render(real, reasons):
+        hdr, cpp = [], []
+        seen = set()
+        private_includes = set()
+        for i, (ns, block, _) in enumerate(dependencies):
+            library = libraries[i]
+            if real and library and i not in selected_deps and library not in reasons and library not in public_headers:
+                # Standard headers share supporting types (allocator, pair, char_traits, etc.).
+                private_includes.add(library)
+                continue
+            if library in real:
+                continue  # also remove a private duplicate of a public standard type
+            key = (ns, re.sub(r"\s+", " ", block).strip())
+            if key in seen:
+                continue
+            seen.add(key)
+            if library in reasons:
+                block = f"// VC8 <{library}>: {reasons[library]}. Keep the matched layout.\n" + block
+            (hdr if i in selected_deps else cpp).append(wrap(ns, block))
+        directives = []
+        for d in direct:
+            if wstring_wrapper.fullmatch(d):
+                if "string" in real:
+                    continue
+                if "string" in reasons:
+                    d = "// VC8 <string>: " + reasons["string"] + ".\n" + d
+            directives.append(d)
+        includes = list(dict.fromkeys([*directives, *sorted(published),
+                                       *(f"#include <{h}>" for h in sorted(real))]))
+        target = "" if target_library in real else declaration
+        if target_library in reasons:
+            target = f"// VC8 <{target_library}>: {reasons[target_library]}.\n" + target
+        header_text = "\n\n".join(s.rstrip() for s in ["#pragma once", "\n".join(includes), *hdr, target]
+                                  if s) + "\n"
+        include_rel = Path(os.path.relpath(header, source.parent)).as_posix()
+        private = [f"#include <{h}>\n" for h in sorted(private_includes - real)]
+        source_text = f'#include "{include_rel}"\n\n' + "\n".join(private + cpp + offset_checks + bodies)
+        return source_text, header_text
+
+    real, reasons = public_headers.copy(), {}
+    source_text, header_text = render(real, reasons)
+    substitutes = set(libraries) & real
+    if has_wrapper and "string" in real:
+        substitutes.add("string")
+    if target_library:
+        substitutes.add(target_library)
+    if substitutes:
+        (work / header).parent.mkdir(parents=True, exist_ok=True)
+        layout_names = {parts[-1]} | {type_name(dependencies[i][1]) for i in selected_deps
+                                     if dependencies[i][0][:1] != ("std",)}
+        with tempfile.TemporaryDirectory(dir=work) as tmp:
+            def measure(headers):
+                return class_layout((work / header).resolve(), render(headers, {})[1], selected,
+                                    layout_names, Path(tmp))
+            required = real - substitutes
+            baseline, _ = measure(required)
+            proven = {field: int(offset, 16) for field, offset in offsets}
+            known_sizes = {int(row["size"], 0) for name in selected for row in daodb.structs().get(name, ())
+                           if row["field"] == "sizeof"}
+            known_size = next(iter(known_sizes)) if len(selected) == len(known_sizes) == 1 else None
+
+            def compare(layout):
+                return layout_difference(baseline, layout, parts[-1], proven, known_size)
+
+            full_layout, _ = measure(real)
+            difference = compare(full_layout)
+            # A missing method on the real type is a classcheck diagnostic for the draft.
+            # Fall back only when VC8 actually shows a layout conflict.
+            if difference:
+                rejected = {frozenset(real): difference}
+                choices = sorted(substitutes)
+                # A real header may include another indirectly. Keep the largest group
+                # that compiles alongside the required stand-ins at the original offsets.
+                options = (group for n in range(len(choices) - 1, 0, -1)
+                           for group in itertools.combinations(choices, n))
+                for chosen in options:
+                    real = required.union(chosen)
+                    layout, error = measure(real)
+                    reason = error or compare(layout)
+                    if not reason:
+                        break
+                    rejected[frozenset(real)] = reason
+                else:
+                    real = required
+                reasons = {h: rejected[frozenset(real | {h})] for h in substitutes - real}
+        if reasons:
+            source_text, header_text = render(real, reasons)
     for path, content in ((source, source_text), (header, header_text)):
         dest = work / path
         dest.parent.mkdir(parents=True, exist_ok=True)

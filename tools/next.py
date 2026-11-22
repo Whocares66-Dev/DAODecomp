@@ -147,6 +147,19 @@ def candidates(lo, hi, subsystem=None):
         yield cost, addr, size, sub, t['name']
 
 
+def claim(rows, label):
+    """Exclusively claim the first still-free candidate in the supplied order."""
+    CLAIMS.mkdir(parents=True, exist_ok=True)
+    for _, addr, *_ in rows:
+        try:  # exclusive create: two agents claiming at once never get the same function
+            with open(CLAIMS / ('0x%08X' % addr), 'x') as f:
+                f.write(label)
+        except FileExistsError:
+            continue
+        return '0x%08X' % addr
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--n', type=int, default=20)
@@ -166,14 +179,9 @@ def main():
         if not rows:
             print('none')
             return 1
-        CLAIMS.mkdir(parents=True, exist_ok=True)
-        for _, addr, *_ in rows:
-            try:  # exclusive create: two agents claiming at once never get the same function
-                with open(CLAIMS / ('0x%08X' % addr), 'x') as f:
-                    f.write(a.claim)
-            except FileExistsError:
-                continue
-            print('0x%08X' % addr)
+        addr = claim(rows, a.claim)
+        if addr:
+            print(addr)
             return 0
         print('none')
         return 1

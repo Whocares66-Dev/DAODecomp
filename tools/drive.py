@@ -106,6 +106,8 @@ def codex_no_mcp():
 
 def codex_model(model):
     """The Codex slug for a tier's model, or None for a Claude model."""
+    if model.endswith(('@api', '@vm')):
+        return None
     return CODEX_ALIASES.get(model) or (model if model.startswith('gpt-') else None)
 
 
@@ -228,6 +230,10 @@ def tier_of_label(label):
     """'Claude Haiku 5.5' -> 'haiku', 'GPT-6.1 Terra (Codex)' -> 'gpt-6.1-terra'; None for the coordinator or an
     unknown label."""
     low = (label or '').lower()
+    if low.startswith('vm:'):
+        return low[3:] + '@vm'
+    if low.startswith('openai:'):
+        return low[len('openai:'):] + '@api'
     m = re.match(r'gpt-([\d.]+) (\w+)', low)
     if m:
         return 'gpt-%s-%s' % (m.group(1), m.group(2))
@@ -257,12 +263,24 @@ class Pipeline:
         self.groups = [t.split('|') for t in self.tiers]
         self.models = [g[0].split(':')[0] for g in self.groups]
         self.model_group = {}                                  # any name a model goes by -> its step
+        self.openai_models = {}
+        self.vm_models = {}
         for i, g in enumerate(self.groups):
             for m in g:
                 base = m.split(':')[0]
+                if base.endswith(('@api', '@vm')):
+                    from apiworker import resolve_openai
+                    alias, suffix = base.split('@')
+                    slug = resolve_openai(alias)
+                    models = self.vm_models if suffix == 'vm' else self.openai_models
+                    models[base] = slug
+                    self.model_group.setdefault(slug + '@' + suffix, i)
                 for k in (base, codex_model(base), AGY_ALIASES.get(base), gemini_api_model(base)):
                     if k:
                         self.model_group.setdefault(k, i)
+        if self.vm_models:
+            from cloud.remote import Remote
+            self.vm = Remote()
         self.caps = {}
         for kv in (a.backend_parallel or '').split(','):
             if '=' in kv:
@@ -312,6 +330,9 @@ class Pipeline:
         self.apiworker_mtime = 0
         self.apiworker = None
         env_file = dotenv(REPO / '.env')
+        if self.openai_models and not a.dry_run:
+            from apiworker import openai_client
+            self.openai = openai_client(env_file.get('OPENAI_API_KEY') or os.getenv('OPENAI_API_KEY'))
         self.keys = []
         for n in range(1, 10):
             var = a.api_key_env if n == 1 else '%s_%d' % (a.api_key_env, n)
@@ -340,10 +361,14 @@ class Pipeline:
         member = member if member in group else group[0]
         model, _, effort = member.partition(':')
         job = self.running_meta.get(threading.get_ident()) or {}
-        return model, (job.get('effort') or effort or self.a.effort or EFFORT.get(model))
+        return model, (job.get('effort') or effort or self.a.effort or EFFORT.get(model.partition('@')[0]))
 
     def member_backend(self, member):
         model, _, effort = member.partition(':')
+        if model.endswith('@vm'):
+            return 'vm'
+        if model.endswith('@api'):
+            return 'openai'
         return ('codex' if codex_model(model) else 'agy' if agy_model(model, effort or None) else
                 'gemini-api' if gemini_api_model(model) else 'claude')
 
@@ -417,9 +442,10 @@ class Pipeline:
         least loaded first (the user, 2026-11-19: Sonnet, Terra and Hydrogen are peers; so are Opus, Sol, Neon)."""
         best, free = None, []
         with self.lock:
+            local_full = self.vm_models and sum(n for b, n in self.backend_busy.items() if b != 'vm') >= self.machine_limit()
             for m in self.groups[tier]:
                 b = self.member_backend(m)
-                if not self.available(m):
+                if (local_full and b != 'vm') or not self.available(m):
                     continue
                 cap = self.caps.get(b)
                 busy = self.backend_busy.get(b, 0)
@@ -494,7 +520,7 @@ class Pipeline:
                 continue
             if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
                 want = (forced[addr].get('tier') or '').partition(':')[0]
-                if want and want not in self.model_group and (codex_model(want) or agy_model(want)) \
+                if want and want not in self.model_group and (codex_model(want) or agy_model(want) or want.endswith(('@api', '@vm'))) \
                         and 'layer' not in forced[addr]:
                     continue  # meant for a GPT or Gemini tier this pipeline does not run: another pipeline takes it
                 meta = self.classify(addr, size, failed.get(addr, -1), forced[addr])
@@ -820,14 +846,29 @@ class Pipeline:
             self.done_with(backend)
 
     def _run(self, addr, name, size, tier):
-        import anthropic
         model, effort = self.step(tier)
+        if model in self.vm_models:
+            from cloud import vmjob
+            since = now()
+            meta = self.running_meta.get(threading.get_ident()) or {}
+            budget = meta.get('budget') or (40 if size > 200 else 25)
+            row = vmjob.run(self.vm, addr, self.vm_models[model], effort, budget,
+                            max(1, int(self.a.subscription_timeout * 60)))
+            row.update(address=addr, name=name, size=size, model=model, when=since, effort=effort, kind=meta.get('kind'))
+            if row.get('vm_rate_limit'):
+                self.hit_limit('vm', row['vm_rate_limit'])
+            jsonlog.append(LOG, json.dumps(row))
+            self.after(row, tier, None)
+            return row
         if codex_model(model):
             return self.run_cli(addr, name, size, tier, 'codex')
         if agy_model(model, effort):
             return self.run_cli(addr, name, size, tier, 'agy')
         gapi = gemini_api_model(model)
-        if gapi:
+        oapi = self.openai_models.get(model)
+        if oapi:
+            worker, client, key, wmodel = self.worker_module(), self.openai, None, oapi
+        elif gapi:
             # Gemini on Google's API with the user's key (tools/geminiworker.py): only reached by a hop from a
             # subscription that ran out (next_available_tier), never by escalation
             import geminiworker
@@ -845,6 +886,7 @@ class Pipeline:
             with self.lock:
                 client = self.clients.get(key)
                 if client is None:
+                    import anthropic
                     client = anthropic.Anthropic(api_key=self.keys[key] if key is not None else None, max_retries=6)
                     self.clients[key] = client
             worker, wmodel = self.worker_module(), model
@@ -853,7 +895,8 @@ class Pipeline:
         try:
             budget = int((self.running_meta.get(threading.get_ident()) or {}).get('budget')
                          or CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
-            r = worker.work(client, addr, name, size, wmodel, budget=budget, effort=effort)
+            options = dict(provider='openai', log=self.openai_wait) if oapi else {}
+            r = worker.work(client, addr, name, size, wmodel, budget=budget, effort=effort, **options)
             text, err = r['result_text'], ''
             if gapi and re.search(r'credits are depleted|RESOURCE_EXHAUSTED|quota', text, re.I) \
                     and not text.startswith('rate limited'):
@@ -879,10 +922,20 @@ class Pipeline:
                    cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'),
                    seconds=round(secs), report=report[:3000], when=since, kind=(self.running_meta.get(threading.get_ident()) or {}).get('kind'),
                    effort=self.step(tier)[1],
-                   auth='gemini-api' if gapi else ('api-key-%d' % (key + 1)) if key is not None else 'account')
+                   auth='openai' if oapi else 'gemini-api' if gapi else ('api-key-%d' % (key + 1)) if key is not None else 'account')
         jsonlog.append(LOG, json.dumps(row))
         self.after(row, tier, key)
         return row
+
+    def openai_wait(self, report):
+        """A 429 can recover in the same agent turn. Tell the scaler while its slot is still occupied."""
+        print('[%s] %s' % (time.strftime('%H:%M:%S'), report), flush=True)
+        with self.lock:
+            self.hit_limit('openai', report)
+            wait = re.search(r'wait ([0-9.e+]+) s', report)
+            if wait:
+                self.backend_out['openai'] = max(self.backend_out.get('openai', 0),
+                                                 time.time() + float(wait.group(1)))
 
     def all_keys_spent(self):
         """Every API key is out of credit (the user, 2026-11-20: switch to the subscription only then)."""
@@ -1072,7 +1125,8 @@ class Pipeline:
         """Decide what happens to the function, and keep the counts."""
         addr, name, size, result = row['address'], row['name'], row['size'], row['result']
         report = row['report'] or ''
-        if result not in ('match', 'giveup'):
+        vm_error = row.get('auth') == 'vm' and result == 'error'
+        if result not in ('match', 'giveup') and not vm_error:
             try:
                 self.salvage(row)
             except Exception as e:  # salvaging is a courtesy: never let it lose the run's record
@@ -1126,6 +1180,15 @@ class Pipeline:
                 requeue = (addr, name, size, tier + 1)
             else:
                 triage = self.top_reason(tier)
+        elif vm_error:
+            # Lost SSH, a stale RESULT or a dead VM says nothing about this function.
+            with self.lock:
+                if report.startswith('rate limited: vm usage limit'):
+                    self.hit_limit('vm', report)
+                wait = re.search(r'HTTP 429, wait ([0-9.e+-]+) s', report)
+                delay = max(60, float(wait.group(1))) if wait else 60
+                self.backend_out['vm'] = max(self.backend_out.get('vm', 0), time.time() + delay)
+            requeue = (addr, name, size, tier)
         elif CREDIT.search(report) and key is not None:
             with self.lock:
                 if key not in self.exhausted:
@@ -1138,7 +1201,7 @@ class Pipeline:
         elif RATE_LIMITED.search(report):
             # a subscription's usage limit lasts hours: hand the function to the next tier that runs on another
             # backend (GPT out: Terra's functions go to Hydrogen) rather than wait (the user, 2026-11-19)
-            m = re.match(r'rate limited: (codex|agy|claude|gemini-api) usage limit', report)
+            m = re.match(r'rate limited: (codex|agy|claude|gemini-api|openai) usage limit', report)
             if m:
                 self.hit_limit(m.group(1), report)
             if any(self.available(m) for m in self.groups[tier]):
@@ -1154,7 +1217,8 @@ class Pipeline:
                 requeue = (addr, name, size, tier)
         if triage:
             self.to_triage(addr, name, size, triage, report)
-        self.release(addr)
+        if row.get('auth') != 'vm' or vm_error:  # accept already released a filed VM claim
+            self.release(addr)
         with self.lock:
             if requeue:
                 self.taken.discard(int(addr, 16))
@@ -1172,7 +1236,7 @@ class Pipeline:
             # infrastructure (2026-11-20: Luna's unfiled endings tripped it twice); salvage keeps their code
             finished = (re.search(r'RESULT 0x[0-9A-Fa-f]{8} (?:GIVEUP|MATCH)', report)
                         or re.search(r'stream disconnected|network error|Transport error', report))
-            if result != 'giveup' and not finished and not RATE_LIMITED.search(report) and not CREDIT.search(report):
+            if not vm_error and result != 'giveup' and not finished and not RATE_LIMITED.search(report) and not CREDIT.search(report):
                 self.recent = (self.recent + [result == 'match'])[-self.a.breaker_window:]
                 if len(self.recent) >= self.a.breaker_window and self.recent.count(False) / len(self.recent) > self.a.breaker_rate \
                         and time.time() > self.paused_until:
@@ -1253,7 +1317,8 @@ class Pipeline:
                 min(self.a.parallel, self.a.subscription_parallel) if self.subscription else self.a.parallel)
         elif total is not None:
             want = min(int(want), total)
-        want = min(int(want), self.machine_limit())
+        vm_slots = self.caps.get('vm', 0) if self.vm_models and self.backend_ready('vm') else 0
+        want = min(int(want), self.machine_limit() + vm_slots)
         return max(0, min(int(want), self.a.max_parallel))
 
     def machine_limit(self):
@@ -1292,7 +1357,7 @@ class Pipeline:
         if total <= 0:
             return lim
         cpu = 100.0 * (1 - (times.idle - prev.idle) / total)  # busy share since the last reading, by this method only
-        running = sum(self.backend_busy.values())
+        running = sum(n for b, n in self.backend_busy.items() if b != 'vm')
         # smoothed, so a brief lull (several agents finishing at once) does not read as spare capacity
         ema = getattr(self, '_cpu_ema', None)
         self._cpu_ema = ema = cpu if ema is None else 0.5 * ema + 0.5 * cpu
@@ -1404,7 +1469,7 @@ class Pipeline:
         print('  %d function(s) wait in build/triage/ (python tools/triage.py)' % n)
 
 
-def main():
+def parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--parallel', type=int, default=64, help='agents at most (build/control.json can lower it live)')
     ap.add_argument('--count', type=int, default=0, help='stop after this many agent runs (0: no limit)')
@@ -1414,7 +1479,8 @@ def main():
     ap.add_argument('--tiers', default='haiku,haiku:high,sonnet,sonnet:high,opus,opus:high',
                     help='steps in escalation order, model or model:effort. Models: haiku, sonnet, opus (Claude: API keys, '
                          'then the subscription) or terra, sol, luna, astra, gpt-<slug> (OpenAI through codex exec on '
-                         'the ChatGPT login) or hydrogen, neon, argon, flash, gemini-<id> (Gemini through agy on the Google login), '
+                         'the ChatGPT login), terra@api, sol@api, astra@api, luna@api (OpenAI API), terra@vm (OpenAI API on the worker VM) or hydrogen, neon, argon, '
+                         'flash, gemini-<id> (Gemini through agy on the Google login), '
                          'e.g. --tiers terra or haiku,terra:high (one step per give-up; the user, 2026-11-20: '
                          'a higher effort on the same model before escalating to the next)')
     ap.add_argument('--haiku-max', type=int, default=130, help='complexity up to which a function starts on haiku '
@@ -1462,8 +1528,16 @@ def main():
     ap.add_argument('--subscription-parallel', type=int, default=16, help='agents at once on the subscription')
     ap.add_argument('--subscription-timeout', type=float, default=20, help='minutes per subscription agent')
     ap.add_argument('--sync-minutes', type=float, default=10, help='how often to check for upstream changes (0: never)')
+    return ap
+
+
+def main():
+    ap = parser()
     a = ap.parse_args()
-    p = Pipeline(a)
+    try:
+        p = Pipeline(a)
+    except (ImportError, ValueError) as exc:
+        ap.exit(2, str(exc) + '\n')
     first, rest = p.refill()
     print('pipeline: up to %d agents, tiers %s, %d API key(s) %s; queue: %d requeued, %d open' % (
         a.parallel, a.tiers, len(p.keys), a.keys, first, rest), flush=True)
