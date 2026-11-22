@@ -1,17 +1,15 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
+#include "AddInStatusMessage.h"  // verified class header (tools/adopt.py)
+// The game calls the out-of-line wide string assignment operator.
+#pragma warning(disable: 4483)
+extern "C" void __cdecl __identifier("??4wstring@std@@QAEAAV01@ABV01@@Z")();
+typedef std::wstring& (__thiscall *WideStringAssign)(std::wstring*, const std::wstring&);
 
 namespace Messages {
+
 struct MessageFactoryEntry {
     void* create;
     std::wstring name;
+    int unk14[3];
     int flags;
     MessageFactoryEntry(void* c, const std::wstring& n) : create(c), name(n), flags(0) {}
     ~MessageFactoryEntry();
@@ -26,11 +24,6 @@ public:
 }
 
 unsigned int Crc32Wide(void* data, int length);
-
-class AddInStatusMessage {
-public:
-    static void* Create();
-};
 
 class MessageFactoryRegistry {
 public:
@@ -47,7 +40,7 @@ template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& 
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry* slot = entries[&key];
     slot->create = entry.create;
-    slot->name = entry.name;
+    reinterpret_cast<WideStringAssign>(&__identifier("??4wstring@std@@QAEAAV01@ABV01@@Z"))(&slot->name, entry.name);
     slot->flags = entry.flags;
 }
 

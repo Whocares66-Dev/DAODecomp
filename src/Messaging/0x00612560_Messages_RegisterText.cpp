@@ -1,32 +1,24 @@
 // Candidate for 0x00612560 Messages::RegisterText<GUI::GoToCodexMessage>. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    int pad0;
-    int buf[4];
-    int len;
-    unsigned int cap;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "GUI/GoToCodexMessage.h"  // verified class header (tools/adopt.py)
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace GUI {
-class GoToCodexMessage {
-public:
-    static void* CreateDefault();
+
+struct RegisteredText : std::wstring {
+    int bufferEnd;
+    int length;
+    unsigned int capacity;
+    RegisteredText(const std::wstring& n) : std::wstring(n) {}
+
 };
-}
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
     void* (*create)();
-    std::wstring name;
+    RegisteredText name;
+
     int unk20;
     MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
         unk20 = 0;
@@ -50,8 +42,13 @@ public:
 
 // FUNCTION: 0x00612560
 template<> void MessageFactoryRegistry::RegisterText<GUI::GoToCodexMessage>(const std::wstring& name) {
-    int length = name.len;
-    unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
+    const RegisteredText& text = static_cast<const RegisteredText&>(name);
+    int length = text.length;
+    unsigned int key = Crc32Wide(text.capacity >= 8 ? (void*)text.pad[1] : (void*)&text.pad[1], length);
     Messages::MessageFactoryEntry entry(GUI::GoToCodexMessage::CreateDefault, name);
-    *table[&key] = entry;
+    Messages::MessageFactoryEntry* dst = table[&key];
+    dst->create = entry.create;
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (dst->name.*assign)(entry.name);
+    dst->unk20 = entry.unk20;
 }

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CancelAbilityTargetingMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -16,18 +17,13 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class CancelAbilityTargetingMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
+    Message* (*create)();
     std::wstring name;
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(Message* (*c)(), const std::wstring& n) : create(c), name(n) {
         flag = 0;
     }
     ~MessageFactoryEntry();
