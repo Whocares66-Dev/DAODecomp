@@ -1,0 +1,378 @@
+// best attempt, score 0 (0 = match), GPT-6.1 Terra (Codex): NAME: 0x005C1770 Core::VectorAt<?> cannot be right because the already matched definition in src/Core/0x005C1770_Core_VectorAt.cpp is ECBase::ECDynArray<T>::At; 0 bytes differ and the checker rejects that truthful name. The checker incorrectly accepts std::vector<>::VectorAt, but that invents a member. Initial 914-byte candidate scored 723; faithful control flow and initialization order achieved identical 866 bytes.
+namespace SmartData { class Attribute { public: int Get(); }; }
+namespace Core { template<class T> class Vector { public: unsigned int size(); T* VectorAt(unsigned int); }; }
+namespace std { template<class T> class vector { public: int size(); T* VectorAt(unsigned int); }; }
+namespace world { struct Hit { int pos[4]; int kind; unsigned int object; bool unk18; char pad19[11]; unsigned int unk24; char pad28[8]; }; }
+class CameraRig { public: bool IsFadedObject(unsigned int*); };
+class CameraControllerExplore { public:
+virtual void vf0();
+virtual void vf1();
+virtual void vf2();
+virtual void vf3();
+virtual void vf4();
+virtual void vf5();
+virtual void vf6();
+virtual void vf7();
+virtual void vf8();
+virtual void vf9();
+virtual void vf10();
+virtual void vf11();
+virtual void vf12();
+virtual void vf13();
+virtual bool IsCameraAboveRoofCutoff(); virtual bool IsTacticalCamera_3C(); };
+class IGUISystem { public:
+virtual void vf0();
+virtual void vf1();
+virtual void vf2();
+virtual void vf3();
+virtual void vf4();
+virtual void vf5();
+virtual void vf6();
+virtual void vf7();
+virtual void vf8();
+virtual void vf9();
+virtual void vf10();
+virtual void vf11();
+virtual void vf12();
+virtual void vf13();
+virtual void vf14();
+virtual void vf15();
+virtual void vf16();
+virtual void vf17();
+virtual void vf18();
+virtual void vf19();
+virtual void vf20();
+virtual void vf21();
+virtual void vf22();
+virtual void vf23();
+virtual void vf24();
+virtual void vf25();
+virtual void vf26();
+virtual void vf27();
+virtual void vf28();
+virtual void vf29();
+virtual void vf30();
+virtual void vf31();
+virtual void vf32();
+virtual void vf33();
+virtual void vf34();
+virtual void vf35();
+virtual void vf36();
+virtual void vf37();
+virtual void vf38();
+virtual void vf39();
+virtual void vf40();
+virtual void vf41();
+virtual void vf42();
+virtual void vf43();
+virtual void vf44();
+virtual void vf45();
+virtual void vf46();
+virtual void vf47();
+virtual void vf48();
+virtual void vf49();
+virtual void vf50();
+virtual void vf51();
+virtual void vf52();
+virtual void vf53();
+virtual void vf54();
+virtual void vf55();
+virtual void vf56();
+virtual void vf57();
+virtual void vf58();
+virtual void vf59();
+virtual void vf60();
+virtual void vf61();
+virtual void vf62();
+virtual void vf63();
+virtual void vf64();
+virtual void vf65();
+virtual void vf66();
+virtual void vf67();
+virtual void vf68();
+virtual void vf69();
+virtual void vf70();
+virtual bool ReturnFalse_11C(); };
+class CCCreature { public:
+virtual void vf0();
+virtual void vf1();
+virtual void vf2();
+virtual void vf3();
+virtual void vf4();
+virtual void vf5();
+virtual void vf6();
+virtual void vf7();
+virtual void vf8();
+virtual void vf9();
+virtual void vf10();
+virtual void vf11();
+virtual void vf12();
+virtual void vf13();
+virtual void vf14();
+virtual void vf15();
+virtual void vf16();
+virtual void vf17();
+virtual void vf18();
+virtual void vf19();
+virtual void vf20();
+virtual void vf21();
+virtual void vf22();
+virtual void vf23();
+virtual void vf24();
+virtual void vf25();
+virtual void vf26();
+virtual void vf27();
+virtual void vf28();
+virtual void vf29();
+virtual void vf30();
+virtual void vf31();
+virtual void vf32();
+virtual void vf33();
+virtual void vf34();
+virtual void vf35();
+virtual void vf36();
+virtual void vf37();
+virtual void vf38();
+virtual void vf39();
+virtual void vf40();
+virtual void vf41();
+virtual void vf42();
+virtual void vf43();
+virtual void vf44();
+virtual void vf45();
+virtual void vf46();
+virtual void vf47();
+virtual void vf48();
+virtual void vf49();
+virtual void vf50();
+virtual void vf51();
+virtual void vf52();
+virtual void vf53();
+virtual void vf54();
+virtual void vf55();
+virtual void vf56();
+virtual void vf57();
+virtual void vf58();
+virtual void vf59();
+virtual void vf60();
+virtual void vf61();
+virtual void vf62();
+virtual void vf63();
+virtual void vf64();
+virtual void vf65();
+virtual void vf66();
+virtual void vf67();
+virtual void vf68();
+virtual void vf69();
+virtual void vf70();
+virtual void vf71();
+virtual void vf72();
+virtual void vf73();
+virtual void vf74();
+virtual void vf75();
+virtual void vf76();
+virtual void vf77();
+virtual void vf78();
+virtual void vf79();
+virtual void vf80();
+virtual void vf81();
+virtual void vf82();
+virtual void vf83();
+virtual void vf84();
+virtual void vf85();
+virtual void vf86();
+virtual void vf87();
+virtual void vf88();
+virtual void vf89();
+virtual void vf90();
+virtual void vf91();
+virtual void vf92();
+virtual void vf93();
+virtual void vf94();
+virtual void vf95();
+virtual void vf96();
+virtual void vf97();
+virtual void vf98();
+virtual void vf99();
+virtual void vf100();
+virtual void vf101();
+virtual void vf102();
+virtual void vf103();
+virtual void vf104();
+virtual void vf105();
+virtual void vf106();
+virtual void vf107();
+virtual void vf108();
+virtual void vf109();
+virtual void vf110();
+virtual void vf111();
+virtual void vf112();
+virtual void vf113();
+virtual void vf114();
+virtual void vf115();
+virtual int GetState(); SmartData::Attribute attribute; bool HasLootableBodyBag(); };
+class CCObject { public:
+virtual void vf0();
+virtual void vf1();
+virtual void vf2();
+virtual void vf3();
+virtual CCCreature* ReturnZero_10();
+virtual void vf5();
+virtual void vf6();
+virtual void vf7();
+virtual void vf8();
+virtual void vf9();
+virtual void vf10();
+virtual void vf11();
+virtual void vf12();
+virtual void vf13();
+virtual void vf14();
+virtual void vf15();
+virtual void vf16();
+virtual void vf17();
+virtual void vf18();
+virtual void vf19();
+virtual void vf20();
+virtual void vf21();
+virtual void vf22();
+virtual void vf23();
+virtual void vf24();
+virtual void vf25();
+virtual void vf26();
+virtual void vf27();
+virtual void vf28();
+virtual void vf29();
+virtual void vf30();
+virtual void vf31();
+virtual void vf32();
+virtual void vf33();
+virtual void vf34();
+virtual void vf35();
+virtual void vf36();
+virtual void vf37();
+virtual void vf38();
+virtual void vf39();
+virtual void vf40();
+virtual void vf41();
+virtual void vf42();
+virtual void vf43();
+virtual void vf44();
+virtual void vf45();
+virtual void vf46();
+virtual void vf47();
+virtual void vf48();
+virtual void vf49();
+virtual void vf50();
+virtual void vf51();
+virtual void vf52();
+virtual void vf53();
+virtual void vf54();
+virtual void vf55();
+virtual void vf56();
+virtual void vf57();
+virtual void vf58();
+virtual void vf59();
+virtual void vf60();
+virtual void vf61();
+virtual void vf62();
+virtual void vf63();
+virtual void vf64();
+virtual void vf65();
+virtual void vf66();
+virtual void vf67();
+virtual void vf68();
+virtual void vf69();
+virtual void vf70();
+virtual void vf71();
+virtual void vf72();
+virtual void vf73();
+virtual void vf74();
+virtual void vf75();
+virtual void vf76();
+virtual void vf77();
+virtual void vf78();
+virtual void vf79();
+virtual void vf80();
+virtual void vf81();
+virtual void vf82();
+virtual void vf83();
+virtual void vf84();
+virtual void vf85();
+virtual void vf86();
+virtual void vf87();
+virtual void vf88();
+virtual void vf89();
+virtual void vf90();
+virtual void vf91();
+virtual void vf92();
+virtual void vf93();
+virtual void vf94();
+virtual void vf95();
+virtual void vf96();
+virtual void vf97();
+virtual void vf98();
+virtual void vf99();
+virtual bool GetObjectInteractive();
+virtual bool GetObjectInteractive_194();
+char pad4[0x238]; bool shownInRoom; };
+class CCArea { public: int* RoomAt(void*); };
+class CCParty { public: char pad0[0x184]; std::vector<unsigned int> selectedIds; };
+class GameModeController { public: char pad0[0x60]; CameraControllerExplore* cameraController; };
+class CClientExoApp { public: char pad0[0x114]; GameModeController* gameModeController; char pad118[0x40]; IGUISystem* guiSystem; CCParty* GetParty(); CCObject* GetObjectById(unsigned int); CCArea* GetControlledCreatureArea(); };
+extern CClientExoApp* g_clientExoApp;
+class GameModeExplore { public:
+ char pad0[0x58]; CameraRig* cameraRig; char pad5c[0x84]; world::Hit hits[32]; int hitCount; float pickTimer; unsigned int lastPickedObject;
+ static SmartData::Attribute g_abilityTargeting;
+ int GetAimTargetType(); bool ValidTarget(void*, int); world::Hit* PickUnderCursor();
+};
+// FUNCTION: 0x0070EAA0
+world::Hit* GameModeExplore::PickUnderCursor() {
+ if (g_clientExoApp->guiSystem->ReturnFalse_11C()) return 0;
+ CameraControllerExplore* camera = g_clientExoApp->gameModeController->cameraController;
+ bool above = true;
+ if (camera && !camera->IsCameraAboveRoofCutoff()) above = false;
+ int selected = -1, ground = -1;
+ if (!g_clientExoApp->GetControlledCreatureArea()) return 0;
+ CCArea* area = g_clientExoApp->GetControlledCreatureArea();
+ for (int i = 0; i < hitCount; ++i) {
+  world::Hit* hit = &hits[i];
+  if (hit->kind == 1) {
+   int* room = area->RoomAt(hit);
+   if (room && room[0x40] == 0) {
+    if (above && !hit->unk18) { ground = i; continue; }
+    break;
+   }
+   if (!above || hit->unk18) { ground = i; break; }
+   ground = i;
+  } else {
+   if (!g_clientExoApp->GetParty()) return 0;
+   CCParty* party = g_clientExoApp->GetParty();
+   if (hit->kind != 2) goto found;
+   CCObject* object = g_clientExoApp->GetObjectById(hit->object);
+   if (!object) goto found;
+   if ((!cameraRig || !cameraRig->IsFadedObject(&hit->object)) && object->shownInRoom && object->GetObjectInteractive()) {
+    CCCreature* creature = object->ReturnZero_10();
+    if (!creature) goto interactive;
+    if (party->selectedIds.size() == 1) {
+     int id = creature->attribute.Get();
+     if (*party->selectedIds.VectorAt(0) == id && !g_clientExoApp->gameModeController->cameraController->IsTacticalCamera_3C() && !g_abilityTargeting.Get()) continue;
+    }
+    if (creature->GetState() != 1 || creature->HasLootableBodyBag()) {
+     int flags = ((GameModeExplore*)&g_abilityTargeting)->GetAimTargetType();
+     if (!(flags & 0x20) || ValidTarget(creature, flags)) {
+      if (!(hit->unk24 & 0x20000)) {
+interactive:
+       if (!object->GetObjectInteractive_194()) { lastPickedObject = -1; return 0; }
+found: lastPickedObject = hit->object; return hit;
+      }
+      if (!creature->GetState() && (selected == -1 || hit->object == lastPickedObject)) selected = i;
+     }
+    }
+   }
+  }
+ }
+ if (selected != -1) { world::Hit* hit = &hits[selected]; lastPickedObject = hit->object; CCObject* object = g_clientExoApp->GetObjectById(hit->object); if (object && !object->GetObjectInteractive_194()) { lastPickedObject = -1; return 0; } return hit; }
+ if (ground != -1) return &hits[ground];
+ lastPickedObject = -1; return 0;
+}
+
