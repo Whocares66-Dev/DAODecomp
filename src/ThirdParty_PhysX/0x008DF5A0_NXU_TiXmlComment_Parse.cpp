@@ -1,14 +1,9 @@
 // NXU::TiXmlComment::Parse: parses "<!-- ... -->" into the node's value.
 #include <string.h>
 #include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
+#include "NXU/TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 namespace NXU {
 
-class TiXmlParsingData {
-public:
-    int row;
-    int col;
-    void Stamp(const char* now, int encoding);
-};
 class TiXmlDocument;
 class TiXmlBase {
 public:
@@ -61,8 +56,8 @@ const char* NXU::TiXmlComment::Parse(const char* p, TiXmlParsingData* data, int 
     p = SkipWhiteSpace(p, encoding);
     if (data) {
         data->Stamp(p, encoding);
-        row = data->row;
-        col = data->col;
+        row = data->cursor.row;
+        col = data->cursor.col;
     }
     const char* startTag = "<!--";
     const char* endTag = "-->";

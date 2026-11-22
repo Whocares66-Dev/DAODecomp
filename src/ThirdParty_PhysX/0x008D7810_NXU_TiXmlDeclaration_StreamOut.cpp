@@ -1,9 +1,5 @@
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 namespace NXU {
-struct TiXmlString {
-    struct Rep { int size; int capacity; char data[1]; };
-    Rep* rep_;
-    TiXmlString& append(const char*, unsigned);
-};
 class TiXmlBase { public: static void PutString(const TiXmlString&, TiXmlString&); };
 class TiXmlDeclaration {
 public:
@@ -16,17 +12,17 @@ public:
 void NXU::TiXmlDeclaration::StreamOut(TiXmlString* out)
 {
     out->append("<?xml\t", 6);
-    if (version.rep_->size) {
+    if (version.length()) {
         out->append("version=\"", 9);
         TiXmlBase::PutString(version, *out);
         out->append("\" ", 2);
     }
-    if (encoding.rep_->size) {
+    if (encoding.length()) {
         out->append("encoding=\"", 10);
         TiXmlBase::PutString(encoding, *out);
         out->append("\" ", 2);
     }
-    if (standalone.rep_->size) {
+    if (standalone.length()) {
         out->append("standalone=\"", 12);
         TiXmlBase::PutString(standalone, *out);
         out->append("\" ", 2);

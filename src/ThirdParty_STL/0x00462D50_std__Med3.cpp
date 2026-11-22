@@ -1,13 +1,13 @@
 #include <algorithm>
+#include "Renderer/ObjectNodeLightReference.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-struct ObjectNodeLightReference { char pad[0x18]; void* light; };
 struct LightList { static bool __cdecl LightBefore(void*, void*); };
 }
 namespace General {
 template<class T> class SafePointer {
 public:
  T* Get() const;
- bool operator<(const SafePointer& other) const { return Renderer::LightList::LightBefore(Get()->light, other.Get()->light); }
+ bool operator<(const SafePointer& other) const { return Renderer::LightList::LightBefore((void*)Get()->unk18, (void*)other.Get()->unk18); }
  SafePointer(const SafePointer&);
  SafePointer& operator=(const SafePointer&);
  ~SafePointer();

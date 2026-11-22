@@ -1,14 +1,7 @@
-#include <list>
-#include <string>
-#include <utility>
+#include "ListWithDefault.h"
 
-template<> std::basic_string<wchar_t>::~basic_string();
 typedef std::pair<unsigned int, std::wstring> Item;
-class ListWithDefault {
-public:
-    std::list<Item> items;
-    Item def;
-    ~ListWithDefault();
-};
+template<> inline std::pair<unsigned int, std::wstring>::~pair() {}
+
 // FUNCTION: 0x00408320
-ListWithDefault::~ListWithDefault() {}
+template<> std::pair<std::list<Item>, Item>::~pair() {}

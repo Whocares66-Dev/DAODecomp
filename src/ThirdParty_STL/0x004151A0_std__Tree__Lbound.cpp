@@ -1,15 +1,16 @@
-#include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
 #include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include <map>
 
-struct InputModeGroup { int d[1];   bool operator==(const InputModeGroup& o) const { return d[0] == o.d[0]; } bool operator<(const InputModeGroup& o) const { return d[0] < o.d[0]; } }; 
+// Use the SDK string and keep the verified header's layout templates distinct
+// from the SDK tree whose member is instantiated below.
+#define STDWSTRING_H
+#define _Tree InputModeGroupTree
+#define map InputModeGroupMap
+#include "InputModeGroup.h"
+#undef map
+#undef _Tree
+
 // FUNCTION: 0x004151A0 std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t>,InputModeGroup>>::_Lbound
-template class std::map<std::wstring,InputModeGroup >; template class std::_Tree<std::_Tmap_traits<std::wstring,InputModeGroup,std::less<std::wstring >,std::allocator<std::pair<const std::wstring,InputModeGroup > >,false > >;
-
+typedef std::_Tmap_traits<std::wstring, InputModeGroup*, std::less<std::wstring>,
+    std::allocator<std::pair<const std::wstring, InputModeGroup*> >, false> InputModeGroupTraits;
+template class std::_Tree<InputModeGroupTraits>;

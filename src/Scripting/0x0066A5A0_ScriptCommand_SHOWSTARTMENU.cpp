@@ -1,20 +1,5 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(std::wstring* dest, const wchar_t* format, ...);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class Inventory;
 class Money;
@@ -114,6 +99,8 @@ public:
     int mode;
 };
 
+#pragma strict_gs_check(on)
+
 // FUNCTION: 0x0066A5A0
 int ScriptCommand::SHOWSTARTMENU(int, int argc)
 {
@@ -129,12 +116,12 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
     g_clientExoApp->ReturnToStartMenu(flag != 0);
     if (flag != 0) {
         if (EclipseGame::Get() != 0) {
-            std::wstring s;
+            ECBase::ECString s;
             CCCreature* c = g_clientExoApp->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
             if (c != 0) {
                 if (c->inventory.Get() != 0) {
                     if (c->GetMoneyAttribute().Get() != 0) {
-                        ECBase::ECString::Format(&s, L"%d", c->GetMoneyAttribute().Get()->GetTotal());
+                        ECBase::ECString::Format(&s, (unsigned short*)L"%d", c->GetMoneyAttribute().Get()->GetTotal());
                         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x474d4e59, &s, 0);
                     }
                 }
@@ -144,7 +131,7 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
                 void* o = gs->unk60(0);
                 if (o != 0) {
                     double f = ((Stub*)((char*)o + 0xc4))->GetFloat_0xC();
-                    ECBase::ECString::Format(&s, L"%.2f", f);
+                    ECBase::ECString::Format(&s, (unsigned short*)L"%.2f", f);
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x51534143, &s, 0);
                 }
             }

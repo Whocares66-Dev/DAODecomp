@@ -1,8 +1,7 @@
 // Candidate for 0x008D78D0 NXU::TiXmlDeclaration::Clone (TinyXML 2.4.3).
 
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
-
-extern int DAT_00c3ec58;
 
 namespace NXU {
 
@@ -32,12 +31,6 @@ public:
     virtual void* Clone() = 0;
     virtual ~TiXmlNode();
     int pad4[(0x2c - 4) / 4];
-};
-
-class TiXmlString {
-public:
-    TiXmlString() : rep_((char*)&DAT_00c3ec58) {}
-    char* rep_;
 };
 
 class TiXmlDeclaration : public TiXmlNode {

@@ -8,8 +8,11 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+// Keep the header's layout-only vector separate from the VC8 STL template.
+#define vector ObjectNodeLightReference_vector
+#include "Renderer/ObjectNodeLightReference.h"  // verified class header (tools/adopt.py)
+#undef vector
 
-namespace Renderer { class ObjectNodeLightReference {}; }
 namespace General {
 template<class T> class SafePointer {
 public:

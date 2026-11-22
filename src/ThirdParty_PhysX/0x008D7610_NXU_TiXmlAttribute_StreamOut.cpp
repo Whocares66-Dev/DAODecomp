@@ -1,21 +1,16 @@
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 namespace NXU {
 extern unsigned DAT_00b39a60;
-class TiXmlString {
-public:
-    struct Rep { unsigned size; unsigned capacity; char data[1]; };
-    Rep* rep;
-    TiXmlString& append(const char*, unsigned);
-    unsigned find(char ch) const {
-        if (rep->size > 0) {
-            const char* p = rep->data;
-            while (*p) {
-                if (*p == ch) return p - rep->data;
-                ++p;
-            }
+static __forceinline unsigned Find(const TiXmlString& text, char ch) {
+    if (text.length() > 0) {
+        const char* p = text.data();
+        while (*p) {
+            if (*p == ch) return p - text.data();
+            ++p;
         }
-        return DAT_00b39a60;
     }
-};
+    return DAT_00b39a60;
+}
 class TiXmlBase {
 public:
     static void PutString(const TiXmlString&, TiXmlString&);
@@ -30,7 +25,7 @@ public:
 // FUNCTION: 0x008D7610
 void NXU::TiXmlAttribute::StreamOut(TiXmlString* out)
 {
-    if (value.find('"') != DAT_00b39a60) {
+    if (Find(value, '"') != DAT_00b39a60) {
         PutString(name, *out);
         out->append("=", 1);
         out->append("'", 1);

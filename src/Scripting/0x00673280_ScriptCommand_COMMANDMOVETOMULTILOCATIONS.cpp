@@ -1,45 +1,33 @@
 #include <windows.h>
 
-__declspec(align(16)) struct Vector4f { float x, y, z, w; };
+namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
 
-class CDataArrays {
-public:
-    char pad0[32];
-    CDataArrays();
-    void SetVector(unsigned int index, Vector4f* value);
-    void SetInteger(int index, int value);
-    void SetFlag(int index, int value);
-};
+// Isolate incompatible auxiliary declarations in the standalone headers.
+#define Command CommandPoolHeaderCommand
+#define GetAt GetAt(unsigned int index); void DeleteAll(bool freeStorage); __forceinline T* UnusedGetAt
+#include "CommandPool.h"
+#undef GetAt
+#undef Command
 
-class ScriptArray {
-public:
-    int Size();
-    void* GetStructureVector();
-    ~ScriptArray();
-};
+#define RC_INVOKED
+#define vector ScriptArrayHeaderVector
+#include "ScriptArray.h"
+#undef vector
+#undef RC_INVOKED
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    T& At(unsigned int index);
-    void DeleteAll(bool freeStorage);
-};
-}
+#pragma push_macro("small")
+#undef small
+#define vector CommandHeaderVector
+// Supplement methods absent from this header without replacing its class layout.
+#define DefineSaveStruct DefineSaveStruct(void* templateSet); void SetVector(unsigned int index, Math::Vector4f* value); void SetInteger(unsigned int index, int value); void SetFlag(unsigned int index, int value); static unsigned int __cdecl UnusedDefineSaveStruct
+#include "Command.h"
+#undef DefineSaveStruct
+#undef vector
+#pragma pop_macro("small")
 
+// The executable uses an out-of-line instantiation for pointer lookup.
+namespace ECBase { template<> void* ECDynArray<float*>::At(unsigned int index); }
 void operator_delete(void* p);
-
-class Command {
-public:
-    void SetType(unsigned char t);
-    int unk0;
-    CDataArrays* data;
-};
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(Command** command);
-};
 
 class AIMaster {
 public:
@@ -93,15 +81,15 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
     CommandPool* handler = master->commandHandler;
     Command* cmd = 0;
     if (handler != 0) {
-        Command* current = handler->New();
+        Command* current = reinterpret_cast<Command*>(handler->New());
         cmd = current;
         data = new CDataArrays();
         current->SetType(0x16);
         current->data = data;
         for (int i = 0; i < count; ++i) {
-            float* p = elems->At(i);
+            float* p = *static_cast<float**>(elems->At(i));
             if (p != 0) {
-                Vector4f v;
+                Math::Vector4f v;
                 v.x = p[0];
                 v.y = p[1];
                 v.z = p[2];
@@ -126,7 +114,9 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         operator_delete(old);
         arr = 0;
     }
-    ((CommandPool*)this)->ReleaseCommand(&cmd);
+    // Legacy callers also pass the unused pool receiver in ECX.
+    typedef void (__thiscall *ReleaseWithReceiver)(CommandPool*, void*);
+    reinterpret_cast<ReleaseWithReceiver>(&CommandPool::ReleaseCommand)((CommandPool*)this, &cmd);
     return 0;
 }
 

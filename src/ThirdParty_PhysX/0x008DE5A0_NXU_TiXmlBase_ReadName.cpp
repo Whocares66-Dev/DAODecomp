@@ -1,16 +1,8 @@
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 int FUN_004B7120(int c, int encoding);
 int FUN_004B7140(int c, int encoding);
 
 namespace NXU {
-
-class TiXmlString {
-public:
-    int pad[5];
-    TiXmlString& assign(const char* str, unsigned len);
-    void reserve(unsigned n);
-    TiXmlString& append(const char* str, unsigned len);
-    TiXmlString& operator+=(char c) { return append(&c, 1); }
-};
 
 class TiXmlBase {
 public:
@@ -40,7 +32,8 @@ const char* NXU::TiXmlBase::ReadName(const char* p, NXU::TiXmlString* name, int 
                     *p != '.' && *p != ':') {
                     break;
                 }
-                (*name) += *p;
+                char ch = *p;
+                name->append(&ch, 1);
                 ++p;
             } while (p != 0);
             return p;

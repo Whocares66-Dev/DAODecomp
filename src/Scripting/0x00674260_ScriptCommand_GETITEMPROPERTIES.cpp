@@ -1,21 +1,14 @@
-#include <windows.h>
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T> class vector {
+template<> class vector<unsigned int> {
 public:
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
+    vector(unsigned int count);
     ~vector() { _Tidy(); }
+    void _Tidy() throw();
+    int pad[4];
 };
 }
-
-class ScriptArray {
-public:
-    int pad[2];
-    ScriptArray(void* intVector);
-    ~ScriptArray();
-};
 
 class CVirtualMachine {
 public:
@@ -52,7 +45,7 @@ int ScriptCommand::GETITEMPROPERTIES(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return -639;
-    std::vector<unsigned int> v(0);
+    std::vector<unsigned int> v(0u);
     CCItem* item = g_clientExoApp->GetItemById(id);
     if (item != 0)
         item->CollectProperties(&v, flag != 0);
@@ -65,6 +58,3 @@ int ScriptCommand::GETITEMPROPERTIES(int, int)
     }
     return 0;
 }
-
-
-

@@ -1,17 +1,18 @@
+#include "Renderer/NodePositionDistanceLess.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class IRenderableNode; }
-namespace Renderer {
-struct NodePositionDistanceLess {
-    float x;
-    float y;
-    float z;
-    int pad;
-    NodePositionDistanceLess() {}
-    NodePositionDistanceLess(const NodePositionDistanceLess& o) { x = o.x; y = o.y; z = o.z; }
+
+// Copy the three position coordinates; the inherited fourth word is unused.
+struct DistanceSortPredicate : Renderer::NodePositionDistanceLess {
+    DistanceSortPredicate() {}
+    DistanceSortPredicate(const DistanceSortPredicate& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+    }
 };
-}
 
 namespace std {
-void __cdecl _Sort(Graphics::IRenderableNode** first, Graphics::IRenderableNode** last, int ideal, Renderer::NodePositionDistanceLess pred);
+void __cdecl _Sort(Graphics::IRenderableNode** first, Graphics::IRenderableNode** last, int ideal, DistanceSortPredicate pred);
 
 template <class T>
 class vector {
@@ -30,7 +31,7 @@ void __cdecl _invalid_parameter_noinfo();
 template <>
 void std::vector<Graphics::IRenderableNode*>::sort(Renderer::NodePositionDistanceLess* point)
 {
-    Renderer::NodePositionDistanceLess p;
+    DistanceSortPredicate p;
     p.x = point->x;
     p.y = point->y;
     p.z = point->z;

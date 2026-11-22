@@ -1,6 +1,7 @@
 // Candidate for 0x008DF800 NXU::TiXmlText::Parse.
 #include <string.h>
 #include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
+#include "NXU/TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 
 void __cdecl operator_delete(void* p);
 extern char DAT_00C3EC58;
@@ -13,12 +14,6 @@ class TiXmlString;
 
 
 
-class TiXmlParsingData {
-public:
-    void Stamp(const char* p, TiXmlEncoding encoding);
-    int curRow;
-    int curCol;
-};
 
 class TiXmlBase {
 public:
@@ -58,8 +53,8 @@ const char* NXU::TiXmlText::Parse(const char* p, TiXmlParsingData* data, TiXmlEn
     TiXmlDocument* document = GetDocument();
     if (data != 0) {
         data->Stamp(p, encoding);
-        locRow = data->curRow;
-        locCol = data->curCol;
+        locRow = data->cursor.row;
+        locCol = data->cursor.col;
     }
     if (!cdata && !StringEqual(p, "<![CDATA[", false, encoding)) {
         const char* r = ReadText(p, &value, true, "<", false, encoding);

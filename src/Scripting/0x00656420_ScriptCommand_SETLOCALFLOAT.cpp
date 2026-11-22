@@ -1,29 +1,13 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    int length;
-    unsigned capacity;
-    wstring();
-    ~wstring();
-};
-}
-
+// The shared VC8 string declaration omits the default constructor used here.
+// Declare that overload alongside pad0 without changing the string layout.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"
+#undef pad0
 class Stub { public:
 void* GetDword_0x0();
 };
 
-class ScriptVariableKey {
-public:
-    char pad[8];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
 
 class ScriptVariableTable {
 public:
@@ -68,7 +52,7 @@ public:
 // FUNCTION: 0x00656420
 int ScriptCommand::SETLOCALFLOAT(int, int)
 {
-    struct Locals { ScriptVariableKey key; std::wstring name; } locals;
+    struct Locals { __declspec(align(4)) unsigned char key[sizeof(ScriptVariableKey)]; std::wstring name; } locals;
     int objectId;
     float value;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0) {
@@ -94,7 +78,7 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
             int r = obj->vf6(); backend = (ScriptVariableTable*)(r + 0x2e0);
         }
         if (backend != 0) {
-            locals.key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &locals.name, 1);
+            reinterpret_cast<ScriptVariableKey*>(locals.key)->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &locals.name, 1);
             backend->ForScript_SetLocalFloat(&locals.key, value, 0, true);
         }
     }

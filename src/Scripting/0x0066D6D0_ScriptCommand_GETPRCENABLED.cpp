@@ -1,21 +1,12 @@
-#include <intrin.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+#pragma inline_depth(0)
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+// Retain the original string cleanup exception bookkeeping.
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
 
 namespace ECBase {
-
-class ECString {
-public:
-    char pad[0x1c];
-    bool operator==(const ECString& other);
-};
 
 struct AddInRecord {
     char pad0[0x1c];
@@ -82,11 +73,18 @@ public:
     int GETPRCENABLED(int, int);
 };
 
+class ScopedPrcName : public std::wstring {
+    wchar_t stackBuffer[0];
+public:
+    __forceinline ScopedPrcName() : std::wstring() {}
+    __forceinline ~ScopedPrcName() {}
+};
+
 // FUNCTION: 0x0066D6D0
 int ScriptCommand::GETPRCENABLED(int, int)
 {
     unsigned int value = 0;
-    std::wstring name;
+    ScopedPrcName name;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
     ECBase::ECDynArray<ECBase::AddInRecord>* mgr = EclipseGame::Get()->GetAddInManager();

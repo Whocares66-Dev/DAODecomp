@@ -8,7 +8,10 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+// Keep the verified header's compact container separate from the VC8 STL.
+#define std ObjectNodeLightReferenceContainers
+#include "Renderer/ObjectNodeLightReference.h"
+#undef std
 
-namespace Renderer { struct ObjectNodeLightReference { int a; }; }
 // FUNCTION: 0x00463D20 std::vector<__int64>::insert
 template class std::vector<__int64 >;

@@ -1,20 +1,7 @@
+#pragma strict_gs_check(on)
+
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    static void Format(std::wstring* dest, const wchar_t* format, ...);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -48,11 +35,11 @@ public:
 // FUNCTION: 0x006D3190
 int ClientScriptCommand::OBJECTTOSTRING(int id, int nArgs)
 {
-    std::wstring s;
+    ECBase::ECString s;
     void* obj;
     if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return -0x27f;
-    ECBase::ECString::Format(&s, L"%x", obj);
+    ECBase::ECString::Format(&s, (unsigned short*)L"%x", obj);
     if (g_VirtualMachine->StackPushString(&s) == 0)
         return -0x27e;
     return 0;

@@ -1,15 +1,9 @@
 #include "NXU/TiXmlString.h"
+#include "NXU/TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 namespace NXU {
 class TiXmlBase {
 public:
     static char StringEqual(const char* p, const char* tag, bool ignoreCase, int enc);
-};
-struct TiXmlCursor { int row, col; TiXmlCursor() { row=col=-1; } };
-struct TiXmlParsingData {
-    TiXmlCursor cursor;
-    const char* sp;
-    int u38;
-    __forceinline TiXmlParsingData(const char* p, int tab, int r, int c) : sp(p), u38(tab) { cursor.row = r; cursor.col = c; }
 };
 
 
@@ -95,7 +89,11 @@ const char* NXU::TiXmlDocument::Parse(const char* p, TiXmlParsingData* prevData,
         this->row = 0;
         this->col = 0;
     }
-    int* loc = (int*)&row; TiXmlParsingData L(p, unk38, loc[0], loc[1]);
+    int* loc = (int*)&row; TiXmlParsingData L;
+    L.stamp = p;
+    L.tabsize = unk38;
+    L.cursor.row = loc[0];
+    L.cursor.col = loc[1];
     *(TiXmlCursor*)(int*)&row = L.cursor;
     if (enc == 0 && p[0] && p[0] == (char)0xef && p[1] && p[1] == (char)0xbb && p[2] && p[2] == (char)0xbf) {
         enc = 1;

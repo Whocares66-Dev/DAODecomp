@@ -1,26 +1,16 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-class Command;
-class ScriptVariableKey;
+// Declare the string default constructor alongside its header-defined layout.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#undef pad0
+// The standalone headers have incompatible auxiliary vector declarations.
+#define vector CommandPoolHeaderVector
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef vector
 
 class Stub {
 public:
     void* GetDword_0x0();
-};
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name, int mode);
 };
 
 class ScriptVariableTable {
@@ -40,11 +30,6 @@ public:
     virtual int vf1C();
     int pad[4];
     char type;
-};
-
-class CommandPool {
-public:
-    void ReleaseCommand(void* command);
 };
 
 class CVirtualMachine {
@@ -69,6 +54,7 @@ public:
     int mode;
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x0066E3F0
 int ScriptCommand::SETLOCALCOMMAND(int, int)
 {
@@ -100,11 +86,20 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
             }
         }
         if (table) {
-            ScriptVariableKey key;
+            // This header has no default constructor; the original key is uninitialized storage.
+            int keyStorage[sizeof(ScriptVariableKey) / sizeof(int)];
+            ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
             key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
             table->ForScript_SetLocalCommand(&key, cmd, 0, true);
         }
     }
-    ((CommandPool*)this)->ReleaseCommand(&cmd);
+    // The original caller also supplies its receiver in ECX.
+    typedef void (ScriptCommand::*ReleaseCall)(void*);
+    union {
+        void (__stdcall *entry)(void*);
+        ReleaseCall withReceiver;
+    } release;
+    release.entry = &CommandPool::ReleaseCommand;
+    (this->*release.withReceiver)(&cmd);
     return 0;
 }

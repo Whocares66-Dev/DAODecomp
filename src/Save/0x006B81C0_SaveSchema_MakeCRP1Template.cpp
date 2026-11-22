@@ -1,24 +1,18 @@
 #include <string.h>
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-namespace Gff4 {
-struct Hdr {
-    unsigned int id;
-    int a, b, c;
-    Hdr() { memset(this, 0, 16); }
-};
-struct Template {
-    Hdr h;
-    std::vector<void*> fields;
-    Template(unsigned int i) : fields(0) { h.id = i; }
-};
-struct RootedFile { int AddTemplate(void* templateByValue); };
+// Isolate RootedFile's minimal vector from the STL declaration.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Restore the inline cleanup omitted from the verified specialization.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#include "Gff4/Template.h"
+#undef end
+
+inline Gff4::Template::Template(unsigned int id)
+    : unkC((memset(&templateId, 0, 16), unkC)), fields(0)
+{
+    templateId = id;
 }
 class SaveSchema {
 public:
@@ -31,3 +25,5 @@ unsigned int __cdecl SaveSchema::MakeCRP1Template(void* file) {
     AddCRP1Fields(&t, file);
     return ((Gff4::RootedFile*)file)->AddTemplate(&t);
 }
+
+
