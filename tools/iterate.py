@@ -165,7 +165,9 @@ def main():
         # 1. decompile: functions (and any class jobs) until the function queue is empty on both machines
         set_work('both')
         time.sleep(600)
-        wait(lambda: function_queue() == 0 and active_kinds()['function'] == 0 and vm_left() == 0, 'decompile')
+        # done when nothing is running on either machine: the queue also lists functions whose last attempt gave up,
+        # which the pipeline does not retry until they are requeued, so it never reaches zero (2026-11-22)
+        wait(lambda: active_kinds()['function'] == 0 and vm_left() == 0, 'decompile')
         # 2. consolidate: mechanical pass, then class jobs until none is left
         rc, out = run(['tools/consolidate_drive.py', 'script'])
         rc, out = run(['tools/consolidate_drive.py', 'recheck'])

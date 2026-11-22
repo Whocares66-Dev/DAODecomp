@@ -815,7 +815,9 @@ class Pipeline:
         best = REPO / 'build' / 'attempts' / (addr + '.cpp')
         cand = REPO / 'scratch' / addr / 'candidate.cpp'
         if best.is_file() and b' [class-proposal ' in best.read_bytes().split(b'\n', 1)[0]:
-            return 'hard', 'class proposal requires coordinator review (see attempt notes)'
+            # per function, not one shared string: the systemic-failure guard held every function with a rejected
+            # class proposal as if a tool were broken (2026-11-22 12:09); each escalates normally with its own reason
+            return 'hard', 'class proposal not accepted for %s (see its attempt notes)' % addr
         f = best if best.exists() else cand
         if not f.exists():
             return 'tool', 'no candidate was written'
