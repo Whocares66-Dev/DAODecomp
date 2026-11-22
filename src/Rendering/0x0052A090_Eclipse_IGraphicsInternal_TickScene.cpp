@@ -1,3 +1,4 @@
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialPass {
 public:
@@ -5,17 +6,6 @@ public:
     static void ResetParameterPool();
 };
 
-class ISceneInstance {
-public:
-    int* GetDword_0xC0();
-    void PrepareFrame();
-    void BeginAnimationUpdate(void* frame);
-    void WaitAnimationUpdate();
-    void UpdateObjects();
-    void UpdatePhysics();
-    void BeginEmitterUpdate(void* frame);
-    void WaitEmitterUpdate();
-};
 }
 
 namespace GraphicsStructures {
@@ -64,7 +54,7 @@ void Eclipse::IGraphicsInternal::TickScene(void* scene, bool tickFaces, bool ste
     void* saved = field58;
     field58 = scene;
     Graphics::ISceneInstance* s = (Graphics::ISceneInstance*)scene;
-    int* cfg = s->GetDword_0xC0();
+    void* cfg = s->GetCamera();
     Graphics::MaterialPass::ResetFrameStat();
     GraphicsStructures::AdvanceFrameStamp();
     s->PrepareFrame();

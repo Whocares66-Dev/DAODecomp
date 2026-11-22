@@ -1,33 +1,16 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
+// Preserve the ABI names of the AddInItem string and the specialized basic_string.
+#define pair AddInPair
+#define vector AddInVector
+#define ECString AddInString
+#include "AddInItem.h"
+#undef ECString
+#undef vector
+#undef pair
+
+#define wstring BasicWideString
+#include "ECBase/ECString.h"
+#undef wstring
 // Candidate for 0x0047F3B0 OnlineFeatures::LoadProfileOfferList. Check: python tools/daocheck.py <this file>
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-private:
-    int pad[7];
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-    ~ECString();
-private:
-    char pad[0x1c];
-};
-
-}
-struct AddInItem {
-    char pad0[0x38];
-    ECBase::ECString name;
-    char pad1[0x1a4 - 0x38 - sizeof(ECBase::ECString)];
-    unsigned char flag1a4;
-    char pad2[0x1d0 - 0x1a5];
-};
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -58,7 +41,7 @@ public:
     void GetStructListField(void* out, unsigned int id);
     unsigned int GetListCount();
     void GetStructListElement(void* out, unsigned int index);
-    ECBase::ECString GetStringById(unsigned int id, const std::wstring& defaultValue);
+    ECBase::ECString* GetStringById(void* result, unsigned int id, const std::wstring& defaultValue);
     unsigned char GetUInt8(unsigned int id, const std::wstring& defaultValue);
 };
 class File {
@@ -86,6 +69,16 @@ private:
     Gff4::File* file6F10;
 };
 
+class OfferName {
+    __declspec(align(4)) char storage[sizeof(ECBase::ECString)];
+public:
+    __forceinline OfferName(Gff4::BlockRef& elem, const std::wstring& fallback) {
+        elem.GetStringById(storage, 0x65f6, fallback);
+    }
+    ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    ~OfferName() { value().~ECString(); }
+};
+
 // FUNCTION: 0x0047F3B0
 void OnlineFeatures::LoadProfileOfferList()
 {
@@ -109,9 +102,9 @@ void OnlineFeatures::LoadProfileOfferList()
         for (int j = 0; j < count; ++j) {
             Gff4::BlockRef elem;
             list.GetStructListElement(&elem, k);
-            ECBase::ECString name = elem.GetStringById(0x65f6, std::wstring());
-            if (name == arr->Elem(j)->name) {
-                arr->Elem(j)->flag1a4 = elem.GetUInt8(0x65f7, std::wstring()) != 0;
+            OfferName name(elem, std::wstring());
+            if (name.value() == reinterpret_cast<const ECBase::ECString&>(arr->Elem(j)->w38)) {
+                arr->Elem(j)->unk1a4 = elem.GetUInt8(0x65f7, std::wstring()) != 0;
             }
         }
     }

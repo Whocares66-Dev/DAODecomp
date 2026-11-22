@@ -1,18 +1,15 @@
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Math {
 
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-};
-
 template <class T>
 class TemplateShaderParam : public IMemoryFootprint {
 public:
     virtual ~TemplateShaderParam();
+    virtual void GetMemoryFootprint(int*, int*);
 };
 
 template <class T>

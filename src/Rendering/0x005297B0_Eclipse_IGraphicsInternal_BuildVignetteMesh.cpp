@@ -1,6 +1,7 @@
 #include <stddef.h>
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-struct VertexElement { int a,b,c,d,e,f; VertexElement(); };
+
 unsigned int __cdecl GetVertexStride(void*);
 }
 struct Stream { void* buffer; int a,b; unsigned stride; };
@@ -41,8 +42,8 @@ namespace Eclipse { class IGraphicsInternal { public: char pad0[0xb4]; Graphics:
 void Eclipse::IGraphicsInternal::BuildVignetteMesh() {
  if (vignetteMesh) submitDriver->DestroyMesh(vignetteMesh);
  GraphicsStructures::VertexElement* elements = new GraphicsStructures::VertexElement[3];
- elements[0].c=3; elements[0].d=0; elements[0].f=0; elements[0].b=0; elements[0].a=0; elements[0].e=0;
- elements[1].c=1; elements[1].d=5; elements[1].f=0; elements[1].b=16; elements[1].a=0; elements[1].e=0; elements[2].a=-1;
+ elements[0].unk8=3; elements[0].usage=0; elements[0].unk14=0; elements[0].unk4=0; elements[0].stream=0; elements[0].usageIndex=0;
+ elements[1].unk8=1; elements[1].usage=5; elements[1].unk14=0; elements[1].unk4=16; elements[1].stream=0; elements[1].usageIndex=0; elements[2].stream=-1;
  float vertices[48];
  vertices[2] = 0.0f;
  vertices[3] = 1.0f;

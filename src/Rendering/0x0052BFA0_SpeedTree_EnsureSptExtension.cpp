@@ -1,28 +1,23 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+
 namespace std {
-struct wstring {
-    char pad[0x1c];
-    ~wstring();
-    void* append(const wchar_t* ptr);
-};
+template<> basic_string<unsigned short>::~basic_string();
+template<> basic_string<unsigned short>& basic_string<unsigned short>::append(const unsigned short*);
 }
+
+typedef std::basic_string<unsigned short> GameString;
 
 struct String {
-    std::wstring ToLowerAscii();
+    GameString ToLowerAscii();
 };
-
-namespace ECBase {
-struct ECString {
-    int Find(const wchar_t* s, int start);
-};
-}
 
 // FUNCTION: 0x0052BFA0
 namespace SpeedTree {
 void __stdcall EnsureSptExtension(void* wstr)
 {
-    std::wstring lower = ((String*)wstr)->ToLowerAscii();
+    GameString lower = ((String*)wstr)->ToLowerAscii();
     if (((ECBase::ECString*)&lower)->Find(L".spt", 0) == -1) {
-        ((std::wstring*)wstr)->append(L".spt");
+        ((GameString*)wstr)->append(reinterpret_cast<const unsigned short*>(L".spt"));
     }
 }
 }

@@ -1,5 +1,6 @@
 #include <set>
 #include <intrin.h>
+#include "GuiMovieSet.h"  // verified class header (tools/adopt.py)
 // best attempt, score 207 (0 = match), GPT-6.1 Terra (Codex): Best score 207, first real difference +0x66 and loop register allocation and entry addressing around +0x70-0xc4, with differing loop condition at +0x14d. Tried volatile iterator loads (improved 236 to 217), volatile attribute (211), deriving entry from attribute address (207), iterator copies, loop conditions, signedness, declaration order, and register hints. Suspect iterator accessor shape and live ranges control cmp al, bl and ebp/esi assignment.
 namespace Renderer {
 class RenderTarget {
@@ -160,25 +161,31 @@ public:
     T* defaultValue;
     const T& Begin(MovieIter* it);
 };
-class GuiMovieSet : public DefaultSet<GuiMovieEntry> {
-public:
-    const GuiMovieEntry& Advance(MovieIter* it);
-    __forceinline const GuiMovieEntry& ValueOrDefault(const MovieIter& it, bool ok) const { return ok ? *it.position : *defaultValue; }
-    __forceinline bool First(MovieIter& it) { Begin(&it); return it.Valid(); }
-    __forceinline bool Next(MovieIter& it) { Advance(&it); return it.Valid(); }
-};
+__forceinline const GuiMovieEntry& MovieValueOrDefault(const GuiMovieSet& movies, const MovieIter& it, bool ok) {
+    return ok ? *it.position : *static_cast<GuiMovieEntry*>(movies.unkC);
+}
+__forceinline bool FirstMovie(GuiMovieSet& movies, MovieIter& it) {
+    reinterpret_cast<DefaultSet<GuiMovieEntry>*>(&movies)->Begin(&it);
+    return it.Valid();
+}
+__forceinline bool NextMovie(GuiMovieSet& movies, MovieIter& it) {
+    movies.Advance(&it);
+    return it.Valid();
+}
 template<class T> __declspec(noinline) const T& DefaultSet<T>::Begin(MovieIter* it)
 {
     if(tree.empty()) { it->valid=false; return *defaultValue; }
     it->position=tree.begin(); it->valid=true; return *it->position;
 }
-__declspec(noinline) const GuiMovieEntry& GuiMovieSet::Advance(MovieIter* it)
+__declspec(noinline) void* GuiMovieSet::Advance(void* iterator)
 {
+    MovieIter* it = static_cast<MovieIter*>(iterator);
+    DefaultSet<GuiMovieEntry>* storage = reinterpret_cast<DefaultSet<GuiMovieEntry>*>(this);
     if(it->valid) {
-        if(++it->position != tree.end()) return *it->position;
+        if(++it->position != storage->tree.end()) return const_cast<GuiMovieEntry*>(&*it->position);
         it->valid=false;
     }
-    return *defaultValue;
+    return storage->defaultValue;
 }
 void __cdecl _invalid_parameter_noinfo();
 
@@ -208,9 +215,9 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
         fieldF0->BeginFrame();
         MovieIter it;
         
-        for(bool ok=movies.First(it); ok; ok=movies.Next(it))
+        for(bool ok=FirstMovie(movies,it); ok; ok=NextMovie(movies,it))
         {
-            const GuiMovieEntry* e = &movies.ValueOrDefault(it,ok);
+            const GuiMovieEntry* e = &MovieValueOrDefault(movies,it,ok);
             const void* attr=&e->attr;
             if (e->attr != 0 && e->obj->IsReady() && (e->obj->SetPlaying(true) || e->flag != 0))
             {

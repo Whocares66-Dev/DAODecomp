@@ -1,17 +1,5 @@
 #include <xmmintrin.h>
-
-namespace Math {
-
-class VectorUA4f {
-public:
-    float x, y, z, w;
-    VectorUA4f() {}
-    VectorUA4f(const VectorUA4f& o);
-    VectorUA4f(const void* src);
-    void Set(float x, float y, float z, float w);
-};
-
-}
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace GraphicsStructures {
 
@@ -40,12 +28,12 @@ void SpeedTreeModel::SetInstanceConstants(void* instance)
     char* src = (char*)instance;
     windMatrixOffset = *(float*)(src + 0x68);
     treeScale = *(float*)(src + 0x64);
-    Math::VectorUA4f local;
+    struct { float x, y, z, w; } local;
     local.x = *(float*)(src + 0x20);
     local.y = *(float*)(src + 0x24);
     local.z = *(float*)(src + 0x28);
     local.w = 1.0f;
-    treePos.Math::VectorUA4f::VectorUA4f(local);
+    treePos.Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f*)&local);
     treePos.w = *(float*)(src + 0x60);
     m0cc0 = *(__m128*)(src + 0x90);
     m0cd0 = *(__m128*)(src + 0xa0);

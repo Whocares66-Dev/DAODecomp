@@ -1,9 +1,5 @@
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const void* src);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+
 
 extern int DAT_00adef14;
 
@@ -17,5 +13,5 @@ public:
 // FUNCTION: 0x00533060
 void Graphics::IRenderableNode::GetUserParamName(void* out)
 {
-    ((ECBase::ECString*)out)->Assign((const void*)&DAT_00adef14);
+    ((ECBase::ECString*)out)->Assign((const wchar_t*)&DAT_00adef14);
 }

@@ -1,11 +1,25 @@
-namespace std {
-class wstring {
+#include "AddInRecord.h"  // verified class header (tools/adopt.py)
+class FUN_004C2480 : public std::wstring {
 public:
-    wstring(const wchar_t*);
-    ~wstring() throw();
-    int pad[7];
+    FUN_004C2480(const wchar_t* text);
 };
-}
+#pragma comment(linker, "/alternatename:??0FUN_004C2480@@QAE@PB_W@Z=??0wstring@std@@QAE@PB_W@Z")
+
+// Keep the string in aligned storage for the two consecutive field writes.
+class ProfileFieldText {
+public:
+    __forceinline ProfileFieldText(const wchar_t* value) {
+        reinterpret_cast<FUN_004C2480*>(storage)->FUN_004C2480::FUN_004C2480(value);
+    }
+    __forceinline ~ProfileFieldText() throw() {
+        get().~wstring();
+    }
+    __forceinline std::wstring& get() {
+        return *reinterpret_cast<std::wstring*>(storage);
+    }
+private:
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+};
 
 namespace Gff4 {
 class Block;
@@ -26,10 +40,10 @@ namespace {
 // These local helpers give the two empty strings one stack slot and separate unwind states.
 class WriteStringField {
 public:
-    std::wstring text;
+    ProfileFieldText text;
     __forceinline WriteStringField(Gff4::BlockRef& block, unsigned int id)
         : text(L"") {
-        block.SetStringById(id, text);
+        block.SetStringById(id, text.get());
     }
 };
 
@@ -51,18 +65,9 @@ private:
 
 } // namespace
 
-struct AddInRecord {
-    int pad0[7];
-    std::wstring uid;
-    char pad38[0x15d - 0x38];
-    unsigned char enabled;
-    char pad15E[0x174 - 0x15e];
-    unsigned char unk174;
-    char pad175[0x2a4 - 0x175];
-};
-
 namespace ECBase {
-template<class T> class ECDynArray {
+template<> class ECDynArray<AddInRecord> {
+    typedef AddInRecord T;
 public:
     static T s_default;
     int unk0;
@@ -87,11 +92,11 @@ public:
     ECBase::ECDynArray<AddInRecord> records0;
 };
 
-class EclipseGame {
+class AddInManagerAccess : public EclipseGame {
 public:
-    static EclipseGame* Get();
     AddInsManager* GetAddInManager();
 };
+#pragma comment(linker, "/alternatename:?GetAddInManager@AddInManagerAccess@@QAEPAVAddInsManager@@XZ=?GetAddInManager@EclipseGame@@QAEPAHXZ")
 
 class OnlineFeatures {
 public:
@@ -101,7 +106,7 @@ public:
 // FUNCTION: 0x0047BF60
 void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef* root) {
     if (EclipseGame::Get()) {
-        AddInsManager* mgr = EclipseGame::Get()->GetAddInManager();
+        AddInsManager* mgr = static_cast<AddInManagerAccess*>(EclipseGame::Get())->GetAddInManager();
         Gff4::BlockRef list;
         root->GetStructListField(&list, 0x65f4);
         if (list.block) {
@@ -111,13 +116,13 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef* root) {
                 Gff4::BlockRef rec;
                 list.GetStructListElement(&rec, i);
                 if (rec.block) {
-                    rec.SetStringById(0x65f6, mgr->records0.At(i).uid);
+                    rec.SetStringById(0x65f6, mgr->records0.At(i).w1c);
                     {
                         WriteEmptyFields fields(rec);
                     }
-                    unsigned char a = mgr->records0.At(i).enabled;
+                    unsigned char a = reinterpret_cast<const unsigned char&>(mgr->records0.At(i).field15d);
                     rec.SetUInt8(0x65f8, a);
-                    a = mgr->records0.At(i).unk174;
+                    a = mgr->records0.At(i).b174;
                     rec.SetUInt8(0x65f7, a);
                 }
             }

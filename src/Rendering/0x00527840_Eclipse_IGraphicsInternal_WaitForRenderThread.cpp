@@ -1,10 +1,4 @@
-namespace Renderer {
-class RenderCommandProcessorTask {
-public:
-    void DrainAndReset();
-};
-}
-
+#include "Renderer/RenderCommandProcessorTask.h"  // verified class header (tools/adopt.py)
 namespace Eclipse {
 class IGraphicsInternal {
 public:

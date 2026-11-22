@@ -1,22 +1,32 @@
+#include "Physics/TriggerEventObjImp.h"  // verified class header (tools/adopt.py)
+// TriggerEventObjImp.h also declares the base. Isolate the repeated declaration.
+namespace StandaloneHeader {
+#include "Physics/TriggerEventObj.h"  // verified class header (tools/adopt.py)
+}
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
+#include <NxUserContactReport.h>
+#include <new>
 namespace Physics {
-unsigned int __cdecl FromNxTriggerFlags(unsigned int*);
-class TriggerEventObj { public: virtual ~TriggerEventObj() {} };
-__declspec(align(16)) class TriggerEventObjImp : public TriggerEventObj {
-public:
- int unk04[7];
- float f20,f24,f28;
- int unk2C[5];
- float f40,f44,f48;
- int unk4C;
- NxShape* shape54;
- int unk58[3];
- TriggerEventObjImp() : f20(0), f24(0), f28(0), f40(0), f44(0), f48(0) {}
- ~TriggerEventObjImp() {}
+inline TriggerEventObj::~TriggerEventObj() {}
+
+__declspec(align(16)) struct LocalTriggerEvent {
+ unsigned storage[sizeof(TriggerEventObjImp) / sizeof(unsigned)];
+ TriggerEventObjImp& get() { return *reinterpret_cast<TriggerEventObjImp*>(storage); }
+ LocalTriggerEvent() {
+ TriggerEventObjImp& event = *new (storage) TriggerEventObjImp;
+ event.unk20.x = 0.0f;
+ event.unk20.y = 0.0f;
+ event.unk20.z = 0.0f;
+ event.unk40.x = 0.0f;
+ event.unk40.y = 0.0f;
+ event.unk40.z = 0.0f;
+ }
+ ~LocalTriggerEvent() { get().TriggerEventObjImp::~TriggerEventObjImp(); }
 };
+
+unsigned int __cdecl FromNxTriggerFlags(unsigned int*);
 class TriggerShape {
 public:
  virtual void vf00();
@@ -32,11 +42,17 @@ public:
 void Physics::PhysicsTriggerReport::onTrigger(NxShape& a, NxShape& b, NxTriggerFlag flags)
 {
  if (unk4) {
-  TriggerEventObjImp evA, evB;
-  evA.shape54 = &a;
-  evB.shape54 = &b;
+  LocalTriggerEvent aStorage, bStorage;
+  TriggerEventObjImp& evA = aStorage.get();
+  TriggerEventObjImp& evB = bStorage.get();
+  evA.unk50 = reinterpret_cast<PhysicsObjectStandIn*>(&a);
+  evB.unk50 = reinterpret_cast<PhysicsObjectStandIn*>(&b);
   unsigned int f = FromNxTriggerFlags((unsigned int*)&flags);
   unk4->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
  }
 }
+
+
+
+
 

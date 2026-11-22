@@ -1,22 +1,11 @@
-namespace std {
-class wstring {
-public:
-    int unk0, unk4, unk8;
-    wchar_t buf[8];
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
-}
-
-extern int g_emptyString;
+#pragma inline_depth(0)
+#pragma strict_gs_check(on)
+#define __forceinline __declspec(noinline)
+#define throw(x)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef __forceinline
+#undef throw
+extern ECBase::ECString g_emptyString;
 
 class Renderer {
 public:
@@ -28,7 +17,7 @@ public:
 // FUNCTION: 0x00458190
 void __cdecl Renderer::LoadFBEffectFileByName(void* fileName)
 {
-    bool isDefault = ((ECBase::ECString*)fileName)->operator==((void*)&g_emptyString);
+    bool isDefault = ((ECBase::ECString*)fileName)->operator==(g_emptyString);
     std::wstring copy(isDefault ? (const std::wstring&)std::wstring(L"da_init") : *(const std::wstring*)fileName);
     Renderer::QueueFBEffectRequest(0, &copy, &copy);
     Renderer::ProcessFBEffectRequests();

@@ -1,3 +1,4 @@
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 class Renderer {
 public:
@@ -6,22 +7,6 @@ public:
     void EndRender(void* camera);
 };
 }
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    char pad0[0x84];
-    Renderer::Renderer* renderer;
-    void DrawScene();
-    void FinishDraw();
-    void ClearDrawFlag();
-};
-}
-
-class Stub {
-public:
-    void* GetDword_0xC0();
-};
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -41,8 +26,8 @@ void Eclipse::IGraphicsInternal::RenderScene(void* scene)
     void* old = IGraphicsInternal_data.field58;
     IGraphicsInternal_data.field58 = scene;
     s_lastRenderedScene = scene;
-    void* camera = ((Stub*)scene)->GetDword_0xC0();
-    Renderer::Renderer* r = ((Graphics::ISceneInstance*)scene)->renderer;
+    void* camera = ((Graphics::ISceneInstance*)scene)->GetCamera();
+    Renderer::Renderer* r = (Renderer::Renderer*)((Graphics::ISceneInstance*)scene)->offscreenTarget;
 
     if (camera != 0) {
         if (r != 0) {

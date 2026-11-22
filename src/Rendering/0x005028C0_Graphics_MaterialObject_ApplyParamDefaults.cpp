@@ -1,7 +1,32 @@
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialArtParameter.h"
+// These standalone headers carry independent copies of their base declarations.
+#define MaterialArtParameter TextureParameter
+#define IMemoryFootprint TextureFootprint
+#define wstring TextureWstring
+#include "Graphics/MaterialArtTexture.h"
+#undef wstring
+#undef IMemoryFootprint
+#undef MaterialArtParameter
+#define MaterialArtParameter VectorParameter
+#define IMemoryFootprint VectorFootprint
+#define vector ArtVector
+#include "Graphics/MaterialArtVector4f.h"
+#undef vector
+#undef IMemoryFootprint
+#undef MaterialArtParameter
+#define MaterialArtParameter FloatParameter
+#define IMemoryFootprint FloatFootprint
+#include "Graphics/MaterialArtFloat.h"
+#undef IMemoryFootprint
+#undef MaterialArtParameter
+#define MaterialArtParameter MatrixParameter
+#define IMemoryFootprint MatrixFootprint
+#include "Graphics/MaterialArtMatrix4x4f.h"
+#undef IMemoryFootprint
+#undef MaterialArtParameter
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Math/VectorUA4f.h"
-#include "Graphics/IMemoryFootprint.h"
 namespace Math {
 
 
@@ -45,46 +70,6 @@ template<class T> struct vector {
 #include "G2DA.h"
 
 namespace Graphics {
-class MaterialArtParameter : public IMemoryFootprint {
-public:
-    virtual int GetType() = 0;
-    virtual void SetStage(unsigned short);
-    virtual void SetSamplerName(void*);
-    virtual void SetDefault(void*);
-    virtual void SetMin(void*);
-    virtual void SetMax(void*);
-    virtual bool Validate();
-    void* GetName();
-
-    // This flag getter shares its machine code with G2DA::IsLoaded.
-    __forceinline bool HasDefault() {
-        return reinterpret_cast<G2DA*>(this)->G2DA::IsLoaded();
-    }
-
-    bool unk4;
-    unsigned int nameId;
-    bool valid;
-};
-class MaterialArtTexture : public MaterialArtParameter {
-public:
-    void* GetDefaultName();
-};
-class MaterialArtFloat : public MaterialArtParameter {
-public:
-    virtual void vf24();
-    virtual float GetMax();
-    virtual const float* vf2C();
-};
-class MaterialArtVector4f : public MaterialArtParameter {
-public:
-    virtual ECBase::ECDynArray<Math::VectorUA4f>* GetValuePointer();
-    unsigned int unk10;
-};
-class MaterialArtMatrix4x4f : public MaterialArtParameter {
-public:
-    virtual Math::Matrix4x4f* vf24();
-};
-
 class MaterialObject {
 public:
     bool HasTextureParameter(void* name);
@@ -101,6 +86,11 @@ public:
 };
 }
 
+// This flag getter shares its machine code with G2DA::IsLoaded.
+__forceinline bool HasDefault(Graphics::MaterialArtParameter* param) {
+    return reinterpret_cast<G2DA*>(param)->G2DA::IsLoaded();
+}
+
 // FUNCTION: 0x005028C0
 bool Graphics::MaterialObject::ApplyParamDefaults(std::vector<Graphics::MaterialArtParameter*>& params)
 {
@@ -108,24 +98,24 @@ bool Graphics::MaterialObject::ApplyParamDefaults(std::vector<Graphics::Material
     for (unsigned int idx = params.size(); idx != 0; ) {
         MaterialArtParameter* param = params.atOrDefault(--idx);
         void* name = param->GetName();
-        if (param->GetType() == 0) {
-            if (!HasTextureParameter(name) && param->HasDefault()) {
-                SetTextureParameterByName(name, static_cast<MaterialArtTexture*>(param)->GetDefaultName());
+        if (reinterpret_cast<TextureParameter*>(param)->GetType() == 0) {
+            if (!HasTextureParameter(name) && HasDefault(param)) {
+                SetTextureParameterByName(name, reinterpret_cast<MaterialArtTexture*>(param)->GetDefaultName());
             }
-        } else if (param->GetType() == 1) {
+        } else if (reinterpret_cast<TextureParameter*>(param)->GetType() == 1) {
             if (!HasFloatParameter(name)) {
-                if (param->HasDefault()) {
-                    const float* value = static_cast<MaterialArtFloat*>(param)->vf2C();
+                if (HasDefault(param)) {
+                    const float* value = reinterpret_cast<const float* (__thiscall*)(MaterialArtFloat*)>((*reinterpret_cast<void***>(param))[11])(reinterpret_cast<MaterialArtFloat*>(param));
                     SetFloatParameter(name, *value);
                 } else {
                     SetFloatParameter(name, 0.0f);
                 }
             }
-        } else if (param->GetType() == 2) {
+        } else if (reinterpret_cast<TextureParameter*>(param)->GetType() == 2) {
             if (!HasVector4Parameter(name)) {
-                if (param->HasDefault()) {
+                if (HasDefault(param)) {
                     ECBase::ECDynArray<Math::VectorUA4f>* values =
-                        static_cast<MaterialArtVector4f*>(param)->GetValuePointer();
+                        reinterpret_cast<ECBase::ECDynArray<Math::VectorUA4f>*>(reinterpret_cast<MaterialArtVector4f*>(param)->GetValuePointer());
                     unsigned int count = values->first == 0 ? 0 : (unsigned int)(values->last - values->first);
                     if (count == 1)
                         SetVector4Parameter(name, *values->At(0));
@@ -135,10 +125,10 @@ bool Graphics::MaterialObject::ApplyParamDefaults(std::vector<Graphics::Material
                     SetVector4Parameter(name, Math::VectorUA4f(0, 0, 0, 0));
                 }
             }
-        } else if (param->GetType() == 3) {
+        } else if (reinterpret_cast<TextureParameter*>(param)->GetType() == 3) {
             if (!HasVector4ArrayParameter(name)) {
-                if (param->HasDefault()) {
-                    MaterialArtVector4f* vectorParam = static_cast<MaterialArtVector4f*>(param);
+                if (HasDefault(param)) {
+                    MaterialArtVector4f* vectorParam = reinterpret_cast<MaterialArtVector4f*>(param);
                     std::vector<Math::Vector4f>* values =
                         reinterpret_cast<std::vector<Math::Vector4f>*>(vectorParam->GetValuePointer());
                     if (values->size() >= vectorParam->unk10) {
@@ -154,10 +144,10 @@ bool Graphics::MaterialObject::ApplyParamDefaults(std::vector<Graphics::Material
                     ok = false;
                 }
             }
-        } else if (param->GetType() == 5 && !HasMatrixParameter(name)) {
+        } else if (reinterpret_cast<TextureParameter*>(param)->GetType() == 5 && !HasMatrixParameter(name)) {
             void* matrix;
-            if (param->HasDefault())
-                matrix = static_cast<MaterialArtMatrix4x4f*>(param)->vf24();
+            if (HasDefault(param))
+                matrix = reinterpret_cast<Math::Matrix4x4f* (__thiscall*)(MaterialArtMatrix4x4f*)>((*reinterpret_cast<void***>(param))[9])(reinterpret_cast<MaterialArtMatrix4x4f*>(param));
             else
                 matrix = Math::Matrix4x4f::GetIdentity();
             SetMatrixParameter(name, matrix);

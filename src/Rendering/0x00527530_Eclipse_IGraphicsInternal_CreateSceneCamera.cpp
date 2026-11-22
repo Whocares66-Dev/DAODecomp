@@ -1,12 +1,6 @@
 // Candidate for 0x00527530 Eclipse::IGraphicsInternal::CreateSceneCamera.
 
-namespace GraphicsStructures {
-class SceneCamera {
-public:
-    int pad0[0x10];
-    SceneCamera(void* name, bool flag, int value);
-};
-}
+#include "GraphicsStructures/SceneCamera.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -18,5 +12,5 @@ public:
 // FUNCTION: 0x00527530
 void* Eclipse::IGraphicsInternal::CreateSceneCamera(void* name)
 {
-    return new GraphicsStructures::SceneCamera(name, false, 0);
+    return new GraphicsStructures::SceneCamera(static_cast<const std::wstring*>(name), false, 0);
 }

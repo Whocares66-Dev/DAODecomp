@@ -1,16 +1,13 @@
+#include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class MaterialParam {
-public:
-    MaterialParam(int kind);
-    virtual ~MaterialParam();
-    void GetMemoryFootprint(unsigned int* own, unsigned int* children);
-};
-
 template<class T>
 class TemplateShaderParam : public MaterialParam {
 public:
     TemplateShaderParam(void* name, int kind);
-    int pad0[11];
+    virtual bool Apply(void* vs, void* ps, void* unknown, void* driver);
+    virtual void vf18();
+    virtual void SetValue(const void* data, unsigned int size, void* block);
+    int pad0[3];
 };
 
 template<class T>

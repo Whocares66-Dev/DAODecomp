@@ -1,36 +1,16 @@
 #include <wchar.h>
 #include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
-
-namespace ECMemory {
-void __cdecl operator_delete(void* p);
-}
+// This translation unit calls the wide-string literal constructor out of line.
+#include <xstring>
+#pragma push_macro("__forceinline")
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma pop_macro("__forceinline")
 
 namespace std {
-class wstring {
-public:
-    int pad0;
-    void* ptr;
-    int pad1[3];
-    int size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring() {
-        if (capacity >= 8) {
-            ECMemory::operator_delete(ptr);
-        }
-        capacity = 7; size = 0; *(wchar_t*)&ptr = 0;
-    }
-};
-template<class T>
-class vector {
-public:
-    T* first; T* last; T* end;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    T& back();
-    void pop_back();
-    unsigned char empty();
-};
+template<> void vector<ECBase::ECString>::pop_back();
+template<> ECBase::ECString& vector<ECBase::ECString>::back();
+template<> bool vector<ECBase::ECString>::empty() const;
 }
 
 namespace Multithreading {
@@ -43,19 +23,8 @@ public:
 };
 }
 
-namespace XMLParser2 {
-
-}
-
 namespace String {
 int __cdecl EqualsNoCase(const std::wstring* a, const std::wstring* b);
-}
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
 }
 
 class Stub {
@@ -75,8 +44,7 @@ public:
 class MaterialStateBuilderXML2 : public XMLParser2::IBuilder {
 public:
     Multithreading::SynchSafePointer<int> synch;
-    std::vector<std::wstring> lists;
-    int pad18;
+    std::vector<ECBase::ECString> lists;
     unsigned char flag1C;
     unsigned char pad1D[3];
     void* deviceHandle;
@@ -84,12 +52,12 @@ public:
     std::wstring s40;
     std::wstring s5c;
     std::wstring s78;
-    std::wstring s94;
+    ECBase::ECString s94;
     int unkB0;
     void* xmlParser;
     unsigned char unkB8;
-    virtual void ReadAttributes();
-    virtual void TakeResult();
+    virtual void ReadAttributes(unsigned short** attrs);
+    virtual Multithreading::SynchSafePointer<int> TakeResult();
     virtual ~MaterialStateBuilderXML2();
     virtual void StartElement(unsigned short* name, unsigned short** attrs);
     virtual void EndElement(unsigned short* name);
@@ -116,7 +84,7 @@ void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short* name)
         if (bSam) {
             ((MaterialState*)((Stub*)&synch)->GetDword_0x0())->AddSamplerState(unkB0, &s5c, &s78, &s94);
             unkB0 = Stub::ReturnMinusOne();
-            ((ECBase::ECString*)&s94)->Assign(L"");
+            s94.Assign(L"");
         }
         lists.pop_back();
         if (lists.empty() == 1) {
@@ -125,3 +93,4 @@ void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short* name)
         }
     }
 }
+

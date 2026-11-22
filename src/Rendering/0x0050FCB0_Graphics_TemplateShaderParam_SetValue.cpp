@@ -1,9 +1,4 @@
-namespace Math {
-__declspec(align(16)) struct Matrix4x4f {
-    float m[16];
-    void Transpose(float* out);
-};
-}
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class MaterialParameterBlock {
@@ -25,9 +20,9 @@ template <>
 void Graphics::TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void* data, unsigned int size, void* block)
 {
     if (flag1C != 0) {
-        Math::Matrix4x4f tmp;
-        ((Math::Matrix4x4f*)data)->Transpose(tmp.m);
-        ((MaterialParameterBlock*)block)->WriteParameter(this, tmp.m, 0x40);
+        __declspec(align(16)) float tmp[16];
+        ((Math::Matrix4x4f*)data)->Transpose((Math::Matrix4x4f*)tmp);
+        ((MaterialParameterBlock*)block)->WriteParameter(this, tmp, 0x40);
         return;
     }
     ((MaterialParameterBlock*)block)->WriteParameter(this, (void*)data, 0x40);

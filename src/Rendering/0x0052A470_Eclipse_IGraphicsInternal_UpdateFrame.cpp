@@ -3,6 +3,7 @@
 // Candidate for 0x0052A470 Eclipse::IGraphicsInternal::UpdateFrame.
 
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
@@ -98,16 +99,6 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace Graphics {
-class ISceneInstance {
-public:
-    char pad0[0x11];
-    bool drawOnce;
-    bool IsPhysicsSimulationEnabled();
-    void SetPhysicsSimulationEnabled(bool enable);
-    void UpdatePhysics();
-    bool IsActive();
-};
-
 class MaterialPass {
 public:
     static void __cdecl ResetParameterPool();
@@ -116,32 +107,6 @@ public:
 
 namespace GraphicsStructures {
 void __cdecl ResetParticleVertexPools();
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int unkC;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned i) {
-        if (i < size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
 }
 
 namespace Eclipse {
@@ -272,7 +237,7 @@ void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
     unsigned uVar8;
     for (uVar8 = 0; uVar8 < offscreenScenes.size(); uVar8 = uVar8 + 1)
     {
-        Graphics::ISceneInstance* this_02 = offscreenScenes[uVar8];
+        Graphics::ISceneInstance* this_02 = offscreenScenes.At(uVar8);
         if (bVar3 != false)
             this_02->drawOnce = true;
         if (this_02->IsActive())

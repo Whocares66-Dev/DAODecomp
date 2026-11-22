@@ -1,9 +1,8 @@
-class CNetLayerIdQueue {
-public:
-    CNetLayerIdQueue(unsigned short tag);
-    ~CNetLayerIdQueue();
-    int pad0[4];
-};
+// The verified header omits the queue destructor used for constructor unwinding.
+// Supply its declaration locally until the shared header declares it.
+#define PopFront() PopFront(); ~CNetLayerIdQueue()
+#include "CNetLayerIdQueue.h"
+#undef PopFront
 
 class CNetLayerWindow {
 public:

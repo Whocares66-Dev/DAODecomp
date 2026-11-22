@@ -1,5 +1,6 @@
 #include <set>
 #include <intrin.h>
+#include "GuiMovieSet.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class GraphicsDriver {
@@ -69,24 +70,6 @@ public:
     T* defaultValue;
     const T& Begin(MovieIter* it);
 };
-class GuiMovieSet : public DefaultSet<GuiMovieEntry> {
-public:
-    const GuiMovieEntry& Advance(MovieIter* it);
-    __forceinline const GuiMovieEntry& ValueOrDefault(const MovieIter& it, bool valid) const
-    {
-        return valid ? *it : *defaultValue;
-    }
-    __forceinline bool First(MovieIter& it)
-    {
-        Begin(&it);
-        return it.Valid();
-    }
-    __forceinline bool Next(MovieIter& it)
-    {
-        Advance(&it);
-        return it.Valid();
-    }
-};
 template<class T>
 __declspec(noinline) const T& DefaultSet<T>::Begin(MovieIter* it)
 {
@@ -98,14 +81,31 @@ __declspec(noinline) const T& DefaultSet<T>::Begin(MovieIter* it)
     it->ok = true;
     return *it->position;
 }
-__declspec(noinline) const GuiMovieEntry& GuiMovieSet::Advance(MovieIter* it)
+__declspec(noinline) void* GuiMovieSet::Advance(void* iterator)
 {
+    MovieIter* it = static_cast<MovieIter*>(iterator);
+    std::set<GuiMovieEntry>& tree = *reinterpret_cast<std::set<GuiMovieEntry>*>(this);
     if (it->ok) {
         if (++it->position != tree.end())
-            return *it->position;
+            return const_cast<GuiMovieEntry*>(&*it->position);
         it->ok = false;
     }
-    return *defaultValue;
+    return unkC;
+}
+
+static __forceinline bool First(GuiMovieSet& movies, MovieIter& it)
+{
+    reinterpret_cast<DefaultSet<GuiMovieEntry>*>(&movies)->Begin(&it);
+    return it.Valid();
+}
+static __forceinline bool Next(GuiMovieSet& movies, MovieIter& it)
+{
+    movies.Advance(&it);
+    return it.Valid();
+}
+static __forceinline const GuiMovieEntry& ValueOrDefault(const GuiMovieSet& movies, const MovieIter& it, bool valid)
+{
+    return valid ? *it : *static_cast<GuiMovieEntry*>(movies.unkC);
 }
 namespace Renderer {
 class ScaleformRenderer {
@@ -151,8 +151,8 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     Renderer::ScaleformRenderer* renderer = fieldF0;
     renderer->unk3FC = 1;
     MovieIter it;
-    for (bool ok = guiMovies.First(it); ok; ok = guiMovies.Next(it)) {
-        DrawGuiMovie(guiMovies.ValueOrDefault(it, ok));
+    for (bool ok = First(guiMovies, it); ok; ok = Next(guiMovies, it)) {
+        DrawGuiMovie(ValueOrDefault(guiMovies, it, ok));
     }
     return true;
 }

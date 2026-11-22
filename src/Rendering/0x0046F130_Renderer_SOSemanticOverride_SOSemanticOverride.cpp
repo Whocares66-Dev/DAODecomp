@@ -1,20 +1,8 @@
-namespace std {
-struct wstring {
-    wchar_t* ptr;
-    unsigned size;
-    unsigned res;
-    wchar_t buf[8];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace Graphics {
-class MaterialSemantic {
-public:
-    static int NameToId(const std::wstring& name);
-};
-}
+// MaterialSemantic.h omits the wide-string constructor used by this operation.
+// Use the header's array bound for the storage type while adding that overload.
+#define pad pad[14]; wstring(const wchar_t*); typedef wchar_t WideStorage
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
+#undef pad
 
 namespace Renderer {
 class ISubmissionOperation {

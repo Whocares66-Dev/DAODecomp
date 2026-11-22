@@ -1,16 +1,10 @@
 #include <windows.h>
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
 extern int g_lastAppliedMaterialPass;
 
 namespace Renderer {
 void* GetViewState();
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    bool SubmitOverlayRenderables(void* x);
-};
 }
 
 class Renderable {
@@ -89,7 +83,7 @@ void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
     Ctx* ctx = ((Stub*)unk58)->GetDword_0xC0();
     Graphics::ISceneInstance* scene = ctx->s22();
     if (scene != 0) {
-        void* view = ((Stub*)scene)->GetDword_0xC0();
+        Graphics::ICamera* view = (Graphics::ICamera*)((Stub*)scene)->GetDword_0xC0();
         if (scene->SubmitOverlayRenderables(view)) {
             overlay60->s0(view, Renderer::GetViewState());
             Ctx* ctx2 = ((Stub*)scene)->GetDword_0xC0();

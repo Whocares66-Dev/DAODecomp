@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class GraphicsDriver {
@@ -19,7 +20,7 @@ public:
 };
 
 namespace Multithreading {
-class SynchSafePointer {
+template<> class SynchSafePointer<void> {
 public:
     SynchSafePointer(void* p);
     ~SynchSafePointer();
@@ -52,31 +53,17 @@ public:
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    ~vector();
-    int pad[3];
-};
-}
-
 namespace Renderer {
-
-class FrameBufferEffects {
-public:
-    FrameBufferEffects(unsigned int reserve);
-    ~FrameBufferEffects();
-    int pad[5];
-};
 
 class ShaderParameter;
 
-class ClearColor {
-public:
-    float v[4];
-    __forceinline ClearColor() { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; v[3] = 1.0f; }
-};
+__forceinline unsigned InitializeClearColor(ClearColor* color) {
+    color->r = 0.0f;
+    color->g = 0.0f;
+    color->b = 0.0f;
+    color->a = 1.0f;
+    return 3;
+}
 
 class Renderer {
 public:
@@ -103,12 +90,11 @@ public:
     Graphics::GraphicsDriver* device;
     void* surface0C;
     RenderObject* r10;
-    Multithreading::SynchSafePointer synch14;
+    Multithreading::SynchSafePointer<void> synch14;
     int unk1C;
     Multithreading::SynchSafePointerAny synch20;
     void* field28;
     std::vector<ShaderParameter> vec2C;
-    int pad38;
     int unk3C;
     unsigned char flag40;
     unsigned char flag41;
@@ -133,7 +119,7 @@ public:
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, Multithreading::SynchSafePointerRef arg2, int arg3)
     : pad0(0), device(dev), surface0C(0), r10(0), synch14(&arg2), unk1C(0), synch20(0), field28(0),
       vec2C(0), unk3C(0), flag40(0), flag41(1), flag42(0), flag43(0), flag44(1), flag45(0), flag46(0),
-      unk48(3), unk4C(0), frameEffects(3), moviePlayer78(0), flag7C(1)
+      unk48(3), unk4C(0), frameEffects(InitializeClearColor(&clearColor)), moviePlayer78(0), flag7C(1)
 {
     void** vt = *(void***)device;
     SmartData::Attribute* attr = (SmartData::Attribute*)synch14.GetDword_0x0(2, 0x1c);

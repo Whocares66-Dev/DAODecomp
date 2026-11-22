@@ -1,25 +1,6 @@
-namespace std { class string; }
+#include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
-
-class MaterialParam {
-public:
-    virtual ~MaterialParam();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
-    virtual unsigned short GetSamplerIndex();
-    virtual void SetSamplerIndex(unsigned short);
-    virtual std::string GetSamplerName() const;
-    virtual bool Apply(void*, void*, void*, void*);
-    virtual int vf18();
-    unsigned int nameId;
-    unsigned int unk8;
-    unsigned int unkC;
-    unsigned short s10;
-    unsigned short s12;
-    unsigned short s14;
-    unsigned short s16;
-    unsigned short s18;
-};
 
 struct MaterialPassParameterLess {
     bool stage;
@@ -53,8 +34,10 @@ bool MaterialPassParameterLess::operator()(void* pa, void* pb) const
     if (!aOn) {
         goto fallback;
     }
-    int ka = a->vf18();
-    int kb = b->vf18();
+    // vf18 returns the parameter kind here; its header still has a void placeholder.
+    typedef int (__thiscall *KindMethod)(MaterialParam*);
+    int ka = ((KindMethod)(*(void***)a)[0x18 / 4])(a);
+    int kb = ((KindMethod)(*(void***)b)[0x18 / 4])(b);
     bool a6 = ka == 6;
     bool b6 = kb == 6;
     bool x;

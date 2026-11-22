@@ -1,14 +1,9 @@
 #include <intrin.h>
-namespace std {
-struct wstring {
-    wchar_t buf[8];
-    int pad1;
-    unsigned size;
-    unsigned res;
-    wstring substr(unsigned pos, unsigned count);
-    ~wstring();
-};
-}
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "ECBase/ECString.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 
 class String {
 public:
@@ -16,11 +11,6 @@ public:
 };
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool EqualsNoCase(const wchar_t* s);
-};
-
 template <class T>
 class ECDynArray {
 public:
@@ -44,6 +34,7 @@ public:
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00503D80
 void Graphics::MaterialPass::SetRequiredStreams(void* names)
 {
@@ -82,17 +73,17 @@ void Graphics::MaterialPass::SetRequiredStreams(void* names)
             else {
                 bool c = ((ECBase::ECString&)((std::wstring*)s)->substr(0, 5)).EqualsNoCase(L"COLOR");
                 if (c) {
-                    std::wstring b = ((std::wstring*)s)->substr(5, 0xffffffff);
+                    std::wstring b = ((std::wstring*)s)->substr(5, -1);
                     int v = 0;
-                    if (b.size > 0)
+                    if (b.size() > 0)
                         v = ((String*)&b)->WideToLongSigned();
                     vertexStreamMask.AddColor(v);
                 } else {
                     bool d = ((ECBase::ECString&)((std::wstring*)s)->substr(0, 8)).EqualsNoCase(L"TEXCOORD");
                     if (d) {
-                        std::wstring b = ((std::wstring*)s)->substr(8, 0xffffffff);
+                        std::wstring b = ((std::wstring*)s)->substr(8, -1);
                         int v = 0;
-                        if (b.size > 0)
+                        if (b.size() > 0)
                             v = ((String*)&b)->WideToLongSigned();
                         vertexStreamMask.AddTexCoord(v);
                     }

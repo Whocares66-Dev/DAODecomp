@@ -1,59 +1,47 @@
+#include <string>
 namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t* ptr;
-        unsigned int buffer[4];  // Inline storage for eight UTF-16 code units.
-    } storage;
-    int size;
-    unsigned int capacity;
-
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
 
+// The member table inherits the game's concrete implementations of these slots.
+#define HasMember(args) HasMember(args); static const int hasMemberPureSpecifier
+#define GetMemberId(args) GetMemberId(args); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"
+
+// The standalone headers describe alternate views of the message base classes.
+namespace StandaloneMessageHeaders {
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/IObservable.h"
+}
+
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+inline void* operator new(size_t, void** storage, int) { return storage; }
+
+// Pointer-aligned storage keeps the original stack protection behavior.
+namespace {
+class MemberName {
+public:
+    __forceinline MemberName(const wchar_t* text) { new (storage, 0) std::wstring(text); }
+    ~MemberName() { value().~basic_string(); }
+    std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
+private:
+    void* storage[sizeof(std::wstring) / sizeof(void*)];
+};
+}
 unsigned int Crc32Wide(void* data, int length);
 
 namespace ECBase {
 template<class T> struct ECHashParams;
 template<class K, class V, class P> class ECHashMap;
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-};
-
-class IObservable {
-public:
-    virtual ~IObservable();
-};
-
-class Observable : public IObservable {
-public:
-    int unk4;
-};
 }
 
 namespace SmartData {
@@ -62,23 +50,23 @@ struct NamedMemberLookup {};
 struct InternalStorage {};
 class ObserverNotification : public Messages::Observable {};
 
-class IAttribute {
-public:
-    virtual IAttribute* FindMember(unsigned int key);
-    virtual ~IAttribute();
-    virtual bool HasMember(unsigned int key);
-    virtual void AddMember(unsigned int key, IAttribute* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(const std::wstring& name, unsigned int key);
-};
-
 template<class T, class Lookup, class Storage, class Notification>
 class Attribute : public IAttribute, public Notification {
 public:
-    virtual IAttribute* FindMember(unsigned int key);
-    virtual void AddMember(unsigned int key, IAttribute* value);
+    virtual void* FindMember(unsigned int key);
+    virtual void AddMember(unsigned int key, void* value);
     virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(const std::wstring& name, unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* CreateMemberIterator();
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* text);
+    virtual void* GetText(void* text);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     int unkC[12];
 };
 
@@ -88,6 +76,21 @@ class Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotificat
 public:
     Attribute(const unsigned int& value) throw();
     ~Attribute();
+    virtual void* FindMember(unsigned int key);
+    virtual int HasMember(unsigned int key);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* text);
+    virtual void* GetText(void* text);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     unsigned int value;
 };
 
@@ -98,7 +101,7 @@ typedef Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotific
 class SmartObject : public Messages::MessageObserver, public MemberTable {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -118,17 +121,17 @@ public:
 ClassRank::ClassRank() : classId(0u), rank(0u)
 {
     {
-        std::wstring name(L"ClassID");
-        void* data = name.capacity >= 8 ? name.storage.ptr : static_cast<void*>(name.storage.buffer);
-        unsigned int key = Crc32Wide(data, name.size);
+        MemberName name(L"ClassID");
+        void* data = const_cast<wchar_t*>(name.value().c_str());
+        unsigned int key = Crc32Wide(data, name.value().size());
         static_cast<SmartData::MemberTable*>(this)->AddMember(key, &classId);
-        static_cast<SmartData::MemberTable*>(this)->SetMemberName(name, key);
+        static_cast<SmartData::MemberTable*>(this)->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Rank");
-        void* data = name.capacity >= 8 ? name.storage.ptr : static_cast<void*>(name.storage.buffer);
-        unsigned int key = Crc32Wide(data, name.size);
+        MemberName name(L"Rank");
+        void* data = const_cast<wchar_t*>(name.value().c_str());
+        unsigned int key = Crc32Wide(data, name.value().size());
         static_cast<SmartData::MemberTable*>(this)->AddMember(key, &rank);
-        static_cast<SmartData::MemberTable*>(this)->SetMemberName(name, key);
+        static_cast<SmartData::MemberTable*>(this)->SetMemberName(&name.value(), key);
     }
 }

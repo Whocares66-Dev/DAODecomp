@@ -1,3 +1,4 @@
+#include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Color4f {
     Color4f() : r(0), g(0), b(0), a(0) {}
@@ -6,19 +7,15 @@ struct Color4f {
 }
 
 namespace Graphics {
-class MaterialParam {
-public:
-    MaterialParam(int kind);
-    virtual ~MaterialParam();
-    void SetName(void* name);
-    int pad[8];
-};
-
 template <class T>
 class TemplateShaderParam : public MaterialParam {
 public:
     TemplateShaderParam(const void* name, int usage);
     virtual ~TemplateShaderParam();
+    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual bool Apply(void* vs, void* ps, void* unknown, void* driver);
+    virtual void vf18();
+    virtual void SetValue(const void* data, unsigned int size, void* block);
     T value;
     int unk34;
     int unk38;

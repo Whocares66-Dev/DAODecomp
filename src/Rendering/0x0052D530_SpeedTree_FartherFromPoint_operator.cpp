@@ -1,25 +1,5 @@
 #include <xmmintrin.h>
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    union {
-        __m128 packed;
-        struct { float x, y, z, w; };
-    };
-    __forceinline Vector4f(float px, float py, float pz) : x(px), y(py), z(pz) {}
-    __forceinline Vector4f(__m128 v) : packed(v) {}
-    __forceinline Vector4f operator-(const Vector4f& other) const {
-        return Vector4f(_mm_sub_ps(packed, other.packed));
-    }
-};
-}
-namespace GraphicsStructures {
-class SpeedTreeInstance {
-public:
-    int pad0[8];
-    Math::Vector4f position;
-};
-}
+#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 
 namespace SpeedTree {
 class FartherFromPoint {
@@ -36,8 +16,8 @@ using namespace SpeedTree;
 int FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance* a, const GraphicsStructures::SpeedTreeInstance* b)
 {
 	Math::Vector4f point(x, y, z);
-	Math::Vector4f deltaA = a->position - point;
-	Math::Vector4f deltaB = b->position - point;
+	Math::Vector4f deltaA(_mm_sub_ps(a->position.v, point.v));
+	Math::Vector4f deltaB(_mm_sub_ps(b->position.v, point.v));
 	float ay = deltaA.y;
 	float ax = deltaA.x;
 	float az = deltaA.z;
@@ -52,3 +32,4 @@ int FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance* a,
 	}
 	return 0;
 }
+

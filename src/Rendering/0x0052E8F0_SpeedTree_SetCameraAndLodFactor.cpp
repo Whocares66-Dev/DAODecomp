@@ -1,5 +1,6 @@
 // Candidate for 0x0052E8F0 SpeedTree::SetCameraAndLodFactor.
 #include <xmmintrin.h>
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 struct Vector3 {
     float x, y, z;
@@ -8,16 +9,6 @@ struct Vector3 {
 __declspec(align(16)) struct Vector4 {
     float x, y, z, w;
 };
-
-namespace Math {
-__declspec(align(16)) struct Matrix4x4f {
-    Vector4 row0;
-    Vector4 row1;
-    Vector4 row2;
-    Vector4 row3;
-    Matrix4x4f& operator=(const Matrix4x4f& src);
-};
-}
 
 struct Scratch56 {
     Vector4 a;
@@ -97,7 +88,8 @@ extern CClientExoApp* g_clientExoApp;
 // FUNCTION: 0x0052E8F0
 void SpeedTree::SetCameraAndLodFactor(SpeedTree* camera)
 {
-    Math::Matrix4x4f matrix;
+    struct { Vector4 row0, row1, row2, row3; } matrixStorage;
+    Math::Matrix4x4f& matrix = *(Math::Matrix4x4f*)&matrixStorage;
     Scratch56 buf;
     if (camera->vf68() != 3) {
         camera->vf38(&g_speedTreeCameraPosition);

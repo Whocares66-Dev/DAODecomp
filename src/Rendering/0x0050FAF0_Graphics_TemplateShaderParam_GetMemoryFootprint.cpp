@@ -1,9 +1,5 @@
+#include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class MaterialParam {
-public:
-    void GetMemoryFootprint(unsigned int* own, unsigned int* children);
-};
-
 template <class T>
 class TemplateShaderParam {
 public:
@@ -26,7 +22,7 @@ void Graphics::TemplateShaderParam<float>::GetMemoryFootprint(unsigned int* own,
     unsigned int* pChildren = children;
     *own = 0;
     *children = 0;
-    ((Graphics::MaterialParam*)this)->GetMemoryFootprint((unsigned int*)&own, (unsigned int*)&children);
+    ((Graphics::MaterialParam*)this)->Graphics::MaterialParam::GetMemoryFootprint((unsigned int*)&own, (unsigned int*)&children);
     *pOwn += (unsigned int)own + 0x30;
     *pChildren += (unsigned int)children;
 }

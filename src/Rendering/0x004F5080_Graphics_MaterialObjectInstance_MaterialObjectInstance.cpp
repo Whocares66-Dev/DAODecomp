@@ -1,94 +1,43 @@
 #include <string.h>
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    SynchSafePointer(const SynchSafePointer& o);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-    int pad[2];
-};
-}
-
-namespace std {
-template<class T> struct vector {
-    int unk0[4];
-    vector(int n = 0);
-    void _Tidy() throw();
-    ~vector() throw();
-};
-
-struct _Tree {
-    void* _Buynode();
-};
-
-template<class K, class V> struct map : public _Tree {
-    struct Node {
-        Node* left;
-        Node* parent;
-        Node* right;
-        unsigned char pad0c[9];
-        unsigned char isNil;
-    };
-    int unk0;
-    Node* head;
-    unsigned size;
-    int unkC;
-    V defaultValue;
-    map() {
-        head = (Node*)_Buynode();
-        head->isNil = 1;
-        head->parent = head;
-        head->left = head;
-        head->right = head;
-        size = 0;
-        defaultValue = 0;
-    }
-    ~map();
-};
-}
+#include "Graphics/IMemoryFootprint.h"
+// Retain the nontrivial copy constructor used to pass a handle by value.
+#define object object); SynchSafePointer(const SynchSafePointer& other
+#include "Graphics/TextureParameterMap.h"
+#undef object
+// Avoid collisions with the native map header's pair and wstring declarations.
+#define pair MaterialStatePair
+#define wstring MaterialStateWstring
+#define MaterialObjectInstance MaterialObjectInstanceParameters
+#include "Graphics/MaterialStateOverride.h"
+#undef MaterialObjectInstance
+#undef wstring
+#undef pair
 
 struct Stub { void SetDword_0x18(void* obj); };
-namespace std { template<class A, class B> struct pair { A first; B second; pair() : first(0), second(0) {} }; }
-namespace Graphics { class MaterialSemantic;
+namespace Graphics {
 
-
-class TextureParameterMap {
-public:
-    TextureParameterMap(Multithreading::SynchSafePointer<int> handle_object);
-    ~TextureParameterMap();
-    int unk0[6];
-};
-
-class MaterialStateOverride {
-public:
-    MaterialStateOverride();
-    ~MaterialStateOverride();
-    int unk0[11];
-};
-
-struct Stub {
-    void SetDword_0x18(void* obj);
+struct ProviderMap : std::map<unsigned int, void*> {
+    unsigned int defaultKey;
+    void* defaultValue;
+    ProviderMap() : defaultValue(0) {}
 };
 
 class MaterialObjectInstance : public IMemoryFootprint {
 public:
-    Multithreading::SynchSafePointer<int> imf;   // +0x4
-    int unkC;                                    // +0xc
-    unsigned char unk10;                         // +0x10
-    struct { int a,b,c,d,e,f; } unk14;                                // +0x14
-    std::vector<unsigned int> vec2c;             // +0x2c
-    std::pair<MaterialSemantic*, int> pair3c;                                   // +0x3c
-                                   // +0x40
-    int unk44;                                   // +0x44
-    int unk48;                                   // +0x48
-    TextureParameterMap textureParameters;       // +0x4c
-    std::map<unsigned int, void*> vector4ArrayProviders; // +0x64
-    std::map<unsigned int, void*> vector4Providers;      // +0x78
-    std::map<unsigned int, void*> floatProviders;        // +0x8c
-    std::map<unsigned int, void*> matrixProviders;       // +0xa0
-    MaterialStateOverride stateOverride;         // +0xb4
+    Multithreading::SynchSafePointer<int> imf;
+    int unkC;
+    unsigned char unk10;
+    struct { int a,b,c,d,e,f; } unk14;
+    std::vector<unsigned int> vec2c;
+    std::pair<MaterialSemantic*, int> pair3c;
+    int unk44;
+    int unk48;
+    TextureParameterMap textureParameters;
+    ProviderMap vector4ArrayProviders;
+    ProviderMap vector4Providers;
+    ProviderMap floatProviders;
+    ProviderMap matrixProviders;
+    MaterialStateOverride stateOverride;
     static int s_constructDestructCount;
 
     MaterialObjectInstance(const void* material_object);
@@ -98,10 +47,6 @@ public:
     virtual void VisitResources(void* sink);
     void SetMaterialObject(void* objectHandle);
 };
-}
-
-Graphics::TextureParameterMap::TextureParameterMap(Multithreading::SynchSafePointer<int> handle_object)
-{
 }
 
 int Graphics::MaterialObjectInstance::s_constructDestructCount;
