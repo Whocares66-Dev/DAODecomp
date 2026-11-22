@@ -1,5 +1,18 @@
 #include <algorithm>
-namespace Graphics { class IRenderable; }
-namespace Renderer { struct TransformDistanceLess { float x,y,z,w; TransformDistanceLess(const TransformDistanceLess& a) : x(a.x), y(a.y), z(a.z) {} bool operator()(Graphics::IRenderable*, Graphics::IRenderable*) const; }; }
-// FUNCTION: 0x0045C2C0 std::_Sort_heap<Graphics::IRenderable **,Renderer::TransformDistanceLess>
-template void std::_Sort_heap<Graphics::IRenderable**, Renderer::TransformDistanceLess>(Graphics::IRenderable**, Graphics::IRenderable**, Renderer::TransformDistanceLess);
+#include "Renderer/TransformDistanceLess.h"  // verified class header (tools/adopt.py)
+// Heap algorithms pass a 16-byte predicate slot, copying the three coordinates.
+// Keep that calling convention without changing the verified predicate layout.
+struct HeapDistancePredicate {
+    Renderer::TransformDistanceLess distance;
+    float unused;
+    HeapDistancePredicate(const HeapDistancePredicate& other) {
+        distance.x = other.distance.x;
+        distance.y = other.distance.y;
+        distance.z = other.distance.z;
+    }
+    bool operator()(Transformable* a, Transformable* b) {
+        return distance(a, b);
+    }
+};
+// FUNCTION: 0x0045C2C0 std::_Sort_heap<Transformable **,HeapDistancePredicate>
+template void std::_Sort_heap<Transformable**, HeapDistancePredicate>(Transformable**, Transformable**, HeapDistancePredicate);

@@ -1,43 +1,35 @@
 // Candidate for 0x007E6630 SaveSchema::MakeAOE1Template.
 
 #include <string.h>
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+// RootedFile retains the older, single-parameter vector declaration.
+#define std rooted_file_std
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T> class vector;
-template<> class vector<void*> {
-public:
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-private:
-    void* f[4];
-};
+#undef std
+
+inline Gff4::Template::Template(unsigned int id)
+    : unkC((memset(this, 0, 16), unkC)), fields(0)
+{
+    templateId = id;
 }
 
-namespace Gff4 {
-struct FieldType {
-    int v;
-    FieldType(int x) : v(x) {}
-    FieldType(const FieldType& x) : v(x.v) {}
-
-};
-struct TemplateHeader {
-    int tag;
-    int unk4;
-    int unk8;
-    int unkC;
-    TemplateHeader() { memset(this, 0, sizeof(*this)); }
-};
-class Template {
-public:
-    TemplateHeader head;
-    std::vector<void*> fields;
-    Template() { head.tag = 0x31454f41; }
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void Add(unsigned int id, int type) { AddField(id, FieldType(type)); }
+// MSVC passes a word with a copy constructor directly in its stack slot.
+struct FieldArgument : Gff4::FieldType {
+    FieldArgument(unsigned int type) { value = type; }
+    FieldArgument(const FieldArgument& other) { value = other.value; }
 };
 
-}
+struct AOE1Template : Gff4::Template {
+    AOE1Template() : Gff4::Template(0x31454f41) {}
+    ~AOE1Template() {
+        reinterpret_cast<rooted_file_std::vector<void*>*>(&fields)->_Tidy();
+    }
+    __forceinline void Add(unsigned int id, unsigned int type) {
+        typedef void (Gff4::Template::*AddFieldCall)(unsigned int, FieldArgument);
+        void (Gff4::Template::*add)(unsigned int, Gff4::FieldType) = &Gff4::Template::AddField;
+        (this->*reinterpret_cast<AddFieldCall>(add))(id, FieldArgument(type));
+    }
+};
 
 namespace ListItemLocation {
 void __cdecl AddSaveFieldsToSchema(void* tmpl, unsigned int listLabel, unsigned int unused);
@@ -58,7 +50,7 @@ public:
 // FUNCTION: 0x007E6630
 unsigned int __cdecl SaveSchema::MakeAOE1Template(void* schema)
 {
-    Gff4::Template tmpl;
+    AOE1Template tmpl;
     CCObject::SaveSchema_IdTagPosition(&tmpl, (int)schema);
     CCObject::SaveSchema_Orientation(&tmpl, (int)schema);
     AddObjectEventScriptField(&tmpl, (int)schema);

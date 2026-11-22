@@ -1,26 +1,9 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CCCreatureStats {
 public:
     void AddModifier(unsigned int id, float value, int a3);
-};
-
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
-
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CGameObject* vf10();
-    int pad0[0x1f0];
-    SmartData::Attribute attr7c4;
 };
 
 class CGameObjectArray {
@@ -71,9 +54,9 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
         CGameObjectArray* objs = g_clientExoApp->stubObject;
         bool ok = objs->GetGameObject(unk8, (int*)&obj);
         if (ok == DAT_00B59409 && obj != 0) {
-            CGameObject* o = obj->vf10();
+            CGameObject* o = (CGameObject*)obj->vf10();
             if (o != 0) {
-                CCCreatureStats* cs = o->attr7c4.Get();
+                CCCreatureStats* cs = (CCCreatureStats*)((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)o + 0x7c4))->Get();
                 if (cs != 0) {
                     int id = arr->GetInteger(0);
                     int id1 = arr->GetInteger(1);

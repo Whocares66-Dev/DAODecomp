@@ -1,18 +1,37 @@
+// Isolate the legacy helper declarations supplied by the verified headers.
+#define _Iterator_base StreamIteratorBase
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+#undef _Iterator_base
+
+#define wstring XMLParser2Wstring
 #include "XMLParser2/XMLBuilderBase.h"
-#include "GraphicsStructures/XMLBuilder.h"
+#undef wstring
 #include "ResourceHandle.h"
 
-// XMLBuilderBase already provides the legacy wstring used by its interface.
 #define wstring internal_wstring
 #include <vector>
 #undef wstring
+namespace MeshChunkHeaderStd { using std::vector; }
+#define std MeshChunkHeaderStd
+#define XMLBuilder MeshChunkXMLBuilderBase
+#define XMLNodeBuilder MeshChunkXMLNodeBuilder
+#define StreamDataXMLBuilder MeshChunkStreamDataDeclaration
+#include "GraphicsStructures/MeshChunkXMLBuilder.h"
+#undef StreamDataXMLBuilder
+#undef XMLNodeBuilder
+#undef XMLBuilder
+#undef std
 
-// Add declarations used here that are missing in the partial GFF header.
+// Complete the partial file API without replacing the verified FlatRef.
+#define TemplateView PartialTemplateView
+#define FlatRef PartialFlatRef
 #define GetTemplateView(...) GetTemplateView(__VA_ARGS__); __if_not_exists(File::AddDwordArray) { int AddDwordArray(unsigned int, unsigned int, void*); }
 #define AddString(arg) AddString(arg); void* GetRootRef(void*)
 #include "Gff4/FlatRef.h"
 #undef AddString
 #undef GetTemplateView
+#undef FlatRef
+#undef TemplateView
 extern int g_meshChunkTemplate;
 
 namespace Multithreading {
@@ -50,57 +69,6 @@ struct StreamDataXMLBuilder;
 struct MeshXMLBuilder : XMLBuilder {
     virtual void AddChunk(MeshChunkXMLBuilder*);
     virtual Multithreading::SynchSafePointer<int> TakeModel();
-};
-
-struct MeshChunkXMLBuilder : XMLBuilder {
-    virtual void vf0C(const std::wstring&);
-    virtual void* TakeMeshChunk();
-    virtual void AddStream(StreamDataXMLBuilder*);
-    char pad8[0x64 - 8];
-    int unk64;
-    int unk68;
-    int unk6C;
-    char pad70[4];
-    bool unk74;
-};
-
-struct StreamDataXMLBuilder : XMLBuilder {
-    virtual void SetIsIndexData();
-    virtual void SetHasSemantic();
-    virtual void vf14(int);
-    virtual bool HasSemantic();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual bool vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual int vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void SetDword_0x5C(int v);
-    char pad8[0x40 - 8];
-    int unk40;
-    char pad44[0x4c - 0x44];
-    void* unk4C;
-    char pad50[0x59 - 0x50];
-    bool unk59;
 };
 
 class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase {
@@ -145,11 +113,11 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t* name)
         unk14 = true;
         delete p;
     } else if ((current = unk1C.back())->unk4 == 2) {
-        MeshChunkXMLBuilder* p = static_cast<MeshChunkXMLBuilder*>(unk1C.back());
+        MeshChunkXMLBuilder* p = reinterpret_cast<MeshChunkXMLBuilder*>(unk1C.back());
         p->Finish();
-        unk34 = p->unk64;
-        unk38 = p->unk68;
-        unk3C = p->unk6C;
+        unk34 = p->s3.a;
+        unk38 = p->s3.b;
+        unk3C = p->s3.c;
         if (!p->unk74) {
             static_cast<MeshXMLBuilder*>(*unk1C.At(0))->AddChunk(p);
         } else {
@@ -157,16 +125,17 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t* name)
         }
     } else if ((current = unk1C.back())->unk4 == 4) {
         StreamDataXMLBuilder* p = static_cast<StreamDataXMLBuilder*>(unk1C.back());
-        p->unk4C = unk10;
+        p->unk4C = reinterpret_cast<int>(unk10);
         if (p->HasSemantic() == true) {
             unk40 = unk40 > p->vf30() ? unk40 : p->vf30();
         }
-        if (p->vf24() == true)
+        // IsSignaled is slot 9; its partial header still declares a void result.
+        if (reinterpret_cast<bool (__thiscall*)(StreamDataXMLBuilder*)>((*reinterpret_cast<void***>(p))[9])(p) == true)
             p->SetDword_0x5C(unk40);
         p->Finish();
         if (p->unk59 == 0) {
             XMLBuilder** e = unk1C.At(unk1C.size() - 2);
-            static_cast<MeshChunkXMLBuilder*>(*e)->AddStream(p);
+            reinterpret_cast<MeshChunkXMLBuilder*>(*e)->AddStream(reinterpret_cast<ChunkElement*>(p));
         } else {
             delete p;
         }

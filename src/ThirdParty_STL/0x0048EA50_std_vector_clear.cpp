@@ -1,14 +1,8 @@
+// Keep VC8's unused wide-string typedef separate from the verified declaration.
+#define wstring VC8_wstring
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#undef wstring
+#include "Online/DatedRecord.h"  // verified class header (tools/adopt.py)
 
-namespace Online { struct DatedRecord { int d[27];   bool operator==(const DatedRecord& o) const { return d[0] == o.d[0]; } bool operator<(const DatedRecord& o) const { return d[0] < o.d[0]; } };  }
 // FUNCTION: 0x0048EA50 std::vector<Online::DatedRecord>::clear
 template class std::vector<Online::DatedRecord >;

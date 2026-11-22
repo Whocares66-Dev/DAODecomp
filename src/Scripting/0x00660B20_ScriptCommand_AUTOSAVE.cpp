@@ -1,22 +1,9 @@
 #include <windows.h>
-
-namespace ECBase {
-    class ECString {
-    public:
-        void Assign(const wchar_t* s);
-        char pad[0x1c];
-    };
-}
-
-class SaveGameMessage {
-public:
-    SaveGameMessage();
-    ~SaveGameMessage();
-    int unk0;
-    int saveField4;
-    int saveField8;
-    ECBase::ECString name;
-};
+#include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
+// Keep the legacy message string declaration separate from the STL string.
+#define std NativeStd
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef std
 
 class Stub {
 public:
@@ -55,7 +42,7 @@ int ScriptCommand::AUTOSAVE(int, int)
         SaveGameMessage msg;
         msg.saveField4 = -1;
         msg.saveField8 = 1;
-        msg.name.Assign(L"");
+        reinterpret_cast<ECBase::ECString&>(msg.name).Assign(L"");
         void* proxy = g_clientExoApp->saveLoadProxy;
         Messages::Send(&msg, proxy);
     }

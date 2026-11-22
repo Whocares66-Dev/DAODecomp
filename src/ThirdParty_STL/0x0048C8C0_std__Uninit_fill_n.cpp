@@ -1,4 +1,9 @@
+// The verified record header supplies std::wstring. Keep the unused VC8
+// wide-string typedef separate while loading vector's internal dependencies.
+#define wstring VC8_wstring
 #include <vector>
-namespace Online { struct DatedRecord { int d[37]; bool operator==(const DatedRecord& o) const { return d[0] == o.d[0]; } bool operator<(const DatedRecord& o) const { return d[0] < o.d[0]; } }; }
+#undef wstring
+#include "Online/DatedRecord.h"
+
 // FUNCTION: 0x0048C8C0 std::vector<Online::DatedRecord>::_Ufill
 template class std::vector<Online::DatedRecord>;

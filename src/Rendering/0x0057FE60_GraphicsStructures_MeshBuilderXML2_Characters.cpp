@@ -1,17 +1,8 @@
-#include "GraphicsStructures/XMLBuilder.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/StreamDataXMLBuilder.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 void __cdecl operator_delete(void* p);
 void* __cdecl memset(void* dst, int value, unsigned int count);
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
-
-namespace GraphicsStructures {
-struct StreamDataXMLBuilder : XMLBuilder {
-    int pad8[14];
-    wchar_t* unk40;
-    int unk44;
-    unsigned int unk48;
-};
-}
 
 namespace std {
 template<class T> struct vector {

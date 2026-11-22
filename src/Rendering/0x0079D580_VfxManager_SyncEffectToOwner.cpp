@@ -1,5 +1,9 @@
 #include <windows.h>
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+// This header carries a minimal cache base; keep the full cache API distinct.
+#define TwoDimArrayCache VisualEffectCacheBase
+#include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
+#undef TwoDimArrayCache
 
 class Vector3 {
 public:
@@ -80,10 +84,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-class VisualEffectCache : public TwoDimArrayCache {
-public:
-    virtual Entry* CreateEntry();
-};
 extern VisualEffectCache g_visualEffectCache;
 
 class VfxManager {
@@ -108,7 +108,7 @@ bool __stdcall VfxManager::SyncEffectToOwner(CCVisualEffect* effect)
         pos.z = owner->posZ;
         eff->SetPosition(&pos, false);
         unsigned int key = eff->cacheKey;
-        void* entry = g_visualEffectCache.GetEntry(key);
+        void* entry = reinterpret_cast<TwoDimArrayCache&>(g_visualEffectCache).GetEntry(key);
         if (*((char*)entry + 0xf) == 0) {
             eff->v1C0((char*)owner + 0x130);
         }
@@ -121,7 +121,7 @@ bool __stdcall VfxManager::SyncEffectToOwner(CCVisualEffect* effect)
         }
         eff->SetPosition(locals.h.FromHomogeneous(p->v34(&locals.tmp)), false);
         unsigned int key = eff->cacheKey;
-        void* entry = g_visualEffectCache.GetEntry(key);
+        void* entry = reinterpret_cast<TwoDimArrayCache&>(g_visualEffectCache).GetEntry(key);
         if (*((char*)entry + 0xf) == 0) {
             eff->v1C0((char*)owner + 0x130);
         }

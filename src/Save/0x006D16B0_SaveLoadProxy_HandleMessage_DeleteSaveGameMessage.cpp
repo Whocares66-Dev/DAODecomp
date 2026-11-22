@@ -1,3 +1,4 @@
+#include "DeleteSaveGameMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class __declspec(align(4)) wstring {
 public:
@@ -28,12 +29,6 @@ public:
     static std::wstring SlotFolder(void* a, int b, int c);
 };
 
-struct DeleteSaveGameMessage {
-    int pad0;
-    int slot;
-    int folder;
-};
-
 class SaveLoadProxy {
 public:
     char pad0[0xe4];
@@ -47,8 +42,8 @@ public:
 // FUNCTION: 0x006D16B0
 bool SaveLoadProxy::HandleMessage_DeleteSaveGameMessage(DeleteSaveGameMessage* message)
 {
-    if (message->slot >= 0) {
-        std::wstring path = SaveGame::SlotFolder(s0xE4.GetAddress_0xC(), message->slot, message->folder);
+    if (message->field4 >= 0) {
+        std::wstring path = SaveGame::SlotFolder(s0xE4.GetAddress_0xC(), message->field4, message->field8);
         ECFileAccess::DeleteTree(&path, 1, 1, 1, 1);
         RefreshSaves();
         VecHeader* p = (VecHeader*)s0x134.GetAddress_0xC();

@@ -1,70 +1,41 @@
-// Candidate for 0x006D1B40 SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage.
+#include "DeleteSaveGameMessage.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// Add this translation unit's declarations to the header's receiver catalog.
+#pragma push_macro("HandleMessage")
+#define HandleMessage(args) HandleMessage(args); \
+    SaveLoadProxy(const SaveLoadProxy& other); \
+    virtual void* GetClassInfo(); \
+    virtual void* Clone(); \
+    virtual void RegisterClass(); \
+    virtual void RegisterMessageHandlers(); \
+    virtual ~SaveLoadProxy(); \
+    bool HandleMessage_DeleteSaveGameMessage(const DeleteSaveGameMessage& msg); \
+    static void* StaticClassInfo(); \
+    void RegisterHandler_DeleteSaveGameMessage(); \
+    char pad0[0x58 - 4]; \
+    __pragma(pop_macro("HandleMessage"))
+#pragma push_macro("HandleMessage")
+#undef HandleMessage
+#pragma push_macro("SaveLoadProxy")
+#define SaveLoadProxy SaveLoadProxy; __pragma(pop_macro("SaveLoadProxy")) __pragma(pop_macro("HandleMessage")) class SaveLoadProxy
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#include "DeleteSaveGameMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-
-
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class SaveLoadProxy {
-public:
-    SaveLoadProxy(const SaveLoadProxy& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SaveLoadProxy();
-    bool HandleMessage_DeleteSaveGameMessage(const DeleteSaveGameMessage& msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_DeleteSaveGameMessage();
-    char pad0[0x58 - 4];
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 // FUNCTION: 0x006D1B40
 void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteSaveGameMessage, &SaveLoadProxy::HandleMessage_DeleteSaveGameMessage> Handler;
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteSaveGameMessage, &SaveLoadProxy::HandleMessage> Handler;
     Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
-        bool (SaveLoadProxy::*pm)(const DeleteSaveGameMessage&) = &SaveLoadProxy::HandleMessage_DeleteSaveGameMessage;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        h->target = v;
+        typedef bool (SaveLoadProxy::*Method)(const DeleteSaveGameMessage&);
+        Method pm = &SaveLoadProxy::HandleMessage_DeleteSaveGameMessage;
+        *reinterpret_cast<Method*>(&h->handlerFn) = pm;
+
     } else {
         h = 0;
     }
@@ -76,5 +47,7 @@ void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage() {
         }
         DeleteSaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(SaveLoadProxy::StaticClassInfo(), &DeleteSaveGameMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&DeleteSaveGameMessage::s_classInfo, (unsigned int)h);
 }
+
+

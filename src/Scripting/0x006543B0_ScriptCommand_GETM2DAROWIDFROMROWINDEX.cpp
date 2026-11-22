@@ -1,5 +1,12 @@
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
+// CRules.h embeds a partial table interface; retain the complete interface above.
+#define C2DASource CRulesC2DASource
+// Supplement the store's missing nonvirtual declaration; its layout is unchanged.
+#define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
+#include "CRules.h"  // verified class header (tools/adopt.py)
+#undef LoadEnvironmentTables
+#undef C2DASource
 
 namespace std {
 class wstring {
@@ -11,18 +18,6 @@ public:
 }
 
 
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-    void* FindTableByName(void* name);
-};
-
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
 
 class CVirtualMachine {
 public:
@@ -78,7 +73,7 @@ int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
     C2DASource* table;
     if (tableIdx != -1) {
         GdaStore* s = g_rules->gdaStore;
-        table = s->FindTable(tableIdx);
+        table = (C2DASource*)s->FindTable(tableIdx);
     } else {
         GdaStore* s = g_rules->gdaStore;
         table = (C2DASource*)s->FindTableByName(&name);

@@ -1,18 +1,18 @@
 #include <windows.h>
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const char* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
-class ScriptVariableKey {
-public:
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name, int mode);
-    int pad[2];
+// Supply out-of-line string members omitted by the verified facade; layout is unchanged.
+#define pad0 pad0; wstring(); wstring(const char*); wstring& operator=(const wstring&)
+// Permit uninitialized keys before their explicit wstring initialization.
+#define ScriptVariableKey(...) ScriptVariableKey(__VA_ARGS__); __forceinline ScriptVariableKey() {}
+#include "ScriptVariableKey.h"
+#undef ScriptVariableKey
+#undef pad0
+struct LocalString {
+    char storage[28];
+    __forceinline LocalString() { ((std::wstring*)storage)->std::wstring::wstring(); }
+    __forceinline LocalString(const char* s) { ((std::wstring*)storage)->std::wstring::wstring(s); }
+    __forceinline ~LocalString() { ((std::wstring*)storage)->~wstring(); }
+    __forceinline std::wstring* operator&() { return (std::wstring*)storage; }
+    __forceinline LocalString& operator=(const std::wstring& other) { *(std::wstring*)storage = other; return *this; }
 };
 class ScriptVariableTable {
 public:
@@ -52,18 +52,19 @@ class ClientScriptCommand {
 public:
     int GETLOCALSTRING(int commandId, int argumentCount);
 };
+
 // FUNCTION: 0x006D6210
 int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
 {
-    std::wstring name;
+    struct { union { float fval; int keyStorage[2]; }; int objectId; } locals;
+    LocalString name;
     int ival = 0;
-    float fval = 0.0f;
-    std::wstring result("");
-    int objectId;
-    if (!g_VirtualMachine->StackPopObject(&objectId)) return -0x27f;
+    locals.fval = 0.0f;
+    LocalString result("");
+    if (!g_VirtualMachine->StackPopObject(&locals.objectId)) return -0x27f;
     if (!g_VirtualMachine->StackPopString(&name)) return -0x27f;
     ScriptVariableTable* backend = 0;
-    GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(objectId);
+    GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(locals.objectId);
     if (obj != 0) {
         if (obj->type == 4) { char* p = obj->vslot08(); backend = (ScriptVariableTable*)(p + 0x260); }
         else if (obj->type == 3) { char* p = obj->vslot1C(); backend = (ScriptVariableTable*)(p + 0x394); }
@@ -71,21 +72,21 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     }
     if (commandId == 0x59) {
         if (backend != 0) {
-            ScriptVariableKey key;
+            ScriptVariableKey& key = *(ScriptVariableKey*)locals.keyStorage;
             key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
             ival = backend->ForScript_GetLocalInt(&key);
         }
         if (g_VirtualMachine->StackPushInteger(ival) == 0) return -0x27e;
     } else if (commandId == 0x5b) {
         if (backend != 0) {
-            ScriptVariableKey key;
+            ScriptVariableKey& key = *(ScriptVariableKey*)locals.keyStorage;
             key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
-            fval = backend->ForScript_GetLocalFloat(&key);
+            locals.fval = backend->ForScript_GetLocalFloat(&key);
         }
-        if (g_VirtualMachine->StackPushFloat(fval) == 0) return -0x27e;
+        if (g_VirtualMachine->StackPushFloat(locals.fval) == 0) return -0x27e;
     } else {
         if (backend != 0) {
-            ScriptVariableKey key;
+            ScriptVariableKey& key = *(ScriptVariableKey*)locals.keyStorage;
             key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
             result = backend->ForScript_GetLocalString(&key);
         }

@@ -1,14 +1,9 @@
-namespace Gff4 {
-struct FieldType {
-    unsigned int word;
-    FieldType(unsigned int w) : word(w) {}
-    FieldType(const FieldType& o) : word(o.word) {}
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+
+struct FieldTypeValue : Gff4::FieldType {
+    FieldTypeValue(unsigned int word) { value = word; }
+    FieldTypeValue(const FieldTypeValue& other) { value = other.value; }
 };
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
 
 class SaveGame {
 public:
@@ -20,5 +15,8 @@ public:
 void __cdecl SaveGame::AddAppearanceHeroFields(void* tmpl, void* writer)
 {
     AddAppearancePoolFields(tmpl, writer);
-    reinterpret_cast<Gff4::Template*>(tmpl)->AddField(0x3fc8, Gff4::FieldType(0xe));
+    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*ConstructedAddFieldMethod)(unsigned int, FieldTypeValue);
+    (reinterpret_cast<Gff4::Template*>(tmpl)->*reinterpret_cast<ConstructedAddFieldMethod>(
+        static_cast<AddFieldMethod>(&Gff4::Template::AddField)))(0x3fc8, FieldTypeValue(0xe));
 }

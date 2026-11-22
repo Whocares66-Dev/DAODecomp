@@ -1,13 +1,18 @@
-#include <vector>
-namespace Online {
-struct DatedRecord {
-    DatedRecord();
-    DatedRecord(const DatedRecord&);
-    ~DatedRecord();
-    int data[0x25];
-};
-}
+#include "Online/DatedRecord.h"  // verified class header (tools/adopt.py)
+
 namespace std {
+template<class T> class vector {
+public:
+    vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
+    ~vector() { _Tidy(); }
+    void _Tidy() throw();
+    void resize(unsigned int, T);
+private:
+    int pad0;
+    T* _Myfirst;
+    T* _Mylast;
+    T* _Myend;
+};
 template<> void vector<Online::DatedRecord>::resize(unsigned int, Online::DatedRecord);
 }
 namespace ECBase {

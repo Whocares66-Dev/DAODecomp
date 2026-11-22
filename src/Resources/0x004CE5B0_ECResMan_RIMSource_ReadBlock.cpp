@@ -1,14 +1,9 @@
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
-
-namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    unsigned int Size();
-    unsigned long Seek(unsigned char, long, long);
-    unsigned long Read(void*, unsigned int, unsigned int);
-};
-}
+// FileAccess's legacy string stand-in is distinct from ResourceSource's
+// standard basic_string specialization. No string overloads are used here.
+#define wstring FileAccessWString
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
 namespace Stub {
 void NoOp(int a);

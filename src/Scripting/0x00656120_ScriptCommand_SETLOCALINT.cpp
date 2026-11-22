@@ -1,18 +1,13 @@
 #include <windows.h>
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name, int mode);
+// The verified header omits the default-construction entry.
+struct LocalName {
+    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    void FUN_004C0D90();
+    __forceinline LocalName() { FUN_004C0D90(); }
+    __forceinline ~LocalName() { value().~wstring(); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
 };
 
 class ScriptVariableTable {
@@ -62,13 +57,13 @@ public:
 // FUNCTION: 0x00656120
 int ScriptCommand::SETLOCALINT(int, int)
 {
-    std::wstring name;
+    LocalName name;
     int obj;
     int value;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0) {
         return -639;
     }
-    if (g_pVirtualMachine->StackPopString(&name) == 0) {
+    if (g_pVirtualMachine->StackPopString(&name.value()) == 0) {
         return -639;
     }
     if (g_pVirtualMachine->StackPopInteger(&value) == 0) {
@@ -88,8 +83,9 @@ int ScriptCommand::SETLOCALINT(int, int)
             b = (ScriptVariableTable*)(p + 0x2e0);
         }
         if (b != 0) {
-            ScriptVariableKey key;
-            key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+            ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
+            key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name.value(), 1);
             b->ForScript_SetLocalInt(&key, value, 0, true);
         }
     }

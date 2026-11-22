@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
@@ -9,19 +10,6 @@ class CVirtualMachine {
 public:
     int StackPopObject(int* id);
     int StackPushVector(Vec4* v);
-};
-
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual int vf18();
-    int pad0[(0x120 - 4) / 4];
-    Vec4 vec;
 };
 
 class CClientExoApp {
@@ -55,7 +43,7 @@ int ScriptCommand::GETORIENTATION(int, int)
             o = (CGameObject*)o->vf18();
             if (o != 0) {
                 if (o->vf18() != 0) {
-                    *(__m128*)&v = *(__m128*)&o->vec;
+                    *(__m128*)&v = *(__m128*)((char*)o + 0x130);
                 }
             }
         }

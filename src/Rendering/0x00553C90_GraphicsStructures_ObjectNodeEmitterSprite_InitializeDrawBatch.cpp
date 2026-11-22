@@ -1,9 +1,15 @@
 #include <intrin.h>
+// Add the wide-string constructor omitted by the semantic header, retaining its storage.
+#define pad pad[14]; wstring(const wchar_t*); typedef wchar_t WideStorage
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
+#undef pad
 // Keep the SDK's unused bit-test declarations separate from compiler intrinsics.
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset
 #define wstring ManagerWString
+#define IMemoryFootprint ManagerMemoryFootprint
 #include "Graphics/MaterialObjectManager.h"
+#undef IMemoryFootprint
 #undef wstring
 #define wstring TechniqueWString
 #define IMemoryFootprint TechniqueMemoryFootprint
@@ -21,17 +27,17 @@
 #include "GraphicsStructures/VertexElement.h"
 #include <string.h>
 
-namespace std {
-// Use the header's integer-backed string layout for the out-of-line constructor.
-class wstring : public TechniqueWString {
+// Keep literal construction in integer-backed storage, as in the original caller.
+// The header's wchar_t array otherwise introduces an additional /GS buffer cookie.
+class MaterialName {
 public:
-    wstring(const wchar_t*);
-    ~wstring();
+    __forceinline MaterialName(const wchar_t* text) {
+        ((std::wstring*)storage)->std::wstring::wstring(text);
+    }
+    __forceinline ~MaterialName() { ((std::wstring*)storage)->~wstring(); }
+private:
+    int storage[sizeof(std::wstring) / sizeof(int)];
 };
-}
-namespace Graphics {
-class MaterialSemantic { public: int GetTechnique(); };
-}
 
 namespace SmartData {
 class Attribute {
@@ -114,7 +120,7 @@ template<> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
                 if (unk150) { unk150->Release(1);
                 unk150 = 0; }
                 Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
-                std::wstring name(L"default_alpha.mao");
+                MaterialName name(L"default_alpha.mao");
                 unk150 = (SmartData::Attribute*)mgr->CreateInstance(&name);
             }
         }

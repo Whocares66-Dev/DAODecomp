@@ -1,44 +1,31 @@
 // Candidate for 0x00648460 SaveGame::BuildStorySoFarTemplate.
 
 #include <string.h>
+// Isolate the rooted-file header's legacy one-parameter vector.
+#define std RootedFileStd
+#include "Gff4/RootedFile.h"
+#undef std
+#include "Gff4/Template.h"
 
-namespace std {
-template <class T>
-class vector {
-public:
-    vector();
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* first;
-    void* last;
-    void* end;
-    void* pad;
-};
+inline Gff4::Template::Template(unsigned int id)
+    : unkC((memset(this, 0, 16), unkC)), fields(0)
+{
+    templateId = id;
 }
 
-namespace Gff4 {
-union FieldType {
-    unsigned int word;
-    FieldType(unsigned int w) : word(w) {}
-    FieldType(const FieldType& o) : word(o.word) {}
+namespace {
+struct FieldWord : Gff4::FieldType {
+    FieldWord(unsigned int word) { value = word; }
+    FieldWord(const FieldWord& other) { value = other.value; }
 };
-struct Hdr {
-    unsigned int id;
-    int a, b, c;
-    Hdr() { memset(this, 0, 16); }
-};
-class Template {
-public:
-    Template(unsigned int i) : fields(0) { h.id = i; }
-    Hdr h;
-    std::vector<void*> fields;
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void AddTypedField(unsigned int id, unsigned int w) { AddField(id, FieldType(w)); }
-};
-class RootedFile {
-public:
-    unsigned int AddTemplate(Template* templateByValue);
+struct SaveTemplate : Gff4::Template {
+    SaveTemplate(unsigned int id) : Gff4::Template(id) {}
+    ~SaveTemplate() { reinterpret_cast<RootedFileStd::vector<void*>*>(&fields)->_Tidy(); }
+    __forceinline void AddTypedField(unsigned int id, unsigned int word) {
+        typedef void (Gff4::Template::*HeaderMethod)(unsigned int, Gff4::FieldType);
+        typedef void (Gff4::Template::*WordMethod)(unsigned int, FieldWord);
+        (this->*reinterpret_cast<WordMethod>(static_cast<HeaderMethod>(&Gff4::Template::AddField)))(id, FieldWord(word));
+    }
 };
 }
 
@@ -56,7 +43,7 @@ unsigned int SaveGame::BuildStorySoFarTemplate(Gff4::RootedFile* file)
 {
     unsigned int uVar1 = BuildStoryEventTemplate(file);
     unsigned int uVar2 = BuildStoryLevelUpTemplate(file);
-    Gff4::Template tmpl(0x31465353);
+    SaveTemplate tmpl(0x31465353);
     tmpl.AddTypedField(0x424a, uVar1 | 0xc0000000);
     tmpl.AddTypedField(0x424f, uVar2 | 0xc0000000);
     return file->AddTemplate(&tmpl);

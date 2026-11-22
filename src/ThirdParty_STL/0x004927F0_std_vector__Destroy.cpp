@@ -1,15 +1,13 @@
+// Keep the verified header's std::wstring separate from VC8's unused typedef.
+#define wstring VC8_wstring
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
-struct LockerUploadRequest { int d[26]; ~LockerUploadRequest(); };
-struct OnlineRec68 { LockerUploadRequest request; bool operator==(const OnlineRec68& o) const { return request.d[0] == o.request.d[0]; } bool operator<(const OnlineRec68& o) const { return request.d[0] < o.request.d[0]; } };
+#undef wstring
+#include "LockerUploadRequest.h"
+
+struct OnlineRec68 {
+    LockerUploadRequest request;
+    bool operator==(const OnlineRec68& o) const { return request.unk0 == o.request.unk0; }
+    bool operator<(const OnlineRec68& o) const { return request.unk0 < o.request.unk0; }
+};
 // FUNCTION: 0x004927F0 std::vector<OnlineRec68>::_Destroy
 template class std::vector<OnlineRec68>;
-

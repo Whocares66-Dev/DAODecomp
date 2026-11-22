@@ -1,8 +1,10 @@
 // Candidate for 0x007EA220 CCVisualEffect::PlayPhaseSound. Check: python tools/daocheck.py <this file>
 #include <xmmintrin.h>
-#define wstring NativeWideString
-#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-#undef wstring
+// VisualEffectCache.h defines the base itself. Supply the nonvirtual lookup
+// declaration from TwoDimArrayCache.h at the base destructor declaration.
+#define TwoDimArrayCache() TwoDimArrayCache(); void* GetEntry(volatile unsigned int key)
+#include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
+#undef TwoDimArrayCache
 #include "SoundPlayParams.h"  // verified class header (tools/adopt.py)
 
 class SoundEventInstance {
@@ -41,11 +43,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class VisualEffectCache : public TwoDimArrayCache {
-public:
-    virtual Entry* CreateEntry();
-};
 
 extern VisualEffectCache g_visualEffectCache;
 

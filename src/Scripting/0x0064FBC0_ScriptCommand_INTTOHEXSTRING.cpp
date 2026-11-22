@@ -1,13 +1,5 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -17,22 +9,17 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
-
 class ScriptCommand {
 public:
     int INTTOHEXSTRING(int, int);
 };
 
+#pragma inline_depth(1)
+#pragma strict_gs_check(on)
 // FUNCTION: 0x0064FBC0
 int ScriptCommand::INTTOHEXSTRING(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     int v;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
         return -639;

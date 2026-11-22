@@ -1,6 +1,9 @@
 // Candidate for 0x0079D690 VfxManager::AttachToOwnerModel
 
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+#define TwoDimArrayCache VisualEffectCacheBase
+#include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
+#undef TwoDimArrayCache
 class Virt {
 public:
     virtual void* v00(); virtual void* v04(); virtual void* v08(); virtual void* v0C();
@@ -27,10 +30,6 @@ public:
     int GetObjectById(unsigned int id);
 };
 
-class VisualEffectCache : public TwoDimArrayCache {
-public:
-    virtual Entry* CreateEntry();
-};
 extern VisualEffectCache g_visualEffectCache;
 extern CClientExoApp* g_clientExoApp;
 
@@ -53,7 +52,7 @@ bool __stdcall VfxManager::AttachToOwnerModel(void* effect, unsigned int ownerId
             Virt* scene = *(Virt**)((char*)*(void**)((char*)sub + 0x18) + 4);
             if (scene != 0) {
                 unsigned int key = *(unsigned int*)((char*)effect + 0x44c);
-                unsigned char flag = ((unsigned char*)g_visualEffectCache.GetEntry(key))[0xe];
+                unsigned char flag = ((unsigned char*)((TwoDimArrayCache&)g_visualEffectCache).GetEntry(key))[0xe];
                 bool ready = scene->v80();
                 if (flag != 0 && ready) {
                     bool r = model->vDC(scene);

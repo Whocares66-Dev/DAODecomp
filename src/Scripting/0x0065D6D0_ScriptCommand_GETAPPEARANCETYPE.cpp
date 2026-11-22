@@ -1,25 +1,10 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
     int StackPopObject(int* obj);
     int StackPushInteger(int value);
-};
-
-class CGameObject {
-public:
-    virtual void* vf00();
-    virtual void* vf04();
-    virtual void* vf08();
-    virtual void* vf0C();
-    virtual void* vf10();
-    virtual void* vf14();
-    virtual void* vf18();
-    virtual void* vf1C();
-    virtual void* vf20();
-    virtual void* vf24();
-    char pad4[0x10];
-    unsigned char objType;
 };
 
 class CClientExoApp {
@@ -61,7 +46,7 @@ int ScriptCommand::GETAPPEARANCETYPE(int, int)
         return -639;
     CGameObject* p = g_clientExoApp->GetGameObjectById(obj);
     if (p != 0) {
-        unsigned int t = p->objType;
+        unsigned int t = p->objectType;
         if (t != 6) {
             if (t == 0xa) {
                 ObjY* y = (ObjY*)p->vf24();

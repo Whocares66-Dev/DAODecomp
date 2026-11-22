@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CCObject {
 public:
@@ -13,20 +14,6 @@ public:
 class CCModule {
 public:
     void RegisterEventListener(unsigned int listener, int eventType);
-};
-
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual CCArea* vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual CCObject* vf18();
-    virtual CCModule* vf1C();
-    char pad0[0x14 - 4];
-    unsigned char objType;
 };
 
 class CClientExoApp {
@@ -89,17 +76,17 @@ int ScriptCommand::REGISTEREVENTLISTENER(int, int)
     if (obj == 0)
         return 0;
     if (obj->vf18() != 0) {
-        CCObject* o = obj->vf18();
+        CCObject* o = reinterpret_cast<CCObject*>(obj->vf18());
         o->RegisterEventListener(listener, eventType);
         return 0;
     }
-    if (obj->objType == 4) {
-        CCArea* a = obj->vf08();
+    if (obj->objectType == 4) {
+        CCArea* a = reinterpret_cast<CCArea*>(obj->vf08());
         a->RegisterEventListener(listener, eventType);
         return 0;
     }
-    if (obj->objType == 3) {
-        CCModule* m = obj->vf1C();
+    if (obj->objectType == 3) {
+        CCModule* m = reinterpret_cast<CCModule*>(obj->vf1C());
         m->RegisterEventListener(listener, eventType);
     }
     return 0;

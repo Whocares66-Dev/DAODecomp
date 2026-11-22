@@ -1,14 +1,5 @@
+#include "Renderer/NodePositionDistanceLess.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class IRenderableNode; }
-namespace Renderer {
-struct NodePositionDistanceLess {
-    float x;
-    float y;
-    float z;
-    int pad;
-    NodePositionDistanceLess() {}
-    NodePositionDistanceLess(const NodePositionDistanceLess& o) { x = o.x; y = o.y; z = o.z; }
-};
-}
 
 namespace std {
 void __cdecl _Sort(Graphics::IRenderableNode** first, Graphics::IRenderableNode** last, int ideal, Renderer::NodePositionDistanceLess pred);
@@ -26,11 +17,18 @@ private:
 
 void __cdecl _invalid_parameter_noinfo();
 
+struct DistancePredicateCopy : Renderer::NodePositionDistanceLess {
+    DistancePredicateCopy() {}
+    DistancePredicateCopy(const DistancePredicateCopy& other) {
+        x = other.x; y = other.y; z = other.z;
+    }
+};
+
 // FUNCTION: 0x0045C650
 template <>
 void std::vector<Graphics::IRenderableNode*>::sort(Renderer::NodePositionDistanceLess* point)
 {
-    Renderer::NodePositionDistanceLess p;
+    DistancePredicateCopy p;
     p.x = point->x;
     p.y = point->y;
     p.z = point->z;
@@ -42,5 +40,6 @@ void std::vector<Graphics::IRenderableNode*>::sort(Renderer::NodePositionDistanc
     if (f > last) {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(f, l, l - f, p);
+    typedef void (__cdecl *SortWithCopy)(Graphics::IRenderableNode**, Graphics::IRenderableNode**, int, DistancePredicateCopy);
+    reinterpret_cast<SortWithCopy>(&std::_Sort)(f, l, l - f, p);
 }

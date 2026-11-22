@@ -1,39 +1,5 @@
 #include <windows.h>
-
-namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void * GetType();
-    virtual void * Clone() = 0;
-    virtual void * InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    Message(const Message& other);
-    static int s_instanceCount;
-};
-class GameMessage : public Message {
-public:
-};
-}
-
-class AttachRuneToItemMessage : public Messages::GameMessage {
-public:
-    AttachRuneToItemMessage() {}
-    virtual void* GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void Read_UInt(void* stream);
-    static void* Create();
-    unsigned int slotIndex;
-    unsigned int runeItemId;
-};
+#include "AttachRuneToItemMessage.h"  // verified class header (tools/adopt.py)
 
 class CCItem {
 public:
@@ -74,8 +40,8 @@ int ScriptCommand::ADDITEMSUBITEM(int, int)
     CCItem* item = (CCItem*)g_clientExoApp->GetItemById(obj);
     if (item != 0) {
         AttachRuneToItemMessage msg;
-        msg.runeItemId = val;
-        msg.slotIndex = obj2;
+        msg.slotIndex = val;
+        msg.runeItemId = obj2;
         item->HandleMessage_AttachRuneToItemMessage(&msg);
     }
     return 0;

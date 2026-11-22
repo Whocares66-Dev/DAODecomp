@@ -1,44 +1,18 @@
 // Candidate for 0x006CBD70 SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage.
 
 #include "LoadExternalSaveMessage.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy send facade from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+// Retain this receiver's layout and registration declarations.
+#define SaveLoadProxy SaveLoadProxyReceiverDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef SaveLoadProxy
+
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-
-
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class SaveLoadProxy {
 public:
@@ -60,11 +34,11 @@ void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage() {
     Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
+        struct MemberPointer { void* fn; int adj; } v;
         bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage&) = &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage;
         v.fn = *(void**)&pm;
         v.adj = 0;
-        h->target = v;
+        *reinterpret_cast<MemberPointer*>(&h->handlerFn) = v;
     } else {
         h = 0;
     }
@@ -76,5 +50,5 @@ void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage() {
         }
         LoadExternalSaveMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(SaveLoadProxy::StaticClassInfo(), &LoadExternalSaveMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&LoadExternalSaveMessage::s_classInfo, (unsigned int)h);
 }

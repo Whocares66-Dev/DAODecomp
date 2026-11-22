@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -15,12 +16,6 @@ public:
     void* Get();
 };
 }
-
-class ItemPossessor {
-public:
-    virtual void* vf00();
-    virtual void* vf04(std::wstring* name);
-};
 
 class CClientExoApp {
 public:
@@ -75,7 +70,7 @@ int ScriptCommand::GETITEMPOSSESSEDBY(int, int)
         ItemPossessor* p = (ItemPossessor*)g_clientExoApp->GetItemPossessorById(id);
         if (p != 0)
         {
-            void* r = p->vf04(&s);
+            void* r = p->FindItemByTag(&s);
             if (r != 0)
             {
                 SmartData::Attribute* a = (SmartData::Attribute*)((char*)r + 4);

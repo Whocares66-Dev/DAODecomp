@@ -1,5 +1,6 @@
 // Candidate for 0x00648050 SaveGame::CreateMetaFile.
 
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -10,20 +11,15 @@ public:
 };
 }
 
-namespace Gff4 {
-class File {
-public:
-    void SetFileTypeAndVersion(unsigned int a, unsigned int b);
-    void SetPlatform(unsigned int p);
-};
-class RootedFile : public File {
-public:
-    RootedFile();
-    ~RootedFile();
-    char pad[0x34];
-};
-}
 
+// The verified header omits the two setters implemented on Gff4::File.
+class FileSetters {
+public:
+    int SetFileTypeAndVersion(int type, int version);
+    int SetPlatform(int platform);
+};
+#pragma comment(linker, "/alternatename:?SetFileTypeAndVersion@FileSetters@@QAEHHH@Z=?SetFileTypeAndVersion@File@Gff4@@QAEHHH@Z")
+#pragma comment(linker, "/alternatename:?SetPlatform@FileSetters@@QAEHH@Z=?SetPlatform@File@Gff4@@QAEHH@Z")
 void* operator_new(unsigned int size);
 void operator_delete(void* p);
 
@@ -49,8 +45,8 @@ void SaveGame::CreateMetaFile()
     }
     metaFile = new Gff4::RootedFile();
     if (metaFile != 0) {
-        metaFile->SetFileTypeAndVersion(0x544d5653, 0x312e3156);
-        metaFile->SetPlatform(0x20204350);
+        (metaFile->*reinterpret_cast<int (Gff4::File::*)(int, int)>(&FileSetters::SetFileTypeAndVersion))(0x544d5653, 0x312e3156);
+        (metaFile->*reinterpret_cast<int (Gff4::File::*)(int)>(&FileSetters::SetPlatform))(0x20204350);
         BuildMetaTemplate(metaFile);
     }
 }

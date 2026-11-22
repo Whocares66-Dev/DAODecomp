@@ -1,24 +1,19 @@
 #include <windows.h>
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-    struct wstring {
-        int pad[7];
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
+__forceinline void* operator new(unsigned int, void* storage, int) { return storage; }
+
+template<class T> class LocalObject {
+    int storage[sizeof(T) / sizeof(int)];
+public:
+    template<class A> __forceinline LocalObject(const A& arg) { new (storage, 0) T(arg); }
+    __forceinline ~LocalObject() { get().T::~T(); }
+    __forceinline T& get() { return *reinterpret_cast<T*>(storage); }
+};
+
+namespace Messages {
+    int Send(void* param_1, void* param_2);
 }
-
-class SetFullScreenGUIMessage {
-public:
-    SetFullScreenGUIMessage(const std::wstring& n);
-    int pad[8];
-    ~SetFullScreenGUIMessage();
-};
-
-class Messages {
-public:
-    static int Send(void* param_1, void* param_2);
-};
 
 class CClientExoApp {
 public:
@@ -40,7 +35,7 @@ public:
 // FUNCTION: 0x0065AC40
 int ScriptCommand::OPENITEMUPGRADEGUI(int, int)
 {
-    std::wstring name(L"ItemUpgrade");
-    Messages::Send(&SetFullScreenGUIMessage(name), GuiSystemOf(g_clientExoApp));
+    LocalObject<std::wstring> name(L"ItemUpgrade");
+    Messages::Send(&SetFullScreenGUIMessage(name.get()), GuiSystemOf(g_clientExoApp));
     return 0;
 }

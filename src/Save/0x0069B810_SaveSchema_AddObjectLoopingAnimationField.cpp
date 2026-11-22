@@ -1,17 +1,13 @@
 // Candidate for 0x0069B810 SaveSchema::AddObjectLoopingAnimationField. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace Gff4 {
-struct FieldType {
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+
+struct FieldTypeValue : Gff4::FieldType {
+    FieldTypeValue(unsigned int v) { value = v; }
+    FieldTypeValue(const FieldTypeValue& other) { value = other.value; }
 };
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
+
 
 class SaveSchema {
 public:
@@ -21,5 +17,10 @@ public:
 // FUNCTION: 0x0069B810
 void SaveSchema::AddObjectLoopingAnimationField(void* builder)
 {
-    ((Gff4::Template*)builder)->AddField(0x3f80, Gff4::FieldType(4));
+    // Preserve construction in the argument slot, as in the original ABI.
+    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddFieldValueMethod)(unsigned int, FieldTypeValue);
+    AddFieldValueMethod addField = reinterpret_cast<AddFieldValueMethod>(
+        static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    (((Gff4::Template*)builder)->*addField)(0x3f80, FieldTypeValue(4));
 }

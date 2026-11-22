@@ -7,14 +7,6 @@
 #undef wstring
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-// Preserve the original out-of-line string calls with the verified representation.
-namespace std {
-class wstring : public VerifiedWString {
-public:
- wstring(); wstring(const wchar_t*); ~wstring();
- wstring& operator=(const wstring&);
-};
-}
 // MeshChunk's opaque legacy string has the same representation as wstring.
 #define wstring MeshChunkWideString
 #include "GraphicsStructures/MeshChunk.h"
@@ -34,29 +26,35 @@ public:
  }
 };
 }
-namespace Multithreading {
-class SynchSafePointerListBase {
-public:
- SynchSafePointerListBase(); virtual ~SynchSafePointerListBase(); virtual bool IsUnreferenced();
- int pad[12]; unsigned strongCount;
-};
-template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public: SynchSafePointerList(); virtual ~SynchSafePointerList();
-};
-}
-class DevBase { public: virtual void dv(); };
-class DevBuffer : public DevBase, public Graphics::IMemoryFootprint {
-public: virtual ~DevBuffer(); virtual void GetMemoryFootprint(int*,int*);
-};
-namespace GraphicsStructures {
-class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics::IMemoryFootprint {
-public:
- Mesh(int); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual ~Mesh();
- virtual void GetMemoryFootprint(int*,int*);
- std::wstring name; int unk24, ownsDeviceBuffers; DevBuffer* deviceBuffer0; DevBuffer* deviceBuffer1;
- int unk34; std::vector<unsigned int> chunks; int unk48[4]; std::vector<unsigned int> field58; int unk68[3];
-};
-}
+// The verified headers retain independent dependency snapshots.
+#define vector HolderVector
+#define ECDynArray HolderArray
+#define Mutex HolderMutex
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef Mutex
+#undef ECDynArray
+#undef vector
+
+#define vector PointerListVector
+#define SynchSafePointerListBase PointerListHeaderBase
+#define SynchSafePointer PointerListAssignment
+#include "Multithreading/SynchSafePointerList.h"
+#undef SynchSafePointer
+#undef SynchSafePointerListBase
+#undef vector
+
+#define vector MeshVector
+#define SynchSafePointerListBase MeshPointerListBase
+#define SynchSafePointerList MeshPointerList
+#define IMemoryFootprint MeshMemoryFootprint
+// Supply the out-of-line assignment used by this translation unit.
+#pragma push_macro("wstring")
+#define wstring() wstring(); wstring& operator=(const wstring&) __pragma(pop_macro("wstring"))
+#include "GraphicsStructures/Mesh.h"
+#undef IMemoryFootprint
+#undef SynchSafePointerList
+#undef SynchSafePointerListBase
+#undef vector
 #include "GraphicsStructures/VertexElement.h"
 #include <new>
 #include <intrin.h>
@@ -80,7 +78,7 @@ __forceinline MeshChunk* InitializePrimitiveChunk(MeshChunk* input, Multithreadi
  chunk->vertexElements=new VertexElement[3];
  chunk->vertexElements[0].stream=0; chunk->vertexElements[0].unk4=0; chunk->vertexElements[0].unk8=2; chunk->vertexElements[0].usage=0; chunk->vertexElements[0].usageIndex=0; chunk->vertexElements[0].unk14=0;
  chunk->vertexElements[1].stream=0; chunk->vertexElements[1].unk4=12; chunk->vertexElements[1].unk8=4; chunk->vertexElements[1].usage=10; chunk->vertexElements[1].usageIndex=0; chunk->vertexElements[1].unk14=0; chunk->vertexElements[2].stream=-1;
- mesh.Get()->chunks.push_back((const unsigned&)input,(unsigned)chunk);
+ ((std::vector<unsigned>&)mesh.Get()->chunks).push_back((const unsigned&)input,(unsigned)chunk);
  return chunk;
 }
 // FUNCTION: 0x00557590
@@ -88,7 +86,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
 
  int primitiveCount = 0;
  Vertex* vertices=(Vertex*)new float[count*4];
- for(int i=0;i<count;++i) {vertices[i].x=positions[i].x; vertices[i].y=positions[i].y; vertices[i].z=positions[i].z; vertices[i].w=values[i]; }
+ for(int i=0;i<count;++i) {((float*)vertices)[i*4]=positions[i].x; ((float*)vertices)[i*4+1]=positions[i].y; ((float*)vertices)[i*4+2]=positions[i].z; ((float*)vertices)[i*4+3]=values[i]; }
  switch(type){case 0: primitiveCount=indexCount/3; break; case 1: case 2: primitiveCount=indexCount-2; break; case 3: primitiveCount=indexCount/2; break; case 4: primitiveCount=indexCount-1; break; case 5: primitiveCount=indexCount; break;}
  Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
  mesh.Get()->unk34=0;
@@ -104,7 +102,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
  node->material=std::wstring(GetPrimitiveMaterial(g_primitiveMaterialW,g_primitiveMaterialNoD,false));
  result.Get()->name=mesh.Get()->name; std::wstring* meshName=&mesh.Get()->name;
  std::vector<std::VerifiedWString>* names=&result.Get()->names;
- names->push_back(*meshName);
+ names->push_back((std::VerifiedWString&)*meshName);
  std::vector<Multithreading::SynchSafePointer<Mesh> >* meshes=&result.Get()->meshes;
  meshes->push_back(mesh); result.Get()->node=node; result.Get()->driver=g_primitiveGraphicsDriver; result.Get()->unk6c=1;
  return result;

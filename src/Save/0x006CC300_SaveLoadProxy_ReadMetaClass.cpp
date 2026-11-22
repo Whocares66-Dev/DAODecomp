@@ -2,6 +2,12 @@
 // best attempt, score 19 (0 = match), GPT-6.1 Terra (Codex): Score 19; only difference at +0xa2 to +0xbe: outClassId load into esi occurs before ReadDword rather than after. Temporary LocString with forced inline copy and alias preserves all other bytes; splitting call and assignment moves the load after the call but chooses ecx then moves to esi, adding two bytes. Tested argument evaluation order, references, volatile pointer, aliases and block variations without matching.
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate incomplete companion declarations supplied by StructReader.h.
+#define TemplateView StructReaderTemplateView
+#define wstring StructReaderWString
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef TemplateView
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace std {
@@ -50,14 +56,7 @@ struct Rules {
 };
 extern Rules* g_rules;
 
-namespace Gff4 {
 
-class StructReader {
-public:
-    TemplateView* GetTemplateView(void* out);
-    unsigned int ReadDword(void* field, unsigned int* out);
-};
-}
 
 __forceinline LocString* CopyLoc(const LocString* src, LocString* d) {
     d->resolved = src->resolved;
@@ -82,8 +81,8 @@ void __stdcall SaveLoadProxy::ReadMetaClass(unsigned int s0, unsigned int s1, un
     d = CopyLoc(&LocString(), (LocString*)destLocString);
     destLocString = 0;
     Gff4::StructReader* reader = (Gff4::StructReader*)&s0;
-    void* field = reader->GetTemplateView(buf)->FindFieldById(0x41a3);
-    unsigned int value = reader->ReadDword(field, (unsigned int*)&destLocString);
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(buf))->FindFieldById(0x41a3);
+    unsigned int value = reader->ReadDword((unsigned int*)field, (unsigned int*)&destLocString);
     unsigned int* id = outClassId;
     *id = value;
     C2DASource* table = g_rules->gdaStore->FindTable(3);

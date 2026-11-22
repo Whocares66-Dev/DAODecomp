@@ -1,14 +1,28 @@
-#include <vector>
-#include <list>
 #include <map>
-#include <set>
-#include <deque>
 #include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
 
-struct InputModeGroup { int d[2];   bool operator==(const InputModeGroup& o) const { return d[0] == o.d[0]; } bool operator<(const InputModeGroup& o) const { return d[0] < o.d[0]; } }; 
-// FUNCTION: 0x00456A80 std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t>,InputModeGroup>>::_Lbound
-template class std::map<std::wstring,InputModeGroup >; template class std::_Tree<std::_Tmap_traits<std::wstring,InputModeGroup,std::less<std::wstring >,std::allocator<std::pair<const std::wstring,InputModeGroup > >,false > >;
+// Keep the header's compact container declarations distinct from VC8's templates.
+#define STDWSTRING_H
+#define map InputModeGroupMap
+#define _Tree InputModeGroupTree
+#include "InputModeGroup.h"
+#undef _Tree
+#undef map
+#undef STDWSTRING_H
+
+namespace Multithreading {
+template<class T> class SynchSafePointer {
+public:
+    void* target;
+    unsigned char weak;
+    SynchSafePointer(void* object = 0);
+    SynchSafePointer(const SynchSafePointer&);
+    void Release();
+    ~SynchSafePointer() { Release(); }
+};
+}
+// FUNCTION: 0x00456A80 std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t>,Multithreading::SynchSafePointer<int>>>::_Lbound
+typedef Multithreading::SynchSafePointer<int> Handle;
+typedef std::_Tree<std::_Tmap_traits<std::wstring, Handle, std::less<std::wstring>,
+    std::allocator<std::pair<const std::wstring, Handle> >, false> > HandleTree;
+template HandleTree::_Nodeptr HandleTree::_Lbound(const std::wstring&) const;

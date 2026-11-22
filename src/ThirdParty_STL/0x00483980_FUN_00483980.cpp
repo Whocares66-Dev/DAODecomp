@@ -1,29 +1,27 @@
+#include "EC/Cutscene/Actor/Action.h"
+#include <list>
+#include <string>
+#include <utility>
+
 namespace std {
-class wstring {
-public:
-    ~wstring();
+template<> wstring::~basic_string();
+
+template<> struct pair<list<wstring>, wstring> {
+    list<wstring> first;
+    wstring second;
+    ~pair();
+};
+typedef pair<list<wstring>, wstring> SectionContents;
+
+template<> struct pair<wstring, SectionContents> {
+    wstring first;
+    SectionContents second;
+    ~pair();
 };
 }
 
-namespace EC {
-namespace Cutscene {
-namespace Actor {
-class Action {
-public:
-    ~Action();
-    char pad4[0x1c];
-};
-
-class ActionJumpToCamera : public Action {
-public:
-    ~ActionJumpToCamera();
-    std::wstring name;
-};
-}
-}
-}
-
+// Destroys the section contents, then its name, when a list node is erased.
 // FUNCTION: 0x00483980
-EC::Cutscene::Actor::ActionJumpToCamera::~ActionJumpToCamera()
+std::pair<std::wstring, std::SectionContents>::~pair()
 {
 }

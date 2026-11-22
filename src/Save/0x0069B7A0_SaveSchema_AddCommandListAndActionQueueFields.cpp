@@ -1,12 +1,5 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-class Template {
-public:
-    void AddField(unsigned int id, TypeWord typeWord);
-};
-}
-
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 namespace Command {
 int __cdecl BuildSaveTemplate(void* builder);
 }
@@ -23,8 +16,11 @@ public:
 // FUNCTION: 0x0069B7A0
 void __cdecl SaveSchema::AddCommandListAndActionQueueFields(Gff4::Template* builder, void* arg)
 {
+    typedef void (Gff4::Template::*AddFieldWord)(unsigned int, Gff4::TypeWord);
+    typedef void (Gff4::Template::*AddFieldType)(unsigned int, Gff4::FieldType);
+    AddFieldType addField = &Gff4::Template::AddField;
     unsigned int v = Command::BuildSaveTemplate(arg);
-    builder->AddField(0x4151, Gff4::TypeWord(v | 0xc0000000));
+    (builder->*reinterpret_cast<AddFieldWord>(addField))(0x4151, Gff4::TypeWord(v | 0xc0000000));
     v = CurrentActionQueue::BuildSaveTemplate(arg);
-    builder->AddField(0x4164, Gff4::TypeWord(v | 0x40000000));
+    (builder->*reinterpret_cast<AddFieldWord>(addField))(0x4164, Gff4::TypeWord(v | 0x40000000));
 }

@@ -1,26 +1,13 @@
 #include <string.h>
-#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* p[4];
-};
-}
-
-namespace Gff4 {
-
-class Template {
-public:
-    void AddField(unsigned int id, TypeWord typeWord);
-};
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
-}
+// Isolate RootedFile's minimal vector declaration from the STL.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Supply the vector specialization's inline cleanup.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#include "Gff4/Template.h"
+#undef end
 
 struct Header { int templateId, fieldCount, unk8, unkC; Header() { memset(this, 0, 16); } };
 struct LocalTemplate { Header h; std::vector<void*> fields; LocalTemplate(unsigned id) : fields(0) { h.templateId = id; } };
@@ -57,7 +44,10 @@ public:
     static void __cdecl AddObjectLoopingAnimationField(void* builder, void* arg);
 };
 
-__forceinline void AddFieldValue(Gff4::Template* t, unsigned id, unsigned value) { t->AddField(id, Gff4::TypeWord(value)); }
+__forceinline void AddFieldValue(Gff4::Template* t, unsigned id, unsigned value) { typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*WordMethod)(unsigned int, Gff4::TypeWord);
+    FieldMethod addField = &Gff4::Template::AddField;
+    (t->*reinterpret_cast<WordMethod>(addField))(id, Gff4::TypeWord(value)); }
 // FUNCTION: 0x006B7A30
 void __cdecl SaveSchema::AddCreatureCommonFields(void* a, void* b)
 {

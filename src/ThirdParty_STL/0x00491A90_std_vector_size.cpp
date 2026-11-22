@@ -1,14 +1,9 @@
+// The verified record header supplies std::wstring. Keep the unused VC8
+// wide-string typedef separate while loading vector's internal dependencies.
+#define wstring VC8_wstring
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#undef wstring
+#include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
 
-struct LockerUploadRequest { int d[26];   bool operator==(const LockerUploadRequest& o) const { return d[0] == o.d[0]; } bool operator<(const LockerUploadRequest& o) const { return d[0] < o.d[0]; } }; 
 // FUNCTION: 0x00491A90 std::vector<LockerUploadRequest>::size
 template class std::vector<LockerUploadRequest >;

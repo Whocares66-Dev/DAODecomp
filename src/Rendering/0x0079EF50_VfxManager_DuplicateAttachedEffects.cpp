@@ -1,4 +1,5 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
 class CCVisualEffect;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
@@ -98,14 +99,11 @@ namespace Core {
 template<class T> bool __fastcall VectorContains(const std::vector<T>& values, StackReference<T> key);
 }
 
-struct VisualEffectParams {
-    unsigned int value;
-    int param;
-    float scale;
-    int zero;
+// Preserve the local initialization and scoped buffer cleanup using the header layout.
+struct ScopedVisualEffectParams : VisualEffectParams {
     void FreeBuffer_0xC();
-    VisualEffectParams() : value(0), param(-1), scale(1.0f), zero(0) {}
-    ~VisualEffectParams() { FreeBuffer_0xC(); }
+    ScopedVisualEffectParams() { f0 = 0; owner = -1; scale = 1.0f; tint = 0; }
+    ~ScopedVisualEffectParams() { FreeBuffer_0xC(); }
 };
 
 
@@ -140,10 +138,10 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object* fromObject
                     if (model != 0) {
                         GraphicsStructures::CrustHookMap* crust = model->GetCrustMap();
                         if (crust != 0 && crust->followedObject == fromObject) {
-                            VisualEffectParams stub;
+                            ScopedVisualEffectParams stub;
                             CCVisualEffect* effect = *list.At(idx);
-                            stub.value = effect->unk44C;
-                            stub.param = savedParam;
+                            stub.f0 = effect->unk44C;
+                            stub.owner = savedParam;
                             int target = toObject ? (int)&toObject->objectInterface : 0;
                             VfxManager::Get()->Place(&stub, -1, 2, 0, 0, target);
                         }

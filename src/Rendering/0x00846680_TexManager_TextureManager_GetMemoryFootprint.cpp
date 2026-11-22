@@ -1,18 +1,13 @@
+// Texture.h embeds an older 32-byte mutex declaration in the texture layout.
+#define Mutex TextureLayoutMutex
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
+#undef Mutex
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std { class wstring { public: unsigned unk0; wchar_t buffer[8]; unsigned size,capacity; __forceinline unsigned length() const { return size; } }; }
 extern std::wstring g_defaultMissingTextureName;
 namespace SmartData { class Attribute { public: int Get(); }; }
 namespace Multithreading {
-class ScopedLock {
-public:
- ScopedLock(void* mutex, bool lockNow);
- ~ScopedLock();
- bool Lock(int timeout);
- bool Unlock();
- char unk0;
- Mutex* mutex;
-};
 template<class T> class SynchSafePointer {
 public:
  T* object; unsigned char weak;

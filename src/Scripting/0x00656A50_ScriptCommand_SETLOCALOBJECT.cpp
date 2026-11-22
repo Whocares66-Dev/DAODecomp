@@ -1,13 +1,8 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+// The verified string facade omits its default constructor.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"
+#undef pad0
 
 class CVirtualMachine {
 public:
@@ -18,12 +13,6 @@ public:
 class Stub {
 public:
     void* GetDword_0x0();
-};
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
 };
 
 class ScriptVariableTable {
@@ -61,7 +50,11 @@ public:
 // FUNCTION: 0x00656A50
 int ScriptCommand::SETLOCALOBJECT(int, int)
 {
-    std::wstring name;
+    struct {
+        wchar_t keyStorage[4];
+        std::wstring name;
+    } locals;
+    std::wstring& name = locals.name;
     int id;
     int value;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -90,7 +83,7 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
             }
         }
         if (backend != 0) {
-            ScriptVariableKey key;
+            ScriptVariableKey& key = *(ScriptVariableKey*)locals.keyStorage;
             key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalObject(&key, value, 0, true);
         }

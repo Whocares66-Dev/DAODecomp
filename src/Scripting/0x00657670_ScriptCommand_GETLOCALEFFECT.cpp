@@ -1,42 +1,18 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+// Supply the default constructor omitted by the verified string facade.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#undef pad0
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CGameEffect {
 public:
     virtual void Release(int);
 };
 
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
-
 class ScriptVariableTable {
 public:
     CGameEffect* ForScript_GetLocalEffect(ScriptVariableKey* key);
-};
-
-class CGameObject {
-public:
-    virtual int vf0();
-    virtual int vf4();
-    virtual int vf8();
-    virtual int vf0C();
-    virtual int vf10();
-    virtual int vf14();
-    virtual int vf18();
-    virtual int vf1C();
-    char pad0[0x10];
-    unsigned char type;
 };
 
 class Stub {
@@ -65,12 +41,14 @@ public:
     int GETLOCALEFFECT(int, int);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00657670
 int ScriptCommand::GETLOCALEFFECT(int, int)
 {
     std::wstring name;
     int objId;
-    ScriptVariableKey key;
+    unsigned int keyStorage[2];
+    ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
     CGameEffect* b = 0;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
@@ -79,10 +57,10 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0) {
         ScriptVariableTable* sb = 0;
-        if (obj->type == 4) {
-            unsigned int p = (unsigned int)obj->vf8();
+        if (obj->objectType == 4) {
+            unsigned int p = (unsigned int)obj->vf08();
             sb = (ScriptVariableTable*)(p + 0x260);
-        } else if (obj->type == 3) {
+        } else if (obj->objectType == 3) {
             unsigned int p = (unsigned int)obj->vf1C();
             sb = (ScriptVariableTable*)(p + 0x394);
         } else {

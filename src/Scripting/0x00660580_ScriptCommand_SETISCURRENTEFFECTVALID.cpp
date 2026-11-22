@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CScriptEvent;
 class CGameEffect;
@@ -33,23 +34,6 @@ public:
     CScriptEvent* ev3c4;
 };
 
-class CGameObject {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual CRes* vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual CRes* vf18();
-    virtual CRes* vf1C();
-    int unk4;
-    int unk8;
-    int unk0C;
-    int unk10;
-    char type;
-};
-
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
@@ -76,20 +60,20 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
         return 0;
     CScriptEvent* ev;
     if (obj->vf18() != 0) {
-        CRes* r = obj->vf18();
+        CRes* r = (CRes*)obj->vf18();
         if (r == 0)
             return 0;
         ev = r->ev2a8;
     } else {
-        if (obj->type == 4) {
-            CRes* r = obj->vf8();
+        if (obj->objectType == 4) {
+            CRes* r = (CRes*)obj->vf08();
             if (r == 0)
                 return 0;
             ev = r->ev3c4;
         } else {
-            if (obj->type != 3)
+            if (obj->objectType != 3)
                 return 0;
-            CRes* r = obj->vf1C();
+            CRes* r = (CRes*)obj->vf1C();
             if (r == 0)
                 return 0;
             ev = r->ev390;

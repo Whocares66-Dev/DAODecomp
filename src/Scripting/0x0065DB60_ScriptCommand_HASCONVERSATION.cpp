@@ -1,14 +1,9 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CResRef {
 public:
     int IsNotEmpty();
-};
-
-class CGameObject {
-public:
-    char pad0[0x3d8];
-    CResRef unk3D8;
 };
 
 class CClientExoApp {
@@ -41,7 +36,7 @@ int ScriptCommand::HASCONVERSATION(int, int)
         return -639;
     CGameObject* go = g_clientExoApp->GetObjectById(obj);
     if (go != 0) {
-        result = (go->unk3D8.IsNotEmpty() != 0);
+        result = (reinterpret_cast<CResRef*>(reinterpret_cast<char*>(go) + 0x3d8)->IsNotEmpty() != 0);
     }
     if (g_pVirtualMachine->StackPushInteger(result) != 0)
         return 0;

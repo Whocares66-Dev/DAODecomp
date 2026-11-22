@@ -1,12 +1,25 @@
 #include "NXU/TiXmlString.h"
 #include "NXU/TiXmlParsingData.h"
+
+// The set header describes the storage of its sentinel and its name. Parsing
+// also needs the owning string and the polymorphic attribute declarations.
+#define TiXmlString TiXmlStringStorage
+#define TiXmlAttribute TiXmlAttributeStorage
+#include "NXU/TiXmlAttributeSet.h"
+#undef TiXmlAttribute
+#undef TiXmlString
+
+class TiXmlAttribute;
+class TiXmlAttributeSet { public: void Add(TiXmlAttribute*); };
 class TiXmlBase { public: static const char* SkipWhiteSpace(const char*, int); };
 namespace NXU {
 class TiXmlDocument { public: void SetError(int,const char*,TiXmlParsingData*,int); };
 class TiXmlBase { public: virtual ~TiXmlBase(); virtual void Print(); virtual const char* Parse(const char*,TiXmlParsingData*,int); virtual void StreamOut(); int row,col,unkC; TiXmlDocument* document; static const char* ReadName(const char*,TiXmlString*,int); static bool StringEqual(const char*,const char*,bool,int); TiXmlBase() { col=-1; row=-1; unkC=0; } };
 class TiXmlNode : public TiXmlBase { public: TiXmlDocument* GetDocument(); void SetValue(const char*); char pad14[12]; TiXmlString value; char pad24[8]; };
 class TiXmlAttribute : public TiXmlBase { public: TiXmlString name, value; TiXmlAttribute* prev; TiXmlAttribute* next; void SetValue(const char*); TiXmlAttribute() { next=0; prev=0; } virtual ~TiXmlAttribute(); virtual void Print(); virtual const char* Parse(const char*,TiXmlParsingData*,int); virtual void StreamOut(); };
-class TiXmlAttributeSet { public: TiXmlAttribute sentinel; TiXmlAttribute* Find(const TiXmlString&) const; void Add(TiXmlAttribute*); };
+typedef char CheckAttributeStorageSize[sizeof(TiXmlAttribute) == sizeof(TiXmlAttributeStorage) ? 1 : -1];
+typedef char CheckStringStorageSize[sizeof(TiXmlString) == sizeof(TiXmlStringStorage) ? 1 : -1];
+#pragma comment(linker, "/alternatename:?Find@TiXmlAttributeSet@NXU@@QBEPAVTiXmlAttributeStorage@2@ABVTiXmlStringStorage@2@@Z=?Find@TiXmlAttributeSet@NXU@@QBEPAVTiXmlAttribute@2@ABVTiXmlString@2@@Z")
 TiXmlString operator+(const char*,const TiXmlString&); TiXmlString operator+(const TiXmlString&,const char*);
 class TiXmlElement : public TiXmlNode { public: TiXmlAttributeSet attributeSet; const char* FUN_008DEC80(const char*,TiXmlParsingData*,int); const char* Parse(const char*,TiXmlParsingData*,int); };
 }
@@ -113,9 +126,9 @@ const char* NXU::TiXmlElement::Parse(const char* p, TiXmlParsingData* data, int 
   const char* pAttribute = p;
   p = attrib->Parse(p,data,encoding);
   if (!p || !*p) { if (document) document->SetError(4,pAttribute,data,encoding); delete attrib; return 0; }
-  TiXmlAttribute* node = attributeSet.Find(attrib->name);
-  if (!node) attributeSet.Add(attrib);
-  else { node->SetValue(attrib->value.data()); delete attrib; return 0; }
+  TiXmlAttributeStorage* node = attributeSet.Find(reinterpret_cast<TiXmlAttributeStorage*>(attrib)->name);
+  if (!node) reinterpret_cast< ::TiXmlAttributeSet*>(&attributeSet)->Add(reinterpret_cast< ::TiXmlAttribute*>(attrib));
+  else { reinterpret_cast<TiXmlAttribute*>(node)->SetValue(attrib->value.data()); delete attrib; return 0; }
  }
  return p;
 }

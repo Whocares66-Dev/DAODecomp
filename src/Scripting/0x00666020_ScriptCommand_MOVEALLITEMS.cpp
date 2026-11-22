@@ -1,18 +1,9 @@
 #include <windows.h>
-#include "ItemMove.h"  // verified class header (tools/adopt.py)
-
-class ItemPossessor;
-
-
-
-class ItemPossessor {
-public:
-    void* MoveAllItemsIn(void* out, unsigned int sourceId);
-};
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 
 class CClientExoApp {
 public:
-    void* GetItemPossessorById(unsigned int id);
+    ItemPossessor* GetItemPossessorById(unsigned int id);
 };
 
 class CVirtualMachine {
@@ -32,18 +23,15 @@ public:
 int ScriptCommand::MOVEALLITEMS(int, int)
 {
     int a = 0;
-    int moveBuf[24];
     if (g_pVirtualMachine->StackPopObject(&a) == 0)
         return -639;
     int b = 0;
     if (g_pVirtualMachine->StackPopObject(&b) == 0)
         return -639;
-    void* p = g_clientExoApp->GetItemPossessorById(a);
-    ItemPossessor* q = (ItemPossessor*)g_clientExoApp->GetItemPossessorById(b);
+    ItemPossessor* p = g_clientExoApp->GetItemPossessorById(a);
+    ItemPossessor* q = g_clientExoApp->GetItemPossessorById(b);
     if (p != 0 && q != 0) {
-        ItemMove* m = (ItemMove*)moveBuf;
-        q->MoveAllItemsIn(m, a);
-        m->~ItemMove();
+        q->MoveAllItemsIn(a);
     }
     return 0;
 }

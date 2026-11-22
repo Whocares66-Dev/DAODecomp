@@ -1,36 +1,22 @@
 #include <string.h>
-// Candidate for 0x00648530 SaveGame::BuildRootTemplate.
+// Isolate RootedFile's single-parameter vector declaration.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Restore inline construction and cleanup without changing the header layout.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } FieldType(unsigned int v) : value(v) {} bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#include "Gff4/Template.h"
+#undef Flag
+#undef Z
+#undef end
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* first;
-    void* last;
-    void* end;
-    void* pad;
-};
-}
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 namespace Gff4 {
-struct FieldType {
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-};
-class RootedFile {
-public:
-    int DefineRootTemplate(void* templateByValue);
-    bool CommitRootBlock();
-};
-class Template {
-public:
-    struct Header { int unk0, fieldCount, unk8, unkC; Header() { memset(this, 0, 16); } } header;
-    Template() : fields(0) { header.unk0 = 0; }
-    void AddField(unsigned int id, FieldType typeWord);
-    std::vector<void*> fields;
-};
 void * __cdecl DefineModuleStruct(void* gff4);
 unsigned int __cdecl DefinePlayerStruct(void* builder);
 }
@@ -70,7 +56,7 @@ unsigned char SaveGame::BuildRootTemplate(void* file)
     unsigned int uVar4 = CCParty::DefineSaveStruct(file);
     unsigned int uVar5 = BuildGameStateTemplate(file);
     unsigned int uVar6 = BuildVersionTemplate(file);
-    Gff4::Template local;
+    Gff4::Template local(0);
     AddRootField(local, 0x3e80, (unsigned int)pvVar2 | 0x40000000);
     AddRootField(local, 0x3e81, 0xa000ffff);
     AddRootField(local, 0x3e82, uVar3 | 0x40000000);

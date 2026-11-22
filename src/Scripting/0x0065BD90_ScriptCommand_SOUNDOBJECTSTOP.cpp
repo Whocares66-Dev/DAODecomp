@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -13,27 +14,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CGameObject {
-public:
-    virtual int vf00();
-    virtual int vf04();
-    virtual int vf08();
-    virtual int vf0C();
-    virtual int vf10();
-    virtual int vf14();
-    virtual int vf18();
-    virtual int vf1C();
-    virtual int vf20();
-    virtual int vf24();
-    virtual int vf28();
-    virtual int vf2C();
-    virtual int vf30();
-    virtual int vf34();
-    virtual int vf38();
-    virtual int vf3C();
-    virtual int vf40();
-};
 
 class CCSoundObject {
 public:
@@ -53,7 +33,7 @@ int ScriptCommand::SOUNDOBJECTSTOP(int, int)
         return -639;
     CGameObject* o = (CGameObject*)g_clientExoApp->GetObjectById(obj);
     if (o != 0) {
-        CCSoundObject* s = (CCSoundObject*)o->vf40();
+        CCSoundObject* s = reinterpret_cast<CCSoundObject* (__thiscall*)(CGameObject*)>((*reinterpret_cast<void***>(o))[16])(o);
         if (s != 0) {
             s->Stop();
         }

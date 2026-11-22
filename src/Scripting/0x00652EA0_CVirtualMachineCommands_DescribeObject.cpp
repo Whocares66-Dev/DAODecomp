@@ -1,21 +1,5 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
-class CTlkTable {
-public:
-    int pad0[7];
-    unsigned char unk1C;
-    void GetString(int id, std::wstring* out, int flag);
-};
+#include "CTlkTable.h"  // verified class header (tools/adopt.py)
 
 extern CTlkTable* g_tlkTable;
 extern unsigned char DAT_00AF1110;
@@ -52,7 +36,7 @@ extern CClientExoApp* g_clientExoApp;
 static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int id, std::wstring* out)
 {
     t->unk1C = flag;
-    t->GetString(id, out, 0);
+    t->GetString(id, static_cast<ECBase::ECString*>(out), 0);
 }
 
 #define TlkGet(id, out) SetTlkFlagAndGet(g_tlkTable, DAT_00AF1110, id, out)

@@ -1,4 +1,7 @@
-#include <windows.h>
+// Supplement the static helper declaration without changing the verified layout.
+#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
+#include "SEffectsHolder.h"
+#undef SetCreator
 
 class CVirtualMachine {
 public:
@@ -8,30 +11,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    void SetInteger(int a, int b);
-    int unk4[9];
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int);
-    virtual ~CGameEffect();
-    static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-    int durationType;
-    int duration;
-    int unk30[5];
-    int abilityId;
-    int unk48[13];
-};
-
-class SEffectsHolder {
-public:
-    int AddEffect(void* effect);
-};
 
 class CClientExoApp {
 public:
@@ -76,15 +55,16 @@ int ScriptCommand::EFFECTVISUALEFFECT(int, int)
         e->SetInteger(0, value);
         unsigned int dur;
         dur = (unsigned int)(f * 1000.0);
-        e->duration = (int)dur;
+        *(int*)((char*)e + 0x2c) = (int)dur; // duration
         CGameEffect::SetCreatorFromObjectId(e, creator);
-        e->abilityId = abilityId;
+        *(int*)((char*)e + 0x44) = abilityId;
         int obj = g_clientExoApp->GetObjectById(objId);
         if (obj != 0) {
             ((SEffectsHolder*)(obj + 0x70))->AddEffect(e);
             return 0;
         }
-        delete e;
+        // Invoke the scalar deleting destructor in the runtime vtable.
+        (**(void (__thiscall***)(CGameEffect*, unsigned int))e)(e, 1);
     }
     return 0;
 }

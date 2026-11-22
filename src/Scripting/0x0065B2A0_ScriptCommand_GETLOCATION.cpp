@@ -1,30 +1,10 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-__declspec(align(16)) struct Vec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
-class CScriptLocation {
-public:
-    CScriptLocation();
-    ~CScriptLocation();
-    Vec4f a;
-    Vec4f b;
-    int c;
-};
-
-class CGameObject {
-public:
-    char pad0[0x120];
-    Vec4f a;
-    Vec4f b;
-    char pad1[0x254 - 0x140];
-    int c;
-};
+// The original releases the location through this out-of-line cleanup routine.
+extern "C" void __fastcall FUN_005BDCF0(CScriptLocation* location);
 
 class CVirtualMachine {
 public:
@@ -57,12 +37,15 @@ int ScriptCommand::GETLOCATION(int, int)
     CScriptLocation* loc = new CScriptLocation();
     CGameObject* obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
-        loc->c = obj->c;
-        *(__m128*)&loc->a = *(__m128*)&obj->a;
-        *(__m128*)&loc->b = *(__m128*)&obj->b;
+        loc->area = *(int*)((char*)obj + 0x254);
+        *(__m128*)&loc->position = *(__m128*)((char*)obj + 0x120);
+        *(__m128*)&loc->orientation = *(__m128*)((char*)obj + 0x130);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(1, loc) == 0)
         return -638;
-    delete loc;
+    if (loc != 0) {
+        FUN_005BDCF0(loc);
+        operator delete(loc);
+    }
     return 0;
 }

@@ -1,21 +1,7 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
-}
+#include "ECBase/ECString.h"
+#pragma inline_depth(1)
+#pragma strict_gs_check(on)
 
 class CVirtualMachine {
 public:
@@ -36,7 +22,7 @@ public:
 int ScriptCommand::STRINGTOVECTOR(int, int)
 {
     __declspec(align(16)) float v[4];
-    std::wstring s;
+    ECBase::ECString s;
     v[0] = 0.0f;
     v[1] = 0.0f;
     v[2] = 0.0f;

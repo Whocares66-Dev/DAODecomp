@@ -2,11 +2,10 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-
-class VisualEffectCache : public TwoDimArrayCache {
-public:
-    virtual Entry* CreateEntry();
-};
+// The cache header carries an older base with the same object layout.
+#define TwoDimArrayCache VisualEffectCacheBase
+#include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
+#undef TwoDimArrayCache
 
 extern VisualEffectCache g_visualEffectCache;
 
@@ -21,6 +20,6 @@ public:
 float CCVisualEffect::GetDurationSoundVolume()
 {
     int r = row;
-    void* entry = g_visualEffectCache.GetEntry(r);
+    void* entry = reinterpret_cast<TwoDimArrayCache*>(&g_visualEffectCache)->GetEntry(r);
     return *(float*)((char*)entry + 0x64);
 }

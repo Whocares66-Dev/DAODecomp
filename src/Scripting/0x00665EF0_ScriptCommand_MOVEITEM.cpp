@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "ItemMove.h"  // verified class header (tools/adopt.py)
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -14,10 +14,6 @@ public:
 
 
 
-class ItemPossessor {
-public:
-    ItemMove MoveItemIn(void* item);
-};
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

@@ -1,3 +1,4 @@
+#include "CItem.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -14,20 +15,10 @@ public:
     void SetAppearance(CAppearance* a, int b, int c, unsigned char d);
 };
 
-class CItem {
-public:
-    int unk0;
-    int unk4;
-    unsigned int GetEquippableSlots();
-};
-
 class CGameItem {
 public:
     char pad0[0x440];
     CItem equip;
-    unsigned int creatureId;
-    char pad1[0x20];
-    unsigned char slotByte;
 };
 
 class CClientExoApp {
@@ -67,8 +58,8 @@ int ScriptCommand::SETITEMHERALDRY(int, int)
     CGameItem* item = (CGameItem*)g_clientExoApp->GetItemById(obj);
     if (item == 0)
         return 0;
-    item->slotByte = (unsigned char)value;
-    unsigned int cid = item->creatureId;
+    item->equip.heraldry = (unsigned char)value;
+    unsigned int cid = item->equip.ownerId;
     CClientExoApp* app = g_clientExoApp;
     _ReadWriteBarrier();
     CCCreature* creature = app->GetCreatureById(cid);

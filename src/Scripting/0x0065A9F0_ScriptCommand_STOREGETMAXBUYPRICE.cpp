@@ -1,34 +1,10 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CObjectInfo {
 public:
     char pad0[0x478];
     int field478;
-};
-
-class CGameObject {
-public:
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual CObjectInfo* GetInfo();
 };
 
 class CClientExoApp {
@@ -59,7 +35,7 @@ int ScriptCommand::STOREGETMAXBUYPRICE(int, int)
     int value = -1;
     CGameObject* obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
-        CObjectInfo* info = obj->GetInfo();
+        CObjectInfo* info = reinterpret_cast<CObjectInfo* (__thiscall*)(CGameObject*)>((*reinterpret_cast<void***>(obj))[20])(obj);
         if (info != 0)
             value = info->field478;
     }

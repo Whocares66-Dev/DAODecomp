@@ -1,28 +1,22 @@
 // Candidate for 0x00652A60 CVirtualMachineCommands::LoadGameDefinedStructure.
 #include "CScriptLocation.h"
 #include "CVirtualMachineCmdImplementer.h"
+// Retain the verified GFF layout while supplementing its reader interface below.
+#define CResGFF CResGFFBase
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef CResGFF
+// Keep CommandPool's older dependency declarations separate from Command.h.
+#define Command CommandPoolCommand
+#define vector CommandPoolVector
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Command
 
 class CScriptEvent {
 public:
     int pad0[0x50 / 4];
     CScriptEvent();
     int ReadFromResGFF(void* resGff, unsigned int structId);
-};
-
-class CResGFF;
-namespace Gff4 {
-struct BlockRef { int a, b, c; };
-}
-
-// CommandPool.h omits Command::Read, so these declarations include that method.
-class Command {
-public:
-    int Read(CResGFF* dataNode, int key, Gff4::BlockRef& gffStruct);
-};
-
-class CommandPool {
-public:
-    Command* New();
 };
 
 class AiMaster {
@@ -39,6 +33,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+class CResGFF;
+
 class CGameEffect {
 public:
     int pad0[0x7c / 4];
@@ -46,7 +42,8 @@ public:
     void ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4::BlockRef* blockRef);
 };
 
-class CResGFF {
+// Supplemental reader operation absent from the verified Command header.
+class CResGFF : public CResGFFBase {
 public:
     int GetStruct(int* outStruct, unsigned int* structHandle, char* label);
     unsigned int ReadFieldDWORD(void* structRef, char* label, int* success, unsigned int defaultValue);
@@ -80,11 +77,11 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void** out, void
         CommandPool* pool = g_clientExoApp->aiMaster->commandHandler;
         reader = 0;
         if (pool != 0) {
-            Command* c = pool->New();
+            Command* c = reinterpret_cast<Command*>(pool->New());
             *out = c;
-            b.a = 0;
-            b.b = 0;
-            b.c = 0;
+            b.unk0 = 0;
+            b.unk4 = 0;
+            b.offset = 0;
             reader = (void*)c->Read(gff, (int)&fieldId, b);
         }
         return (int)reader;
@@ -92,9 +89,9 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void** out, void
     else if (type == 3) {
         CGameEffect* p = new CGameEffect(0);
         *out = p;
-        b.a = 0;
-        b.b = 0;
-        b.c = 0;
+        b.unk0 = 0;
+        b.unk4 = 0;
+        b.offset = 0;
         p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
         return 1;
     }
@@ -102,9 +99,9 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void** out, void
         CGameEffect* p = new CGameEffect(0);
         *out = p;
         Gff4::BlockRef b;
-        b.a = 0;
-        b.b = 0;
-        b.c = 0;
+        b.unk0 = 0;
+        b.unk4 = 0;
+        b.offset = 0;
         p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
         return 1;
     }

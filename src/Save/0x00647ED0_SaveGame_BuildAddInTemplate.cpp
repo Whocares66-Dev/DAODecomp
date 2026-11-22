@@ -1,41 +1,26 @@
 #include <string.h>
-// Candidate for 0x00647ED0 SaveGame::BuildAddInTemplate.
+// Keep the rooted-file header's minimal vector separate from the STL declaration.
+#define vector RootedVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Supply the inline operations omitted from the verified template declaration.
+#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#define fields fields; ~Template() throw() {}
+#include "Gff4/Template.h"
+#undef fields
+#undef Z
+#undef Flag
+#undef end
 
-namespace std {
-template<class T> class vector {
-public:
-    explicit vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* unk0;
-    void* first;
-    void* last;
-    void* end;
-};
-}
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int word;
-    FieldType(unsigned int w) : word(w) {}
-    FieldType(const FieldType& o) : word(o.word) {}
-};
-
-struct Header { unsigned int templateId, fieldCount, unk8, unkC; Header() { memset(this, 0, 16); } };
-class Template {
-public:
-    Header h;
-    std::vector<void*> fields;
-    Template() : fields(0) { h.templateId = 0x4e494441; }
-    void AddField(unsigned int id, FieldType type);
-    __forceinline void Field(unsigned int id) { AddField(id, FieldType(0xe)); }
-};
-
-class RootedFile {
-public:
-    int AddTemplate(Template* templateByValue);
-};
+__forceinline void Field(Gff4::Template& t, unsigned int id)
+{
+    t.AddField(id, Gff4::FieldType(0xe));
 }
 
 class SaveGame {
@@ -46,17 +31,17 @@ public:
 // FUNCTION: 0x00647ED0
 unsigned int __stdcall SaveGame::BuildAddInTemplate(Gff4::RootedFile* file)
 {
-    Gff4::Template t;
-    t.Field(0x4024);
-    t.Field(0x4025);
-    t.Field(0x4026);
-    t.Field(0x4027);
-    t.Field(0x4028);
-    t.Field(0x4029);
-    t.Field(0x402a);
-    t.Field(0x402b);
-    t.Field(0x402c);
-    t.Field(0x402d);
-    t.Field(0x402e);
+    Gff4::Template t(0x4e494441);
+    Field(t, 0x4024);
+    Field(t, 0x4025);
+    Field(t, 0x4026);
+    Field(t, 0x4027);
+    Field(t, 0x4028);
+    Field(t, 0x4029);
+    Field(t, 0x402a);
+    Field(t, 0x402b);
+    Field(t, 0x402c);
+    Field(t, 0x402d);
+    Field(t, 0x402e);
     return file->AddTemplate(&t);
 }

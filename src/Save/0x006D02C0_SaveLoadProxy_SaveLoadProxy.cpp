@@ -1,23 +1,13 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+// MessageObserver.h supplies the receiver declaration used by its hierarchy.
+// Keep the incompatible standalone declaration in a separate scope.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
 }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// ECString.h imports Win32 macros that would rename the virtual overrides.
+#undef GetClassInfo
+#undef RegisterClass
 
 struct HeroInfo;
 struct SaveFileInfo;
@@ -25,7 +15,7 @@ struct SaveFileInfo;
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
-struct ECString { int pad[2]; };
+template<class T> class ECDynArray;
 
 }
 
@@ -59,7 +49,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrSub {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

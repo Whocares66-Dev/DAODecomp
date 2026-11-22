@@ -1,31 +1,21 @@
 #include <string.h>
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-namespace Gff4 {
-struct FieldType {
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& f) : value(f.value) {}
-};
-struct Hdr {
-    unsigned int templateId;
-    int fieldCount, unk8, unkC;
-    Hdr() { memset(this, 0, 16); }
-};
-struct Template {
-    Hdr h;
-    std::vector<void*> fields;
-    Template(unsigned int id) : fields(0) { h.templateId = id; }
-    void AddField(unsigned int id, FieldType typeWord);
-};
-struct RootedFile { int AddTemplate(Template* t); };
-}
+// RootedFile carries a distinct single-parameter vector declaration.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Supply the inline value constructors and cleanup used by this caller.
+#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#include "Gff4/Template.h"
+#undef Z
+#undef Flag
+#undef end
+
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
+
 class CCCreatureStats {
 public:
     static unsigned int __cdecl BuildCPS1Template(Gff4::RootedFile* file);

@@ -1,12 +1,18 @@
 #include <algorithm>
-namespace Graphics { class IRenderableNode; }
-namespace Renderer {
-class NodePositionDistanceLess {
-public:
- float x,y,z,unkC;
- NodePositionDistanceLess(const NodePositionDistanceLess& o) : x(o.x), y(o.y), z(o.z) {}
- bool operator()(Graphics::IRenderableNode* a, Graphics::IRenderableNode* b) const;
-};
+#include "Renderer/NodePositionDistanceLess.h"
+namespace Graphics {
+class IRenderableNode : public Renderer::Node {};
 }
+
+// Partition passes only the three position coordinates to the median helper.
+template<class Predicate>
+struct PositionOnly : Predicate {
+    PositionOnly(const PositionOnly& other) {
+        this->x = other.x;
+        this->y = other.y;
+        this->z = other.z;
+    }
+};
+
 // FUNCTION: 0x0045B930 std::_Unguarded_partition<Graphics::IRenderableNode **,Renderer::NodePositionDistanceLess>
-template std::pair<Graphics::IRenderableNode**,Graphics::IRenderableNode**> std::_Unguarded_partition(Graphics::IRenderableNode**, Graphics::IRenderableNode**, Renderer::NodePositionDistanceLess);
+template std::pair<Graphics::IRenderableNode**,Graphics::IRenderableNode**> std::_Unguarded_partition(Graphics::IRenderableNode**, Graphics::IRenderableNode**, PositionOnly<Renderer::NodePositionDistanceLess>);

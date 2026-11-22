@@ -1,9 +1,12 @@
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
-class CResGFF {
+#include "Command.h"  // verified class header (tools/adopt.py)
+// Command.h does not yet declare the DWORD writer.
+namespace SaveGameGff {
+class CResGFF : public ::CResGFF {
 public:
-    int AddStructField(int* outStructIndex, void* structRef, char* label, unsigned int structType);
     int WriteFieldDWORD(void* structRef, unsigned int value, const char* label);
 };
+}
 
 class CScriptEvent {
 public:
@@ -12,10 +15,7 @@ public:
 
 
 
-class Command {
-public:
-    int Write(void* structRef, int a2, int a3);
-};
+
 
 class CGameEffect {
 public:
@@ -49,7 +49,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void* structure,
     }
     if (kind == 2) {
         buf[0] = 0; buf[1] = 0; buf[2] = 0;
-        return ((Command*)structure)->Write(gff, (int)&type, (int)buf);
+        return ((Command*)structure)->Write((CResGFF*)gff, &type, *(Gff4::BlockRef*)buf);
     }
     if (kind == 3) {
         buf[0] = 0; buf[1] = 0; buf[2] = 0;
@@ -62,7 +62,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void* structure,
         return kind - 3;
     }
     if (kind == 5) {
-        ((CResGFF*)gff)->WriteFieldDWORD(gffStruct, (unsigned int)structure, "PlayerID");
+        ((SaveGameGff::CResGFF*)gff)->WriteFieldDWORD(gffStruct, (unsigned int)structure, "PlayerID");
         return kind - 4;
     }
     return 0;

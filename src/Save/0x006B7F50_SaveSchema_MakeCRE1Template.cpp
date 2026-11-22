@@ -1,25 +1,19 @@
 #include <string.h>
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-namespace Gff4 {
-struct Hdr {
-    unsigned int id;
-    int a, b, c;
-    Hdr() { memset(this, 0, 16); }
-};
-struct Template {
-    Hdr h;
-    std::vector<void*> fields;
-    Template(unsigned int i) : fields(0) { h.id = i; }
-};
-struct RootedFile { int AddTemplate(Template* t); };
-}
+// Keep the rooted-file header's minimal vector separate from the STL declaration.
+#define vector RootedVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Restore the inline lifetime operations used by the original caller.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#define Z() Z(int) {} Z()
+#include "Gff4/Template.h"
+#undef Z
+#undef end
+
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
+
 class SaveSchema {
 public:
     static void __cdecl AddCRE1Fields(void* a, void* b);

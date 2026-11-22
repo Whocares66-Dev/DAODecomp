@@ -1,24 +1,12 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    ~wstring();
-};
-}
+// Supply the default constructor omitted by the verified string facade.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#undef pad0
 
 namespace Stub {
 void* GetDword_0x0();
 }
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
 
 class ScriptVariableTable {
 public:
@@ -60,10 +48,12 @@ public:
     int GETLOCALOBJECT(int, int);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x006568D0
 int ScriptCommand::GETLOCALOBJECT(int, int)
 {
-    ScriptVariableKey key;
+    unsigned int keyStorage[2];
+    ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
     int value;
     int objId;
     std::wstring name;

@@ -1,3 +1,4 @@
+#include "LoadGameMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -18,13 +19,22 @@ public:
 };
 }
 
-#include <ResumeGameMessage.h>
-
-class LoadGameMessage {
+// Use the shared message bases supplied by LoadGameMessage.h.
+class ResumeGameMessage : public Messages::GameMessage {
 public:
-    int unk0;
-    int value;   // +4
-    int type;    // +8
+    ResumeGameMessage() {}
+    virtual void vf18();
+    virtual void* GetName();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void* GetType();
+    virtual void* Clone();
+    virtual void* InitType();
+    static void* Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType { static unsigned int s_guard; };
 };
 
 class Stub {
@@ -73,8 +83,8 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(LoadGameMessage* message)
         if (mode.Get() != 2) {
             ChooseHeroAndRefreshSaves();
         }
-        int type = message->type;
-        int value = message->value;
+        int type = message->field8;
+        int value = message->field4;
         if (type == 2) {
             if (value == -1) {
                 ResumeGameMessage msg;

@@ -1,31 +1,19 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+// The standalone header declares a different receiver interface at the same size.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 }
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef GetClassInfo
+#undef RegisterClass
+typedef char ReceiverLayoutCheck[sizeof(StandaloneReceiver::Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
 struct HeroInfo;
 struct SaveFileInfo;
 
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
-struct ECString { int pad[2]; };
+template<class T> class ECDynArray;
 
 }
 
@@ -77,7 +65,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrSub {
 public:
     SmartObject(const void* other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

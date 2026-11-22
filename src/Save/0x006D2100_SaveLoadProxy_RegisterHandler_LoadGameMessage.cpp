@@ -1,70 +1,41 @@
-// Candidate for 0x006D2100 SaveLoadProxy::RegisterHandler_LoadGameMessage.
+#include <string.h>
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "LoadGameMessage.h"
+#include "Messages/Private/MessageHandler.h"
 
-#include "LoadGameMessage.h"  // verified class header (tools/adopt.py)
+// Isolate the registry header's legacy container and dispatch names.
+#define std RegistryContainers
+#define Messages RegistryDispatch
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+
+// Complete the receiver declaration with its bases and registration members.
+#define SaveLoadProxy SaveLoadProxy : public Messages::MessageReceiver, public Messages::Observer
+#define HandleMessage(arg) HandleMessage(arg); \
+    __if_exists(OnNotifierDestroyed) { __if_not_exists(StaticClassInfo) { \
+        bool HandleMessage_LoadGameMessage(const ::LoadGameMessage&); \
+        static void* StaticClassInfo(); \
+        void RegisterHandler_LoadGameMessage(); } }
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef HandleMessage
+#undef SaveLoadProxy
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-
-
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class SaveLoadProxy {
-public:
-    SaveLoadProxy(const SaveLoadProxy& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SaveLoadProxy();
-    bool HandleMessage_LoadGameMessage(const LoadGameMessage& msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_LoadGameMessage();
-    char pad0[0x58 - 4];
-};
-
 // FUNCTION: 0x006D2100
-void SaveLoadProxy::RegisterHandler_LoadGameMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadGameMessage, &SaveLoadProxy::HandleMessage_LoadGameMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
-    if (h != 0) {
+void SaveLoadProxy::RegisterHandler_LoadGameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<
+        SaveLoadProxy, LoadGameMessage, &SaveLoadProxy::HandleMessage> Handler;
+    Handler* h = (Handler*)operator_new(sizeof(Handler));
+    if (h) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
-        bool (SaveLoadProxy::*pm)(const LoadGameMessage&) = &SaveLoadProxy::HandleMessage_LoadGameMessage;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        h->target = v;
+        bool (SaveLoadProxy::*callback)(const LoadGameMessage&) = &SaveLoadProxy::HandleMessage_LoadGameMessage;
+        memcpy(&h->handlerFn, &callback, sizeof(callback));
     } else {
         h = 0;
     }
@@ -76,5 +47,7 @@ void SaveLoadProxy::RegisterHandler_LoadGameMessage() {
         }
         LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(SaveLoadProxy::StaticClassInfo(), &LoadGameMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&LoadGameMessage::s_classInfo, (unsigned int)h);
 }
+

@@ -1,4 +1,9 @@
-#include <windows.h>
+// Supplement nonvirtual declarations absent from the verified header.
+#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
+#define WriteToSave(arg) WriteToSave(arg); void AddEffect(CGameEffect* effect)
+#include "SEffectsHolder.h"
+#undef WriteToSave
+#undef SetCreator
 
 class CVirtualMachine {
 public:
@@ -7,32 +12,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    int pad0[9];
-    void SetInteger(int, int);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int);
-    virtual ~CGameEffect();
-    int durationType;
-    int pad1[(0x7c - 0x2c) / 4];
-    static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-};
-
-class EffectList {
-public:
-    void AddEffect(CGameEffect* effect);
-};
-
-class SEffectsHolder {
-public:
-    int AddEffect(void* effect);
-};
 
 class GameObject {
 public:
@@ -87,7 +66,9 @@ int ScriptCommand::ADDITEMVFX(int, int)
                 return 0;
             }
         }
-        delete effect;
+        // The verified header omits the runtime virtual deleting destructor.
+        typedef void (__thiscall *DeletingDestructor)(CGameEffect*, unsigned int);
+        ((DeletingDestructor)(*(void***)effect)[0])(effect, 1);
     }
     return 0;
 }

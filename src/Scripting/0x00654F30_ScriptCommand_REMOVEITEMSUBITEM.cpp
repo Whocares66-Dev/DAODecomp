@@ -1,25 +1,5 @@
 #include <windows.h>
-
-namespace Messages {
-class Message {
-public:
-    Message();
-    virtual int GetType();
-    virtual Message* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read();
-};
-}
-
-class DetachRuneFromItemMessage : public Messages::Message {
-public:
-    virtual int GetType();
-    virtual Messages::Message* Clone();
-    virtual void InitType();
-    int runeId;
-};
+#include "DetachRuneFromItemMessage.h"  // verified class header (tools/adopt.py)
 
 class CCItem {
 public:
@@ -59,7 +39,7 @@ int ScriptCommand::REMOVEITEMSUBITEM(int, int)
     CCItem* item = (CCItem*)((CClientExoApp*)g_clientExoApp)->GetItemById(itemId);
     if (item != 0) {
         DetachRuneFromItemMessage msg;
-        msg.runeId = rune;
+        msg.slotIndex = rune;
         item->HandleMessage_DetachRuneFromItemMessage(&msg);
     }
     return 0;

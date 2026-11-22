@@ -1,20 +1,5 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -31,10 +16,12 @@ public:
     int mode;
 };
 
+#pragma strict_gs_check(on)
+
 // FUNCTION: 0x0064F890
 int ScriptCommand::OBJECTTOSTRING(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     int v;
     if (g_pVirtualMachine->StackPopObject(&v) == 0)
         return -639;

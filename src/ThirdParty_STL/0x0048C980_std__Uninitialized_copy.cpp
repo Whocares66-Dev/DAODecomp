@@ -1,5 +1,8 @@
+// Keep the verified header's std::wstring declaration separate from VC8's typedef.
+#define wstring VC8_wstring
 #include <vector>
-namespace Fesl { struct FeslDateTime { int unk0[4]; }; }
-namespace Online { struct DatedRecord : Fesl::FeslDateTime { int unk10[24]; DatedRecord(); DatedRecord(const DatedRecord&); ~DatedRecord(); }; }
+#undef wstring
+#include "Online/DatedRecord.h"
+
 // FUNCTION: 0x0048C980 std::vector<Online::DatedRecord>::_Ucopy
 template class std::vector<Online::DatedRecord>;

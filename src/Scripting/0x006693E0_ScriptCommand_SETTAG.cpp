@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -18,13 +19,6 @@ public:
 };
 extern CVirtualMachine* g_pVirtualMachine;
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
 class CCModule {
 public:
     void RemoveNamedSlot(int a, int b);
@@ -34,18 +28,6 @@ public:
 class CCObject {
 public:
     void SetTag(void* tagWstring);
-};
-
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual int vf18();
-    SmartData::Attribute attr;
 };
 
 class CClientExoApp {
@@ -73,11 +55,11 @@ int ScriptCommand::SETTAG(int, int)
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(objId);
     if (tag.size > 0 && obj != 0 && module != 0) {
         if (obj->vf18() != 0) {
-            int attr = obj->attr.Get();
+            int attr = obj->CGameObject_data.Get();
             int slot = obj->vf18();
             module->RemoveNamedSlot(slot + 0xb8, attr);
             ((CCObject*)obj->vf18())->SetTag(&tag);
-            attr = obj->attr.Get();
+            attr = obj->CGameObject_data.Get();
             slot = obj->vf18();
             module->SetNamedSlot(slot + 0xb8, attr);
         }

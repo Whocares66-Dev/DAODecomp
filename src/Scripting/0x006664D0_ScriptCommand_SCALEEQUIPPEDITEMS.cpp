@@ -1,17 +1,9 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CCCreature {
 public:
     void ForScript_ScaleEquippedItems(int level);
-};
-
-class CGameObject {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual CCCreature* vf4();
 };
 
 class CClientExoApp {
@@ -46,8 +38,8 @@ int ScriptCommand::SCALEEQUIPPEDITEMS(int, int)
         return -639;
     CGameObject* obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
-        if (obj->vf4() != 0)
-            obj->vf4()->ForScript_ScaleEquippedItems(level);
+        if (obj->vf10() != 0)
+            reinterpret_cast<CCCreature*>(obj->vf10())->ForScript_ScaleEquippedItems(level);
     }
     return 0;
 }

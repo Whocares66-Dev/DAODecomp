@@ -1,14 +1,7 @@
 // Candidate for 0x006CC040 SaveLoadProxy::ReadMetaTimePlayed. Check: python tools/daocheck.py <this file>
 
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class StructReader {
-public:
-    TemplateView* GetTemplateView(void* out);
-    int ReadDword(void* field, unsigned int* out);
-};
-}
 
 namespace DateTimeLocalization {
 void FormatElapsedTime(int seconds, void* outString);
@@ -27,6 +20,6 @@ void __stdcall SaveLoadProxy::ReadMetaTimePlayed(unsigned int s0, unsigned int s
     local_14 = 0;
     Gff4::StructReader* reader = (Gff4::StructReader*)&s0;
     void* field = reader->GetTemplateView(&local_10[0])->FindFieldById(0x41a1);
-    int seconds = reader->ReadDword(field, &local_14);
+    int seconds = reader->ReadDword((unsigned int*)field, &local_14);
     DateTimeLocalization::FormatElapsedTime(seconds, dest);
 }

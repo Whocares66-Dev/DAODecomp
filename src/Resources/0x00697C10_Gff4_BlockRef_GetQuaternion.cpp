@@ -1,22 +1,11 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) { v = x; }
-    TypeWord(const TypeWord& o) { v = o.v; }
-    ~TypeWord() {}
-};
-
-struct Field {
-    unsigned int unk0;
-    TypeWord typeWord;   // +4
-    unsigned int offset; // +8
-    __forceinline unsigned int GetOffset() const { return offset; }
-};
-
-struct TemplateView {
-    int pad0[4];
-    Field* FindFieldById(unsigned int fieldId);
+struct TypeWordArg : TypeWord {
+    TypeWordArg(const unsigned int& word) : TypeWord(word) {}
+    ~TypeWordArg() {}
 };
 
 class File {
@@ -27,7 +16,7 @@ public:
 class Block {
 public:
     File* file;   // +0
-    void* ReadQuaternionChecked(void* out, unsigned int offset, TypeWord typeWord);
+    void* ReadQuaternionChecked(void* out, unsigned int offset, TypeWordArg typeWord);
 };
 
 class BlockRef {
@@ -40,14 +29,19 @@ public:
 
 }
 
+__forceinline unsigned int GetOffset(const Gff4::Field* field)
+{
+    return field->unk08;
+}
+
 // FUNCTION: 0x00697C10
 void* Gff4::BlockRef::GetQuaternion(void* out, unsigned int fieldId, void* defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field* field = view.FindFieldById(fieldId);
+    Gff4::Field* field = (Gff4::Field*)view.FindFieldById(fieldId);
     if (field != 0) {
-        block->ReadQuaternionChecked(out, unk4 + field->GetOffset(), field->typeWord);
+        block->ReadQuaternionChecked(out, unk4 + GetOffset(field), field->typeWord);
         return out;
     }
     float* o = (float*)out;

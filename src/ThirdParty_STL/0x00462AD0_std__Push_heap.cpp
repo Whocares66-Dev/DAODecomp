@@ -1,50 +1,41 @@
 #include <algorithm>
 #include <vector>
 
-namespace GraphicsStructures {
-class ObjectNodeLight {
-public:
-    int pad0[0x184 / 4];
-    float unk184;
-    int pad188[3];
-    unsigned char unk194;
-    unsigned char pad195[2];
-    unsigned char unk197;
-};
-}
+// The recovered headers each carry a different partial vector declaration.
+// Use the compiler's vector for the reference list and the recovered layout for nodes.
+#define std NodeVectorDeclarations
+#include "GraphicsStructures/ObjectNodeLight.h"
+#undef std
 
-namespace General {
-template<class T> class SafePointerList {
-public:
-    virtual ~SafePointerList();
-    void AddReference(void* reference, unsigned char weak);
-    void RemoveReference(void* reference, unsigned char weak);
-private:
-    std::vector<void*> references;
-    int strongCount;
-};
-}
+namespace General { namespace ReferenceVectorDeclarations = ::std; }
+#define std ReferenceVectorDeclarations
+#include "General/SafePointerList.h"
+#undef std
+
+// Resolve the base inside Renderer to the full list declaration above.
+namespace Renderer { namespace ReferenceListDeclarations = ::General; }
+#define General ReferenceListDeclarations
+#define std RendererVectorDeclarations
+#include "Renderer/ObjectNodeLightReference.h"
+#undef std
+#undef General
 template<class T>
 void General::SafePointerList<T>::AddReference(void* reference, unsigned char weak) {
-    references.push_back(reference);
-    if (!weak) ++strongCount;
+    list.push_back((unsigned int)reference);
+    if (!weak) ++pad14;
 }
 
 template<class T>
 void General::SafePointerList<T>::RemoveReference(void* reference, unsigned char weak) {
-    std::vector<void*>::iterator pos = std::find(references.begin(), references.end(), reference);
-    if (pos != references.end()) references.erase(pos);
-    if (strongCount) {
-        if (!weak) --strongCount;
-        if (!strongCount) delete this;
+    std::vector<unsigned int>::iterator pos = std::find(list.begin(), list.end(), (unsigned int)reference);
+    if (pos != list.end()) list.erase(pos);
+    if (pad14) {
+        if (!weak) --pad14;
+        if (!pad14) delete this;
     }
 }
 
 namespace Renderer {
-struct ObjectNodeLightReference : General::SafePointerList<ObjectNodeLightReference> {
-    GraphicsStructures::ObjectNodeLight* light;
-};
-
 class LightList {
 public:
     static bool __cdecl LightBefore(void* a, void* b);
@@ -54,14 +45,14 @@ public:
 bool __cdecl Renderer::LightList::LightBefore(void* a, void* b) {
     GraphicsStructures::ObjectNodeLight* pa = (GraphicsStructures::ObjectNodeLight*)a;
     GraphicsStructures::ObjectNodeLight* pb = (GraphicsStructures::ObjectNodeLight*)b;
-    if (pa->unk194 == 1 && pb->unk194 == 0) {
+    if (pa->priority == 1 && pb->priority == 0) {
         return true;
     }
-    if (pa->unk194 != 0 || pb->unk194 != 1) {
-        if (pa->unk197 < pb->unk197) {
+    if (pa->priority != 0 || pb->priority != 1) {
+        if (pa->version < pb->version) {
             return true;
         }
-        if (pa->unk197 <= pb->unk197 && pa->unk184 > pb->unk184) {
+        if (pa->version <= pb->version && pa->score > pb->score) {
             return true;
         }
     }
@@ -69,7 +60,8 @@ bool __cdecl Renderer::LightList::LightBefore(void* a, void* b) {
 }
 
 namespace General {
-template<class T> class SafePointer {
+template<> class SafePointer<Renderer::ObjectNodeLightReference> {
+    typedef Renderer::ObjectNodeLightReference T;
 public:
     SafePointer(const SafePointer& source);
     SafePointer& operator=(const SafePointer& source);
@@ -81,18 +73,15 @@ private:
     T* ptr;
     unsigned char weak;
 };
-}
 
-namespace General {
-template<>
+
 __declspec(noinline) Renderer::ObjectNodeLightReference* SafePointer<Renderer::ObjectNodeLightReference>::Get() const throw() {
     return ptr;
 }
 }
 
 namespace General {
-template<class T>
-SafePointer<T>& SafePointer<T>::operator=(const SafePointer& source) {
+SafePointer<Renderer::ObjectNodeLightReference>& SafePointer<Renderer::ObjectNodeLightReference>::operator=(const SafePointer& source) {
     if (this != &source) {
         if (ptr) ptr->RemoveReference(this, weak);
         weak = source.weak;
@@ -102,8 +91,7 @@ SafePointer<T>& SafePointer<T>::operator=(const SafePointer& source) {
     return *this;
 }
 
-template<class T>
-SafePointer<T>::SafePointer(const SafePointer& source) {
+SafePointer<Renderer::ObjectNodeLightReference>::SafePointer(const SafePointer& source) {
     if (this != &source) {
         weak = source.weak;
         ptr = source.ptr;
@@ -111,7 +99,7 @@ SafePointer<T>::SafePointer(const SafePointer& source) {
     }
 }
 
-template<class T> void SafePointer<T>::Reset() {
+void SafePointer<Renderer::ObjectNodeLightReference>::Reset() {
     if (ptr) ptr->RemoveReference(this, weak);
     ptr = 0;
 }
@@ -119,11 +107,11 @@ template<class T> void SafePointer<T>::Reset() {
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightRef;
 
-template class General::SafePointer<Renderer::ObjectNodeLightReference>;
+
 
 struct LightRefPred {
     __forceinline bool operator()(const LightRef& parent, const LightRef& value) const {
-        return Renderer::LightList::LightBefore(parent.Get()->light, value.Get()->light);
+        return Renderer::LightList::LightBefore((GraphicsStructures::ObjectNodeLight*)parent.Get()->unk18, (GraphicsStructures::ObjectNodeLight*)value.Get()->unk18);
     }
 };
 

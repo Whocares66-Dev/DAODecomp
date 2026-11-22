@@ -1,15 +1,14 @@
+// Keep the message header's legacy string separate from the native STL string.
+#include "SaveGameMessage.h"
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
 #include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define std NativeStd
+#include "ECBase/ECString.h"
+#undef std
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace ECBase { class ECString : public std::wstring { public: ECString(const wchar_t*); }; }
 namespace SmartData {
 struct NoMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
 template<class T, class A=NoMemberLookup, class B=InternalStorage, class C=ObserverNotification> class Attribute {
@@ -44,6 +43,17 @@ public:
     ECBase::ECString* Get();
 };
 }
+// Word-aligned storage avoids treating the header's opaque char array as a
+// compiler security buffer while retaining the declared string lifetime.
+class GUISoundString;
+__forceinline void* operator new(unsigned, GUISoundString* storage) throw() { return storage; }
+class GUISoundString {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+public:
+    __forceinline GUISoundString(const wchar_t* text) { new (this) std::wstring(text); }
+    __forceinline ~GUISoundString() { get()->~wstring(); }
+    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
+};
 namespace GUI { class GUIManager { public: static GUIManager* Get(); void PlayGUISound(int, std::wstring*); }; }
 class SaveGame;
 class CClientExoApp {
@@ -52,7 +62,6 @@ public: int pad0[0x14c/4]; SaveGame* saveGame;
 };
 extern CClientExoApp* g_clientExoApp;
 extern ECBase::ECString g_emptyString;
-struct SaveGameMessage { int unk0; int slot; int kind; ECBase::ECString name; };
 class SaveLoadProxy {
 public:
     int pad0[0x5c/4];
@@ -66,15 +75,15 @@ public:
 bool SaveLoadProxy::HandleMessage_SaveGameMessage(SaveGameMessage* message)
 {
     volatile bool done = false;
-    int kind = message->kind;
+    int kind = message->saveField8;
     if (!CanSaveOrLoad() && kind != 3) return done;
-    unsigned slot = message->slot;
+    unsigned slot = message->saveField4;
     bool canSave = false;
     switch (kind) {
     case 0:
         {
-            std::wstring s(L"Click");
-            GUI::GUIManager::Get()->PlayGUISound(0x46, &s);
+            GUISoundString s(L"Click");
+            GUI::GUIManager::Get()->PlayGUISound(0x46, s.get());
         }
         if ((int)slot < 0) slot = nextManualSlot.Get();
         canSave = slot <= 500 && savingEnabled.Get();
@@ -88,8 +97,8 @@ bool SaveLoadProxy::HandleMessage_SaveGameMessage(SaveGameMessage* message)
         break;
     case 2:
         {
-            std::wstring s(L"Click");
-            GUI::GUIManager::Get()->PlayGUISound(0x47, &s);
+            GUISoundString s(L"Click");
+            GUI::GUIManager::Get()->PlayGUISound(0x47, s.get());
         }
         ChooseHeroAndRefreshSaves();
         slot = nextQuickSlot.Get();

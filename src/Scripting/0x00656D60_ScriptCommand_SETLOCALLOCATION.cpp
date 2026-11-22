@@ -1,24 +1,24 @@
 #include <windows.h>
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
+// The verified declaration omits the existing default constructor entry point.
+#pragma warning(disable: 4483)
+extern "C" void __cdecl __identifier("??0wstring@std@@QAE@XZ")(void*);
+typedef void (__thiscall *WideStringDefaultCtor)(void*);
+class LocalLocationName {
 public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
+    __forceinline LocalLocationName() {
+        reinterpret_cast<WideStringDefaultCtor>(&__identifier("??0wstring@std@@QAE@XZ"))(storage);
+    }
+    __forceinline ~LocalLocationName() { get()->~wstring(); }
+    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
+    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
 };
-}
 
 class Stub {
 public:
     void* GetDword_0x0();
     void NoOp();
-};
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
 };
 
 class ScriptVariableTable {
@@ -66,14 +66,15 @@ public:
 // FUNCTION: 0x00656D60
 int ScriptCommand::SETLOCALLOCATION(int, int)
 {
-    std::wstring name;
-    ScriptVariableKey key;
+    LocalLocationName name;
+    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+    ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
     int id;
     Stub* loc;
     if (g_pVirtualMachine->StackPopObject(&id) == 0) {
         return -639;
     }
-    if (g_pVirtualMachine->StackPopString(&name) == 0) {
+    if (g_pVirtualMachine->StackPopString(name.get()) == 0) {
         return -639;
     }
     if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&loc) == 0) {
@@ -96,7 +97,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
         }
 
         if (self != 0) {
-            key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), name.get(), 1);
             self->ForScript_SetLocalLocation(&key, loc, 0, true);
         }
     }

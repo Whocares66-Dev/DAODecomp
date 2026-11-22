@@ -1,15 +1,9 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
     int StackPopObject(unsigned* object);
-};
-
-class CGameObject {
-public:
-    int pad0[0x3b8 / 4];
-    int unk3B8;
-    int unk3BC;
 };
 
 class CClientExoApp {
@@ -33,8 +27,8 @@ int ScriptCommand::RESETREACTION(int, int)
         return -639;
     CGameObject* obj = g_clientExoApp->GetObjectById(object);
     if (obj != 0) {
-        obj->unk3B8 = 0;
-        obj->unk3BC = 0;
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(obj) + 0x3B8) = 0;
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(obj) + 0x3BC) = 0;
     }
     return 0;
 }

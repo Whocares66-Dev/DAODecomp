@@ -1,15 +1,10 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
     int StackPopObject(unsigned int* value);
     int StackPopInteger(int* value);
-};
-
-class CGameObject {
-public:
-    char pad0[0x2bc];
-    bool destroyable;
 };
 
 class CClientExoApp {
@@ -38,6 +33,6 @@ int ScriptCommand::SETDESTROYABLE(int, int)
         return -639;
     CGameObject* o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
-        o->destroyable = flag != 0;
+        *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(o) + 0x2bc) = flag != 0;
     return 0;
 }

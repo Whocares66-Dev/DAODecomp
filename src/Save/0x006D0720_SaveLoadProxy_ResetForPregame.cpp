@@ -1,14 +1,22 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }
+
+__forceinline void* operator new(size_t, void* storage, int) { return storage; }
+
+// Keep the original stack storage while constructing the standard string in place.
+class StringTemporary {
+    int storage[sizeof(std::wstring) / sizeof(int)];
+public:
+    __forceinline StringTemporary(const wchar_t* text) { new (storage, 0) std::wstring(text); }
+    __forceinline ~StringTemporary() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
+    __forceinline operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(storage); }
+};
 
 namespace ECBase {
 typedef std::wstring ECString;
@@ -52,34 +60,24 @@ template<class T> class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
 
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned);
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned);
-    virtual void AddMember(unsigned, void*);
-    virtual void RemoveMember(unsigned);
-    virtual unsigned char SetMemberName(void*, unsigned);
-    virtual unsigned GetMemberId(void*);
-    virtual void GetMemberName();
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-};
-
 template<class T, template<class> class Lookup, class Storage, class Notification>
 class Attribute : public IAttribute {
 public:
+    virtual void* FindMember(unsigned int);
+    virtual int HasMember(unsigned int);
+    virtual void AddMember(unsigned int, void*);
+    virtual void RemoveMember(unsigned int);
+    virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual unsigned int GetMemberId(void*);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void*);
     virtual void Set(const T&);
 
     struct Metadata {
@@ -123,12 +121,12 @@ void SaveLoadProxy::ResetForPregame()
     StringAttribute* selected;
     RefreshHeroes(false);
     {
-        ECBase::ECString empty(L"");
+        StringTemporary empty(L"");
         selected = &strBC;
         selected->Set(empty);
     }
     {
-        ECBase::ECString empty(L"");
+        StringTemporary empty(L"");
         strE4.Set(empty);
     }
 

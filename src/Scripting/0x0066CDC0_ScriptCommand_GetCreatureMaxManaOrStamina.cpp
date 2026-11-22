@@ -1,24 +1,11 @@
 #include <windows.h>
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class CVirtualMachine {
 public:
     int StackPopObject(unsigned int* value);
     int StackPushInteger(int value);
-};
-
-class CreatureProperty {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual float GetMax();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
 };
 
 namespace ECBase {
@@ -92,11 +79,11 @@ public:
 __forceinline float CreatureProperties::GetCurrent(unsigned int id)
 {
     if (id < 1000 && id < size() && *Ptr(id)) {
-        return (*GetProperty(id))->GetMax();
+        return (*GetProperty(id))->GetTotal();
     } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.size() && *((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000)) {
-        return (*((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000))->GetMax();
+        return (*((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000))->GetTotal();
     } else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.Ptr(id - 2000)) {
-        return (*((CreatureProperties*)&s_partyProperties)->GetProperty(id - 2000))->GetMax();
+        return (*((CreatureProperties*)&s_partyProperties)->GetProperty(id - 2000))->GetTotal();
     }
     return 0.0f;
 }

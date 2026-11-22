@@ -1,23 +1,12 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+// Supply the default constructor omitted by the verified string facade.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"
+#undef pad0
 
 class Stub {
 public:
     int GetDword_0x0();
-};
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
 };
 
 class ScriptVariableTable {
@@ -61,13 +50,15 @@ public:
     int SETLOCALPLAYER(int, int);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00657070
 int ScriptCommand::SETLOCALPLAYER(int, int)
 {
     std::wstring name;
     int objectId;
     int* structure;
-    ScriptVariableKey key;
+    unsigned int keyStorage[2];
+    ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)

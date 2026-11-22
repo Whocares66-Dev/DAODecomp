@@ -1,22 +1,22 @@
 // Candidate for 0x00749FA0 SaveGame::AddAppearanceCommonFields.
 
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int word;
-    FieldType(unsigned int w) : word(w) {}
-    FieldType(const FieldType& o) : word(o.word) {}
+#include "Gff4/Template.h"
+
+// Preserve construction in the outgoing argument slot used by this caller.
+struct AppearanceFieldType : Gff4::FieldType {
+    AppearanceFieldType(unsigned int word) { value = word; }
+    AppearanceFieldType(const AppearanceFieldType& other) { value = other.value; }
 };
-class Template {
-public:
-    void AddField(unsigned int id, FieldType type);
-};
-}
+
+typedef void (__thiscall Gff4::Template::*FieldAdder)(unsigned int, Gff4::FieldType);
+typedef void (__thiscall Gff4::Template::*AppearanceFieldAdder)(unsigned int, AppearanceFieldType);
 
 // FUNCTION: 0x00749FA0
 void __cdecl AddAppearanceCommonFields(Gff4::Template* tmpl, void* writer)
 {
-    tmpl->AddField(0x3fc4, Gff4::FieldType(8));
-    tmpl->AddField(0x3fc5, Gff4::FieldType(0));
-    tmpl->AddField(0x3fc6, Gff4::FieldType(0x80000000));
+    AppearanceFieldAdder addField = reinterpret_cast<AppearanceFieldAdder>(
+        static_cast<FieldAdder>(&Gff4::Template::AddField));
+    (tmpl->*addField)(0x3fc4, AppearanceFieldType(8));
+    (tmpl->*addField)(0x3fc5, AppearanceFieldType(0));
+    (tmpl->*addField)(0x3fc6, AppearanceFieldType(0x80000000));
 }

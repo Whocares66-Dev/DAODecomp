@@ -1,48 +1,42 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int size;
-    int res;
-    int pad;
-    wstring() {}
-    ~wstring();
-};
-}
+// These two declarations are present in the registry and lookup implementations,
+// but are missing from the corresponding class headers.
+#define baseAsCleared baseAsCleared; static int s_saveTemplate
+#include "CreaturePropertyAttribute.h"
+#undef baseAsCleared
 
-namespace Gff4 {
-class Template;
-class BlockRef {
-public:
-    int GetRawDword(unsigned int id, unsigned int* out);
-};
-class File {
-public:
-    Template* FindTemplateByLabel(unsigned int label);
-};
-class RootedFile : public File {
-public:
-    ~RootedFile();
-};
-}
+#define File() File(); int FindTemplateByLabel(unsigned int label)
+#include "Gff4/RootedFile.h"
+#undef File
 
+// CAIEvent.h supplies its own partial registry declaration.
+#define RootedFile EventRegistryDeclaration
+#include "CAIEvent.h"
+#undef RootedFile
+
+// Keep the depletable header's private copies of the base declarations local
+// to that hierarchy. Only its static template ID is used here.
+#define DerivedFunctionality DepletableDerivedFunctionality
+#define CreatureProperty DepletablePropertyBase
+#define CreaturePropertySimple DepletableSimpleBase
+#define CreaturePropertyAttribute DepletableAttributeBase
+#include "CreaturePropertyDepletable.h"
+#undef CreaturePropertyAttribute
+#undef CreaturePropertySimple
+#undef CreatureProperty
+#undef DerivedFunctionality
 void operator_delete(void* p);
 
-class CreaturePropertySimple { public: static Gff4::Template* s_saveTemplate; };
-class CreaturePropertyAttribute { public: static Gff4::Template* s_saveTemplate; };
-class CreaturePropertyDepletable { public: static Gff4::Template* s_saveTemplate; };
-class CAIEvent { public: static Gff4::Template* s_saveTemplateBase; static Gff4::Template* s_saveTemplateScript; };
-class CCTrigger { public: static Gff4::Template* s_saveTemplate; };
-class CCTriggerTrap { public: static Gff4::Template* s_saveTemplate; };
-class CCTriggerAreaTransition { public: static Gff4::Template* s_saveTemplate; };
-class CCTriggerAudioReverb { public: static Gff4::Template* s_dataClass; };
-class CCTriggerAudioVolume { public: static Gff4::Template* s_dataClass; };
-class CCTriggerAudioMusicVolume { public: static Gff4::Template* s_dataClass; };
-Gff4::Template* g_scriptVarTemplateSVI1;
-Gff4::Template* g_scriptVarTemplateSVF1;
-Gff4::Template* g_scriptVarTemplateSVS1;
-Gff4::Template* g_scriptVarTemplateSVO1;
-Gff4::Template* g_scriptVarTemplateSVR1;
+class CCTrigger { public: static int s_saveTemplate; };
+class CCTriggerTrap { public: static int s_saveTemplate; };
+class CCTriggerAreaTransition { public: static int s_saveTemplate; };
+class CCTriggerAudioReverb { public: static int s_dataClass; };
+class CCTriggerAudioVolume { public: static int s_dataClass; };
+class CCTriggerAudioMusicVolume { public: static int s_dataClass; };
+int g_scriptVarTemplateSVI1;
+int g_scriptVarTemplateSVF1;
+int g_scriptVarTemplateSVS1;
+int g_scriptVarTemplateSVO1;
+int g_scriptVarTemplateSVR1;
 
 class SaveGame {
 public:
@@ -52,9 +46,9 @@ public:
     char pad0[0x10];
     Gff4::RootedFile* saveFile;
     Gff4::RootedFile* metaFile;
-    static Gff4::Template* s_areaTemplate;
+    static int s_areaTemplate;
 };
-Gff4::Template* SaveGame::s_areaTemplate;
+int SaveGame::s_areaTemplate;
 
 // FUNCTION: 0x006486E0
 bool SaveGame::PrepareTemplates()
