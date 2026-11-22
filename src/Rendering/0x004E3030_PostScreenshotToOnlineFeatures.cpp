@@ -1,12 +1,13 @@
+#define wstring VerifiedWString
+#include "ECBase/ECString.h"
+#undef wstring
 #include <StdWString.h>
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator==(const ECString& other);
-    ECString* Assign(const wchar_t* value);
-};
-}
+#define std ImageTextStd
+#include "ECFileAccess/ImageTextInfo.h"
+#undef std
+#define std LockerStd
+#include "LockerUploadRequest.h"
+#undef std
 
 class LocString {
 public:
@@ -19,27 +20,14 @@ public:
     unsigned char tlkFlag, hasText, isLiteral, pad27;
 };
 
-struct FindResult;
-namespace std {
-struct TreeNode;
-template<class K, class V> class map {
-public:
-    FindResult find_pair(const K& key);
-
-    int unk0;
-    TreeNode* head;
-    unsigned size;
-};
-}
-
 struct FindResult {
-    std::map<std::wstring, std::wstring>* owner;
-    std::TreeNode* node;
+    ImageTextStd::map<ImageTextStd::wstring, ImageTextStd::wstring>* owner;
+    ImageTextStd::TreeNode* node;
     bool found;
 
     __forceinline bool CopyFrom(const FindResult& other) {
-        std::TreeNode* nextNode = other.node;
-        std::map<std::wstring, std::wstring>* nextOwner = other.owner;
+        ImageTextStd::TreeNode* nextNode = other.node;
+        ImageTextStd::map<ImageTextStd::wstring, ImageTextStd::wstring>* nextOwner = other.owner;
         bool success = other.found;
         node = nextNode;
         owner = nextOwner;
@@ -48,19 +36,19 @@ struct FindResult {
     }
 };
 
+// Supply the lookup interface over the verified map layout.
+namespace std {
+template<class K, class V> class map : public ImageTextStd::map<K, V> {
+public:
+    FindResult find_pair(const K& key);
+};
+}
 template<class T> class WStringMap : public std::map<std::wstring, T> {
 public:
     ECBase::ECString* GetFoundValue(const FindResult& result);
 };
 
 namespace ECFileAccess {
-class ImageTextInfo {
-public:
-    WStringMap<std::wstring> entries;
-    std::wstring defaultKey;
-    std::wstring defaultValue;
-};
-
 class JPGFileAccess {
 public:
     void PostScreenshotToOnlineFeatures(ImageTextInfo* info);
@@ -82,19 +70,6 @@ public:
 };
 extern CClientOptions* g_ClientOptions;
 
-class LockerUploadRequest {
-public:
-    LockerUploadRequest();
-    LockerUploadRequest(const LockerUploadRequest&);
-    ~LockerUploadRequest();
-
-    int unk0, unk4;
-    std::wstring name8;
-    ECBase::ECString name24, name40;
-    int unk5C, unk60;
-    unsigned char flags[4];
-};
-
 class OnlineFeatures {
 public:
     int QueueLockerUpload(LockerUploadRequest request);
@@ -106,15 +81,19 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
+struct UploadRequestStorage : LockerUploadRequest {
+    char securityBuffer[0];
+};
+
 static __forceinline void UploadScreenshot(const std::wstring& name, int kind) {
-    LockerUploadRequest request;
-    request.name8 = name;
-    request.name40.Assign(L"Screenshot");
+    UploadRequestStorage request;
+    reinterpret_cast<std::wstring&>(request.name8) = name;
+    reinterpret_cast<ECBase::ECString&>(request.name40).Assign(L"Screenshot");
     request.unk5C = 0xce9;
     request.unk60 = kind;
-    request.name24.Assign(L"");
-    request.flags[0] = 1;
-    request.flags[2] = 1;
+    reinterpret_cast<ECBase::ECString&>(request.name24).Assign(L"");
+    request.unk64 = 1;
+    request.unk66 = 1;
     EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(request);
 }
 
@@ -124,11 +103,11 @@ void ECFileAccess::JPGFileAccess::PostScreenshotToOnlineFeatures(ImageTextInfo* 
         return;
 
     FindResult result;
-    bool found = result.CopyFrom(info->entries.find_pair(L"Type"));
+    bool found = result.CopyFrom(reinterpret_cast<WStringMap<std::wstring>&>(info->entries).find_pair(L"Type"));
     if (!found)
         return;
 
-    ECBase::ECString* type = info->entries.GetFoundValue(result);
+    ECBase::ECString* type = reinterpret_cast<WStringMap<std::wstring>&>(info->entries).GetFoundValue(result);
     int kind;
     bool firstMatch = (*type == LocString(0x61bbc).GetText());
     if (firstMatch) {

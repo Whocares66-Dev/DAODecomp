@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
     struct SynchSafePointer {
         int unk0;
@@ -10,10 +11,6 @@ namespace std {
     };
 }
 
-struct ResourceHandle {
-    int unk0;
-    void operator=(const ResourceHandle& other);
-};
 
 namespace Graphics {
     struct MaterialParameterNames {
@@ -32,7 +29,7 @@ namespace Graphics {
 // FUNCTION: 0x004F5D80
 void Graphics::MaterialObjectInstance::SetTextureParameterFromHandle(void* name, ResourceHandle* texture_handle)
 {
-    if (texture_handle->unk0 != 0) {
+    if (texture_handle->target != 0) {
         MaterialParameterNames* names = MaterialParameterNames::Get();
         unsigned int id = names->GetOrAddId(name);
         ResourceHandle* h = (ResourceHandle*)&textureParameters[id];

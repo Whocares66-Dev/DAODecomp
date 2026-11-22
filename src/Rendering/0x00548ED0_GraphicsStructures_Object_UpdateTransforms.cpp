@@ -1,22 +1,37 @@
-namespace Umbra { class Object; }
+// Keep incidental owner declarations separate from this file's Object layout.
+#define Object DependencyOwnerHeaderView
+#include "GraphicsStructures/Dependency.h"
+#undef Object
+#define Umbra ObjectNodeUmbra
+#define Object ObjectNodeOwnerHeaderView
+#define wstring ObjectNodeWString
+#define IMemoryFootprint ObjectNodeMemoryFootprint
+#define Matrix4x4f ObjectNodeMatrix4x4f
+#define Vector4f ObjectNodeVector4f
+#include "GraphicsStructures/ObjectNode.h"
+#undef Umbra
+#undef Vector4f
+#undef Matrix4x4f
+#undef IMemoryFootprint
+#undef wstring
+#undef Object
+#include "Math/Matrix4x4f.h"
+namespace Umbra { class Object { public: void setObjectToCellMatrix(const void*); }; }
+// This second verified header supplies the no-argument Boolean Update slot.
+#define Dependency CallableDependency
+#define ObjectNode DependencyNodeHeaderView
+#define IMemoryFootprint DependencyMemoryFootprint
+#include "GraphicsStructures/NodeAttachDependency.h"
+#undef IMemoryFootprint
+#undef ObjectNode
+#undef Dependency
 #include "Math/VectorUA4f.h"
 // Candidate for 0x00548ED0 GraphicsStructures::Object::UpdateTransforms.
 
-class Core {
-public:
-    int pad[4];
-    template<class T> void GetVectorRange(T** outBegin, T** outEnd);
-};
-
 namespace Math {
-struct Vector4f { float x, y, z, w; };
 __declspec(align(16)) struct Vec3f { float x, y, z; };
-__declspec(align(16)) struct Matrix4x4f {
-    Vector4f row0, row1, row2, row3;
-    void* InverseScaled(void* out, void* scale);
-    static void FromQuaternionTranslationScale(Matrix4x4f* out, Vector4f* q, Vector4f* t, Vec3f* s);
-    static void FromScale(Matrix4x4f* out, Vec3f* s);
-};
+// Trivial matrix storage avoids introducing calls to the out-of-line constructor.
+__declspec(align(16)) struct TransformStorage { Vector4f row0, row1, row2, row3; };
 }
 
 namespace Graphics {
@@ -68,39 +83,6 @@ public:
 }
 
 namespace GraphicsStructures {
-class Dependency {
-public:
-    virtual ~Dependency();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual bool Update();
-    int unk4;
-    int unk8;
-};
-
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void UpdateWorldTransform(const void* a, const void* b, void* c);
-};
-
 struct UmbraProxy {
     void* first;
     void* second;
@@ -123,7 +105,7 @@ private:
     int pad8[(0x54 - 8) / 4];
     ObjectNode* rootNode;
     float scale;
-    Core renderableNodes;
+    Core::Vector renderableNodes;
     int pad6c[(0xe8 - 0x6c) / 4];
     unsigned char placeChanged;
     unsigned char transformsPending;
@@ -134,18 +116,11 @@ private:
     Math::Vector4f orientation;
     Math::Vector4f lastOrientation;
     int pad13c[(0x1f4 - 0x13c) / 4];
-    Core dependencies;
+    Core::Vector dependencies;
     int pad204[(0x260 - 0x204) / 4];
-    Core dependents;
+    Core::Vector dependents;
     int pad270[(0x2fc - 0x270) / 4];
     UmbraProxy* umbraProxy;
-};
-}
-
-namespace Umbra {
-class Object {
-public:
-    void setObjectToCellMatrix(const void* m);
 };
 }
 
@@ -170,7 +145,7 @@ bool GraphicsStructures::Object::UpdateTransforms(int* out)
         GraphicsStructures::Dependency** last = end;
         if (it != last) {
             do {
-                anyPending |= (*it)->Update();
+                anyPending |= ((GraphicsStructures::CallableDependency*)*it)->Update();
                 ++it;
             } while (it != last);
             begin = it;
@@ -194,11 +169,11 @@ bool GraphicsStructures::Object::UpdateTransforms(int* out)
         s.x = scale;
         s.y = scale;
         s.z = scale;
-        Math::Matrix4x4f m;
-        Math::Matrix4x4f::FromQuaternionTranslationScale(&m, &orientation, &place, &s);
+        Math::TransformStorage m;
+        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f*)&m, &orientation.x, &place.x, &s.x);
         if (rootNode != 0) {
-            Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(&m, &m, m.InverseScaled(&cell, &s));
+            Math::TransformStorage cell;
+            rootNode->UpdateWorldTransform(&m, &m, ((Math::Matrix4x4f*)&m)->InverseScaled((float*)&cell, &s.x));
         }
     }
 
@@ -210,8 +185,8 @@ bool GraphicsStructures::Object::UpdateTransforms(int* out)
         GraphicsStructures::Dependency** it = begin;
         GraphicsStructures::Dependency** last = end;
         for (;;) {
-            if ((*it)->unk8 != 0) {
-                (*it)->Update();
+            if ((*it)->targetNode != 0) {
+                ((GraphicsStructures::CallableDependency*)*it)->Update();
                 if (++it == last) break;
             } else {
                 if (++it == last) break;
@@ -229,19 +204,19 @@ done:
         center.z = 0.0f;
         if (GetWorldBoundingSphere(&center, &radius)) {
             proxy = (Umbra::Object*)umbraProxy->first;
-            Math::Matrix4x4f m2;
+            Math::TransformStorage m2;
             Math::Vec3f rs;
             rs.x = radius;
             rs.y = radius;
             rs.z = radius;
-            Math::Matrix4x4f::FromScale(&m2, &rs);
+            Math::Matrix4x4f::FromScale((float*)&m2, &rs.x);
             m2.row3.x = center.x;
             m2.row3.y = center.y;
             m2.row3.z = center.z;
-            Math::Matrix4x4f cell = m2;
-            proxy->setObjectToCellMatrix(&cell);
+            Math::TransformStorage cell = m2;
+            proxy->setObjectToCellMatrix((float*)&cell);
             if (umbraProxy->second != 0)
-                ((Umbra::Object*)umbraProxy->second)->setObjectToCellMatrix(&cell);
+                ((Umbra::Object*)umbraProxy->second)->setObjectToCellMatrix((float*)&cell);
         }
     }
     return result;

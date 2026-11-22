@@ -1,4 +1,10 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Isolate the compact dependency declarations from the verified ECString and VC8 STL.
+#define std AddInItemStd
+#define ECBase AddInItemECBase
+#include "AddInItem.h"  // verified class header (tools/adopt.py)
+#undef ECBase
+#undef std
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
@@ -23,13 +29,6 @@ public:
     }
 };
 }
-
-class AddInItem {
-public:
-    int pad0[0x38 / 4];
-    ECBase::ECString name;
-    int pad1[(0x1d0 - 0x38 - 0x1c) / 4];
-};
 
 class OfferManager {
 public:
@@ -76,7 +75,7 @@ bool DADM::IsOfferKnown(const ECBase::ECString& name, const ECBase::ECString& ke
             ECBase::ECDynArray<AddInItem>* items = features->offerMgr->GetAddInItems();
             if (items) {
                 for (unsigned int i = 0; i < items->GetCount(); ++i) {
-                    if (items->GetAt(i).name == key) {
+                    if (reinterpret_cast<ECBase::ECString&>(items->GetAt(i).w38) == key) {
                         known = true;
                         break;
                     }

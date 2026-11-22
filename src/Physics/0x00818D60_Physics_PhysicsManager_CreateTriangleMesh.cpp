@@ -1,25 +1,9 @@
 // Candidate for 0x00818D60 Physics::PhysicsManager::CreateTriangleMesh.
 
+#include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
+inline NxStream::~NxStream() {}
+
 namespace Physics {
-
-class StreamBuffer {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-    ~StreamBuffer() { unk0 = 0; }
-};
-
-class MemoryReadStream {
-public:
-    StreamBuffer buffer;
-};
-
-class MemoryStream {
-public:
-    MemoryReadStream MakeReadStream();
-};
 
 class IStreamConsumer {
 public:

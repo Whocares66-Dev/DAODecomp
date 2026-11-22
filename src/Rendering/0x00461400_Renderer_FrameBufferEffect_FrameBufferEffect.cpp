@@ -1,42 +1,12 @@
+// The map header provides its own fixed-layout string and tree declarations.
+#define std NamedWStringMapDetails
+#include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
+#undef std
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-
-template<class K, class V>
-class map {
-public:
-    int pad[11];
-    ~map();
-};
-
-template<class T>
-class vector {
-public:
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
+template<> vector<void*>::vector(size_type);
+template<> void vector<void*>::_Tidy();
 }
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const void* s);
-};
-}
-
-class NamedWStringMap {
-public:
-    int pad[11];
-    NamedWStringMap(void* param_1);
-    ~NamedWStringMap();
-};
 
 namespace Renderer {
 class FrameBufferEffect {
@@ -65,5 +35,5 @@ Renderer::FrameBufferEffect::FrameBufferEffect(const void* name)
     layer = 0;
     minLod = 0;
     availability = 0;
-    ((ECBase::ECString*)&this->name)->Assign(name);
+    ((ECBase::ECString*)&this->name)->Assign((const wchar_t*)name);
 }

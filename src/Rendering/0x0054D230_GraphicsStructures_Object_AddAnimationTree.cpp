@@ -1,3 +1,4 @@
+#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -7,12 +8,7 @@ private:
     int pad[7];
 };
 
-template<class T> class vector {
-public:
-    void push_back(const T& v);
-private:
-    int pad[4];
-};
+
 }
 
 namespace GraphicsStructures { class Object; }
@@ -28,14 +24,7 @@ public:
     GraphicsStructures::Object* owner;
 };
 
-class AnimationTree {
-public:
-    virtual ModelAnimationTree* CreateInstance();
-private:
-    int pad0[4];
-public:
-    const wchar_t* name;
-};
+
 }
 
 namespace Multithreading {
@@ -73,9 +62,9 @@ bool GraphicsStructures::Object::AddAnimationTree(Multithreading::SynchSafePoint
         return false;
     }
     Animation::AnimationTree* factory = (Animation::AnimationTree*)animationTree.Get();
-    bool exists = HasTree(factory->name);
+    bool exists = HasTree((const wchar_t*)factory->unk14);
     if (!exists) {
-        Animation::ModelAnimationTree* tree = factory->CreateInstance();
+        Animation::ModelAnimationTree* tree = (Animation::ModelAnimationTree*)factory->CreateInstance();
         tree->owner = this;
         unsigned int handle = (unsigned int)tree;
         animationTrees.push_back(handle);

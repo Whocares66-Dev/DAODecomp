@@ -1,75 +1,43 @@
-void* operator_new(unsigned int size);
+#include <new>
 
-namespace Messages {
-class Message {
-public:
-    struct ClassInfo {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfo s_classInfo;
-};
+// Keep the registry's global facade distinct from the message namespace.
+#define Messages RegistryMessagesFacade
+#include "MessageRegistry.h"
+#undef Messages
 
-namespace Private {
-struct MemFnPtr {
-    void* fn;
-    unsigned adj;
-    MemFnPtr(void* f, unsigned a) : fn(f), adj(a) {}
-};
+// Metadata declarations omitted from the message header; these add no object fields.
+#define Read_UInt(arg) Read_UInt(arg); struct ClassInfo { int unk0; void* parent; }; static ClassInfo s_classInfo; class GetType { public: static int s_guard; }
+#include "InstallContentMessage.h"
+#undef Read_UInt
 
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual bool Handle(void* message) = 0;
-};
+#pragma push_macro("HandleMessage")
+#define HandleMessage(args) HandleMessage(args); bool HandleMessage_InstallContentMessage(const ::InstallContentMessage&); static void* StaticClassInfo(); void RegisterHandler_InstallContentMessage(); __pragma(pop_macro("HandleMessage"))
+#pragma push_macro("HandleMessage")
+#undef HandleMessage
+#define PRCGUIShared PRCGUIShared; __pragma(pop_macro("HandleMessage")) class PRCGUIShared
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef PRCGUIShared
+#include "Messages/Private/MessageHandler.h"
 
-template<class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    virtual bool Handle(void* message);
-    int unk4;
-    MemFnPtr target;
-    MemberFunctionMessageHandler(MemFnPtr t) : target(t) {}
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, InstallContentMessage, &PRCGUIShared::HandleMessage> InstallHandler;
+typedef bool (PRCGUIShared::*InstallMethod)(const InstallContentMessage&);
+
+template<>
+inline InstallHandler::MemberFunctionMessageHandler()
+{
+    InstallMethod fn = &PRCGUIShared::HandleMessage_InstallContentMessage;
+    *reinterpret_cast<InstallMethod*>(&handlerFn) = fn;
 }
-}
-
-class InstallContentMessage {
-public:
-    struct ClassInfo {
-        int unk0;
-        void* parent;
-    };
-    static ClassInfo s_classInfo;
-    class GetType {
-    public:
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class PRCGUIShared {
-public:
-    static void* StaticClassInfo();
-    static void HandleMessage_InstallContentMessage();
-    bool HandleMessage(const InstallContentMessage& m);
-    void RegisterHandler_InstallContentMessage();
-};
 
 // FUNCTION: 0x004B3D10
 void PRCGUIShared::RegisterHandler_InstallContentMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, InstallContentMessage, &PRCGUIShared::HandleMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, InstallContentMessage, &PRCGUIShared::HandleMessage>(
-            Messages::Private::MemFnPtr((void*)HandleMessage_InstallContentMessage, 0));
+    InstallHandler* h = new InstallHandler;
     if ((InstallContentMessage::GetType::s_guard & 1) == 0) {
         InstallContentMessage::GetType::s_guard = InstallContentMessage::GetType::s_guard | 1;
         InstallContentMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(StaticClassInfo(), &InstallContentMessage::s_classInfo, h);
+    reg->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&InstallContentMessage::s_classInfo, (unsigned int)h);
 }

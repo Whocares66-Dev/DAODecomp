@@ -1,3 +1,4 @@
+#include "Physics/PhysicsCloth.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
@@ -77,19 +78,14 @@ public:
     virtual void vf18(); virtual void vf19(); virtual ISimulatableNode* GetOwnerSimulatable();
 };
 
-class PhysicsCloth {
-public:
-    int pad0[5];
-    ISimulatableNode* simulatableNode;
-};
 }
 
 
 namespace Physics {
-class PhysicsScene : public IPhysicsScene {
+class PhysicsSceneSimulation : public PhysicsScene {
 public:
-    Multithreading::Mutex mutex;
-    NxScene* nxScene;
+    Multithreading::Mutex& GetMutex() { return *reinterpret_cast<Multithreading::Mutex*>(pad0 + sizeof(IPhysicsScene)); }
+
     NxControllerManager* controllerManager;
     char pad1[0x80];
     bool unkAC;
@@ -101,7 +97,7 @@ public:
 };
 
 // FUNCTION: 0x00822E20
-void PhysicsScene::FetchResults()
+void PhysicsSceneSimulation::FetchResults()
 {
     if (nxScene != 0 && unkAC && unkD0) {
         nxScene->fetchResults(NX_RIGID_BODY_FINISHED, true, 0);
@@ -128,16 +124,16 @@ void PhysicsScene::FetchResults()
                 if (e) {
                     PhysicsCloth* x = static_cast<PhysicsCloth*>(e->userData);
                     if (x) {
-                        ISimulatableNode* owner = x->simulatableNode;
+                        ISimulatableNode* owner = reinterpret_cast<ISimulatableNode*>(x->simulatableNode);
                         if (owner) owner->Update();
                     }
                 }
             }
         }
         PhysicsManager::Get()->Unlock();
-        mutex.Unlock();
+        GetMutex().Unlock();
     }
-    Multithreading::ScopedLock lock(&mutex, false);
+    Multithreading::ScopedLock lock(&GetMutex(), false);
     lock.Lock(-1);
     unkD0 = false;
 }

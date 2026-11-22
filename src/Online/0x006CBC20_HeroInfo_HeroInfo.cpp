@@ -1,12 +1,37 @@
 // Candidate for 0x006CBC20 HeroInfo::~HeroInfo
 
+#include "Messages/MessageObserver.h"
+#include <string.h>
+#include <wchar.h>
+#include <windows.h>
+#include <stdarg.h>
+#include <xstring>
+#pragma push_macro("throw")
+// Preserve the game's opaque, out-of-line wide-string destructor and EH states.
+#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
+#include "ECBase/ECString.h"
+#undef throw
+
+// Windows API aliases must not rename the messaging virtual overrides.
+#undef GetClassInfo
+#undef RegisterClass
+
+// These verified headers contain independent, incompatible definitions of the
+// messaging support types. Keep their declarations in separate scopes.
+namespace ObservableHeader {
+#include "Messages/Observable.h"
+}
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+namespace MessageReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
 namespace ECBase {
-class ECString { public: char pad[0x28]; };
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 }
 class TlkString { public: int u; };
-namespace std { class wstring { public: ~wstring(); int pad[7]; }; }
 
 namespace SmartData {
 class NoMemberLookup { public: int unused; };
@@ -36,35 +61,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class IAttribute;
 template<>
@@ -74,24 +70,15 @@ public:
     virtual ~Attribute();
 };
 }
-namespace Messages {
-class Observable {
-public:
-    virtual void GetOwner3();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers();
-};
-}
 namespace SmartData {
-typedef Messages::Observable AttrBaseB;
+typedef ObservableHeader::Messages::Observable AttrBaseB;
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBaseB {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-    char pad[0x60 - 0x24];
+    char pad[0x60 - 0x28];
 };
 }
 
@@ -112,6 +99,7 @@ public:
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m20C;
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x006CBC20
 HeroInfo::~HeroInfo()
 {

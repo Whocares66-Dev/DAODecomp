@@ -1,11 +1,19 @@
 #include <windows.h>
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class GraphicsDriver {
 public:
     int pad[1];
 };
-void* __cdecl GetSubmitDriver();
+}
+
+namespace Renderer { class ShaderParameter; }
+namespace std {
+template<> vector<Renderer::ShaderParameter>::~vector();
+}
+namespace Multithreading {
+template<> SynchSafePointer<int>::~SynchSafePointer();
 }
 
 class RenderObject {
@@ -20,13 +28,6 @@ public:
 };
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    ~SynchSafePointer();
-    void Release();
-    void* Assign(void* target);
-    int pad[2];
-};
 class SynchSafePointerAny {
 public:
     ~SynchSafePointerAny();
@@ -36,21 +37,7 @@ public:
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    ~vector();
-    int pad[3];
-};
-}
-
 namespace Renderer {
-
-class FrameBufferEffects {
-public:
-    ~FrameBufferEffects();
-    int pad[5];
-};
 
 class ShaderParameter;
 
@@ -71,11 +58,6 @@ public:
     virtual void vfn12();
     virtual void vfn13();
     virtual void vfn14(int flags);
-};
-
-class ClearColor {
-public:
-    float v[4];
 };
 
 class Renderer {
@@ -102,12 +84,12 @@ public:
     Graphics::GraphicsDriver* device;
     void* surface0C;
     RenderObject* r10;
-    Multithreading::SynchSafePointer synch14;
+    Multithreading::SynchSafePointer<int> synch14;
+    int pad18;
     int unk1C;
     Multithreading::SynchSafePointerAny synch20;
     void* field28;
     std::vector<ShaderParameter> vec2C;
-    int pad38;
     int unk3C;
     unsigned char flag40;
     unsigned char flag41;
@@ -155,7 +137,7 @@ Renderer::Renderer::~Renderer()
         ((void (__thiscall*)(void*, int))vt[0xd8 / 4])(drv, unk1C);
     }
     r10 = 0;
-    synch14.Assign(0);
+    reinterpret_cast<General::SafePointer*>(&synch14)->Assign(0);
     unk1C = 0;
     synch20.Assign(0);
     if (unk3C != 0) {

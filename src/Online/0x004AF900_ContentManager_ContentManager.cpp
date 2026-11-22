@@ -1,37 +1,33 @@
 // Candidate for 0x004AF900 ContentManager::~ContentManager. Check: python tools/daocheck.py <this file>
 
+#include "ECBase/ECString.h"
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+// These independently verified headers contain alternate declarations of the
+// message bases (and Observer.h has its own vector). Keep them isolated from
+// the consolidated MessageObserver declaration and the standard library.
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+
 class PRCOffer;
 class PRCDownloadingContent;
 class PRCInstalledContent;
 
 namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void DeleteAll(bool freeStorage);
-};
+using ObserverHeader::ECBase::ECDynArray;
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
-class ECString {
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
 }
 
 namespace SmartData {
-class NoMemberLookup {
-};
-class IndexedPointerMemberLookup {
-};
-class InternalStorage {
-};
-class ObserverNotification {
-};
+class NoMemberLookup {};
+class IndexedPointerMemberLookup {};
+class InternalStorage {};
+class ObserverNotification {};
 
 template<class T, class L, class S, class N> class Attribute {
 public:
@@ -56,39 +52,10 @@ public:
     virtual void FindMember();
     virtual ~Attribute();
 };
-
 class AttrBase2 {
 public:
     virtual ~AttrBase2();
 };
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-};
-}
-
-namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBase2 {
 public:
     virtual ~SmartObject();
@@ -139,7 +106,7 @@ public:
     char pad_1CC[12];
     AttrBool field_0x1DC;
     char pad1[16];
-    std::vector<void*> field_0x1F0;
+    ObserverHeader::std::vector<void*> field_0x1F0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~ContentManager();
 };
@@ -147,10 +114,10 @@ public:
 // FUNCTION: 0x004AF900
 ContentManager::~ContentManager()
 {
-    field_0x88.GetAddress_0xC()->DeleteAll(false);
+    field_0x88.GetAddress_0xC()->Clear(false);
     field_0x88.unk9();
-    field_0xA4.GetAddress_0xC()->DeleteAll(false);
+    field_0xA4.GetAddress_0xC()->Clear(false);
     field_0xA4.unk9();
-    field_0xC0.GetAddress_0xC()->DeleteAll(false);
+    field_0xC0.GetAddress_0xC()->Clear(false);
     field_0xC0.unk9();
 }

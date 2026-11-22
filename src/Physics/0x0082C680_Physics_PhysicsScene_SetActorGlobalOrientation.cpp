@@ -1,19 +1,15 @@
 // Candidate for 0x0082C680 Physics::PhysicsScene::SetActorGlobalOrientation.
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
+#include <NxQuat.h>
 
-namespace Multithreading {
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
-}
+class NxActor;
 
 namespace std {
 template<class T>

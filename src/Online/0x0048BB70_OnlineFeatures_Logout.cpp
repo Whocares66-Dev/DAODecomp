@@ -1,19 +1,7 @@
 // Candidate for 0x0048BB70 OnlineFeatures::Logout.
 
 #include <windows.h>
-
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy(unsigned char built);
-};
-class wstring {
-public:
-    char pad[0x1c];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+#include "HttpManager.h"  // verified class header (tools/adopt.py)
 
 namespace GUI {
 class GUILogin {
@@ -78,13 +66,6 @@ public:
     ~LockerManager();
 };
 
-class HttpManager {
-public:
-    char pad0[0x54];
-    std::vector<int> vec54;
-    void Abort();
-};
-
 class ScriptBackend {
 public:
     void ForScript_SendOnlineTelemetry(int a, int b, std::wstring* text, int c);
@@ -122,7 +103,7 @@ void OnlineFeatures::Logout()
         SendOnlineTelemetry(0x47414d45, 0x4c4f474f, &name, 0);
         FUN_0042EBD0();
         if (httpManager != 0) {
-            httpManager->vec54._Tidy(0);
+            httpManager->queue._Tidy(0);
             httpManager->Abort();
         }
         if (lockerManager != 0) {

@@ -1,57 +1,20 @@
 #include <xmmintrin.h>
-
-__declspec(align(16)) struct Quaternion {
-    volatile float x, y, z, w;
-    Quaternion* Conjugate(Quaternion* __restrict out);
-};
+// Isolate the incidental declarations supplied by the ObjectNode header.
+#define Vector3 ObjectNodeVector3
+#define Vector4f ObjectNodeVector4f
+#define Quaternion ObjectNodeQuaternion
+#define ObjectNodeEmitter ObjectNodeEmitterHeaderView
+#include "GraphicsStructures/ObjectNode.h"
+#undef ObjectNodeEmitter
+#undef Quaternion
+#undef Vector4f
+#undef Vector3
+#include "Quaternion.h"
 
 namespace GraphicsStructures {
-
-class ObjectNodeEmitterBlueprint {
-public:
-    char pad0[0x131];
-    unsigned char flags131;
-};
-
-class ObjectNode {
-public:
-    virtual ~ObjectNode();
-    virtual void GetModelSpaceMatrix();
-    virtual void GetWorldTranslation(float* pos4);
-    virtual void GetWorldRotation(float* quat4);
-    virtual void UpdateAndGetWorldTranslation(float* pos4);
-    virtual void UpdateAndGetWorldRotation(float* quat4);
-    virtual void EnsureTransformsUpdated();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void GetWorldTranslationXYZ(float* xyz);
-    char pad0[0x170 - 4];
-    ObjectNode* parent;
-};
-
 class ObjectNodeEmitter : public ObjectNode {
 public:
-    char pad1[0x310 - 0x174];
+    char pad1[0x310 - 0x180];
     ObjectNodeEmitterBlueprint* volatile emitterBlueprint;
     char pad2[0x338 - 0x314];
     int switchMode;
@@ -64,9 +27,9 @@ public:
     __m128 previousWorldPosition;
     __m128 inheritPosition;
     __m128 previousInheritPosition;
-    Quaternion worldRotation;
-    Quaternion inheritRotation;
-    Quaternion previousInheritRotationConjugate;
+    volatile Quaternion worldRotation;
+    volatile Quaternion inheritRotation;
+    volatile Quaternion previousInheritRotationConjugate;
 
     void ResolveAttachPose(void* parentObject);
     void UpdateParentTransform();
@@ -81,20 +44,22 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
 
     _mm_store_ps((float*)&previousWorldPosition, worldPosition);
     previousInheritPosition = inheritPosition;
-    Quaternion* ir = &inheritRotation;
+    volatile Quaternion* ir = &inheritRotation;
     Quaternion tmp;
-    Quaternion* c = ir->Conjugate(&tmp);
+    // This caller consumes the output pointer returned in EAX by the game ABI.
+    typedef Quaternion* (Quaternion::*ConjugateResult)(Quaternion* __restrict);
+    Quaternion* c = (((Quaternion*)ir)->*reinterpret_cast<ConjugateResult>(&Quaternion::Conjugate))(&tmp);
     previousInheritRotationConjugate.x = c->x;
     previousInheritRotationConjugate.y = c->y;
     previousInheritRotationConjugate.z = c->z;
     previousInheritRotationConjugate.w = c->w;
-    if ((emitterBlueprint->flags131 & 0x40) != 0) {
+    if ((((unsigned char*)emitterBlueprint)[0x131] & 0x40) != 0) {
         if ((ObjectNode*&)targetNode != 0) {
             targetNode->GetWorldTranslationXYZ((float*)&targetPosition);
         }
     }
     GetWorldTranslationXYZ((float*)&worldPosition);
-    Quaternion* wr = &worldRotation;
+    volatile Quaternion* wr = &worldRotation;
     GetWorldRotation((float*)wr);
     switch (switchMode) {
     case 1:
@@ -122,7 +87,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     if (resetPrevious) {
         _mm_store_ps((float*)&previousWorldPosition, worldPosition);
         previousInheritPosition = inheritPosition;
-        c = ir->Conjugate(&tmp);
+        c = (((Quaternion*)ir)->*reinterpret_cast<ConjugateResult>(&Quaternion::Conjugate))(&tmp);
         previousInheritRotationConjugate.x = c->x;
         previousInheritRotationConjugate.y = c->y;
         previousInheritRotationConjugate.z = c->z;

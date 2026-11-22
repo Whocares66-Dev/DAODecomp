@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
@@ -31,18 +32,12 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b) = 0;
-};
-
 class MaterialShaderManager : public IMemoryFootprint {
 public:
     MaterialShaderManager();
     virtual void PurgeReleased();
     virtual ~MaterialShaderManager();
-    virtual void GetMemoryFootprint(unsigned int* total, unsigned int* video);
+    virtual void GetMemoryFootprint(int* total, int* video);
     static General::SafePointer<int> s_defaultPixelShader;
     static General::SafePointer<int> s_defaultVertexShader;
     ECBase::ECDynArray<General::SafePointer<int> > vertexShaders;
@@ -51,7 +46,7 @@ public:
 }
 
 // FUNCTION: 0x004FD470
-void Graphics::MaterialShaderManager::GetMemoryFootprint(unsigned int* total, unsigned int* video)
+void Graphics::MaterialShaderManager::GetMemoryFootprint(int* total, int* video)
 {
     *total = 0;
     *video = 0;
@@ -67,7 +62,7 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(unsigned int* total, un
         else
             e = &s_defaultVertexShader;
         if (e->unk0 != 0) {
-            unsigned int a, b;
+            int a, b;
             e->GetDword_0x0()->GetMemoryFootprint(&a, &b);
             *total += a;
             *video += b;
@@ -82,7 +77,7 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(unsigned int* total, un
         else
             e = &s_defaultPixelShader;
         if (e->unk0 != 0) {
-            unsigned int a, b;
+            int a, b;
             e->GetDword_0x0()->GetMemoryFootprint(&a, &b);
             *total += a;
             *video += b;

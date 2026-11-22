@@ -1,33 +1,22 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "SetAddInSeenMessage.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
+#include "SetAddInSeenMessage.h"
+#include "Messages/MessageObserver.h"
 
+// These standalone headers also describe the observer's base classes.
+#define Observer StandaloneObserver
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Observer
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
 
-
-namespace Messages {
-
-
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
+#define std RegistryContainers
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+#include "Messages/Private/MessageHandler.h"
 
 namespace SmartData {
 class AttrA {
@@ -49,57 +38,46 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
 
-class MessageRegistry {
-public:
-    void Register(void* classInfo, void* sci, void* handler);
-};
+// Complete the receiver's inheritance and registration declarations locally.
+#define PRCGUIShared PRCGUIShared : public SmartData::SmartObject
+#define HandleMessage(arg) HandleMessage(arg); \
+    __if_exists(SmartObject) { __if_not_exists(StaticClassInfo) { \
+        static void* StaticClassInfo(); \
+        bool HandleMessage_SetAddInSeenMessage(const ::SetAddInSeenMessage&); \
+        void RegisterHandler_SetAddInSeenMessage(); } }
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef HandleMessage
+#undef PRCGUIShared
 
-class PRCGUIShared : public SmartData::SmartObject {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~PRCGUIShared();
-    static void* StaticClassInfo();
-    void HandleMessage_SetAddInSeenMessage(void* message);
-    void RegisterHandler_SetAddInSeenMessage();
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
+typedef Messages::Private::MemberFunctionMessageHandler<
+    PRCGUIShared, SetAddInSeenMessage, &PRCGUIShared::HandleMessage> SetAddInSeenHandler;
 
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-};
-
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(void (PRCGUIShared::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    int unk4;
-    void (PRCGUIShared::*fn)(void*);
-};
-}
+template<> inline SetAddInSeenHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const SetAddInSeenMessage&);
+    Callback callback = &PRCGUIShared::HandleMessage_SetAddInSeenMessage;
+    memcpy(&handlerFn, &callback, sizeof(callback));
 }
 
 // FUNCTION: 0x004B4420
 void PRCGUIShared::RegisterHandler_SetAddInSeenMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&PRCGUIShared::HandleMessage_SetAddInSeenMessage);
+    SetAddInSeenHandler* handler = new SetAddInSeenHandler;
     if ((SetAddInSeenMessage::GetType::s_guard & 1) == 0) {
-        SetAddInSeenMessage::GetType::s_guard = SetAddInSeenMessage::GetType::s_guard | 1;
+        SetAddInSeenMessage::GetType::s_guard |= 1;
         SetAddInSeenMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(PRCGUIShared::StaticClassInfo(), &SetAddInSeenMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        static_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&SetAddInSeenMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(handler));
 }

@@ -1,10 +1,12 @@
+#define NOMINMAX
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
+#include <NxQuat.h>
 
 namespace std {
 template<class T> class vector {
@@ -18,15 +20,6 @@ public:
     T* _Myfirst;
     T* _Mylast;
     T* _Myend;
-};
-}
-
-namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[9];
 };
 }
 

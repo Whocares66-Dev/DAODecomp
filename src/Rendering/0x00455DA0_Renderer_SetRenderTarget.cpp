@@ -1,22 +1,12 @@
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Graphics/RenderTarget.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 
 }
 
 namespace Graphics {
-class RenderTarget {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    int pad[(0x14 - 4) / 4];
-    unsigned int flags14;
-};
-
 class Driver {
 public:
     virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
@@ -70,9 +60,9 @@ void Renderer::SetRenderTarget(void* view, unsigned int slot)
         Multithreading::ScopedLock lock(&g_renderTargetMutex, false);
         lock.Lock(-1);
         if (*SlotRef(slot) != (Graphics::RenderTarget*)view &&
-            (view == 0 || (((Graphics::RenderTarget*)view)->flags14 & 0x100) == 0)) {
+            (view == 0 || (((Graphics::RenderTarget*)view)->flags & 0x100) == 0)) {
             if (*SlotRef(slot) != 0) {
-                (*SlotRef(slot))->vf10();
+                (*SlotRef(slot))->MarkUnbound();
             }
             Graphics::Driver* drv = Graphics::GetCurrentDriver();
             Graphics::RenderTarget** w;

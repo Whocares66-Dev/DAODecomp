@@ -1,4 +1,10 @@
 #include "Graphics/MaterialTechnique.h"  // verified class header (tools/adopt.py)
+// Isolate the secondary header's overlapping string and footprint declarations.
+#define wstring SemanticWstring
+#define IMemoryFootprint SemanticMemoryFootprint
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+#undef wstring
 
 namespace GraphicsStructures { class ObjectNodeEmitter; }
 namespace std {
@@ -38,11 +44,6 @@ public:
 }
 
 namespace Graphics {
-class MaterialSemantic {
-public:
-    int GetTechnique();
-};
-
 class IBaseObject : public IMemoryFootprint {
 public:
     virtual void vf08();

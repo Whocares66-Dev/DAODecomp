@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 namespace Graphics {
@@ -16,20 +17,13 @@ struct SynchSafePointer {
 };
 }
 
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-};
-}
-
 class Stub {
 public:
     Stub* GetDword_0x0();
     ECBase::ECString* GetAddress_0x8();
 };
 
-namespace std {
+namespace MaterialStateStorage {
 template <class T>
 struct vector {
     int unk0;
@@ -54,7 +48,7 @@ namespace Graphics {
 class MaterialStateManager {
 public:
     virtual ~MaterialStateManager();
-    std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> > IMemoryFootprint_data;
+    MaterialStateStorage::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> > IMemoryFootprint_data;
     int pad14[5];
     int unk28;
     Multithreading::SynchSafePointer<MaterialState> Load(ECBase::ECString* name, int x);

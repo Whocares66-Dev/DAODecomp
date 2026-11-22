@@ -1,4 +1,26 @@
+#include <intrin.h>
+// The SDK and intrinsic headers give these functions incompatible prototypes.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include <windows.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+
+// Keep the manager header's private dependency declarations distinct.
+#define Mutex MaterialMutex
+#define ScopedLock MaterialScopedLock
+#define _Tree MaterialTree
+#define wstring MaterialWString
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef _Tree
+#undef ScopedLock
+#undef Mutex
+#define SafePointer FrameBufferSafePointer
+#define SynchSafePointer FrameBufferSynchSafePointer
+#include "Renderer/FrameBufferEffects.h"
+#undef SynchSafePointer
+#undef SafePointer  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class GraphicsDriver {
@@ -21,20 +43,7 @@ public:
 };
 }
 
-namespace General {
-class SafePointer {
-public:
-    void* Assign(void* target);
-};
-}
-
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* p);
-    ~SynchSafePointer();
-    int pad[2];
-};
 class SynchSafePointerAny {
 public:
     SynchSafePointerAny(void* p);
@@ -43,22 +52,8 @@ public:
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    ~vector();
-    int pad[3];
-};
-}
-
 namespace Graphics {
 class MaterialObjectRef;
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    MaterialObjectRef* CreateInstance(void* name);
-};
 class MaterialObjectRef {
 public:
     virtual void vfn0(int flags);
@@ -75,23 +70,14 @@ public:
 
 namespace Renderer {
 
-class FrameBufferEffects {
-public:
-    FrameBufferEffects(unsigned int reserve);
-    ~FrameBufferEffects();
-    int pad[5];
-};
-
 class MoviePlayerInternal {
 public:
     int pad[0xa0 / 4];
     MoviePlayerInternal(void* renderer);
 };
 
-class ClearColor {
-public:
-    float v[4];
-    __forceinline ClearColor() { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; v[3] = 1.0f; }
+struct DefaultClearColor : ClearColor {
+    __forceinline DefaultClearColor() { r = 0.0f; g = 0.0f; b = 0.0f; a = 1.0f; }
 };
 
 class Renderer {
@@ -119,12 +105,11 @@ public:
     Graphics::GraphicsDriver* device;
     void* surface0C;
     void* r10;
-    Multithreading::SynchSafePointer synch14;
+    Multithreading::SynchSafePointer<int> synch14;
     int unk1C;
     Multithreading::SynchSafePointerAny synch20;
     Graphics::MaterialObjectRef* field28;
     std::vector<int> vec2C;
-    int pad38;
     int unk3C;
     unsigned char flag40;
     unsigned char flag41;
@@ -136,7 +121,7 @@ public:
     unsigned char pad47;
     int unk48;
     int unk4C;
-    ClearColor clearColor;
+    DefaultClearColor clearColor;
     FrameBufferEffects frameEffects;
     void* savedFrameEffects;
     void* moviePlayer78;
@@ -151,7 +136,7 @@ static const char* s_dummy_unused = 0;
 
 // FUNCTION: 0x0045A7E0
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7, unsigned char a8, int a9)
-    : device(dev), synch14(0), synch20(0), field28(0), vec2C(0), flag45(a5), unk3C(0),
+    : device(dev), synch14((void*)0), synch20(0), field28(0), vec2C(0), flag45(a5), unk3C(0),
       flag41(1), flag44(1), flag46(a6), frameEffects(3), savedFrameEffects(0), moviePlayer78(0), flag7C(1)
 {
     unk4 = (int)D3DDriver::D3DGraphicsDriverManager::Get();
@@ -180,7 +165,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int 
             if (field28 != 0) {
                 field28->vfn0(1);
             }
-            field28 = mgr->CreateInstance((void*)0xc1eb74);
+            field28 = (Graphics::MaterialObjectRef*)mgr->CreateInstance((void*)0xc1eb74);
             if (field28 != 0) {
                 field28->SelectSemantic((void*)0xc1eb90);
             }

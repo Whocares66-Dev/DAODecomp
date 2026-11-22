@@ -1,4 +1,5 @@
-#include <windows.h>
+#include "Math/CollisionObject.h"  // verified class header (tools/adopt.py)
+#include "Math/Plane.h"  // verified class header (tools/adopt.py)
 
 namespace Umbra {
 class ReferenceCount {
@@ -18,21 +19,18 @@ private:
 };
 }
 
-namespace Math {
-class CollisionObject {
-public:
-    virtual ~CollisionObject() {}
-private:
-    int pad[0x140 / 4 - 1];
-};
+// These empty base destructors are inlined at the original call site.
+inline Math::CollisionObject::~CollisionObject() {}
+inline Math::Plane::~Plane() {}
 
-class Plane {
-public:
-    virtual ~Plane() {}
-private:
-    int pad[0x20 / 4 - 1];
+// The bounds occupy 0x140 bytes in Partition. The shared CollisionObject
+// declaration also carries fields beyond the base storage used here.
+struct PartitionBoundsStorage {
+    unsigned char data[0x140];
+    ~PartitionBoundsStorage() {
+        ((Math::CollisionObject*)data)->Math::CollisionObject::~CollisionObject();
+    }
 };
-}
 
 namespace Renderer {
 namespace ShadowMaps {
@@ -45,10 +43,10 @@ public:
 private:
     int pad0[0x150 / 4];
     Math::Plane endPlane;
-    Math::CollisionObject sliceBounds;
-    Math::CollisionObject sliceWorldBounds;
-    Math::CollisionObject casterBounds;
-    Math::CollisionObject previousCasterBounds;
+    PartitionBoundsStorage sliceBounds;
+    PartitionBoundsStorage sliceWorldBounds;
+    PartitionBoundsStorage casterBounds;
+    PartitionBoundsStorage previousCasterBounds;
     int pad1[(0x67C - 0x530 - 0x140) / 4];
     unsigned int casterCount;
     void* umbraCamera;

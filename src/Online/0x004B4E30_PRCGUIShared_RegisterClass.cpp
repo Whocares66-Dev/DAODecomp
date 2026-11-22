@@ -1,28 +1,16 @@
 // Candidate for 0x004B4E30 PRCGUIShared::RegisterClass.
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+// The recovered headers contain incompatible embedded base declarations.
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#include "Messages/MessageObserver.h"
 
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
 
 namespace SmartData {
 class AttrA {
@@ -44,25 +32,27 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
 
 class PRCGUIShared : public SmartData::SmartObject {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PRCGUIShared();
     static void* StaticClassInfo();
 };
 
+// The recovered return type is unused; retain the original no-result body.
+#pragma warning(disable: 4716)
 // FUNCTION: 0x004B4E30
-void PRCGUIShared::RegisterClass()
+void* PRCGUIShared::RegisterClass()
 {
     int* info = (int*)StaticClassInfo();
     if (*info == -1) {

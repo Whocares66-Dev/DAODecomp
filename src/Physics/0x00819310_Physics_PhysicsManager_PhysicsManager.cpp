@@ -1,17 +1,9 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "EC/ITimer.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
 
-namespace EC {
-class ITimer {
-public:
-    ITimer();
-    virtual void vf00();
-    virtual float vf04(float value);
-    int pad[7];
-};
-}
 
 namespace Physics {
 class PhysicsDebugSettings {
@@ -101,5 +93,7 @@ Physics::PhysicsManager::PhysicsManager()
     , unk90(0)
 {
     timer = new EC::ITimer();
-    timer->vf04(0.0f);
+    typedef double (__thiscall *UpdateMethod)(EC::ITimer*, float);
+    UpdateMethod* methods = *reinterpret_cast<UpdateMethod**>(timer);
+    methods[1](timer, 0.0f);
 }

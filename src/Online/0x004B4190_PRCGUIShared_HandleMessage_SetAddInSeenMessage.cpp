@@ -1,37 +1,28 @@
 
 // best attempt, score 20 (0 = match), sol, from a run that did not finish (no-result: rate limited: codex usage limit: {"type":"turn.failed","error":{"message":"Youâ€™ve hit your usage limit. Visit https://ch)
+#include "SetAddInSeenMessage.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace std {
+template<> void vector<unsigned int>::_Tidy();
+template<> vector<unsigned int>::vector(const vector<unsigned int>&);
+}
+// Preserve the game's out-of-line string lifetime and assignment entry points.
+class StringOperations {
+public:
+    void FUN_004C2480(const wchar_t*);
+    void FUN_004C0DB0();
+    std::wstring& FUN_004C2AB0(const std::wstring&);
+};
+class LocalString {
+public:
+    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    __forceinline LocalString(const wchar_t* s) { ((StringOperations*)this)->FUN_004C2480(s); }
+    __forceinline ~LocalString() { ((StringOperations*)this)->FUN_004C0DB0(); }
+    __forceinline void operator=(const std::wstring& s) { ((StringOperations*)this)->FUN_004C2AB0(s); }
+};
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad1;
-    unsigned int size;
-    int pad2;
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-
-template<class T> class vector {
-public:
-    int pad0;
-    T* begin;
-    T* end;
-    T* cap;
-    vector(const void* other);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const std::wstring& other);
-};
-
 struct AddInRecord {
     char pad0[0x1c];
     ECString name;
@@ -126,11 +117,6 @@ public:
 // 0x00401F30 is the alternate entry thunk for EclipseGame::Get.
 EclipseGame* FUN_00401F30();
 
-struct SetAddInSeenMessage {
-    int pad0;
-    unsigned int index;
-};
-
 class PRCGUIShared {
 public:
     bool HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage& message);
@@ -145,23 +131,23 @@ bool PRCGUIShared::HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage& 
             ECBase::ECDynArray<ECBase::AddInRecord>* mgr = EclipseGame::Get()->GetAddInManager();
             OnlineFeatures* online = FUN_00401F30()->GetOnlineFeatures();
             ContentManager* cm = online->contentManager;
-            std::wstring name(L"");
+            LocalString name(L"");
             if (cm != 0) {
-                std::vector<unsigned int> arr(((Stub*)&cm->sub)->GetAddress_0xC());
-                unsigned int count = arr.begin == 0 ? 0 : (((int)arr.end - (int)arr.begin) >> 2);
-                if (count > message.index) {
+                std::vector<unsigned int> arr(*(const std::vector<unsigned int>*)((Stub*)&cm->sub)->GetAddress_0xC());
+                unsigned int count = ((ECBase::ECDynArray<unsigned int>*)&arr)->begin == 0 ? 0 : (((int)((ECBase::ECDynArray<unsigned int>*)&arr)->end - (int)((ECBase::ECDynArray<unsigned int>*)&arr)->begin) >> 2);
+                if (count > (unsigned int)message.unk4) {
                     ECBase::ECDynArray<void*>* view = (ECBase::ECDynArray<void*>*)&arr;
-                    if (!((Stub*)((char*)*(void**)view->At(message.index) + 0x78))->GetByte_0xC()) {
+                    if (!((Stub*)((char*)*(void**)view->At((unsigned int)message.unk4) + 0x78))->GetByte_0xC()) {
                         cm->MarkStatusDirty();
                     }
-                    ((ContentItem*)((char*)*(void**)view->At(message.index) + 0x78))->SetFlag(1);
-                    name = *(std::wstring*)((Stub*)((char*)*(void**)view->At(message.index) + 0xf8))->GetAddress_0xC();
+                    ((ContentItem*)((char*)*(void**)view->At((unsigned int)message.unk4) + 0x78))->SetFlag(1);
+                    name = *(std::wstring*)((Stub*)((char*)*(void**)view->At((unsigned int)message.unk4) + 0xf8))->GetAddress_0xC();
                     cm->sub.vf24();
                 }
             }
             int n = mgr->size();
             for (int i = 0; i < n; ++i) {
-                if ((*mgr)[i].name == name) {
+                if ((*mgr)[i].name == (const ECBase::ECString&)name) {
                     ECBase::AddInRecord* rec;
                     if (mgr->begin == 0 || (unsigned int)i >= mgr->size())
                         rec = &ECBase::ECDynArray<ECBase::AddInRecord>::s_default;

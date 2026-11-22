@@ -1,56 +1,9 @@
 #include <xmmintrin.h>
 #include "Renderer/RenderContext.h"  // verified class header (tools/adopt.py)
-
-namespace Renderer {
-class ICameraInternal {
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual void slot20();
-    virtual void slot21();
-    virtual void slot22();
-    virtual void slot23();
-    virtual void slot24();
-    virtual void slot25();
-    virtual void slot26();
-    virtual void slot27();
-    virtual void slot28();
-    virtual void slot29();
-    virtual void slot30();
-    virtual void slot31();
-    virtual void slot32();
-    virtual void slot33();
-    virtual void* GetViewMatrix(void* out);
-    virtual void* GetProjectionMatrix(void* out);
-    virtual void slot36();
-    virtual void slot37();
-    virtual float GetLodFloat();
-    void ApplyViewport();
-    void SetFloat13C(float value);
-};
-}
-
-namespace Renderer {
-
-}
+// The camera header has an independent vector declaration.
+#define Vector4f CameraVector4f
+#include "Renderer/ICameraInternal.h"  // verified class header (tools/adopt.py)
+#undef Vector4f
 
 namespace SpeedTree {
 void SetCameraAndLodFactor(void* camera);
@@ -67,17 +20,25 @@ public:
 void __stdcall Renderer::Renderer::ApplyCamera(void* camera, void* viewState)
 {
     ::Renderer::ICameraInternal* cam = (::Renderer::ICameraInternal*)camera;
-    int buf[16];
     cam->ApplyViewport();
     SpeedTree::SetCameraAndLodFactor(camera);
-    __m128* src = (__m128*)cam->GetViewMatrix(buf);
+    Math::Matrix4x4f buf;
+    // MSVC returns GetProjectionMatrix through a hidden buffer and returns its address.
+    typedef Math::Matrix4x4f* (__thiscall *ProjectionWithBuffer)(::Renderer::ICameraInternal*, Math::Matrix4x4f*);
+    __m128* src = (__m128*)reinterpret_cast<ProjectionWithBuffer>((*reinterpret_cast<void***>(cam))[34])(cam, &buf);
     __m128* dst = (__m128*)viewState;
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
     dst[3] = src[3];
     ::Renderer::RenderContext* rc = (::Renderer::RenderContext*)viewState;
-    void* matrix = cam->GetProjectionMatrix(buf);
+    void* matrix = cam->GetViewMatrix(buf.m);
     rc->SetViewMatrix(matrix);
-    ((::Renderer::ICameraInternal*)viewState)->SetFloat13C(cam->GetLodFloat());
+    ((::Renderer::ICameraInternal*)viewState)->ICameraInternal::SetFloat13C(cam->GetFloat138());
 }
+
+
+
+
+
+

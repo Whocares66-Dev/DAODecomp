@@ -1,5 +1,6 @@
 #include <wchar.h>
 #include "Renderer/SubmissionClass.h"  // verified class header (tools/adopt.py)
+#include "Renderer/ISubmissionSwitch.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class list {
@@ -25,10 +26,7 @@ class SubmissionCondition;
 
 class SubmissionStage : public SubmissionClass {};
 
-class ISubmissionSwitch {
-public:
-    static SubmissionCondition* Create(int kind);
-};
+
 
 class SQProgramBuilderXML2 {
 public:
@@ -61,9 +59,9 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(unsigned short* text)
             tok = wcstok(0, L" \t");
             if (!tok || _wcsicmp(tok, L"enabled") != 0)
                 goto fallback;
-            cond = ISubmissionSwitch::Create(0);
+            cond = (SubmissionCondition*)ISubmissionSwitch::Create(0);
         } else if (_wcsicmp(tok, L"fbeffects") == 0) {
-            cond = ISubmissionSwitch::Create(1);
+            cond = (SubmissionCondition*)ISubmissionSwitch::Create(1);
         } else {
             text = (unsigned short*)3;
             items.push_back((const int&)text);

@@ -1,3 +1,4 @@
+#include "Renderer/FBEffectRequest.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
 struct vector {
@@ -5,20 +6,13 @@ struct vector {
 };
 }
 
-class Renderer {
-public:
-    class FBEffectRequest {
-    public:
-        int pad0[0x3c / 4];
-        FBEffectRequest(void* owner, void* file, void* effect);
-    };
-
-    static std::vector<unsigned int>* s_pendingFBEffectRequests;
-    static void QueueFBEffectRequest(void* owner, void* file, void* effect);
-};
+namespace Renderer {
+extern std::vector<unsigned int>* s_pendingFBEffectRequests;
+void QueueFBEffectRequest(int owner, const std::wstring& file, const std::wstring& effect);
+}
 
 // FUNCTION: 0x00457AA0
-void Renderer::QueueFBEffectRequest(void* owner, void* file, void* effect)
+void Renderer::QueueFBEffectRequest(int owner, const std::wstring& file, const std::wstring& effect)
 {
     Renderer::FBEffectRequest* p = new Renderer::FBEffectRequest(owner, file, effect);
     s_pendingFBEffectRequests->push_back((unsigned int)p);

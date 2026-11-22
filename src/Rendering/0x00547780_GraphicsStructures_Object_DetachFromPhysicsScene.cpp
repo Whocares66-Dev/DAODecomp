@@ -1,46 +1,36 @@
-void __cdecl _invalid_parameter_noinfo();
-
-namespace Physics {
-class PhysicsObject {
-public:
-    virtual ~PhysicsObject();
-};
-}
-
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures { class Object; class ObjectNodeEmitter; }
 
 namespace ECBase {
-template<class T> class ECDynArray {
+template<> class ECDynArray<GraphicsStructures::Object*> : public std::_Container_base {
 public:
-    T* first;
-    T* last;
-    int unkCap[2];
-    static T s_default2;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    bool empty() const { return size() == 0; }
-    T& operator[](unsigned i) {
-        if (first == 0 || size() == 0) return s_default2;
+    int proxy;
+    GraphicsStructures::Object** _Myfirst;
+    GraphicsStructures::Object** _Mylast;
+    GraphicsStructures::Object** _Myend;
+    static GraphicsStructures::Object* s_default2;
+    unsigned size() const { return _Myfirst == 0 ? 0 : (unsigned)(_Mylast - _Myfirst); }
+    GraphicsStructures::Object*& operator[](unsigned i) {
+        if (_Myfirst == 0 || size() == 0) return s_default2;
         if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
+        return _Myfirst[i];
     }
 };
 }
 
 namespace std {
-template<class T> class vector {
+template<> class vector<GraphicsStructures::ObjectNodeEmitter*> {
 public:
-    T* first;
-    T* last;
-    static T s_default;
+    GraphicsStructures::ObjectNodeEmitter** first;
+    GraphicsStructures::ObjectNodeEmitter** last;
+    static GraphicsStructures::ObjectNodeEmitter* s_default;
     unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& at(unsigned n) {
+    GraphicsStructures::ObjectNodeEmitter*& at(unsigned n) {
         if (!(n < size())) _invalid_parameter_noinfo();
         return first[n];
     }
-    T& operator[](unsigned i) {
-        if (i < size()) {
-            return at(i);
-        }
+    GraphicsStructures::ObjectNodeEmitter*& operator[](unsigned i) {
+        if (i < size()) return at(i);
         return s_default;
     }
 };
@@ -161,8 +151,9 @@ public:
     virtual ~Object();
     bool DetachFromPhysicsScene(void* physicsScene);
 private:
-    int pad0[0x84 / 4];
+    int pad0[0x80 / 4];
     ECBase::ECDynArray<Object*> attachedObjects;
+    int unk94;
     std::vector<ObjectNodeEmitter*> emitters;
     int pad2[(0x1B0 - 0xA0) / 4];
     Physics::PhysicsObject* physicsObject1B0;
@@ -177,7 +168,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(void* physicsScene)
         delete physicsObject1B0;
     }
     physicsObject1B0 = 0;
-    while (!attachedObjects.empty()) {
+    while (attachedObjects.size() != 0) {
         Object* e = attachedObjects[0];
         ((Graphics::IBaseObject*)((char*)this - 4))->UnbindEmittersFromPhysics(e ? (char*)e + 8 : 0);
     }

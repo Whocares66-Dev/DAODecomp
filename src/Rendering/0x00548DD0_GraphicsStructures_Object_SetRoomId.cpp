@@ -1,4 +1,12 @@
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
+// Dependency.h carries local ABI declarations for these types.
+#define std DependencyStd
+#define IMemoryFootprint DependencyMemoryFootprint
+#define Object DependencyObjectInterface
+#include "GraphicsStructures/Dependency.h"
+#undef Object
+#undef IMemoryFootprint
+#undef std  // verified class header (tools/adopt.py)
 namespace Core {
 class DynArray {
 public:
@@ -30,23 +38,7 @@ public:
 }
 
 namespace GraphicsStructures {
-class Object;
-
-class Dependency {
-public:
-    virtual ~Dependency();
-    virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10();
-    virtual void vf14();
-    virtual char vf18();
-private:
-    int pad4[(0x2C - 4) / 4];
-public:
-    struct OwnerRef {
-        int pad0[2];
-        Graphics::IBaseObject base;
-    };
-    OwnerRef* owner;
-};
+struct OwnerRoomInterface { int pad[2]; Graphics::IBaseObject base; };
 
 class Object {
 public:
@@ -81,8 +73,9 @@ void GraphicsStructures::Object::SetRoomId(int roomId)
     GraphicsStructures::Object* self = this;
     self->dependents.GetVectorRange(&begin, &end);
     for (; begin != end; ++begin) {
-        if ((*begin)->vf18() == 1) {
-            (*begin)->owner->base.SetRoomId(roomId);
+        typedef char (__thiscall *RoomPredicate)(GraphicsStructures::Dependency*);
+        if ((*reinterpret_cast<RoomPredicate**>(*begin))[0x18 / 4](*begin) == 1) {
+            reinterpret_cast<GraphicsStructures::OwnerRoomInterface*>((*begin)->owner)->base.SetRoomId(roomId);
         }
     }
     if (self->physicsObject == 0)

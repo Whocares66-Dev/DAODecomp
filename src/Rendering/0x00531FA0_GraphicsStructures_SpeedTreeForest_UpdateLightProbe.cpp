@@ -1,5 +1,10 @@
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNodeLightProbe.h"  // verified class header (tools/adopt.py)
+// Keep the scene header's independent vector declaration separate from Matrix4x4f.h.
+#define Vector4f SceneVector4f
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#undef Vector4f
 
 namespace Math {
 
@@ -34,37 +39,12 @@ public:
 };
 }
 
-class ProbeBase {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual int vf10();
-};
-
-namespace GraphicsStructures {
-class ObjectNodeLightProbe {
-public:
-    float* GetIrradianceRed();
-    float* GetIrradianceGreen();
-    float* GetIrradianceBlue();
-    char pad0[0x180];
-    ProbeBase probe;
-};
-}
-
 class Stub {
 public:
     void* GetDword_0x0();
 };
 
 namespace Graphics {
-class ISceneInstance {
-public:
-    Renderer::LightManagerDefault* GetManager(int kind);
-};
-
 class IGraphicsDevice {
 public:
     virtual void vf00();
@@ -97,10 +77,16 @@ public:
 };
 }
 
+__forceinline int GetLightKind(GraphicsStructures::ILight* light)
+{
+    typedef int (__thiscall *LightKind)(GraphicsStructures::ILight*);
+    return (*reinterpret_cast<LightKind**>(light))[4](light);
+}
+
 // FUNCTION: 0x00531FA0
 void GraphicsStructures::SpeedTreeForest::UpdateLightProbe()
 {
-    Renderer::LightManagerDefault* mgr = g_graphics->GetScene()->GetManager(1);
+    Renderer::LightManagerDefault* mgr = (Renderer::LightManagerDefault*)g_graphics->GetScene()->GetManager(1);
     if (mgr != 0 && this->stamp350 != mgr->lightsStamp) {
         mgr->ChooseForPoint((float*)this->probePos, this->probeRadius, this->lightBuf, 8);
         Renderer::LightGroup* group = &this->lightGroup;
@@ -110,7 +96,7 @@ void GraphicsStructures::SpeedTreeForest::UpdateLightProbe()
             Stub* s = (Stub*)group->SlotAt(0);
             char* p = (char*)s->GetDword_0x0();
             GraphicsStructures::ObjectNodeLightProbe* node = *(GraphicsStructures::ObjectNodeLightProbe**)(p + 0x18);
-            if (node->probe.vf10() == 3) {
+            if (GetLightKind(reinterpret_cast<ILight*>(reinterpret_cast<char*>(node) + sizeof(ObjectNode))) == 3) {
                 SpeedTree::SetShaderMatrices(node->GetIrradianceRed(), node->GetIrradianceGreen(), node->GetIrradianceBlue());
             }
         } else {
@@ -122,6 +108,7 @@ void GraphicsStructures::SpeedTreeForest::UpdateLightProbe()
             *(__m128*)&zero.r3 = *(__m128*)&z->r3;
             SpeedTree::SetShaderMatrices(&zero, &zero, &zero);
         }
+
         this->stamp350 = mgr->lightsStamp;
     }
 }

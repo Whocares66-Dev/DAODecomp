@@ -1,19 +1,17 @@
-namespace std {
-class wstring {
+#pragma inline_depth(0)
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef __forceinline
+#pragma optimize("", on)
+class JointName {
+    int storage[sizeof(std::wstring) / sizeof(int)];
 public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
+    __forceinline JointName(const wchar_t* text) {
+        ((std::wstring*)this)->std::basic_string<wchar_t>::basic_string(text);
+    }
+    __forceinline ~JointName() { ((std::wstring*)this)->std::basic_string<wchar_t>::~basic_string(); }
+    __forceinline operator const std::wstring&() const { return *(const std::wstring*)this; }
 };
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
- ECString(const wchar_t* s) : std::wstring(s) {}
-};
-}
-
 namespace Physics {
 class JointPrototype {
 public:
@@ -47,7 +45,7 @@ public:
 // FUNCTION: 0x00833370
 Physics::RevoluteJointPrototype* Physics::RevoluteJointPrototype::Clone()
 {
-    RevoluteJointPrototype* dest = new RevoluteJointPrototype(ECBase::ECString(L""));
+    RevoluteJointPrototype* dest = new RevoluteJointPrototype(JointName(L""));
     this->CopyCommonFieldsTo(dest);
     dest->field_0xA0 = field_0xA0;
     dest->field_0xA4 = field_0xA4;

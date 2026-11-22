@@ -1,49 +1,43 @@
 #include <intrin.h>
 #include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
-#pragma intrinsic(_ReadWriteBarrier)
-namespace Multithreading {
 
-}
+// These verified headers carry independent dependency declarations.
+#define wstring SemanticWString
+#define IMemoryFootprint SemanticMemoryFootprint
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+#undef wstring
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace Graphics {
-    class MaterialParameterBlock;
-    class MaterialPass {
-    public:
-        virtual ~MaterialPass();
-        virtual void GetMemoryFootprint(int*,int*);
-        virtual bool Load();
-        virtual bool Apply(void* p1, void* p2, void* p3, MaterialParameterBlock* value, int flag);
-    };
+#define _invalid_parameter_noinfo override_invalid_parameter_noinfo
+#define wstring OverrideWString
+#define MaterialObjectInstance OverrideMaterialObjectInstance
+#define MaterialTechnique OverrideMaterialTechnique
+#define MaterialSemantic OverrideMaterialSemantic
+#include "Graphics/MaterialStateOverride.h"  // verified class header (tools/adopt.py)
+#undef MaterialSemantic
+#undef MaterialTechnique
+#undef MaterialObjectInstance
+#undef wstring
+#undef _invalid_parameter_noinfo
 
-    class MaterialTechnique {
-    public:
-        virtual void vf00();
-        virtual void vf04();
-        virtual void vf08();
-        virtual void* GetPasses();
-    };
-
-    class MaterialSemantic {
-    public:
-        MaterialTechnique* GetTechnique();
-    };
-
-    struct MaterialStateOverride {
-        char pad0[0x1c];
-        unsigned char dirty;
-        unsigned char field1d;
-        char pad1[10];
-        float* opacityValue;
-        void Apply();
-    };
-
-
-}
+#define _WINDOWS_
+#define wstring TechniqueWString
+#define MaterialPass TechniqueMaterialPass
+#define vector TechniqueVector
+#define IMemoryFootprint TechniqueMemoryFootprint
+#include "Graphics/MaterialTechnique.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+#undef MaterialPass
+#undef vector
+#undef wstring
+#pragma intrinsic(_ReadWriteBarrier)
+namespace Graphics { class MaterialParameterBlock; }
 
 namespace std {
 
-    template<class T> struct vector {
+    template<> struct vector<Graphics::MaterialParameterBlock*> {
+        typedef Graphics::MaterialParameterBlock* T;
         int unk0;
         T* first;
         T* last;
@@ -102,7 +96,7 @@ bool Graphics::MaterialObjectInstance::Render(void* p1, void* p2, void* p3)
         if (this->stateOverride.dirty != 0)
             this->stateOverride.Apply();
         sem = this->semantic;
-        if (this->stateOverride.field1d != 0) {
+        if (this->stateOverride.pad1 != 0) {
             float* op = this->stateOverride.opacityValue;
             if (op != 0 && *op == 0.0f)
                 return true;
@@ -111,9 +105,9 @@ bool Graphics::MaterialObjectInstance::Render(void* p1, void* p2, void* p3)
     }
     else { sem = overrideSemantic; }
     if (sem != 0) {
-        MaterialTechnique* tech = sem->GetTechnique();
-        std::vector<MaterialPass*>* vec = (std::vector<MaterialPass*>*)tech->GetPasses();
-        MaterialPass** base = vec->begin();
+        MaterialTechnique* tech = (MaterialTechnique*)sem->GetTechnique();
+        std::vector<MaterialPass*>* vec = (std::vector<MaterialPass*>*)(*reinterpret_cast<void* (__thiscall***)(MaterialTechnique*)>(tech))[3](tech);
+        MaterialPass** base = (MaterialPass**)vec->begin();
         unsigned int count;
         if (vec->first == 0) count = 0; else count = (unsigned int)(vec->last - vec->first);
         _ReadWriteBarrier();
@@ -123,7 +117,7 @@ bool Graphics::MaterialObjectInstance::Render(void* p1, void* p2, void* p3)
                 this->PreparePassBlock(pass, index);
                 this->ApplyPassParameters(pass, index);
                 MaterialParameterBlock* value = passes.AtOrDefault(index);
-                if (!pass->Apply(p1, p2, p3, value, local18)) {
+                if (!(*reinterpret_cast<bool (__thiscall***)(MaterialPass*, void*, void*, void*, MaterialParameterBlock*, int)>(pass))[3](pass, p1, p2, p3, value, local18)) {
                     if (this->unk10 == 1) {
                         MaterialObjectManager* m = MaterialObjectManager::Get();
                         Multithreading::SynchSafePointer<int> obj = m->GetObject(&s_fallbackMaterialObjectName);

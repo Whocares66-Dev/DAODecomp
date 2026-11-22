@@ -1,25 +1,21 @@
 // Candidate for 0x0048C610 OnlineFeatures::OnAchievementListReceived. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// The game's null-terminated narrow constructor is distinct from the counted
+// constructor declared in ECString.h.
+class AchievementString {
+    __declspec(align(4)) char storage[sizeof(ECBase::ECString)];
+    ECBase::ECString* FUN_004C4140(const char* text);
 public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
+    explicit AchievementString(const char* text) { FUN_004C4140(text); }
+    ~AchievementString() { value().~ECString(); }
+    ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+private:
+    AchievementString(const AchievementString&);
+    AchievementString& operator=(const AchievementString&);
 };
-template<class T> class vector {
-public:
-    int pad[4];
-    void push_back(const T& value);
-};
-}
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-    bool operator==(const wchar_t* text);
-};
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -85,14 +81,14 @@ void OnlineFeatures::OnAchievementListReceived(AchievementList* list, int result
             do {
                 AchievementEntry* entry = list->GetEntry(i);
                 if (entry != 0) {
-                    std::wstring nameW(entry->GetName());
-                    std::wstring valueW(entry->GetValue());
-                    if (((ECBase::ECString*)&valueW)->operator==(L"default")
+                    AchievementString nameW(entry->GetName());
+                    AchievementString valueW(entry->GetValue());
+                    if (valueW.value().operator==(L"default")
                         && g_clientExoApp != 0 && g_clientExoApp->unk158 != 0) {
                         unsigned int j = 0;
                         ECBase::ECDynArray<Achievement>* arr = &achievements;
                         while (j < arr->size()) {
-                            if (((ECBase::ECString*)arr->At(j))->operator==(*(ECBase::ECString*)&nameW)) {
+                            if (((ECBase::ECString*)arr->At(j))->operator==(nameW.value())) {
                                 __int64 t;
                                 _time64(&t);
                                 DateTimeLocalization::FormatDate(t, (char*)arr->At(j) + 0xd4);
@@ -115,8 +111,9 @@ void OnlineFeatures::OnAchievementListReceived(AchievementList* list, int result
     } else {
         char errBuf[0x1c];
         ((OnlineFeatures*)((char*)this - 4))->GetFeslErrorText(errBuf, result, 0, 0);
-        ((std::wstring*)errBuf)->~wstring();
+        ((ECBase::ECString*)errBuf)->~ECString();
     }
 }
+
 
 

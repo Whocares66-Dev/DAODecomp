@@ -1,9 +1,5 @@
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class MaterialSemantic {
-public:
-    void* GetTechnique();
-};
-
 class MaterialObjectInstance {
 public:
     char pad0[0xc];
@@ -57,7 +53,7 @@ bool __stdcall Renderer::SOMaterialSort::Less(void* a, void* b)
         if (s == 0) {
             s = x->sem0c;
         }
-        pvVar1 = s->GetTechnique();
+        pvVar1 = (void*)s->GetTechnique();
     }
     if (y->inst44 != 0) {
         pvVar2 = y->inst44->ResolveShader();
@@ -66,7 +62,7 @@ bool __stdcall Renderer::SOMaterialSort::Less(void* a, void* b)
         if (s == 0) {
             s = y->sem0c;
         }
-        pvVar2 = s->GetTechnique();
+        pvVar2 = (void*)s->GetTechnique();
     }
     int d = (int)pvVar1 - (int)pvVar2;
     if (d == 0) {

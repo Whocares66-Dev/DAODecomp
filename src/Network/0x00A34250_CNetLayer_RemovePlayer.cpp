@@ -1,9 +1,4 @@
-class CNetLayerPlayerInfo {
-public:
-    void Clear();
-private:
-    int pad[0x100 / 4];
-};
+#include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 
 class CNetLayerWindow {
 public:
@@ -12,6 +7,7 @@ private:
     int pad[0x950 / 4];
 };
 
+#define DAOH_NOUNION
 #define DAOH_HAS_CNetLayerPlayerInfo
 #define DAOH_HAS_CNetLayerWindow
 #include <CNetLayer.h>

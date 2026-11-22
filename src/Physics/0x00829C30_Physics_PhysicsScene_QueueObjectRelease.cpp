@@ -1,24 +1,18 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+#pragma include_alias("NxMat34.h", "../../Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
-#include <intrin.h>
+extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x00829C30 Physics::PhysicsScene::QueueObjectRelease.
-
-namespace Multithreading {
-class Mutex { int unk0; };
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    bool locked;
-    Mutex* mutex;
-};
-}
 
 namespace std {
 template<class T>
@@ -79,7 +73,7 @@ class PhysicsScene {
 public:
     virtual ~PhysicsScene();
     Multithreading::Mutex mutex;
-    char pad8[0x114 - 8];
+    char pad24[0x114 - 0x24];
     std::vector<unsigned int> queue;
     void QueueObjectRelease(PhysicsActor* volatile object);
 };

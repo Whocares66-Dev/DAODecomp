@@ -1,31 +1,22 @@
+// These verified headers describe independent legacy declaration families.
+// Keep their incompatible container and base declarations in separate scopes.
+#define std ObserverStd
+#define Messages ObserverMessages
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-class MessageRegistry {
-public:
-    static void* Get();
-};
+#undef Messages
+#undef std
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
+#define std RegistryStd
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#undef std
 
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
+#define Messages ReceiverMessages
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#undef Messages
 
 namespace SmartData {
 class AttrA {
@@ -47,7 +38,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -56,7 +47,7 @@ public:
 
 class PRCGUIShared : public SmartData::SmartObject {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

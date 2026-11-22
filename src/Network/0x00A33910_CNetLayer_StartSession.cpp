@@ -1,18 +1,9 @@
-namespace std {
-    class wstring {
-    public:
-        int pad[7];
-        wstring& operator=(const wchar_t* s);
-    };
-}
+#include "ECBase/ECString.h"
 
-namespace ECBase {
-    class ECString {
-    public:
-        int pad[7];
-        void Assign(const wchar_t* s);
-    };
-}
+// The game calls the wide-string copy assignment out of line.
+struct SessionNameAssignment {
+    std::wstring& FUN_004C2AB0(const std::wstring& other);
+};
 
 // keeps its own CNetLayer: C2039 'Assign' : is not a member of 'std::wstring'
 class CNetLayer {
@@ -33,7 +24,8 @@ int CNetLayer::StartSession(void* name, unsigned int maxPlayers)
     if (sessionOpen == 1)
         return 0;
     sessionOpen = 1;
-    sessionName = (const wchar_t*)name;
+    reinterpret_cast<SessionNameAssignment&>(sessionName).FUN_004C2AB0(
+        *static_cast<const std::wstring*>(name));
     playerPassword.Assign(L"");
     gameMasterPassword.Assign(L"");
     this->maxPlayers = maxPlayers;

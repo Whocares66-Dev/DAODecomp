@@ -1,29 +1,45 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-class SynchSafePointerListBase { public: SynchSafePointerListBase(); virtual ~SynchSafePointerListBase(); virtual bool IsUnreferenced(); int pad[9]; };
-template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase { public: SynchSafePointerList(); virtual ~SynchSafePointerList(); };
-template<class T> class SynchSafePointer { public: SynchSafePointer(void*); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer(); int pad[2]; };
-}
-namespace General { struct SafePointer { SafePointer& Assign(void*); }; }
-namespace Math { struct VectorUA4f { VectorUA4f() {} VectorUA4f(const VectorUA4f&); float v[4]; }; struct Vector4f { float v[4]; }; }
-namespace ECBase { template<class T> struct ECDynArray { ECDynArray(unsigned); ~ECDynArray(); int pad[4]; }; }
+// These headers carry independent partial declarations of the same dependencies.
+#define Multithreading PointerListBaseLayout
+#define std PointerListBaseStorage
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef std
+#undef Multithreading
+#include "Multithreading/ScopedLock.h"
+#define std PointerListStorage
+#define SynchSafePointer PointerListAssignment
+  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointerList.h"  // verified class header (tools/adopt.py)
+#undef SynchSafePointer
+#undef std
+#include <vector>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "Graphics/TextureParameterMap.h"  // verified class header (tools/adopt.py)
+typedef char CheckPointerListBaseSize[sizeof(Multithreading::SynchSafePointerListBase) == sizeof(PointerListBaseLayout::SynchSafePointerListBase) ? 1 : -1];
+namespace Math { struct Vector4f { Vector4f() {} Vector4f(const Vector4f&); float v[4]; }; }
+
 namespace std {
-class wstring { public: wstring(); ~wstring(); int pad[7]; };
-template<class T> struct vector { vector(unsigned); vector(const vector&); ~vector(); int pad[4]; };
-struct _Node { _Node* left; _Node* parent; _Node* right; char pad[9]; char isnil; };
-template<class K, class V> struct _Tree {
- _Tree() { head = _Buynode(); head->isnil = 1; head->parent = head; head->left = head; head->right = head; size = 0; }
- ~_Tree(); _Node* _Buynode(); int unk0; _Node* head; int size;
-};
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
+template<> vector<Math::Vector4f>::vector(size_type);
 }
 template<class K, class V> struct Map;
 template<> struct Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > { Map(std::vector<Math::Vector4f>); ~Map(); int pad[8]; };
-template<> struct Map<unsigned int, Math::VectorUA4f> { Map(Math::VectorUA4f); ~Map(); int pad[8]; };
-template<class V> struct SimpleMap { std::_Tree<unsigned int,V> tree; int key; V value; SimpleMap() : value() {} };
+template<> struct Map<unsigned int, Math::VectorUA4f> { Map(Math::Vector4f); ~Map(); int pad[8]; };
+template<class V> struct SimpleMap { std::map<unsigned int,V> tree; int key; V value; SimpleMap() : value() {} };
 namespace Graphics {
 
-struct TextureParameterMap { TextureParameterMap(Multithreading::SynchSafePointer<int>); ~TextureParameterMap(); int pad[6]; };
 struct MaterialTextureRequest { int pad[8]; };
+}
+namespace ECBase {
+template<> class ECDynArray<Graphics::MaterialTextureRequest> {
+public:
+    ECDynArray(unsigned);
+    ~ECDynArray();
+    std::vector<Graphics::MaterialTextureRequest> items;
+};
+}
+namespace Graphics {
 class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObject>, public IMemoryFootprint {
 public:
  MaterialObject(void*); virtual ~MaterialObject(); virtual void GetMemoryFootprint(int*,int*); virtual void CollectResourceFootprint(void*);
@@ -38,8 +54,8 @@ public:
 }
 // FUNCTION: 0x00502220
 Graphics::MaterialObject::MaterialObject(void* resource_context)
- : handle(0), field14(0), field18(-1), textureDefaults(Multithreading::SynchSafePointer<int>(0)),
- vector4ArrayDefaults(std::vector<Math::Vector4f>(0)), vector4Defaults(Math::VectorUA4f()), declaredTextures(0)
+ : handle(0), field14(0), field18(-1), textureDefaults(0),
+ vector4ArrayDefaults(std::vector<Math::Vector4f>(0)), vector4Defaults(Math::Vector4f()), declaredTextures(0)
 {
  materialId = (unsigned)resource_context;
  ((General::SafePointer*)&handle)->Assign(0);

@@ -1,4 +1,6 @@
-void* operator new(unsigned int size);
+#include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
+void* operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* where) { return where; }
 
 class PhysicsObject {
 public:
@@ -28,17 +30,9 @@ public:
     void* userRecord;
 };
 
-class Physics {
-public:
-    class ActorUserRecord {
-    public:
-        ActorUserRecord() throw();
-        int unk0;
-        void* owner;
-        int pad8[2];
-    };
-    static void __cdecl SetActorOwner(PhysicsObject* actor, void* owner);
-};
+namespace Physics {
+    void __cdecl SetActorOwner(PhysicsObject* actor, void* owner);
+}
 
 // FUNCTION: 0x0081C620
 void __cdecl Physics::SetActorOwner(PhysicsObject* actor, void* owner)
@@ -47,12 +41,13 @@ void __cdecl Physics::SetActorOwner(PhysicsObject* actor, void* owner)
         Physics::ActorUserRecord* r = (Physics::ActorUserRecord*)actor->userRecord;
         if (r == 0) {
             if (owner != 0) {
-                r = new Physics::ActorUserRecord;
-                r->owner = owner;
+                void* mem = operator_new(sizeof(Physics::ActorUserRecord));
+                r = mem != 0 ? new (mem) Physics::ActorUserRecord : 0;
+                r->owner = (int)owner;
                 actor->userRecord = r;
             }
         } else {
-            r->owner = owner;
+            r->owner = (int)owner;
         }
     }
 }

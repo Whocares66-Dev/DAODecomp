@@ -1,21 +1,30 @@
 // Candidate for 0x00458EB0 SetGraphicsDetailLevel.
 
+// MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
+#define _interlockedbittestandset msvc8_interlockedbittestandset
+#define _interlockedbittestandreset msvc8_interlockedbittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 #include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
+// Isolate helper declarations duplicated by the independently verified headers.
+#define IMemoryFootprint MaterialObjectManagerMemoryFootprint
+#define Mutex MaterialObjectManagerMutex
+#define ScopedLock MaterialObjectManagerScopedLock
+#define wstring MaterialObjectManagerWString
+#define SynchSafePointer MaterialObjectManagerSynchSafePointer
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
+#undef SynchSafePointer
+#undef wstring
+#undef ScopedLock
+#undef Mutex
+#undef IMemoryFootprint
 namespace Renderer {
 namespace ShadowMaps {
 void __cdecl SetEnabled(unsigned char enabled);
 void SetDetailLevel(int level);
 }
 void* __cdecl GetViewState();
-}
-
-namespace Graphics {
-
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    void ReloadAll();
-};
 }
 
 namespace Eclipse {

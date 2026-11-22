@@ -1,24 +1,14 @@
 #include <xmmintrin.h>
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f* NormalizeW();
+// Extend the shared vector's declarations without duplicating its storage.
+struct BoundsVector : Math::Vector4f {
+    Math::Vector4f* FUN_004D4650();
 };
+#pragma comment(linker, "/alternatename:?FUN_004D4650@BoundsVector@@QAEPAVVector4f@Math@@XZ=?NormalizeW@Vector4f@Math@@QAEPAV12@XZ")
 
-struct Matrix4x4f {
-    Vector4f r0;
-    Vector4f r1;
-    Vector4f r2;
-    Vector4f r3;
-    static float* __cdecl MultiplyVector4(float* out, float* matrix, float* v);
-    static void* __cdecl FromQuaternionTranslationScale(void* out, void* q, void* translation, void* scale);
-};
-}
-
+// This caller consumes the output pointer left in EAX by MultiplyVector4.
+typedef float* (__cdecl *MultiplyVectorReturningOutput)(float*, float*, float*);
 
 namespace GraphicsStructures {
 class Object {
@@ -71,33 +61,33 @@ void GraphicsStructures::Object::GetBounds(float* minOut, float* maxOut, bool to
         sc.x = scale;
         sc.y = scale;
         sc.z = scale;
-        Math::Matrix4x4f m;
-        Math::Matrix4x4f::FromQuaternionTranslationScale(&m, &orientation, &place, &sc);
+        Math::Vector4f m[4];
+        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f*)&m, &orientation.x, &place.x, &sc.x);
         Math::Vector4f v;
         v.x = minOut[0];
         v.y = minOut[1];
         v.z = minOut[2];
         v.w = 1.0f;
         Math::Vector4f res;
-        float* r = Math::Matrix4x4f::MultiplyVector4((float*)&res, (float*)&m, (float*)&v);
-        Math::Vector4f q;
+        float* r = reinterpret_cast<MultiplyVectorReturningOutput>(&Math::Matrix4x4f::MultiplyVector4)((float*)&res, (float*)&m, (float*)&v);
+        BoundsVector q;
         q.x = r[0];
         q.y = r[1];
         q.z = r[2];
         q.w = r[3];
-        q.NormalizeW();
+        q.FUN_004D4650();
         *(__m128*)minOut = *(__m128*)&q;
 
         v.x = maxOut[0];
         v.y = maxOut[1];
         v.z = maxOut[2];
         v.w = 1.0f;
-        r = Math::Matrix4x4f::MultiplyVector4((float*)&res, (float*)&m, (float*)&v);
+        r = reinterpret_cast<MultiplyVectorReturningOutput>(&Math::Matrix4x4f::MultiplyVector4)((float*)&res, (float*)&m, (float*)&v);
         q.x = r[0];
         q.y = r[1];
         q.z = r[2];
         q.w = r[3];
-        q.NormalizeW();
+        q.FUN_004D4650();
         *(__m128*)maxOut = *(__m128*)&q;
     }
 }

@@ -1,37 +1,31 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int unk0;
-    void* p4;
-    int unk8[3];
-    int len14;
-    unsigned int cap18;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "RimLoadedMessage.h"  // verified class header (tools/adopt.py)
 
 unsigned int Crc32Wide(void* data, int length);
-
-class RimLoadedMessage {
-public:
-    static void Create();
-};
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
-    std::wstring name;
+    void* (*create)();
+    // The registry uses the older 28-byte string representation.
+    // Keep its storage size while using the shared declaration for operations.
+    struct NameStorage {
+        int words[7];
+        __forceinline operator std::wstring&() { return *(std::wstring*)words; }
+    } name;
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
-        flag = 0;
-    }
+    MessageFactoryEntry(void* (*c)(), const std::wstring& n);
     ~MessageFactoryEntry();
 };
+}
+
+// This placement form has no allocation to release if construction throws.
+__forceinline void* operator new(size_t, Messages::MessageFactoryEntry::NameStorage* storage) throw() {
+    return storage;
+}
+__forceinline Messages::MessageFactoryEntry::MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c) {
+    new (&name) std::wstring(n);
+    flag = 0;
 }
 
 namespace stdext {
@@ -50,13 +44,17 @@ public:
 // FUNCTION: 0x0078A7A0
 template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& name)
 {
-    int len = name.len14;
-    const void* data = (name.cap18 >= 8) ? (const void*)name.p4 : (const void*)&name.p4;
+    int len = *(const int*)((const char*)&name + 0x14);
+    const void* data = (*(const unsigned int*)((const char*)&name + 0x18) >= 8) ? *(const void* const*)((const char*)&name + 4) : (const void*)((const char*)&name + 4);
     unsigned int key = Crc32Wide((void*)data, len);
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry& slot = entries[key];
     slot.create = entry.create;
-    slot.name = entry.name;
+    typedef std::wstring& (std::wstring::*AssignmentMember)(const std::wstring&);
+    typedef std::wstring& (__thiscall *AssignmentCall)(std::wstring*, const std::wstring&);
+    union AssignmentAddress { AssignmentMember member; AssignmentCall call; } assignment;
+    assignment.member = &std::wstring::operator=;
+    assignment.call(&static_cast<std::wstring&>(slot.name), static_cast<std::wstring&>(entry.name));
     slot.flag = entry.flag;
 }
 

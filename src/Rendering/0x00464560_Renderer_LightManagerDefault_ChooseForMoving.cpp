@@ -1,9 +1,13 @@
 #include <xmmintrin.h>
 #include <math.h>
 #include "Graphics/ISceneSubManager.h"
+#include "Renderer/ObjectNodeLightReference.h"  // verified class header (tools/adopt.py)
 // Slot 0x08 takes an output vector; its parameters are omitted in the shared header.
 #define vf08() GetPosition(float* out)
+// Keep the older header's fuller vector declaration separate from the verified one.
+#define vector ObjectNodeVector
 #include "GraphicsStructures/ObjectNodeLight.h"
+#undef vector
 #undef vf08
 namespace Math { struct __declspec(align(16)) Vector4f { float x,y,z,w; Vector4f& operator=(const Vector4f&); }; }
 struct __declspec(align(16)) Vector3 { float x,y,z; static __forceinline float* UnitX(); static Vector3* Normalized(Vector3*, const Vector3*); };
@@ -17,10 +21,9 @@ class IRenderableNode { public:
 };
 }
 namespace Renderer {
-class ObjectNodeLightReference { public: int pad0[6]; GraphicsStructures::ObjectNodeLight* light; };
 class LightGroup {};
 class LightState { public: int pad[4]; LightGroup staticGroup; int pad1[3]; LightGroup probeGroup; int pad2[3]; LightGroup ambientGroup; int pad3[119]; int lightsStamp,layoutStamp,frameStamp; void SetSun(float*,float*); };
-class LightList { public: int pad0[2]; std::vector<General::SafePointer<ObjectNodeLightReference> > references; void ChooseFor(void*,float,void*,bool,int,int,int,unsigned,void*); int AdvanceGroupFades(LightGroup*,bool); };
+class LightList { public: int pad0[2]; std::ObjectNodeVector<General::SafePointer<ObjectNodeLightReference> > references; void ChooseFor(void*,float,void*,bool,int,int,int,unsigned,void*); int AdvanceGroupFades(LightGroup*,bool); };
 template<class T> T* __fastcall VectorAtOrEmpty(void*, float*, unsigned);
 class LightManagerDefault : public Graphics::ISceneSubManager { public: LightList levelDynamic,levelStatic,probes,ambient,figureStatic,figureDynamic; int pad0[13]; int lightsStamp,layoutStamp,frameStamp;
  void* LightSubsetOf(void*); void SetSunOf(void*,void*,float*,float*,bool); void BoundsOf(void*,void*,void*,float*,float*); void ChooseForMoving(Graphics::IRenderableNode**,Math::Vector4f*,Math::Vector4f*,bool);
@@ -90,7 +93,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode** 
     }
     if (g_graphicsDetailLevel == 0 && figureStatic.references.size()>1 && p3->x==0.0f && p3->y==0.0f && p3->z==0.0f) {
         General::SafePointer<ObjectNodeLightReference>* handle = VectorAtOrEmpty<General::SafePointer<ObjectNodeLightReference> >(&figureStatic.references,&p3->x,1);
-        GraphicsStructures::ObjectNodeLight* light = handle->Get()->light;
+        GraphicsStructures::ObjectNodeLight* light = (GraphicsStructures::ObjectNodeLight*)handle->Get()->unk18;
         Math::Vector4f position; position.x=0.0f; position.y=0.0f; position.z=0.0f;
         ((GraphicsStructures::ILight*)((char*)light+0x180))->GetPosition(&position.x);
         Math::Vector4f color; color.x=0.0f; color.y=0.0f; color.z=0.0f; color.w=0.0f; light->Color(&color.x);

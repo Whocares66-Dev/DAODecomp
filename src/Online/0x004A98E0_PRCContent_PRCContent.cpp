@@ -1,44 +1,17 @@
-#define _VECTOR_
-namespace std { template<class T> class vector { public: vector(const vector&); ~vector(); int pad[4]; }; }
+// The recovered Observable header embeds partial Observer and vector declarations.
+// Isolate those dependencies from the full MessageObserver and STL declarations.
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+// These inherited slots have concrete implementations in the game.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#define _HASH_MAP_ // IAttribute uses no hash_map declarations.
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#define _VECTOR_ // Observable supplies the vector declaration used here.
 #include "Messages/MessageObserver.h"
-#include "Messages/IObservable.h"
-namespace Messages {
-class Observable : public IObservable {
-public:
- virtual ~Observable();
- virtual void AddObserver(void*);
- virtual void RemoveObserver(void*);
- virtual void NotifyObservers(void*);
-};
-}
-// The shared IAttribute header incorrectly marks HasMember and GetMemberId pure;
-// the SmartObject vtable inherits their concrete implementations.
-namespace SmartData {
-class IAttribute {
-public:
- virtual void* FindMember(unsigned int) = 0;
- virtual ~IAttribute();
- virtual int HasMember(unsigned int);
- virtual void AddMember(unsigned int,void*) = 0;
- virtual void RemoveMember(unsigned int) = 0;
- virtual unsigned char SetMemberName(void*,unsigned int) = 0;
- virtual unsigned int GetMemberId(void*);
- virtual void* GetMemberName(unsigned int) = 0;
- virtual void vf20() = 0;
- virtual void NotifyObservers() = 0;
- virtual void SetFromText(void*) = 0;
- virtual void* GetTextInto(void*) = 0;
- virtual void* GetText(void*) = 0;
- virtual double GetNumber() = 0;
- virtual int* GetTypeTag() = 0;
- virtual bool SetFromAttribute(void*) = 0;
- virtual int GetMemberCount();
- virtual void* CreateMemberIterator();
- virtual void vf48();
- virtual void* GetOwner();
- virtual void RefreshData();
-};
-}
 namespace std {
 class wstring {
 public:
@@ -107,7 +80,7 @@ class PRCContent : public SmartData::SmartObject {
 public:
  PRCContent(); virtual ~PRCContent();
  static int s_nextId;
- char pad0[0x58 - 0x24];
+ char pad0[0x58 - sizeof(SmartData::SmartObject)];
  AttrInt a58,a68;
  AttrBool a78,a88,a98;
  AttrStr aA8;

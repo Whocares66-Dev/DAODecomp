@@ -1,16 +1,5 @@
-namespace Multithreading {
-struct SynchSafePointer {
-    int pad0[2];
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
-
-struct ResourceHandle {
-    void* ptr;
-    void operator=(const Multithreading::SynchSafePointer& p);
-};
-
+#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 struct DwordSource {
     virtual void v0();
     virtual void v1();
@@ -25,11 +14,6 @@ struct Stub {
 };
 
 namespace Graphics {
-struct MaterialManager {
-    static MaterialManager* Get();
-    Multithreading::SynchSafePointer GetMaterial(void* name, unsigned int id);
-};
-
 struct MaterialObject {
     char pad0[0x8];
     ResourceHandle handle;
@@ -44,7 +28,7 @@ struct MaterialObject {
 void Graphics::MaterialObject::SetMaterial(void* name)
 {
     MaterialManager* mgr = MaterialManager::Get();
-    handle = mgr->GetMaterial(name, materialId);
+    handle = mgr->GetMaterial((ECBase::ECString*)name, (void*)materialId);
     DwordSource* src = ((Stub*)&handle)->GetDword_0x0();
     unk74 = src->v5();
 }

@@ -1,27 +1,16 @@
-namespace GraphicsStructures {
-class ObjectNode;
-
-class Object {
-public:
-    void* FindSimulatableNodeByName(const void* name);
-private:
-    int pad0[0x4c / 4];
-    ObjectNode* rootNode;
-};
-}
+#include "GraphicsStructures/ObjectNode.h"
 
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    void* FindSimulatableNodeByName(const void* name);
-};
-}
 
 // FUNCTION: 0x005426C0
-void* GraphicsStructures::Object::FindSimulatableNodeByName(const void* name)
+void* __fastcall FindSimulatableNodeByName(Object* object, void*, const ECBase::ECString* name)
 {
+    // The Object header still covers the root node at +0x4c with padding.
+    ObjectNode* rootNode = *reinterpret_cast<ObjectNode* const*>(&object->pad30[7]);
     if (rootNode != 0) {
         return rootNode->FindSimulatableNodeByName(name);
     }
     return 0;
+}
+
 }

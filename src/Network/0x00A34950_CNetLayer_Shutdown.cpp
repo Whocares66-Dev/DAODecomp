@@ -1,11 +1,7 @@
 // Candidate for 0x00A34950 CNetLayer::Shutdown.
 
-#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 class CClientExoApp;
-class CNetLayerInternal {
-public:
-    ~CNetLayerInternal();
-};
 
 
 

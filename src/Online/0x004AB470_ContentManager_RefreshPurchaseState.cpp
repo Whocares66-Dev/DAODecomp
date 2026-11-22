@@ -1,47 +1,42 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x004AB470 ContentManager::RefreshPurchaseState.
 
-namespace ECBase {
-class ECString {
-public:
-    char data[0x20];
-    bool operator==(const ECString& other);
-    bool operator==(const wchar_t* text);
-};
-}
-
 extern ECBase::ECString g_emptyString;
 extern ECBase::ECString DAT_00C2B26C;
-
-namespace std {
-template <class T>
-class vector {
-public:
-    int pad;
-    T* b;
-    T* e;
-    T* c;
-    unsigned int size();
-};
-}
 
 namespace ECBase {
 template <class T>
 class ECDynArray : public std::vector<T> {
 public:
+    using std::vector<T>::_Myfirst;
+    using std::vector<T>::_Mylast;
     static T s_default;
     unsigned int GetCount();
     T* At(unsigned int index);
-    __forceinline unsigned int count_inline() const { return this->b == 0 ? 0 : (unsigned int)(this->e - this->b); }
-    __forceinline T& checked(unsigned int i) { if (!(i < count_inline())) _invalid_parameter_noinfo(); return this->b[i]; }
+    __forceinline unsigned int count_inline() const { return this->_Myfirst == 0 ? 0 : (unsigned int)(this->_Mylast - this->_Myfirst); }
+    __forceinline T& checked(unsigned int i) { if (!(i < count_inline())) _invalid_parameter_noinfo(); return this->_Myfirst[i]; }
     __forceinline T* elem(unsigned int i, T* d) { if (i < count_inline()) return &checked(i); return d; }
+};
+
+// This array stores each 0x1c-byte string in a 0x20-byte entry.
+struct ECStringArrayEntry {
+    ECString value;
+    unsigned int reserved;
+};
+template <>
+class ECDynArray<ECString> : public std::vector<ECStringArrayEntry> {
+public:
+    __forceinline unsigned int count_inline() const { return this->_Myfirst == 0 ? 0 : (unsigned int)(this->_Mylast - this->_Myfirst); }
+    __forceinline ECString& checked(unsigned int i) { if (!(i < count_inline())) _invalid_parameter_noinfo(); return this->_Myfirst[i].value; }
+    __forceinline ECString* elem(unsigned int i, ECString* d) { if (i < count_inline()) return &checked(i); return d; }
 };
 
 class AddInItem {
 public:
     char pad0[0x38];
     ECString name;
-    char pad1[0x1c0 - 0x58];
+    char pad1[0x1c0 - 0x54];
     ECDynArray<ECString> strs;
 };
 }
@@ -49,7 +44,7 @@ public:
 class Offer {
 public:
     ECBase::ECString id;
-    char pad[0x174 - 0x20];
+    char pad[0x174 - 0x1c];
 };
 
 namespace SmartData {
@@ -139,10 +134,10 @@ void ContentManager::RefreshPurchaseState()
     field_0x17C.Set(0);
     ECBase::ECDynArray<PRCDownloadingContent*>* downloads = field_0xA4.GetAddress_0xC();
     int dlCount;
-    if (downloads->b == 0)
+    if (downloads->_Myfirst == 0)
         dlCount = 0;
     else
-        dlCount = (int)(downloads->e - downloads->b);
+        dlCount = (int)(downloads->_Mylast - downloads->_Myfirst);
     if (EclipseGame::Get() == 0)
         return;
     OfferManager* om = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;

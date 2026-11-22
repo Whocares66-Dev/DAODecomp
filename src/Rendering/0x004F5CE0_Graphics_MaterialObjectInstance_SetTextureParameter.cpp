@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace std {
     template<class K, class V> struct map {
         V& operator[](const K&);
@@ -13,11 +14,6 @@ namespace Multithreading {
         int unk4;
     };
 }
-
-class ResourceHandle {
-public:
-    void operator=(void* src);
-};
 
 namespace Graphics {
     class MaterialParameterNames {
@@ -50,5 +46,5 @@ void Graphics::MaterialObjectInstance::SetTextureParameter(const void* name, con
     TexManager::TextureManager* tm = TexManager::TextureManager::Get();
     Multithreading::SynchSafePointer<int> local = tm->Load(resourceName, 0, 1);
     ResourceHandle& h = textureParameters[*(const unsigned int*)&name];
-    h = (void*)&local;
+    h = *(const ResourceHandle*)&local;
 }

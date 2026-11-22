@@ -1,30 +1,22 @@
 #include <math.h>
 
-struct Graphics {
-    char pad0[0x3c];
-    float frameDelta;
-};
-extern Graphics* g_graphics;
+// Graphics.h provides LightState but omits these two member declarations.
+#define ProvideLightProbeCube EaseSun(float target, char snap); static float s_fadeRate; void ProvideLightProbeCube
+#include "Graphics.h"
+#undef ProvideLightProbeCube
 
-namespace Renderer {
-class LightState {
-public:
-    char pad0[0x200];
-    float sunShare;
-    static float s_fadeRate;
-    void EaseSun(float target, char snap);
-};
-}
+extern Graphics* g_graphics;
 
 // FUNCTION: 0x0046A520
 void Renderer::LightState::EaseSun(float target, char snap)
 {
+    float& sunShare = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x200);
     if (target == sunShare) {
         return;
     }
     if (snap == 0) {
         float diff = target - sunShare;
-        float step = g_graphics->frameDelta * s_fadeRate;
+        float step = g_graphics->unk3C * s_fadeRate;
         float m = ((float)fabs(diff) < step) ? (float)fabs(diff) : step;
         float sign;
         if (diff < 0.0f) {

@@ -1,18 +1,9 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/RenderTarget.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
 
-namespace Graphics {
-class RenderTarget {
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-};
-}
 
 template<class T> class FixedArray;
 template<> class FixedArray<Graphics::RenderTarget*> {
@@ -44,7 +35,7 @@ void __cdecl Renderer::ReleaseRenderTargets(unsigned char release)
     unsigned i = 0;
     do {
         if (*BoundSlot(i) != 0 && release != 0) {
-            (*BoundSlot(i))->slot4();
+            (*BoundSlot(i))->MarkUnbound();
         }
         Graphics::RenderTarget** p = BoundSlot(i);
         i = i + 1;

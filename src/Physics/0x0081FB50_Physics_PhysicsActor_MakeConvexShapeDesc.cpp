@@ -1,18 +1,23 @@
+#include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
+// Isolate the alternate base declarations supplied by the mesh header.
+#define IMemoryFootprint MeshMemoryFootprint
+#define ShapePrototype MeshShapePrototypeBase
+#include "Physics/MeshShapePrototype.h"  // verified class header (tools/adopt.py)
+#undef ShapePrototype
+#undef IMemoryFootprint
 #ifndef WIN32
 #define WIN32
 #endif
+#define NxMat34 DAO_Excluded_NxMat34
+#include <NxMat34.h>
+#undef NxMat34
 #include <NxPhysics.h>
-namespace Math { struct __declspec(align(16)) Matrix4x4f { float m[16]; }; }
 #include "Multithreading/Mutex.h"
 namespace std {
-struct string { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; };
-struct wstring { string* FUN_004C3AE0(string*); int pad[7]; };
+struct string { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; string* FUN_004C3AE0(string*); };
 template<class T> class vector { public: void push_back(const T&); };
 }
 namespace Physics {
-class MeshShapeData;
-class ShapePrototype { public: int pad0[2]; std::wstring name8; char pad24[0xdc]; int unk100; Math::Matrix4x4f* GetLocalPose(Math::Matrix4x4f*); };
-class MeshShapePrototype : public ShapePrototype { public: MeshShapeData* GetMesh(); };
 class PhysicsManager { public: static PhysicsManager* Get(); virtual void Slot0(); virtual void Slot1(); virtual void Lock(int); virtual void Unlock(); NxConvexMesh* CreateConvexMesh(MeshShapeData*); };
 NxMat34* __cdecl ToNxMat34(void*, const float*);
 struct PhysicsScene { int pad; Multithreading::Mutex mutex; }; struct Holder24Ref { int pad; PhysicsScene* scene; }; struct Holder24 { char pad[0x24]; Holder24Ref* unk24; };
@@ -27,11 +32,11 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, 
     PhysicsManager::Get()->Lock(1);
     NxConvexShapeDesc* desc = new NxConvexShapeDesc;
     int raw[12];
-    if (proto->name8.pad[5] > 0) {
-        desc->name = (char*)operator new(proto->name8.pad[5] + 1);
+    if (((std::string*)&proto->name8)->size > 0) {
+        desc->name = (char*)operator new(((std::string*)&proto->name8)->size + 1);
         if (desc->name) {
             std::string& tmp = *(std::string*)raw;
-            std::string* s = proto->name8.FUN_004C3AE0(&tmp);
+            std::string* s = ((std::string*)&proto->name8)->FUN_004C3AE0(&tmp);
             const char* src = s->cap >= 16 ? s->u.ptr : (char*)s->u.buf;
             char* dst = (char*)desc->name;
             char c; do { c = *src++; *dst++ = c; } while(c);
@@ -39,11 +44,11 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, 
         }
     }
     desc->shapeFlags |= unk20 ? 7 : 0;
-    desc->meshFlags = proto->unk100 == 1;
+    desc->meshFlags = ((MeshShapePrototype*)proto)->unk100 == 1;
     MeshShapeData* data = ((MeshShapePrototype*)proto)->GetMesh();
     NxConvexMesh* mesh = PhysicsManager::Get()->CreateConvexMesh(data);
     Math::Matrix4x4f pose;
-    desc->localPose = *ToNxMat34(raw, proto->GetLocalPose(&pose)->m);
+    desc->localPose = *ToNxMat34(raw, (float*)((proto->*reinterpret_cast<Math::Matrix4x4f* (ShapePrototype::*)(Math::Matrix4x4f*)>(&ShapePrototype::GetLocalPose))(&pose)));
     desc->meshData = mesh;
     meshes.push_back(mesh);
     out->push_back((NxShapeDesc* const&)desc);

@@ -1,17 +1,12 @@
 #include "SmartData/IAttribute.h"
 #include <vector>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
-class ECString {
-public:
-    int unk0[8];
-    bool operator==(const ECString& other);
-};
-
 struct AddInRecord {
     int pad0[0x1c / 4];
     ECString unk1C;
-    char pad3C[0x15d - 0x3c];
+    char pad38[0x15d - 0x38];
     bool unk15D;
     bool unk15E;
     bool unk15F;

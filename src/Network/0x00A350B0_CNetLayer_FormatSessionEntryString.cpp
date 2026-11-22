@@ -1,12 +1,9 @@
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
+// Keep the library string typedef distinct from CNetLayer's ABI declaration.
+#define wstring LibraryWString
+#include "ECBase/ECString.h"
+#undef wstring
 
 #include <CNetLayer.h>
-
 // FUNCTION: 0x00A350B0
 int CNetLayer::FormatSessionEntryString(int index, void* buffer)
 {

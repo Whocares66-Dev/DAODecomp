@@ -1,5 +1,15 @@
 #include <intrin.h>
+#include "Renderer/FrameBufferFilter.h"
+
+// These headers declare independent STL stand-ins; use the filter's standard types
+// for their members while keeping the duplicate declarations in separate namespaces.
+namespace Renderer { namespace StageHeaderStd = ::std; namespace ResourceHeaderStd = ::std; }
+#define std StageHeaderStd
 #include "Renderer/FrameBufferStage.h"
+#undef std
+#define std ResourceHeaderStd
+#include "Renderer/FrameBufferResource.h"
+#undef std
 
 namespace std {
 template<class T>
@@ -17,22 +27,6 @@ public:
     void SetEnabled(bool enabled);
     void AddStage(unsigned int stage);
     void AddResource(void* resource);
-};
-
-class FrameBufferFilter {
-public:
-    virtual ~FrameBufferFilter();
-    bool enabled;
-};
-
-class FrameBufferResource {
-public:
-    virtual void SetAttribute(int attribute) = 0;
-    virtual bool IsValid() = 0;
-    int kind;
-    int exposeMode;
-    std::wstring name;
-    bool dirty;
 };
 
 class FBEffectBuilderXML2 {
@@ -118,7 +112,9 @@ void Renderer::FBEffectBuilderXML2::OnEndElement(wchar_t* element) {
         if (stateValue == 4) {
             PopState();
             if (resource) {
-                resource->IsValid();
+                // The original call uses virtual slot 1 without an argument.
+                reinterpret_cast<void (__thiscall*)(FrameBufferResource*)>(
+                    (*reinterpret_cast<void***>(resource))[1])(resource);
                 if (!resource->dirty) {
                     PushState(10);
                     field8 = 6;

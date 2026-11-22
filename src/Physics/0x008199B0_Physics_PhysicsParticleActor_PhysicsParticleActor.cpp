@@ -1,9 +1,5 @@
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-};
-}
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Physics {
 void __cdecl DestroyActorUserRecord(void* actor);
@@ -11,6 +7,7 @@ void __cdecl DestroyActorUserRecord(void* actor);
 class PhysicsParticleActor : public Graphics::IMemoryFootprint {
 public:
     virtual ~PhysicsParticleActor();
+    virtual void GetMemoryFootprint(int*, int*);
     void* unk4;
     void* unk8;
     int unkC;

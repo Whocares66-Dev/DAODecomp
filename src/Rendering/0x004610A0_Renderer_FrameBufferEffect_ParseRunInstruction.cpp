@@ -1,6 +1,9 @@
 // Candidate for 0x004610A0 Renderer::FrameBufferEffect::ParseRunInstruction.
 
+#define FrameBufferInstruction FrameBufferFilterInstruction
 #include "Renderer/FrameBufferFilter.h"  // verified class header (tools/adopt.py)
+#undef FrameBufferInstruction
+#include "Renderer/FBIRunSemantic.h"  // verified class header (tools/adopt.py)
 extern "C" wchar_t* __cdecl wcstok(wchar_t* string, const wchar_t* delimiters);
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
@@ -8,14 +11,6 @@ extern void* g_pendingFBBind;
 
 namespace Renderer {
 
-class FBIRunSemantic {
-public:
-    FBIRunSemantic(void* filter, void* semantic, void* target);
-    virtual ~FBIRunSemantic();
-public:
-    unsigned char flag;
-    char pad[0x13];
-};
 
 
 
@@ -52,7 +47,7 @@ bool Renderer::FrameBufferEffect::ParseRunInstruction(FrameBufferFilter* effect,
     }
     g_pendingFBBind = 0;
     if (instruction != 0) {
-        if (instruction->flag != 0) {
+        if (instruction->unk4 != 0) {
             effect->AddInstruction(instruction);
             return true;
         }

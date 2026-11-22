@@ -1,3 +1,4 @@
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
@@ -5,10 +6,6 @@
 struct ActorRef;
 __declspec(align(16)) struct Vec3 { float x,y,z; ~Vec3() {} };
 namespace Physics {
-class PhysicsObject {
-public:
- virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0c(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1c(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2c(); virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3c(); virtual void vf40(); virtual void vf44(); virtual int vf48();
-};
 struct HitRecord {
  __forceinline void SetPoint(const Vec3& v) { point = *(const NxVec3*)&v; flags |= 1; }
  __forceinline void SetNormal(const Vec3& v) { normal = *(const NxVec3*)&v; flags |= 2; }
@@ -36,7 +33,7 @@ bool Physics::RaycastReportClosest::onHit(const NxRaycastHit& hit)
   owner10 = GetActorOwner((PhysicsObject*)actor);
   if (owner10) {
    unk04->owner = owner10;
-   int v = ((PhysicsObject*)owner10)->vf48();
+   int v = ((int (__thiscall*)(PhysicsObject*))(*(void***)owner10)[18])((PhysicsObject*)owner10); // SetDynamic slot; retain the original EAX result.
    HitRecord* rec = unk04; rec->flags |= 8; rec->unk24 = v;
   }
   unk04->SetPoint(ToNxVec3(hit.worldImpact));

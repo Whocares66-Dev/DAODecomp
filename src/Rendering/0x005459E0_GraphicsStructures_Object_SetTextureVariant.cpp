@@ -1,19 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& s);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    bool operator!=(ECString* other);
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IRenderableNode {
 public:
@@ -70,7 +55,7 @@ private:
 void GraphicsStructures::Object::SetTextureVariant(ECBase::ECString* variantName)
 {
     if (((ECBase::ECString*)&textureVariant)->operator!=(variantName)) {
-        textureVariant = *(const std::wstring*)variantName;
+        typedef std::wstring& (std::wstring::*Assignment)(const std::wstring&); Assignment operation = &std::wstring::operator=; (textureVariant.*operation)(*variantName);
         int count;
         if (nodes.first == 0) {
             count = 0;

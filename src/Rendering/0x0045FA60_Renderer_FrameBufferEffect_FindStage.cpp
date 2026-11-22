@@ -1,10 +1,15 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Bind stage members to the standard types already provided by ECString.h.
+namespace Renderer { namespace StageHeaderStd = ::std; }
+#define std StageHeaderStd
+#include "Renderer/FrameBufferStage.h"  // verified class header (tools/adopt.py)
+#undef std
 namespace ECBase {
 
 }
 void __cdecl _invalid_parameter_noinfo();
 namespace Renderer {
-class FrameBufferStage { public: int unk0; ECBase::ECString name; };
+
 class FrameBufferEffect {
 public:
     FrameBufferStage* FindStage(const ECBase::ECString& name);
@@ -34,7 +39,7 @@ Renderer::FrameBufferStage* Renderer::FrameBufferEffect::FindStage(const ECBase:
     unsigned count = size();
     FrameBufferStage** base = data();
     for (unsigned i = 0; i < count; ++i) {
-        ECBase::ECString* stageName = &base[i]->name;
+        ECBase::ECString* stageName = static_cast<ECBase::ECString*>(&base[i]->name);
         if (*stageName == name) return base[i];
     }
     return 0;

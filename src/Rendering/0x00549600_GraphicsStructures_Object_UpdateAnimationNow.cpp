@@ -1,11 +1,7 @@
-namespace Animation {
-class AnimationTask {
-public:
-    virtual ~AnimationTask();
-    virtual void vf1();
-    virtual void Update(float t);
-};
-}
+// AnimationTask.h also declares the Object view used by AnimationTask::Execute.
+#define Object AnimationTaskObjectHeaderView
+#include "Animation/AnimationTask.h"
+#undef Object
 
 namespace Graphics {
 class IBaseObject {
@@ -133,7 +129,7 @@ void GraphicsStructures::Object::UpdateAnimationNow()
 {
     Graphics::IBaseObject* b = &base;
     b->SetFlagBits(0x20);
-    Animation::AnimationTask* task = reinterpret_cast<Animation::AnimationTask*>(GetAnimationTask());
-    task->Update(0.0f);
+    Animation::AnimationTask* task = GetAnimationTask();
+    task->Execute(0.0f);
     InvalidateDependencies();
 }

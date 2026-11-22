@@ -1,3 +1,7 @@
+// Isolate the incidental Object declaration supplied by Dependency.h.
+#define Object DependencyObjectHeaderView
+#include "GraphicsStructures/Dependency.h"
+#undef Object
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
@@ -64,20 +68,6 @@ public:
 
 namespace GraphicsStructures {
 
-class Dependency {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    void Forget();
-};
-
 class Object {
 public:
     void ReleaseDependents();
@@ -91,7 +81,12 @@ void Object::ReleaseDependents()
 {
     Dependency** it = dependents.begin();
     while (it != dependents.end()) {
-        (*it)->vf20();
+        // This call site supplies no argument to OnDetached (vtable slot 0x20).
+        // The shared header describes its one-argument variant.
+        typedef void (__thiscall *DetachedCallback)(Dependency*);
+        Dependency* dependency = *it;
+        DetachedCallback callback = reinterpret_cast<DetachedCallback>((*reinterpret_cast<void***>(dependency))[8]);
+        callback(dependency);
         (*it)->Forget();
         ++it;
     }

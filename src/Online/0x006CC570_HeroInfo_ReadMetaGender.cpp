@@ -1,17 +1,16 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion types bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#define wstring StructReaderWString
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef TemplateView
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
 
 
-namespace Gff4 {
 
-struct StructReader {
-    unsigned int r[4];
-    void* GetTemplateView(void* out);
-    int ReadDword(void* field, unsigned int* out);
-};
-}
 
 
 
@@ -33,7 +32,7 @@ void HeroInfo::ReadMetaGender(Gff4::StructReader reader, LocString* dest)
 
     struct { unsigned int q[4]; } view;
     void* field = ((Gff4::TemplateView*)reader.GetTemplateView(&view))->FindFieldById(0x41a4);
-    int rowId = reader.ReadDword(field, (unsigned int*)&dest);
+    int rowId = reader.ReadDword((unsigned int*)field, (unsigned int*)&dest);
     C2DASource* table = g_rules->gdaStore->FindTable(0x5c);
     if (table != 0) {
         int value;
@@ -42,3 +41,4 @@ void HeroInfo::ReadMetaGender(Gff4::StructReader reader, LocString* dest)
         }
     }
 }
+

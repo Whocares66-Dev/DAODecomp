@@ -1,3 +1,4 @@
+#include "Physics/Joint.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -28,15 +29,6 @@ public:
             insert(end(), val);
         }
     }
-};
-}
-
-namespace Physics {
-class PhysicsActor;
-class Joint {
-public:
-    virtual void vf00();
-    virtual void GetActors(PhysicsActor** a, PhysicsActor** b);
 };
 }
 
@@ -75,8 +67,8 @@ public:
 void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor* actor, std::vector<Joint*>& out)
 {
     for (unsigned i = 0; i < joints.size(); ++i) {
-        PhysicsActor* a;
-        PhysicsActor* b;
+        void* a;
+        void* b;
         joints[i]->GetActors(&a, &b);
         if (a == actor || b == actor) {
             Joint* joint = joints[i];

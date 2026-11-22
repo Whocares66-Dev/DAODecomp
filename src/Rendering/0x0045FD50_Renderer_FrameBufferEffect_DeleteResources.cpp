@@ -1,7 +1,10 @@
 #include <map>
 #include <string>
+// Keep the header's layout-only string distinct from the native map key type.
+#define wstring FrameBufferResourceWString
+#include "Renderer/FrameBufferResource.h"
+#undef wstring
 namespace Renderer {
-class FrameBufferResource { public: virtual void Slot0(); virtual void Slot1(); virtual void Slot2(); virtual ~FrameBufferResource(); };
 class FrameBufferEffect { public: void DeleteResources(); private: char pad0[0x34]; std::map<std::wstring, FrameBufferResource*> resources; };
 }
 typedef std::map<std::wstring, Renderer::FrameBufferResource*> ResourceMap;

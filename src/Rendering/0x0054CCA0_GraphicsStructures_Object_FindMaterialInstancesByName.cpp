@@ -1,20 +1,15 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 namespace std {
-template<class T> class vector {
+template<> class vector<unsigned int, allocator<unsigned int> > {
 public:
     vector(unsigned int n = 0);
     ~vector();
-    void push_back(const T& v);
+    void push_back(const unsigned int& v);
 private:
     int pad[4];
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
 };
 }
 
@@ -23,16 +18,6 @@ public:
     virtual void vf0();
     virtual void vf4();
     virtual ECBase::ECString* GetString();
-};
-
-class Stub {
-public:
-    DwordSource* GetDword_0x0();
-};
-
-class MaterialObjectRef {
-public:
-    void* GetShaderPointer();
 };
 
 class IRenderableNode {
@@ -83,8 +68,10 @@ std::vector<unsigned int> GraphicsStructures::Object::FindMaterialInstancesByNam
     for (int i = 0; i < count; ++i) {
         unsigned int inst = (unsigned int)(*nodes.at(i))->GetMaterialInstance();
         if (inst != 0) {
-            void* sp = ((MaterialObjectRef*)inst)->GetShaderPointer();
-            DwordSource* d = ((Stub*)sp)->GetDword_0x0();
+            // The verified declaration is void, but this caller consumes the ABI return register.
+            typedef void* (MaterialObjectRef::*ShaderPointerGetter)();
+            void* sp = (((MaterialObjectRef*)inst)->*reinterpret_cast<ShaderPointerGetter>(&MaterialObjectRef::GetShaderPointer))();
+            DwordSource* d = (DwordSource*)((Stub*)sp)->GetDword_0x0();
             ECBase::ECString* s = d->GetString();
             if (s->EqualsNoCase((ECBase::ECString*)name) == true) {
                 result.push_back(inst);

@@ -1,5 +1,9 @@
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
+// Isolate the incidental Object declaration supplied by Dependency.h.
+#define Object DependencyObjectHeaderView
+#include "GraphicsStructures/Dependency.h"  // verified class header (tools/adopt.py)
+#undef Object
 namespace GraphicsStructures {
 class Dependency;
 class Object;
@@ -32,19 +36,6 @@ public:
 }
 
 namespace GraphicsStructures {
-class Dependency {
-public:
-    virtual ~Dependency();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual char vf18();
-    int pad0[(0x2c - 4) / 4];
-    Object* owner;
-};
-
 class RemoteMaterial;
 
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject {
@@ -62,6 +53,7 @@ private:
 // FUNCTION: 0x00549970
 void GraphicsStructures::Object::OnObjectAttached(Graphics::IBaseObject* childInterface)
 {
+    typedef char (__thiscall *DependencyPredicate)(Dependency*);
     bool found = false;
     GraphicsStructures::Object* obj = static_cast<GraphicsStructures::Object*>(childInterface);
     if (obj != 0) {
@@ -71,7 +63,7 @@ void GraphicsStructures::Object::OnObjectAttached(Graphics::IBaseObject* childIn
             Dependency** end;
             dependents.GetVectorRange(&begin, &end);
             while (begin != end) {
-                if ((*begin)->vf18() == 1 && (*begin)->owner == obj) {
+                if ((*reinterpret_cast<DependencyPredicate**>(*begin))[6](*begin) == 1 && (*begin)->owner == reinterpret_cast<DependencyObjectHeaderView*>(obj)) {
                     found = true;
                 }
                 ++begin;

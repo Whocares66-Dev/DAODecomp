@@ -1,45 +1,38 @@
-namespace std {
-    template<class K, class V> struct map {
-        int unk0;
-        void* head;
-        int size;
-        int unk1[2];
-        void _Erase(void* node);
-        void clear();
-    };
-}
+#include "Graphics/TextureParameterMap.h"
 
 namespace Graphics {
-    struct TextureParameterMap {
-        std::map<unsigned int, void*> map;
-        int unk;
+    class TextureTreeAccess : public std::map<unsigned int, Multithreading::SynchSafePointer<int> > {
+    public:
+        using std::map<unsigned int, Multithreading::SynchSafePointer<int> >::_Myhead;
+        using std::map<unsigned int, Multithreading::SynchSafePointer<int> >::_Mysize;
+        using std::map<unsigned int, Multithreading::SynchSafePointer<int> >::_Erase;
     };
-
     class MaterialObjectInstance {
     public:
         int pad0[0x13];
         TextureParameterMap textureParameters;
         std::map<unsigned int, void*> vector4ArrayProviders;
+        int padArray[2];
         std::map<unsigned int, void*> vector4Providers;
+        int padVector[2];
         std::map<unsigned int, void*> floatProviders;
+        int padFloat[2];
         std::map<unsigned int, void*> matrixProviders;
+        int padMatrix[2];
         void ClearParameters();
     };
 }
 
+#pragma inline_depth(0)
 // FUNCTION: 0x004F4A60
 void Graphics::MaterialObjectInstance::ClearParameters()
 {
-    std::map<unsigned int, void*>* m = &this->textureParameters.map;
-    void* head = m->head;
-    m->_Erase(((void**)head)[1]);
-    head = m->head;
-    ((void**)head)[1] = head;
-    m->size = 0;
-    head = m->head;
-    ((void**)head)[0] = head;
-    m = (std::map<unsigned int, void*>*)m->head;
-    ((void**)m)[2] = m;
+    TextureTreeAccess* m = (TextureTreeAccess*)&this->textureParameters;
+    m->_Erase(m->_Myhead->_Parent);
+    m->_Myhead->_Parent = m->_Myhead;
+    m->_Mysize = 0;
+    m->_Myhead->_Left = m->_Myhead;
+    m->_Myhead->_Right = m->_Myhead;
     this->vector4Providers.clear();
     this->vector4ArrayProviders.clear();
     this->floatProviders.clear();

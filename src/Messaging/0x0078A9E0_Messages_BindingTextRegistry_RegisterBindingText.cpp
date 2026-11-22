@@ -1,18 +1,14 @@
 #include <windows.h>
+#include "RimUnloadedMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
+// The verified string exposes opaque storage; declare its standard assignment API.
+template<class T> struct char_traits;
+template<class T> class allocator;
+template<class T, class Traits = char_traits<T>, class Alloc = allocator<T> >
+class basic_string {
 public:
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    int length;
-    unsigned int capacity;
-    wstring(const wstring& other);
-    wstring& operator=(const wstring& other);
-    ~wstring();
+    basic_string& operator=(const basic_string&);
 };
 
 template<class K, class V>
@@ -24,19 +20,16 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class RimUnloadedMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
 
 class MessageFactoryEntry {
 public:
-    void (*unk0)();
-    std::wstring name;
+    void* (*unk0)();
+    // Word-aligned storage preserves the original string's layout and GS behavior.
+    int name[sizeof(std::wstring) / sizeof(int)];
     int unk1C;
-    MessageFactoryEntry(void (*f)(), const std::wstring& n) : unk0(f), name(n) {
+    MessageFactoryEntry(void* (*f)(), const std::wstring& n) : unk0(f) {
+        reinterpret_cast<std::wstring*>(name)->std::wstring::wstring(n);
         unk1C = 0;
     }
     ~MessageFactoryEntry();
@@ -53,12 +46,13 @@ public:
 template<class T>
 void Messages::BindingTextRegistry::RegisterBindingText(const std::wstring& name)
 {
-    int length = name.length;
-    unsigned int key = Crc32Wide(name.capacity >= 8 ? (void*)name.ptr : (void*)name.buf, length);
+    int length = *reinterpret_cast<const int*>(name.storage + 20);
+    unsigned int key = Crc32Wide(*reinterpret_cast<const unsigned int*>(name.storage + 24) >= 8 ? *reinterpret_cast<void* const*>(name.storage + 4) : (void*)(name.storage + 4), length);
     Messages::MessageFactoryEntry tmp(T::Create, name);
     Messages::MessageFactoryEntry& dst = (*this)[key];
     dst.unk0 = tmp.unk0;
-    dst.name = tmp.name;
+    reinterpret_cast<std::basic_string<wchar_t>&>(dst.name) =
+        reinterpret_cast<const std::basic_string<wchar_t>&>(tmp.name);
     dst.unk1C = tmp.unk1C;
 }
 

@@ -1,38 +1,38 @@
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
+// RootedFile's private vector declaration predates the standard vector header.
+#define std RootedFileStd
+#include "Gff4/RootedFile.h"
+#undef std
+#include "Gff4/Template.h"
+
+class OnlineFeatures;
+
+namespace Gff4 {
+__forceinline Template::Template(unsigned int id)
+    : templateId(0), fieldCount(0), unk8(0), fields(0) {
+    templateId = id;
 }
 
-struct Gff4 {
-struct Hdr { unsigned int id; int fieldCount, unk8, unkC; Hdr() : id(0), fieldCount(0), unk8(0), unkC(0) {} };
-struct FieldType { unsigned int v; FieldType(unsigned int x) : v(x) {} FieldType(const FieldType& x) : v(x.v) {} };
-
-class Template {
+struct FileArgument { Gff4::RootedFile* file; };
+int __fastcall DefineSaveprofileProfileStruct(OnlineFeatures* context, FileArgument file);
+int __fastcall DefineSaveprofileAddinStruct(OnlineFeatures* context, FileArgument file);
+int __fastcall DefineSaveprofileOfferStruct(OnlineFeatures* context, FileArgument file);
+class LocalTemplate : public Template {
 public:
-    Template(unsigned int id) : fields(0) {
-        h.id = id;
+    LocalTemplate(unsigned int id) : Template(id) {}
+    ~LocalTemplate() {
+        reinterpret_cast<RootedFileStd::vector<void*>*>(&fields)->_Tidy();
     }
-    void AddField(unsigned int id, FieldType typeWord);
-    Hdr h;
-    std::vector<void*> fields;
 };
 
-static __forceinline void Add(Template& t, unsigned int id, unsigned int type) { t.AddField(id, FieldType(type)); }
-class RootedFile {
-public:
-    int DefineRootTemplate(void* templateByValue);
-    bool CommitRootBlock();
-};
+static __forceinline void Add(Template& t, unsigned int id, unsigned int type) {
+    typedef void (Template::*DeclaredMethod)(unsigned int, FieldType);
+    typedef void (Template::*TypeWordMethod)(unsigned int, TypeWord);
+    DeclaredMethod method = &Template::AddField;
+    (t.*reinterpret_cast<TypeWordMethod>(method))(id, TypeWord(type));
+}
 
+}
 
-    int DefineSaveprofileProfileStruct(void* file);
-    int DefineSaveprofileAddinStruct(void* file);
-    int DefineSaveprofileOfferStruct(void* file); };
 
 class OnlineFeatures {
 public:
@@ -44,11 +44,11 @@ private:
 // FUNCTION: 0x00489E20
 bool OnlineFeatures::DefineProfileFields(void* file)
 {
-    Gff4* g = (Gff4*)this;
-    unsigned int profile = (unsigned int)g->DefineSaveprofileProfileStruct(file);
-    unsigned int addin = (unsigned int)g->DefineSaveprofileAddinStruct(file);
-    unsigned int offer = (unsigned int)g->DefineSaveprofileOfferStruct(file);
-    Gff4::Template t(0);
+    Gff4::FileArgument argument = { static_cast<Gff4::RootedFile*>(file) };
+    unsigned int profile = (unsigned int)Gff4::DefineSaveprofileProfileStruct(this, argument);
+    unsigned int addin = (unsigned int)Gff4::DefineSaveprofileAddinStruct(this, argument);
+    unsigned int offer = (unsigned int)Gff4::DefineSaveprofileOfferStruct(this, argument);
+    Gff4::LocalTemplate t(0);
     Gff4::Add(t, 0x6592, 0xe);
     Gff4::Add(t, 0x6590, 5);
     Gff4::Add(t, 0x6591, 5);
@@ -59,12 +59,3 @@ bool OnlineFeatures::DefineProfileFields(void* file)
     rf->DefineRootTemplate(&t);
     return rf->CommitRootBlock();
 }
-
-
-
-
-
-
-
-
-

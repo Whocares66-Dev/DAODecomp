@@ -1,21 +1,21 @@
-class EclipseGame;
+// Complete the service declaration without changing its layout.
+#define StartService StartService(); bool QueueStartServiceTask
+#include "StartDADMServiceTask.h"
+#undef StartService
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-};
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
-};
+// Keep the service header's Task in the queue signatures. The manager header
+// carries a separate partial declaration of the same base.
+#pragma push_macro("Task")
+#define Task ThreadManagerHeaderTask
+#pragma push_macro("TaskPriorityMap")
+#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
+#include "Multithreading/ThreadManager.h"
+
+inline StartDADMServiceTask::StartDADMServiceTask(DADM* service)
+    : Multithreading::Task(4)
+{
+    dadm = service;
+    started = 0;
 }
 
 class OnlineFeatures {
@@ -29,22 +29,6 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class StartDADMServiceTask : public Multithreading::Task {
-public:
-    StartDADMServiceTask(int* feat) : Multithreading::Task(4)
-    {
-        unk18 = feat;
-        unk1C = 0;
-    }
-    int* unk18;
-    unsigned char unk1C;
-};
-
-class DADM {
-public:
-    bool QueueStartServiceTask();
-};
-
 // FUNCTION: 0x004A4D00
 bool DADM::QueueStartServiceTask()
 {
@@ -53,10 +37,10 @@ bool DADM::QueueStartServiceTask()
     if (EclipseGame::Get() != 0) {
         EclipseGame* g = EclipseGame::Get();
         OnlineFeatures* f = g->GetOnlineFeatures();
-        int* edi = (int*)((char*)f + 0x6d2c);
+        DADM* edi = (DADM*)((char*)f + 0x6d2c);
         if (edi != 0) {
             StartDADMServiceTask* t = new StartDADMServiceTask(edi);
-            Multithreading::ThreadManager::Get()->QueueTask(t, task);
+            reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->QueueTask(t, task);
             ok = true;
         }
     }

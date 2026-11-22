@@ -1,38 +1,19 @@
 // Candidate for 0x004A5F10 OfferManager::HasOffer.
 
-namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    bool operator==(const ECString& other) const;
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 struct Offer {
     ECBase::ECString name;
-    char pad4[0x170];
+    char pad1C[0x158];
 };
-
-namespace std {
-template <class T>
-class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const;
-};
-}
 
 namespace ECBase {
 template <class T>
 class ECDynArray : public std::vector<T> {
 public:
     static T s_default;
-    const T& operator[](unsigned int i) const {
-        if (i < (this->first == 0 ? 0u : (unsigned int)(this->last - this->first))) {
-            return ((T* volatile&)this->first)[i];
+    T& operator[](unsigned int i) {
+        if (i < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))) {
+            return ((T* volatile&)this->_Myfirst)[i];
         }
         return s_default;
     }

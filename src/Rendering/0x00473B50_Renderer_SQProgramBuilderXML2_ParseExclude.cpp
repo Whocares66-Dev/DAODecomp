@@ -1,4 +1,24 @@
 #include <wchar.h>
+#define _interlockedbittestandset sdk_bittestandset
+#define _interlockedbittestandreset sdk_bittestandreset
+#define protected public
+#include "ECBase/ECString.h"
+#undef protected
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+
+// Redirect the generic string member specializations: ECString supplies
+// a complete wide-string specialization with its own member declarations.
+namespace std {
+template<class T> class SubmissionStringDeclarations {
+public:
+    SubmissionStringDeclarations();
+    ~SubmissionStringDeclarations();
+};
+}
+#define basic_string SubmissionStringDeclarations
+#include "Renderer/SubmissionGroup.h"
+#undef basic_string
 
 namespace std {
 template<class T> class list {
@@ -8,27 +28,16 @@ public:
 };
 }
 
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    void Assign(unsigned short* s);
-};
-}
 
 namespace Renderer {
 
-class SubmissionGroup {
-public:
-    void AddExclusion(void* directive);
-};
 
-void* CreateAffinityDirective(int a, void* b);
+ExclusionDirective* CreateAffinityDirective(int a, void* b);
 
 class SQProgramBuilderXML2 {
 public:
     void ParseExclude(int arg);
-    void* MakeAffinityDirective(int kind, unsigned short* text);
+    ExclusionDirective* MakeAffinityDirective(int kind, unsigned short* text);
     void ParseAffinityKind(wchar_t* token, int* out);
 private:
     char pad0[0xc];
@@ -45,13 +54,13 @@ private:
 void Renderer::SQProgramBuilderXML2::ParseExclude(int arg)
 {
     int state = 0;
-    void* directive = 0;
+    ExclusionDirective* directive = 0;
     int kind = 10;
     wchar_t* s = (wchar_t*)arg;
     if (arg == 0) {
         s = wcstok(0, L" \t");
     }
-    name.Assign((unsigned short*)L"exclude");
+    name.Assign(L"exclude");
     if (s != 0) {
         do {
             if (state == 2) goto LAB_end;

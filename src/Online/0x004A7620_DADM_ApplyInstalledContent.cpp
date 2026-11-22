@@ -1,37 +1,37 @@
 #include <intrin.h>
-// Candidate for 0x004A7620 DADM::ApplyInstalledContent.
+class OnlineFeatures;
+class AddInRecord;
+namespace ECBase { template<class T> class ECDynArray; }
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk[7];
-};
+// Supply the caller-visible members omitted by the partial declarations.
+#define find(c, pos) find(c, pos); wstring(const wchar_t* text)
+#define Get() Get(); OnlineFeatures* GetOnlineFeatures(); ECBase::ECDynArray<AddInRecord>* GetAddInManager(); char padCC[0x1bc - 0xcc]; int unk1bc; char pad1C0[0x20]; bool unk1e0
+#pragma push_macro("_Tidy")
+#define _Tidy() push_back(const T& value); void _Tidy() __pragma(pop_macro("_Tidy"))
+#include "AddInRecord.h"
+#undef Get
+#undef find
 
-template<class T>
-class vector {
+namespace ECBase {
+template<> class ECDynArray<AddInRecord> {
 public:
-    explicit vector(unsigned int n);
-    ~vector();
-    void push_back(const T& v);
-    int unk[4];
+    unsigned GetCount();
+    AddInRecord* At(unsigned);
+    void* operator=(void* other);
 };
 }
 
-struct AddInRecord {
-    char pad0[0x177];
-    bool unk177;
+template<> std::vector<std::wstring>::~vector();
+
+class DirectoryName {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+public:
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
+    __forceinline DirectoryName(const wchar_t* text) { value().wstring::wstring(text); }
+    __forceinline ~DirectoryName() { value().~wstring(); }
 };
 
 namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    unsigned int GetCount();
-    void* At(unsigned int index);
-};
-
 class ECDynArrayPtr {
 public:
     void DeleteAll(bool freeStorage);
@@ -58,16 +58,7 @@ public:
     ContentManager* contentManager2;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-    ECBase::ECDynArray<AddInRecord>* GetAddInManager();
-    char pad0[0x1bc];
-    int unk1bc;
-    char pad1[0x20];
-    bool unk1e0;
-};
+
 
 EclipseGame* FUN_00401F30();
 
@@ -85,7 +76,9 @@ ResMan* __cdecl Manager();
 void __cdecl ReloadChangedResources(unsigned char flag);
 }
 
-class Stub {
+
+
+class ModuleInfoList {
 public:
     virtual void vf00();
     virtual void vf04();
@@ -97,7 +90,6 @@ public:
     virtual void vf1C();
     virtual void vf20();
     virtual void vf24();
-    ECBase::ECDynArrayPtr* GetAddress_0xC();
 };
 
 class GameModeController {
@@ -109,7 +101,7 @@ public:
 class CClientExoApp {
 public:
     char pad0[0x58];
-    Stub field58;
+    ModuleInfoList field58;
     char pad1[0x114 - 0x5c];
     GameModeController* gameModeController;
     void RefreshModuleInfoList(void* moduleInfoList);
@@ -140,12 +132,12 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
         if (EclipseGame::Get() != 0 && EclipseGame::Get()->unk1bc == 0 && EclipseGame::Get()->unk1e0 == 0) {
             std::vector<std::wstring> names(0);
             {
-                std::wstring s1(L"WRITE_OVERRIDE:");
-                names.push_back(s1);
+                DirectoryName s1(L"WRITE_OVERRIDE:");
+                names.push_back(s1.value());
             }
             {
-                std::wstring s2(L"WRITE_DATA:");
-                names.push_back(s2);
+                DirectoryName s2(L"WRITE_DATA:");
+                names.push_back(s2.value());
             }
             ECResMan::Manager()->RescanDirectorySources(&names);
             ECResMan::ReloadChangedResources(1);
@@ -184,9 +176,9 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                 if (g_clientExoApp != 0) {
                     GameModeController* gmc = g_clientExoApp->gameModeController;
                     if (gmc != 0 && gmc->currentMode == 8) {
-                        g_clientExoApp->field58.GetAddress_0xC()->DeleteAll(false);
+                        static_cast<ECBase::ECDynArrayPtr*>(reinterpret_cast<Stub&>(g_clientExoApp->field58).GetAddress_0xC())->DeleteAll(false);
                         CClientExoApp* app = g_clientExoApp;
-                        app->RefreshModuleInfoList(app->field58.GetAddress_0xC());
+                        app->RefreshModuleInfoList(reinterpret_cast<Stub&>(app->field58).GetAddress_0xC());
                         g_clientExoApp->field58.vf24();
                     }
                 }

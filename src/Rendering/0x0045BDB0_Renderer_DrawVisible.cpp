@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class Caps {
@@ -29,12 +30,6 @@ public:
     virtual void slot0(); virtual void slot1(); virtual void slot2();
     virtual void BeginUpdate(void* scene, void* camera);
     void ChooseLightsOf(int* light);
-};
-
-class ISceneInstance {
-public:
-    void* GetDword_0xC0();
-    LightManagerDefault* GetManager(int kind);
 };
 
 class GraphicsDriver {
@@ -68,7 +63,7 @@ public:
     virtual void vf2C();
 };
 
-class Core {
+class VisibleObjectRange {
 public:
     void GetVectorRange(int*** begin, int*** end);
 };
@@ -80,10 +75,11 @@ extern UmbraRenderer* g_pUmbraRenderer;
 extern int g_viewState[];
 extern Graphics::GraphicsDriver* g_graphics;
 
+namespace Renderer {
 class Renderer {
 public:
     int pad0[0x20 / 4];
-    Core coreAt20;
+    VisibleObjectRange coreAt20;
 
     class ShadowMaps {
     public:
@@ -95,8 +91,10 @@ public:
     void DrawVisible();
 };
 
+} // namespace Renderer
+
 // FUNCTION: 0x0045BDB0
-void Renderer::DrawVisible()
+void Renderer::Renderer::DrawVisible()
 {
     if (!g_umbraDrawDisabled) {
     int** begin;
@@ -108,8 +106,8 @@ void Renderer::DrawVisible()
     if (m > 0 || driver->slot42()->flag14 != 0)
         driver->slot39(0x1e, 1);
     Graphics::ISceneInstance* scene = g_graphics->slot9();
-    void* camera = ResolveCamera(scene->GetDword_0xC0());
-    Graphics::LightManagerDefault* mgr = scene->GetManager(1);
+    void* camera = ResolveCamera(scene->GetCamera());
+    Graphics::LightManagerDefault* mgr = static_cast<Graphics::LightManagerDefault*>(scene->GetManager(1));
     mgr->BeginUpdate(scene, camera);
     coreAt20.GetVectorRange(&begin, &end);
     int** cur = begin;

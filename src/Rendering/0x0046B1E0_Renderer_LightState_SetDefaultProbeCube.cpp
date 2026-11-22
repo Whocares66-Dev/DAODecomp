@@ -1,5 +1,6 @@
 // Candidate for 0x0046B1E0 Renderer::LightState::SetDefaultProbeCube.
 
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 struct ECString {
     int pad[7];
 };
@@ -7,20 +8,13 @@ extern ECString g_defaultBlackCubemapName;
 
 namespace Multithreading {
 template <class T>
-class SynchSafePointer {
+class SynchSafePointer : public ResourceHandle {
 public:
-    int pad[2];
     SynchSafePointer() {}
     void Release();
     ~SynchSafePointer() { Release(); }
 };
 }
-
-class ResourceHandle {
-public:
-    int pad[2];
-    ResourceHandle& operator=(const Multithreading::SynchSafePointer<int>& p);
-};
 
 namespace TexManager {
 class TextureManager {

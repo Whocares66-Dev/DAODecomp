@@ -1,13 +1,28 @@
 #include <math.h>
 #include <xmmintrin.h>
+#include <intrin.h>
 
-namespace Physics {
-class PhysicsObject {
-public:
-    int unk0;
-};
-}
+// ObjectNode.h supplies its own placement new and legacy support types.
+#define std NodeContainers
+#define ECBase NodeECBase
+#define Core NodeCore
+#define PhysicsObject NodePhysicsObject
+#define IMemoryFootprint NodeMemoryFootprint
+#define Quaternion NodeQuaternion
+#define Object NodeOwner
+#define Math NodeMath
+#include "GraphicsStructures/ObjectNode.h"
+#undef Math
+#undef Object
+#undef Quaternion
+#undef IMemoryFootprint
+#undef PhysicsObject
+#undef Core
+#undef ECBase
+#undef std
 
+#define __PLACEMENT_NEW_INLINE
+#include "Physics/PhysicsObject.h"
 namespace Math {
 struct Vector4f {
     float x;
@@ -30,31 +45,6 @@ struct Mat4Storage {
 };
 
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void BakeWorldPlacement();
-};
-
 class Renderable {
 public:
     virtual void UpdateTransforms(int a);
@@ -142,8 +132,8 @@ private:
     Math::Vector4f boundsMin;
     Math::Vector4f boundsMax;
     char pad5[0x1A8 - 0x158];
-    Physics::PhysicsObject* physicsObject_1B0;
-    Physics::PhysicsObject* physicsObject_1B4;
+    Physics::PhysicsObject** physicsObject_1B0;
+    Physics::PhysicsObject** physicsObject_1B4;
     char pad6[0x2A8 - 0x1B0];
     Math::Vector4f boundingSphereCenter;
     float boundingSphereRadius;

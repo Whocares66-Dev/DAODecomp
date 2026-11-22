@@ -1,85 +1,63 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "RetryDownloadOrInstallMessage.h"  // verified class header (tools/adopt.py)
-struct ClassInfo { int unk0; void* parent; };
+#include "RetryDownloadOrInstallMessage.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/Private/MessageHandler.h"
 
-namespace Messages {
-
-
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
+// The standalone observer and receiver headers describe earlier class layouts.
+namespace Standalone {
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
 }
+
+// Keep the registry's local STL declarations and Messages facade private.
+#define std RegistryContainers
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+
 namespace SmartData {
 class AttrA { public: virtual void* GetOwner(); virtual ~AttrA(); };
 class AttrB { public: virtual ~AttrB(); };
 class Attribute : public AttrA, public AttrB { public: virtual ~Attribute(); int unk8; };
 class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
 
+// Complete the header's overload-only PRCGUIShared declaration for registration.
+#define PRCGUIShared PRCGUIShared : public SmartData::SmartObject
+#define HandleMessage(args) HandleMessage(args); \
+    __if_exists(SmartObject) { \
+        __if_not_exists(StaticClassInfo) { \
+            bool HandleMessage_RetryDownloadOrInstallMessage(const RetryDownloadOrInstallMessage&); \
+            static unsigned int* StaticClassInfo(); \
+            void RegisterHandler_RetryDownloadOrInstallMessage(); \
+        } \
+    }
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef PRCGUIShared
+#undef HandleMessage
 
-
-class PRCGUIShared : public SmartData::SmartObject {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~PRCGUIShared();
-    static void* StaticClassInfo();
-    bool HandleMessage_RetryDownloadOrInstallMessage(const RetryDownloadOrInstallMessage&);
-    void RegisterHandler_RetryDownloadOrInstallMessage();
-};
-
-typedef bool (PRCGUIShared::*RetryPmf)(const RetryDownloadOrInstallMessage&);
-
-namespace Messages { namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    union { RetryPmf fn; struct { int a, b; } raw; };
-    MemberFunctionMessageHandler(RetryPmf f) : fn(f) {}
-};
-}}
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x004B3F90
 void PRCGUIShared::RegisterHandler_RetryDownloadOrInstallMessage()
 {
-    void* mem = operator_new(0x10);
-    Messages::Private::MemberFunctionMessageHandler* h;
+    typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared,
+        RetryDownloadOrInstallMessage, &PRCGUIShared::HandleMessage> RetryHandler;
+    void* mem = operator_new(sizeof(RetryHandler));
+    RetryHandler* h;
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage);
+        typedef bool (PRCGUIShared::*Handler)(const RetryDownloadOrInstallMessage&);
+        Handler fn = &PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage;
+        h = new (mem) RetryHandler();
+        memcpy(&h->handlerFn, &fn, sizeof(fn));
     } else {
         h = 0;
     }
@@ -87,5 +65,7 @@ void PRCGUIShared::RegisterHandler_RetryDownloadOrInstallMessage()
         RetryDownloadOrInstallMessage::GetType::s_guard |= 1;
         RetryDownloadOrInstallMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &RetryDownloadOrInstallMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register(StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&RetryDownloadOrInstallMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

@@ -1,32 +1,17 @@
-#include <windows.h>
+#include <winsock2.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    unsigned int find(wchar_t c, unsigned int off) const;
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring Left(unsigned int count);
-};
-}
-
-unsigned int FUN_0041E870();
-
-class CNetLayerInternal {
-public:
-    void BeginResolveHost(const std::wstring& host);
-};
-
+// Isolate the network headers' legacy string declarations from the STL typedefs.
+#define std NetHeaderStd
+#include <CNetLayerInternal.h>
 #define DAOH_NOUNION
 #define DAOH_HAS_std_wstring
 #include <CNetLayer.h>
+#undef std
+#include <ECBase/ECString.h>
 
+unsigned int FUN_0041E870();
+
+#pragma inline_depth(0)
 // FUNCTION: 0x00A342B0
 int CNetLayer::BeginResolveHost(void* host, int seconds)
 {
@@ -36,11 +21,11 @@ int CNetLayer::BeginResolveHost(void* host, int seconds)
     resolveFinished = 0;
     resolveResult = 0;
     resolveDeadlineTick = FUN_0041E870() + seconds * 1000;
-    unsigned int pos = ((std::wstring*)host)->find(0x3a, 0);
+    unsigned int pos = ((std::basic_string<unsigned short>*)host)->find(0x3a, 0);
     if (pos != 0xffffffff) {
-        internal->BeginResolveHost(((ECBase::ECString*)host)->Left(pos));
+        internal->BeginResolveHost((const NetHeaderStd::wstring&)((ECBase::ECString*)host)->Left(pos));
     } else {
-        internal->BeginResolveHost(*(std::wstring*)host);
+        internal->BeginResolveHost(*(NetHeaderStd::wstring*)host);
     }
     return 1;
 }

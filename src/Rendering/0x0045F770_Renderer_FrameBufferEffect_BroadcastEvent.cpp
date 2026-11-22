@@ -1,73 +1,46 @@
+// The two layout headers supply distinct VC8 string stand-ins.
+#define wstring FrameBufferResourceWString
 #include "Renderer/FrameBufferResource.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#undef wstring
+#define wstring NamedMapWString
+#define _Tree NamedMapTree
+#include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
+#undef _Tree
+#undef wstring
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-
-template<class T> class _Tree {
-public:
-    struct _Node {
-        _Node* left;
-        _Node* parent;
-        _Node* right;
-        std::wstring key;
-        T second;
-    };
-    class const_iterator {
-    public:
-        const_iterator() : _Mycont(0), _Ptr(0) {}
-        const_iterator(_Tree* c, _Node* p) : _Mycont(c), _Ptr(p) {}
-        __declspec(noalias) void _Inc();
-        __forceinline _Node* operator->() const {
-            _Tree* cont = _Mycont;
-            _Node* ptr = _Ptr;
-            if (cont == 0) _invalid_parameter_noinfo();
-            if (ptr == cont->_Myhead) _invalid_parameter_noinfo();
-            return ptr;
-        }
-        __forceinline bool operator==(const const_iterator& r) const {
-            _Tree* cont = _Mycont;
-            _Node* end = r._Ptr;
-            if (cont == 0 || cont != r._Mycont) _invalid_parameter_noinfo();
-            return _Ptr == end;
-        }
-        _Tree* _Mycont;
-        _Node* _Ptr;
-    };
-    const_iterator begin() { return const_iterator(this, _Myhead->left); }
-    const_iterator end() { return const_iterator(this, _Myhead); }
-    unsigned size() const { return _Mysize; }
-    int pad0;
-    _Node* _Myhead;
-    unsigned _Mysize;
+namespace {
+struct ResourceIterator {
+    DAO_WStringMultimapTree::const_iterator it;
+    bool valid;
 };
+
+__forceinline std::multimap<std::wstring, void*>& ResourceMap(NamedWStringMap& resources) {
+    return reinterpret_cast<std::multimap<std::wstring, void*>&>(resources.map);
 }
-class NamedWStringMap {
-public:
-    struct Iterator {
-        std::_Tree<void*>::const_iterator it;
-        bool valid;
-    };
-    void Begin(Iterator& i) {
-        if (map.size() != 0) {
-            i.it = map.begin();
-            i.valid = true;
-        } else { i.valid = false; }
-    }
-    void* const& Value(const Iterator& i) const {
-        return i.valid ? i.it->second : defaultValue;
-    }
-    void Next(Iterator& i) {
-        if (i.valid) {
-            i.it._Inc();
-            if (i.it == map.end()) i.valid = false;
-        }
-    }
-    std::_Tree<void*> map;
-    std::wstring defaultName;
-    void* defaultValue;
-};
-namespace Renderer {
 
+__forceinline void Begin(NamedWStringMap& resources, ResourceIterator& i) {
+    if (ResourceMap(resources).size() != 0) {
+        i.it = ResourceMap(resources).begin();
+        i.valid = true;
+    } else {
+        i.valid = false;
+    }
+}
+
+__forceinline void* const& Value(const NamedWStringMap& resources, const ResourceIterator& i) {
+    return i.valid ? i.it->second : resources.defaultValue;
+}
+
+__forceinline void Next(NamedWStringMap& resources, ResourceIterator& i) {
+    if (i.valid) {
+        ++i.it;
+        if (i.it == ResourceMap(resources).end()) i.valid = false;
+    }
+}
+}
+
+namespace Renderer {
 class FrameBufferEffect {
 public:
     void BroadcastEvent(int event);
@@ -75,11 +48,11 @@ public:
     NamedWStringMap resources;
 };
 }
+
 // FUNCTION: 0x0045F770
 void Renderer::FrameBufferEffect::BroadcastEvent(int event) {
-    NamedWStringMap::Iterator i;
-    for (resources.Begin(i); i.valid; resources.Next(i)) {
-        static_cast<FrameBufferResource*>(resources.Value(i))->OnEvent(event);
+    ResourceIterator i;
+    for (Begin(resources, i); i.valid; Next(resources, i)) {
+        static_cast<FrameBufferResource*>(Value(resources, i))->OnEvent(event);
     }
 }
-

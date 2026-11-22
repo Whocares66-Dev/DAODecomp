@@ -1,5 +1,18 @@
 #include <xmmintrin.h>
 #include "Graphics/IMemoryFootprint.h"
+#define Vector4f MatrixHeaderVector4f
+#include "Math/Matrix4x4f.h"
+#undef Vector4f
+// Isolate the node header's unrelated dependency stand-ins.
+#define Vector4f NodeHeaderVector4f
+#define Matrix4x4f NodeHeaderMatrix4x4f
+#define Object NodeHeaderObject
+#define IMemoryFootprint NodeHeaderMemoryFootprint
+#include "GraphicsStructures/ObjectNode.h"
+#undef IMemoryFootprint
+#undef Object
+#undef Matrix4x4f
+#undef Vector4f
 namespace Math {
 struct Vector4f {
  float x,y,z,w;
@@ -9,11 +22,6 @@ struct Vector4f {
  void* NormalizedW(float* source);
  Vector4f* NormalizeW();
  static float DistanceSquared(const Vector4f*,const Vector4f*);
-};
-struct Matrix4x4f {
- float m[16];
- static float* __cdecl MultiplyVector4(float*,float*,float*);
- static Matrix4x4f* __cdecl FromQuaternionTranslationScale(Matrix4x4f*,const float*,const float*,const float*);
 };
 float __cdecl FastSqrt(float);
 }
@@ -32,13 +40,6 @@ public:
 };
 }
 namespace GraphicsStructures {
-class ObjectNode {
-public:
- virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
- virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
- virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C(); virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
- virtual void vf60(); virtual void vf64(); virtual void vf68(); virtual void vf6C(); virtual void vf70(); virtual void vf74(Math::Vector4f*);
-};
 class Object {
 public:
  virtual void vf00();
@@ -66,14 +67,19 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f* outCente
   if (len2 <= (double)0.0001f) return false;
   unsigned tracked=flags & 0x100;
   pos.x=0.0; pos.y=0.0; pos.z=0.0;
-  if (tracked && trackedNode) trackedNode->vf74(&pos);
+  if (tracked && trackedNode) trackedNode->GetWorldTranslationXYZ(&pos.x);
   else {pos.x=place.x; pos.y=place.y; pos.z=place.z;}
   Math::Vector4f sc;
   sc.x=scale; sc.y=scale; sc.z=scale;
-  Math::Matrix4x4f matrix;
+  // Raw output storage avoids the header's nontrivial default constructor.
+  int matrixStorage[16];
+  Math::Matrix4x4f& matrix = *(Math::Matrix4x4f*)matrixStorage;
   Math::Matrix4x4f::FromQuaternionTranslationScale(&matrix,&orientation.x,&pos.x,&sc.x);
   Math::Vector4f mid(Midpoint(boundsMin.x,diff.x), Midpoint(boundsMin.y,diff.y), Midpoint(boundsMin.z,diff.z), 1.0f);
-  outCenter->NormalizedW(Math::Matrix4x4f::MultiplyVector4(&diff.x,matrix.m,&mid.x));
+  // The original x86 caller consumes the output pointer left in EAX.
+  typedef float* (__cdecl *MultiplyReturningOutput)(float*,float*,float*);
+  outCenter->NormalizedW(reinterpret_cast<MultiplyReturningOutput>(
+      &Math::Matrix4x4f::MultiplyVector4)(&diff.x,matrix.m,&mid.x));
   if (tracked && trackedNode) {
    diff.x=place.x; diff.y=place.y; diff.z=place.z;
    float d2=Math::Vector4f::DistanceSquared(&diff,outCenter);

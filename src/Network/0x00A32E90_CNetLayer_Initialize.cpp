@@ -1,15 +1,17 @@
 // Candidate for 0x00A32E90 CNetLayer::Initialize. Check: python tools/daocheck.py <this file>
 
+#include <winsock2.h>
 #include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
+// CNetLayerInternal carries an independent legacy buffer-pool declaration.
+// Keep it distinct from the verified pool used for allocation below.
+#define CNetLayerBufferPool InternalBufferPool
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+#undef CNetLayerBufferPool
+// These headers carry independent ABI string declarations of the same size.
+#define wstring PlayerInfoWString
+#include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
+#undef wstring
 struct CNetLayerSessionListEntry;
-
-class CNetLayerInternal {
-public:
-    char pad[0xd14];
-    CNetLayerInternal(void* owner);
-};
-
-
 
 class CNetLayerWindow {
 public:
@@ -17,12 +19,7 @@ public:
     void Reset(void* netLayer);
 };
 
-class CNetLayerPlayerInfo {
-public:
-    char pad[0x100];
-    void Clear();
-};
-
+#define DAOH_NOUNION
 #define DAOH_HAS_CNetLayerPlayerInfo
 #define DAOH_HAS_CNetLayerWindow
 #include <CNetLayer.h>

@@ -1,3 +1,5 @@
+#include "HideFloatyMessage.h"
+
 namespace std {
 class wstring {
 public:
@@ -14,18 +16,13 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class HideFloatyMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
+    void* (*create)();
     std::wstring name;
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
         flag = 0;
     }
     ~MessageFactoryEntry();

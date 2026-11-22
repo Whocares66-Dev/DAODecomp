@@ -1,16 +1,22 @@
 // Candidate for 0x00486350 OnlineFeatures::Shutdown.
 #include <windows.h>
+#include "HttpManager.h"  // verified class header (tools/adopt.py)
+// The headers describe distinct legacy vector layouts.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#undef vector
 
 void operator delete(void* p);
 
 namespace ECBase {
-template<class T> class ECDynArray {
+// This specialization retains the pending-ID array layout and removal API.
+template<> class ECDynArray<unsigned int> {
 public:
     void RemoveAt(unsigned int index);
     __forceinline int Size() const { return begin == 0 ? 0 : end - begin; }
     int pad0;
-    T* begin;
-    T* end;
+    unsigned int* begin;
+    unsigned int* end;
 };
 }
 
@@ -18,23 +24,6 @@ class DADM {
 public:
     void Shutdown();
     char pad[0x20];
-};
-
-struct OnlineRec40A { char pad[0x40A]; };
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy(unsigned char built);
-};
-}
-
-class HttpManager {
-public:
-    ~HttpManager();
-    void Abort();
-    void Shutdown();
-    char pad0[0x54];
-    std::vector<OnlineRec40A> recs;
 };
 
 class LockerManager {
@@ -59,13 +48,6 @@ public:
     virtual void vf0C();
     virtual ~ContentManager();
 };
-
-namespace Gff4 {
-class RootedFile {
-public:
-    ~RootedFile();
-};
-}
 
 class Blob {
 public:
@@ -167,7 +149,7 @@ void OnlineFeatures::Shutdown()
         }
         if (Fesl::Allocator::GetInstance() != 0) {
             if (httpManager != 0) {
-                httpManager->recs._Tidy(0);
+                httpManager->queue._Tidy(0);
                 httpManager->Abort();
                 httpManager->Shutdown();
             }

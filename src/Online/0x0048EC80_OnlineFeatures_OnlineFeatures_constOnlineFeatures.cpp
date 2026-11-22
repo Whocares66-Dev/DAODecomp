@@ -1,18 +1,15 @@
 // Candidate for 0x0048EC80 OnlineFeatures::OnlineFeatures(const OnlineFeatures&).
 
+#include "ECBase/ECString.h"
+#undef RegisterClass
 namespace std {
-class wstring {
-public:
-    wstring(const wstring& source);
-    ~wstring();
-    int pad[7];
-};
-template<class T> class vector {
-public:
-    vector(const vector& other);
-    ~vector();
-    int pad[4];
-};
+template<> vector<unsigned int>::vector(const vector<unsigned int>&);
+template<> vector<unsigned int>::~vector();
+}
+#include "Messages/MessageObserver.h"
+// The standalone receiver header describes a separate, incompatible revision.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
 }
 
 struct OnlineRec84;
@@ -26,6 +23,15 @@ public:
 };
 }
 class OnlineFeaturesAchievement;
+namespace std {
+template<> vector<OnlineRec84>::vector(const vector<OnlineRec84>&);
+template<> vector<OnlineRec84>::~vector();
+template<> vector<Online::DatedRecord>::vector(const vector<Online::DatedRecord>&);
+template<> vector<Online::DatedRecord>::~vector();
+template<> vector<OnlineFeaturesAchievement>::vector(const vector<OnlineFeaturesAchievement>&);
+template<> vector<OnlineFeaturesAchievement>::~vector();
+}
+
 class DADM {
 public:
     DADM(const DADM& other);
@@ -48,18 +54,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    char pad4[4];
-};
-class MessageObserver {
-public:
-    virtual void OnNotify(void* message);
-    int observed[4];
-};
-}
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
 class IAttribute;
@@ -78,10 +72,10 @@ public:
 };
 class AttrBase : public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrB {
 };
-class SmartObject : public Messages::MessageReceiver, public Messages::MessageObserver, public AttrBase {
+class SmartObject : public Messages::MessageObserver, public AttrBase {
 public:
     SmartObject(const SmartObject* other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual ~SmartObject();
 };
 class NoMemberLookup {};
@@ -103,19 +97,13 @@ public:
 };
 }
 
-namespace ECBase {
-class ECString {
-public:
-    char pad[0x28];
-};
-}
-
 struct Blob140 { char d[0x6a40]; };
 struct Blob6CA0 { unsigned int d[0x10]; };
 
 class OnlineFeatures : public Fesl::ConnectionListener, public Fesl::AchievementManagerListener, public SmartData::SmartObject {
 public:
     OnlineFeatures(const OnlineFeatures* other);
+    virtual void* RegisterClass();
 private:
     unsigned char unk60;
     unsigned char unk61;

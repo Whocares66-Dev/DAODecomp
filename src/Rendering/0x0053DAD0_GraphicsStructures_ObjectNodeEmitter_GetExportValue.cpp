@@ -1,19 +1,10 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SplatObject.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-
-class ObjectNode {
+// The shared emitter declaration ends before the export fields.
+class ObjectNodeEmitterExports : public ObjectNodeEmitter {
 public:
-    void* GetExportValue(int tag, unsigned char* outOwnerValue);
-};
-
-class SplatObject {
-public:
-    int pad0[6];
-    int unk18;
-};
-
-class ObjectNodeEmitter {
-public:
-    char pad0[0x33c];
+    char pad320[0x33c - sizeof(ObjectNodeEmitter)];
     int unk33C;
     int unk340;
     int unk344;
@@ -44,13 +35,12 @@ public:
     char pad4[0x4d8 - 0x3c4];
     SplatObject* splatObject;
 
-    void* GetExportValue(unsigned int tag, unsigned char* isObjectLevel);
+    virtual void* GetExportValue(int tag, unsigned char* isObjectLevel);
 };
-
 }
 
 // FUNCTION: 0x0053DAD0
-void* GraphicsStructures::ObjectNodeEmitter::GetExportValue(unsigned int tag, unsigned char* isObjectLevel)
+void* GraphicsStructures::ObjectNodeEmitterExports::GetExportValue(int tag, unsigned char* isObjectLevel)
 {
     if (isObjectLevel != 0) {
         *isObjectLevel = 0;
@@ -104,10 +94,10 @@ void* GraphicsStructures::ObjectNodeEmitter::GetExportValue(unsigned int tag, un
         return &this->unk3C0;
     case 0x25:
         if (this->splatObject != 0) {
-            return &this->splatObject->unk18;
+            return &this->splatObject->colourMultiplier[0];
         }
         return 0;
     default:
-        return ((ObjectNode*)this)->GetExportValue(tag, isObjectLevel);
+        return this->ObjectNode::GetExportValue(tag, isObjectLevel);
     }
 }

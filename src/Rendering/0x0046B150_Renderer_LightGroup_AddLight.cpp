@@ -1,5 +1,6 @@
 // Candidate for 0x0046B150 Renderer::LightGroup::AddLight.
 
+#include "Renderer/LightSlot.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T>
 struct vector {
@@ -12,12 +13,6 @@ struct vector {
 }
 
 namespace Renderer {
-class LightSlot {
-public:
-    int pad0[5];
-    LightSlot(void* ref, bool flag, bool fadingIn);
-};
-
 class LightGroup {
 public:
     void AddLight(void* choice, bool chosen, bool fade);
@@ -28,6 +23,6 @@ public:
 // FUNCTION: 0x0046B150
 void Renderer::LightGroup::AddLight(void* choice, bool chosen, bool fade)
 {
-    *(void**)&fade = new LightSlot(choice, chosen, fade);
+    *(void**)&fade = new LightSlot(*static_cast<const Multithreading::SynchSafePointer<ObjectNodeLightReference>*>(choice), chosen, fade);
     indices.push_back(*(void**)&fade);
 }

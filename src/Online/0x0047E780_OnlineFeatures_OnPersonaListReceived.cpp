@@ -1,39 +1,30 @@
-void __cdecl operator delete(void*) throw();
+#include <xstring>
+// Declare the string operations used by this caller but absent from the shared header.
+#define replace(a,b,c) replace(a,b,c); basic_string& append(const basic_string&); basic_string& operator=(const basic_string&)
+#define AssignInt(a,b) AssignInt(a,b); std::wstring& FromLong(long, const wchar_t*)
+#pragma push_macro("throw")
+// Keep the wide destructor as an out-of-line call, as in the original caller.
+#define throw(...) ; void unusedDestructorBody() __pragma(pop_macro("throw"))
+#pragma auto_inline(off)
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"
+#undef __forceinline
+#pragma auto_inline(on)
+#undef AssignInt
+#undef replace
+__forceinline ECBase::ECString::~ECString() {}
 int __cdecl rand();
-namespace std {
-class string {
-public:
- int pad; union { char buf[16]; char* ptr; } data; unsigned len, cap;
- ~string() { if (cap >= 16) ::operator delete(data.ptr); cap=15; len=0; data.buf[0]=0; }
- const char* c_str() const { return cap >= 16 ? data.ptr : data.buf; }
+struct RandomText {
+ char storage[sizeof(ECBase::ECString)];
+ __forceinline RandomText(int (*get)(), std::wstring*& result) { result = &((ECBase::ECString*)this)->FromLong(get(), 0); }
+ __forceinline ~RandomText() { ((std::wstring*)this)->~basic_string(); }
 };
-class wstring {
-public:
- int pad; union { wchar_t buf[8]; wchar_t* ptr; } data; unsigned len,cap;
- wstring(const wchar_t*);
- wstring() {}
- ~wstring();
- wstring& append(const wstring&);
- wstring& operator=(const wstring&);
- string FUN_004C3AE0();
-};
-}
-namespace ECBase {
-class ECString {
-public:
- int pad[7];
- __forceinline ECString(int (*get)(), std::wstring*& result) { result=&FromLong(get(),0); }
- __forceinline ~ECString() { ((std::wstring*)this)->~wstring(); }
- std::wstring& FromLong(long,const wchar_t*);
- std::wstring Left(unsigned);
-};
-}
 struct FeslBuffer {
  char data[0x3f]; char unk3F; int unk40,unk44; char unk48;
  void* FUN_00432360(const char*,char,int,int);
  void FUN_004323B0();
- FeslBuffer(const char* text) { FUN_00432360(text,1,0,0); }
- ~FeslBuffer() { FUN_004323B0(); }
+ __forceinline FeslBuffer(const char* text) { FUN_00432360(text,1,0,0); }
+ __forceinline ~FeslBuffer() { FUN_004323B0(); }
 };
 class OnlineSub {
 public:
@@ -94,6 +85,7 @@ public:
  char pad0[0x64]; OnlineSub sub64; char pad68[12]; OnlineSub sub74; char pad78[0xDD-0x78]; unsigned char flagDD;
  void OnPersonaListReceived(PersonaList*);
 };
+#pragma auto_inline(off)
 // FUNCTION: 0x0047E780
 void OnlineFeatures::OnPersonaListReceived(PersonaList* personaList) {
  flagDD=1;
@@ -104,9 +96,9 @@ void OnlineFeatures::OnPersonaListReceived(PersonaList* personaList) {
  } else {
   std::wstring name(L"DragonAge_");
   std::wstring* result;
-  name.append((ECBase::ECString(rand,result),*result));
-  if (name.len > 0x3f) name=((ECBase::ECString*)&name)->Left(0x3f);
-  FeslBuffer buffer(name.FUN_004C3AE0().c_str());
+  name.append((RandomText(rand,result),*result));
+  if (name.size() > 0x3f) name=((ECBase::ECString*)&name)->Left(0x3f);
+  FeslBuffer buffer(((ECBase::ECString*)&name)->ToUtf8().c_str());
   FUN_0041E260()->vf54(&buffer);
  }
 }

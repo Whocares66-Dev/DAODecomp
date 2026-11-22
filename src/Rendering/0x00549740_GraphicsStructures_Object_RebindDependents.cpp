@@ -1,3 +1,4 @@
+#include "GraphicsStructures/Dependency.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
@@ -63,33 +64,22 @@ public:
 
 namespace GraphicsStructures {
 
-class Dependency {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void SetTarget(void* target);
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void NoOp();
-};
-
-class Object {
+class ObjectBaseView {
 public:
     void RebindDependents();
-private:
-    int pad0[0x25c / 4];
+    char pad[0x25c];
     ECBase::ECDynArray<Dependency*> dependents;
 };
 
 // FUNCTION: 0x00549740
-void Object::RebindDependents()
+void ObjectBaseView::RebindDependents()
 {
     Dependency** it = dependents.begin();
     while (it != dependents.end()) {
         (*it)->SetTarget((char*)this - 8);
-        (*it)->NoOp();
+        typedef void (__thiscall *Notify)(Dependency*);
+        Dependency* dependency = *it;
+        (*reinterpret_cast<Notify**>(dependency))[7](dependency);
         ++it;
     }
 }

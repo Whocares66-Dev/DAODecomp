@@ -1,79 +1,45 @@
+#include <windows.h>
+#include "ECBase/ECString.h"
+// Keep the request header's original string layout isolated from the STL.
+#define std FBRequestStd
 #include <Renderer/FBEffectRequest.h>
-
-void _invalid_parameter_noinfo();
-
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-private:
-    int unk0[7];
-};
-}
+#undef std
+// The effects header contains legacy dependency declarations.
+#define std FBEffectsStd
+#define ECBase FBEffectsECBase
+#define Core FBEffectsCore
+#include "Renderer/FrameBufferEffects.h"
+#undef Core
+#undef ECBase
+#undef std
 
 class Core {
 public:
     template<class T> __declspec(noalias) int VectorIndexOf(const T& value);
 };
 
-namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* capacity;
-    static T s_default;
-
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : static_cast<unsigned>(last - first);
-    }
-
-    __forceinline T& operator[](unsigned index) {
-        if (!(index < size()))
-            _invalid_parameter_noinfo();
-        return first[index];
-    }
-
-    __forceinline T& atOrDefault(unsigned index) {
-        if (index < size())
-            return (*this)[index];
-        return s_default;
-    }
-
-    __declspec(noalias) void push_back(const T& value);
-};
-
+namespace FBEffectsStd {
 template<class T> T vector<T>::s_default;
 }
 
 template<class T>
-__forceinline void AddUnique(std::vector<T>* entries, const T& value)
+__forceinline T& AtOrDefault(FBEffectsStd::vector<T>& entries, unsigned index)
+{
+    if (index < entries.size())
+        return entries[index];
+    return FBEffectsStd::vector<T>::s_default;
+}
+
+template<class T>
+__forceinline void AddUnique(FBEffectsStd::vector<T>* entries, const T& value)
 {
     if (reinterpret_cast<Core*>(entries)->VectorIndexOf(value) == -1)
         entries->push_back(value);
 }
 
 namespace Renderer {
-class FrameBufferEffect {
-public:
-    virtual ~FrameBufferEffect();
-    virtual void Run();
-
-    unsigned char enabled;
-    ECBase::ECString name;
-    int pad24[(0x60 - 0x24) / 4];
-    std::vector<unsigned> dependents;
-    std::vector<unsigned> requirements;
-};
-
-struct FrameBufferEffects {
-    std::vector<FrameBufferEffect*> effects;
-    bool enabled;
-};
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest* request);
 }
-
-extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects;
 
 // FUNCTION: 0x00457590
 void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest* request)
@@ -87,14 +53,13 @@ void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest* request)
         do {
             if (index >= count)
                 break;
-            FrameBufferEffect* effect = g_loadedFrameBufferEffects.effects.atOrDefault(index);
-            if (reinterpret_cast<ECBase::ECString&>(request->effect).EqualsNoCase(&effect->name)) {
+            FrameBufferEffect* effect = AtOrDefault(g_loadedFrameBufferEffects.effects, index);
+            if (reinterpret_cast<ECBase::ECString&>(request->effect).EqualsNoCase(reinterpret_cast<ECBase::ECString*>(&effect->name))) {
                 found = true;
-                AddUnique(&reinterpret_cast<FrameBufferEffect*>(request->owner)->requirements, reinterpret_cast<unsigned>(effect));
-                AddUnique(&effect->dependents, static_cast<unsigned>(request->owner));
+                AddUnique(reinterpret_cast<FBEffectsStd::vector<unsigned>*>(request->owner + 0x70), reinterpret_cast<unsigned>(effect));
+                AddUnique(reinterpret_cast<FBEffectsStd::vector<unsigned>*>(reinterpret_cast<char*>(effect) + 0x60), static_cast<unsigned>(request->owner));
             }
             ++index;
         } while (!found);
     }
 }
-

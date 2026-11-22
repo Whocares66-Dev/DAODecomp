@@ -1,5 +1,6 @@
 // Candidate for 0x00549D80 GraphicsStructures::Object::GetAnimationNodeClipName.
 
+#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 namespace Animation {
 class AnimationTree;
 }
@@ -17,16 +18,11 @@ private:
 }
 
 namespace Animation {
-class AnimationTree {
+class ModelAnimationTree {
 public:
-    virtual ~AnimationTree();
+    virtual ~ModelAnimationTree();
     virtual void vf04();
-    virtual Multithreading::SynchSafePointer<AnimationTree> GetSafePointer();
-    void* GetNodeClipName(unsigned int index);
-};
-
-class ModelAnimationTree : public AnimationTree {
-public:
+    virtual Multithreading::SynchSafePointer<AnimationTree> GetTreeHandle();
     int FindEntryIndex(const void* nameKey);
 };
 }
@@ -39,7 +35,7 @@ public:
     virtual void GetAnimationTask();
     virtual void UpdateAnimationNow();
     virtual void FindNodeByName();
-    virtual Animation::AnimationTree* FindAnimationTree(void* treeName);
+    virtual Animation::ModelAnimationTree* FindAnimationTree(void* treeName);
     virtual void AddAnimationTree();
     virtual void RemoveAnimationTree();
     virtual void PlayAnimationNode();
@@ -65,9 +61,9 @@ public:
 void* GraphicsStructures::Object::GetAnimationNodeClipName(void* treeName, void* nodeName)
 {
     void* result = 0;
-    Animation::AnimationTree* tree = FindAnimationTree(treeName);
+    Animation::ModelAnimationTree* tree = FindAnimationTree(treeName);
     if (tree != 0) {
-        Multithreading::SynchSafePointer<Animation::AnimationTree> ptr = tree->GetSafePointer();
+        Multithreading::SynchSafePointer<Animation::AnimationTree> ptr = tree->GetTreeHandle();
         void* nameKey;
         if (*(unsigned int*)((char*)nodeName + 0x18) >= 8)
             nameKey = *(void**)((char*)nodeName + 4);

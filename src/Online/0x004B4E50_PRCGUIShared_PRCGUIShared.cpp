@@ -1,21 +1,20 @@
 
 // best attempt, score 12 (0 = match), Claude Haiku 5.5: score 12 (4 bytes differ, from +0x72). Everything else matches incl. vftable stores, SmartObject ctor call, Crc32Wide arg order (ternary `capacity >= 8 ? ptr : &name`), SetObject/Register virtual slot 5, 10 RegisterText blocks, StaticClassInfo check, flag58. Only diff: the wstring local `name` sits at [esp+0x1c] in the original but [esp+0x18] in mine (original has one extra 4-byte stack slot between the stored `this` at +0x14 and the local). Tried: volatile int in the block / at top (blows the frame to 0x120), reordering. Suspect an extra spilled local declared before `name`. Also aux name notes: PRCGUIShared::RegisterClass (0x4B4E30) and SmartObject::RegisterClass are reported as "RegisterClassA" because of a return-type clash (void vs void*); the skeleton says PRCGUIShared::RegisterClass returns void, but base returns void*, so the override is void* in my stand-in. Frame: pad44 0x30 keeps flag58 at 0x58.
 #include <windows.h>
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// Isolate incompatible dependency declarations in the recovered headers.
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"
+#undef Messages
 #undef RegisterClass
-
-namespace std {
-class wstring {
-public:
-    int pad1;
-    wchar_t* ptr;
-    int pad0[3];
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#define wstring HeaderWideString
+#include "Messages/MessageObserver.h"
+#undef wstring
+#include "StdWString.h"
 
 struct ClassInfo {
     int id;
@@ -46,29 +45,6 @@ public:
 class SmartObject;
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NamedMemberLookup {
@@ -94,7 +70,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -110,7 +86,7 @@ public:
 class PRCGUIShared : public SmartData::SmartObject {
 public:
     PRCGUIShared();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -135,7 +111,7 @@ PRCGUIShared::PRCGUIShared()
     {
         std::wstring name(L"PRCGUIShared");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned hash = Crc32Wide(name.capacity >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
+        unsigned hash = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
         tm->SetObject(hash, this);
         tm->inner4.Register(&name, hash);
     }

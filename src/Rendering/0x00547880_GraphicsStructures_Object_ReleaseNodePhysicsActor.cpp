@@ -1,34 +1,20 @@
-void __cdecl _invalid_parameter_noinfo();
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
+namespace GraphicsStructures { class Object; }
 
 namespace ECBase {
-template<class T> class ECDynArray {
+template<> class ECDynArray<GraphicsStructures::Object*> : public std::_Container_base {
 public:
-    unsigned size() const { return first == 0 ? 0 : last - first; }
-    bool empty() const { return size() == 0; }
-    T& front0() {
-        if (first == 0 || size() == 0) return s_default2;
-        unsigned n = size();
-        if (!(0u < n)) _invalid_parameter_noinfo();
-        return *first;
+    int proxy;
+    GraphicsStructures::Object** _Myfirst;
+    GraphicsStructures::Object** _Mylast;
+    GraphicsStructures::Object** _Myend;
+    static GraphicsStructures::Object* s_default2;
+    unsigned size() const { return _Myfirst == 0 ? 0 : (unsigned)(_Mylast - _Myfirst); }
+    GraphicsStructures::Object*& operator[](unsigned i) {
+        if (_Myfirst == 0 || size() == 0) return s_default2;
+        if (!(i < size())) _invalid_parameter_noinfo();
+        return _Myfirst[i];
     }
-    static T s_default2;
-private:
-    int pad0;
-    T* first;
-    T* last;
-};
-template<class T> T ECDynArray<T>::s_default2;
-}
-
-namespace Physics {
-class PhysicsObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void ReleaseActor(void* actor);
 };
 }
 
@@ -102,7 +88,7 @@ private:
     Graphics::IBaseObject base;
     int pad0[(0x90 - 0x0C) / 4];
     ECBase::ECDynArray<Object*> attachedObjects;
-    int pad1[(0x1BC - 0x9C) / 4];
+    int pad1[(0x1BC - 0xA0) / 4];
     Physics::PhysicsObject* physicsObject;
 };
 }
@@ -111,8 +97,8 @@ private:
 void GraphicsStructures::Object::ReleaseNodePhysicsActor(void* actor)
 {
     physicsObject->ReleaseActor(actor);
-    while (!attachedObjects.empty()) {
-        Object* e = attachedObjects.front0();
+    while (attachedObjects.size() != 0) {
+        Object* e = attachedObjects[0];
         base.UnbindEmittersFromPhysics(e ? (void*)&e->base : 0);
     }
 }

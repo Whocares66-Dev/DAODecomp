@@ -1,31 +1,26 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
+// ObjectNode.h carries partial declarations for its dependencies. Scope those
+// names to the node header so Object and ECString retain their full interfaces.
+#define std ObjectNodeStd
+#define ECString ObjectNodeStringLayout
+#define Object ObjectNodeOwnerLayout
+#include "GraphicsStructures/ObjectNode.h"
+#undef Object
+#undef ECString
+#undef std
 
-}
-
+#define __PLACEMENT_NEW_INLINE
+#define _interlockedbittestandset _winnt_interlockedbittestandset
+#define _interlockedbittestandreset _winnt_interlockedbittestandreset
+#include "ECBase/ECString.h"
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef __PLACEMENT_NEW_INLINE
 namespace Core {
 template<class T> struct VectorAtOrDefault {
     static T s_default;
 };
 }
 
-namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual ECBase::ECString* vf28();
-};
-
-}
 namespace Eclipse {
 class IGraphicsInternal {
 public:
@@ -51,12 +46,6 @@ public:
 }
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-namespace ECBase {
-template<class T> struct ECDynArray {
-    int unk0; T* first; T* last; T* end;
-    __forceinline unsigned size() const { return first ? last-first : 0; }
-};
-}
 static __forceinline void*& AtOrDefault(ECBase::ECDynArray<GraphicsStructures::ObjectNode*>& v, unsigned index, GraphicsStructures::ObjectNode** data)
 {
     if (index < v.size()) return (void*&)data[index];
@@ -146,7 +135,7 @@ private:
 // FUNCTION: 0x00546D10
 void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode* node)
 {
-    ECBase::ECString* name = node->vf28();
+    ECBase::ECString* name = reinterpret_cast<ECBase::ECString*>(node->GetName());
     if (headBaseNodeIndex == -1) {
         bool eq = name->operator==(*(const ECBase::ECString*)GetHeadBaseNodeName());
         if (eq) {

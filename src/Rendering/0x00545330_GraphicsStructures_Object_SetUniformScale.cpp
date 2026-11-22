@@ -2,6 +2,22 @@
 
 #include <xmmintrin.h>
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
+// ISceneInstance.h embeds partial declarations of these supporting types.
+// Keep those declarations local to the scene interface's view of them.
+#define IAnimatable SceneIAnimatable
+#define IRenderable SceneIRenderable
+#define IBaseObject SceneIBaseObject
+#define Object SceneObject
+#define Vector4f SceneVector4f
+#define SynchSafePointer SceneSynchSafePointer
+#include "Graphics/ISceneInstance.h"
+#undef SynchSafePointer
+#undef Vector4f
+#undef Object
+#undef IBaseObject
+#undef IRenderable
+#undef IAnimatable
 namespace Math {
 struct Vector4f {
     float x;
@@ -15,52 +31,6 @@ struct Vector4f {
 namespace GraphicsStructures { class ObjectNode; class ObjectBlueprint; }
 namespace Multithreading { template<class T> class SynchSafePointer { public: T* Get(); private: int unk0, unk4; }; }
 namespace Graphics {
-class ISceneInstance { public: void RemoveObject(void*, bool); };
-class IAnimatable {
-public:
-    virtual ~IAnimatable();  
-    virtual  void vfunction1();  
-    virtual  void GetAnimationTask();  
-    virtual  void UpdateAnimationNow();  
-    virtual  void FindNodeByName();  
-    virtual  void FindAnimationTree();  
-    virtual  void AddAnimationTree();  
-    virtual  void RemoveAnimationTree();  
-    virtual  void PlayAnimationNode();  
-    virtual  void StopAnimationNode();  
-    virtual  void SetAnimationNodeSpeed();  
-    virtual  void SetAnimationScale();  
-    virtual  void SetAnimationScaleVector();  
-    virtual  void GetAnimationScaleVector();  
-    virtual  void SeekAnimationNode();  
-    virtual  void GetAnimationNodeTime();  
-    virtual  void PlayAnimationNodes();  
-    virtual  void StopAnimationNodes();  
-    virtual  void SetAnimationNodeWeight();  
-    virtual  void SetAnimationNodeWeightEased();  
-    virtual  void SetAnimationNodeWeightCurve();  
-    virtual  void GetAnimationNodeWeight();  
-    virtual  void SetAnimationNodeNotifyTime();  
-    virtual  void GetAnimationNodeClipName();  
-    virtual  void RemoveAllAnimationTrees();  
-    virtual void UpdatePhase(double t, unsigned int phase);  
-    virtual void * GetCurrentScene();  
-    virtual  void GetClipLength();  
-    virtual  void IsAnimationNodeAdditive();  
-    virtual  void IsAnimationNodeOverride();  
-    virtual bool IsAnimationNodeLooping(const void*clipName, const void*treeName);  
-    virtual void vf7C();  
-    virtual  void HasAnimationNode();  
-    virtual  void AddDependent();  
-    virtual  void RemoveDependent();  
-    virtual  void SetApplyAnimationTrees();  
-    virtual void SetAnimationSpeed(double speed);  
-    virtual  void IsVisible();  
-    virtual  void TakeNewOrSwappedFlag();  
-    virtual  void ResetHeadBaseNodeToRest();  
-    virtual  void CountPlayingAnimationEntries();  
-};
-
 class IBaseObject { public: virtual ~IBaseObject(); virtual void GetMemoryFootprint();
     virtual void vf08();
     virtual void GetModelName();
@@ -130,46 +100,46 @@ class ObjectBlueprint { public: int pad0[0xe0 / 4]; Math::Vector4f boundsMin, bo
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject {
 public:
     virtual ~Object();  
-    virtual  void vfunction1();  
-    virtual  void GetAnimationTask();  
-    virtual  void UpdateAnimationNow();  
-    virtual  void FindNodeByName();  
-    virtual  void FindAnimationTree();  
-    virtual  void AddAnimationTree();  
-    virtual  void RemoveAnimationTree();  
-    virtual  void PlayAnimationNode();  
-    virtual  void StopAnimationNode();  
-    virtual  void SetAnimationNodeSpeed();  
-    virtual  void SetAnimationScale();  
-    virtual  void SetAnimationScaleVector();  
-    virtual  void GetAnimationScaleVector();  
-    virtual  void SeekAnimationNode();  
-    virtual  void GetAnimationNodeTime();  
-    virtual  void PlayAnimationNodes();  
-    virtual  void StopAnimationNodes();  
-    virtual  void SetAnimationNodeWeight();  
-    virtual  void SetAnimationNodeWeightEased();  
-    virtual  void SetAnimationNodeWeightCurve();  
-    virtual  void GetAnimationNodeWeight();  
-    virtual  void SetAnimationNodeNotifyTime();  
-    virtual  void GetAnimationNodeClipName();  
-    virtual  void RemoveAllAnimationTrees();  
-    virtual void UpdatePhase(double t, unsigned int phase);  
-    virtual void * GetCurrentScene();  
-    virtual  void GetClipLength();  
-    virtual  void IsAnimationNodeAdditive();  
-    virtual  void IsAnimationNodeOverride();  
-    virtual bool IsAnimationNodeLooping(const void*clipName, const void*treeName);  
-    virtual void vf7C();  
-    virtual  void HasAnimationNode();  
-    virtual  void AddDependent();  
-    virtual  void RemoveDependent();  
-    virtual  void SetApplyAnimationTrees();  
-    virtual void SetAnimationSpeed(double speed);  
-    virtual  void IsVisible();  
-    virtual  void TakeNewOrSwappedFlag();  
-    virtual  void ResetHeadBaseNodeToRest();  
-    virtual  void CountPlayingAnimationEntries();  
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
     virtual Graphics::ISceneInstance* GetScene();  // slot 41 (+0xA4)
     virtual void SetScene();
     virtual void vfAC();

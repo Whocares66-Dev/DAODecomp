@@ -1,3 +1,4 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class DrawBatch {
 public:
@@ -7,10 +8,6 @@ public:
     virtual int GetPrimitiveCount();
 };
 
-class ObjectNode {
-public:
-    DrawBatch* GetDrawBatch();
-};
 }
 
 namespace Graphics {
@@ -23,7 +20,7 @@ public:
 // FUNCTION: 0x00559FA0
 int Graphics::IRenderableNode::GetPrimitiveCount()
 {
-    GraphicsStructures::DrawBatch* b = ((GraphicsStructures::ObjectNode*)((char*)this - 0x180))->GetDrawBatch();
+    GraphicsStructures::DrawBatch* b = (GraphicsStructures::DrawBatch*)((GraphicsStructures::ObjectNode*)((char*)this - 0x180))->GetDrawBatch();
     int n = 0;
     if (b != 0)
         n = b->GetPrimitiveCount();

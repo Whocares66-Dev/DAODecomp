@@ -1,5 +1,4 @@
-#include <intrin.h>
-namespace ECBase { class ECString { public: int unk[7]; }; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 struct Offer {
     ECBase::ECString uid;
     int pad0[0xE];
@@ -7,23 +6,6 @@ struct Offer {
     int pad1[0x47];
 };
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : last - first;
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-}
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:

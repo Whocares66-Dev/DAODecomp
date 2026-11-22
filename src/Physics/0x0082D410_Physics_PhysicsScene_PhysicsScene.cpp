@@ -1,4 +1,13 @@
+// Keep the legacy material string declarations separate from the STL strings.
+#define std MaterialStd
+#define ECBase MaterialECBase
 #include "Physics/MaterialPrototype.h"  // verified class header (tools/adopt.py)
+#undef ECBase
+#undef std
+// The object header carries a minimal scene view for its object declarations.
+#define PhysicsScene PhysicsObjectSceneView
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
+#undef PhysicsScene
 #ifndef WIN32
 #define WIN32
 #endif
@@ -13,8 +22,8 @@
 
 namespace Physics { inline IPhysicsScene::~IPhysicsScene() {} }
 void __cdecl operator_delete(void*) throw();
-void __cdecl _invalid_parameter_noinfo();
-namespace std {
+extern "C" void __cdecl _invalid_parameter_noinfo();
+namespace SceneStorage {
 
 template<class T> class vector {
 public:
@@ -87,15 +96,14 @@ public:
 
 };
 }
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+namespace SceneStorage {
+template<class T> class SceneArray : public vector<T> {
 public:
     __forceinline T* Begin() { if (!this->empty()) return &this->front(); return 0; }
     __forceinline T* End() { if (!this->empty()) return &this->back()+1; return 0; }
 };
 }
 namespace Physics {
-class PhysicsObject { public: virtual ~PhysicsObject(); };
 PhysicsObject* __cdecl GetActorOwner(NxActor*);
 void __cdecl DestroyActorUserRecord(NxActor*);
 void __cdecl DestroyShapeUserRecord(NxShape*);
@@ -104,7 +112,7 @@ class PhysicsContactReport : public NxUserContactReport {
 public:
     virtual void onContactNotify(NxContactPair&,NxU32);
     virtual ~PhysicsContactReport();
-    std::vector<void*> contacts;
+    SceneStorage::vector<void*> contacts;
 };
 class PhysicsScene : public IPhysicsScene {
 public:
@@ -159,19 +167,19 @@ public:
     NxScene* nxScene; // +24
     NxControllerManager* controllerManager;
     int unk2C;
-    std::map<std::wstring,void*> map30;
+    SceneStorage::map<MaterialStd::wstring,void*> map30;
     stdext::hash_map<unsigned,MaterialPrototype*> idMap; // +5c
-    ECBase::ECDynArray<void*> vec8c;
-    ECBase::ECDynArray<MaterialPrototype*> vec9c;
+    SceneStorage::SceneArray<void*> vec8c;
+    SceneStorage::SceneArray<MaterialPrototype*> vec9c;
     int unkAC;
     PhysicsContactReport contactReport;
     class PhysicsTriggerReport : public NxUserTriggerReport {
     public: virtual void onTrigger(NxShape&,NxShape&,NxTriggerFlag); int pad[3];
     } triggerReport;
-    std::list<void*> dynamicActors;
-    std::vector<void*> loadedActors, meshes, deferred, objectQueue, clothQueue, controllerReleaseQueue;
-    std::vector<bool> unk144;
-    std::vector<void*> unk158, unk168, filterOps;
+    SceneStorage::list<void*> dynamicActors;
+    SceneStorage::vector<void*> loadedActors, meshes, deferred, objectQueue, clothQueue, controllerReleaseQueue;
+    SceneStorage::vector<bool> unk144;
+    SceneStorage::vector<void*> unk158, unk168, filterOps;
     int unk188;
     unsigned unk18C;
     struct FilterMask { int x[4]; ~FilterMask() {} }* unk190;

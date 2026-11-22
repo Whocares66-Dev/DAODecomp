@@ -1,42 +1,32 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-class MessageRegistry {
-public:
-    static void* Get();
-    void Register(void* classInfo, void* other, void* handler);
-};
+#include <vector>
+// Keep the legacy observer container and the consolidated observer distinct.
+#define vector ObserverVector
+#define Observer LegacyObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef vector
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
+#include "Messages/MessageReceiver.h"
+#define Messages RegistryMessageSender
+#define vector RegistryVector
+#define allocator RegistryAllocator
+#include "MessageRegistry.h"
+#undef allocator
+#undef vector
+#undef Messages
+#include "UpdateGameMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#define PRCGUIShared PRCGUISharedHandlerInterface
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef PRCGUIShared
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-struct ClassInfo {
-    void* unk0;
-    ClassInfo* parent;
-};
-
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
+extern unsigned int DAT_00C2B418;
+extern void* DAT_00BF3FB8;
+extern char DAT_00BF3FB4[];
+void* operator_new(unsigned int size);
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace SmartData {
 class AttrA {
@@ -58,43 +48,16 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
 
-class UpdateGameMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual bool Handle(void* message) = 0;
-    int unk4;
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() : fn(F) {}
-    virtual bool Handle(void* message);
-    bool (T::*fn)(const M&);
-};
-}
-}
-
 class PRCGUIShared : public SmartData::SmartObject {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -107,13 +70,18 @@ public:
 // FUNCTION: 0x004B3E30
 void PRCGUIShared::RegisterHandler_UpdateGameMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, UpdateGameMessage,
-        &PRCGUIShared::HandleMessage_UpdateGameMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, UpdateGameMessage,
-            &PRCGUIShared::HandleMessage_UpdateGameMessage>();
-    if ((UpdateGameMessage::GetType::s_guard & 1) == 0) {
-        UpdateGameMessage::GetType::s_guard = UpdateGameMessage::GetType::s_guard | 1;
-        UpdateGameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, UpdateGameMessage,
+        &PRCGUIShared::HandleMessage_UpdateGameMessage> Handler;
+    Handler* h = (Handler*)operator_new(0x10);
+    if (h != 0) {
+        h->Handler::MemberFunctionMessageHandler();
+        *(bool (PRCGUIShared::**)(const UpdateGameMessage&))(&h->handlerFn) = &PRCGUIShared::HandleMessage_UpdateGameMessage;
+    } else {
+        h = 0;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &UpdateGameMessage::s_classInfo, h);
+    if ((DAT_00C2B418 & 1) == 0) {
+        DAT_00C2B418 |= 1;
+        DAT_00BF3FB8 = &Messages::Message::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)DAT_00BF3FB4, (unsigned int)h);
 }

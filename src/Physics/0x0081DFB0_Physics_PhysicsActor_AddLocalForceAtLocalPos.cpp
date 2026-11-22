@@ -1,9 +1,17 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
+// Only the actor interface is needed; omit descriptor implementations.
+#define NX_PHYSICS_NXACTORDESC
+class NxActorDescBase;
+class NxBox;
+class NxCompartment;
+#include <NxActor.h>
 void __cdecl _invalid_parameter_noinfo();
-namespace Multithreading { class Mutex { public: bool Lock(int); bool Unlock(); }; }
 namespace ECBase { template<class T> class ECDynArray { public: static T s_default; }; }
 namespace Physics {
 class PhysicsManager { public: static PhysicsManager* Get(); virtual void Slot0(); virtual void Slot1(); virtual void Lock(int); virtual void Unlock(); };

@@ -1,3 +1,6 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 namespace Multithreading {
 template <class T> class SynchSafePointer {
 public:
@@ -19,12 +22,6 @@ struct vector {
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-
 class MaterialShaderManager : public Graphics::IMemoryFootprint {
 public:
     virtual void PurgeReleased();

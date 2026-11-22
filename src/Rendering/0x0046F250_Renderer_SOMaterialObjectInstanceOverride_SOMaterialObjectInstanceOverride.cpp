@@ -1,23 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    wchar_t* ptr;
-    unsigned size;
-    unsigned res;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace Graphics {
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    void* CreateInstance(void* name);
-};
-}
-
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 class MaterialObjectRef {
 public:
@@ -39,7 +20,7 @@ class SOMaterialObjectInstanceOverride : public ISubmissionOperation {
 public:
     void* instanceOverride;
     bool enabled;
-    SOMaterialObjectInstanceOverride(wchar_t* materialObject, wchar_t* unused, wchar_t* semantic);
+    SOMaterialObjectInstanceOverride(const std::wstring* materialObject, const std::wstring* unused, const std::wstring* semantic);
     virtual ~SOMaterialObjectInstanceOverride();
     virtual void ExecuteOnObject(void* object);
     virtual void Get();
@@ -53,13 +34,13 @@ __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* 
 }
 
 // FUNCTION: 0x0046F250
-Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(wchar_t* materialObject, wchar_t* unused, wchar_t* semantic)
+Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(const std::wstring* materialObject, const std::wstring* unused, const std::wstring* semantic)
     : ISubmissionOperation((void*)1)
 {
     int zero = 0;
     this->instanceOverride = (void*)zero;
-    std::wstring s1(materialObject);
-    std::wstring s2(unused);
+    std::wstring s1(*materialObject);
+    std::wstring s2(*unused);
     Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
     void* inst = mgr->CreateInstance(&s1);
     this->instanceOverride = inst;
@@ -68,7 +49,7 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(wch
     } else {
         this->enabled = true;
         if (semantic != 0) {
-            std::wstring s3(semantic);
+            std::wstring s3(*semantic);
             ((MaterialObjectRef*)this->instanceOverride)->SelectSemantic(&s3);
         }
     }

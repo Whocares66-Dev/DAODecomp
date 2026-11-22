@@ -1,10 +1,4 @@
-namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
-}
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 class Stub {
 public:
@@ -25,7 +19,7 @@ class PhysicsScene {
 public:
     char pad0[4];
     Multithreading::Mutex mutex;   // +0x04
-    char pad1[0xC4 - 5];
+    char pad1[0xC4 - 0x24];
     Stub triggerReport;  // +0xC4
     void SetTriggerReport(int value);
 };

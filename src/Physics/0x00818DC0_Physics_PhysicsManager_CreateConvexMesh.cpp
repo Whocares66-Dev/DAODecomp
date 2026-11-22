@@ -1,18 +1,7 @@
+#include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
+inline NxStream::~NxStream() {}
+
 namespace Physics {
-
-class MemoryReadStream {
-public:
-    MemoryReadStream(int a, int b) : unk4(a), unk8(a), unkC(b) {}
-    virtual ~MemoryReadStream() {}
-    int unk4;
-    int unk8;
-    int unkC;
-};
-
-class MemoryStream {
-public:
-    MemoryReadStream MakeReadStream();
-};
 
 class ConvexMeshCooker {
 public:

@@ -1,15 +1,10 @@
+#include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialObjectInstance {
 public:
     void SetSemanticOverride(void* material, int clearAfterRender);
 };
 }
-
-class MaterialObjectRef : public Graphics::MaterialObjectInstance {
-public:
-    int CallShaderSlot3();
-    void* FindMaterialById(int id);
-};
 
 namespace Renderer {
 class RenderObject {
@@ -50,7 +45,9 @@ void Renderer::SOSemanticOverride::ExecuteOnObject(void* object)
 {
     MaterialObjectRef* r = ((Renderer::RenderObject*)object)->GetMaterialObjectRef();
     if (r != 0) {
-        int slot = r->CallShaderSlot3();
+        typedef int (MaterialObjectRef::*SlotQuery)();
+        SlotQuery query = reinterpret_cast<SlotQuery>(&MaterialObjectRef::CallShaderSlot3);
+        int slot = (r->*query)();
         int cur = this->fieldC;
         if (cur == -1 || cur != slot) {
             this->fieldC = slot;
@@ -58,7 +55,7 @@ void Renderer::SOSemanticOverride::ExecuteOnObject(void* object)
         }
         void* m = (void*)this->field10;
         if (m != 0) {
-            r->SetSemanticOverride(m, 1);
+            ((Graphics::MaterialObjectInstance*)r)->SetSemanticOverride(m, 1);
         }
     }
 }

@@ -1,35 +1,17 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad1;
-    unsigned int size;
-    int pad2;
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+#include "SetOfferSeenMessage.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma strict_gs_check(on)
 
-template<class T> class vector {
-public:
-    int pad0;
-    T* begin;
-    T* end;
-    T* cap;
-    vector(const void* other);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* At(unsigned int index);
-    unsigned int GetCount();
-};
+struct OfferNameTraits : std::char_traits<wchar_t> {};
+typedef std::basic_string<wchar_t, OfferNameTraits> OfferName;
+namespace std {
+template<> basic_string<wchar_t, OfferNameTraits>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t, OfferNameTraits>::~basic_string();
+template<> OfferName& basic_string<wchar_t, OfferNameTraits>::operator=(const OfferName&);
+template<> void vector<void*>::_Tidy();
 }
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const std::wstring& other);
-};
-
 struct AddInItem {
     char pad0[0x38];
     ECString name;
@@ -119,11 +101,6 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-struct SetOfferSeenMessage {
-    int pad0;
-    unsigned int index;
-};
-
 class PRCGUIShared {
 public:
     bool HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage& message);
@@ -135,26 +112,27 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage& 
     if (EclipseGame::Get() != 0) {
         Stub* offerMgr = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
         ContentManager* cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
-        std::wstring name(L"");
+        OfferName name(L"");
         if (cm != 0) {
-            std::vector<void*> arr(((Stub*)&cm->sub)->GetAddress_0xC());
-            unsigned int count = arr.begin == 0 ? 0 : (((int)arr.end - (int)arr.begin) >> 2);
-            if (count > message.index) {
+            std::vector<void*> arr(*(std::vector<void*>*)((Stub*)&cm->sub)->GetAddress_0xC());
+            ECBase::ECDynArray<void*>* raw = (ECBase::ECDynArray<void*>*)&arr;
+            unsigned int count = raw->begin == 0 ? 0 : (((int)raw->end - (int)raw->begin) >> 2);
+            if (count > (unsigned int)message.field4) {
                 ECBase::ECDynArray<void*>* view = (ECBase::ECDynArray<void*>*)&arr;
-                ContentItemHost* host = (ContentItemHost*)*(void**)view->At(message.index);
+                ContentItemHost* host = (ContentItemHost*)*(void**)view->At((unsigned int)message.field4);
                 host->sub.SetFlag(1);
-                name = *(std::wstring*)((Stub*)((char*)*(void**)view->At(message.index) + 0xd0))->GetAddress_0xC();
+                name = *(OfferName*)((Stub*)((char*)*(void**)view->At((unsigned int)message.field4) + 0xd0))->GetAddress_0xC();
             }
             cm->sub.vf24();
         }
-        if (offerMgr != 0 && name.size != 0) {
+        if (offerMgr != 0 && ((const ECBase::ECString*)&name)->layout().unk14 != 0) {
             ECBase::ECDynArray<ECBase::AddInItem>* arr2 = offerMgr->ReturnThis();
             if (arr2 != 0) {
                 unsigned int n = arr2->GetCount();
                 unsigned int i = 0;
                 if ((int)n > 0) {
                     do {
-                        if (((ECBase::AddInItem*)arr2->At(i))->name == name) {
+                        if (((ECBase::AddInItem*)arr2->At(i))->name == *(const ECBase::ECString*)&name) {
                             ((ECBase::AddInItem*)arr2->At(i))->flag1a4 = 1;
                             break;
                         }

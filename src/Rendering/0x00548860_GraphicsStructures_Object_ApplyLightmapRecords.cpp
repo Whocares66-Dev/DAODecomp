@@ -1,22 +1,4 @@
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-private:
-    int pad0[7];
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    bool empty();
-    int pad0;
-    T* first;
-    T* last;
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialObjectInstance {
 public:
@@ -78,6 +60,8 @@ private:
 
 void _invalid_parameter_noinfo();
 
+template<> bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
+
 // FUNCTION: 0x00548860
 void GraphicsStructures::Object::ApplyLightmapRecords(std::vector<LightmapRecord>* records)
 {
@@ -97,34 +81,30 @@ void GraphicsStructures::Object::ApplyLightmapRecords(std::vector<LightmapRecord
                 ObjectNodeMesh* mesh = (ObjectNodeMesh*)((char*)node - 0x180);
                 if (((Graphics::IRenderableNode*)((char*)mesh + 0x180))->GetMaterialInstance()->HasTextureParameters() & 0xff) {
                     meshName = mesh->GetMeshName();
-                    LightmapRecord* cur = records->first;
-                    if (cur > records->last)
-                        _invalid_parameter_noinfo();
+                    std::vector<LightmapRecord>::iterator cur = records->begin();
+
                     bool found = false;
                     for (;;) {
-                        LightmapRecord* end = records->last;
-                        if (records->first > end)
-                            _invalid_parameter_noinfo();
+                        std::vector<LightmapRecord>::iterator end = records->end();
+
                         if (cur == end)
                             break;
-                        if (!(cur < records->last))
-                            _invalid_parameter_noinfo();
+
                         if (cur->name == *(ECBase::ECString*)meshName) {
                             found = true;
                             break;
                         }
-                        if (!(cur < records->last))
-                            _invalid_parameter_noinfo();
-                        cur = (LightmapRecord*)((char*)cur + 0x48);
+
+                        ++cur;
                     }
                     if (found) {
                         void* tex;
-                        if (cur->cap >= 8)
-                            tex = cur->ptr4;
+                        if (cur._Myptr->cap >= 8)
+                            tex = cur._Myptr->ptr4;
                         else
-                            tex = (void*)((char*)cur + 4);
+                            tex = (void*)((char*)cur._Myptr + 4);
                         mesh->OverrideTextures(tex);
-                        mesh->SetLightmapOffsetAndScale((char*)cur + 0x1c);
+                        mesh->SetLightmapOffsetAndScale((char*)cur._Myptr + 0x1c);
                     }
                 }
             }

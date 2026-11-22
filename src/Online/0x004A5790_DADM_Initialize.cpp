@@ -1,19 +1,9 @@
 #include <windows.h>
 #include <shlobj.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
-public:
-    void* append(const wchar_t* ptr);
-    int unk[7];
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+template<> basic_string<unsigned short>& basic_string<unsigned short>::append(const unsigned short*);
 }
 
 class Stub {
@@ -104,8 +94,8 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
             ps = base + len;
         }
         if (*ps != 0x5c)
-            ((std::wstring*)this)->append(L"\\");
-        ((std::wstring*)this)->append(L"BioWare\\Dragon Age");
+            ((std::basic_string<unsigned short>*)this)->append((const unsigned short*)L"\\");
+        ((std::basic_string<unsigned short>*)this)->append((const unsigned short*)L"BioWare\\Dragon Age");
     }
     return true;
 }

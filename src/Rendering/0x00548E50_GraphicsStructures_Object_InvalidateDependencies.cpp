@@ -1,10 +1,7 @@
-namespace GraphicsStructures {
-class Dependency {
-public:
-    char pad0[0x28];
-    unsigned char dirty;
-};
-}
+// Isolate the incidental Object declaration supplied by Dependency.h.
+#define Object DependencyObjectHeaderView
+#include "GraphicsStructures/Dependency.h"
+#undef Object
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -42,7 +39,7 @@ void GraphicsStructures::Object::InvalidateDependencies()
     GraphicsStructures::Dependency** e = end;
     if (it != e) {
         do {
-            (*it)->dirty = 0;
+            (*it)->appliedThisFrame = false;
             ++it;
         } while (it != e);
         begin = it;
@@ -52,8 +49,9 @@ void GraphicsStructures::Object::InvalidateDependencies()
     e = end;
     if (it != e) {
         do {
-            (*it)->dirty = 0;
+            (*it)->appliedThisFrame = false;
             ++it;
         } while (it != e);
     }
 }
+

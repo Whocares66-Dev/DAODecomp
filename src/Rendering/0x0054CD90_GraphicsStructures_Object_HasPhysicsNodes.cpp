@@ -1,11 +1,8 @@
+#include "GraphicsStructures/PhysicsNodeFunctor.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class ObjectNode;
+inline IObjectNodeFunctor::~IObjectNodeFunctor() {}
 
-class PhysicsNodeFunctor {
-public:
-    virtual ~PhysicsNodeFunctor() {}
-    virtual bool operator()(void* node);
-};
+class ObjectNode;
 
 namespace ECBase {
 template<class T> class ECDynArray {

@@ -1,22 +1,12 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
-
-namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-};
-
-class ScopedLock {
-public:
-    int pad0[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
-}
+class NxCloth;
 
 namespace Physics {
 class IPhysicsVariableSet {
@@ -59,7 +49,7 @@ class PhysicsScene {
 public:
     char pad0[4];
     Multithreading::Mutex mutex;   // +0x04
-    char pad1[0xFF];
+    char pad1[0xE0];
     ECBase::ECDynArray<IPhysicsVariableSet*> variableSets;  // +0x104
     void ReleaseVariableSet(IPhysicsVariableSet* variableSet);
     void RemoveVariableSetsOfCloth(NxCloth* nxCloth);

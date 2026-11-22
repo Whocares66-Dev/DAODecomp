@@ -1,16 +1,9 @@
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace std { class wstring; }
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-};
-}
-
-namespace Graphics {
-class MaterialShader { public: ECBase::ECString* GetName(); };
-}
-
+// MaterialShader.h supplies IMemoryFootprint and a private string layout.
+// Keep that layout distinct from the STL type used in the manager API.
+#define std MaterialShaderLayout
+#include "Graphics/MaterialShader.h"
+#undef std
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template <class T> class SynchSafePointer {
 public:
@@ -73,7 +66,7 @@ Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialSha
     for (unsigned int i = 0; i < count; ++i) {
         const Multithreading::SynchSafePointer<MaterialShader>& e = vertexShaders.AtOrDefault(i, s_defaultVertexShader);
         if (e.target != 0) {
-            if (e.Get()->GetName()->EqualsNoCase((ECBase::ECString*)&name)) {
+            if (((Stub*)e.Get())->GetAddress_0x4()->EqualsNoCase((ECBase::ECString*)&name)) {
                 Multithreading::SynchSafePointer<MaterialShader> result(e);
                 result.MakeStrong();
                 return result;

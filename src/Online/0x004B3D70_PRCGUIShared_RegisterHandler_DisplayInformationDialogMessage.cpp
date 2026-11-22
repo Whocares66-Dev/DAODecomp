@@ -1,111 +1,53 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "DisplayInformationDialogMessage.h"  // verified class header (tools/adopt.py)
-class MessageRegistry {
-public:
-    static void* Get();
-    void Register(void* classInfo, void* other, void* handler);
-};
+#include "DisplayInformationDialogMessage.h"
+#include "Messages/MessageObserver.h"
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-struct ClassInfo {
-    void* unk0;
-    ClassInfo* parent;
-};
-
-
+// These legacy headers each provide a different observer or receiver layout.
+namespace LegacyObserver {
+#include "Messages/Observer.h"
+}
+namespace LegacyReceiver {
+#include "Messages/MessageReceiver.h"
 }
 
-namespace SmartData {
-class AttrA {
+// Keep the registry's local vector implementation and sender facade distinct.
+#define std RegistryContainers
+#define Messages RegistrySender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared,
+    DisplayInformationDialogMessage, &PRCGUIShared::HandleMessage> DialogHandler;
+
+namespace Registration {
+class PRCGUIShared : public ::PRCGUIShared {
 public:
-    virtual void* GetOwner();
-    virtual ~AttrA();
-};
-
-class AttrB {
-public:
-    virtual ~AttrB();
-};
-
-class Attribute : public AttrA, public AttrB {
-public:
-    virtual ~Attribute();
-    int unk8;
-};
-
-class SmartObject : public Messages::MessageObserver, public Attribute {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~SmartObject();
-};
-}
-
-
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual bool Handle(void* message) = 0;
-    int unk4;
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() : fn(F) {}
-    virtual bool Handle(void* message);
-    bool (T::*fn)(const M&);
-};
-}
-}
-
-class PRCGUIShared : public SmartData::SmartObject {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~PRCGUIShared();
-    static void* StaticClassInfo();
     bool HandleMessage_DisplayInformationDialogMessage(const DisplayInformationDialogMessage& message);
+    static unsigned int* StaticClassInfo();
     void RegisterHandler_DisplayInformationDialogMessage();
 };
+}
+
+template<> inline DialogHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::PRCGUIShared::*Method)(const DisplayInformationDialogMessage&);
+    *reinterpret_cast<Method*>(&handlerFn) = &Registration::PRCGUIShared::HandleMessage_DisplayInformationDialogMessage;
+}
 
 // FUNCTION: 0x004B3D70
-void PRCGUIShared::RegisterHandler_DisplayInformationDialogMessage()
+void Registration::PRCGUIShared::RegisterHandler_DisplayInformationDialogMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, DisplayInformationDialogMessage,
-        &PRCGUIShared::HandleMessage_DisplayInformationDialogMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, DisplayInformationDialogMessage,
-            &PRCGUIShared::HandleMessage_DisplayInformationDialogMessage>();
+    DialogHandler* h = new DialogHandler();
     if ((DisplayInformationDialogMessage::GetType::s_guard & 1) == 0) {
-        DisplayInformationDialogMessage::GetType::s_guard = DisplayInformationDialogMessage::GetType::s_guard | 1;
+        DisplayInformationDialogMessage::GetType::s_guard |= 1;
         DisplayInformationDialogMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &DisplayInformationDialogMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&DisplayInformationDialogMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

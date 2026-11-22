@@ -1,30 +1,24 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-template<class T> class SynchSafePointer {
+template<class T> class SynchSafePointer : public ResourceHandle {
 public:
  SynchSafePointer(void* object);
  ~SynchSafePointer() { Release(); }
  void Release();
-private:
- void* target; bool weak;
 };
 }
-class ResourceHandle : public Multithreading::SynchSafePointer<int> {
-public:
- ResourceHandle(void* object) : Multithreading::SynchSafePointer<int>(object) {}
- ResourceHandle& operator=(const ResourceHandle& other);
-};
 __declspec(align(16)) struct Vec4 { float x,y,z,w; };
 extern int g_primitiveSegments;
 void operator_delete(void*);
 class GraphicsStructures {
 public:
- static ResourceHandle __cdecl CreatePrimitiveMesh(int, float*, int, unsigned short*, int);
+ static Multithreading::SynchSafePointer<int> __cdecl CreatePrimitiveMesh(int, float*, int, unsigned short*, int);
  static void __cdecl BuildCircleVertices(const float*, float, int, float*);
- static ResourceHandle __cdecl CreateConeMesh();
+ static Multithreading::SynchSafePointer<int> __cdecl CreateConeMesh();
 };
 #pragma optimize("y", off)
 // FUNCTION: 0x00558B20
-ResourceHandle __cdecl GraphicsStructures::CreateConeMesh()
+Multithreading::SynchSafePointer<int> __cdecl GraphicsStructures::CreateConeMesh()
 {
  int vertexCount = g_primitiveSegments + 2;
  int indexCount = g_primitiveSegments * 2;
@@ -54,8 +48,8 @@ ResourceHandle __cdecl GraphicsStructures::CreateConeMesh()
   ++i;
 
  } while (i < g_primitiveSegments);
- ResourceHandle result(0);
- result = CreatePrimitiveMesh(0, vertices, vertexCount, indices, indexCount);
+ Multithreading::SynchSafePointer<int> result(0);
+ result.ResourceHandle::operator=(CreatePrimitiveMesh(0, vertices, vertexCount, indices, indexCount));
  operator_delete(vertices);
  operator_delete(indices);
  return result;

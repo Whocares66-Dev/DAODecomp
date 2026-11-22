@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class vector {
@@ -10,26 +12,24 @@ public:
 };
 }
 
-template<class T> class FixedArray {
-public:
-    T* data;
-    unsigned int count;
-    void Resize(unsigned int n);
-    T& operator[](unsigned int i);
+template<> struct FixedArray<void*> : GraphicsStructures::SpeedTreeModel::LodMeshArray {
+    void Resize(unsigned int count);
 };
 
-class CSpeedTreeRT {
+namespace CSpeedTreeRT {
+class ScopedGeometry {
+    unsigned int storage[sizeof(SGeometry) / sizeof(unsigned int)];
 public:
-    class SGeometry {
-    public:
-        int pad[102];
-        SGeometry();
-        ~SGeometry();
-    };
+    __forceinline ScopedGeometry() { reinterpret_cast<SGeometry*>(storage)->SGeometry::SGeometry(); }
+    __forceinline ~ScopedGeometry() { reinterpret_cast<SGeometry*>(storage)->~SGeometry(); }
+};
+
+class TreeBase {
+public:
     int GetNumBranchLodLevels();
     int GetNumFrondLodLevels();
 };
-
+}
 namespace D3DDriver {
 class D3DDevice {
 public:
@@ -55,7 +55,7 @@ public:
 };
 }
 
-namespace GraphicsStructures {
+namespace GraphicsStructures { namespace SpeedTreeModel {
 
 class SpeedTreeModel {
 public:
@@ -66,19 +66,6 @@ public:
         int** pc;
     };
 
-    class KindGeometry {
-    public:
-        int f00;
-        int pad04;
-        int f08;
-        int pad0c[5];
-        FixedArray<unsigned int> indices;   // 0x20
-        Lists sub28;                        // 0x28
-        int pad38[(0x88 - 0x38) / 4];
-        Lists sub88;                        // 0x88
-        int pad98[(0x1c0 - 0x98) / 4];
-    };
-
     int pad0[0x1ec / 4];
     KindGeometry branchGeometry;
     KindGeometry frondGeometry;
@@ -86,10 +73,6 @@ public:
     unsigned int kindMask;
     int pad2[(0xd3c - 0xab0) / 4];
     std::vector<unsigned int> d3cList;
-
-    struct LodMeshArray {
-        static unsigned int s_default;
-    };
 
     void BuildIndexBuffers(void* vertexBuffers, unsigned int baseVertex, unsigned int kind);
     void CreateLeafCardLodMeshes(void* buffer, unsigned int baseOffset);
@@ -107,17 +90,17 @@ void SpeedTreeModel::BuildIndexBuffers(void* vertexBuffers, unsigned int baseVer
     Lists* lists = 0;
     KindGeometry* volatile geom = 0;
     unsigned int count = 0;
-    CSpeedTreeRT::SGeometry sg;
+    CSpeedTreeRT::ScopedGeometry sg;
     switch ((int)kind) {
     case 1:
         geom = &branchGeometry;
-        lists = &branchGeometry.sub28;
-        count = reinterpret_cast<CSpeedTreeRT*>(this)->GetNumBranchLodLevels();
+        lists = reinterpret_cast<Lists*>(branchGeometry.sdkGeometry._Bytes);
+        count = reinterpret_cast<CSpeedTreeRT::TreeBase*>(this)->GetNumBranchLodLevels();
         break;
     case 2:
         geom = &frondGeometry;
-        lists = &frondGeometry.sub88;
-        count = reinterpret_cast<CSpeedTreeRT*>(this)->GetNumFrondLodLevels();
+        lists = reinterpret_cast<Lists*>(frondGeometry.sdkGeometry._Bytes + 0x60);
+        count = reinterpret_cast<CSpeedTreeRT::TreeBase*>(this)->GetNumFrondLodLevels();
         break;
     case 4:
         CreateLeafCardLodMeshes(vertexBuffers, baseVertex);
@@ -130,7 +113,7 @@ void SpeedTreeModel::BuildIndexBuffers(void* vertexBuffers, unsigned int baseVer
     }
     {
         FixedArray<unsigned int>* indices = &geom->indices;
-        indices->Resize(count);
+        reinterpret_cast<FixedArray<void*>*>(indices)->Resize(count);
         D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         D3DDriver::D3DDevice* dev = mgr->vf1C();
         for (unsigned int i = 0; i < count; ++i) {
@@ -142,13 +125,13 @@ void SpeedTreeModel::BuildIndexBuffers(void* vertexBuffers, unsigned int baseVer
                 d3cList.push_back(tmpBuf);
                 KindGeometry* current = geom;
                 value = dev->vf60(buf, vertexBuffers, n, 1, baseVertex, 0, 0,
-                                  current->f00, current->f08, 0, 0);
+                                  reinterpret_cast<unsigned int>(current->vertexElements), current->vertexCount, 0, 0);
             }
-            FixedArray<unsigned int>* array = &geom->indices;
-            unsigned int* dest = i >= array->count ? &LodMeshArray::s_default : &array->data[i];
-            *dest = value;
+            LodMeshArray* array = reinterpret_cast<LodMeshArray*>(&geom->indices);
+            void** dest = i >= array->count ? &LodMeshArray::s_default : &array->data[i];
+            *dest = reinterpret_cast<void*>(value);
         }
     }
 }
 
-}
+} }

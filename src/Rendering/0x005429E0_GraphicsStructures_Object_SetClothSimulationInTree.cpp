@@ -1,24 +1,9 @@
-namespace GraphicsStructures {
+// ObjectNode.h defines Object but omits this nonvirtual member.
+#define ReleaseNodePhysicsActor(actor) ReleaseNodePhysicsActor(actor); void SetClothSimulationInTree(bool, void*)
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+#undef ReleaseNodePhysicsActor
 
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual int vf30();
-    virtual int GetNodeType();
-    unsigned int GetChildCount();
-    void* GetChild(unsigned int index);
-};
+namespace GraphicsStructures {
 
 class ObjectNodeCloth {
 public:
@@ -26,29 +11,24 @@ public:
     void DisableSimulation();
 };
 
-class Object {
-public:
-    void SetClothSimulationInTree(bool enable, void* node);
-};
-
 }
 
 // FUNCTION: 0x005429E0
 void GraphicsStructures::Object::SetClothSimulationInTree(bool enable, void* node)
 {
-    ObjectNode* n = (ObjectNode*)node;
-    if (n->GetNodeType() == 10) {
+    ObjectNode* n = static_cast<ObjectNode*>(node);
+    if (n->GetKind() == 10) {
         if (enable) {
-            ((ObjectNodeCloth*)node)->EnableSimulation();
+            static_cast<ObjectNodeCloth*>(node)->EnableSimulation();
         } else {
-            ((ObjectNodeCloth*)node)->DisableSimulation();
+            static_cast<ObjectNodeCloth*>(node)->DisableSimulation();
         }
     }
-    unsigned int count = ((ObjectNode*)node)->GetChildCount();
+    unsigned int count = n->GetChildCount();
     unsigned int index = 0;
     if (count > 0) {
         do {
-            void* child = ((ObjectNode*)node)->GetChild(index);
+            void* child = n->GetChild(index);
             SetClothSimulationInTree(enable, child);
             ++index;
         } while (index < count);

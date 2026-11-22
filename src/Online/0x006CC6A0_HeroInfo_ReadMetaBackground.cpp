@@ -1,19 +1,37 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate companion declarations bundled with the verified headers.
+#define wstring VerifiedWString
+#include "ECBase/ECString.h"
+#undef wstring
+#define _interlockedbittestandset reader_bittestandset
+#define _interlockedbittestandreset reader_bittestandreset
+#define wstring ReaderWString
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"
+#undef TemplateView
+#undef wstring
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#include "Gff4/TemplateView.h"
+#define C2DASource CRulesC2DASource
+#include "CRules.h"
+#undef C2DASource
+#include "C2DASource.h"
+
+// Retain the original out-of-line string operations with the verified layout.
 namespace std {
-struct wstring {
-    char pad[28];
+class wstring : public VerifiedWString {
+public:
     wstring();
-    wstring(const wchar_t* s);
+    wstring(const wchar_t*);
     ~wstring();
-    wstring& operator=(const wstring& other);
+    wstring& operator=(const wstring&);
 };
 }
 
-namespace ECBase {
-struct ECString {
-    unsigned int Crc32();
+class StringBuffer : public std::wstring {
+public:
+    wchar_t gsBuffer[0];
 };
-}
 
 class String {
 public:
@@ -43,39 +61,6 @@ public:
     unsigned char isLiteral;
 };
 
-namespace Gff4 {
-
-struct StructReader {
-    unsigned int r[4];
-    TemplateView GetTemplateView();
-    int ReadDword(void* field, unsigned int* out);
-};
-}
-
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual bool GetStringByRowId(int rowId, unsigned int colId, std::wstring* out);
-    virtual void vf9();
-    virtual unsigned char GetIntByRowId(int rowId, unsigned int colId, int* out);
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-struct CRules {
-    int pad0;
-    GdaStore* gdaStore;
-};
 extern CRules* g_rules;
 
 class HeroInfo {
@@ -89,18 +74,25 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString* dest)
     LocString* out = LocString().CopyTo(dest);
     char buffer[4];
     *(unsigned int*)buffer = 0;
-    void* field = reader.GetTemplateView().FindFieldById(0x41a5);
-    int id1 = reader.ReadDword(field, (unsigned int*)buffer);
+    void* field;
+    {
+        Gff4::TemplateView view;
+        field = ((Gff4::TemplateView*)reader.GetTemplateView(&view))->FindFieldById(0x41a5);
+    }
+    int id1 = reader.ReadDword((unsigned int*)field, (unsigned int*)buffer);
     *(unsigned int*)buffer = 0;
-    field = reader.GetTemplateView().FindFieldById(0x41a6);
-    int rowId = reader.ReadDword(field, (unsigned int*)buffer);
-    C2DASource* t1 = g_rules->gdaStore->FindTable(5);
-    C2DASource* t2 = g_rules->gdaStore->FindTable(0xd2);
+    {
+        Gff4::TemplateView view;
+        field = ((Gff4::TemplateView*)reader.GetTemplateView(&view))->FindFieldById(0x41a6);
+    }
+    int rowId = reader.ReadDword((unsigned int*)field, (unsigned int*)buffer);
+    C2DASource* t1 = (C2DASource*)g_rules->gdaStore->FindTable(5);
+    C2DASource* t2 = (C2DASource*)g_rules->gdaStore->FindTable(0xd2);
     if (t1 != 0 && t2 != 0) {
-        std::wstring key;
+        StringBuffer key;
         if (t1->GetStringByRowId(id1, 0xb49ca166, &key)) {
             int value;
-            bool ok = t2->GetIntByRowId(rowId, ((ECBase::ECString*)&((String*)&key)->ToLowerAscii())->Crc32(), &value);
+            bool ok = (unsigned char)t2->GetIntByRowId(rowId, ((ECBase::ECString*)&((String*)&key)->ToLowerAscii())->Crc32(), &value) != 0;
             if (ok) {
                 *out = LocString(value);
             }

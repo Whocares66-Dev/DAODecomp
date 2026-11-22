@@ -1,41 +1,27 @@
+#include "GraphicsStructures/ObjectNode.h"
+
 namespace GraphicsStructures {
 
-struct ObjectNodeBlueprint {
-    char pad0[0x108];
-    unsigned char soundMaterial;
-};
-
-struct ObjectNode {
-    char pad0[0x170];
-    ObjectNode* parent;
-    ObjectNodeBlueprint* blueprint;
-    inline ObjectNode* GetRoot() {
-        ObjectNode* n = this;
-        while (n->parent) n = n->parent;
-        return n;
-    }
-};
-
-class Object {
-public:
-    void CacheSoundMaterial();
-private:
-    int pad0[0x58 / 4];
-    ObjectNode* rootNode;
-    int pad1[(0x2F0 - 0x5C) / 4];
-    int soundMaterial;
-};
+static inline ObjectNode* GetRoot(ObjectNode* node)
+{
+    while (node->parent)
+        node = node->parent;
+    return node;
 }
 
 // FUNCTION: 0x00543E70
-void GraphicsStructures::Object::CacheSoundMaterial()
+void __fastcall CacheSoundMaterial(Object* object)
 {
-    unsigned char bl = 0;
-    if (rootNode != 0) {
-        ObjectNode* node = rootNode->GetRoot();
-        if (node->blueprint != 0) {
-            bl = node->blueprint->soundMaterial;
-        }
-        soundMaterial = bl;
+    unsigned char material = 0;
+    char* storage = reinterpret_cast<char*>(object);
+    ObjectNode* node = *reinterpret_cast<ObjectNode**>(storage + 0x58);
+    if (node != 0) {
+        node = GetRoot(node);
+        if (node->blueprint != 0)
+            material = reinterpret_cast<const unsigned char*>(node->blueprint)[0x108];
+        *reinterpret_cast<int*>(storage + 0x2F0) = material;
     }
 }
+
+}
+

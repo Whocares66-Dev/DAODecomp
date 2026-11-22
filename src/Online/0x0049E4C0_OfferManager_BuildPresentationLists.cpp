@@ -1,22 +1,7 @@
+#include "AddInItem.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
-class AddInItem {
-public:
-    int pad[0x134/4];
-    unsigned int flags134;
-    int pad138[(0x1d0-0x138)/4];
-    bool HasFlag(unsigned int mask) const;
-};
-
-bool AddInItem::HasFlag(unsigned int mask) const { return (flags134 & mask) != 0; }
-
-namespace std {
-template<class T> class vector {
-public:
-    void push_back(const T& v);
-    int pad[4];
-};
-}
+bool AddInItem::HasFlag(unsigned int mask) const { return (unk134 & mask) != 0; }
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -37,9 +22,13 @@ public:
     ECBase::ECDynArray<AddInItem> addIns0;   // +0x00
     int pad10[8];
     std::vector<unsigned int> u30;           // +0x30
+    int pad3c;
     std::vector<unsigned int> u40;           // +0x40
+    int pad4c;
     std::vector<unsigned int> u50;           // +0x50
+    int pad5c;
     std::vector<unsigned int> u60;           // +0x60
+    int pad6c;
 };
 
 __forceinline AddInItem& PickElem(ECBase::ECDynArray<AddInItem>* a, AddInItem* first, unsigned int i) {

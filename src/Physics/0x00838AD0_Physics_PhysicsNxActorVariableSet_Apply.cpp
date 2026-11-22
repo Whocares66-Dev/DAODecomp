@@ -1,4 +1,5 @@
 #include <math.h>
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 
 #ifndef WIN32
 #define WIN32
@@ -6,23 +7,6 @@
 #include <NxPhysics.h>
 
 namespace Physics {
-
-class PhysicsObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20(NxQuat* q);
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30(NxQuat* q);
-};
 
 struct VariableSetValues {
     float unk8;
@@ -47,7 +31,7 @@ public:
     void UnmuteErrors();
     void Apply();
     virtual ~PhysicsNxActorVariableSet() {}
-    PhysicsObject* unk4;
+    NxActor* unk4;
     VariableSetValues vals;
     bool unk38;
     bool unk39;
@@ -62,8 +46,7 @@ void Physics::PhysicsNxActorVariableSet<NxQuat>::Apply()
     if (!ShouldSkipApply()) {
         MuteErrors();
         NxQuat r;
-        NxQuat q;
-        unk4->vf30(&q);
+        NxQuat q = unk4->getGlobalOrientationQuat();
         r.x = vals.unk8 * q.w + vals.unk14 * q.x + vals.unkC * q.z - vals.unk10 * q.y;
         r.y = vals.unkC * q.w + vals.unk14 * q.y + vals.unk10 * q.x - vals.unk8 * q.z;
         r.z = vals.unk14 * q.z + vals.unk10 * q.w + vals.unk8 * q.y - vals.unkC * q.x;
@@ -80,7 +63,7 @@ void Physics::PhysicsNxActorVariableSet<NxQuat>::Apply()
             q.z = *(volatile float*)&r.z * len;
             q.w = r.w * len;
         }
-        unk4->vf20(&q);
+        unk4->setGlobalOrientationQuat(q);
         UnmuteErrors();
     }
 }

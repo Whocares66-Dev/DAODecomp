@@ -1,5 +1,9 @@
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+// These headers supply incompatible wstring declarations. Font strings are unused here.
+#define wstring FontHeaderWString
+#include "GraphicsStructures/Font.h"  // verified class header (tools/adopt.py)
+#undef wstring
 namespace Renderer { class ShaderParameter; }
-class RenderObject { public: virtual void slot0(); virtual int GetHeight(); virtual int GetWidth(); };
 namespace Graphics { class GraphicsDriver { public:
 virtual void slot0();
 virtual void slot1();
@@ -53,35 +57,24 @@ virtual void slot48();
 virtual void slot49();
 virtual void slot50();
 virtual void slot51();
-virtual RenderObject* CreateBackBufferRenderTarget(int, int);
+virtual Graphics::RenderTarget* CreateBackBufferRenderTarget(int, int);
 }; }
 
 void* operator_new(unsigned int size);
 
+// The renderer owns the two-word, untyped safe-pointer specialization.
 namespace Multithreading {
-class SynchSafePointer {
+template<> class SynchSafePointer<void> {
 public:
     SynchSafePointer(void* object);
     ~SynchSafePointer();
-    int pad[2];
+    void* p;
+    int unk4;
 };
 }
-
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    ~vector();
-    int pad[4];
-};
-}
-
-namespace GraphicsStructures {
-class Font {
-public:
-    Font(void* device, int sizeA_, int sizeB_);
-    int pad[(0x818) / 4];
-};
+__forceinline const Renderer::ClearColor& DefaultClearColor(Renderer::ClearColor* c) {
+    c->r = 0; c->g = 0; c->b = 0; c->a = 1;
+    return *c;
 }
 
 namespace Console {
@@ -92,14 +85,6 @@ public:
 }
 
 namespace Renderer {
-struct ClearColor { float r,g,b,a; ClearColor() : r(0), g(0), b(0), a(1) {} };
-class FrameBufferEffects {
-public:
-    FrameBufferEffects(unsigned int reserve);
-    ~FrameBufferEffects();
-    int pad[5];
-};
-
 class Renderer {
 public:
     Renderer(void* device);
@@ -124,10 +109,10 @@ public:
     int unk4;
     Graphics::GraphicsDriver* device;                // +8
     void* swapChain;                                // +0xC
-    RenderObject* r10;                              // +0x10
-    Multithreading::SynchSafePointer sync14;        // +0x14
+    Graphics::RenderTarget* r10;                              // +0x10
+    Multithreading::SynchSafePointer<void> sync14;        // +0x14
     int unk1C;                                      // +0x1C
-    Multithreading::SynchSafePointer sync20;        // +0x20
+    Multithreading::SynchSafePointer<void> sync20;        // +0x20
     int unk28;                                      // +0x28
     std::vector<Renderer::ShaderParameter> vec;     // +0x2C
     void* font;                                     // +0x3C
@@ -161,7 +146,7 @@ struct Guard {
 Renderer::Renderer::Renderer(void* dev)
     : unk4(0), device((Graphics::GraphicsDriver*)dev), sync14((void*)0), unk1C(0), sync20((void*)0), unk28(0), vec(0),
       font(0), flag40(1), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
-      frameEffects(3)
+      frameEffects((DefaultClearColor(&clearColor), 3))
 {
     moviePlayer78 = 0;
     flag7c = 1;
@@ -169,7 +154,7 @@ Renderer::Renderer::Renderer(void* dev)
 
     r10 = device->CreateBackBufferRenderTarget(0, 0);
     swapChain = device->GetSwapChain(0);
-    font = new GraphicsStructures::Font(device, r10->GetWidth(), r10->GetHeight());
+    font = new GraphicsStructures::Font(device, r10->vf08(), r10->vf04());
     void* c = Console::Console::Get();
     ((void (__thiscall*)(void*, void*))(*(void***)c)[14])(c, font);
 }

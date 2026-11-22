@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Math {
@@ -17,30 +18,10 @@ public:
 };
 }
 
-namespace Physics {
-class PhysicsObject {
-public:
-    virtual void vf00() = 0;
-    virtual void vf04() = 0;
-    virtual void vf08() = 0;
-    virtual void vf0C() = 0;
-    virtual void vf10() = 0;
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void vf2C() = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-    virtual void SetPosition(const void* position) = 0;
-};
-}
-
 namespace std {
-template<class T> struct vector {
+template<> class vector<GraphicsStructures::ObjectNodeEmitter*> {
+public:
+    typedef GraphicsStructures::ObjectNodeEmitter* T;
     T* first;
     T* last;
     static T s_default;
@@ -114,7 +95,7 @@ void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f* place)
         A.z = place->z * inv;
         *(__m128*)&B = _mm_sub_ps(*(__m128*)&A, *(__m128*)&B);
         Physics::PhysicsObject* phys = physicsObject;
-        phys->SetPosition(&B);
+        phys->SetPosition(&B.x);
     }
     typedef std::vector<GraphicsStructures::ObjectNodeEmitter*> EmitterVec;
     if (emitters.count() != 0) {

@@ -1,9 +1,11 @@
 #include <INetLayer.h>
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x00A330D0 CNetLayer::DecodeAndDeliverFrame. Check: python tools/daocheck.py <this file>
 
 extern int DAT_00B58E10;
 
-class CNetLayerInternal {
+// CNetLayer+4 is its application owner; this callback is folded to Stub::ReturnOne_16.
+class CClientExoApp {
 public:
     int DeliverFrame(int sender, void* data, unsigned int length, int flags);
 };
@@ -35,8 +37,8 @@ public:
 class CNetLayer : public INetLayer {
 public:
     int DecodeAndDeliverFrame(int sender, void* frame, unsigned int length);
+    CClientExoApp* owner;
     CNetLayerInternal* internal;
-    int unk8;
     int initialized;
     CNetLayerWindow windows[4];
     int pad2550[(0x22954 - 0x2550) / 4];
@@ -58,7 +60,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void* frame, unsigned int lengt
     if (len < (unsigned int)DAT_00B58E10)
         return 0;
     if ((((unsigned char*)frame)[7] & 4) == 0)
-        return internal->DeliverFrame(sender, (unsigned char*)frame + DAT_00B58E10, length - DAT_00B58E10, 0);
+        return owner->DeliverFrame(sender, (unsigned char*)frame + DAT_00B58E10, length - DAT_00B58E10, 0);
     if (length < (unsigned int)DAT_00B58E10 + 4)
         return 0;
     {
@@ -139,7 +141,7 @@ decoded:
         return 0;
     }
 deliver:
-    result = internal->DeliverFrame(sender, out, decodedLength, 0);
+    result = owner->DeliverFrame(sender, out, decodedLength, 0);
     if (size >= 0x20000)
         operator_delete(out);
     return result;

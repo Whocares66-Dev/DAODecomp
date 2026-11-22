@@ -1,21 +1,16 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+// Select the SDK header instead of the repository stand-in.
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/pfiles/nvidia corporation/nvidia physx sdk/v2.8.1/sdks/foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include <xmmintrin.h>
 #include <math.h>
 #include <float.h>
-
-namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    int unk0;
-    int unk4;
-};
-}
 
 __declspec(align(16)) struct Vec4A { float x, y, z, w; };
 struct Vec3F { float x, y, z; };

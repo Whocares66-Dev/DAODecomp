@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialParameterBlock;
 class ParameterRequest;
@@ -6,11 +7,11 @@ public:
     void ProvideParameter(ParameterRequest*, MaterialParameterBlock*);
 };
 }
-class ResourceHandle {
-public:
-    Graphics::MaterialObject* Get();
-    int unk0, unk4;
-};
+// Keep the out-of-line accessor call while using the verified handle layout.
+__declspec(noinline) void* __fastcall GetResourceTarget(const ResourceHandle* handle)
+{
+    return handle->target;
+}
 class Core {
 public:
     template<class T> __declspec(noalias) void GetVectorRange(T* begin, T* end);
@@ -62,7 +63,7 @@ void Graphics::MaterialObjectInstance::ApplyPassParameters(MaterialPass* pass, u
         while (cur < (ParameterRequest**)index) {
             ParameterRequest* request = *cur;
             if (!ProvideParameter(request, block))
-                res.Get()->ProvideParameter(request, block);
+                static_cast<MaterialObject*>(GetResourceTarget(&res))->ProvideParameter(request, block);
             ++cur;
         }
     }

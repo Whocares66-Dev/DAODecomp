@@ -1,5 +1,6 @@
 // Candidate for 0x00486830 OnlineFeatures::OnConnectionClosed.
 
+#include "HttpManager.h"  // verified class header (tools/adopt.py)
 class OnlineSub {
 public:
     virtual void vf00();
@@ -26,25 +27,9 @@ public:
     virtual void vf54(int arg);
 };
 
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy(unsigned char built);
-};
-}
-
-class OnlineRec40A;
-
 class ContentManager {
 public:
     void SetWalletBalance(int value);
-};
-
-class HttpManager {
-public:
-    char pad0[0x54];
-    std::vector<OnlineRec40A> recs;
-    void Abort();
 };
 
 class LockerManager {
@@ -121,7 +106,7 @@ void OnlineFeatures::OnConnectionClosed()
         contentManager->SetWalletBalance(-2);
     }
     if (httpManager != 0) {
-        httpManager->recs._Tidy(0);
+        httpManager->queue._Tidy(0);
         httpManager->Abort();
     }
     if (lockerManager != 0) {

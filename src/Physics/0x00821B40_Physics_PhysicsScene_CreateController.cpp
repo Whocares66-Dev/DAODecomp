@@ -1,3 +1,16 @@
+#define NOMINMAX
+#define PhysicsScene CapsuleSceneDeclaration
+#include "Physics/PhysicsControllerCapsule.h"
+#undef PhysicsScene
+#define PhysicsScene BoxSceneDeclaration
+#define IMemoryFootprint BoxMemoryFootprint
+#define IPhysicsController BoxControllerBase
+#include "Physics/PhysicsControllerBox.h"
+#undef IPhysicsController
+#undef IMemoryFootprint
+#undef PhysicsScene
+#include "Physics/PhysicsControllerHitReport.h"
+#define NxUserControllerHitReport SdkUserControllerHitReport
 #ifndef WIN32
 #define WIN32
 #endif
@@ -9,22 +22,16 @@
 #include <NxControllerManager.h>
 #include <NxBoxController.h>
 #include <NxCapsuleController.h>
+#undef NxUserControllerHitReport
 #include "Multithreading/ScopedLock.h"
+#include <new>
+inline void* operator new(size_t, const std::nothrow_t&) throw() { return ::operator new(0x14); }
 struct Vec3 { float x,y,z; };
 namespace Physics {
 class PhysicsScene;
 class IPhysicsControllerShape;
-class PhysicsControllerHitReport : public NxUserControllerHitReport {
-public:
- PhysicsControllerHitReport();
- virtual NxControllerAction onShapeHit(const NxControllerShapeHit&);
- virtual NxControllerAction onControllerHit(const NxControllersHit&);
- int unk4;
-};
 class HitReportBlock { public: int unk0; PhysicsControllerHitReport report; HitReportBlock():unk0(0),report(){} };
 class PhysicsController { };
-class PhysicsControllerCapsule : public PhysicsController { public: PhysicsControllerCapsule(PhysicsScene*, IPhysicsControllerShape*); char pad[20]; };
-class PhysicsControllerBox : public PhysicsController { public: PhysicsControllerBox(PhysicsScene*, IPhysicsControllerShape*); char pad[20]; };
 class PhysicsControllerDesc {
 public:
  virtual void vf00(); virtual int GetType();
@@ -54,12 +61,12 @@ Physics::PhysicsController* Physics::PhysicsScene::CreateController(PhysicsContr
   cd.slopeLimit = desc->slope;
   cd.stepOffset = desc->step;
   cd.skinWidth = desc->skin;
-  cd.callback = &hit->report;
+  cd.callback = (SdkUserControllerHitReport*)&hit->report;
   cd.radius = desc->extents.y;
   cd.height = desc->extents.x;
   cd.userData = hit;
-  NxController* sh = controllerManager->createController(nxScene, cd);
-  return new PhysicsControllerCapsule(this, (IPhysicsControllerShape*)sh);
+  ::NxController* sh = controllerManager->createController(nxScene, cd);
+  return (PhysicsController*)new (std::nothrow) PhysicsControllerCapsule((CapsuleSceneDeclaration*)this, (IPhysicsControllerShape*)sh);
   break;
  }
  case 1: {
@@ -71,10 +78,10 @@ Physics::PhysicsController* Physics::PhysicsScene::CreateController(PhysicsContr
   bd.stepOffset = desc->step;
   bd.skinWidth = desc->skin;
   bd.extents = ToNxVec3(desc->extents);
-  bd.callback = &hit->report;
+  bd.callback = (SdkUserControllerHitReport*)&hit->report;
   bd.userData = hit;
-  NxController* sh = controllerManager->createController(nxScene, bd);
-  return new PhysicsControllerBox(this, (IPhysicsControllerShape*)sh);
+  ::NxController* sh = controllerManager->createController(nxScene, bd);
+  return (PhysicsController*)new (std::nothrow) PhysicsControllerBox((int)this, (BoxSceneDeclaration*)sh);
   break;
  }
  }

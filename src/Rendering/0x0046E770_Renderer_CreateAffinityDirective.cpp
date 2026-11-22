@@ -1,93 +1,117 @@
-class Renderer {
-public:
-    class ADAlways {
-    public:
-        ADAlways() {}
-        virtual ~ADAlways() {}
-    };
-    class ADClassAffinity {
-    public:
-        ADClassAffinity(int a, int b) : unk8(b), unkC(a) {}
-        virtual ~ADClassAffinity() {}
-        int unk4;
-        int unk8;
-        int unkC;
-    };
-    class ADAttributeAffinity {
-    public:
-        ADAttributeAffinity(int a) : unk4(a) {}
-        virtual ~ADAttributeAffinity() {}
-        int unk4;
-    };
-    class ADMaterialNameAffinity {
-    public:
-        ADMaterialNameAffinity(const wchar_t* n);
-        virtual ~ADMaterialNameAffinity() {}
-        int pad[(0x20 - 4) / 4];
-    };
-    class ADSemanticNameAffinity {
-    public:
-        ADSemanticNameAffinity(const wchar_t* name);
-        virtual ~ADSemanticNameAffinity() {}
-        int unk4;
-    };
-    class ADIncludesSemanticAffinity {
-    public:
-        ADIncludesSemanticAffinity(const void* a);
-        virtual ~ADIncludesSemanticAffinity() {}
-        int pad[(0x10 - 4) / 4];
-    };
-    class ADNoShadowCastAffinity {
-    public:
-        ADNoShadowCastAffinity() {}
-        virtual ~ADNoShadowCastAffinity() {}
-    };
-    class ADNodeShadowCasterAffinity {
-    public:
-        ADNodeShadowCasterAffinity(int partition);
-        virtual ~ADNodeShadowCasterAffinity() {}
-        int unk4;
-    };
-    class ADNodeInvisibleShadowCasterAffinity {
-    public:
-        ADNodeInvisibleShadowCasterAffinity(int partition);
-        virtual ~ADNodeInvisibleShadowCasterAffinity() {}
-        int unk4;
-    };
-    class ADMultiPassAffinity {
-    public:
-        ADMultiPassAffinity(unsigned char b) : unk4(b) {}
-        virtual ~ADMultiPassAffinity() {}
-        unsigned char unk4;
-    };
+#include <new>
 
-    static void* __cdecl CreateAffinityDirective(int type, const void* arg);
+#define IAffinityDirective IAffinityDirective_ADClassAffinity
+#include "Renderer/ADClassAffinity.h"
+#undef IAffinityDirective
+
+#define IAffinityDirective IAffinityDirective_ADNodeInvisibleShadowCasterAffinity
+#define ADNodeShadowCasterAffinity ADInvisibleShadowCasterBase
+#include "Renderer/ADNodeInvisibleShadowCasterAffinity.h"
+#undef ADNodeShadowCasterAffinity
+#undef IAffinityDirective
+
+#define IAffinityDirective IAffinityDirective_ADIncludesSemanticAffinity
+#include "Renderer/ADIncludesSemanticAffinity.h"
+#undef IAffinityDirective
+
+#define IAffinityDirective IAffinityDirective_ADNoShadowCastAffinity
+#include "Renderer/ADNoShadowCastAffinity.h"
+#undef IAffinityDirective
+
+#define IAffinityDirective IAffinityDirective_ADSemanticNameAffinity
+#include "Renderer/ADSemanticNameAffinity.h"
+#undef IAffinityDirective
+
+#define IAffinityDirective IAffinityDirective_ADMaterialNameAffinity
+#include "Renderer/ADMaterialNameAffinity.h"
+#undef IAffinityDirective
+
+#define IAffinityDirective IAffinityDirective_ADAttributeAffinity
+#include "Renderer/ADAttributeAffinity.h"
+#undef IAffinityDirective
+
+#define IAffinityDirective IAffinityDirective_ADMultiPassAffinity
+#include "Renderer/ADMultiPassAffinity.h"
+#undef IAffinityDirective
+
+#define IAffinityDirective IAffinityDirective_ADNodeShadowCasterAffinity
+#include "Renderer/ADNodeShadowCasterAffinity.h"
+#undef IAffinityDirective
+
+namespace Renderer {
+inline IAffinityDirective_ADNodeShadowCasterAffinity::~IAffinityDirective_ADNodeShadowCasterAffinity() {}
+inline IAffinityDirective_ADMultiPassAffinity::~IAffinityDirective_ADMultiPassAffinity() {}
+inline IAffinityDirective_ADAttributeAffinity::~IAffinityDirective_ADAttributeAffinity() {}
+inline IAffinityDirective_ADSemanticNameAffinity::~IAffinityDirective_ADSemanticNameAffinity() {}
+inline IAffinityDirective_ADNoShadowCastAffinity::~IAffinityDirective_ADNoShadowCastAffinity() {}
+inline IAffinityDirective_ADIncludesSemanticAffinity::~IAffinityDirective_ADIncludesSemanticAffinity() {}
+inline IAffinityDirective_ADNodeInvisibleShadowCasterAffinity::~IAffinityDirective_ADNodeInvisibleShadowCasterAffinity() {}
+class ADAlways {
+public:
+    ADAlways() {}
+    virtual ~ADAlways() {}
 };
 
+inline ADMultiPassAffinity::ADMultiPassAffinity() {}
+
+__forceinline void InitializeAffinity(ADClassAffinity* p, int a, int b) {
+    new (p) ADClassAffinity;
+    p->unk8 = b;
+    p->unkC = a;
+}
+__forceinline void InitializeAffinity(ADAttributeAffinity* p, int a) {
+    new (p) ADAttributeAffinity;
+    p->unk4 = a;
+}
+__forceinline void InitializeAffinity(ADMultiPassAffinity* p, unsigned char b) {
+    new (p) ADMultiPassAffinity;
+    p->unk4 = b;
+}
+
 // FUNCTION: 0x0046E770
-void* __cdecl Renderer::CreateAffinityDirective(int type, const void* arg)
+void* __cdecl CreateAffinityDirective(int type, const void* arg)
 {
     switch (type) {
     case 0:
         return new ADAlways();
-    case 1:
-        return new ADClassAffinity(((const int*)arg)[1], ((const int*)arg)[0]);
-    case 2:
-        return new ADAttributeAffinity(((const int*)arg)[0]);
+    case 1: {
+        ADClassAffinity* p = (ADClassAffinity*)::operator new(sizeof(ADClassAffinity));
+        if (p) {
+            InitializeAffinity(p, ((const int*)arg)[1], ((const int*)arg)[0]);
+            return p;
+        }
+        break;
+    }
+    case 2: {
+        ADAttributeAffinity* p = (ADAttributeAffinity*)::operator new(sizeof(ADAttributeAffinity));
+        if (p) {
+            InitializeAffinity(p, ((const int*)arg)[0]);
+            return p;
+        }
+        break;
+    }
     case 3:
         return new ADMaterialNameAffinity((const wchar_t*)arg);
     case 4:
         return new ADSemanticNameAffinity((const wchar_t*)arg);
     case 5:
-        return new ADIncludesSemanticAffinity(arg);
+        return new ADIncludesSemanticAffinity((const wchar_t*)arg);
     case 6:
         return new ADNoShadowCastAffinity();
     case 7:
         return new ADNodeShadowCasterAffinity(*(const int*)arg);
     case 8:
         return new ADNodeInvisibleShadowCasterAffinity(*(const int*)arg);
-    case 9:
-        return new ADMultiPassAffinity(*(const unsigned char*)arg);
+    case 9: {
+        ADMultiPassAffinity* p = (ADMultiPassAffinity*)::operator new(sizeof(ADMultiPassAffinity));
+        if (p) {
+            InitializeAffinity(p, *(const unsigned char*)arg);
+            return p;
+        }
+        break;
+    }
     }
     return 0;
+}
+
 }

@@ -1,27 +1,31 @@
-// FrameBufferStage.h and FrameBufferFilter.h redefine std::wstring,
-// std::vector, and FrameBufferInstruction incompatibly. Keep their needed
-// declarations here; the stage header also lacks wstring(const wchar_t*).
 #include "Renderer/FBIBindTarget.h"
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk0;
-    wchar_t buf[8];
-    unsigned int size;
-    unsigned int capacity;
+#define std ECStringStd
+#include "ECBase/ECString.h"
+#undef std
 
+// Keep the independently verified headers' auxiliary declarations separate.
+#define std FilterStd
+#define ECBase FilterECBase
+#define FrameBufferInstruction FilterFrameBufferInstruction
+#include "Renderer/FrameBufferFilter.h"
+#undef FrameBufferInstruction
+#undef ECBase
+#undef std
+#define std StageStd
+#include "Renderer/FrameBufferStage.h"
+#undef std
+#include "Renderer/FBRenderTargetResource.h"
+
+// The construction adapter preserves the original temporary's base construction.
+struct ShadowMapName : std::wstring {
+    __forceinline ShadowMapName(const wchar_t* text) : std::wstring(text) {}
 };
+
+__forceinline void SetShadowWidth(Renderer::FBRenderTargetResource* resource, int value) {
+    resource->unk2C = value;
 }
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline ECString(const wchar_t* s) : std::wstring(s) {}
-    static void Format(void* dest, unsigned short* format, ...);
-};
+__forceinline void SetShadowHeight(Renderer::FBRenderTargetResource* resource, int value) {
+    resource->unk30 = value;
 }
 
 extern ECBase::ECString g_emptyString;
@@ -35,45 +39,6 @@ extern int s_guard;
 }
 
 namespace Renderer {
-
-class FBRenderTargetResource {
-public:
-    virtual ~FBRenderTargetResource();
-    virtual bool Create();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void SetFormat(int format);
-    virtual void SetDepthFormat(int format);
-    void SetAutoClear(float* color);
-private:
-    int pad0[(0x2c - 4) / 4];
-public:
-    __forceinline void SetWidth(int value) { field2C = value; }
-    __forceinline void SetHeight(int value) { field30 = value; }
-    int field2C;
-    int field30;
-private:
-    int pad1[(0x70 - 0x34) / 4];
-public:
-    int field70;
-};
-
-class FrameBufferFilter {
-public:
-    FrameBufferFilter(const std::wstring& name, ECBase::ECString* material);
-    void AddInstruction(void* instruction);
-private:
-    int pad0[0x38 / 4];
-};
-
-class FrameBufferStage {
-public:
-    FrameBufferStage(const std::wstring& n, int e);
-    void AddFilter(FrameBufferFilter* filter);
-private:
-    int pad0[0x38 / 4];
-};
 
 class FrameBufferEffect {
 public:
@@ -138,20 +103,20 @@ void Renderer::ShadowMaps::CreateTargets()
         }
         std::wstring local;
         s_effect = FrameBufferEffect::Create((void*)L"ShadowMap effect");
-        FrameBufferStage* stage = new FrameBufferStage(ECBase::ECString(L"Binding filters"), 11);
+        FrameBufferStage* stage = new FrameBufferStage(reinterpret_cast<const StageStd::wstring&>(ShadowMapName(L"Binding filters")), 11);
         s_effect->AddStage(stage);
         for (unsigned int i = 0; i < (unsigned int)s_partitionCount; ++i) {
             ECBase::ECString::Format(&local, (unsigned short*)L"ShadowTexture%d", i);
-            const wchar_t* name = *(const wchar_t**)local.buf;
-            if (local.capacity < 8) name = local.buf;
+            const wchar_t* name = *(const wchar_t**)reinterpret_cast<ECStringStd::wstring&>(local).buffer;
+            if (reinterpret_cast<ECStringStd::wstring&>(local)._Myres < 8) name = reinterpret_cast<ECStringStd::wstring&>(local).buffer;
             FBRenderTargetResource* res = CreateFrameBufferResource(name, 0);
-            res->SetWidth(s_partitionDescriptions[i].mapSize);
-            res->SetHeight(s_partitionDescriptions[i].mapSize);
+            SetShadowWidth(res, s_partitionDescriptions[i].mapSize);
+            SetShadowHeight(res, s_partitionDescriptions[i].mapSize);
             res->SetFormat(s_partitionDescriptions[i].format);
             res->SetDepthFormat(0x1c);
             if (res->Create()) {
                 s_effect->AddResource(res);
-                s_partitions[i].filter = new FrameBufferFilter(ECBase::ECString(L"Binding filter"), &g_emptyString);
+                s_partitions[i].filter = new FrameBufferFilter(reinterpret_cast<FilterStd::wstring*>(&ShadowMapName(L"Binding filter")), reinterpret_cast<FilterECBase::ECString*>(&g_emptyString));
                 s_partitions[i].resource = res;
                 FBIBindTarget* bind = new FBIBindTarget(reinterpret_cast<RenderTarget*>(res), 0, 0);
                 s_partitions[i].filter->AddInstruction(bind);
@@ -164,8 +129,8 @@ void Renderer::ShadowMaps::CreateTargets()
                     atexit(Stub::NoOp);
                 }
                 res->SetAutoClear(Stub::Vector4One::s_vector);
-                res->field70 = 3;
-                stage->AddFilter(s_partitions[i].filter);
+                res->unk70 = 3;
+                stage->AddFilter(reinterpret_cast<unsigned int>(s_partitions[i].filter));
             }
             s_partitions[i].partitionMask = GetPartitionMask(i);
             s_partitions[i].partitionIndex = i;

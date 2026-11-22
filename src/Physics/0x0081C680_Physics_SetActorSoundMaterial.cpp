@@ -1,13 +1,13 @@
-namespace Physics {
-class ActorUserRecord {
-public:
-    ActorUserRecord() throw();
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-};
+#include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
+#include <stddef.h>
 
+void* __cdecl operator new(size_t size);
+inline void* __cdecl operator new(size_t, Physics::ActorUserRecord* record) throw()
+{
+    return record;
+}
+
+namespace Physics {
 class ActorObject {
 public:
     virtual void vf00() = 0;
@@ -50,7 +50,7 @@ void __cdecl Physics::Physics::SetActorSoundMaterial(void* actor, int soundMater
         if (a->GetActorType() != 4) {
             if (a->userRec == 0) {
                 if (soundMaterial != 0) {
-                    ActorUserRecord* r = new ActorUserRecord();
+                    ActorUserRecord* r = new ((ActorUserRecord*)operator new(sizeof(ActorUserRecord))) ActorUserRecord();
                     r->unkC = soundMaterial;
                     a->userRec = r;
                 }

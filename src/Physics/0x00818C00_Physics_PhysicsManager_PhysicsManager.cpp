@@ -1,21 +1,8 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 void operator_delete(void* p);
 
-namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-    ~Mutex();
-    int pad[11];
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-};
-}
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Physics {
 class PhysicsDebugSettings {
@@ -41,8 +28,10 @@ public:
 class PhysicsManager : public Graphics::IMemoryFootprint {
 public:
     virtual ~PhysicsManager();
+    virtual void GetMemoryFootprint(int*, int*);
 private:
     Multithreading::Mutex IMemoryFootprint_data;
+    int pad24[3];
     PhysicsDebugSettings* unk30;
     ErrorStream nxA;
     ErrorStream nxB;

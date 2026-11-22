@@ -1,15 +1,15 @@
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-    static void* GetOrigin();
-    struct UnitW {
-        static Vector4f s_vector;
-        static unsigned s_guard;
-    };
-};
+namespace {
+namespace Vector4f {
+    void* GetOrigin();
+    namespace UnitW {
+        extern Vec4 s_vector;
+        extern unsigned s_guard;
+    }
+}
+namespace SunVector = Vector4f;
+}
 }
 
 namespace Renderer {
@@ -27,23 +27,13 @@ public:
 };
 }
 
-namespace Graphics {
-class ISceneInstance {
-public:
-    char pad0[0x64];
-    Renderer::LightSubsetLayout* layout;
-};
-}
-
-
-
 namespace Renderer {
 class LightManagerDefault {
 public:
     int pad0[2];
     Graphics::ISceneInstance* scene;
     int pad1[0x2d];
-    Math::Vector4f shadowDirection;
+    Vec4 shadowDirection;
     bool GetSun(float* outDirection, float* outLevelColour, float* outFigureColour, unsigned char* outOccludable);
 };
 }
@@ -52,7 +42,7 @@ public:
 bool Renderer::LightManagerDefault::GetSun(float* outDirection, float* outLevelColour, float* outFigureColour, unsigned char* outOccludable)
 {
     bool result = false;
-    LightSubsetLayout* layout = scene->layout;
+    LightSubsetLayout* layout = static_cast<LightSubsetLayout*>(scene->layout);
     if (layout != 0) {
         if (layout->mode == 1) {
             unsigned* d = (unsigned*)outDirection;
@@ -81,25 +71,25 @@ bool Renderer::LightManagerDefault::GetSun(float* outDirection, float* outLevelC
             unsigned d2 = *(unsigned*)&shadowDirection.z;
             outDirection[3] = 1.0f;
             d[2] = d2;
-            *(Math::Vector4f*)outLevelColour = *(Math::Vector4f*)Math::Vector4f::GetOrigin();
-            *(Math::Vector4f*)outFigureColour = *(Math::Vector4f*)Math::Vector4f::GetOrigin();
+            *(Vec4*)outLevelColour = *(Vec4*)Math::SunVector::GetOrigin();
+            *(Vec4*)outFigureColour = *(Vec4*)Math::SunVector::GetOrigin();
             *outOccludable = 0;
             result = true;
         }
     }
     if (!result) {
-    if ((Math::Vector4f::UnitW::s_guard & 1) == 0) {
-        Math::Vector4f::UnitW::s_guard = Math::Vector4f::UnitW::s_guard | 1;
-        Math::Vector4f::UnitW::s_vector.x = 0.0f;
-        Math::Vector4f::UnitW::s_vector.y = 0.0f;
-        Math::Vector4f::UnitW::s_vector.z = 0.0f;
-        Math::Vector4f::UnitW::s_vector.w = 1.0f;
+    if ((Math::SunVector::UnitW::s_guard & 1) == 0) {
+        Math::SunVector::UnitW::s_guard = Math::SunVector::UnitW::s_guard | 1;
+        Math::SunVector::UnitW::s_vector.x = 0.0f;
+        Math::SunVector::UnitW::s_vector.y = 0.0f;
+        Math::SunVector::UnitW::s_vector.z = 0.0f;
+        Math::SunVector::UnitW::s_vector.w = 1.0f;
     }
-    if (outDirection != &Math::Vector4f::UnitW::s_vector.x) {
-        *(Math::Vector4f*)outDirection = Math::Vector4f::UnitW::s_vector;
+    if (outDirection != &Math::SunVector::UnitW::s_vector.x) {
+        *(Vec4*)outDirection = Math::SunVector::UnitW::s_vector;
     }
-    *(Math::Vector4f*)outFigureColour = *(Math::Vector4f*)Math::Vector4f::GetOrigin();
-    *(Math::Vector4f*)outLevelColour = *(Math::Vector4f*)outFigureColour;
+    *(Vec4*)outFigureColour = *(Vec4*)Math::SunVector::GetOrigin();
+    *(Vec4*)outLevelColour = *(Vec4*)outFigureColour;
     *outOccludable = 0;
     }
     return result;

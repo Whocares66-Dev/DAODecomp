@@ -1,13 +1,4 @@
-namespace Multithreading {
-class SynchSafePointer {
-public:
-    void* handle;
-    int unk4;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
-
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialParameterBlock;
 }
@@ -56,12 +47,6 @@ public:
     virtual bool Apply(void* a, void* b, void* c, MaterialParameterBlock* d, bool e);
 };
 
-class MaterialObjectManager {
-public:
-    Multithreading::SynchSafePointer GetObject(const void* name);
-    static MaterialObjectManager* Get();
-};
-
 class MaterialObjectInstance {
 public:
     virtual ~MaterialObjectInstance();
@@ -92,7 +77,7 @@ bool Graphics::MaterialObjectInstance::RenderPasses(void* p1, void* p2, void* p3
     bool result = pass->Apply(p1, p2, p3, block, false);
     if (!result) {
         MaterialObjectManager* m = MaterialObjectManager::Get();
-        Multithreading::SynchSafePointer tmp = m->GetObject(s_fallbackMaterialObjectName);
+        Multithreading::SynchSafePointer<int> tmp = m->GetObject(const_cast<wchar_t*>(s_fallbackMaterialObjectName));
         SetMaterialObject(&tmp);
         flag10 = false;
     }

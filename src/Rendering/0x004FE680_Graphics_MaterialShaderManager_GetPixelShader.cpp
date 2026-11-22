@@ -1,7 +1,18 @@
+// Isolate the legacy string layout supplied by the shader header from the STL string.
+#define wstring MaterialShaderNameLayout
+#include "Graphics/MaterialShader.h"
+#undef wstring
+#include "ECBase/ECString.h" 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std { class wstring { public: wstring(const wstring&); ~wstring(); char pad[0x1c]; }; }
-namespace ECBase { class ECString { public: bool EqualsNoCase(ECString*); ECString* Assign(const wchar_t*); }; }
-namespace Graphics { class MaterialShader { public: ECBase::ECString* GetName(); }; }
+class Stub { public: ECBase::ECString* GetAddress_0x4(); Stub* GetDword_0x0(); void FUN_004C0DB0(); void FUN_004C2510(const std::wstring&); };
+// Keep the original out-of-line string lifetime calls and stack buffer protection.
+class LocalShaderName {
+public:
+ char storage[sizeof(std::wstring)];
+ __forceinline LocalShaderName(const std::wstring& value) { ((Stub*)storage)->FUN_004C2510(value); }
+ __forceinline ~LocalShaderName() { ((Stub*)storage)->FUN_004C0DB0(); }
+ __forceinline std::wstring* text() { return (std::wstring*)storage; }
+};
 namespace Multithreading { template<class T> class SynchSafePointer { public: T* ptr; int flag; T* Get(); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer() { Release(); } void MakeStrong(); void Release(); }; }
 namespace ECBase { template<class T> struct ECDynArray {
  int unk0; T* first; T* last; T* cap;
@@ -19,16 +30,16 @@ class MaterialShaderManager { public:
 extern unsigned char g_forceSimplePixelShader;
 // FUNCTION: 0x004FE680
 Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialShaderManager::GetPixelShader(const std::wstring& name) {
- std::wstring local(name);
- if (g_forceSimplePixelShader == 1) ((ECBase::ECString*)&local)->Assign(L"SimplePixelShader.psh");
+ LocalShaderName local(name);
+ if (g_forceSimplePixelShader == 1) ((ECBase::ECString*)local.text())->Assign(L"SimplePixelShader.psh");
  unsigned count = pixelShaders.size();
  for (unsigned i = 0; i < count; ++i) {
   Multithreading::SynchSafePointer<MaterialShader>* other = &pixelShaders.AtOrDefault(i, s_defaultPixelShader);
-  if (other->ptr && other->Get()->GetName()->EqualsNoCase((ECBase::ECString*)&local)) {
+  if (other->ptr && ((Stub*)other)->GetDword_0x0()->GetAddress_0x4()->EqualsNoCase((ECBase::ECString*)local.text())) {
    Multithreading::SynchSafePointer<MaterialShader> tmp(*other); tmp.MakeStrong(); return tmp;
   }
  }
- return LoadPixelShader(&local, 0);
+ return LoadPixelShader(local.text(), 0);
 }
 
 

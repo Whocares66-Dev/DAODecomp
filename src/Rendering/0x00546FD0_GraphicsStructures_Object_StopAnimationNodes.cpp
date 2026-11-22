@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Animation {
 class ModelAnimationTree {
 public:
@@ -19,13 +20,6 @@ public:
 }
 
 namespace ECBase {
-struct ECString {
-    int pad0;
-    union { const wchar_t* ptr; wchar_t buf[8]; };
-    unsigned length;
-    unsigned capacity;
-};
-
 template<class T> class ECDynArray {
 public:
     int pad0;
@@ -78,7 +72,7 @@ bool GraphicsStructures::Object::StopAnimationNodes(const void* treeName, const 
         unsigned count = nodeNames->size();
         for (unsigned i = 0; i < count; ++i) {
             const ECBase::ECString& s = (*nodeNames)[i];
-            bool ok = tree->StopNode(s.capacity >= 8 ? s.ptr : s.buf);
+            bool ok = tree->StopNode(s.c_str());
             result = result & ok;
         }
         return result;

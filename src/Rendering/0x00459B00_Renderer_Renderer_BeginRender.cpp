@@ -1,9 +1,5 @@
 #include <windows.h>
-
-namespace Graphics {
-class GraphicsDriver;
-GraphicsDriver* __cdecl GetCurrentDriver();
-}
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
 class RenderObject {
 public:
@@ -17,21 +13,10 @@ public:
 };
 
 extern unsigned char g_rendererSceneEnabled;
-namespace Renderer { struct FrameBufferEffects; }
-extern Renderer::FrameBufferEffects* g_currentFrameBufferEffects;
 
 namespace Renderer {
 
-void* __cdecl ResolveCamera(void* node);
 void* __cdecl GetViewState();
-
-struct FrameBufferEffects {
-    int unk0;
-    void** first;
-    void** last;
-    void** end;
-    int unk4;
-};
 
 class Renderer {
 public:
@@ -56,7 +41,7 @@ public:
     void EndRender(void* camera);
     void BeginRender(void* camera);
     int pad0;
-    Graphics::GraphicsDriver* device;
+    void* device;
     void* surface0C;
     RenderObject* r10;
     int pad1[(0x44 - 0x14) / 4];
@@ -75,7 +60,7 @@ public:
 // FUNCTION: 0x00459B00
 void Renderer::Renderer::BeginRender(void* camera)
 {
-    Graphics::GraphicsDriver* drv = Graphics::GetCurrentDriver();
+    void* drv = Graphics::GetCurrentDriver();
     g_rendererSceneEnabled = flag7C;
     void* cam = ResolveCamera(camera);
     if (surface0C != 0) {
@@ -90,8 +75,8 @@ void Renderer::Renderer::BeginRender(void* camera)
         ((void (__thiscall*)(void*, void*, void*))vt[0])(this, cam, vs);
         savedFrameEffects = g_currentFrameBufferEffects;
         FrameBufferEffects* fe = &frameEffects;
-        unsigned count = fe->last - fe->first;
-        if (fe->first != 0 && count > 0) {
+        unsigned count = fe->effects.last - fe->effects.first;
+        if (fe->effects.first != 0 && count > 0) {
             g_currentFrameBufferEffects = fe;
         }
     }

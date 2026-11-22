@@ -1,7 +1,11 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
+class NxVec3;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
 void __cdecl operator_delete(void*);
@@ -22,7 +26,6 @@ template<class T> struct vector {
     }
 };
 }
-namespace Multithreading { class Mutex { public: int pad[8]; ~Mutex(); }; }
 namespace Physics {
 template<class T> class PhysicsNxActorVariableSet {};
 template<class T> class VariableSetPool {

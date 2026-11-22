@@ -1,5 +1,6 @@
+#include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
-namespace GraphicsStructures { struct ExportValue { int pad[7]; unsigned firstChild, childCount; float weight; int pad2[2]; }; }
+namespace Animation { struct BlendTreeNode { int pad[7]; unsigned firstChild, childCount; float weight; int pad2[2]; }; }
 namespace Animation { class ModelAnimationTree; struct ClipContribution { int pad[4]; }; }
 namespace std {
 template<class T> class vector {
@@ -22,8 +23,8 @@ namespace Math { struct Vector4f { float x,y,z,w; }; }
 namespace Animation {
 class ModelAnimationTree {
 public:
- void CollectActiveClips(ECBase::ECDynArray<GraphicsStructures::ExportValue>*, ECBase::ECDynArray<ClipContribution>*, ECBase::ECDynArray<ClipContribution>*, Math::Vector4f*);
- bool AppendCachedRoot(std::vector<GraphicsStructures::ExportValue>*);
+ void CollectActiveClips(ECBase::ECDynArray<Animation::BlendTreeNode>*, ECBase::ECDynArray<ClipContribution>*, ECBase::ECDynArray<ClipContribution>*, Math::Vector4f*);
+ bool AppendCachedRoot(std::vector<Animation::BlendTreeNode>*);
 };
 }
 namespace GraphicsStructures {
@@ -32,7 +33,7 @@ public:
  int pad0[0x17c/4];
  ECBase::ECDynArray<Animation::ModelAnimationTree*> animationTrees;
  int pad1[(0x208-0x18c)/4];
- ECBase::ECDynArray<ExportValue> blendNodes;
+ ECBase::ECDynArray<Animation::BlendTreeNode> blendNodes;
  ECBase::ECDynArray<Animation::ClipContribution> overrideClips;
  ECBase::ECDynArray<Animation::ClipContribution> additiveClips;
  int pad2[(0x290-0x238)/4];
@@ -59,13 +60,13 @@ void GraphicsStructures::Object::BuildClipLists(double)
   }
   if (count > 1) {
    blendNodes.resize(blendNodes.size() + 1);
-   ExportValue& node = blendNodes.back();
+   Animation::BlendTreeNode& node = blendNodes.back();
    node.weight = 1.0f;
    node.firstChild = start;
    node.childCount = count;
   }
   for (i = 0; i < blendNodes.size(); ++i) {
-   ExportValue& node = blendNodes[i];
+   Animation::BlendTreeNode& node = blendNodes[i];
    float sum = 0.0f;
    unsigned j;
    for (j = 0; j < node.childCount; ++j)

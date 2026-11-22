@@ -1,5 +1,6 @@
 // Candidate for 0x004721C0 Renderer::SODistanceSort::Execute.
 
+#include "Renderer/SQObjectVector.h"  // verified class header (tools/adopt.py)
 struct Vector3 {
     float x;
     float y;
@@ -21,17 +22,8 @@ public:
 
 namespace Renderer {
 
-struct CameraDistanceLess {
-    unsigned char unk0;
-};
-
 struct CameraDistanceGreater {
     unsigned char unk0;
-};
-
-class SQObjectVector {
-public:
-    void SortNearestFirst(const CameraDistanceLess& pred);
 };
 
 class SODistanceSort : public ISubmissionOperation {
@@ -94,7 +86,7 @@ void Renderer::SODistanceSort::Execute(void* nodes)
     switch (this->farthest) {
     case 0: {
         CameraDistanceLess pred;
-        pred.unk0 = 0;
+        pred.dummy = 0;
         ((SQObjectVector*)nodes)->SortNearestFirst(pred);
         break;
     }

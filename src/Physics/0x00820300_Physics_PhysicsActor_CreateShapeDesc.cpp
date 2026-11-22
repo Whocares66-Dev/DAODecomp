@@ -1,22 +1,29 @@
-#include <string.h>
 #define NOMINMAX
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-template<class K, class V> struct map {
-    V& operator[](const K& key);
-};
-}
-
-#include "Graphics/IMemoryFootprint.h"
+#include <string.h>
 #include "Multithreading/Mutex.h"
-#ifndef WIN32
 #define WIN32
-#endif
+class NxShapeDesc;
+#include <map>
+#define wstring ShapeNameStorage
+#define IMemoryFootprint ShapeMemoryFootprint
+#include "Physics/ShapePrototype.h"
+#undef wstring
+#undef IMemoryFootprint
+namespace Physics { typedef ShapePrototype FullShapePrototype; }
+#define ShapePrototype ObjectShapePrototype
+#define SetGlobalOrientation(q) SetGlobalOrientation(q); \
+    bool CreateShapeDesc(PhysicsActor*, const FullShapePrototype*); \
+    bool MakeBoxShapeDesc(PhysicsActor*, const FullShapePrototype*); \
+    bool MakeCapsuleShapeDesc(PhysicsActor*, const FullShapePrototype*); \
+    bool MakeSphereShapeDesc(PhysicsActor*, const FullShapePrototype*); \
+    void MakeTriangleMeshShapeDesc(PhysicsActor*, const FullShapePrototype*); \
+    void MakeConvexShapeDesc(PhysicsActor*, const FullShapePrototype*); \
+    NxShapeDesc** LastShapeDesc()
+#include "Physics/PhysicsObject.h"
+#undef SetGlobalOrientation
+#undef ShapePrototype
 #include <NxPhysics.h>
-
+extern template class std::map<std::wstring, unsigned int>;
 namespace Physics {
 
 class PhysicsManager {
@@ -28,27 +35,11 @@ public:
     virtual void Unlock();
 };
 
-struct ShapePrototype {
-    int pad0;
-    int type;                 // +0x4
-    char pad8[0x69];
-    unsigned char flag;       // +0x71
-    char pad72[2];
-    std::wstring name;        // +0x74
-    char pad90[0x40];
-    unsigned int bits;        // +0xd0
-    unsigned int word;        // +0xd4
-};
 
-struct PhysicsScene {
-    int pad0;
-    Multithreading::Mutex mutex;   // +4
-};
 
-struct PhysicsObject {
-    virtual ~PhysicsObject();
-    PhysicsScene* scene;                  // +4
-};
+
+
+
 
 struct Holder24 {
     int pad0[9];
@@ -57,33 +48,19 @@ struct Holder24 {
     std::map<std::wstring, unsigned int> m;   // +0x30
 };
 
-class PhysicsActor {
-public:
-    virtual ~PhysicsActor();
-    virtual void GetMemoryFootprint(int*, int*);
-    bool CreateShapeDesc(PhysicsActor* out, const ShapePrototype* proto);
-    bool MakeBoxShapeDesc(PhysicsActor* out, const ShapePrototype* proto);
-    bool MakeCapsuleShapeDesc(PhysicsActor* out, const ShapePrototype* proto);
-    bool MakeSphereShapeDesc(PhysicsActor* out, const ShapePrototype* proto);
-    void MakeTriangleMeshShapeDesc(PhysicsActor* out, const ShapePrototype* proto);
-    void MakeConvexShapeDesc(PhysicsActor* out, const ShapePrototype* proto);
-    NxShapeDesc** LastShapeDesc();
-private:
-    Graphics::IMemoryFootprint* memoryFootprint;
-public:
-    Holder24* owner;               // +8
-};
+
 
 }
 
 // FUNCTION: 0x00820300
 bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapePrototype* proto)
 {
+    Holder24*& owner = *reinterpret_cast<Holder24**>(pad4 + 4);
     PhysicsScene* scene = owner->unk24->scene;
-    scene->mutex.Lock(-1);
+    reinterpret_cast<Multithreading::Mutex*>(scene->pad4)->Lock(-1);
     PhysicsManager::Get()->Lock(1);
     bool ok = true;
-    switch (proto->type) {
+    switch (proto->unk4) {
     case 2:
         ok = MakeBoxShapeDesc(out, proto);
         break;
@@ -102,31 +79,31 @@ bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapeProtot
     }
     if (!ok) {
         PhysicsManager::Get()->Unlock();
-        scene->mutex.Unlock();
+        reinterpret_cast<Multithreading::Mutex*>(scene->pad4)->Unlock();
         return false;
     }
-    if (proto->flag == 1) {
+    if (reinterpret_cast<const unsigned char&>(proto->b71) == 1) {
         Holder24* shapeOwner = owner;
-        unsigned int materialIndex = shapeOwner->m[proto->name];
+        unsigned int materialIndex = shapeOwner->m[reinterpret_cast<const std::wstring&>(proto->name74)];
         NxShapeDesc* sd = *out->LastShapeDesc();
         sd->materialIndex = (unsigned short)materialIndex;
     }
-    if (proto->bits != 0) {
+    if (proto->unkD0 != 0) {
         NxShapeDesc* sd = *out->LastShapeDesc();
         const NxGroupsMask& oldMask = sd->groupsMask;
         NxGroupsMask mask;
         memcpy(&mask, &oldMask, sizeof(mask));
-        mask.bits0 |= proto->bits;
+        mask.bits0 |= proto->unkD0;
         mask.bits1 = 0;
         mask.bits2 = 0;
         mask.bits3 = 0;
         sd = *out->LastShapeDesc();
         sd->groupsMask = mask;
     }
-    unsigned int group = proto->word;
+    unsigned int group = proto->unkD4;
     NxShapeDesc* sd = *out->LastShapeDesc();
     sd->group = (unsigned short)group;
     PhysicsManager::Get()->Unlock();
-    scene->mutex.Unlock();
+    reinterpret_cast<Multithreading::Mutex*>(scene->pad4)->Unlock();
     return true;
 }

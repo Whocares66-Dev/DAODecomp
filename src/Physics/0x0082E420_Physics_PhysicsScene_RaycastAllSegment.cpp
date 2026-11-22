@@ -1,24 +1,21 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+// Isolate the repository's thin declaration before loading the PhysX SDK.
+#define NxMat34 DAO_Excluded_NxMat34
+#include <NxMat34.h>
+#undef NxMat34
+#include "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h"
 #include <NxPhysics.h>
 #include <math.h>
 #include <xmmintrin.h>
 
 __forceinline void Subtract(__m128& d, const __m128& o, const __m128& e) { d = _mm_sub_ps(e,o); }
-namespace Multithreading {
-class Mutex {
-public:
-    int pad[8];
-};
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    char unk0; void* mutex;
-};
-}
 
 struct Locals { Multithreading::ScopedLock lock; NxGroupsMask filter; __forceinline Locals(void* p) : lock(p, false) {} };
 

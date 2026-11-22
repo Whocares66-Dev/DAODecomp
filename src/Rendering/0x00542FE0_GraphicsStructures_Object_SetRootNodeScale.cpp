@@ -1,39 +1,16 @@
-#include <xmmintrin.h>
-
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
+#include "GraphicsStructures/ObjectNode.h"
 
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    int pad0[0x110 / 4];
-    Math::Vector4f localScale;
-};
-
-class Object {
-public:
-    void SetRootNodeScale(const void* scale);
-private:
-    int pad0[0x50 / 4];
-    ObjectNode* rootNode;
-    int pad1[(0xE4 - 0x54) / 4];
-    bool unkE4;
-    bool unkE5;
-};
-}
-
+// The IBaseObject receiver is eight bytes into Object.
 // FUNCTION: 0x00542FE0
-void GraphicsStructures::Object::SetRootNodeScale(const void* scale)
+void __fastcall SetRootNodeScale(char* baseObject, void*, const void* scale)
 {
+    Object* object = reinterpret_cast<Object*>(baseObject - 8);
+    ObjectNode* rootNode = reinterpret_cast<ObjectNode*>(object->pad30[(0x58 - 0x30) / 4]);
     if (rootNode != 0) {
-        unkE4 = true;
-        unkE5 = true;
-        *(__m128*)&rootNode->localScale = *(const __m128*)scale;
+        object->unkEC = true;
+        object->unkED = true;
+        *reinterpret_cast<__m128*>(&rootNode->localScale) = *static_cast<const __m128*>(scale);
     }
+}
 }

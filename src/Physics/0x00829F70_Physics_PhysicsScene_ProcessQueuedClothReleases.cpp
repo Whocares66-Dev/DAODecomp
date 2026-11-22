@@ -1,8 +1,7 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
-void __cdecl _invalid_parameter_noinfo();
+extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
 template<class T> class ECDynArray;
 template<class T> struct CheckedDynIter {
@@ -40,20 +39,12 @@ public:
  void DeleteAll(bool);
 };
 }
-namespace Physics {
-class PhysicsCloth {
-public:
- int pad0[6]; NxCloth* nxCloth; NxClothMesh* nxClothMesh;
-};
-class PhysicsScene {
-public:
- int pad0[9]; NxScene* nxScene;
- int pad28[(0x124-0x28)/4];
- ECBase::ECDynArray<PhysicsCloth*> clothQueue;
- void RemoveVariableSetsOfCloth(NxCloth*);
- void ProcessQueuedClothReleases();
-};
-}
+namespace Physics { class PhysicsCloth; }
+// Complete the shared header's scene prefix with the members used here.
+// The final nested type consumes the header's remaining union terminator.
+#define nxScene nxScene; }; int pad28[(0x124-0x28)/4]; ECBase::ECDynArray<PhysicsCloth*> clothQueue; void RemoveVariableSetsOfCloth(NxCloth*); void ProcessQueuedClothReleases(); struct SceneDeclarationEnd { typedef int unused
+#include "Physics/PhysicsCloth.h"
+#undef nxScene
 // FUNCTION: 0x00829F70
 void Physics::PhysicsScene::ProcessQueuedClothReleases() {
  ECBase::ECDynArray<PhysicsCloth*>& q=clothQueue;

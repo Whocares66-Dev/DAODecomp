@@ -1,57 +1,36 @@
+#include <map>
+// The state header carries lightweight standard-library declarations and an
+// unrelated client view of this class; keep those views separate from <map>.
+#define pair MaterialStatePair
+#define wstring MaterialStateString
+#define MaterialObjectInstance MaterialStateInstanceClient
+#include "Graphics/MaterialStateOverride.h"
+#undef MaterialObjectInstance
+#undef wstring
+#undef pair
+#include "Graphics/IMemoryFootprint.h"
+#include "ResourceHandle.h"
+#define ResourceHandle TextureResourceHandle
+#include "Graphics/TextureParameterMap.h"
+#undef ResourceHandle
+
+namespace Graphics { class MaterialParameterBlock; }
 namespace std {
-template<class T> struct vector {
+template<class T> inline vector<T>::~vector() throw() { _Tidy(); }
+template<> struct vector<Graphics::MaterialParameterBlock*> {
     int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
+    Graphics::MaterialParameterBlock** first;
+    Graphics::MaterialParameterBlock** last;
+    Graphics::MaterialParameterBlock** end;
+    static Graphics::MaterialParameterBlock* s_default;
     void _Tidy() throw();
     ~vector() throw() { _Tidy(); }
     unsigned size() const { return first ? static_cast<unsigned>(last - first) : 0; }
 };
-
-struct TreeIter {
-    const void* container;
-    void* node;
-
-    TreeIter(const void* container, void* node) : container(container), node(node) {}
-};
-
-template<class T> struct _Tree {
-    int unk0;
-    struct Node {
-        Node* left;
-        Node* parent;
-        Node* right;
-    };
-    Node* head;
-    unsigned size;
-    TreeIter erase(TreeIter first, TreeIter last);
-    ~_Tree() {
-        erase(TreeIter(this, head->left), TreeIter(this, head));
-        delete head;
-        head = 0;
-        size = 0;
-    }
-};
-template<class K, class V> struct map : public _Tree<K> {
-    int unkC;
-    V defaultValue;
-};
-
 }
-
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    int pad0[2];
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
-
-struct ResourceHandle {
-    Multithreading::SynchSafePointer<int> ptr;
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+struct InstanceHandle : ResourceHandle {
+    ~InstanceHandle() { reinterpret_cast<Multithreading::SynchSafePointer<int>*>(this)->Release(); }
 };
 
 struct MaterialRangeEntry {
@@ -62,34 +41,19 @@ struct MaterialRangeEntry {
     unsigned count;
 };
 
+template<class K, class V> struct ProviderMap : std::map<K, V> {
+    unsigned defaultKey;
+    V defaultValue;
+};
+
 namespace Graphics {
-class MaterialPass;
 class MaterialParameterBlock {
 public:
     std::vector<MaterialRangeEntry> ranges;
     int unk10;
     MaterialPass* pass14;
 };
-
-class TextureParameterMap {
-public:
-    int pad0[6];
-    ~TextureParameterMap();
-};
-
-class MaterialStateOverride {
-public:
-    int pad0[11];
-    ~MaterialStateOverride();
-};
-
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-
-class MaterialSemantic;
+extern MaterialParameterBlock* s_defaultParameterBlock;
 class MaterialObjectInstance : public IMemoryFootprint {
 public:
     virtual ~MaterialObjectInstance();
@@ -100,7 +64,7 @@ public:
     static int s_constructDestructCount;
     void ClearParameters();
 
-    ResourceHandle materialObject;
+    InstanceHandle materialObject;
     MaterialSemantic* semantic;
     bool flag10;
     int pad14[6];
@@ -110,10 +74,10 @@ public:
     MaterialObjectInstance* inst44;
     int unk48;
     TextureParameterMap textureParameters;
-    std::map<unsigned int, void*> vector4ArrayProviders;
-    std::map<unsigned int, void*> vector4Providers;
-    std::map<unsigned int, void*> floatProviders;
-    std::map<unsigned int, void*> matrixProviders;
+    ProviderMap<unsigned int, void*> vector4ArrayProviders;
+    ProviderMap<unsigned int, void*> vector4Providers;
+    ProviderMap<unsigned int, void*> floatProviders;
+    ProviderMap<unsigned int, void*> matrixProviders;
     MaterialStateOverride stateOverride;
 };
 }

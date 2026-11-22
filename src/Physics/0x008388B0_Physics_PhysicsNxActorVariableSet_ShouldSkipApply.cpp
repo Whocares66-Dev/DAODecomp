@@ -1,25 +1,24 @@
-struct NxVec3 { float x, y, z; };
-
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad0[2];
-    wchar_t buf[8];
-    int pad1;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }
 
 namespace Physics {
 
-class PhysicsObject {
+class ActorBody {
 public:
-    virtual void vf0();
-    virtual void* vf4();
-    virtual void vf8();
-    virtual void vfC();
+    virtual void vf00();
+    virtual void* vf04();
+};
+
+class ActorLink {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
     virtual void vf18();
@@ -34,18 +33,7 @@ public:
     virtual void vf3C();
     virtual void vf40();
     virtual void vf44();
-    virtual PhysicsObject* vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual bool vf74();
+    virtual ActorBody* vf48();
 };
 
 class PhysicsSub {
@@ -55,7 +43,7 @@ public:
     virtual std::wstring* vf8();
 };
 
-void* __cdecl GetActorOwner(PhysicsObject* obj);
+void* __cdecl GetActorOwner(NxActor* obj);
 
 struct VariableSetValues {
     float unk8;
@@ -80,7 +68,7 @@ public:
     void UnmuteErrors();
     void Apply();
     virtual ~PhysicsNxActorVariableSet() {}
-    PhysicsObject* unk4;
+    NxActor* unk4;
     VariableSetValues vals;
     bool unk38;
     bool unk39;
@@ -91,16 +79,16 @@ public:
 // FUNCTION: 0x008388B0
 template<> bool Physics::PhysicsNxActorVariableSet<NxVec3>::ShouldSkipApply()
 {
-    if (unk4->vf74()) {
+    if (unk4->isDynamic()) {
         return false;
     }
     std::wstring s;
-    Physics::PhysicsObject* owner = (Physics::PhysicsObject*)Physics::GetActorOwner(unk4);
+    Physics::ActorLink* owner = (Physics::ActorLink*)Physics::GetActorOwner(unk4);
     if (owner != 0) {
         if (owner->vf48() != 0) {
             void* x = 0;
-            if (owner->vf48()->vf4() != 0) {
-                x = owner->vf48()->vf4();
+            if (owner->vf48()->vf04() != 0) {
+                x = owner->vf48()->vf04();
                 std::wstring* src = ((Physics::PhysicsSub*)((char*)x + 8))->vf8();
                 s = *src;
             }

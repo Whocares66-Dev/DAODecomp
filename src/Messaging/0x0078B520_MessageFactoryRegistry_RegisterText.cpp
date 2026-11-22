@@ -1,33 +1,17 @@
 #include <windows.h>
+#include "SetClientOptionMessage.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    void* p4;
-    int unk8[3];
-    int len14;
-    unsigned int cap18;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
 
 unsigned int Crc32Wide(void* data, int length);
 
-class SetClientOptionMessage {
-public:
-    static void Create();
-};
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
+    void* (*create)();
     std::wstring name;
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
         flag = 0;
     }
     ~MessageFactoryEntry();
@@ -47,17 +31,33 @@ public:
     template<class T> void RegisterText(const std::wstring& name);
 };
 
+
+
+
 // FUNCTION: 0x0078B520
 template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& name)
 {
-    int len = name.len14;
-    const void* data = (name.cap18 >= 8) ? (const void*)name.p4 : (const void*)&name.p4;
+    int len = name.unk[5];
+    const void* data = ((unsigned int)name.unk[6] >= 8) ? (const void*)name.unk[1] : (const void*)&name.unk[1];
     unsigned int key = Crc32Wide((void*)data, len);
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry& slot = entries[key];
     slot.create = entry.create;
-    slot.name = entry.name;
+    union {
+        std::wstring& (std::wstring::*member)(const std::wstring&);
+        std::wstring& (__thiscall *function)(std::wstring*, const std::wstring&);
+    } assignment;
+    assignment.member = &std::wstring::operator=;
+    assignment.function(&slot.name, entry.name);
     slot.flag = entry.flag;
 }
 
 template void MessageFactoryRegistry::RegisterText<SetClientOptionMessage>(const std::wstring& name);
+
+
+
+
+
+
+
+

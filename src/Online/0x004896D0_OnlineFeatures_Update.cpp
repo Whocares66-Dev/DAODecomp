@@ -1,4 +1,11 @@
-#define STDWSTRING_GS_BUFFER
+// Supply the out-of-line members used by this caller alongside the shared layout.
+#include <windows.h>
+#define hdr hdr; wstring(const wstring&)
+#define unk0() unk0(); unsigned GetCount(); T* At(unsigned); void RemoveAt(unsigned); static T s_default
+#include "HttpManager.h"
+#undef unk0
+#undef hdr
+#define STDWSTRING_H
 #define LOCSTRING_GETTEXT_REF
 #include <LocString.h>
 void FUN_0042EBD0();
@@ -6,12 +13,19 @@ extern "C" void _invalid_parameter_noinfo();
 namespace ECBase {
 struct Achievement { char pad[0x48]; std::wstring name; char pad2[0xf0-0x64]; std::wstring desc; };
 struct AddInRecord { char pad[0x15e]; bool unk15E; char pad2[0xd]; bool unk16C; };
-template<class T> class ECDynArray { public: virtual void vf00(); T* begin; T* end; int cap; static T s_default; unsigned int GetCount(); T* At(unsigned int); void RemoveAt(unsigned int); __forceinline unsigned int size() const { return begin == 0 ? 0 : (unsigned int)(end-begin); } __forceinline T& checked(unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return begin[i]; } __forceinline T& operator[](unsigned int i) { if (i < size()) return checked(i); return s_default; } };
+template<> __forceinline int& ECDynArray<int>::operator[](unsigned i) {
+ if (i < size()) return ElementAt(i);
+ return s_default;
+}
 }
 namespace Core { template<class T> class VectorOps { public: void VectorClear(bool); }; }
 class ContentManager { public: void ClearDirtyFlags(); void ShowPendingPopup(); };
 class LockerManager { public: void Update(); }; class OfferManager { public: void Update(); }; class DADM { public: char pad[0x1c]; int state; void Update(); };
-struct HttpResponse { char pad[0x24]; }; class HttpManager { public: char pad[0x64]; ECBase::ECDynArray<HttpResponse> responses; void Update(); };
+struct HttpResponse { char pad[0x24]; };
+static __forceinline unsigned ResponseCount(const std::vector<OnlineRec24>& records) {
+ const HttpResponse* first = reinterpret_cast<const HttpResponse*>(records.first);
+ return first ? static_cast<unsigned>(reinterpret_cast<const HttpResponse*>(records.last) - first) : 0;
+}
 class Stub { public: int unk0,unk4,unk8; float unkC; __declspec(noinline) float GetFloat_0xC(); };
 // Register-clobber stand-in for the existing out-of-line getter, not a replacement
 // implementation. Modeling eax/ecx/edx clobbers lets Update keep the GUI and
@@ -98,6 +112,7 @@ char pad0[0x61]; bool unk61; char pad62[0xdc-0x62]; bool unkDC; char padDD; bool
 ECBase::ECDynArray<int> unk11C; char pad12c[0x6b80-0x12c]; ECBase::ECDynArray<int> unk6B80; char pad6b90[0x6c90-0x6b90]; Core::VectorOps<unsigned int> unk6C90; char pad6c91[0x6d18-0x6c91]; LockerManager* lockerManager; OfferManager* offerMgr; ContentManager* contentManager; ContentManager* contentManager2; HttpManager* httpManager; DADM dadm; char pad6d4c[0x6ef0-0x6d4c]; ECBase::ECDynArray<ECBase::Achievement> achievements;
 void Update(); void ProcessHttpResponses(); void BeginConnect(); void SetPrcRebootFlag(unsigned char); bool CanShowOnlineScreen(int);
 };
+#pragma strict_gs_check(on)
 // FUNCTION: 0x004896D0
 void OnlineFeatures::Update() {
  FUN_0042EBD0();
@@ -106,7 +121,7 @@ void OnlineFeatures::Update() {
  if (offerMgr) offerMgr->Update();
  if (contentManager) contentManager->ShowPendingPopup();
  DADM* d = &dadm; if (d->state != 0 && d->state != 1) d->Update();
- if (httpManager) { httpManager->Update(); if ((int)httpManager->responses.size() > 0) ProcessHttpResponses(); }
+ if (httpManager) { httpManager->Update(); if ((int)ResponseCount(httpManager->records) > 0) ProcessHttpResponses(); }
  if (unk11C.size() && CanShowOnlineScreen(unk11C[0]) && g_clientExoApp) { GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem; if (gui) { gui->ShowAndPushScene(*unk11C.At(0)); ((ECBase::ECDynArray<unsigned int>*)&unk11C)->RemoveAt(0); } }
  if (unk6B80.size() && CanShowOnlineScreen(0x37) && g_clientExoApp && g_clientExoApp->guiSystem && *unk6B80.At(0)>=0 && *unk6B80.At(0)<(int)achievements.GetCount()) {
  std::wstring title(LocString(0x5b89b).GetText());

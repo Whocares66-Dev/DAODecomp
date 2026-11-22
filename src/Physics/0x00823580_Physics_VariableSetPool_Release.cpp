@@ -1,7 +1,12 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
+#include <NxQuat.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Core { class Core { public: template<class T> int VectorIndexOf(T* value); }; }
 namespace Physics { template<class T> class PhysicsNxActorVariableSet { public: virtual ~PhysicsNxActorVariableSet(); }; }
@@ -12,10 +17,6 @@ template<class T> struct ECDynArray : public Core::Core {
  T& operator[](unsigned int n) { if (!(n < size())) _invalid_parameter_noinfo(); return first[n]; }
  T* At(unsigned int index) { if (index < size()) return &(*this)[index]; return &s_default; }
 };
-}
-namespace Multithreading {
-class Mutex { public: int pad[8]; };
-class ScopedLock { public: int pad[2]; ScopedLock(Mutex*, bool); ~ScopedLock(); bool Lock(int); };
 }
 namespace Physics {
 class VariableSetPool { public:

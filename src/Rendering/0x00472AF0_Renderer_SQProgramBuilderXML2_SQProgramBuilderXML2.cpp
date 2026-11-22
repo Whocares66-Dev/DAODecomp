@@ -1,5 +1,6 @@
 // Candidate for 0x00472AF0 Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2.
 
+#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct list {
     int pad[4];
@@ -32,13 +33,6 @@ void XML_SetCharacterDataHandler(void* parser, void* handler);
 }
 
 namespace XMLParser2 {
-class IBuilder {
-public:
-    virtual ~IBuilder() {}
-    virtual void StartElement(unsigned short* name, unsigned short** attrs) = 0;
-    virtual void EndElement(unsigned short* name) = 0;
-    virtual void CharacterData(const wchar_t* text, int count) = 0;
-};
 namespace XMLBuilderBase {
 void StartElementCallback();
 void EndElementCallback();

@@ -1,4 +1,12 @@
+// These independently verified headers contain conflicting dependency declarations.
+// Keep their declarations isolated while using MessageObserver's complete base layout.
+namespace ObserverDeclarations {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+}
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+}
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 class ECString;
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
@@ -20,29 +28,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class AttrBase {
 public:
@@ -61,7 +46,7 @@ public:
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> SmartAttribute;
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

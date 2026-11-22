@@ -1,26 +1,14 @@
-#include <intrin.h>
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t data[8];
-    unsigned size;
-    unsigned capacity;
-    wstring(const char* text);
-    ~wstring();
-};
-template<class T> class vector {
-public:
-    void push_back(const T& value);
-};
-}
+// AddInItem's legacy dependencies have the same storage layout but distinct declarations.
+#define ECBase AddInECBase
+#include "AddInItem.h"
+#undef ECBase
+#define std VerifiedStd
+#include "ECBase/ECString.h"
+#undef std
+extern "C" void _WriteBarrier();
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_WriteBarrier, _ReadWriteBarrier)
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString(const char* text) : std::wstring(text) {}
-    bool operator==(const ECString& other);
-    void ReplaceAll(ECString* from, ECString* to);
-};
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -33,17 +21,9 @@ public:
     __forceinline T& At(unsigned i) { unsigned count = first ? (last-first) / (int)sizeof(T) : 0; if (i < count) { _ReadWriteBarrier(); return *(T*)(first + i * sizeof(T)); } return s_default; }
 };
 }
-class String : public ECBase::ECString {
+class String : public AddInECBase::ECString {
 public:
-    ECBase::ECString ToLowerAscii();
-};
-struct AddInItem {
-    char pad0[0x38];
-    String name38;
-    String name54;
-    char pad1[0x138 - 0x54 - 0x1c];
-    int flag138;
-    char pad2[0x1d0 - 0x13c];
+    AddInECBase::ECString ToLowerAscii();
 };
 class OfferManager {
 public:
@@ -53,12 +33,12 @@ public:
 // FUNCTION: 0x0049F830
 void OfferManager::GetAddInUidsForModule(String* moduleName, bool stripSpaces, std::vector<std::wstring>* outNames)
 {
-    ECBase::ECString lowerModule = moduleName->ToLowerAscii();
+    AddInECBase::ECString lowerModule = moduleName->ToLowerAscii();
     for (unsigned i = 0; i < addIns0.GetCount(); ++i) {
-        if (addIns0[i].flag138 == 1 && addIns0.At(i).name54.ToLowerAscii() == lowerModule) {
-            ECBase::ECString uid = addIns0.At(i).name38.ToLowerAscii();
+        if (addIns0[i].unk138 == 1 && (ECBase::ECString&)((String&)addIns0.At(i).w54).ToLowerAscii() == (ECBase::ECString&)lowerModule) {
+            AddInECBase::ECString uid = ((String&)addIns0.At(i).w38).ToLowerAscii();
             if (stripSpaces) {
-                uid.ReplaceAll(&ECBase::ECString(" "), &ECBase::ECString(""));
+                ((ECBase::ECString&)uid).ReplaceAll((ECBase::ECString*)&AddInECBase::ECString(" "), (ECBase::ECString*)&AddInECBase::ECString(""));
             }
             if (uid.size != 0)
                 outNames->push_back(uid);

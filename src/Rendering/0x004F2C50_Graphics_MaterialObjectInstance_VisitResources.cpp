@@ -1,33 +1,19 @@
+#include "std/_Tree/const_iterator.h"
+#include "ResourceHandle.h"
+// Isolate legacy helper declarations that collide with the SDK and handle header.
+#define wstring MaterialSemanticWideString
 #include "Graphics/MaterialSemantic.h"
+#undef wstring
+#define ResourceHandle TextureParameterResourceHandle
+#include "Graphics/TextureParameterMap.h"
+#undef ResourceHandle
 void __cdecl _invalid_parameter_noinfo();
 namespace Graphics { class MaterialObject { public: virtual ~MaterialObject(); virtual void GetMemoryFootprint(int*,int*); virtual void VisitResources(void*); }; }
-class ResourceHandle { public: Graphics::MaterialObject* target; unsigned weak; Graphics::MaterialObject* Get(); };
-namespace std {
-template<class T> class _Tree {
+class ResourceHandleAccess : public ResourceHandle {
 public:
- struct Node { Node* left; Node* parent; Node* right; unsigned key; T second; char color; char isNil; };
- int unk0; Node* head; unsigned count;
- struct const_iterator {
-  const _Tree* cont; Node* node;
-  const_iterator() {}
-  const_iterator(Node* n,const _Tree* t):cont(t),node(n) {}
-  const T& get() const { if(!cont) _invalid_parameter_noinfo(); if(node==cont->head) _invalid_parameter_noinfo(); return node->second; }
-  __declspec(noinline) void _Inc(){
- if(!cont) _invalid_parameter_noinfo();
- if(node->isNil) _invalid_parameter_noinfo();
- else if(!node->right->isNil){node=node->right;while(!node->left->isNil)node=node->left;}
- else {Node* n;while(!(n=node->parent)->isNil && node==n->right)node=n;node=n;}
- }
-  const_iterator& operator++(){_Inc();return *this;}
-  bool operator!=(const const_iterator& r) const { if(!cont || cont!=r.cont) _invalid_parameter_noinfo(); return node!=r.node; }
- };
- const_iterator begin()const {return const_iterator(head->left,this);}
- const_iterator end()const {return const_iterator(head,this);}
- unsigned size()const{return count;}
+ Graphics::MaterialObject* Get();
 };
-}
 namespace Graphics {
-struct TextureParameterMap { std::_Tree<ResourceHandle> map; unsigned defaultKey; ResourceHandle dflt; };
 class MaterialObjectInstance : public IMemoryFootprint {
 public:
  virtual ~MaterialObjectInstance();
@@ -42,29 +28,35 @@ public:
  int unk48;
  TextureParameterMap textureParameters;
 };
+typedef std::map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
 struct TexIter {
- std::_Tree<ResourceHandle>::const_iterator it;
+ TextureMap::const_iterator it;
  bool valid;
  TexIter(){}
- ResourceHandle& get(ResourceHandle& dflt){return valid?const_cast<ResourceHandle&>(it.get()):dflt;}
+ ResourceHandleAccess& get(TextureParameterResourceHandle& dflt){return valid?reinterpret_cast<ResourceHandleAccess&>(const_cast<Multithreading::SynchSafePointer<int>&>(it->second)):reinterpret_cast<ResourceHandleAccess&>(dflt);}
 };
 }
 // FUNCTION: 0x004F2C50
 void Graphics::MaterialObjectInstance::VisitResources(void* sink){
- TexIter c;
- if(res.target){ MaterialObject* p=res.Get(); p->VisitResources(sink); }
+
+ ResourceHandleAccess* handle=static_cast<ResourceHandleAccess*>(&res);
+ if(handle->target){ MaterialObject* p=handle->Get(); p->VisitResources(sink); }
  if(semantic) semantic->NotifyPasses(sink);
  if(sem3c) sem3c->NotifyPasses(sink);
  MaterialObjectInstance* instance=inst44;
  if(instance) instance->VisitResources(sink);
- std::_Tree<ResourceHandle>* map=&textureParameters.map;
- c.it.cont=0; c.it.node=0;
+ TexIter c;
+ const TextureMap* map=&textureParameters;
+
  if(map->size()){
   c.it=map->begin(); c.valid=true;
   do {
-   if(c.get(textureParameters.dflt).target){MaterialObject* p=c.get(textureParameters.dflt).Get();p->VisitResources(sink);}
+   if(c.get(textureParameters.defaultValue).target){MaterialObject* p=c.get(textureParameters.defaultValue).Get();p->VisitResources(sink);}
    if(!c.valid)break;
    ++c.it;
-  }while(c.it!=textureParameters.map.end() && c.valid);
+  }while(c.it!=static_cast<const TextureMap&>(textureParameters).end() && c.valid);
  }
 }
+
+
+

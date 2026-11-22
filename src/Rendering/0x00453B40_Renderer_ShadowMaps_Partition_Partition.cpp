@@ -1,6 +1,6 @@
 
 #include <xmmintrin.h>
-#include "Math/Plane.h"
+#include "Math/AABB.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class vector {
@@ -24,32 +24,28 @@ struct __declspec(align(16)) Matrix4x4f {
     Matrix4x4f() { __m128* m = (__m128*)GetIdentity(); row0=m[0]; row1=m[1]; row2=m[2]; row3=m[3]; }
 };
 
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f() : x(0), y(0), z(0) {}
+// Plane's shared header also declares an incompatible Math::Vector3.
+// Keep the plane layout here while using the verified AABB declarations.
+struct N3 { float v[3]; N3(float z = 1) { v[0]=0; v[1]=0; v[2]=z; } };
+class Plane {
+public:
+    virtual ~Plane();
+    Plane();
+    char pad0[12];
+    N3 n;
+    float distance;
 };
 
-class AABB {
-public:
-    AABB() : unk110(0), unk114(0), unk118(0), unk120(0), unk124(0), unk128(0), unk130(0), unk134(0), unk138(0) {}
-    virtual ~AABB() {}
-    int pad0[0x110 / 4 - 1];
-    float unk110;
-    float unk114;
-    float unk118;
-    int gap11c;
-    float unk120;
-    float unk124;
-    float unk128;
-    int gap12c;
-    float unk130;
-    float unk134;
-    float unk138;
-    int pad2;
+struct ZeroVector4f : Vector4f {
+    ZeroVector4f() : Vector4f(ZeroXYZ) {}
 };
+
+inline AABB::AABB()
+{
+    min.x = 0.0f; min.y = 0.0f; min.z = 0.0f;
+    max.x = 0.0f; max.y = 0.0f; max.z = 0.0f;
+    center.x = 0.0f; center.y = 0.0f; center.z = 0.0f;
+}
 
 }
 
@@ -75,7 +71,7 @@ private:
     float sliceStart;
     float sliceEnd;
     int pad0[2];
-    Math::Vector4f sliceCorners[8];
+    Math::ZeroVector4f sliceCorners[8];
     Math::Plane endPlane;
     Math::AABB sliceBounds;
     Math::AABB sliceWorldBounds;
@@ -102,7 +98,7 @@ private:
 
 // FUNCTION: 0x00453B40
 Renderer::ShadowMaps::Partition::Partition()
-    : sliceStart(0), sliceEnd(1), unk670(0), unk674(-1), previousBoundsValid(false), casterCount(0), umbraCamera(0), shadowTarget(0), clearFilter(0), blurStage(0), depthReachFactor(3), invisibleCasters(0)
+    : sliceStart(0), sliceEnd(1), unk670(0), unk674(-1), previousBoundsValid(false), casterCount(0), umbraCamera(0), sliceCenter(Math::Vector4f::ZeroXYZ), shadowTarget(0), clearFilter(0), blurStage(0), depthReachFactor(3), invisibleCasters(0)
 {
     Umbra::Camera* cam = Umbra::Camera::create();
     umbraCamera = cam;

@@ -1,16 +1,15 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include "Physics/IPhysicsScene.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/Mutex.h"
+// The object header carries a thin scene dependency; retain this file's scene layout.
+#define PhysicsScene PhysicsObjectScene
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
+#undef PhysicsScene
 
 namespace Physics {
-class PhysicsObject {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual bool vf44();
-};
 class Contact {
 public:
     PhysicsObject* first;
@@ -26,7 +25,8 @@ public:
 class Physics { public: void ReserveContactVector(unsigned); };
 }
 namespace std {
-template<class T> class vector {
+template<> class vector<Physics::Contact> {
+    typedef Physics::Contact T;
 public:
     vector(const vector&);
     void _Tidy() throw();
@@ -46,6 +46,12 @@ public:
     std::vector<Contact> contacts;
 };
 }
+// Preserve the caller's AL test despite the header's void return at slot 0x44.
+static __forceinline bool ReadKinematicResult(Physics::PhysicsObject* object)
+{
+    typedef bool (__thiscall *Call)(Physics::PhysicsObject*);
+    return reinterpret_cast<Call>((*reinterpret_cast<void***>(object))[0x44 / 4])(object);
+}
 // FUNCTION: 0x00826E60
 void Physics::PhysicsScene::GetFilteredContacts(void* out)
 {
@@ -57,8 +63,8 @@ void Physics::PhysicsScene::GetFilteredContacts(void* out)
     std::vector<Contact> v(contacts);
     ((Physics*)out)->ReserveContactVector(v.size());
     for (int i = v.size() - 1; i >= 0; --i) {
-        if ((v[i].first && v[i].first->vf44()) ||
-            (v[i].second && v[i].second->vf44())) {
+        if ((v[i].first && ReadKinematicResult(v[i].first)) ||
+            (v[i].second && ReadKinematicResult(v[i].second))) {
             ((std::vector<Contact>*)out)->push_back(v[i]);
         }
     }

@@ -1,5 +1,20 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+// Isolate incompatible dependency snapshots in the verified list headers.
+#define vector HolderVector
+#define Mutex HolderMutex
+#define SynchSafePointerListBase HolderListBase
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef SynchSafePointerListBase
+#undef Mutex
+#undef vector
+
+#define vector PointerListVector
+#define SafePointer ListSafePointer
+#include "Multithreading/SynchSafePointerList.h"
+#undef SafePointer
+#undef vector
+
 namespace std {
 template <class T>
 struct vector {
@@ -15,33 +30,16 @@ struct wstring {
 }
 
 namespace Multithreading {
-template <class T>
-struct SynchSafePointer {
+// This specialization retains the owning handle's two-word representation.
+template <> class SynchSafePointer<int> {
+public:
     int pad;
     int pad2;
     SynchSafePointer(void* object = 0);
-    SynchSafePointer<T>& operator=(void* object);
+    SynchSafePointer<int>& operator=(void* object);
     ~SynchSafePointer();
 };
 
-
-
-class SynchSafePointerListBase {
-public:
-    SynchSafePointerListBase();
-    virtual ~SynchSafePointerListBase();
-    virtual bool IsUnreferenced();
-    std::vector<void*> list;
-    unsigned strongCount;
-    Mutex mutex;
-};
-
-template <class T>
-class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
-    SynchSafePointerList();
-    ~SynchSafePointerList();
-};
 }
 
 namespace General {

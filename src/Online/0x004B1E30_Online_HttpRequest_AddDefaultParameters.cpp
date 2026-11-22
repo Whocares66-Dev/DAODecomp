@@ -1,20 +1,24 @@
 #include <windows.h>
+#include <xstring>
+#pragma push_macro("size_type")
+#define size_type size_type; __declspec(noinline) basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
+#pragma inline_depth(0)
+#pragma optimize("", off)
+#pragma auto_inline(off)
+#define __forceinline __declspec(noinline)
+#define throw(...)
+#define AssignInt(a, b) AssignInt(a, b); static std::wstring __thiscall FromLong(long, const wchar_t*)
+#include "ECBase/ECString.h"
+#undef AssignInt
+#undef __forceinline
+#undef throw
+#pragma optimize("", on)
+#pragma auto_inline(on)
+#pragma inline_depth(8)
 
 extern "C" void _WriteBarrier();
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_WriteBarrier, _ReadWriteBarrier)
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-    int pad0[5];
-    unsigned size;
-    int capacity;
-};
-}
 
 namespace stdext {
 template<class K, class V> class hash_map {
@@ -25,12 +29,6 @@ public:
 }
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    // This factory receives its hidden return buffer in ecx.
-    static std::wstring __thiscall FromLong(long, const wchar_t*);
-};
-
 struct AddInRecord {
     char pad0[0x1c];
     std::wstring name;
@@ -154,7 +152,7 @@ void Online::HttpRequest::AddDefaultParameters() {
         params = &map1;
         (*params)[key] = value;
     }
-    if (game && game->GetOnlineFeatures()->GetSku().size) {
+    if (game && game->GetOnlineFeatures()->GetSku()._Mysize) {
         std::wstring key(L"SKU");
         (*params)[key] = game->GetOnlineFeatures()->GetSku();
     }
@@ -180,7 +178,7 @@ void Online::HttpRequest::AddDefaultParameters() {
     }
 
     if (game) {
-        if (game->GetOnlineFeatures()->token.size) {
+        if (game->GetOnlineFeatures()->token._Mysize) {
             std::wstring key(L"token");
             (*params)[key] = game->GetOnlineFeatures()->token;
         }

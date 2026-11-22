@@ -1,47 +1,22 @@
 #include <string.h>
+// These legacy overloads are external functions absent from the consolidated header.
+#include <xstring>
+#pragma push_macro("size_type")
+#define size_type size_type; basic_string(const char*) __pragma(pop_macro("size_type"))
+#define AssignInt(a, b) AssignInt(a, b); std::string FUN_004C3AE0()
+#include "ECBase/ECString.h"
+#undef AssignInt
 
-namespace std {
-class string {
-public:
-    int unk0;
-    union {
-        char buf[16];
-        char* ptr;
-    } storage;
-    unsigned int size;
-    unsigned int capacity;
-
-    ~string() {
-        if (capacity >= 0x10) {
-            operator delete(storage.ptr);
-        }
-        size = 0;
-        capacity = 0xf;
-        storage.buf[0] = 0;
-    }
-    const char* c_str() const {
-        return capacity >= 0x10 ? storage.ptr : storage.buf;
-    }
+// Preserve the original wide-buffer stack protection classification while using
+// the verified ECString declaration for construction, conversion and cleanup.
+struct DirectoryString {
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+    __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)storage; }
+    __forceinline DirectoryString() { value().ECString::ECString(); }
+    __forceinline DirectoryString(const char* text) { value().textref().basic_string::basic_string(text); }
+    __forceinline ~DirectoryString() { value().~ECString(); }
+    __forceinline std::string FUN_004C3AE0() { return value().FUN_004C3AE0(); }
 };
-
-class wstring {
-public:
-    int hdr[3];
-    wchar_t buf[8];
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    std::string FUN_004C3AE0();
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void AssignUtf8(const char* text);
-    bool EqualsNoCase(ECString* other);
-};
-}
 
 void* FUN_00A1D9B0(int v);
 
@@ -75,10 +50,10 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString* name)
         char* entryPtr = obj + 0x70;
         for (int i = 0; i < *(int*)(obj + 0x60); ++i) {
             {
-                std::wstring s(entryPtr + 0x150);
-                ECBase::ECString cmp;
-                cmp.AssignUtf8(entryPtr);
-                if (cmp.EqualsNoCase(name)) {
+                DirectoryString s(entryPtr + 0x150);
+                DirectoryString cmp;
+                cmp.value().AssignUtf8(entryPtr);
+                if (cmp.value().EqualsNoCase(name)) {
                     return *(DirectoryEntry*)(obj + 0x70 + i * 0x194);
                 }
             }
@@ -86,7 +61,7 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString* name)
         }
     }
 
-    std::wstring empty("");
+    DirectoryString empty("");
     DirectoryEntry result;
     result.unk178 = 0;
     result.unk180 = 0;

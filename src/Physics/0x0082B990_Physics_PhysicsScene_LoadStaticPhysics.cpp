@@ -1,4 +1,6 @@
 #include <string.h>
+#include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
+
 
 #ifndef WIN32
 #define WIN32
@@ -18,12 +20,14 @@ public:
     int pad0[0x12];
 };
 
-class ActorUserRecord {
+// Retain the serialized array cookie and nontrivial destruction while using
+// the verified record's fields and constructor.
+namespace StaticPhysicsStorage {
+class ActorUserRecord : public Physics::ActorUserRecord {
 public:
-    ActorUserRecord();
     ~ActorUserRecord() {}
-    char pad0[0x10];
 };
+}
 
 class ShapeUserRecord {
 public:
@@ -112,7 +116,7 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void* data, bool flag)
         unsigned int count = *(unsigned int*)cur;
         cur += 4;
         if (count != 0) {
-            ActorUserRecord* a = new ActorUserRecord[count];
+            ActorUserRecord* a = new StaticPhysicsStorage::ActorUserRecord[count];
             unk190 = a;
             if (a) memcpy(a, cur, count * 16);
         }
@@ -139,7 +143,7 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void* data, bool flag)
         ReleaseStaticActors();
         ReleaseStaticSecondaryObjects();
         if (unk190 != 0) {
-            delete[] unk190;
+            delete[] static_cast<StaticPhysicsStorage::ActorUserRecord*>(unk190);
             unk190 = 0;
         }
         if (unk198 != 0) {

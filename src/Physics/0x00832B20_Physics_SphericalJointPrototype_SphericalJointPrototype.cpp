@@ -1,13 +1,6 @@
 #include <xmmintrin.h>
 #include <intrin.h>
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other) = 0;
-};
-}
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 namespace Physics {
 __declspec(align(16)) struct Vec4 {
@@ -47,7 +40,7 @@ class SphericalJointPrototype : public JointPrototype {
 public:
     SphericalJointPrototype(int arg);
     virtual ~SphericalJointPrototype() {}
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other);
+    virtual void GetMemoryFootprint(int* size, int* other);
     virtual void CreateJoint();
     virtual void Clone();
     Vec4Z vecA0;

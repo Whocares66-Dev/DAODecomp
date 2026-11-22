@@ -1,49 +1,7 @@
 // Candidate for 0x00457B40 Renderer::CreateFullScreenQuad.
 
 #include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
-namespace GraphicsStructures {
-
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    void* proxy; T* first; T* last; T* end;
-    vector() {}
-    vector(unsigned int count);
-    void push_back(const T* value);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-
-namespace Graphics {
-class Driver {
-public:
-    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
-    virtual void slot4();  virtual void slot5();
-    virtual void slot6(int* out);
-    virtual void slot7();  virtual void slot8();  virtual void slot9();  virtual void slot10();
-    virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14();
-    virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
-    virtual void slot19(); virtual void slot20();
-    virtual void* slot21(float* verts, int size, int a, int b, int c, int d);
-    virtual void slot22(); virtual void slot23(); virtual void slot24();
-    virtual void* slot25(void* elems, int a, int b, int c, void* out, int d);
-};
-}
-
-class Renderer {
-public:
-    class FrameBufferEffects {
-    public:
-        static Graphics::Driver* s_driver;
-        static void* s_fullScreenQuad;
-        static void* s_fullScreenQuadVertexBuffer;
-    };
-    static void CreateFullScreenQuad();
-};
-
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 // FUNCTION: 0x00457B40
 void Renderer::CreateFullScreenQuad()
 {
@@ -66,7 +24,7 @@ void Renderer::CreateFullScreenQuad()
         elems[2].stream = -1;
 
         struct { unsigned int x,y,z; } dims;
-        FrameBufferEffects::s_driver->slot6((int*)&dims);
+        ((void (__thiscall*)(Graphics::Driver*, int*))(*(void***)FrameBufferEffects::s_driver)[0x18 / 4])(FrameBufferEffects::s_driver, (int*)&dims);
         float fw = (float)dims.x;
         float halfW = (float)(0.5 / fw);
         float fh = (float)dims.y;
@@ -92,15 +50,15 @@ void Renderer::CreateFullScreenQuad()
         v[18] = halfW + 1.0f;
         v[19] = halfH + 1.0f;
 
-        void* vb = FrameBufferEffects::s_driver->slot21(v, 0x50, 2, 1, 0, 0);
+        void* vb = ((void* (__thiscall*)(Graphics::Driver*, float*, int, int, int, int, int))(*(void***)FrameBufferEffects::s_driver)[0x54 / 4])(FrameBufferEffects::s_driver, v, 0x50, 2, 1, 0, 0);
         FrameBufferEffects::s_fullScreenQuadVertexBuffer = vb;
 
         std::vector<void*> list(0);
         struct { void* buffer; int offset, stream, stride; } binding;
         binding.buffer = FrameBufferEffects::s_fullScreenQuadVertexBuffer; binding.stream = 0; binding.offset = 0; binding.stride = 20;
-        list.push_back((void* const*)&binding);
+        list.push_back(*(void* const*)&binding);
 
         FrameBufferEffects::s_fullScreenQuad =
-            FrameBufferEffects::s_driver->slot25(&list, 4, 1, 0, &elems, 0);
+            ((void* (__thiscall*)(Graphics::Driver*, void*, int, int, int, void*, int))(*(void***)FrameBufferEffects::s_driver)[0x64 / 4])(FrameBufferEffects::s_driver, &list, 4, 1, 0, &elems, 0);
     }
 }

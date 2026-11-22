@@ -1,8 +1,13 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy string helpers from the verified ECString declarations.
+#define std AddInStringTypes
+#define ECBase AddInStringBase
+#include "AddInItem.h"  // verified class header (tools/adopt.py)
+#undef ECBase
+#undef std
 namespace ECBase {
 
 }
-struct AddInItem { int pad0[14]; ECBase::ECString name; int pad54[95]; };
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -30,11 +35,11 @@ void OfferManager::SendAddInTelemetry() {
   do {
    bool missing=true;
    for(unsigned j=0; j<addIns.Size(); ++j) {
-    if(addIns0[i].name == addIns[j].name) { missing=false; break; }
+    if(((ECBase::ECString&)addIns0[i].w38) == ((ECBase::ECString&)addIns[j].w38)) { missing=false; break; }
    }
    changed |= missing;
    if(missing && EclipseGame::Get()) {
-    ECBase::ECString* name=&addIns0[i].name;
+    ECBase::ECString* name=(ECBase::ECString*)&addIns0[i].w38;
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x504f4152,name,0);
    }
    ++i;

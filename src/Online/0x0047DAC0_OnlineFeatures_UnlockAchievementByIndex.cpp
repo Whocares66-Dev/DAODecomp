@@ -1,32 +1,16 @@
-#include <intrin.h>
-
+#include <xstring>
 namespace std {
-class string {
-public:
-    ~string();
-    int hdr;
-    union {
-        int buf[4];
-        char* ptr;
-    };
-    int size;
-    unsigned int cap;
-};
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    string FUN_004C3AE0();
-    int hdr;
-    wchar_t buf[8];
-    int size;
-    unsigned int cap;
-};
+    template<> __declspec(noinline) basic_string<char>::~basic_string();
 }
+#include "ECBase/ECString.h"
+#pragma inline_depth(2)
+#pragma strict_gs_check(on)
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 class Achievement {
 public:
-    std::wstring name;
+    ECBase::ECString name;
     char pad1[0x3C - 0x1C];
     int unk3C;
     char pad2[0x10C - 0x40];
@@ -48,10 +32,6 @@ public:
     T* At(unsigned int index);
 };
 
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
 }
 
 class OnlineFeatures {
@@ -64,13 +44,20 @@ private:
     ECBase::ECDynArray<Achievement> achievements;
 };
 
+__forceinline void* operator new(unsigned, unsigned* storage) throw() { return storage; }
+
+struct StringAccess : std::string {
+    using std::string::_Myres;
+    using std::string::_Bx;
+};
+
 __forceinline void CopyName(char (&dstBuffer)[32], const std::string& value) {
-    const std::string* s = &value;
+    const StringAccess* s = (const StringAccess*)&value;
     const char* src;
-    if (s->cap >= 16) {
-        src = s->ptr;
+    if (s->_Myres >= 16) {
+        src = s->_Bx._Ptr;
     } else {
-        src = (const char*)s->buf;
+        src = (const char*)s->_Bx._Buf;
     }
     char* dst = dstBuffer;
     char c;
@@ -79,6 +66,12 @@ __forceinline void CopyName(char (&dstBuffer)[32], const std::string& value) {
         *dst++ = c;
     } while (c);
 }
+
+struct TelemetryText {
+    char storage[sizeof(ECBase::ECString)];
+    __forceinline TelemetryText() { new ((unsigned*)storage) ECBase::ECString; }
+    __forceinline ~TelemetryText() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
+};
 
 // FUNCTION: 0x0047DAC0
 unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
@@ -89,15 +82,18 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
         if (arr->At(index)->unk10C != 0) {
             return 1;
         }
-        if (arr->At(index)->name.size != 0) {
+        if (arr->At(index)->name._Mysize != 0) {
             arr->At(index)->unk10C = 1;
             arr->At(index)->unk10F = 1;
             _ReadWriteBarrier();
-            CopyName(buf, achievements.At(index)->name.FUN_004C3AE0());
-            char* record = buf;
-            unsigned char sent = SendOnlineRecords(&record, 1);
+            struct { char* record; unsigned storage[sizeof(std::string) / sizeof(unsigned)]; } frame;
+            CopyName(buf, *new (frame.storage) std::string(achievements.At(index)->name.ToUtf8()));
+            ((std::string*)frame.storage)->std::string::~string();
+            frame.record = buf;
+            unsigned char sent = SendOnlineRecords(&frame.record, 1);
             if (sent != 0) {
-                std::wstring w;
+                TelemetryText text;
+                std::wstring& w = *(std::wstring*)text.storage;
                 ECBase::ECString::Format(&w, (unsigned short*)L"%d", achievements.At(index)->unk3C);
                 SendOnlineTelemetry(0x47414d45, 0x41434849, &w, 0);
             }

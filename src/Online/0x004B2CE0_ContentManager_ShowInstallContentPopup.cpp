@@ -1,3 +1,7 @@
+// ECString supplies the VC8 standard wide-string definition.
+#define STDWSTRING_H
+#include "ECBase/ECString.h"
+#include "PopupData.h"
 namespace GUI {
 class DragonAgeGUISystem {
 public:
@@ -13,31 +17,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-namespace ECBase {
-class ECString {
-public:
-    int pad0[7];
-    void Assign(const wchar_t* s);
-};
-}
-
-#include <LocString.h>
-
-class PopupData {
-public:
-    PopupData();
-    ~PopupData();
-    LocString a;
-    LocString b;
-    LocString c;
-    char pad1[0xcc - 0x54 - 0x28];
-    ECBase::ECString d;
-    ECBase::ECString e;
-    char pad2[0x13c - 0x104];
-    char flag;
-    char pad3[0x168 - 0x13d];
-};
-
 class ContentManager {
 public:
     char pad0[0x58];
@@ -46,18 +25,19 @@ public:
     bool ShowInstallContentPopup();
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x004B2CE0
 bool ContentManager::ShowInstallContentPopup()
 {
     bool result = true;
     if (field_0x58 == 0) {
         PopupData popup;
-        popup.a.SetStringId(0x6033e);
-        popup.flag = 0;
-        popup.b.SetStringId(0x61511);
-        popup.d.Assign(L"PRCGUIShared.InstallContent 1");
-        popup.c.SetStringId(0x61554);
-        popup.e.Assign(L"PRCGUIShared.InstallContent 0");
+        popup.first.SetStringId(0x6033e);
+        *(char*)&popup.pad138 = 0;
+        popup.locs28[0].SetStringId(0x61511);
+        ((ECBase::ECString&)popup.slots[0]).Assign(L"PRCGUIShared.InstallContent 1");
+        popup.locs28[1].SetStringId(0x61554);
+        ((ECBase::ECString&)popup.slots[1]).Assign(L"PRCGUIShared.InstallContent 0");
         if (g_clientExoApp != 0) {
             GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem;
             if (gui != 0) {

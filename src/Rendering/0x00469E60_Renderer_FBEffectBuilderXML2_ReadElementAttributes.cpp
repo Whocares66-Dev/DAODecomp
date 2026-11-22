@@ -1,34 +1,28 @@
-// The packet headers conflict in their std::wstring and std::vector declarations.
-// The compatible declarations below retain their verified class sizes and offsets.
+// Keep string construction and cleanup out of line, as in the original caller.
+// Its cleanup uses potentially throwing destructors and retains the EH state stores.
+#pragma inline_depth(0)
+#define __forceinline __declspec(noinline) inline
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#undef __forceinline
+
+// These renderer headers each supply incompatible legacy STL stand-ins.
+// Isolate their dependency names while adopting the renderer declarations unchanged.
+#define std FrameBufferFilterStd
+#define ECBase FrameBufferFilterECBase
+#include "Renderer/FrameBufferFilter.h"
+#undef ECBase
+#undef std
+#define std FrameBufferStageStd
+#include "Renderer/FrameBufferStage.h"
+#undef std
 namespace std {
-class wstring {
-    wchar_t buf[8];
-    int pad[3];
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
 template<class T> struct list {
     int pad[4];
     list(int n = 0);
     ~list();
     void push_back(const T& value);
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString* Assign(const wchar_t* s);
 };
 }
 
@@ -50,29 +44,6 @@ public:
     int layer;
     int minlod;
     bool availability;
-};
-
-class FrameBufferFilter;
-class FrameBufferStage {
-public:
-    virtual ~FrameBufferStage();
-    FrameBufferStage(const std::wstring& n, int e);
-    std::wstring name;
-    int event;
-    bool filtersDirty;
-    std::vector<unsigned int> filterIds;
-};
-
-class FrameBufferInstruction;
-class FrameBufferFilter {
-public:
-    virtual ~FrameBufferFilter();
-    FrameBufferFilter(std::wstring* name, ECBase::ECString* material);
-    bool enabled, enabled5;
-    char pad6[2];
-    std::wstring name8;
-    std::vector<FrameBufferInstruction*> instructions;
-    Graphics::MaterialObjectInstance* material;
 };
 
 class FrameBufferResource;
@@ -100,6 +71,8 @@ public:
 };
 }
 
+// The original string stand-in triggered the same stack-cookie protection.
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00469E60
 void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t** attrs) {
     if (stateValue == 10) {
@@ -110,7 +83,11 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t** attrs) {
         if (_wcsicmp(attrs[0], L"id") == 0) {
             effect = FrameBufferEffect::Create(attrs[1]);
         } else {
-            PushErrorState(10);
+            int errorState = 10;
+            stateValue = 10;
+            items.push_back(errorState);
+            ++counter;
+            field8 = 4;
         }
         if (effect != 0 && attrs[2] != 0) {
             int i = 2;
@@ -140,33 +117,45 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t** attrs) {
             _wcsicmp(attrs[2], L"event") == 0) {
             goto buildStage;
         }
-        PushErrorState(10);
+        {
+            int errorState = 10;
+            stateValue = 10;
+            items.push_back(errorState);
+            ++counter;
+            field8 = 4;
+        }
         return;
     case 7:
         if (attrs[0] != 0 && _wcsicmp(attrs[0], L"id") == 0) {
             goto buildFilter;
         }
-        PushErrorState(10);
+        {
+            int errorState = 10;
+            stateValue = 10;
+            items.push_back(errorState);
+            ++counter;
+            field8 = 4;
+        }
         return;
     default:
         return;
     }
 buildStage: {
         std::wstring stageName(attrs[1]);
-        stage = new FrameBufferStage(stageName, ParseFBEffectEvent(attrs[3]));
+        stage = new FrameBufferStage(reinterpret_cast<const FrameBufferStageStd::wstring&>(stageName), ParseFBEffectEvent(attrs[3]));
         return;
     }
 
 buildFilter:
     std::wstring name(attrs[1]);
-    ECBase::ECString material(g_emptyString);
+    std::wstring material(g_emptyString);
     if (attrs[2] != 0) {
         for (int i = 2; i < 5; i += 2) {
             if (_wcsicmp(attrs[i], L"material") == 0) {
-                material.Assign(attrs[i + 1]);
+                reinterpret_cast<ECBase::ECString&>(material).Assign(attrs[i + 1]);
                 break;
             }
         }
     }
-    filter = new FrameBufferFilter(&name, &material);
+    filter = new FrameBufferFilter(reinterpret_cast<FrameBufferFilterStd::wstring*>(&name), reinterpret_cast<FrameBufferFilterECBase::ECString*>(&material));
 }

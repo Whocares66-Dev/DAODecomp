@@ -1,24 +1,12 @@
 #include <xmmintrin.h>
-
-namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x, y, z, w;
-    void* NormalizedW(float* source);
-    static float* __cdecl NormalizedXYZ(float* out, float* v);
-    static void* __cdecl SubHomogeneous(void* out, void* a, void* b);
-};
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    int pad0[0x19];
-    void* layout;
-    void* focusObject;
-    void GetPlayerPosition(void* outPosition);
-};
-}
+#include <new>
+#include "AtmosphereConstants.h"
+#include "Math/VectorUA4f.h"
+// Add the missing out-of-line math prototypes immediately before Vector4f's
+// union. Restore the token at its first expansion, leaving the layout intact.
+#pragma push_macro("union")
+#define union __pragma(pop_macro("union")) void* NormalizedW(float* source); static float* __cdecl NormalizedXYZ(float* out, float* v); static void* __cdecl SubHomogeneous(void* out, void* a, void* b); union
+#include "Graphics/ISceneInstance.h"
 
 namespace Renderer {
 class LightSubsetLayout {

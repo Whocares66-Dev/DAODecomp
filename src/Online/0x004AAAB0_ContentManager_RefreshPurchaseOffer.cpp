@@ -1,23 +1,23 @@
+// Keep external string calls and the original potentially throwing cleanup.
+#define throw(...)
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"
+#undef __forceinline
+#undef throw
+// Isolate the compact dependency declarations owned by the item header.
+#define wstring AddInWideString
+#define pair AddInPair
+#define vector AddInVector
+#define ECString AddInECString
+#include "AddInItem.h"
+#undef ECString
+#undef vector
+#undef pair
+#undef wstring
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x004AAAB0 ContentManager::RefreshPurchaseOffer. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-struct AddInItem { int pad[0x74]; };
-
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-};
-
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -89,6 +89,7 @@ public:
     void RefreshPurchaseOffer();
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x004AAAB0
 void ContentManager::RefreshPurchaseOffer()
 {

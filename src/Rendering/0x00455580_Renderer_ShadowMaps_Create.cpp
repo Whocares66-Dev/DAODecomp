@@ -2,6 +2,13 @@
 
 #include <Graphics/GraphicsCapabilitiesDriver.h>
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+// These headers carry incompatible local helper declarations. Keep the
+// commander's helper names distinct without changing either class layout.
+#define Stub PartitionUmbraStub
+#define vector PartitionUmbraVector
+#include "Renderer/IPartitionUmbraCommander.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Stub
 namespace Graphics {
 class GraphicsDriver {
 public:
@@ -69,48 +76,32 @@ namespace Renderer {
 
 
 
-class IPartitionUmbraCommander {
-public:
-    static void EnsureInstance();
-};
-
 void AddClearedResource(void* effect);
 
-class ShadowMaps {
-public:
-    class __declspec(align(16)) Partition {
-    public:
-        Partition();
-        ~Partition();
-        void SetUmbraCameraParameters(void* settings, void* desc);
-
-    private:
-        int pad0[0x6d0 / 4];
-    };
-
+namespace ShadowMaps {
     struct PartitionDescription {
         float range;
         int mapSize;
         int format;
     };
 
-    static void SetPartitions(PartitionDescription* descs, unsigned int count);
-    static unsigned int GetPartitionMask(int index);
-    static void Create();
+    void SetPartitions(PartitionDescription* descs, unsigned int count);
+    unsigned int GetPartitionMask(int index);
+    void Create();
 
-    static Partition* s_partitions;
-    static int s_partitionCount;
-    static int s_activePartitionCount;
-    static int s_detailLevel;
-    static int s_flags;
-    static int s_mapSize;
-    static int s_mapFormat;
-    static int s_mapFormatCopy;
-    static float s_farReachSquared;
-    static int s_nearPartitionIndex;
-    static int s_farPartitionIndex;
-    static unsigned int s_partitionMask;
-};
+    extern Partition* s_partitions;
+    extern int s_partitionCount;
+    extern int s_activePartitionCount;
+    extern int s_detailLevel;
+    extern int s_flags;
+    extern int s_mapSize;
+    extern int s_mapFormat;
+    extern int s_mapFormatCopy;
+    extern float s_farReachSquared;
+    extern int s_nearPartitionIndex;
+    extern int s_farPartitionIndex;
+    extern unsigned int s_partitionMask;
+}
 
 }
 
@@ -125,7 +116,7 @@ unsigned int __cdecl Renderer::ShadowMaps::GetPartitionMask(int index)
 // FUNCTION: 0x00455580
 void Renderer::ShadowMaps::Create()
 {
-    if (FrameBufferEffects::s_started != 0 && (s_flags & 1) == 0) {
+    if (Renderer::FrameBufferEffects::s_started != 0 && (s_flags & 1) == 0) {
         switch (s_detailLevel) {
         case 3:
             s_mapSize = 0x400;

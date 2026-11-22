@@ -1,23 +1,20 @@
-#include <windows.h>
-void __cdecl operator_delete(void*);
+#include <xstring>
+void operator_delete(void*) throw();
 namespace std {
-class string {
-public:
- int pad; union { char buf[16]; char* ptr; } storage; unsigned size, capacity;
- ~string() { if (capacity >= 16) operator_delete(storage.ptr); capacity=15; size=0; storage.buf[0]=0; }
-};
-class wstring {
-public:
- int pad; union { wchar_t buf[8]; wchar_t* ptr; } storage; unsigned size, capacity;
- wstring(); wstring(const char*); ~wstring();
- string FUN_004C3AE0();
-};
+template<> inline basic_string<char>::~basic_string() {
+ if (_Myres >= 16) operator_delete(_Bx._Ptr);
+ _Myres = 15;
+ _Mysize = 0;
+ _Bx._Buf[0] = 0;
 }
-namespace ECBase {
-class ECString : public std::wstring {
+}
+#include "ECBase/ECString.h"
+// The game supplies a wide-string constructor that accepts the award's narrow name.
+struct AwardNameTraits : std::char_traits<wchar_t> {};
+namespace std {
+template<> class basic_string<wchar_t, AwardNameTraits> : public wstring {
 public:
- ECString(const char*);
- static void __cdecl Format(void*, unsigned short*, ...);
+ explicit basic_string(const char*);
 };
 }
 class AwardEntry { public:
@@ -25,6 +22,7 @@ class AwardEntry { public:
 };
 class AwardList { public: virtual void vf00(); virtual int GetCount(); virtual void vf08(); virtual AwardEntry* GetAt(int); };
 class OnlineFeatures { public: void LogAwardList(void*); };
+#pragma strict_gs_check(on)
 // FUNCTION: 0x0047E960
 void OnlineFeatures::LogAwardList(void* awardList) {
  if (!awardList) return;
@@ -32,22 +30,20 @@ void OnlineFeatures::LogAwardList(void* awardList) {
  int i = 0;
  if (list->GetCount() > 0) do {
   { AwardEntry* e = list->GetAt(i);
-  std::wstring name(e->GetName());
-  std::wstring line;
+  std::basic_string<wchar_t, AwardNameTraits> name(e->GetName());
+  ECBase::ECString line;
   if (e->IsOffline()) {
-   const wchar_t* p = name.capacity >= 8 ? name.storage.ptr : name.storage.buf;
+   const wchar_t* p = name.c_str();
    ECBase::ECString::Format(&line, (unsigned short*)L"Offline %s = %d (count %d)", p, e->GetCountOf(), e->GetValue());
-   line.FUN_004C3AE0();
+   line.ToUtf8();
   } else {
-   const wchar_t* p = name.capacity >= 8 ? name.storage.ptr : name.storage.buf;
+   const wchar_t* p = name.c_str();
    ECBase::ECString::Format(&line, (unsigned short*)L"Online %s = %d (count %d)", p, e->GetCountOf(), e->GetValue());
-   line.FUN_004C3AE0();
+   line.ToUtf8();
   }
+#pragma inline_depth(0)
   }
+#pragma inline_depth(255)
   ++i;
  } while (i < list->GetCount());
 }
-
-
-
-

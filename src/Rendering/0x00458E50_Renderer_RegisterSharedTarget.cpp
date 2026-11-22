@@ -1,9 +1,4 @@
-class ResourceHandle {
-public:
-    void* ptr;
-    void operator=(ResourceHandle* other);
-};
-
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring;
 template<class K, class V> struct map {
@@ -22,8 +17,8 @@ public:
 // FUNCTION: 0x00458E50
 void Renderer::RegisterSharedTarget(void* name, ResourceHandle* handle)
 {
-    if (handle->ptr != 0) {
+    if (handle->target != 0) {
         SmartHandle& slot = s_sharedTargets[name];
-        slot.operator=(handle);
+        slot.operator=(*handle);
     }
 }
