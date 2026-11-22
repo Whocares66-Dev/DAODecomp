@@ -2,27 +2,13 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include <string.h>
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    const wchar_t* data() const { const wchar_t* p = ptr; if (capacity < 8) p = (const wchar_t*)&ptr; return p; }
-    int unk0;
-    wchar_t* ptr;
-    int pad0[4];
-    unsigned int capacity;
-};
-}
-
-namespace ECFileAccess {
-class FileAccess {
-public:
-    unsigned int Write(void* buffer, unsigned int elementSize, unsigned int count);
-    bool Flush();
-    unsigned int WriteWString(const std::wstring& s, unsigned int count);
-};
+__forceinline const wchar_t* StringData(const std::wstring& s)
+{
+    const wchar_t* p = s.ptr;
+    if (s.capacity < 8) p = (const wchar_t*)&s.ptr;
+    return p;
 }
 
 class ECLog {
@@ -56,7 +42,7 @@ void ECLog::WriteEntry(const wchar_t* srcFile, int line, short level, wchar_t* m
         EntryPrefix prefix(this, level);
         prefix.suffix[0] = 0;
         wchar_t buf[1024];
-        _snwprintf(buf, 0x3ff, L"%ls\t%ls%ls\r\n", prefix.channel.data(), msg, prefix.suffix);
+        _snwprintf(buf, 0x3ff, L"%ls\t%ls%ls\r\n", StringData(prefix.channel), msg, prefix.suffix);
         if (!writeWide) {
             unsigned int len = wcslen(buf);
             std::wstring temp(buf);

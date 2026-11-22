@@ -1,3 +1,4 @@
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 void __cdecl operator delete(void*);
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class Core {
@@ -7,46 +8,22 @@ public:
 };
 namespace std {
  template<class T> class list { public: int unk0, unk4, count, unkC; ~list() throw(); };
- template<class K,class V> class _Tree {
+ template<class K,class V> class map<K,V,less<K>,allocator<pair<const K,V> > > : public _Tree<_Tmap_traits<K,V,less<K>,allocator<pair<const K,V> >,false> > {
  public:
-  struct Node { Node *left,*parent,*right; K key; V value; bool color, nil; };
-  struct const_iterator {
-   _Tree* owner; Node* node;
-   const_iterator() : owner(0),node(0) {}
-   const_iterator(Node* n,_Tree* t) : node(n) { if(!t) _invalid_parameter_noinfo(); owner=t; }
-   __declspec(noinline) void _Inc() {
-    if(!owner) _invalid_parameter_noinfo();
-    if(node->nil) _invalid_parameter_noinfo();
-    else if(!node->right->nil) { node=node->right; while(!node->left->nil) node=node->left; }
-    else { Node* p; while(!(p=node->parent)->nil && node==p->right) node=p; node=p; }
-   }
-   __forceinline Node* get() const { if(!owner) _invalid_parameter_noinfo(); if(node==owner->head) _invalid_parameter_noinfo(); return node; }
-  };
-  int unk0; Node* head; unsigned count;
-  const_iterator erase(const_iterator,const_iterator);
-  ~_Tree() throw() { erase(begin(),end()); operator delete(head); }
-  const_iterator begin() { return const_iterator(head->left,this); }
-  const_iterator end() { return const_iterator(head,this); }
- };
- template<class K,class V> class map : public _Tree<K,V> {
- public:
+  typedef _Tree<_Tmap_traits<K,V,less<K>,allocator<pair<const K,V> >,false> > Tree;
   K defaultKey; V defaultValue;
   map(Core::ListQueue<unsigned>);
   V& operator[](const K&);
-  const_iterator erase(const_iterator);
-  bool empty() const { return count==0; }
+  typename Tree::iterator erase(typename Tree::iterator);
   struct iterator {
-   const_iterator iter; bool valid;
+   typename Tree::iterator iter; bool valid;
    __forceinline iterator() : valid(false) {}
    __forceinline operator bool() const { return valid; }
   };
   __forceinline bool first(iterator& i) { if(empty()) { i.valid=false; return false; } i.iter=begin(); i.valid=true; return true; }
-  __forceinline V& value(iterator i) { if(i.valid) return i.iter.get()->value; return defaultValue; }
-  __forceinline K& key(const iterator& i) { if(i.valid) return i.iter.get()->key; return defaultKey; }
-  __forceinline void next(iterator& i) { if(i.valid) { i.iter._Inc(); _Tree* p=i.iter.owner; Node* endNode=head; if(!p || p!=this) _invalid_parameter_noinfo(); if(i.iter.node==endNode) i.valid=false; } }
-
-  __forceinline K findFree(iterator& i) { for(;i;next(i)) { if(!value(i).count) return key(i); } return 0; }
-
+  __forceinline V& value(iterator i) { if(i.valid) return i.iter->second; return defaultValue; }
+  __forceinline const K& key(const iterator& i) { if(i.valid) return i.iter->first; return defaultKey; }
+  __forceinline void next(iterator& i) { if(i.valid) { i.iter._Inc(); if(i.iter==end()) i.valid=false; } }
  };
  template<class T> struct vector {
   int unk0; T* begin; T* end; T* capacity;

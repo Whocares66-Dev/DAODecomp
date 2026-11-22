@@ -1,23 +1,6 @@
 // Candidate for 0x005D5C20 CClientExoApp::GetItemPossessorById. Check: python tools/daocheck.py <this file>
 
-class CGameObject {
-public:
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    virtual void vfunc3();
-    virtual void vfunc4();
-    virtual void vfunc5();
-    virtual void vfunc6();
-    virtual void vfunc7();
-    virtual void vfunc8();
-    virtual void vfunc9();
-    virtual void vfunc10();
-    virtual void vfunc11();
-    virtual void vfunc12();
-    virtual void* GetPossessor();
-};
-
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CGameObjectArray {
 public:
     char GetGameObject(unsigned int id, CGameObject** out);
@@ -39,7 +22,7 @@ void* CClientExoApp::GetItemPossessorById(unsigned int id)
     CGameObject* obj = 0;
     char r = stubObject->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0) {
-        return obj->GetPossessor();
+        return obj->GetItemContainer();
     }
     return 0;
 }

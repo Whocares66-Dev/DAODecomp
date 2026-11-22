@@ -1,37 +1,10 @@
 // Candidate for 0x005D5540 CClientExoApp::SetWorldClocksStopped.
 
+// WorldTimer's private GFF helper uses a different legacy vector declaration.
+#define vector WorldTimerVector
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class PhysicsScene {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual void vf60(); virtual void vf64();
-};
-
-class ISceneInstance {
-public:
-    void* GetPhysicsScene(int unused);
-};
-}
-
-namespace EC {
-
-}
-
-namespace Animation {
-class AnimationManager {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10();
-    virtual void SetPaused(bool paused);
-    static AnimationManager* Get();
-};
-}
+#undef vector
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
 class GraphicsObj {
 public:
@@ -81,11 +54,13 @@ void CClientExoApp::SetWorldClocksStopped(bool paused)
             worldTimer->Unfreeze();
         }
         Animation::AnimationManager* anim = Animation::AnimationManager::Get();
-        anim->SetPaused(paused);
+        // vf05 is the pause slot; its header has an unspecified argument list.
+        typedef void (__thiscall *PauseMethod)(Animation::AnimationManager*, bool);
+        (*reinterpret_cast<PauseMethod**>(anim))[5](anim, paused);
         GraphicsObj* g = g_graphics;
         Graphics::ISceneInstance* scene = g->vf24();
         if (scene != 0) {
-            Graphics::PhysicsScene* ps = (Graphics::PhysicsScene*)scene->GetPhysicsScene(0);
+            Physics::PhysicsScene* ps = (Physics::PhysicsScene*)scene->GetPhysicsScene(0);
             if (ps != 0) {
                 if (paused) {
                     ps->vf60();

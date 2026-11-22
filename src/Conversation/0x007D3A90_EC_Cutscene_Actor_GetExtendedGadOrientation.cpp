@@ -1,28 +1,8 @@
 #include <vector>
-
-namespace Math {
-class Vector4f {
-public:
-    static void* UnitW();
-};
-}
-
-class Quaternion {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Quaternion& operator=(const Quaternion& o)
-    {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        w = o.w;
-        return *this;
-    }
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-};
+// The shared Vector4f declaration omits UnitW, defined in Core.
+#define NormalizedXYZ(...) NormalizedXYZ(__VA_ARGS__); static void* __cdecl UnitW()
+#include "Quaternion.h"
+#undef NormalizedXYZ
 
 template<class T> __forceinline T* VecBegin(std::vector<T>& v)
 {

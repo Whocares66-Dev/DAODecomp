@@ -1,8 +1,14 @@
 #include <windows.h>
-#include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
+#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
 
+// DeviceStates.h also defines incompatible copies of IRawInput and vector.
+// Only these accessors are needed here; RawInputWin32.h owns the input types.
 namespace Input {
-
+class DeviceStates {
+public:
+    static void* Get();
+    ECInput::IRawInput* GetRawInputDevice();
+};
 }
 
 namespace ECInput {
@@ -10,11 +16,6 @@ struct KeyEvent {
     unsigned int word; unsigned int state; unsigned int timestamp; unsigned int sequence;
 };
 
-class RawInputWin32 {
-public:
-    unsigned int GetModifierMask();
-    void QueueEvent(KeyEvent e);
-};
 }
 
 namespace Eclipse {
@@ -44,6 +45,8 @@ void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isP
     ev.word = vk;
     ev.state = isPress ? 0x20000 : 0x10000;
     ev.timestamp = modifiers;
-    ((ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice())
-        ->QueueEvent(ev);
+    // The four words occupy the same argument block as a by-value KeyEvent.
+    typedef void (ECInput::RawInputWin32::*QueueEventBlock)(ECInput::KeyEvent);
+    (((ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice())
+        ->*reinterpret_cast<QueueEventBlock>(&ECInput::RawInputWin32::QueueEvent))(ev);
 }

@@ -1,3 +1,8 @@
+// Forward-declare the derived action in Actor's scope.
+#define SnapToWalkmesh(position) SnapToWalkmesh(position); class ActionFrameBufferEffect
+#include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
+#undef SnapToWalkmesh
+
 namespace Renderer {
 class FrameBufferEffect {
 public:
@@ -14,33 +19,9 @@ public:
 
 extern Core g_screenFrameBufferEffects;
 
-namespace std {
-template <class T>
-struct vector {
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-
 namespace EC {
 namespace Cutscene {
-namespace Actor {
-class Action {
-public:
-    virtual ~Action();
-    virtual void Update(float dt, float tLocal);
-    virtual void Reset();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void CollectDependencies(void* actorList);
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    int pad[(0x28 - 0x04) / 4];
-};
-
-class ActionFrameBufferEffect : public Action {
+class Actor::ActionFrameBufferEffect : public Actor::Action {
 public:
     virtual ~ActionFrameBufferEffect();
     virtual void Update(float dt, float tLocal);
@@ -51,7 +32,6 @@ public:
     std::vector<void*> unk34;
     std::vector<void*> unk44;
 };
-}
 }
 }
 

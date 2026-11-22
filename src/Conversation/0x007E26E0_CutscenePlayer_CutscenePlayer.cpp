@@ -1,6 +1,7 @@
 #include "Resources.h"
 #include "Gff4/ImageView.h"
 #include "ResourceHandle.h"
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 extern float g_shadowRangeOverrideSq;
 extern unsigned int DAT_00AF046C;
@@ -17,16 +18,13 @@ public:
     int unk[4];
 };
 }
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    __forceinline Vector4f() : x(0), y(0), z(0) {}
-};
+// Initialize the position components without changing the homogeneous component.
+__forceinline float InitializePosition(Math::Vector4f& position) {
+    position.x = 0;
+    position.y = 0;
+    position.z = 0;
+    return 0;
 }
-struct Quaternion {
-    float x, y, z, w;
-    __forceinline Quaternion() : x(0), y(0), z(0), w(1) {}
-};
 class CutscenePlayer {
 public:
     struct BindRecord;
@@ -40,12 +38,12 @@ public:
     float savedShadowRangeSq;
     bool lightOcclusion;
     std::wstring unk2C, stageResRef;
-    Math::Vector4f viewPosition;
+    __declspec(align(16)) Math::Vector4f viewPosition;
     Quaternion viewOrientation;
     float viewFov;
     int state;
     unsigned char unk98, flags;
-    Math::Vector4f stagePosition;
+    __declspec(align(16)) Math::Vector4f stagePosition;
     Quaternion stageOrientation;
     Resources field0xC0;
     void* stageData;
@@ -61,7 +59,7 @@ public:
     unsigned int stageSpeakerId;
     std::wstring animatic, blendtree, blendtreeName;
     int unk178, henchmanCounter;
-    Math::Vector4f conversationTurnOffset;
+    __declspec(align(16)) Math::Vector4f conversationTurnOffset;
     std::vector<float> skipMarkers;
     std::vector<std::wstring> soundProjects;
     float jumpTarget;
@@ -70,7 +68,7 @@ public:
     std::vector<EC::Cutscene::Actor*> actors;
     EC::Cutscene::Actor* cameraActor;
     std::vector<EC::Cutscene::Curve*> lodCurves;
-    Math::Vector4f lodOriginPos;
+    __declspec(align(16)) Math::Vector4f lodOriginPos;
     Quaternion lodOriginOri;
     std::wstring henchmanTag;
     EC::Cutscene::Actor* henchmanActor;
@@ -94,18 +92,18 @@ CutscenePlayer::CutscenePlayer(const std::wstring& resourceName)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f),
       lastFrame(0), ended(false), scene(0), savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq),
       lightOcclusion(false), unk2C(), stageResRef(),
-      viewPosition(), viewOrientation(),
+      viewOrientation(InitializePosition(viewPosition), 0, 0, 1),
       viewFov(45.0f), state(2), unk98(0), flags(0),
-      stagePosition(), stageOrientation(),
+      stageOrientation(InitializePosition(stagePosition), 0, 0, 1),
       field0xC0(), stageData(0), stageSize(0), endScript(),
       speakingLines(0), bindRecords(), usedObjectIds(), unk10C(),
       holdAtEnd(false), yieldWhileBinding(true), unk118(false), playedThrough(false),
       showLoadingScene(true), animSoundEvents(true), unk11E(false),
       animatic(), blendtree(), blendtreeName(),
-      unk178(0), henchmanCounter(0), conversationTurnOffset(),
-      skipMarkers(), soundProjects(), jumpTarget(0.0f), skipped(false),
+      unk178(0), henchmanCounter(0),
+      skipMarkers((unsigned int)InitializePosition(conversationTurnOffset)), soundProjects(), jumpTarget(0.0f), skipped(false),
       preloads(), actors(), cameraActor(0), lodCurves(),
-      lodOriginPos(), lodOriginOri(), henchmanTag(), henchmanActor(0)
+      lodOriginOri(InitializePosition(lodOriginPos), 0, 0, 1), henchmanTag(), henchmanActor(0)
 {
     henchmanActions.Clear();
     conversation = 0;

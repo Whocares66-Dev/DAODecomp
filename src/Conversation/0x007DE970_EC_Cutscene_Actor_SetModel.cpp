@@ -1,11 +1,4 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace Graphics {
-class ISceneInstance {
-public:
-    void RemoveObject(void* param_1, bool flag);
-};
-}
-
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class ILight {
 public:
@@ -14,16 +7,24 @@ public:
 };
 }
 
+// This light-vector specialization retains the fallback element used by SetModel.
 namespace std {
-template<class T> class vector {
+template<> class vector<GraphicsStructures::ILight*> {
 public:
     int unk0;
-    T* begin;
-    T* end;
-    static T s_default;
-    __forceinline unsigned Size() const { return begin == 0 ? 0 : (unsigned)(end-begin); }
-    __forceinline T& Checked(unsigned i) const { if (!(i < Size())) _invalid_parameter_noinfo(); return begin[i]; }
-    __forceinline T* At(unsigned i) const { if (i < Size()) return &Checked(i); return &s_default; }
+    GraphicsStructures::ILight** first;
+    GraphicsStructures::ILight** last;
+    GraphicsStructures::ILight** capacity;
+    static GraphicsStructures::ILight* s_default;
+    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
+    __forceinline GraphicsStructures::ILight*& operator[](unsigned i) {
+        if (!(i < size())) _invalid_parameter_noinfo();
+        return first[i];
+    }
+    __forceinline GraphicsStructures::ILight*& At(unsigned i) {
+        if (i < size()) return (*this)[i];
+        return s_default;
+    }
 };
 }
 
@@ -38,13 +39,6 @@ public:
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;
 
-namespace Graphics {
-class IBaseObject {
-public:
-    virtual ~IBaseObject();
-};
-
-}
 class AnimBase {
 public:
     virtual ~AnimBase();
@@ -184,10 +178,10 @@ void EC::Cutscene::Actor::SetModel(Graphics::IBaseObject* newModel, bool borrowe
     std::vector<GraphicsStructures::ILight*>* lv = (std::vector<GraphicsStructures::ILight*>*)GetModelComponents();
     if (lv != 0) {
         unsigned i;
-        unsigned count = lv->begin == 0 ? 0 : (unsigned)(lv->end-lv->begin);
+        unsigned count = lv->size();
         i = 0;
         if (i < count) do {
-            (*lv->At(i))->MarkPriority();
+            lv->At(i)->MarkPriority();
             ++i;
         } while (i < count);
     }

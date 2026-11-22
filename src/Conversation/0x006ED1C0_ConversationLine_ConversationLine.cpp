@@ -1,49 +1,33 @@
 // Candidate for 0x006ED1C0 ConversationLine::ConversationLine.
 
-unsigned int Crc32Wide(void* data, int length);
+// This vtable uses the out-of-line IAttribute defaults for these two slots.
+// Keep their header signatures and capture each pure specifier in a constant.
+#include <hash_map>
+#define HasMember(id) HasMember(id); static const int HasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int GetMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"
 
-namespace Messages {
-class Observable { public: virtual ~Observable(); int observers; };
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observedBegin;
-    int observedEnd;
-    int observedCap;
-    int observedSize;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
+// The individual headers also describe the supporting classes of each base.
+// Scope those overlapping declarations to the header that uses them.
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"
 }
-
+namespace ObserverDeclarations {
+#include "Messages/Observer.h"
+}
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
 namespace std {
-class wstring {
-public:
-    int header;
-    union { int storage[4]; wchar_t* ptr; };
-    __forceinline void* data() const { return capacity >= 8 ? ptr : (void*)storage; }
-    unsigned int size;
-    unsigned int capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
+unsigned int Crc32Wide(void* data, int length);
 
 namespace SmartData {
 struct NoMemberLookup {};
@@ -51,15 +35,7 @@ struct InternalStorage {};
 class ObserverNotification : public Messages::Observable { public: virtual ~ObserverNotification(); };
 
 struct NamedMemberLookup {};
-class IAttribute {
-public:
-    virtual void* FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-};
+
 }
 namespace ECBase {
 template<class T> struct ECHashParams {};
@@ -69,10 +45,20 @@ namespace SmartData {
 template <class T, class A, class B, class C> class Attribute;
 template <> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObserverNotification {
 public:
-    virtual void* FindMember();
+    virtual void* FindMember(unsigned int token);
+    virtual void* CreateMemberIterator();
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     virtual ~Attribute();
     virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
+    virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> AttrBaseA;
@@ -88,7 +74,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public AttrBaseA {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void* GetOwner();
@@ -106,6 +92,21 @@ __forceinline const bool& MakeTrueRef(unsigned int& v)
     return *(bool*)&v;
 }
 
+struct MemberNameStorage {
+    unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)];
+};
+
+inline void* operator new(size_t, MemberNameStorage& storage) throw() {
+    return storage.words;
+}
+
+class MemberName {
+    MemberNameStorage storage;
+public:
+    explicit __forceinline MemberName(const wchar_t* text) { new (storage) std::wstring(text); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage.words); }
+    __forceinline ~MemberName() { value().~basic_string(); }
+};
 class ConversationLine : public SmartData::SmartObject {
 public:
     ConversationLine(unsigned int line_strref);
@@ -122,25 +123,25 @@ ConversationLine::ConversationLine(unsigned int line_strref)
 {
     SmartData::AttrBaseA* ab = this;
     {
-        std::wstring name(L"Speaker");
-        void* p = name.data();
-        unsigned int key = Crc32Wide(p, name.size);
+        MemberName name(L"Speaker");
+        void* p = const_cast<wchar_t*>(name.value().data());
+        unsigned int key = Crc32Wide(p, name.value().size());
         ab->AddMember(key, &attr58);
-        ab->SetMemberName(&name, key);
+        ab->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Line");
-        void* p = name.data();
-        unsigned int key = Crc32Wide(p, name.size);
+        MemberName name(L"Line");
+        void* p = const_cast<wchar_t*>(name.value().data());
+        unsigned int key = Crc32Wide(p, name.value().size());
         ab->AddMember(key, &attr68);
-        ab->SetMemberName(&name, key);
+        ab->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Player");
-        void* p = name.data();
-        unsigned int key = Crc32Wide(p, name.size);
+        MemberName name(L"Player");
+        void* p = const_cast<wchar_t*>(name.value().data());
+        unsigned int key = Crc32Wide(p, name.value().size());
         ab->AddMember(key, &attr78);
-        ab->SetMemberName(&name, key);
+        ab->SetMemberName(&name.value(), key);
     }
 }
 

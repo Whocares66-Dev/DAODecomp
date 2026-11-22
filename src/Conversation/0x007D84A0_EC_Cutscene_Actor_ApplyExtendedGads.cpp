@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -33,8 +34,8 @@ public:
     __forceinline T* End() { if (!empty()) return &back()+1; return 0; }
 };
 }
-struct Quaternion { float x,y,z,w; static Quaternion Multiply(const Quaternion&,const Quaternion&); };
-__declspec(align(16)) struct Vec4 { float x,y,z,w; };
+
+
 struct Vec3 { float x,y,z; };
 namespace EC { namespace Cutscene {
 class Actor {

@@ -1,11 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
 namespace std {
-struct wstring {
-    int unk0[5];
-    ~wstring();
-};
-
 template<class T> class list {
 public:
     char unk0[8];
@@ -17,24 +13,14 @@ public:
 };
 }
 
-namespace ECBase {
-class ECString {
-public:
-    std::wstring unk0;
-    void Assign(const wchar_t* s);
-};
-}
-
 struct IniPopped {
-    std::wstring key;
-    int gap[2];
+    ECBase::ECString key;
     std::list<std::wstring> items;
 };
 
 class IniFile {
 public:
     ECBase::ECString base;
-    int unk14[2];
     std::list<IniPopped> unk1C;
     void Clear();
 };

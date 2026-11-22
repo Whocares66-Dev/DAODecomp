@@ -1,9 +1,14 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
-}
+// Preserve automatic member cleanup with the shared array declaration.
+#define Resize(count) Resize(count); ~WStringArray() { Clear(); }
+#include "WStringArray.h"  // verified class header (tools/adopt.py)
+#undef Resize
+
+// Supply the declarations not yet exposed by the shared Action header.
+#define SnapToWalkmesh(position) SnapToWalkmesh(position); class ActionPlayAnimation; void RemoveAnimation(std::wstring* treeName, std::wstring* clipName)
+#define stageOrientation stageOrientation; int padC0[(0x15c - 0xc0) / 4]; std::wstring blendtreeName
+#include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
+#undef stageOrientation
+#undef SnapToWalkmesh
 
 namespace Core {
 struct PointerArray {
@@ -13,48 +18,7 @@ struct PointerArray {
 };
 }
 
-struct WStringArray {
-    int pad[6];
-    void Clear();
-    ~WStringArray() { Clear(); }
-};
-
-namespace EC { namespace Cutscene { namespace Actor {
-struct ActorPlayer {
-    char pad0[0x15c];
-    void* blendtreeName;
-};
-
-class Actor {
-public:
-    char pad0[0x150];
-    ActorPlayer* player;
-    void RemoveAnimation(void* treeName, void* clipName);
-};
-
-class Action {
-public:
-    virtual ~Action();
-    virtual void Update(float dt, float tLocal);
-    virtual void Reset();
-    virtual void Stop();
-    virtual void SetPaused();
-    virtual void CollectDependencies(void* actorList);
-    virtual void vf18();
-    virtual void WantsSubsteps();
-    virtual void OnBind();
-    float start;
-    float stop;
-    unsigned char type;
-    unsigned char category;
-    char pad0[2];
-    Actor* actor;
-    bool firstFrame;
-    char pad1[3];
-    int curves[4];
-};
-
-class ActionPlayAnimation : public Action {
+class EC::Cutscene::Actor::ActionPlayAnimation : public EC::Cutscene::Actor::Action {
 public:
     virtual ~ActionPlayAnimation();
     virtual void Update(float dt, float tLocal);
@@ -65,11 +29,12 @@ public:
     Core::PointerArray arr70;
     WStringArray arr78;
 };
-}}}
 
 // FUNCTION: 0x007D95C0
 EC::Cutscene::Actor::ActionPlayAnimation::~ActionPlayAnimation()
 {
     Actor* a = actor;
     a->RemoveAnimation(&a->player->blendtreeName, &name28);
+
 }
+

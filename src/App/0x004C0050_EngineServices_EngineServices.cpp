@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "BuildVersion.h"  // verified class header (tools/adopt.py)
+#include "RandomGenerator.h"  // verified class header (tools/adopt.py)
 
 void NoOp();
 
@@ -22,24 +23,15 @@ public:
 };
 }
 
-class RandomGenerator {
-public:
-    RandomGenerator();
-    ~RandomGenerator();
-    unsigned char pad0[0x98];
-};
 
 namespace Multithreading {
 
 }
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
+
+// Preserve the original allocation size while using the verified declaration.
+inline void* operator new(size_t size, int extra) { return ::operator new(size + extra); }
+inline void operator delete(void* storage, int) { ::operator delete(storage); }
 
 class NameSlot {
 public:
@@ -75,6 +67,6 @@ EngineServices::EngineServices()
     for (int i = 0; i < 0x31; ++i) {
         names[i] = 0;
     }
-    random = new RandomGenerator();
+    random = new (4) RandomGenerator();
     mutex = new Multithreading::Mutex(true, 0);
 }

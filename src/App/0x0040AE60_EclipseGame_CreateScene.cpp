@@ -1,4 +1,8 @@
 #include "GraphicsStructures/SceneCamera.h"
+// Isolate the legacy header's opaque wstring from the verified string type.
+#define wstring ECStringWideString
+#include "ECBase/ECString.h"
+#undef wstring
 namespace std { template<class T> class list { public: int pad[4]; void push_back(const T&); }; }
 namespace Eclipse {
 class IGraphicsInternal {
@@ -21,7 +25,7 @@ public:
  Graphics::ISceneInstance* guiScene;
  Graphics::ISceneInstance* CreateScene(bool createGuiScene, bool arg2);
 };
-namespace ECBase { class ECString : public std::wstring { public: __forceinline ECString(const wchar_t* s) : std::wstring(s) {} }; }
+class SceneCameraName : public std::wstring { public: __forceinline SceneCameraName(const wchar_t* s) : std::wstring(s) {} };
 __forceinline void SetCameraViewport(Graphics::ICamera* camera, Eclipse::IGraphicsInternal* graphics) { camera->SetViewport(0, 0, graphics->GetDword_0x50(), graphics->GetFrequency()); }
 // FUNCTION: 0x0040AE60
 Graphics::ISceneInstance* EclipseGame::CreateScene(bool createGuiScene, bool arg2)
@@ -29,7 +33,7 @@ Graphics::ISceneInstance* EclipseGame::CreateScene(bool createGuiScene, bool arg
  Graphics::ISceneInstance* scene = g_graphics->CreateScene();
  void* sceneValue = scene;
  if (createGuiScene || !mainScene) {
-  Graphics::ICamera* camera = new GraphicsStructures::SceneCamera(&ECBase::ECString(L"SceneCamera"), true, 0);
+  Graphics::ICamera* camera = new GraphicsStructures::SceneCamera(&SceneCameraName(L"SceneCamera"), true, 0);
   scene->SetCamera(camera, true, true);
   if (arg2) camera->CreateGuiScene();
   else camera->SetScene(guiScene);

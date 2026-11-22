@@ -1,30 +1,11 @@
-namespace ECBase {
-class ECString {
-public:
-    int Find(const wchar_t* s, int start);
-};
-}
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-    void* append(const wchar_t* ptr);
-    ~wstring() {}
-};
-}
-
-class Resources {
-public:
-    void* handle;
-    void* Data();
-    int Size();
-    void Release();
-    ~Resources();
-    Resources& operator=(const Resources& other);
-    static Resources Find(void* owner, int type);
-};
+// Preserve Resources' verified legacy string declaration alongside the VC8 alias.
+#define wstring ECStringWString
+#include "ECBase/ECString.h"
+#undef wstring
+// Resources also declares a legacy ECString dependency unused by this function.
+#define ECString ResourcesECString
+#include "Resources.h"
+#undef ECString
 
 extern int DAT_00af046c;
 
@@ -58,7 +39,7 @@ bool Conversation::Open(unsigned int ownerId, unsigned int otherId, void* dlgNam
     if (reinterpret_cast<ECBase::ECString*>(this)->Find(L".dlg", 0) < 0)
         name.append(L".dlg");
     resourceHandle = Resources::Find(this, DAT_00af046c);
-    if (resourceHandle.handle != 0) {
+    if (resourceHandle.resource != 0) {
         unsigned int uVar2 = resourceHandle.Size();
         DlgData* d = &dlg;
         d->data = resourceHandle.Data();

@@ -1,7 +1,16 @@
-#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace ECBase { class ECString; }
 class Resource;
+void* operator_new(unsigned int size);
+void operator_delete(void* p);
 
+// Supply the constructor from 0x00A385B0 and the game's allocation functions
+// alongside the destructor until the shared header declares them.
+#define ClipEventsEntry() ClipEventsEntry(); \
+    ClipEventsEntry(const ECBase::ECString& clipName, unsigned int id); \
+    static __forceinline void* operator new(unsigned int size) { return operator_new(size); } \
+    static __forceinline void operator delete(void* p) { operator_delete(p); }
+#include "AnimBase/ClipEventsEntry.h"
+#undef ClipEventsEntry
 
 namespace std {
 template<class K, class V> struct pair {
@@ -23,23 +32,13 @@ public:
 void* operator_new(unsigned int size);
 void operator_delete(void* p);
 
-class AnimBase {
-public:
-    class ClipEventsEntry {
-    public:
-        ClipEventsEntry(const ECBase::ECString& clipName, unsigned int id);
-        ~ClipEventsEntry();
-        static __forceinline void* operator new(unsigned int size) { return operator_new(size); }
-        static __forceinline void operator delete(void* p) { operator_delete(p); }
-
-        char pad0[0x10];
-        Resources resource;
-        char pad14[0x38 - 0x14];
-    };
-
+namespace AnimBase {
     typedef Map<int, ClipEventsEntry*> ClipEventMap;
-    static bool __stdcall CacheClipEvents(ClipEventMap* cache, const ECBase::ECString& clip, unsigned int hash);
-};
+    bool __stdcall CacheClipEvents(ClipEventMap* cache, const ECBase::ECString& clip, unsigned int hash);
+}
+
+__forceinline void* operator new(unsigned int size) { return operator_new(size); }
+__forceinline void operator delete(void* p) { operator_delete(p); }
 
 // FUNCTION: 0x00A60150
 bool __stdcall AnimBase::CacheClipEvents(ClipEventMap* cache, const ECBase::ECString& clip, unsigned int hash)
@@ -51,7 +50,7 @@ bool __stdcall AnimBase::CacheClipEvents(ClipEventMap* cache, const ECBase::ECSt
         if (entry == 0)
             entry = new ClipEventsEntry(clip, id);
         if (entry != 0) {
-            if (entry->resource.resource != 0) {
+            if (*reinterpret_cast<Resource**>(entry->resource.storage) != 0) {
                 std::pair<const int, ClipEventsEntry*> item = {id, entry};
                 ok = cache->insert(item).second;
             } else {

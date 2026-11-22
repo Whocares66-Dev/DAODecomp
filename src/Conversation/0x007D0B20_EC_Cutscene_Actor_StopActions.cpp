@@ -1,46 +1,27 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
+// The shared Actor declaration omits StopActions; add its declaration only.
+#define SnapToWalkmesh(position) SnapToWalkmesh(position); void StopActions()
+#define player player; int pad154[(0x518 - 0x154) / 4]; ECBase::ECDynArray<Action*> actions
+#include "EC/Cutscene/Actor/Action.h"
+#undef player
+#undef SnapToWalkmesh
+
+// This instantiation uses the original checked vector access.
 namespace std {
-template<class T> class vector {
-public:
-    void* allocator;
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned int Count() const { if (!first) return 0; return (unsigned int)(last-first); }
-    __forceinline T& operator[](unsigned int i) {
-        if (!(i < Count())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
+template<> __forceinline unsigned int vector<EC::Cutscene::Actor::Action*>::size() const
+{
+    if (!_Myfirst) return 0;
+    return (unsigned int)(_Mylast - _Myfirst);
 }
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned int i) {
-        if (i < this->Count()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
+template<> __forceinline EC::Cutscene::Actor::Action*& vector<EC::Cutscene::Actor::Action*>::operator[](unsigned int i)
+{
+    if (!(i < size())) _invalid_parameter_noinfo();
+    return _Myfirst[i];
 }
-namespace EC { namespace Cutscene {
-class Actor {
-public:
-    class Action {
-    public:
-        virtual ~Action();
-        virtual void Update(float, float);
-        virtual void Reset();
-        virtual void Stop();
-    };
-    void StopActions();
-    int pad0[0x518 / 4];
-    ECBase::ECDynArray<Action*> actions;
-};
-} }
+}
+
 // FUNCTION: 0x007D0B20
 void EC::Cutscene::Actor::StopActions()
 {
-    unsigned int i = 0; while (i < actions.Count()) { actions[i]->Stop(); ++i; }
+    unsigned int i = 0; while (i < actions.size()) { actions[i]->Stop(); ++i; }
 }
 

@@ -1,8 +1,5 @@
 #include <xmmintrin.h>
-
-struct Quaternion {
-    static void* RotateVector(void* dst, void* quat, void* vec);
-};
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 namespace EC { namespace Cutscene { namespace Actor {
 class Actor;
@@ -45,9 +42,9 @@ void EC::Cutscene::Actor::ActionPlayAnimation::RotateGadDelta(void* vec)
     QuatPair b;
     Actor* a = actor;
     if (a->player->henchmanActor == a) {
-        void* r = Quaternion::RotateVector(b.y, a->GetStageLocalOrientation(b.x), vec);
+        Vector3* r = Quaternion::RotateVector((Vector3*)b.y, (const Quaternion*)a->GetStageLocalOrientation(b.x), (const Vector3*)vec);
         *(__m128*)vec = *(__m128*)r;
     }
-    void* r2 = Quaternion::RotateVector(b.x, actor->GetExtendedGadOrientation(b.y), vec);
+    Vector3* r2 = Quaternion::RotateVector((Vector3*)b.x, (const Quaternion*)actor->GetExtendedGadOrientation(b.y), (const Vector3*)vec);
     *(__m128*)vec = *(__m128*)r2;
 }

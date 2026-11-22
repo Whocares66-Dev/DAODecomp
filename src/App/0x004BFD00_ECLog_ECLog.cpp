@@ -2,20 +2,14 @@
 #include <shlobj.h>
 #include <string.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
-
-namespace Multithreading {
-
-}
+#pragma auto_inline(off)
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef __forceinline
+// FileAccess supplies an older wide-string declaration; isolate that name.
+#define wstring FileAccessWString
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
 unsigned int FUN_0041E870();
 
@@ -26,20 +20,6 @@ public:
 };
 
 int swprintf(wchar_t* buffer, const wchar_t* format, ...);
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
-
-namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-};
-}
 
 class ECLog {
 public:
@@ -69,6 +49,7 @@ public:
     unsigned int unk88C;
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x004BFD00
 ECLog::ECLog()
 {

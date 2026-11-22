@@ -1,7 +1,26 @@
 // Candidate for 0x005D7180 CClientExoApp::ShutdownGame.
 #include <StdWString.h>
+// Keep the independent helper layouts in these legacy headers distinct.
+#define vector ObserverVector
+#define ECDynArray ObserverDynArray
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef ECDynArray
+#undef vector
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#define wstring CommandWString
+#include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#define Observer TlkObserver
+#define Stub TlkStub
+#include "CTlkTable.h"  // verified class header (tools/adopt.py)
+#undef Stub
+#undef Observer
+#define wstring RegistryWString
+#define vector RegistryVector
+#include "NameRegistry.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef wstring
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 
 class IGUISystem {
 public:
@@ -33,12 +52,6 @@ public:
     void UnloadModuleResources();
 };
 
-class CTlkTable {
-public:
-    char pad[8];
-    bool UnloadFile(std::wstring* name);
-    void StopObservingHelper();
-};
 
 namespace Messages {
 
@@ -79,7 +92,6 @@ public:
 class ClientAIMaster { public: ~ClientAIMaster(); };
 class AIMaster { public: ~AIMaster(); };
 class GroupHostility { public: ~GroupHostility(); };
-class NameRegistry { public: ~NameRegistry(); };
 void __cdecl operator_delete(void* p);
 class CVirtualMachine { public: ~CVirtualMachine(); static __forceinline void operator delete(void* p) { operator_delete(p); } };
 class Stub { public: void NoOp(); };
@@ -105,16 +117,9 @@ public:
     virtual int EndSession();
 };
 class SaveLoadProxy { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual ~SaveLoadProxy(); };
-class CClientVirtualMachineCommands { public: virtual ~CClientVirtualMachineCommands(); };
 class ScriptCommands { public: virtual ~ScriptCommands(); };
 class WorldTimer { public: virtual ~WorldTimer(); };
 
-namespace Pathfinding {
-class World {
-public:
-    static void DestroyInstance();
-};
-}
 
 class CTlkTable2;
 extern CTlkTable* g_tlkTable;

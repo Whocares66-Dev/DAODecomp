@@ -1,10 +1,8 @@
 // Candidate for 0x007CF6F0 EC::Cutscene::Actor::GetStageLocalOrientation. Check: python tools/daocheck.py <this file>
 
-class Quaternion {
-public:
-    float* Conjugate(float* out);
-    static float* Multiply(float* out, float* a, void* b);
-};
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+
+__forceinline void* operator new(unsigned int, Quaternion* p) { return p; }
 
 class CutscenePlayer {
 public:
@@ -16,7 +14,7 @@ namespace EC {
 namespace Cutscene {
 class Actor {
 public:
-    void* GetOrientation(void* outQuaternion);
+    Quaternion* GetOrientation(Quaternion* outQuaternion);
     float* GetStageLocalOrientation(float* out);
 
     int pad0[0x150 / 4];
@@ -28,8 +26,13 @@ public:
 // FUNCTION: 0x007CF6F0
 float* EC::Cutscene::Actor::GetStageLocalOrientation(float* out)
 {
-    float local_20[4];
-    float local_10[4];
-    Quaternion::Multiply(out, player->stageOrientation.Conjugate(local_10), GetOrientation(local_20));
+    Quaternion local_20;
+    typedef Quaternion (Quaternion::*ConjugateValue)();
+    ConjugateValue conjugate = reinterpret_cast<ConjugateValue>(&Quaternion::Conjugate);
+    __assume(out != 0);
+    new ((Quaternion*)out) Quaternion(Quaternion::Multiply(
+        (player->stageOrientation.*conjugate)(),
+        *GetOrientation(&local_20)));
     return out;
 }
+

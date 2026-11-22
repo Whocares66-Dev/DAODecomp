@@ -1,46 +1,51 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    void* allocator;
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned int Count() const { if (!first) return 0; return (unsigned int)(last-first); }
-    __forceinline T& operator[](unsigned int i) {
-        if (!(i < Count())) _invalid_parameter_noinfo();
-        return first[i];
-    }
+// Action.h exposes the leading Actor fields. Add the missing member declaration
+// beside the existing one while preserving the header's layout.
+#define SnapToWalkmesh(position) SnapToWalkmesh(position); bool HasRealignContAt(float time)
+#include "EC/Cutscene/Actor/Action.h"
+#undef SnapToWalkmesh
+
+namespace {
+typedef EC::Cutscene::Actor::Action Action;
+typedef ECBase::ECDynArray<Action*> ActionArray;
+
+struct ActorStorage : EC::Cutscene::Actor {
+    char pad154[0x518 - sizeof(EC::Cutscene::Actor)];
+    ActionArray actions;
 };
+
+__forceinline unsigned int actionCount(const std::vector<Action*>& items) {
+    if (!items._Myfirst)
+        return 0;
+    return static_cast<unsigned int>(items._Mylast - items._Myfirst);
 }
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned int i) {
-        if (i < this->Count()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
+
+__forceinline Action*& checkedElement(std::vector<Action*>& items, unsigned int i) {
+    if (!(i < actionCount(items)))
+        _invalid_parameter_noinfo();
+    return items._Myfirst[i];
 }
-namespace EC { namespace Cutscene {
-class Actor {
-public:
- class Action { public:
- virtual ~Action(); float start, stop; unsigned char type, category; Actor* actor; int firstFrame; void* curves[4]; char pad28[9]; unsigned char unk31;
- };
- int pad0[0x518/4];
- ECBase::ECDynArray<Action*> actions;
- bool HasRealignContAt(float time);
-};
-}}
+
+__forceinline Action*& actionAt(ActionArray& actions, unsigned int i) {
+    if (i < actionCount(actions))
+        return checkedElement(actions, i);
+    return ActionArray::s_default;
+}
+}
+
 // FUNCTION: 0x007D0A50
 bool EC::Cutscene::Actor::HasRealignContAt(float time) {
- unsigned i=0; for (;;) { if (i >= actions.Count()) return false;
-  if (actions[i]->type == 0x1c) {
-   Action* a=actions[i];
-   if (a->unk31 && a->start <= time + 0.0001 && a->stop >= time - 0.0001) return true;
-  }
- ++i; }
- return false;
+    ActorStorage* actor = static_cast<ActorStorage*>(this);
+    unsigned int i = 0;
+    for (;;) {
+        if (i >= actionCount(actor->actions))
+            return false;
+        if (actionAt(actor->actions, i)->type == 0x1c) {
+            Action* action = actionAt(actor->actions, i);
+            if (reinterpret_cast<unsigned char*>(action)[0x31] &&
+                action->start <= time + 0.0001 && action->stop >= time - 0.0001)
+                return true;
+        }
+        ++i;
+    }
+    return false;
 }

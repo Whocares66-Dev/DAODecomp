@@ -1,19 +1,14 @@
 #include <windows.h>
+// These reconstructed headers provide separate vector declarations.
+#define vector RawInputVector
+#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
+#undef vector
+
+// Use the verified raw-input interface in DeviceStates while isolating its old declaration.
+namespace Input { namespace DeviceStatesHeaderInterfaces = ::ECInput; }
+#define ECInput DeviceStatesHeaderInterfaces
 #include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
-
-namespace Input {
-
-}
-
-namespace ECInput {
-class RawInputWin32 {
-public:
-    void SetHeldCursorPoint(void* point);
-    char pad0[4];
-    int cursorX;
-    int cursorY;
-};
-}
+#undef ECInput
 
 namespace Eclipse {
 class PlatformWin32 {
@@ -41,8 +36,8 @@ void Eclipse::PlatformWin32::HoldCursor()
         int half = ((wr.right - wr.left) - (cr.right - cr.left)) / 2;
         ECInput::RawInputWin32* raw = (ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice();
         RECT rc;
-        int curX = raw->cursorX;
-        int curY = raw->cursorY;
+        int curX = const_cast<int&>(raw->cursorX);
+        int curY = const_cast<int&>(raw->cursorY);
         rc.top = ((curY - cr.bottom) - half) + cr.top;
         rc.left = curX + wr.left + half;
         rc.top += wr.bottom;

@@ -1,13 +1,12 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Resources.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 class CCArea;
 class Conversation;
 class Resource;
 namespace Gff4 {
 class StructReader;
-struct ImageView {
-    unsigned char* data;
-    unsigned int size;
-};
 }
 namespace Graphics { class ISceneInstance; }
 namespace EC { namespace Cutscene { class Actor; class Curve; } }
@@ -15,14 +14,6 @@ namespace EC { namespace Cutscene { class Actor; class Curve; } }
 extern float g_shadowRangeOverrideSq;
 
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-    int unk[7];
-};
-
 template<class T>
 class vector {
 public:
@@ -34,30 +25,10 @@ public:
 
 
 
-class Resources {
-public:
-    Resources();
-    ~Resources();
-    Resource* resource;
-};
-
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    int pad254[0x254 / 4];
-    float unk254;
-};
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    __forceinline Vector4f() : x(0), y(0), z(0) {}
-};
+__forceinline void InitializePosition(Math::Vector4f& v) {
+    v.x = 0; v.y = 0; v.z = 0;
 }
-struct Quaternion {
-    float x, y, z, w;
-    __forceinline Quaternion() : x(0), y(0), z(0), w(1) {}
-};
+
 class CutscenePlayer {
 public:
     struct BindRecord;
@@ -78,13 +49,13 @@ public:
     bool lightOcclusion;
     std::wstring unk2C;
     std::wstring stageResRef;
-    Math::Vector4f viewPosition;
+    __declspec(align(16)) Math::Vector4f viewPosition;
     Quaternion viewOrientation;
     float viewFov;
     int state;
     unsigned char unk98;
     unsigned char flags;
-    Math::Vector4f stagePosition;
+    __declspec(align(16)) Math::Vector4f stagePosition;
     Quaternion stageOrientation;
     Resources field0xC0;
     void* stageData;
@@ -110,7 +81,7 @@ public:
     std::wstring blendtreeName;
     int unk178;
     int henchmanCounter;
-    Math::Vector4f conversationTurnOffset;
+    __declspec(align(16)) Math::Vector4f conversationTurnOffset;
     std::vector<float> skipMarkers;
     std::vector<std::wstring> soundProjects;
     float jumpTarget;
@@ -119,17 +90,17 @@ public:
     std::vector<EC::Cutscene::Actor*> actors;
     EC::Cutscene::Actor* cameraActor;
     std::vector<EC::Cutscene::Curve*> lodCurves;
-    Math::Vector4f lodOriginPos;
+    __declspec(align(16)) Math::Vector4f lodOriginPos;
     Quaternion lodOriginOri;
     std::wstring henchmanTag;
     EC::Cutscene::Actor* henchmanActor;
     struct {
         unsigned int* entries;
-        Gff4::ImageView image;
+        unsigned int image[2]; // The action table stores only the image prefix.
         __forceinline void Clear() {
             entries = 0;
-            image.data = 0;
-            image.size = 0;
+            reinterpret_cast<Gff4::ImageView*>(image)->unk0 = 0;
+            reinterpret_cast<Gff4::ImageView*>(image)->unk4 = 0;
         }
     } henchmanActions;
     Conversation* conversation;
@@ -142,19 +113,18 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader* gff4Struct, const std::wstrin
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f),
       lastFrame(0), ended(false), scene(0), savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq),
       lightOcclusion(false), unk2C(), stageResRef(),
-      viewPosition(), viewOrientation(),
+      viewOrientation((InitializePosition(viewPosition), 0), 0, 0, 1),
       viewFov(45.0f), state(2), unk98(0), flags(0),
-      stagePosition(), stageOrientation(),
+      stageOrientation((InitializePosition(stagePosition), 0), 0, 0, 1),
       field0xC0(), stageData(0), stageSize(0), endScript(),
       speakingLines(0), bindRecords(), usedObjectIds(), unk10C(),
       holdAtEnd(false), yieldWhileBinding(true), unk118(false), playedThrough(false),
       showLoadingScene(true), animSoundEvents(true), unk11E(false),
       animatic(), blendtree(), blendtreeName(),
       unk178(0), henchmanCounter(0),
-      conversationTurnOffset(),
-      skipMarkers(), soundProjects(), jumpTarget(0.0f), skipped(false),
+      skipMarkers((InitializePosition(conversationTurnOffset), 0)), soundProjects(), jumpTarget(0.0f), skipped(false),
       preloads(), actors(), cameraActor(0), lodCurves(),
-      lodOriginPos(), lodOriginOri(),
+      lodOriginOri((InitializePosition(lodOriginPos), 0), 0, 0, 1),
       henchmanTag(), henchmanActor(0)
 {
     henchmanActions.Clear();
@@ -162,8 +132,8 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader* gff4Struct, const std::wstrin
     lineId = -1;
     ownerId = 0xffffffff;
     if (EclipseGame::Get() != 0) {
-        if (EclipseGame::Get()->unk254 != 0.0f) {
-            fps = EclipseGame::Get()->unk254;
+        if (reinterpret_cast<float*>(EclipseGame::Get())[0x254 / 4] != 0.0f) {
+            fps = reinterpret_cast<float*>(EclipseGame::Get())[0x254 / 4];
         }
     }
     unk2C = name;

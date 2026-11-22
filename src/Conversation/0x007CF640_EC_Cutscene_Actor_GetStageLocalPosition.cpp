@@ -1,26 +1,12 @@
 #include <xmmintrin.h>
+#include "Quaternion.h"
 
-struct __declspec(align(16)) Vec4 {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
-class Quaternion {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Quaternion* Conjugate(Quaternion* __restrict out);
-    static void RotateVector(float* out, Quaternion* q, Vec4* v);
-};
+typedef __declspec(align(16)) Vec4 AlignedVec4;
 
 class CutscenePlayer {
 public:
     char pad0[0xA0];
-    Vec4 stagePosition;
+    AlignedVec4 stagePosition;
     Quaternion stageOrientation;
 };
 
@@ -40,12 +26,15 @@ public:
 // FUNCTION: 0x007CF640
 float* EC::Cutscene::Actor::GetStageLocalPosition(float* out)
 {
+    typedef Quaternion* (Quaternion::*ConjugateWithResult)(Quaternion*);
+    ConjugateWithResult conjugate = reinterpret_cast<ConjugateWithResult>(&Quaternion::Conjugate);
     const Vec4* st = &player->stagePosition;
     Quaternion inv;
-    Vec4 buf;
+    AlignedVec4 buf;
     Vec4* pos = GetPosition(&buf);
-    Vec4 diff;
+    AlignedVec4 diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(*(const __m128*)pos, _mm_load_ps(&st->x)));
-    Quaternion::RotateVector(out, player->stageOrientation.Conjugate(&inv), &diff);
+    Quaternion::RotateVector((Vector3*)out, (player->stageOrientation.*conjugate)(&inv), (const Vector3*)&diff);
     return out;
 }
+

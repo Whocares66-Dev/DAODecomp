@@ -1,25 +1,28 @@
 #include <windows.h>
 #include <wctype.h>
-void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring {
-public:
- int unk0; union { wchar_t buf[8]; wchar_t* ptr; } data; unsigned size; unsigned capacity;
- const wchar_t* _Myptr() const { return 8 <= capacity ? data.ptr : data.buf; }
- const wchar_t& operator[](unsigned p) const { if (!(p <= size)) _invalid_parameter_noinfo(); return _Myptr()[p]; }
- wstring(); ~wstring(); unsigned find(wchar_t c, unsigned pos) const;
- wstring& append(unsigned count, wchar_t ch); wstring& operator=(const wstring&);
-};
-}
-namespace ECBase { class ECString : public std::wstring { public:
- __forceinline unsigned GetLength() const { return size; }
- __forceinline wchar_t CharAt(unsigned p) const { if (p <= GetLength()) return std::wstring::operator[](p); return 0; }
- ECString Trim(const wchar_t* chars); }; }
+#include <xstring>
+#include <xlocale>
+namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
+#include <string>
+#include <sstream>
+#include <memory>
+#include <vector>
+// Expose the two additional standard string overloads used by this caller.
+#define find find(wchar_t, unsigned) const; unsigned find
+#define replace operator=(const basic_string&); basic_string& replace
+#include "ECBase/ECString.h"
+#undef replace
+#undef find
 extern wchar_t DAT_00ADEE0C[];
 class EclipseGame { public: void ProcessCommandLineOption(ECBase::ECString*, std::wstring*, bool); void ProcessCommandLine(ECBase::ECString*, bool); };
+__forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p) {
+ if (p <= s->GetLength()) return s->textref()[p];
+ return 0;
+}
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00407E30
 void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDirs) {
- unsigned end = commandLine->size;
+ unsigned end = commandLine->_Mysize;
  unsigned p = 0;
  do {
   p = commandLine->find(L'-', p);
@@ -29,18 +32,20 @@ void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDi
    ECBase::ECString value;
    ++p;
    while (p != end) {
-    if (!iswalnum(commandLine->CharAt(p))) {
-     if (p != end && commandLine->CharAt(p) == L'=') {
+    if (!iswalnum(CommandLineCharAt(commandLine, p))) {
+     if (p != end && CommandLineCharAt(commandLine, p) == L'=') {
       ++p;
-      while (p != end && !(commandLine->CharAt(p) == L'-')) {
-       value.append(1, commandLine->CharAt(p));
+      while (p != end && !(CommandLineCharAt(commandLine, p) == L'-')) {
+       value.append(1, CommandLineCharAt(commandLine, p));
        ++p;
       }
-      value = value.Trim(DAT_00ADEE0C);
+      __pragma(inline_depth(0))
+      static_cast<std::wstring&>(value) = value.Trim(DAT_00ADEE0C);
+      __pragma(inline_depth(255))
      }
      break;
     }
-    key.append(1, commandLine->CharAt(p));
+    key.append(1, CommandLineCharAt(commandLine, p));
     ++p;
    }
    ProcessCommandLineOption(&key, &value, applyDirs);

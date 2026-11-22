@@ -1,54 +1,34 @@
 // Candidate for 0x007DC580 EC::Cutscene::Actor::ActionJumpToPlace::ActionJumpToPlace.
 
+#include <intrin.h>
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
-
-namespace ECBase {
-
-}
-
-namespace Gff4 {
-
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    void* ReadStringPtr(void* field, void* defaultValue);
-};
-}
-
+// Isolate legacy companion declarations that overlap the verified headers.
+#define vector ActionVector
+#define TemplateView ActionTemplateView
+#define StructReader ActionStructReader
+#define ListReader ActionListReader
+// Supply the nested derived-class declaration missing from Actor's header.
+#define SnapToWalkmesh(position) SnapToWalkmesh(position); class ActionJumpToPlace
+#include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
+#undef SnapToWalkmesh
+#undef ListReader
+#undef StructReader
+#undef TemplateView
+#undef vector
+#define TemplateView StructReaderTemplateView
+#define wstring StructReaderWString
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef TemplateView
 extern int DAT_00adef14;
 
-namespace EC {
-namespace Cutscene {
-namespace Actor {
-class Action {
-public:
-    Action(void* reader, void* actor);
-    virtual ~Action();
-    virtual void Update(float dt, float tLocal);
-    virtual void Reset();
-    virtual void Stop();
-    virtual void SetPaused();
-    virtual void CollectDependencies(void* actorList);
-    virtual void vf18();
-    virtual void WantsSubsteps();
-    virtual void OnBind();
-    float start;
-    float stop;
-    unsigned char type;
-    unsigned char category;
-    void* actor;
-    bool firstFrame;
-    void* curvesBegin;
-    void* curvesEnd;
-    void* curvesCap;
-    int pad24;
-};
-
-class ActionJumpToPlace : public Action {
+class EC::Cutscene::Actor::ActionJumpToPlace : public EC::Cutscene::Actor::Action {
 public:
     ActionJumpToPlace(void* gffStruct, void* actor);
     virtual ~ActionJumpToPlace();
@@ -67,13 +47,10 @@ public:
     float f88;
     float f8c;
 };
-}
-}
-}
 
 // FUNCTION: 0x007DC580
 EC::Cutscene::Actor::ActionJumpToPlace::ActionJumpToPlace(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action(gffStruct, actor)
+    : EC::Cutscene::Actor::Action((Gff4::ActionStructReader*)gffStruct, (EC::Cutscene::Actor*)actor)
 {
     int buf[4];
     Gff4::StructReader* sr = (Gff4::StructReader*)gffStruct;

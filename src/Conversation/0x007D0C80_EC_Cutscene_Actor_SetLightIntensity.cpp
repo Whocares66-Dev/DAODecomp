@@ -1,20 +1,5 @@
+#include "GraphicsStructures/ObjectNodePointLight.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace GraphicsStructures {
-class ILight {
-public:
-    virtual ~ILight();
-    virtual void MarkPriority();
-    virtual void GetPosition();
-    virtual void GetName();
-    virtual int vf10();
-};
-
-class ObjectNodePointLight {
-public:
-    void SetIntensity(float intensity);
-};
-}
-
 namespace EC {
 namespace Cutscene {
 class Actor {
@@ -55,9 +40,14 @@ void EC::Cutscene::Actor::SetLightIntensity(float intensity)
         unsigned n = c->Size();
         for (unsigned i = 0; i < n; ++i) {
             GraphicsStructures::ILight* p = *c->At(i);
-            if (p->vf10() == 1)
+            // ILight::vf10 (slot 4) returns a kind code here; its verified declaration is void.
+            if (reinterpret_cast<int (__thiscall *)(GraphicsStructures::ILight*)>((*reinterpret_cast<void***>(p))[4])(p) == 1)
                 ((GraphicsStructures::ObjectNodePointLight*)((char*)p - 0x180))->SetIntensity(intensity);
         }
     }
 }
+
+
+
+
 

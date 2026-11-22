@@ -1,10 +1,5 @@
 #include <xmmintrin.h>
-
-struct Quaternion {
-    float x, y, z, w;
-    Quaternion* Conjugate(Quaternion* __restrict out);
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-};
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 namespace EC { namespace Cutscene { namespace Actor {
 class Actor {
@@ -45,9 +40,10 @@ void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
         float* pfVar1 = actor->GetStageLocalPosition((float*)&local30);
         *(__m128*)&local40 = _mm_sub_ps(*(__m128*)pfVar1, gad);
         actor->SetStagePlace((const float*)&local40, 0);
+        typedef Quaternion* (Quaternion::*ConjugateWithResult)(Quaternion* __restrict);
         actor->SetStageLocalOrientation((float*)&Quaternion::Multiply(
             *(Quaternion*)actor->GetStageLocalOrientation((float*)&local40),
-            *((Quaternion*)&unkA0)->Conjugate((Quaternion*)&local30)), 0);
+            *(((Quaternion*)&unkA0)->*reinterpret_cast<ConjugateWithResult>(&Quaternion::Conjugate))((Quaternion*)&local30)), 0);
         ResetAppliedGad();
     }
 }

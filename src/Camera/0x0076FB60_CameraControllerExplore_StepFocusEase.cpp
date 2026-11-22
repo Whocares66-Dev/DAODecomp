@@ -1,13 +1,6 @@
-#include <xmmintrin.h>
+#include "Camera/VectorEase.h"
 
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
+// VectorEase.h declares Math as a class. Bind this local declaration to Math::SineFade::Advance.
 class SineFade {
 public:
     void Advance(float dt);
@@ -15,17 +8,7 @@ public:
     float target;
     int pad1[(0x20 - 0x08) / 4];
 };
-}
-
-namespace Camera {
-class VectorEase {
-public:
-    void Update(float dt);
-    int pad0[0x10 / 4];
-    Math::Vector4f to;
-    int pad1[(0x60 - 0x20) / 4];
-};
-}
+#pragma comment(linker, "/alternatename:?Advance@SineFade@@QAEXM@Z=?Advance@SineFade@Math@@QAEXM@Z")
 
 class CameraControllerBase {
 public:
@@ -38,7 +21,7 @@ public:
     int pad1[(0x120 - 0x30) / 4];
     Math::Vector4f flatRight;
     Camera::VectorEase focusEase;
-    Math::SineFade heightRamp;
+    SineFade heightRamp;
     void StepFocusEase(float dt, void* target);
 };
 

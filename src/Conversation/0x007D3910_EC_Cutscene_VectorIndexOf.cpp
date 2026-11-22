@@ -1,7 +1,11 @@
+// Keep the verified header's std::wstring declaration separate from VC8's alias.
+#define wstring VC8WString
 #include <vector>
 #include <algorithm>
+#undef wstring
+#include "EC/Cutscene/Actor/ClipRecord.h"  // verified class header (tools/adopt.py)
 namespace EC { namespace Cutscene { namespace Actor {
-struct ClipRecord { int pad[0x44/4]; bool operator==(const ClipRecord&) const; };
+bool operator==(const ClipRecord&, const ClipRecord&);
 }
 template<class T> class VectorIndexOf {
 public:

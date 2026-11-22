@@ -1,16 +1,8 @@
-namespace Gff4 {
-class TemplateView {
-public:
-    void * FindFieldById();
-};
-class StructReader {
-public:
-    void * GetTemplateView(void* out, unsigned int fieldId);
-    void GetStructField(void* out, void* field);
-    void * ReadStringPtr(void* field, void* defaultValue);
-    int pad[4];
-};
-}
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declaration bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 extern unsigned int DAT_00adef14;
 
@@ -31,15 +23,12 @@ struct PlotGuidLocals {
 void * Conversation::GetLineActionPlotGuid(unsigned int line)
 {
     PlotGuidLocals l;
-    Gff4::StructReader local30;
     Gff4::StructReader* reader = GetLine(l.local20, line);
-    void* view = reader->GetTemplateView(l.local10, 0x2fb1);
-    void* field = ((Gff4::TemplateView*)view)->FindFieldById();
-    reader->GetStructField(&local30, field);
-    if (local30.pad[3] != 0) {
+    Gff4::Field* field = (Gff4::Field*)((Gff4::TemplateView*)reader->GetTemplateView(l.local10))->FindFieldById(0x2fb1);
+    Gff4::StructReader local30 = reader->GetStructField(field);
+    if (local30.dataPtr != 0) {
         void* defaultValue = &DAT_00adef14;
-        view = local30.GetTemplateView(l.local10, 0x300c);
-        field = ((Gff4::TemplateView*)view)->FindFieldById();
+        field = (Gff4::Field*)((Gff4::TemplateView*)local30.GetTemplateView(l.local10))->FindFieldById(0x300c);
         return local30.ReadStringPtr(field, &defaultValue);
     }
     return &DAT_00adef14;

@@ -5,6 +5,12 @@
 #include <string.h>
 #include <wchar.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#define std HeaderStd
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#undef std
+#define std ECStringStd
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef std
 
 namespace std {
 class wstring {
@@ -35,32 +41,6 @@ extern std::wstring g_emptyString;
 extern unsigned int DAT_00AF0440;
 extern unsigned int DAT_00AF045C;
 extern unsigned char DAT_00AF0462;
-
-namespace Multithreading {
-
-}
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring unk0;
-    void Assign(const wchar_t* s);
-};
-}
-
-namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    void* handle;
-    char pad8[0x40];
-    FileAccess(std::wstring& path, unsigned int access, unsigned int disposition, int accessHint);
-    unsigned long Seek(unsigned char origin, long distance, long distanceHigh);
-    unsigned int Write(void* buffer, unsigned int elementSize, unsigned int count);
-    bool WriteUtf16Bom();
-    unsigned int WriteWString(const std::wstring& s, unsigned int count);
-};
-}
 
 class ECLog {
 public:
@@ -97,7 +77,7 @@ void ECLog::OpenLogFile()
     }
     unk44 = 1;
     std::wstring name = logFolder + logName + L'_' + (unsigned int)unk44 + L".log";
-    file = new ECFileAccess::FileAccess(name, DAT_00AF0440, DAT_00AF045C, 2);
+    file = new ECFileAccess::FileAccess((HeaderStd::wstring&)name, DAT_00AF0440, DAT_00AF045C, 2);
     if (file != 0 && file->handle != (void*)-1) {
         file->Seek(DAT_00AF0462, 0, 0);
     }
@@ -117,7 +97,7 @@ void ECLog::OpenLogFile()
             ts.append(L"\r\nLEVEL\tMESSAGE");
             ts.append(L"\r\n");
             if (!writeWide) {
-                file->WriteWString(ts, ts.length);
+                file->WriteWString((const HeaderStd::wstring&)ts, ts.length);
             } else {
                 size_t converted = 0;
                 const wchar_t* p = ts.c_str();

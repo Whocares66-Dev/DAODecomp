@@ -1,57 +1,47 @@
 // Candidate for 0x007D1AF0 Stage::GetPlaceCount.
 
-#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-struct FieldDesc {
-    unsigned int id;
-    unsigned short type;
-    unsigned short flags;
-    int offset;
-};
+// Each reader header also defines partial versions of its sibling types.
+// Give those partial definitions local names and use the owning headers below.
+#include "Gff4/ImageView.h"
+#include "Gff4/TemplateView.h"
+#define ImageView ListElementImageView
+#define StructReader ListElementStructReader
+#include "Gff4/ListReader.h"
+#undef StructReader
+#undef ImageView
 
-struct TemplateView {
-    FieldDesc* FindFieldById(unsigned int fieldId);
-};
+// StructReader.h declares its partial sibling types before its first class.
+// Restore the owning types for the StructReader class declaration.
+#include <intrin.h>
+#include <stddef.h>
+#include <xmmintrin.h>
+#pragma push_macro("TemplateView")
+#pragma push_macro("ImageView")
+#pragma push_macro("ListReader")
+#define TemplateView StructTemplateView
+#define ImageView StructImageView
+#define ListReader StructListReader
+#define class __pragma(pop_macro("TemplateView")) __pragma(pop_macro("ImageView")) __pragma(pop_macro("ListReader")) class
+#include "Gff4/StructReader.h"
+#undef class
 
-
-
-struct ListReader {
-    unsigned int* dataPtr;
-    ImageView* image;
-    unsigned int imageSize;
-    unsigned int flags;
-
-    __forceinline unsigned int GetCount() {
-        if (dataPtr != 0)
-            return *dataPtr;
-        return 0;
+// Preserve the original inlined list construction using the header's fields.
+static __forceinline Gff4::ListReader GetList(Gff4::StructReader& reader, Gff4::Field* field)
+{
+    Gff4::ListReader result;
+    int offset = 0;
+    if (field == 0 || (offset = *(int*)(reader.dataPtr + field->offset)) == -1) {
+        result.first = 0;
+        result.unk4 = 0;
+        result.unk8 = 0;
+        result.unkC = 0xffffffff;
+    } else {
+        result.first = (unsigned int*)((char*)reader.image + reader.image->dataBase + offset);
+        result.unk4 = (unsigned int)reader.image;
+        result.unk8 = reader.imageSize;
+        result.unkC = field->unk6;
     }
-};
-
-struct StructReader {
-    ImageView* image;
-    unsigned int imageSize;
-    unsigned int unk8;
-    char* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-
-    __forceinline ListReader GetList(FieldDesc* f) {
-        ListReader r;
-        int iVar1 = 0;
-        if (f == 0 || (iVar1 = *(int*)(dataPtr + f->offset)) == -1) {
-            r.dataPtr = 0;
-            r.image = 0;
-            r.imageSize = 0;
-            r.flags = 0xffffffff;
-        } else {
-            r.dataPtr = (unsigned int*)((char*)image + image->dataBase + iVar1);
-            r.image = image;
-            r.imageSize = imageSize;
-            r.flags = f->flags;
-        }
-        return r;
-    }
-};
+    return result;
 }
 
 class Stage {
@@ -70,7 +60,9 @@ unsigned int Stage::GetPlaceCount()
 
     Gff4::ImageView* view = (Gff4::ImageView*)this;
     view->GetRootStructReader(&local20);
-    Gff4::FieldDesc* field = local20.GetTemplateView(local10)->FindFieldById(0x2af8);
-    Gff4::ListReader list = local20.GetList(field);
-    return list.GetCount();
+    Gff4::Field* field = (Gff4::Field*)local20.GetTemplateView(local10)->FindFieldById(0x2af8);
+    Gff4::ListReader list = GetList(local20, field);
+    if (list.first != 0)
+        return *list.first;
+    return 0;
 }

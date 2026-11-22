@@ -1,20 +1,5 @@
+#include "GraphicsStructures/ObjectNodePointLight.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace GraphicsStructures {
-class ILight {
-public:
-    virtual ~ILight();
-    virtual void MarkPriority();
-    virtual void GetPosition();
-    virtual void GetName();
-    virtual int vf10();
-};
-
-class ObjectNodePointLight {
-public:
-    void SetColor(const float* colour);
-};
-}
-
 namespace EC {
 namespace Cutscene {
 class Actor {
@@ -55,7 +40,9 @@ void EC::Cutscene::Actor::SetLightColor(const float* rgba)
         unsigned n = c->Size();
         for (unsigned i = 0; i < n; ++i) {
             GraphicsStructures::ILight* p = *c->At(i);
-            if (p->vf10() == 1)
+            // The caller consumes the integer returned in EAX by ILight slot 0x10.
+            typedef int (__thiscall *LightKind)(GraphicsStructures::ILight*);
+            if ((*reinterpret_cast<LightKind**>(p))[4](p) == 1)
                 ((GraphicsStructures::ObjectNodePointLight*)((char*)p - 0x180))->SetColor(rgba);
         }
     }

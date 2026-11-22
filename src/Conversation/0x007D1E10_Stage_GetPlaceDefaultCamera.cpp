@@ -1,24 +1,14 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-};
-}
+// Isolate the reader header's legacy companion declarations.
+#define TemplateView StructReaderTemplateView
+#define wstring StructReaderWString
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef TemplateView
+#include <string>
+#pragma inline_depth(0)
 
 extern int DAT_00adef14;
-
-namespace Gff4 {
-
-struct StructReader {
-    int unk0;
-    int unk4;
-    int unk8;
-    void* dataPtr;
-    void* GetTemplateView(void* out);
-    void* ReadStringPtr(void* field, void* defaultValue);
-};
-}
 
 class Stage {
 public:
@@ -45,9 +35,9 @@ void* Stage::GetPlaceDefaultCamera(void* out, void* placeTag)
         placeTag = (void*)&DAT_00adef14;
         void* field = ((Gff4::TemplateView*)local.GetTemplateView(tmp))->FindFieldById(0x2afc);
         const wchar_t* s = (const wchar_t*)local.ReadStringPtr(field, &placeTag);
-        ((std::wstring*)out)->std::wstring::wstring(s);
+        ((std::wstring*)out)->std::basic_string<wchar_t>::basic_string(s);
         return out;
     }
-    ((std::wstring*)out)->std::wstring::wstring(L"");
+    ((std::wstring*)out)->std::basic_string<wchar_t>::basic_string(L"");
     return out;
 }

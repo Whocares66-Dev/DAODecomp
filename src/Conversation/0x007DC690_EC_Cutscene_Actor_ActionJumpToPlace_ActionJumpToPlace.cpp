@@ -1,3 +1,9 @@
+// The shared Actor header lacks the nested derived-class forward declaration.
+// Add that declaration without changing Actor's layout.
+#define SnapToWalkmesh(position) SnapToWalkmesh(position); class ActionJumpToPlace
+#include "EC/Cutscene/Actor/Action.h"
+#undef SnapToWalkmesh
+
 namespace std {
 class wstring {
 public:
@@ -7,26 +13,7 @@ public:
 };
 }
 
-namespace EC {
-namespace Cutscene {
-namespace Actor {
-class Action {
-public:
-    ~Action();
-    int vfpad;
-    float start;
-    float stop;
-    unsigned char type;
-    unsigned char category;
-    void* actor;
-    bool firstFrame;
-    void* curvesBegin;
-    void* curvesEnd;
-    void* curvesCap;
-    int pad24;
-};
-
-class ActionJumpToPlace : public Action {
+class __declspec(novtable) EC::Cutscene::Actor::ActionJumpToPlace : public EC::Cutscene::Actor::Action {
 public:
     ~ActionJumpToPlace();
     std::wstring name28;
@@ -34,9 +21,7 @@ public:
 };
 
 // FUNCTION: 0x007DC690
-ActionJumpToPlace::~ActionJumpToPlace()
+EC::Cutscene::Actor::ActionJumpToPlace::~ActionJumpToPlace()
 {
 }
-}
-}
-}
+

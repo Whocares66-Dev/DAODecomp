@@ -1,22 +1,15 @@
-class Vector3;
-class Quaternion;
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-class Vector3 {
-public:
-    float x, y, z;
-    static float ToAngle(const Vector3& v);
-    static float Elevation(const Vector3* v);
-};
+// Bind the angle helpers to the static methods defined in src/Core.
+extern "C" float __cdecl FUN_004EE570(const Vector3& direction);
+extern "C" float __cdecl FUN_004EE5A0(const Vector3* direction);
+#pragma comment(linker, "/alternatename:_FUN_004EE570=?ToAngle@Vector3@@SAMABV1@@Z")
+#pragma comment(linker, "/alternatename:_FUN_004EE5A0=?Elevation@Vector3@@SAMPBV1@@Z")
 
-class Quaternion {
-public:
-    float x, y, z, w;
-    Quaternion() {}
-    Quaternion(const Quaternion& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
-    ~Quaternion() {}
-    static float Pitch(Quaternion* q);
-    static float Roll(Quaternion q);
-    static Quaternion* FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
+// Roll takes its four floats by value with a memberwise copy.
+struct RollArgument : Quaternion {
+    RollArgument(const Quaternion& source) { Quaternion::operator=(source); }
+    ~RollArgument() {}
 };
 
 class AnimModelLods {
@@ -65,9 +58,9 @@ bool AnimBase::SetFacingFromDirection(Vector3* direction, bool useElevation)
             LodPart* part = (LodPart*)(base + 4);
             Quaternion q;
             part->GetOrientation(&q);
-            float yaw = Vector3::ToAngle(*direction);
-            float pitch = useElevation ? Vector3::Elevation(direction) : Quaternion::Pitch(&q);
-            float roll = Quaternion::Roll(q);
+            float yaw = FUN_004EE570(*direction);
+            float pitch = useElevation ? FUN_004EE5A0(direction) : Quaternion::Pitch(&q);
+            float roll = reinterpret_cast<float (__cdecl *)(RollArgument)>(&Quaternion::Roll)(q);
             Quaternion out;
             ModelObj* m = (ModelObj*)(base + 8);
             m->SetRotation(Quaternion::FromYawPitchRoll(&out, yaw, pitch, roll));

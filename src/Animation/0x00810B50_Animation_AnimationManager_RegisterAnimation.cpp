@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring {
@@ -14,10 +15,8 @@ public:
     std::wstring* ToLowerAscii(std::wstring* out);
 };
 
-class ResourceHandle {
-public:
-    int p;
-    void operator=(ResourceHandle h);
+struct ResourceHandleReference {
+    const ResourceHandle* value;
 };
 
 namespace Multithreading {
@@ -44,12 +43,12 @@ public:
     int pad1[0x30 / 4];
     int mutexC0[(0xe0 - 0xc0) / 4];
 
-    void RegisterAnimation(ResourceHandle handle, void* name);
+    void RegisterAnimation(ResourceHandleReference handle, void* name);
 };
 }
 
 // FUNCTION: 0x00810B50
-void Animation::AnimationManager::RegisterAnimation(ResourceHandle handle, void* name)
+void Animation::AnimationManager::RegisterAnimation(ResourceHandleReference handle, void* name)
 {
     String* sb = (String*)name;
     Multithreading::ScopedLock lock(&this->mutexC0, false);
@@ -57,7 +56,8 @@ void Animation::AnimationManager::RegisterAnimation(ResourceHandle handle, void*
     std::wstring s;
     sb->ToLowerAscii(&s);
     ResourceHandle* r = (ResourceHandle*)this->mapA34[&s];
-    r->operator=(handle);
+    typedef ResourceHandle& (ResourceHandle::*AssignReference)(ResourceHandleReference);
+    (r->*reinterpret_cast<AssignReference>(&ResourceHandle::operator=))(handle);
     ((Multithreading::SynchSafePointer<int>*)this->mapA34[&s])->MakeWeak();
     lock.Unlock();
 }

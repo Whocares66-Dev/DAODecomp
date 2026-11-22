@@ -1,39 +1,30 @@
 // Candidate for 0x007D1900 Stage::GetPlaceAt.
 
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-
-struct StructReader {
-    void* image;
-    unsigned int imageSize;
-    unsigned int unk8;
-    char* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-};
-
-struct ListReader {
-    int dataPtr;
-    void* image;
-    unsigned int imageSize;
-    unsigned int flags;
-    void* GetStructElement(void* out, unsigned int index);
-};
-
-
-}
+#include "Gff4/TemplateView.h"
+#include "Gff4/ImageView.h"
+#define StructReader ListElementReader
+#define ImageView ListImageView
+#include "Gff4/ListReader.h"
+#undef ImageView
+#undef StructReader
+#define TemplateView StructTemplateView
+#define ImageView StructImageView
+#define ListReader StructListReader
+#include "Gff4/StructReader.h"
+#undef ListReader
+#undef ImageView
+#undef TemplateView
 
 class Stage {
 public:
     void* data;
     unsigned size;
 
-    void* GetPlaceAt(void* out, unsigned int index);
+    Gff4::ListElementReader GetPlaceAt(unsigned int index);
 };
 
 // FUNCTION: 0x007D1900
-void* Stage::GetPlaceAt(void* out, unsigned int index)
+Gff4::ListElementReader Stage::GetPlaceAt(unsigned int index)
 {
     Gff4::StructReader local20;
     int local10[4];
@@ -42,23 +33,22 @@ void* Stage::GetPlaceAt(void* out, unsigned int index)
 
     Gff4::ImageView* view = (Gff4::ImageView*)this;
     view->GetRootStructReader(&local20);
-    void* field = local20.GetTemplateView(local10)->FindFieldById(0x2af8);
+    void* field = ((Gff4::TemplateView*)local20.GetTemplateView(local10))->FindFieldById(0x2af8);
     if (field == 0 ||
         (iVar1 = *(int*)(local20.dataPtr + *(int*)((char*)field + 8))) == -1) {
-        local30.dataPtr = 0;
-        local30.image = 0;
-        local30.imageSize = 0;
-        local30.flags = 0xffffffff;
+        local30.unk0 = 0;
+        local30.unk4 = 0;
+        local30.unk8 = 0;
+        local30.unkC = 0xffffffff;
     } else {
         unsigned int flags = *(unsigned short*)((char*)field + 4);
         void* img = local20.image;
         int p = (int)img + *(int*)((char*)img + 0x18);
         p += iVar1;
-        local30.dataPtr = p;
-        local30.image = img;
-        local30.imageSize = local20.imageSize;
-        local30.flags = flags;
+        local30.unk0 = p;
+        local30.unk4 = (unsigned int)img;
+        local30.unk8 = local20.imageSize;
+        local30.unkC = flags;
     }
-    local30.GetStructElement(out, index);
-    return out;
+    return local30.GetStructElement(index);
 }

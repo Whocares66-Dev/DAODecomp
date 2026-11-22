@@ -1,34 +1,20 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-struct wstring {
-    int alval;
-    wchar_t buf[8];
-    unsigned mysize;
-    unsigned myres;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-template<class T> class vector {
-public:
-    unsigned size() const;
-    int unk0;
-    T* first;
-    T* last;
-};
-}
+// Supply the out-of-line copy assignment missing from the VC8 string specialization.
+#include <xstring>
+#define replace(...) operator=(const basic_string&); basic_string& replace(__VA_ARGS__)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef replace
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-class ECString : public std::wstring {};
+
 template<class T> struct ECDynArray : public std::vector<T> {
     static T s_default;
     __forceinline unsigned count() const {
-        return this->first ? static_cast<unsigned>(this->last - this->first) : 0;
+        return this->_Myfirst ? static_cast<unsigned>(this->_Mylast - this->_Myfirst) : 0;
     }
     __forceinline const T& ElementAt(unsigned i) const {
         if (!(i < count())) _invalid_parameter_noinfo();
-        return (*(T* volatile*)&this->first)[i];
+        return (*(T* volatile*)&this->_Myfirst)[i];
     }
     __forceinline const T& operator[](unsigned i) const {
         if (i < count()) return ElementAt(i);
@@ -40,18 +26,11 @@ template<class T> struct ECDynArray : public std::vector<T> {
 bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString& name, float unused, float time);
 
 namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    virtual ~CContentRenderer();
-private:
-    char pad4[0x3c];
-};
-
 class CContentRenderer_FMOD : public CContentRenderer {
 public:
     CContentRenderer_FMOD();
     virtual ~CContentRenderer_FMOD();
-    virtual void SetReverbPresets(const ECBase::ECDynArray<ECBase::ECString>& presets);
+    virtual void SetReverbPresets(void* names);
 private:
     int unk40;
     int unk44;
@@ -60,15 +39,22 @@ private:
 };
 }
 
+// Keep string destruction out of line and preserve the original stack protection.
+#pragma inline_depth(0)
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005C37F0
-void EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets(const ECBase::ECDynArray<ECBase::ECString>& presets)
+void EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets(void* namesArg)
 {
+    const ECBase::ECDynArray<ECBase::ECString>& presets = *(const ECBase::ECDynArray<ECBase::ECString>*)namesArg;
     for (unsigned i = 0; i < 3; ++i) {
-        ECBase::ECString name;
+        std::wstring name;
         if (presets.size() > i) {
             name = presets[i];
         }
         names[i] = name;
-        SetReverbChannelGroupPreset(i + 1, name, 0.0f, 0.0f);
+        SetReverbChannelGroupPreset(i + 1, (const ECBase::ECString&)name, 0.0f, 0.0f);
     }
 }
+
+
+

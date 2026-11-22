@@ -1,27 +1,29 @@
+#define Decide() Decide(void*, void*, void*, int*)
 #include "../../include/ILayoutPolicy.h"
+#undef Decide
 
-class CFixedPolicy : public ILayoutPolicy {
-public:
- CFixedPolicy(int v) : value(v) {}
- virtual ~CFixedPolicy();
- virtual void Decide();
- int value;
-};
+// Only the redundant base declaration belongs in the compatibility namespace.
+// Restore the consolidated base name before the derived class is declared.
+namespace FixedHeader {
+#define CFixedPolicy ILayoutPolicy; } class CFixedPolicy
+#include "CFixedPolicy.h"
+#undef CFixedPolicy
 
-class CCameraFixedPolicy : public ILayoutPolicy {
-public:
- CCameraFixedPolicy();
- virtual void Decide();
- void AddThreshold(int, float);
- char pad8[16];
-};
+#define ILayoutPolicy CameraLayoutPolicyBase
+#include "CCameraFixedPolicy.h"
+#undef ILayoutPolicy
 
-namespace EC {
-class IndoorStreamPolicy {
-public:
- IndoorStreamPolicy(float, float);
- char pad0[20];
-};
+#define ILayoutPolicy IndoorLayoutPolicyBase
+#define AABB IndoorAABB
+#include "EC/IndoorStreamPolicy.h"
+#undef AABB
+#undef ILayoutPolicy
+
+static __forceinline CFixedPolicy* CreateFixedPolicy(int value)
+{
+ CFixedPolicy* policy = new CFixedPolicy;
+ if (policy) policy->unk8 = value;
+ return policy;
 }
 
 // From src/World/0x005CBA70_ILayoutPolicy_Create.cpp
@@ -33,8 +35,8 @@ void* __cdecl ILayoutPolicy::Create(int kind, ...)
  va_list ap;
  va_start(ap, kind);
  switch (kind) {
- case 5: result = new CFixedPolicy(7); break;
- case 0: result = new CFixedPolicy(va_arg(ap, int)); break;
+ case 5: result = CreateFixedPolicy(7); break;
+ case 0: result = CreateFixedPolicy(va_arg(ap, int)); break;
  case 2: {
   int count = va_arg(ap, int);
   if (count) {

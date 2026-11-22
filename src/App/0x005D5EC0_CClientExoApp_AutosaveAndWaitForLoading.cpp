@@ -1,21 +1,10 @@
 // Candidate for 0x005D5EC0 CClientExoApp::AutosaveAndWaitForLoading. Check: python tools/daocheck.py <this file>
 
-namespace ECBase {
-class ECString {
-public:
-    wchar_t buf[14];
-    void Assign(const wchar_t* s);
-};
-}
-
-class SaveGameMessage {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    SaveGameMessage();
-    ~SaveGameMessage();
-};
+#include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
+// Keep the legacy message string declaration separate from the STL string.
+#define std NativeStd
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef std
 
 namespace Messages {
 bool Send(void* param_1, void* param_2);
@@ -68,10 +57,9 @@ void CClientExoApp::AutosaveAndWaitForLoading()
 {
     static float s_updateSeconds = 999.0f;
     SaveGameMessage msg;
-    ECBase::ECString str;
-    msg.unk4 = -1;
-    msg.unk8 = 1;
-    str.Assign(L"");
+    msg.saveField4 = -1;
+    msg.saveField8 = 1;
+    reinterpret_cast<ECBase::ECString&>(msg.name).Assign(L"");
     SaveLoadProxy* proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
     GameModeController* gmc = g_clientExoApp->gameModeController;

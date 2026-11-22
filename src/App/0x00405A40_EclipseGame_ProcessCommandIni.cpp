@@ -1,46 +1,41 @@
-namespace std { struct wstring; }
+#include <windows.h>
+#define wstring FileAccessWideString
+#include "ECFileAccess/FileAccess.h"
+#undef wstring
+#define wstring HeaderWideString
+#pragma inline_depth(0)
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#pragma inline_depth(255)
+#undef wstring
+
+// Keep the game's out-of-line string entry points on the verified standard layout.
 namespace std {
-struct _String_val {
-    int p0;
-};
-struct wstring : public _String_val {
-    wchar_t buf[8];
-    int p1, p2;
+class wstring : public basic_string<wchar_t> {
+public:
     wstring();
-    wstring(const wchar_t* s);
-    wstring(const char* s);
+    wstring(const wchar_t*);
+    wstring(const char*);
     ~wstring();
-    wstring& operator=(const wstring& o);
-    unsigned find(wchar_t c, unsigned pos) const;
-    unsigned FUN_004C1090(const wchar_t* s, unsigned pos) const;
-    wstring substr(unsigned pos, unsigned n) const;
+    wstring& operator=(const wstring&);
+    wstring& operator=(const HeaderWideString&);
+    unsigned find(wchar_t, unsigned) const;
 };
 }
-namespace ECBase {
-struct ECString : public std::wstring {
-    ECString() {}
-    ECString(const wchar_t* s) : std::wstring(s) {}
-    ECString(const char* s) : std::wstring(s) {}
-    ECString& operator=(const std::wstring& o) { std::wstring::operator=(o); return *this; }
-    std::wstring Trim(const wchar_t* chars);
+
+class CommandString : public std::wstring {
+public:
+    __forceinline CommandString() {}
+    __forceinline CommandString(const wchar_t* s) : std::wstring(s) {}
+    __forceinline CommandString(const char* s) : std::wstring(s) {}
+    __forceinline CommandString& operator=(const std::wstring& s) { std::wstring::operator=(s); return *this; }
+    __forceinline CommandString& operator=(const std::HeaderWideString& s) { std::wstring::operator=(s); return *this; }
 };
-}
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
+
 extern std::wstring g_emptyString;
 extern unsigned DAT_00AF0444;
 extern unsigned DAT_00AF0458;
-
-namespace ECFileAccess {
-class FileAccess {
-public:
-    FileAccess(std::wstring& path, unsigned int access, unsigned int disposition, int accessHint);
-    int pad[17];
-    virtual ~FileAccess();
-    unsigned int Size();
-    unsigned long Read(void* buf, unsigned int size, unsigned int count);
-};
-}
 
 class EclipseGame {
 public:
@@ -48,14 +43,16 @@ public:
     void ProcessCommandLineOption(ECBase::ECString* key, std::wstring* value, bool applyDirs);
 };
 
-#define TRIM(s) ((ECBase::ECString&)(s)).Trim(L"\n\r \t=")
+#define TRIM(s) ((ECBase::ECString&)(s)).Trim((void*)L"\n\r \t=")
 
+#pragma strict_gs_check(on)
+#pragma inline_depth(0)
 // FUNCTION: 0x00405A40
 void EclipseGame::ProcessCommandIni()
 {
-    ECFileAccess::FileAccess* f = new ECFileAccess::FileAccess(ECBase::ECString(L".\\command.ini"), DAT_00AF0444, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess* f = new ECFileAccess::FileAccess((void*)&CommandString(L".\\command.ini"), DAT_00AF0444, DAT_00AF0458, 2);
     std::wstring text;
-    ECBase::ECString key;
+    CommandString key;
     std::wstring value;
     unsigned nl = 0;
     unsigned pos = 0;
@@ -64,20 +61,20 @@ void EclipseGame::ProcessCommandIni()
         if (buf) {
             unsigned n = f->Read(buf, 1, f->Size());
             if (n > 0) {
-                text = ECBase::ECString(buf);
+                text = CommandString(buf);
                 while (pos < n) {
                     if (nl > n) break;
                     nl = text.find(10, pos);
                     if (nl <= n) {
-                        unsigned eq = text.FUN_004C1090(L" =", pos);
+                        unsigned eq = ((ECBase::ECString&)text).FUN_004C1090((void*)L" =", pos);
                         if (eq < nl) {
-                            key = TRIM(text.substr(pos, eq - pos));
-                            value = TRIM(text.substr(eq + 1, nl - eq));
+                            key = TRIM(((const std::wstring&)text).substr(pos, eq - pos));
+                            value = TRIM(((const std::wstring&)text).substr(eq + 1, nl - eq));
                         } else {
-                            key = TRIM(text.substr(pos, nl - pos));
+                            key = TRIM(((const std::wstring&)text).substr(pos, nl - pos));
                             value = g_emptyString;
                         }
-                        ProcessCommandLineOption(&key, &value, false);
+                        ProcessCommandLineOption((ECBase::ECString*)&key, &value, false);
                         pos = nl + 1;
                     }
                 }
