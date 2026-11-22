@@ -1,15 +1,9 @@
+// Supply the narrow-string constructor missing from the shared declaration.
+// Preserve the header's storage and existing members.
+#define cap cap; wstring(const char*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-
 template <class T>
 class vector {
 public:
@@ -19,12 +13,6 @@ private:
 };
 }
 
-class InputModes {
-public:
-    static void* Get();
-    void Activate(int* slot, std::wstring* name);
-};
-
 class GuiFSCommand {
 public:
     static void PushContext(int unused, const char* text);
@@ -32,6 +20,7 @@ public:
 
 extern std::vector<std::wstring> g_guiContextStack;
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005205A0
 void GuiFSCommand::PushContext(int unused, const char* text)
 {

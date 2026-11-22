@@ -1,5 +1,5 @@
+#include "GuiMovieSet.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
-class GuiMovie;
 class MovieView {
 public:
     int pad0[2];
@@ -7,15 +7,24 @@ public:
 };
 struct Ptr {
     MovieView* p;
+    __forceinline explicit Ptr(GuiMovie* const& movie);
     ~Ptr() { if(p) { void** vt=*(void***)((char*)p+8); ((void (__fastcall*)(void*,int))vt[1])(p,0); } }
 };
-struct ViewRef {
-    MovieView* p;
-    __forceinline ViewRef(GuiMovie* const& movie);
-    ViewRef(const ViewRef& o) { if(o.p) (**o.p->cb)(o.p); p=o.p; }
-    ~ViewRef() { if(p) { void** vt=*(void***)((char*)p+8); ((void (__fastcall*)(void*,int))vt[1])(p,0); } }
+// Bind the movie operations omitted from GuiMovieSet.h to their member symbols.
+struct MovieOperations : GuiMovie {
+    void FUN_0051ADA0(float, float, bool);  // GuiMovie::Step
+    void FUN_0051A2F0();                   // GuiMovie::Reset
+    Ptr FUN_00510FA0();                    // GuiMovie::GetMovieView
 };
-struct PairIB { void* first; void* second; bool flag; };
+#pragma comment(linker, "/alternatename:?FUN_0051ADA0@MovieOperations@@QAEXMM_N@Z=?Step@GuiMovie@@QAEXMM_N@Z")
+#pragma comment(linker, "/alternatename:?FUN_0051A2F0@MovieOperations@@QAEXXZ=?Reset@GuiMovie@@QAEXXZ")
+#pragma comment(linker, "/alternatename:?FUN_00510FA0@MovieOperations@@QAE?AUPtr@@XZ=?GetMovieView@GuiMovie@@QAE?AUPtr@@XZ")
+
+__forceinline Ptr::Ptr(GuiMovie* const& movie) {
+    Ptr temp = static_cast<MovieOperations*>(movie)->FUN_00510FA0();
+    if (temp.p) (**temp.p->cb)(temp.p);
+    p = temp.p;
+}
 namespace std {
 template<class T> class vector {
 public:
@@ -33,23 +42,6 @@ template<class T> class set {
 public:
     PairIB FUN_00824B30(PairIB* p);
 };
-}
-class GuiMovie {
-public:
-    void Step(float,float,bool);
-    void Reset();
-    Ptr GetMovieView();
-    ~GuiMovie();
-};
-class GuiMovieSet {
-public:
-    int unk0[4];
-    PairIB* Find(PairIB* out, ViewRef view);
-};
-__forceinline ViewRef::ViewRef(GuiMovie* const& movie) {
-    Ptr temp = movie->GetMovieView();
-    if(temp.p) (**temp.p->cb)(temp.p);
-    p=temp.p;
 }
 class Core {
 public:
@@ -73,16 +65,12 @@ void GUI::ScaleformManager::RemoveUnshownMovies() {
     CollectUnshownMovies(&unshown);
     unsigned i=0;
     while(i<unshown.size()) {
-        (*unshown.GetAt(i))->Step(0.0f,0.0f,false);
+        static_cast<MovieOperations*>(*unshown.GetAt(i))->FUN_0051ADA0(0.0f,0.0f,false);
         ++i;
     }
     for(i=0; i<unshown.size(); ++i) {
-        (*unshown.GetAt(i))->Reset();
-        PairIB found;
-        {
-            ViewRef view(*unshown.GetAt(i));
-            movies.Find(&found, view);
-        }
+        static_cast<MovieOperations*>(*unshown.GetAt(i))->FUN_0051A2F0();
+        PairIB found = movies.Find(reinterpret_cast<const ViewRef&>(Ptr(*unshown.GetAt(i))));
         ((std::set<GuiMovie*>*)&movies)->FUN_00824B30(&found);
         ((Core*)&hoveredMovies)->VectorRemoveValue<void*>(unshown.GetAt(i));
         ((Core*)&draggedMovies)->VectorRemoveValue<void*>(unshown.GetAt(i));

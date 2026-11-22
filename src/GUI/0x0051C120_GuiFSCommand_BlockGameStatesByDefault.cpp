@@ -1,21 +1,11 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-}
+#include <windows.h>
 
-class InputModes {
-public:
-    static InputModes* __stdcall Get(const std::wstring& name);
-    unsigned char* Group();
-};
+// Use the shared string declaration with the narrow-string constructor.
+#define std InputModesStd
+#include "InputModes.h"
+#undef std
+#define STDWSTRING_GS_BUFFER
+#include "StdWString.h"
 
 class GuiFSCommand {
 public:
@@ -26,5 +16,10 @@ public:
 void GuiFSCommand::BlockGameStatesByDefault(int unused, const char* text)
 {
     std::wstring local(text);
-    InputModes::Get(local)->Group()[1] = 1;
+    // The caller pushes Group's argument before calling Get.
+    typedef void* (__stdcall *GetWithPendingName)(const std::wstring&);
+    typedef unsigned char* (InputModes::*GroupResult)();
+    InputModes* modes = static_cast<InputModes*>(
+        reinterpret_cast<GetWithPendingName>(&InputModes::Get)(local));
+    (modes->*reinterpret_cast<GroupResult>(&InputModes::Group))()[1] = 1;
 }

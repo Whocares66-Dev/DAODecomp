@@ -1,56 +1,44 @@
 // Candidate for 0x0060D150 GUI::DragonAgeGUISystem::RegisterHandler_HideCharGenGUIMessage.
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include "Messages/Private/MessageHandler.h"
+#include "GUI/HideCharGenGUIMessage.h"
+// Isolate the legacy sender class from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// The shared header supplies callback declarations, not registration members.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 void* operator_new(unsigned int size);
 
 namespace GUI {
-class HideCharGenGUIMessage {
+class GUISystem : public GUISystemCallbacks {
 public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
 };
-
-class GUISystem {
+class DragonAgeGUISystem : public DragonAgeGUISystemCallbacks {
 public:
-    static ClassInfo s_classInfo;
-};
-
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-class DragonAgeGUISystem {
-public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     char pad0[0x1e0];
     void RegisterHandler_HideCharGenGUIMessage();
-    bool HandleMessage_HideCharGenGUIMessage(void* message);
+    bool HandleMessage_HideCharGenGUIMessage(const HideCharGenGUIMessage& message);
 };
 }
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn(f) {}
-    bool (GUI::DragonAgeGUISystem::*fn)(void*);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    GUI::HideCharGenGUIMessage,
+    &GUI::DragonAgeGUISystem::HandleMessage_HideCharGenGUIMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler() {
+    *(bool (GUI::DragonAgeGUISystem::**)(const GUI::HideCharGenGUIMessage&))&handlerFn =
+        &GUI::DragonAgeGUISystem::HandleMessage_HideCharGenGUIMessage;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* dagsInfo, ClassInfo* hideInfo, Messages::Private::MemberFunctionMessageHandler* handler);
-};
+}}
 
 class IGUISystem {
 public:
@@ -63,8 +51,7 @@ extern int DAT_00c31624;
 
 // FUNCTION: 0x0060D150
 void GUI::DragonAgeGUISystem::RegisterHandler_HideCharGenGUIMessage() {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_HideCharGenGUIMessage);
+    Handler* h = new Handler();
     if ((DAT_00c33334 & 1) == 0) {
         DAT_00c33334 |= 1;
         GUI::HideCharGenGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
@@ -73,9 +60,10 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideCharGenGUIMessage() {
         DAT_00c335e0 |= 1;
         if ((DAT_00c31624 & 1) == 0) {
             DAT_00c31624 |= 1;
-            GUI::GUISystem::s_classInfo.parent = (ClassInfo*)IGUISystem::StaticClassIdPtr();
+            GUI::GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &GUI::HideCharGenGUIMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&GUI::HideCharGenGUIMessage::s_classInfo, (unsigned int)h);
 }

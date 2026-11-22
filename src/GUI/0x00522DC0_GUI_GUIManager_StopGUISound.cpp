@@ -1,7 +1,6 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std { class wstring { public: wstring(); ~wstring(); wchar_t* ptr; unsigned size; unsigned capacity; wchar_t buf[8]; }; }
-namespace ECBase { class ECString { public: std::wstring Trim(const void* chars); unsigned Crc32(); }; }
-class String { public: std::wstring ToLowerAscii(); };
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+class String { public: ECBase::ECString ToLowerAscii(); };
 
 
 
@@ -9,6 +8,7 @@ class SoundManager { public: static SoundManager* Get(); void StopByPath(std::ws
 extern CRules* g_rules;
 extern int DAT_00adee0c;
 namespace GUI { class GUIManager { public: static void __stdcall StopGUISound(int row, std::wstring* column); }; }
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00522DC0
 void __stdcall GUI::GUIManager::StopGUISound(int row, std::wstring* column) {
  if (row < 0 || !g_rules) return;
@@ -16,11 +16,11 @@ void __stdcall GUI::GUIManager::StopGUISound(int row, std::wstring* column) {
  if (!store) return;
  C2DASource* table = store->FindTable(0x98);
  if (!table) return;
- std::wstring a;
+ ECBase::ECString a;
  table->GetStringByRowId(row, ((ECBase::ECString*)&((String*)&((ECBase::ECString*)column)->Trim(&DAT_00adee0c))->ToLowerAscii())->Crc32(), &a);
- if (*(int*)&a.buf[4] == 0) {
+ if (a._Mysize == 0) {
   table->GetStringByRowId(0, ((ECBase::ECString*)&((String*)&((ECBase::ECString*)column)->Trim(&DAT_00adee0c))->ToLowerAscii())->Crc32(), &a);
-  if (*(int*)&a.buf[4] == 0) return;
+  if (a._Mysize == 0) return;
  }
  SoundManager::Get()->StopByPath(&a);
 }

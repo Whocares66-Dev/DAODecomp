@@ -1,22 +1,9 @@
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
-
-class ModuleInfo;
+#include "SmartData/PointerArrayMemberIteratorImpl.h"
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : owner_(owner), index_(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner_;
-    int index_;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -34,7 +21,9 @@ void* SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>, SmartData::IndexedPo
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo*> > Impl;
     Impl* p = (Impl*)operator new(12);
     if (p != 0) {
-        new (p) Impl((char*)this + 0xc);
+        new (p) Impl;
+        p->view = (ECBase::ECDynArray<ModuleInfo*>*)((char*)this + 0xc);
+        p->index = 0;
         return p;
     }
     return 0;

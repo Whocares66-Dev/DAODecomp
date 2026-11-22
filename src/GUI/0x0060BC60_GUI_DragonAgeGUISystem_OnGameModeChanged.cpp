@@ -1,3 +1,4 @@
+#include "GameModeData.h"  // verified class header (tools/adopt.py)
 class IGUISystem {
 public:
     virtual void* GetClassInfo();
@@ -36,16 +37,10 @@ public:
     virtual short GetLoadKind();
 };
 
-class GameModeData {
-public:
-    char pad0[0x24];
-    GameMode* modes9;
-};
-
 class GameModeController {
 public:
     char pad0[0x58];
-    GameModeData* data;
+    GameMode** modes;
     int GetGameMode();
 };
 
@@ -183,7 +178,7 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
         bool bVar1 = gameMode == 3 && dialogBoxUp;
         bool bVar7 = false;
         if (gameMode == 9) {
-            GameMode* m = g_clientExoApp->gameModeController->data->modes9;
+            GameMode* m = g_clientExoApp->gameModeController->modes[9];
             if (m != 0) {
                 bVar7 = m->GetLoadKind() == 3;
             }

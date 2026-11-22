@@ -1,20 +1,7 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 struct Stub {
     void* GetAddress_0xC();
 };
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
-}
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -32,5 +19,5 @@ bool operator==(const ECStringAttribute& a, const ECStringAttribute& b);
 // FUNCTION: 0x004A98A0
 bool SmartData::operator==(const ECStringAttribute& a, const ECStringAttribute& b)
 {
-    return ((ECBase::ECString*)((Stub*)&a)->GetAddress_0xC())->operator==(((Stub*)&b)->GetAddress_0xC());
+    return ((ECBase::ECString*)((Stub*)&a)->GetAddress_0xC())->operator==(*(const ECBase::ECString*)((Stub*)&b)->GetAddress_0xC());
 }

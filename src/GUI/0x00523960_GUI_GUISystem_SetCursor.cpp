@@ -1,9 +1,4 @@
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(unsigned short* text);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class SomeGameObject {
 public:
@@ -32,7 +27,7 @@ public:
     static EclipseGame* Get();
 };
 
-extern unsigned short DAT_00adef14;
+extern wchar_t DAT_00adef14;
 
 namespace GUI {
 

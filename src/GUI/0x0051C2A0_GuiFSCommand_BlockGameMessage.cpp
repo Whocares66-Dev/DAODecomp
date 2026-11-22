@@ -1,28 +1,15 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    unsigned find(wchar_t ch, unsigned pos);
-    wstring substr(unsigned pos, unsigned count);
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-}
+// Add the out-of-line string operations used here to the shared string declaration.
+#define STDWSTRING_GS_BUFFER
+#define append(s) append(s); unsigned find(unsigned short ch, unsigned pos); wstring substr(unsigned pos, unsigned count)
+#include "InputModeGroup.h"
+#undef append
 
-class InputModeGroup {
-public:
-    void Bar(void* text);
-};
-
-class InputModes {
-public:
-    static void* Get();
-    InputModeGroup* Group(void* name);
-};
+// These independently consolidated headers carry incompatible private STL stand-ins.
+#define std InputModesStd
+#define InputModeGroup InputModesGroupLayout
+#include "InputModes.h"
+#undef InputModeGroup
+#undef std
 
 class GuiFSCommand {
 public:
@@ -36,5 +23,6 @@ void GuiFSCommand::BlockGameMessage(int unused, const char* text)
     unsigned pos = full.find(0x20, 0);
     std::wstring first = full.substr(0, pos);
     std::wstring second = full.substr(pos + 1, 0xffffffff);
-    ((InputModes*)InputModes::Get())->Group(&first)->Bar(&second);
+    typedef InputModeGroup* (InputModes::*GroupResult)(void*);
+    (static_cast<InputModes*>(InputModes::Get())->*reinterpret_cast<GroupResult>(&InputModes::Group))(&first)->Bar(&second);
 }

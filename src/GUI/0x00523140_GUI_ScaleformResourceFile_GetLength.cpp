@@ -1,9 +1,4 @@
-class Resources {
-public:
-    int Size();
-    int unk0;
-};
-
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class ScaleformResourceFile {
 public:
@@ -15,7 +10,7 @@ public:
 
 // FUNCTION: 0x00523140
 int GUI::ScaleformResourceFile::GetLength() {
-    if (GFile_data.unk0 != 0) {
+    if (GFile_data.resource != 0) {
         return GFile_data.Size();
     }
     return 0;

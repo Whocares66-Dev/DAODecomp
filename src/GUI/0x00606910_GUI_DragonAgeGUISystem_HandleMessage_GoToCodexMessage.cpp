@@ -1,25 +1,9 @@
 #include <windows.h>
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+namespace Messages {
+bool Send(void* param_1, void* param_2);
 }
-
-class SetFullScreenGUIMessage {
-public:
-    int pad0[8];
-    SetFullScreenGUIMessage(const std::wstring& n);
-    ~SetFullScreenGUIMessage();
-};
-
-class Messages {
-public:
-    static bool Send(void* param_1, void* param_2);
-};
 
 namespace GUI {
 class GUIJournal {
@@ -65,9 +49,21 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage(void* message)
     if (journal != 0) {
         journal->GoToCodex((char*)message + 4);
     }
-    std::wstring name(L"Journal");
+    struct JournalName {
+        int storage[7];
+        __forceinline JournalName() { ((std::wstring*)storage)->std::wstring::wstring(L"Journal"); }
+        __forceinline ~JournalName() { ((std::wstring*)storage)->std::wstring::~wstring(); }
+        __forceinline std::wstring& value() { return *(std::wstring*)storage; }
+    } name;
     {
-        Messages::Send(&SetFullScreenGUIMessage(name), this);
+        Messages::Send(&SetFullScreenGUIMessage(name.value()), this);
     }
     return true;
 }
+
+
+
+
+
+
+

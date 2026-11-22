@@ -1,21 +1,8 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } bx;
-    unsigned int mysize;
-    unsigned int myres;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wchar_t* s);
-};
-}
+// Add the literal constructor missing from this header's string declaration.
+#define find(...) find(__VA_ARGS__); wstring(const wchar_t* text)
+#include "AddInRecord.h"  // verified class header (tools/adopt.py)
+#undef find
 
 class GuiMovieView;
 
@@ -106,14 +93,7 @@ public:
     unsigned char hasText;
     unsigned char isLiteral;
     LocString(unsigned int stringId);
-    const wchar_t* GetText();
-};
-
-class AddInRecord {
-public:
-    char pad0[0x15d];
-    bool field15d;
-    const wchar_t* GetLocalizedText();
+    std::wstring* GetText();
 };
 
 class AddInsManager {
@@ -139,18 +119,18 @@ void GuiExternal::GetMainModuleName(GuiMovie* movie, const GuiItemRef* ref, unsi
     if (flag > 0) {
         double d = ref->value;
         if (d == 0.0) {
-            name = LocString(0x63788).GetText();
+            name = *LocString(0x63788).GetText();
         } else {
             double e = ref->value;
             if (e == 1.0) {
                 AddInRecord* rec = g_addInsManager.Find(L"DAO_PRC_EP_1");
                 if (rec != 0 && rec->field15d) {
-                    name = rec->GetLocalizedText();
+                    name = *(std::wstring*)rec->GetLocalizedText();
                 }
             }
         }
     }
-    const wchar_t* str = name.bx.ptr; if (name.myres < 8) str = name.bx.buf; SetMovieValue(movie, GFxValue(5, str));
+    const wchar_t* str = *(const wchar_t**)&name.pad[2]; if (*(const unsigned*)&name.pad[12] < 8) str = &name.pad[2]; SetMovieValue(movie, GFxValue(5, str));
 }
 
 

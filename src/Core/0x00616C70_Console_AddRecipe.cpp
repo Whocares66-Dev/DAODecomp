@@ -1,34 +1,23 @@
 // Candidate for 0x00616C70 Console::AddRecipe.
 
+#define wstring HeaderWideString
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef wstring
 namespace std {
-class wstring {
+// Use the verified standard layout with the game's out-of-line entry points.
+class wstring : public basic_string<wchar_t> {
 public:
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } u;
-    int size;
-    unsigned int res;
     wstring();
-    wstring(const wchar_t* s);
+    wstring(const wchar_t*);
     ~wstring();
-    char FUN_004C0E80(short* p);
 };
 }
-
-namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    void Assign(const wchar_t* value);
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
-
 class String {
 public:
     int WideToLongSigned();
+    char FUN_004C0E80(short* p);
 };
 
 class Inventory {
@@ -49,6 +38,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+#pragma strict_gs_check(on)
 namespace Console {
 
 // FUNCTION: 0x00616C70
@@ -58,18 +48,23 @@ unsigned short* __cdecl AddRecipe(unsigned short* args)
     ((ECBase::ECString&)s_result).Assign(L"AddRecipe [recipe ID]");
     std::wstring line((const wchar_t*)args);
     int recipe = ((String*)&line)->WideToLongSigned();
-    if (line.FUN_004C0E80(0)) {
+    if (((String*)&line)->FUN_004C0E80(0)) {
         CCParty* party = g_clientExoApp->GetParty();
         if (party != 0 && party->inventory != 0) {
             party->inventory->LearnRecipe(recipe);
             ECBase::ECString::Format(&s_result, (unsigned short*)L"Added recipe %d", recipe);
         }
     }
-    unsigned short* r = (unsigned short*)s_result.u.ptr;
-    if (s_result.res < 8) {
-        r = (unsigned short*)s_result.u.buf;
+    unsigned short* r = (unsigned short*)s_result.heap;
+    if (s_result._Myres < 8) {
+        r = (unsigned short*)s_result.buffer;
     }
     return r;
 }
 
 }
+
+
+
+
+

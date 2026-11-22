@@ -1,14 +1,5 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
-
-namespace ECBase {
-struct ECString {
-    int hdr;
-    void* text;
-    int pad8[3];
-    int len;
-    unsigned int cap;
-};
-}
 
 namespace SmartData {
 class TokenRegistry {
@@ -78,9 +69,9 @@ bool GUI::GUISystem::Initialize(void* arg)
     scaleformManager = sm;
     sm->Initialize(arg);
     SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    void* data = s_name.text;
-    if (s_name.cap < 8) data = (void*)&s_name.text;
-    unsigned int hash = Crc32Wide(data, s_name.len);
+    void* data = s_name.layout().data4;
+    if (s_name.layout().capacity18 < 8) data = (void*)&s_name.layout().data4;
+    unsigned int hash = Crc32Wide(data, s_name.layout().unk14);
     tm->SetObject(hash, this);
     tm->registry.Register(&s_name, hash);
     return GUIManager::Get()->Initialize();

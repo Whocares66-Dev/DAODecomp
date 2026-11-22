@@ -1,21 +1,13 @@
-namespace ECBase {
-class ECDynArray {};
-}
-class PRCInstalledContent;
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
+
+#include <new>
+
+void* __cdecl operator_new(unsigned int size);
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* p) : owner(p), index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -45,7 +37,15 @@ public:
 
 // FUNCTION: 0x004AB9C0
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray>((char*)this + 0xc);
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent*> > Impl;
+    Impl* p = (Impl*)operator_new(sizeof(Impl));
+    if (p != 0) {
+        new (p) Impl;
+        p->view = (ECBase::ECDynArray<PRCInstalledContent*>*)((char*)this + 0xc);
+        p->index = 0;
+        return p;
+    }
+    return 0;
 }

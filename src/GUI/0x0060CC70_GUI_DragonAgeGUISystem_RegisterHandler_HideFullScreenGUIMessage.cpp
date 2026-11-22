@@ -1,44 +1,42 @@
 // Candidate for 0x0060CC70 GUI::DragonAgeGUISystem::RegisterHandler_HideFullScreenGUIMessage.
-
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
+#include "HideFullScreenGUIMessage.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// The receiver declarations in this header contain only callback overloads.
+#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
+#define GUISystem GUISystemCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUISystem
+#undef DragonAgeGUISystem
 
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* owner, ClassNode* msgClass, void* handler);
-};
-
 namespace GUI {
-class GUISystem {
+class GUISystem : public GUISystemCallbacks {
 public:
-    static ClassNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
+            s_guard |= 1;
+            s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         return &s_classInfo;
     }
 };
-
-#pragma pointers_to_members(multiple_inheritance)
-class DragonAgeGUISystem {
+class DragonAgeGUISystem : public DragonAgeGUISystemCallbacks {
 public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_HideFullScreenGUIMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_HideFullScreenGUIMessage(const HideFullScreenGUIMessage& message);
     void RegisterHandler_HideFullScreenGUIMessage();
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
+            s_guard |= 1;
             GUISystem::GetClassInfo();
             s_classInfo.parent = &GUISystem::s_classInfo;
         }
@@ -46,58 +44,30 @@ public:
     }
 };
 }
-
-namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::DragonAgeGUISystem::*f)(void*)) : fn_(f) {}
-    int unk4;
-    bool (GUI::DragonAgeGUISystem::*fn_)(void*);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
+    HideFullScreenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_HideFullScreenGUIMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    bool (GUI::DragonAgeGUISystem::*callback)(const HideFullScreenGUIMessage&) =
+        &GUI::DragonAgeGUISystem::HandleMessage_HideFullScreenGUIMessage;
+    *reinterpret_cast<bool (GUI::DragonAgeGUISystem::**)(const HideFullScreenGUIMessage&)>(&handlerFn) = callback;
 }
-}
-
-class HideFullScreenGUIMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            Messages::GameMessage::GetType();
-            s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
 
 // FUNCTION: 0x0060CC70
 void GUI::DragonAgeGUISystem::RegisterHandler_HideFullScreenGUIMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::DragonAgeGUISystem::HandleMessage_HideFullScreenGUIMessage);
-    HideFullScreenGUIMessage::GetType();
+    Handler* h = new Handler;
+    if ((HideFullScreenGUIMessage::GetType::s_guard & 1) == 0) {
+        HideFullScreenGUIMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        HideFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
     DragonAgeGUISystem::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::DragonAgeGUISystem::s_classInfo, &HideFullScreenGUIMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::DragonAgeGUISystem::s_classInfo,
+        (unsigned int*)&HideFullScreenGUIMessage::s_classInfo, (unsigned int)h);
 }
+
+

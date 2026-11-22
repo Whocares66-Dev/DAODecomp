@@ -1,27 +1,5 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } storage;
-    int size;
-    unsigned int capacity;
-    wstring();
-    ~wstring();
-    const wchar_t* Chars() const { return capacity >= 8 ? storage.ptr : storage.buf; }
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 extern "C" unsigned long __cdecl wcstoul(const wchar_t* s, wchar_t** end, int base);
 
@@ -31,22 +9,23 @@ public:
     static bool __cdecl FormatNumber(std::wstring* number, ECBase::ECString* out, int decimals);
 };
 
+#pragma inline_depth(1)
 // FUNCTION: 0x00620680
 bool __cdecl DateTimeLocalization::FormatNumber(std::wstring* number, ECBase::ECString* out, int decimals)
 {
     bool ok = true;
     struct { wchar_t a,b,c,d; } sep;
     ECBase::ECString* outp = out;
-    std::wstring s58;
+    ECBase::ECString s58;
     unsigned long locale = 0;
     if (ReadColumn(0xa906972, &s58)) {
-        locale = wcstoul(s58.Chars(), 0, 0);
+        locale = wcstoul((s58._Myres >= 8 ? s58.heap : s58.buffer), 0, 0);
     }
     if (locale == 0) {
         locale = 0x400;
     }
-    std::wstring thou;
-    std::wstring dec;
+    ECBase::ECString thou;
+    ECBase::ECString dec;
     ReadColumn(0x2fca2941, &thou);
     ReadColumn(0xc10b603e, &dec);
 
@@ -54,8 +33,8 @@ bool __cdecl DateTimeLocalization::FormatNumber(std::wstring* number, ECBase::EC
     sep.b = 0;
     sep.c = 0;
     sep.d = 0;
-    sep.a = *thou.Chars();
-    sep.c = *dec.Chars();
+    sep.a = *(thou._Myres >= 8 ? thou.heap : thou.buffer);
+    sep.c = *(dec._Myres >= 8 ? dec.heap : dec.buffer);
 
     NUMBERFMTW fmt;
     memset(&fmt.LeadingZero, 0, sizeof(fmt) - sizeof(fmt.NumDigits));
@@ -66,7 +45,7 @@ bool __cdecl DateTimeLocalization::FormatNumber(std::wstring* number, ECBase::EC
     fmt.lpThousandSep = &sep.a;
     fmt.lpDecimalSep = &sep.c;
 
-    const wchar_t* lpValue = number->Chars();
+    const wchar_t* lpValue = (number->_Myres >= 8 ? number->heap : number->buffer);
     wchar_t buf[256];
     int n = GetNumberFormatW(locale, 0, lpValue, &fmt, buf, 0xff);
     if (n > 0) {

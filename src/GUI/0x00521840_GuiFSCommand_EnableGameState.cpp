@@ -1,36 +1,27 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    unsigned find(wchar_t ch, unsigned off);
-    wstring substr(unsigned off, unsigned count);
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-}
+#include <windows.h>
 
-namespace Input {
-class InputNameTable {
-public:
-    static void* Get();
-    int GetId(void* name);
-};
-}
+// Isolate incompatible helper declarations in the independently verified headers.
+#define std InputNameTableStd
+#define NamedWStringMap InputNameTableNamedWStringMap
+#include "Input/InputNameTable.h"
+#undef NamedWStringMap
+#undef std
 
-class InputModeGroup {
-public:
-    void AllowInput(unsigned int* input);
-};
+#define std InputModesStd
+#define NamedWStringMap InputModesNamedWStringMap
+#define InputModeGroup InputModesGroupDeclaration
+#include "InputModes.h"
+#undef InputModeGroup
+#undef NamedWStringMap
+#undef std
 
-class InputModes {
-public:
-    static void* Get();
-    void* Group(void* name);
-};
+// Add the out-of-line overloads used here without changing string storage.
+#define STDWSTRING_GS_BUFFER
+#define size size; unsigned find(wchar_t, unsigned); wstring substr(unsigned, unsigned)
+#include <StdWString.h>
+#undef size
+#include "InputModeGroup.h"
+
 
 class GuiFSCommand {
 public:
@@ -45,5 +36,8 @@ void GuiFSCommand::EnableGameState(int unused, const char* text)
     std::wstring group = name.substr(0, idx);
     std::wstring action = name.substr(idx + 1, 0xffffffff);
     unsigned int id = ((Input::InputNameTable*)Input::InputNameTable::Get())->GetId(&action);
-    ((InputModeGroup*)((InputModes*)InputModes::Get())->Group(&group))->AllowInput(&id);
+    // Group forwards GroupAt's result, although its header declares void.
+    typedef InputModeGroup* (InputModes::*GroupResult)(void*);
+    (((InputModes*)InputModes::Get())->*reinterpret_cast<GroupResult>(&InputModes::Group))(&group)->AllowInput(&id);
 }
+

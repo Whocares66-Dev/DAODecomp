@@ -1,15 +1,8 @@
+// Supply the narrow-string constructor used by both GUI context commands.
+#define cap cap; wstring(const char*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-
 template <class T>
 class vector {
 public:
@@ -17,13 +10,6 @@ public:
     int pad[4];
 };
 }
-
-class InputModes {
-public:
-    static void* Get();
-    void Activate(int* slot, void* name);
-    void Deactivate(int* slot, void* name);
-};
 
 class Core {
 public:
@@ -40,6 +26,7 @@ extern std::vector<std::wstring> g_guiContextStack;
 extern std::wstring* DAT_00c315c0;
 extern std::wstring* DAT_00c315c4;
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x0051FA40
 void GuiFSCommand::PopContext(int unused, const char* text)
 {
@@ -54,12 +41,15 @@ void GuiFSCommand::PopContext(int unused, const char* text)
         ((GuiFSCommand*)&g_guiContextStack)->EraseVectorRange(index, count - index);
         if (DAT_00c315c0 == 0 ||
             (DAT_00c315c4 - DAT_00c315c0) == 0) {
-            int flag = 1;
-            ((InputModes*)InputModes::Get())->Deactivate(&flag, &name);
+            char flag[4];
+            *(int*)flag = 1;
+            ((InputModes*)InputModes::Get())->Deactivate((int*)flag, &name);
         } else {
-            int flag = 1;
-            void* top = g_guiContextStack.back();
-            ((InputModes*)InputModes::Get())->Activate(&flag, top);
+            char flag[4];
+            *(int*)flag = 1;
+            std::wstring* top = g_guiContextStack.back();
+            ((InputModes*)InputModes::Get())->Activate((int*)flag, top);
         }
     }
 }
+

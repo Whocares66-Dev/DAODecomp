@@ -1,3 +1,8 @@
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
+// CRules.h embeds a partial declaration of the table interface.
+#define C2DASource CRulesC2DASource
+#include "CRules.h"  // verified class header (tools/adopt.py)
+#undef C2DASource
 namespace std {
 class wstring {
 public:
@@ -11,26 +16,6 @@ private:
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual int GetNumRows();
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
 extern CRules* g_rules;
 
 class String {
@@ -61,9 +46,11 @@ void GuiFSCommand::GetNum2DARows(GuiMovie* movie, const char* name)
     GdaStore* store = g_rules->gdaStore;
     int count = 0;
     unsigned int tableId = ((String*)&key)->WideToLongSigned();
-    C2DASource* table = store->FindTable(tableId);
+    C2DASource* table = reinterpret_cast<C2DASource*>(store->FindTable(tableId));
     if (table) {
-        count = table->GetNumRows();
+        // vf14 returns the signed row count in the game binary.
+        typedef int (__thiscall *RowCount)(C2DASource*);
+        count = (*reinterpret_cast<RowCount**>(table))[0x14 / sizeof(RowCount)](table);
     }
     FSReturnValue ret;
     ret.value = (double)count;

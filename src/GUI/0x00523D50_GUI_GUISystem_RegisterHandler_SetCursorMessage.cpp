@@ -1,92 +1,61 @@
+#include "Messages/Private/MessageHandler.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "GUI/SetCursorMessage.h"
+
 class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
+extern ClassInfoNode DAT_00BF0C2C;
+void* operator_new(unsigned int);
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Registration {
+class GUISystem : public GUI::GUISystem {
 public:
-    static MessageClassNode s_classInfo;
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-}
-}
-
-namespace GUI {
-
-class StubBaseA { public: int unkA; };
-class StubBaseB { public: int unkB; };
-
-class GUISystem : public StubBaseA, public StubBaseB {
-public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_SetCursorMessage(int message);
+    static ClassInfoNode s_classInfo;
     void RegisterHandler_SetCursorMessage();
+    bool HandleMessage_SetCursorMessage(const GUI::SetCursorMessage& message);
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
+            s_guard |= 1;
             s_classInfo.parent = IGUISystem::StaticClassIdPtr();
         }
         return &s_classInfo;
     }
 };
-
-class SetCursorMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
+}
+ClassInfoNode Registration::GUISystem::s_classInfo;
+ClassInfoNode GUI::SetCursorMessage::s_classInfo;
+extern unsigned DAT_00C31628;
+__forceinline ClassInfoNode* SetCursorType() {
+    if ((DAT_00C31628 & 1) == 0) {
+        DAT_00C31628 |= 1;
+        GUI::SetCursorMessage::s_classInfo.parent = &DAT_00BF0C2C;
     }
-};
-
+    return &GUI::SetCursorMessage::s_classInfo;
 }
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUISystem::*f)(int)) : fn_(f) {}
-    bool (GUI::GUISystem::*fn_)(int);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUISystem,
+    GUI::SetCursorMessage, &GUI::GUISystem::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (Registration::GUISystem::*Fn)(const GUI::SetCursorMessage&);
+    Fn fn = &Registration::GUISystem::HandleMessage_SetCursorMessage;
+    *(Fn*)&handlerFn = fn;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* guiClass, Messages::MessageClassNode* msgClass, void* handler);
-};
-
-namespace GUI {
-    ClassNode GUISystem::s_classInfo;
-    ClassNode SetCursorMessage::s_classInfo;
-}
-
 // FUNCTION: 0x00523D50
-void GUI::GUISystem::RegisterHandler_SetCursorMessage()
-{
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUISystem::HandleMessage_SetCursorMessage);
-    SetCursorMessage::GetType();
+void Registration::GUISystem::RegisterHandler_SetCursorMessage() {
+    Handler* h = new Handler;
+    SetCursorType();
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&s_classInfo, (Messages::MessageClassNode*)&SetCursorMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo,
+        (unsigned int*)&GUI::SetCursorMessage::s_classInfo, (unsigned int)h);
 }
+
+
+
+
+
+

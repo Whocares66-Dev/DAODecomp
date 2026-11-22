@@ -1,10 +1,4 @@
-namespace std {
-template<class T> class list {
-public:
-    void _Tidy() throw();
-    int pad[4];
-};
-}
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
 void operator_delete(void* p) throw();
 
@@ -29,11 +23,11 @@ public:
         vecFirst = 0;
         vecLast = 0;
         vecEnd = 0;
-        nodes._Tidy();
+        reinterpret_cast<std::list<int>*>(nodes)->~list();
     }
     ECHashMap& operator=(const ECHashMap& other);
     int unk0;
-    std::list<int> nodes;
+    int nodes[4]; // List storage initialized by Init; destroyed explicitly above.
     void* vecFirst;
     void* vecLast;
     void* vecEnd;
@@ -45,7 +39,6 @@ public:
 }
 
 namespace SmartData {
-class IAttribute {};
 class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};

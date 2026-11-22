@@ -1,80 +1,61 @@
-// Candidate for 0x00515150 GUI::ScaleformManager::RegisterHandler_PlayMovieMessage.
-
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-void* operator_new(unsigned int size);
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(void* f) : fn(f) {}
-    void* fn;
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* scaleformInfo, ClassInfo* playMovieInfo, Messages::Private::MemberFunctionMessageHandler* handler);
-};
-
-class PlayMovieMessage {
-public:
-    static ClassInfo s_classInfo;
-};
+#include "Messages/MessageReceiver.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+#include "PlayMovieMessage.h"
+// The shared header describes only the receiver's callback overloads.
+#define ScaleformManager ScaleformManagerCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef ScaleformManager
 
 namespace GUI {
-class ScaleformManager {
+class __single_inheritance ScaleformManager : public ScaleformManagerCallbacks {
 public:
-    static ClassInfo s_classInfo;
     char pad0[0x204];
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ScaleformManager();
-    bool HandleMessage_PlayMovieMessage(int message);
+    bool HandleMessage_PlayMovieMessage(const PlayMovieMessage& message);
     void RegisterHandler_PlayMovieMessage();
+    static Messages::ClassInfo s_classInfo;
 };
+Messages::ClassInfo ScaleformManager::s_classInfo;
 }
 
-extern int DAT_00c31394;
-extern int DAT_00c3139c;
+extern int DAT_00C3139C;
+Messages::ClassInfo PlayMovieMessage::s_classInfo;
+unsigned int PlayMovieMessage::GetType::s_guard;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00515150
-void GUI::ScaleformManager::RegisterHandler_PlayMovieMessage() {
-    typedef bool (GUI::ScaleformManager::*HandlerFn)(int);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_PlayMovieMessage;
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(8);
+void GUI::ScaleformManager::RegisterHandler_PlayMovieMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager,
+        PlayMovieMessage, &ScaleformManager::HandleMessage_PlayMovieMessage> Handler;
+    Handler* h = static_cast<Handler*>(operator_new(8));
     if (h) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(*(void**)&fp);
+        h->Handler::MemberFunctionMessageHandler();
+        bool (ScaleformManager::*callback)(const PlayMovieMessage&) =
+            &ScaleformManager::HandleMessage_PlayMovieMessage;
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&callback);
     } else {
         h = 0;
     }
-    if ((DAT_00c31394 & 1) == 0) {
-        DAT_00c31394 |= 1;
+    if ((PlayMovieMessage::GetType::s_guard & 1) == 0) {
+        PlayMovieMessage::GetType::s_guard |= 1;
         PlayMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DAT_00c3139c & 1) == 0) {
-        DAT_00c3139c |= 1;
-        GUI::ScaleformManager::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+    if ((DAT_00C3139C & 1) == 0) {
+        DAT_00C3139C |= 1;
+        s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
-    ((MessageRegistry*)this)->Register(&GUI::ScaleformManager::s_classInfo, &PlayMovieMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo.name),
+        reinterpret_cast<unsigned int*>(&PlayMovieMessage::s_classInfo.name),
+        reinterpret_cast<unsigned int>(h));
 }
+

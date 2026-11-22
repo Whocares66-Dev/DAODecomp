@@ -2,28 +2,13 @@
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x00524880 GUI::GUISystem::~GUISystem.
 
-namespace Messages {
-class MessageReceiver {
-public:
-    int unk4;
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-};
-class Observer {
-public:
-    int observed[4];
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+
+// MessageObserver supplies the bases used by SmartObject. The standalone
+// headers describe incompatible declarations and must be isolated.
+namespace StandaloneMessageHeaders {
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 }
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
@@ -59,24 +44,15 @@ class ECStringTag;
 }
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+// Keep these out-of-line library operations at their original call sites.
+template<> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::~basic_string();
+template<> void vector<void*, allocator<void*> >::_Tidy() throw();
 
 template<class T> class _Tree {
 public:
     void* erase(void* retIter, void* firstCont, void* firstNode, void* lastCont, void* lastNode);
 };
 
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
 }
 
 class IGUISystem : public SmartData::SmartObject {
@@ -118,7 +94,7 @@ public:
 namespace GUI {
 class GUISystem : public IGUISystem {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

@@ -1,24 +1,23 @@
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+#include "SetFullScreenGUIMessage.h"
+
+namespace Messages {
+bool Send(void* param_1, void* param_2);
 }
 
-class SetFullScreenGUIMessage {
+// Integer storage keeps VC8 from adding a buffer cookie for the header's opaque bytes.
+class JournalName {
+    int storage[sizeof(std::wstring) / sizeof(int)];
 public:
-    int pad0[8];
-    SetFullScreenGUIMessage(const std::wstring& n);
-    ~SetFullScreenGUIMessage();
+    __forceinline JournalName(const wchar_t* text) {
+        ((std::wstring*)storage)->std::wstring::wstring(text);
+    }
+    __forceinline ~JournalName() {
+        ((std::wstring*)storage)->std::wstring::~wstring();
+    }
+    __forceinline const std::wstring& Get() const {
+        return *(const std::wstring*)storage;
+    }
 };
-
-class Messages {
-public:
-    static bool Send(void* param_1, void* param_2);
-};
-
 namespace GUI {
 class GUIJournal {
 public:
@@ -63,9 +62,9 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage(void* message)
     if (journal != 0) {
         journal->GoToQuest((char*)message + 4, *((unsigned char*)message + 0x20));
     }
-    std::wstring name(L"Journal");
+    JournalName name(L"Journal");
     {
-        Messages::Send(&SetFullScreenGUIMessage(name), this);
+        Messages::Send(&SetFullScreenGUIMessage(name.Get()), this);
     }
     return true;
 }

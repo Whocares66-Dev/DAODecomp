@@ -1,3 +1,11 @@
+#include "CRules.h"
+
+// CRules.h embeds a partial C2DASource declaration. Use the full
+// interface for virtual calls while preserving GdaStore's declaration.
+namespace table_interface {
+#include "C2DASource.h"
+}
+
 namespace std {
 class ios_base {
 public:
@@ -54,42 +62,6 @@ public:
 }
 
 
-
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void GetStringByRowId(int rowId, int col, std::wstring* out);
-    virtual void GetFloatByRowId(int rowId, int col, float* out);
-    virtual void GetIntByRowId(int rowId, int col, int* out);
-    virtual void GetBoolByRowId(int rowId, int col, bool* out);
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void GetCellTypeByRowId(int rowId, int col, int* out);
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
 
 class GuiMovie {
 public:
@@ -148,7 +120,8 @@ void GuiFSCommand::Get2DAValueByColumnName(GuiMovie* movie, const char* text)
     unsigned col = HashLower(((String*)&key)->ToLowerAscii());
     std::wstring result;
     GdaStore* store = g_rules->gdaStore;
-    C2DASource* table = store->FindTable(inputTable);
+    table_interface::C2DASource* table =
+        reinterpret_cast<table_interface::C2DASource*>(store->FindTable(inputTable));
     if (table != 0) {
         const int rowId = inputRow;
         int type = -1;
@@ -162,7 +135,7 @@ void GuiFSCommand::Get2DAValueByColumnName(GuiMovie* movie, const char* text)
             table->GetFloatByRowId(rowId, col, &f);
             ((String*)&result)->FloatToWide(f);
         } else if (type == 3) {
-            bool b = false;
+            unsigned char b = 0;
             table->GetBoolByRowId(rowId, col, &b);
             ((String*)&result)->IntToWide(b ? 1 : 0);
         } else if (type == 0 || type == 4) {

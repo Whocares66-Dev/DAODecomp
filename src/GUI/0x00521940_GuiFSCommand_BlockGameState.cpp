@@ -1,39 +1,21 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    unsigned find(unsigned short ch, unsigned pos);
-    wstring substr(unsigned pos, unsigned count);
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-}
+// Add the out-of-line string operations used here to the shared string declaration.
+#define STDWSTRING_GS_BUFFER
+#define append(s) append(s); unsigned find(unsigned short ch, unsigned pos); wstring substr(unsigned pos, unsigned count)
+#include "InputModeGroup.h"
+#undef append
 
-namespace Input {
-class InputNameTable {
-public:
-    InputNameTable();
-    ~InputNameTable();
-    char pad[0x58];
-    static void* Get();
-    int GetId(void* name);
-};
-}
+// These independently consolidated headers carry incompatible private STL stand-ins.
+#define std InputModesStd
+#define InputModeGroup InputModesGroupLayout
+#include "InputModes.h"
+#undef InputModeGroup
+#undef std
 
-class InputModeGroup {
-public:
-    void BarInput(unsigned int* input);
-};
-
-class InputModes {
-public:
-    static void* Get();
-    void* Group(void* name);
-};
+#define std InputNameTableStd
+#define NamedWStringMap InputNameTableNamedMap
+#include "Input/InputNameTable.h"
+#undef NamedWStringMap
+#undef std
 
 class GuiFSCommand {
 public:
@@ -48,5 +30,6 @@ void GuiFSCommand::BlockGameState(int unused, const char* text)
     std::wstring local2c = local64.substr(0, pos);
     std::wstring local48 = local64.substr(pos + 1, 0xffffffff);
     unsigned input = ((Input::InputNameTable*)Input::InputNameTable::Get())->GetId(&local48);
-    ((InputModeGroup*)((InputModes*)InputModes::Get())->Group(&local2c))->BarInput(&input);
+    typedef void* (InputModes::*GroupResult)(void*);
+    ((InputModeGroup*)(((InputModes*)InputModes::Get())->*reinterpret_cast<GroupResult>(&InputModes::Group))(&local2c))->BarInput(&input);
 }

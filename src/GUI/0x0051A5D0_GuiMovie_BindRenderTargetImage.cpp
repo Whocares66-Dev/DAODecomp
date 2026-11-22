@@ -1,6 +1,15 @@
 #include <windows.h>
 #include "ResourceHandle.h"
+// These independently reconstructed headers contain overlapping dependency classes.
+// Keep the complete image-info hierarchy and its texture-returning renderer interface.
+namespace ResourceHeader {
 #include "GFxImageResource.h"  // verified class header (tools/adopt.py)
+}
+using ResourceHeader::GFxImageResource;
+namespace RendererHeader {
+#include "GRenderer.h"  // verified class header (tools/adopt.py)
+}
+#include "GImageInfo.h"  // verified class header (tools/adopt.py)
 
 void operator_delete(void*);
 namespace std { class string { public:
@@ -33,47 +42,11 @@ public:
 }
 
 
-class GRenderer;
-class GTexture : public GRefCountBaseImpl {
-public:
-    class ChangeHandler {
-    public:
-        ChangeHandler() throw() {}
-        virtual ~ChangeHandler() throw();
-        virtual void vf04(int, int);
-        virtual bool vf08(GRenderer*);
-    };
-
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24(ChangeHandler*);
-    virtual void f10(ChangeHandler*);
-};
-
-class GRenderer : public GRefCountBase<GRenderer> {
-public:
-    virtual void GetRenderCaps();
-    virtual GTexture* CreateTexture();
-};
-
-class GImageInfo : public GImageInfoBase {
-public:
-    virtual int vfunction2();
-    virtual int vfunction3();
-    void SetTexture(void*, int, int);
-};
-
-__forceinline unsigned int GFxImageResource::GetWidth() {
+__forceinline unsigned int ResourceHeader::GFxImageResource::GetWidth() {
     GImageInfo* p = (GImageInfo*)image.pObject;
     return p ? p->vfunction2() : 0;
 }
-__forceinline unsigned int GFxImageResource::GetHeight() {
+__forceinline unsigned int ResourceHeader::GFxImageResource::GetHeight() {
     GImageInfo* p = (GImageInfo*)image.pObject;
     return p ? p->vfunction3() : 0;
 }

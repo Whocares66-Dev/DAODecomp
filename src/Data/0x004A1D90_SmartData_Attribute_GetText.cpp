@@ -1,13 +1,7 @@
-#include <sstream>
-
-namespace std { template<> basic_string<wchar_t>::basic_string(); }
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t* text);
-};
-}
+#pragma strict_gs_check(on)
+#include <xstring>
+#include "ECBase/ECString.h"
+#pragma strict_gs_check(off)
 
 namespace SmartData {
 template<class T> class NoMemberLookup;
@@ -20,6 +14,11 @@ template<> void ValueToString<short>(short* value, ECBase::ECString* result)
     std::wstringstream stream;
     stream << *value;
     result->Assign(stream.str().c_str());
+}
+
+__forceinline void ValueToString(short value, ECBase::ECString* result)
+{
+    ValueToString(&value, result);
 }
 
 template<class T, template<class> class L, template<class> class S, class N>
@@ -49,7 +48,6 @@ template<>
 ECBase::ECString SmartData::ShortAttribute::GetText()
 {
     ECBase::ECString result;
-    short value = Get();
-    ValueToString(&value, &result);
+    ValueToString(Get(), &result);
     return result;
 }
