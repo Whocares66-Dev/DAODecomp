@@ -25,7 +25,7 @@ public:
     // The allocator occupies the first byte. Keep the buffer at +4 with its natural alignment.
     unsigned short storagePadding;
     wchar_t buffer[8];
-#elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
+#elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS) && !defined(DAO_CONSOLE_WSTRING_OPERATIONS)
     // VC8 protects this inline buffer with /GS when the string operations are external.
     __declspec(align(4)) wchar_t buffer[8];
 #else
@@ -46,6 +46,9 @@ public:
         _Eos(newsize);
     }
     basic_string(const basic_string&);
+#ifdef DAO_CONSOLE_WSTRING_OPERATIONS
+    basic_string& operator=(const basic_string&);
+#endif
 #if defined(DAO_WSTRING_CONCAT_OPERATIONS)
     basic_string(const char*);
     basic_string& operator=(const basic_string&);
@@ -63,7 +66,7 @@ public:
 #endif
 #pragma intrinsic(wcslen)
     basic_string(const wchar_t*, unsigned);
-#if defined(DAO_WSTRING_CONCAT_OPERATIONS) || defined(DAO_GFF_WSTRING_OPERATIONS) || defined(DAO_ADOPT_AREA_LOAD_TYPES)
+#if defined(DAO_WSTRING_CONCAT_OPERATIONS) || defined(DAO_GFF_WSTRING_OPERATIONS) || defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_CONSOLE_WSTRING_OPERATIONS)
     ~basic_string();
 #elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
     ~basic_string() throw();
@@ -94,7 +97,12 @@ public:
     basic_string substr(int offset, int count);
     unsigned size() const { return _Mysize; }
     unsigned length() const { return _Mysize; }
+#ifdef DAO_CONSOLE_WSTRING_OPERATIONS
+    const wchar_t* c_str() const { const wchar_t* p; if (_Myres >= 8) p = *(const wchar_t* const*)buffer; else p = buffer; _ReadWriteBarrier(); return p; }
+    wchar_t at(unsigned i) const { unsigned n = _Mysize; _ReadWriteBarrier(); if (i > n) return 0; const wchar_t* p; if (_Myres >= 8) p = *(const wchar_t* const*)buffer; else p = buffer; return p[i]; }
+#else
     const wchar_t* c_str() const { return _Myres >= 8 ? *(const wchar_t* const*)buffer : (const wchar_t*)buffer; }
+#endif
     wchar_t* _Myptr() { return _Myres >= 8 ? *(wchar_t**)buffer : (wchar_t*)buffer; }
     const wchar_t* _Myptr() const { return c_str(); }
     wchar_t& operator[](unsigned i) { if (i > _Mysize) _invalid_parameter_noinfo(); return _Myptr()[i]; }
@@ -118,7 +126,11 @@ public:
     wstring* end;
     explicit vector(unsigned);
     ~vector();
+#ifdef DAO_CONSOLE_WSTRING_OPERATIONS
+    __forceinline unsigned size() const { wstring* p = first; if (p == 0) return 0; return unsigned(last - p); }
+#else
     __forceinline unsigned size() const { return first == 0 ? 0 : unsigned(last - first); }
+#endif
     __forceinline wstring& operator[](unsigned index) {
         if (index >= size()) _invalid_parameter_noinfo();
         return first[index];

@@ -1,46 +1,18 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-#include <intrin.h>
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#define DAO_CONSOLE_WSTRING_OPERATIONS
+extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
+#include "ECBase/ECString.h"
 namespace std {
 template<class K, class V> class map {
 public:
     int pad[2];
     V& operator[](const K& key);
 };
-class wstring {
-public:
-    int pad0;
-    wchar_t buf[8];
-    unsigned size;
-    unsigned cap;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& other);
-    wstring substr(unsigned pos, unsigned count) const;
-    const wchar_t* c_str() const { const wchar_t* p; if (cap >= 8) p = *(wchar_t* const*)buf; else p = buf; _ReadWriteBarrier(); return p; }
-    wchar_t at(unsigned i) const { unsigned n = size; _ReadWriteBarrier(); if (i > n) return 0; const wchar_t* p; if (cap >= 8) p = *(wchar_t* const*)buf; else p = buf; return p[i]; }
-    unsigned length() const { return size; }
-};
-template<class T> class vector {
-public:
-    int pad0;
-    T* first;
-    T* last;
-    T* end;
-    vector(unsigned count);
-    ~vector();
-    void push_back(const T& v);
-    T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    unsigned size() const { T* p = first; if (p == 0) return 0; return (unsigned)(last - p); }
-};
+
 }
 
 namespace ECBase {
-class ECString {
-public:
-    int unk0;
-};
 template<class T> class ECDynArray {
 public:
     static T s_default;
@@ -74,7 +46,7 @@ public:
 // FUNCTION: 0x008431A0
 int Console::Console::PrintAt(void* text, int row, int fromBottom, float seconds)
 {
-    if (((std::wstring*)text)->size == 0)
+    if (((std::wstring*)text)->_Mysize == 0)
         return 0;
         std::vector<std::wstring> lines(0);
         int start = 0;
@@ -82,7 +54,7 @@ int Console::Console::PrintAt(void* text, int row, int fromBottom, float seconds
         for (;;) {
             if (((std::wstring*)text)->at(i) == 10 || ((std::wstring*)text)->at(i) == 0) {
                 static std::wstring s_line;
-                s_line = ((std::wstring*)text)->substr(start, i - start + 1);
+                s_line = ((const std::wstring*)text)->substr((unsigned)start, (unsigned)(i - start + 1));
                 lines.push_back(s_line);
                 start = i + 1;
             }
