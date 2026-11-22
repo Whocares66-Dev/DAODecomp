@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 __declspec(align(16)) struct Vector4 {
     float x, y, z, w;
@@ -125,10 +126,7 @@ public:
     void StopPartnerRate();
 };
 
-class EffectsHolder {
-public:
-    void RemoveSyncEffects();
-};
+
 
 class CSSubActionHandler {
 public:

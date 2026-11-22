@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "EnableObjectGlowMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
     class wstring {
@@ -10,24 +11,10 @@ namespace std {
 }
 
 namespace Messages {
-    class Message {
-    public:
-        Message();
-        virtual void* GetType();
-        virtual void* Clone() = 0;
-        virtual void* InitType();
-        virtual void vf0C();
-        virtual ~Message();
-        virtual void Read_UInt(void* stream);
-    };
+
 }
 
-class EnableObjectGlowMessage : public Messages::Message {
-public:
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-};
+
 
 class TutorialControl {
 public:

@@ -1,10 +1,6 @@
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 }
 
 namespace ECFileAccess {
@@ -16,13 +12,7 @@ public:
 
 namespace ECResMan {
 
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    char pad0[0x69 - 4];
-    bool open;
-    char pad1[0x8c - 0x6a];
-};
+
 
 class ErfSource : public ResourceSource {
 public:

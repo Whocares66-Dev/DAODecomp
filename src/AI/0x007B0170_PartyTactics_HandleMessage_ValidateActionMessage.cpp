@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 // Candidate for 0x007B0170 PartyTactics::HandleMessage_ValidateActionMessage.
 
@@ -62,31 +63,11 @@ public:
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void GetIntByRowId(int rowId, unsigned int key, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

@@ -1,5 +1,6 @@
 #include <memory>
 #include <string>
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 
 struct TlkString {
     unsigned char unk00;
@@ -8,11 +9,7 @@ struct TlkString {
     unsigned char unk24, unk25, unk26;
 };
 namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    int unk04;
-};
+
 }
 namespace SmartData {
 class NoMemberLookup {};

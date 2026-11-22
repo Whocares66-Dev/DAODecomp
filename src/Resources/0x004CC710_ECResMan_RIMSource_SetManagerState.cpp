@@ -1,11 +1,6 @@
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-    ~wstring();
-};
+
 }
 
 namespace ECResMan {
@@ -15,9 +10,7 @@ struct ResMan {
 
 ResMan* Manager();
 
-struct ResourceSource {
-    std::wstring GetFileName();
-};
+
 
 struct RIMSource : ResourceSource {
     void SetManagerState(int status);

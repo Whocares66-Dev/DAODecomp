@@ -1,10 +1,8 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 class Money {};
 
 namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-};
+
 }
 
 namespace SmartData {

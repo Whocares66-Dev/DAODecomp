@@ -1,8 +1,6 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-};
+
 }
 
 class PlotItems;

@@ -1,5 +1,6 @@
 // Candidate for 0x006CA450 LookAt::GetModelEyePlacement.
 #include <xmmintrin.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 struct Quaternion {
     float x, y, z, w;
@@ -9,9 +10,7 @@ struct Quaternion {
 };
 
 namespace Math {
-struct VectorUA4f {
-    VectorUA4f(const VectorUA4f& o);
-};
+
 struct Vector4f {
     static void* UnitW();
 };

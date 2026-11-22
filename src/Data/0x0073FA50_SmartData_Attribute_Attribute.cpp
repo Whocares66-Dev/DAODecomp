@@ -1,9 +1,6 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    int pad[4];
-};
+
 }
 
 class Backpack;

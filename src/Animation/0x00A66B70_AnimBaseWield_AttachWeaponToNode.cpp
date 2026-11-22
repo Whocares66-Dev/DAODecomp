@@ -1,5 +1,6 @@
 // Candidate for 0x00A66B70 AnimBaseWield::AttachWeaponToNode.
 
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -80,12 +81,7 @@ public:
 };
 }
 
-class CRules {
-public:
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-    bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float* out);
-    bool GetBool(int table, unsigned int row, unsigned int column, unsigned char* out);
-};
+
 
 extern CRules* g_rules;
 

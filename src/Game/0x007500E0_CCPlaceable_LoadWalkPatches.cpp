@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int unk0;
@@ -33,16 +34,11 @@ public:
     Resources& operator=(const Resources&);
     static Resources Find(void*, unsigned int);
 };
-class C2DASource {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual bool GetStringByRowId(unsigned int, unsigned int, std::wstring*);
-};
+
 __forceinline bool GetString(C2DASource* table, unsigned short row, std::wstring* name) { return table->GetStringByRowId(row, 0xfd8403d5, name); }
-class GdaStore { public: C2DASource* FindTable(unsigned int); };
+
 extern unsigned int DAT_00AF046C;
-struct CRules { int pad0; GdaStore* gdaStore; };
+
 extern CRules* g_rules;
 class CResGFF { public: unsigned int ReadFieldDWORD(void*, const char*, int*, unsigned int); };
 namespace ECBase { class ECString { public: static void __cdecl Format(void*, const unsigned short*, ...); }; }

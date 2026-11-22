@@ -4,6 +4,7 @@
 
 #include "CGameObject.h"
 #include "CItem.h"
+#include "Messages/IObservable.h"  // verified class header (tools/adopt.py)
 // The consolidated effect/message headers conflict in their vector declarations.
 namespace std { template<class T> class vector {
 public:
@@ -81,13 +82,7 @@ public:
     virtual ~MessageObserver();
     virtual void OnNotify(void* message);
 };
-class IObservable {
-public:
-    virtual ~IObservable();
-    virtual void AddObserver(void*) = 0;
-    virtual void RemoveObserver(void*) = 0;
-    virtual void NotifyObservers(void*) = 0;
-};
+
 class Observable : public IObservable {
 public:
     virtual ~Observable();

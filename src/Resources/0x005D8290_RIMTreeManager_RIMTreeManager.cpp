@@ -1,23 +1,12 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T>
-struct vector {
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+
 }
 
 class RIMTree;
 
 namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void* observer);
-    virtual void RemoveObserver(void* observer);
-    virtual void NotifyObservers(void* arg);
-    int observers;
-};
+
 }
 
 class RIMTreeManager : public Messages::Observable {
