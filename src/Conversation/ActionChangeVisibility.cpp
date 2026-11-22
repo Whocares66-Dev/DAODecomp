@@ -1,0 +1,46 @@
+#include "../../include/EC/Cutscene/Actor/ActionChangeVisibility.h"
+
+// From src/Conversation/0x007D44C0_EC_Cutscene_Actor_ActionChangeVisibility_Update.cpp
+// FUNCTION: 0x007D44C0
+void EC::Cutscene::Actor::ActionChangeVisibility::Update(float dt, float tLocal)
+{
+    this->actor->SetVisible(this->visible);
+}
+
+// From src/Conversation/0x007D44D0_EC_Cutscene_Actor_ActionChangeVisibility_Reset.cpp
+namespace EC {
+namespace Cutscene {
+// FUNCTION: 0x007D44D0
+void Actor::ActionChangeVisibility::Reset()
+{
+    Creature* creature = this->actor->GetMappedCreature();
+    if (creature != 0) {
+        this->actor->SetVisible(creature->visibility.IsVisible());
+        return;
+    }
+    this->actor->SetVisible(true);
+}
+
+}
+}
+
+// From src/Conversation/0x007DBA50_EC_Cutscene_Actor_ActionChangeVisibility_ActionChangeVisibility.cpp
+// FUNCTION: 0x007DBA50
+EC::Cutscene::Actor::ActionChangeVisibility::ActionChangeVisibility(void* gffStruct, void* actor)
+    : EC::Cutscene::Actor::Action(gffStruct, actor)
+{
+    Gff4::StructReader* reader = (Gff4::StructReader*)gffStruct;
+    int buf[4];
+    unsigned int dflt = 0;
+    *(unsigned char*)&actor = 0;
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(buf))->FindFieldById(0x1630);
+    unsigned char v = reader->ReadByte(field, (unsigned char*)&actor);
+    this->visible = v != 0;
+}
+
+// From src/Conversation/0x007DBAE0_EC_Cutscene_Actor_ActionChangeVisibility_ActionChangeVisibility.cpp
+// FUNCTION: 0x007DBAE0
+EC::Cutscene::Actor::ActionChangeVisibility::~ActionChangeVisibility()
+{
+    this->Reset();
+}
