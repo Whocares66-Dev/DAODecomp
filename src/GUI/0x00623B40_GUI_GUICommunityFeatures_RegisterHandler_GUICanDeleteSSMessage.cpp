@@ -1,9 +1,15 @@
 // Candidate for 0x00623B40 GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage.
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+// The registry retains a legacy global sender facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// Import the callback declarations without replacing this receiver's layout.
+#define GUICommunityFeatures GUICommunityFeaturesHandlerDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICommunityFeatures
+#include "GUICanDeleteSSMessage.h"
 
 void* operator_new(unsigned int size);
 
@@ -20,51 +26,30 @@ public:
 
 class GUICommunityFeatures : public GUIScene, public ObserverBase {
 public:
-    static ClassInfo s_classInfo;
-    bool HandleMessage_GUICanDeleteSSMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_GUICanDeleteSSMessage(const GUICanDeleteSSMessage& message);
     void RegisterHandler_GUICanDeleteSSMessage();
 };
 }
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUICommunityFeatures::*f)(void*)) : fn_(f) {}
-    int pad4;
-    bool (GUI::GUICommunityFeatures::*fn_)(void*);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,
+    GUICanDeleteSSMessage, &GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUICommunityFeatures::*HandlerFn)(const GUICanDeleteSSMessage&);
+    *reinterpret_cast<HandlerFn*>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* community, ClassInfo* msg, Messages::Private::MemberFunctionMessageHandler* handler);
-};
-
-class GUICanDeleteSSMessage {
-public:
-    static ClassInfo s_classInfo;
-};
 
 extern int DAT_00c33ff8;
 extern int DAT_00c34064;
 
 // FUNCTION: 0x00623B40
 void GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage() {
-    Messages::Private::MemberFunctionMessageHandler* p =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
-    Messages::Private::MemberFunctionMessageHandler* h;
+    Handler* p =
+        (Handler*)operator_new(0x10);
+    Handler* h;
     if (p) {
-        p->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage);
+        p->Handler::MemberFunctionMessageHandler();
         h = p;
     } else {
         h = 0;
@@ -75,7 +60,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage() {
     }
     if ((DAT_00c34064 & 1) == 0) {
         DAT_00c34064 |= 1;
-        GUI::GUICommunityFeatures::s_classInfo.parent = (ClassInfo*)GUI::GUIScene::GetClassInfo();
+        GUI::GUICommunityFeatures::s_classInfo.parent = (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GUI::GUICommunityFeatures::s_classInfo, &GUICanDeleteSSMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUICommunityFeatures::s_classInfo, (unsigned int*)&GUICanDeleteSSMessage::s_classInfo, (unsigned int)h);
 }

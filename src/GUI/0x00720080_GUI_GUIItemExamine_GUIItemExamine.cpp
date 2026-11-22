@@ -1,24 +1,17 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// Isolate the older overlapping declarations from the MessageObserver header.
+namespace ObserverDeclarations {
+#include "Messages/Observer.h"
+}
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
 namespace ECBase {
 class ECString;
 template <class T> struct ECHashParams {};
 template <class K, class V, class P> struct ECHashMap {};
 }
 namespace Messages {
-class MessageReceiver {
-public:
- virtual void* GetClassInfo();
- virtual MessageReceiver* Clone();
- virtual void RegisterClass();
- virtual void RegisterMessageHandlers();
- virtual ~MessageReceiver();
- int pad4;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
- virtual void* GetClassInfo();
-};
 class AttributeTail { public: virtual void Slot0(); };
 }
 namespace SmartData {
@@ -49,9 +42,9 @@ public:
 };
 class GUIItemExamine : public GUIScene {
 public:
- virtual void* GetClassInfo();
- virtual GUIItemExamine* Clone();
- virtual void RegisterClass();
+ virtual Messages::ClassInfo* GetClassInfo();
+ virtual void* Clone();
+ virtual void* RegisterClass();
  virtual void RegisterMessageHandlers();
  virtual ~GUIItemExamine();
  SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0xC0;

@@ -1,20 +1,39 @@
 #include <xmmintrin.h>
 
-struct Vec3 { float x, y, z; };
+// Each ring header supplies its own partial declarations of shared types.
+#define Vector3 RingVector3
+#include "MeleeRing.h"
+#undef Vector3
+
+#define vector EffectVector
+#include "SEffectsHolder.h"
+#undef vector
+
+#define vector RingPointerVector
+#define ECDynArray RingPointerDynArray
+#define FixedArray RingPointerFixedArray
+#define Vector3 RingPosition
+#define Vec4f RingPoint
+#define MeleeRing MeleeRingEntry
+#include "MeleeRings.h"
+#undef MeleeRing
+#undef Vec4f
+#undef Vector3
+#undef FixedArray
+#undef ECDynArray
+#undef vector
+
+class Vector3 {
+public:
+    float x, y, z, w;
+    void* FromHomogeneous(void* v);
+};
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
     Vec4() {}
     Vec4(float ax, float ay, float az, float aw) : x(ax), y(ay), z(az), w(aw) {}
 };
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    void* FromHomogeneous(void* v);
-};
 
 class CrustNode {
 public:
@@ -71,56 +90,13 @@ public:
     AnimLink* link;
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual AnimBase* GetAnimation();
-};
 
-class MeleeRing {
-public:
-    __m128 centre;      // 0x00
-    char pad0[0x24 - 0x10];
-    float offset;       // 0x24
-    char pad1[0x2c - 0x28];
-    int index;          // 0x2c
-};
 
-class MeleeRings {
-public:
-    MeleeRing* At(int index);
-};
 
 class CCCreature {
 public:
-    char pad0[0x70];
-    SEffectsHolder effects;     // 0x70
-    char pad1[0x120 - 0x74];
+    char pad0[0x120];
     Vec3 position;              // 0x120
-    float positionW;
     float orientation[4];       // 0x130
     char pad3[0xb44 - 0x140];
     MeleeRings meleeRings;      // 0xb44
@@ -131,18 +107,18 @@ public:
 void CCCreature::UpdateMeleeRingCentre(int ringIndex)
 {
     Vector3 tmp;
-    MeleeRing* ring = meleeRings.At(ringIndex);
+    MeleeRing* ring = reinterpret_cast<MeleeRing*>(meleeRings.At(ringIndex));
     Vec4 p;
     p.x = position.x;
     float py = position.y;
     float pz = position.z;
-    int node = ring->index;
+    int node = ring->crustId;
     p.y = py;
     p.z = pz;
     __m128 base;
     CrustNode* crust = 0;
     if (node != 0) {
-        AnimBase* anim = effects.GetAnimation();
+        AnimBase* anim = (AnimBase*)((SEffectsHolder*)((char*)this + 0x70))->GetAnimation();
         if (anim != 0) {
             AnimObj* obj = anim->link->obj;
             if (obj != 0)
@@ -161,5 +137,5 @@ void CCCreature::UpdateMeleeRingCentre(int ringIndex)
     d.x = orientation[0] * off;
     d.y = orientation[1] * off;
     d.z = orientation[2] * off;
-    ring->centre = _mm_add_ps(base, *(__m128*)&d);
+    *(__m128*)&ring->centre = _mm_add_ps(base, *(__m128*)&d);
 }

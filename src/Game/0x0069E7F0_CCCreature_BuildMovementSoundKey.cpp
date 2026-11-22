@@ -1,35 +1,18 @@
 // Candidate for 0x0069E7F0 CCCreature::BuildMovementSoundKey.
 
-class Creature;
+#define __forceinline __declspec(noinline) inline
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#undef __forceinline
 
+class Creature;
 extern int DAT_00adee0c;
 
-namespace ECBase {
-class ECString;
-}
-
-namespace std {
-class wstring {
+class String {
 public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
+    std::wstring ToLowerAscii();
 };
-}
-
-class String : public std::wstring {
-public:
-    String(const wchar_t* s) : std::wstring(s) {}
-    ECBase::ECString ToLowerAscii();
-};
-
-namespace ECBase {
-class ECString : public String {
-public:
-    ECString Trim(void* chars);
-    unsigned int Crc32();
-};
-}
 
 namespace Audio {
 unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
@@ -43,13 +26,14 @@ public:
     bool BuildMovementSoundKey(void* event, void* key);
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x0069E7F0
 bool CCCreature::BuildMovementSoundKey(void* event, void* key)
 {
     if (Audio::ShouldPlayMovementSound((Creature*)this))
     {
         const wchar_t* name = *(const wchar_t**)((char*)event + 0x1c);
-        unsigned int crc = static_cast<ECBase::ECString&>(std::wstring(name)).Trim(&DAT_00adee0c).ToLowerAscii().Crc32();
+        unsigned int crc = ((ECBase::ECString*)&((String*)&((ECBase::ECString*)&std::wstring(name))->Trim(&DAT_00adee0c))->ToLowerAscii())->Crc32();
         ((int*)key)[0] = 2;
         ((int*)key)[2] = unk930;
         ((int*)key)[1] = crc;
@@ -57,3 +41,5 @@ bool CCCreature::BuildMovementSoundKey(void* event, void* key)
     }
     return false;
 }
+
+

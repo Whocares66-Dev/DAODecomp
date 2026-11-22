@@ -1,42 +1,35 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// MessageObserver supplies its own receiver and observer base declarations.
+// Isolate the older standalone declarations from those canonical bases.
+namespace ObserverDeclarations {
+#include "Messages/Observer.h"
+}
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
+#include "SmartData/IAttribute.h"
+#include <string>
 namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int alloc;
-    wchar_t* ptr;
-    int pad1[3];
-    unsigned size;
-    unsigned capacity;
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
 
-namespace Messages {
-class MessageReceiver {
+// Use word storage to preserve the original stack frame for the STL string.
+struct StringStorage { unsigned words[sizeof(std::wstring) / sizeof(unsigned)]; };
+inline void* operator new(size_t, StringStorage& storage) throw() { return &storage; }
+class LocalName {
+    StringStorage storage;
 public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
+    __forceinline LocalName(const wchar_t* text) { new (storage) std::wstring(text); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(&storage); }
+    __forceinline ~LocalName() { value().~basic_string(); }
 };
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
 
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
 }
 namespace SmartData {
-class IAttribute {};
 class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
@@ -48,7 +41,7 @@ public:
 class AttrB { public: virtual ~AttrB(); };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrB {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -79,7 +72,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -102,7 +95,7 @@ namespace GUI {
 class GUIPurchaseConfirm : public GUI::GUIScene {
 public:
     GUIPurchaseConfirm();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -117,13 +110,11 @@ GUI::GUIPurchaseConfirm::GUIPurchaseConfirm()
     : GUIScene(L"PurchaseConfirm", L"PurchaseConfirm", 6, 0, 0x20)
 {
     {
-        std::wstring key(L"PurchaseConfirm");
+        LocalName localKey(L"PurchaseConfirm");
+        std::wstring& key = localKey.value();
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        wchar_t* data = key.ptr;
-        if (key.capacity < 8) {
-            data = (wchar_t*)&key.ptr;
-        }
-        unsigned crc = Crc32Wide(data, key.size);
+        void* data = (void*)key.c_str();
+        unsigned crc = Crc32Wide(data, key.size());
         tm->SetObject(crc, this);
         tm->store.Register(&key, crc);
     }

@@ -1,6 +1,14 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// Keep the observer header's legacy vector separate from the standard containers.
+#define vector ObserverVector
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef vector
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Windows API macros must not rename the receiver overrides.
+#undef GetClassInfo
+#undef RegisterClass
 namespace ECBase {
-struct ECString { int pad[8]; };
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
 }
@@ -44,26 +52,6 @@ public:
 
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int pad[4];
-};
-}
-
 namespace SmartDataStub {
 class AttrA {
 public:
@@ -90,9 +78,9 @@ public:
 class GUIPopupLayer : public GUIScene {
 public:
     GUIPopupLayer(const GUIPopupLayer& other);
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPopupLayer();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a0c0;

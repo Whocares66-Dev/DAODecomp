@@ -1,12 +1,21 @@
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+// These independently verified headers also publish older versions of the
+// receiver and observer. Keep those versions in their own scopes.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef GetClassInfo
+#undef RegisterClass
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
-struct ECString {
-    int pad[1];
-};
 }
 
 namespace SmartData {
@@ -37,35 +46,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-
-}
-
 namespace SmartData {
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -82,7 +62,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public ObjectAttribute, public AttributeHashInner {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -99,7 +79,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -114,7 +94,7 @@ public:
 namespace GUI {
 class GUIChanters : public GUI::GUIScene {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIChanters();

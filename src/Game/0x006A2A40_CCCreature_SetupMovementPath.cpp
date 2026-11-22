@@ -1,24 +1,14 @@
 // Candidate for 0x006A2A40 CCCreature::SetupMovementPath.
 
+// Isolate the effects header's incompatible STL stand-in.
+#define std EffectsStd
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef std
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 class CAppearance {
 public:
     int pad0[0x60 / 4];
     float radius;                    // 0x60
-};
-
-class MovementParams {
-public:
-    int moverId;                     // 0x00
-    int pad4;                        // 0x04
-    float height;                    // 0x08
-    int modelLodLevel;               // 0x0C
-};
-
-class MovementPath {
-public:
-    void SetRadius(float radius, int areaId);
-    int pad0[0x10 / 4];
-    MovementParams* parameters;      // 0x10
 };
 
 namespace SmartData {
@@ -28,36 +18,6 @@ public:
     int Get();
 };
 }
-
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual int GetModelLodLevel();
-};
 
 class CCCreature {
 public:
@@ -90,8 +50,8 @@ public:
 
     SmartData::Attribute attr4;      // 0x004
     int pad0[(0x70 - 8) / 4];
-    SEffectsHolder effects;          // 0x070
-    int pad1[(0x254 - 0x74) / 4];
+    int effects[sizeof(SEffectsHolder) / sizeof(int)]; // abstract subobject at 0x070
+    int pad1[(0x254 - 0x70 - sizeof(SEffectsHolder)) / 4];
     int areaId;                      // 0x254
     int pad2[(0x7B0 - 0x258) / 4];
     CAppearance* appearance;         // 0x7B0
@@ -110,7 +70,7 @@ void CCCreature::SetupMovementPath()
         path->SetRadius(fVar1, areaId);
         float h = GetHeight(false);
         path->parameters->height = h;
-        path->parameters->modelLodLevel = effects.GetModelLodLevel();
+        path->parameters->unk0C = reinterpret_cast<SEffectsHolder*>(effects)->GetModelLodLevel();
         path->parameters->moverId = attr4.Get();
     }
 }

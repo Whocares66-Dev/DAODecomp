@@ -1,5 +1,6 @@
 // Candidate for 0x0063E530 GUI::GUIFloatyLayer::AddFloaty
 
+#include "Floaty.h"  // verified class header (tools/adopt.py)
 class CCObject {
 public:
     char pad0[4];
@@ -11,12 +12,6 @@ public:
     int Get();
 };
 }
-
-class Floaty {
-public:
-    virtual void vf00();
-    virtual void vf04(int a, CCObject* owner, unsigned int id);
-};
 
 struct FloatyPairRef {
     unsigned int id;
@@ -43,7 +38,7 @@ unsigned int GUI::GUIFloatyLayer::AddFloaty(CCObject* owner, int kind)
             s_lastFloatyId = s_lastFloatyId + 1;
             Floaty* f = (Floaty*)CreateFloaty(kind);
             if (f != 0) {
-                f->vf04(1, owner, s_lastFloatyId);
+                f->Init(true, owner, s_lastFloatyId);
                 FloatyPairRef p;
                 p.id = s_lastFloatyId;
                 p.ref = f;

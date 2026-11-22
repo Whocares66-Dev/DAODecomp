@@ -1,18 +1,5 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-
-}
-
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace ECBase { template<class K, class V, class P> class ECHashMap; template<class T> class ECHashParams; }
 namespace SmartData {
 class IAttribute;
@@ -78,9 +65,9 @@ class FilteredGroupedItemView;
 class GUIInventory : public GUIScene {
 public:
     GUIInventory(const GUIInventory& other);
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     int unkC0;
     SmartData::TokenStringNotifier n0C4;

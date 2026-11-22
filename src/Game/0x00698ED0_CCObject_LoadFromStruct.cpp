@@ -1,47 +1,67 @@
-#include <xmmintrin.h>
-namespace std { class wstring { public: char buf[20]; unsigned size, capacity; wstring(); wstring(const wchar_t*); ~wstring(); wstring& operator=(const wstring&); }; template<class T> class list { public: void push_back(const T&); int pad[4]; }; }
-namespace ECBase { class ECString: public std::wstring { public: ECString(const wchar_t* s): std::wstring(s) {} bool operator!=(ECString*); }; }
-struct __declspec(align(16)) Aligned { float v[4]; }; struct Vector4 { float x,y,z,w; };
-class Quaternion { public: float x,y,z,w; Aligned GetYAxis(); Quaternion& operator=(const Quaternion& q) { x=q.x; y=q.y; z=q.z; w=q.w; return *this; } };
-class LocString { public: int a,b; std::wstring text; unsigned char tlkFlag, hasText, isLiteral, pad27; LocString(); LocString& operator=(const LocString&); };
-namespace Gff4 { class BlockRef { public: int a,b,c; bool HasField(unsigned); void* GetField(unsigned); Aligned ReadVector3ById(unsigned,const Vector4&); Quaternion GetQuaternion(unsigned,const Quaternion&); unsigned GetRawDword(unsigned,unsigned*); unsigned char GetUInt8(unsigned,unsigned char*); float GetFloat(unsigned,float*); std::wstring GetStringById(unsigned,const void*); LocString GetTlkString(unsigned,const LocString&); BlockRef GetStructListField(unsigned); BlockRef GetStructField(unsigned); BlockRef GetStructListElement(unsigned); unsigned GetListCount(); }; }
+#define wstring MsvcWideString
+#include "ECBase/ECString.h"
+#undef wstring
+#define RotateTwoVectors(...) RotateTwoVectors(__VA_ARGS__); AxisVector3 GetYAxis()
+#include "Quaternion.h"
+#undef RotateTwoVectors
+namespace std { template<class T> class list { public: void push_back(const T&); int pad[4]; }; }
+#undef small
+#define _interlockedbittestandset vc8_interlockedbittestandset
+#define _interlockedbittestandreset vc8_interlockedbittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+
+// These recovered headers carry different subsets of their dependencies.
+#define vector CommandVector
+struct Vector4;
+// Complete the BlockRef declaration with the additional save readers used here.
+#define GetStructField(id) GetStructField(id); void* GetField(unsigned); \
+    AxisVector3 ReadVector3ById(unsigned, const Vector4&); \
+    Quaternion GetQuaternion(unsigned, const Quaternion&); \
+    unsigned GetRawDword(unsigned, unsigned*); \
+    float GetFloat(unsigned, float*); \
+    std::wstring GetStringById(unsigned, const void*); \
+    LocString GetTlkString(unsigned, const LocString&); \
+    BlockRef GetStructListField(unsigned); \
+    BlockRef GetStructListElement(unsigned); \
+    unsigned GetListCount()
+#include "Command.h"
+#undef GetStructField
+#undef vector
+#define Template EffectTemplate
+#define vector EffectVector
+#define Stub EffectStub
+#include "EffectsHolder.h"
+#undef Stub
+#undef vector
+#undef Template
+namespace SavedEffects {
+#include "SEffectsHolder.h"
+}
+using SavedEffects::SEffectsHolder;
+#include "Multithreading/ScopedLock.h"
+#define Command PoolCommand
+#define vector PoolVector
+#include "CommandPool.h"
+#undef vector
+#undef Command
+namespace HandlerTypes {
+#include "CSCommandHandler.h"
+}
+using HandlerTypes::CSCommandHandler;
+
+struct DefaultText : std::wstring {
+    DefaultText(const wchar_t* value) : std::wstring(value) {}
+};
+struct Vector4 { float x, y, z, w; };
+class Stub { public: void SetAttribute_0xD4(const std::wstring&); };
 class AnimBase { public: int pad[80]; int anim; void SetCurrentAnimation(int,float,float,float,void*,void*,bool); };
-class EffectsHolder { public: static bool HasEffectListField(void*); };
-class SEffectsHolder { public:
-virtual void vf1();
-virtual void vf2();
-virtual void vf3();
-virtual void vf4();
-virtual void vf5();
-virtual void vf6();
-virtual void vf7();
-virtual void vf8();
-virtual void vf9();
-virtual void vf10();
-virtual void vf11();
-virtual void vf12();
-virtual void vf13();
-virtual void vf14();
-virtual void vf15();
-virtual void vf16();
-virtual void vf17();
-virtual void vf18();
-virtual void vf19();
-virtual void vf20();
-virtual void vf21();
-virtual void vf22();
-virtual void vf23();
-virtual void vf24();
-virtual AnimBase* GetAnimation(); void ReadFromSave(void*,void*,void*); int pad[17]; };
 class ScriptVariableTable { public: static bool SaveStructHasList(void*); void ReadFromSave(void*,int,bool); };
-class Command { public: int Read(void*,int,void*); };
-class CommandPool { public: Command* New(); void Release(Command**); };
 class CurrentActionQueue { public: int Read(void*); };
-class CSCommandHandler { public: int pad; CommandPool pool; Command* New(); };
 class AIMaster { public: char pad[0x6c]; CSCommandHandler* commandHandler; };
 struct LoadingData { char pad[0x68]; bool loading; };
 class CClientExoApp { public: char pad[0x1ac]; AIMaster* aiMaster; LoadingData* GetLoadingData(); }; extern CClientExoApp* g_clientExoApp;
-class Stub { public: void SetAttribute_0xD4(const std::wstring&); };
 class CCObject { public:
 virtual void vf0();
 virtual void vf1();
@@ -120,13 +140,14 @@ virtual void vf73();
 virtual void vf74();
 virtual void vf75();
 virtual void ForScript_SetLocName(const LocString&);
-char pad04[0x6c]; SEffectsHolder fx; ECBase::ECString tagText; char padd4[0x120-0xd4]; Vector4 position; char pad130[0x10]; Quaternion placementRotation; char pad150[0x7c]; std::wstring resource; char pad1e8[0x84]; ECBase::ECString eventScriptName; bool eventScriptSet; char pad289[0x37]; int immortal; bool plot, active; char pad2c6[6]; std::list<Command*> commandQueue; CurrentActionQueue* currentActionQueue; ScriptVariableTable scriptVariables; char pad2e1[0x3c4-0x2e1]; unsigned teamId; int pad3c8; float interactionRadius;
-void SetPosition(const Aligned*,bool); void SetOrientation(const Aligned*); void SetTag(void*); int LoadFromStruct(Gff4::BlockRef*);
+char pad04[0x6c]; char effectsStorage[0x48]; ECBase::ECString tagText; char padd4[0x120-0xd4]; Vector4 position; char pad130[0x10]; Quaternion placementRotation; char pad150[0x7c]; std::wstring resource; char pad1e8[0x84]; ECBase::ECString eventScriptName; bool eventScriptSet; char pad289[0x37]; int immortal; bool plot, active; char pad2c6[6]; std::list<Command*> commandQueue; CurrentActionQueue* currentActionQueue; ScriptVariableTable scriptVariables; char pad2e1[0x3c4-0x2e1]; unsigned teamId; int pad3c8; float interactionRadius;
+void SetPosition(const AxisVector3*,bool); void SetOrientation(const AxisVector3*); void SetTag(void*); int LoadFromStruct(Gff4::BlockRef*);
 };
 // FUNCTION: 0x00698ED0
 int CCObject::LoadFromStruct(Gff4::BlockRef* s)
 {
-    if (s->a) {
+    SEffectsHolder& fx = *reinterpret_cast<SEffectsHolder*>(effectsStorage);
+    if (s->block) {
         SetPosition(&s->ReadVector3ById(4, position), false);
         if (s->HasField(5)) {
             placementRotation = s->GetQuaternion(5, placementRotation);
@@ -135,13 +156,13 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
         if (s->HasField(0x3f80) && fx.GetAnimation()) {
             unsigned def = 0;
             unsigned id = s->GetRawDword(0x3f80, &def);
-            fx.GetAnimation()->anim = id;
+            ((AnimBase*)fx.GetAnimation())->anim = id;
             std::wstring tree(L"");
             std::wstring name(L"");
-            fx.GetAnimation()->SetCurrentAnimation(id, 1.0f, 2.5f, 0.0f, &name, &tree, true);
+            ((AnimBase*)fx.GetAnimation())->SetCurrentAnimation(id, 1.0f, 2.5f, 0.0f, &name, &tree, true);
         }
         if (EffectsHolder::HasEffectListField(s))
-            fx.ReadFromSave(0, 0, s);
+            fx.SEffectsHolder::ReadFromSave(0, 0, s);
         if (s->HasField(0x3f49)) {
             unsigned char d = active;
             active = s->GetUInt8(0x3f49, &d) != 0;
@@ -159,7 +180,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
         if (s->HasField(0x3f5d)) {
             int d = 0;
             std::wstring v = s->GetStringById(0x3f5d, &d);
-            if (v.size && ((ECBase::ECString&)v).operator!=(&eventScriptName)) {
+            if (v.unk14 && ((ECBase::ECString&)v).operator!=(&eventScriptName)) {
                 (std::wstring&)eventScriptName = v;
                 eventScriptSet = 1;
             }
@@ -168,8 +189,8 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
             int* f = (int*)s->GetField(0x3f7f);
             if (f) {
                 if (f[1] == 14) {
-                    std::wstring v = s->GetStringById(0x3f7f, &ECBase::ECString(L""));
-                    if (v.size)
+                    std::wstring v = s->GetStringById(0x3f7f, &DefaultText(L""));
+                    if (v.unk14)
                         ((Stub*)this)->SetAttribute_0xD4(v);
                 } else {
                     LocString v;
@@ -186,7 +207,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
         resource = res;
         int d = 0;
         std::wstring tag = s->GetStringById(0x3f5e, &d);
-        if (!tag.size)
+        if (!tag.unk14)
             tag = res;
         if (((ECBase::ECString&)tag).operator!=(&tagText))
             SetTag(&tag);
@@ -196,24 +217,24 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
         if (g_clientExoApp->GetLoadingData()->loading) {
             if (s->HasField(0x4151)) {
                 Gff4::BlockRef list = s->GetStructListField(0x4151);
-                if (list.a && list.GetListCount() > 0) {
+                if (list.block && list.GetListCount() > 0) {
                     AIMaster* ai = g_clientExoApp->aiMaster;
                     CSCommandHandler* h = ai->commandHandler;
                     for (unsigned i = 0; i < list.GetListCount(); ++i) {
                         Gff4::BlockRef item = list.GetStructListElement(i);
-                        if (item.a) {
-                            Command* c = ((CommandPool*)h)->New();
-                            if (c->Read(0, 0, &item))
+                        if (item.block) {
+                            Command* c = reinterpret_cast<Command*>(((CommandPool*)h)->New());
+                            if (c->Read(0, 0, item))
                                 commandQueue.push_back(c);
                             else
-                                h->pool.Release(&c);
+                                reinterpret_cast<CommandPool&>(h->pool).Release(&c);
                         }
                     }
                 }
             }
             if (s->HasField(0x4164) && currentActionQueue) {
                 Gff4::BlockRef item = s->GetStructField(0x4164);
-                if (item.a)
+                if (item.block)
                     currentActionQueue->Read(&item);
             }
         }

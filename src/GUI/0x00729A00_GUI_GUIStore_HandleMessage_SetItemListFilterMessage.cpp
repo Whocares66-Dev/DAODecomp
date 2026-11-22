@@ -1,3 +1,4 @@
+#include "SetItemListFilterMessage.h"  // verified class header (tools/adopt.py)
 class FilteredGroupedItemView {
 public:
     void SetFilterByKey(int key);
@@ -30,11 +31,6 @@ public:
 };
 }
 
-struct SetItemListFilterMessage {
-    int unk0;
-    int key;
-};
-
 namespace GUI {
 class GUIScene {
 public:
@@ -62,11 +58,11 @@ bool GUI::GUIStore::HandleMessage_SetItemListFilterMessage(void* message)
 {
     SetItemListFilterMessage* m = (SetItemListFilterMessage*)message;
     if (attr.Get() != 0) {
-        (**((Stub*)&attr)->GetAddress_0xC()).SetFilterByKey(m->key);
+        (**((Stub*)&attr)->GetAddress_0xC()).SetFilterByKey(m->unk4);
         attr.vf9();
     }
     if (attr2.Get() != 0) {
-        (**((Stub*)&attr2)->GetAddress_0xC()).SetFilterByKey(m->key);
+        (**((Stub*)&attr2)->GetAddress_0xC()).SetFilterByKey(m->unk4);
         attr2.vf9();
     }
     return true;

@@ -1,97 +1,89 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
+// Observer.h provides the reconstructed one-parameter std::vector used by
+// the stage. MessageObserver.h uses the allocator-aware library template.
+#define vector LibraryVector
+#include "SmartData/IAttribute.h"
+#include <vector>
+#include "Messages/MessageReceiver.h"
+#define MessageReceiver ObserverReceiver
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
+#undef vector
 
-}
+#define Observer LegacyObserver
+#define Observable ObserverObservable
+#include "Messages/Observer.h"
+#undef Observable
+#undef Observer
+
+#include <intrin.h>
+#include <new>
+#define vector RimVector
+#define wstring RimWString
+#define ECDynArray RimDynArray
+#define ClassInfo RimClassInfo
+#include "RIMTreeManager.h"
+#undef ClassInfo
+#undef ECDynArray
+#undef wstring
+#undef vector
+
+#define vector EffectVector
+#define Stub EffectStub
+#include "SEffectsHolder.h"
+#undef Stub
+#undef vector
+#include "CGameObject.h"
 
 namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-
+template<class T> class ECHashParams;
+template<class K, class V, class P> class ECHashMap;
 }
-
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
-
-class RIMTreeManager {
-public:
-    char pad0[8];
-    void* rootTree;
-    int FindNode(void* key);
-    void Unload(void* tree);
-    bool Update(float seconds);
-};
 
 class CClientExoApp {
 public:
     char pad0[0xc0];
     RIMTreeManager* moduleResourceManager;
 };
-
 extern CClientExoApp* g_clientExoApp;
-
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    int pad0[5];
-};
 
 class CResGFF {
 public:
     virtual ~CResGFF();
     char pad0[0xb0];
 };
-
-class CResARE : public CResGFF {
-public:
-};
-
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-    unsigned char notify;
-    unsigned char immediate;
-    char pad0[2];
-};
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-    int pad0;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
+class CResARE : public CResGFF {};
 
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver {
 public:
     virtual ~SmartObject();
 };
-class IAttribute {};
-class NamedMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-template<class T, class L, class S, class N> class Attribute {
+class NamedMemberLookup;
+typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > MemberMap;
+// The named-member specialization has a lookup slot before its destructor,
+// unlike the scalar object-id attribute in CGameObject.
+template<> class Attribute<MemberMap, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int);
     virtual ~Attribute();
 };
+typedef Attribute<MemberMap, NamedMemberLookup, InternalStorage, ObserverNotification> MemberAttribute;
 class AttrMap2 {
 public:
     virtual ~AttrMap2();
 };
 }
 
-class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public SmartData::AttrMap2 {
+class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject, public SmartData::MemberAttribute, public SmartData::AttrMap2 {
 public:
     virtual ~CCArea();
+    virtual void GetDebugString(void*);
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+    virtual int CreateVisualForEffect(void*);
+    virtual int CreateVisual(int, int, int, int, int);
     void DestroyContents();
     char pad0[0x6e8 - 0xf8];
 };
@@ -107,20 +99,17 @@ public:
 SharedCharacterStage::~SharedCharacterStage()
 {
     ECBase::ECDynArray<unsigned int>* arr = (ECBase::ECDynArray<unsigned int>*)&objects;
-    arr->Clear(0);
+    arr->Clear(false);
     DestroyContents();
     RIMTreeManager* mrm = g_clientExoApp->moduleResourceManager;
     if (mrm->rootTree != 0) {
         Stub* s = (Stub*)((char*)this + 0x480);
         void* key = s->GetAddress_0xC();
-        int node = mrm->FindNode(key);
+        RIMTree* node = mrm->FindNode(key);
         if (node != 0) {
-            void* tree = *(void**)(node + 0x58);
+            RIMTree* tree = node->parent;
             mrm->Unload(tree);
             mrm->Update(0.0f);
         }
     }
 }
-
-
-

@@ -1,16 +1,23 @@
+#include "AlertPool.h"  // verified class header (tools/adopt.py)
+// These specializations expose operations absent from the shared primary templates.
 namespace std {
-template<class T> struct vector {
-    int pad[4];
+template<> struct vector<void*> {
+    int unk0;
+    void** first;
+    void** last;
+    int unkC;
     bool empty();
-    void push_back(const T& value);
 };
 }
-
 namespace ECBase {
-template<class T> class ECDynArray {
+template<> class ECDynArray<unsigned int> {
 public:
-    T* Back();
-    T* At(unsigned int index);
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
+    static unsigned int s_default;
+    unsigned int* Back();
+    unsigned int* At(unsigned int index);
 };
 }
 
@@ -38,19 +45,6 @@ public:
     virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
     virtual void vf20();
     virtual void SetType(int type);
-};
-
-class Alert {
-public:
-    int pad0[0x58 / 4];
-    AlertType type;     // +0x58
-    int pad1[(0x68 - 0x58 - 4) / 4];
-    AlertType type2;    // +0x68
-};
-
-class AlertPool {
-public:
-    Alert* NewAlert();
 };
 
 class NotifList {
@@ -85,9 +79,9 @@ void Notifications::SetLevelUp(unsigned int id, Alert* p)
         if (FindByType(4) == -1) {
             Alert* __restrict a = pool.NewAlert();
             p = a;
-            a->type.SetType(4);
+            ((AlertType*)((char*)a + 0x58))->SetType(4);
             unsigned int v = *((ECBase::ECDynArray<unsigned int>*)pids)->Back();
-            a->type2.SetType(v);
+            ((AlertType*)((char*)a + 0x68))->SetType(v);
             alerts.GetAddress_0xC()->push_back(p);
             alerts.Refresh();
         }
@@ -99,7 +93,7 @@ void Notifications::SetLevelUp(unsigned int id, Alert* p)
             if (index != -1) {
                 unsigned int v = *((ECBase::ECDynArray<unsigned int>*)&ids)->Back();
                 Alert* a = *((ECBase::ECDynArray<Alert*>*)alerts.GetAddress_0xC())->At(index);
-                a->type2.SetType(v);
+                ((AlertType*)((char*)a + 0x68))->SetType(v);
             }
         }
         else {

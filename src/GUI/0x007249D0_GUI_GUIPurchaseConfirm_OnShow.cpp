@@ -1,23 +1,8 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// MessageObserver.h embeds a receiver with a different virtual interface.
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#undef MessageReceiver
 
 namespace SmartData {
 class AttrA {
@@ -36,7 +21,7 @@ public:
 };
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -51,11 +36,11 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
 };
 }
 
@@ -80,7 +65,7 @@ namespace GUI {
 class GUIPurchaseConfirm : public GUI::GUIScene {
 public:
     GUIPurchaseConfirm(const GUIPurchaseConfirm& other) : GUIScene(other) {}
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

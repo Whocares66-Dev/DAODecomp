@@ -1,13 +1,6 @@
 // Candidate for 0x006A6400 CCCreature::FindAbilityItem.
 
-namespace ECBase {
-class ECString {
-public:
-    int pad0[5];
-    int length;  // 0x14
-    bool EqualsNoCase(ECString* other);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 template<class T> class Attribute {
@@ -63,7 +56,7 @@ void* CCCreature::FindAbilityItem(int abilityId, ECBase::ECString* tag, bool all
         Item* item = loc->GetItemByIndex(i);
         if (item != 0 && item->ability.Get() == abilityId)
         {
-            if (tag->length == 0)
+            if (tag->size() == 0)
                 return item;
             if (item->name.EqualsNoCase(tag))
                 return item;

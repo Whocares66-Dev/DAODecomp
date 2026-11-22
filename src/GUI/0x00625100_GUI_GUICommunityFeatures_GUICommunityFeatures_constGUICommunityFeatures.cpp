@@ -1,31 +1,22 @@
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+
+// These standalone headers carry alternate declarations of the same base classes.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
+}
+// Keep ECDynArray in ECBase while isolating the legacy vector and observer declarations.
+#define std ObserverVectorTypes
+#define Messages StandaloneObserver
+#include "Messages/Observer.h"
+#undef Messages
+#undef std
 namespace ECBase {
-struct ECString {
-    int pad[1];
-};
+
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
-template<class T> class ECDynArray {
-public:
-    int pad[4];
-};
-}
-
-namespace std {
-struct wstring {
-    int pad0[5];
-    unsigned int size;
-    int pad1;
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    vector(const vector& other);
-    ~vector() { _Tidy(); }
-};
 }
 
 namespace GUI {
@@ -104,34 +95,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
 namespace SmartData {
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -148,7 +111,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -163,7 +126,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -186,7 +149,7 @@ public:
     struct GUIAchievementInfo;
     struct tagFilterData;
     GUICommunityFeatures(const GUICommunityFeatures& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

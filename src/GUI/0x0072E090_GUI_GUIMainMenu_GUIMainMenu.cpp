@@ -1,30 +1,15 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
+// The recovered receiver headers contain incompatible dependency declarations.
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+// Keep the standalone observer and its recovered vector apart from the STL.
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef std
+#undef Messages
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
@@ -50,7 +35,7 @@ public:
 };
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -63,7 +48,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -74,7 +59,7 @@ public:
 namespace GUI {
 class GUIMainMenu : public GUI::GUIScene {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

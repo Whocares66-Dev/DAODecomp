@@ -1,18 +1,9 @@
 #include <windows.h>
+#include "CItem.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t* ptr;
-        int buf[4];
-    } bx;
-    unsigned int mysize;
-    unsigned int myres;
-    ~wstring();
-    const wchar_t* c_str() const { return myres >= 8 ? bx.ptr : (const wchar_t*)bx.buf; }
-};
+// Access the verified string's small-buffer representation.
+__forceinline static const wchar_t* StringData(const std::wstring* s) {
+    return (unsigned int)s->pad[6] >= 8 ? (const wchar_t*)s->pad[1] : (const wchar_t*)&s->pad[1];
 }
 
 namespace SmartData {
@@ -31,11 +22,6 @@ public:
 class LocString {
 public:
     void* GetText();
-};
-
-class CItem {
-public:
-    unsigned int GetEquippableSlots();
 };
 
 struct CCItemDescription {
@@ -136,13 +122,13 @@ void GuiExternal::GetItemAttributes(GuiMovie* movie, const GuiItemRef* ref) {
         unsigned int u0 = (unsigned int)At<SmartData::Attribute>(item, 0x4)->Get();
         args[0].number = (double)u0;
         args[0].type = 3;
-        args[1].SetString(At<std::wstring>(item, 0xB8)->c_str());
+        args[1].SetString(StringData(At<std::wstring>(item, 0xB8)));
         std::wstring* w2 = (std::wstring*)((LocString*)At<Stub>(item, 0xD4)->GetAddress_0xC())->GetText();
-        args[2].SetString(w2->c_str());
+        args[2].SetString(StringData(w2));
         {
-            args[3].SetString(((std::wstring*)((LocString*)&item->GetDescription())->GetText())->c_str());
+            args[3].SetString(StringData((std::wstring*)((LocString*)&item->GetDescription())->GetText()));
         }
-        args[4].SetString(At<std::wstring>(item, 0x48C)->c_str());
+        args[4].SetString(StringData(At<std::wstring>(item, 0x48C)));
         unsigned short bi = *At<unsigned short>(item, 0x464);
         args[5].number = (double)bi;
         args[5].type = 3;

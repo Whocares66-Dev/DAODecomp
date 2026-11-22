@@ -1,23 +1,19 @@
+#pragma optimize("", off)
+#define __forceinline __declspec(noinline) inline
 // Candidate for 0x0069E690 CCCreature::SwingIsMainHand.
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    wchar_t buf[8];
-    unsigned int size;
-    unsigned int res;
-    unsigned int extra;
-};
-}
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef __forceinline
+#pragma optimize("", on)
 
-namespace ECBase {
-class ECString {
-public:
-    int Find(const wchar_t* s, int pos);
+// Retain stack protection for the original string local.
+struct SwingEventText : std::wstring {
+    wchar_t protection[0];
+    __forceinline SwingEventText(const wchar_t* text) : std::wstring(text) {}
+    __forceinline ~SwingEventText() {}
 };
-}
 
 class CCCreature {
 public:
@@ -27,7 +23,7 @@ public:
 // FUNCTION: 0x0069E690
 bool CCCreature::SwingIsMainHand(void* event)
 {
-    std::wstring text(*(const wchar_t**)((char*)event + 0x1c));
+    SwingEventText text(*(const wchar_t**)((char*)event + 0x1c));
     int found = ((ECBase::ECString*)&text)->Find(L"|Left", 0);
     return found == -1;
 }

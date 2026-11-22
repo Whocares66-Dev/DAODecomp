@@ -1,16 +1,13 @@
+#include "std/basic_ios.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring { public: wstring(const char*); ~wstring(); private: wchar_t* ptr; unsigned size, capacity; wchar_t buf[8]; };
-template<class C> struct char_traits {};
-template<class C> struct allocator {};
-class ios_base { public: void clear(int, bool); int pad[10]; };
-template<class C, class T> class basic_ios : public ios_base { public: void* rdbuf() const { return buf; } void reset() { int state = rdbuf() ? 0 : 4; ios_base::clear(state, false); } void* buf; };
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 template<class C, class T> class basic_istream : public virtual basic_ios<C,T> { public: int count; void operator>>(unsigned int&); };
 template<class C, class T> class basic_ostream { public: int* vb; };
-typedef basic_ostream<wchar_t, char_traits<wchar_t> > wostream;
 template<class C, class T, class A> class basic_stringstream {
 public:
  basic_stringstream(); ~basic_stringstream();
- basic_istream<C,T> in; basic_ostream<C,T> out; int buffer[20];
+ basic_istream<C,T> in; basic_ostream<C,T> out; int buffer[18];
 };
 void* operator<<(wostream&, const char*);
 }
@@ -24,9 +21,9 @@ struct FSReturnValue { int type; int unk4; bool value; int unkC; };
 class GuiFSCommand { public: static void HasAbilityPreRequisites(GuiMovie*, const char*); };
 // FUNCTION: 0x00715E10
 void GuiFSCommand::HasAbilityPreRequisites(GuiMovie* movie, const char* name) {
- std::wstring label(name);
+ std::wstring label((const wchar_t*)name);
  std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > ss;
- ss.in.reset();
+ ss.in.clear();
  std::operator<<(*(std::wostream*)((char*)&ss + 8), name);
  unsigned int id = 0xffffffff; ss.in >> id;
  unsigned int level = 0; ss.in >> level;

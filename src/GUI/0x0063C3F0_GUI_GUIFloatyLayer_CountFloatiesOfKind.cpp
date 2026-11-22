@@ -1,66 +1,6 @@
+#include "Floaty.h"  // verified class header (tools/adopt.py)
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class CCObject;
-class Floaty {
-public:
-    virtual ~Floaty();
-    virtual void Init(bool announce, CCObject* owner, unsigned id);
-    virtual bool IsKind(int kind) = 0;
-    virtual bool HasStyle(int style);
-    int pad4[3];
-    CCObject* owner;
-};
-
-namespace std {
-template<class T> struct less;
-template<class T> class allocator;
-template<class K, class V> struct pair;
-template<class K, class V, class Compare, class Allocator, bool Multi>
-struct _Tmap_traits {
-    typedef K key_type;
-    typedef V mapped_type;
-};
-
-template<class Traits> class _Tree {
-public:
-    struct _Node {
-        _Node* left;
-        _Node* parent;
-        _Node* right;
-        typename Traits::key_type key;
-        typename Traits::mapped_type second;
-    };
-    class const_iterator {
-    public:
-        __forceinline const_iterator() : owner(0), ptr(0) {}
-        __forceinline const_iterator(const _Tree* c, _Node* p) : owner(c), ptr(p) {}
-        __declspec(noalias) void _Inc();
-        __forceinline _Node* operator->() const {
-            const _Tree* c = owner;
-            _Node* p = ptr;
-            if (!c) _invalid_parameter_noinfo();
-            if (p == c->head) _invalid_parameter_noinfo();
-            return p;
-        }
-        __forceinline bool operator==(const const_iterator& other) const {
-            const _Tree* c = owner;
-            _Node* end = other.ptr;
-            if (!c || c != other.owner) _invalid_parameter_noinfo();
-            return ptr == end;
-        }
-        const _Tree* owner;
-        _Node* ptr;
-    };
-    __forceinline const_iterator begin() const { return const_iterator(this, head->left); }
-    __forceinline const_iterator end() const { return const_iterator(this, head); }
-    int unk0;
-    _Node* head;
-    unsigned count;
-};
-
-template<class K, class V>
-class map : public _Tree<_Tmap_traits<K, V, less<K>, allocator<pair<const K, V> >, false> > {};
-}
 
 namespace Core {
 template<class K, class V> class Map {
@@ -70,7 +10,7 @@ public:
         bool valid;
     };
     __forceinline void Begin(Iterator& i) const {
-        if (entries.count) {
+        if (entries.size()) {
             i.it = entries.begin();
             i.valid = true;
         } else {
@@ -107,7 +47,7 @@ unsigned GUI::GUIFloatyLayer::CountFloatiesOfKind(unsigned objectId, int type)
     Core::Map<unsigned, Floaty*>::Iterator i;
     for (tree.Begin(i); i.valid; tree.Next(i)) {
         Floaty* f = tree.Value(i);
-        if ((unsigned)f->owner == objectId && f->IsKind(type)) ++count;
+        if ((unsigned)f->unk10 == objectId && f->IsKind(type)) ++count;
     }
     return count;
 }

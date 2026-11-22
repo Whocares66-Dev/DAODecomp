@@ -1,3 +1,4 @@
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class GUIContentManager {
 public:
@@ -11,24 +12,20 @@ public:
 };
 }
 
-class MessageRegistry {
-public:
-    static GUI::GUIContentManager* Get();
-};
 
 // FUNCTION: 0x00723EA0
 void GUI::GUIContentManager::RegisterMessageHandlers()
 {
-    GUI::GUIContentManager* self = MessageRegistry::Get();
+    GUI::GUIContentManager* self = reinterpret_cast<GUI::GUIContentManager*>(MessageRegistry::Get());
     self->RegisterHandler_AddInDetailsMessage();
-    self = MessageRegistry::Get();
+    self = reinterpret_cast<GUI::GUIContentManager*>(MessageRegistry::Get());
     self->RegisterHandler_AddInEnableMessage();
-    self = MessageRegistry::Get();
+    self = reinterpret_cast<GUI::GUIContentManager*>(MessageRegistry::Get());
     self->RegisterHandler_AddInDisableMessage();
-    self = MessageRegistry::Get();
+    self = reinterpret_cast<GUI::GUIContentManager*>(MessageRegistry::Get());
     self->RegisterHandler_AddInStatusMessage();
-    self = MessageRegistry::Get();
+    self = reinterpret_cast<GUI::GUIContentManager*>(MessageRegistry::Get());
     self->RegisterHandler_GoToRedeemCodeMessage();
-    self = MessageRegistry::Get();
+    self = reinterpret_cast<GUI::GUIContentManager*>(MessageRegistry::Get());
     self->RegisterHandler_GUIPRCDialogResultMessage();
 }

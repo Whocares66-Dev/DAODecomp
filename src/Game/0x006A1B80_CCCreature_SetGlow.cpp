@@ -1,3 +1,4 @@
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -39,39 +40,10 @@ public:
     static void* __stdcall Zero(int);
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual unsigned int Get();
-    virtual unsigned char GetObjectType();
-    virtual void RunEventScript(int event_id);
-    virtual void* GetObjectTimer();
-    virtual void PlayAnimation(unsigned int animId);
-    virtual void MarkEffectsDirty();
-    virtual void SetControllerInteractionCount();
-    virtual int CreateVisualForEffect(void* effect);
-    virtual void CreateVisual();
-    virtual void RemoveVfx(int handle, int immediate);
-    virtual void ApplyCameraShake(void* effect);
-    virtual void SetAnimationPaused();
-    virtual void ApplyDeathEffect();
-    virtual void RemoveDeathEffects();
-    virtual void SetMovementSpeedMultiplier(float value);
-    virtual void SetFadeScale(float value);
-    virtual AnimBase* GetAnimation();
-};
-
 class CCCreature {
 public:
     int pad0[0x70 / 4];
-    SEffectsHolder effects;
+    int effects[1];  // SEffectsHolder base subobject at 0x70; remaining bytes are in pad1.
     int pad1[(0x4E8 - 0x74) / 4];
     SmartData::Attribute isHostile;
     void SetGlow(int param_1);
@@ -82,7 +54,7 @@ void CCCreature::SetGlow(int param_1)
 {
     static int s_glowColorHostile;
     static int s_glowColorFriendly;
-    AnimBase* anim = effects.GetAnimation();
+    AnimBase* anim = (AnimBase*)((SEffectsHolder*)effects)->GetAnimation();
     if (anim != 0) {
         switch (param_1) {
         case 0:

@@ -1,7 +1,15 @@
 // Candidate for 0x0072EC00 GUI::GUIOptions::Close. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+// These independently verified headers contain overlapping declarations.
+// Keep their standalone declarations scoped away from MessageObserver's bases.
+namespace ObserverHeader {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+}
+namespace MessageReceiverHeader {
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+}
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 class CClientOptions {
 public:
     void RevertAll();
@@ -9,36 +17,10 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-};
-}
-
-namespace Messages {
-
-}
-
-namespace Messages {
-class MessageObserver : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -52,7 +34,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -63,7 +45,7 @@ public:
 namespace GUI {
 class GUIOptions : public GUI::GUIScene {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIOptions();

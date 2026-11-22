@@ -1,12 +1,25 @@
 // Candidate for 0x007080F0 GUI::GUIJournal::GUIJournal(const GUIJournal&).
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// The standalone base headers describe the same base subobjects as
+// MessageObserver.h with different member types. Check their layout locally.
+namespace StandaloneBases {
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+}
+
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+
+typedef char ReceiverLayoutCheck[sizeof(StandaloneBases::Messages::MessageReceiver) ==
+                                 sizeof(Messages::MessageReceiver) ? 1 : -1];
+typedef char ObserverLayoutCheck[sizeof(StandaloneBases::Messages::Observer) ==
+                                 sizeof(Messages::Observer) ? 1 : -1];
+
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
-struct ECString {
-    int pad[1];
-};
 }
 
 namespace SmartData {
@@ -47,29 +60,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-
-}
-
 namespace SmartData {
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -86,21 +76,10 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-};
-}
-
-namespace std {
-struct wstring {
-    int pad0[5];
-    unsigned int size;
-    int pad1;
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
 };
 }
 
@@ -111,7 +90,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -132,7 +111,7 @@ public:
 class GUIJournal : public GUIScene {
 public:
     GUIJournal(const GUIJournal& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIJournal();

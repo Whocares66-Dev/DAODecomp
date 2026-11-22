@@ -1,17 +1,13 @@
+#pragma inline_depth(0)
+#define __forceinline __declspec(noinline)
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef __forceinline
+#pragma inline_depth(1)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
 template<class K, class V> struct map;
-}
-namespace ECBase {
-struct ECString {
-    int pad[7];
-    bool operator==(const ECString& other);
-};
 }
 namespace std {
 template<> struct map<wstring, wstring> {
@@ -25,6 +21,9 @@ struct LocString {
     std::wstring text;
     int tail;
     LocString(unsigned int stringId);
+    __forceinline ~LocString() {}
+
+
     ECBase::ECString& GetText() const;
 };
 struct String {
@@ -51,8 +50,8 @@ template<class T> struct ECDynArray {
     T* last;
     int size() { return first == 0 ? 0 : last - first; }
     __forceinline T* at(unsigned i) {
-        if (i < (unsigned)size()) {
-            if (i >= (unsigned)size()) _invalid_parameter_noinfo();
+        if (i < (unsigned)(first == 0 ? 0 : last - first)) {
+            if (i >= (unsigned)(first == 0 ? 0 : last - first)) _invalid_parameter_noinfo();
             return first + i;
         }
         return &s_default;

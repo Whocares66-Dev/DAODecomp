@@ -1,18 +1,15 @@
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include <string.h>
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "RetrieveAchievementInfoMessage.h"
+#include "Messages/Private/MessageHandler.h"
+// Retain the registration receiver's layout alongside the shared overload declarations.
+#define GUICommunityFeatures GUICommunityFeaturesHandlerDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICommunityFeatures
 
 void* operator_new(unsigned int size);
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
-
-class MessageRegistry;
 
 namespace GUI {
 class StubBaseA { public: int unkA; };
@@ -23,70 +20,45 @@ public:
 };
 class GUICommunityFeatures : public GUIScene {
 public:
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
-            s_classInfo.parent = (ClassInfo*)GUIScene::GetClassInfo();
+            s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
         }
         return &s_classInfo;
     }
-    bool HandleMessage_RetrieveAchievementInfoMessage(void* message);
+    bool HandleMessage_RetrieveAchievementInfoMessage(const RetrieveAchievementInfoMessage& message);
     void RegisterHandler_RetrieveAchievementInfoMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    typedef bool (GUI::GUICommunityFeatures::*HandlerFn)(void*);
-    MemberFunctionMessageHandler(HandlerFn f) : fn(f) {}
-    int unk4;
-    HandlerFn fn;
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* gcfInfo, ClassInfo* achInfo, Messages::Private::MemberFunctionMessageHandler* handler);
-};
-
-class RetrieveAchievementInfoMessage {
-public:
-    static ClassInfo s_classInfo;
-    __forceinline static ClassInfo* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
-ClassInfo GUI::GUICommunityFeatures::s_classInfo;
-ClassInfo RetrieveAchievementInfoMessage::s_classInfo;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo;
+Messages::ClassInfo RetrieveAchievementInfoMessage::s_classInfo;
 
 // FUNCTION: 0x00624870
 void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementInfoMessage() {
-    typedef bool (GUI::GUICommunityFeatures::*HandlerFn)(void*);
+    typedef bool (GUI::GUICommunityFeatures::*HandlerFn)(const RetrieveAchievementInfoMessage&);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,
+        RetrieveAchievementInfoMessage, &GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage> Handler;
     void* p = operator_new(0x10);
-    Messages::Private::MemberFunctionMessageHandler* h;
+    Handler* h;
     if (p) {
         HandlerFn fp = &GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage;
-        ((Messages::Private::MemberFunctionMessageHandler*)p)->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(fp);
-        h = (Messages::Private::MemberFunctionMessageHandler*)p;
+        ((Handler*)p)->Handler::MemberFunctionMessageHandler();
+        memcpy(&((Handler*)p)->handlerFn, &fp, sizeof(fp));
+        h = (Handler*)p;
     } else {
         h = 0;
     }
-    RetrieveAchievementInfoMessage::GetType();
+    if ((RetrieveAchievementInfoMessage::GetType::s_guard & 1) == 0) {
+        RetrieveAchievementInfoMessage::GetType::s_guard |= 1;
+        RetrieveAchievementInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GUI::GUICommunityFeatures::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::GUICommunityFeatures::s_classInfo, &RetrieveAchievementInfoMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUICommunityFeatures::s_classInfo,
+        (unsigned int*)&RetrieveAchievementInfoMessage::s_classInfo, (unsigned int)h);
 }
+

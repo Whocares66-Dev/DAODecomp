@@ -1,17 +1,30 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-#include <intrin.h>
+extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-#include <LockerUploadRequest.h>
-// LockerUploadRequest.h supplies the shared wstring stand-in.
+class LockerUploadRequest {
+public:
+    LockerUploadRequest();
+    LockerUploadRequest(const LockerUploadRequest& other);
+    LockerUploadRequest& operator=(const LockerUploadRequest& other);
+    ~LockerUploadRequest();
+    int unk0;  // +0x0 own, 9 files [type?]; also: int unk0 (used, 2 files), int[26] data (used, 1 files), ? d (used, 4 files)
+    int unk4;  // +0x4 own, 6 files; also: int unk0, unk4 (used, 2 files), ? unk4 (used, 3 files)
+    std::wstring name8;  // +0x8 own, 5 files; also: ECBase::ECString name8 (used, 1 files), std::wstring f08 (used, 1 files), ? name8 (used, 4 files)
+    std::wstring name24;  // +0x24 own, 4 files; also: int[7] unk24 (used, 1 files), ? name24 (used, 5 files)
+    std::wstring name40;  // +0x40 own, 4 files; also: std::wstring name8, name24, name40 (used, 4 files), std::wstring f40 (used, 1 files), ECBase::ECString name24, name40 (used, 1 files)
+    int unk5C;  // +0x5C own, 4 files; also: int unk5c (used, 1 files), ? unk5C (used, 5 files)
+    int unk60;  // +0x60 own, 5 files; also: int unk5C, unk60 (used, 5 files)
+    unsigned char unk64;  // +0x64 own, 4 files; also: bool[4] flags (used, 1 files), unsigned char[4] flags (used, 1 files), ? unk64 (used, 4 files)
+    unsigned char unk65;  // +0x65 own, 4 files; also: ? unk65 (used, 4 files)
+    unsigned char unk66;  // +0x66 own, 4 files; also: unsigned char unk64, unk65, unk66 (used, 4 files)
+};
+
+
 #define STDWSTRING_H
 #include <PopupData.h>
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString* Assign(const wchar_t* s);
-    ECString Left(unsigned n);
-};
 template<class T> class ECDynArray {
 public:
     int pad0; T* first; T* last; T* end;
@@ -27,12 +40,14 @@ public:
     }
 };
 }
+// An empty allocator keeps the VC2005 wide string layout while exposing the
+// primary template's out-of-line copy assignment, absent from ECString's specialization.
+struct UploadStringAllocator : std::allocator<wchar_t> {};
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, UploadStringAllocator> UploadString;
+typedef char UploadStringLayout[sizeof(UploadString) == sizeof(std::wstring) ? 1 : -1];
 namespace std {
-template<class T> class vector {
-public:
-    int pad0; T* first; T* last; T* end;
-    unsigned size();
-};
+template<> UploadString& UploadString::operator=(const UploadString&);
+template<> vector<unsigned>::size_type vector<unsigned>::size() const;
 }
 namespace SmartData {
 template<class T> class NoMemberLookup;
@@ -130,9 +145,9 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(v
         do {
             GUI::GUIScreenshotInfo* info = (*(ECBase::ECDynArray<GUI::GUIScreenshotInfo*>*)v)[j];
             if (info && info->attr1b8.Get() == 1) {
-                req.name8 = *info->attr58.Get();
+                ((UploadString&)req.name8) = (const UploadString&)*info->attr58.Get();
                 req.unk60 = UploadCategoryOf(info->field1e8);
-                req.name40 = *info->attrA8.Get();
+                ((UploadString&)req.name40) = (const UploadString&)*info->attrA8.Get();
                 req.unk64 = true;
                 if (EclipseGame::Get()) {
                     ECBase::ECString tag = ((ECBase::ECString&)req.name8).Left(15);

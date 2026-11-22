@@ -1,20 +1,34 @@
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
+// MessageObserver.h provides its own versions of both base classes.
+namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-unsigned int Crc32Wide(void* data, int length);
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0;
-    wchar_t* ptr;
-    int pad1[3];
-    unsigned int size;
-    unsigned int capacity;
-};
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 }
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include <string>
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+}
+struct SceneStringStorage {
+    unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)];
+};
+inline void* operator new(size_t, SceneStringStorage& storage) throw() { return &storage; }
+
+// Keep the constructor's temporary strings in word-aligned storage.
+class SceneString {
+public:
+    __forceinline SceneString(const wchar_t* text) { new (storage) std::wstring(text); }
+    __forceinline ~SceneString() { get().~basic_string(); }
+    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(&storage); }
+    __forceinline operator const std::wstring&() { return get(); }
+private:
+    SceneStringStorage storage;
+};
+
+unsigned int Crc32Wide(void* data, int length);
 
 namespace SmartData {
 class TokenSubobject {
@@ -41,32 +55,9 @@ public:
     void RegisterText(const std::wstring& name);
 };
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver() {}
-    int unk4;
-};
-
-
-
-class MessageObserver : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver() {}
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
-class IAttribute {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
 template<class Map, class Lookup, class Storage, class Notify> class Attribute {
 public:
     virtual void* FindMember();
@@ -79,7 +70,7 @@ public:
 };
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public SmartData::AttrOther {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject() {}
@@ -93,7 +84,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -108,7 +99,7 @@ namespace GUI {
 class GUIFadeToBlackLoading : public GUI::GUIScene {
 public:
     GUIFadeToBlackLoading();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -120,21 +111,18 @@ public:
 
 // FUNCTION: 0x00728ED0
 GUI::GUIFadeToBlackLoading::GUIFadeToBlackLoading()
-    : GUI::GUIScene(L"FadeToBlackLoading", L"load_fade", 8, 0, 0)
+    : GUI::GUIScene(SceneString(L"FadeToBlackLoading"), SceneString(L"load_fade"), 8, 0, 0)
 {
     behaviourMask += 4;
     unkC0 = false;
     {
-        std::wstring tag(L"GUIFadeToBlackLoading");
+        SceneString storage(L"GUIFadeToBlackLoading");
+        std::wstring& tag = storage.get();
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        wchar_t* data = tag.ptr;
-        if (tag.capacity < 8) {
-            data = (wchar_t*)&tag.ptr;
-        }
-        unsigned int h = Crc32Wide(data, tag.size);
+        unsigned int h = Crc32Wide((void*)tag.c_str(), tag.size());
         tm->SetObject(h, this);
         tm->sub.SetToken(&tag, h);
     }
-    MessageFactoryRegistry::Get()->RegisterText(L"FadeCompleteMessage");
+    MessageFactoryRegistry::Get()->RegisterText(SceneString(L"FadeCompleteMessage"));
 }
 

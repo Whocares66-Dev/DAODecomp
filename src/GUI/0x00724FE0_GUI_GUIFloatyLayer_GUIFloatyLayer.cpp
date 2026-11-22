@@ -1,24 +1,11 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
     wstring(const wchar_t* s);
     ~wstring();
 };
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-
-
 }
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
@@ -53,9 +40,9 @@ public:
 class GUIFloatyLayer : public GUIScene {
 public:
     GUIFloatyLayer();
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIFloatyLayer();
     virtual void OnShow();
 };

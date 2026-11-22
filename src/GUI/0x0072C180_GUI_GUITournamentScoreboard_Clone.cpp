@@ -1,11 +1,14 @@
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    ECDynArray();
-    ~ECDynArray();
-};
-}
+// The standalone headers describe alternate versions of MessageObserver's bases.
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#include "Messages/MessageObserver.h"
+
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
 
 namespace GUI {
 class TournamentScoreboardEntry;
@@ -20,35 +23,6 @@ template <class A, class B, class C, class D>
 class Attribute {
 public:
     Attribute(const Attribute& other);
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotified(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotified(void* message);
 };
 }
 
@@ -71,7 +45,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public AttrBase {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -84,11 +58,11 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     int pad0[(0xC0 - 0x28) / 4];
     GUIScene(const GUIScene& other);
 };
@@ -96,7 +70,7 @@ public:
 class GUITournamentScoreboard : public GUIScene {
 public:
     GUITournamentScoreboard(const GUITournamentScoreboard& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUITournamentScoreboard();

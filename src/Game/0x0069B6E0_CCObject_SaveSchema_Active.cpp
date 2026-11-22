@@ -2,13 +2,8 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-class Template {
-public:
-    void AddField(unsigned int id, TypeWord typeWord);
-};
-}
 
 class CCObject {
 public:
@@ -18,6 +13,11 @@ public:
 // FUNCTION: 0x0069B6E0
 void CCObject::SaveSchema_Active(void* builder, int unused)
 {
-    static_cast<Gff4::Template*>(builder)->AddField(0x3f49, Gff4::TypeWord(0));
+    // TypeWord supplies the converting constructor for the packed field word.
+    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddTypeWord)(unsigned int, Gff4::TypeWord);
+    AddField addField = &Gff4::Template::AddField;
+    (static_cast<Gff4::Template*>(builder)->*reinterpret_cast<AddTypeWord>(addField))(
+        0x3f49, Gff4::TypeWord(0));
 }
 // (end)

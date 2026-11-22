@@ -1,6 +1,6 @@
 // Candidate for 0x006A1A30 CCCreature::GetHeight.
 
-#include <windows.h>
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -60,35 +60,6 @@ class AnimBase {
 public:
     char pad0[0x18];
     AnimRef* ref;  // 0x18
-};
-
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual AnimBase* GetAnimation();
 };
 
 class CCCreature {
@@ -204,8 +175,8 @@ public:
     virtual float GetHeight(bool useAppearance);
 
     char pad0[0x70 - 4];
-    SEffectsHolder effects;  // 0x70
-    char pad1[0x7B0 - 0x74];
+    int effects[sizeof(SEffectsHolder) / sizeof(int)];  // abstract subobject at 0x70
+    char pad1[0x7B0 - 0x70 - sizeof(SEffectsHolder)];
     CAppearance* appearance;  // 0x7B0
 };
 
@@ -217,7 +188,7 @@ float CCCreature::GetHeight(bool useAppearance)
     {
         return app->height;
     }
-    AnimBase* anim = effects.GetAnimation();
+    AnimBase* anim = reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(effects)->GetAnimation());
     if (anim != 0)
     {
         SceneNode* n = anim->ref->node;

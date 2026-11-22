@@ -1,34 +1,14 @@
+#include "CancelTOSMessage.h"
+// Isolate the registry's legacy global sender facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// The shared header supplies callback declarations without receiver layout.
+#define GUILogin GUILoginCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUILogin
+
 void* operator_new(unsigned int size);
-
-struct ClassInfoNode {
-    void* unk0;
-    void* parent;
-};
-
-class MessageRegistry {
-public:
-    void Register(ClassInfoNode* owner, ClassInfoNode* msg, void* handler);
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfoNode s_classInfo;
-};
-}
-
-class CancelTOSMessage {
-public:
-    static ClassInfoNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
 
 namespace GUI {
 class StubBaseA {
@@ -39,49 +19,50 @@ class StubBaseB {
 public:
     int unkB;
 };
-
 class __multiple_inheritance GUIScene : public StubBaseA, public StubBaseB {
 public:
     static void* GetClassInfo();
 };
-
 class GUILogin : public GUIScene {
 public:
     int pad0[0x110 / 4];
-    static ClassInfoNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
+            s_classInfo.parent = static_cast<Messages::ClassInfo*>(GUIScene::GetClassInfo());
         }
         return &s_classInfo;
     }
-    bool HandleMessage_CancelTOSMessage(void* message);
+    bool HandleMessage_CancelTOSMessage(const CancelTOSMessage& message);
     void RegisterHandler_CancelTOSMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    MemberFunctionMessageHandler(bool (GUI::GUILogin::*f)(void*)) : fn(f) {}
-    bool (GUI::GUILogin::*fn)(void*);
-};
-}
-}
+Messages::ClassInfo GUI::GUILogin::s_classInfo;
+Messages::ClassInfo CancelTOSMessage::s_classInfo;
+Messages::ClassInfo Messages::Message::s_classInfo;
+unsigned int CancelTOSMessage::GetType::s_guard;
 
-ClassInfoNode GUI::GUILogin::s_classInfo;
-ClassInfoNode CancelTOSMessage::s_classInfo;
-ClassInfoNode Messages::Message::s_classInfo;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin,
+    CancelTOSMessage, &GUI::GUILogin::HandleMessage_CancelTOSMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    *reinterpret_cast<bool (GUI::GUILogin::**)(const CancelTOSMessage&)>(&handlerFn) =
+        &GUI::GUILogin::HandleMessage_CancelTOSMessage;
+}
 
 // FUNCTION: 0x0061E4F0
 void GUI::GUILogin::RegisterHandler_CancelTOSMessage() {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&GUILogin::HandleMessage_CancelTOSMessage);
-    CancelTOSMessage::GetType();
+    Handler* h = new Handler;
+    if ((CancelTOSMessage::GetType::s_guard & 1) == 0) {
+        CancelTOSMessage::GetType::s_guard |= 1;
+        CancelTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GUILogin::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::GUILogin::s_classInfo, &CancelTOSMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&GUI::GUILogin::s_classInfo),
+        reinterpret_cast<unsigned int*>(&CancelTOSMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

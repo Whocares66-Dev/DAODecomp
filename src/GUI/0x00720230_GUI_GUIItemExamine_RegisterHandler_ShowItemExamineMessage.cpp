@@ -1,76 +1,62 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-
-class Message {
-public:
-    static struct ClassNode s_classInfo;
-};
-}
-
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
+#include "Messages/Observer.h"
+#define std RegistryContainers
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
+#include "ShowItemExamineMessage.h"
+#define GUIItemExamine GUIItemExamineCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIItemExamine
+#include "Messages/Private/MessageHandler.h"
 
 namespace GUI {
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
 class GUIItemExamine : public GUIScene, public Messages::Observer {
 public:
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    bool HandleMessage_ShowItemExamineMessage(int param_1);
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned s_guard; };
+    bool HandleMessage_ShowItemExamineMessage(const ShowItemExamineMessage& message);
     void RegisterHandler_ShowItemExamineMessage();
 };
 }
-
-class ShowItemExamineMessage {
-public:
-    static ClassNode s_classInfo;
-    class GetType {
-    public:
-        static unsigned s_guard;
-    };
-};
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIItemExamine::*f)(int)) : fn(f) {}
-    bool (GUI::GUIItemExamine::*fn)(int);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIItemExamine,
+    ShowItemExamineMessage, &GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage> ExamineHandler;
+template<> inline ExamineHandler::MemberFunctionMessageHandler() {}
+__forceinline ExamineHandler* ConstructHandler(ExamineHandler* h,
+    bool (GUI::GUIItemExamine::*callback)(const ShowItemExamineMessage&)) {
+    h->ExamineHandler::MemberFunctionMessageHandler();
+    *reinterpret_cast<bool (GUI::GUIItemExamine::**)(const ShowItemExamineMessage&)>(&h->handlerFn) = callback;
+    return h;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* cls, ClassNode* msgCls, Messages::Private::MemberFunctionMessageHandler* h);
-};
 
 // FUNCTION: 0x00720230
 void GUI::GUIItemExamine::RegisterHandler_ShowItemExamineMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUIItemExamine,
+        ShowItemExamineMessage, &GUIItemExamine::HandleMessage_ShowItemExamineMessage> Handler;
+    void* memory = operator_new(sizeof(Handler));
+    Handler* h;
+    if (memory) {
+        h = ConstructHandler(static_cast<Handler*>(memory), &GUIItemExamine::HandleMessage_ShowItemExamineMessage);
+    } else {
+        h = 0;
+    }
     if ((ShowItemExamineMessage::GetType::s_guard & 1) == 0) {
-        ShowItemExamineMessage::GetType::s_guard = ShowItemExamineMessage::GetType::s_guard | 1;
+        ShowItemExamineMessage::GetType::s_guard |= 1;
         ShowItemExamineMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
-        s_classInfo.parent = GUIScene::GetClassInfo();
+        GetClassInfo::s_guard |= 1;
+        s_classInfo.parent = static_cast<Messages::ClassInfo*>(GUIScene::GetClassInfo());
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(&s_classInfo, &ShowItemExamineMessage::s_classInfo, h);
+    reg->Register(reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&ShowItemExamineMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
+

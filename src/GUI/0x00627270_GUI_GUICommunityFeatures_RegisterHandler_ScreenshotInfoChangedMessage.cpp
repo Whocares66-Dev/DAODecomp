@@ -1,61 +1,47 @@
-// Candidate for 0x00627270 GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage
+#include "ScreenshotInfoChangedMessage.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#define GUICommunityFeatures GUICommunityFeaturesCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICommunityFeatures
 
-#include "ScreenshotInfoChangedMessage.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class StubBaseA { public: int unkA; };
 class StubBaseB { public: int unkB; };
-
-class GUICommunityFeatures : public StubBaseA, public StubBaseB {
+class GUICommunityFeatures : public StubBaseA, public StubBaseB, public GUICommunityFeaturesCallbacks {
 public:
-    static struct {
-        int id;
-        void* parent;
-    } s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-    bool HandleMessage_ScreenshotInfoChangedMessage(void* message);
+    static struct { int id; void* parent; } s_classInfo;
+    struct GetClassInfo { static int s_guard; };
+    bool HandleMessage_ScreenshotInfoChangedMessage(const ScreenshotInfoChangedMessage& message);
     void RegisterHandler_ScreenshotInfoChangedMessage();
 };
-
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
 }
 
-namespace Messages {
-
-
-
-
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUICommunityFeatures::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GUI::GUICommunityFeatures::*fn)(void*);
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(void* classInfo, void* msgClassInfo, void* handler);
-};
-
-
-
+inline Messages::Private::MessageHandler::MessageHandler() {}
 void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
+
+template<class H, class R, class M>
+__forceinline H* ConstructHandler(void* mem, bool (R::*callback)(const M&)) {
+    H* h = new (mem) H;
+    *reinterpret_cast<bool (R::**)(const M&)>(&h->handlerFn) = callback;
+    return h;
+}
 
 // FUNCTION: 0x00627270
 void GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = 0;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUICommunityFeatures,
+        ScreenshotInfoChangedMessage, &GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage> Handler;
+    Handler* h = 0;
     void* mem = operator_new(0x10);
     if (mem) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage);
+        h = ConstructHandler<Handler>(mem, &GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage);
     } else {
         h = 0;
     }
@@ -67,5 +53,6 @@ void GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage()
         GUICommunityFeatures::GetClassInfo::s_guard |= 1;
         GUICommunityFeatures::s_classInfo.parent = GUIScene::GetClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GUICommunityFeatures::s_classInfo, &ScreenshotInfoChangedMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUICommunityFeatures::s_classInfo),
+        reinterpret_cast<unsigned int*>(&ScreenshotInfoChangedMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

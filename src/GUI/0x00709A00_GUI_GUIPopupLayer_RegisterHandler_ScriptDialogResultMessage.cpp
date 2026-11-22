@@ -1,39 +1,12 @@
 // Candidate for 0x0061B830 GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage.
-
-struct ClassInfoNode {
-    int unk0;
-    void* parent;
-};
-
-class MessageRegistry {
-public:
-    void Register(ClassInfoNode* owner, ClassInfoNode* cls, void* handler);
-};
-
-namespace Messages {
-namespace Private {
-template<class C, bool (C::*F)(void*)>
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    MemberFunctionMessageHandler() : fn(F) {}
-    bool (C::*fn)(void*);
-};
-}
-}
-
-class Message {
-public:
-    static ClassInfoNode s_classInfo;
-};
-
-class ScriptDialogResultMessage {
-public:
-    static ClassInfoNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "ScriptDialogResultMessage.h"
+// The shared declaration contains callback overloads without receiver layouts.
+#define GUIPopupLayer GUIPopupLayerCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIPopupLayer
 
 namespace GUI {
 class GUIScene {
@@ -51,17 +24,24 @@ public:
     struct GetClassInfo {
         static unsigned s_guard;
     };
-    static ClassInfoNode s_classInfo;
-    bool HandleMessage_ScriptDialogResultMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_ScriptDialogResultMessage(const ScriptDialogResultMessage& message);
     void RegisterHandler_ScriptDialogResultMessage();
 };
 }
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPopupLayer,
+    ScriptDialogResultMessage, &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage> PopupHandler;
+template<> inline PopupHandler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUIPopupLayer::*Fn)(const ScriptDialogResultMessage&);
+    *(Fn*)&handlerFn = &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage;
+}
 void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00709A00
 void GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPopupLayer, &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage> Handler;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPopupLayer, ScriptDialogResultMessage, &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage> Handler;
     Handler* h;
     void* mem = operator_new(0x10);
     if (mem) {
@@ -72,11 +52,11 @@ void GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage() {
     }
     if (!(ScriptDialogResultMessage::GetType::s_guard & 1)) {
         ScriptDialogResultMessage::GetType::s_guard |= 1;
-        ScriptDialogResultMessage::s_classInfo.parent = &Message::s_classInfo;
+        ScriptDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     if (!(GUI::GUIPopupLayer::GetClassInfo::s_guard & 1)) {
         GUI::GUIPopupLayer::GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+        s_classInfo.parent = (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&s_classInfo, &ScriptDialogResultMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&ScriptDialogResultMessage::s_classInfo, (unsigned int)h);
 }

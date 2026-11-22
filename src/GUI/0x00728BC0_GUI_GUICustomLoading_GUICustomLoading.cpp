@@ -1,4 +1,5 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -71,20 +72,12 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-
-}
-
 namespace GUI {
 class GUIScene : public Messages::MessageReceiver, public Messages::Observer {
 public:
     GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+    virtual void* Clone();
+    virtual int RegisterClass();
     virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~GUIScene();

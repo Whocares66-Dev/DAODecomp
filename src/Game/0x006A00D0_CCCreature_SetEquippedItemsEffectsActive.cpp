@@ -1,5 +1,6 @@
 // Candidate for 0x006A00D0 CCCreature::SetEquippedItemsEffectsActive. Check: python tools/daocheck.py <this file>
 
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class Equipment;
 
 namespace SmartData {
@@ -14,21 +15,11 @@ public:
     unsigned int GetItemCount();
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void ApplyAllEffects(unsigned char param_1);
-    virtual void RemoveAllEffects();
-};
-
 class Item {
 public:
     int pad0[0x70 / 4];
-    SEffectsHolder effects;
+    // Storage for the abstract effects subobject at 0x70.
+    int effects[sizeof(SEffectsHolder) / sizeof(int)];
 };
 
 class Equipment {
@@ -66,7 +57,7 @@ void CCCreature::SetEquippedItemsEffectsActive(bool active)
                 Item* item = equipment.Get()->GetItemByIndex(i);
                 if (item != 0)
                 {
-                    item->effects.ApplyAllEffects(0);
+                    reinterpret_cast<SEffectsHolder*>(item->effects)->ApplyAllEffects(0);
                 }
                 i = i + 1;
             } while (i < count);
@@ -80,7 +71,7 @@ void CCCreature::SetEquippedItemsEffectsActive(bool active)
             Item* item = equipment.Get()->GetItemByIndex(i);
             if (item != 0)
             {
-                item->effects.RemoveAllEffects();
+                reinterpret_cast<SEffectsHolder*>(item->effects)->RemoveAllEffects();
             }
             i = i + 1;
         } while (i < count);

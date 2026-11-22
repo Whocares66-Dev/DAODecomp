@@ -1,3 +1,4 @@
+#include "AlertPool.h"  // verified class header (tools/adopt.py)
 class CClientExoApp {
 public:
     int GetGameMode();
@@ -14,24 +15,6 @@ public:
     virtual void vf20();
     virtual void SetType(int type);
 };
-
-class Alert {
-public:
-    int pad0[0x58 / 4];
-    AlertType type;     // +0x58
-};
-
-class AlertPool {
-public:
-    Alert* NewAlert();
-};
-
-namespace std {
-template <class T>
-struct vector {
-    void push_back(const T& value);
-};
-}
 
 class NotifList {
 public:
@@ -61,7 +44,7 @@ void Notifications::AddOfferAlert()
         return;
     {
         Alert* a = pool.NewAlert();
-        a->type.SetType(9);
+        reinterpret_cast<AlertType*>(reinterpret_cast<char*>(a) + 0x58)->SetType(9);
         alerts.GetAddress_0xC()->push_back(a);
     }
     alerts.Refresh();

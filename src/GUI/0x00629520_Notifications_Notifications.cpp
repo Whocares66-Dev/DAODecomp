@@ -1,41 +1,17 @@
 #include "AlertPool.h"  // verified class header (tools/adopt.py)
-namespace std {
 
+// The receiver headers describe different interfaces; keep each declaration scoped.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
 }
-
-class Alert;
-
-namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver();
-    virtual void RemoveObserver();
-};
-class MessageReceiver {
-public:
-    int unk4;
-    virtual void GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-};
-class Observer {
-public:
-    std::vector<void*> observed;
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
+// AlertPool supplies the compact std::vector used by these declarations.
+#define _VECTOR_
+#include "Messages/MessageObserver.h"
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+namespace ObservableHeader {
+#include "Messages/Observable.h"
 }
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
@@ -47,20 +23,20 @@ public:
     virtual void* FindMember();
     virtual ~AttrLookup();
 };
-class AttrStorage : public Messages::Observable {
+class AttrStorage : public ObservableHeader::Messages::Observable {
 public:
     virtual ~AttrStorage();
 };
 template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public AttrLookup, public AttrStorage {
 public:
-    int pad0[(0x3c - 8) / 4];
+    int pad0[(0x3c - 12) / 4];
     virtual ~Attribute();
     virtual void* FindMember();
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
 public:
     SmartObject();
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

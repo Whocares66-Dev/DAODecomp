@@ -1,3 +1,5 @@
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphics.h"
 namespace GUI {
 class GUIManager {
 public:
@@ -35,21 +37,7 @@ public:
     virtual void WorldToScreen(void* v, float* x, float* y, bool* onScreen);
 };
 
-class Graphics {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual RenderTarget* GetRenderTarget();
-};
-
-extern Graphics* g_graphics;
+extern Eclipse::IGraphics* g_graphics;
 
 __declspec(align(16)) struct Vec4f {
     float x, y, z, w;
@@ -72,7 +60,7 @@ public:
 // FUNCTION: 0x0063C0A0
 void GUI::GUIFloatyLayer::WorldToStage(const float* worldPos, float* x, float* y, bool* onScreen)
 {
-    RenderTarget* rt = g_graphics->GetRenderTarget();
+    RenderTarget* rt = (RenderTarget*)g_graphics->GetCurrentScene();
     Stub* s = (Stub*)rt;
     void* p = s->GetDword_0xC0();
     if (p != 0) {

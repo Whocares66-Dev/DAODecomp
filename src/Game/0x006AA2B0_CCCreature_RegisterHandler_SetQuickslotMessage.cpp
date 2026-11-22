@@ -1,67 +1,45 @@
 // Candidate for 0x006AA2B0 CCCreature::RegisterHandler_SetQuickslotMessage.
+#include "SetQuickslotMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#include "SetQuickslotMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace Messages {
-
-
-
-
-
-
 class MessageRegistry {
 public:
     void Register(void* classInfoBase, ClassInfo* classInfo, void* handler);
 };
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-};
-}
 }
 
-
-
-class CCObjectBase {
-};
-
-class ItemPossessorBase {
-};
-
-class CCCreature : public CCObjectBase, public ItemPossessorBase {
+namespace Registration {
+class CCCreature : public ::CCCreature {
 public:
     static void* StaticClassInfo();
-    bool HandleMessage(const SetQuickslotMessage& msg);
     bool HandleMessage_SetQuickslotMessage(void* msg);
     void RegisterHandler_SetQuickslotMessage();
 };
-
-namespace Messages {
-namespace Private {
-template<class C, class M, bool (C::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler();
-    bool (C::*handler)(void*);
-    MemberFunctionMessageHandler()
-        : handler(&C::HandleMessage_SetQuickslotMessage)
-    {
-    }
-};
 }
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCCreature, SetQuickslotMessage, &CCCreature::HandleMessage> QuickslotHandler;
+
+template<> inline QuickslotHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::CCCreature::*Callback)(void*);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCCreature::HandleMessage_SetQuickslotMessage;
 }
 
 // FUNCTION: 0x006AA2B0
-void CCCreature::RegisterHandler_SetQuickslotMessage()
+void Registration::CCCreature::RegisterHandler_SetQuickslotMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<CCCreature, SetQuickslotMessage, &CCCreature::HandleMessage>* h =
-        (Messages::Private::MemberFunctionMessageHandler<CCCreature, SetQuickslotMessage, &CCCreature::HandleMessage>*)operator_new(0x10);
+    QuickslotHandler* h =
+        (QuickslotHandler*)operator_new(0x10);
     if (h != 0)
     {
-        h->Messages::Private::MemberFunctionMessageHandler<CCCreature, SetQuickslotMessage, &CCCreature::HandleMessage>::MemberFunctionMessageHandler();
+        new (h) QuickslotHandler();
     }
     else
     {

@@ -1,5 +1,6 @@
 // Candidate for 0x0072E3E0 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard.
 
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 class TlkString;
 
 namespace ECBase { template<class T> struct ECHashParams; template<class K, class V, class P> class ECHashMap; }
@@ -22,17 +23,6 @@ public:
 };
 }
 
-namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers(void* m);
-    int d[0x27];
-};
-}
-
 namespace GUI {
 
 class SubA {
@@ -51,6 +41,7 @@ public:
 
 class GUIScene : public SubA, public SubB, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public Messages::Observable {
 public:
+    int sceneData[0x26];
     GUIScene(const GUIScene& other);
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);

@@ -1,26 +1,10 @@
-namespace std {
-template<class T> struct vector {
-    void* storage[4];
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-};
-struct wstring {
-    wchar_t buf[8];
-    int pad[3];
-    ~wstring();
-};
-}
-
-class ItemMove {
-public:
-    int success;
-    int pad4[6];
-    void* item;
-    std::vector<void*> displaced;
-    int pad30[5];
-    std::wstring wtext;
-    ~ItemMove();
-};
+#define STDWSTRING_GS_BUFFER
+class Inventory;
+// Supplement the partial ItemLocation header with the inventory transfer member.
+#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); \
+    static ItemMove MoveAllItems(Inventory* from, Inventory* to)
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
+#undef MoveItemFindingPlace
 
 class Stub {
 public:
@@ -63,12 +47,6 @@ public:
     char pad0[0x90];
     SmartData::Attribute<int> total;  // 0x90
     void Add(int amount);
-};
-
-class Inventory;
-class ItemLocation {
-public:
-    static ItemMove MoveAllItems(Inventory* from, Inventory* to);
 };
 
 class Inventory {

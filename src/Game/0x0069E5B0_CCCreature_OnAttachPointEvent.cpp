@@ -1,5 +1,10 @@
 // Candidate for 0x0069E5B0 CCCreature::OnAttachPointEvent.
 
+// Supply the event member declaration alongside the final CCCreature field.
+#define unk7B0 unk7B0; bool OnAttachPointEvent(void* event)
+#include "SyncAlign.h"
+#undef unk7B0
+
 namespace std {
 class wstring {
 public:
@@ -14,24 +19,10 @@ public:
     float WideToFloat();
 };
 
-class SyncAlign {
-public:
-    int partnerId;     // 0x00
-    int pad[3];
-    void AttachRecord(unsigned char flag);
-    void SetRate(float rate);
-};
-
-class CCCreature {
-public:
-    char pad0[0x744];
-    SyncAlign syncAlign;   // 0x744
-    bool OnAttachPointEvent(void* event);
-};
-
 // FUNCTION: 0x0069E5B0
 bool CCCreature::OnAttachPointEvent(void* event)
 {
+    SyncAlign& syncAlign = *reinterpret_cast<SyncAlign*>(pad744);
     static int s_syncAlignAttachPointEnabled;
     if (syncAlign.partnerId != -1 && s_syncAlignAttachPointEnabled != 0)
     {

@@ -1,16 +1,11 @@
 // Candidate for 0x0072F040 GUI::GUIMap::StampBrush.
 
-namespace Math {
-class Matrix4x4f {
-public:
-    static void* FromQuaternionTranslationScale(void* out, void* q, void* translation, void* scale);
-};
-}
-
-class Quaternion {
-public:
-    static void FromYawPitchRoll(void* out, float yaw, float pitch, float roll);
-};
+#include "Quaternion.h"
+// Both headers currently define Math::Vector4f. Isolate the matrix
+// header's layout-only vector; no vector-taking methods are used here.
+#define Vector4f MatrixHeaderVector4f
+#include "Math/Matrix4x4f.h"
+#undef Vector4f
 
 void __cdecl srand(unsigned int seed);
 int __cdecl rand();
@@ -26,10 +21,6 @@ public:
 
 __declspec(align(16)) struct Vec3 {
     float x, y, z;
-};
-
-struct Quat {
-    float x, y, z, w;
 };
 
 namespace GUI {
@@ -52,7 +43,7 @@ public:
 void GUI::GUIMap::StampBrush(float* pos)
 {
     if (maskActive) {
-        Quat q;
+        Quaternion q;
         Vec3 scale;
         scale.x = brushScale;
         scale.y = brushScale;
@@ -60,7 +51,7 @@ void GUI::GUIMap::StampBrush(float* pos)
         float seed = pos[0] * 10.0 + pos[1];
         srand(*(unsigned int*)&seed);
         Quaternion::FromYawPitchRoll(&q, (float)(rand() % 0x168), 0.0f, 0.0f);
-        Math::Matrix4x4f::FromQuaternionTranslationScale((void*)(unkE4 + 0x80), &q, pos, &scale);
+        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f*)(unkE4 + 0x80), &q.x, pos, &scale.x);
         ((Stub::VirtualObj*)unkD8)->Slot2(unkD4, unkE4, 1);
     }
 }

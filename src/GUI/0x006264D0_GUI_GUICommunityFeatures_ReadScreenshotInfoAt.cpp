@@ -1,40 +1,16 @@
 #include <windows.h>
+#define wstring ECStringWString
+#include "ECBase/ECString.h"
+#undef wstring
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
+// Keep the metadata ABI string distinct from ECString's standard string.
+#include "ECFileAccess/ImageTextInfo.h"
+
 namespace std {
-struct TreeNode {
-    TreeNode* left;
-    TreeNode* parent;
-    TreeNode* right;
-    char pad[0x45 - 12];
-    char isNil;
-};
-template<class T> struct _Tree {
-    static TreeNode* _Buynode();
-};
 template<class K, class V>
-struct map {
-    int unk0;
-    TreeNode* head;
-    unsigned size;
-    map() {
-        head = _Tree<map>::_Buynode();
-        head->isNil = 1;
-        head->parent = head;
-        head->left = head;
-        head->right = head;
-        size = 0;
-    }
-    ~map();
+struct map<K*, V> : map<K, V> {
     V& operator[](const K& key);
-};
-struct wstring {
-    int unk0[7];
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
 };
 }
 
@@ -45,7 +21,6 @@ public:
 };
 
 namespace ECBase {
-class ECString : public std::wstring {};
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -102,15 +77,6 @@ public:
 }
 
 namespace ECFileAccess {
-class ImageTextInfo {
-public:
-    ImageTextInfo(std::wstring value);
-    ~ImageTextInfo();
-    std::map<std::wstring, std::wstring> entries;
-    std::wstring defaultKey;
-    std::wstring defaultValue;
-};
-
 class JPGFileAccess {
 public:
     JPGFileAccess(const ECBase::ECString* path, void* b, void* c, void* d);
@@ -174,38 +140,38 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
         ECFileAccess::ImageTextInfo imageText((std::wstring()));
         {
             std::wstring key(L"Hero");
-            std::wstring& v = imageText.entries[key];
-            v = *info->af8.GetAddress();
+            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
+            v = *reinterpret_cast<const std::wstring*>(info->af8.GetAddress());
         }
         {
             std::wstring key(L"HeroClassID");
-            std::wstring& v = imageText.entries[key];
-            v = *info->a120.GetAddress();
+            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
+            v = *reinterpret_cast<const std::wstring*>(info->a120.GetAddress());
         }
         {
             std::wstring key(L"Date");
-            std::wstring& v = imageText.entries[key];
-            v = *info->ad0.GetAddress();
+            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
+            v = *reinterpret_cast<const std::wstring*>(info->ad0.GetAddress());
         }
         {
             std::wstring key(L"Description");
-            std::wstring& v = imageText.entries[key];
-            v = *info->aa8.GetAddress();
+            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
+            v = *reinterpret_cast<const std::wstring*>(info->aa8.GetAddress());
         }
         {
             std::wstring key(L"Title");
-            std::wstring& v = imageText.entries[key];
-            v = *info->a80.GetAddress();
+            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
+            v = *reinterpret_cast<const std::wstring*>(info->a80.GetAddress());
         }
         {
             std::wstring key(L"Type");
-            std::wstring& v = imageText.entries[key];
-            v = *info->a170.GetAddress();
+            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
+            v = *reinterpret_cast<const std::wstring*>(info->a170.GetAddress());
         }
         {
             std::wstring key(L"Status");
-            std::wstring& v = imageText.entries[key];
-            v = *info->a148.GetAddress();
+            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
+            v = *reinterpret_cast<const std::wstring*>(info->a148.GetAddress());
         }
         jpg.WriteExifIfAny(&imageText);
         info->a1d8.SetValue(false);

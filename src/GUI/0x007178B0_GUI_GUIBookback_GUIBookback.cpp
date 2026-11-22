@@ -1,11 +1,35 @@
+#include "Messages/MessageObserver.h"
+// Isolate the standalone views of dependencies embedded in MessageObserver.
+namespace StandaloneMessageHeaders {
+#include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-#include "ShowBookFrontMessage.h"  // verified class header (tools/adopt.py)
+}
+#define ClassInfo ShowBookFrontClassInfo
+#include "ShowBookFrontMessage.h"
+#undef ClassInfo
+#define ClassInfo HideBookFrontClassInfo
+#define Message HideBookFrontMessageBase
+#include "HideBookFrontMessage.h"
+#undef Message
+#undef ClassInfo
+#define ClassInfo ShowBookContentsClassInfo
+#define Message ShowBookContentsMessageBase
+#include "ShowBookContentsMessage.h"
+#undef Message
+#undef ClassInfo
+#define ClassInfo HideBookBackClassInfo
+#define Message HideBookBackMessageBase
+#include "HideBookBackMessage.h"
+#undef Message
+#undef ClassInfo
+#include <string>
 namespace ECBase { template<class T> struct ECHashParams {}; template<class K, class V, class P> struct ECHashMap {}; }
 namespace std {
-class wstring {
+// Model the VC8 wide-string specialization with out-of-line library operations.
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
 public:
-    wstring(const wchar_t* s);
-    ~wstring();
+    basic_string(const wchar_t* text);
+    ~basic_string();
     int pad0;
     union { wchar_t* ptr; wchar_t buf[8]; };
     unsigned int size;
@@ -53,18 +77,14 @@ public:
     template <class T> void RegisterText(const std::wstring& name);
 };
 
-struct ShowBookContentsMessage {};
 
-struct HideBookFrontMessage {};
-struct HideBookBackMessage {};
+
+
+
 
 unsigned int Crc32Wide(void* data, int length);
 
 __forceinline const std::wstring* strptr(const std::wstring& s) { return &s; }
-namespace Messages {
-class MessageReceiver { public: virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int a; };
-class MessageObserver : public MessageReceiver, public Observer {};
-}
 namespace SmartData {
 class AttributeHashInner { public: virtual ~AttributeHashInner(); int d[13]; };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {};
@@ -83,9 +103,9 @@ class GUIBookback : public GUI::GUIScene {
 public:
     GUIBookback();
     virtual ~GUIBookback();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     SmartData::Attribute<bool> attr0C0;
     SmartData::Attribute<bool> attr0D0;

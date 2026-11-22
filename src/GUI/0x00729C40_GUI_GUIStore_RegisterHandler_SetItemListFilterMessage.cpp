@@ -1,44 +1,15 @@
+#define vector ObserverVector
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef vector
+#define GUIStore GUIStoreCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef GUIStore
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#include "SetItemListFilterMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
-
-namespace Messages {
-
-}
-
-namespace Messages {
-class Message {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-
-template<class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() { fn = F; }
-    bool (T::*fn)(const M&);
-};
-}
-}
-
-class SetItemListFilterMessage {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    __forceinline static void* GetType();
-};
 
 namespace GUI {
 class GUIScene {
@@ -59,23 +30,8 @@ public:
 };
 }
 
-class MessageRegistry {
-public:
-    void Register(void* owner, void* msgClass, void* handler);
-};
-
-SetItemListFilterMessage::ClassNode SetItemListFilterMessage::s_classInfo;
+Messages::ClassInfo SetItemListFilterMessage::s_classInfo;
 GUI::GUIStore::ClassNode GUI::GUIStore::s_classInfo;
-
-__forceinline void* SetItemListFilterMessage::GetType()
-{
-    static unsigned s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
 
 __forceinline void* GUI::GUIStore::GetClassInfo()
 {
@@ -87,10 +43,18 @@ __forceinline void* GUI::GUIStore::GetClassInfo()
     return &s_classInfo;
 }
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetItemListFilterMessage,
+    &GUI::GUIStore::HandleMessage_SetItemListFilterMessage> HandlerT;
+template<> inline HandlerT::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUIStore::*Callback)(const SetItemListFilterMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIStore::HandleMessage_SetItemListFilterMessage;
+}
+
 // FUNCTION: 0x00729C40
 void GUI::GUIStore::RegisterHandler_SetItemListFilterMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetItemListFilterMessage, &GUI::GUIStore::HandleMessage_SetItemListFilterMessage> HandlerT;
     HandlerT* h;
     void* p = operator_new(0x10);
     if (p != 0) {
@@ -99,7 +63,12 @@ void GUI::GUIStore::RegisterHandler_SetItemListFilterMessage()
     } else {
         h = 0;
     }
-    SetItemListFilterMessage::GetType();
+    if ((SetItemListFilterMessage::GetType::s_guard & 1) == 0) {
+        SetItemListFilterMessage::GetType::s_guard |= 1;
+        SetItemListFilterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::GUIStore::s_classInfo, &SetItemListFilterMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUIStore::s_classInfo,
+        (unsigned int*)&SetItemListFilterMessage::s_classInfo, (unsigned int)h);
 }
+

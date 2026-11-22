@@ -1,49 +1,36 @@
+#pragma inline_depth(0)
 #include <windows.h>
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #undef GetClassInfo
 #undef RegisterClass
-
-namespace std {
-class wstring {
-public:
-    int pad2;
-    void* ptr;
-    int pad0[3];
-    unsigned size;
-    unsigned capacity;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-unsigned int Crc32Wide(void* data, int length);
+// MessageObserver.h supplies the receiver used by its inheritance chain.
+// Keep the standalone header's incompatible receiver declaration separate.
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#undef MessageReceiver
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+// The lookup attribute inherits the concrete implementations of these slots.
+#define HasMember(id) HasMember(id); static const int hasMemberPureMarker
+#define GetMemberId(name) GetMemberId(name); static const int memberIdPureMarker
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#undef GetMemberId
+#undef HasMember
+// Preserve the original out-of-line string calls and exception cleanup states.
+#define __forceinline __declspec(noinline)
+#include <string.h>
+#include <wchar.h>
+#include <stdarg.h>
+#include <xstring>
+#pragma push_macro("throw")
+#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef __forceinline
+#undef GetClassInfo
+#undef RegisterClass
 
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
-class ECString {
-public:
-    int pad[10];
-    ~ECString();
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo() {}
-    virtual void* Clone() { return 0; }
-    virtual void* RegisterClass() { return 0; }
-    virtual void RegisterMessageHandlers() {}
-    virtual ~MessageReceiver() {}
-    int pad4;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-};
 }
 
 namespace SmartData {
@@ -51,29 +38,29 @@ struct NoMemberLookup {};
 struct InternalStorage {};
 struct NamedMemberLookup {};
 class ObserverNotification { public: virtual ~ObserverNotification() {} int pad[13]; };
-class IAttribute {
-public:
-    virtual void FindMember() {}
-    virtual ~IAttribute() {}
-    virtual void HasMember() {}
-    virtual void AddMember(unsigned int key, void* value) = 0;
-    virtual void RemoveMember(unsigned int key) = 0;
-    virtual unsigned char SetMemberName(void* name, unsigned int key) = 0;
-};
-
 template <class T, class L, class S, class N> class Attribute;
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> SmartAttribute;
 template <> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObserverNotification {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual void AddMember(unsigned int key, void* value);
     virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     SmartObject();
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject() {}
@@ -113,25 +100,25 @@ GUI::TournamentScoreboardEntry::TournamentScoreboardEntry()
     SmartData::SmartAttribute* attr = this;
     {
         std::wstring name(L"Name");
-        void* data = name.ptr;
-        if (name.capacity < 8) data = &name.ptr;
-        unsigned int key = Crc32Wide(data, name.size);
+        void* data = name.heap;
+        if (name._Myres < 8) data = &name.buffer;
+        unsigned int key = Crc32Wide(data, name._Mysize);
         attr->AddMember(key, &field58);
         attr->SetMemberName(&name, key);
     }
     {
         std::wstring winner(L"Defeated");
-        void* data = winner.ptr;
-        if (winner.capacity < 8) data = &winner.ptr;
-        unsigned int key = Crc32Wide(data, winner.size);
+        void* data = winner.heap;
+        if (winner._Myres < 8) data = &winner.buffer;
+        unsigned int key = Crc32Wide(data, winner._Mysize);
         attr->AddMember(key, &field80);
         attr->SetMemberName(&winner, key);
     }
     {
         std::wstring isPlayer(L"IsPlayer");
-        void* data = isPlayer.ptr;
-        if (isPlayer.capacity < 8) data = &isPlayer.ptr;
-        unsigned int key = Crc32Wide(data, isPlayer.size);
+        void* data = isPlayer.heap;
+        if (isPlayer._Myres < 8) data = &isPlayer.buffer;
+        unsigned int key = Crc32Wide(data, isPlayer._Mysize);
         attr->AddMember(key, &field90);
         attr->SetMemberName(&isPlayer, key);
     }

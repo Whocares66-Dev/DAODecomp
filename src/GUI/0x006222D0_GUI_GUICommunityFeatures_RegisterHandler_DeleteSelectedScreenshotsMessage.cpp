@@ -1,18 +1,11 @@
-#pragma pointers_to_members(best_case)
+#include "Messages/Private/MessageHandler.h"
+#define GUICommunityFeatures GUICommunityFeaturesCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICommunityFeatures
+#include "DeleteSelectedScreenshotsMessage.h"
 void* operator_new(unsigned int size);
 
 namespace Messages {
-struct ClassInfo {
-    int unk0;
-    void* parent;
-    char pad8[0x20 - 8];
-};
-
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
 class MessageRegistry {
 public:
     void Register(ClassInfo* a, ClassInfo* b, void* handler);
@@ -22,50 +15,39 @@ public:
 namespace GUI {
 class GUIScene {
 public:
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
+}
 
-class ObserverBase {
+namespace GUI {
+class GUICommunityFeatures : public GUIScene, public GUICommunityFeaturesCallbacks {
 public:
-    void OnNotify(void* message);
-};
-
-class __multiple_inheritance GUICommunityFeatures : public GUIScene, public ObserverBase {
-public:
-    bool HandleMessage_DeleteSelectedScreenshotsMessage(void* message);
+    bool HandleMessage_DeleteSelectedScreenshotsMessage(const DeleteSelectedScreenshotsMessage& message);
     void RegisterHandler_DeleteSelectedScreenshotsMessage();
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
+    struct GetClassInfo { static unsigned int s_guard; };
 };
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUICommunityFeatures::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GUI::GUICommunityFeatures::*fn)(void*);
-};
-}
-}
-
-class DeleteSelectedScreenshotsMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 // FUNCTION: 0x006222D0
 void GUI::GUICommunityFeatures::RegisterHandler_DeleteSelectedScreenshotsMessage()
 {
     Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,
+        DeleteSelectedScreenshotsMessage, &GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage> Handler;
+    Handler* storage = static_cast<Handler*>(operator_new(sizeof(Handler)));
+    Handler* h;
+    if (storage) {
+        storage->Handler::MemberFunctionMessageHandler();
+        typedef bool (GUI::GUICommunityFeatures::*Callback)(const DeleteSelectedScreenshotsMessage&);
+        Callback callback = &GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage;
+        *reinterpret_cast<Callback*>(&storage->handlerFn) = callback;
+        h = storage;
+    } else {
+        h = 0;
+    }
     if (!(DeleteSelectedScreenshotsMessage::GetType::s_guard & 1)) {
         DeleteSelectedScreenshotsMessage::GetType::s_guard |= 1;
         DeleteSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;

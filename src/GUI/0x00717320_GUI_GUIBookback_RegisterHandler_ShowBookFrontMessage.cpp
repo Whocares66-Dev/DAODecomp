@@ -2,6 +2,13 @@
 #include <new>
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "ShowBookFrontMessage.h"  // verified class header (tools/adopt.py)
+// Isolate the registry header's legacy containers and dispatch facade.
+#define std RegistryContainers
+#define Messages RegistryDispatch
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#undef std
 
 struct ClassInfoRec {
     int unk0;
@@ -35,11 +42,6 @@ public:
 }
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfoRec s_classInfo;
-};
-
 class MessageHandlerBase {
 public:
     virtual ~MessageHandlerBase() {}
@@ -53,19 +55,6 @@ public:
     bool (GUI::GUIBookback::*fn)(void*);
 };
 }
-
-class ShowBookFrontMessage {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static ClassInfoRec s_classInfo;
-};
-
-class MessageRegistry {
-public:
-    void Register(ClassInfoRec* cls, ClassInfoRec* msg, void* handler);
-};
 
 // FUNCTION: 0x00717320
 void GUI::GUIBookback::RegisterHandler_ShowBookFrontMessage()
@@ -86,5 +75,5 @@ void GUI::GUIBookback::RegisterHandler_ShowBookFrontMessage()
         GUI::GUIBookback::GetClassInfo::s_guard |= 1;
         GUI::GUIBookback::s_classInfo.parent = (ClassInfoRec*)GUI::GUIScene::GetClassInfo();
     }
-    reg->Register(&GUI::GUIBookback::s_classInfo, &ShowBookFrontMessage::s_classInfo, h);
+    reg->Register((unsigned int*)&GUI::GUIBookback::s_classInfo, (unsigned int*)&ShowBookFrontMessage::s_classInfo, (unsigned int)h);
 }

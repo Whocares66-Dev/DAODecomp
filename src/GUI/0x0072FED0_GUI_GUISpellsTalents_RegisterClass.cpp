@@ -1,29 +1,12 @@
+// These legacy headers contain incompatible declarations of the same classes.
+// Isolate them while using MessageObserver's declarations for the object hierarchy.
+namespace LegacyObserverHeader {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
 }
-
-namespace Messages {
-
+namespace LegacyReceiverHeader {
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 }
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class AttrA {
@@ -32,14 +15,14 @@ public:
     virtual ~AttrA();
 };
 
-class AttrPair : public AttrA, public Messages::Observable {
+class AttrPair : public AttrA, public LegacyObserverHeader::Messages::Observable {
 public:
     virtual ~AttrPair();
 };
 
 class SmartObject : public Messages::MessageObserver, public AttrPair {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -53,7 +36,7 @@ public:
     virtual void* OnShow();
     virtual void* Close();
     virtual void* Hide();
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -69,7 +52,7 @@ public:
         void* parent;
     };
     static ClassNode s_classInfo;
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUISpellsTalents();
@@ -80,14 +63,14 @@ public:
 
 GUI::GUISpellsTalents::ClassNode GUI::GUISpellsTalents::s_classInfo;
 
-__forceinline void* GUI::GUISpellsTalents::GetClassInfo()
+__forceinline Messages::ClassInfo* GUI::GUISpellsTalents::GetClassInfo()
 {
     static unsigned s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
         s_classInfo.parent = GUI::GUIScene::GetClassInfo();
     }
-    return &s_classInfo;
+    return reinterpret_cast<Messages::ClassInfo*>(&s_classInfo);
 }
 
 // FUNCTION: 0x0072FED0

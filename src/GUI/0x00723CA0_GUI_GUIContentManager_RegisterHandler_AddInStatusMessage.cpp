@@ -1,87 +1,71 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+// Isolate the handler-only GUI receiver declarations from registration state.
+#define GUI HandlerGUI
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUI
+#include "Messages/Private/MessageHandler.h"
+#include "AddInStatusMessage.h"
 
-namespace Messages {
-
-
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
+// This legacy registry header provides its own standard-library and Messages
+// declarations. Keep that API in a separate scope to avoid name collisions.
+namespace RegistryAPI {
+#include "MessageRegistry.h"
 }
-
-class AddInStatusMessage {
-public:
-    static ClassNode s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
 
 namespace GUI {
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
-// Two bases: a multiple-inheritance class, so a pointer to its member function is 8 bytes.
 class GUIContentManager : public Messages::MessageReceiver, public Messages::Observer {
 public:
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-    bool HandleMessage_AddInStatusMessage(int param_1);
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned int s_guard; };
+    bool HandleMessage_AddInStatusMessage(const AddInStatusMessage& message);
     void RegisterHandler_AddInStatusMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual void Handle() = 0;
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    virtual void Handle();
-    bool (GUI::GUIContentManager::*fn)(int);
-    MemberFunctionMessageHandler(bool (GUI::GUIContentManager::*f)(int)) {
-        fn = f;
-    }
-};
-}
-}
+Messages::ClassInfo Messages::Message::s_classInfo;
+Messages::ClassInfo AddInStatusMessage::s_classInfo;
+unsigned int AddInStatusMessage::GetType::s_guard;
 
-class MessageRegistry {
-public:
-    void Register(ClassNode* a, ClassNode* b, void* handler);
-};
+Messages::ClassInfo GUI::GUIContentManager::s_classInfo;
+unsigned int GUI::GUIContentManager::GetClassInfo::s_guard;
 
-ClassNode Messages::Message::s_classInfo;
-ClassNode AddInStatusMessage::s_classInfo;
-ClassNode GUI::GUIContentManager::s_classInfo;
-int AddInStatusMessage::GetType::s_guard;
-int GUI::GUIContentManager::GetClassInfo::s_guard;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+namespace Messages { namespace Private {
+template<> inline MemberFunctionMessageHandler<GUI::GUIContentManager, AddInStatusMessage,
+    &GUI::GUIContentManager::HandleMessage_AddInStatusMessage>::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUIContentManager::*HandlerFn)(const AddInStatusMessage&);
+    *(HandlerFn*)&handlerFn = &GUI::GUIContentManager::HandleMessage_AddInStatusMessage;
+}
+} }
 
 // FUNCTION: 0x00723CA0
 void GUI::GUIContentManager::RegisterHandler_AddInStatusMessage()
 {
-    void* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::GUIContentManager::HandleMessage_AddInStatusMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager,
+        AddInStatusMessage, &GUI::GUIContentManager::HandleMessage_AddInStatusMessage> Handler;
+    Handler* h = new Handler;
     if ((AddInStatusMessage::GetType::s_guard & 1) == 0) {
         AddInStatusMessage::GetType::s_guard = AddInStatusMessage::GetType::s_guard | 1;
         AddInStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     if ((GUI::GUIContentManager::GetClassInfo::s_guard & 1) == 0) {
         GUI::GUIContentManager::GetClassInfo::s_guard = GUI::GUIContentManager::GetClassInfo::s_guard | 1;
-        GUI::GUIContentManager::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+        GUI::GUIContentManager::s_classInfo.parent =
+            (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
     }
-    MessageRegistry* self = (MessageRegistry*)this;
-    self->Register(&GUI::GUIContentManager::s_classInfo, &AddInStatusMessage::s_classInfo, h);
+    RegistryAPI::MessageRegistry* self = (RegistryAPI::MessageRegistry*)this;
+    self->Register((unsigned int*)&GUI::GUIContentManager::s_classInfo,
+        (unsigned int*)&AddInStatusMessage::s_classInfo, (unsigned int)h);
 }
+
+
+
+
+
+

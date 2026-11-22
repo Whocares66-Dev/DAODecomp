@@ -2,14 +2,7 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-
-class Template {
-public:
-    void AddField(unsigned int id, TypeWord typeWord);
-};
-}
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
 class CCObject {
 public:
@@ -19,5 +12,8 @@ public:
 // FUNCTION: 0x0069B6C0
 void CCObject::SaveSchema_Orientation(Gff4::Template* builder, int unused)
 {
-    builder->AddField(5, Gff4::TypeWord(0xd));
+    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddTypeWord)(unsigned int, Gff4::TypeWord);
+    AddField addField = &Gff4::Template::AddField;
+    (builder->*reinterpret_cast<AddTypeWord>(addField))(5, Gff4::TypeWord(0xd));
 }

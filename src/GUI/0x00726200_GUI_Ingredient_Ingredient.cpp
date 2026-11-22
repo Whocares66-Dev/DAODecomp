@@ -1,17 +1,6 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-struct ECString {
-    int pad[7];
-};
-}
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
 
 namespace SmartData {
 struct NoMemberLookup {};
@@ -46,6 +35,7 @@ public:
 };
 }
 
+#pragma inline_depth(0)
 // FUNCTION: 0x00726200
 GUI::Ingredient::~Ingredient() {
 }

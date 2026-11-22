@@ -1,34 +1,27 @@
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+// These headers also describe partial views of classes owned by the other
+// headers. Give those views distinct names within this translation unit.
+#include "Messages/MessageReceiver.h"
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverListener
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+#include "SmartData/IAttribute.h"
 
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
+#define Observable ObserverObservable
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Observable
 
+#define Observer ObservableListener
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
-class IAttribute {};
 class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
@@ -38,30 +31,21 @@ public:
     virtual ~Attribute();
 };
 }
-namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void* observer);
-    virtual void RemoveObserver(void* observer);
-    virtual void NotifyObservers();
-    int pad[7];
-};
-}
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification>, public Messages::Observable {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
+    char pad28[0x40 - 0x28];
 };
 }
 
-namespace Stub {
-class Holder {
+namespace Multithreading {
+class SynchSafePointer {
 public:
-    ~Holder();
+    ~SynchSafePointer();
     int unk0;
 };
 }
@@ -72,7 +56,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -82,7 +66,7 @@ public:
 
 class GUIMap : public GUIScene {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIMap();
@@ -92,7 +76,7 @@ public:
     char pad1[0xc0 - 0x58];
     bool maskActive;
     char pad2[7];
-    Stub::Holder holder;
+    Multithreading::SynchSafePointer holder;
 };
 }
 

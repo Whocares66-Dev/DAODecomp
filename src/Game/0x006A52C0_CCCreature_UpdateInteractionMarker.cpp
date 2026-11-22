@@ -1,6 +1,7 @@
 // Candidate for 0x006A52C0 CCCreature::UpdateInteractionMarker.
 
 #include "SubActionProgress.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCObject;
 
 namespace GUI {
@@ -15,46 +16,15 @@ public:
     static GUI::GUIFloatyLayer* Get();
 };
 
+// The float accessor is folded with other SmartData attribute accessors.
+namespace SmartData {
 class Stub {
 public:
     float GetFloat_0xC();
 };
-
-
+}
 
 bool __cdecl IsObjectNearCameraFocus(CCObject* obj);
-
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual unsigned char IsActive();
-};
 
 class CCCreature {
 public:
@@ -177,8 +147,8 @@ public:
     virtual int IsDead();
 
     char pad0[0x70 - 4];
-    SEffectsHolder effects;      // 0x070
-    char pad1[0x1AC - 0x74];
+    char effects[sizeof(SEffectsHolder)];  // 0x070, abstract base subobject
+    char pad1[0x1AC - 0x70 - sizeof(SEffectsHolder)];
     unsigned char visible;       // 0x1AC
     char pad2[0x421 - 0x1AD];
     unsigned char deactivationPending;  // 0x421
@@ -199,7 +169,7 @@ void CCCreature::UpdateInteractionMarker(bool force, int unused)
     bool create = false;
     if (cursorTargeted != 0 || highlighted != 0 || force)
     {
-        bool active = effects.IsActive() ? true : false;
+        bool active = (unsigned char)((SEffectsHolder*)effects)->IsActive() ? true : false;
         active = active && deactivationPending == 0;
         bool ok = (!IsDead() && IsPickable() && CanGlow()) ? true : false;
         if (active && ok && visible != 0 && IsWithinCameraRange() && IsObjectNearCameraFocus((CCObject*)this))
@@ -211,7 +181,7 @@ void CCCreature::UpdateInteractionMarker(bool force, int unused)
         DestroyStatsFloaty();
     {
         SubActionProgress* p = GetOrCreateSubActionProgress();
-        float v = ((Stub*)&p->progress)->GetFloat_0xC();
+        float v = ((SmartData::Stub*)&p->progress)->GetFloat_0xC();
         if (v == 0.0f && GetOrCreateSubActionProgress()->interrupted == 0)
             return;
     }

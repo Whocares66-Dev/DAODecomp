@@ -1,4 +1,5 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace ECBase { class ECString; template<class K> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 
 namespace SmartData {
@@ -21,19 +22,11 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-
-}
-
 namespace GUI {
 class GUIScene : public Messages::MessageReceiver, public Messages::Observer {
 public:
+    virtual void* Clone();
+    virtual int RegisterClass();
     virtual void OnNotify(void* message);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~GUIScene();

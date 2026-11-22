@@ -1,5 +1,21 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace ECBase { class ECString { public: int unk0; }; template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
+// The standalone headers provide alternate declarations of the observer bases.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
+}
+namespace StandaloneObserver {
+#include "Messages/Observer.h"
+}
+#include "Messages/MessageObserver.h"
+// These inherited methods have concrete out-of-line implementations.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
@@ -11,30 +27,25 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver() {}
-    int unk4;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver() {}
-};
-}
-
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
 class NamedMemberLookup {};
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 class HashBase {
 public:
@@ -52,15 +63,17 @@ class GUIScene : public SmartData::SmartObject {
 public:
     virtual void OnNotify(void* attribute);
     virtual ~GUIScene();
+    virtual void OnShow();
     int pad[(0xC0 - 0x28) / 4];
 };
 
 class GUIStartMenu : public GUIScene {
 public:
-    virtual void GetClassInfo();
-    virtual void Clone();
-    virtual void RegisterClass();
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
     virtual ~GUIStartMenu();
+    virtual void Close();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;
 };
 }

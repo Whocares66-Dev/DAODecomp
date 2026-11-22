@@ -1,17 +1,7 @@
 // Candidate for 0x006A0750 CCCreature::MakeAmmunition.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int unk0; wchar_t buffer[8];
-    int size;
-    int unk18;
-    wstring();
-    ~wstring();
-};
-}
-
+#include "CItem.h"  // verified class header (tools/adopt.py)
 #pragma pack(push, 1)
 class CResRef {
 public:
@@ -20,11 +10,6 @@ public:
 };
 
 #pragma pack(pop)
-class CItem {
-public:
-    void SetVariation(unsigned char variation);
-};
-
 namespace SmartData {
 template<class T> class Attribute {
 public:
@@ -72,15 +57,12 @@ public:
     virtual void LoadTemplate(void* resref, bool flag, void* tag);
 
     CCItem(int id, int baseItem);
-    unsigned short GetBaseItem() { return baseItem; }
-    unsigned char GetAppearance() { return appearance; }
+    unsigned short GetBaseItem() { return itemBase.baseItemRow; }
+    unsigned char GetAppearance() { return itemBase.variation; }
 
     char pad0[0x440 - 4];
     CItem itemBase;               // 0x440
-    char pad1[0x464 - 0x441];
-    unsigned short baseItem;      // 0x464
-    unsigned char appearance;     // 0x466
-    char pad2[0x4B0 - 0x467];
+    char pad2[0x4B0 - 0x440 - sizeof(CItem)];
     unsigned char droppable;      // 0x4B0
     char pad3[0x5D0 - 0x4B1];
     SmartData::Attribute<bool> defaultAmmo;           // 0x5D0
@@ -110,9 +92,10 @@ void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem* launcher, int weaponSe
         CCItem* item = new CCItem(-1, (int)ammoBaseItem);
         item->defaultAmmo.Set(true);
         item->droppable = 0;
-        std::wstring str;
+        struct LocalString : std::wstring { char buffer[0]; };
+        LocalString str;
         g_rules->GetString(6, item->GetBaseItem(), 0x575cb751, &str);
-        if (str.size != 0)
+        if (str.pad[5] != 0)
         {
             __declspec(align(1)) CResRef resref(str);
             item->LoadTemplate(&resref, false, 0);

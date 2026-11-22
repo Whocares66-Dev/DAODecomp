@@ -1,4 +1,9 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// Add the registration members to the shared receiver's callback declarations.
+#define HandleMessage(arg) HandleMessage(arg); __if_exists(GUIStore) { __if_not_exists(GUIStore::RegisterHandler_SetBackpackSortMessage) { struct ClassNode { int unk0; void* parent; }; static ClassNode s_classInfo; struct GetClassInfo { static unsigned s_guard; }; void RegisterHandler_SetBackpackSortMessage(); bool HandleMessage_SetBackpackSortMessage(const ::SetBackpackSortMessage&); } }
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef HandleMessage
+inline Messages::Private::MessageHandler::MessageHandler() {}
 void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
@@ -16,11 +21,7 @@ public:
     void Register(void* receiverClass, void* messageClass, void* handler);
 };
 
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
+
 }
 
 namespace Messages {
@@ -33,33 +34,9 @@ public:
     static void* GetClassInfo();
 };
 
-class GUIStore : public GUIScene, public Messages::Observer {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    char pad0[0xc0];
-    void* attr;
-    int pad1[0x2c];
-    bool HandleMessage_SetBackpackSortMessage(void* message);
-    void RegisterHandler_SetBackpackSortMessage();
-};
+
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIStore::*f)(void*)) : fn(f) {}
-    int unk4;
-    bool (GUI::GUIStore::*fn)(void*);
-};
-}
 class SetBackpackSortMessage {
 public:
     struct ClassNode {
@@ -71,27 +48,30 @@ public:
         static unsigned s_guard;
     };
 };
-}
 
 // FUNCTION: 0x00729CC0
 void GUI::GUIStore::RegisterHandler_SetBackpackSortMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore,
+        ::SetBackpackSortMessage, &GUI::GUIStore::HandleMessage_SetBackpackSortMessage> Handler;
+    Handler* h;
     void* p = operator_new(0x10);
     if (p != 0) {
-        bool (GUIStore::*pmf)(void*) = &GUIStore::HandleMessage_SetBackpackSortMessage;
-        ((Messages::Private::MemberFunctionMessageHandler*)p)->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(pmf);
-        h = (Messages::Private::MemberFunctionMessageHandler*)p;
+        bool (GUI::GUIStore::*pmf)(const ::SetBackpackSortMessage&) = &GUI::GUIStore::HandleMessage_SetBackpackSortMessage;
+        ((Handler*)p)->Handler::MemberFunctionMessageHandler();
+        struct MemberPointer { void* address; int adjustment; };
+        *reinterpret_cast<MemberPointer*>(&((Handler*)p)->handlerFn) = *reinterpret_cast<MemberPointer*>(&pmf);
+        h = (Handler*)p;
     } else {
         h = 0;
     }
-    if ((Messages::SetBackpackSortMessage::GetType::s_guard & 1) == 0) {
-        Messages::SetBackpackSortMessage::GetType::s_guard = Messages::SetBackpackSortMessage::GetType::s_guard | 1;
-        Messages::SetBackpackSortMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    if ((SetBackpackSortMessage::GetType::s_guard & 1) == 0) {
+        SetBackpackSortMessage::GetType::s_guard = SetBackpackSortMessage::GetType::s_guard | 1;
+        SetBackpackSortMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     if ((GUI::GUIStore::GetClassInfo::s_guard & 1) == 0) {
         GUI::GUIStore::GetClassInfo::s_guard = GUI::GUIStore::GetClassInfo::s_guard | 1;
         s_classInfo.parent = GUIScene::GetClassInfo();
     }
-    ((Messages::MessageRegistry*)this)->Register(&s_classInfo, &Messages::SetBackpackSortMessage::s_classInfo, h);
+    ((Messages::MessageRegistry*)this)->Register(&s_classInfo, &SetBackpackSortMessage::s_classInfo, h);
 }

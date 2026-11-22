@@ -1,4 +1,9 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// MessageObserver.h supplies the consolidated receiver and observer declarations.
+// Keep the older, incompatible receiver declaration in its own scope.
+namespace LegacyReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
 namespace ECBase {
 class ECString;
 template<class T> class ECDynArray;
@@ -17,25 +22,6 @@ public:
     Attribute(void* other);
     ~Attribute();
     int pad[7];
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual MessageReceiver* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
 };
 }
 
@@ -71,9 +57,9 @@ public:
 class GUIScreenshots : public GUI::GUIScene {
 public:
     GUIScreenshots(const GUIScreenshots& other);
-    virtual void* GetClassInfo();
-    virtual GUIScreenshots* Clone();
-    virtual void RegisterClass();
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIScreenshots();
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> listA;

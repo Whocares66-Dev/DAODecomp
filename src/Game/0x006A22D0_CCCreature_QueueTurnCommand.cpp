@@ -5,28 +5,21 @@ namespace Math {
     __declspec(align(16)) struct Vector4f { float x, y, z, w; };
 }
 
-class Command;
+// Isolate the pool header's legacy auxiliary declarations.
+#define Command CommandPoolHeaderCommand
+#define vector CommandPoolHeaderVector
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Command
 
-class CommandPool {
-public:
-    Command* New();
-};
-
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays();
-    void SetVector(unsigned int index, Math::Vector4f* value);
-};
-
-class Command {
-public:
-    void SetType(unsigned char t);
-    int pad0;
-    void* data;          // 0x04
-    int pad1;
-    int isStatic;        // 0x0C
-};
+// Windows defines small as an RPC annotation. Restore the member spelling.
+#pragma push_macro("small")
+#undef small
+// Supplement the header with the declaration used by SetVector's matched source.
+#define GetInteger(...) GetInteger(__VA_ARGS__); void SetVector(unsigned int index, Math::Vector4f* value)
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef GetInteger
+#pragma pop_macro("small")
 
 class AIMaster {
 public:
@@ -68,7 +61,7 @@ int CCCreature::QueueTurnCommand(float angle)
         v.z = 0.0f;
         CDataArrays* arr = new CDataArrays();
         arr->SetVector(0, &v);
-        Command* cmd = g_clientExoApp->aiMaster->commandHandler->New();
+        Command* cmd = reinterpret_cast<Command*>(g_clientExoApp->aiMaster->commandHandler->New());
         cmd->SetType(0x29);
         cmd->data = arr;
         cmd->isStatic = 0;

@@ -1,3 +1,11 @@
+// The registry's legacy send facade is separate from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// Import the callback declarations separately from the scene's full layout.
+#define GUIBookback GUIBookbackCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIBookback
 namespace GUI {
 class BaseA { public: virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); virtual void RegisterMessageHandlers(); int a; };
 class BaseB { public: virtual void OnNotified(void* attribute); int b[4]; };
@@ -21,31 +29,18 @@ public:
     virtual void* Clone();
     virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
-    bool HandleMessage_HideBookBackMessage(void* message);
+    bool HandleMessage_HideBookBackMessage(const HideBookBackMessage& message);
     void RegisterHandler_HideBookBackMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-template <class C, class M> class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (C::*f)(void*)) : handler(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    virtual bool Handle(void* message);
-    bool (C::*handler)(void*);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookBackMessage,
+    &GUI::GUIBookback::HandleMessage_HideBookBackMessage> BookBackHandler;
+template<> inline BookBackHandler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUIBookback::*Callback)(const HideBookBackMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIBookback::HandleMessage_HideBookBackMessage;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(void* guiClassInfo, void* msgClassInfo, void* handler);
-};
-
-class HideBookBackMessage;
-
-extern "C" void* operator_new(unsigned int size);
 
 extern int DAT_00C36248;
 extern int DAT_00C3626C;
@@ -58,8 +53,7 @@ extern int DAT_00BF0C2C;
 // FUNCTION: 0x00717420
 void GUI::GUIBookback::RegisterHandler_HideBookBackMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, int>* h =
-        new Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, int>(&GUI::GUIBookback::HandleMessage_HideBookBackMessage);
+    BookBackHandler* h = new BookBackHandler;
     if ((DAT_00C36248 & 1) == 0) {
         DAT_00C36248 = DAT_00C36248 | 1;
         DAT_00C082E8 = (int)&DAT_00BF0C2C;
@@ -68,5 +62,5 @@ void GUI::GUIBookback::RegisterHandler_HideBookBackMessage()
         DAT_00C3626C = DAT_00C3626C | 1;
         DAT_00C082F0 = (int)GUI::GUIScene::GetClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&DAT_00C082EC, &DAT_00C082E4, h);
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&DAT_00C082EC), reinterpret_cast<unsigned int*>(&DAT_00C082E4), reinterpret_cast<unsigned int>(h));
 }

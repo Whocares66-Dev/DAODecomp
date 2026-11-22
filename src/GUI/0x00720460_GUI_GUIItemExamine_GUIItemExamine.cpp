@@ -1,9 +1,24 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// Isolate the standalone headers from MessageObserver's embedded dependencies.
+#define Observer StandaloneObserver
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Observer
+#define Messages StandaloneReceiverMessages
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#include "Messages/MessageObserver.h"
+// These slots have concrete out-of-line implementations in IAttribute.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
 namespace std {
-class wstring {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
 public:
-    wstring(const wchar_t* s);
-    ~wstring();
+    basic_string(const wchar_t* s);
+    ~basic_string();
     int allocator;
     union {
         wchar_t* ptr;
@@ -23,23 +38,6 @@ template<class K, class V, class P> struct ECHashMap {};
 class ShowItemExamineMessage;
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual Messages::MessageReceiver* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-};
-
 class AttributeTail {
 public:
     virtual void Slot0();
@@ -52,15 +50,6 @@ struct NoMemberLookup;
 struct InternalStorage;
 struct ObserverNotification;
 
-class IAttribute {
-public:
- virtual void* FindMember();
- virtual void Slot1();
- virtual void HasMember();
- virtual void AddMember(unsigned int key, void* value);
- virtual void RemoveMember();
- virtual unsigned char SetMemberName(void* name, unsigned int key);
-};
 class TokenSub {
 public:
     virtual void Slot0();
@@ -96,10 +85,20 @@ public:
 };
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
 public:
- virtual void* FindMember();
+ virtual void* FindMember(unsigned int token);
  virtual void AddMember(unsigned int key, void* value);
- virtual void RemoveMember();
+ virtual void RemoveMember(unsigned int key);
  virtual unsigned char SetMemberName(void* name, unsigned int key);
+ virtual void* GetMemberName(unsigned int key);
+ virtual void vf20();
+ virtual void NotifyObservers();
+ virtual void SetFromText(void* text);
+ virtual void* GetTextInto(void* outText);
+ virtual void* GetText(void* out);
+ virtual double GetNumber();
+ virtual int* GetTypeTag();
+ virtual bool SetFromAttribute(void* other);
+ virtual void* CreateMemberIterator();
 };
 
 }
@@ -126,9 +125,9 @@ class GUIItemExamine : public GUIScene {
 public:
     GUIItemExamine();
     GUIItemExamine(const GUIItemExamine& other);
-    virtual void* GetClassInfo();
-    virtual GUIItemExamine* Clone();
-    virtual void RegisterClass();
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIItemExamine();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> raw0xC0;

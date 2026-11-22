@@ -1,18 +1,23 @@
+#define vector ObserverVector
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef vector
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
 public:
     int pad0;
     union {
         wchar_t buf[8];
         wchar_t* ptr;
     };
-    unsigned size;
+    unsigned length;
     unsigned capacity;
-    wstring(const wchar_t* s);
-    wstring() {}
-    ~wstring();
+    basic_string(const wchar_t* s);
+    basic_string() {}
+    ~basic_string();
     wchar_t* data() { return capacity >= 8 ? ptr : buf; }
+    unsigned size() const { return length; }
 };
 }
 
@@ -51,23 +56,9 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-
-
-}
-
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
-class IAttribute {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
 template<class M, class L, class S, class N> class Attribute { public: virtual void FindMember(); };
 class AttrB {
 public:
@@ -87,9 +78,9 @@ public:
 class GUIContentManager : public GUI::GUIScene {
 public:
     GUIContentManager();
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIContentManager();
 };
@@ -104,7 +95,7 @@ GUI::GUIContentManager::GUIContentManager()
     {
         std::wstring name(L"PRCContentManager");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned id = Crc32Wide(name.data(), name.size);
+        unsigned id = Crc32Wide(const_cast<wchar_t*>(name.data()), name.size());
         tm->SetObject(id, self);
         tm->store.Register(name, id);
     }

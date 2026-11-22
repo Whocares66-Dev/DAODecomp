@@ -1,5 +1,14 @@
 // Candidate for 0x006A1BF0 CCCreature::EyesLocal.
 
+// Supply the missing static accessor alongside Vector4f's last component.
+#include <xmmintrin.h>
+#include <string.h>
+#include <math.h>
+#include <dao_x87.h>
+#define w w; static void* __cdecl UnitW()
+#include "Math/Matrix4x4f.h"
+#undef w
+#include "SEffectsHolder.h"
 namespace std {
 class wstring {
 public:
@@ -9,16 +18,6 @@ public:
 };
 }
 
-namespace Math {
-class Vector4f {
-public:
-    static void* UnitW();
-};
-class Matrix4x4f {
-public:
-    static void __cdecl MultiplyVector4(float* out, float* matrix, float* v);
-};
-}
 
 class Bone {
 public:
@@ -79,41 +78,13 @@ public:
     AnimX* x;  // 0x18
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual AnimBase* GetAnimation();
-};
 
 extern float g_defaultCreatureHeight;
 
 class CCCreature {
 public:
     int pad0[0x70 / 4];
-    SEffectsHolder effects;  // 0x070
+    int effects;  // 0x070: storage for the SEffectsHolder interface vptr
     void EyesLocal(float* out);
 };
 
@@ -122,7 +93,7 @@ void CCCreature::EyesLocal(float* out)
 {
     __declspec(align(16)) float m[16];
     __declspec(align(16)) float e[16];
-    AnimBase* anim = effects.GetAnimation();
+    AnimBase* anim = (AnimBase*)((SEffectsHolder*)&effects)->GetAnimation();
     if (anim != 0)
     {
         ModelObj* model = anim->x->model;

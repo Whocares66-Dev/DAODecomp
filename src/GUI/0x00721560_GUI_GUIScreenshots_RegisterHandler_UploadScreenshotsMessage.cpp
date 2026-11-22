@@ -1,36 +1,23 @@
+#define std ObserverContainers
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef std
 #include "UploadScreenshotsMessage.h"  // verified class header (tools/adopt.py)
+// Isolate the registry's legacy send facade and independent containers.
+#define Messages RegistryMessageSender
+#define std RegistryContainers
+#include "MessageRegistry.h"
+#undef std
+#undef Messages
+// The template header supplies a separate receiver overload inventory.
+#define GUIScreenshots GUIScreenshotsCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIScreenshots
+#include "Messages/Private/MessageHandler.h"
+inline Messages::Private::MessageHandler::MessageHandler() {}
 class UploadScreenshotsMessage;
 
 namespace GUI {
 class __multiple_inheritance GUIScreenshots;
-}
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-
-
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    bool (GUI::GUIScreenshots::*fn)(const UploadScreenshotsMessage&);
-    __forceinline MemberFunctionMessageHandler(bool (GUI::GUIScreenshots::*f)(const UploadScreenshotsMessage&)) : fn(f) {}
-    virtual void Handle(void* message);
-};
-}
-}
-
-namespace Messages {
-
 }
 
 namespace GUI {
@@ -40,11 +27,6 @@ struct ClassNode {
 };
 class GUIScene;
 }
-
-class MessageRegistry {
-public:
-    void Register(void* cls, void* msgType, void* handler);
-};
 
 void* operator_new(unsigned int size);
 
@@ -73,11 +55,15 @@ public:
 void GUI::GUIScreenshots::RegisterHandler_UploadScreenshotsMessage()
 {
     void* mem = operator_new(0x10);
-    Messages::Private::MemberFunctionMessageHandler* h;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUIScreenshots, UploadScreenshotsMessage, &GUIScreenshots::HandleMessage_UploadScreenshotsMessage> Handler;
+    Handler* h;
     if (mem != 0) {
-        h = (Messages::Private::MemberFunctionMessageHandler*)mem;
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GUIScreenshots::HandleMessage_UploadScreenshotsMessage);
-        h = (Messages::Private::MemberFunctionMessageHandler*)mem;
+        h = (Handler*)mem;
+        h->Handler::MemberFunctionMessageHandler();
+        typedef bool (GUIScreenshots::*Callback)(const UploadScreenshotsMessage&);
+        Callback callback = &GUIScreenshots::HandleMessage_UploadScreenshotsMessage;
+        *reinterpret_cast<Callback*>(&h->handlerFn) = callback;
+        h = (Handler*)mem;
     } else {
         h = 0;
     }
@@ -89,5 +75,5 @@ void GUI::GUIScreenshots::RegisterHandler_UploadScreenshotsMessage()
         GUIScreenshots::GetClassInfo::s_guard |= 1;
         GUIScreenshots::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GUIScreenshots::s_classInfo, &UploadScreenshotsMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUIScreenshots::s_classInfo), reinterpret_cast<unsigned int*>(&UploadScreenshotsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

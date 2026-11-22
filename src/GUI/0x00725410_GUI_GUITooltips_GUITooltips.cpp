@@ -1,12 +1,50 @@
 // Candidate for 0x006CBC20 GUI::GUITooltips::~GUITooltips
 
+#include <string.h>
+#include <wchar.h>
+#include <windows.h>
+#include <stdarg.h>
+#include <xstring>
+// Keep the original out-of-line string lifetime calls.
+#pragma push_macro("throw")
+#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"
+#undef __forceinline
+#undef RegisterClass
+#undef GetClassInfo
+#include "Messages/MessageObserver.h"
+// These default slots have implementations on IAttribute in the executable.
+#define INHERITED_SLOT(method, args) method args; static const int method##PureSpecifier
+#define HasMember(id) INHERITED_SLOT(HasMember, (id))
+#define GetMemberId(name) INHERITED_SLOT(GetMemberId, (name))
+#define GetTypeTag() INHERITED_SLOT(GetTypeTag, ())
+#define SetFromAttribute(other) INHERITED_SLOT(SetFromAttribute, (other))
+#define NotifyObservers() INHERITED_SLOT(NotifyObservers, ())
+#include "SmartData/IAttribute.h"
+#undef NotifyObservers
+#undef SetFromAttribute
+#undef GetTypeTag
+#undef GetMemberId
+#undef HasMember
+#undef INHERITED_SLOT
+// The standalone headers describe different views of the shared message bases.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
+}
+namespace StandaloneObserver {
+#include "Messages/Observer.h"
+}
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
 namespace ECBase {
-class ECString { public: int pad[10]; };
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 }
 class TlkString { public: int u; };
-namespace std { class wstring { public: wstring(); wstring(const wchar_t*); ~wstring(); int pad0; union { wchar_t* ptr; wchar_t buf[8]; }; unsigned size, cap; }; }
 unsigned int Crc32Wide(void*, int);
 
 namespace SmartData {
@@ -39,45 +77,7 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
-class IAttribute {
-public:
- virtual void* FindMember(unsigned);
- virtual ~IAttribute();
- virtual int HasMember(unsigned);
- virtual void AddMember(unsigned, void*);
- virtual void RemoveMember(unsigned);
- virtual unsigned char SetMemberName(void*, unsigned);
-};
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
 public:
@@ -86,15 +86,13 @@ public:
     virtual void AddMember(unsigned int, void*);
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void*, unsigned int);
-};
-}
-namespace Messages {
-class Observable {
-public:
-    virtual void GetOwner3();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers();
+    virtual void* GetMemberName(unsigned);
+    virtual void vf20();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual void* CreateMemberIterator();
 };
 }
 namespace SmartData {
@@ -106,11 +104,11 @@ public: static TokenManager* Get(); void SetObject(unsigned int, SmartObject*);
 typedef Messages::Observable AttrBaseB;
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBaseB {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-    char pad[0xc0 - 0x24];
+    char pad[0xc0 - 0x28];
 };
 }
 
@@ -133,8 +131,8 @@ public:
 };
 }
 __forceinline unsigned NameHash(const std::wstring& name) {
- wchar_t* data = name.ptr; if (name.cap < 8) data = (wchar_t*)name.buf;
- return Crc32Wide(data, name.size);
+ const wchar_t* data = name.heap; if (name._Myres < 8) data = name.buffer;
+ return Crc32Wide((void*)data, name._Mysize);
 }
 __forceinline void RegisterObject(SmartData::SmartObject* object, const std::wstring& name) {
  SmartData::TokenManager* manager = SmartData::TokenManager::Get();

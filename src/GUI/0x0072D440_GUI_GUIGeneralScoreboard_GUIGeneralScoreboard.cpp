@@ -1,110 +1,94 @@
 // Candidate for 0x0072D440 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    int storage[4];
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-    const wchar_t* c_str() const
-    {
-        const wchar_t* p = *(const wchar_t**)storage;
-        if (capacity < 8) {
-            p = (const wchar_t*)storage;
-        }
-        return p;
-    }
-};
+// The registry inherits the two default implementations defined in IAttribute.cpp.
+// Retain their header signatures while allowing this concrete vtable to use them.
+#define HasMember(args) HasMember(args); static const int hasMemberPureSpecifier
+#define GetMemberId(args) GetMemberId(args); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include <string>
+#include "Messages/MessageObserver.h"
 
-template <class T>
-class vector {
-public:
-    int pad[4];
-    vector(unsigned count);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
+// These standalone headers also declare bases embedded in MessageObserver.h.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
 }
+#define Observer StandaloneObserver
+#define Observable ObserverObservable
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#undef Observable
+#undef Observer
+
+#define Observer ObservableObserver
+#define vector ObservableVector
+#include "Messages/Observable.h"
+#undef vector
+#undef Observer
+
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+template<> vector<void*>::vector(size_type);
+template<> void vector<void*>::_Tidy() throw();
+}
+
+// Keep the original word-aligned storage for the strings on the constructor stack.
+struct StringStorage { unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)]; };
+inline void* operator new(size_t, StringStorage& storage) throw() { return &storage; }
+class LocalName {
+    StringStorage storage;
+public:
+    __forceinline LocalName(const wchar_t* text) { new (storage) std::wstring(text); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(&storage); }
+    __forceinline ~LocalName() { value().~basic_string(); }
+};
 
 unsigned int Crc32Wide(const wchar_t* data, int length);
 
 namespace ECBase {
-template<class T> class ECDynArray;
 template<class T> struct ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 }
 namespace SmartData {
 class SmartObject;
-class IAttribute {
-public:
- virtual void FindMember();
- virtual ~IAttribute();
- virtual void HasMember();
- virtual void AddMember(unsigned key, void* value);
- virtual void RemoveMember();
- virtual unsigned char SetMemberName(const std::wstring& name, unsigned key);
-};
 struct IndexedPointerMemberLookup;
 struct NamedMemberLookup;
 struct InternalStorage;
 struct ObserverNotification;
 template<class T, class L, class S, class N> class Attribute;
-class TokenManager {
-public:
- int unk0;
- IAttribute registry;
- static TokenManager* Get();
- void SetObject(unsigned key, SmartObject* obj);
-};
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-};
-}
-
-namespace Messages {
-class Observable {
-public:
- virtual ~Observable();
- virtual void AddObserver();
- virtual void RemoveObserver();
- virtual void NotifyObservers();
- int pad[0x34/4];
-};
-}
 namespace SmartData {
 template<> class Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >, NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
 public:
- virtual void FindMember();
+ virtual void* FindMember(unsigned int token);
  virtual ~Attribute();
  virtual void AddMember(unsigned key, void* value);
- virtual void RemoveMember();
- virtual unsigned char SetMemberName(const std::wstring& name, unsigned key);
+ virtual void RemoveMember(unsigned int key);
+ virtual unsigned char SetMemberName(void* name, unsigned key);
+ virtual void* CreateMemberIterator();
+ virtual void* GetMemberName(unsigned int key);
+ virtual void vf20();
+ virtual void NotifyObservers();
+ virtual void SetFromText(void* text);
+ virtual void* GetTextInto(void* outText);
+ virtual void* GetText(void* out);
+ virtual double GetNumber();
+ virtual int* GetTypeTag();
+ virtual bool SetFromAttribute(void* other);
+ int storage[0x30/4];
 };
 typedef Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >, NamedMemberLookup,InternalStorage,ObserverNotification> MemberAttribute;
+class TokenManager {
+public:
+ int unk0;
+ MemberAttribute registry;
+ static TokenManager* Get();
+ void SetObject(unsigned key, SmartObject* obj);
+};
 class SmartObject : public Messages::MessageObserver, public MemberAttribute {
 public:
  virtual ~SmartObject();
@@ -133,7 +117,7 @@ public:
 class GUIGeneralScoreboard : public GUIScene {
 public:
  GUIGeneralScoreboard();
- virtual void GetClassInfo();
+ virtual Messages::ClassInfo* GetClassInfo();
  virtual void* Clone();
  virtual void* RegisterClass();
  virtual ~GUIGeneralScoreboard();
@@ -145,22 +129,24 @@ public:
 
 // FUNCTION: 0x0072D440
 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard()
-    : GUIScene(L"GeneralScoreboard", L"GeneralScoreboard", 5, 0, 0)
+    : GUIScene(LocalName(L"GeneralScoreboard").value(), LocalName(L"GeneralScoreboard").value(), 5, 0, 0)
     , GUIGeneralScoreboard_data(std::vector<void*>(0))
 {
     {
-        std::wstring name(L"GeneralScoreboard");
+        LocalName local(L"GeneralScoreboard");
+        std::wstring& name = local.value();
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned key = Crc32Wide(name.c_str(), name.size);
+        unsigned key = Crc32Wide(name.c_str(), name.size());
         tm->SetObject(key, this);
-        tm->registry.SetMemberName(name, key);
+        tm->registry.SetMemberName(&name, key);
     }
     {
-        std::wstring entries(L"Entries");
-        unsigned key = Crc32Wide(entries.c_str(), entries.size);
+        LocalName local(L"Entries");
+        std::wstring& entries = local.value();
+        unsigned key = Crc32Wide(entries.c_str(), entries.size());
         SmartData::IAttribute* attr = this;
         attr->AddMember(key, &GUIGeneralScoreboard_data);
-        attr->SetMemberName(entries, key);
+        attr->SetMemberName(&entries, key);
     }
 }
 

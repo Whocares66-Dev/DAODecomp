@@ -1,26 +1,14 @@
 // Candidate for 0x006A51C0 CCCreature::GetSyncTreeName.
 
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator!=(const std::wstring& other);
-};
-}
-
-class TwoDimArrayCache {
-public:
-    void* GetEntry(unsigned int key);
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+struct StringAssignment {
+    std::wstring& FUN_004C2AB0(const std::wstring& other);
 };
 
-extern TwoDimArrayCache g_appearanceCache;
-extern std::wstring g_emptyString;
+class AppearanceCache;
+extern AppearanceCache g_appearanceCache;
+extern ECBase::ECString g_emptyString;
 
 class CAppearance {
 public:
@@ -42,11 +30,11 @@ bool CCCreature::GetSyncTreeName(void* outName)
     bool result = false;
     if (a != 0)
     {
-        void* entry = g_appearanceCache.GetEntry(a->appearanceType);
-        std::wstring* s = (std::wstring*)outName;
-        s->operator=(*(std::wstring*)((char*)entry + 0x60));
+        void* entry = reinterpret_cast<TwoDimArrayCache*>(&g_appearanceCache)->GetEntry(a->appearanceType);
+        StringAssignment* s = static_cast<StringAssignment*>(outName);
+        s->FUN_004C2AB0(*reinterpret_cast<const std::wstring*>(static_cast<char*>(entry) + 0x60));
         ECBase::ECString* out = (ECBase::ECString*)outName;
-        result = out->operator!=(g_emptyString);
+        result = out->operator!=(&g_emptyString);
     }
     return result;
 }

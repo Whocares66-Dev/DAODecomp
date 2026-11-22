@@ -1,7 +1,40 @@
-namespace Messages { class Observable { public: virtual ~Observable(); int observers; }; }
+// These slots have concrete implementations in src/Data/IAttribute.cpp.
+#define INHERITED_SLOT(method, args) method args; static const int method##PureSpecifier
+#define HasMember(id) INHERITED_SLOT(HasMember, (id))
+#define GetMemberId(name) INHERITED_SLOT(GetMemberId, (name))
+#define GetTypeTag() INHERITED_SLOT(GetTypeTag, ())
+#define SetFromAttribute(other) INHERITED_SLOT(SetFromAttribute, (other))
+#define NotifyObservers() INHERITED_SLOT(NotifyObservers, ())
+#include "SmartData/IAttribute.h"
+#undef NotifyObservers
+#undef SetFromAttribute
+#undef GetTypeTag
+#undef GetMemberId
+#undef HasMember
+#undef INHERITED_SLOT
+#include "Messages/MessageReceiver.h"
+
+// Keep the headers' embedded dependency views distinct from their owners.
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+
+#define Observable ObserverObservable
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Observable
+
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverBase
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
+
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); };
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
@@ -15,7 +48,19 @@ public:
     int pad[4];
 };
 
-template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable { public: virtual void FindMember(); };
+template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable { public:
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual void* CreateMemberIterator();
+};
 
 class TokenStringNotifier {
 public:
@@ -24,25 +69,6 @@ public:
 };
 }
 
-namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    int observed[4];
-};
-
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-class MessageObserver : public MessageReceiver, public Observer {};
-}
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> {};
 }
@@ -62,9 +88,9 @@ public:
 
 class GUIScene : public SmartData::SmartObject {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIScene();
     virtual void OnShow();
@@ -75,9 +101,9 @@ public:
 
 class GUIInventory : public GUI::GUIScene {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIInventory();
     virtual void OnShow();

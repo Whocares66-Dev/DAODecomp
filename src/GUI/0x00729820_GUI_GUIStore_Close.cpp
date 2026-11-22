@@ -1,3 +1,4 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -80,16 +81,17 @@ public:
     virtual void GetName();
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int pad[3];
-    void StopObservingAll();
-};
+
 
 bool Send(void* msg, void* obj);
+}
+
+namespace SmartData {
+class TokenStringNotifier : public Messages::Observer {
+public:
+    virtual void OnNotify(void* message);
+    int pad[14];
+};
 }
 
 namespace GUI {
@@ -109,9 +111,8 @@ public:
     char pad0[0xbc];
     SmartData::Attribute attr;
     SmartData::Attribute attr2;
-    Messages::Observer obs0;
-    int pad2[15];
-    Messages::Observer obs1;
+    SmartData::TokenStringNotifier obs0;
+    SmartData::TokenStringNotifier obs1;
     virtual void Close();
 };
 }

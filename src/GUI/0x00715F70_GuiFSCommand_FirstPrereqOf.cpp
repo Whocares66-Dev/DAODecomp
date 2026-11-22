@@ -1,24 +1,17 @@
 // Candidate for 0x00715F70 GuiFSCommand::FirstPrereqOf.
 
+#include "std/basic_ios.h"  // verified class header (tools/adopt.py)
+// The command label uses the game's narrow-to-wide constructor and the
+// VC8 wide-string storage supplied by the standard header.
+namespace GuiCommandDetail {
+class basic_string : public std::wstring {
+public:
+    basic_string(const char* text);
+    ~basic_string();
+};
+}
+
 namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-
-class ios_base {
-public:
-    void clear(int state, bool reraise);
-};
-
-template<class C, class T> class basic_ios : public ios_base {};
-class wostream;
 void operator<<(wostream& os, const char* text);
 
 template<class C, class T>
@@ -57,16 +50,16 @@ struct FsValue {
 // FUNCTION: 0x00715F70
 void GuiFSCommand::FirstPrereqOf(GuiMovie* movie, const char* name)
 {
-    std::wstring label(name);
+    GuiCommandDetail::basic_string label(name);
     std::basic_stringstream<wchar_t, int, int> ss;
     char* base = (char*)&ss;
-    std::ios_base* ios = (std::basic_istream<wchar_t, int>*)base;
+    std::ios_base* ios = (std::basic_istream<wchar_t, std::char_traits<wchar_t> >*)base;
     void* buf = *(void**)((char*)ios + 0x28);
     int state = buf == 0 ? 4 : 0;
     ios->clear(state, false);
     std::operator<<(*(std::wostream*)&ss.pad[2], name);
     unsigned int id = 0;
-    ((std::basic_istream<wchar_t, int>*)base)->operator>>(id);
+    ((std::basic_istream<wchar_t, std::char_traits<wchar_t> >*)base)->operator>>(id);
     int root = (int)GuiAbilityRecords::FindPrereqRoot(id, 0x14);
     FsValue v;
     double d = (double)root;

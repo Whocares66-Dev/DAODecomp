@@ -1,5 +1,10 @@
 // Candidate for 0x006A62F0 CCCreature::OnAnimEventDeathblowDamage.
 
+// Supplement the missing static helper declared in its matched source.
+// This adds no data or virtual slots to the verified class layout.
+#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef SetCreator
 namespace std {
 class wstring {
 public:
@@ -21,26 +26,6 @@ public:
     const wchar_t* text;  // +0x1c
 };
 
-class CDataArrays {
-public:
-    void SetInteger(int key, int value);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int kind);
-    static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-    char pad0[0x28];
-    int durationType;  // +0x28
-    int duration;      // +0x2c
-    char pad1[0x7c - 0x30];
-};
-
-class SEffectsHolder {
-public:
-    int AddEffect(void* effect);
-};
-
 namespace SmartData {
 class Attribute {
 public:
@@ -54,7 +39,7 @@ public:
     int pad0;                      // +0x00 vptr stand-in
     SmartData::Attribute attr4;    // +0x04
     char pad1[0x70 - 0x14];
-    SEffectsHolder effects;        // +0x70
+    char effects[sizeof(SEffectsHolder)];  // +0x70 abstract base subobject storage
     bool CanBleed();
     void OnAnimEventDeathblowDamage(AnimEvent* event);
 };
@@ -78,9 +63,9 @@ void CCCreature::OnAnimEventDeathblowDamage(AnimEvent* event)
     {
         effect->durationType = 1;
         effect->SetInteger(0, iVar3);
-        effect->duration = 0;
+        *(int*)effect->pad1 = 0;  // duration at +0x2c
         unsigned int id = attr4.Get();
         CGameEffect::SetCreatorFromObjectId(effect, id);
-        effects.AddEffect(effect);
+        reinterpret_cast<SEffectsHolder*>(effects)->AddEffect(effect);
     }
 }

@@ -1,16 +1,29 @@
 #include "SmartData/IAttribute.h"
-#include "GUI/DialogBoxClosedMessage.h"
+#include "GUICanDeleteSSMessage.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-class GUICanDeleteSSMessage : public Messages::Message {
+// ECFileAccess uses this name independently of the Windows API macro.
+#undef DeleteFile
+
+// Use the message base from GUICanDeleteSSMessage.h; the dialog header
+// independently declares that base with an incompatible InitType return type.
+namespace GUI {
+class DialogBoxClosedMessage : public Messages::Message {
 public:
-    unsigned char flag4;
+    DialogBoxClosedMessage(const DialogBoxClosedMessage& other) : Messages::Message(other) {}
+    DialogBoxClosedMessage() : Messages::Message() {}
+    virtual void Read_UInt(void* stream) {}
+    virtual void* GetName();
+    virtual void* GetType();
+    virtual void* Clone();
+    virtual void* InitType();
+    static void* CreateDefault();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType { static unsigned int s_guard; };
 };
+}
 
 namespace ECBase {
-class ECString {
-    int storage[7];
-};
-
 template<class T>
 class ECDynArray : public std::vector<T> {
 public:

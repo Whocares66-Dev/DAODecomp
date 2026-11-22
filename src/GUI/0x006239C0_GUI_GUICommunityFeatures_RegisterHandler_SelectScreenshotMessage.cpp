@@ -1,87 +1,72 @@
 #include <new>
+#include "SelectScreenshotMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#define GUICommunityFeatures GUICommunityFeaturesCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICommunityFeatures
+
+// The registry header also declares the legacy message sender.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+
 void* operator_new(unsigned int size);
-
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* guiClass, ClassNode* msgClass, void* handler);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace GUI {
 class GUIScene {
 public:
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
 
-class StubBaseA { public: int unkA; };
-class StubBaseB { public: int unkB; };
-
-class __multiple_inheritance GUICommunityFeatures : public StubBaseA, public StubBaseB {
+class GUICommunityFeatures : public GUICommunityFeaturesCallbacks {
 public:
-    bool HandleMessage_SelectScreenshotMessage(void* message);
-    void RegisterHandler_SelectScreenshotMessage();
-    static ClassNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_SelectScreenshotMessage(const SelectScreenshotMessage& message);
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
+            s_guard |= 1;
             s_classInfo.parent = GUIScene::GetClassInfo();
         }
         return &s_classInfo;
     }
+    void RegisterHandler_SelectScreenshotMessage();
 };
 }
 
+typedef bool (GUI::GUICommunityFeatures::*ScreenshotCallback)(const SelectScreenshotMessage&);
 namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-
 namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual void Handle(void* message);
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUICommunityFeatures::*f)(void*)) : fn_(f) {}
-    bool (GUI::GUICommunityFeatures::*fn_)(void*);
-};
+template<>
+inline MemberFunctionMessageHandler<GUI::GUICommunityFeatures, SelectScreenshotMessage,
+    &GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage>::MemberFunctionMessageHandler()
+{
+    ScreenshotCallback callback = &GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage;
+    reinterpret_cast<ScreenshotCallback&>(handlerFn) = callback;
 }
 }
-
-class SelectScreenshotMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
+}
 
 // FUNCTION: 0x006239C0
 void GUI::GUICommunityFeatures::RegisterHandler_SelectScreenshotMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
-    void* mem = operator_new(0x10);
-    if (mem != 0) {
-        bool (GUICommunityFeatures::*mp)(void*) = &GUICommunityFeatures::HandleMessage_SelectScreenshotMessage;
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(mp);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUICommunityFeatures,
+        SelectScreenshotMessage, &GUICommunityFeatures::HandleMessage_SelectScreenshotMessage> Handler;
+    Handler* h;
+    void* mem = operator_new(sizeof(Handler));
+    if (mem) {
+        h = new (mem) Handler();
     } else {
         h = 0;
     }
-    SelectScreenshotMessage::GetType();
+    if ((SelectScreenshotMessage::GetType::s_guard & 1) == 0) {
+        SelectScreenshotMessage::GetType::s_guard |= 1;
+        SelectScreenshotMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUICommunityFeatures::s_classInfo, &SelectScreenshotMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&SelectScreenshotMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

@@ -2,20 +2,15 @@
 
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "UnselectAllScreenshotsMessage.h"  // verified class header (tools/adopt.py)
+// The shared declaration supplies the callback overloads used by the handler.
+#define GUICommunityFeatures GUICommunityFeaturesCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICommunityFeatures
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
-struct ClassInfo {
-    int unk0;
-    void* parent;
-    int pad[0x10];
-};
-
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
 class MessageRegistry {
 public:
     void Register(ClassInfo* owner, ClassInfo* cls, void* handler);
@@ -25,16 +20,21 @@ public:
 
 }
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
 namespace GUI {
 class GUIScene {
 public:
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
 
+}
+
+namespace GUI {
 class GUICommunityFeatures : public Messages::MessageReceiver, public Messages::Observer {
 public:
     void RegisterHandler_UnselectAllScreenshotsMessage();
-    bool HandleMessage_UnselectAllScreenshotsMessage(void* message);
+    bool HandleMessage_UnselectAllScreenshotsMessage(const UnselectAllScreenshotsMessage& message);
     static Messages::ClassInfo s_classInfo;
     struct GetClassInfo {
         static int s_guard;
@@ -42,40 +42,22 @@ public:
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual void Handle(void* message) = 0;
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, UnselectAllScreenshotsMessage, &GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage> UnselectAllScreenshotsHandler;
 
-// stand-in for MemberFunctionMessageHandler<...>: vftable at +0, member function pointer at +8
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUICommunityFeatures::*fn)(void*)) : fn8(fn) {}
-    virtual void Handle(void* message);
-    bool (GUI::GUICommunityFeatures::*fn8)(void*);
-};
+template<> inline UnselectAllScreenshotsHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUICommunityFeatures::*Callback)(const UnselectAllScreenshotsMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage;
 }
-}
-
-struct UnselectAllScreenshotsMessage {
-    struct GetType {
-        static int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-};
-
 
 // FUNCTION: 0x00623AC0
 void GUI::GUICommunityFeatures::RegisterHandler_UnselectAllScreenshotsMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    UnselectAllScreenshotsHandler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        ((Messages::Private::MemberFunctionMessageHandler*)mem)->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage);
-        h = (Messages::Private::MemberFunctionMessageHandler*)mem;
+        ((UnselectAllScreenshotsHandler*)mem)->UnselectAllScreenshotsHandler::MemberFunctionMessageHandler();
+        h = (UnselectAllScreenshotsHandler*)mem;
     } else {
         h = 0;
     }

@@ -1,34 +1,18 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include <string>
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
+// These independently verified headers contain overlapping declarations.
+// Keep their definitions separate from the MessageObserver inheritance chain.
+namespace ObserverHeader {
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 }
+namespace MessageReceiverHeader {
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+}
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -46,7 +30,6 @@ public:
     int pad[0x0a];
 };
 
-class IAttribute {};
 class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
@@ -57,7 +40,7 @@ public:
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int>>, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -86,7 +69,7 @@ public:
     };
     static ClassNode s_classInfo;
     GUITactics();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUITactics();

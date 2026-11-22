@@ -1,55 +1,14 @@
 // Candidate for 0x006A3EB0 CCCreature::LoadEquipmentLayout. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+#include "C2DASource.h"
+#include "ECBase/ECString.h"
+// CRules embeds an older, shorter table declaration.
+#define C2DASource CRulesC2DASource
+#include "CRules.h"
+#undef C2DASource
+#pragma inline_depth(0)
+#pragma strict_gs_check(on)
 
-namespace ECBase {
-class ECString {
-public:
-    int pad[10];
-    bool operator==(void* other);
-};
-}
-
-class C2DASource {
-public:
-    virtual ~C2DASource();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual int GetRowCount();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void GetStringByRowIndex(int row, unsigned int id, void* out);
-    virtual void vf44();
-    virtual void GetIntByRowIndex(int row, unsigned int id, int* out);
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
 extern CRules* g_rules;
 
 class AttrU {
@@ -124,22 +83,22 @@ public:
 void CCCreature::LoadEquipmentLayout()
 {
     CCCreature* self = this;
-    C2DASource* table = g_rules->gdaStore->FindTable(0xa1);
+    C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(0xa1));
     if (table)
     {
-        int count = table->GetRowCount();
-        for (int row = 0; row < count; ++row)
+        struct { int flag; int count; int layout; } values;
+        // Slot 0x14 returns the row count; the verified header still types vf14 as void.
+        values.count = reinterpret_cast<int (__thiscall *)(C2DASource*)>((*reinterpret_cast<void***>(table))[5])(table);
+        for (int row = 0; row < values.count; ++row)
         {
             std::wstring str;
             table->GetStringByRowIndex(row, 0x88578372, &str);
-            if (tagStr == &str || row == 0)
+            if (tagStr == reinterpret_cast<const ECBase::ECString&>(str) || row == 0)
             {
-                int layout;
-                table->GetIntByRowIndex(row, 0x35a753c0, &layout);
-                int flag;
-                table->GetIntByRowIndex(row, 0xaf79ba5c, &flag);
-                equipmentLayout.Set(layout);
-                canSwitchWeaponSets.Set(flag != 0);
+                table->GetIntByRowIndex(row, 0x35a753c0, &values.layout);
+                table->GetIntByRowIndex(row, 0xaf79ba5c, &values.flag);
+                equipmentLayout.Set(values.layout);
+                canSwitchWeaponSets.Set(values.flag != 0);
                 table->GetIntByRowIndex(row, 0xbf749e61, (int*)&equippableSlotMask);
             }
         }

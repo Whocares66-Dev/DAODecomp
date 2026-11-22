@@ -1,6 +1,4 @@
-class Alert;
-
-
+#include "AlertPool.h"
 
 class AlertTypeSetter {
 public:
@@ -12,44 +10,6 @@ public:
     virtual void vf20();
     virtual void SetType(int type);
 };
-
-class Alert {
-public:
-    int pad0[0x58 / 4];
-    AlertTypeSetter typeSetter;  // +0x58
-};
-
-class AlertPool {
-public:
-    Alert* NewAlert();
-};
-
-namespace std {
-template <class T>
-struct vector {
-    int pad0;
-    T* first;
-    T* last;
-    void push_back(const T& value);
-};
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    unsigned int size() const { return this->first == 0 ? 0 : (unsigned int)(this->last - this->first); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(this->first + n);
-    }
-    T* At(unsigned int n) {
-        if (n < size()) return &(*this)[n];
-        return &s_default;
-    }
-};
-}
 
 class NotifList {
 public:
@@ -80,11 +40,11 @@ void* Notifications::GetOrCreateByType(int type)
         Alert* a = (Alert*)r;
         result = r;
         if (r != 0) {
-            a->typeSetter.SetType(type);
-            alerts.GetAddress_0xC()->push_back(a);
+            reinterpret_cast<AlertTypeSetter*>((char*)a + 0x58)->SetType(type);
+            reinterpret_cast<std::vector<Alert*>*>(alerts.GetAddress_0xC())->push_back(a);
         }
     } else {
-        result = *alerts.GetAddress_0xC()->At(idx);
+        result = alerts.GetAddress_0xC()->Get(idx);
     }
     return result;
 }

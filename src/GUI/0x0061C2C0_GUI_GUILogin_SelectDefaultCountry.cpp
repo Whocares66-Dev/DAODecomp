@@ -1,24 +1,23 @@
 #include <windows.h>
+// Preserve the original out-of-line string cleanup and exception states.
+#pragma optimize("", off)
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#pragma optimize("", on)
 
+class GUIISOEntry;
 namespace std {
-class wstring {
+
+template <> class vector<GUIISOEntry*> {
 public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& s);
-    ~wstring();
-    wstring substr(unsigned pos, unsigned n);
-};
-template <class T> class vector {
-public:
-    vector(void* other);
+    vector(const vector& other);
     void _Tidy() throw();
-    ~vector() { _Tidy(); }
+    __forceinline ~vector() { _Tidy(); }
     int pad;
-    T* first;
-    T* last;
-    T* end;
+    GUIISOEntry** first;
+    GUIISOEntry** last;
+    GUIISOEntry** end;
     int size() const { return first ? last - first : 0; }
 
 
@@ -38,10 +37,6 @@ public:
 };
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-};
 template <class T> class ECDynArray {
 public:
     static T s_default;
@@ -95,19 +90,18 @@ public:
     int pad1[(0x2c4 - 0x204) / 4];
     int d2c4[0x0c / 4];
     void SelectDefaultCountry();
+    void SelectFrom(std::vector<GUIISOEntry*> list);
 };
 }
 
-// FUNCTION: 0x0061C2C0
-void GUI::GUILogin::SelectDefaultCountry() {
-    i200.SetValue(0);
-    std::vector<GUIISOEntry*> list(((Stub*)&d2c4)->GetAddress_0xC());
+#pragma strict_gs_check(on)
+__forceinline void GUI::GUILogin::SelectFrom(std::vector<GUIISOEntry*> list) {
     std::wstring copy(*(const std::wstring*)g_ClientOptions->opt118.GetAddress_0xC());
     std::wstring sub = ((String*)&copy)->ToUpperAscii().substr(0, 2);
-    int n = Count(list.first, list.last);
+    int n = (list.first == 0 ? 0 : (int)(list.last - list.first));
     for (unsigned i = 0; (int)i < n; ++i) {
         GUIISOEntry** p;
-        if (list.first == 0 || i >= (unsigned)Count(list.first, list.last))
+        if (list.first == 0 || i >= (unsigned)(list.first == 0 ? 0 : (int)(list.last - list.first)))
             p = (GUIISOEntry**)&ECBase::ECDynArray<GUIISOEntry*>::s_default;
         else
             p = list.first + i;
@@ -118,3 +112,11 @@ void GUI::GUILogin::SelectDefaultCountry() {
     }
 }
 
+
+
+
+// FUNCTION: 0x0061C2C0
+void GUI::GUILogin::SelectDefaultCountry() {
+    i200.SetValue(0);
+    SelectFrom(*(const std::vector<GUIISOEntry*>*)((Stub*)&d2c4)->GetAddress_0xC());
+}

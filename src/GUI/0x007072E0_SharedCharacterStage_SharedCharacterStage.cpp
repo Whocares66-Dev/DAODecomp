@@ -1,17 +1,23 @@
-#include <windows.h>
+#include "RIMTreeManager.h"
+// IAttribute does not use hash_map; avoid the incompatible STL declarations.
+#define _HASH_MAP_
+#include "SmartData/IAttribute.h"
 
 namespace std {
-template<class T> struct vector {
-    vector(unsigned int count = 0) throw();
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring operator+(const wchar_t* s) const;
-};
+    wstring operator+(const wstring& name, const wchar_t* suffix);
+}
+
+typedef std::wstring (std::wstring::*AppendSuffix)(const wchar_t*) const;
+
+// LTCG passes the left operand in ECX, like the receiver of a member call.
+__forceinline AppendSuffix StringAppendOperation()
+{
+    union {
+        std::wstring (*operation)(const std::wstring&, const wchar_t*);
+        AppendSuffix member;
+    } call;
+    call.operation = &std::operator+;
+    return call.member;
 }
 
 class __declspec(novtable) CResRef {
@@ -80,7 +86,7 @@ class __declspec(novtable) SmartObject : public Messages::MessageObserver {
 public:
     virtual ~SmartObject();
 };
-class IAttribute {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
+class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
 template<class T, class L, class S, class N> class __declspec(novtable) Attribute { public: virtual void FindMember(); virtual ~Attribute(); };
 class __declspec(novtable) AttrMap2 {
 public:
@@ -97,22 +103,6 @@ public:
     void LoadStaticPhysicsFile(void* position);
     void Load();
     char pad0[0x6e8 - 0xf8];
-};
-
-class RIMTree {
-public:
-    bool AreAllRimsLoaded();
-    int pad[0x16];
-    void* parent;
-};
-
-class RIMTreeManager {
-public:
-    char pad0[8];
-    void* rootTree;
-    RIMTree* FindNode(void* key);
-    void RequestLoad(void* tree);
-    bool Update(float seconds);
 };
 
 class __declspec(novtable) CClientExoApp {
@@ -134,7 +124,7 @@ public:
 
 // FUNCTION: 0x007072E0
 SharedCharacterStage::SharedCharacterStage(void* name)
-    : CCArea(((CCArea*)this)->Init(*(std::wstring*)name + L".are"))
+    : CCArea(((CCArea*)this)->Init((static_cast<const std::wstring*>(name)->*StringAppendOperation())(L".are")))
 {
     ((char*)this)[0x45c] = 0;
     ((char*)this)[0x3fc] = 0;

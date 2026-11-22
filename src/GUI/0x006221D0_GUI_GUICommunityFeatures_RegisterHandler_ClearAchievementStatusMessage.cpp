@@ -1,87 +1,66 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
+#include "Messages/Observer.h"
+#include "ClearAchievementStatusMessage.h"
+#include "Messages/Private/MessageHandler.h"
 
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
+// The shared receiver declaration supplies the HandleMessage overload set.
+#define GUICommunityFeatures GUICommunityFeaturesHandlers
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICommunityFeatures
 
-}
+// Isolate the registry's legacy send facade and vector declaration.
+#define Messages RegistryMessages
+#define vector RegistryVector
+#include "MessageRegistry.h"
+#undef vector
+#undef Messages
 
 namespace GUI {
 class GUIScene {
 public:
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
 
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-class GUICommunityFeatures : public GUIScene, public Messages::Observer {
+class GUICommunityFeatures : public GUIScene, public Messages::Observer,
+                             public GUICommunityFeaturesHandlers {
 public:
+    bool HandleMessage_ClearAchievementStatusMessage(const ClearAchievementStatusMessage& message);
     virtual void OnNotify(void* message);
     void RegisterHandler_ClearAchievementStatusMessage();
-    bool HandleMessage_ClearAchievementStatusMessage(void* message);
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
+    static Messages::ClassInfo s_classInfo;
+    __forceinline static Messages::ClassInfo* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
+            s_guard |= 1;
             s_classInfo.parent = GUIScene::GetClassInfo();
         }
         return &s_classInfo;
     }
 };
-ClassNode GUICommunityFeatures::s_classInfo;
 }
 
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUICommunityFeatures::*f)(void*)) : fn_(f) {}
-    bool (GUI::GUICommunityFeatures::*fn_)(void*);
-};
-}
-}
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GUI::GUICommunityFeatures, ClearAchievementStatusMessage,
+    &GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage> Handler;
 
-class ClearAchievementStatusMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode ClearAchievementStatusMessage::s_classInfo;
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUICommunityFeatures::*Method)(const ClearAchievementStatusMessage&);
+    *reinterpret_cast<Method*>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage;
+}
 
 // FUNCTION: 0x006221D0
 void GUI::GUICommunityFeatures::RegisterHandler_ClearAchievementStatusMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage);
-    ClearAchievementStatusMessage::GetType();
-    GUICommunityFeatures::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::GUICommunityFeatures::s_classInfo, &ClearAchievementStatusMessage::s_classInfo, h);
+    Handler* h = new Handler;
+    if ((ClearAchievementStatusMessage::GetType::s_guard & 1) == 0) {
+        ClearAchievementStatusMessage::GetType::s_guard |= 1;
+        ClearAchievementStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    GetClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&ClearAchievementStatusMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

@@ -1,18 +1,27 @@
 // Candidate for 0x00624140 GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo
 
+#define throw(spec)
+#include "ECBase/ECString.h"
+#undef throw
+#undef GetClassInfo
+#undef RegisterClass
+// These independently verified headers contain incompatible dependency declarations.
+// Keep the auxiliary declarations scoped to their originating header.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+#define Observer ObservableHeaderObserver
+#define vector ObservableHeaderVector
+#include "Messages/Observable.h"
+#undef vector
+#undef Observer
 namespace ECBase {
-class ECString { public: char pad[0x28]; };
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
-}
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
 }
 
 namespace OnlineFeatures {
@@ -47,35 +56,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class IAttribute;
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -84,25 +64,16 @@ public:
     virtual ~Attribute();
 };
 }
-namespace Messages {
-class Observable {
-public:
-    virtual void GetOwner3();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers();
-};
-}
 namespace SmartData {
 typedef Messages::Observable AttrBaseB;
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBaseB {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-    char pad[0x58 - 0x24];
+    char pad[0x58 - 0x28];
 };
 }
 
@@ -129,6 +100,7 @@ public:
 }
 }
 
+#pragma inline_depth(0)
 // FUNCTION: 0x00624140
 GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo()
     : m58(0), m68(0), m78(std::wstring()), mA0(std::wstring()),

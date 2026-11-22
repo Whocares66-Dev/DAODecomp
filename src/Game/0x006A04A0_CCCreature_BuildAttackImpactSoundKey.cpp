@@ -1,5 +1,6 @@
 // Candidate for 0x006A04A0 CCCreature::BuildAttackImpactSoundKey.
 
+#include "AttackRecord.h"  // verified class header (tools/adopt.py)
 class AttackTarget {
 public:
     virtual void vf0();
@@ -12,11 +13,6 @@ public:
     virtual void vf7();
     virtual void vf8();
     virtual void* vf9();
-};
-
-class AttackRecord {
-public:
-    void* GetTarget(void* record);
 };
 
 class CCCreature {
@@ -50,7 +46,8 @@ bool CCCreature::BuildAttackImpactSoundKey(void* event, void* key)
         {
             return true;
         }
-        AttackTarget* target = (AttackTarget*)((AttackRecord*)this)->GetTarget(record);
+        typedef void* (__thiscall *GetTargetCall)(CCCreature*, void*);
+        AttackTarget* target = (AttackTarget*)((GetTargetCall)&AttackRecord::GetTarget)(this, record);
         if (target != 0)
         {
             if (target->vf4() != 0)

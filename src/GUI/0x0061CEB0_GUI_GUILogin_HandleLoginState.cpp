@@ -1,11 +1,10 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #define STDWSTRING_GS_BUFFER
+namespace LoginCompat {
 #include <PopupData.h>
-namespace std {
-    template<class T> class vector { public:
-        int p[4];
-        void push_back(const T&);
-    };
 }
+using LoginCompat::PopupData;
+using LoginCompat::LocString;
 namespace SmartData {
     template<class T> class Attribute { public:
         virtual void f0();
@@ -96,9 +95,9 @@ namespace GUI {
     };
     class GUILogin { public:
         char pad0[0xc0];
-        SmartData::Attribute<std::wstring*> s0c0;
+        SmartData::Attribute<LoginCompat::std::wstring*> s0c0;
         char pad1[0x24];
-        SmartData::Attribute<std::wstring*> sE8;
+        SmartData::Attribute<LoginCompat::std::wstring*> sE8;
         char pad2[0x16c];
         SmartData::Attribute<int> b258;
         char pad3[0xc];
@@ -118,11 +117,6 @@ class CClientExoApp { public:
     CCParty* GetParty();
 };
 extern CClientExoApp* g_clientExoApp;
-namespace ECBase {
-    class ECString { public:
-        ECString* Assign(const wchar_t*);
-    };
-}
 // FUNCTION: 0x0061CEB0
 bool GUI::GUILogin::HandleLoginState(int status) {
     if (!g_clientExoApp) return true;
@@ -193,7 +187,7 @@ bool GUI::GUILogin::HandleLoginState(int status) {
             flag309=false;
             b258.SetValue(0);
             b268.SetValue(0);
-            std::wstring text(*LocString(0x5b68e).GetText());
+            LoginCompat::std::wstring text(*LocString(0x5b68e).GetText());
             PopupData popup;
             popup.first.AssignText((const wchar_t*)&text);
             *(bool*)&popup.pad138 = false;

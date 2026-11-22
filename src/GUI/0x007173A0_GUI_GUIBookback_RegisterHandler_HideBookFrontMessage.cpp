@@ -1,56 +1,31 @@
 // Candidate for 0x007173A0 GUI::GUIBookback::RegisterHandler_HideBookFrontMessage.
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"
+#include "HideBookFrontMessage.h"
+#define GUIBookback GUIBookbackCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIBookback
+#include "Messages/Private/MessageHandler.h"
 void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
+typedef Messages::ClassInfo ClassInfo;
 namespace Messages {
 class MessageRegistry {
 public:
     void Register(ClassInfo* ownerInfo, ClassInfo* msgInfo, void* handler);
 };
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual bool Handle(void* message) = 0;
-    int unk4;
-};
-
-template <class C, class M, bool (C::*F)(void*)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() : fn(F) {}
-    virtual bool Handle(void* message);
-    bool (C::*fn)(void*);
-};
 }
-}
-
-namespace Messages {
-
-
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
-
 namespace GUI {
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
-class GUIBookback : public GUI::GUIScene, public Messages::Observer {
+}
+namespace GUI {
+class GUIBookback : public GUI::GUIScene, public Messages::Observer, public GUIBookbackCallbacks {
 public:
-    bool HandleMessage_HideBookFrontMessage(void* message);
+    bool HandleMessage_HideBookFrontMessage(const HideBookFrontMessage& message);
     static ClassInfo s_classInfo;
     void RegisterHandler_HideBookFrontMessage();
     struct GetClassInfo {
@@ -58,19 +33,16 @@ public:
     };
 };
 }
-
-class HideBookFrontMessage {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookFrontMessage, &GUI::GUIBookback::HandleMessage_HideBookFrontMessage> H;
+template<> inline H::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUIBookback::*Fn)(const HideBookFrontMessage&);
+    Fn fn = &GUI::GUIBookback::HandleMessage_HideBookFrontMessage;
+    *(Fn*)&handlerFn = fn;
+}
 // FUNCTION: 0x007173A0
 void GUI::GUIBookback::RegisterHandler_HideBookFrontMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookFrontMessage, &GUI::GUIBookback::HandleMessage_HideBookFrontMessage> H;
     H* handler;
     H* h = (H*)operator_new(0x10);
     if (h != 0) {
@@ -83,10 +55,10 @@ void GUI::GUIBookback::RegisterHandler_HideBookFrontMessage()
         HideBookFrontMessage::GetType::s_guard |= 1;
         HideBookFrontMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::GUIBookback::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIBookback::GetClassInfo::s_guard |= 1;
-        GUI::GUIBookback::s_classInfo.parent = (ClassInfo*)GUI::GUIScene::GetClassInfo();
+    if ((GetClassInfo::s_guard & 1) == 0) {
+        GetClassInfo::s_guard |= 1;
+        s_classInfo.parent = (ClassInfo*)GUI::GUIScene::GetClassInfo();
     }
     Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
-    reg->Register(&GUI::GUIBookback::s_classInfo, &HideBookFrontMessage::s_classInfo, handler);
+    reg->Register(&s_classInfo, &HideBookFrontMessage::s_classInfo, handler);
 }

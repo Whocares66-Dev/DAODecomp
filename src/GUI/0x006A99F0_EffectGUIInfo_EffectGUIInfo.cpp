@@ -1,19 +1,28 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include <string>
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk0;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    };
-    unsigned size;
-    unsigned capacity;
-    __forceinline wchar_t* MyPtr() { wchar_t* p = ptr; if (capacity < 8) p = buf; return p; }
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
+// These standalone headers overlap declarations provided by MessageObserver.h.
+namespace StandaloneObserverHeader {
+#include "Messages/Observer.h"
+}
+namespace StandaloneReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+// Pointer storage preserves the original stack-cookie classification while the
+// constructed object and its operations use the standard string declaration.
+struct StringPlacement {};
+__forceinline void* operator new(size_t, StringPlacement, void* storage) throw() { return storage; }
+class WideStringStorage {
+    void* storage[sizeof(std::wstring) / sizeof(void*)];
+public:
+    __forceinline WideStringStorage(const wchar_t* text) { new (StringPlacement(), storage) std::wstring(text); }
+    __forceinline ~WideStringStorage() { value().~basic_string(); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
+};
 
 unsigned int __cdecl Crc32Wide(void* data, int length);
 
@@ -36,21 +45,32 @@ public:
     int unk[4];
 };
 
-class IAttribute {
-public:
-    virtual void* FindMember();
-    virtual void Slot1();
-    virtual void HasMember();
-};
-
 typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > HashMapT;
 
-template<>
-class Attribute<HashMapT, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
+namespace ConcreteAttributeBase {
+class IAttribute : public SmartData::IAttribute {
 public:
-    virtual void* FindMember();
+    virtual int HasMember(unsigned int id);
+    virtual unsigned int GetMemberId(void* name);
+};
+}
+
+template<>
+class Attribute<HashMapT, NamedMemberLookup, InternalStorage, ObserverNotification> : public ConcreteAttributeBase::IAttribute {
+public:
+    virtual void* FindMember(unsigned int token);
     virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
+    virtual void RemoveMember(unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     virtual unsigned char SetMemberName(void* name, unsigned int key);
 };
 typedef Attribute<HashMapT, NamedMemberLookup, InternalStorage, ObserverNotification> HashAttrA;
@@ -67,34 +87,11 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public HashAttr {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -118,27 +115,27 @@ EffectGUIInfo::EffectGUIInfo() : a58(0u), a68(0.0f), a78(0), a88(false)
 {
     SmartData::HashAttrA* attrs = this;
     {
-        std::wstring s(L"AbilityID");
-        unsigned int key = Crc32Wide(s.MyPtr(), s.size);
+        WideStringStorage s(L"AbilityID");
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.value().c_str()), s.value().size());
         attrs->AddMember(key, &a58);
-        attrs->SetMemberName(&s, key);
+        attrs->SetMemberName(&s.value(), key);
     }
     {
-        std::wstring s(L"RemainingPercent");
-        unsigned int key = Crc32Wide(s.MyPtr(), s.size);
+        WideStringStorage s(L"RemainingPercent");
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.value().c_str()), s.value().size());
         attrs->AddMember(key, &a68);
-        attrs->SetMemberName(&s, key);
+        attrs->SetMemberName(&s.value(), key);
     }
     {
-        std::wstring s(L"RemainingTime");
-        unsigned int key = Crc32Wide(s.MyPtr(), s.size);
+        WideStringStorage s(L"RemainingTime");
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.value().c_str()), s.value().size());
         attrs->AddMember(key, &a78);
-        attrs->SetMemberName(&s, key);
+        attrs->SetMemberName(&s.value(), key);
     }
     {
-        std::wstring s(L"IsConsideredHostile");
-        unsigned int key = Crc32Wide(s.MyPtr(), s.size);
+        WideStringStorage s(L"IsConsideredHostile");
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.value().c_str()), s.value().size());
         attrs->AddMember(key, &a88);
-        attrs->SetMemberName(&s, key);
+        attrs->SetMemberName(&s.value(), key);
     }
 }

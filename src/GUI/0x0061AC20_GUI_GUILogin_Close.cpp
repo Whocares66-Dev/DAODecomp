@@ -1,26 +1,16 @@
-#include "BuyDownloadMessage.h"  // verified class header (tools/adopt.py)
 
-
-// The message header already declares std::wstring. Keep the VC8 template
-// available under its full name without redeclaring that typedef.
-#define wstring VC8WideString
-#include <xstring>
+#define wstring MessageWideString
+#include "BuyDownloadMessage.h"  // Preserve the consolidated message layout.
 #undef wstring
 
-typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > LoginString;
-namespace std {
-template<> LoginString& LoginString::operator=(const LoginString&);
-}
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"
+#undef __forceinline
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline ECString(const wchar_t* value) : std::wstring(value) {}
 
-    ECString& operator=(const ECString& other);
-    unsigned int storage0, storage1, length, capacity;
-};
-}
+
+typedef std::wstring LoginString;
+
 
 class Stub {
 public:
@@ -99,6 +89,22 @@ public:
 private:
     DownloadMessageStorage storage;
 };
+
+__forceinline void AssignLoginName(std::wstring& dest, const std::wstring& src) {
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (dest.*assign)(src);
+}
+struct LoginEmptyStorage { int bytes[sizeof(std::wstring) / sizeof(int)]; };
+__forceinline void* operator new(unsigned int, LoginEmptyStorage& storage) { return storage.bytes; }
+class LoginEmptyString {
+public:
+    __forceinline LoginEmptyString() { new (storage) std::wstring(L""); }
+    __forceinline ~LoginEmptyString() { reinterpret_cast<ECBase::ECString&>(get()).ECBase::ECString::~ECString(); }
+    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage.bytes); }
+private:
+    LoginEmptyStorage storage;
+};
+
 // FUNCTION: 0x0061AC20
 void GUI::GUILogin::Close() {
     GUIScene::Close();
@@ -109,14 +115,22 @@ void GUI::GUILogin::Close() {
             if (p != 0) {
                 LoginDownloadMessage message;
                 BuyDownloadMessage& msg = message.get();
-                reinterpret_cast<LoginString&>(msg.name) = *reinterpret_cast<LoginString*>(stub2e0.GetAddress_0xC());
+                AssignLoginName(reinterpret_cast<LoginString&>(msg.name), *stub2e0.GetAddress_0xC());
                 Messages::Send(&msg, p);
             }
         }
         if (!flag308) {
-            ECBase::ECString tmp(L"");
-            stub2e0.Slot21(&tmp);
+            LoginEmptyString tmp;
+            stub2e0.Slot21(&tmp.get());
         }
 
     }
 }
+
+
+
+
+
+
+
+

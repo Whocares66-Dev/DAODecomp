@@ -1,9 +1,4 @@
-namespace std {
-template<class T> struct vector {
-    void push_back(const T& v);
-};
-}
-
+#include "AlertPool.h"  // verified class header (tools/adopt.py)
 class CClientExoApp {
 public:
     int GetGameMode();
@@ -19,17 +14,6 @@ public:
     virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
     virtual void vf20();
     virtual void SetType(int type);
-};
-
-class Alert {
-public:
-    int pad0[0x58 / 4];
-    AlertTypeSetter typeSetter;  // +0x58
-};
-
-class AlertPool {
-public:
-    Alert* NewAlert();
 };
 
 class NotifList {
@@ -60,7 +44,7 @@ void Notifications::AddItemsReceived()
         return;
     {
         Alert* a = pool.NewAlert();
-        a->typeSetter.SetType(3);
+        ((AlertTypeSetter*)((char*)a + 0x58))->SetType(3);
         alerts.GetAddress_0xC()->push_back(a);
     }
     alerts.Refresh();

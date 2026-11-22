@@ -1,21 +1,10 @@
 // Candidate for 0x006A6230 CCCreature::OnAnimEventAttackImpact.
 
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int Find(const wchar_t* s, int start);
-};
-}
-
+#define __forceinline __declspec(noinline) inline
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#undef __forceinline
 class CCCreature {
 public:
     char pad0[0x120];
@@ -25,6 +14,8 @@ public:
     void OnAnimEventAttackImpact(void* event);
 };
 
+#pragma inline_depth(0)
+#pragma strict_gs_check(on)
 // FUNCTION: 0x006A6230
 void CCCreature::OnAnimEventAttackImpact(void* event)
 {
@@ -42,3 +33,6 @@ void CCCreature::OnAnimEventAttackImpact(void* event)
         impact = GetOffHandAttackRecord();
     RaiseAttackImpact(event, impact);
 }
+
+
+

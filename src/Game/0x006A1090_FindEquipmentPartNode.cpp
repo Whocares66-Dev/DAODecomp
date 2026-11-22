@@ -1,23 +1,6 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int unk10;
-    int size;
-    int res;
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const unsigned short* text);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma strict_gs_check(on)
 
 class CAppearance {
 public:
@@ -51,12 +34,12 @@ ModelNode* FindEquipmentPartNode(CAppearance* app, ModelRef* obj, unsigned char 
 {
     struct ChestName { int pad[7]; };
     static ChestName s_chestNodeNames[3];
-    std::wstring name;
+    ECBase::ECString name;
     ModelNode* node = 0;
     if (obj != 0 && obj->holder->model != 0) {
         app->EquipmentPartName(&name, part);
-        if (name.size != 0) {
-            if (((ECBase::ECString*)&name)->operator==((const unsigned short*)L"<chest>")) {
+        if (name._Mysize != 0) {
+            if (((ECBase::ECString*)&name)->operator==(L"<chest>")) {
                 std::wstring* p = (std::wstring*)s_chestNodeNames;
                 unsigned i = 0;
                 do {

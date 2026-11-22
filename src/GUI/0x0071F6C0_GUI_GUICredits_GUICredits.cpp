@@ -1,35 +1,23 @@
 // Candidate for 0x0071F6C0 GUI::GUICredits::~GUICredits.
 
+// The standalone base headers describe the same subobjects with different types.
+namespace StandaloneBases {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 }
+
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include <string>
+
+extern template __declspec(noinline) std::wstring::~basic_string();
+
+typedef char ReceiverSizeCheck[sizeof(StandaloneBases::Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
+typedef char ObserverSizeCheck[sizeof(StandaloneBases::Messages::Observer) == sizeof(Messages::Observer) ? 1 : -1];
 
 namespace ECBase {
 class ECString;
 template <class T> struct ECHashParams {};
 template <class K, class V, class P> struct ECHashMap { int d[4]; };
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-};
 }
 
 namespace SmartData {
@@ -64,7 +52,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public AttrBaseA, public AttrBaseB {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -84,7 +72,7 @@ public:
 
 class GUICredits : public GUIScene {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUICredits();

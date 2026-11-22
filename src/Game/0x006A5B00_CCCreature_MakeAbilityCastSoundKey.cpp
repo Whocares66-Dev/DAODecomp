@@ -1,5 +1,6 @@
 // Candidate for 0x006A5B00 CCCreature::MakeAbilityCastSoundKey.
 
+#include "CastRecord.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -8,12 +9,6 @@ public:
 }
 
 class CCCreature;
-
-class CastRecord {
-public:
-    int unk0;
-    int casterId;  // +4
-};
 
 class CClientExoApp {
 public:
@@ -44,7 +39,7 @@ bool CCCreature::MakeAbilityCastSoundKey(void* eventString, unsigned int* key)
         CastRecord* rec = GetCastRecord();
         if (rec != 0)
         {
-            int casterId = rec->casterId;
+            int casterId = rec->targetId;
             if (attr4.Get() == casterId)
             {
                 return true;

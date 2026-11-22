@@ -1,97 +1,62 @@
 // Candidate for 0x00729B40 GUI::GUIStore::RegisterHandler_PartyBackpackChangedMessage.
 
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-}
-}
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "PartyBackpackChangedMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#define GUIStore GUIStoreCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIStore
 
 namespace GUI {
-
-class StubBaseA { public: int unkA; };
-class StubBaseB { public: int unkB; };
-
 class GUIScene {
 public:
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
 
-class StubObserver { public: virtual void OnNotify(void* m); };
-
-class __multiple_inheritance GUIStore : public GUIScene, public StubObserver {
+// The shared receiver declaration supplies the callback overloads.
+class GUIStore : public GUIStoreCallbacks {
 public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_PartyBackpackChangedMessage(void* message);
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_PartyBackpackChangedMessage(const PartyBackpackChangedMessage&);
     void RegisterHandler_PartyBackpackChangedMessage();
-    __forceinline static void* GetClassInfo() {
+    __forceinline static void GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
+            s_guard |= 1;
             s_classInfo.parent = GUIScene::GetClassInfo();
         }
-        return &s_classInfo;
     }
 };
-
-class PartyBackpackChangedMessage {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIStore::*f)(void*)) : fn_(f) {}
-    int unk4;
-    bool (GUI::GUIStore::*fn_)(void*);
-};
-}
-}
+Messages::ClassInfo GUI::GUIStore::s_classInfo;
+Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo;
+unsigned int PartyBackpackChangedMessage::GetType::s_guard;
 
-class MessageRegistry {
-public:
-    void Register(ClassNode* guiClass, Messages::MessageClassNode* msgClass, void* handler);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace GUI {
-    ClassNode GUIStore::s_classInfo;
-    ClassNode PartyBackpackChangedMessage::s_classInfo;
+typedef bool (GUI::GUIStore::*BackpackCallback)(const PartyBackpackChangedMessage&);
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore,
+    PartyBackpackChangedMessage, &GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage> BackpackHandler;
+
+template<> inline BackpackHandler::MemberFunctionMessageHandler()
+{
+    *reinterpret_cast<BackpackCallback*>(&handlerFn) = &GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage;
 }
 
 // FUNCTION: 0x00729B40
 void GUI::GUIStore::RegisterHandler_PartyBackpackChangedMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUIStore::HandleMessage_PartyBackpackChangedMessage);
-    PartyBackpackChangedMessage::GetType();
+    BackpackHandler* h = new BackpackHandler;
+    if ((PartyBackpackChangedMessage::GetType::s_guard & 1) == 0) {
+        PartyBackpackChangedMessage::GetType::s_guard |= 1;
+        PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&s_classInfo, (Messages::MessageClassNode*)&PartyBackpackChangedMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&PartyBackpackChangedMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

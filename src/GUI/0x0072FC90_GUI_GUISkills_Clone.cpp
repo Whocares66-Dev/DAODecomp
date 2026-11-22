@@ -1,38 +1,20 @@
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+// The recovered headers embed incompatible dependency declarations.
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#include "Messages/MessageObserver.h"
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
 
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
-namespace Messages {
-class Observable {
-public:
-    virtual void* GetOwner2();
-    virtual void AddObserver(void* observer);
-};
-}
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
@@ -50,7 +32,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public AttrPair {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -64,7 +46,7 @@ public:
     virtual void* OnShow();
     virtual void* Close();
     virtual void* Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -76,13 +58,13 @@ namespace GUI {
 class GUISkills : public GUI::GUIScene {
 public:
     GUISkills(void* parent) : GUI::GUIScene(parent) {}
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUISkills();
     virtual void* OnShow();
     virtual void* Close();
-    int pad0[(0xc0 - 0x24) / 4];
+    int pad0[(0xc0 - sizeof(GUI::GUIScene)) / 4];
 };
 }
 

@@ -1,87 +1,59 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-namespace Messages {
-
-
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-}
-
-class GUIPRCDialogResultMessage {
-public:
-    static ClassNode s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+#include "Messages/MessageReceiver.h"
+// Observer's legacy vector declaration is independent of the registry vector.
+#define std ObserverStd
+#include "Messages/Observer.h"
+#undef std
+#include "GUIPRCDialogResultMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// Keep the header's receiver overload declarations as an empty interface base.
+#define GUIContentManager GUIContentManagerReceiver
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIContentManager
+#undef GetClassInfo
 
 namespace GUI {
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
-// Two bases: a multiple-inheritance class, so a pointer to its member function is 8 bytes.
-class GUIContentManager : public Messages::MessageReceiver, public Messages::Observer {
+class GUIContentManager : public Messages::MessageReceiver, public Messages::Observer, public GUIContentManagerReceiver {
 public:
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static int s_guard; };
     bool HandleMessage_GUIPRCDialogResultMessage(const GUIPRCDialogResultMessage& msg);
     void RegisterHandler_GUIPRCDialogResultMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    virtual void Handle() = 0;
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    virtual void Handle();
-    bool (GUI::GUIContentManager::*fn)(const GUIPRCDialogResultMessage&);
-    MemberFunctionMessageHandler(bool (GUI::GUIContentManager::*f)(const GUIPRCDialogResultMessage&)) {
-        fn = f;
-    }
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManagerReceiver,
+    GUIPRCDialogResultMessage, &GUI::GUIContentManagerReceiver::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUIContentManager::*Fn)(const GUIPRCDialogResultMessage&);
+    Fn fn = &GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage;
+    *(Fn*)&handlerFn = fn;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* a, ClassNode* b, void* handler);
-};
-
-ClassNode Messages::Message::s_classInfo;
-ClassNode GUIPRCDialogResultMessage::s_classInfo;
-ClassNode GUI::GUIContentManager::s_classInfo;
-int GUIPRCDialogResultMessage::GetType::s_guard;
+Messages::ClassInfo Messages::Message::s_classInfo;
+Messages::ClassInfo GUIPRCDialogResultMessage::s_classInfo;
+Messages::ClassInfo GUI::GUIContentManager::s_classInfo;
+unsigned int GUIPRCDialogResultMessage::GetType::s_guard;
 int GUI::GUIContentManager::GetClassInfo::s_guard;
 
 // FUNCTION: 0x00723DA0
 void GUI::GUIContentManager::RegisterHandler_GUIPRCDialogResultMessage()
 {
-    void* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage);
+    void* h = new Handler;
     if ((GUIPRCDialogResultMessage::GetType::s_guard & 1) == 0) {
         GUIPRCDialogResultMessage::GetType::s_guard = GUIPRCDialogResultMessage::GetType::s_guard | 1;
         GUIPRCDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::GUIContentManager::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIContentManager::GetClassInfo::s_guard = GUI::GUIContentManager::GetClassInfo::s_guard | 1;
-        GUI::GUIContentManager::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+    if ((GetClassInfo::s_guard & 1) == 0) {
+        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
+        s_classInfo.parent = (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
     }
     MessageRegistry* self = (MessageRegistry*)this;
-    self->Register(&GUI::GUIContentManager::s_classInfo, &GUIPRCDialogResultMessage::s_classInfo, h);
+    self->Register((unsigned int*)&s_classInfo, (unsigned int*)&GUIPRCDialogResultMessage::s_classInfo, (unsigned int)h);
 }

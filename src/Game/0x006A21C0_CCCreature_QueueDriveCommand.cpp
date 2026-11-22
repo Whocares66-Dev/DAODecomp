@@ -6,30 +6,23 @@ struct __declspec(align(16)) Vector4f {
 };
 }
 
-class CDataArrays {
-public:
-    CDataArrays();
-    virtual ~CDataArrays();
-    void* fields[7];
-    void SetVector(unsigned int index, Math::Vector4f* value);
-    void SetFloat(unsigned int index, float value);
-    void SetFlag(unsigned int index, unsigned int value);
-};
+// Command.h omits these three CDataArrays member declarations.
+#define GetInteger(index) GetInteger(index); \
+    void SetVector(unsigned int, Math::Vector4f*); \
+    void SetFloat(unsigned int, float); \
+    void SetFlag(unsigned int, int)
+#define vector CommandSaveVector
+#include "Command.h"
+#undef vector
+#undef GetInteger
 
-class Command {
-public:
-    void SetType(unsigned char t);
-    int unk0;
-    CDataArrays* data;      // +4
-    int unk8;
-    int isStatic;           // +0xc
-    int playerIssued;       // +0x10
-};
-
-class CommandPool {
-public:
-    Command* New();
-};
+// Isolate the pool header's abbreviated Command definition. Restore the
+// full Command type before the header declares CommandPool::New().
+#pragma push_macro("Command")
+#define Command PoolCommandRecord
+#define SetSequence __pragma(pop_macro("Command")) SetSequence
+#include "CommandPool.h"
+#undef SetSequence
 
 class ExoSubObj {
 public:
@@ -75,3 +68,4 @@ int CCCreature::QueueDriveCommand(float x, float y, float z, bool playerIssued)
     ((CCObject*)this)->AddCommand(cmd, 0, -1);
     return 1;
 }
+

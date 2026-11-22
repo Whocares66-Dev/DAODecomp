@@ -1,5 +1,34 @@
 #include <LocString.h>
-#include "Messages/IObservable.h"
+// These verified headers carry overlapping dependency declarations. Keep each
+// dependency variant scoped to its owning header.
+#define _VECTOR_
+#define _HASH_MAP_
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#include "Messages/MessageReceiver.h"
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverBaseObserver
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
+#define vector ObserverVector
+#define Observable ObserverObservable
+#include "Messages/Observer.h"
+#undef Observable
+#undef vector
+// The binary inherits concrete implementations for these two slots (also
+// declared concrete in 0x007AD310_PartyTacticEntry_PartyTacticEntry.cpp).
+// Move the header's pure-specifiers onto harmless static constants so the
+// declarations name those existing base implementations, without a local copy
+// of IAttribute or any change to its layout or virtual slot order.
+#define HasMember(arg) HasMember(arg); static const int HasMemberPureSpecifier
+#define GetMemberId(arg) GetMemberId(arg); static const unsigned int GetMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+
+
 struct CCCreature;
 struct TlkString;
 namespace ECBase { class ECString; template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
@@ -22,63 +51,38 @@ public:
 
 } 
 
-namespace Messages { class Observable : public IObservable { public: virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); }; }
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int);
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int);
-    virtual void AddMember(unsigned int, void*);
-    virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void*, unsigned int);
-};
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification, 0> : public IAttribute, public Messages::Observable {
 public:
     virtual void* FindMember(unsigned int);
     virtual void AddMember(unsigned int, void*);
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     int unk8;
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> HashPrim;
 
 
 }
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public HashPrim {
 public:
     SmartObject();
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-    int pad0[(0x58 - 0x28) / 4];
+    int pad0[(0x58 - 0x2C) / 4];
 };
 }
 

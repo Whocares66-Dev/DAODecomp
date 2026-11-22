@@ -1,16 +1,7 @@
+#include "Floaty.h"  // verified class header (tools/adopt.py)
 namespace Core {
 template<class K, class V> class Map;
 }
-
-class Floaty {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14(void* text, int style, unsigned int colour, float duration);
-};
 
 namespace GUI {
 class GUIFloatyLayer {
@@ -40,7 +31,9 @@ int GUI::GUIFloatyLayer::AddMessageFloaty(void* object, void* text, int style, u
     Floaty** slot = (Floaty**)MapFindValue(&key);
     Floaty* f = *slot;
     if (f != 0) {
-        f->vf14(text, style, colour, duration);
+        // Floaty::SetMessage occupies slot 0x14; the header omits its arguments.
+        typedef void (__thiscall *SetMessageFn)(Floaty*, std::wstring*, int, unsigned int, float);
+        ((SetMessageFn)(*(void***)f)[0x14 / 4])(f, (std::wstring*)text, style, colour, duration);
     } else {
         id = 0xffffffff;
     }

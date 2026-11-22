@@ -1,5 +1,6 @@
 // Candidate for 0x006A73E0 CCCreature::HandleMessage_DisplayFloatyMessage.
 
+#include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class GUIFloatyLayer {
 public:
@@ -46,15 +47,6 @@ public:
 };
 }
 
-class DisplayFloatyMessage {
-public:
-    char pad0[8];
-    char pad1[0x24 - 8];
-    int style;            // +0x24
-    unsigned int colour;  // +0x28
-    float duration;       // +0x2c
-};
-
 class CCCreature {
 public:
     int pad0;
@@ -73,10 +65,10 @@ bool CCCreature::HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage* msg)
         return false;
     }
     bool inParty = party->IsInParty(attr4.Get()) == 1;
-    int style = msg->style;
+    int style = msg->unk24;
     if (style != 1 && style != 2)
     {
-        FloatyLayer::Get()->AddMessageFloaty(this, (char*)msg + 8, style, msg->colour, msg->duration);
+        FloatyLayer::Get()->AddMessageFloaty(this, &msg->text, style, msg->colour, msg->duration);
         return true;
     }
     CClientOptions* opts = g_ClientOptions;
@@ -91,6 +83,6 @@ bool CCCreature::HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage* msg)
             return true;
         }
     }
-    FloatyLayer::Get()->AddMessageFloaty(this, (char*)msg + 8, style, msg->colour, msg->duration);
+    FloatyLayer::Get()->AddMessageFloaty(this, &msg->text, style, msg->colour, msg->duration);
     return true;
 }

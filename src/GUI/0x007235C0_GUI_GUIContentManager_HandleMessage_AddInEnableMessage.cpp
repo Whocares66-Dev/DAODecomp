@@ -1,45 +1,11 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad0;
-    unsigned size;
-    int pad1;
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    void append(const void* s);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int pad0[7];
-    void Assign(const wchar_t* s);
-};
-}
-
-class LocString {
-public:
-    int pad0[10];
-    void* SetStringId(unsigned int stringId);
-};
-
-class PopupData {
-public:
-    PopupData();
-    ~PopupData();
-    LocString first;
-    LocString second;
-    LocString third[3];
-    ECBase::ECString ec;
-    std::wstring dst[3];
-    unsigned char flag;
-    int pad[10];
-};
+#include "AddInEnableMessage.h"
+#define wstring ECStringWideString
+#include "ECBase/ECString.h"
+#undef wstring
+#define STDWSTRING_GS_BUFFER
+#include "PopupData.h"
+#pragma strict_gs_check(on)
 
 class ContentManager {
 public:
@@ -86,12 +52,6 @@ public:
 };
 extern ClientExoApp* g_clientExoApp;
 
-class AddInEnableMessage {
-public:
-    int pad0;
-    unsigned int contentIndex;
-};
-
 namespace GUI {
 class ContentRefresher {
 public:
@@ -137,19 +97,19 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const AddInEnableM
         OnlineFeatures* of = EclipseGame::Get()->GetOnlineFeatures();
         ContentManager* cm = of->contentManager;
         if (cm != 0) {
-            unsigned int id = ((GUIContentManager*)cm)->ContentIdAt(msg.contentIndex);
+            unsigned int id = ((GUIContentManager*)cm)->ContentIdAt((unsigned int)msg.unk4);
             if (id != 0) {
                 if (Stub::GetEclipseGame() != 0) {
                     if (Stub::GetEclipseGame()->GetAddInManager()->HasPrerequisites(((Stub*)(id + 0xd0))->GetAddress_0xC())) {
                         PopupData popup;
                         std::wstring tmp(L"PRCContentManager.GUIPRCDialogResult 1 ");
-                        tmp.append((const void*)msg.contentIndex);
+                        tmp.append(*(const std::wstring*)msg.unk4);
                         popup.first.SetStringId(0x590bc);
-                        popup.flag = 0;
-                        popup.second.SetStringId(0x4f76c);
-                        popup.ec.Assign(L"PRCContentManager.GUIPRCDialogResult");
-                        popup.third[0].SetStringId(0x590bd);
-                        popup.dst[0] = tmp;
+                        *(unsigned char*)&popup.pad138 = 0;
+                        popup.locs28[0].SetStringId(0x4f76c);
+                        ((ECBase::ECString&)popup.slots[0]).Assign(L"PRCContentManager.GUIPRCDialogResult");
+                        popup.locs28[1].SetStringId(0x590bd);
+                        popup.slots[1] = tmp;
                         GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem;
                         if (gui != 0) {
                             gui->ShowPopup(&popup);

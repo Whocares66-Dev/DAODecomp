@@ -1,6 +1,7 @@
 // Candidate for 0x006A8770 CCCreature::GetHandWeaponStrengthModifier.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CItem.h"  // verified class header (tools/adopt.py)
 class CCCreature {
 public:
     int pad0[0x70 / 4];
@@ -8,15 +9,15 @@ public:
     float GetHandWeaponStrengthModifier(int hand);
 };
 
-class CItem {
+class CCItem {
 public:
-    int pad0[0x464 / 4];
-    unsigned short unk464;  // 0x464
+    int pad0[0x440 / 4];
+    CItem itemBase;  // 0x440
 };
 
 class CClientExoApp {
 public:
-    CItem* GetItemById(unsigned int id);
+    CCItem* GetItemById(unsigned int id);
 };
 
 
@@ -31,7 +32,7 @@ float CCCreature::GetHandWeaponStrengthModifier(int hand)
     void* mainHand;
     void* offHand;
     GetHandItems(&mainHand, &offHand);
-    CItem* item;
+    CCItem* item;
     if (hand == 1)
     {
         item = g_clientExoApp->GetItemById((unsigned int)mainHand);
@@ -42,7 +43,7 @@ float CCCreature::GetHandWeaponStrengthModifier(int hand)
     }
     if (item != 0)
     {
-        unsigned short row = item->unk464;
+        unsigned short row = item->itemBase.baseItemRow;
         if (!g_rules->GetFloat(6, row, 0x1772174c, &value))
         {
             return 0.0f;

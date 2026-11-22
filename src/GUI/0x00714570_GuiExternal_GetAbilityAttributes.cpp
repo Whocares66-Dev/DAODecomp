@@ -1,13 +1,5 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* s);
-    ~wstring();
-};
-}
+#include "SmartData/TokenPath.h"  // verified class header (tools/adopt.py)
 
 class GuiMovie;
 class GuiMovieView;
@@ -60,14 +52,6 @@ public:
 };
 
 namespace SmartData {
-class TokenPath {
-public:
-    std::wstring path;
-    int separatorMode;
-    int pad[27];
-    TokenPath(const std::wstring& p, int mode);
-};
-
 class TokenManager {
 public:
     static TokenManager* Get();
@@ -84,7 +68,7 @@ class Stub { public: void* GetAddress_0xC(); };
 
 struct TokenInfo {
     char pad0[8];
-    const char* label;
+    const std::wstring* label;
 };
 
 __forceinline int ResolveAbility(const SmartData::TokenPath& path) {
@@ -92,8 +76,8 @@ __forceinline int ResolveAbility(const SmartData::TokenPath& path) {
     return r ? (int)r - 0x1c : 0;
 }
 
-__forceinline int ResolveAbilityName(const char* name) {
-    std::wstring label(name);
+__forceinline int ResolveAbilityName(const std::wstring* name) {
+    std::wstring label(*name);
     return ResolveAbility(SmartData::TokenPath(label, 0x2e));
 }
 

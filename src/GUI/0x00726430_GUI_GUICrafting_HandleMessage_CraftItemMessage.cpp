@@ -1,5 +1,9 @@
 #include <windows.h>
 #include "CountIngredientsMessage.h"  // verified class header (tools/adopt.py)
+// Both verified headers carry their own message base declarations.
+#define Messages CraftItemMessageHeaderMessages
+#include "CraftItemMessage.h"  // verified class header (tools/adopt.py)
+#undef Messages
 
 namespace Messages {
 
@@ -67,12 +71,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-struct CraftItemMessage {
-    int unk0;
-    int recipe;
-    unsigned int value;
-};
-
 namespace GUI {
 class GUICrafting {
 public:
@@ -86,11 +84,11 @@ bool GUI::GUICrafting::HandleMessage_CraftItemMessage(CraftItemMessage* msg)
 {
     CCParty* party = g_clientExoApp->GetParty();
     if (party->inventory != 0) {
-        party->inventory->CraftRecipe(msg->recipe);
+        party->inventory->CraftRecipe(msg->recipeId);
         {
         CScriptEvent* ev = new CScriptEvent;
         ev->unk20 = 0x66;
-        ev->SetObject(0, msg->value);
+        ev->SetObject(0, msg->objectId);
         int attr = -1;
         if (g_clientExoApp->GetModule() != 0) {
             attr = g_clientExoApp->GetModule()->GetId();

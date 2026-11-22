@@ -1,12 +1,28 @@
 // Candidate for 0x006CBC20 GUI::GUITooltips::~GUITooltips
 
+// Recovered dependency headers expose overlapping legacy declarations.
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#include "Messages/MessageObserver.h"
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
 namespace ECBase {
-class ECString { public: char pad[0x28]; };
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 }
 class TlkString { public: int u; };
-namespace std { class wstring { public: ~wstring(); int pad[7]; }; }
 
 namespace SmartData {
 class NoMemberLookup { public: int unused; };
@@ -36,35 +52,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 class IAttribute;
 template<>
@@ -74,24 +61,15 @@ public:
     virtual ~Attribute();
 };
 }
-namespace Messages {
-class Observable {
-public:
-    virtual void GetOwner3();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers();
-};
-}
 namespace SmartData {
 typedef Messages::Observable AttrBaseB;
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBaseB {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-    char pad[0xc0 - 0x24];
+    char pad[0xc0 - 0x28];
 };
 }
 

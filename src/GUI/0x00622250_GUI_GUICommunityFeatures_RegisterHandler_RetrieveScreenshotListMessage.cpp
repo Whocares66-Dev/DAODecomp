@@ -1,17 +1,17 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#define GUICommunityFeatures GUICommunityFeaturesCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef GUICommunityFeatures
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+#include "RetrieveScreenshotListMessage.h"  // verified class header (tools/adopt.py)
+// Isolate the registry header's legacy sender and vector declarations.
+#define Messages RegistryMessageSender
+#define vector RegistryVector
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Messages
 void* operator_new(unsigned int size);
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace GUI {
 class GUIScene {
@@ -28,7 +28,7 @@ class GUICommunityFeatures : public GUIScene, public Messages::Observer {
 public:
     virtual void OnNotify(void* message);
     void RegisterHandler_RetrieveScreenshotListMessage();
-    bool HandleMessage_RetrieveScreenshotListMessage(void* message);
+    bool HandleMessage(const RetrieveScreenshotListMessage& message);
     static ClassNode s_classInfo;
     __forceinline static void* GetClassInfo() {
         static unsigned s_guard;
@@ -42,46 +42,32 @@ public:
 ClassNode GUICommunityFeatures::s_classInfo;
 }
 
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUICommunityFeatures::*f)(void*)) : fn_(f) {}
-    bool (GUI::GUICommunityFeatures::*fn_)(void*);
-};
-}
-}
-
-class RetrieveScreenshotListMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode RetrieveScreenshotListMessage::s_classInfo;
+Messages::ClassInfo RetrieveScreenshotListMessage::s_classInfo;
+unsigned int RetrieveScreenshotListMessage::GetType::s_guard;
 
 // FUNCTION: 0x00622250
 void GUI::GUICommunityFeatures::RegisterHandler_RetrieveScreenshotListMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::GUICommunityFeatures::HandleMessage_RetrieveScreenshotListMessage);
-    RetrieveScreenshotListMessage::GetType();
+    typedef Messages::Private::MemberFunctionMessageHandler<GUICommunityFeatures,
+        RetrieveScreenshotListMessage, &GUICommunityFeatures::HandleMessage> Handler;
+    void* p = operator_new(16);
+    Handler* h;
+    if (p) {
+        static_cast<Handler*>(p)->Handler::MemberFunctionMessageHandler();
+        bool (GUICommunityFeatures::*callback)(const RetrieveScreenshotListMessage&) = &GUICommunityFeatures::HandleMessage;
+        *reinterpret_cast<bool (GUICommunityFeatures::**)(const RetrieveScreenshotListMessage&)>(&static_cast<Handler*>(p)->handlerFn) = callback;
+        h = static_cast<Handler*>(p);
+    } else {
+        h = 0;
+    }
+    if ((RetrieveScreenshotListMessage::GetType::s_guard & 1) == 0) {
+        RetrieveScreenshotListMessage::GetType::s_guard |= 1;
+        RetrieveScreenshotListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GUICommunityFeatures::GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::GUICommunityFeatures::s_classInfo, &RetrieveScreenshotListMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&GUICommunityFeatures::s_classInfo),
+        reinterpret_cast<unsigned int*>(&RetrieveScreenshotListMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
+

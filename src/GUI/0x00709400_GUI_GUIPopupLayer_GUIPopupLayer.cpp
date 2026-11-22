@@ -1,6 +1,15 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// Keep Observer's legacy vector declaration separate from the standard vector.
+#define vector ObserverVector
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef vector
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// These members use the engine names, without the Windows API aliases.
+#undef GetClassInfo
+#undef RegisterClass
 namespace ECBase {
-struct ECString { int pad[8]; };
+
  template<class T> class ECHashParams {};
  template<class K, class V, class P> class ECHashMap {};
 }
@@ -21,25 +30,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int pad[4];
-};
-}
 
 namespace SmartData {
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -72,9 +62,9 @@ public:
 
 class GUIPopupLayer : public GUIScene {
 public:
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPopupLayer();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> a0c0;
