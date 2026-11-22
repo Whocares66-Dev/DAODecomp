@@ -136,10 +136,28 @@ def requeue_setasides(verified_before):
     return n
 
 
+_last_ship = [0.0]
+
+
+def ship(why):
+    """Commit and push what was filed: drive.py commits only after 50 new function matches, so adopted and consolidated
+    files were not being shipped (2026-11-22 14:23: 106 files waiting)."""
+    try:
+        import gitsync
+        r = gitsync.commit_and_push(push=True, log=lambda m: log('ship: %s' % m))
+        log('ship (%s): %s' % (why, r))
+    except Exception as e:
+        log('ship (%s) failed: %s' % (why, type(e).__name__))
+    _last_ship[0] = time.time()
+
+
 def wait(cond, what, poll=120, limit=6 * 3600):
     t0 = time.time()
     while time.time() - t0 < limit:
+        if time.time() - _last_ship[0] > 1800:
+            ship('every 30 minutes')
         if cond():
+            ship('end of ' + what)
             return True
         time.sleep(poll)
     log('%s: still not done after %d h; moving on' % (what, limit // 3600))
