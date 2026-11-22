@@ -1,6 +1,15 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+ // HttpManager's header owns legacy container and string layout declarations.
+#define std HttpManagerStd
+#define ECString HttpManagerECString
+#include "HttpManager.h"
+#undef ECString
+#undef std  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #define STDWSTRING_GS_BUFFER
+#define wstring PopupWideString
 #include <PopupData.h>
+#undef wstring
 
 class String {
 public:
@@ -9,20 +18,15 @@ public:
 };
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    ECString* Assign(const wchar_t* s);
-};
-
 struct OnlineRec24 {
     int id;
     int status;
     String payload;
 };
 
-template<class T>
-class ECDynArray {
+template<>
+class ECDynArray<OnlineRec24> {
+    typedef OnlineRec24 T;
 public:
     int unk0;
     T* begin;
@@ -97,12 +101,6 @@ public:
     void HandleOfferResponses(ECBase::ECDynArray<ECBase::OnlineRec24>* responses);
 };
 
-class HttpManager {
-public:
-    char pad0[0x64];
-    ECBase::ECDynArray<ECBase::OnlineRec24> items;
-};
-
 extern CClientOptions* g_ClientOptions;
 extern CClientExoApp* g_clientExoApp;
 
@@ -128,7 +126,7 @@ void OnlineFeatures::ProcessHttpResponses()
 {
     HttpManager* manager = httpManager;
     if (manager != 0) {
-        ECBase::ECDynArray<ECBase::OnlineRec24>* responses = &manager->items;
+        ECBase::ECDynArray<ECBase::OnlineRec24>* responses = (ECBase::ECDynArray<ECBase::OnlineRec24>*)&manager->records;
         if (responses == 0) return;
         int n; if (responses->begin == 0) n = 0; else n = responses->end - responses->begin;
         int idx = n - 1;

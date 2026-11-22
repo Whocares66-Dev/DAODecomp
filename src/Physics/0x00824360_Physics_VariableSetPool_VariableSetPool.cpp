@@ -1,7 +1,8 @@
-#ifndef WIN32
-#define WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
 #endif
-#include <NxPhysics.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "NxMat34.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -32,14 +33,6 @@ struct vector {
         if (i < inl_size()) return (*this)[i];
         return *(T*)&ECBase::ECDynArray<void*>::s_default;
     }
-};
-}
-
-namespace Multithreading {
-class Mutex {
-public:
-    int pad[8];
-    ~Mutex();
 };
 }
 

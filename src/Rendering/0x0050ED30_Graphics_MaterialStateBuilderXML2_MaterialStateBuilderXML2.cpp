@@ -1,12 +1,5 @@
-#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
+#include "XMLParser2/XMLBuilderBase.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
 template<class T>
 class vector {
 public:
@@ -30,13 +23,6 @@ public:
 
 namespace XMLParser2 {
 
-
-class XMLBuilderBase {
-public:
-    static void StartElementCallback();
-    static void EndElementCallback();
-    static void CharacterDataCallback();
-};
 
 class IParserSource {
 public:
@@ -72,9 +58,9 @@ public:
     virtual void ReadAttributes();
     virtual void TakeResult();
     virtual ~MaterialStateBuilderXML2();
-    virtual void StartElement(unsigned short* name, unsigned short** attrs);
+    virtual void StartElement(void* name, void* attrs);
     virtual void EndElement(unsigned short* name);
-    virtual void CharacterData(const wchar_t* text, int count);
+    virtual void Characters(void* text, int count);
 };
 }
 

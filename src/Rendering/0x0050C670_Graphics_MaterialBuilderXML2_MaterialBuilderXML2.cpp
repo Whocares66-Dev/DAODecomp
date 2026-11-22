@@ -1,6 +1,6 @@
 // Candidate for 0x0050C670 Graphics::MaterialBuilderXML2::MaterialBuilderXML2
 
-#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
+#include "XMLParser2/XMLBuilderBase.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 class SynchSafePointer {
 public:
@@ -21,17 +21,6 @@ public:
 };
 }
 
-namespace XMLParser2 {
-class XMLBuilderBase {
-public:
-    static void StartElementCallback();
-    static void EndElementCallback();
-    static void CharacterDataCallback();
-};
-
-
-}
-
 struct ParserFactory {
     virtual void* vf00();
     virtual void* vf04();
@@ -48,9 +37,9 @@ class MaterialBuilderXML2 : public XMLParser2::IBuilder {
 public:
     MaterialBuilderXML2(void* parser);
     virtual ~MaterialBuilderXML2();
-    virtual void StartElement(unsigned short* name, unsigned short** attrs);
+    virtual void StartElement(void* name, void* attrs);
     virtual void EndElement(unsigned short* name);
-    virtual void CharacterData(const wchar_t* text, int count);
+    virtual void Characters(void* text, int count);
     virtual void TakeResult();
 
     Multithreading::SynchSafePointer data4;

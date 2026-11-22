@@ -1,21 +1,14 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    const wchar_t* c_str() const {
-        return capacity >= 8 ? *(const wchar_t* const*)storage : (const wchar_t*)storage;
-    }
-    int unk0;
-    wchar_t storage[8];
-    int size;
-    unsigned int capacity;
-
+#pragma strict_gs_check(on)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Preserve the original out-of-line string lifetime and assignment entries.
+struct InstallString_FUN_004C0DB0 : std::wstring {
+    ~InstallString_FUN_004C0DB0();
+    std::wstring& FUN_004C2AB0(const std::wstring& value);
 };
-}
-
+struct FUN_004C2480 : InstallString_FUN_004C0DB0 {
+    FUN_004C2480(const wchar_t* value);
+};
+extern "C" void __cdecl _invalid_parameter_noinfo();
 class EclipseGame;
 class OnlineFeatures {
 public:
@@ -33,11 +26,6 @@ public:
 };
 
 namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
-
 template<class T> class ECDynArray {
 public:
     unsigned int Size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
@@ -75,7 +63,7 @@ void DADM::RestartToInstall()
         EclipseGame::Get()->GetOnlineFeatures()->SetSaveLoginOptionAndSave();
     }
     if (EclipseGame::Get() != 0) {
-        std::wstring local(L"-auto -restartgame -rqst");
+        FUN_004C2480 local(L"-auto -restartgame -rqst");
         EclipseGame::Get()->unk1C0 = 1;
         unsigned int i = 0;
         for (;;) {
@@ -89,7 +77,7 @@ void DADM::RestartToInstall()
             ++i;
         }
         EclipseGame* game = EclipseGame::Get();
-        game->unk1C4 = local;
+        ((InstallString_FUN_004C0DB0&)game->unk1C4).FUN_004C2AB0(local);
         EclipseGame::Get()->Restart(true);
     }
 }

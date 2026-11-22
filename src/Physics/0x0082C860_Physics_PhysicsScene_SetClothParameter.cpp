@@ -1,3 +1,5 @@
+#include "Physics/PhysicsNxClothVariableSet.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
@@ -10,27 +12,7 @@ public:
 };
 }
 
-namespace Multithreading {
-class ScopedLock {
-public:
-    int unk0;
-    int unk4;
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
-}
-
 namespace Physics {
-template<class T> class PhysicsNxClothVariableSet {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    NxCloth* nxCloth;
-    T value;
-    int parameter;
-};
-
 template<class T> class VariableSetPool {
 public:
     T* Acquire();
@@ -60,7 +42,7 @@ void Physics::PhysicsScene::SetClothParameter(NxCloth* nxCloth, float value, int
     p->parameter = parameter;
     PhysicsNxClothVariableSet<float>* slot = p;
     if (!unkD0) {
-        p->vf04();
+        p->Apply();
         s_nxClothFloatVariableSetPool.Release(&slot);
     } else {
         nxCloth = reinterpret_cast<NxCloth*>(p);

@@ -1,12 +1,4 @@
-namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-    int pad[11];
-};
-}
-
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring { int pad[7]; };
 template<class K, class V> struct map { V& operator[](const K& k); };
@@ -27,6 +19,7 @@ class PhysicsScene {
 public:
     char pad0[4];
     Multithreading::Mutex mutex;
+    char pad24[0x0c];
     std::map<std::wstring, int> map30;
 };
 

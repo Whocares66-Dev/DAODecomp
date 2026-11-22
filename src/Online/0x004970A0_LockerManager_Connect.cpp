@@ -1,29 +1,20 @@
 #include <windows.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ECBase/ECString.h>
+#define STDWSTRING_H
+#define LOCSTRING_DTOR
+#include <PopupData.h>
+#pragma inline_depth(0)
+__forceinline LocString::~LocString() {}
+#pragma inline_depth(255)
 
-#define STDWSTRING_GS_BUFFER
-#include <LocString.h>
-
-namespace ECBase {
-class ECString {
+// Character storage preserves the original /GS local ordering.
+class PopupStorage {
 public:
-    int pad[0x70 / 4];
-    void Assign(const wchar_t* s);
-};
-}
-
-
-class PopupData {
-public:
-    LocString text;
-    LocString b;
-    int pad2[(0xc8 - 0x50) / 4];
-    ECBase::ECString ecCC;
-    bool flag138;
-    int padTail[10];
-    PopupData();
-    ~PopupData();
+    char storage[sizeof(PopupData)];
+    __forceinline PopupStorage() { ((PopupData*)storage)->PopupData::PopupData(); }
+    __forceinline ~PopupStorage() { ((PopupData*)storage)->~PopupData(); }
 };
 
 namespace ATL {
@@ -32,7 +23,7 @@ public:
     wchar_t* psz;
     wchar_t buf[N / 2];
     CA2WEX(const char* s);
-    ~CA2WEX() { if (psz != buf) free(psz); }
+    __forceinline ~CA2WEX() { if (psz != buf) free(psz); }
 };
 }
 
@@ -118,6 +109,8 @@ public:
     static void __cdecl StaticLockerCallback(void* handle, int event, void* fileName, void* locker);
 };
 
+#pragma strict_gs_check(on)
+#pragma inline_depth(1)
 // FUNCTION: 0x004970A0
 bool LockerManager::Connect()
 {
@@ -131,12 +124,13 @@ bool LockerManager::Connect()
             FUN_0041E250()->vf54() != 0)) {
         GUI::DragonAgeGUISystem* gs = g_clientExoApp->guiSystem;
         if (gs != 0) {
-            std::wstring msg(*(std::wstring*)LocString(0x5fe95).GetText());
-            PopupData pd;
-            pd.text.AssignText((const wchar_t*)&msg);
-            pd.flag138 = false;
-            pd.b.SetStringId(0x4f76b);
-            pd.ecCC.Assign(L"GUI.DialogBoxClosed");
+            ECBase::ECString msg(*(ECBase::ECString*)LocString(0x5fe95).GetText());
+            PopupStorage popupStorage;
+            PopupData& pd = *(PopupData*)popupStorage.storage;
+            pd.first.AssignText((const wchar_t*)&msg);
+            *(unsigned char*)&pd.pad138 = false;
+            pd.locs28[0].SetStringId(0x4f76b);
+            ((ECBase::ECString&)pd.slots[0]).Assign(L"GUI.DialogBoxClosed");
             gs->ShowPopup(&pd);
         }
         return false;

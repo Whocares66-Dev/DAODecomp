@@ -1,7 +1,8 @@
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "MaterialObjectRef.h"
-#include "Graphics/IMemoryFootprint.h"
-namespace Graphics { class MaterialSemantic { public: int GetAffinity(); }; }
+
+
 namespace std {
 template<class T> struct vector {
     int unk0;
@@ -35,7 +36,8 @@ bool Graphics::MaterialObjectInstance::HasSemanticAffinity(int affinity) {
     GetSemantics get = reinterpret_cast<GetSemantics>(&MaterialObjectRef::CallShaderSlot4);
     std::vector<MaterialSemantic*>* semantics = (reinterpret_cast<MaterialObjectRef*>(this)->*get)();
     for (unsigned i = 0; i < semantics->size(); ++i) {
-        if ((*semantics)[i]->GetAffinity() == affinity) return true;
+        if ((*semantics)[i]->GetTechnique() == affinity) return true;
     }
     return false;
 }
+

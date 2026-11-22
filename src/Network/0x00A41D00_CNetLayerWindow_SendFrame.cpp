@@ -1,8 +1,5 @@
+#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 struct Header { char pad[7]; unsigned char low:4; unsigned char type:2; unsigned char flag:1; unsigned char high:1; };
-class CNetLayerBufferPool {
-public:
-    void* GetData(unsigned short id, void** outData, unsigned int* outSize, unsigned int* outAux, unsigned short* outNextId, bool locked);
-};
 
 extern int DAT_00B58E10;
 extern int DAT_00B58E18;
@@ -49,7 +46,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, voi
     unsigned char t = type;
     unsigned int kind = t;
     if (kind == DAT_00B58E18) {
-        layer->bufferPool->GetData((unsigned short)(unsigned int)payload, &payload, &size, &aux, (unsigned short*)&type, true);
+        layer->bufferPool->GetData((unsigned int)payload, &payload, &size, &aux, (unsigned short*)&type, true);
     } else {
         payload = operator_new(DAT_00B58E10);
         if (payload == 0) {

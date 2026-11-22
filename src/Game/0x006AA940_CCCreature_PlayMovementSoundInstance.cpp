@@ -1,28 +1,9 @@
 // Candidate for 0x006AA940 CCCreature::PlayMovementSoundInstance.
-
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t buf[8];
-    int size;
-    int res;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int storage[7];
-    ~ECString() { ((std::wstring*)this)->~wstring(); }
-    ECString() { ((std::wstring*)this)->std::wstring::wstring(); }
-    ECString(const wchar_t* s) { ((std::wstring*)this)->std::wstring::wstring(s); }
-    bool operator!=(ECString* other);
-};
-}
+// Keep the wide-string constructor out of line at this call site.
+#pragma push_macro("__forceinline")
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"
+#pragma pop_macro("__forceinline")
 
 class SoundEventInstance {
 public:
@@ -44,6 +25,23 @@ public:
     bool PlayMovementSoundInstance(SoundEventInstance* inst, void* name, void** out);
 };
 
+struct EventPathStorage {
+    __declspec(align(4)) char bytes[sizeof(ECBase::ECString)];
+};
+__forceinline void* operator new(size_t, EventPathStorage& storage) throw() { return &storage; }
+struct EventPath {
+    EventPathStorage storage;
+    ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(&storage); }
+    __forceinline EventPath() { new (storage) ECBase::ECString; }
+    __forceinline ~EventPath() { value().~ECString(); }
+};
+
+struct MovementParameter {
+    std::wstring value;
+    __forceinline explicit MovementParameter(const wchar_t* s) : value(s) {}
+    __declspec(noinline) ~MovementParameter() {}
+};
+#pragma strict_gs_check(on)
 // FUNCTION: 0x006AA940
 bool CCCreature::PlayMovementSoundInstance(SoundEventInstance* inst, void* name, void** out)
 {
@@ -53,14 +51,14 @@ bool CCCreature::PlayMovementSoundInstance(SoundEventInstance* inst, void* name,
     if (IsControlled())
         inst->occludable = 0;
     bool stopped = inst->Stop(0);
-    std::wstring path;
-    if (!stopped || !inst->GetEventPath(&path) || (*(ECBase::ECString*)&path != (ECBase::ECString*)name))
+    EventPath path;
+    if (!stopped || !inst->GetEventPath(&path.value()) || (path.value() != (ECBase::ECString*)name))
         stopped = inst->Resolve(name, false, false, 0);
     if (stopped)
     {
         {
-            const ECBase::ECString& walk = ECBase::ECString(L"walk/run");
-            inst->SetParameter((void*)&walk, unk954, 0);
+            MovementParameter walk(L"walk/run");
+            inst->SetParameter((void*)&walk.value, unk954, 0);
         }
         if (inst->Start(0, true))
         {

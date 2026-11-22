@@ -1,27 +1,9 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-private:
-    wchar_t buf[8];
-    int pad[3];
-};
-}
+#pragma strict_gs_check(on)
+#include "Renderer/FrameBufferFilter.h"
 
-class Renderer {
-public:
-    class FrameBufferFilter {
-    public:
-        void* GetTextureParameter(void* name);
-        void* SetTextureParameter(void* name, void* texture_handle);
-    };
-
-    static bool __cdecl BindTargetToFilter(void* filter, void* target, wchar_t* param);
-};
-
+namespace Renderer {
 // FUNCTION: 0x0045D2F0
-bool __cdecl Renderer::BindTargetToFilter(void* filter, void* target, wchar_t* param)
+bool __cdecl BindTargetToFilter(void* filter, void* target, wchar_t* param)
 {
     if (filter && target && ((char*)target)[0x28] && param && *(int*)((char*)target + 4) == 0) {
         std::wstring s(param);
@@ -34,3 +16,6 @@ bool __cdecl Renderer::BindTargetToFilter(void* filter, void* target, wchar_t* p
     }
     return false;
 }
+}
+
+

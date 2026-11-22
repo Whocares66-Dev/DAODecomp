@@ -1,6 +1,7 @@
 // Candidate for 0x007189D0 GameModeGUI::RegisterHandler_FindAbilityChainsMessage.
 
 // The registry header uses this legacy name for its send facade.
+#include "FindAbilityChainsMessage.h"  // verified class header (tools/adopt.py)
 #define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 #undef Messages
@@ -13,30 +14,10 @@
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+typedef Messages::ClassInfo ClassInfo;
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-class FindAbilityChainsMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+extern unsigned int DAT_00C36278; // FindAbilityChainsMessage type initialization guard
+extern unsigned int DAT_00C1D264; // Messages::GameMessage type initialization guard
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -80,10 +61,10 @@ void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
     } else {
         h = 0;
     }
-    if ((FindAbilityChainsMessage::GetType::s_guard & 1) == 0) {
-        FindAbilityChainsMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+    if ((DAT_00C36278 & 1) == 0) {
+        DAT_00C36278 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

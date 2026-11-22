@@ -1,12 +1,4 @@
-namespace Renderer {
-class ObjectNodeLightReference {
-public:
-    int pad0[6];
-    int id;
-    ObjectNodeLightReference(int p);
-};
-}
-
+#include "Renderer/ObjectNodeLightReference.h"  // verified class header (tools/adopt.py)
 namespace General {
 template<class T> struct SafePointer {
     int pad[2];
@@ -26,7 +18,8 @@ template<class T> struct VectorAtOrEmpty {
 }
 
 namespace std {
-template<class T> struct vector {
+template<> struct vector<General::SafePointer<Renderer::ObjectNodeLightReference> > {
+    typedef General::SafePointer<Renderer::ObjectNodeLightReference> T;
     int pad;
     T* first;
     T* last;
@@ -66,7 +59,7 @@ void Renderer::LightList::Insert(int param_1) {
         if (found) {
             break;
         }
-        if (AtOrEmpty(references, i).Get()->id == param_1) {
+        if (AtOrEmpty(references, i).Get()->unk18 == param_1) {
             found = true;
         }
     }

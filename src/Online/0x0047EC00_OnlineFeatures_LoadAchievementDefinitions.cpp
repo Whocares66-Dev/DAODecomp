@@ -1,3 +1,7 @@
+namespace TableInterface {
+#include "C2DASource.h"
+}
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class string {
 public:
@@ -18,26 +22,6 @@ public:
     unsigned size_, cap_;
 };
 }
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual int vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual bool GetStringByRowId(unsigned rowId, unsigned key, std::wstring* out);
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual bool GetIntByIndices(int row, int col, int* out);
-};
-class GdaStore { public: C2DASource* FindTable(unsigned tableId); };
-struct CRules { int pad0; GdaStore* gdaStore; };
 extern CRules* g_rules;
 class FeslBuffer {
 public:
@@ -56,9 +40,10 @@ public:
 void OnlineFeatures::LoadAchievementDefinitions(void* sink)
 {
     if (sink) {
-        C2DASource* table = g_rules->gdaStore->FindTable(0x10c);
+        TableInterface::C2DASource* table = reinterpret_cast<TableInterface::C2DASource*>(g_rules->gdaStore->FindTable(0x10c));
         if (table) {
-            int count = table->vf14();
+            typedef int (__thiscall *RowCount)(TableInterface::C2DASource*);
+            int count = reinterpret_cast<RowCount>((*reinterpret_cast<void***>(table))[5])(table);
             if (count > 400) count = 400;
             int i = 0;
             unsigned rowId = -1;

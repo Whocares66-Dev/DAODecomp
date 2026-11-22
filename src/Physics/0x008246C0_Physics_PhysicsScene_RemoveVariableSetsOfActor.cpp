@@ -1,25 +1,19 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+// Isolate the repository declaration before loading the PhysX SDK.
+#define NxMat34 DAO_Excluded_NxMat34
+#include <NxMat34.h>
+#undef NxMat34
+#include "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h"
 #include <NxPhysics.h>
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-};
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-private:
-    int unk0;
-    int unk4;
-};
-}
 
 namespace Physics {
 class IPhysicsVariableSet {
@@ -56,7 +50,7 @@ class PhysicsScene {
 public:
     virtual void Step();
     Multithreading::Mutex mutex;
-    char pad1[0xFF];
+    char pad1[0xE0];
     ECBase::ECDynArray<IPhysicsVariableSet*> variableSets;
     void ReleaseVariableSet(IPhysicsVariableSet* variableSet);
     void RemoveVariableSetsOfActor(NxActor* nxActor);

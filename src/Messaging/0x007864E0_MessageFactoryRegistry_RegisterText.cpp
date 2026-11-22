@@ -1,33 +1,32 @@
-#include <windows.h>
+#include <new>
+#include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    void* p4;
-    int unk8[3];
-    int len14;
-    unsigned int cap18;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
+
+
+// Bind the missing copy-assignment declaration to its VC8 thiscall symbol.
+struct WideStringAssignment {
+    void FUN_004c2510(const std::wstring&);
+    std::wstring& FUN_004c2ab0(const std::wstring&);
 };
-}
 
 unsigned int Crc32Wide(void* data, int length);
 
-class SaveGameMessage {
-public:
-    static void Create();
-};
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
-    std::wstring name;
+    void* (*create)();
+    struct NameStorage {
+        void* allocator;
+        void* buffer;
+        int inlineTail[3];
+        int length;
+        unsigned int capacity;
+    };
+    NameStorage name;
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
+    __forceinline MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c) {
+        reinterpret_cast<WideStringAssignment*>(&name)->FUN_004c2510(n);
         flag = 0;
     }
     ~MessageFactoryEntry();
@@ -50,13 +49,13 @@ public:
 // FUNCTION: 0x007864E0
 template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& name)
 {
-    int len = name.len14;
-    const void* data = (name.cap18 >= 8) ? (const void*)name.p4 : (const void*)&name.p4;
+    int len = *(const int*)(name.data + 20);
+    const void* data = (*(const unsigned int*)(name.data + 24) >= 8) ? *(const void* const*)(name.data + 4) : (const void*)(name.data + 4);
     unsigned int key = Crc32Wide((void*)data, len);
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry& slot = entries[key];
     slot.create = entry.create;
-    slot.name = entry.name;
+    reinterpret_cast<WideStringAssignment*>(&slot.name)->FUN_004c2ab0(*reinterpret_cast<const std::wstring*>(&entry.name));
     slot.flag = entry.flag;
 }
 

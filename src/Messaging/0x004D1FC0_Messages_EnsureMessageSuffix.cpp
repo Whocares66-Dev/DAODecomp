@@ -1,37 +1,21 @@
-namespace std {
-class wstring {
-public:
-    int allocator;
-    union { wchar_t buffer[8]; wchar_t* ptr; } storage;
-    unsigned size;
-    unsigned capacity;
-    wstring() {}
-    wstring(const wstring& other);
-    ~wstring();
-    void* append(const wchar_t* s);
-    bool FUN_004C0E80(const wchar_t* s);
+#include "ECBase/ECString.h"
+
+namespace MessageDetail {
+struct wstring : std::wstring {
+    bool FUN_004C0E80(const wchar_t*);
+    std::wstring& FUN_004C36C0(const wchar_t*);
 };
 }
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    std::wstring Right(int n);
-};
-}
-
+#pragma strict_gs_check(on)
 namespace Messages {
-
 // FUNCTION: 0x004D1FC0
 std::wstring EnsureMessageSuffix(const std::wstring& name)
 {
-
-    std::wstring result = name;
-    if (((ECBase::ECString*)&result)->Right(7).FUN_004C0E80(L"Message")) {
-        result.append(L"Message");
+    std::wstring result(name);
+    if (((MessageDetail::wstring&)((ECBase::ECString&)result).Right(7)).FUN_004C0E80(L"Message")) {
+        ((MessageDetail::wstring&)result).FUN_004C36C0(L"Message");
     }
     return result;
 }
-
 }
-

@@ -1,9 +1,18 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+// Isolate the repository's thin declaration before loading the PhysX SDK.
+#define NxMat34 DAO_Excluded_NxMat34
+#include <NxMat34.h>
+#undef NxMat34
+#include "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h"
 #include <NxPhysics.h>
 struct Vec3 { float x,y,z; };
-namespace Multithreading { class Mutex { public: bool Lock(int); bool Unlock(); }; }
+
 namespace ECBase { template<class T> class ECDynArray { public: static T s_default; }; }
 namespace Physics {
 class PhysicsManager { public: virtual void vf00(); virtual void vf04(); virtual void Lock(int); virtual void Unlock(); static PhysicsManager* Get(); };

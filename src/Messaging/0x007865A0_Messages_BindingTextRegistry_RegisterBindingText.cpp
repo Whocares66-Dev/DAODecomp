@@ -1,20 +1,39 @@
-#include <windows.h>
+#include <new>
+#include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    int length;
-    unsigned int capacity;
-    wstring(const wstring& other);
-    wstring& operator=(const wstring& other);
-    ~wstring();
+
+
+// Bind the missing copy-assignment declaration to its VC8 thiscall symbol.
+struct WideStringAssignment {
+    void FUN_004c2510(const std::wstring&);
+    std::wstring& FUN_004c2ab0(const std::wstring&);
 };
 
+unsigned int Crc32Wide(void* data, int length);
+
+
+namespace Messages {
+class MessageFactoryEntry {
+public:
+    void* (*create)();
+    struct NameStorage {
+        void* allocator;
+        void* buffer;
+        int inlineTail[3];
+        int length;
+        unsigned int capacity;
+    };
+    NameStorage name;
+    int flag;
+    __forceinline MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c) {
+        reinterpret_cast<WideStringAssignment*>(&name)->FUN_004c2510(n);
+        flag = 0;
+    }
+    ~MessageFactoryEntry();
+};
+}
+
+namespace std {
 template<class K, class V>
 class map {
 public:
@@ -22,26 +41,7 @@ public:
 };
 }
 
-unsigned int Crc32Wide(void* data, int length);
-
-class SaveGameMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
-
-class MessageFactoryEntry {
-public:
-    void (*unk0)();
-    std::wstring name;
-    int unk1C;
-    MessageFactoryEntry(void (*f)(), const std::wstring& n) : unk0(f), name(n) {
-        unk1C = 0;
-    }
-    ~MessageFactoryEntry();
-};
-
 class BindingTextRegistry : public std::map<unsigned int, MessageFactoryEntry> {
 public:
     template<class T> void RegisterBindingText(const std::wstring& name);
@@ -53,13 +53,13 @@ public:
 template<class T>
 void Messages::BindingTextRegistry::RegisterBindingText(const std::wstring& name)
 {
-    int length = name.length;
-    unsigned int key = Crc32Wide(name.capacity >= 8 ? (void*)name.ptr : (void*)name.buf, length);
+    int length = *(const int*)(name.data + 20);
+    unsigned int key = Crc32Wide(*(const unsigned int*)(name.data + 24) >= 8 ? *(void* const*)(name.data + 4) : (void*)(name.data + 4), length);
     Messages::MessageFactoryEntry tmp(T::Create, name);
     Messages::MessageFactoryEntry& dst = (*this)[key];
-    dst.unk0 = tmp.unk0;
-    dst.name = tmp.name;
-    dst.unk1C = tmp.unk1C;
+    dst.create = tmp.create;
+    reinterpret_cast<WideStringAssignment*>(&dst.name)->FUN_004c2ab0(*reinterpret_cast<const std::wstring*>(&tmp.name));
+    dst.flag = tmp.flag;
 }
 
 template void Messages::BindingTextRegistry::RegisterBindingText<SaveGameMessage>(const std::wstring& name);

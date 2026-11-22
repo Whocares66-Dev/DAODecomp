@@ -1,6 +1,7 @@
 // Candidate for 0x00718D30 GameModeGUI::RegisterHandler_ShowPartyPickerMessage.
 
 // The registry exposes a legacy sender class with the same name as the namespace.
+#include "ShowPartyPickerMessage.h"  // verified class header (tools/adopt.py)
 #define Messages RegistryMessageSender
 #include "MessageRegistry.h"
 #undef Messages
@@ -16,25 +17,9 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-class ShowPartyPickerMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+// Initialization guards belonging to the message GetType functions.
+extern unsigned int DAT_00C34A98;
+extern unsigned int DAT_00C1D264;
 
 namespace Registration {
 class GameMode : public ::GameMode {
@@ -79,10 +64,10 @@ void GameModeGUI::RegisterHandler_ShowPartyPickerMessage()
     } else {
         h = 0;
     }
-    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0) {
-        ShowPartyPickerMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+    if ((DAT_00C34A98 & 1) == 0) {
+        DAT_00C34A98 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         ShowPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

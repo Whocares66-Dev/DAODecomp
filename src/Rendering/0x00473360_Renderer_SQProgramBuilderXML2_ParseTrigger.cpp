@@ -1,17 +1,10 @@
 #include <wchar.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class list {
 public:
     void push_back(const T& value);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(unsigned short* s);
-    char pad0[0x1c];
 };
 }
 
@@ -51,7 +44,7 @@ void Renderer::SQProgramBuilderXML2::ParseTrigger(unsigned short* text)
     unsigned short* eventName = text;
     if (text == 0)
         eventName = (unsigned short*)wcstok(0, L" \t");
-    name.Assign((unsigned short*)L"trigger");
+    name.Assign(L"trigger");
     int b = ParseFBEffectEvent(eventName);
     switch (b) {
     case 2:

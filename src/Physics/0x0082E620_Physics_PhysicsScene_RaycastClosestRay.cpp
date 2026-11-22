@@ -1,20 +1,17 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+// Keep the project stand-in from shadowing the PhysX SDK header.
+#define NxMat34 DAO_Excluded_NxMat34
+#include <NxMat34.h>
+#undef NxMat34
 #include <NxPhysics.h>
 #include <windows.h>
-
-namespace Multithreading {
-class Mutex { public: int pad[8]; };
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    bool locked;
-    void* mutex;
-};
-}
 
 struct __declspec(align(16)) Vec3 { float x,y,z; ~Vec3() {} };
 namespace Physics {

@@ -1,9 +1,17 @@
 #include <stdlib.h>
-namespace std {
-class string { public: ~string() { if(res >= 16) ::operator delete(*(void**)buf); res=15; size=0; buf[0]=0; } unsigned pad0; char buf[16]; unsigned size,res; const char* c_str() const { if (res >= 16) return *(const char**)buf; return buf; } };
-class wstring { public: wstring(const wchar_t*); wstring() {} ~wstring(); wstring& append(const wstring&); wstring& operator=(const wstring&); std::string FUN_004C3AE0(); unsigned pad0; wchar_t buf[8]; unsigned size,res; };
-}
-namespace ECBase { class ECString : public std::wstring { public: static std::wstring __thiscall FromLong(long,const wchar_t*); std::wstring Left(unsigned); }; }
+#include <xstring>
+// Complete game-specific string declarations missing from the verified header.
+#define replace(...) append(const basic_string&); basic_string& operator=(const basic_string&); std::string FUN_004C3AE0(); basic_string& replace(__VA_ARGS__)
+#define Left(...) Left(__VA_ARGS__); static std::wstring __thiscall FromLong(long, const wchar_t*)
+#define __forceinline __declspec(noinline)
+#pragma optimize("", off)
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#undef __forceinline
+#pragma optimize("", on)
+#undef Left
+#undef replace
 namespace GUI { class GUILogin { public: void ShowErrorResult(int,int,int); }; }
 class FeslBuffer { public: FeslBuffer(const char*, char, int, int); ~FeslBuffer(); char pad[0x4c]; };
 class FeslServices { public:
@@ -19,7 +27,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode) {
  if (errorCode == 0x15) {
   std::wstring dragon(L"DragonAge_");
   dragon.append(ECBase::ECString::FromLong(rand(),0));
-  if (dragon.size > 0x3f) dragon = ((ECBase::ECString*)&dragon)->Left(0x3f);
+  if (dragon._Mysize > 0x3f) dragon = ((ECBase::ECString*)&dragon)->Left(0x3f);
   FeslBuffer text(dragon.FUN_004C3AE0().c_str(),1,0,0);
   FUN_0041E260()->vf54(&text);
  } else if (g_clientExoApp != 0) {

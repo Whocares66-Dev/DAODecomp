@@ -1,18 +1,17 @@
+#include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+#pragma include_alias("NxMat34.h", "../../Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
-namespace Math { struct __declspec(align(16)) Matrix4x4f { float m[16]; }; }
 #include <string.h>
 void* operator_new(unsigned int);
 namespace std {
-struct string { int unk0; char* ptr; int unk8[3]; int size; unsigned cap; ~string(); };
-struct wstring { std::string* FUN_004C3AE0(void*); int pad0[7]; };
+struct string { int unk0; char* ptr; int unk8[3]; int size; unsigned cap; ~string(); string* FUN_004C3AE0(void*); };
 template<class T> struct vector { void push_back(const T&); };
 }
 
 namespace Physics {
-class ShapePrototype { public: int pad0[2]; std::wstring name8; char pad24[0xbc]; float radius, height; Math::Matrix4x4f* GetLocalPose(Math::Matrix4x4f*); };
 NxMat34* __cdecl ToNxMat34(void*, const float*);
 class PhysicsActor { public: char pad0[0x20]; bool unk20; bool MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>*, ShapePrototype*); };
 }
@@ -30,7 +29,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
         if (desc->name) {
 
 
-            std::string* s = proto->name8.FUN_004C3AE0(raw);
+            std::string* s = ((std::string*)&proto->name8)->FUN_004C3AE0(raw);
             const char* src;
             if (s->cap >= 16) src = s->ptr; else src = (char*)&s->ptr;
             char* dst = (char*)desc->name;
@@ -40,7 +39,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
     }
     desc->radius = *(float*)((char*)proto + 0xe0);
     desc->height = *(float*)((char*)proto + 0xe4);
-    desc->localPose = *ToNxMat34(raw, (float*)proto->GetLocalPose(&pose));
+    desc->localPose = *ToNxMat34(raw, (float*)(proto->*reinterpret_cast<Math::Matrix4x4f* (ShapePrototype::*)(Math::Matrix4x4f*)>(&ShapePrototype::GetLocalPose))(&pose));
     desc->shapeFlags |= unk20 ? 7 : 0;
     out->push_back((NxShapeDesc* const&)desc);
     return true;

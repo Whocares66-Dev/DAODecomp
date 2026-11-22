@@ -1,17 +1,13 @@
+#define NOMINMAX
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+// Keep the repository stand-in from shadowing the PhysX SDK type.
+#define NxMat34 DAO_Excluded_NxMat34
+#include <NxMat34.h>
+#undef NxMat34
 #include <NxPhysics.h>
-
-namespace Multithreading {
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-};
-}
 
 namespace Physics {
 template<class T> class PhysicsNxActorVariableSet {

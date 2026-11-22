@@ -1,55 +1,41 @@
-#include "OpenTechnicalHelpMessage.h"  // verified class header (tools/adopt.py)
+#include "OpenTechnicalHelpMessage.h"
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+
+// Add the registration declarations at the receiver's first handler overload.
+#pragma push_macro("HandleMessage")
+#define HandleMessage(args) HandleMessage(args); \
+    bool HandleMessage_OpenTechnicalHelpMessage(const ::OpenTechnicalHelpMessage&); \
+    static void* StaticClassInfo(); \
+    void RegisterHandler_OpenTechnicalHelpMessage(); \
+    __pragma(pop_macro("HandleMessage"))
+#pragma push_macro("HandleMessage")
+#undef HandleMessage
+#define PRCGUIShared PRCGUIShared; __pragma(pop_macro("HandleMessage")) class PRCGUIShared
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef PRCGUIShared
+
 void* operator_new(unsigned int size);
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class OpenTechnicalHelpMessage;
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared,
+    OpenTechnicalHelpMessage, &PRCGUIShared::HandleMessage> TechnicalHelpHandler;
+typedef bool (PRCGUIShared::*TechnicalHelpMethod)(const OpenTechnicalHelpMessage&);
 
-class BaseA { public: virtual void a(); int x; };
-class BaseB { public: virtual void b(); int y; };
-
-class PRCGUIShared : public BaseA, public BaseB {
-public:
-    static void* StaticClassInfo();
-    bool HandleMessage_OpenTechnicalHelpMessage(const OpenTechnicalHelpMessage&);
-    void RegisterHandler_OpenTechnicalHelpMessage();
-};
-
-namespace Messages {
-
-
-
-
-namespace Private {
-#pragma pack(push, 4)
-typedef bool (PRCGUIShared::*Pmf)(const OpenTechnicalHelpMessage&);
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(Pmf f) : handler(f) { }
-    int unk4;
-    Pmf handler;
-};
-#pragma pack(pop)
+template<>
+inline TechnicalHelpHandler::MemberFunctionMessageHandler()
+{
+    *reinterpret_cast<TechnicalHelpMethod*>(&handlerFn) = &PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage;
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-    static void* Get();
-};
-
-
 
 // FUNCTION: 0x004B3DD0
 void PRCGUIShared::RegisterHandler_OpenTechnicalHelpMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    TechnicalHelpHandler* h = (TechnicalHelpHandler*)operator_new(0x10);
     if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage);
+        h->TechnicalHelpHandler::MemberFunctionMessageHandler();
     } else {
         h = 0;
     }
@@ -57,5 +43,6 @@ void PRCGUIShared::RegisterHandler_OpenTechnicalHelpMessage()
         OpenTechnicalHelpMessage::GetType::s_guard |= 1;
         OpenTechnicalHelpMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &OpenTechnicalHelpMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&OpenTechnicalHelpMessage::s_classInfo, (unsigned int)h);
 }

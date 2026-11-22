@@ -1,3 +1,6 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 class NxAllocator {
 public:
     virtual void s0();
@@ -36,14 +39,6 @@ public:
     virtual void storeDouble(double value) = 0;
     virtual void storeBuffer(void* buffer, unsigned int size) = 0;
 };
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-}
 
 namespace Physics {
 class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint {

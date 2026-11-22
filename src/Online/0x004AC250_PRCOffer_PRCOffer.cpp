@@ -1,4 +1,12 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+// The standalone header describes the receiver with different class-info types.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+}
+
+typedef char ReceiverSizesMatch[
+    sizeof(Messages::MessageReceiver) == sizeof(StandaloneReceiver::Messages::MessageReceiver) ? 1 : -1];
 namespace ECBase {
 class ECString;
 template<class T> class ECDynArray;
@@ -9,13 +17,6 @@ template<class K, class V, class P> class ECHashMap;
 namespace SmartData {
 class NoMemberLookup;
 class NamedMemberLookup;
-class IAttribute {
-public:
-    virtual IAttribute* FindMember(unsigned int);
-    virtual void* GetMember2();
-    virtual bool HasMember(unsigned int);
-    virtual void AddMember();
-};
 class InternalStorage;
 class ObserverNotification;
 
@@ -27,35 +28,26 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
 public:
-    virtual IAttribute* FindMember(unsigned int);
-    virtual void AddMember();
+    virtual void* FindMember(unsigned int);
+    virtual int IAttribute::HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int IAttribute::GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void IAttribute::NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* IAttribute::GetTypeTag();
+    virtual bool IAttribute::SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     ~Attribute();
 };
 
@@ -66,7 +58,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBase2 {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

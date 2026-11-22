@@ -1,20 +1,17 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
+// Prevent the project stand-in from shadowing the SDK's nested includes.
+#define NxMat34 DAOUnusedNxMat34
+#include <NxMat34.h>
+#undef NxMat34
 #include <NxPhysics.h>
 #include <xmmintrin.h>
 #include <math.h>
-
-namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-private:
-    int pad[2];
-};
-}
 
 namespace Vector3 {
 void* __cdecl DivideScalar(void* out, void* v, float s);

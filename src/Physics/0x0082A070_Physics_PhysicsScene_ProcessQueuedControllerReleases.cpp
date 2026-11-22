@@ -1,9 +1,20 @@
+#include "Physics/PhysicsControllerHitReport.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
+// Keep the repository matrix declaration from shadowing the complete SDK type.
+#define NxMat34 NxRepositoryMat34
+#include <NxMat34.h>
+#undef NxMat34
+#include <../../Foundation/include/NxMat34.h>
+// The verified callback declaration differs from the SDK callback interface.
+#define NxUserControllerHitReport NxSDKUserControllerHitReport
 #include <NxController.h>
+#undef NxUserControllerHitReport
 #include <NxControllerManager.h>
+
+// PhysX 2.8.1 defines the callback base destructor as an empty inline method.
+inline NxUserControllerHitReport::~NxUserControllerHitReport() {}
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -49,12 +60,6 @@ void __cdecl operator_delete(void* p);
 }
 
 namespace Physics {
-class PhysicsControllerHitReport : public NxUserControllerHitReport {
-public:
-    virtual NxControllerAction onShapeHit(const NxControllerShapeHit&);
-    virtual NxControllerAction onControllerHit(const NxControllersHit&);
-    int unk4;
-};
 class IPhysicsControllerCapsule {
 public:
     virtual void vf00();

@@ -1,19 +1,31 @@
 // Candidate for 0x0048CE60 OnlineFeatures::~OnlineFeatures. Check: python tools/daocheck.py <this file>
 
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Online/DatedRecord.h"  // verified class header (tools/adopt.py)
+// The record and observer headers each carry a partial VC8 container declaration.
+
+#include "Online/DatedRecord.h"
+
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#include "Messages/MessageReceiver.h"
+#define Observer MessageObserverBase
+#define MessageReceiver MessageObserverReceiver
+#define wstring VC8WideString
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
+#undef Observer
+#include "ECBase/ECString.h"
+#undef wstring
 namespace std {
-template<class T> class vector {
-public:
-    ~vector();
-    char pad[0x10];
-};
 template<> class vector<void*> {
 public:
     void _Tidy() throw();
     ~vector() throw() { _Tidy(); }
     char pad[0x10];
 };
+template<> vector<int>::~vector();
+template<> vector<Online::DatedRecord>::~vector();
+
 template<class T> class deque {
 public:
     ~deque();
@@ -28,30 +40,10 @@ public:
 };
 }
 
-namespace Online {
-
-}
 
 namespace ECBase {
-class ECString { public: int pad[4]; };
 template<class K, class V, class P> class ECHashMap { public: int pad[4]; };
 template<class K> struct ECHashParams { };
-}
-
-namespace Messages {
-
-class Observer {
-public:
-    virtual void OnNotify(void*);
-    virtual void OnNotifierDestroyed(void*);
-    virtual ~Observer();
-    char pad[0x10];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-    virtual void OnNotify(void*);
-};
 }
 
 namespace SmartData {

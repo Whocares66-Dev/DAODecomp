@@ -1,9 +1,5 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    ~IMemoryFootprint();
-};
-
 class TemplateShaderParam {
 public:
     virtual ~TemplateShaderParam();
@@ -13,5 +9,5 @@ public:
 // FUNCTION: 0x0050FBB0
 Graphics::TemplateShaderParam::~TemplateShaderParam()
 {
-    ((Graphics::IMemoryFootprint*)this)->~IMemoryFootprint();
+    ((Graphics::IMemoryFootprint*)this)->Graphics::IMemoryFootprint::~IMemoryFootprint();
 }

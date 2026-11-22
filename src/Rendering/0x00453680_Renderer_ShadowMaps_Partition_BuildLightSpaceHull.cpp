@@ -1,36 +1,5 @@
 #include <math.h>
-
-namespace Math {
-class AABB {
-public:
-    int pad0[0x110 / 4];
-    float a110;
-    float a114;
-    float a118;
-    int pad1[(0x120 - 0x11C) / 4];
-    float a120;
-    float a124;
-    float a128;
-    int pad2[(0x2BC - 0x12C) / 4];
-    float depthReachFactor;
-    float depthReach;
-    void UpdateCenter();
-    __forceinline void Reset(float d)
-    {
-        float t = d * depthReachFactor;
-        t = fabsf(t);
-        depthReach = t;
-        a110 = 9.999999944957273e+32f;
-        a114 = 9.999999944957273e+32f;
-        a118 = -9.999999944957273e+32f;
-        UpdateCenter();
-        a120 = -9.999999944957273e+32f;
-        a124 = -9.999999944957273e+32f;
-        a128 = 9.999999944957273e+32f;
-        UpdateCenter();
-    }
-};
-}
+#include "Math/AABB.h"  // verified class header (tools/adopt.py)
 
 namespace Renderer {
 namespace ShadowMaps {
@@ -53,6 +22,9 @@ private:
     SliceBounds sliceBounds;
     int pad1[(0x3F0 - 0x170 - sizeof(SliceBounds)) / 4];
     Math::AABB casterBounds;
+    int pad2[(0x6AC - 0x530) / 4];
+    float depthReachFactor;
+    float depthReach;
 };
 
 }
@@ -64,15 +36,15 @@ void Renderer::ShadowMaps::Partition::BuildLightSpaceHull()
     ComputeLightSpaceBounds();
     Math::AABB* cb = &casterBounds;
     SliceBounds* sb = (SliceBounds*)((char*)cb - (0x3F0 - 0x170));
-    float t = (sb->a118 - sb->a128) * cb->depthReachFactor;
+    float t = (sb->a118 - sb->a128) * ((Partition*)((char*)cb - 0x3F0))->depthReachFactor;
     t = fabsf(t);
-    cb->depthReach = t;
-    cb->a110 = 9.999999944957273e+32f;
-    cb->a114 = 9.999999944957273e+32f;
-    cb->a118 = -9.999999944957273e+32f;
+    ((Partition*)((char*)cb - 0x3F0))->depthReach = t;
+    cb->min.x = 9.999999944957273e+32f;
+    cb->min.y = 9.999999944957273e+32f;
+    cb->min.z = -9.999999944957273e+32f;
     cb->UpdateCenter();
-    cb->a120 = -9.999999944957273e+32f;
-    cb->a124 = -9.999999944957273e+32f;
-    cb->a128 = 9.999999944957273e+32f;
+    cb->max.x = -9.999999944957273e+32f;
+    cb->max.y = -9.999999944957273e+32f;
+    cb->max.z = 9.999999944957273e+32f;
     cb->UpdateCenter();
 }

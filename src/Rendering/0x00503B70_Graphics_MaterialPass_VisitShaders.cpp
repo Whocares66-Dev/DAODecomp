@@ -1,4 +1,16 @@
 #include "Graphics/MaterialVertexShader.h"  // verified class header (tools/adopt.py)
+// The verified shader headers contain independent definitions of their support types.
+#define Resources PixelShaderResources
+#define IMemoryFootprint PixelShaderMemoryFootprint
+#define MaterialShader PixelShaderMaterialShader
+#define SynchSafePointerListBase PixelShaderSynchSafePointerListBase
+#define SynchSafePointerList PixelShaderSynchSafePointerList
+#include "Graphics/MaterialPixelShader.h"  // verified class header (tools/adopt.py)
+#undef SynchSafePointerList
+#undef SynchSafePointerListBase
+#undef MaterialShader
+#undef IMemoryFootprint
+#undef Resources
 struct Stub {
     unsigned int value;
     void* GetDword_0x0();
@@ -6,11 +18,6 @@ struct Stub {
 
 namespace Graphics {
 
-
-class MaterialPixelShader {
-public:
-    void ApplyParameters(void* visitor);
-};
 
 class MaterialPass {
 public:

@@ -1,16 +1,30 @@
+// The SDK and intrinsics headers disagree on these two declarations.
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
 #include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "ECBase/ECString.h"
+
+// The message header owns its compact legacy string layout.
+#define wstring MessageWideString
+#include "BuyDownloadMessage.h"
+#undef wstring
 // Candidate for 0x004B4480 PRCGUIShared::HandleMessage_BuyDownloadMessage.
 
 namespace std {
-template<class T> class vector {
+template<> class vector<unsigned int, allocator<unsigned int> > {
 public:
     int pad[4];
-    void push_back(const T& value);
+    void push_back(const unsigned int& value);
 };
 }
 
+// Preserve the popup's visible buffer and its original /GS stack frame.
 #define STDWSTRING_GS_BUFFER
+#define wstring PopupWideString
 #include <PopupData.h>
+#undef wstring
 
 namespace GUI { class GUILogin; }
 
@@ -25,7 +39,6 @@ public:
     virtual GUI::GUILogin* vf60(unsigned int id);
 };
 
-namespace ECBase { class ECString { public: std::wstring text; }; }
 namespace SmartData {
 class NoMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T, class L, class S, class N>
@@ -80,23 +93,6 @@ namespace GUI {
 void __stdcall ShowDialogBoxOk(unsigned int param_1);
 }
 
-namespace Messages {
-class Message {
-public:
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-};
-}
-
-class BuyDownloadMessage : public Messages::Message {
-public:
-    std::wstring name;
-};
-
 class PRCGUIShared {
 public:
     bool HandleMessage_BuyDownloadMessage(volatile uintptr_t messageAddress);
@@ -121,7 +117,7 @@ bool PRCGUIShared::HandleMessage_BuyDownloadMessage(volatile uintptr_t messageAd
     if (EclipseGame::Get() != 0) {
         ContentManager* contentManager = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
         if (contentManager) {
-            contentManager->SelectPurchaseOffer(message.name);
+            contentManager->SelectPurchaseOffer(reinterpret_cast<const std::wstring&>(message.name));
             int status = contentManager->ValidatePurchase();
             unsigned int id;
             PopupData popup;

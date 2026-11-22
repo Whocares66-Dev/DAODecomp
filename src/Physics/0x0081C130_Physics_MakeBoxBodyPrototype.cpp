@@ -1,3 +1,23 @@
+// Each recovered header carries its own partial declarations of shared types.
+// Keep the complete ShapePrototype declaration for SetPose.
+#include "Physics/ShapePrototype.h"
+
+#define ShapePrototype BoxShapeBase
+#define IMemoryFootprint BoxMemoryFootprint
+#define Vec4f BoxVec4f
+#include "Physics/BoxShapePrototype.h"
+#undef Vec4f
+#undef IMemoryFootprint
+#undef ShapePrototype
+
+#define ShapePrototype RigidBodyShapeBase
+#define IMemoryFootprint RigidBodyMemoryFootprint
+#define wstring RigidBodyWideString
+#include "Physics/RigidBodyPrototype.h"
+#undef wstring
+#undef IMemoryFootprint
+#undef ShapePrototype
+
 namespace Eclipse {
 class IGraphicsInternal {
 public:
@@ -5,31 +25,7 @@ public:
 };
 }
 
-__declspec(align(16)) struct Vec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 namespace Physics {
-class ShapePrototype {
-public:
-    void SetPose(Vec4f* pose, void* rotation);
-};
-
-class BoxShapePrototype : public ShapePrototype {
-public:
-    BoxShapePrototype(float* src);
-    int pad0[0xf0 / 4];
-};
-
-class RigidBodyPrototype : public Eclipse::IGraphicsInternal {
-public:
-    RigidBodyPrototype();
-    int pad0[0x80 / 4];
-};
-
 class Physics {
 public:
     static void* __cdecl MakeBoxBodyPrototype(void* shapeArg, float* position, void* rotation);
@@ -39,15 +35,16 @@ public:
 // FUNCTION: 0x0081C130
 void* __cdecl Physics::Physics::MakeBoxBodyPrototype(void* shapeArg, float* position, void* rotation)
 {
-    Eclipse::IGraphicsInternal* body = 0;
-    ShapePrototype* shape = new BoxShapePrototype((float*)shapeArg);
-    Vec4f pose;
+    RigidBodyPrototype* body = 0;
+    BoxShapePrototype* shape = new BoxShapePrototype((float*)shapeArg);
+    __declspec(align(16)) Vec4 pose;
     pose.x = position[0];
     pose.y = position[1];
     pose.z = position[2];
     pose.w = 1.0f;
-    shape->SetPose(&pose, rotation);
+    reinterpret_cast<ShapePrototype*>(shape)->SetPose(*(const IntVec4*)&pose, *(const Vec4*)rotation);
     body = new RigidBodyPrototype();
-    body->RegisterObject((unsigned int)shape);
+    ((Eclipse::IGraphicsInternal*)body)->RegisterObject((unsigned int)shape);
     return body;
 }
+

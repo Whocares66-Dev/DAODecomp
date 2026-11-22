@@ -1,3 +1,4 @@
+#include "Graphics/MaterialBuilderTemp.h"  // verified class header (tools/adopt.py)
 namespace std {
  template<class A, class B> struct pair { A first; B second; };
 template <class T>
@@ -5,11 +6,6 @@ struct vector {
     int pad[4];
     vector& assign_return_this(const vector& other);
     vector& operator=(const vector& other);
-};
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
 };
 }
 
@@ -53,13 +49,10 @@ struct DeviceStatePair {
 
 struct MaterialSamplerState;
 
-struct MaterialBuilderTemp {
-    void SetName(const std::wstring& name);
-};
-
 struct MaterialState {
     char pad0[8];
     std::wstring name;
+    char nameStorage[27];
     int pad1;
     std::vector<std::pair<int,int>> deviceStates;
     std::vector<MaterialSamplerState> samplerStates;

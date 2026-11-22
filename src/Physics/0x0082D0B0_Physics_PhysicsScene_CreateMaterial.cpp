@@ -1,6 +1,19 @@
+#define NOMINMAX
 #ifndef WIN32
 #define WIN32
 #endif
+#include "ECBase/ECString.h"
+
+// Isolate the legacy string declarations embedded in MaterialPrototype.h.
+// Resolve its name member to the verified ECString within namespace Physics.
+namespace Physics { namespace MaterialHeaderStrings = ::ECBase; }
+#define std MaterialHeaderStd
+#define ECBase MaterialHeaderStrings
+#include "Physics/MaterialPrototype.h"
+#undef ECBase
+#undef std
+
+#pragma include_alias("NxMat34.h", "../../Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include <windows.h>
 
@@ -9,27 +22,14 @@
 
 struct Vec3 { float x, y, z; };
 
-namespace ECBase {
-class ECString {
-public:
-    int pad[4];
-    bool EqualsNoCase(const wchar_t* s);
-};
-}
-
 namespace std {
-class wstring;
+template<> void vector<NxMaterial*>::push_back(NxMaterial* const&);
 template<class K, class V> class map {
 public:
     int pad[11];
     V* operator[](const void* key);
 };
 
-template<class T> class vector {
-public:
-    int pad[7];
-    void push_back(const T& v);
-};
 }
 
 namespace stdext {
@@ -51,17 +51,7 @@ public:
     static PhysicsManager* Get();
 };
 
-class MaterialPrototype {
-public:
-    float f0, f1, f2, f3, f4;
-    char pad14[0x0c];
-    float pos0, pos1, pos2;
-    char pad2c[8];
-    int enumA;
-    int enumB;
-    ECBase::ECString name;
-    int IsAnisotropic();
-};
+
 
 int __cdecl ToNxEnum(int* mode);
 NxVec3 __cdecl ToNxVec3(const Vec3& src);
@@ -113,6 +103,7 @@ public:
     std::map<std::wstring, unsigned int> nameMap;
     stdext::hash_map<unsigned int, MaterialPrototype*> idMap;
     std::vector<NxMaterial*> ids;
+    char idsLayoutPadding[28 - sizeof(std::vector<NxMaterial*>)];
     char pad_end[0xe0];
 };
 
@@ -129,15 +120,15 @@ unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype* param)
         return 0;
     }
     NxMaterialDesc desc;
-    desc.dynamicFriction = prototype->f0;
-    desc.staticFriction = prototype->f1;
-    desc.restitution = prototype->f2;
-    desc.dynamicFrictionV = prototype->f3;
-    desc.staticFrictionV = prototype->f4;
-    desc.dirOfAnisotropy = ToNxVec3(*(Vec3*)&prototype->pos0);
+    desc.dynamicFriction = prototype->unk0;
+    desc.staticFriction = prototype->unk4;
+    desc.restitution = prototype->unk8;
+    desc.dynamicFrictionV = prototype->unkC;
+    desc.staticFrictionV = prototype->unk10;
+    desc.dirOfAnisotropy = ToNxVec3(*(Vec3*)&prototype->unk20);
     desc.flags = prototype->IsAnisotropic();
-    desc.frictionCombineMode = (NxCombineMode)ToNxEnum(&prototype->enumA);
-    desc.restitutionCombineMode = (NxCombineMode)ToNxEnum(&prototype->enumB);
+    desc.frictionCombineMode = (NxCombineMode)ToNxEnum((int*)&prototype->unk34);
+    desc.restitutionCombineMode = (NxCombineMode)ToNxEnum((int*)&prototype->unk38);
     mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(true);
     NxMaterial* obj = unk24->createMaterial(desc);

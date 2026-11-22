@@ -1,4 +1,8 @@
 #include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
+// Isolate the standalone art header's duplicate footprint interface.
+#define IMemoryFootprint MaterialArtHeaderMemoryFootprint
+#include "Graphics/MaterialArtParameter.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -17,7 +21,7 @@ public:
 }
 namespace Graphics {
 
-class MaterialArtParameter : public IMemoryFootprint {};
+
 
 class MaterialPass : public IMemoryFootprint {
 public:
@@ -41,7 +45,7 @@ void Graphics::MaterialPass::GetMemoryFootprint(unsigned* size, unsigned* shared
         int i = 0;
         if (count > 0) {
             do {
-                (*field68.At(i))->GetMemoryFootprint(reinterpret_cast<unsigned*>(&size), reinterpret_cast<unsigned*>(&shared));
+                (*field68.At(i))->GetMemoryFootprint(reinterpret_cast<int*>(&size), reinterpret_cast<int*>(&shared));
                 *total += reinterpret_cast<unsigned>(size);
                 *common += reinterpret_cast<unsigned>(shared);
                 ++i;
@@ -73,3 +77,4 @@ void Graphics::MaterialPass::GetMemoryFootprint(unsigned* size, unsigned* shared
         }
     }
 }
+

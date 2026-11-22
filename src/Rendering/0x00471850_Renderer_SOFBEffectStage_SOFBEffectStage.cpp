@@ -1,3 +1,4 @@
+#include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 
 class ISubmissionOperation {
@@ -6,10 +7,9 @@ public:
     virtual void Execute(void* objects);
 };
 
-class FrameBufferEventGroup {
+class FrameBufferEffect {
 public:
-    virtual ~FrameBufferEventGroup() {}
-    void RunOwnEvent();
+    virtual ~FrameBufferEffect() {}
 };
 
 class SOFBEffectStage : public ISubmissionOperation {
@@ -17,7 +17,7 @@ public:
     virtual ~SOFBEffectStage();
     virtual void Execute(void* objects);
     int pad4[2];
-    FrameBufferEventGroup* eventGroup;
+    FrameBufferEffect* eventGroup;
     unsigned char enabled;
 };
 

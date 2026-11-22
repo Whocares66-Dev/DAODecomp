@@ -1,23 +1,18 @@
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
+// Adapter for the out-of-line narrow constructor and string destructor.
+// Storage follows the verified string layout, as in CClientOptions callers.
+class StringTemporary {
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+    void FUN_004C4140(const char* text);
+    void FUN_004C0DB0();
 public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    int pad0[7];
+    __forceinline StringTemporary(const char* text) { FUN_004C4140(text); }
+    __forceinline ~StringTemporary() { FUN_004C0DB0(); }
+    __forceinline ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
 };
-}
 
-namespace ECBase {
-class ECString {
-public:
-    bool operator!=(const std::wstring& other);
-};
-}
-
-// keeps its own CNetLayer: C2039 '!=' : is not a member of 'std::wstring'
 class CNetLayer {
 public:
     int HasPlayerPassword();
@@ -31,8 +26,10 @@ int CNetLayer::HasPlayerPassword()
 {
     bool r;
     {
-        std::wstring s("");
-        r = playerPassword.operator!=(s);
+        StringTemporary s("");
+        r = playerPassword.operator!=(s.value());
     }
     return r != false;
 }
+
+
