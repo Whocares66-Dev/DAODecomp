@@ -1,44 +1,35 @@
 // Candidate for 0x0070E210 GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage.
 
+// The registry's legacy Send facade is distinct from the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+// Supply the missing function-local guard declaration in GameMessage.
+// This adds only a nested type and static data, leaving the header layout intact.
+#define GUARD_DECL_0 s_classInfo
+#define GUARD_DECL_1 s_classInfo; struct GetType { static int s_guard; }
+#define GUARD_DECL_2 s_classInfo
+#define GUARD_JOIN_(a, b) a##b
+#define GUARD_JOIN(a, b) GUARD_JOIN_(a, b)
+#define s_classInfo GUARD_JOIN(GUARD_DECL_, __COUNTER__)
+#include "SelectPartyMemberUnderCursorMessage.h"
+#undef s_classInfo
+#undef GUARD_JOIN
+#undef GUARD_JOIN_
+#undef GUARD_DECL_0
+#undef GUARD_DECL_1
+#undef GUARD_DECL_2
+#define GameMessage_GetType_guard Messages::GameMessage::GetType::s_guard
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct SelectPartyMemberUnderCursorMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
 
 class GameMode {
 public:
     static void* StaticClassInfo();
 };
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
 struct GameModeExploreClassInfo {
     int id;
-    ClassInfo* parent;
+    Messages::ClassInfo* parent;
 };
 
 #define DAOH_GCI_GUARD_T int
@@ -76,15 +67,15 @@ void GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage()
     }
     if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0) {
         SelectPartyMemberUnderCursorMessage::GetType::s_guard = SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        if ((GameMessage_GetType_guard & 1) == 0) {
+            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
+        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &SelectPartyMemberUnderCursorMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectPartyMemberUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

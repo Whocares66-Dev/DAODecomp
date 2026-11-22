@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace std {
     struct wstring {
@@ -19,11 +20,6 @@ namespace Multithreading {
     };
 }
 
-struct ResourceHandle {
-    int pad[2];
-    void operator=(void* src);
-};
-
 class CAppearance {
 public:
     char pad0[0x1A8];
@@ -40,7 +36,7 @@ void CAppearance::ResetHead()
 {
     bool on = true;
     Multithreading::SynchSafePointer local(0);
-    morphRef = &local;
+    morphRef = reinterpret_cast<const ResourceHandle&>(local);
     {
         std::wstring s(L"");
         SetMorphName(&s);

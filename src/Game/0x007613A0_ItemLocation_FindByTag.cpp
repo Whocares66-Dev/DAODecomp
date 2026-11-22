@@ -1,30 +1,24 @@
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
-}
+#include "ECBase/ECString.h"
+#include "ItemIteratorHandle.h"
 
-class ItemLocation;
-
-class ItemIterator {
+// The concrete iterators extend the shared destructor-only interface.
+class LocationItemIterator : public ItemIterator {
 public:
-    virtual ~ItemIterator();
     virtual void Advance();
     virtual void vf08();
     virtual bool HasCurrent();
     virtual void* Current();
 };
 
-class ItemIteratorHandle {
-public:
-    ItemIteratorHandle(ItemLocation* container);
-    ~ItemIteratorHandle();
-    ItemIterator* iterator;
-    __forceinline bool Valid() { return iterator && iterator->HasCurrent(); }
-    __forceinline void* Current() { return iterator ? iterator->Current() : 0; }
-    __forceinline void Next() { if (iterator) iterator->Advance(); }
-};
+__forceinline bool IteratorValid(ItemIteratorHandle& h) {
+    return h.handle && static_cast<LocationItemIterator*>(h.handle)->HasCurrent();
+}
+__forceinline void* IteratorCurrent(ItemIteratorHandle& h) {
+    return h.handle ? static_cast<LocationItemIterator*>(h.handle)->Current() : 0;
+}
+__forceinline void IteratorNext(ItemIteratorHandle& h) {
+    if (h.handle) static_cast<LocationItemIterator*>(h.handle)->Advance();
+}
 
 class ItemLocation {
 public:
@@ -62,12 +56,12 @@ public:
 // FUNCTION: 0x007613A0
 void* ItemLocation::FindByTag(void* tag)
 {
-    ItemIteratorHandle handle(this);
-    while (handle.Valid()) {
-        void* item = handle.Current();
-        if (item && ((ECBase::ECString*)((char*)item + 0xb8))->operator==(tag))
+    ItemIteratorHandle handle(reinterpret_cast<ItemContainer*>(this));
+    while (IteratorValid(handle)) {
+        void* item = IteratorCurrent(handle);
+        if (item && ((ECBase::ECString*)((char*)item + 0xb8))->operator==(*(const ECBase::ECString*)tag))
             return item;
-        handle.Next();
+        IteratorNext(handle);
     }
     return 0;
 }

@@ -1,97 +1,37 @@
 // Candidate for 0x006910D0 GameModeDialog::Leave. Check: python tools/daocheck.py <this file>
 
-#include <xmmintrin.h>
-// Verified InputModes declarations, with missing wstring constructor overloads added.
-// Kept here because the shared header cannot declare the constructors this function calls.
+// Preserve the SDK basic_string specialization for the iterator, but leave
+// the wstring spelling available for the game's out-of-line constructors.
+#define wstring SDKWString
+#include "std/_Tree/const_iterator.h"
+#include <vector>
+#undef wstring
+#include "StdWString.h"
 #include <windows.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring { public: wstring(); wstring(const char*); wstring(const wchar_t*); ~wstring(); int compare(unsigned, unsigned, const wchar_t*, unsigned) const; int pad0[5]; unsigned len, cap; };
-template<class K, class V> class map { public:
- void* _Lbound(const void* key); void* find(void* out, void* key); unsigned erase(void* key); bool insert(const void* name, const V& group); V* operator[](K* key);
- int unk0; void* head;
-};
-template<class K, class V> class pair { public: pair(const void*, const V&); ~pair(); int pad0[0xa4 / 4]; };
-}
-class InputModeGroup { public:
- InputModeGroup(); InputModeGroup(const InputModeGroup&); InputModeGroup& operator=(const InputModeGroup&); ~InputModeGroup();
- bool AllowsInput(const std::wstring&); bool BarsInput(const std::wstring&); bool AllowsText(const std::wstring&); bool BarsText(const std::wstring&);
- int pad0[0x22];
-};
-namespace std {
+#include "Quaternion.h"
 
-template<class T> class _Tree {
-public:
-    struct _Node {
-        _Node* left;
-        _Node* parent;
-        _Node* right;
-        std::wstring key;
-        T second;
-    };
-    class const_iterator {
-    public:
-        const_iterator() : _Mycont(0), _Ptr(0) {}
-        const_iterator(_Tree* c, _Node* p) : _Mycont(c), _Ptr(p) {}
-        __declspec(noalias) void _Inc();
-        __forceinline _Node* operator->() const {
-            _Tree* cont = _Mycont;
-            _Node* ptr = _Ptr;
-            if (cont == 0) _invalid_parameter_noinfo();
-            if (ptr == cont->_Myhead) _invalid_parameter_noinfo();
-            return ptr;
-        }
-        __forceinline bool operator==(const const_iterator& r) const {
-            _Tree* cont = _Mycont;
-            _Node* end = r._Ptr;
-            if (cont == 0 || cont != r._Mycont) _invalid_parameter_noinfo();
-            return _Ptr == end;
-        }
-        _Tree* _Mycont;
-        _Node* _Ptr;
-    };
-    const_iterator begin() { return const_iterator(this, _Myhead->left); }
-    const_iterator end() { return const_iterator(this, _Myhead); }
-    unsigned size() const { return _Mysize; }
-    int pad0;
-    _Node* _Myhead;
-    unsigned _Mysize;
-};
+// Each layout header describes its own subset of the VC8 containers.
+// Keep these private views distinct from the SDK containers used below.
+namespace MapLayout {
+#include "NamedWStringMap.h"
 }
-class NamedWStringMap {
-public:
-    NamedWStringMap(void*);
-    struct Iterator {
-        std::_Tree<InputModeGroup*>::const_iterator it;
-        bool valid;
-    };
-    void Begin(Iterator& i) {
-        if (map.size() != 0) {
-            i.it = map.begin();
-            i.valid = true;
-        } else { i.valid = false; }
-    }
-    InputModeGroup* const& Value(const Iterator& i) const {
-        return i.valid ? i.it->second : defaultValue;
-    }
-    void Next(Iterator& i) {
-        if (i.valid) {
-            i.it._Inc();
-            if (i.it == map.end()) i.valid = false;
-        }
-    }
-    std::_Tree<InputModeGroup*> map;
-    std::wstring defaultName;
-    InputModeGroup* defaultValue;
-};
+namespace GroupContainers { using std::wstring; }
+#define std GroupContainers
+#include "InputModeGroup.h"
+#undef std
+#define std InputContainers
+#define InputModeGroup InputModesGroupLayout
+#define NamedWStringMap InputModesMapLayout
+#include "InputModes.h"
+#undef NamedWStringMap
+#undef InputModeGroup
+#undef std
 
-class InputModes { public:
- class GroupByName { public: GroupByName(InputModeGroup); ~GroupByName(); std::map<std::wstring, InputModeGroup> map; int pad8[(0xb0-8)/4]; };
- InputModes(); static void* Get();
- int* FindName(int*, void*); bool AllowsInput(const std::wstring&); bool AllowsText(const std::wstring&); void Pop(void*); void* GroupAt(void*); void DefineGroup(void*); void Group(void*); void Activate(int*, std::wstring*); void Push(std::wstring*); void Deactivate(int*, void*);
- int* FUN_00890300(int*, InputModes*, int*, const std::pair<const std::wstring, InputModeGroup>&);
- GroupByName groupByName; InputModeGroup* slots[3]; NamedWStringMap map;
-};
+#define std MovementContainers
+#define Vector3 MovementVector3
+#include "MovementPath.h"
+#undef Vector3
+#undef std
 
 #include "Eclipse/IGraphics.h"
 namespace Renderer {
@@ -157,7 +97,6 @@ public:
     virtual void v36(); virtual void NoOp_94();
 };
 
-class MovementPath { public: int unk0; int inTheWayTimerMs; };
 class CCCreature { public: MovementPath* Movement(); };
 class CCObject { public: virtual void vf0(); virtual void vf4(); virtual void vf8(); virtual void vfC(); virtual CCCreature* AsCreature(); };
 
@@ -188,20 +127,11 @@ public:
     virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
     virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
     virtual void v20();
-    virtual void vf54(const std::wstring& value);
+    virtual void vf54(const GroupContainers::wstring& value);
 };
 }
 
-namespace Math {
-__declspec(align(16)) struct Vector4f {
-    union { __m128 vec; struct { float x, y, z, w; }; };
-    Vector4f() {}
-    __forceinline Vector4f(float a, float b, float c) : x(a), y(b), z(c) {}
-};
-}
-using Math::Vector4f;
-struct Quaternion { float x, y, z, w; };
-__forceinline void AssignVector(Vector4f& out, const Vector4f& in) { out.vec = in.vec; }
+
 
 class GameMode {
 public:
@@ -211,22 +141,7 @@ public:
     void Leave(int arg);
 };
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad0;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    unsigned int size() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(_Myfirst + n);
-    }
-};
-}
 
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
@@ -245,7 +160,7 @@ public:
     char pad1[0x104 - 0x84];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> picture;
     char pad2[0x180 - 0x108];
-    Vector4f savedCameraPosition;
+    __declspec(align(16)) Math::Vector4f savedCameraPosition;
     Quaternion savedCameraOrientation;
     float savedCameraFov;
     char pad3[0x1c8 - 0x1a4];
@@ -295,7 +210,7 @@ void GameModeDialog::Leave(int arg)
         g_screenFrameBufferEffects.VectorRemoveValue(slot);
     }
     {
-        std::wstring tmp("");
+        GroupContainers::wstring tmp("");
         picture.vf54(tmp);
     }
     if (g_clientExoApp != 0 && g_clientExoApp->GetParty() != 0) {
@@ -308,7 +223,7 @@ void GameModeDialog::Leave(int arg)
         began = false;
         ReactivateHostiles();
         {
-            std::wstring name(L"GameModeDialog");
+            GroupContainers::wstring name(L"GameModeDialog");
             slot = 0;
             ((InputModes*)InputModes::Get())->Deactivate((int*)&slot, &name);
         }
@@ -327,10 +242,10 @@ void GameModeDialog::Leave(int arg)
         }
     }
     {
-        Vector4f zero(0.0f, 0.0f, 0.0f);
-        AssignVector(boundsMin, zero);
+        Vector4f zero;
+        boundsMin = zero;
         zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-        AssignVector(boundsMax, zero);
+        boundsMax = zero;
     }
     for (unsigned int i = 0; i < keptCreatures.size(); ++i) {
         CCObject* obj = g_clientExoApp->GetObjectById(keptCreatures[i]);

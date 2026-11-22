@@ -1,86 +1,49 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
+#include "Messages/MessageReceiver.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include "Messages/Private/MessageHandler.h"
 
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
+// Use the full paperdoll layout below in place of the callback-only declaration.
+#define GUIPaperdoll GUIPaperdollCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIPaperdoll
+#define DAOH_STATIC_s_classInfo Messages::ClassInfo
+#define DAOH_GCI_GUARD_T unsigned int
+#define HandleMessage_UpdatePaperDollFromSeededCharacterMessage(arg) HandleMessage_UpdatePaperDollFromSeededCharacterMessage(const UpdatePaperDollFromSeededCharacterMessage& message)
+#include "GUI/GUIPaperdoll.h"
+#undef HandleMessage_UpdatePaperDollFromSeededCharacterMessage
 
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    int unk4;
-};
-template <class C>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (C::*f)(void*)) : fn_(f) {}
-    bool (C::*fn_)(void*);
-};
-}
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace SmartData {
-class SmartObject {
-public:
-};
-}
-
-namespace GUI {
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-struct SecondBase {
-};
-
-// keeps its own GUIPaperdoll: DIFFERS 0x007bbe80 GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessage  (95 bytes, original 113)
-class GUIPaperdoll : public SmartData::SmartObject, public SecondBase {
-public:
-    void RegisterHandler_UpdatePaperDollFromSeededCharacterMessage();
-    bool HandleMessage_UpdatePaperDollFromSeededCharacterMessage(void* msg);
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-ClassNode GUIPaperdoll::s_classInfo;
-}
-
-class UpdatePaperDollFromSeededCharacterMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode UpdatePaperDollFromSeededCharacterMessage::s_classInfo;
+void* operator_new(unsigned int size);
 
 // FUNCTION: 0x007BBE80
 void GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll>* h = new Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll>(&GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage);
-    UpdatePaperDollFromSeededCharacterMessage::GetType();
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::GUIPaperdoll::s_classInfo, &UpdatePaperDollFromSeededCharacterMessage::s_classInfo, h);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUIPaperdoll,
+        UpdatePaperDollFromSeededCharacterMessage,
+        &GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage> Handler;
+    Handler* h = static_cast<Handler*>(operator_new(sizeof(Handler)));
+    if (h) {
+        typedef bool (GUIPaperdoll::*Callback)(const UpdatePaperDollFromSeededCharacterMessage&);
+        Callback callback = &GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage;
+        h->Handler::MemberFunctionMessageHandler();
+        *reinterpret_cast<Callback*>(&h->handlerFn) = callback;
+    } else {
+        h = 0;
+    }
+    if ((UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard & 1) == 0) {
+        UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard |= 1;
+        UpdatePaperDollFromSeededCharacterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    if ((GetClassInfo::s_guard & 1) == 0) {
+        GetClassInfo::s_guard |= 1;
+        s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&UpdatePaperDollFromSeededCharacterMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

@@ -1,25 +1,36 @@
 #include <intrin.h>
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#pragma intrinsic(_ReadWriteBarrier)
 // Candidate for 0x006BF8A0 CCCreature::GetKillerDeathAnimation. Check: python tools/daocheck.py <this file>
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
-
-class CGameEffect {
-public:
-    int pad0[0x40 / 4];
-    unsigned int unk40;
-};
 class CCCreature;
+
+struct ScopedEffects {
+    int storage[sizeof(std::vector<CGameEffect*>) / sizeof(int)];
+    std::vector<CGameEffect*>* get() { return (std::vector<CGameEffect*>*)storage; }
+    ScopedEffects(unsigned int n) { get()->vector<CGameEffect*>::vector(n); }
+    ~ScopedEffects() { get()->_Tidy(); }
+};
+
+struct ScopedMatcher : EffectMatchRule {
+    int padding;
+    ~ScopedMatcher() { _ReadWriteBarrier(); }
+};
+
+struct ScopedMatchers {
+    int storage[sizeof(EffectMatcherVector) / sizeof(int)];
+    EffectMatcherVector* get() { return (EffectMatcherVector*)storage; }
+    __forceinline ScopedMatchers(unsigned int n) { get()->EffectMatcherVector::EffectMatcherVector(n); }
+    __forceinline ScopedMatchers(void* fn, int type, bool flag) {
+        this->ScopedMatchers::ScopedMatchers(0);
+        ScopedMatcher m;
+        m.fn = fn;
+        m.value = type;
+        m.flag = flag;
+        get()->PushBack(&m);
+    }
+    ~ScopedMatchers() { get()->_Tidy(); }
+};
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -27,41 +38,6 @@ public:
     static T s_default;
 };
 }
-
-struct EffectMatcher {
-    typedef bool (__stdcall *Fn)(CGameEffect*, int);
-    Fn fn;
-    int type;
-    unsigned char flag;
-    int pad[1];
-
-    
-    ~EffectMatcher() { _ReadWriteBarrier(); }
-    static bool __stdcall TypeIs(CGameEffect* effect, int type);
-};
-
-class EffectMatcherVector {
-public:
-    int unk0[4];
-    EffectMatcherVector(unsigned int count);
-    ~EffectMatcherVector() { ((std::vector<void*>*)this)->_Tidy(); }
-    __forceinline EffectMatcherVector(EffectMatcher::Fn fn, int type, bool flag)
-    {
-        this->EffectMatcherVector::EffectMatcherVector(0);
-        EffectMatcher m;
-        m.fn = fn;
-        m.type = type;
-        m.flag = flag;
-        PushBack(&m);
-    }
-    void PushBack(EffectMatcher* m);
-};
-
-class EffectsHolder {
-public:
-    int pad0;
-    void CollectEffects(std::vector<CGameEffect*>* out, EffectMatcherVector* matchers, bool includeAll);
-};
 
 namespace NameRegistry { class Entry40; }
 class CCCombatData {
@@ -92,7 +68,7 @@ class CCCreature {
 public:
     int pad0[0x70 / 4];
     EffectsHolder effects;                 // 0x70
-    char pad1[0xC60 - 0x74];
+    char pad1[0xC60 - 0x70 - sizeof(EffectsHolder)];
     CCCombatData* combatData;              // 0xC60
     int GetKillerDeathAnimation();
 };
@@ -101,10 +77,11 @@ public:
 int CCCreature::GetKillerDeathAnimation()
 {
     int result = 0;
-    std::vector<CGameEffect*> list(0);
+    ScopedEffects storage(0);
+    std::vector<CGameEffect*>& list = *storage.get();
     {
-        EffectMatcherVector matchers(EffectMatcher::TypeIs, 7, false);
-        effects.CollectEffects(&list, &matchers, true);
+        ScopedMatchers matchers((void*)&EffectMatcher::TypeIs, 7, false);
+        effects.CollectEffects(&list, matchers.get(), true);
     }
     if (list.first != 0)
     {
@@ -112,7 +89,7 @@ int CCCreature::GetKillerDeathAnimation()
         if (n != 0)
         {
             CGameEffect** p = ((unsigned int)n > 0) ? list.first : &ECBase::ECDynArray<CGameEffect*>::s_default;
-            unsigned id = (*p)->unk40;
+            unsigned id = ((unsigned int*)*p)[0x40 / 4];
             CClientExoApp* app = g_clientExoApp;
             CCCreature* creature = app->GetCreatureById(id);
             if (creature != 0)

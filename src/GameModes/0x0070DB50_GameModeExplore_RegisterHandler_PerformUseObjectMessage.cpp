@@ -1,22 +1,17 @@
+// The registry's legacy Send facade shares its name with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "PerformUseObjectMessage.h"
+
 void* operator_new(unsigned int size);
+typedef Messages::ClassInfo ClassInfo;
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
+// Function-local type-initialization guards (not members of the header classes).
+extern int DAT_00C360E0;
+extern int DAT_00C1D264;
+#define PerformUseObjectMessage_GetType_guard DAT_00C360E0
+#define GameMessage_GetType_guard DAT_00C1D264
 
 struct UseObjectMessage {
     int unk0;
@@ -25,21 +20,9 @@ struct UseObjectMessage {
     unsigned short unkC;
 };
 
-struct PerformUseObjectMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 #define DAOH_GCI_GUARD_T int
@@ -74,10 +57,10 @@ void GameModeExplore::RegisterHandler_PerformUseObjectMessage() {
     } else {
         h = 0;
     }
-    if ((PerformUseObjectMessage::GetType::s_guard & 1) == 0) {
-        PerformUseObjectMessage::GetType::s_guard = PerformUseObjectMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+    if ((PerformUseObjectMessage_GetType_guard & 1) == 0) {
+        PerformUseObjectMessage_GetType_guard = PerformUseObjectMessage_GetType_guard | 1;
+        if ((GameMessage_GetType_guard & 1) == 0) {
+            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         PerformUseObjectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -86,5 +69,5 @@ void GameModeExplore::RegisterHandler_PerformUseObjectMessage() {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &PerformUseObjectMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformUseObjectMessage::s_classInfo, (unsigned int)h);
 }

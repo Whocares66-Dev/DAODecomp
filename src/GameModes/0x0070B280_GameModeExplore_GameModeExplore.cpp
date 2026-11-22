@@ -1,4 +1,96 @@
-// Candidate for 0x0070B280 GameModeExplore::~GameModeExplore. Check: python tools/daocheck.py <this file>
+// Candidate for 0x0070B280 GameModeExplore::~GameModeExplore.
+// The game exports a distinct, out-of-line wide-string ABI. Do not bind
+// that class name to the toolchain's basic_string typedef.
+#define wstring ToolchainWideString
+#include "Messages/MessageObserver.h"
+// In this binary these two slots have IAttribute default implementations.
+// Retain the interface signatures and slot order, but bind their '= 0'
+// initializers to class constants instead of marking the functions pure.
+#define HasMember(id) HasMember(id); static const bool HasMemberIsPure
+#define GetMemberId(name) GetMemberId(name); static const bool GetMemberIdIsPure
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#undef wstring
+
+// These independently verified headers describe alternative views of the
+// receiver/observer interfaces. Keep their overlapping helper names distinct.
+#define MessageReceiver ReceiverInterface
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
+#define std ObserverContainers
+#define Observer ObserverInterface
+#define Observable ObserverSourceInterface
+#include "Messages/Observer.h"
+#undef Observable
+#undef Observer
+#undef std
+#define std ObservableContainers
+#define Observer ObservableObserverInterface
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
+
+namespace ECBase {
+template<class K> struct ECHashParams;
+template<class K, class V, class P> class ECHashMap;
+}
+namespace SmartData {
+class NamedMemberLookup;
+class InternalStorage;
+class ObserverNotification;
+template<class A, class B, class C, class D>
+class Attribute : public IAttribute {
+public:
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* CreateMemberIterator();
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+};
+class SmartObject : public Messages::MessageObserver,
+                    public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>,
+                    public Messages::Observable {
+public:
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
+    virtual ~SmartObject();
+};
+class TokenManager {
+public:
+    int unk0;
+    void* tokenAttr;
+    static TokenManager* Get();
+    void ClearObject(unsigned int hash);
+};
+}
+class GameMode : public SmartData::SmartObject {
+public:
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~GameMode();
+    virtual bool AcceptData(void* data);
+};
+class GameModeExplore : public GameMode {
+public:
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~GameModeExplore();
+};
 
 namespace std {
 class wstring {
@@ -8,113 +100,7 @@ public:
     ~wstring();
 };
 }
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-class Observable {
-public:
-    virtual void G0();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers(void* m);
-    virtual ~Observable();
-};
-}
-
-namespace ECBase {
-template<class K> struct ECHashParams;
-template<class K, class V, class P> class ECHashMap;
-}
-
-namespace SmartData {
-class NamedMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-    virtual void AddMember();
-    virtual void RemoveMember(unsigned int key);
-    virtual void SetMemberName();
-    virtual unsigned int GetMemberId(void* name);
-};
-
-template<class A, class B, class C, class D>
-class Attribute : public IAttribute {
-public:
-    virtual void FindMember();
-    virtual void AddMember();
-    virtual void RemoveMember(unsigned int key);
-    virtual void SetMemberName();
-};
-
-class SmartObject : public Messages::MessageObserver,
-                    public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>,
-                    public Messages::Observable {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual ~SmartObject();
-};
-
-class TokenManager {
-public:
-    int unk0;
-    IAttribute tokenAttr;
-    static TokenManager* Get();
-    void ClearObject(unsigned int hash);
-};
-}
-
-class GameMode : public SmartData::SmartObject {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~GameMode();
-    virtual bool AcceptData(void* data);
-};
-
-class GameModeExplore : public GameMode {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~GameModeExplore();
-};
-
+typedef std::wstring ExploreName;
 struct AttrVtbl {
     void* s0;
     void* s1;
@@ -124,59 +110,55 @@ struct AttrVtbl {
     void* s5;
     unsigned int (__thiscall* GetMemberId)(void* self, void* name);
 };
-
 // FUNCTION: 0x0070B280
 GameModeExplore::~GameModeExplore()
 {
     {
-        std::wstring name(L"GUITargetedPlayer");
+        ExploreName name(L"GUITargetedPlayer");
         void* attr = (char*)this + 0x1c;
         AttrVtbl* v = *(AttrVtbl**)attr;
         unsigned int key = v->GetMemberId(attr, &name);
         v->RemoveMember(attr, key);
     }
     {
-        std::wstring name(L"InTargetingMode");
+        ExploreName name(L"InTargetingMode");
         void* attr = (char*)this + 0x1c;
         AttrVtbl* v = *(AttrVtbl**)attr;
         unsigned int key = v->GetMemberId(attr, &name);
         v->RemoveMember(attr, key);
     }
     {
-        std::wstring name(L"TargetRadius");
+        ExploreName name(L"TargetRadius");
         void* attr = (char*)this + 0x1c;
         AttrVtbl* v = *(AttrVtbl**)attr;
         unsigned int key = v->GetMemberId(attr, &name);
         v->RemoveMember(attr, key);
     }
     {
-        std::wstring name(L"CrossHairPosX");
+        ExploreName name(L"CrossHairPosX");
         void* attr = (char*)this + 0x1c;
         AttrVtbl* v = *(AttrVtbl**)attr;
         unsigned int key = v->GetMemberId(attr, &name);
         v->RemoveMember(attr, key);
     }
     {
-        std::wstring name(L"CrossHairPosY");
+        ExploreName name(L"CrossHairPosY");
         void* attr = (char*)this + 0x1c;
         AttrVtbl* v = *(AttrVtbl**)attr;
         unsigned int key = v->GetMemberId(attr, &name);
         v->RemoveMember(attr, key);
     }
     {
-        std::wstring name(L"PendingTargetID");
+        ExploreName name(L"PendingTargetID");
         void* attr = (char*)this + 0x1c;
         AttrVtbl* v = *(AttrVtbl**)attr;
         unsigned int key = v->GetMemberId(attr, &name);
         v->RemoveMember(attr, key);
     }
     {
-        std::wstring name(L"GameModeExplore");
+        ExploreName name(L"GameModeExplore");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int h = tm->tokenAttr.GetMemberId(&name);
+        unsigned int h = ((SmartData::IAttribute*)&tm->tokenAttr)->GetMemberId(&name);
         tm->ClearObject(h);
     }
 }
-
-
-

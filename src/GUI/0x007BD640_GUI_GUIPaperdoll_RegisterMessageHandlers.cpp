@@ -1,19 +1,8 @@
-class MessageRegistry {
-public:
-    static void* Get();
-};
-
-namespace SmartData {
-class SmartObject {
-public:
-};
-}
-
-namespace GUI {
-}
+// Keep the registry sender class distinct from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
 #include <GUI/GUIPaperdoll.h>
-namespace GUI {
-}
 
 // FUNCTION: 0x007BD640
 void GUI::GUIPaperdoll::RegisterMessageHandlers()

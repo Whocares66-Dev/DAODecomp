@@ -1,8 +1,17 @@
 // Candidate for 0x0075F640 PlotManager::HasFlag.
+// Avoid the old SDK's incompatible declarations of these unused intrinsics.
+#define _interlockedbittestandset reader_interlockedbittestandset
+#define _interlockedbittestandreset reader_interlockedbittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include "Resources.h"  // verified class header (tools/adopt.py)
+// The reader header carries its own unused legacy string declaration.
+// Isolate it from the Resources string declaration in this translation unit.
+#define wstring Gff4HeaderWstring
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
 void __cdecl _invalid_parameter_noinfo();
-
-
 
 namespace ECBase {
 template <class T>
@@ -17,23 +26,13 @@ public:
 };
 }
 
-namespace Gff4 {
-struct StructReader {
-    char* image;
-    unsigned int size;
-    unsigned int typeIndex;
-    char* dataPtr;
-    bool IsValid() const { return dataPtr != 0; }
-};
-}
-
 class Plots {
 public:
     void* data;
     int size;
     Plots(void* d, int s) : data(d), size(s) {}
     Gff4::StructReader FindFlagStruct(unsigned int plotIndex, int flagId);
-    bool HasFlag(unsigned int plotIndex, int flagId) { return FindFlagStruct(plotIndex, flagId).IsValid(); }
+    bool HasFlag(unsigned int plotIndex, int flagId) { return FindFlagStruct(plotIndex, flagId).dataPtr != 0; }
 };
 
 struct PlotRef {

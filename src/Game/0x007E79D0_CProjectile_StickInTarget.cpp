@@ -1,5 +1,10 @@
 #include <xmmintrin.h>
 #include "SEffectsHolder.h"
+// FromHomogeneous is an out-of-line Vector3 member not yet declared in
+// Quaternion.h. Supply only its prototype until the shared header gains it.
+#define NormalizedOrXAxis(out, in) NormalizedOrXAxis(out, in); void* FromHomogeneous(void*)
+#include "Quaternion.h"
+#undef NormalizedOrXAxis
 
 namespace std {
 class wstring {
@@ -10,23 +15,7 @@ public:
 };
 }
 
-namespace Math {
-__declspec(align(16)) struct Vector4f {
-    float x, y, z, w;
-    static Vector4f __cdecl SubHomogeneous(const Vector4f& a, const Vector4f& b);
-};
-}
-
-struct Vector3 {
-    float x, y, z;
-    void* FromHomogeneous(void* v);
-};
-
-struct Quaternion {
-    float x, y, z, w;
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-    static Vector3 RotateVector(const Quaternion* q, const Vector3* v);
-};
+struct __declspec(align(16)) Vector4Scratch { Math::Vector4f value; Vector4Scratch() {} };
 
 __forceinline Math::Vector4f Subtract(const Math::Vector4f& a, const Math::Vector4f& b) {
     Math::Vector4f result;
@@ -142,14 +131,14 @@ void CProjectile::StickInTarget(void* hitObject)
     Obj* impact;
     { std::wstring name(s_impactHookNodeName); impact = (Obj*)((Obj*)model->vf4C())->vf10(&name); }
     if (spawn && impact) {
-        struct { Math::Vector4f impact, spawn; } positions;
+        __declspec(align(16)) struct { Math::Vector4f impact, spawn; } positions;
         Math::Vector4f& spawnPos = positions.spawn;
         Math::Vector4f& impactPos = positions.impact;
         spawnPos.x=0.0f; spawnPos.y=0.0f; spawnPos.z=0.0f; spawnPos.w=1.0f;
         impactPos.x=0.0f; impactPos.y=0.0f; impactPos.z=0.0f; impactPos.w=1.0f;
         spawn->vf08(&spawnPos);
         impact->vf08(&impactPos);
-        Quaternion inverse = {0,0,0,1};
+        Quaternion inverse(0,0,0,1);
         target->vf14(&inverse);
         Quaternion orientation;
         b->GetOrientation(&orientation);
@@ -157,12 +146,12 @@ void CProjectile::StickInTarget(void* hitObject)
 
         struct __declspec(align(16)) { Vector3 value; float w; } direction;
         Vector3& v = direction.value;
-        v.FromHomogeneous(&Math::Vector4f::SubHomogeneous(spawnPos, impactPos));
+        v.FromHomogeneous(Math::Vector4f::SubHomogeneous(&Vector4Scratch().value, &spawnPos, &impactPos));
         int type = *(int*)GetAttackRecord();
         if (type == 5 || type == 3) {
             *(__m128*)&v = *(__m128*)&Subtract(position, GetDestination());
         }
-        AssignOffset(offset, Quaternion::RotateVector(&inverse, &v));
+        AssignOffset(offset, *Quaternion::RotateVector(&Vector3(), &inverse, &v));
         AssignRotation(rotation, Quaternion::Multiply(inverse, orientation));
     }
     stuckInTarget = model->vfF0(attachment.hook, target, target->vf28(), &offset, &rotation);

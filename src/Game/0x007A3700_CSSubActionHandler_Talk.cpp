@@ -1,9 +1,7 @@
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    int GetFlag(unsigned int index);
-    void SetFlag(unsigned int index, int value);
-};
+// Supply the missing nonvirtual accessor locally until SubAction.h declares it.
+#define GetFlag(index) GetObject(unsigned int indexObject); int GetFlag(index)
+#include "SubAction.h"
+#undef GetFlag
 
 class CScriptEvent {
 public:
@@ -34,11 +32,6 @@ public:
 };
 }
 
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
-
 class CSSubActionHandler {
 public:
     int Talk(SubAction *subAction, void *owner);
@@ -47,16 +40,16 @@ public:
 // FUNCTION: 0x007A3700
 int CSSubActionHandler::Talk(SubAction *subAction, void *owner)
 {
-    int id = subAction->arrays->GetObject(0);
+    int id = subAction->data->GetObject(0);
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
         if (!obj->ForScript_IsDead()) {
-            if (subAction->arrays->GetFlag(0) == 0) {
-                subAction->arrays->SetFlag(0, 1);
+            if (subAction->data->GetFlag(0) == 0) {
+                subAction->data->SetFlag(0, 1);
                 return 0;
             }
             CDataArrays *arrays;
-            CScriptEvent *ev = new CScriptEvent(arrays = subAction->arrays);
+            CScriptEvent *ev = new CScriptEvent(arrays = subAction->data);
             ev->field20 = 0x12;
             ev->field24 = ((SmartData::Attribute *)((char *)owner + 4))->Get();
             obj->RunEventScript(&ev);

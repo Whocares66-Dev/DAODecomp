@@ -1,14 +1,5 @@
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class CreatureProperty {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void SetValue(float value);
-    virtual float GetValue();
-};
 
 class CreatureProperties {
 public:
@@ -49,7 +40,7 @@ __forceinline void StoreValue(CreatureProperties& props, float value) {
     CreatureProperty* const* e = props.Ptr(0x1b);
     if (*e != 0) {
         CreatureProperty* obj = *(CreatureProperty**)props.GetProperty(0x1b);
-        obj->SetValue(value);
+        obj->SetBase(value);
     } else {
         props.flag20 = 1;
     }

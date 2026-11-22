@@ -1,18 +1,4 @@
-struct ItemLocationKey;
-class Item;
-class ItemMove {
-public:
-    ItemMove();
-    ~ItemMove();
-    ItemMove& operator=(const ItemMove&);
-    unsigned char success;
-    int key[6];
-    Item* item;
-    int displaced[4];
-    unsigned char itemChanged;
-    int count;
-    char message[0x28];
-};
+#include "ItemMove.h"
 namespace SmartData {
 template<class T> class Attribute {
 public:
@@ -40,29 +26,31 @@ public:
 class CCParty { public: int pad0; SmartData::Attribute<int> attr4; };
 class CClientExoApp { public: CCParty* GetParty(); };
 extern CClientExoApp* g_clientExoApp;
-class ItemLocation {
+// The verified ItemLocation declaration exposes only its static helper.
+// This view describes the inventory's polymorphic location interface.
+class InventoryLocation {
 public:
-    virtual ~ItemLocation();
+    virtual ~InventoryLocation();
     virtual ItemMove Add(Item* item, const ItemLocationKey& location);
     int ownerId;
 };
-class Inventory : public ItemLocation {
+class Inventory : public InventoryLocation {
 public:
-    SmartData::Attribute<ItemLocation*> backpack;
-    SmartData::Attribute<ItemLocation*> plotItems;
+    SmartData::Attribute<InventoryLocation*> backpack;
+    SmartData::Attribute<InventoryLocation*> plotItems;
     SmartData::Attribute<Money*> money;
     void LearnRecipe(int recipe);
     __forceinline bool IsPartyOwner() { int owner = ownerId; CCParty* party = g_clientExoApp->GetParty(); return owner == party->attr4.Get(); }
     ItemMove Add(Item* item, const ItemLocationKey& location);
 };
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00740950
 ItemMove Inventory::Add(Item* item, const ItemLocationKey& location)
 {
-    
     ItemMove result;
     if (item != 0) {
         if (item->isPlot != 0) {
-            result = plotItems.GetAddress()->Add(item, location);
+            result.operator=(&plotItems.GetAddress()->Add(item, location));
         }
         else if (item->GetType() == 0x11 && IsPartyOwner()) {
             money.GetAddress()->Add(item->attr5f0.Get());
@@ -79,7 +67,7 @@ ItemMove Inventory::Add(Item* item, const ItemLocationKey& location)
             result.itemChanged = 1;
         }
         else {
-            result = backpack.GetAddress()->Add(item, location);
+            result.operator=(&backpack.GetAddress()->Add(item, location));
         }
     }
     return result;

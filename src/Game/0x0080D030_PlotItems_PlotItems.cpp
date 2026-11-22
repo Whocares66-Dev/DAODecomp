@@ -1,8 +1,12 @@
-namespace Core {
-class VectorRegistry {
-public:
-    void VectorRemoveValue(void* const& value) throw();
-};
+#include "DirtyFlaggable.h"  // verified class header (tools/adopt.py)
+
+template <>
+void Core::VectorBase::VectorRemoveValue<void*>(void** value) throw();
+
+inline DirtyFlaggable::~DirtyFlaggable()
+{
+    void* self = this;
+    s_registry.VectorRemoveValue(&self);
 }
 
 class ItemLocation {
@@ -61,12 +65,6 @@ public:
     int pad_items[(0x48 - 0x8) / 4];
 };
 
-class DirtyFlaggable {
-public:
-    static Core::VectorRegistry s_registry;
-    virtual ~DirtyFlaggable() { void* self = this; s_registry.VectorRemoveValue(self); }
-    virtual void vf04();
-};
 
 class PlotItems : public ListItemLocation, public DirtyFlaggable {
 public:

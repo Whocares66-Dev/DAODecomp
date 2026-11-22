@@ -1,10 +1,8 @@
 // Candidate for 0x006405D0 GameModeController::RegisterHandler_GUIMessage.
 
-namespace Messages {
-class Message {
-public:
-    static int s_classInfo[8];
-};
+#include "MessageRegistry.h"
+
+namespace MessageStubs {
 class MessageReceiverStub {
 public:
     virtual ~MessageReceiverStub();
@@ -22,18 +20,13 @@ public:
 };
 }
 
-class MessageRegistry {
-public:
-    void Register(void* ci, void* handler);
-};
-
 void* operator_new(unsigned int size);
 
 // Two bases: member function pointers of this class are 8 bytes (code + adjustor), as in the original.
-class GameModeController : public Messages::MessageReceiverStub, public Messages::ObserverStub {
+class GameModeController : public MessageStubs::MessageReceiverStub, public MessageStubs::ObserverStub {
 public:
     bool HandleMessage_GUIMessage(void* msg);
-    static void* __stdcall StaticClassInfo(void* ci);
+    static unsigned int* StaticClassInfo();
     void RegisterHandler_GUIMessage();
 };
 
@@ -58,7 +51,8 @@ void GameModeController::RegisterHandler_GUIMessage() {
     }
     if ((DAT_00C313B8 & 1) == 0) {
         DAT_00C313B8 = DAT_00C313B8 | 1;
-        GUI::GUIMessage::s_classInfo[1] = (int)&Messages::Message::s_classInfo;
+        // Address of Messages::Message::s_classInfo (metadata, not the Message interface).
+        GUI::GUIMessage::s_classInfo[1] = (int)0x00BF0C2C;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(GUI::GUIMessage::s_classInfo), h);
+    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), (unsigned int*)GUI::GUIMessage::s_classInfo, (unsigned int)h);
 }

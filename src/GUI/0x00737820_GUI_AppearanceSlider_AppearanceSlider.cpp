@@ -1,16 +1,19 @@
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace SmartData {
-class IAttribute { public: virtual void Unk20() {} int pad[13]; }; class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class CustomStorage {}; class ObserverNotification {};
+class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class CustomStorage {}; class ObserverNotification {};
 template<class T,class L,class S,class N> class Attribute { public: ~Attribute(); int pad[4]; };
-template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual void* FindMember(); virtual void Unk(); };
-class SmartObject { public: ~SmartObject(); virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); int pad[1]; };
+template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); };
+class Observable { public: virtual ~Observable(); int pad[13]; };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification>, public Observable { public: virtual ~SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); };
 }
-namespace Messages { class MessageObserver { public: virtual void OnNotify() {} int pad[4]; }; }
+
 class TlkString {};
 namespace GUI {
 
 template<class T> class AppearanceSlider {};
-template<> class AppearanceSlider<float> : public SmartData::SmartObject, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>, public SmartData::IAttribute {
+template<> class AppearanceSlider<float> : public SmartData::SmartObject {
 public:
  virtual ~AppearanceSlider();
  SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr58;

@@ -1,75 +1,39 @@
+// GetType's initialization guards are not yet declared by the message header.
+#define s_classInfo s_classInfo; struct GetType { static int s_guard; }
+#include "NextPageMessage.h"
+#undef s_classInfo
+
+// The registry's legacy Send facade conflicts with the Messages namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+
+// Add only the missing nonvirtual GameMode declarations. Activate the extra
+// declarations at GameMode's public section and restore the normal keyword
+// immediately afterwards; all receiver overloads come from the header.
+#pragma push_macro("public")
+#define public public: void RegisterHandler_NextPageMessage(); static void* StaticClassInfo(); __pragma(pop_macro("public")) public
+#pragma push_macro("public")
+#undef public
+#define GameMode GameMode; __pragma(pop_macro("public")) class GameMode
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameMode
+
 int Stub_ReturnTrue_4();
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
-
-class NextPageMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class GameMode {
-public:
-    bool HandleMessage(const NextPageMessage& msg);
-    void RegisterHandler_NextPageMessage();
-    static void* StaticClassInfo();
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 // FUNCTION: 0x006949E0
 void GameMode::RegisterHandler_NextPageMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GameMode, NextPageMessage, &GameMode::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)operator_new(sizeof(Handler));
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
+        struct HandlerTarget { void* fn; int adj; } v;
         v.fn = (void*)Stub_ReturnTrue_4;
         v.adj = 0;
-        h->target = v;
+        *(HandlerTarget*)&h->handlerFn = v;
     } else {
         h = 0;
     }
@@ -81,5 +45,5 @@ void GameMode::RegisterHandler_NextPageMessage() {
         }
         NextPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameMode::StaticClassInfo(), &NextPageMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)GameMode::StaticClassInfo(), (unsigned int*)&NextPageMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,17 +1,11 @@
-#include <stddef.h>
+#pragma auto_inline(off)
+#pragma inline_depth(0)
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
+#include <stddef.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+
 
 namespace ECBase {
-struct ECString {
-    std::wstring text;
-};
-
 template<class T>
 class ECDynArray {
 public:
@@ -61,15 +55,18 @@ public:
 };
 }
 
+
 // FUNCTION: 0x008056A0
 void GUI::GUIPaperdoll::SetHairColor(float value)
 {
+    typedef std::wstring& (std::wstring::*Assign)(const std::wstring&);
+    Assign assign = &std::wstring::operator=;
     unk2A4 = value;
     unsigned index = static_cast<unsigned>(value);
 
     char* __restrict palette = reinterpret_cast<char*>(CharGenMorphConfig::Get());
     palette += offsetof(CharGenMorphConfig, hair);
-    field_0x1E4->strings[3].text = (*reinterpret_cast<ColorArray*>(palette))[index].text;
-    field_0x1E4->strings[11].text = CharGenMorphConfig::Get()->beard[index].text;
+    (static_cast<std::wstring&>(field_0x1E4->strings[3]).*assign)(static_cast<const std::wstring&>((*reinterpret_cast<ColorArray*>(palette))[index]));
+    (static_cast<std::wstring&>(field_0x1E4->strings[11]).*assign)(static_cast<const std::wstring&>(CharGenMorphConfig::Get()->beard[index]));
     QueueMorphUpdate();
 }

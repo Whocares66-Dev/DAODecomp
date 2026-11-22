@@ -1,25 +1,13 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-    int pad0[5];
-    unsigned _Mysize;
-    unsigned _Myres;
-};
-}
+#define __forceinline __declspec(noinline) inline
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef __forceinline
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString(const wchar_t* s) : std::wstring(s) {}
-};
-
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -70,19 +58,22 @@ public:
 };
 }
 
+#pragma inline_depth(0)
 // FUNCTION: 0x00805AE0
 void GUI::GUIPaperdoll::SetBlushColor(float value) {
     unk2B0 = value;
     CharGenMorphConfig* cfg = CharGenMorphConfig::Get();
     unsigned idx = (unsigned)unk2B0;
-    field_0x1E4->colors[5] = cfg->colors[idx];
+    typedef std::wstring& (std::wstring::*CopyString)(const std::wstring&);
+    CopyString copy = &std::wstring::operator=;
+    (static_cast<std::wstring&>(field_0x1E4->colors[5]).*copy)(cfg->colors[idx]);
     if (field_0x1E4->colors[5]._Mysize) {
-        ECBase::ECString mml(L"mml_vTintMaskColours");
-        ECBase::ECString face(L"FaceM1");
+        std::wstring mml(L"mml_vTintMaskColours");
+        std::wstring face(L"FaceM1");
         SetMorphMaterialFloat(&face, &mml, 2, unk2B4);
     } else {
-        ECBase::ECString mml(L"mml_vTintMaskColours");
-        ECBase::ECString face(L"FaceM1");
+        std::wstring mml(L"mml_vTintMaskColours");
+        std::wstring face(L"FaceM1");
         SetMorphMaterialFloat(&face, &mml, 2, 0.0f);
     }
     QueueMorphUpdate();

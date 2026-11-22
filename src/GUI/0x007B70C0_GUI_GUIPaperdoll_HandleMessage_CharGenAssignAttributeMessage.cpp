@@ -1,3 +1,4 @@
+#include "CharGenAssignAttributeMessage.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -40,12 +41,6 @@ template<class K, class V> struct Map : std::map<K, V> {
     Result TryFind(const K&);
 };
 
-struct CharGenAssignAttributeMessage {
-    char pad0[8];
-    unsigned key;
-    int value;
-};
-
 namespace GUI {
 class GUIPaperdoll {
 public:
@@ -61,17 +56,17 @@ bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAttributeMessage(const CharGe
 {
     AttributeMap::Result lookup;
     {
-        AttributeMap::Result tmp = tree.TryFind(msg->key);
+        AttributeMap::Result tmp = tree.TryFind(reinterpret_cast<const unsigned&>(msg->field8));
         lookup = tmp;
     }
     if (!lookup.second) {
-        AttributeMap::value_type entry = {msg->key, msg->value};
+        AttributeMap::value_type entry = {reinterpret_cast<const unsigned&>(msg->field8), msg->fieldC};
         tree.insert(entry);
         return true;
     }
     AttributeMap::iterator& it = lookup.first;
     int& assigned = it->second;
-    assigned = msg->value + it->second;
+    assigned = msg->fieldC + it->second;
     if (!it->second)
         tree.erase(it);
     return true;

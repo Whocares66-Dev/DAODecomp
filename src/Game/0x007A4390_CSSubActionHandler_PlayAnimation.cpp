@@ -1,7 +1,14 @@
 #include <xmmintrin.h>
 struct __declspec(align(16)) Vector3 { float x,y,z,w; };
-class CDataArrays { public: int GetInteger(unsigned); float GetFloat(unsigned); int GetFlag(unsigned); struct Vector3* GetVector(unsigned); void SetInteger(unsigned,int); void SetFlag(unsigned,int); };
-class SubAction { public: int type; char pad[8]; int elapsedMs; int unk10; int durationMs; int startDelayMs; CDataArrays* data; static int __stdcall RemainingMs(SubAction*); };
+// Supplement the partial CDataArrays interface in SubAction.h until these
+// nonvirtual accessors are available there. No data or vtable slots are added.
+#define GetFlag(indexDecl) GetFlag(indexDecl); \
+    int GetInteger(unsigned index); \
+    float GetFloat(unsigned index); \
+    Vector3* GetVector(unsigned index); \
+    void SetInteger(unsigned index, int value)
+#include "SubAction.h"
+#undef GetFlag
 class CCCreature;
 class Animation { public: int BlendLength(int,float); };
 class CCObject { public:

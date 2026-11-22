@@ -1,10 +1,11 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+// Isolate the auxiliary cache skeleton from the full cache API.
+#define TwoDimArrayCache ProjectileCacheHeaderBase
+#include "ProjectileCache.h"  // verified class header (tools/adopt.py)
+#undef TwoDimArrayCache
 struct SoundEventInstance {
     void Stop(unsigned char immediate);
-};
-
-struct TwoDimArrayCache {
-    void* GetEntry(unsigned int key);
 };
 
 struct CClientExoApp {
@@ -14,7 +15,7 @@ struct CClientExoApp {
 
 
 extern CClientExoApp* g_clientExoApp;
-extern TwoDimArrayCache g_projectileCache;
+extern ProjectileCache g_projectileCache;
 extern CRules* g_rules;
 
 struct CProjectile {
@@ -44,7 +45,7 @@ void CProjectile::Arrive(void* position)
     int* hitObject = (int*)g_clientExoApp->GetObjectById(targetId);
     if (hitObject != 0) {
         int row = projectileRow;
-        void* entry = g_projectileCache.GetEntry(row);
+        void* entry = reinterpret_cast<TwoDimArrayCache*>(&g_projectileCache)->GetEntry(row);
         if (*(float*)((char*)entry + 0x34) > zero) {
             StickInTarget(hitObject);
         }

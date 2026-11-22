@@ -1,5 +1,9 @@
+// The verified entry header supplies its own opaque std::wstring layout.
+// Keep the STL's unrelated string typedef out of that name in this TU.
+#define wstring StlWstring
 #include <xtree>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
@@ -20,16 +24,7 @@ template<class K, class V>
 class map : public _Tree<_Tmap_traits<K, V, less<K>, allocator<pair<const K, V> >, false> > {};
 }
 
-namespace ECBase {
-
-}
-struct QuickslotEntry {
-    int abilityId;
-    ECBase::ECString itemTag;
-    int unk20[(0x64-0x20)/4];
-    int reason;
-    unsigned char perceptionFlag;
-};
+namespace ECBase { class ECString; }
 
 template<class K, class V>
 class Map {
@@ -88,9 +83,9 @@ void CCCreatureStats::RefreshQuickslotUsable(unsigned char all) {
             QuickslotEntry* entry = bar.Value(cursor);
             if (entry) {
                 int reason = -1;
-                CanUseAbility(entry->abilityId, &reason, &entry->itemTag);
-                entry->perceptionFlag = entry->reason != reason;
-                entry->reason = reason;
+                CanUseAbility(entry->unk0, &reason, reinterpret_cast<ECBase::ECString*>(&entry->name));
+                entry->flag68 = entry->unk64 != reason;
+                entry->unk64 = reason;
             }
         }
         bar.Next(cursor);

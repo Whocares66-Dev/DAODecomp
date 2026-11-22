@@ -1,39 +1,42 @@
-#include "AttackRecord.h"
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include <intrin.h>
+// Isolate the record header's legacy string stand-in from the STL string.
+#define wstring CastRecordString
 #include "CastRecord.h"
+#undef wstring
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "AttackRecord.h"
+#include <windows.h>
+#define inline __declspec(noinline) inline
+#include "ECBase/ECString.h"
+#undef inline
+#undef GetObject
+// The effects header's minimal vector predates the standard library declaration.
+#define vector EffectsVector
+#define GetFlag GetObject
+#include "SEffectsHolder.h"
+#undef GetFlag
+#undef vector
 
 class CCCreature;
 class CCommand;
 
 namespace std {
-class wostream;
-wostream& operator<<(wostream& s, const char* text);
-class ios_base {
-public:
-    int pad0[0x28 / 4];
-    void* streamBuffer;
-    void clear(int state, bool reraise);
-};
-
-template<class T> class char_traits;
-template<class T> class allocator;
-template<class T, class Traits = char_traits<T>, class Alloc = allocator<T> > class basic_stringstream {
-public:
-    basic_stringstream();
-    int* vbtable;
-    int pad0[33];
-    wstring FUN_004D2660();
-    ~basic_stringstream();
-};
-
-class wostream {
-public:
-    int pad0[1];
-};
+template<> wostream& operator<< <wchar_t, char_traits<wchar_t> >(wostream&, const char*);
 }
 
-class CDataArrays {
+class CommandTraceText : public std::wstring {
 public:
-    int GetObject(unsigned int index);
+    ~CommandTraceText();
+};
+class CommandTraceStream {
+    int storage[34];
+public:
+    CommandTraceStream();
+    ~CommandTraceStream();
+    CommandTraceText GetText();
 };
 struct Vector3 {
     float x, y, z;
@@ -66,17 +69,6 @@ public:
     unsigned char unkE8, unkE9, unkEA;
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
-
 class CCCombatData {
 public:
     char pad0[0x60];
@@ -90,8 +82,8 @@ public:
 class CCCreature {
 public:
     int pad0[0x70 / 4];
-    SEffectsHolder effects;
-    int pad1[(0xa30 - 0x74) / 4];
+    char effects[sizeof(SEffectsHolder)];
+    char pad1[0xa30 - 0x70 - sizeof(SEffectsHolder)];
     MovementController movementController;   // +0xA30
     int pad2[(0xc60 - 0xa30 - sizeof(MovementController)) / 4];
     CCCombatData* combatData;                      // +0xC60
@@ -102,7 +94,6 @@ public:
     AttackRecord* GetOffHandAttackRecord();
     CastRecord* GetCastRecord();
 };
-namespace ECBase { class ECString { int pad0[7]; }; }
 
 class CurrentActionQueue;
 class CCObject {
@@ -154,13 +145,12 @@ int Commands::EndShared(CCommand* command, CCObject* object)
     if (object == 0) {
         return 0;
     }
-    std::basic_stringstream<wchar_t> ss;
-    // The stream's virtual base offset is the second entry of its vbtable.
-    std::ios_base* ios = (std::ios_base*)((char*)&ss + ss.vbtable[1]);
-    int state = ios->streamBuffer ? 0 : 4;
+    CommandTraceStream ss;
+    std::ios_base* ios = (std::ios_base*)((char*)&ss + (*(int**)&ss)[1]);
+    int state = *(void**)((char*)ios + 0x28) ? 0 : 4;
     ios->clear(state, false);
     std::operator<<(*(std::wostream*)((char*)&ss + 8), "Server: Clearing Command (Generic)");
-    object->DebugTraceByTag(0x20, object->tagText, ss.FUN_004D2660());
+    object->DebugTraceByTag(0x20, object->tagText, ss.GetText());
 
     object->GetCurrentActionQueue()->ReleaseSubActions();
     object->GetCurrentActionQueue()->Clear();
@@ -195,7 +185,7 @@ int Commands::EndShared(CCommand* command, CCObject* object)
         record->targetId = -1;
         record->effectId = -1;
         creature->GetCastRecord()->Reset();
-        AnimBase* anim = creature->effects.GetAnimation();
+        AnimBase* anim = (AnimBase*)((SEffectsHolder*)creature->effects)->GetAnimation();
         if (anim != 0) {
             anim->unkE8 = 0;
             anim->unkE9 = 0;

@@ -1,5 +1,6 @@
 // Candidate for 0x007BBF80 GUI::GUIPaperdoll::SetTextureHandle.
 
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template <class T>
 class SynchSafePointer {
@@ -11,11 +12,6 @@ public:
     ~SynchSafePointer() { Release(); }
 };
 }
-
-class ResourceHandle : public Multithreading::SynchSafePointer<int> {
-public:
-    void operator=(const Multithreading::SynchSafePointer<int>* src);
-};
 
 namespace SmartData {
 class SmartObject {
@@ -36,8 +32,8 @@ public:
 // FUNCTION: 0x007BBF80
 void GUI::GUIPaperdoll::SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr)
 {
-    if (field_0x78.unk0 != 0) {
-        field_0x78.MakeWeak();
+    if (field_0x78.target != 0) {
+        reinterpret_cast<Multithreading::SynchSafePointer<int>*>(&field_0x78)->MakeWeak();
     }
-    field_0x78.operator=(&handlePtr);
+    field_0x78.operator=(*reinterpret_cast<const ResourceHandle*>(&handlePtr));
 }

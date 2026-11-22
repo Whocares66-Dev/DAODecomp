@@ -1,12 +1,8 @@
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
-#include <intrin.h>
 
-namespace ECBase {
-class ECString {
-public:
-    ECString* Assign(const wchar_t* s);
-};
-}
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 class GameModeExplore {
 public:

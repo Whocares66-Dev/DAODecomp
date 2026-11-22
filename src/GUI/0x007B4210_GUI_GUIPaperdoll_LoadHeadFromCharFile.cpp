@@ -1,22 +1,39 @@
-#include <windows.h>
+// Isolate the headers' legacy dependency declarations.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#define ECString ResourceECString
+#include "Resources.h"
+#undef ECString
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 #include "Gff4/ImageView.h"
 #include "GUI/IPaperdollLister.h"
-// Resources.h and StructReader.h redefine incompatible wstring, ECString and
-// ImageView declarations; use the layouts and call shapes needed here.
+#define wstring ReaderWString
+#define ImageView ReaderImageView
+#include "Gff4/StructReader.h"
+#undef ImageView
+#undef wstring
+#define wstring NativeWString
+#include "ECBase/ECString.h"
+#undef wstring
 namespace std {
-class wstring { public: int pad0; wchar_t buffer[8]; int size, capacity; wstring(); ~wstring(); };
-template<class T> class vector { public: int pad0; T* first; T* last; int pad3; unsigned size(); };
+template<> class vector<ECBase::ECString, allocator<ECBase::ECString> > {
+public: int pad0; ECBase::ECString* first; ECBase::ECString* last; int pad3; unsigned size();
+};
 }
+// ReadWStringById constructs its output in caller-provided storage.
+struct ReadText {
+ char storage[sizeof(std::wstring)];
+ __forceinline ReadText(Gff4::StructReader* reader, unsigned id, const std::wstring& def) {
+  reader->ReadWStringById(this, id, (void*)&def);
+ }
+ __forceinline ~ReadText() { ((std::wstring*)this)->~wstring(); }
+};
 namespace ECBase {
-class ECString { public: int unk0; void* data4; int unk8, unkC, unk10, unk14; unsigned capacity18; bool operator==(const ECString& other); };
 template<class T> class ECDynArray { public: static T s_default; int unk0; T* first; T* last; int cap; __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); } __forceinline T& operator[](unsigned i) { if (!first || i >= size()) return s_default; T* volatile* p = (T* volatile*)&first; return (*p)[i]; } };
 }
 namespace SmartData { class Attribute { public: void* Get(); }; }
 class CCObject { public: void* GetModelObject(); };
-class Resources { public: void* resource; void* Data(); int Size(); void Release(); ~Resources() { Release(); } static Resources Find(void* name, unsigned mode); };
-namespace Gff4 {
-class StructReader { public: int pad[4]; StructReader ReadStructById(unsigned id); std::wstring ReadWStringById(unsigned id, const std::wstring& def); };
-}
 extern int DAT_00AF046C;
 namespace GUI {
 class CharGenMorphConfig { public: static void* Get(); };
@@ -46,7 +63,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void* fileName) {
     ((Gff4::ImageView*)&iv)->GetRootStructReader(&root);
     Gff4::StructReader head = root.ReadStructById(0x3d0f4);
     LoadHeadPresetFile(&head, false);
-    std::wstring text = root.ReadWStringById(0x3d0fd, std::wstring());
+    ReadText text(&root, 0x3d0fd, std::wstring());
     int idx = GetHeroRaceGenderIndex();
     void* cfg = CharGenMorphConfig::Get();
     ECBase::ECDynArray<ECBase::ECString>* vec = (ECBase::ECDynArray<ECBase::ECString>*)((char*)cfg + (idx + 1) * 16);

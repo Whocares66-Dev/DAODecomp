@@ -1,3 +1,5 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase { class ECString; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -5,19 +7,23 @@ namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
     SynchSafePointer(void*);
+    void FUN_00534A70(void*);
     ~SynchSafePointer() { Release(); }
     void Release();
     T* target;
     unsigned char weak;
 };
 }
-class ResourceHandle : public Multithreading::SynchSafePointer<int> {
+class ScopedResourceHandle : public ResourceHandle {
 public:
-    ResourceHandle() : Multithreading::SynchSafePointer<int>(0) {}
-    ResourceHandle& operator=(const ResourceHandle&);
+    __forceinline ScopedResourceHandle() { ((Multithreading::SynchSafePointer<int>*)this)->FUN_00534A70(0); }
+    ~ScopedResourceHandle() { ((Multithreading::SynchSafePointer<int>*)this)->Release(); }
+    ScopedResourceHandle& operator=(const ScopedResourceHandle& other) {
+        ResourceHandle::operator=(other); return *this;
+    }
 };
 namespace GUI { namespace HeadPreset {
-struct ModelWeight { ResourceHandle handle; float weight; ModelWeight() : weight(0.0f) {} };
+struct ModelWeight { ScopedResourceHandle handle; float weight; __forceinline ModelWeight() : weight(0.0f) {} };
 } }
 namespace GraphicsStructures {
 class GraphicsStructuresManager {
@@ -32,11 +38,11 @@ public:
     virtual void f60(); virtual void f64(); virtual void f68(); virtual void f6c();
     virtual void f70(); virtual void f74(); virtual void f78(); virtual void f7c();
     virtual void f80(); virtual void f84(); virtual void f88(); virtual void f8c();
-    virtual void f90(); virtual ResourceHandle GetMorph(const ECBase::ECString&); virtual void f98(); virtual ResourceHandle GetMorph2(const ECBase::ECString&);
+    virtual void f90(); virtual ScopedResourceHandle GetMorph(const ECBase::ECString&); virtual void f98(); virtual ScopedResourceHandle GetMorph2(const ECBase::ECString&);
 };
 }
-namespace std { template<class T> class vector { public: void push_back(const T&); void erase(unsigned int); void* allocator; T* first; T* last; T* end; }; }
-namespace ECBase { class ECString { public: char pad0[0x14]; unsigned length; }; template<class T> class ECDynArray : public std::vector<T> { public: T* At(unsigned int); static T s_default;
+namespace std { template<> class vector<GUI::HeadPreset::ModelWeight, allocator<GUI::HeadPreset::ModelWeight> > { public: typedef GUI::HeadPreset::ModelWeight T; void push_back(const T&); void erase(unsigned int); void* allocator; T* first; T* last; T* end; }; }
+namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public: T* At(unsigned int); static T s_default;
     __forceinline unsigned size() const { if (!this->first) return 0; return this->last - this->first; }
     __forceinline const T& ElementAt(unsigned i) const { if (!(i < size())) _invalid_parameter_noinfo(); return this->first[i]; }
     __forceinline const T& At(unsigned i) const { if (this->first && i < size()) return ElementAt(i); return s_default; } }; }
@@ -56,7 +62,7 @@ const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.0010000000474974513f;
 // FUNCTION: 0x00807D10
 void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString& name, float weight, bool add)
 {
-    if (name.length) {
+    if (name.layout().unk14) {
         int index = FindMorphTarget(name);
         if (index < 0) {
             HeadPreset::ModelWeight mw;

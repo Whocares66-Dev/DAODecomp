@@ -1,20 +1,7 @@
 // Candidate for 0x00733CB0 GUI::GUILevelUp::GUILevelUp(const GUILevelUp&).
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-}
-
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class IAttribute; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
@@ -41,9 +28,9 @@ public:
 class GUICharGenBase : public GUIScene {
 public:
     GUICharGenBase(const GUICharGenBase& src) : GUIScene(src) { field0xC0 = src.field0xC0; }
-    virtual void GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();
@@ -53,9 +40,9 @@ public:
 class GUILevelUp : public GUICharGenBase {
 public:
     GUILevelUp(const GUILevelUp& src);
-    virtual void GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUILevelUp() {}
     virtual void Slot0() {}

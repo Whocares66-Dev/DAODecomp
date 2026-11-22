@@ -1,6 +1,13 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TypeWord.h"
+// The two verified headers carry independent declarations of their helpers.
+namespace EffectsHolderDeclarations {
+namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+}
 
 namespace Math {
 struct __declspec(align(16)) Vector4f {
@@ -16,44 +23,6 @@ struct __declspec(align(16)) Quaternion {
 struct AnimBase {
     Quaternion GetOrientation() const;
 };
-
-struct CGameEffect;
-
-struct EffectsHolder {
-    virtual ~EffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int GetDefaultEffectFlags();
-};
-
-struct SEffectsHolder : EffectsHolder {
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects(unsigned char);
-    virtual void RemoveAllEffects();
-    virtual void QueueEffectAnimation(CGameEffect*);
-    virtual unsigned int Get() = 0;
-    virtual unsigned char GetObjectType() = 0;
-    virtual void RunEventScript(int) = 0;
-    virtual void* GetObjectTimer() = 0;
-    virtual void PlayAnimation(unsigned int);
-    virtual void MarkEffectsDirty();
-    virtual void SetControllerInteractionCount(int);
-    virtual void* CreateVisualForEffect(void*);
-    virtual int __stdcall CreateVisual(int, int, int, int, int);
-    virtual void RemoveVfx(int, int);
-    virtual void ApplyCameraShake(void*);
-    virtual void SetAnimationPaused(bool);
-    virtual void ApplyDeathEffect();
-    virtual void RemoveDeathEffects();
-    virtual void SetMovementSpeedMultiplier(float);
-    virtual void SetFadeScale(float);
-    virtual AnimBase* GetAnimation();
-
-    unsigned char notify;
-    unsigned char immediate;
-};
-
-
 
 namespace SmartData {
 struct SmartObject {
@@ -80,7 +49,7 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f& hitPoint)
     const float distance = modelLength - embeddedLength;
 
     Math::Vector4f axisOut;
-    const Math::Vector4f* axis = GetAnimation()->GetOrientation().GetYAxis(&axisOut);
+    const Math::Vector4f* axis = reinterpret_cast<AnimBase*>(GetAnimation())->GetOrientation().GetYAxis(&axisOut);
     Math::Vector4f scaled;
     scaled.x = axis->x * distance;
     scaled.y = axis->y * distance;

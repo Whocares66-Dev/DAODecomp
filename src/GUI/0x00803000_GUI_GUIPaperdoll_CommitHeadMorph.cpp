@@ -1,3 +1,4 @@
+#include "GUI/GUIPaperdoll/Command.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <windows.h>
@@ -184,24 +185,20 @@ public:
 }
 
 namespace GUI {
+namespace GUIPaperdoll {
+class CommandCreateMorph;
+// The verified command scope is a namespace; keep the paperdoll state in it.
 class GUIPaperdoll {
 public:
-    class Command {
-    public:
-        virtual ~Command();
-        virtual void Execute();
-        virtual void Finish();
-        bool unk04;
-    };
     char pad0[0x58];
     CCCreature* field58;
     SmartData::Attribute attr5c;
     char pad1[0x2dc - 0x60];
     ECBase::ECDynArray<Command*> commands2dc;
-    class CommandCreateMorph;
     CommandCreateMorph* lastMorph;
     void CommitHeadMorph();
 };
+}
 }
 
 __forceinline AnimBase* GetAnimation(CCCreature* creature) {
@@ -210,13 +207,13 @@ __forceinline AnimBase* GetAnimation(CCCreature* creature) {
 }
 
 // FUNCTION: 0x00803000
-void GUI::GUIPaperdoll::CommitHeadMorph()
+void GUI::GUIPaperdoll::GUIPaperdoll::CommitHeadMorph()
 {
     if (attr5c.Get() != 0) {
         unsigned int i = 0;
         ECBase::ECDynArray<Command*>& arr = commands2dc;
         while (i < arr.Size()) {
-            if (!(*arr.At(i))->unk04) {
+            if (!*(reinterpret_cast<const bool*>(*arr.At(i)) + 4)) {
                 (*arr.At(i))->Execute();
             }
             (*arr.At(i))->Finish();

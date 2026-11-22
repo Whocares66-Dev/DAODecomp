@@ -1,72 +1,32 @@
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-class MessageRegistry {
-public:
-    void Register(void* classInfo, ClassInfo* messageClassInfo, void* handler);
-};
+// Disambiguate the legacy send facade from the Messages namespace.
+#define Messages RegistryMessagesFacade
+#include "MessageRegistry.h"
+#undef Messages
+#include "MarkCodexAsReadMessage.h"
+#define Journal JournalReceiverDeclaration
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef Journal
 
 void* operator_new(unsigned int size);
-
-class JournalBaseA {
-public:
-    virtual ~JournalBaseA();
-    int padA[3];
-};
-
-class JournalBaseB {
-public:
-    virtual ~JournalBaseB();
-    int padB[3];
-};
-
+class JournalBaseA { public: virtual ~JournalBaseA(); int padA[3]; };
+class JournalBaseB { public: virtual ~JournalBaseB(); int padB[3]; };
 class Journal : public JournalBaseA, public JournalBaseB {
 public:
     void RegisterHandler_MarkCodexAsReadMessage();
     static void* StaticClassInfo();
-    bool HandleMessage_MarkCodexAsReadMessage(void* message);
+    bool HandleMessage_MarkCodexAsReadMessage(const MarkCodexAsReadMessage& message);
 };
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (Journal::*fn)(void*);
-};
-}
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-class MarkCodexAsReadMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkCodexAsReadMessage,
+    &Journal::HandleMessage_MarkCodexAsReadMessage> CodexHandler;
 // FUNCTION: 0x006EF340
 void Journal::RegisterHandler_MarkCodexAsReadMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    CodexHandler* h = (CodexHandler*)operator_new(0x10);
     if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
-        h->fn = &Journal::HandleMessage_MarkCodexAsReadMessage;
+        h->CodexHandler::MemberFunctionMessageHandler();
+        typedef bool (Journal::*Member)(const MarkCodexAsReadMessage&);
+        *(Member*)&h->handlerFn = &Journal::HandleMessage_MarkCodexAsReadMessage;
     } else {
         h = 0;
     }
@@ -78,5 +38,5 @@ void Journal::RegisterHandler_MarkCodexAsReadMessage()
         }
         MarkCodexAsReadMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(Journal::StaticClassInfo(), &MarkCodexAsReadMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)Journal::StaticClassInfo(), (unsigned int*)&MarkCodexAsReadMessage::s_classInfo, (unsigned int)h);
 }

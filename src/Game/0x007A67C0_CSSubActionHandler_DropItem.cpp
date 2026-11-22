@@ -1,6 +1,15 @@
 // Candidate for 0x007A67C0 CSSubActionHandler::DropItem.
 #include <xmmintrin.h>
 
+struct Vector3;
+// Supply declarations missing from the shared headers without changing layout.
+#define SetFlag(a, b) SetFlag(a, b); int GetObject(unsigned int index); Vector3* GetVector(unsigned int index)
+#include "SubAction.h"
+#undef SetFlag
+#define MoveItemFindingPlace(a, b) MoveItemFindingPlace(a, b); void* RemoveItemFromItsLocation_stdcall(void* out, void* item, int count)
+#include "ItemMove.h"
+#undef MoveItemFindingPlace
+
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);
 typedef int (__thiscall *ItemFn)(void *self, void *area, void *pos, unsigned int zero);
@@ -18,19 +27,6 @@ struct __declspec(align(16)) Vec4 {
     }
 };
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    Vector3 *GetVector(unsigned int index);
-    int GetFlag(unsigned int index);
-    void SetFlag(unsigned int index, int value);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
-
 class CClientExoApp {
 public:
     void *GetItemById(unsigned int id);
@@ -46,21 +42,10 @@ public:
     static void __cdecl AddPlayAnimationSubAction(void *owner, int a, int b, int c, int d, int e, int f);
 };
 
-class ItemMove {
-public:
-    int p0, p1, p2, p3, p4, p5, p6, p7;
-    ~ItemMove() throw();
-};
-
 struct RawMove {
     int p0, p1, p2, p3, p4, p5, p6, p7;
     int q0, q1, q2, q3, q4, q5, q6, q7;
     int r0, r1, r2, r3, r4, r5, r6, r7;
-};
-
-class ItemLocation {
-public:
-    void *RemoveItemFromItsLocation_stdcall(void *out, void *item, int count);
 };
 
 class CSSubActionHandler {
@@ -72,7 +57,7 @@ public:
 int CSSubActionHandler::DropItem(void *subAction, void *owner)
 {
     Vec4 vec;
-    CDataArrays *arrays = ((SubAction *)subAction)->arrays;
+    CDataArrays *arrays = ((SubAction *)subAction)->data;
     unsigned int id = arrays->GetObject(0);
     *(__m128 *)&vec = *(__m128 *)arrays->GetVector(0);
     int flag = arrays->GetFlag(0);

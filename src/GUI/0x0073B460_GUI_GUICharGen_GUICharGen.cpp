@@ -1,15 +1,42 @@
-namespace std { class wstring { public: wstring(); wstring(const wchar_t*); ~wstring(); int alloc; union { wchar_t* ptr; wchar_t buf[8]; }; unsigned size, capacity; }; }
-// The consolidated Observer header's empty vector conflicts with the sized
-// vector temporary required here; keep the same proven Observer layout.
-namespace std { template<class T> struct vector { vector(unsigned); void _Tidy() throw(); ~vector() { ((vector<void*>*)this)->_Tidy(); } __forceinline void Add(T value) { push_back(value); } void push_back(const T&); int unk0; T* first; T* last; T* end; }; }
-namespace ECBase { template<class T> class ECDynArray; }
-namespace Messages { class Observer { public: virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int observed[4]; }; }
-// IPaperdollLister.h calls its unproven pure slot _purecall; RTTI and
-// GUICharGen's override identify it as OnPaperdollChanged.
-namespace GUI { class IPaperdollLister { public: virtual ~IPaperdollLister(); virtual void OnPaperdollChanged() = 0; }; }
-#include "Messages/MessageReceiver.h"
+// RTTI identifies the lister's unnamed second slot.
+#define _purecall OnPaperdollChanged
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
+#undef _purecall
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+// The CharGen hash attribute inherits the concrete IAttribute entries at
+// 00407230 and 00406000. Keep the header's signatures and slot order;
+// bind its provisional pure specifiers to constants (no instance data).
+#include <hash_map>
+#define HasMember(arg) HasMember(arg); static const int HasMemberPureMarker
+#define GetMemberId(arg) GetMemberId(arg); static const int GetMemberIdPureMarker
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#undef GetMemberId
+#undef HasMember
+// Isolate the auxiliary declarations shared by the legacy observer headers.
+#define std ObserverContainers
+#define Observer ObserverWithOperations
+#define Observable ObserverTarget
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#undef Observable
+#undef Observer
+#undef std
+#define std ObservableContainers
+#define Observer ObservableListener
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+#undef Observer
+#undef std
+#include <windows.h>
+#include <xstring>
+#pragma optimize("", off)
+#define throw(...)
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef __forceinline
+#pragma optimize("", on)
+#undef GetClassInfo
+#undef RegisterClass
 namespace ECBase {
-struct ECString : std::wstring { ECString() : std::wstring() {} ECString(const wchar_t* s) : std::wstring(s) {} };
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 
@@ -20,11 +47,7 @@ template<class T> class AppearanceSlider;
 class AppearanceSliderGroup;
 }
 
-#include "Messages/IObservable.h"
-namespace Messages { class Observable : public IObservable { public: virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); int observers; }; }
 namespace SmartData {
-// IAttribute.h pulls in STL headers incompatible with these stand-ins.
-class IAttribute { public: virtual void* FindMember(unsigned int); virtual ~IAttribute(); virtual int HasMember(unsigned int); virtual void AddMember(unsigned int, void*); virtual void RemoveMember(unsigned int); virtual unsigned char SetMemberName(void*, unsigned int); };
 class TokenStringObserver;
 class NamedMemberLookup {};
 class NoMemberLookup {};
@@ -43,11 +66,21 @@ public:
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObserverNotification {
 public:
-    virtual void* FindMember(unsigned int);
     virtual ~Attribute();
-    virtual void AddMember(unsigned int, void*);
-    virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     int unkC[12];
 };
 
@@ -84,22 +117,12 @@ public:
 };
 }
 
-namespace Messages {
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual int* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual int RegisterClass();
+    virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -111,9 +134,9 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual int RegisterClass();
+    virtual void* RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     char pad[0xc0 - 0x58];
@@ -121,10 +144,10 @@ public:
 
 class GUICharGenBase : public GUIScene {
 public:
-    GUICharGenBase(const ECBase::ECString&, int);
-    virtual int* GetClassInfo();
+    GUICharGenBase(const std::wstring&, int);
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual int RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();
@@ -136,9 +159,9 @@ class GUIPaperdoll;
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
     GUICharGen();
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual int RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUICharGen();
     virtual void OnShow();
@@ -163,8 +186,7 @@ namespace GUI { class AppearanceSliderGroup { public: AppearanceSliderGroup(cons
 namespace SmartData { class TokenManager { public: int pad; Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> names; static TokenManager* Get(); void SetObject(unsigned int, SmartObject*); }; }
 // Exact folded getter body lets VC8 common repeated calls across the
 // allocations. A declaration alone prevents this optimization.
-class Stub { public: __declspec(noinline) void* GetAddress_0xC(); };
-void* Stub::GetAddress_0xC() { return (char*)this + 0xc; }
+__declspec(noinline) void* Stub::GetAddress_0xC() { return (char*)this + 0xc; }
 class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const std::wstring&); };
 class CharGenResetCreatureMessage;
 class CharGenSelectGenderMessage;
@@ -179,15 +201,30 @@ class CharGenUpdateBeardMessage;
 class CharGenUploadInfoMessage;
 class CharGenSaveInfoMessage;
 
+namespace std {
+template<> vector<GUI::AppearanceSliderGroup*>::vector(size_type);
+template<> vector<GUI::AppearanceSlider<float>*>::vector(size_type);
+template<> void vector<GUI::AppearanceSliderGroup*>::_Tidy();
+template<> void vector<GUI::AppearanceSlider<float>*>::_Tidy();
+template<> void vector<GUI::AppearanceSliderGroup*>::push_back(GUI::AppearanceSliderGroup* const&);
+}
+template<class T>
+__forceinline void Add(std::vector<T>& items, T value) { items.push_back(value); }
+
+struct CharGenSceneName {
+    std::wstring text;
+    CharGenSceneName() : text(L"CharGen") {}
+};
+
 // FUNCTION: 0x0073B460
 GUI::GUICharGen::GUICharGen()
- : GUICharGenBase(ECBase::ECString(L"CharGen"), 0), attrC8(false), attrD8(false), attrE8((void*)&std::wstring()), paperdoll110(0), unk114(-1), attr118((void*)&std::vector<AppearanceSliderGroup*>(0)), attr134((void*)&std::vector<AppearanceSlider<float>*>(0)), unk150(0)
+ : GUICharGenBase(CharGenSceneName().text, 0), attrC8(false), attrD8(false), attrE8((void*)&std::wstring()), paperdoll110(0), unk114(-1), attr118((void*)&std::vector<AppearanceSliderGroup*>(0)), attr134((void*)&std::vector<AppearanceSlider<float>*>(0)), unk150(0)
 {
     {
         std::wstring s(L"GUICharGen");
         SmartData::TokenManager* manager = SmartData::TokenManager::Get();
-        void* data = s.capacity >= 8 ? (void*)s.ptr : (void*)&s.ptr;
-        unsigned key = Crc32Wide(data,s.size);
+        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
+        unsigned key = Crc32Wide(data,s._Mysize);
         manager->SetObject(key,this);
         manager->names.SetMemberName(&s,key);
     }
@@ -196,49 +233,49 @@ GUI::GUICharGen::GUICharGen()
     Hash* base = this;
     {
         std::wstring s(L"ImportEnabled");
-        void* data = s.capacity >= 8 ? (void*)s.ptr : (void*)&s.ptr;
-        unsigned key = Crc32Wide(data,s.size);
+        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
+        unsigned key = Crc32Wide(data,s._Mysize);
         base->AddMember(key,first);
         base->SetMemberName(&s,key);
     }
     {
         std::wstring s(L"CharCreatorRunning");
-        void* data = s.capacity >= 8 ? (void*)s.ptr : (void*)&s.ptr;
-        unsigned key = Crc32Wide(data,s.size);
+        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
+        unsigned key = Crc32Wide(data,s._Mysize);
         base->AddMember(key,&attrD8);
         base->SetMemberName(&s,key);
     }
     {
         std::wstring s(L"AppearanceSliderGroups");
-        void* data = s.capacity >= 8 ? (void*)s.ptr : (void*)&s.ptr;
-        unsigned key = Crc32Wide(data,s.size);
+        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
+        unsigned key = Crc32Wide(data,s._Mysize);
         base->AddMember(key,&attr118);
         base->SetMemberName(&s,key);
     }
     {
         std::wstring s(L"AppearanceSliders");
-        void* data = s.capacity >= 8 ? (void*)s.ptr : (void*)&s.ptr;
-        unsigned key = Crc32Wide(data,s.size);
+        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
+        unsigned key = Crc32Wide(data,s._Mysize);
         base->AddMember(key,&attr134);
         base->SetMemberName(&s,key);
     }
     {
         std::wstring s(L"TempCharName");
-        void* data = s.capacity >= 8 ? (void*)s.ptr : (void*)&s.ptr;
-        unsigned key = Crc32Wide(data,s.size);
+        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
+        unsigned key = Crc32Wide(data,s._Mysize);
         base->AddMember(key,&attrE8);
         base->SetMemberName(&s,key);
     }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7a3))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7a4))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7b0))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7b8))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7c1))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7cb))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7d0))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7da))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7de))); }
-    { ((std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC())->Add(new GUI::AppearanceSliderGroup(LocString(0x5b7e6))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7a3))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7a4))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7b0))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7b8))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7c1))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7cb))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7d0))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7da))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7de))); }
+    { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7e6))); }
     {
         std::wstring s(L"CharGenResetCreatureMessage");
         MessageFactoryRegistry::Get()->RegisterText<CharGenResetCreatureMessage>(s);

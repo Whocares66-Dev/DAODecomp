@@ -1,23 +1,8 @@
-namespace Renderer {
-
-class ScaleformRenderer {
-public:
-    class FillStyle {
-    public:
-        void SetGouraud(int gfillType, void* tex0, void* tex1, void* tex2, void* data);
-    };
-
-    int pad0[0x20C / 4];
-    int field20C[(0x30C - 0x20C) / 4];
-    FillStyle fillStyle;
-
-    void FillStyleGouraud(int gfillType, void* tex0, void* tex1, void* tex2);
-};
-
-}
+#include "Renderer/ScaleformRenderer/FillStyle.h"
 
 // FUNCTION: 0x00A20D40
-void Renderer::ScaleformRenderer::FillStyleGouraud(int gfillType, void* tex0, void* tex1, void* tex2)
+void __fastcall FillStyleGouraud(Renderer::ScaleformRenderer* renderer, void*, int gfillType, void* tex0, void* tex1, void* tex2)
 {
-    fillStyle.SetGouraud(gfillType, tex0, tex1, tex2, field20C);
+    Renderer::ScaleformRenderer::FillStyle* fillStyle = reinterpret_cast<Renderer::ScaleformRenderer::FillStyle*>(reinterpret_cast<char*>(renderer) + 0x30C);
+    fillStyle->SetGouraud(gfillType, static_cast<const Mat*>(tex0), static_cast<const Mat*>(tex1), static_cast<const Mat*>(tex2), reinterpret_cast<char*>(renderer) + 0x20C);
 }

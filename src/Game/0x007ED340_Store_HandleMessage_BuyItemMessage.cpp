@@ -1,15 +1,4 @@
-class CCItem;
-class ItemContainer;
-class ItemIteratorImpl;
-class ItemIteratorHandle {
-public:
-    ItemIteratorHandle(ItemContainer*);
-    ~ItemIteratorHandle();
-    bool Valid();
-    CCItem* Current();
-    void Next();
-    ItemIteratorImpl* handle;
-};
+#include "ItemIteratorHandle.h"
 #include "ItemIteratorImpl.h"
 #include "SmartData/IAttribute.h"
 #include "BuyItemMessage.h"
@@ -45,9 +34,9 @@ public:
     int pad[0x444/4];
     SmartData::Attribute<ItemRepository*> inventory;
 };
-__forceinline bool ItemIteratorHandle::Valid() { return handle && handle->IsValid(); }
-__forceinline CCItem* ItemIteratorHandle::Current() { return handle ? handle->Current() : 0; }
-__forceinline void ItemIteratorHandle::Next() { if (handle) handle->Next(); }
+static __forceinline bool IteratorValid(const ItemIteratorHandle& it) { return it.handle && reinterpret_cast<ItemIteratorImpl*>(it.handle)->IsValid(); }
+static __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? reinterpret_cast<ItemIteratorImpl*>(it.handle)->Current() : 0; }
+static __forceinline void IteratorNext(const ItemIteratorHandle& it) { if (it.handle) reinterpret_cast<ItemIteratorImpl*>(it.handle)->Next(); }
 // FUNCTION: 0x007ED340
 bool Store::HandleMessage_BuyItemMessage(const BuyItemMessage* message)
 {
@@ -59,20 +48,20 @@ bool Store::HandleMessage_BuyItemMessage(const BuyItemMessage* message)
         int group = item->stackingGroupId.Get();
         int count = 0;
         ItemIteratorHandle it((ItemContainer*)inventory.Get());
-        for (;; it.Next()) {
-            if (!it.Valid()) break;
-            CCItem* c = it.Current();
+        for (;; IteratorNext(it)) {
+            if (!IteratorValid(it)) break;
+            CCItem* c = IteratorCurrent(it);
             if (c->stackingGroupId.Get() == group) {
-                c = it.Current();
+                c = IteratorCurrent(it);
                 if (c->unk650.Get()) {
                     while (count < message->count) {
-                        c = it.Current();
+                        c = IteratorCurrent(it);
                         if (!BuyItem(creature, c, 1)) { result = false; break; }
                         ++count;
                     }
                     break;
                 }
-                c = it.Current();
+                c = IteratorCurrent(it);
                 if (!BuyItem(creature, c, 1)) { result = false; break; }
                 if (++count >= message->count) break;
             }
@@ -82,4 +71,3 @@ bool Store::HandleMessage_BuyItemMessage(const BuyItemMessage* message)
     ((SmartData::IAttribute*)&inventory)->NotifyObservers();
     return result;
 }
-

@@ -1,5 +1,6 @@
 // Candidate for 0x007980B0 Equipment::~Equipment.
 
+#include "DirtyFlaggable.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
@@ -30,26 +31,22 @@ public:
     int pad[8];
 };
 
-class Core {
-public:
-    template<class T> bool VectorRemoveValue(const T& value) throw();
-};
-
 class ItemLocation {
 public:
     virtual ~ItemLocation();
     int ownerId;
 };
 
-class DirtyFlaggable {
-public:
-    static Core s_registry;
-    virtual ~DirtyFlaggable() {
-        s_registry.VectorRemoveValue<void*>(this);
-    }
-    virtual void vf04();
-    unsigned char dirty;
-};
+template<> void Core::VectorBase::VectorRemoveValue<void*>(void** value) throw();
+
+template<class T>
+static __forceinline void RemoveRegistryValue(const T& value) throw() {
+    DirtyFlaggable::s_registry.VectorRemoveValue<T>(const_cast<T*>(&value));
+}
+
+inline DirtyFlaggable::~DirtyFlaggable() {
+    RemoveRegistryValue<void*>(this);
+}
 
 class Equipment : public ItemLocation, public DirtyFlaggable {
 public:

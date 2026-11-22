@@ -1,6 +1,7 @@
 // Candidate for 0x0062F260 CCParty::SetControlled.
 
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "FocusCameraOnObject.h"  // verified class header (tools/adopt.py)
 class CCPlayer {
 public:
     void SetControlled(void* creature);
@@ -18,28 +19,13 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-};
 void Send(void* msg, void* controller);
 }
 
-class FocusCameraOnObject : public Messages::Message {
-public:
-    FocusCameraOnObject(unsigned int i) : id(i) {}
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    unsigned int id;
+struct FocusMessageScope {
+    FocusCameraOnObject msg;
+    __forceinline FocusMessageScope(unsigned int id) { msg.unk4 = id; }
 };
-
-
 
 class CCParty : public CGameObject {
 public:
@@ -54,7 +40,8 @@ void CCParty::SetControlled(unsigned int id)
         void* creature = (void*)g_clientExoApp->GetObjectById(id);
         player->SetControlled(creature);
         if (g_clientExoApp != 0) {
-            FocusCameraOnObject msg(id);
+            FocusMessageScope scope(id);
+            FocusCameraOnObject& msg = scope.msg;
             void* controller = g_clientExoApp->gameModeController;
             Messages::Send(&msg, controller);
         }

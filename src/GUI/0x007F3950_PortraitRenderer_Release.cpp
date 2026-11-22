@@ -1,9 +1,12 @@
 // Candidate for 0x007F3950 PortraitRenderer::Release.
 
+// Use the verified string representation with the out-of-line constructors below.
+#define wstring SceneWString
+#include "Graphics/ISceneInstance.h"
+#undef wstring
 namespace std {
-class wstring {
+class wstring : public SceneWString {
 public:
-    int pad[7];
     wstring(const wchar_t* s);
     ~wstring();
 };
@@ -29,11 +32,6 @@ public:
     virtual void DestroyViewport(int id);
 };
 
-class ISceneInstance {
-public:
-    virtual void vf00(int flags);
-    void RemoveObject(void* param_1, bool flag);
-};
 }
 
 namespace Eclipse {
@@ -97,8 +95,8 @@ public:
     char pad0[8];
     int unk8;
     int unkC;
-    Graphics::ISceneInstance* unk10;
-    Graphics::ISceneInstance* unk14;
+    Graphics::IBaseObject* unk10;
+    Graphics::IBaseObject* unk14;
     Graphics::ISceneInstance* unk18;
     Renderer::Renderer* unk1C;
     CCCreature creature;
@@ -120,7 +118,7 @@ void PortraitRenderer::Release()
         if (unk18 != 0)
             unk18->RemoveObject(unk14, false);
         if (unk14 != 0)
-            unk14->vf00(1);
+            delete unk14;
         unk14 = 0;
     }
     if (unk10 != 0) {
@@ -128,7 +126,7 @@ void PortraitRenderer::Release()
         if (b != 0)
             b->RemoveObject(unk10, false);
         if (unk10 != 0)
-            unk10->vf00(1);
+            delete unk10;
         unk10 = 0;
     }
     if (unk18 != 0) {

@@ -1,9 +1,10 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> struct vector {
+template<> struct vector<void*, allocator<void*> > {
     int unk00;
-    T* first;
-    T* last;
-    T* end;
+    void** first;
+    void** last;
+    void** end;
     vector(void* other);
     int size() const { return first == 0 ? 0 : ((int)last - (int)first) >> 2; }
     void _Tidy() throw();
@@ -12,10 +13,6 @@ template<class T> struct vector {
 }
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
 template<class T> class ECDynArray {
 public:
     static T s_default;
@@ -52,7 +49,7 @@ void Journal::CompletePlotGroup(void* groupName, bool postEvent)
         } else {
             p = &ECBase::ECDynArray<JournalEntry*>::s_default;
         }
-        if (((ECBase::ECString*)((Stub*)((char*)*p + 0x148))->GetAddress_0xC())->operator==(groupName)) {
+        if (((ECBase::ECString*)((Stub*)((char*)*p + 0x148))->GetAddress_0xC())->operator==(*(const ECBase::ECString*)groupName)) {
             if (i < (unsigned int)ids.size()) {
                 p = (JournalEntry**)(ids.first + i);
             } else {

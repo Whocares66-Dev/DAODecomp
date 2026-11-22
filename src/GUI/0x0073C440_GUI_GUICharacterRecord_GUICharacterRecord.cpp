@@ -1,11 +1,11 @@
 // Candidate for 0x0073C440 GUI::GUICharacterRecord::GUICharacterRecord.
-
+#include <xstring>
 namespace std {
-class wstring {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
 public:
-    wstring(const wchar_t* text);
-    wstring(const char* text);
-    ~wstring();
+    basic_string(const wchar_t* text);
+    basic_string(const char* text);
+    ~basic_string();
     int u0;
     wchar_t* ptr;
     int u8;
@@ -17,31 +17,25 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad4;
-};
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    char pad[0x10];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-};
+#include "Messages/MessageObserver.h"
+// The named attribute inherits the concrete base implementations of these slots.
+#define HasMember(id) HasMember(id); static const int hasMemberPureMarker
+#define GetMemberId(name) GetMemberId(name); static const int memberIdPureMarker
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+// These standalone headers carry incompatible embedded dependency views.
+namespace StandaloneMessageHeaders {
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
 }
-
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
-namespace Messages { class Observable { public: virtual ~Observable(); }; }
 namespace SmartData {
 class TokenObj {
 public:
@@ -61,19 +55,20 @@ public:
     TokenObj obj;
 };
 
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int);
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int);
-    virtual void AddMember(unsigned int, void*);
-    virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void*, unsigned int);
-};
 class NamedMemberLookup {}; class NoMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
 template<class T, class L, class S, class N> class Attribute : public IAttribute, public Messages::Observable {
 public:
     virtual void* FindMember(unsigned int);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void*);
+    virtual void* CreateMemberIterator();
     virtual void AddMember(unsigned int, void*);
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void*, unsigned int);
@@ -96,13 +91,13 @@ class GUIScene : public SmartData::SmartObject {
 public:
     virtual void OnNotify(void*);
     GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
-    char pad0[0xc0 - 0x24];
+    char pad0[0xc0 - 0x28];
 };
 
 class GUICharacterRecord : public GUIScene {
 public:
     GUICharacterRecord();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUICharacterRecord();

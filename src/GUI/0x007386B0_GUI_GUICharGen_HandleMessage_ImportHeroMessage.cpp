@@ -1,4 +1,5 @@
 #include "ImportHeroMessage.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
@@ -39,25 +40,15 @@ public:
     void RegisterToken(const std::wstring& name, SmartObject* value);
 };
 
-template<class T> class Attribute {
-public:
-    T* Get();
-    int pad0[0x34 / 4];
-};
 }
 
 class TlkString : public LocString {};
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    int pad4[5];
-};
-
 class CCObject : public CGameObject, public SmartData::SmartObject {
 public:
     char pad70[0xd4 - 0x70];
-    SmartData::Attribute<TlkString> nameAttribute;
+    SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> nameAttribute;
+    char padE4[0x108 - 0xe4];
     char pad108[0x440 - 0x108];
 };
 
@@ -146,7 +137,7 @@ bool GUI::GUICharGen::HandleMessage_ImportHeroMessage(const ImportHeroMessage& m
         SmartData::TokenManager::Get()->RegisterToken(key, hero);
     }
     if (EclipseGame::Get()) {
-        std::wstring name(*hero->nameAttribute.Get()->GetText());
+        std::wstring name(*reinterpret_cast<TlkString*>(hero->nameAttribute.Get())->GetText());
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PIMP', name, 0);
     }
     if (g_clientExoApp->gameModeController->GetGameMode() == 11) {

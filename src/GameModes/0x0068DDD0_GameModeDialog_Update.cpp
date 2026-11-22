@@ -2,13 +2,13 @@
 #include "Renderer/FBFloat32Resource.h"
 #include <LocString.h>
 #include <math.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+// Reuse the verified vector storage, adding the unsigned specialization's
+// observed size entry point without redefining the primary template.
 namespace std {
-    template<class T> class vector {
+    template<> class vector<unsigned> : public vector<void*> {
     public:
-        int pad;
-        T* first;
-        T* last;
-        T* end;
         unsigned size() const;
         __forceinline unsigned InlineSize() const {
             return first == 0 ? 0 : static_cast<unsigned>(last-first);
@@ -39,25 +39,17 @@ public:
     bool IsVoiceFinished();
 };
 #define V(n) virtual void vf##n();
-class SEffectsHolder {
-public:
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15) V(16) V(17) V(18) V(19) V(20) V(21) V(22) V(23) virtual AnimBase* GetAnimation();
-};
 namespace Math {
     struct Vector4f {
         float x,y,z,w;
     };
 }
 class CCObject;
-class CGameObject {
-public:
-    V(0) V(1) V(2) V(3) V(4) V(5) virtual CCObject* vf18();
-};
 class CCObject {
 public:
     V(0) int pad4[(0x70-4)/4];
-    SEffectsHolder effects;
-    int pad74[(0x120-0x74)/4];
+    unsigned char effects[sizeof(SEffectsHolder)];
+    unsigned char padEffects[0x120-0x70-sizeof(SEffectsHolder)];
     Math::Vector4f position;
     void SetFade(float,bool);
 };
@@ -161,9 +153,9 @@ __forceinline bool GameModeDialog::CanTakeFinishedCutReply() {
 __forceinline bool GameModeDialog::IsSpeakerVoiceFinished() {
     CGameObject* obj=g_clientExoApp->GetGameObjectById(speakerId);
     if (obj) {
-        CCObject* creature=obj->vf18();
+        CCObject* creature=reinterpret_cast<CCObject*>(obj->vf18());
         if (creature) {
-            AnimBase* anim=creature->effects.GetAnimation();
+            AnimBase* anim=reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(creature->effects)->GetAnimation());
             return anim->HasVoice() && anim->IsVoiceFinished();
         }
     }

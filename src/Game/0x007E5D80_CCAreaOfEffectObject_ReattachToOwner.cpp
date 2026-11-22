@@ -1,25 +1,21 @@
+#include "CGameObject.h"
+#include "SEffectsHolder.h"
+// The two effect headers currently carry overlapping helper declarations.
+// Keep the standalone holder interface in its own scope until they are unified.
+#include "Gff4/TypeWord.h"
+namespace StandaloneEffects {
+namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectsHolder.h"
+}
 namespace Math { struct Vector4f; }
 
 class CCArea;
 class CCCreature;
-class CGameEffect;
-class EffectsHolder;
 class SubActionProgress;
 struct Vec4f;
 typedef unsigned int ObjectId;
 
 namespace SmartData {
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-
-template<class T, class Lookup, class Storage, class Notification>
-class Attribute {
-public:
-    int pad[4];
-    T Get();
-};
-
 class SmartObject {
 public:
     virtual void* GetClassInfo();
@@ -53,82 +49,6 @@ namespace Core {
 template<class T> bool __fastcall VectorContains(const ECBase::ECDynArray<T>& values, StackReference<T> key);
 template<class T> void __fastcall VectorRemoveValue(ECBase::ECDynArray<T>& values, StackReference<T> key);
 }
-
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void* GetItemContainer();
-    virtual void vf38();
-    virtual EffectsHolder* AsEffectsHolder();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void SaveToStruct(void* saveBlock);
-    virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);
-    virtual bool ReadFields(void* a1, void* a2, void* a3);
-    virtual void GetDebugString(void* outString);
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-
-    SmartData::Attribute<ObjectId, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification> objectId;
-    unsigned char typeId;
-};
-
-class EffectsHolder {
-public:
-    virtual ~EffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int GetDefaultEffectFlags();
-};
-
-class SEffectsHolder : public EffectsHolder {
-public:
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects(unsigned char param_1);
-    virtual void RemoveAllEffects();
-    virtual void QueueEffectAnimation(CGameEffect* param_2);
-    virtual unsigned int Get() = 0;
-    virtual unsigned char GetObjectType() = 0;
-    virtual void RunEventScript(int event_id) = 0;
-    virtual void* GetObjectTimer() = 0;
-    virtual void PlayAnimation(unsigned int animId);
-    virtual void MarkEffectsDirty();
-    virtual void SetControllerInteractionCount(/* signature not read: see the disassembly*/);
-    virtual int CreateVisualForEffect(void* effect);
-    virtual int __stdcall CreateVisual(int a0, int a1, int a2, int a3, int a4);
-    virtual void RemoveVfx(int handle, int immediate);
-    virtual void ApplyCameraShake(void* effect);
-    virtual void SetAnimationPaused(/* signature not read: see the disassembly*/);
-    virtual void ApplyDeathEffect();
-    virtual void RemoveDeathEffects();
-    virtual void SetMovementSpeedMultiplier(float value);
-    virtual void SetFadeScale(float value);
-    virtual int GetAnimation();
-    virtual int GetModelLodLevel();
-    virtual unsigned char IsNotDeathblowing();
-    virtual unsigned char IsActive();
-
-    unsigned char notify;
-    unsigned char immediate;
-};
 
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
@@ -256,13 +176,13 @@ void CCAreaOfEffectObject::ReattachToOwner(CCArea* area, const Math::Vector4f* p
     if (!owner || GetArea() != area)
         return;
 
-    if (Core::VectorContains(owner->triggerSet, StackRef(objectId.Get())) ||
-        !owner->IsActive() || owner->IsDead()) {
-        Core::VectorRemoveValue(owner->triggerSet, StackRef(objectId.Get()));
+    if (Core::VectorContains(owner->triggerSet, StackRef((ObjectId)CGameObject_data.Get())) ||
+        !(unsigned char)owner->IsActive() || owner->IsDead()) {
+        Core::VectorRemoveValue(owner->triggerSet, StackRef((ObjectId)CGameObject_data.Get()));
     }
 
     ExitListedCreatures(0);
     SetPosition(position, false);
-    owner->triggerSet.FindOrAppend(objectId.Get());
+    owner->triggerSet.FindOrAppend((ObjectId)CGameObject_data.Get());
     ScanCreatures(0, 0);
 }

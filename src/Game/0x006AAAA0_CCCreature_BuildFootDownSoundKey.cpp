@@ -1,21 +1,13 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
 // Candidate for 0x006AAAA0 CCCreature::BuildFootDownSoundKey.
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[14];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int Find(const wchar_t* s, unsigned start);
-};
-}
-
+#pragma optimize("", off)
+#define __forceinline __declspec(noinline) inline
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#undef __forceinline
+#pragma optimize("", on)
 class Creature;
 class Audio {
 public:
@@ -45,6 +37,7 @@ public:
     unsigned short GetAppearanceType() { return appearance->appearanceType; }
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x006AAAA0
 bool CCCreature::BuildFootDownSoundKey(void* event, void* key)
 {

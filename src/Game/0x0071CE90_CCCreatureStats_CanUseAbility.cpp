@@ -1,5 +1,14 @@
 #include "CRules.h"
 #include "EffectsHolder.h"
+// Isolate the header's unrelated partial support declarations from EffectsHolder.
+#define Template CreaturePropertyTemplate
+#define vector CreaturePropertyVector
+#define wstring CreaturePropertyWString
+#include "CreatureProperty.h"
+#undef wstring
+#undef vector
+#undef Template
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 // Candidate for 0x0071CE90 CCCreatureStats::CanUseAbility.
@@ -23,19 +32,7 @@ __forceinline bool ContainsAbility(const std::vector<unsigned int>& values, unsi
     return Core::VectorContains(values, StackReference<unsigned int>(key));
 }
 
-class CreatureProperty {
-public:
-    virtual void vf00();
-    virtual ~CreatureProperty();
-    virtual void* Clone(void*);
-    virtual float GetTotal();
-    virtual void SetBase(float);
-    virtual float GetBase();
-    virtual float GetModifier();   // slot 6 (+0x18)
-    virtual void AddModifier(float);
-    virtual void SetModifier(float);
-    virtual float GetCurrent();          // slot 9 (+0x24)
-};
+
 
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

@@ -1,60 +1,23 @@
 // Candidate for 0x00640550 GameModeController::RegisterHandler_ShutDownToStartMenuMessage.
 
+// Isolate the registry header's legacy Messages facade from the Messages namespace.
+#include "ShutDownToStartMenuMessage.h"  // verified class header (tools/adopt.py)
+namespace RegistryDeclarations {
+#include "MessageRegistry.h"
+}
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/Private/MessageHandler.h"
+inline Messages::Private::MessageHandler::MessageHandler() {}
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+extern unsigned int DAT_00C1D264;
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-struct ShutDownToStartMenuMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
+namespace Registration {
+// This registration uses the shared ExitToStartMenu implementation.
 class GameModeCharGen {
 public:
-    bool HandleMessage_ExitToStartMenuMessage(const Messages::ShutDownToStartMenuMessage& msg);
+    bool HandleMessage_ExitToStartMenuMessage(const ::ShutDownToStartMenuMessage& message);
 };
-
 class GameModeController {
 public:
     GameModeController(const GameModeController& other);
@@ -63,7 +26,6 @@ public:
     virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();
-    bool HandleMessage(const Messages::ShutDownToStartMenuMessage& msg);
     static void* StaticClassInfo();
     void RegisterHandler_ShutDownToStartMenuMessage();
     char pad0[0xd8 - 4];
@@ -71,25 +33,26 @@ public:
 
 // FUNCTION: 0x00640550
 void GameModeController::RegisterHandler_ShutDownToStartMenuMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::ShutDownToStartMenuMessage, &GameModeController::HandleMessage> Handler;
+    typedef Messages::Private::MemberFunctionMessageHandler<::GameModeController, ::ShutDownToStartMenuMessage, &::GameModeController::HandleMessage> Handler;
     Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
-        bool (GameModeCharGen::*pm)(const Messages::ShutDownToStartMenuMessage&) = &GameModeCharGen::HandleMessage_ExitToStartMenuMessage;
+        bool (GameModeCharGen::*pm)(const ::ShutDownToStartMenuMessage&) = &GameModeCharGen::HandleMessage_ExitToStartMenuMessage;
+        struct TargetValue { void* fn; int adj; } v;
         v.fn = *(void**)&pm;
         v.adj = 0;
-        h->target = v;
+        *(TargetValue*)&h->handlerFn = v;
     } else {
         h = 0;
     }
-    if ((Messages::ShutDownToStartMenuMessage::GetType::s_guard & 1) == 0) {
-        Messages::ShutDownToStartMenuMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+    if ((ShutDownToStartMenuMessage::GetType::s_guard & 1) == 0) {
+        ShutDownToStartMenuMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        Messages::ShutDownToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+        ShutDownToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &Messages::ShutDownToStartMenuMessage::s_classInfo, h);
+    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&ShutDownToStartMenuMessage::s_classInfo, (unsigned int)h);
+}
 }

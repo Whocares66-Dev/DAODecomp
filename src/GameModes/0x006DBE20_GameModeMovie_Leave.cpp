@@ -1,11 +1,8 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[7];
-};
-}
+// Supply the literal-constructor overload omitted by the minimal shared string
+// declaration. This adds no data members and leaves its verified layout intact.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"
+#undef cap
 
 namespace GameModeController {
 void RequestCameraReset();
@@ -14,12 +11,6 @@ void RequestCameraReset();
 class GameMode {
 public:
     void Leave(int arg);
-};
-
-class InputModes {
-public:
-    static void* Get();
-    void Deactivate(int* slot, std::wstring* name);
 };
 
 class GameModeMovie : public GameMode {

@@ -1,26 +1,16 @@
 // Candidate for 0x006EC9B0 PlotTip::PlotTip.
+#pragma push_macro("__forceinline")
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"
+#pragma pop_macro("__forceinline")
+#include "SmartData/IAttribute.h"
+#undef GetClassInfo
+#undef RegisterClass
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[10];
-};
 template <class K, class V, class P> class ECHashMap { public: int pad[4]; };
 template <class K> struct ECHashParams { };
 class IAttribute;
-}
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    __forceinline void* data() const { if (capacity >= 8) return (void*)storage[0]; return (void*)storage; }
-    int allocator;
-    int storage[4];
-    unsigned size;
-    unsigned capacity;
-};
 }
 
 namespace SmartData {
@@ -28,7 +18,6 @@ struct NoMemberLookup {};
 struct NamedMemberLookup {};
 struct ObjectIDMemberLookup {};
 struct InternalStorage {};
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); virtual void HasMember(); };
 class ObserverNotification { public: virtual ~ObserverNotification(); int observers; };
 
 template <class T, class L, class S, class N>
@@ -50,11 +39,23 @@ public:
 template <>
 class Attribute<ECBase::ECHashMap<unsigned int, ECBase::IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObserverNotification {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
     virtual void AddMember(unsigned int key, void* value);
-    virtual void* RemoveMember();
+    virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual int IAttribute::HasMember(unsigned int id);
+    virtual unsigned int IAttribute::GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     int pad[12];
 };
 
@@ -88,6 +89,8 @@ typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, ECBase::IAttribute*
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, ECBase::IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     SmartObject();
+    virtual void GetClassInfo();
+    virtual void* RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
@@ -105,6 +108,15 @@ public:
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> activeQuest;
 };
 
+__forceinline void* PlotTipStringData(const std::wstring& s) {
+    if (s._Myres >= 8) return (void*)s.heap;
+    return (void*)s.buffer;
+}
+struct PlotMemberName : public std::wstring {
+    __forceinline PlotMemberName(const wchar_t* text) : std::wstring(text) {}
+    ~PlotMemberName();
+};
+#pragma inline_depth(0)
 // FUNCTION: 0x006EC9B0
 // (HashAttr is SmartData::HashAttr)
 PlotTip::PlotTip(void* tip, unsigned int objectId, bool active)
@@ -114,21 +126,21 @@ PlotTip::PlotTip(void* tip, unsigned int objectId, bool active)
     SmartData::HashAttr* m;
     {
         std::wstring s(L"Object");
-        h = Crc32Wide(s.data(), s.size);
+        h = Crc32Wide(PlotTipStringData(s), s._Mysize);
         m = this;
         m->AddMember(h, &object);
         m->SetMemberName(&s, h);
     }
     {
         std::wstring s(L"Tooltip");
-        h = Crc32Wide(s.data(), s.size);
+        h = Crc32Wide(PlotTipStringData(s), s._Mysize);
         m = this;
         m->AddMember(h, &tooltip);
         m->SetMemberName(&s, h);
     }
     {
-        std::wstring s(L"ActiveQuest");
-        h = Crc32Wide(s.data(), s.size);
+        PlotMemberName s(L"ActiveQuest");
+        h = Crc32Wide(PlotTipStringData(s), s._Mysize);
         m = this;
         m->AddMember(h, &activeQuest);
         m->SetMemberName(&s, h);

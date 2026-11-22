@@ -1,6 +1,12 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #undef GetObject
+class Vector3;
+// Supplement accessors absent from the shared CDataArrays declaration.
+#define DefineSaveStruct(...) DefineSaveStruct(__VA_ARGS__); int GetObject(unsigned int index); Vector3 *GetVector(unsigned int index)
+#include "SubAction.h"
+#undef DefineSaveStruct
+#undef GetObject
 
 class __declspec(align(16)) Vector3 {
 public:
@@ -36,22 +42,6 @@ public:
     static bool __cdecl LineOfSightToPoint(CCCreature *obj, float *point, unsigned int ignoreId);
 };
 
-class CDataArrays {
-public:
-    int GetFlag(unsigned int index);
-    void SetFlag(unsigned int index, int value);
-    int GetObject(unsigned int index);
-    Vector3 *GetVector(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[5];
-    int unk14;
-    int pad1;
-    CDataArrays *arrays;
-    int RemainingMs(SubAction *self);
-};
-
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
@@ -72,16 +62,17 @@ int CSSubActionHandler::AimWait(void *subAction, CCObject *owner)
     if (obj == 0) {
         return -3;
     }
-    if (sa->arrays->GetFlag(0) == 0) {
-        sa->unk14 = obj->unkC60[0x60 / 4];
-        sa->arrays->SetFlag(0, 1);
+    if (sa->data->GetFlag(0) == 0) {
+        sa->durationMs = obj->unkC60[0x60 / 4];
+        sa->data->SetFlag(0, 1);
     }
-    if (((SubAction *)this)->RemainingMs(sa) <= 0) {
+    typedef int (__thiscall *RemainingMsWithContext)(void *, SubAction *);
+    if (reinterpret_cast<RemainingMsWithContext>(&SubAction::RemainingMs)(this, sa) <= 0) {
         return 1;
     }
     Vector3 pt, delta, out, result;
     Vector3 facing;
-    unsigned int id = sa->arrays->GetObject(0);
+    unsigned int id = sa->data->GetObject(0);
     CCObject *target = (CCObject *)g_clientExoApp->GetObjectById(id);
     result.x = 0.0f; result.y = 0.0f; result.z = 0.0f;
     if (target != 0) {
@@ -90,7 +81,7 @@ int CSSubActionHandler::AimWait(void *subAction, CCObject *owner)
         _mm_store_ps((float *)&pt, _mm_sub_ps(_mm_load_ps((float *)&target->position), _mm_load_ps((float *)&obj->position)));
         _mm_store_ps((float *)&result, _mm_load_ps((float *)Vector3::Normalized(&delta, &pt)));
     } else {
-        CDataArrays *arrays = sa->arrays;
+        CDataArrays *arrays = sa->data;
         Vector3 *p = arrays->GetVector(0);
         pt.x = p->x; pt.y = p->y; pt.z = p->z;
         if (!Combat::LineOfSightToPoint(obj, &pt.x, 0xffffffff)) return -1;

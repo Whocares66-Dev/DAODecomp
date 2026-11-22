@@ -1,15 +1,9 @@
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
     unsigned int Get();
     int unk0;
-};
-}
-
-namespace Pathfinding {
-class World {
-public:
-    void StampPatch(unsigned int areaId, void* position, void* patch, void* facing, int extra, int mode);
 };
 }
 
@@ -61,7 +55,7 @@ void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
         int* p = (int*)*piVar2;
         int extra;
         if (p != 0 && (extra = *p) != 0) {
-            g_clientExoApp->pathfindingWorld->StampPatch(attr.Get(), position, patch, facing, extra, param_2);
+            g_clientExoApp->pathfindingWorld->StampPatch(attr.Get(), (unsigned int)position, patch, facing, (Pathfinding::Grid*)extra, param_2);
         }
     }
 }

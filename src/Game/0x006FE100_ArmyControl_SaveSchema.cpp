@@ -1,31 +1,38 @@
 #include <string.h>
-namespace std {
-template<class T> struct vector {
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void* _Myfirst; void* _Mylast; void* _Myend; char _Alval;
+#define vector RootedVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// The recovered void* specialization declares its constructor but not its cleanup.
+#define vector(n) vector(n); void _Tidy() throw()
+#include "Gff4/Template.h"
+#undef vector
+
+inline Gff4::Template::Template(unsigned int k) : unkC((memset(&templateId,0,16), unkC)), fields(0) { templateId=k; }
+
+__forceinline Gff4::FieldType MakeFieldType(unsigned int v) { Gff4::FieldType t; t.value=v; return t; }
+
+struct FieldArgument {
+    Gff4::FieldType type;
+    FieldArgument(unsigned int v) { type.value=v; }
+    FieldArgument(const FieldArgument& o) { type.value=o.type.value; }
 };
-}
-namespace Gff4 {
-class FieldType { public: unsigned int value; FieldType(unsigned int v):value(v){} FieldType(const FieldType& o):value(o.value){} };
-class Template {
-public:
-    int kind, fieldCount, unk8, unkC;
-    std::vector<void*> fields;
-    Template(int k):fields((memset(&kind,0,16),0)) { kind=k; }
-    ~Template() throw() {}
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) { AddField(id,FieldType(v)); }
+struct SaveTemplate : Gff4::Template {
+    SaveTemplate(unsigned int k) : Gff4::Template(k) {}
+    ~SaveTemplate() { fields._Tidy(); }
+    __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
+        typedef void (Gff4::Template::*Method)(unsigned int, Gff4::FieldType);
+        typedef void (Gff4::Template::*AbiMethod)(unsigned int, FieldArgument);
+        (this->*reinterpret_cast<AbiMethod>(static_cast<Method>(&Gff4::Template::AddField)))(id,FieldArgument(v));
+    }
 };
-class RootedFile { public: int AddTemplate(Template*); };
-}
+
 class ArmyInfo { public: static void* DefineSaveStruct(void*); };
 class ArmyControl { public: static unsigned int __cdecl SaveSchema(Gff4::RootedFile*); };
 // FUNCTION: 0x006FE100
 unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile* builder) {
     void* v=ArmyInfo::DefineSaveStruct(builder);
-    Gff4::Template local(0x41415450);
+    SaveTemplate local(0x41415450);
     local.AddFieldInline(0x41c9,2);
     local.AddFieldInline(0x41ca,2);
     local.AddFieldInline(0x41cb,(unsigned int)v | 0xc0000000);

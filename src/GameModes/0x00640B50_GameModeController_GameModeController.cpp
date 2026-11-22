@@ -1,43 +1,29 @@
-namespace std {
-template<class T> class vector {
-public:
-    ~vector() { _Tidy(); }
-    void _Tidy() throw();
-    T* first;
-    T* last;
-    T* end;
-    int pad;
-};
+// MessageObserver supplies its own definitions of both bases. Keep the
+// standalone receiver/observer views separate in this translation unit.
+namespace ReceiverView {
+#include "Messages/MessageReceiver.h"
 }
+namespace ObserverView {
+#include "Messages/Observer.h"
+}
+#include "Messages/MessageObserver.h"
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    std::vector<void*> observed;
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
+// The map attribute inherits these two implementations from IAttribute.
+// Preserve the header's signatures and slots, but attach the = 0 markers
+// to static constants instead: these slots aren't pure in this binary.
+#define HasMember(id) HasMember(id); static const int hasMemberMarker
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdMarker
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#define std ObservableContainers
+#define Observer ObservableObserverView
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
 
 namespace ECBase { template<class K> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
-namespace Messages { class Observable { public: virtual ~Observable(); }; }
 namespace SmartData {
-class IAttribute { public: virtual void* FindMember(unsigned int); virtual ~IAttribute(); };
 class NamedMemberLookup {};
 class NoMemberLookup {};
 class InternalStorage {};
@@ -47,7 +33,20 @@ template<class T, class L, class S, class N> class Attribute : public IAttribute
 public:
     virtual void* FindMember(unsigned int);
     virtual ~Attribute();
-    int pad[2];
+    virtual void AddMember(unsigned int, void*);
+    virtual void RemoveMember(unsigned int);
+    virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void*);
+    virtual void* CreateMemberIterator();
+    int value;
 };
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -73,9 +72,9 @@ public:
 class Orders;
 class GameModeController : public SmartData::SmartObject {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();
     char pad0[0x5c - 0x2c];
@@ -83,7 +82,7 @@ public:
     CameraControllerExplore* cameraController;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> currentModeAttribute;
     char pad1[0x9c - 0x74];
-    std::vector<void*> requestQueue;
+    ObservableContainers::vector<void*> requestQueue;
     Orders* orders;
     char pad2[0xd8 - 0xb0];
 };

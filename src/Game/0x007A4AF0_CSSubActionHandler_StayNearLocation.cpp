@@ -8,10 +8,11 @@ struct __declspec(align(16)) Vec4f {
     Vec4f() : x(0), y(0), z(0) {}
 };
 
-class CDataArrays {
-public:
-    Vec4f *GetVector(unsigned int index);
-};
+// Supplement CDataArrays with the missing nonvirtual accessor until it is
+// declared in the shared header. Keep GetFlag and the class layout unchanged.
+#define GetFlag(params) GetFlag(params); Vec4f *GetVector(unsigned int index)
+#include "SubAction.h"
+#undef GetFlag
 
 class CCObject {
 public:
@@ -22,11 +23,6 @@ public:
 class SubActions {
 public:
     static bool __cdecl WithinBand(const Vec4f *a, const Vec4f *b, float p3, float p4);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
 };
 
 class CSSubActionHandler {
@@ -44,7 +40,7 @@ int CSSubActionHandler::StayNearLocation(void *subAction, void *owner)
     if (creature != 0) {
         int r = ((int (__thiscall *)(void *))(*(void ***)creature)[0x1d0 / 4])(creature);
         if (r != 1) {
-            *(__m128 *)&v = *(__m128 *)sa->arrays->GetVector(0);
+            *(__m128 *)&v = *(__m128 *)sa->data->GetVector(0);
             if (!SubActions::WithinBand((const Vec4f *)((char *)creature + 0x120), &v, 0.0f, 0.0f)) {
                 CCObject *obj = (CCObject *)this;
                 obj->AddMoveToLocationSubAction(owner, &v, 0, 0.0f, 0, 1);

@@ -1,36 +1,40 @@
 #include <windows.h>
 #include "CRules.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    char pad0[0x14];
-    int size;
-    char pad1[4];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    unsigned int rfind(wchar_t c);
-};
-}
+using ECBase::ECString;
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString Left(unsigned int count);
+// Out-of-line string operations used here but not declared by the recovered
+// string header: reverse character search and copy assignment, respectively.
+struct DisplayString : ECString {
+    unsigned int FUN_004C1070(wchar_t c);
+    ECString& FUN_004C2AB0(const ECString& other);
+    DisplayString& operator=(const DisplayString& other) {
+        FUN_004C2AB0(other);
+        return *this;
+    }
 };
-}
 
 class LocString {
 public:
     unsigned char resolved;
+    unsigned char pad01[3];
     unsigned int stringId;
-    std::wstring text;
+    DisplayString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
     LocString();
-    void* GetText();
+    ECString* GetText();
+    LocString& operator=(const LocString& o) {
+        resolved = o.resolved;
+        stringId = o.stringId;
+        text = o.text;
+        tlkFlag = o.tlkFlag;
+        hasText = o.hasText;
+        isLiteral = o.isLiteral;
+        return *this;
+    }
 };
 
 extern CRules* g_rules;
@@ -43,7 +47,7 @@ public:
     char pad60[0xd8 - 0x60];
     int GetRootStruct(unsigned int* structHandle);
     int ReadFieldINT(unsigned int* structHandle, char* label, int* success, int defaultValue);
-    ECBase::ECString ReadFieldCExoString(void* structRef, char* label, int* success, void* defaultValue);
+    ECString ReadFieldCExoString(void* structRef, char* label, int* success, void* defaultValue);
     LocString ReadFieldCExoLocString(void* structRef, char* label, int* success, const LocString& defaultValue);
 };
 
@@ -54,42 +58,42 @@ public:
 
 class ItemTemplate {
 public:
-    static void ReadDisplay(void* param_1, std::wstring* param_2, std::wstring* param_3, std::wstring* param_4, int* param_5);
+    static void ReadDisplay(void*, ECString*, ECString*, ECString*, int*);
 };
 
 // FUNCTION: 0x007532E0
-void ItemTemplate::ReadDisplay(void* param_1, std::wstring* param_2, std::wstring* param_3, std::wstring* param_4, int* param_5)
+void ItemTemplate::ReadDisplay(void* param_1, ECString* param_2, ECString* param_3, ECString* param_4, int* param_5)
 {
-    std::wstring* p3 = param_3;
-    std::wstring* p4 = param_4;
-    std::wstring* p2 = param_2;
+    DisplayString* p3 = (DisplayString*)param_3;
+    DisplayString* p4 = (DisplayString*)param_4;
+    DisplayString* p2 = (DisplayString*)param_2;
     int* p5 = param_5;
     CResGFF* self = new CExoGFF(param_1, 0x7e9);
     if (self->unk5C == 0 ? 0 : self->unk5C) {
         unsigned int root;
         self->GetRootStruct(&root);
         int success = 0;
-        std::wstring icon;
-        icon = self->ReadFieldCExoString(&root, "Icon", &success, &icon);
-        if (success == 0 || icon.size == 0) {
+        struct IconString : DisplayString { char gsBuffer[0]; } icon;
+        icon.FUN_004C2AB0(self->ReadFieldCExoString(&root, "Icon", &success, &icon));
+        if (success == 0 || icon.size() == 0) {
             unsigned int v = self->ReadFieldINT(&root, "BaseItem", &success, 0);
             g_rules->GetString(6, v, 0xa980657e, &icon);
         } else {
-            unsigned int idx = icon.rfind(L'.');
-            icon = ((ECBase::ECString*)&icon)->Left(idx);
+            unsigned int idx = icon.FUN_004C1070(L'.');
+            icon.FUN_004C2AB0(icon.Left(idx));
         }
-        *p3 = icon;
+        p3->FUN_004C2AB0(icon);
 
         LocString ls;
         ls = self->ReadFieldCExoLocString(&root, "LocalizedName", &success, ls);
         if (success != 0) {
-            *p2 = *(std::wstring*)ls.GetText();
+            p2->FUN_004C2AB0(*ls.GetText());
         }
 
         LocString ld;
         ld = self->ReadFieldCExoLocString(&root, "Description", &success, ld);
         if (success != 0) {
-            *p4 = *(std::wstring*)ld.GetText();
+            p4->FUN_004C2AB0(*ld.GetText());
         }
 
         int id = self->ReadFieldINT(&root, "AbilityID", &success, 0);
@@ -99,5 +103,3 @@ void ItemTemplate::ReadDisplay(void* param_1, std::wstring* param_2, std::wstrin
     }
     delete self;
 }
-
-

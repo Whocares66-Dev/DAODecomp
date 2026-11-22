@@ -1,17 +1,12 @@
 // Candidate for 0x006407B0 GameModeController::RegisterHandler_UserTogglePauseMessage.
 
+#include "UserTogglePauseMessage.h"
+// The registry header's unrelated send facade conflicts with namespace Messages.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+
 namespace Messages {
-class Message {
-public:
-    static int s_classInfo[8];
-};
-class GameMessage {
-public:
-    static int s_classInfo[8];
-    struct GetType {
-        static int s_guard;
-    };
-};
 class MessageReceiverStub {
 public:
     virtual ~MessageReceiverStub();
@@ -21,19 +16,6 @@ public:
     virtual ~ObserverStub();
 };
 }
-
-class UserTogglePauseMessage {
-public:
-    static int s_classInfo[8];
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* ci, void* handler);
-};
 
 void* operator_new(unsigned int size);
 
@@ -53,6 +35,8 @@ public:
 };
 
 extern int DAT_00B06648[];
+extern int DAT_00C34678;
+extern int DAT_00C1D264;
 
 // FUNCTION: 0x006407B0
 void GameModeController::RegisterHandler_UserTogglePauseMessage() {
@@ -63,13 +47,14 @@ void GameModeController::RegisterHandler_UserTogglePauseMessage() {
     } else {
         h = 0;
     }
-    if ((UserTogglePauseMessage::GetType::s_guard & 1) == 0) {
-        UserTogglePauseMessage::GetType::s_guard = UserTogglePauseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo[1] = (int)&Messages::Message::s_classInfo;
+    if ((DAT_00C34678 & 1) == 0) {
+        DAT_00C34678 = DAT_00C34678 | 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        UserTogglePauseMessage::s_classInfo[1] = (int)&Messages::GameMessage::s_classInfo;
+        UserTogglePauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(UserTogglePauseMessage::s_classInfo), h);
+    typedef void (MessageRegistry::*RegisterThunk)(void*, void*);
+    (((MessageRegistry*)this)->*(RegisterThunk)&MessageRegistry::Register)(GameModeController::StaticClassInfo(&UserTogglePauseMessage::s_classInfo), h);
 }

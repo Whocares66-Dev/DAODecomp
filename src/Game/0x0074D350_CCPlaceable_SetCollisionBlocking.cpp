@@ -1,7 +1,8 @@
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
-namespace Physics {
-
-}
+// Isolate the legacy one-parameter vector declaration from the SDK STL.
+#define vector EffectsHolderVector
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef vector
 
 namespace GraphicsStructures {
 struct Object {
@@ -20,40 +21,11 @@ struct AnimBase {
     AnimModelLods* l;
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
-
 class CCPlaceable {
 public:
     char pad0[0x70];
-    SEffectsHolder animHolder;
-    char pad1[0x6D8 - 0x74];
+    char animHolder[sizeof(SEffectsHolder)];
+    char pad1[0x6D8 - 0x70 - sizeof(SEffectsHolder)];
     volatile int collisionMask;
     bool SetCollisionBlocking(bool blocking);
 };
@@ -63,7 +35,7 @@ __forceinline void ApplyMask(Physics::PhysicsObject* obj, int mask) { obj->SetGr
 // FUNCTION: 0x0074D350
 bool CCPlaceable::SetCollisionBlocking(bool blocking)
 {
-    AnimBase* a = animHolder.GetAnimation();
+    AnimBase* a = (AnimBase*)((SEffectsHolder*)animHolder)->GetAnimation();
     if (a == 0)
         return false;
     AnimModelLods* l = a->l;

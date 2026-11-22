@@ -1,14 +1,9 @@
 // Candidate for 0x007A1ED0 CSSubActionHandler::SwitchWeaponSet.
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
+// This accessor is named GetInteger in the verified binary.
+#define GetFlag GetInteger
+#include "SubAction.h"
+#undef GetFlag
 
 class CCCreature {
 public:
@@ -35,7 +30,7 @@ int CSSubActionHandler::SwitchWeaponSet(void *subAction, void *owner)
     CCCreature *creature = ((CSSubActionOwner *)owner)->GetCreature();
     if (creature != 0) {
         SubAction *sa = (SubAction *)subAction;
-        int value = sa->arrays->GetInteger(0);
+        int value = sa->data->GetInteger(0);
         creature->ForScript_SwitchWeaponSet(value);
         return 1;
     }

@@ -1,47 +1,43 @@
+// The headers still contain private, incompatible dependency sketches. Keep
+// those sketches distinct from the verified declarations used below.
+#define _interlockedbittestandset intrin_bittestandset
+#define _interlockedbittestandreset intrin_bittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <windows.h>
-#include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int unk0;
-    union { wchar_t* ptr; wchar_t buf[8]; } storage;
-    unsigned int size, capacity;
-    wstring(); ~wstring();
-    const wchar_t* c_str() const { const wchar_t* p = storage.ptr; if (capacity < 8) p = storage.buf; return p; }
-};
+#include "CRules.h"
+#define wstring ECStringWString
+#include "ECBase/ECString.h"
+#undef wstring
+#define wstring StructReaderWString
+#define ImageView StructReaderImageView
+#define ListReader StructReaderListReader
+#include "Gff4/StructReader.h"
+#undef ListReader
+#undef ImageView
+#undef wstring
+#define StructReader ListStructReader
+#define ImageView ListImageView
+#include "Gff4/ListReader.h"
+#undef ImageView
+#undef StructReader
+#define ECString ResourceECString
+#include "Resources.h"
+#undef ECString
+#include "Gff4/ImageView.h"
+
+__forceinline const wchar_t* StringChars(const std::wstring& text) {
+    const wchar_t* p = *(const wchar_t* const*)text.buffer;
+    if (text.capacity < 8) p = text.buffer;
+    return p;
 }
-namespace Gff4 {
-class StructReader {
-public:
-    unsigned int a,b,c,d;
-    void* ReadListById(void*, unsigned int);
-};
-class ListReader {
-public:
-    unsigned int* dataPtr; unsigned int pad[3];
-    StructReader GetStructElement(unsigned int);
-};
-class ImageView {
-public:
-    void* data; unsigned int size;
-    void* GetRootStructReader(void*);
-};
-}
-class Resources {
-public:
-    void* resource;
-    void* Data(); int Size(); void Release();
-    ~Resources() { Release(); }
-    Resources& operator=(const Resources&);
-    static Resources Find(void*, unsigned int);
-};
 
 __forceinline bool GetString(C2DASource* table, unsigned short row, std::wstring* name) { return table->GetStringByRowId(row, 0xfd8403d5, name); }
 
 extern unsigned int DAT_00AF046C;
-
 extern CRules* g_rules;
 class CResGFF { public: unsigned int ReadFieldDWORD(void*, const char*, int*, unsigned int); };
-namespace ECBase { class ECString { public: static void __cdecl Format(void*, const unsigned short*, ...); }; }
 template<class T> class FixedArray {
 public:
     T* data; unsigned int count;
@@ -74,23 +70,25 @@ bool CCPlaceable::LoadWalkPatches(CResGFF* gff, void* ref)
     C2DASource* table = g_rules->gdaStore->FindTable(0x5d);
     if (GetString(table, appearance, &name)) {
         std::wstring filename;
-        ECBase::ECString::Format(&filename, (const unsigned short*)L"%ls_%ld.pwk", name.c_str(), appearanceId);
+        ECBase::ECString::Format(&filename, (unsigned short*)L"%ls_%ld.pwk", StringChars(name), appearanceId);
         resources = Resources::Find(&filename, DAT_00AF046C);
         if (resources.resource) {
             unsigned int sz = resources.Size();
-            Gff4::ImageView view;
-            view.data = resources.Data();
-            view.size = sz;
-            if (view.data && sz > 0x1c && ((unsigned int*)view.data)[0] == 0x20464647 && ((unsigned int*)view.data)[1] == 0x302e3456) {
+            unsigned int viewStorage[2];
+            Gff4::ImageView& view = *(Gff4::ImageView*)viewStorage;
+            view.unk0 = (unsigned int)resources.Data();
+            view.unk4 = sz;
+            if (view.unk0 && sz > 0x1c && ((unsigned int*)view.unk0)[0] == 0x20464647 && ((unsigned int*)view.unk0)[1] == 0x302e3456) {
                 Gff4::StructReader sr;
                 view.GetRootStructReader(&sr);
                 Gff4::ListReader lr;
                 sr.ReadListById(&lr, 0xbc8);
-                unsigned int n = lr.dataPtr ? *lr.dataPtr : 0;
+                unsigned int n = lr.first ? *lr.first : 0;
                 walkPatches.Resize(n);
                 for (unsigned int i = 0; i < n; ++i) {
-                    Gff4::StructReader el = lr.GetStructElement(i);
-                    walkPatches[i] = (unsigned int)new Pathfinding::AreaGridEntry(el, false, filename.c_str());
+                    Gff4::ListStructReader raw = lr.GetStructElement(i);
+                    Gff4::StructReader& el = (Gff4::StructReader&)raw;
+                    walkPatches[i] = (unsigned int)new Pathfinding::AreaGridEntry(el, false, StringChars(filename));
                 }
             }
         }

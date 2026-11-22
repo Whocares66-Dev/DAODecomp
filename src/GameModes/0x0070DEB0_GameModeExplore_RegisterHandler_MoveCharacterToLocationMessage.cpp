@@ -1,43 +1,23 @@
 // Candidate for 0x0070DEB0 GameModeExplore::RegisterHandler_MoveCharacterToLocationMessage.
 
+// Expose the local-static guard absent from the shared base declaration.
+// This adds only a nested type and a static member, not instance storage.
+#define GameMessage() struct GetType { static int s_guard; }; GameMessage()
+#include "MoveCharacterToLocationMessage.h"
+#undef GameMessage
+// The registry's unrelated legacy Send facade conflicts with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct MoveCharacterToLocationMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
 
 class GameMode {
 public:
     static void* StaticClassInfo();
 };
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
 #define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo ClassInfo
+#define DAOH_STATIC_s_classInfo Messages::ClassInfo
 #include <GameModeExplore.h>
 
 class MoveCharacterHandler {
@@ -78,7 +58,7 @@ void GameModeExplore::RegisterHandler_MoveCharacterToLocationMessage() {
     }
     if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
+        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &MoveCharacterToLocationMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&MoveCharacterToLocationMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,16 +1,5 @@
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class CreatureProperty {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void SetValue(float value);
-};
 
 namespace ECBase {
 template <class T>
@@ -49,11 +38,11 @@ public:
 void CreatureProperties::AddModifier(unsigned int id, float value)
 {
     if (id < 1000 && id < size() && *Ptr(id)) {
-        (*GetProperty(id))->SetValue(value);
+        (*GetProperty(id))->AddModifier(value);
     } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.size() && *((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000)) {
-        (*((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000))->SetValue(value);
+        (*((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000))->AddModifier(value);
     } else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.Ptr(id - 2000)) {
-        (*((CreatureProperties*)&s_partyProperties)->GetProperty(id - 2000))->SetValue(value);
+        (*((CreatureProperties*)&s_partyProperties)->GetProperty(id - 2000))->AddModifier(value);
     }
     dirty = true;
 }

@@ -1,45 +1,24 @@
 // Candidate for 0x00638580 CCParty::BuildPartyPickerList.
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-    int pad4;
-    union { wchar_t buf[8]; wchar_t* ptr; } u;
-    unsigned size;
-    unsigned res;
-};
-}
-
-namespace std { template<class T> class vector { public: __declspec(noalias) void push_back(const T& v); }; }
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#pragma auto_inline(off)
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#pragma auto_inline(on)
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator==(const ECString& other);
-};
-
 template <class T>
 class ECDynArray : public std::vector<T> {
 public:
-    __forceinline unsigned size() const {return first == 0 ? 0 : (unsigned)(last-first);}
+    __forceinline unsigned size() const {return _Myfirst == 0 ? 0 : (unsigned)(_Mylast-_Myfirst);}
     __forceinline T& checked(unsigned i) {
         if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
+        return _Myfirst[i];
     }
     __forceinline T& operator[](unsigned i) {
         if (i < size()) return checked(i);
         return s_default;
     }
-    int vt;
-    T* first;
-    T* last;
-    T* end;
     static T s_default;
 };
 
@@ -118,9 +97,18 @@ public:
     virtual CCCreature* AsCreature();
 };
 
+#pragma inline_depth(0)
+struct LocalString {
+    std::wstring text;
+    char tail[];
+    __forceinline std::wstring& value() { return text; }
+    __forceinline LocalString(const std::wstring& s) : text(s) {}
+    __forceinline LocalString() {}
+    __forceinline ~LocalString() {}
+};
 class CCModule {
 public:
-    std::wstring GetPartyPicker();
+    LocalString GetPartyPicker();
 };
 
 class CClientExoApp {
@@ -176,13 +164,16 @@ public:
     void BuildPartyPickerList();
 };
 
+namespace std { template<> __declspec(noalias) void vector<PartyPickerEntry*>::push_back(PartyPickerEntry* const&); }
+#pragma strict_gs_check(off)
+#pragma inline_depth(0)
 // FUNCTION: 0x00638580
 void CCParty::BuildPartyPickerList()
 {
+    bool found;
+    CCCreature* creature;
     PartyPickerEntry* slot;
     this->ClearPartyPickerList();
-    CCCreature* creature;
-    bool found;
     unsigned int hero = this->GetHero();
     creature = g_clientExoApp->GetCreatureById(hero);
     slot = new PartyPickerEntry();
@@ -197,20 +188,22 @@ void CCParty::BuildPartyPickerList()
         ECBase::ECDynArray<PartyPickerEntry*>* list = this->partyPickerList.GetAddress_0xC();
         list->push_back(slot);
     }
-    std::wstring tableName(g_partyPickerName);
+    LocalString tableName(g_partyPickerName);
     if (g_clientExoApp->GetModule()) {
-        tableName = g_clientExoApp->GetModule()->GetPartyPicker();
+        std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+        (tableName.value().*copy)(g_clientExoApp->GetModule()->GetPartyPicker().value());
     }
     GdaStore* store = g_rules->gdaStore;
-    GdaTable* table = store->FindTableByName(&tableName);
+    GdaTable* table = store->FindTableByName(&tableName.value());
     if (table) {
         int row;
         int count = table->GetRowCount();
         for (row = 0; row < count; row++) {
-            std::wstring tag;
+            LocalString tagBuffer;
+            std::wstring& tag = tagBuffer.value();
             if (table->GetString(row, 2, &tag)) {
                 ECBase::ECDynArray<unsigned int>* pool = this->poolMembers.GetAddress_0xC();
-                unsigned int n = pool->first == 0 ? 0 : (unsigned int)(pool->last - pool->first);
+                unsigned int n = pool->size();
                 found = false;
                 for (unsigned int i = 0; i < n; i++) {
                     unsigned int id = (*pool)[i];

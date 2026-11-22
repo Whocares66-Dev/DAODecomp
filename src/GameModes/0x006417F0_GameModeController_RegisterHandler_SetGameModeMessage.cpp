@@ -1,22 +1,22 @@
 // Candidate for 0x006417F0 GameModeController::RegisterHandler_SetGameModeMessage.
 
-struct ClassInfoRecord {
-    int classId;
-    ClassInfoRecord* parent;
-};
+#include "MessageRegistry.h"
+// Isolate the message namespace from the registry's legacy Messages class.
+namespace MessageDeclarations {
+#include "SetGameModeMessage.h"
+}
+using MessageDeclarations::SetGameModeMessage;
 
+// The GameMessage initialization guard is absent from the public header.
+namespace GuardDeclarations {
 namespace Messages {
-class Message {
-public:
-    static ClassInfoRecord s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+namespace GameMessage {
+struct GetType { static unsigned int s_guard; };
+}
+}
+}
+namespace MessageDeclarations {
+namespace Messages {
 class MessageReceiverStub {
 public:
     virtual ~MessageReceiverStub();
@@ -26,23 +26,11 @@ public:
     virtual ~ObserverStub();
 };
 }
-
-class SetGameModeMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* ci, void* classInfo, void* handler);
-};
+}
 
 void* operator_new(unsigned int size);
 
-class GameModeController : public Messages::MessageReceiverStub, public Messages::ObserverStub {
+class GameModeController : public MessageDeclarations::Messages::MessageReceiverStub, public MessageDeclarations::Messages::ObserverStub {
 public:
     bool HandleMessage_SetGameModeMessage(int* msg);
     static void* StaticClassInfo();
@@ -69,11 +57,11 @@ void GameModeController::RegisterHandler_SetGameModeMessage() {
     }
     if ((SetGameModeMessage::GetType::s_guard & 1) == 0) {
         SetGameModeMessage::GetType::s_guard = SetGameModeMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        if ((GuardDeclarations::Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            GuardDeclarations::Messages::GameMessage::GetType::s_guard = GuardDeclarations::Messages::GameMessage::GetType::s_guard | 1;
+            MessageDeclarations::Messages::GameMessage::s_classInfo.parent = &MessageDeclarations::Messages::Message::s_classInfo;
         }
-        SetGameModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+        SetGameModeMessage::s_classInfo.parent = &MessageDeclarations::Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &SetGameModeMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&SetGameModeMessage::s_classInfo, (unsigned int)h);
 }

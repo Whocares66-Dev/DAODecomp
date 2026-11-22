@@ -1,28 +1,31 @@
 // Candidate for 0x0070DE20 GameModeExplore::RegisterHandler_PreMoveCharacterToLocationMessage.
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+// This legacy registry header has a separate vector and Messages facade.
+#define vector RegistryVector
+#define allocator RegistryAllocator
+#define Messages RegistryMessagesFacade
+#include "MessageRegistry.h"
+#undef Messages
+#undef allocator
+#undef vector
+#include "PreMoveCharacterToLocationMessage.h"
+// The receiver declarations in the template catalogue are not full layouts.
+#define GameMode GameModeHandlerDeclarations
+#define GameModeExplore GameModeExploreHandlerDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeExplore
+#undef GameMode
 
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-class MessageRegistry {
-public:
-    void Register(int* classInfo, int* messageClassInfo, void* handler);
-};
-
+inline Messages::Private::MessageHandler::MessageHandler() {}
 void* operator_new(unsigned int size);
-
 class GameMode {
 public:
     static int* StaticClassInfo();
 };
-
-namespace Messages {
-
-
-}
-
-// keeps its own GameModeExplore: C3083 'GetClassInfo': the symbol to the left of a '::' must be a type
 class GameModeExplore : public Messages::MessageReceiver, public Messages::Observer {
 public:
-    bool HandleMessage_PreMoveCharacterToLocationMessage(void* message);
+    bool HandleMessage(const PreMoveCharacterToLocationMessage& message);
     static int s_classInfo[2];
     class GetClassInfo {
     public:
@@ -30,48 +33,19 @@ public:
     };
     void RegisterHandler_PreMoveCharacterToLocationMessage();
 };
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (GameModeExplore::*fn)(void*);
-};
-}
-class Message {
-public:
-    static int s_classInfo[2];
-};
-class GameMessage {
-public:
-    static int s_classInfo[2];
-    class GetType {
-    public:
-        static unsigned int s_guard;
-    };
-};
-}
-
-class PreMoveCharacterToLocationMessage {
-public:
-    static int s_classInfo[2];
-    class GetType {
-    public:
-        static unsigned int s_guard;
-    };
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PreMoveCharacterToLocationMessage, &GameModeExplore::HandleMessage> PreMoveHandler;
 
 // FUNCTION: 0x0070DE20
 void GameModeExplore::RegisterHandler_PreMoveCharacterToLocationMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    PreMoveHandler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        Messages::Private::MemberFunctionMessageHandler* p = (Messages::Private::MemberFunctionMessageHandler*)mem;
-        p->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
-        p->fn = &GameModeExplore::HandleMessage_PreMoveCharacterToLocationMessage;
+        PreMoveHandler* p = (PreMoveHandler*)mem;
+        p->PreMoveHandler::MemberFunctionMessageHandler();
+        // The executable stores the two-word member pointer beginning at unk4.
+        struct HandlerStorage { void* vtable; bool (GameModeExplore::*fn)(const PreMoveCharacterToLocationMessage&); };
+        ((HandlerStorage*)p)->fn = &GameModeExplore::HandleMessage;
         h = p;
     } else {
         h = 0;
@@ -80,13 +54,13 @@ void GameModeExplore::RegisterHandler_PreMoveCharacterToLocationMessage()
         PreMoveCharacterToLocationMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo[1] = (int)Messages::Message::s_classInfo;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        PreMoveCharacterToLocationMessage::s_classInfo[1] = (int)Messages::GameMessage::s_classInfo;
+        PreMoveCharacterToLocationMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
         GameModeExplore::GetClassInfo::s_guard |= 1;
         GameModeExplore::s_classInfo[1] = (int)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(GameModeExplore::s_classInfo, PreMoveCharacterToLocationMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)GameModeExplore::s_classInfo, (unsigned int*)&PreMoveCharacterToLocationMessage::s_classInfo, (unsigned int)h);
 }

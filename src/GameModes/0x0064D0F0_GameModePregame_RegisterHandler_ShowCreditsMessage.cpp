@@ -1,5 +1,19 @@
 // Candidate for 0x0064D0F0 GameModePregame::RegisterHandler_ShowCreditsMessage.
 
+// The legacy registry's Messages facade is unrelated to the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+// The handler header also carries minimal receiver declarations.
+#define GameMode HandlerGameMode
+#define GameModePregame HandlerGameModePregame
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/Private/MessageHandler.h"
+#undef GameModePregame
+#undef GameMode
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -23,32 +37,7 @@ struct ShowCreditsMessage {
         static int s_guard;
     };
 };
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
 }
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* a, ClassInfo* b, void* c);
-};
 
 class GameMode {
 public:
@@ -82,10 +71,10 @@ void GameModePregame::RegisterHandler_ShowCreditsMessage()
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();
         bool (GameModePregame::*pm)(const Messages::ShowCreditsMessage&) = &GameModePregame::HandleMessage_ShowCreditsMessage;
-        Handler::Target v;
+        struct HandlerTarget { void* fn; int adj; } v;
         v.fn = *(void**)&pm;
         v.adj = 0;
-        p->target = v;
+        *(HandlerTarget*)&p->handlerFn = v;
         h = p;
     } else {
         h = 0;
@@ -102,5 +91,5 @@ void GameModePregame::RegisterHandler_ShowCreditsMessage()
         GameModePregame::GetClassInfo::s_guard |= 1;
         GameModePregame::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModePregame::s_classInfo, &Messages::ShowCreditsMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModePregame::s_classInfo, (unsigned int*)&Messages::ShowCreditsMessage::s_classInfo, (unsigned int)h);
 }

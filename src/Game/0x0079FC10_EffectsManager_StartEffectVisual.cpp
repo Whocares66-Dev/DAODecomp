@@ -1,9 +1,13 @@
 // Candidate for 0x0079FC10 EffectsManager::StartEffectVisual.
+#include "VisualEffectParams.h"
 
-class Stub {
-public:
-    void FreeBuffer_0xC();
-};
+// The shared header has partial declarations of CGameEffect and Stub.
+// Supplement their member declarations without changing either layout.
+#define GetAnimationPriority() GetAnimationPriority(); void GetVisualParams(void* effect, VisualEffectParams* params, int* out)
+#define GetDword_0x0() GetDword_0x0(); void FreeBuffer_0xC()
+#include "EffectsHolder.h"
+#undef GetDword_0x0
+#undef GetAnimationPriority
 
 class CDataArrays {
 public:
@@ -11,24 +15,19 @@ public:
     void SetInteger(unsigned int index, int value);
 };
 
-struct VisualEffectParams : Stub {
-    int f0;
-    int f1;
-    float f2;
-    int f3;
-    VisualEffectParams() { f2 = 1.0f; f0 = 0; f1 = -1; f3 = 0; }
-    ~VisualEffectParams() { FreeBuffer_0xC(); }
+struct ScopedVisualEffectParams : VisualEffectParams {
+    ScopedVisualEffectParams() { scale = 1.0f; f0 = 0; owner = -1; tint = 0; }
+    ~ScopedVisualEffectParams() { reinterpret_cast<Stub*>(this)->FreeBuffer_0xC(); }
 };
 
-class CGameEffect {
-public:
+// Layout view for effect fields not exposed by EffectsHolder.h.
+struct EffectVisualState {
     int pad0[0x48 / 4];
     int f48;
     int pad1[2];
     CDataArrays data54;
     int pad2[(0x74 - 0x58) / 4];
     int f74;
-    void GetVisualParams(void* self, VisualEffectParams* p, int* q);
 };
 
 class EffectHolder {
@@ -52,11 +51,6 @@ public:
     virtual int vf40(VisualEffectParams* p, int handle, int v, int flag, int zero);
 };
 
-class EffectsHolder {
-public:
-    static unsigned char __cdecl ShouldStartEffectVisual(void* effect, void* target);
-};
-
 class EffectsManager {
 public:
     void StartEffectVisual(void* holder, void* effect, int flag);
@@ -66,11 +60,11 @@ public:
 // FUNCTION: 0x0079FC10
 void EffectsManager::StartEffectVisual(void* holder, void* effect, int flag)
 {
-    CGameEffect* e = (CGameEffect*)effect;
+    EffectVisualState* e = (EffectVisualState*)effect;
     if (e->data54.GetInteger(2) > 0 && e->f48 == 0) {
         if (EffectsHolder::ShouldStartEffectVisual(e, holder)) {
-            VisualEffectParams lp;
-            ((CGameEffect*)holder)->GetVisualParams(e, &lp, (int*)&effect);
+            ScopedVisualEffectParams lp;
+            static_cast<CGameEffect*>(holder)->GetVisualParams(e, &lp, (int*)&effect);
             int out = (int)effect;
             int h = e->f74;
             int handle = ((EffectHolder*)holder)->vf40(&lp, h, out, flag, 0);

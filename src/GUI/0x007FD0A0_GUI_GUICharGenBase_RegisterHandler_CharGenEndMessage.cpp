@@ -1,87 +1,52 @@
-struct ClassNode {
-    int unk0;
-    ClassNode* parent;
-};
-
-class CharGenEndMessage;
-class GUICharGenBase;
-
-namespace Messages {
-class MessageReceiver {
-public:
-    static ClassNode s_classInfo;
-};
-
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-
-class GameMessage : public Message {
-public:
-    static ClassNode s_classInfo;
-    struct GetType { static unsigned s_guard; };
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-template<class T, class M, bool (T::*F)(int*)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    virtual void Handle(void* msg);
-    int unk4;
-    bool (T::*fn_)(int*);
-    MemberFunctionMessageHandler() : fn_(F) {}
-};
-}
-}
-
-class CharGenEndMessage : public Messages::GameMessage {
-public:
-    static ClassNode s_classInfo;
-    struct GetType { static unsigned s_guard; };
-};
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* owner, ClassNode* msgType, void* handler);
-};
+#include "Messages/MessageReceiver.h"
+#include "Messages/Private/MessageHandler.h"
+// The catalog supplies a minimal receiver interface, separate from this definition.
+#define GUICharGenBase GUICharGenBaseHandlerInterface
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICharGenBase
+#include "CharGenEndMessage.h"
+// The registry's legacy sender facade conflicts with the Messages namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
 
 void* __cdecl operator_new(unsigned int size);
-
-namespace SmartData {
-class SmartObject : public Messages::MessageReceiver, public Messages::Message {
-public:
-    void* RegisterClass();
-};
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace GUI {
-class GUIScene : public SmartData::SmartObject {
+class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
-class GUICharGenBase : public GUI::GUIScene {
+class GUICharGenBase : public GUIScene {
 public:
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    static ClassNode s_classInfo;
-    bool HandleMessage_CharGenEndMessage(int* message);
+    struct GetClassInfo { static unsigned s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_CharGenEndMessage(const CharGenEndMessage& message);
     void RegisterHandler_CharGenEndMessage();
 };
+}
+
+__forceinline void* operator new(unsigned int, void* p) { return p; }
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenEndMessage, &GUI::GUICharGenBase::HandleMessage_CharGenEndMessage> CharGenEndHandler;
+inline CharGenEndHandler* ConstructHandler(void* storage, bool (GUI::GUICharGenBase::*fn)(const CharGenEndMessage&))
+{
+    CharGenEndHandler* h = new (storage) CharGenEndHandler();
+    *(bool (GUI::GUICharGenBase::**)(const CharGenEndMessage&))(&h->handlerFn) = fn;
+    return h;
 }
 
 // FUNCTION: 0x007FD0A0
 void GUI::GUICharGenBase::RegisterHandler_CharGenEndMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<GUICharGenBase, CharGenEndMessage, &GUICharGenBase::HandleMessage_CharGenEndMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<GUICharGenBase, CharGenEndMessage, &GUICharGenBase::HandleMessage_CharGenEndMessage>();
+    typedef Messages::Private::MemberFunctionMessageHandler<GUICharGenBase, CharGenEndMessage, &GUICharGenBase::HandleMessage_CharGenEndMessage> Handler;
+    void* storage = operator_new(0x10);
+    Handler* h;
+    if (storage != 0) {
+        h = ConstructHandler(storage, &GUICharGenBase::HandleMessage_CharGenEndMessage);
+    } else {
+        h = 0;
+    }
     if ((CharGenEndMessage::GetType::s_guard & 1) == 0) {
         CharGenEndMessage::GetType::s_guard = CharGenEndMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -92,8 +57,8 @@ void GUI::GUICharGenBase::RegisterHandler_CharGenEndMessage()
     }
     if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
         GUICharGenBase::GetClassInfo::s_guard = GUICharGenBase::GetClassInfo::s_guard | 1;
-        GUICharGenBase::s_classInfo.parent = (ClassNode*)GUIScene::GetClassInfo();
+        GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(&GUICharGenBase::s_classInfo, &CharGenEndMessage::s_classInfo, h);
+    reg->Register((unsigned int*)&GUICharGenBase::s_classInfo, (unsigned int*)&CharGenEndMessage::s_classInfo, (unsigned int)h);
 }

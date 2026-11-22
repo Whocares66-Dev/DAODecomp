@@ -1,65 +1,20 @@
 // Candidate for 0x006F4080 Journal::SetActivePlot.
+#include "ECBase/ECString.h"
+#include "SmartData/IAttribute.h"
 
 class JournalEntry;
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
-
 namespace ECBase {
-class ECString {
-public:
-    int pad0[5];
-    int length;
-    bool operator==(void* other);
-};
-
 template<class T> class ECDynArray {
 public:
     static T s_default;
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    int size();
-    __forceinline unsigned int Count() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline T& operator[](unsigned int n) {
-        if (!(n < Count())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    __forceinline T& At(unsigned int i) {
-        if (i < Count()) {
-            return (*this)[i];
-        }
-        return ECBase::ECDynArray<T>::s_default;
-    }
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
-
-namespace SmartData {
-class IAttribute {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void NotifyObservers();
-    int unk4[3];
-};
+template<class T> __forceinline T& PlotAt(std::vector<T>& plots, unsigned i)
+{
+    if (i < plots.size()) return plots[i];
+    return ECBase::ECDynArray<T>::s_default;
 }
 
 class Journal {
@@ -67,7 +22,7 @@ public:
     char pad0[0x58];
     Stub plotList;
     char pad1[0xd8 - 0x58 - 1];
-    SmartData::IAttribute activePlot;
+    char activePlot[0x10];
     void RebuildPlotDestinations();
     void SetActivePlot(ECBase::ECString* plotResRef);
 };
@@ -75,14 +30,14 @@ public:
 // FUNCTION: 0x006F4080
 void Journal::SetActivePlot(ECBase::ECString* plotResRef)
 {
-    SmartData::IAttribute* attr = &activePlot;
+    SmartData::IAttribute* attr = (SmartData::IAttribute*)&activePlot;
     JournalEntry** active = (JournalEntry**)((Stub*)attr)->GetAddress_0xC();
     *active = 0;
-    if (plotResRef->length != 0) {
+    if (plotResRef->size() != 0) {
         std::vector<JournalEntry*>& plots = *(std::vector<JournalEntry*>*)plotList.GetAddress_0xC();
         for (unsigned int i = 0; i < (unsigned int)plots.size(); ++i) {
-            if (*plotResRef == ((Stub*)((char*)plots.At(i) + 0x58))->GetAddress_0xC()) {
-                *active = plots.At(i);
+            if (*plotResRef == *(ECBase::ECString*)((Stub*)((char*)PlotAt(plots, i) + 0x58))->GetAddress_0xC()) {
+                *active = PlotAt(plots, i);
                 break;
             }
         }

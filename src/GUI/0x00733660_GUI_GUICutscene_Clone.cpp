@@ -1,29 +1,16 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad0;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
+#include "Messages/MessageObserver.h"
+
+// The standalone headers describe the same bases with different member types.
+// Check their layouts against the bases used by MessageObserver.
+namespace Standalone {
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
 }
+typedef char CheckReceiverSize[sizeof(Messages::MessageReceiver) ==
+                               sizeof(Standalone::Messages::MessageReceiver) ? 1 : -1];
+typedef char CheckObserverSize[sizeof(Messages::Observer) ==
+                               sizeof(Standalone::Messages::Observer) ? 1 : -1];
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -44,7 +31,7 @@ public:
 };
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -59,7 +46,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -71,7 +58,7 @@ namespace GUI {
 class GUICutscene : public GUI::GUIScene {
 public:
     GUICutscene(const GUICutscene& other) : GUIScene(other) {}
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUICutscene();

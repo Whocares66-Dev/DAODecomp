@@ -1,19 +1,14 @@
 // Candidate for 0x0070B7D0 GameModeExplore::UpdateLookAtOffset. Check: python tools/daocheck.py <this file>
 #include <math.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-class Quaternion {
-public:
-    float x, y, z, w;
-    static float Pitch(Quaternion* q);
-    static float Yaw(Quaternion* q);
+// Angle operations absent from the shared Vector3 declaration.
+namespace VectorAngle {
+struct Vector3 {
+    static float __cdecl Elevation(const ::Vector3* v);
+    static float __cdecl ToAngle(const ::Vector3& v);
 };
-
-class __declspec(align(16)) Vector3 {
-public:
-    float x, y, z, w;
-    static float Elevation(const Vector3* v);
-    static float ToAngle(const Vector3& v);
-};
+}
 
 class Angle {
 public:
@@ -126,15 +121,15 @@ void GameModeExplore::UpdateLookAtOffset()
         b = 0.0f;
         Input* input = Input::Get();
         if (!input->IsDown(0x19) && this->cameraRig != 0) {
-            Vector3 v;
+            __declspec(align(16)) Vector3 v;
             v.x = creature->f130;
             v.y = creature->f134;
             v.z = creature->f138;
             float pitch = Quaternion::Pitch(&this->cameraRig->orientation);
-            a = Angle::Wrap(pitch - Vector3::Elevation(&v), -180.0f, 180.0f);
+            a = Angle::Wrap(pitch - VectorAngle::Vector3::Elevation(&v), -180.0f, 180.0f);
             CameraRig* rig = this->cameraRig;
             float yaw = Quaternion::Yaw(&rig->orientation);
-            b = Angle::Wrap(yaw - Vector3::ToAngle(v), -180.0f, 180.0f);
+            b = Angle::Wrap(yaw - VectorAngle::Vector3::ToAngle(v), -180.0f, 180.0f);
             float absB = fabsf(b);
             if (120.0 < absB) {
                 a = 0.0f;

@@ -1,18 +1,7 @@
 // Candidate for 0x00740300 Inventory::Remove.
 
-class ItemMove {
-public:
-    ItemMove();
-    ~ItemMove();
-    ItemMove& operator=(const ItemMove& other);
-    unsigned char success;
-    int key[6];
-    void* item;
-    int displaced[4];
-    unsigned char itemChanged;
-    int count;
-    char message[0x28];
-};
+#define STDWSTRING_GS_BUFFER
+#include "ItemMove.h"
 
 class Money {
 public:
@@ -21,9 +10,11 @@ public:
 
 class Item;
 
-class ItemLocation {
+// Inventory's polymorphic holder interface (the ItemLocation header only
+// exposes its static move helper).
+class InventoryItemLocation {
 public:
-    virtual ~ItemLocation();
+    virtual ~InventoryItemLocation();
     virtual void Add();
     virtual ItemMove Remove(Item* item, int count);
 };
@@ -49,8 +40,8 @@ public:
 class Inventory {
 public:
     int pad0[2];
-    SmartData::Attribute<ItemLocation*> backpack;
-    SmartData::Attribute<ItemLocation*> plotItems;
+    SmartData::Attribute<InventoryItemLocation*> backpack;
+    SmartData::Attribute<InventoryItemLocation*> plotItems;
     SmartData::Attribute<Money*> money;
     ItemMove Remove(Item* item, int count);
 };
@@ -61,16 +52,16 @@ ItemMove Inventory::Remove(Item* item, int count)
     ItemMove result;
     if (item != 0) {
         if (item->isPlot != 0) {
-            result = plotItems.Get()->Remove(item, count);
+            result = (void*)&plotItems.Get()->Remove(item, count);
         }
         else if (item->GetType() == 0x11) {
             money.Get()->Subtract(count);
-            result.item = item;
+            result.item = reinterpret_cast<CCItem*>(item);
             result.success = 1;
             result.itemChanged = 1;
         }
         else {
-            result = backpack.Get()->Remove(item, count);
+            result = (void*)&backpack.Get()->Remove(item, count);
         }
     }
     return result;

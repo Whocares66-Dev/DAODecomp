@@ -1,22 +1,21 @@
 // Candidate for 0x007A66A0 CSSubActionHandler::Conjure.
 
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+// The legacy effect header carries incompatible helper declarations.
+namespace conjure_effects {
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+}
 class CCCreature;
 
-class CDataArrays {
+// Supplement the data header's interface without changing its layout.
+namespace conjure_data {
+class CDataArrays : public ::CDataArrays {
 public:
     int GetInteger(unsigned int index);
     float GetFloat(unsigned int index);
-    int GetFlag(unsigned int index);
-    void SetFlag(unsigned int index, int value);
 };
-
-
-
-class SEffectsHolder {
-public:
-    void StartHeldVisualEffect(int effectId);
-};
+}
 
 class CCCreature {
 public:
@@ -31,15 +30,6 @@ public:
     virtual void vf08();
     virtual void vf0C();
     virtual CCCreature *GetCreature();
-};
-
-class SubAction {
-public:
-    int RemainingMs(void *subAction);
-    char pad0[0x14];
-    int field14;
-    int pad18;
-    CDataArrays *arrays;
 };
 
 class CSSubActionHandler {
@@ -64,33 +54,35 @@ int CSSubActionHandler::Conjure(void *subAction, void *owner)
     if (creature == 0) {
         return -3;
     }
-    int flags = sa->arrays->GetInteger(2);
+    int flags = ((conjure_data::CDataArrays*)sa->data)->GetInteger(2);
     unsigned int eff = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
     if ((flags & (int)eff) != 0) {
         return -8;
     }
-    if (sa->arrays->GetFlag(0) == 0) {
-        int ms = sa->arrays->GetInteger(5);
+    if (sa->data->GetFlag(0) == 0) {
+        int ms = ((conjure_data::CDataArrays*)sa->data)->GetInteger(5);
         if (ms != 0) {
-            int h = sa->arrays->GetInteger(3);
+            int h = ((conjure_data::CDataArrays*)sa->data)->GetInteger(3);
             if (h != 0) {
-                ((SEffectsHolder *)((char *)creature + 0x70))->StartHeldVisualEffect(h);
+                ((conjure_effects::SEffectsHolder *)((char *)creature + 0x70))->StartHeldVisualEffect(h);
             }
             creature->DropWalk();
-            int n = sa->arrays->GetInteger(4);
+            int n = ((conjure_data::CDataArrays*)sa->data)->GetInteger(4);
             if (n > 0) {
-                float f = sa->arrays->GetFloat(0);
+                float f = ((conjure_data::CDataArrays*)sa->data)->GetFloat(0);
                 typedef void (__thiscall *PlayFn)(void *, int, float, float, int);
                 PlayFn play = (PlayFn)((*(void ***)creature)[44]);
                 play(creature, ms, f, -2.0f, 1);
             }
-            int mode = sa->arrays->GetInteger(6);
+            int mode = ((conjure_data::CDataArrays*)sa->data)->GetInteger(6);
             this->SetWeaponState(creature, mode, 1);
-            sa->field14 = n;
-            sa->arrays->SetFlag(0, 1);
+            sa->durationMs = n;
+            sa->data->SetFlag(0, 1);
         } else {
             return 1;
         }
     }
-    return ((SubAction *)this)->RemainingMs(sa) <= 0;
+    // Preserve the caller's redundant ECX argument to this static helper.
+    typedef int (__thiscall *RemainingFn)(void*, SubAction*);
+    return ((RemainingFn)&SubAction::RemainingMs)(this, sa) <= 0;
 }

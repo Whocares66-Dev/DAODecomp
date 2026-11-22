@@ -1,65 +1,56 @@
 // Candidate for 0x007E6B40 CProjectile::BeginCessation.
 
+#define _HAS_ITERATOR_DEBUGGING 0
+#define _SECURE_SCL 0
+// Isolate incompatible auxiliary declarations supplied by verified headers.
+#define _interlockedbittestandset win_interlockedbittestandset
+#define _interlockedbittestandreset win_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define TwoDimArrayCache ProjectileCacheBase
+#include "ProjectileCache.h"
+#undef TwoDimArrayCache
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+#include <intrin.h>
+namespace ServerEffectDeclarations {
+#include "SEffectsHolder.h"
 }
+typedef ServerEffectDeclarations::SEffectsHolder SEffectsHolder;
+#include "Gff4/TypeWord.h"
+// These independently verified headers also declare their supporting types.
+// Keep the alternate effect declarations separate to avoid redefining them.
+namespace EffectsHolderDeclarations {
+namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectsHolder.h"
+}
+#include "TwoDimArrayCache.h"
+#include <string>
+
+namespace std {
+template<> __declspec(noinline) basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> __declspec(noinline) basic_string<wchar_t>::~basic_string();
+}
+
+// Integer-backed storage keeps this temporary's original stack protection ABI.
+struct AnimationName;
+__forceinline void* operator new(size_t, AnimationName* storage) { return storage; }
+struct AnimationName {
+    int storage[sizeof(std::wstring) / sizeof(int)];
+    __forceinline AnimationName(const wchar_t* text) { new (this) std::wstring(text); }
+    __forceinline ~AnimationName() { get()->~basic_string(); }
+    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
+};
 
 struct AnimBase {
     bool HasAnimationById(unsigned int id, std::wstring* name);
     int GetNodeLengthById(unsigned int id);
 };
 
-struct TwoDimArrayCache {
-    void* GetEntry(unsigned int key);
-};
-
-extern TwoDimArrayCache g_projectileCache;
+extern ProjectileCache g_projectileCache;
 
 struct CCCreature;
 struct Vec4f;
-
-struct CGameEffect;
-
-struct EffectsHolder {
-    virtual ~EffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int GetDefaultEffectFlags();
-};
-
-struct SEffectsHolder : EffectsHolder {
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects(unsigned char);
-    virtual void RemoveAllEffects();
-    virtual void QueueEffectAnimation(CGameEffect*);
-    virtual unsigned int Get() = 0;
-    virtual unsigned char GetObjectType() = 0;
-    virtual void RunEventScript(int) = 0;
-    virtual void* GetObjectTimer() = 0;
-    virtual void PlayAnimation(unsigned int);
-    virtual void MarkEffectsDirty();
-    virtual void SetControllerInteractionCount(int);
-    virtual void* CreateVisualForEffect(void*);
-    virtual int __stdcall CreateVisual(int, int, int, int, int);
-    virtual void RemoveVfx(int, int);
-    virtual void ApplyCameraShake(void*);
-    virtual void SetAnimationPaused(bool);
-    virtual void ApplyDeathEffect();
-    virtual void RemoveDeathEffects();
-    virtual void SetMovementSpeedMultiplier(float);
-    virtual void SetFadeScale(float);
-    virtual AnimBase* GetAnimation();
-
-    unsigned char notify;
-    unsigned char immediate;
-};
-
-
 
 namespace SmartData {
 struct SmartObject {
@@ -105,11 +96,11 @@ extern const double DAT_00AE7118;
 // FUNCTION: 0x007E6B40
 void CProjectile::BeginCessation()
 {
-    AnimBase* anim = GetAnimation();
+    AnimBase* anim = reinterpret_cast<AnimBase*>(GetAnimation());
     bool has;
     {
-        std::wstring name(L"");
-        has = anim->HasAnimationById(0x1f7, &name);
+        AnimationName name(L"");
+        has = anim->HasAnimationById(0x1f7, name.get());
     }
     if (has) {
         int len = anim->GetNodeLengthById(0x1f7);
@@ -117,8 +108,8 @@ void CProjectile::BeginCessation()
         Play(0x1f7, 1.0f, -1.0f, 1);
     }
     int row = projectileRow;
-    void* entry = g_projectileCache.GetEntry(row);
-    if (*((char*)entry + 0x3b) != 0) {
+    ProjectileCache::ProjectileEntry* entry = static_cast<ProjectileCache::ProjectileEntry*>(reinterpret_cast<TwoDimArrayCache*>(&g_projectileCache)->GetEntry(row));
+    if (entry->alphaFade) {
         static float s_minAlphaFadeSeconds = 0.75f;
         const float minimum = s_minAlphaFadeSeconds;
         volatile float fadeSeconds = minimum < (volatile float&)cessationLength ? (volatile float&)cessationLength : minimum;

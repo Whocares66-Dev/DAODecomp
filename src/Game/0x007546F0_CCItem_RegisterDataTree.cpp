@@ -1,40 +1,22 @@
-// Compatible stand-ins: CItem.h lacks the literal wstring constructor, while
-// SmartData/IAttribute.h includes conflicting full STL declarations.
-namespace std {
-class wstring {
-public:
-    int allocator;
-    union { int buf[4]; wchar_t* ptr; } data;
-    unsigned int length, capacity;
-    wstring(const wchar_t*);
-    ~wstring();
-    wchar_t* text() { return capacity >= 8 ? data.ptr : (wchar_t*)data.buf; }
-};
-}
-
-class CItem {
-public:
-   
- virtual ~CItem();
-   
- virtual void SetBaseItem(unsigned short);
-    char pad4[0x20];
-    unsigned short baseItemRow;
-    char pad26[0x26];
-    std::wstring iconName;
-
-    // Keeping the narrow getter and the int attribute setter reproduces the
-    // original's second zero extension after the vtable load.
-    __forceinline unsigned short GetBaseItem() { return baseItemRow; }
-    unsigned int GetEquippableSlots();
-    int* GetInventorySize(int*);
-};
-
+// Supplement CItem.h's ABI-only wstring declaration for literal names. Keep
+// the header's storage member (and its bound) and add only nonvirtual methods.
+#define pad length() const { return pad[5]; } \
+    wchar_t* text() { return static_cast<unsigned int>(pad[6]) >= 8 \
+        ? reinterpret_cast<wchar_t*>(pad[1]) : reinterpret_cast<wchar_t*>(&pad[1]); } \
+    explicit wstring(const wchar_t*); int pad
+#include "CItem.h"
+#undef pad
+// No hash containers are used here; the ABI-only string in CItem.h must not
+// be mixed with the full STL string pulled in by the unused hash_map include.
+#define _HASH_MAP_
+#include "SmartData/IAttribute.h"
 #include "CRules.h"
-namespace SmartData { class IAttribute { public:
 
+typedef std::wstring MemberName;
+namespace SmartData {
+class AttributeNode : public IAttribute {
+public:
  virtual void* FindMember(unsigned int);
- virtual ~IAttribute();
  virtual int HasMember(unsigned int);
  virtual void AddMember(unsigned int, void*);
  virtual void RemoveMember(unsigned int);
@@ -49,35 +31,29 @@ namespace SmartData { class IAttribute { public:
  virtual double GetNumber();
  virtual int* GetTypeTag();
  virtual bool SetFromAttribute(void*);
- virtual int GetMemberCount();
- virtual void* CreateMemberIterator();
- virtual void vf48();
- virtual void* GetOwner();
- virtual void RefreshData(); }; }
+};
+}
 extern CRules* g_rules;
 unsigned int __cdecl Crc32Wide(void*, int);
-
 namespace ECBase { template<class T> struct ECDynArray { int unk0; T* first; T* last; T* end; }; }
 struct TlkString { int unk0[10]; };
 namespace SmartData {
-template<class T> class Attribute : public IAttribute {
+template<class T> class Attribute : public AttributeNode {
 public:
-   
  virtual void Set(T);
-    T Get();
-    int unk4, unk8;
-    T value;
+ T Get();
+ int unk4, unk8;
+ T value;
 };
-template<> class Attribute<std::wstring> : public IAttribute {
+template<> class Attribute<std::wstring> : public AttributeNode {
 public:
-   
  virtual void Set(const std::wstring&);
-    int unk4, unk8;
-    std::wstring value;
+ int unk4, unk8;
+ std::wstring value;
 };
 }
 class CCItem { public:
- char pad0[0x30]; SmartData::IAttribute dataTree;
+ char pad0[0x30]; SmartData::AttributeNode dataTree;
  char pad38[0x440-0x38]; CItem item;
  char pad4a8[0x4bc-0x4a8];
  SmartData::Attribute<ECBase::ECDynArray<unsigned int> > runeSlots;
@@ -101,7 +77,6 @@ class CCItem { public:
  SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> > > properties, propertyPowers;
  int pad6B8[(0x6e0-0x6b8)/4];
  int baseItemType; int showMaterial; bool dataTreeRegistered;
-
  virtual void slot00();
  virtual void slot01();
  virtual void slot02();
@@ -130,13 +105,14 @@ class CCItem { public:
  virtual void vf64();
  void RegisterDataTree();
 };
+__forceinline unsigned short GetBaseItem(const CItem& item) { return item.baseItemRow; }
 // FUNCTION: 0x007546F0
 void CCItem::RegisterDataTree() {
  if (!dataTreeRegistered) {
  dataTreeRegistered = true;
  struct { int x,y; } size; item.GetInventorySize(&size.x);
  SmartData::Attribute<int>* base = &baseItemId;
- base->Set(item.GetBaseItem());
+ base->Set(GetBaseItem(item));
  sizeX.Set(size.x);
  sizeY.Set(size.y);
  icon.Set(item.iconName);
@@ -146,158 +122,39 @@ void CCItem::RegisterDataTree() {
  baseItemType=0; g_rules->GetInt(6,base->Get(),0x12a02374,&baseItemType);
  showMaterial=0; g_rules->GetInt(6,base->Get(),0x66f63962,&showMaterial);
  SmartData::IAttribute* tree;
-        {
-            std::wstring name(L"BaseItemID");
-            tree = &dataTree;
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &baseItemId);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"MaterialType");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &materialType);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"MaterialProgression");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &materialProgression);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"Description");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &description);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"SizeX");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &sizeX);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"SizeY");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &sizeY);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"Icon");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &icon);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"EquippableSlots");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &equippableSlots);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"StackSize");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &stackSize);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"StackingGroupID");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &stackingGroupId);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"AbilityID");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &abilityId);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"Cost");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &cost);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"StoreFlag");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &storeFlag);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"DefaultAmmo");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &defaultAmmo);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"Damaged");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &damaged);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"Unique");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &unique);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"Properties");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &properties);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"PropertyPowers");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &propertyPowers);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"RuneSlots");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &runeSlots);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"RuneSlotMask");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &runeSlotMask);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"NewlyAcquired");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &newlyAcquired);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"Irremovable");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &irremovable);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"Indestructible");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &indestructible);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"InfiniteStock");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &infiniteStock);
-            tree->SetMemberName(&name, hash);
-        }
-        {
-            std::wstring name(L"RecipeID");
-            unsigned int hash = Crc32Wide(name.text(), name.length);
-            tree->AddMember(hash, &recipeId);
-            tree->SetMemberName(&name, hash);
-        }
+ {
+ MemberName name(L"BaseItemID");
+ tree = &dataTree;
+ unsigned int hash = Crc32Wide(name.text(), name.length());
+ tree->AddMember(hash, &baseItemId);
+ tree->SetMemberName(&name, hash);
+ }
+#define REGISTER_MEMBER(label, member) { MemberName name(label); unsigned int hash = Crc32Wide(name.text(), name.length()); tree->AddMember(hash, &member); tree->SetMemberName(&name, hash); }
+ REGISTER_MEMBER(L"MaterialType", materialType)
+ REGISTER_MEMBER(L"MaterialProgression", materialProgression)
+ REGISTER_MEMBER(L"Description", description)
+ REGISTER_MEMBER(L"SizeX", sizeX)
+ REGISTER_MEMBER(L"SizeY", sizeY)
+ REGISTER_MEMBER(L"Icon", icon)
+ REGISTER_MEMBER(L"EquippableSlots", equippableSlots)
+ REGISTER_MEMBER(L"StackSize", stackSize)
+ REGISTER_MEMBER(L"StackingGroupID", stackingGroupId)
+ REGISTER_MEMBER(L"AbilityID", abilityId)
+ REGISTER_MEMBER(L"Cost", cost)
+ REGISTER_MEMBER(L"StoreFlag", storeFlag)
+ REGISTER_MEMBER(L"DefaultAmmo", defaultAmmo)
+ REGISTER_MEMBER(L"Damaged", damaged)
+ REGISTER_MEMBER(L"Unique", unique)
+ REGISTER_MEMBER(L"Properties", properties)
+ REGISTER_MEMBER(L"PropertyPowers", propertyPowers)
+ REGISTER_MEMBER(L"RuneSlots", runeSlots)
+ REGISTER_MEMBER(L"RuneSlotMask", runeSlotMask)
+ REGISTER_MEMBER(L"NewlyAcquired", newlyAcquired)
+ REGISTER_MEMBER(L"Irremovable", irremovable)
+ REGISTER_MEMBER(L"Indestructible", indestructible)
+ REGISTER_MEMBER(L"InfiniteStock", infiniteStock)
+ REGISTER_MEMBER(L"RecipeID", recipeId)
+#undef REGISTER_MEMBER
  }
  vf64();
 }
-

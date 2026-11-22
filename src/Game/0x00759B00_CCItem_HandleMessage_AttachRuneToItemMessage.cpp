@@ -1,32 +1,25 @@
+#define STDWSTRING_GS_BUFFER
 #include <AttachRuneToItemMessage.h>
 #include <CGameObject.h>
-#include <SmartData/IAttribute.h>
+// Isolate the header's minimal declarations of unrelated classes.
+#define CCItem ItemMoveItem
+#define ItemLocation ItemMoveLocation
+#include <ItemMove.h>
+#undef ItemLocation
+#undef CCItem
 class CCItem;
 class CCObject;
 class CCCreature;
 
-namespace ECBase {
-template<class T> class ECDynArray {
+class Core {
 public:
-    int pad0;
-    T* begin;
-    T* end;
-    T* capacity;
-    static T s_default;
-    unsigned int size() const { return begin == 0 ? 0 : (unsigned int)(end - begin); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(begin + n);
-    }
-    T* VectorAt(unsigned int index) {
-        if (index < size())
-            return &(*this)[index];
-        return &s_default;
+    template<class T> T* VectorAt(unsigned int index) {
+        return &(*reinterpret_cast<ECBase::ECDynArray<T>*>(this))[index];
     }
 };
-}
+
 namespace SmartData {
-template<class T> class Attribute<ECBase::ECDynArray<T>, NoMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
+template<class T> class Attribute<ECBase::ECDynArray<T>, NoMemberLookup, InternalStorage, ObserverNotification> {
 public:
     virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
@@ -48,13 +41,6 @@ public:
 };
 }
 
-class ItemMove {
-public:
-    unsigned char success;
-    char pad[0x5f];
-    ~ItemMove();
-};
-
 class ItemLocation {
 public:
     static ItemMove __cdecl RemoveItemFromItsLocation(CCItem* item, int count);
@@ -67,7 +53,6 @@ public:
     CCItem* GetItemById(unsigned int id);
 };
 extern CClientExoApp* g_clientExoApp;
-
 
 class CCObject : public CGameObject {};
 class CCCreature : public CCObject {};
@@ -94,7 +79,7 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage* msg)
     ECBase::ECDynArray<unsigned int>* slots = runeSlots.Get();
     CCCreature* creature;
     g_clientExoApp->GetWearer(wearerId, creature);
-    if (slot < slots->size() && *slots->VectorAt(slot) == ~0u) {
+    if (slot < slots->Size() && *reinterpret_cast<Core*>(slots)->VectorAt<unsigned int>(slot) == ~0u) {
         CCItem* item = g_clientExoApp->GetItemById(msg->runeItemId);
         ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, -1);
         if (move.success == 1) {
@@ -102,7 +87,7 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage* msg)
             if (c != 0) {
                 RemoveCreatedEffects(c, 0xffffffff);
             }
-            *slots->VectorAt(msg->slotIndex) = msg->runeItemId;
+            *reinterpret_cast<Core*>(slots)->VectorAt<unsigned int>(msg->slotIndex) = msg->runeItemId;
             if (c != 0) {
                 ApplyProperties(c, this);
             }
@@ -114,4 +99,3 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage* msg)
     vf64();
     return success;
 }
-

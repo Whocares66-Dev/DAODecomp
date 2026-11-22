@@ -1,100 +1,74 @@
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "GUI/ForceInventoryRefreshMessage.h"
+// The template header lists receiver overloads without the scene layout.
+#define GUIInventory GUIInventoryHandlerDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIInventory
+
 void* __cdecl operator_new(unsigned int size);
-
-namespace Messages {
-struct ClassNode {
-    int id;
-    void* parent;
-};
-
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-ClassNode Message::s_classInfo;
-}
-
-class MessageRegistry {
-public:
-    void Register(void* receiverClass, void* msgClass, void* handler);
-};
+ClassInfo Messages::Message::s_classInfo;
+ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo;
 
 namespace GUI {
-class ForceInventoryRefreshMessage : public Messages::Message {
-public:
-    static Messages::ClassNode s_classInfo;
-    static Messages::ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::ClassNode ForceInventoryRefreshMessage::s_classInfo;
-
 namespace SmartData {
-class SmartObjectBaseA {
-public:
-    virtual void vf0() {}
-};
-class SmartObjectBaseB {
-public:
-    virtual void vf1() {}
-};
-class SmartObject : public SmartObjectBaseA, public SmartObjectBaseB {
-};
+class SmartObjectBaseA { public: virtual void vf0() {} };
+class SmartObjectBaseB { public: virtual void vf1() {} };
+class SmartObject : public SmartObjectBaseA, public SmartObjectBaseB {};
 }
-
 class GUIScene : public SmartData::SmartObject {
 public:
     static void* GetClassInfo();
 };
-
 class GUIInventory : public GUIScene {
 public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
+    struct ClassNode { int unk0; void* parent; };
     static ClassNode s_classInfo;
     static void* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
+            s_guard |= 1;
             s_classInfo.parent = GUIScene::GetClassInfo();
         }
         return &s_classInfo;
     }
-    bool HandleMessage_ForceInventoryRefreshMessage(void* msg);
+    bool HandleMessage_ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage& msg);
     void RegisterHandler_ForceInventoryRefreshMessage();
 };
 GUIInventory::ClassNode GUIInventory::s_classInfo;
 }
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    MemberFunctionMessageHandler(bool (GUI::GUIInventory::*f)(void*)) : fn(f) {}
-    bool (GUI::GUIInventory::*fn)(void*);
-};
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
+inline void* GUI::ForceInventoryRefreshMessage::GetType() {
+    static unsigned s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard |= 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
 }
 
 // FUNCTION: 0x00732030
 void GUI::GUIInventory::RegisterHandler_ForceInventoryRefreshMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* p =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
-    Messages::Private::MemberFunctionMessageHandler* h;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUIInventory,
+        ForceInventoryRefreshMessage, &GUIInventory::HandleMessage_ForceInventoryRefreshMessage> Handler;
+    typedef bool (GUIInventory::*HandlerFn)(const ForceInventoryRefreshMessage&);
+    Handler* p = (Handler*)operator_new(0x10);
+    Handler* h;
     if (p != 0) {
-        p->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
+        HandlerFn fn = &GUIInventory::HandleMessage_ForceInventoryRefreshMessage;
+        p->Handler::MemberFunctionMessageHandler();
+        *reinterpret_cast<HandlerFn*>(&p->handlerFn) = fn;
         h = p;
     } else {
         h = 0;
     }
+    ((ForceInventoryRefreshMessage*)0)->ForceInventoryRefreshMessage::GetType();
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(GUIInventory::GetClassInfo(), ForceInventoryRefreshMessage::GetType(), h);
+    reg->Register((unsigned int*)GUIInventory::GetClassInfo(),
+        (unsigned int*)&ForceInventoryRefreshMessage::s_classInfo, (unsigned int)h);
 }
+
+
+

@@ -1,64 +1,75 @@
+#include <vector>
+#include <hash_map>
+
+// These independently verified headers carry different legacy library views.
+// Keep those auxiliary declarations separate in this translation unit.
+#define std LoadingStateStd
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-class Observable {
-public:
-    virtual void G0();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers(void* m);
-    virtual ~Observable();
-};
-}
+#undef std
+#define std ResourcesStd
+#define Stub ResourcesStub
+#include "Resources.h"
+#undef Stub
+#undef std
+#define std ArrivalStd
+#include "ArrivalPoint.h"
+#undef std
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageReceiver.h"
+#define std ObserverStd
+#define Observable ObserverObservable
+#include "Messages/Observer.h"
+#undef Observable
+#undef std
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverObserver
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
+// These two vtable entries resolve to IAttribute implementations in this
+// binary, rather than _purecall. Retain the header signatures and consume
+// their pure specifiers as constant initializers (no object storage).
+#define HasMember(arg) HasMember(arg); static const int hasMemberPureFlag
+#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdPureFlag
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#define std ObservableStd
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
 
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
 }
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-};
 class NamedMemberLookup;
 class InternalStorage;
 class ObserverNotification;
 template<class T, class L, class S, class N> class Attribute : public IAttribute {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observable {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -67,32 +78,18 @@ public:
 
 class GameMode : public SmartData::SmartObject {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     virtual bool AcceptData(void* data);
-    int gmPad[(0x84 - 0x24) / 4];
-};
-
-
-
-class ArrivalPoint {
-public:
-    ~ArrivalPoint();
-    int pad[0xA0 / 4];
-};
-
-class Resources {
-public:
-    ~Resources();
-    int pad[1];
+    int gmPad[(0x84 - 0x28) / 4];
 };
 
 class GameModeLoading : public GameMode {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

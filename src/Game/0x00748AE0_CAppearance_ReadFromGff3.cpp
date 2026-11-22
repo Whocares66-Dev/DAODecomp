@@ -1,13 +1,7 @@
-#include <intrin.h>
+#include "ECBase/ECString.h"
+#pragma inline_depth(0)
+extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
-}
-
-namespace ECBase { class ECString : public std::wstring {}; }
 
 class CResGFF {
 public:

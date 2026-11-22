@@ -1,24 +1,14 @@
 // Candidate for 0x00A204C0 Renderer::ScaleformRenderer::LineStyleDisable. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+#include "Renderer/ScaleformRenderer/FillStyle.h"
 
 namespace Renderer {
 
-class ScaleformRenderer {
-public:
-    class FillStyle {
-    public:
-        void Disable();
-    };
-
-    int pad0[0x384 / 4];
-    FillStyle fillStyle;
-    void LineStyleDisable();
-};
-
+// The shared renderer declaration does not yet expose its line-style member.
+// FUNCTION: 0x00A204C0
+void __fastcall LineStyleDisable(ScaleformRenderer* renderer)
+{
+    reinterpret_cast<ScaleformRenderer::FillStyle*>(
+        reinterpret_cast<char*>(renderer) + 0x384)->Disable();
 }
 
-// FUNCTION: 0x00A204C0
-void Renderer::ScaleformRenderer::LineStyleDisable()
-{
-    fillStyle.Disable();
 }

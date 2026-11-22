@@ -1,5 +1,6 @@
 // Candidate for 0x00A28240 Renderer::GTextureD3D9Impl::InitTextureFromFile. Check: python tools/daocheck.py <this file>
 
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -26,11 +27,10 @@ public:
 };
 }
 
-struct ResourceHandle {
-    void* ptr;
-    ResourceHandle& operator=(const ResourceHandle& h);
-    void* GetDword_0x0();
-};
+__declspec(noinline) void* __fastcall GetResourceTarget(const ResourceHandle* handle)
+{
+    return handle->target;
+}
 
 namespace SmartData {
 struct Attribute {
@@ -76,7 +76,6 @@ public:
     float field_0x30;
     float field_0x34;
     ResourceHandle field_0x38;
-    int pad3C;
     GTextureInner* field_0x40;
     void ReleaseTexture();
     virtual bool InitTextureFromFile(char* filename, int targetWidth, int targetHeight);
@@ -109,9 +108,9 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(char* filename, int targetW
     {
         field_0x38 = *(ResourceHandle*)&TexManager::TextureManager::Get()->Load(std::wstring(filename), 1, 0);
     }
-    if (field_0x38.ptr != 0) {
-        if (((SmartData::Attribute*)field_0x38.GetDword_0x0())->Get() != 0) {
-            GTextureInner* p = (GTextureInner*)((SmartData::Attribute*)field_0x38.GetDword_0x0())->Get();
+    if (field_0x38.target != 0) {
+        if (((SmartData::Attribute*)GetResourceTarget(&field_0x38))->Get() != 0) {
+            GTextureInner* p = (GTextureInner*)((SmartData::Attribute*)GetResourceTarget(&field_0x38))->Get();
             field_0x40 = p;
             field_0x20 = targetWidth;
             field_0x24 = targetHeight;

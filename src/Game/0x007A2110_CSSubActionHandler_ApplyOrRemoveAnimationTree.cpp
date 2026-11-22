@@ -11,6 +11,12 @@ public:
 };
 }
 
+// Supplement the shared declaration with the two nonvirtual accessors used here.
+// This adds no data members or virtual slots to CDataArrays.
+#define GetFlag GetInteger(unsigned int index); std::wstring *GetString(unsigned int index); int GetFlag
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#undef GetFlag
+
 class CCCreature {
 public:
     void ApplyAnimationTree(int kind, std::wstring *name, bool flag);
@@ -25,20 +31,6 @@ public:
     virtual void *vf0C();
     virtual CCCreature *vf10();
 };
-
-class CDataArrays {
-public:
-    std::wstring *GetString(unsigned int index);
-    int GetInteger(unsigned int index);
-    int GetFlag(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
-
-
 
 class CSSubActionHandler : public CSubActionController {
 public:
@@ -58,10 +50,10 @@ int CSSubActionHandler::ApplyOrRemoveAnimationTree(void *subAction, void *owner)
     if (creature == 0) {
         return -1;
     }
-    std::wstring name(*sa->arrays->GetString(0));
-    kind = sa->arrays->GetInteger(1);
-    bool remove = sa->arrays->GetFlag(0) == 1;
-    CDataArrays *arrays = sa->arrays;
+    std::wstring name(*sa->data->GetString(0));
+    kind = sa->data->GetInteger(1);
+    bool remove = sa->data->GetFlag(0) == 1;
+    CDataArrays *arrays = sa->data;
     abStack[0] = arrays->GetFlag(1) == 1;
     if (!remove) {
         creature->ApplyAnimationTree(kind, &name, abStack[0]);

@@ -1,4 +1,9 @@
 #include <xmmintrin.h>
+// Supply the nonvirtual accessor omitted from the verified header, without
+// replacing either verified class or changing its layout.
+#define GetFlag GetObject(unsigned int index); int GetFlag
+#include "SubAction.h"
+#undef GetFlag
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
@@ -13,16 +18,6 @@ public:
     char pad0[0x120];
     Vec4 pos;
     int HasRangedWeapon();
-};
-
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
 };
 
 class CClientExoApp {
@@ -48,7 +43,7 @@ int CSSubActionHandler::TurnToObject(void *subAction, void *owner)
 {
     CCCreature *creature = (CCCreature *)((void *(__thiscall *)(void *))(*(void ***)owner)[4])(owner);
     if (creature != 0 && ((int (__thiscall *)(void *))(*(void ***)creature)[116])(creature) != 1) {
-        CDataArrays *arr = ((SubAction *)subAction)->arrays;
+        CDataArrays *arr = ((SubAction *)subAction)->data;
         if (arr != 0) {
             unsigned int id = arr->GetObject(0);
             CCCreature *target = (CCCreature *)g_clientExoApp->GetObjectById(id);

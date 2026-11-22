@@ -1,52 +1,27 @@
 // Candidate for 0x0070B590 GameModeExplore::CastCursorRay.
 #include <stdlib.h>
 #include <xmmintrin.h>
-
-__declspec(align(16)) class Vector3 {
-public:
-    float x, y, z, w;
-    static __forceinline float* UnitX();
-    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
-};
-
-namespace Math {
-__declspec(align(16)) struct Vector4f {
-    union {
-        __m128 v;
-        struct { float x, y, z, w; };
-    };
-    Vector4f() { x = 0; y = 0; z = 0; }
-};
-
-}
+// The scene header still embeds an older camera declaration. Keep that
+// view distinct from the camera interface used for dispatch below.
+// The scene uses packed xyz storage, while the ray math uses SIMD-aligned xyz.
+#define Vector3 SceneVector3
+#define ICamera SceneCameraView
+#include "Graphics/ISceneInstance.h"
+#undef Vector3
+#undef ICamera
+// Supply the recovered parameter list for the camera header's slot placeholder.
+#define Slot17() Slot17(int, int, Math::Vector4f&, Math::Vector4f&)
+#include "Graphics/ICamera.h"
+#undef Slot17
 
 struct IntPair { int x; int y; };
-
 enum InputId { INPUT_CURSOR = 0x2b };
-
 class Input {
 public:
     static Input* Get();
     IntPair AxisPair(const InputId& key);
 };
 
-namespace Graphics {
-class ICamera {
-public:
-    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
-    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
-    virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11();
-    virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
-    virtual void vf16();
-    virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f& from, Math::Vector4f& to);
-};
-
-class ISceneInstance {
-public:
-    ICamera* GetCamera();
-};
-
-}
 namespace Eclipse {
 class IGraphicsInternal {
 public:
@@ -55,7 +30,6 @@ public:
     virtual void vf8();
     virtual Graphics::ISceneInstance* GetCurrentScene();
 };
-
 }
 namespace world { struct Hit { int unk0[12]; }; }
 class World {
@@ -63,16 +37,13 @@ public:
     int Raycast(world::Hit* hits, int max, Math::Vector4f* from, Math::Vector4f* dir, int mask, bool a, int b);
     static int CompareHitsByCameraDistance(const void* a, const void* b);
 };
-
 class ClientExoApp {
 public:
     char pad0[0x10c];
     World* world;
 };
-
 extern Eclipse::IGraphicsInternal* g_graphics;
 extern ClientExoApp* g_clientExoApp;
-
 class GameModeExplore {
 public:
     char pad0[0xe0];
@@ -81,11 +52,16 @@ public:
     void CastCursorRay();
 };
 
-
 #include <math.h>
+__declspec(align(16)) class Vector3 : public SceneVector3 {
+public:
+    static __forceinline float* UnitX();
+    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
+};
+
 __forceinline float* Vector3::UnitX()
 {
-    static Vector3 s_vector;
+    static Math::Vector4f s_vector;
     static unsigned s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
@@ -102,7 +78,7 @@ __declspec(noinline) Vector3* Vector3::Normalized(Vector3* __restrict out, const
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f) {
-        float* u = Vector3::UnitX();
+        float* u = UnitX();
         out->x = u[0];
         out->y = u[1];
         out->z = u[2];
@@ -127,12 +103,14 @@ void GameModeExplore::CastCursorRay()
         return;
     }
     Graphics::ISceneInstance* s = g_graphics->GetCurrentScene();
-    Graphics::ICamera* p = s->GetCamera();
+    Graphics::ICamera* p = static_cast<Graphics::ICamera*>(s->GetCamera());
     if (p != 0) {
         Vector3 dir;
         Math::Vector4f from;
+        from.x = 0; from.y = 0; from.z = 0;
         Math::Vector4f to;
-        p->UnprojectScreenPoint(pos.x, pos.y, from, to);
+        to.x = 0; to.y = 0; to.z = 0;
+        p->Slot17(pos.x, pos.y, from, to);
         *(__m128*)&dir = _mm_sub_ps(to.v, from.v);
         Vector3 norm;
         *(__m128*)&dir = *(__m128*)Vector3::Normalized(&norm, &dir);

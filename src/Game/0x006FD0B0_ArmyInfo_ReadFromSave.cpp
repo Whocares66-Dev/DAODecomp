@@ -1,6 +1,13 @@
 // Candidate for 0x006FD0B0 ArmyInfo::ReadFromSave.
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // Includes the observer hierarchy.
+// MessageObserver.h supplies its own MessageReceiver declaration. Keep the
+// standalone, incompatible declaration in a separate scope.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
+}
+#include <string>
+
 namespace Gff4 {
 class BlockRef {
 public:
@@ -15,34 +22,6 @@ class Stub {
 public:
     void* GetAddress_0xC();
 };
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
 
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
@@ -97,7 +76,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, int*, ECBase::ECHashParams<uns
 
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -144,6 +123,3 @@ void ArmyInfo::ReadFromSave(void* saveStruct)
         }
     }
 }
-
-
-

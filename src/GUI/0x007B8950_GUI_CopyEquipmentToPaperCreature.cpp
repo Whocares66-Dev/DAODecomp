@@ -4,8 +4,15 @@
 #include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 #include "FacialAnimation/IFaceAnimatable.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
+#define throw(...)
+#define __forceinline __declspec(noinline)
+#pragma inline_depth(0)
+#include "ECBase/ECString.h"
+#pragma inline_depth(255)
+#undef __forceinline
+#undef throw
 namespace std {
-template<class T> class vector {
+template<class T> class vector<T, allocator<T> > {
 public:
     int unk0;
     T* first;
@@ -15,15 +22,8 @@ public:
     void _Tidy() throw(); ~vector(){_Tidy();} void push_back(const T&);
     void resize(unsigned);
     static T s_default; T& ElementAt(unsigned i) { if (!(i<size())) _invalid_parameter_noinfo(); return first[i]; } T& operator[](unsigned i) { if (i<size()) return ElementAt(i); return s_default; } unsigned size() const { if (first == 0) return 0; return (unsigned)(last-first); } };
-class wstring {
-public:
-    int pad[7]; wstring(const wchar_t*); ~wstring();
-};
 }
-namespace ECBase { class ECString {
-public:
-    unsigned Crc32();
-}; template<class T> class ECDynArray {
+namespace ECBase { template<class T> class ECDynArray {
 public:
     int unk0;
     T* begin;

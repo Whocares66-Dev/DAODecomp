@@ -1,20 +1,14 @@
 #include <xmmintrin.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x007B2430 GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage.
 
-__declspec(align(16)) struct Vector3 {
-    union { struct { float x, y, z, w; }; __m128 v; };
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-};
+typedef __declspec(align(16)) Vector3 AlignedVector3;
+typedef __declspec(align(16)) Quaternion AlignedQuaternion;
 
-__declspec(align(16)) struct Quaternion {
-    float x, y, z, w;
-    static Quaternion* FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
-    static Quaternion* Multiply(Quaternion* out, const Quaternion* a, const Quaternion* b);
-    static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
-    Quaternion* FromAxisAngle(const float* axis, float angle);
-    Quaternion* Conjugate(Quaternion* out);
-    Vector3* GetXAxis(Vector3* out);
-};
+// These call sites use explicit result buffers in the VC8 ABI.
+typedef Quaternion* (__cdecl *MultiplyWithResult)(Quaternion*, const Quaternion*, const Quaternion*);
+typedef Vector3* (Quaternion::*XAxisWithResult)(Vector3*);
+typedef Quaternion* (Quaternion::*ConjugateWithResult)(Quaternion*);
 
 class CameraRig {
 public:
@@ -56,18 +50,19 @@ public:
     char pad0[0x88];
     PaperObserver* field_0x88;
     char pad1[0x120 - 0x8c];
-    Quaternion field_0x120;
+    AlignedQuaternion field_0x120;
     char pad2[0x140 - 0x130];
     int field_0x140;
     SmartData::Attribute field_0x144;
     char pad3[0x164 - 0x148];
     float field_0x164;
     char pad4[0x170 - 0x168];
-    Vector3 field_0x170;
-    Vector3 field_0x180;
-    Vector3 field_0x190;
-    Quaternion field_0x1A0;
-    Quaternion field_0x1B0;
+    AlignedVector3 field_0x170;
+    AlignedVector3 field_0x180;
+    AlignedVector3 field_0x190;
+    float pad_0x19C;
+    AlignedQuaternion field_0x1A0;
+    AlignedQuaternion field_0x1B0;
     int field_0x1C0;
     char pad6[0x1C8 - 0x1C4];
     float field_0x1C8;
@@ -94,10 +89,10 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void* msg)
         g_clientExoApp->gameModeController->cameraRig->SetPosition(&field_0x180.x, 0.0f, 0);
         g_clientExoApp->gameModeController->cameraRig->SetOrientation(&field_0x1B0.x, 0.0f, 0);
     }
-    Quaternion local30;
-    Quaternion local50;
-    Quaternion local40;
-    Quaternion* r = Quaternion::Multiply(&local50, &field_0x120, Quaternion::FromYawPitchRoll(&local40, -m[1], 0.0f, 0.0f));
+    AlignedQuaternion local30;
+    AlignedQuaternion local50;
+    AlignedQuaternion local40;
+    Quaternion* r = reinterpret_cast<MultiplyWithResult>(&Quaternion::Multiply)(&local50, &field_0x120, Quaternion::FromYawPitchRoll(&local40, -m[1], 0.0f, 0.0f));
     CopyQ(&field_0x120, r);
     SetOrientation(&field_0x120.x);
     if (field_0x144.Get() == 1) {
@@ -109,12 +104,12 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void* msg)
         }
         field_0x164 = local54 + field_0x164;
         local54 = (float)(local54 * 0.017453279346227646);
-        local40.FromAxisAngle(&Vector3::Normalized((Vector3*)&local30, field_0x1A0.GetXAxis((Vector3*)&local50))->x, local54);
-        field_0x170.v = _mm_sub_ps(field_0x170.v, _mm_load_ps(&field_0x190.x));
+        local40.FromAxisAngle(&Vector3::Normalized((Vector3*)&local30, (field_0x1A0.*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float*)>(&Quaternion::GetXAxis)))((Vector3*)&local50))->x, local54);
+        _mm_store_ps(&field_0x170.x, _mm_sub_ps(_mm_load_ps(&field_0x170.x), _mm_load_ps(&field_0x190.x)));
         Vector3* rv = Quaternion::RotateVector((Vector3*)&local30, &local40, &field_0x170);
         _mm_store_ps(&field_0x170.x, _mm_load_ps(&rv->x));
-        field_0x170.v = _mm_add_ps(_mm_load_ps(&field_0x190.x), _mm_load_ps(&field_0x170.x));
-        Quaternion* mq = Quaternion::Multiply(&local30, &local40, &field_0x1A0);
+        _mm_store_ps(&field_0x170.x, _mm_add_ps(_mm_load_ps(&field_0x190.x), _mm_load_ps(&field_0x170.x)));
+        Quaternion* mq = reinterpret_cast<MultiplyWithResult>(&Quaternion::Multiply)(&local30, &local40, &field_0x1A0);
         CopyQ(&field_0x1A0, mq);
         if (field_0x140 == 1) {
             g_clientExoApp->gameModeController->cameraRig->SetPosition(&field_0x170.x, 0.0f, 0);
@@ -123,11 +118,11 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void* msg)
         }
         if (field_0x88 != 0) {
             CopyQ(&local50, &field_0x1A0);
-            Quaternion tail2;
+            AlignedQuaternion tail2;
             Quaternion* t2 = Quaternion::FromYawPitchRoll(&local30, 0.0f, 90.0f, 0.0f);
-            Quaternion* p = Quaternion::Multiply(&tail2, &local50, t2);
+            Quaternion* p = reinterpret_cast<MultiplyWithResult>(&Quaternion::Multiply)(&tail2, &local50, t2);
             CopyQ(&local50, p);
-            Quaternion* c = local50.Conjugate(&tail2);
+            Quaternion* c = (local50.*reinterpret_cast<ConjugateWithResult>(&Quaternion::Conjugate))(&tail2);
             CopyQ(&local50, c);
             field_0x88->vf04(&field_0x170, &local50);
         }

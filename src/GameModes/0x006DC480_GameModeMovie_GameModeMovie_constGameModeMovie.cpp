@@ -1,47 +1,27 @@
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+
+// The standalone reconstructions expose alternate declarations of the two
+// bases (and of vector). Keep those separate from MessageObserver's bases.
+#define Messages StandaloneMessages
+#define std ObserverContainers
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+
 namespace ECBase {
-class ECString {
-public:
-    int pad0[1];
-};
-template<class T> class ECDynArray {
-public:
-    ECDynArray(const ECDynArray& other);
-    ~ECDynArray();
-    int pad0[4];
-};
+    // String arrays use an out-of-line element-wise copy, not the shallow
+    // pointer-array copy provided by the Observer reconstruction.
+    template<> class ECDynArray<ECString> : public std::vector<ECString> {
+    public:
+        ECDynArray(const ECDynArray& other);
+    };
+    template<class T> class ECHashParams;
+    template<class K, class V, class P> class ECHashMap;
 }
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
-namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData { class IAttribute; class NamedMemberLookup; class InternalStorage; class ObserverNotification; template<class A, class B, class C, class D> class Attribute { public: virtual void FindMember(); virtual ~Attribute(); }; }
 
 class AttrBase2 {
@@ -60,22 +40,20 @@ class GameModeMovie : public GameMode {
 public:
     GameModeMovie(const GameModeMovie& other);
     virtual ~GameModeMovie();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     bool playing;
     char pad1[3];
-    ECBase::ECDynArray<ECBase::ECString> field_0x88;
+    ECBase::ECDynArray<ECBase::ECString> movieQueue;
     bool returnToStartMenu;
     bool disabled;
 };
 
 // FUNCTION: 0x006DC480
 GameModeMovie::GameModeMovie(const GameModeMovie& other)
-    : GameMode(other), playing(other.playing), field_0x88(other.field_0x88)
+    : GameMode(other), playing(other.playing), movieQueue(other.movieQueue)
 {
     returnToStartMenu = other.returnToStartMenu;
     disabled = other.disabled;
 }
-
-

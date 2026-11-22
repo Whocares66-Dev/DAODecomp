@@ -1,59 +1,33 @@
-// Candidate for 0x00759ED0 CCItem::RegisterHandler_DetachRuneFromItemMessage. Check: python tools/daocheck.py <this file>
+// The registry header declares a legacy sender class named Messages.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "DetachRuneFromItemMessage.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#include "DetachRuneFromItemMessage.h"  // verified class header (tools/adopt.py)
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace Messages {
-
-
-}
-
-
-
-class CCItemBaseA {
+namespace Registration {
+class CCItem : public ::CCItem {
 public:
-    int pad0[0x4];
-};
-
-class CCItemBaseB {
-public:
-    int pad0[0x4];
-};
-
-class CCItem : public CCItemBaseA, public CCItemBaseB {
-public:
-    bool HandleMessage_DetachRuneFromItemMessage(const DetachRuneFromItemMessage& message);
-    static void* StaticClassInfo();
+    bool HandleMessage_DetachRuneFromItemMessage(const DetachRuneFromItemMessage&);
+    static unsigned int* StaticClassInfo();
     void RegisterHandler_DetachRuneFromItemMessage();
 };
-
-class MessageRegistry {
-public:
-    void Register(void* classInfo, void* typeInfo, void* handler);
-};
-
-namespace Messages {
-namespace Private {
-template<class C, class M, bool (C::*F)(const M&)>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() : handler(F) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (C::*handler)(const M&);
-};
 }
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCItem, DetachRuneFromItemMessage, &CCItem::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::CCItem::*Callback)(const DetachRuneFromItemMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCItem::HandleMessage_DetachRuneFromItemMessage;
 }
 
 // FUNCTION: 0x00759ED0
-void CCItem::RegisterHandler_DetachRuneFromItemMessage()
+void Registration::CCItem::RegisterHandler_DetachRuneFromItemMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<CCItem, DetachRuneFromItemMessage, &CCItem::HandleMessage_DetachRuneFromItemMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<CCItem, DetachRuneFromItemMessage, &CCItem::HandleMessage_DetachRuneFromItemMessage>();
-    if (DetachRuneFromItemMessage::GetType::s_guard & 1) {
-    } else {
+    Handler* h = new Handler();
+    if (!(DetachRuneFromItemMessage::GetType::s_guard & 1)) {
         DetachRuneFromItemMessage::GetType::s_guard |= 1;
         if (!(Messages::GameMessage::GetType::s_guard & 1)) {
             Messages::GameMessage::GetType::s_guard |= 1;
@@ -61,5 +35,5 @@ void CCItem::RegisterHandler_DetachRuneFromItemMessage()
         }
         DetachRuneFromItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &DetachRuneFromItemMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(StaticClassInfo(), reinterpret_cast<unsigned int*>(&DetachRuneFromItemMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

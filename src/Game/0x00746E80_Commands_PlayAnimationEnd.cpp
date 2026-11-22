@@ -1,16 +1,10 @@
 // Candidate for 0x00746E80 Commands::PlayAnimationEnd.
 
-class SyncAlign {
-public:
-    void ReverseIfPositive();
-};
-
-class CCCreature {
-public:
-    char pad0[0x744];
-    SyncAlign syncAlign;
-    void SetControllerInteractionCount(unsigned char count);
-};
+// SyncAlign.h describes CCCreature's storage, but not this controller method.
+// Supply its nonvirtual declaration without changing any data members.
+#define unk7B0 unk7B0; void SetControllerInteractionCount(unsigned char count)
+#include "SyncAlign.h"
+#undef unk7B0
 
 class CDataArrays {
 public:
@@ -68,7 +62,7 @@ int Commands::PlayAnimationEnd(void* command, void* object)
                 if (arr->GetFlag(5) == 1) {
                     creature->SetControllerInteractionCount(1);
                 }
-                creature->syncAlign.ReverseIfPositive();
+                ((SyncAlign*)creature->pad744)->ReverseIfPositive();
             }
         }
     }

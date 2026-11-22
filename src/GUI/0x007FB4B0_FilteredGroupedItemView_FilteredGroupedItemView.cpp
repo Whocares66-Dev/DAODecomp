@@ -1,39 +1,45 @@
-// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
+// The recovered headers carry incompatible embedded dependency declarations.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
+// These two slots have inherited out-of-line implementations in this build.
+// Consume the recovered pure specifiers without adding instance storage.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+
+// This specialization is supplied out of line by the executable.
+namespace std {
+template<> vector<int>::~vector();
 }
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); virtual void HasMember(); virtual void AddMember(); virtual void RemoveMember(); }; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
+class NamedMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T, class L, class S, class N> class Attribute : public IAttribute {
 public:
-    virtual void FindMember();
-    virtual void AddMember();
-    virtual void RemoveMember();
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     virtual ~Attribute();
 };
 class AttrBase20 {
@@ -44,7 +50,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBase20 {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -55,46 +61,9 @@ namespace ECMemory {
 void operator_delete(void* p);
 }
 
+#include <map>
 namespace std {
-template <class T>
-class vector {
-public:
-    ~vector();
-    int pad[4];
-};
-struct _TreeIter {
-    void* tree;
-    void* node;
-    _TreeIter(void* t, void* n) : tree(t), node(n) {}
-};
-class _TreeRoot {
-public:
-    ~_TreeRoot() {}
-};
-template<class K, class V> class map;
-class _TreeBase : public _TreeRoot {
-public:
-    int* erase(int* out, _TreeIter first, _TreeIter last);
-    __forceinline ~_TreeBase();
-    int unk0;
-    struct Node { void* left; };
-    Node* head;
-    unsigned int size;
-};
-template<class K, class V> class map : public _TreeBase {
-public:
-    int* erase(int* out, _TreeIter first, _TreeIter last);
-public:
-    void clear();
-};
-__forceinline _TreeBase::~_TreeBase() {
-    int tmp[2];
-    static_cast<map<int, int>*>(this)->erase(tmp, _TreeIter(this, head->left), _TreeIter(this, head));
-    Node* h = head;
-    ECMemory::operator_delete(h);
-    head = 0;
-    size = 0;
-}
+template<> void map<int, int>::clear();
 }
 
 struct TreeBlock {
@@ -105,7 +74,7 @@ struct TreeBlock {
 
 class FilteredGroupedItemView : public SmartData::SmartObject {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~FilteredGroupedItemView();

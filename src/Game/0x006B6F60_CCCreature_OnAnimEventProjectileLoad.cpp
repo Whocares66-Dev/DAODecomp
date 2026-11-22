@@ -4,15 +4,52 @@
 #include <intrin.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CastRecord.h"  // verified class header (tools/adopt.py)
+#include "AttackRecord.h"  // verified class header (tools/adopt.py)
+// Extend the incomplete header interfaces below without duplicating their layouts.
+#define CProjectile ProjectileBase
+#define CClientExoApp ClientExoAppBase
+#include "CProjectileManager.h"  // verified class header (tools/adopt.py)
+#undef CClientExoApp
+#undef CProjectile
+// These older headers carry private, incompatible container and record sketches.
+// Keep those incidental declarations distinct from the canonical declarations above.
+#define AttackRecord ListAttackRecord
+#define CastRecord ListCastRecord
+#define FixedArray ListFixedArray
+#define PointerArray ListPointerArray
+#define wstring ListWstring
+#include "AttackRecordList.h"
+#undef wstring
+#undef PointerArray
+#undef FixedArray
+#undef CastRecord
+#undef AttackRecord
+#define vector EffectsVector
+#define CDataArrays DataArraysBase
+#include "SEffectsHolder.h"
+#undef CDataArrays
+#undef vector
 #pragma intrinsic(_ReadWriteBarrier)
 
 struct Vec3 { float x, y, z; };
 
-namespace SmartData {
-template<class T> class Attribute { public: T Get(); };
-}
+// Interfaces not yet exposed by the adopted headers.
+class CDataArrays : public DataArraysBase {
+public:
+    int GetObject(unsigned int);
+    int GetInteger(unsigned int);
+    Vec3* GetVector(unsigned int);
+};
+class CCObject;
+class CClientExoApp : public ClientExoAppBase {
+public:
+    CCObject* GetObjectById(unsigned int);
+};
+class CProjectile : public ProjectileBase {
+public:
+    CProjectile* New();
+};
 
-namespace std { template<class T> class list { public: void push_back(const T& value); }; }
 class CCItem;
 
 class CCItem;
@@ -50,18 +87,10 @@ public:
     void BuildOnHitEvents(void* events, AttackRecord* ar, int value);
 };
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    int GetInteger(unsigned int index);
-    Vec3* GetVector(unsigned int index);
-};
 
 
 extern CRules* g_rules;
 
-class AttackRecord { public: int result; int targetId; int effectId; };
-class AttackRecordList { public: AttackRecord* Get(unsigned int index); };
 
 class CastRecordHolder { public: CastRecord* Get(); };
 
@@ -74,56 +103,10 @@ public:
     unsigned char shotLoaded;         // +0xE
 };
 
-class CProjectile {
-public:
-    char pad0[4];
-    SmartData::Attribute<int> field_0x4;   // +0x4
-    char pad5[0x488 - 5];
-    AttackRecordList attackList;           // +0x488 (a CastRecordHolder on the other path)
-    char pad489[0x4A4 - 0x489];
-    int unk4a4;
-    char pad4a8[4];
-    int unk4ac;
-    CCObject* unk4b0;
-    int unk4b4;
-    bool unk4b8;
-    char pad4b9;
-    unsigned char unk4ba;
-    char pad4bb[0x4BC - 0x4BB];
-    int unk4bc;
-    unsigned int unk4c0;
-    char pad4c4[0x4E0 - 0x4C4];
-    __m128 pos4e0;                         // +0x4E0
-    float unk4f0;
-    char pad4f4[4];
-    char onHit[0x20];                      // +0x4F8
-    CProjectile* New();
-};
 
-class CProjectileManager {
-public:
-    void AddProjectile(void* projectile, void* area);
-};
 
-class CClientExoApp {
-public:
-    char pad0[0x104];
-    CProjectileManager* projectileManager;   // +0x104
-    CCObject* GetObjectById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
+// g_clientExoApp is declared by CProjectileManager.h.
 
-class SEffectsHolder {
-public:
-    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
-    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
-    virtual void vf08(); virtual void vf09(); virtual void vf10(); virtual void vf11();
-    virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
-    virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
-    virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23();
-    virtual void vf24(); virtual void vf25(); virtual void vf26();
-    virtual unsigned char IsActive();   // slot 27 (+0x6C)
-};
 
 class CCObject {
 public:
@@ -137,12 +120,12 @@ public:
     virtual void vf28(); virtual void vf29(); virtual void vf30(); virtual void vf31();
     virtual void vf32(); virtual void vf33(); virtual void vf34(); virtual void vf35();
     virtual void vf36(); virtual void vf37(); virtual void vf38(); virtual void vf39();
-    virtual void* GetArea();            // slot 40 (+0xA0)
+    virtual CCArea* GetArea();            // slot 40 (+0xA0)
 
     SmartData::Attribute<int> field_0x4;   // +0x4
-    char pad5[0x70 - 5];
-    SEffectsHolder effects;                // +0x70
-    char pad74[0x120 - 0x74];
+    char pad14[0x70 - 0x14];
+    char effects[8];                       // +0x70, abstract SEffectsHolder subobject
+    char pad78[0x120 - 0x78];
     float position[4];                       // +0x120
 
     CCItem* GetCurrentCommand();
@@ -188,7 +171,7 @@ void CCCreature::OnAnimEventProjectileLoad()
     int found;
     unsigned int row;
     unsigned int objId;
-    void* area;
+    CCArea* area;
     CProjectileManager* pm;
     LookAt* la;
 
@@ -244,45 +227,45 @@ void CCCreature::OnAnimEventProjectileLoad()
     }
 LAB_709f:
     if (state.local40 != 0) {
-    proj =((CProjectile*)g_clientExoApp->projectileManager)->New();
-    proj->unk4bc = field_0x4.Get();
-    proj->unk4b4 = state.local38;
+    proj = (*reinterpret_cast<CProjectile**>((char*)g_clientExoApp + 0x104))->New();
+    *reinterpret_cast<int*>((char*)proj + 0x4bc) = field_0x4.Get();
+    *reinterpret_cast<int*>((char*)proj + 0x4b4) = state.local38;
     _ReadWriteBarrier();
     int projectileLocal = state.local30;
-    proj->unk4f0 = state.range;
-    proj->unk4b8 = (flags.type == 0x19);
+    *reinterpret_cast<float*>((char*)proj + 0x4f0) = state.range;
+    proj->flag4b8 = (flags.type == 0x19);
     _ReadWriteBarrier();
     int projectileRow = state.local40;
     unsigned int projectileBase = state.value.baseItem;
-    proj->unk4a4 = projectileRow;
+    proj->projectileRow = projectileRow;
     unsigned char projectileFlag = flags.local42;
     _ReadWriteBarrier();
-    proj->unk4ac = projectileLocal;
+    *reinterpret_cast<int*>((char*)proj + 0x4ac) = projectileLocal;
     CCItem* command = state.zz_cmd;
     _ReadWriteBarrier();
-    proj->unk4b0 = (CCObject*)projectileBase;
-    proj->unk4ba = projectileFlag;
+    *reinterpret_cast<CCObject**>((char*)proj + 0x4b0) = (CCObject*)projectileBase;
+    *reinterpret_cast<unsigned char*>((char*)proj + 0x4ba) = projectileFlag;
     _ReadWriteBarrier();
 
     objId = command->data->GetObject(0);
-    CCObject* target = g_clientExoApp->GetObjectById(objId);
+    CCObject* target = static_cast<CClientExoApp*>(g_clientExoApp)->GetObjectById(objId);
     CDataArrays* commandData = state.zz_cmd->data;
     state.value.target = target;
     v = commandData->GetVector(0);
     pos.m128_f32[0] = v->x;
     pos.m128_f32[1] = v->y;
     pos.m128_f32[2] = v->z;
-    if (state.value.target != 0 && !state.value.target->effects.IsActive()) {
+    if (state.value.target != 0 && !static_cast<unsigned char>(reinterpret_cast<SEffectsHolder*>(state.value.target->effects)->IsActive())) {
         pos = _mm_load_ps(state.value.target->position);
         objId = 0xffffffff;
     }
-    proj->unk4c0 = objId;
-    proj->pos4e0 = pos;
+    proj->field4c0 = objId;
+    *reinterpret_cast<__m128*>((char*)proj + 0x4e0) = pos;
 
     if (flags.type == 1) {
-        ar = proj->attackList.Get(0);
+        ar = reinterpret_cast<AttackRecord*>(reinterpret_cast<AttackRecordList*>((char*)proj + 0x488)->Get(0));
         mh = GetMainHandAttackRecord();
-        ar->result = mh[0];
+        ar->unk0 = mh[0];
         ar->targetId = mh[1];
         ar->effectId = mh[2];
         mh2 = GetMainHandAttackRecord();
@@ -292,14 +275,14 @@ LAB_709f:
         eq = equipment.Get();
         state.zz_cmd = eq->slots.ItemIn(2);
         if (state.zz_cmd != 0)
-            state.zz_cmd->BuildOnHitEvents(proj->onHit, ar, field_0x4.Get());
+            state.zz_cmd->BuildOnHitEvents((char*)proj + 0x4f8, ar, field_0x4.Get());
     } else if (flags.type == 0x19) {
-        cr = ((CastRecordHolder*)&proj->attackList)->Get();
+        cr = ((CastRecordHolder*)((char*)proj + 0x488))->Get();
         cr->operator=(GetCastRecord());
         GetCastRecord()->Reset();
     }
 
-    state.zz_cmd = (CCItem*)proj->field_0x4.Get();
+    state.zz_cmd = (CCItem*)proj->objectId.Get();
     std::list<CCItem*>* queue = GetProjectileQueue();
     queue->push_back(state.zz_cmd);
     la = GetLookAt();
@@ -307,7 +290,7 @@ LAB_709f:
     la->shotFollowHead = 0;
     la->shotFollowBody = 1;
     GetLookAt()->shotLoaded = 1;
-    pm = g_clientExoApp->projectileManager;
+    pm = *reinterpret_cast<CProjectileManager**>((char*)g_clientExoApp + 0x104);
     area = GetArea();
     pm->AddProjectile(proj, area);
     }

@@ -1,6 +1,19 @@
 #include "CGameObject.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include <xmmintrin.h>
+// Isolate the path header's embedded helper declarations from World.h.
+#define Pathfinding MovementPathfinding
+#define Vector3 MovementVector3
+#define vector MovementRouteVector
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Vector3
+#undef Pathfinding
+// Retain the call-site aliasing contract of the original declaration.
+#define GetCellData __declspec(noalias) GetCellData
+#include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
+#undef GetCellData
+#include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 class Vector4f {
@@ -14,37 +27,6 @@ class ExploredAreaMap {
 public:
     void MarkPosition(const float* position);
 };
-
-struct Location;
-
-namespace Pathfinding {
-class World {
-public:
-    __declspec(noalias) bool GetCellData(const Location* location, unsigned char* soundRow, int* lightSubset);
-};
-}
-
-class MovementPath {
-public:
-    void LiftObstacle();
-};
-
-namespace Eclipse {
-class IGraphics {
-public:
-    virtual void EnableGameRendering();
-    virtual void StartRenderer();
-    virtual void ChangeDisplayMode();
-    virtual void StopRenderer();
-    virtual void DestroyRegisteredObjects();
-    virtual void ApplyLightQuality();
-    virtual void AddFrameBufferEffect(void* effect);
-    virtual void RemoveFrameBufferEffect(void* effect);
-    virtual void SetCurrentScene(void* scene);
-    virtual void* GetCurrentScene();
-    virtual void SetPlayerPosition(const Math::Vector4f* position);
-};
-}
 
 class CRoom {
 public:
@@ -193,7 +175,8 @@ void CCCreature::OnPositionChanged(const Math::Vector4f* oldPos, bool flag)
     }
     SetLightSubsetIndex(lightSubset);
     if (CGameObject_data.Get() == g_clientExoApp->GetControlledCreatureId()) {
-        g_graphics->SetPlayerPosition(pos);
+        typedef void (__thiscall *SetPlayerPositionMethod)(Eclipse::IGraphics*, const Math::Vector4f*);
+        reinterpret_cast<SetPlayerPositionMethod>((*reinterpret_cast<void***>(g_graphics))[10])(g_graphics, pos);
     }
     if (unk798 != state.placed) {
         unk798 = state.placed;

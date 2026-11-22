@@ -1,4 +1,17 @@
 #include <xmmintrin.h>
+struct Vector3;
+namespace Math { struct Vector4f; }
+
+// Supplement the partial CDataArrays interface in this TU. These nonvirtual
+// accessors add no storage or vtable entries; keep GetFlag itself unchanged.
+#define GetFlag(indexDecl) GetFlag(indexDecl); \
+    Vector3 *GetVector(unsigned int index); \
+    float GetFloat(unsigned int index); \
+    int GetInteger(unsigned int index); \
+    void SetVector(unsigned int index, Math::Vector4f *value); \
+    void SetFloat(unsigned int index, float value)
+#include "SubAction.h"
+#undef GetFlag
 
 class Combat;
 class CCCreature;
@@ -55,21 +68,6 @@ public:
     SmartData::Attribute stats;
 };
 
-class CDataArrays {
-public:
-    Vector3 *GetVector(unsigned int index);
-    float GetFloat(unsigned int index);
-    int GetInteger(unsigned int index);
-    int GetFlag(unsigned int index);
-    void SetVector(unsigned int index, Math::Vector4f *value);
-    void SetFloat(unsigned int index, float value);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
-
 class ICreatureSource {
 public:
     virtual void vf00();
@@ -117,7 +115,7 @@ int CSSubActionHandler::MoveToLocation(void *subAction, void *owner)
     if (!HasCreatureAndSubAction(creature, subAction)) {
         return -3;
     }
-    CDataArrays *arrays = ((SubAction *)subAction)->arrays;
+    CDataArrays *arrays = static_cast<SubAction *>(subAction)->data;
     if (!HasData((int)arrays, (int)creature)) {
         return -3;
     }

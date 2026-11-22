@@ -1,49 +1,38 @@
 // Candidate for 0x007EBB40 Store::~Store.
 
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+// The VC8 SDK and compiler disagree on these unused intrinsic prototypes.
+#define _interlockedbittestandset compiler_interlockedbittestandset
+#define _interlockedbittestandreset compiler_interlockedbittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include <vector>
+#include "Messages/MessageReceiver.h"
+#include "ItemPossessor.h"
+#undef RegisterClass
+#include "CGameObject.h"
+
+// These verified headers carry independent legacy vector declarations.
+#define std ObserverStd
+#define Observer AttributeObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef std
+#define std EffectsStd
+// The object-level name for this verified virtual slot is StartEffectVfx.
+#define CreateVisualForEffect StartEffectVfx
+#include "SEffectsHolder.h"
+#undef CreateVisualForEffect
+#undef std
+// Keep the already adopted receiver declaration distinct from this header's
+// fuller receiver declaration.
+#define MessageReceiver FullMessageReceiver
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
 
 namespace SmartData {
-struct NoMemberLookup {};
-struct NamedMemberLookup {};
-struct IndexedPointerMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-
-template<class T, class L, class S, class N> class Attribute {
-public:
-    virtual ~Attribute();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54(int v);
-    T Get();
-    int pad[3];
-};
+class NamedMemberLookup;
+class IndexedPointerMemberLookup;
 }
 
 class ItemRepository {
@@ -65,23 +54,6 @@ public:
     void RemoveNamedSlot(void* slot, int value);
 };
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    int pad[5];
-};
-
-namespace Messages {
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-}
-
 namespace ECBase { template<class K, class V, class P> class ECHashMap {}; template<class T> class ECHashParams {}; }
 namespace SmartData {
 class IAttribute;
@@ -97,42 +69,42 @@ public:
 };
 }
 
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-    int pad[(0x3d0 - 4) / 4];
-};
-
-namespace Messages {
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
-
 class CCObject : public CGameObject, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public SmartData::Sub38, public SEffectsHolder {
 public:
     virtual ~CCObject();
     int GetArea();
     void RemoveFromArea();
-};
-
-class ItemPossessor {
-public:
-    virtual ~ItemPossessor();
+    virtual unsigned char LoadPlacementFromStruct(void*, int);
+    virtual void GetDebugString(void*);
+    virtual void QueueEffectAnimation(CGameEffect*);
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+    virtual void PlayAnimation(unsigned int);
+    virtual int StartEffectVfx(void*);
+    virtual int CreateVisual(int, int, int, int, int);
+    virtual void ApplyCameraShake(void*);
+    virtual int GetModelLodLevel();
+    virtual int IsActive();
+    char effectsStorage[0x3d0 - sizeof(SEffectsHolder)];
 };
 
 class Store : public CCObject, public ItemPossessor {
 public:
     virtual ~Store();
+    virtual void SaveToStruct(void*);
+    virtual int ReadFields(void*, void*, void*);
+    virtual void* RegisterClass();
+    virtual void* FindItemByTag(void*);
+    virtual int unk14();
+    virtual ItemLocation* GetItemLocation();
     SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> markUp;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> markDown;
     int money;
     int maxBuyPrice;
-    std::vector<unsigned int> willNotBuy;
-    std::vector<unsigned int> willOnlyBuy;
+    EffectsStd::vector<unsigned int> willNotBuy;
+    EffectsStd::vector<unsigned int> willOnlyBuy;
 };
 
 // FUNCTION: 0x007EBB40
@@ -145,10 +117,10 @@ Store::~Store()
     if (module != 0) {
         SmartData::Attribute<void*, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a4 =
             (SmartData::Attribute<void*, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4);
-        void* v = a4->Get();
-        module->RemoveNamedSlot((char*)this + 0xb8, (int)v);
+        int v = a4->Get();
+        module->RemoveNamedSlot((char*)this + 0xb8, v);
     }
-    ItemRepository* repo = inventory.Get();
+    ItemRepository* repo = (ItemRepository*)inventory.Get();
     if (repo != 0) {
         delete repo;
     }

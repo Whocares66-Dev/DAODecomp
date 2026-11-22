@@ -1,14 +1,12 @@
 // Candidate for 0x00641050 GameModeController::GameModeController(const GameModeController&). Check: python tools/daocheck.py <this file>
 
 #include "GameModeRequest.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T> class vector {
-public:
-    vector(const vector& other);
-    void _Tidy() throw();
-    ~vector();
-    int pad[4];
-};
+#include "Messages/MessageObserver.h"
+// These older standalone declarations conflict with the consolidated header.
+// Keep them isolated; the controller uses the consolidated MessageObserver ABI.
+namespace StandaloneMessages {
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
 }
 
 namespace SmartData {
@@ -23,8 +21,6 @@ class InternalStorage {};
 class ObserverNotification {};
 }
 
-
-
 namespace Math {
 struct SineFade {
     float start;
@@ -35,35 +31,6 @@ struct SineFade {
     float d;
     float e;
     float f;
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
 };
 }
 
@@ -100,7 +67,7 @@ class CameraControllerExplore;
 class GameModeController : public SmartData::SmartObject {
 public:
     GameModeController(const GameModeController& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -144,4 +111,3 @@ GameModeController::GameModeController(const GameModeController& other)
       roofFadeFlags(other.roofFadeFlags)
 {
 }
-

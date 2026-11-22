@@ -1,18 +1,13 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-
-}
-
-class PlaceableStateTable {
-public:
-    PlaceableStateTable(ECBase::ECString* tableName);
-    ~PlaceableStateTable() throw();
-    ECBase::ECString name;
-    int useCount;
-    int stateCount;
-    class Row;
-    Row* rows;
-};
+namespace ECBase { class ECString; }
+// The table header carries an opaque 28-byte string layout, rather than
+// the VC8 string implementation used by ECString. Supply the omitted loading
+// constructor declaration locally, without changing any data members.
+#define wstring PlaceableTableStringStorage
+#define stateCount stateCount; PlaceableStateTable(ECBase::ECString* tableName)
+#include "PlaceableStateTable.h"
+#undef stateCount
+#undef wstring
+#include "ECBase/ECString.h"
 
 namespace ECMemory {
     void operator_delete(void* p);
@@ -47,7 +42,7 @@ PlaceableStateTable* PlaceableStateTableCache::Acquire(ECBase::ECString* tableNa
     PlaceableStateTable* t = 0;
     while (node != 0) {
         t = GetNodeValue(node);
-        if (t != 0 && *tableName == t->name) {
+        if (t != 0 && *tableName == reinterpret_cast<const ECBase::ECString&>(t->name)) {
             return FinishAcquire(t);
         }
         StepForward(&node);

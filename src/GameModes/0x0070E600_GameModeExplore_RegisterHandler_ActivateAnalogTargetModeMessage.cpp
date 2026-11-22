@@ -1,6 +1,10 @@
 // Candidate for 0x0070E600 GameModeExplore::RegisterHandler_ActivateAnalogTargetModeMessage.
 
 #include "ActivateAnalogTargetModeMessage.h"  // verified class header (tools/adopt.py)
+// The registry's legacy send facade is distinct from the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -19,11 +23,6 @@ namespace Messages {
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 #define DAOH_GCI_GUARD_T int
@@ -70,5 +69,5 @@ void GameModeExplore::RegisterHandler_ActivateAnalogTargetModeMessage() {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &ActivateAnalogTargetModeMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&ActivateAnalogTargetModeMessage::s_classInfo, (unsigned int)h);
 }

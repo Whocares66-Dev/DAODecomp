@@ -1,38 +1,15 @@
-class CreatureProperty {
-public:
-    CreatureProperty(void* source) throw();
-    virtual void vf00() = 0;
-    virtual ~CreatureProperty() throw();
-    virtual void* Clone(void* owner) = 0;
-    virtual float GetTotal() = 0;
-    virtual void SetBase(float value);
-    virtual float GetBase();
-    virtual float GetModifier();
-    virtual void AddModifier(float value);
-    virtual void SetModifier(float value);
-    virtual float GetCurrent();
-    virtual void AddCurrent(float value);
-    virtual void SetCurrent(float value);
-    virtual void SetMinimumCurrent(float value);
-    virtual void Regenerate();
-    virtual void SetRegenerationParameter(int kind, int value);
-    virtual int GetSaveStructType() = 0;
-    virtual bool IsModified();
-    virtual void WriteToSave(void* s);
-    virtual void ReadFromSave(void* s);
-    virtual void ClearModified();
-    int pad4[10];
-    float minimum, minimumAsCleared, maximum, maximumAsCleared;
-};
-
-class DerivedFunctionality {
-public:
-    DerivedFunctionality(void* source, void* stats) throw();
-    virtual ~DerivedFunctionality() throw();
-    int engineLink;
-    void* owner;
-    int evaluating;
-};
+// Isolate the reduced cross-header declarations; use each complete class below.
+// Retain the original non-throwing constructor/destructor contracts.
+#define DerivedFunctionality CreatureProperty_DerivedFunctionalityStub
+#define CreatureProperty(...) CreatureProperty(__VA_ARGS__) throw()
+#include "CreatureProperty.h"
+#undef CreatureProperty
+#undef DerivedFunctionality
+#define CreatureProperty DerivedFunctionality_CreaturePropertyStub
+#define DerivedFunctionality(...) DerivedFunctionality(__VA_ARGS__) throw()
+#include "DerivedFunctionality.h"
+#undef DerivedFunctionality
+#undef CreatureProperty
 
 class CreaturePropertySimple : public CreatureProperty, public DerivedFunctionality {
 public:

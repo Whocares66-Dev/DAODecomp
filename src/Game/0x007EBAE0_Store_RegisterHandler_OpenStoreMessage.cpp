@@ -1,4 +1,8 @@
 #include "OpenStoreMessage.h"  // verified class header (tools/adopt.py)
+// The registry's legacy Send facade shares a name with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 class Store {
@@ -9,8 +13,6 @@ public:
 };
 
 namespace Messages {
-
-
 class MemberFunctionMessageHandler {
 public:
     MemberFunctionMessageHandler() {}
@@ -20,13 +22,6 @@ public:
     int adj;
 };
 }
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
 
 struct MemberPtrPair { void* fn; int adj; };
 
@@ -48,5 +43,5 @@ void Store::RegisterHandler_OpenStoreMessage()
         OpenStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(Store::StaticClassInfo(), &OpenStoreMessage::s_classInfo, h);
+    reg->Register((unsigned int*)Store::StaticClassInfo(), (unsigned int*)&OpenStoreMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,13 +1,11 @@
 #include <new>
 #include <ResourceHandle.h>
-namespace Multithreading
-{
-template <class T> class SynchSafePointer
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+class PaperdollHandle : public Multithreading::SynchSafePointer<int>
 {
   public:
-    bool operator==(const SynchSafePointer&) const;
+    bool operator==(const Multithreading::SynchSafePointer<int>&) const;
 };
-} // namespace Multithreading
 class CCCreature;
 class CAppearance;
 class CCCreatureStats;
@@ -378,43 +376,21 @@ struct ModelObject
     ModelPart part;
     PhysicsPart physics;
 };
-namespace Graphics
-{
-class ISceneInstance
-{
-  public:
-    void* GetPhysicsScene(int);
-};
-} // namespace Graphics
-extern "C" void __cdecl _invalid_parameter_noinfo();
+// Creature arrays retain their specialized fallback subscript operation.
 namespace ECBase
 {
-template <class T> class ECDynArray
+template <> class ECDynArray<CCCreature*> : public std::vector<CCCreature*>
 {
   public:
-    int pad;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    __forceinline unsigned int size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    T& checked(unsigned int i)
-    {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-    T& operator[](unsigned int i)
+    static CCCreature* s_default;
+    CCCreature*& operator[](unsigned int i)
     {
         if (i < size())
-            return checked(i);
+            return std::vector<CCCreature*>::operator[](i);
         return s_default;
     }
 };
-} // namespace ECBase
+}
 template <class K, class V> class Map
 {
   public:
@@ -496,7 +472,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature* const source, bool loadHeadPrese
                 void* obj = ((CCCreature*)attr.Get())->GetModelObject();
                 ModelObject* model = obj ? (ModelObject*)((char*)obj - 8) : 0;
                 arg = attr.Get();
-                if (!(*(Multithreading::SynchSafePointer<int>*)g_paperdollHeadMorphByCreature.GetOrDefault(
+                if (!(*(PaperdollHandle*)g_paperdollHeadMorphByCreature.GetOrDefault(
                           (unsigned int*)&arg) == model->model.GetHandle()))
                 {
                     ((CCCreature*)attr.Get())->ResetSomething();

@@ -1,21 +1,7 @@
 #include <intrin.h>
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 // best attempt, score 71 (0 = match), GPT-6.1 Terra (Codex): Best score 71, first difference +0x1f: pointer selection branches and second lookup reload/register differ. Tried pointer arithmetic forms, null and bound condition variants, inline accessor, volatile reload, and signed versus unsigned size arithmetic. Adding n && i < n improved score from 76 to 71; volatile reload produces correct second branch shape but uses ecx for the reload and remains two bytes short. Suspect source accessor structure controls speculative lea and reload.
-namespace std {
-template<class T> class vector {
-public:
-    int pad0;
-    T* first;
-    T* last;
-    unsigned int size();
-};
-}
-
-class EffectsHolder {
-public:
-    unsigned int GetEffectsFlags();
-};
-
 class CCCreature {
 public:
     char pad0[0x70];
@@ -29,7 +15,7 @@ public:
 };
 }
 
-class Stub {
+class PartyStorage {
 public:
     std::vector<unsigned int>* GetAddress_0xC();
 };
@@ -37,7 +23,7 @@ public:
 class CCParty {
 public:
     char pad0[0x194];
-    Stub stub;
+    PartyStorage stub;
     unsigned int GetCommonEffectFlags();
 };
 

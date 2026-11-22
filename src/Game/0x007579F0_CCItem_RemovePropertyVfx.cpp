@@ -1,5 +1,9 @@
-#include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+// CreatorIs is another static matcher predicate, not yet declared in the
+// shared header. Supply its declaration locally without changing the layout.
+#define DurationTypeIs(effect, arg) DurationTypeIs(effect, arg); static bool __stdcall CreatorIs(effect, arg)
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef DurationTypeIs
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -15,48 +19,9 @@ public:
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-
 typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IntAttr;
 
-class EffectMatcher {
-public:
-    void (*fn)();
-    unsigned int value;
-    bool flag;
-    static void CreatorIs();
-    static void DurationTypeIs();
-    static void AbilityIs();
-};
-
-class EffectMatcherVector : public std::vector<void*> {
-public:
-    EffectMatcherVector(unsigned int count);
-    void PushBack(const EffectMatcher* m);
-};
-
-
-
-
-
-
 extern CRules* g_rules;
-
-class EffectsHolder {
-public:
-    int pad0;
-    unsigned char notify;
-    bool immediate;
-    char pad1[2];
-    void RemoveMatchingEffects(void* matcherVector, bool includeProtected);
-};
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -65,7 +30,7 @@ public:
 };
 }
 
-class Stub {
+class ItemProperties {
 public:
     char pad[0x1c];
     void* GetAddress_0xC();
@@ -78,7 +43,7 @@ public:
     char pad1[0x70 - 0x14];
     EffectsHolder effects;
     char pad2[0x680 - 0x78];
-    Stub properties;
+    ItemProperties properties;
     char pad3[0x6D8 - 0x69C];
     int currentVfxPropertyId;
     unsigned int currentVfxPower;
@@ -99,22 +64,22 @@ void CCItem::RemovePropertyVfx(CCItem* item)
             EffectMatcherVector matchers(0);
             {
                 EffectMatcher m;
-                m.fn = EffectMatcher::CreatorIs;
-                m.value = item->attr4.Get();
+                m.fn = (void*)EffectMatcher::CreatorIs;
+                m.arg = item->attr4.Get();
                 m.flag = false;
                 matchers.PushBack(&m);
             }
             {
                 EffectMatcher m;
-                m.fn = EffectMatcher::DurationTypeIs;
-                m.value = 4;
+                m.fn = (void*)EffectMatcher::DurationTypeIs;
+                m.arg = 4;
                 m.flag = false;
                 matchers.PushBack(&m);
             }
             {
                 EffectMatcher m;
-                m.fn = EffectMatcher::AbilityIs;
-                m.value = item->currentVfxPropertyId;
+                m.fn = (void*)EffectMatcher::AbilityIs;
+                m.arg = item->currentVfxPropertyId;
                 m.flag = false;
                 matchers.PushBack(&m);
             }

@@ -1,4 +1,13 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
+#include <windows.h>
+#include <C2DASource.h>
+
+// Isolate the legacy pool and vector declarations in this header from the
+// complete CommandPool declaration above. Both describe the same pool layout.
+namespace command_handler_header {
+#include "CSCommandHandler.h"
+}
+using command_handler_header::CSCommandHandler;
 namespace std {
 template<class T>
 struct list {
@@ -9,12 +18,6 @@ struct list {
 }
 
 
-
-class CSCommandHandler {
-public:
-    int pad0[1];
-    CommandPool pool;
-};
 
 class AIMaster {
 public:
@@ -50,7 +53,7 @@ CurrentActionQueue::~CurrentActionQueue()
 {
     ReleaseSubActions();
     if (command != 0) {
-        g_clientExoApp->CClientExoApp_data.aiMaster->commandHandler->pool.Release((void*)this);
+        reinterpret_cast<CommandPool&>(g_clientExoApp->CClientExoApp_data.aiMaster->commandHandler->pool).Release((void*)this);
         command = 0;
     }
 }

@@ -1,7 +1,17 @@
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include "Messages/MessageReceiver.h"
+#include "LoadSeededCharactersMessage.h"
+// The registry's legacy sender is distinct from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+// Keep the catalog's minimal receiver distinct from the consolidated class.
+#define GUIPaperdoll GUIPaperdollHandlerInterface
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIPaperdoll
+#define DAOH_STATIC_s_classInfo Messages::ClassInfo
+#include <GUI/GUIPaperdoll.h>
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 void* operator_new(unsigned int size);
 
@@ -10,42 +20,9 @@ struct MemFnPtr {
     int adj;
 };
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    MemberFunctionMessageHandler(MemFnPtr p) : fn(p) {}
-    int unk4;
-    MemFnPtr fn;
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* paperdollInfo, ClassInfo* loadInfo, Messages::Private::MemberFunctionMessageHandler* handler);
-};
-
-class LoadSeededCharactersMessage {
-public:
-    static ClassInfo s_classInfo;
-};
-
-namespace GUI {
-}
-#define DAOH_STATIC_s_classInfo ClassInfo
-#include <GUI/GUIPaperdoll.h>
-namespace GUI {
-}
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GUI::GUIPaperdollHandlerInterface, LoadSeededCharactersMessage,
+    &GUI::GUIPaperdollHandlerInterface::HandleMessage> SeededCharactersHandler;
 
 extern int DAT_00c38b90;
 extern int DAT_00c38b98;
@@ -54,13 +31,14 @@ extern int DAT_00c38b98;
 void GUI::GUIPaperdoll::RegisterHandler_LoadSeededCharactersMessage() {
     typedef bool (GUI::GUIPaperdoll::*HandlerFn)(void*);
     HandlerFn fp = &GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage;
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    SeededCharactersHandler* h =
+        (SeededCharactersHandler*)operator_new(0x10);
     if (h) {
         MemFnPtr mp;
         mp.f = *(void**)&fp;
         mp.adj = 0;
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(mp);
+        h->SeededCharactersHandler::MemberFunctionMessageHandler();
+        *(MemFnPtr*)&h->handlerFn = mp;
     } else {
         h = 0;
     }
@@ -70,7 +48,7 @@ void GUI::GUIPaperdoll::RegisterHandler_LoadSeededCharactersMessage() {
     }
     if ((DAT_00c38b98 & 1) == 0) {
         DAT_00c38b98 |= 1;
-        GUI::GUIPaperdoll::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+        GUI::GUIPaperdoll::s_classInfo.parent = (Messages::ClassInfo*)&Messages::MessageReceiver::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUI::GUIPaperdoll::s_classInfo, &LoadSeededCharactersMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUIPaperdoll::s_classInfo, (unsigned int*)&LoadSeededCharactersMessage::s_classInfo, (unsigned int)h);
 }

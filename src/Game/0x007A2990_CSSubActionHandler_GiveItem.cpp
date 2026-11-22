@@ -1,21 +1,14 @@
-#include "ItemMove.h"  // verified class header (tools/adopt.py)
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    int GetFlag(unsigned int index);
-};
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#ifdef GetObject
+#undef GetObject
+#endif
 
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
-
-
-
-class ItemPossessor {
-public:
-    void *MoveItemIn(void *out, void *item);
-};
+// Supply the missing nonvirtual accessor declaration without replacing the
+// verified CDataArrays definition or changing its layout.
+#pragma push_macro("GetFlag")
+#define GetFlag GetObject(unsigned int index); int GetFlag
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#pragma pop_macro("GetFlag")
 
 class GameObject {
 public:
@@ -72,7 +65,7 @@ public:
 int CSSubActionHandler::GiveItem(void *subAction, void *owner)
 {
     SubAction *sa = (SubAction *)subAction;
-    CDataArrays *arrays = sa->arrays;
+    CDataArrays *arrays = sa->data;
     unsigned int id = arrays->GetObject(0);
     unsigned int gid = arrays->GetObject(1);
     arrays->GetFlag(0);
@@ -85,7 +78,9 @@ int CSSubActionHandler::GiveItem(void *subAction, void *owner)
                 __declspec(align(16)) int raw[0x18];
                 ItemPossessor *p = go->GetPossessor();
                 if (p != 0) {
-                    p->MoveItemIn(raw, item);
+                    // Express the MSVC hidden return-buffer argument explicitly.
+                    typedef void* (ItemPossessor::*MoveIntoBuffer)(void*, void*);
+                    (p->*reinterpret_cast<MoveIntoBuffer>(&ItemPossessor::MoveItemIn))(raw, item);
                     ((ItemMove *)raw)->~ItemMove();
                 }
                 return 1;

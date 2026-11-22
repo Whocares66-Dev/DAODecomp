@@ -1,8 +1,20 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// These recovered headers carry overlapping dependency declarations.
+#define Messages ObserverInterface
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+#define Messages ReceiverInterface
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#define _purecall OnPaperdollChanged
+#include "GUI/IPaperdollLister.h"
+#undef _purecall
+#include "Messages/MessageObserver.h"
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
 namespace ECBase {
-struct ECString {
-    int pad[1];
-};
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 
@@ -68,28 +80,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
 namespace SmartData {
 class AttributeHashInner {
 public:
@@ -99,7 +89,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -113,7 +103,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -124,7 +114,7 @@ public:
 class GUICharGenBase : public GUIScene {
 public:
     GUICharGenBase(const GUICharGenBase& other) : GUIScene(other), unkC0(other.unkC0) {}
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -133,18 +123,12 @@ public:
     int unkC0;
 };
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister();
-    virtual void OnPaperdollChanged() = 0;
-};
-
 class GUIPaperdoll;
 
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
     GUICharGen(const GUICharGen& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

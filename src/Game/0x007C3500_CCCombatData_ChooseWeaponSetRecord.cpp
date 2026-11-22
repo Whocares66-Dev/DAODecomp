@@ -1,20 +1,16 @@
 // Candidate for 0x007C3500 CCCombatData::ChooseWeaponSetRecord.
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring& operator=(const wstring& s);
-};
-}
+#pragma auto_inline(off)
+#pragma inline_depth(0)
+#include "CItem.h"
+
+typedef std::wstring& (std::wstring::*StringAssign)(const std::wstring&);
+#define assignString (&std::wstring::operator=)
+
 
 class StringPairEntry {
 public:
     StringPairEntry& operator=(const StringPairEntry& source);
-};
-
-class CItem {
-public:
-    bool IsTwoHanded();
 };
 
 class CCItem {
@@ -64,16 +60,16 @@ void __stdcall CCCombatData::ChooseWeaponSetRecord(void* outRecord, void* equipm
 {
     WeaponSetRec* r = (WeaponSetRec*)outRecord;
     r->id = s_weaponSetNone;
-    r->name = DAT_00C38C08;
-    r->label = DAT_00C38C24;
+    (r->name.*assignString)(DAT_00C38C08);
+    (r->label.*assignString)(DAT_00C38C24);
     SmartData::Attribute* a = ((SmartData::Attribute*)equipment)->Get();
     CCItem* item = a->slot.ItemIn(0);
     if (item != 0) {
         if (item->GetBaseItemType() == 2) {
             if (item->itemBase.IsTwoHanded()) {
                 r->id = s_weaponSetTW;
-                r->name = DAT_00C38CBC;
-                r->label = DAT_00C38CD8;
+                (r->name.*assignString)(DAT_00C38CBC);
+                (r->label.*assignString)(DAT_00C38CD8);
                 return;
             }
             a = ((SmartData::Attribute*)equipment)->Get();

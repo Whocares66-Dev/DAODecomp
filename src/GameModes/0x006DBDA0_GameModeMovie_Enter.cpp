@@ -1,23 +1,14 @@
 // Candidate for 0x006DBDA0 GameModeMovie::Enter.
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[7];
-};
-}
+// Supplement the verified string's missing literal-constructor declaration.
+// This adds no storage and leaves the header's string layout unchanged.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"
+#undef cap
 
 class GameMode {
 public:
     void Enter();
-};
-
-class InputModes {
-public:
-    static void* Get();
-    void Activate(int* slot, std::wstring* name);
 };
 
 class GameModeMovie : public GameMode {

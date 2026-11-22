@@ -1,32 +1,14 @@
 // Candidate for 0x007B2DF0 Online::UploadCharacterInfo(bool silent).
 
-namespace std {
-class wstring {
-public:
-    int pad0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    unsigned size;
-    unsigned cap;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    void operator=(const wstring& other);
-    wstring operator+(const wchar_t* s);
-    const wchar_t* c_str() const { return cap >= 8 ? ptr : buf; }
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    void Assign(const wchar_t* s);
-};
-}
+// Use the verified seven-word string layout with the original out-of-line entry points.
+#define STDWSTRING_H
+#define pad0 pad0[7]; wstring(const wchar_t*); wstring operator+(const wchar_t*); const wchar_t* c_str() const { return ((const unsigned*)this)[6] >= 8 ? *(const wchar_t* const*)((const char*)this + 4) : (const wchar_t*)((const char*)this + 4); } typedef int HeaderPaddingExtent
+#include "LockerUploadRequest.h"
+#undef pad0
+#include "PopupData.h"
+#define wstring NativeWideString
+#include "ECBase/ECString.h"
+#undef wstring
 
 namespace ECFileAccess {
 class Aliases {
@@ -35,29 +17,6 @@ public:
     const std::wstring* Find(const std::wstring& name);
 };
 }
-
-class LockerUploadRequest {
-public:
-    int unk0;
-    int unk4;
-    std::wstring name8;
-    std::wstring name24;
-    ECBase::ECString name40;
-    int unk5C;
-    int unk60;
-    union {
-        int unk64;
-        struct {
-            unsigned char unk64b0;
-            unsigned char unk64b1;
-            unsigned char unk66;
-            unsigned char unk67;
-        };
-    };
-    LockerUploadRequest();
-    LockerUploadRequest(const LockerUploadRequest& other);
-    ~LockerUploadRequest();
-};
 
 class OnlineFeatures {
 public:
@@ -70,24 +29,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class LocString {
-public:
-    char pad[0x28];
-    void* SetStringId(unsigned int stringId);
-};
-
-class PopupData {
-public:
-    LocString text;
-    LocString b;
-    char pad1[0xc8 - 0x50];
-    ECBase::ECString ecCC;
-    char pad2[0x138 - 0xe4];
-    bool flag138;
-    char pad3[0x164 - 0x139];
-    PopupData();
-    ~PopupData();
-};
+class PopupDataLocal : public PopupData { public: char buffer[0]; };
 
 namespace GUI {
 class DragonAgeGUISystem {
@@ -137,7 +79,7 @@ void UploadCharacterInfo(bool silent)
         std::wstring folder(pSVar1->characterFolderName);
         LockerUploadRequest req1;
         req1.name8 = folder + L".xml";
-        req1.name40.Assign(L"");
+        ((ECBase::ECString*)&req1.name40)->Assign(L"");
         req1.unk5C = 0x835;
         req1.unk60 = 2;
         {
@@ -151,7 +93,7 @@ void UploadCharacterInfo(bool silent)
             {
                 LockerUploadRequest req2;
                 req2.name8 = folder;
-                req2.name40.Assign(L"Character image");
+                ((ECBase::ECString*)&req2.name40)->Assign(L"Character image");
                 req2.unk5C = 0xce9;
                 req2.unk60 = 3;
                 {
@@ -164,7 +106,7 @@ void UploadCharacterInfo(bool silent)
             if (bVar7 == true) {
                 LockerUploadRequest req3;
                 req3.name8 = folder + L"_portrait";
-                req3.name40.Assign(L"Character portrait");
+                ((ECBase::ECString*)&req3.name40)->Assign(L"Character portrait");
                 req3.unk5C = 0xce7;
                 req3.unk60 = 4;
                 {
@@ -176,11 +118,11 @@ void UploadCharacterInfo(bool silent)
             }
         }
         if (!silent && !bVar7) {
-            PopupData popup;
-            popup.text.SetStringId(0x5cf9d);
-            popup.flag138 = bVar7;
-            popup.b.SetStringId(0x4f76b);
-            popup.ecCC.Assign(L"GUI.DialogBoxClosed");
+            PopupDataLocal popup;
+            popup.first.SetStringId(0x5cf9d);
+            *(unsigned char*)&popup.pad138 = bVar7;
+            popup.locs28[0].SetStringId(0x4f76b);
+            ((ECBase::ECString*)&popup.slots[0])->Assign(L"GUI.DialogBoxClosed");
             GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem;
             if (gui != 0) {
                 gui->ShowPopup(&popup);

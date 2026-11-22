@@ -1,20 +1,19 @@
+// The legacy receiver header and the observer header describe incompatible
+// versions of MessageReceiver; isolate the legacy declaration.
+namespace LegacyReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
+
 struct ClassInfo {
     int id;
-    ClassInfo* parent;
+    void* parent;
 };
 
-namespace Messages {
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageObserver {
-public:
-    static ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-};
+inline Messages::ClassInfo* Messages::MessageObserver::GetClassInfo()
+{
+    static int s_guard;
+    return reinterpret_cast<Messages::ClassInfo*>(&s_guard);
 }
 
 namespace SmartData {
@@ -41,8 +40,9 @@ void* Journal::StaticClassInfo()
         s_guard |= 1;
         if ((SmartData::SmartObject::GetClassInfo::s_guard & 1) == 0) {
             SmartData::SmartObject::GetClassInfo::s_guard |= 1;
-            if ((Messages::MessageObserver::GetClassInfo::s_guard & 1) == 0) {
-                Messages::MessageObserver::GetClassInfo::s_guard |= 1;
+            int& observerGuard = *reinterpret_cast<int*>(static_cast<Messages::MessageObserver*>(0)->Messages::MessageObserver::GetClassInfo());
+            if ((observerGuard & 1) == 0) {
+                observerGuard |= 1;
                 Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
             }
             SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;

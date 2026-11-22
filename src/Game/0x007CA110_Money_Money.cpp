@@ -1,31 +1,19 @@
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+// The standalone observer and receiver headers describe older interfaces.
+// Keep them separate from the combined MessageObserver interface.
+namespace StandaloneObserver {
+#include "Messages/Observer.h"
+}
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
+#include "DirtyFlaggable.h"
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+template<> void Core::VectorBase::VectorRemoveValue<void*>(void** value) throw();
 
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
+inline DirtyFlaggable::~DirtyFlaggable()
+{
+    s_registry.VectorRemoveValue<void*>(const_cast<void**>(&((void* const&)this)));
 }
 
 namespace ECBase { template<class K, class V, class P> struct ECHashMap {}; template<class K> struct ECHashParams {}; }
@@ -49,7 +37,7 @@ public:
 typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> SmartAttribute;
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -87,20 +75,6 @@ public:
 };
 }
 
-class Core {
-public:
-    template<class T> void VectorRemoveValue(const T& value) throw();
-};
-
-class DirtyFlaggable {
-public:
-    virtual ~DirtyFlaggable() {
-        s_registry.VectorRemoveValue<void*>((void* const&)this);
-    }
-    virtual void vf04();
-    static Core s_registry;
-};
-
 class Money : public SmartData::SmartObject, public DirtyFlaggable {
 public:
     virtual ~Money();
@@ -108,8 +82,6 @@ public:
     virtual void SaveEmpty(void* blockRef);
     virtual void Load(void* blockRef);
     void UpdateDenominations();
-    unsigned char dirty;
-    char pad1[3];
 private:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> gold;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> silver;

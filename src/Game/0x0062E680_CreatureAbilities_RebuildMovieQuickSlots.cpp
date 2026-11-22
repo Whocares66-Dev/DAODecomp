@@ -1,20 +1,21 @@
 // Rebuilds movie quickslot instance pointers from the active quickbar when dirty.
 
+#include "ECBase/ECString.h"
+// QuickslotEntry's historical string declaration has the same 0x1c-byte
+// layout, but is not the standard library's basic_string typedef.
+#define std QuickslotHeaderStd
+#include "QuickslotEntry.h"
+#undef std
+
 struct Stub {
     void* GetAddress_0xC();
 };
 
 void __cdecl _invalid_parameter_noinfo();
 
-struct CResRef {
+// Member operation absent from the minimal resource-reference header.
+struct ResRefOperations : CResRef {
     int IsNotEmpty() const;
-};
-
-namespace ECBase { struct ECString { int unk0[7]; }; }
-struct QuickslotEntry {
-    int abilityId;
-    ECBase::ECString tag;
-    CResRef resref;
 };
 
 class AbilityInstance;
@@ -78,14 +79,15 @@ template<class K, class V> struct map {
     Iter* find(Iter* out, int* key);
 };
 
-template<class T> struct vector {
+template<> class vector<AbilityAttr, allocator<AbilityAttr> > {
+public:
     void* unk0;
-    T* first;
-    T* last;
+    AbilityAttr* first;
+    AbilityAttr* last;
     unsigned int size();
     __forceinline unsigned int inline_size() const { return first == 0 ? 0 : last-first; }
-    __forceinline T& vec_at(unsigned int i) { if (!(i < inline_size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T& at(unsigned int i) { if (i < inline_size()) return vec_at(i); return ECBase::ECDynArray<T>::s_default; }
+    __forceinline AbilityAttr& vec_at(unsigned int i) { if (!(i < inline_size())) _invalid_parameter_noinfo(); return first[i]; }
+    __forceinline AbilityAttr& at(unsigned int i) { if (i < inline_size()) return vec_at(i); return ECBase::ECDynArray<AbilityAttr>::s_default; }
 };
 }
 
@@ -138,11 +140,11 @@ void CreatureAbilities::RebuildMovieQuickSlots()
                     node = (std::MapNode*)((char*)fallback + 0x10);
                 }
                 QuickslotEntry* e = *(QuickslotEntry**)node;
-                if (e != 0 && e->abilityId != 0) {
-                    value = FindInstance(e->abilityId, &e->tag);
+                if (e != 0 && e->unk0 != 0) {
+                    value = FindInstance(e->unk0, (ECBase::ECString*)&e->name);
                     if (value == 0) {
-                        if (e->resref.IsNotEmpty()) {
-                            value = ((AbilityChains*)this)->CreateAbilityInstance(e->abilityId, 0, &e->tag, &e->resref);
+                        if (((ResRefOperations*)&e->resRef)->IsNotEmpty()) {
+                            value = ((AbilityChains*)this)->CreateAbilityInstance(e->unk0, 0, (ECBase::ECString*)&e->name, &e->resRef);
                         }
                     }
                 }
@@ -154,4 +156,3 @@ void CreatureAbilities::RebuildMovieQuickSlots()
         quickslotsDirty = false;
     }
 }
-

@@ -1,37 +1,19 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
+#include "CGameObject.h"
+#include "ECBase/ECString.h"
+
+// Game string constructors with no corresponding public overload in ECString.h.
+class AreaEffectText {
+    void FUN_004C0D90();
+    void FUN_004C4140(const char*);
 public:
-    int pad0;
-    wchar_t buf[8];
-    int size;
-    unsigned int cap;
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    wstring FUN_004C3BC0();
+    char storage[sizeof(ECBase::ECString)];
+    ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline AreaEffectText() { FUN_004C0D90(); }
+    __forceinline AreaEffectText(const char* s) { FUN_004C4140(s); }
+    ~AreaEffectText();
+    AreaEffectText FUN_004C3BC0();
 };
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-    static void Format(std::wstring* dest, unsigned short* format, ...);
-};
-}
-
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
-
-
-
-
-
 
 extern CRules* g_rules;
 
@@ -46,39 +28,6 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void* GetItemContainer();
-    virtual void vf38();
-    virtual void* AsEffectsHolder();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void SaveToStruct(void* saveBlock);
-    virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);
-    virtual bool ReadFields(void* a1, void* a2, void* a3);
-    virtual void GetDebugString(void* outString);
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70(const wchar_t* text);
-};
-
 class CCObject : public CGameObject {
 public:
     void SetTag(const std::wstring& tagWstring);
@@ -86,7 +35,7 @@ public:
 
 class CCAreaOfEffectObject : public CCObject {
 public:
-    char pad0[0xb8 - 4];
+    char pad0[0xb8 - sizeof(CCObject)];
     std::wstring tagText;
     char pad1[0x4cc - 0xd4];
     int areaEffectId;
@@ -100,11 +49,11 @@ void CCAreaOfEffectObject::SetAreaEffectId(int areaEffectId)
     this->vf68();
     this->areaEffectId = areaEffectId;
     C2DASource* table = g_rules->gdaStore->FindTable(0x60);
-    std::wstring rowName;
+    AreaEffectText rowName;
     table->GetStringByRowId(this->areaEffectId, 0x4de70e62, &rowName);
     bool isS;
     {
-        std::wstring c("C");
+        AreaEffectText c("C");
         isS = ((ECBase::ECString*)&rowName)->operator==(*(ECBase::ECString*)&c);
     }
     if (isS) {
@@ -113,7 +62,7 @@ void CCAreaOfEffectObject::SetAreaEffectId(int areaEffectId)
         this->SetShape('S', v, 0.0f);
     } else {
         bool isR;
-        { std::wstring r("R");
+        { AreaEffectText r("R");
         isR = ((ECBase::ECString*)&rowName)->operator==(*(ECBase::ECString*)&r); }
         if (isR) {
             float fa;
@@ -123,17 +72,19 @@ void CCAreaOfEffectObject::SetAreaEffectId(int areaEffectId)
             this->SetShape('R', fa, fb);
         }
     }
-    std::wstring tagStr;
+    AreaEffectText tagStr;
     table->GetStringByRowId(this->areaEffectId, 0xb49ca166, &tagStr);
-    this->SetTag(tagStr.FUN_004C3BC0());
-    SmartData::Attribute* attr = (SmartData::Attribute*)((char*)this + 4);
+    this->SetTag(tagStr.FUN_004C3BC0().value());
+    typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectIdAttribute;
+    ObjectIdAttribute* attr = (ObjectIdAttribute*)((char*)this + 4);
     int b = attr->Get();
     std::wstring* tagTextPtr = &this->tagText;
     g_clientExoApp->GetModule()->SetNamedSlot(tagTextPtr, b);
-    std::wstring text;
-    const wchar_t* p = (tagTextPtr->cap >= 8) ? *(wchar_t**)tagTextPtr->buf : tagTextPtr->buf;
+    AreaEffectText text;
+    const wchar_t* p = (tagTextPtr->_Myres >= 8) ? *(wchar_t**)tagTextPtr->buffer : tagTextPtr->buffer;
     ECBase::ECString::Format(&text, (unsigned short*)L"(%u)%ls", attr->Get(), p);
-    const wchar_t* q = (text.cap >= 8) ? *(wchar_t**)text.buf : text.buf;
-    this->vf70(q);
+    const wchar_t* q = (text.value()._Myres >= 8) ? *(wchar_t**)text.value().buffer : text.value().buffer;
+    typedef void (__thiscall *SetText)(CGameObject*, const wchar_t*);
+    ((SetText)(*(void***)this)[0x70 / 4])(this, q);
     this->vf64();
 }

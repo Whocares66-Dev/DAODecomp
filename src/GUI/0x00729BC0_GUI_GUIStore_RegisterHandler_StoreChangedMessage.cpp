@@ -1,55 +1,47 @@
-#include "StoreChangedMessage.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
+#include "StoreChangedMessage.h"
+#include "Messages/Private/MessageHandler.h"
 
-__forceinline void* operator new(unsigned int, void* where) { return where; }
-
-namespace Messages {
-
-}
+// The registry also declares a legacy Send facade with the namespace's name.
+#define Messages LegacyMessageSender
+#include "MessageRegistry.h"
+#undef Messages
 
 namespace GUI {
 class GUIScene {
 public:
-    static void* GetClassInfo();
-};
-
-class GUIStore : public GUIScene {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    bool HandleMessage_StoreChangedMessage(void* msg);
-    void RegisterHandler_StoreChangedMessage();
+    static Messages::ClassInfo* GetClassInfo();
 };
 }
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
+// Supplement the receiver-only declaration with the store's registration members.
+#pragma push_macro("public")
+#define public public: \
+    static Messages::ClassInfo s_classInfo; \
+    struct GetClassInfo { static unsigned s_guard; }; \
+    bool HandleMessage_StoreChangedMessage(const ::StoreChangedMessage&); \
+    void RegisterHandler_StoreChangedMessage(); \
+public __pragma(pop_macro("public"))
+#pragma push_macro("public")
+#undef public
+#define GUIStore GUIStore; __pragma(pop_macro("public")) class GUIStore : GUIScene
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef public
+#undef GUIStore
 
+void* operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* where) { return where; }
 
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, StoreChangedMessage,
+    &GUI::GUIStore::HandleMessage> StoreChangedHandler;
 
-#pragma pointers_to_members(multiple_inheritance)
-namespace Messages {
-namespace Private {
-template <class C, bool (C::*F)(void*)>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() : fn(F) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    virtual bool Handle(void* msg);
-    bool (C::*fn)(void*);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+template<>
+inline StoreChangedHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUIStore::*Handler)(const StoreChangedMessage&);
+    reinterpret_cast<Handler&>(handlerFn) = &GUI::GUIStore::HandleMessage_StoreChangedMessage;
 }
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, &GUI::GUIStore::HandleMessage_StoreChangedMessage> StoreChangedHandler;
 
 // FUNCTION: 0x00729BC0
 void GUI::GUIStore::RegisterHandler_StoreChangedMessage()
@@ -62,12 +54,15 @@ void GUI::GUIStore::RegisterHandler_StoreChangedMessage()
         h = 0;
     }
     if ((StoreChangedMessage::GetType::s_guard & 1) == 0) {
-        StoreChangedMessage::GetType::s_guard = StoreChangedMessage::GetType::s_guard | 1;
+        StoreChangedMessage::GetType::s_guard |= 1;
         StoreChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::GUIStore::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIStore::GetClassInfo::s_guard = GUI::GUIStore::GetClassInfo::s_guard | 1;
-        GUI::GUIStore::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+    if ((GetClassInfo::s_guard & 1) == 0) {
+        GetClassInfo::s_guard |= 1;
+        s_classInfo.parent = GUIScene::GetClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GUI::GUIStore::s_classInfo, &StoreChangedMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&StoreChangedMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

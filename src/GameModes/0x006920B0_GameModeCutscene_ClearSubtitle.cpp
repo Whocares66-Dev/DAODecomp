@@ -1,22 +1,12 @@
 // Candidate for 0x006920B0 GameModeCutscene::ClearSubtitle. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    char pad0[0x14];
-    int unk14;
-    bool operator==(void* other);
-};
-}
+// Keep the original out-of-line string calls and legacy exception-unwind
+// bookkeeping; the verified string layout and member declarations are shared.
+#define __forceinline __declspec(noinline)
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#undef __forceinline
 
 class SubtitleAttr {
 public:
@@ -52,12 +42,13 @@ public:
     void ClearSubtitle(ECBase::ECString* text);
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x006920B0
 void GameModeCutscene::ClearSubtitle(ECBase::ECString* text)
 {
-    if (text->unk14 != 0) {
-        void* other = subtitleText.GetAddress_0xC();
-        if (!(*text == other)) return;
+    if (text->_Mysize != 0) {
+        ECBase::ECString* other = (ECBase::ECString*)subtitleText.GetAddress_0xC();
+        if (!(*text == *other)) return;
     }
     std::wstring s(L"");
     subtitleText.GetText(&s);

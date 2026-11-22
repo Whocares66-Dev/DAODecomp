@@ -1,50 +1,40 @@
 // Candidate for 0x00641870 GameModeController::Initialize.
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
-unsigned int Crc32Wide(void* data, int length);
+// MessageObserver.h currently carries a separate, incompatible receiver
+// declaration. Keep the standalone receiver available under a distinct name.
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
+#include "Messages/MessageObserver.h"
+#include <string>
 
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    unsigned Size() { return size; }
-    void* Data() {
-        void* d = *(void**)&buf[0];
-        if (cap < 8) d = (void*)&buf[0];
-        return d;
-    }
-    int pad0;
-    int buf[4];
-    unsigned size;
-    unsigned cap;
-};
+template<> __declspec(noinline) basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> __declspec(noinline) basic_string<wchar_t>::~basic_string();
 }
+class InitializationString : public std::wstring {
+public:
+    InitializationString(const wchar_t* text) : std::wstring(text) {}
+    using std::wstring::_Myptr;
+};
+
+// Keep the original stack storage's alignment and security-cookie behavior,
+// while constructing an actual standard string in that storage.
+class StringStorage {
+public:
+    StringStorage(const wchar_t* text) { get().InitializationString::InitializationString(text); }
+    ~StringStorage() { get().~InitializationString(); }
+    InitializationString& get() { return *reinterpret_cast<InitializationString*>(words); }
+private:
+    unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)];
+};
+
+void* operator_new(unsigned int size);
+unsigned int Crc32Wide(void* data, int length);
 
 namespace SpellRimSlots { void __cdecl Refresh(); }
 namespace Messages {
 void __cdecl RegisterFactories();
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
 }
 
 namespace Input {
@@ -139,7 +129,7 @@ class GameModeController : public SmartData::SmartObject {
 public:
     int Initialize(int startMode);
     void SetGameMode(int mode, int b, int* c);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -185,16 +175,18 @@ int GameModeController::Initialize(int startMode)
     SetGameMode(startMode, 0, 0);
     RegisterClass();
     {
-        std::wstring s(L"GameModeController");
+        StringStorage storage(L"GameModeController");
+        InitializationString& s = storage.get();
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned hash = Crc32Wide(s.Data(), s.Size());
+        unsigned hash = Crc32Wide((void*)s._Myptr(), s.size());
         tm->SetObject(hash, this);
         tm->sub.Register(&s, hash);
     }
     {
-        std::wstring s(L"CurrentGameMode");
+        StringStorage storage(L"CurrentGameMode");
+        InitializationString& s = storage.get();
         SmartData::AttrBase* attr = this;
-        unsigned hash = Crc32Wide(s.Data(), s.Size());
+        unsigned hash = Crc32Wide((void*)s._Myptr(), s.size());
         attr->AddMember(hash, &currentModeAttribute);
         attr->SetMemberName(&s, hash);
     }

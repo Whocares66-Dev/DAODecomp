@@ -1,3 +1,4 @@
+#include "CooldownEntry.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T>
 class ECList {
@@ -35,14 +36,6 @@ public:
     int pad[3];
 };
 
-class CooldownEntry {
-public:
-    int pad0[8];
-    float duration;
-    CooldownTimer timerA;
-    CooldownTimer timerB;
-};
-
 class CooldownManager {
 public:
     void* Find(int ability, void* tag);
@@ -65,8 +58,8 @@ void CooldownManager::SetCooldown(int ability, void* tag, float duration)
             }
             CooldownEntry* e = (CooldownEntry*)entry;
             e->duration = duration;
-            e->timerA.SetValue(duration);
-            e->timerB.SetValue(1.0f);
+            reinterpret_cast<CooldownTimer*>(&e->timeLeft)->SetValue(duration);
+            reinterpret_cast<CooldownTimer*>(&e->fractionLeft)->SetValue(1.0f);
             if (!running.Contains(&tag)) {
                 running.push_back(&tag);
             }

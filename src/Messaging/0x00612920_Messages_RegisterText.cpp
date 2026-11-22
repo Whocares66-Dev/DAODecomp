@@ -1,3 +1,4 @@
+#include "GUI/GoToStoreMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -13,13 +14,6 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-namespace GUI {
-class GoToStoreMessage {
-public:
-    static void* CreateDefault();
-};
-}
-
 namespace stdext {
 template<class K, class V> class hash_map {
 public:
@@ -27,8 +21,7 @@ public:
 };
 }
 
-class Messages {
-public:
+namespace Messages {
     class MessageFactoryEntry {
     public:
         void* (*create)();
@@ -40,12 +33,16 @@ public:
         ~MessageFactoryEntry();
     };
 
+}
+
+class MessageFactoryRegistry {
+public:
     stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> table;
     template<class T> void RegisterText(const std::wstring& name);
 };
 
 // FUNCTION: 0x00612920
-template<> void Messages::RegisterText<GUI::GoToStoreMessage>(const std::wstring& name) {
+template<> void MessageFactoryRegistry::RegisterText<GUI::GoToStoreMessage>(const std::wstring& name) {
     int length = name.len;
     unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
     Messages::MessageFactoryEntry entry(GUI::GoToStoreMessage::CreateDefault, name);

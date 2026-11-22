@@ -1,32 +1,21 @@
 // Candidate for 0x0075C3E0 Plots::GetPlotEntryType. Check: python tools/daocheck.py <this file>
 
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4
-{
-
-
-    class StructReader
-    {
-    public:
-        TemplateView* GetTemplateView(void* out);
-        wchar_t* ReadDword(void* field, void* defaultValue);
-    };
-}
+#include "Gff4/StructReader.h"
 
 class Plots
 {
 public:
     void* GetPlotStruct(void* out, unsigned int index);
-    const wchar_t* GetPlotEntryType(unsigned int plotIndex);
+    unsigned int GetPlotEntryType(unsigned int plotIndex);
 };
 
 // FUNCTION: 0x0075C510
-const wchar_t* Plots::GetPlotEntryType(unsigned int plotIndex)
+unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
 {
-    int defaultValue = 0;
+    unsigned int defaultValue = 0;
     int plotBuf[4];
     Gff4::StructReader* reader = (Gff4::StructReader*)GetPlotStruct(plotBuf, plotIndex);
     int viewBuf[4];
-    void* field = reader->GetTemplateView(viewBuf)->FindFieldById(13022);
-    return reader->ReadDword(field, &defaultValue);
+    Gff4::Field* field = reader->GetTemplateView(viewBuf)->FindFieldById(13022);
+    return reader->ReadDword((unsigned int*)field, &defaultValue);
 }

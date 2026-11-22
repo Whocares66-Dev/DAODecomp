@@ -1,26 +1,21 @@
+#include "ItemMove.h"
 extern unsigned int g_inventoryFlags;
 
-class ItemMove {
-public:
-    ItemMove();
-};
-
-struct ItemLocationKey {
-    unsigned int f[6];
-};
-
+// Operations not yet exposed by the verified ItemLocation declaration.
+namespace {
 class ItemLocation {
 public:
-    unsigned int ownerId;
     void* FindLocationForOrInvalid(void* out, void* item);
     static void* __cdecl TryAddItem(void* out_move, void* item, void* destination, void* location_record);
-    static ItemMove* AddItemTo(ItemMove* out, void* item, ItemLocation* dest);
 };
+typedef ItemLocation ItemLocationAccess;
+}
 
 
 struct ItemLocationScratch {
     unsigned int tag;
-    ItemLocationKey key;
+    // The lookup fills the key; do not run the default key constructors here.
+    unsigned int key[sizeof(ItemLocationKey) / sizeof(unsigned int)];
 };
 
 struct InventoryFlagRestore {
@@ -30,14 +25,14 @@ struct InventoryFlagRestore {
 };
 
 // FUNCTION: 0x00762B90
-ItemMove* ItemLocation::AddItemTo(ItemMove* out, void* item, ItemLocation* dest)
+ItemMove* AddItemTo(ItemMove* out, void* item, ::ItemLocation* dest)
 {
     ItemLocationScratch local;
     local.tag = 0;
     if (item != 0) {
         InventoryFlagRestore restore(8);
-        void* location_record = dest->FindLocationForOrInvalid(&local.key, item);
-        TryAddItem(out, item, dest, location_record);
+        void* location_record = reinterpret_cast<ItemLocationAccess*>(dest)->FindLocationForOrInvalid(&local.key, item);
+        ItemLocationAccess::TryAddItem(out, item, dest, location_record);
         return out;
     }
     out->ItemMove::ItemMove();

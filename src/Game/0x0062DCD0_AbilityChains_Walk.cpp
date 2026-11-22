@@ -1,3 +1,8 @@
+// CRules.h embeds an older C2DASource declaration; keep it distinct from the full header.
+#define C2DASource CRulesC2DASource
+#include "CRules.h"  // verified class header (tools/adopt.py)
+#undef C2DASource
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 extern "C" void _invalid_parameter_noinfo();
 // Candidate for 0x0062DCD0 AbilityChains::Walk.
 namespace std {
@@ -115,32 +120,6 @@ public:
     std::vector<AbilityGUIInfo*>* GetAddress_0xC();
 };
 
-class C2DASource {
-public:
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual bool GetIntByRowId(int row, unsigned col, unsigned* out);
-    virtual bool GetBoolByRowId(int row, unsigned col, unsigned char* out);
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
 extern CRules* g_rules;
 
 class AbilityChains {
@@ -159,13 +138,13 @@ __forceinline bool CanWalkAbility(Ability* d, CCCreatureStats* stats, C2DASource
         if (d->type.Get() == 12 && !stats->HasAbility(d->id.Get(), 0)) {
             return false;
         }
-        unsigned v = 0;
+        int v = 0;
         if (table != 0) {
             if (table->GetIntByRowId(d->type.Get(), 0xd97c90c5, &v) && (v & 1) && !stats->creature->ForScript_IsHumanoid()) {
                 return false;
             }
         }
-        unsigned v2 = 0;
+        int v2 = 0;
         if (table != 0) {
             if (table->GetIntByRowId(d->type.Get(), 0x9bedd4a7, &v2) && v2 != 0 && !stats->HasAbility(v2, 0)) {
                 return false;
@@ -207,7 +186,7 @@ void AbilityChains::Walk(CCCreatureStats* stats, Stub* chain, int* out, int dept
 
     unsigned n = this->children.first == 0 ? 0 : (unsigned)(this->children.last - this->children.first);
     s_justClosed = false;
-    C2DASource* table = g_rules->gdaStore->FindTable(0x6f);
+    C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(0x6f));
     for (unsigned i = 0; i < n; ++i) {
         Ability* d = this->children[i]->data;
         if (!CanWalkAbility(d, stats, table, mask)) continue;

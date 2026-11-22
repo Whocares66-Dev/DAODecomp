@@ -1,7 +1,9 @@
-class MessageRegistry {
-public:
-    void Register(int* classInfo, int* messageClassInfo, void* handler);
-};
+// Isolate the legacy registry's class named Messages from the message namespace.
+namespace RegistryDeclarations {
+#include "MessageRegistry.h"
+}
+#include "BuyItemMessage.h"
+#include "Messages/Private/MessageHandler.h"
 
 void* operator_new(unsigned int size);
 
@@ -10,59 +12,41 @@ public:
     virtual ~StoreBaseA();
     int padA[3];
 };
-
 class StoreBaseB {
 public:
     virtual ~StoreBaseB();
     int padB[3];
 };
-
 class Store : public StoreBaseA, public StoreBaseB {
 public:
     void RegisterHandler_BuyItemMessage();
     static int* StaticClassInfo();
-    bool HandleMessage_BuyItemMessage(void* message);
+    bool HandleMessage_BuyItemMessage(const BuyItemMessage& message);
+    bool HandleMessage(const BuyItemMessage& message);
 };
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (Store::*fn)(void*);
-    int unk0C;
-};
-}
-class Message {
-public:
-    static int s_classInfo[];
-};
-}
-
-class BuyItemMessage {
-public:
-    static int s_classInfo[2];
-};
-
-namespace GetType {
-extern unsigned int s_guard;
-}
+// The template header's abbreviated receiver is not the full Store layout above.
+#define Store StoreReceiverDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef Store
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<Store, BuyItemMessage, &Store::HandleMessage> BuyHandler;
 
 // FUNCTION: 0x007ED770
 void Store::RegisterHandler_BuyItemMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    Messages::Private::MessageHandler* h = (Messages::Private::MessageHandler*)operator_new(0x10);
     if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
-        h->fn = &Store::HandleMessage_BuyItemMessage;
+        ((BuyHandler*)h)->BuyHandler::MemberFunctionMessageHandler();
+        // The executable stores the two-word Store member pointer at handlerFn,
+        // spanning the generic target pointer and its adjustment word.
+        *(bool (Store::**)(const BuyItemMessage&))&h->handlerFn = &Store::HandleMessage_BuyItemMessage;
     } else {
         h = 0;
     }
-    if ((GetType::s_guard & 1) == 0) {
-        GetType::s_guard |= 1;
-        BuyItemMessage::s_classInfo[1] = (int)Messages::Message::s_classInfo;
+    if ((BuyItemMessage::GetType::s_guard & 1) == 0) {
+        BuyItemMessage::GetType::s_guard |= 1;
+        BuyItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(Store::StaticClassInfo(), BuyItemMessage::s_classInfo, h);
+    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)Store::StaticClassInfo(), (unsigned int*)&BuyItemMessage::s_classInfo, (unsigned int)h);
 }

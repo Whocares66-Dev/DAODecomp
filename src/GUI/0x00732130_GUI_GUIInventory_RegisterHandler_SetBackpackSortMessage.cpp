@@ -1,3 +1,9 @@
+#include "SetBackpackSortMessage.h"  // verified class header (tools/adopt.py)
+#define GUIInventory GUIInventoryHandlerInterface
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIInventory
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
 void* __cdecl operator_new(unsigned int size);
 
 struct ClassNode {
@@ -11,31 +17,11 @@ struct PmfVal {
 };
 
 namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-
 class MessageRegistry {
 public:
-    void Register(ClassNode* receiverClass, ClassNode* messageClass, void* handler);
+    void Register(ClassNode* receiverClass, Messages::ClassInfo* messageClass, void* handler);
 };
 
-namespace Private {
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    int unk4;
-    void* fn;
-    int extra;
-};
-}
 }
 
 namespace GUI {
@@ -44,7 +30,7 @@ public:
     static void* GetClassInfo();
 };
 
-class GUIInventory : public GUIScene {
+class GUIInventory : public GUIScene, public GUIInventoryHandlerInterface {
 public:
     static ClassNode s_classInfo;
     __forceinline void* GetClassInfo() {
@@ -55,35 +41,30 @@ public:
         }
         return &s_classInfo;
     }
-    void HandleMessage_SetBackpackSortMessage(void* msg);
+    bool HandleMessage_SetBackpackSortMessage(const SetBackpackSortMessage& msg);
     void RegisterHandler_SetBackpackSortMessage();
 };
 }
 
-struct SetBackpackSortMessage {
-    static ClassNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-
-ClassNode Messages::Message::s_classInfo;
-ClassNode SetBackpackSortMessage::s_classInfo;
+Messages::ClassInfo Messages::Message::s_classInfo;
+Messages::ClassInfo SetBackpackSortMessage::s_classInfo;
 ClassNode GUI::GUIInventory::s_classInfo;
 
 // FUNCTION: 0x00732130
 void GUI::GUIInventory::RegisterHandler_SetBackpackSortMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUIInventory, SetBackpackSortMessage,
+        &GUIInventory::HandleMessage_SetBackpackSortMessage> Handler;
+    Handler* h;
     void* p = operator_new(0x10);
     if (p != 0) {
-        void (GUI::GUIInventory::*pmf)(void*) = &GUI::GUIInventory::HandleMessage_SetBackpackSortMessage;
+        bool (GUI::GUIInventory::*pmf)(const SetBackpackSortMessage&) = &GUI::GUIInventory::HandleMessage_SetBackpackSortMessage;
         PmfVal v;
         v.fn = *(void**)&pmf;
         v.adj = 0;
-        ((Messages::Private::MemberFunctionMessageHandler*)p)->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
-        *(PmfVal*)&((Messages::Private::MemberFunctionMessageHandler*)p)->fn = v;
-        h = (Messages::Private::MemberFunctionMessageHandler*)p;
+        ((Handler*)p)->Handler::MemberFunctionMessageHandler();
+        *(PmfVal*)&((Handler*)p)->handlerFn = v;
+        h = (Handler*)p;
     } else {
         h = 0;
     }

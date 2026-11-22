@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -18,10 +19,6 @@ public:
     CResRef& FromCString(const char* name);
     int IsNotEqual(const CResRef& other);
     CResRef CopyLowered(const CResRef& src);
-};
-class ResRef : public CResRef {
-public:
-    ResRef();
 };
 #pragma pack(pop)
 namespace Gff4 {
@@ -173,10 +170,10 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF* gff, unsigned int* struc
     ResRef templateRef;
     unsigned int result = 0;
     if (gff) {
-        templateRef.CopyLowered(gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, CResRef("")));
+        reinterpret_cast<CResRef&>(templateRef).CopyLowered(gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, CResRef("")));
         if (success)
             result = LoadTemplate(&templateRef, false, (void*)param5);
-        if (CResRef(gff->resRef).IsNotEqual(templateRef))
+        if (CResRef(gff->resRef).IsNotEqual(reinterpret_cast<const CResRef&>(templateRef)))
             result |= ReadFields(gff, structHandle, 2);
         else
             result |= 1;
@@ -184,7 +181,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF* gff, unsigned int* struc
         if (!blockRef->block) goto done;
         InventoryFlagsGuard guard;
         unsigned int defaultValue = 0;
-        templateRef.CopyLowered(CResRef(blockRef->GetStringById(3, &defaultValue)));
+        reinterpret_cast<CResRef&>(templateRef).CopyLowered(CResRef(blockRef->GetStringById(3, &defaultValue)));
         result = LoadTemplate(&templateRef, true, (void*)param5);
         result |= LoadFromStruct(blockRef);
     }

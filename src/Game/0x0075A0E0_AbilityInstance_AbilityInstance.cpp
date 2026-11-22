@@ -3,9 +3,30 @@
 #include <windows.h>
 #undef GetClassInfo
 #undef RegisterClass
+// MessageObserver.h supplies the receiver and observer ABI used by SmartObject.
+#include "Messages/MessageObserver.h"
+
+// The standalone headers also declare private views of their peers and of
+// the vector implementation. Keep those views distinct in this TU.
+#define Observer ObservableObserverView
+#define vector ObservableVectorView
+#include "Messages/Observable.h"
+#undef vector
+#undef Observer
+
+#define Observable ObserverObservableView
+#define Observer StandaloneObserver
+#define vector ObserverVectorView
+#include "Messages/Observer.h"
+#undef vector
+#undef Observer
+#undef Observable
+
+#define MessageReceiver StandaloneMessageReceiver
+#include "Messages/MessageReceiver.h"
+#undef MessageReceiver
 
 class Ability;
-namespace Messages { class ClassInfo; }
 
 namespace ECBase {
 class ECString;
@@ -34,32 +55,6 @@ public:
 class SmartObject;
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    char observed[0x10];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
 
 namespace SmartData {
 class IAttribute;
@@ -68,15 +63,6 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParam
 public:
     virtual void FindMember();
     virtual ~Attribute();
-};
-}
-namespace Messages {
-class Observable {
-public:
-    virtual void GetOwner3();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers();
 };
 }
 namespace SmartData {

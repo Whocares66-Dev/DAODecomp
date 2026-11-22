@@ -1,79 +1,61 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace GUI { class GUIPaperdoll; }
-
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
-
-namespace Messages {
-
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-
-}
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "EquipmentChangedMessage.h"
+// Isolate the registry's unrelated legacy sender and vector declarations.
+#define Messages RegistryMessageSender
+#define vector RegistryVector
+#include "MessageRegistry.h"
+#undef vector
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// The specialization catalog supplies callback signatures, not the receiver layout.
+#define GUIPaperdoll GUIPaperdollCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIPaperdoll
 
 namespace GUI {
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
 class __multiple_inheritance GUIPaperdoll : public Messages::MessageReceiver, public Messages::Observer {
 public:
     char pad0[0x204];
     void RegisterHandler_EquipmentChangedMessage();
-    bool HandleMessage_EquipmentChangedMessage(void* msg);
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
+    bool HandleMessage_EquipmentChangedMessage(const EquipmentChangedMessage& msg);
+    static Messages::ClassInfo s_classInfo;
+    __forceinline int* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+            s_guard |= 1;
+            s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
         }
-        return &s_classInfo;
+        return reinterpret_cast<int*>(&s_classInfo);
     }
 };
-ClassNode GUIPaperdoll::s_classInfo;
+Messages::ClassInfo GUIPaperdoll::s_classInfo;
 }
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIPaperdoll::*f)(void*)) : fn_(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (GUI::GUIPaperdoll::*fn_)(void*);
-};
-}
-}
-
-class EquipmentChangedMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode EquipmentChangedMessage::s_classInfo;
+Messages::ClassInfo EquipmentChangedMessage::s_classInfo;
+unsigned int EquipmentChangedMessage::GetType::s_guard;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
 
 // FUNCTION: 0x007BAF70
 void GUI::GUIPaperdoll::RegisterHandler_EquipmentChangedMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::GUIPaperdoll::HandleMessage_EquipmentChangedMessage);
-    EquipmentChangedMessage::GetType();
-    GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUI::GUIPaperdoll::s_classInfo, &EquipmentChangedMessage::s_classInfo, h);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUIPaperdoll, EquipmentChangedMessage, &GUIPaperdoll::HandleMessage_EquipmentChangedMessage> Handler;
+    Handler* h = static_cast<Handler*>(operator_new(0x10));
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        *reinterpret_cast<bool (GUIPaperdoll::**)(const EquipmentChangedMessage&)>(&h->handlerFn) = &GUIPaperdoll::HandleMessage_EquipmentChangedMessage;
+    } else {
+        h = 0;
+    }
+    if ((EquipmentChangedMessage::GetType::s_guard & 1) == 0) {
+        EquipmentChangedMessage::GetType::s_guard |= 1;
+        EquipmentChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    GUIPaperdoll::GetClassInfo();
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&GUI::GUIPaperdoll::s_classInfo),
+        reinterpret_cast<unsigned int*>(&EquipmentChangedMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
+
+

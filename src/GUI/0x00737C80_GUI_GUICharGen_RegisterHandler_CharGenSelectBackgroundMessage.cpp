@@ -1,73 +1,44 @@
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-
-namespace Private {
-template<class C, class M, bool (C::*F)(const M&)>
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (C::*fn)(const M&);
-    MemberFunctionMessageHandler() : fn(F) {}
-};
-}
-}
-
-class CharGenSelectBackgroundMessage : public Messages::GameMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#include "CharGenSelectBackgroundMessage.h"  // verified class header (tools/adopt.py)
+// The shared handler header supplies callback declarations, not receiver layouts.
+#define GUICharGen GUICharGenCallbacks
+#define GUICharGenBase GUICharGenBaseCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef GUICharGenBase
+#undef GUICharGen
 
 namespace GUI {
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
-class GUICharGenBase : public GUIScene {
+class GUICharGenBase : public GUIScene, public GUICharGenBaseCallbacks {
 public:
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
+    struct GetClassInfo { static unsigned s_guard; };
     static Messages::ClassInfo s_classInfo;
 };
-
-
-
-class __multiple_inheritance GUICharGen : public GUICharGenBase, public IPaperdollLister {
+class __multiple_inheritance GUICharGen : public GUICharGenBase, public IPaperdollLister, public GUICharGenCallbacks {
 public:
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
+    struct GetClassInfo { static unsigned s_guard; };
     static Messages::ClassInfo s_classInfo;
     void RegisterHandler_CharGenSelectBackgroundMessage();
     bool HandleMessage_CharGenSelectBackgroundMessage(const CharGenSelectBackgroundMessage& msg);
 };
 }
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* handler);
-};
+extern unsigned DAT_00C1D264;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
+    CharGenSelectBackgroundMessage, &GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage> BackgroundHandler;
+template<> inline BackgroundHandler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUICharGen::*Callback)(const CharGenSelectBackgroundMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage;
+}
 
 // FUNCTION: 0x00737C80
 void GUI::GUICharGen::RegisterHandler_CharGenSelectBackgroundMessage()
@@ -77,8 +48,8 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectBackgroundMessage()
 
     if ((CharGenSelectBackgroundMessage::GetType::s_guard & 1) == 0) {
         CharGenSelectBackgroundMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         CharGenSelectBackgroundMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -91,5 +62,8 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectBackgroundMessage()
         }
         GUICharGen::s_classInfo.parent = &GUICharGenBase::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectBackgroundMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&GUICharGen::s_classInfo),
+        reinterpret_cast<unsigned int*>(&CharGenSelectBackgroundMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

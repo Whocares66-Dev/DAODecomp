@@ -1,52 +1,36 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
+#define NOMINMAX
+#define wstring ECWideString
+#include "ECBase/ECString.h"
+#undef wstring
+
+// These reconstructed headers carry different local definitions of supporting
+// types. Keep the camera and scene views separate from the CRT and Quaternion.
+#define Vector3 CameraVector3
+#define Vector4f CameraVector4f
+#define ISceneInstance CameraSceneView
+#include "GraphicsStructures/SceneCamera.h"
+#undef ISceneInstance
+#undef Vector4f
+#undef Vector3
+
+#define std SceneTypes
+#define Vector3 SceneVector3
+#define Vector4f SceneVector4f
+#define Quaternion SceneQuaternion
+#define Vec4 SceneVec4
+#define ICamera SceneCameraView
+#include "Graphics/ISceneInstance.h"
+#undef ICamera
+#undef Vec4
+#undef Quaternion
+#undef Vector4f
+#undef Vector3
+#undef std
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<class T> class vector {
-public:
-    void* pad0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned size() const {
-        if (!first) return 0;
-        return static_cast<unsigned>(last - first);
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-
-};
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline ECString(const wchar_t* s) : std::wstring(s) {}
-    bool operator==(const wchar_t* text);
-};
-template<class T> class ECDynArray : public std::vector<void*> {
-public:
-    static T s_default;
-    T& operator[](unsigned i) {
-        if (i < size()) {
-            return reinterpret_cast<T&>(std::vector<void*>::operator[](i));
-        }
-        return s_default;
-    }
-};
-}
 
 struct Color {
     float x, y, z, w;
@@ -55,7 +39,6 @@ struct Color {
 };
 namespace Graphics { class GraphicsDriver; class ISceneInstance; class IBaseObject; }
 namespace GraphicsStructures { class SceneCamera; }
-namespace Multithreading { template<class T> struct SynchSafePointer { int handle; int count; }; }
 namespace Renderer {
 class Renderer {
 public:
@@ -69,22 +52,6 @@ public:
 
 namespace Graphics {
 GraphicsDriver* __cdecl GetDirectDriver();
-class ISceneInstance {
-public:
-    void AddObject(IBaseObject* obj, int flags);
-    void SetCamera(GraphicsStructures::SceneCamera* camera, bool ownsCamera, bool setOwnership);
-    int pad[33];
-    Renderer::Renderer* unk84;
-    __forceinline void SetRenderer(Renderer::Renderer* renderer) { unk84 = renderer; }
-};
-}
-
-namespace GraphicsStructures {
-class SceneCamera {
-public:
-    SceneCamera(const std::wstring& name, bool applyAspectCorrection, int orthogonal);
-    int pad[16];
-};
 }
 
 
@@ -198,6 +165,9 @@ public:
 };
 }
 
+static __forceinline void SetRenderer(Graphics::ISceneInstance* scene, Renderer::Renderer* renderer) { scene->offscreenTarget = renderer; }
+static __forceinline const std::wstring* CameraName(const std::wstring& name) { return &name; }
+
 // FUNCTION: 0x007BB890
 void GUI::GUIPaperdoll::Setup()
 {
@@ -215,7 +185,7 @@ void GUI::GUIPaperdoll::Setup()
             if (index >= count)
                 break;
             module = g_clientExoApp->GetModule();
-            CCWayPoint* waypoint = reinterpret_cast<SharedCharacterStage*>(module->overrideArea)->GetObjectList()[index];
+            CCWayPoint* waypoint = reinterpret_cast<SharedCharacterStage*>(module->overrideArea)->GetObjectList().At(index);
             if (waypoint && waypoint->tag == L"char_chargen") {
                 field_0x120 = Quaternion::FromYawPitchRoll(waypoint->yaw, waypoint->pitch, waypoint->roll);
                 field_0x130 = waypoint->position;
@@ -227,18 +197,18 @@ void GUI::GUIPaperdoll::Setup()
         UpdateCamera(0);
         return;
     }
-    if (field78.handle == 0)
+    if (field78.target == 0)
         return;
     Eclipse::IGraphicsInternal* graphics = g_graphics;
     p80 = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(), field78);
     p80->SetClearColor(Color(0.0f, 0.0f, 0.0f, 1.0f));
     p80->SetFlag7C(false);
     p84 = g_graphics->CreateScene();
-    unk88 = new GraphicsStructures::SceneCamera(ECBase::ECString(L"SceneCamera"), false, 0);
-    p84->SetRenderer(p80);
+    unk88 = new GraphicsStructures::SceneCamera(CameraName(L"SceneCamera"), false, 0);
+    SetRenderer(p84, p80);
     p84->SetCamera(unk88, true, true);
-    obj70 = g_graphics->CreateModelNode(ECBase::ECString(L"el_lr_new_day2"), ECBase::ECString(L"paperdoll_lightrig"), 0, 0, 0);
-    obj74 = g_graphics->CreateModelNode(ECBase::ECString(L"el_lp_outside_day"), ECBase::ECString(L"paperdoll_lightprobe"), 0, 0, 0);
+    obj70 = g_graphics->CreateModelNode(L"el_lr_new_day2", L"paperdoll_lightrig", 0, 0, 0);
+    obj74 = g_graphics->CreateModelNode(L"el_lp_outside_day", L"paperdoll_lightprobe", 0, 0, 0);
     p84->AddObject(obj70, 1);
     p84->AddObject(obj74, 1);
     graphics->AddOffscreenScene(p84);

@@ -1,11 +1,7 @@
+#define wstring stl_wstring
 #include <map>
-#include <string>
-template<> std::basic_string<wchar_t>::~basic_string();
-class QuickslotEntry {
-public:
-    int unk0;
-    std::wstring name;
-};
+#undef wstring
+#include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
 typedef std::map<int, QuickslotEntry*> QuickslotMap;
 typedef QuickslotMap::_Mybase Tree;
 template<> void Tree::_Erase(_Nodeptr);

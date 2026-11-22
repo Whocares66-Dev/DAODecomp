@@ -1,9 +1,9 @@
 // Candidate for 0x007A2080 CSSubActionHandler::SpeakStrref.
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-};
+// This accessor is named GetInteger at 0x00A5A220.
+#define GetFlag GetInteger
+#include "SubAction.h"
+#undef GetFlag
 
 class CSubActionOwner {
 public:
@@ -12,11 +12,6 @@ public:
     virtual void unkVirt8();
     virtual void unkVirtC();
     virtual int unkVirt10();
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
 };
 
 class CSSubActionHandler {
@@ -29,7 +24,7 @@ public:
 int CSSubActionHandler::SpeakStrref(void *subAction, void *owner)
 {
     SubAction *sa = (SubAction *)subAction;
-    CDataArrays *arrays = sa->arrays;
+    CDataArrays *arrays = sa->data;
     CSubActionOwner *o = (CSubActionOwner *)owner;
     arrays->GetInteger(0);
     arrays->GetInteger(1);

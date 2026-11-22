@@ -1,31 +1,30 @@
-namespace std {
-class wstring {
+#pragma optimize("", off)
+#pragma push_macro("__forceinline")
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"
+#pragma pop_macro("__forceinline")
+#pragma optimize("", on)
+
+
+
+#pragma strict_gs_check(on)
+class AnimationTreeName : public ECBase::ECString {
 public:
-    wchar_t buf[8];
-    int extra;
-    int size;
-    int res;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    bool FUN_004C0F10(const wstring& suffix, int n);
-    void resize(int n);
+    __forceinline AnimationTreeName() {}
+    __forceinline AnimationTreeName(const ECBase::ECString& source) : ECBase::ECString(source) {}
+    bool FUN_004C0F10(const std::wstring& suffix, int n);
 };
 
-template<class T>
-class vector {
+class RootTreeName : public std::wstring {
 public:
-    int pad[4];
-    void FUN_0054B380(void* name);
+    // Out-of-line game string copy-assignment entry point.
+    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString&);
 };
-}
 
-namespace ECBase {
-class ECString {
+namespace ECResMan {
+class TypeList : public std::vector<std::wstring> {
 public:
-    bool operator==(const ECString& other);
+    unsigned int AddUnique(void* type);
 };
 }
 
@@ -132,7 +131,7 @@ public:
     int pad0[(0x154 - 4) / 4];
     AnimBase* animBase;          // 0x154
     int pad1[(0xca0 - 0x158) / 4];
-    std::vector<std::wstring> temporaryAnimationTrees;  // 0xca0
+    ECResMan::TypeList temporaryAnimationTrees;  // 0xca0
 };
 
 // FUNCTION: 0x006B5B30
@@ -150,24 +149,26 @@ void CCCreature::ApplyAnimationTree(int kind, void* name, char flag)
             }
             if (flag != 0)
             {
-                temporaryAnimationTrees.FUN_0054B380(name);
+                temporaryAnimationTrees.AddUnique(name);
             }
         }
         else if (kind == 2)
         {
             clipId = GetPlayingAnimation();
-            std::wstring local_2c;
+            RootTreeName localStorage;
+            std::wstring& local_2c = localStorage;
             void* root = animBase->GetClipRootTreeName(clipId);
             if (root != 0)
             {
-                local_2c = *(std::wstring*)root;
+                localStorage.FUN_004C2AB0(*(ECBase::ECString*)root);
             }
             animBase->vf37(name, 0xf);
-            std::wstring wStack_48(*(std::wstring*)name);
-            bool cVar1 = wStack_48.FUN_004C0F10(L".anb", 4);
+            AnimationTreeName stackStorage(*(ECBase::ECString*)name);
+            ECBase::ECString& wStack_48 = stackStorage;
+            bool cVar1 = stackStorage.FUN_004C0F10(L".anb", 4);
             if (cVar1)
             {
-                wStack_48.resize(wStack_48.size - 4);
+                wStack_48.resize(wStack_48._Mysize - 4);
             }
             bool bVar2 = *(ECBase::ECString*)&local_2c == *(ECBase::ECString*)&wStack_48;
             if (bVar2)

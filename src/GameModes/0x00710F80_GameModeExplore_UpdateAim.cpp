@@ -2,6 +2,7 @@
 #include <math.h>
 #include <intrin.h>
 #include <CRules.h>
+#include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f {
     float x,y,z,w;
@@ -175,13 +176,11 @@ extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;
 float __fastcall ClampReach60(CCCreature*,float);
 class Stub { public: void FreeBuffer_0xC(); };
-class VisualEffectParams {
+// Retain the local parameter lifetime and tint cleanup around the verified layout.
+class ScopedVisualEffectParams : public VisualEffectParams {
 public:
-    int row,owner;
-    float scale;
-    void* tint;
-    VisualEffectParams() : row(0),owner(-1),scale(1.0f),tint(0) {}
-    ~VisualEffectParams() { ((Stub*)this)->FreeBuffer_0xC(); }
+    ScopedVisualEffectParams() { f0=0; owner=-1; scale=1.0f; tint=0; }
+    ~ScopedVisualEffectParams() { ((Stub*)this)->FreeBuffer_0xC(); }
 };
 class VfxManager {
 public:
@@ -285,8 +284,8 @@ placeRing:
             CCArea* area=g_clientExoApp->GetControlledCreatureArea();
             CCCreature* controlled=g_clientExoApp->GetControlledCreature();
             if(area && controlled) {
-                VisualEffectParams params;
-                params.row=effect;
+                ScopedVisualEffectParams params;
+                params.f0=effect;
                 params.owner=controlled->unk254;
                 params.scale=scale;
                 g_aimRing=VfxManager::Get()->Place(&params,g_aimRing,2,&g_aimCentre,&g_aimDirection,0);

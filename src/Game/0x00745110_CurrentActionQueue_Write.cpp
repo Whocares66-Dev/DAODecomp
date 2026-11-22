@@ -1,3 +1,12 @@
+// The adopted headers carry different partial declarations of shared helper types.
+#define BlockRef SubActionBlockRef
+#define CDataArrays SubActionDataArrays
+#include "SubAction.h"
+#undef CDataArrays
+#undef BlockRef
+#define BlockRef CommandBlockRef
+#include "Command.h"
+#undef BlockRef
 namespace std {
 template<class A, class B> struct pair { pair(); A first; B second; };
 }
@@ -15,16 +24,6 @@ public:
     void* GetStructListElement(void* out, unsigned int index);
 };
 }
-
-class Command {
-public:
-    int Write(void* a, int b, void* c);
-};
-
-class SubAction {
-public:
-    void Write(void* structRef);
-};
 
 namespace ECBase {
 struct TreeIt { int a; int b; };
@@ -61,7 +60,7 @@ void CurrentActionQueue::Write(void* gffStruct)
             ref.AllocateReferenced();
             ref.ResolveReference(&h[0]);
             if (h[0] != 0) {
-                keep = command->Write(0, 0, &h[0]) != 0;
+                keep = command->Write(0, 0, *(Gff4::CommandBlockRef*)&h[0]) != 0;
             }
         }
         if (!keep) {
@@ -87,7 +86,7 @@ void CurrentActionQueue::Write(void* gffStruct)
                 h[1] = e[1];
                 h[2] = e[2];
                 if (h[0] != 0) {
-                    sa->Write(&h[0]);
+                    sa->Write((Gff4::SubActionBlockRef*)&h[0]);
                 }
                 sa = *(SubAction**)subActions.GetNext_0xC(&it);
                 idx++;

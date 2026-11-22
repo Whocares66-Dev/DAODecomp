@@ -1,6 +1,7 @@
 #include <xmmintrin.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 struct __declspec(align(16)) Vec4f { float x, y, z, w; };
 
 struct __declspec(align(16)) CellLocation { Vec4f pos; float x, y, z, w; int area; };
@@ -43,18 +44,6 @@ public:
     virtual void vf5C(float v);
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30();
-    virtual void vf34(); virtual void vf38(); virtual void vf3C(); virtual void vf40();
-    virtual void vf44(); virtual void vf48(); virtual void vf4C(); virtual void vf50();
-    virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual int GetAnimation();  // slot 24 (+0x60)
-};
-
 class CCObject {
 public:
     void AddToScene(void* scene);
@@ -83,7 +72,7 @@ public:
     virtual void AddToScene(void* scene);  // slot 65 (+0x104)
 
     char pad0[0x60];
-    SEffectsHolder effects;
+    unsigned char effects[4]; // Embedded effects interface; remaining storage is in pad1.
     char pad1[0x120 - 0x70 - 8];
     Vec4f position;
     char pad2[0x4F0 - 0x130];
@@ -106,7 +95,7 @@ void CCPlaceable::AddToScene(void* scene)
     unsigned short app = appearance;
     if (table->GetIntByRowId(app, 0xe19f98b1, &local_48)) {
         if (local_48 != 0 || collisionMask == -1) {
-            int anim = effects.GetAnimation();
+            int anim = ((SEffectsHolder*)effects)->GetAnimation();
             if (anim != 0) {
                 int r = *(int*)(*(int*)(anim + 0x18) + 4);
                 if (r != 0) {
@@ -127,7 +116,7 @@ void CCPlaceable::AddToScene(void* scene)
             }
         }
     }
-    AnimObj* piVar3 = (AnimObj*)effects.GetAnimation();
+    AnimObj* piVar3 = (AnimObj*)((SEffectsHolder*)effects)->GetAnimation();
     if (piVar3 != 0) {
         int local_44 = -1;
         Pathfinding::World* world = g_clientExoApp->pathfindingWorld;

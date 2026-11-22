@@ -1,6 +1,10 @@
 // Candidate for 0x00710AD0 GameModeExplore::RegisterHandler_SelectPreviousUsableObjectMessage.
 
 #include "SelectPreviousUsableObjectMessage.h"  // verified class header (tools/adopt.py)
+// The registry's unrelated send facade shares a name with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -8,21 +12,9 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-namespace Messages {
-
-
-}
-
-
-
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 struct GameModeExploreClassInfo {
@@ -75,5 +67,5 @@ void GameModeExplore::RegisterHandler_SelectPreviousUsableObjectMessage()
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &SelectPreviousUsableObjectMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectPreviousUsableObjectMessage::s_classInfo, (unsigned int)h);
 }

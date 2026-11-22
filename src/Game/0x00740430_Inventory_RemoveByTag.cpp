@@ -1,40 +1,24 @@
-namespace std {
-template<class T> struct vector {
-    void* storage[4];
-    void append(const vector& other);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-};
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
-}
+#define STDWSTRING_GS_BUFFER
+#include "ItemMove.h"
 
-class ItemMove {
+// The shared ItemLocation declaration only exposes its static operation.
+// Inventory locations also have this polymorphic interface.
+class InventoryLocation : public ItemLocation {
 public:
-    bool success;
-    char pad1[3];
-    int pad4[6];
-    void* item;
-    std::vector<unsigned int> displaced;  // +0x20
-    int pad30[4];
-    std::wstring wtext;
-    int pad5C;
-    ~ItemMove();
-};
-
-class ItemLocation {
-public:
-    virtual ~ItemLocation();
+    virtual ~InventoryLocation();
     virtual void Add();
     virtual ItemMove Remove(void* item, int count);
     virtual ItemMove RemoveByTag(void* tag, int count);
-    int ownerId;  // +0x4
+    int ownerId;
 };
 
-class Backpack : public ItemLocation {};
-class PlotItems : public ItemLocation {};
+// Out-of-line vector operation not exposed by the shared declaration.
+struct DisplacedItemsOperations : std::vector<CCItem*> {
+    void append(const std::vector<CCItem*>& other);
+};
+
+class Backpack : public InventoryLocation {};
+class PlotItems : public InventoryLocation {};
 
 namespace SmartData {
 template<class T> class Attribute {
@@ -46,7 +30,7 @@ public:
 };
 }
 
-class Inventory : public ItemLocation {
+class Inventory : public InventoryLocation {
 public:
     SmartData::Attribute<Backpack*> backpack;     // +0x8
     SmartData::Attribute<PlotItems*> plotItems;   // +0x18
@@ -59,7 +43,7 @@ ItemMove Inventory::RemoveByTag(void* tag, int count)
     ItemMove result = backpack->RemoveByTag(tag, count);
     if (!result.success || count == -1) {
         ItemMove more = plotItems->RemoveByTag(tag, count);
-        result.displaced.append(more.displaced);
+        static_cast<DisplacedItemsOperations&>(result.displaced).append(more.displaced);
         result.success |= more.success;
     }
     return result;

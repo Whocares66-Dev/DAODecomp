@@ -1,12 +1,13 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CastRecord.h"  // verified class header (tools/adopt.py)
+// Supplement the predicate declarations until EffectsHolder.h exposes VfxIs.
+#define AbilityIs() AbilityIs(); static bool __stdcall VfxIs(CGameEffect*, int)
+#include "EffectsHolder.h"
+#undef AbilityIs
 class CCCreature;
 class CCObject;
 class CastRecord;
 class CCItem;
-class EffectMatcherVector;
-
-
 
 class CCCombatData {
 public:
@@ -33,11 +34,6 @@ public:
     CastRecord* GetCastRecord();
 };
 
-class EffectsHolder {
-public:
-    void RemoveMatchingEffects(EffectMatcherVector* matcherVector, bool includeProtected);
-};
-
 class CCObject {
 public:
     virtual void vf00();
@@ -58,25 +54,6 @@ public:
     virtual void Play(int a, float b, float c, int d);
     char pad0[0x6c];
     EffectsHolder effects;       // +0x70
-};
-
-class CGameEffect;
-struct EffectMatcher {
-    typedef bool (__stdcall *Fn)(CGameEffect*, int);
-    Fn fn;
-    int arg;
-    bool flag;
-    static bool __stdcall AbilityIs(CGameEffect*, int);
-    static bool __stdcall VfxIs(CGameEffect*, int);
-};
-
-namespace std { template<class T> class vector { public: int pad[4]; void _Tidy(); ~vector() { _Tidy(); } }; }
-class EffectMatcherVector {
-public:
-    std::vector<void*> data;
-    EffectMatcherVector(unsigned int count);
-
-    void PushBack(EffectMatcher* m);
 };
 
 class Core {
@@ -110,7 +87,6 @@ public:
     CDataArrays* data;           // +4
 };
 
-
 extern CRules* g_rules;
 
 class FormPackage {
@@ -143,12 +119,12 @@ void Commands::UseAbilityEnd(void* param_1, CCObject* param_2)
                 if (vfx != 0) {
                     EffectMatcherVector vec(0);
                     EffectMatcher m;
-                    m.fn = EffectMatcher::AbilityIs;
+                    m.fn = (void*)EffectMatcher::AbilityIs;
                     m.arg = row;
                     m.flag = false;
                     vec.PushBack(&m);
                     m.arg = vfx;
-                    m.fn = EffectMatcher::VfxIs;
+                    m.fn = (void*)EffectMatcher::VfxIs;
                     m.flag = false;
                     vec.PushBack(&m);
                     object->effects.RemoveMatchingEffects(&vec, false);

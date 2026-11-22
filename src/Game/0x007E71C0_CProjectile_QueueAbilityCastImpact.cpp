@@ -1,17 +1,19 @@
 // Candidate for 0x007E71C0 CProjectile::QueueAbilityCastImpact.
-#include <windows.h>
+#include <intrin.h>
 #include <xmmintrin.h>
-
-namespace Math { struct Vector4f { float x, y, z, w; }; }
+#include "Abilities.h"
+#include "Quaternion.h"
+// CastRecord's private vector declaration predates the shared math header.
+#define Vector4f CastRecordVector4f
+// Complete the partial std::wstring declaration at the trailing 's' of
+// operator=(const wchar_t* s). The overload adds no data members.
+#define s s); wstring(const wchar_t* s
+#include "CastRecord.h"
+#undef s
+#undef Vector4f
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& other);
-};
 template<class T> struct vector {
     int unk0;
     T* first;
@@ -33,16 +35,6 @@ template<class T> struct ECDynArray : std::vector<T> {
 };
 }
 
-class Quaternion {
-public:
-    float x,y,z,w;
-    Math::Vector4f* GetYAxis(Math::Vector4f* out);
-};
-
-struct Abilities {
-    bool SetItemObjectForAbility(void* data, int ability, int objectId, int index);
-};
-
 #include "CGameObject.h"
 
 typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectIdAttribute;
@@ -63,14 +55,6 @@ public:
     int unk28;
     std::wstring ownScript;
     char pad3[0x50 - 0x2c - 0x1c];
-};
-
-struct CastRecord {
-    int f0;
-    int f4;
-    int f8;
-    char pad[0x3c - 0xc];
-    int f3c;
 };
 
 struct AIMaster {
@@ -113,14 +97,17 @@ void CProjectile::QueueAbilityCastImpact(CGameObject* receiver, ECBase::ECDynArr
     ev->SetObject(1, 0xffffffff);
     Abilities* ab = (Abilities*)receiver->vf10();
     if (ab != 0) {
-        ab->SetItemObjectForAbility(ev, piVar1->f0, piVar1->f3c, 1);
+        // The legacy caller also passes the ability context in ECX; the
+        // callee consumes the same four stack arguments as the static API.
+        typedef bool (__thiscall *LegacySetItem)(Abilities*, void*, int, int, int);
+        reinterpret_cast<LegacySetItem>(&Abilities::SetItemObjectForAbility)(ab, ev, piVar1->ability, piVar1->itemId, 1);
     }
-    ev->SetInteger(0, piVar1->f0);
-    ev->SetInteger(1, piVar1->f8);
+    ev->SetInteger(0, piVar1->ability);
+    ev->SetInteger(1, piVar1->result);
     ev->SetVector(0, &position);
-    ev->SetVector(1, GetModelRotation(&rotation)->GetYAxis(&yAxis));
+    ev->SetVector(1, (Math::Vector4f*)GetModelRotation(&rotation)->GetYAxis((Vector3*)&yAxis));
     if (hitObjects == 0) {
-        ev->SetObject(2, piVar1->f4);
+        ev->SetObject(2, piVar1->targetId);
     } else {
         unsigned int i = 0;
         if (hitObjects->size() > 0) {

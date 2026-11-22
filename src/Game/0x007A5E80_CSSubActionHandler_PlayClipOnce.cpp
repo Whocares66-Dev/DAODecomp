@@ -1,20 +1,7 @@
-class CDataArrays {
-public:
-    int GetFlag(unsigned int index);
-    void SetFlag(unsigned int index, int value);
-};
-
-struct SubAction {
-    int pad0[3];
-    int f0c;
-    int pad10;
-    int f14;
-    int pad18;
-    CDataArrays *arrays;
-};
+#include "SubAction.h"
 
 inline bool IsClipDone(SubAction *sa) {
-    return (sa->f14 - sa->f0c) <= 0;
+    return (sa->durationMs - sa->elapsedMs) <= 0;
 }
 
 struct ClipRequest {
@@ -68,7 +55,7 @@ int __stdcall CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, 
                                                unsigned char p5, unsigned char p6, unsigned char p7)
 {
     SubAction *sa = (SubAction *)subAction;
-    CDataArrays *arrays = sa->arrays;
+    CDataArrays *arrays = sa->data;
     int result = 0;
     if (arrays != 0) {
         if (arrays->GetFlag(0) == 0) {
@@ -102,7 +89,7 @@ int __stdcall CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, 
             req.b18 = p7;
             CSSubActionHandler::PlayClipTimed(creature, (int)subAction, value, placement);
         }
-        if (sa->f14 - sa->f0c <= 0) {
+        if (sa->durationMs - sa->elapsedMs <= 0) {
             result = 1;
         }
     } else {

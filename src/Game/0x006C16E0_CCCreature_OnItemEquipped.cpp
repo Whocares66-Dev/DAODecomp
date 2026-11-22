@@ -1,12 +1,24 @@
 #include <stddef.h>
+#include "CItem.h"
+// CItem supplies the same 0x1c-byte string used by LocString.
+#define STDWSTRING_H
+// Isolate the incomplete helper declarations belonging to ItemMove.
+#define CCItem ItemMoveCCItem
+#define ItemLocation ItemMoveLocation
+#include "ItemMove.h"
+#undef ItemLocation
+#undef CCItem
+// These helpers have independent legacy declarations in this translation unit.
+#define vector EffectVector
+#define CDataArrays EffectDataArrays
+#include "SEffectsHolder.h"
+#undef CDataArrays
+#undef vector
 class CCCreature; class CCItem; class Equipment; class CCCreatureStats; class CAppearance;
 namespace SmartData { template<class T> class Attribute { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void Changed(); T Get(); int pad[3]; }; }
-class CItem { public: bool IsTwoHanded(); };
-class SEffectsHolder { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void SetVisible(bool); };
-class CCItem { public: int pad0; SmartData::Attribute<unsigned> id; char pad1[0x70-0x14]; SEffectsHolder effects; char pad2[0x440-0x74]; CItem item; char pad3[0x4a8-0x441]; unsigned wearer; char pad4[0x5d0-0x4ac]; SmartData::Attribute<bool> flag; void ApplyProperties(void*,void*); };
+class CCItem { public: int pad0; SmartData::Attribute<unsigned> id; char pad1[0x70-0x14]; char effects[4]; char pad2[0x440-0x74]; CItem item; unsigned wearer; char pad4[0x5d0-0x4ac]; SmartData::Attribute<bool> flag; void ApplyProperties(void*,void*); };
 class SlotItemLocation { public: CCItem* ItemIn(int); };
 class Equipment { public: char pad[0x24]; SlotItemLocation slots; };
-class ItemMove { public: int pad[0x60/4]; ~ItemMove(); };
 class CCCreatureStats { public: void ApplyItemStats(void*,float); void ReapplyPassivesForCondition(); };
 class CAppearance { public: void SetSlotFromItem(unsigned,const void*); };
 class CCObject { public: int IsEventEnabled(unsigned); };
@@ -31,7 +43,7 @@ void CCCreature::OnItemEquipped(CCItem* item, int slot)
  appearance->SetSlotFromItem(slot,item); RefreshWeaponStyleTrees(); ApplyWieldModelTrees(item,0);
  bool hand = slot == 0 || slot == 1 || slot == 2;
  union { int value; bool low; } arg; CAppearance* current = appearance; arg.low = hand; SetAppearance((int)current,0,arg.value,0); RefreshWieldedWeapons(slot);
- if (!hand) item->effects.SetVisible(false); else { if (isInParty.Get() && stealthMode) ApplyHandItemStealth(item); if (ghost) ApplyGhostVfxToItem(item); }
+ if (!hand) reinterpret_cast<SEffectsHolder*>(item->effects)->ApplyAllEffects(false); else { if (isInParty.Get() && stealthMode) ApplyHandItemStealth(item); if (ghost) ApplyGhostVfxToItem(item); }
  stats.Get()->ReapplyPassivesForCondition();
  if (IsEventEnabled(11) == 1 && !item->flag.Get()) {
   bool flag = (g_inventoryFlags >> 7) & 1;

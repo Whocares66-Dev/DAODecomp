@@ -1,21 +1,20 @@
 // Candidate for 0x00694730 GameMode::UpdateInputContext. Check: python tools/daocheck.py <this file>
 
 #include <windows.h>
+#include "InputModes.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
+// The verified string declaration does not expose the wide-literal constructor.
+#pragma warning(disable: 4483)
+extern "C" void __cdecl __identifier("??0wstring@std@@QAE@PB_W@Z")(void*, const wchar_t*);
+typedef void (__thiscall *WideStringLiteralCtor)(void*, const wchar_t*);
+class InputContextName {
 public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Activate(int* slot, void* name);
-    void Deactivate(int* slot, void* name);
+    __forceinline InputContextName(const wchar_t* s) {
+        reinterpret_cast<WideStringLiteralCtor>(&__identifier("??0wstring@std@@QAE@PB_W@Z"))(storage, s);
+    }
+    __forceinline ~InputContextName() { get()->~wstring(); }
+    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
+    int storage[sizeof(std::wstring) / sizeof(int)];
 };
 
 class GuiSystem {
@@ -112,12 +111,12 @@ public:
 void GameMode::UpdateInputContext()
 {
     if (g_clientExoApp->guiSystem->IsCursorOverGUI() != 0) {
-        std::wstring name(L"CursorOverGUI");
+        InputContextName name(L"CursorOverGUI");
         int slot = 2;
-        InputModes::Get()->Activate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name.get());
     } else {
-        std::wstring name(L"CursorOverGUI");
+        InputContextName name(L"CursorOverGUI");
         int slot = 2;
-        InputModes::Get()->Deactivate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name.get());
     }
 }

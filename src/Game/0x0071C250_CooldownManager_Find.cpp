@@ -1,18 +1,13 @@
-namespace std {
-template<class A, class B>
-struct pair {
-    pair();
-    A first;
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// List traversal state includes an extra word before the validity flag.
+struct ListCursor {
+    ListCursor();
+    void* first;
     int unk;
-    B second;
+    bool second;
 };
-}
 
 namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-};
 
 template<class T>
 class ECList {
@@ -40,7 +35,7 @@ public:
 // FUNCTION: 0x0071C250
 void* CooldownManager::Find(int ability, void* tag)
 {
-    std::pair<void*, bool> r;
+    ListCursor r;
     int* node = (int*)*((Stub*)this)->ListFrontOrDefault(&r);
     ECBase::ECString* name = (ECBase::ECString*)tag;
     while (r.second == true) {

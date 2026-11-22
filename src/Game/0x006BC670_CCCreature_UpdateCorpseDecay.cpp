@@ -1,26 +1,17 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+namespace ECBase { template<class T> class ECDynArray { public: void FindOrAppend(T* value); }; }
 
-class SEffectsHolder {
-public:
-    bool HasTopDeathEffect(bool requireFlag3);
-};
-
-class SyncAlign {
-public:
-    void SetRate(float rate);
-};
+// Supply missing method and static declarations at the final field without changing layout.
+#define unk7B0 unk7B0; static int s_corpseFadeMs; static int s_corpseDecayStepMs; static ECBase::ECDynArray<unsigned int> s_pendingCorpseIds; bool CanCorpseDecay(); void SetDecayDelay(int delay); void DecayCorpse(bool atEnd); void UpdateCorpseDecay(int dtMs)
+#include "SyncAlign.h"
+#undef unk7B0
+#include "SEffectsHolder.h"
 
 class Core {
 public:
     template<class T> void VectorRemoveValue(T value);
 };
 
-namespace ECBase { template<class T> class ECDynArray { public: void FindOrAppend(T* value); }; }
+
 
 class CClientOptions {
 public:
@@ -156,38 +147,14 @@ public:
 
 class CreaturePool;
 
-class CCCreature : public CCObject {
-public:
-    SmartData::Attribute attr4;      // 0x004
-    char pad0[0x70 - 5];
-    SEffectsHolder fx;               // 0x070
-    char pad1[0x744 - 0x71];
-    SyncAlign syncAlign;             // 0x744
-    char pad2[0x794 - 0x745];
-    bool corpseDecayStarted;         // 0x794
-    char pad3[0xB60 - 0x795];
-    CreaturePool* creaturePoolRef;             // 0xB60
-    char pad4[0xC88 - 0xB64];
-    int decayTime;                   // 0xC88
-
-    static int s_corpseFadeMs;
-    static int s_corpseDecayStepMs;
-    static ECBase::ECDynArray<unsigned int> s_pendingCorpseIds;
-
-    bool CanCorpseDecay();
-    void SetDecayDelay(int delay);
-    void DecayCorpse(bool atEnd);
-    void UpdateCorpseDecay(int dtMs);
-};
-
 // FUNCTION: 0x006BC670
 void CCCreature::UpdateCorpseDecay(int dtMs)
 {
-    if (!IsDead())
+    if (!reinterpret_cast<CCObject*>(this)->IsDead())
         return;
-    if (!fx.HasTopDeathEffect(true))
+    if (!reinterpret_cast<SEffectsHolder*>(&animIface)->HasTopDeathEffect(true))
         return;
-    syncAlign.SetRate(0.0f);
+    reinterpret_cast<SyncAlign*>(pad744)->SetRate(0.0f);
     if (!CanCorpseDecay())
         return;
 
@@ -200,6 +167,7 @@ void CCCreature::UpdateCorpseDecay(int dtMs)
     if ((unsigned int)count > (unsigned int)limit)
         SetDecayDelay(0);
 
+    int& decayTime = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0xC88);
     decayTime = decayTime + dtMs;
     int t = decayTime;
     if (t < g_timeBeforeDecay)
@@ -211,21 +179,21 @@ void CCCreature::UpdateCorpseDecay(int dtMs)
         if ((int)remain < s_corpseFadeMs)
         {
             *(float*)&dtMs = (float)dtMs / (float)s_corpseFadeMs;
-            SetFade(*(float*)&dtMs, true);
-            if ((int)remain <= s_corpseDecayStepMs && !corpseDecayStarted)
+            reinterpret_cast<CCObject*>(this)->SetFade(*(float*)&dtMs, true);
+            if ((int)remain <= s_corpseDecayStepMs && !*reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x794))
                 DecayCorpse(false);
-            dtMs = attr4.Get();
+            dtMs = attr.Get();
             reinterpret_cast<Core*>(&s_pendingCorpseIds)->VectorRemoveValue<void*>(&dtMs);
             return;
         }
-        dtMs = attr4.Get();
+        dtMs = attr.Get();
         s_pendingCorpseIds.FindOrAppend((unsigned int*)&dtMs);
         return;
     }
-    SetFade(0.0f, false);
+    reinterpret_cast<CCObject*>(this)->SetFade(0.0f, false);
     DecayCorpse(true);
-    if (creaturePoolRef != 0)
-        SetActive(false);
-    dtMs = attr4.Get();
+    if (*reinterpret_cast<CreaturePool**>(reinterpret_cast<char*>(this) + 0xB60) != 0)
+        reinterpret_cast<CCObject*>(this)->SetActive(false);
+    dtMs = attr.Get();
     reinterpret_cast<Core*>(&s_pendingCorpseIds)->VectorRemoveValue<void*>(&dtMs);
 }

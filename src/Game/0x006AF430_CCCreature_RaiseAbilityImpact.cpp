@@ -1,25 +1,33 @@
-// Candidate for 0x006AF430 CCCreature::RaiseAbilityImpact. Check: python tools/daocheck.py <this file>
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int Find(const wchar_t* s, int start);
-};
-}
-
-namespace Math {
-struct Vector4f { float v[4]; };
-}
+// Candidate for 0x006AF430 CCCreature::RaiseAbilityImpact.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include <windows.h>
+#include <xstring>
+#include <xlocale>
+namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
+#include <string>
+#include <sstream>
+#include <memory>
+#include <vector>
+// Supply the out-of-line assignment omitted from the wide string specialization.
+#define size_type size_type; basic_string& operator=(const basic_string&); typedef unsigned local_size_type
+// This caller uses the out-of-line wide string constructor.
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"
+#undef __forceinline
+#undef size_type
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+namespace Math { struct Vector4f { float v[4]; }; }
+// Supplement the partial CDataArrays declaration with the event setters.
+#define GetFlag(indexType) GetFlag(indexType); void SetObject(unsigned, void*); void SetVector(unsigned, Math::Vector4f*)
+// The effects header models its legacy vector separately from the CRT vector.
+#define vector EffectsVector
+#include "SEffectsHolder.h"
+#undef vector
+#undef GetFlag
+#include "Abilities.h"
+#include "AnimationEvent.h"
 
 namespace SmartData {
 class Attribute {
@@ -28,129 +36,77 @@ public:
     char pad0[0x10];
 };
 }
-
 class AnimBase {
 public:
     char pad0[0x13c];
-    int animationId;   // 0x13c
+    int animationId;
 };
-
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual AnimBase* GetAnimation();
-};
-
-class AnimationEvent {
-public:
-    int GetAnimationId();
-};
-
-class CDataArrays {
+class CScriptEvent : public CDataArrays {
 public:
     char pad0[0x20];
     int type20;
     void* ptr24;
     void* ptr28;
     std::wstring name2c;
-    void SetObject(unsigned int index, void* value);
-    void SetInteger(unsigned int index, int value);
-    void SetVector(unsigned int index, Math::Vector4f* value);
-};
-
-class CScriptEvent : public CDataArrays {
-public:
-    char pad1[0x50 - 0x48];
+    char pad1[8];
     CScriptEvent();
 };
-
-class Abilities {
-public:
-    bool SetItemObjectForAbility(void* data, int ability, int objectId, int index);
-};
-
+typedef char CheckEventSize[sizeof(CScriptEvent) == 0x50 ? 1 : -1];
 class FormPackage {
 public:
     static void __cdecl WaitLoadedForAbility(int ability);
 };
-
 int __cdecl GetAbilityType(unsigned int ability, int hint);
-
 class AIMaster {
 public:
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
 };
-
 class CClientExoApp {
 public:
     char pad0[0x1ac];
-    AIMaster* aiMaster;   // 0x1ac
+    AIMaster* aiMaster;
     void* GetItemById(unsigned int id);
 };
-
 namespace Core {
 class Core {
 public:
     template<class T> void VectorRemoveValue(T value);
 };
 }
-
 extern CClientExoApp* g_clientExoApp;
-
 class CCCreature {
 public:
     char pad0[4];
-    SmartData::Attribute attr4;      // 0x04
+    SmartData::Attribute attr4;
     char pad1[0x70 - 0x14];
-    SEffectsHolder effects;          // 0x70
+    char effects[sizeof(SEffectsHolder)];
     unsigned int* GetCastRecord();
     void RaiseAbilityImpact(CScriptEvent* param_1);
 };
-
+#pragma inline_depth(0)
+#pragma auto_inline(off)
 // FUNCTION: 0x006AF430
 void CCCreature::RaiseAbilityImpact(CScriptEvent* param_1)
 {
     unsigned int* rec = GetCastRecord();
-    SmartData::Attribute* attrp = &attr4;
     bool bVar6 = false;
     if (param_1 != 0)
     {
         int iVar3 = ((AnimationEvent*)param_1)->GetAnimationId();
-        AnimBase* anim = effects.GetAnimation();
+        AnimBase* anim = (AnimBase*)((SEffectsHolder*)effects)->GetAnimation();
         bVar6 = iVar3 != anim->animationId;
     }
     if (rec[0] != 0 && !bVar6)
     {
         FormPackage::WaitLoadedForAbility(rec[0]);
-        CDataArrays* ev = new CScriptEvent();
+        CScriptEvent* ev = new CScriptEvent();
         void* pvVar5 = (void*)attr4.Get();
         ev->type20 = 0x1f;
         ev->ptr24 = pvVar5;
         ev->SetObject(0, pvVar5);
-        ((Abilities*)this)->SetItemObjectForAbility(ev, rec[0], rec[0xf], 1);
+        // This call site also passes the creature in ECX.
+        typedef bool (__thiscall *SetItemWithContext)(CCCreature*, void*, int, int, int);
+        reinterpret_cast<SetItemWithContext>(&Abilities::SetItemObjectForAbility)(this, ev, rec[0], rec[0xf], 1);
         ev->SetObject(2, (void*)rec[1]);
         ev->ptr28 = (void*)rec[1];
         unsigned int val = rec[0];

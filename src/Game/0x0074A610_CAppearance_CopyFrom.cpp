@@ -1,11 +1,7 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 struct TintBlock {
     char pad[0xBC];
     void* operator=(const void* source);
-};
-
-struct ResourceHandle {
-    int pad;
-    void operator=(const void* source);
 };
 
 struct ScriptBackend {
@@ -131,7 +127,7 @@ void CAppearance::CopyFrom(CAppearance* src)
         SetHeadPartVariation(slot, src->headPartVariation[slot]);
         ++slot;
     } while (slot < 6);
-    morphRef.operator=(&src->morphRef);
+    morphRef.operator=(src->morphRef);
     loaded = true;
 }
 

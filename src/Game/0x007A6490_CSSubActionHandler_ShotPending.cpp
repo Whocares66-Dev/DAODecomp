@@ -1,23 +1,20 @@
 #include "CSubActionController.h"
+// Supplement CDataArrays with its four nonvirtual accessors until their
+// declarations move to SubAction.h. Keep GetFlag and the layout unchanged.
+#define GetFlag(indexParam) GetFlag(indexParam); \
+    int GetInteger(unsigned int index); \
+    int GetObject(unsigned int index); \
+    void SetInteger(unsigned int index, int value); \
+    void SetObject(unsigned int index, int value)
+#include "SubAction.h"
+#undef GetFlag
+#include "EffectsHolder.h"
 // Candidate for 0x007A6490 CSSubActionHandler::ShotPending.
-
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    int GetObject(unsigned int index);
-    void SetInteger(unsigned int index, int value);
-    void SetObject(unsigned int index, int value);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
 
 class CScriptEvent : public CDataArrays {
 public:
     CScriptEvent();
-    char pad0[0x20];
+    char pad0[0x1c];
     int type;        // 0x20
     unsigned int creator; // 0x24
     char pad28[0x28];
@@ -30,11 +27,6 @@ public:
     int Get();
 };
 }
-
-class EffectsHolder {
-public:
-    unsigned int GetEffectsFlags();
-};
 
 class CCCreature;
 class CCObject {
@@ -165,7 +157,7 @@ class CCCreature : public CCObject {
 public:
     char pad14[0x5c];
     EffectsHolder holder;      // 0x70
-    char pad71[0x3d4 - 0x71];
+    char pad78[0x3d4 - 0x78];
     int unk3D4;
     void *GetMainHandAttackRecord();
 };
@@ -192,7 +184,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
 {
     CScriptEvent *ev;
     CCCreature *creature = owner->AsCreature();
-    int id = subAction->arrays->GetObject(0);
+    int id = subAction->data->GetObject(0);
     CCObject *target = g_clientExoApp->GetObjectById(id);
     if (creature == 0 || creature->IsDead() == 1) {
         return -3;
@@ -204,7 +196,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
         return -7;
     }
     bool ready = true;
-    int mode = subAction->arrays->GetInteger(2);
+    int mode = subAction->data->GetInteger(2);
     if (mode == 0) {
         CScriptEvent *created = new CScriptEvent();
         ev = created;

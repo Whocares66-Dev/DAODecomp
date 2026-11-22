@@ -1,8 +1,10 @@
-struct TwoDimArrayCache {
-    void* GetEntry(unsigned int key);
-};
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+// Isolate the auxiliary cache skeleton from the full cache API.
+#define TwoDimArrayCache ProjectileCacheHeaderBase
+#include "ProjectileCache.h"  // verified class header (tools/adopt.py)
+#undef TwoDimArrayCache
 
-extern TwoDimArrayCache g_projectileCache;
+extern ProjectileCache g_projectileCache;
 
 struct CProjectile {
     char pad0[0x474];
@@ -17,8 +19,8 @@ struct CProjectile {
 void CProjectile::UpdateImpactTimer(float dt)
 {
     arrivedSeconds += dt;
-    void* entry = g_projectileCache.GetEntry(projectileRow);
-    if (arrivedSeconds >= *(float*)((char*)entry + 0x34)) {
+    ProjectileCache::ProjectileEntry* entry = static_cast<ProjectileCache::ProjectileEntry*>(reinterpret_cast<TwoDimArrayCache*>(&g_projectileCache)->GetEntry(projectileRow));
+    if (arrivedSeconds >= entry->impactTimeout) {
         BeginCessation();
     }
 }

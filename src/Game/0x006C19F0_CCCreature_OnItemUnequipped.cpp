@@ -1,5 +1,9 @@
 // Candidate for 0x006C19F0 CCCreature::OnItemUnequipped.
 
+// Supplement the header's sparse CDataArrays method declarations; no layout change.
+#define SetInteger SetObject(int, unsigned int); void SetInteger
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef SetInteger
 class CCCreature;
 class CCItem;
 class CCCreatureStats;
@@ -31,26 +35,9 @@ public:
 };
 }
 
-class SEffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void RemoveAllEffects();
-};
-
-class CDataArrays {
-public:
-    int pad0[8];
-    void SetObject(int index, unsigned int obj);
-    void SetInteger(int index, int value);
-};
-
 class CScriptEvent : public CDataArrays {
 public:
+    int pad0[8];
     int type;
     unsigned int creator;
     int pad28[(0x50 - 0x28) / 4];
@@ -62,8 +49,8 @@ public:
     int pad0;
     SmartData::Attribute<unsigned int> id;   // 0x04
     int pad1[(0x70 - 0x14) / 4];
-    SEffectsHolder effects;                   // 0x70
-    int pad2[(0x4a8 - 0x74) / 4];
+    unsigned char effects[sizeof(SEffectsHolder)]; // 0x70, abstract subobject storage
+    int pad2[(0x4a8 - 0x70 - sizeof(SEffectsHolder)) / 4];
     unsigned int wearer;                        // 0x4a8
     int pad3[(0x5d0 - 0x4ac) / 4];
     SmartData::Attribute<bool> unk5D0;                      // 0x5d0
@@ -138,7 +125,7 @@ void CCCreature::OnItemUnequipped(CCItem* item, int slot)
         equipment.NotifyObservers();
         item->RemoveCreatedEffects(this, 0xffffffff);
         stats.Get()->ApplyItemStats(item, -1.0f);
-        item->effects.RemoveAllEffects();
+        reinterpret_cast<SEffectsHolder*>(item->effects)->RemoveAllEffects();
         if (!HasLootableBodyBag())
         {
             appearance->ClearInventorySlot(slot, item);

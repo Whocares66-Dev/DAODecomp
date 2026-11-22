@@ -1,68 +1,59 @@
-class MessageRegistry {
-public:
-    void Register(int* classInfo, int* messageClassInfo, void* handler);
-};
+#include "HideAlertMessage.h"
+// The specialization header exposes only the receiver overloads. Keep that
+// view as a base of the registration-side declaration below.
+#define CCParty CCPartyHandlers
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CCParty
+namespace RegistryDeclarations {
+#include "MessageRegistry.h"
+}
 
 void* operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 class PartyBaseA {
 public:
     virtual ~PartyBaseA();
     int padA[3];
 };
-
 class PartyBaseB {
 public:
     virtual ~PartyBaseB();
     int padB[3];
 };
-
-class CCParty : public PartyBaseA, public PartyBaseB {
+class CCParty : public PartyBaseA, public PartyBaseB, public CCPartyHandlers {
 public:
-    void RegisterHandler_HideAlertMessage();
     static int* StaticClassInfo();
+    void RegisterHandler_HideAlertMessage();
+    bool HandleMessage(const HideAlertMessage& message);
     bool HandleMessage_HideAlertMessage(void* message);
 };
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler();
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+struct HandlerBinding {
+    void* vtable;
     bool (CCParty::*fn)(void*);
     int unk0C;
 };
-}
-class Message {
-public:
-    static int s_classInfo[];
-};
-}
 
-class HideAlertMessage {
-public:
-    static int s_classInfo[2];
-};
-
-namespace GetType {
-extern unsigned int s_guard;
-}
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideAlertMessage,
+    &CCParty::HandleMessage> HideAlertHandler;
 
 // FUNCTION: 0x006309A0
 void CCParty::RegisterHandler_HideAlertMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    HideAlertHandler* h = (HideAlertHandler*)operator_new(0x10);
     if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
-        h->fn = &CCParty::HandleMessage_HideAlertMessage;
+        h->HideAlertHandler::MemberFunctionMessageHandler();
+        ((HandlerBinding*)h)->fn = &CCParty::HandleMessage_HideAlertMessage;
     } else {
         h = 0;
     }
-    if ((GetType::s_guard & 1) == 0) {
-        GetType::s_guard |= 1;
-        HideAlertMessage::s_classInfo[1] = (int)Messages::Message::s_classInfo;
+    if ((HideAlertMessage::GetType::s_guard & 1) == 0) {
+        HideAlertMessage::GetType::s_guard |= 1;
+        HideAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(CCParty::StaticClassInfo(), HideAlertMessage::s_classInfo, h);
+    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&HideAlertMessage::s_classInfo, (unsigned int)h);
 }

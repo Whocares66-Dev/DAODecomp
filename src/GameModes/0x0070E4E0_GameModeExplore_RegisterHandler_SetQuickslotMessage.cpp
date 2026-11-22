@@ -1,63 +1,28 @@
 // Candidate for 0x0070E4E0 GameModeExplore::RegisterHandler_SetQuickslotMessage.
 
-#include "SetQuickslotMessage.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
-
-namespace Messages {
-
-
-
-
-
-
-class MessageRegistry {
-public:
-    void Register(ClassInfo* classInfoBase, ClassInfo* classInfo, void* handler);
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-};
-}
-}
-
-
-
+#include "SetQuickslotMessage.h"
+// Prefer the consolidated receiver declarations to the overload-only receiver views.
+#define GameMode HeaderGameMode
+#define GameModeExplore HeaderGameModeExplore
+#include <Messages/Private/MemberFunctionMessageHandler.h>
+#undef GameModeExplore
+#undef GameMode
+#include <Messages/Private/MessageHandler.h>
+#define DAOH_GCI_GUARD_T unsigned int
+#define DAOH_STATIC_s_classInfo Messages::ClassInfo
+#include <GameModeExplore.h>
 class GameMode {
 public:
     static void* StaticClassInfo();
 };
-
-class ObserverBase {
-};
-
-// keeps its own GameModeExplore: C3083 'GetClassInfo': the symbol to the left of a '::' must be a type
-class GameModeExplore : public GameMode, public ObserverBase {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-    bool HandleMessage(const SetQuickslotMessage& msg);
-    bool HandleMessage_SetQuickslotMessage(void* msg);
-    void RegisterHandler_SetQuickslotMessage();
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
 
 namespace Messages {
-namespace Private {
-template<class C, class M, bool (C::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
+class MessageRegistry {
 public:
-    virtual ~MemberFunctionMessageHandler();
-    bool (C::*handler)(void*);
-    MemberFunctionMessageHandler()
-        : handler(&C::HandleMessage_SetQuickslotMessage)
-    {
-    }
+    void Register(ClassInfo* classInfoBase, ClassInfo* classInfo, void* handler);
 };
-}
 }
 
 // FUNCTION: 0x0070E4E0
@@ -68,7 +33,12 @@ void GameModeExplore::RegisterHandler_SetQuickslotMessage()
     Handler* r;
     if (h != 0)
     {
+        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SetQuickslotMessage;
+        struct TargetValue { void* fn; int adjustment; } value;
+        value.fn = *(void**)&pm;
+        value.adjustment = 0;
         h->Handler::MemberFunctionMessageHandler();
+        *(TargetValue*)&h->handlerFn = value;
         r = h;
     }
     else

@@ -1,35 +1,18 @@
+// The registry's legacy Send facade is distinct from the Messages namespace.
+#define Messages RegistryMessages
+#include <MessageRegistry.h>
+#undef Messages
+// Supply the omitted guard declaration at GameMessage's first constructor.
+// This adds only a nested type/static declaration, not object storage.
+#pragma push_macro("GameMessage")
+#define GameMessage(...) struct GetType { static unsigned int s_guard; }; GameMessage(__VA_ARGS__) __pragma(pop_macro("GameMessage"))
+#include <CameraZoomOutMessage.h>
+
 void* operator_new(unsigned int size);
 
 struct GameModeClassInfo {
     int unk0;
     void* parent;
-};
-
-namespace Messages {
-class Message {
-public:
-    static GameModeClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static GameModeClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-}
-
-class CameraZoomOutMessage {
-public:
-    static GameModeClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameMode {
@@ -82,5 +65,5 @@ void GameModeExplore::RegisterHandler_CameraZoomOutMessage() {
             GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
         }
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &CameraZoomOutMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&CameraZoomOutMessage::s_classInfo, (unsigned int)h);
 }

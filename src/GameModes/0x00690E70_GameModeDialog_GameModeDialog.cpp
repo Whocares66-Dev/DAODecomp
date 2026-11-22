@@ -1,70 +1,66 @@
 #include <hash_map>
 #include <string>
-// Constructor initialization order preserves the subobjects and their EH lifetimes.
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-class Observable {
-public:
-    virtual void G0();
-    virtual void AddObserver(void* o);
-    virtual void RemoveObserver(void* o);
-    virtual void NotifyObservers(void* m);
-    virtual ~Observable();
-};
+#include "Quaternion.h"
+#include <vector>
+namespace std {
+template<> vector<unsigned>::vector(size_type);
+template<> vector<unsigned>::~vector();
 }
+#include "Messages/MessageObserver.h"
+// These two slots point to concrete IAttribute methods in the dialog's vtable.
+// Until the shared header reflects that, retain its declarations and consume
+// only their trailing pure-specifiers as static constants (no object storage).
+#define HasMember(args) HasMember(args); static const int HasMemberIsPure
+#define GetMemberId(args) GetMemberId(args); static const int GetMemberIdIsPure
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+
+// These independently recovered interfaces overlap MessageObserver.h, with
+// incompatible return types and container declarations. Keep their views scoped.
+namespace ReceiverHeaderView {
+#include "Messages/MessageReceiver.h"
+}
+namespace ObserverHeaderView {
+#include "Messages/Observer.h"
+}
+// Observable.h also carries a private vector and a minimal Observer view.
+#define std ObservableStd
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-};
 class NamedMemberLookup; class InternalStorage; class ObserverNotification;
 template<class M, class L, class S, class N> class Attribute : public IAttribute {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int);
+    virtual void AddMember(unsigned int, void*);
+    virtual void RemoveMember(unsigned int);
+    virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void*);
+    virtual void* CreateMemberIterator();
 };
-
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observable {
 public:
     SmartObject();
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
-
 class GameMode : public SmartData::SmartObject {
 public:
     GameMode(int arg1, void* camera);
@@ -82,7 +78,7 @@ public:
     virtual void OnPausedChanged(bool paused);
     virtual bool ShouldShowSelectionRings();
     virtual bool ShouldUpdateLod();
-    virtual void vf48();
+    virtual void GameModeSlot48();
     virtual void vf4C();
     virtual void vf50();
     virtual void vf54();
@@ -94,12 +90,12 @@ public:
     virtual void vf6C();
     virtual void UpdateCursorShape(float dt);
     virtual void UpdateInputContext();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
-    int pad0[(0x58 - 0x24) / 4];
+    int pad0[(0x58 - 0x28) / 4];
     void* cameraRig;
     int modeNumber;
     unsigned char field_0x60;
@@ -113,8 +109,6 @@ public:
     int axis[2];
     char field_0x80;
 };
-
-
 class GameModeDialog;
 class Conversation; class CutscenePlayer;
 namespace Renderer { class FrameBufferEffect; }
@@ -124,10 +118,7 @@ public:
     ~ConversationData();
     int pad[0xe8/4];
 };
-namespace Math { struct Vector4f { float x,y,z,w; Vector4f():x(0.0),y(0.0),z(0.0){} }; }
-struct Quaternion { float x,y,z,w; Quaternion():x(0.0),y(0.0),z(0.0),w(1.0){} };
 namespace std {
-template<> class vector<unsigned> { public: vector(unsigned n); ~vector(); int pad[4]; };
 template<> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_string();
 }
 namespace ECBase {
@@ -138,9 +129,12 @@ public:
 };
 }
 namespace Multithreading { template<class T> class SynchSafePointer { public: SynchSafePointer(void*); ~SynchSafePointer(); int pad[2]; }; }
+static __forceinline float InitialPosition(Math::Vector4f& v) {
+ v.x=0.0f; v.y=0.0f; v.z=0.0f; return 0.0f;
+}
 class GameModeDialog:public GameMode {
 public:
- virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GameModeDialog();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GameModeDialog();
  virtual bool AcceptData(void*); virtual void Enter(); virtual void Leave(int); virtual void Update(float); virtual void vf24(); virtual unsigned char IsFinished(); virtual bool ShouldUpdateLod(); virtual void UpdateCursorShape(float); virtual void vf78();
  ConversationData conversationData;
  int speakerId,ownerId,shownLine,unk178,unk17C;
@@ -175,11 +169,12 @@ public:
 // FUNCTION: 0x00690E70
 GameModeDialog::GameModeDialog(int arg1, void* camera)
     : GameMode(arg1, camera), conversationData(this), speakerId(-1),
+      savedCameraOrientation(InitialPosition(savedCameraPosition),0,0,1),
       savedCameraFov(90.0f), offeredReplies(0), continueWaitsForClick(false),
       deactivatedHostiles(0), conversation(0), pendingConversation(0),
-      lineCutscene(0), lineHasCut(false), forced(false), wasPaused(false),
+      lineCutscene(0), lineHasCut(false), forced(false), unk220(InitialPosition(unk210),0,0,1), wasPaused(false),
       queuedReply(-1), finished(false), began(false), npcLine(0), lineTimer(0.0f),
-      revertAnim(false), skipped(false), depthOfFieldEffect(0), keptCreatures(0),
+      revertAnim(false), skipped(false), depthOfFieldEffect(0), keptCreatures((InitialPosition(boundsMin), InitialPosition(boundsMax), 0)),
       syncPtr(0), leaving(false), lineSkippedOnce(false), skippedCount(0),
       watchedCount(0)
 {
@@ -189,4 +184,3 @@ GameModeDialog::GameModeDialog(int arg1, void* camera)
  enablesSaving=0;
  InitDepthOfField();
 }
-

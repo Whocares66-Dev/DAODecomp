@@ -1,79 +1,29 @@
-namespace std {
-template<class T> struct vector {
-    void* storage[4];
-    vector() {}
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void push_back(void* value);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-    int unk[1];
-};
-}
-
+// Keep the legacy LocString string ABI separate from the native string
+// specialization used by ECString.
+#define wstring NativeWString
+#include <ECBase/ECString.h>
+#undef wstring
 #define STDWSTRING_GS_BUFFER
-#include <LocString.h>
+// The movement header's legacy container and location declarations have
+// distinct names from the standard container and the full location below.
+#define vector ItemMoveVector
+#define ItemLocation ItemMoveLocation
+#include <ItemMove.h>
+#undef ItemLocation
+#undef vector
+#include <ItemIteratorHandle.h>
 
-struct KeyHead {
-    int index;
-    int group;
-    KeyHead() { index = 0; group = 0; }
-};
-struct KeyTail {
-    int slot;
-    int set;
-    int field10;
-    int field14;
-    KeyTail() { slot = 0xff; set = -1; field10 = -1; field14 = -1; }
-};
-struct ItemLocationKey {
-    KeyHead head;
-    KeyTail tail;
-};
-
-class CCItem {
+class RemovalIterator : public ItemIterator {
 public:
-    int pad0[0x2e];
-    ECBase::ECString name;
-};
-
-class ItemMove {
-public:
-    bool success;
-    ItemLocationKey key;
-    CCItem* item;
-    std::vector<CCItem*> displaced;
-    unsigned char itemChanged;
-    int count;
-    LocString message;
-    ItemMove();
-    ~ItemMove();
-};
-
-class ItemContainer;
-
-class ItemIterator {
-public:
-    virtual ~ItemIterator();
     virtual void Next();
     virtual void unk08();
     virtual bool IsValid();
     virtual CCItem* Current();
 };
-
-class ItemIteratorHandle {
-public:
-    ItemIteratorHandle(ItemContainer* container);
-    ~ItemIteratorHandle();
-    ItemIterator* handle;
-    __forceinline CCItem* Current() { return handle ? handle->Current() : 0; }
-    __forceinline bool Valid() { return handle && handle->IsValid(); }
+__forceinline CCItem* Current(ItemIteratorHandle& iter) { return iter.handle ? ((RemovalIterator*)iter.handle)->Current() : 0; }
+__forceinline bool Valid(ItemIteratorHandle& iter) { return iter.handle && ((RemovalIterator*)iter.handle)->IsValid(); }
+struct DisplacedItems : std::ItemMoveVector<CCItem*> {
+    void push_back(void* value);
 };
 
 class ItemLocation {
@@ -109,6 +59,7 @@ public:
     void* RemoveByTagImpl(void* outRecord, void* tag, int count);
 };
 
+#pragma strict_gs_check(off)
 // FUNCTION: 0x00761B30
 ItemMove ItemLocation::RemoveByTag(const ECBase::ECString& tag, int count)
 {
@@ -118,34 +69,25 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString& tag, int count)
     out.count = 0;
     {
         ItemIteratorHandle iter((ItemContainer*)this);
-        while (iter.Valid()) {
+        while (Valid(iter)) {
             if (!noLimit && out.count >= count) break;
-            if (iter.Current() != 0) {
-                CCItem* a = (CCItem*)(iter.handle ? iter.handle->Current() : 0);
-                if (a->name == tag) {
+            if (Current(iter) != 0) {
+                CCItem* a = (CCItem*)(iter.handle ? ((RemovalIterator*)iter.handle)->Current() : 0);
+                if (*(ECBase::ECString*)((char*)a + 0xb8) == tag) {
                     CCItem* item;
-                    if (iter.handle) iter.handle->Current();
-                    item = iter.handle ? iter.handle->Current() : 0;
+                    if (iter.handle) ((RemovalIterator*)iter.handle)->Current();
+                    item = iter.handle ? ((RemovalIterator*)iter.handle)->Current() : 0;
                     ItemMove m = Remove(item, remaining);
                     if (m.success) {
-                        out.displaced.push_back(&m.item);
+                        ((DisplacedItems*)&out.displaced)->push_back(&m.item);
                         out.count += m.count;
                         remaining -= m.count;
                     }
                 }
             }
-            if (iter.handle) iter.handle->Next();
+            if (iter.handle) ((RemovalIterator*)iter.handle)->Next();
         }
     }
-    out.success = noLimit || remaining == 0;
+    *(bool*)&out.success = noLimit || remaining == 0;
     return out;
 }
-
-
-
-
-
-
-
-
-

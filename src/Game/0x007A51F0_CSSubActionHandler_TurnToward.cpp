@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <xmmintrin.h>
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) Vector3 {
     union { struct { float x, y, z, w; }; __m128 simd; };
@@ -17,11 +18,6 @@ class CDataArrays {
 public:
     int GetFlag(unsigned int index);
     void SetFlag(unsigned int index, int value);
-};
-
-class EffectsHolder {
-public:
-    unsigned int GetEffectsFlags();
 };
 
 class CCObject;
@@ -92,7 +88,7 @@ public:
     void SetOrientation(const Vector3*);
     char pad0[0x60];
     EffectsHolder effects;
-    char pad1[0x120 - 0x71];
+    char pad1[0x120 - 0x71 + 1 - sizeof(EffectsHolder)];
     Vector3 position;
     Vector3 orientation;
     char pad2[0x2b8 - 0x140];

@@ -1,13 +1,9 @@
 #include <windows.h>
 #include "DisableObjectGlowMessage.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+// Supplement the minimal header's string declaration with its literal constructor.
+#define compare compare(unsigned, unsigned, const wchar_t*, unsigned) const; wstring(const wchar_t*); int compare_header_placeholder
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef compare
 
 namespace Messages {
 
@@ -91,13 +87,6 @@ public:
     CameraCtrl* camera;
 };
 
-class InputModes {
-public:
-    static InputModes* Get();
-    void Deactivate(int* slot, void* name);
-    void Pop(void* name);
-};
-
 class CClientExoApp {
 public:
     char pad0[0x114];
@@ -144,7 +133,7 @@ void GameModeExplore::Leave(int arg)
     {
         std::wstring name(L"GameModeExplore");
         int slot = 0;
-        InputModes::Get()->Deactivate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
     }
     if (arg != 0 && arg != 1) {
         ClearCursorLookTarget();
@@ -170,7 +159,7 @@ void GameModeExplore::Leave(int arg)
     }
     {
         std::wstring name(L"PostCutsceneInputFilter");
-        InputModes::Get()->Pop(&name);
+        static_cast<InputModes*>(InputModes::Get())->Pop(&name);
     }
     GameMode::Leave(arg);
 }

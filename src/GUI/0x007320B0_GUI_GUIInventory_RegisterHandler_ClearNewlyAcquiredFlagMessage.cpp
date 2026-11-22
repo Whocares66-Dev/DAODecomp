@@ -1,90 +1,58 @@
-void* __cdecl operator_new(unsigned int size);
+// The registry header uses Messages as the name of its sender facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+#include "ClearNewlyAcquiredFlagMessage.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-class ClearNewlyAcquiredFlagMessage;
-
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-}
-}
-
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-class ClearNewlyAcquiredFlagMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode ClearNewlyAcquiredFlagMessage::s_classInfo;
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace GUI {
 class GUIScene {
 public:
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
+}
 
-class StubBaseB { public: virtual void OnNotify(void* message); int unkB; };
-
-class __multiple_inheritance GUIInventory : public GUIScene, public StubBaseB {
+// The receiver header declares only the message-handling overloads.
+namespace Registration {
+class GUIInventory : public GUI::GUIInventory {
 public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearNewlyAcquiredFlagMessage& msg);
-    void RegisterHandler_ClearNewlyAcquiredFlagMessage();
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
+    static Messages::ClassInfo s_classInfo;
+    static __forceinline void GetClassInfo() {
+        static unsigned int s_guard;
         if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
+            s_guard |= 1;
+            s_classInfo.parent = GUI::GUIScene::GetClassInfo();
         }
-        return &s_classInfo;
     }
+    bool HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearNewlyAcquiredFlagMessage&);
+    void RegisterHandler_ClearNewlyAcquiredFlagMessage();
 };
-ClassNode GUIInventory::s_classInfo;
+Messages::ClassInfo GUIInventory::s_classInfo;
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIInventory::*f)(const ClearNewlyAcquiredFlagMessage&)) : fn_(f) {}
-    int unk4;
-    bool (GUI::GUIInventory::*fn_)(const ClearNewlyAcquiredFlagMessage&);
-};
-}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory,
+    ClearNewlyAcquiredFlagMessage, &GUI::GUIInventory::HandleMessage> InventoryHandler;
+
+template<> inline InventoryHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::GUIInventory::*Method)(const ClearNewlyAcquiredFlagMessage&);
+    *reinterpret_cast<Method*>(&handlerFn) = &Registration::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage;
 }
 
 // FUNCTION: 0x007320B0
-void GUI::GUIInventory::RegisterHandler_ClearNewlyAcquiredFlagMessage()
+void Registration::GUIInventory::RegisterHandler_ClearNewlyAcquiredFlagMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage);
-    ClearNewlyAcquiredFlagMessage::GetType();
+    InventoryHandler* h = new InventoryHandler;
+    if ((ClearNewlyAcquiredFlagMessage::GetType::s_guard & 1) == 0) {
+        ClearNewlyAcquiredFlagMessage::GetType::s_guard |= 1;
+        ClearNewlyAcquiredFlagMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUIInventory::s_classInfo, &ClearNewlyAcquiredFlagMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&ClearNewlyAcquiredFlagMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

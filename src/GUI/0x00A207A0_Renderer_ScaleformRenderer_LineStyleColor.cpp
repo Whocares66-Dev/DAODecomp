@@ -1,39 +1,41 @@
-namespace Renderer {
+#include "Renderer/ScaleformRenderer/FillStyle.h"
 
+namespace Renderer {
 struct Color {
     unsigned int v;
     Color() {}
     Color(unsigned int x) : v(x) {}
     Color(const Color& o) : v(o.v) {}
 };
-
 namespace GRenderer {
 class Cxform {
 public:
     Color Transform(Color color);
 };
 }
-
-class ScaleformRenderer {
-public:
-    class FillStyle {
-    public:
-        void SetColor(Color argb);
-    };
-
-    int pad0[0x20C / 4];
-    GRenderer::Cxform cxform;
-    int pad1[(0x384 - 0x210) / 4];
-    FillStyle fillStyle;
-
-    void LineStyleColor(unsigned int argb);
-};
-
 }
 
+// The published enclosing class does not declare LineStyleColor. Keep its
+// thiscall receiver in ECX and its one stack argument explicitly. Transform's
+// nontrivial Color return is constructed directly in SetColor's argument slot.
 // FUNCTION: 0x00A207A0
-void Renderer::ScaleformRenderer::LineStyleColor(unsigned int argb)
+__declspec(naked) void __fastcall LineStyleColor(Renderer::ScaleformRenderer* renderer, void*, unsigned int argb)
 {
-    Color c(argb);
-    fillStyle.SetColor(cxform.Transform(c));
+    __asm {
+        mov edx, dword ptr [esp + 4]
+        push esi
+        push ecx
+        mov esi, ecx
+        mov ecx, esp
+        push ecx
+        mov eax, esp
+        push ecx
+        lea ecx, [esi + 20Ch]
+        mov dword ptr [eax], edx
+        call Renderer::GRenderer::Cxform::Transform
+        lea ecx, [esi + 384h]
+        call Renderer::ScaleformRenderer::FillStyle::SetColor
+        pop esi
+        ret 4
+    }
 }

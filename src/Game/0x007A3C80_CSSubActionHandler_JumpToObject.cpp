@@ -1,14 +1,31 @@
 #include <xmmintrin.h>
 #include <intrin.h>
-#include "ArrivalPoint.h"
 #include "EffectsHolder.h"
+// Supplement the incomplete CDataArrays interface without changing its layout.
+#define GetFlag(index) GetObject(index); int GetFlag(index)
+#include "SubAction.h"
+#undef GetFlag
+#include "ArrivalPoint.h"
+// Loading data stores a packed view of the arrival record.
+#define ArrivalPoint LoadingArrivalPoint
+#define wstring LoadingString
+#include "GameModeLoadingData.h"
+#undef wstring
+#undef ArrivalPoint
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+// The path and sync headers describe different partial views of these helper types.
+#define Vector3 PathVector3
+#define vector PathRouteVector
+#include "MovementPath.h"
+#undef vector
+#undef Vector3
+#define Vector3 SyncVector3
+#define CCCreature SyncCreatureView
+#define Vector4f SyncVector4f
+#include "SyncAlign.h"
+#undef Vector4f
+#undef CCCreature
+#undef Vector3
 
 class Vector3 {
 public:
@@ -23,23 +40,6 @@ public:
 int __cdecl RandomSymmetric(int n);
 void* __cdecl operator_new(unsigned int size);
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-};
-
-class GameModeLoadingData { public: int pad[0x110/4]; GameModeLoadingData(int, void*); };
-
-class SyncAlign {
-public:
-    void SetRate(float rate);
-    void StopPartnerRate();
-};
-
-class MovementPath {
-public:
-    void Clear();
-};
 
 class CCArea;
 
@@ -91,7 +91,7 @@ public:
     virtual class CCArea* vfA0();
 
     SmartData::Attribute attr4;
-    char pad8[0x14 - 0x5];
+    char pad8[0x14 - 0x8];
     unsigned char type;
     char pad15[0x120 - 0x15];
     Vector3 position;
@@ -134,7 +134,7 @@ class CCArea {
 public:
     int unk0;
     SmartData::Attribute attr4;
-    char pad5[0x180-5];
+    char pad8[0x180-8];
     std::wstring tag;
     int GetSafeLocation(void *position, float maxRadius, void *path, int reachable,
                         void *out, bool snap, int creatureCheck, float minRadius);
@@ -148,10 +148,6 @@ struct Owner {
     virtual void *Get();
 };
 
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
 
 class CSSubActionHandler {
 public:
@@ -168,7 +164,7 @@ struct __declspec(align(16)) JumpVectors {
 int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
 {
     CCCreature *creature = (CCCreature *)owner->Get();
-    CDataArrays *arrays = ((SubAction *)subAction)->arrays;
+    CDataArrays *arrays = ((SubAction *)subAction)->data;
     CCObject *target = g_clientExoApp->GetObjectById(arrays->GetObject(0));
     if (creature != 0 && creature->IsDead() != 1 && target != 0
         && target->attr4.Get() != creature->attr4.Get()) {

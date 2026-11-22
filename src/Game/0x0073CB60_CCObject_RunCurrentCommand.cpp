@@ -1,6 +1,11 @@
 // Candidate for 0x0073CB60 CCObject::RunCurrentCommand.
 
 #include "SubAction.h"  // verified class header (tools/adopt.py)
+// The pool header's legacy, method-only SubAction declaration conflicts with
+// the complete timing declaration. Give that private pool record a distinct name.
+#define SubAction SubActionPoolRecord
+#include "SubActionPool.h"  // verified class header (tools/adopt.py)
+#undef SubAction
 class SubAction;
 class CCObject;
 
@@ -28,13 +33,6 @@ template<class T, class U> struct pair {
 typedef std::pair<std::_Tree_iterator<SubAction*>, bool> ActionIterator;
 
 
-
-// SubActionPool.h currently defines SubAction without its timing fields.
-// Keep the declarations local so the fields required by this function are represented.
-class SubActionPool {
-public:
-    void Release(void* record);
-};
 
 class CSSubActionHandler {
 public:
@@ -120,7 +118,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                 }
                 currentActionQueue->RemoveSubAction(sa);
                 SubAction* tmp = sa;
-                handler->pool.Release(&tmp);
+                handler->pool.Release((unsigned int*)&tmp);
                 if (ret != 1) return ret;
                 list = (Stub*)&currentActionQueue->subActions;
                 p = list->ListFrontOrDefault(&pr);

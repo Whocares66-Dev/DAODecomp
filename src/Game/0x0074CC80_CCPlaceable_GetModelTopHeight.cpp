@@ -1,6 +1,7 @@
 // Candidate for 0x0074CC80 CCPlaceable::GetModelTopHeight.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace Math {
 __declspec(align(16)) class Vector4f {
 public:
@@ -62,35 +63,6 @@ public:
     AnimHolder* holder;
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
-
 
 extern CRules* g_rules;
 
@@ -98,8 +70,9 @@ extern CRules* g_rules;
 class CCPlaceable {
 public:
     char pad0[0x70];
-    SEffectsHolder effects;
-    char pad1[0x128 - 0x74];
+    // Storage for the abstract effects subobject at offset 0x70.
+    char effects[sizeof(SEffectsHolder)];
+    char pad1[0x128 - 0x70 - sizeof(SEffectsHolder)];
     float unk128;
     char pad2[0x4F0 - 0x12C];
     unsigned short appearance;
@@ -109,7 +82,7 @@ public:
 // FUNCTION: 0x0074CC80
 float CCPlaceable::GetModelTopHeight()
 {
-    AnimBase* anim = effects.GetAnimation();
+    AnimBase* anim = reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(effects)->GetAnimation());
     if (anim == 0)
         return 0.0f;
     unsigned short app = appearance;

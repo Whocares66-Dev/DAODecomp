@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"
 namespace std {
 class wstring {
 public:
@@ -41,11 +42,6 @@ public:
 Multithreading::SynchSafePointer CreateWithRenderDevice(std::wstring* name);
 }
 
-class ResourceHandle {
-public:
-    void operator=(const Multithreading::SynchSafePointer& p);
-};
-
 class CAppearance {
 public:
     char pad0[0x1C8];
@@ -61,9 +57,9 @@ void* CAppearance::GetHeadMorph(bool loadNow)
     if (morphRef.target == 0 && headMorphName.size != 0) {
         if (loadNow) {
             GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-            ((ResourceHandle*)&morphRef)->operator=(mgr->Load(&headMorphName));
+            ((ResourceHandle*)&morphRef)->operator=((const ResourceHandle&)mgr->Load(&headMorphName));
         } else {
-            ((ResourceHandle*)&morphRef)->operator=(GraphicsStructures::CreateWithRenderDevice(&headMorphName));
+            ((ResourceHandle*)&morphRef)->operator=((const ResourceHandle&)GraphicsStructures::CreateWithRenderDevice(&headMorphName));
         }
     }
     return &morphRef;

@@ -1,21 +1,19 @@
+#include <vector>
+
+// The class-info initialization guards are linker-visible metadata, not
+// object fields. Supply their nested declaration without changing layout.
+#define s_classInfo s_classInfo; struct GetClassInfo { static int s_guard; }
+#include "Messages/MessageObserver.h"
+#undef s_classInfo
+// This legacy header declares a different MessageReceiver interface.
+namespace LegacyMessageReceiver {
+#include "Messages/MessageReceiver.h"
+}
+
 struct ClassInfo {
     int id;
     ClassInfo* parent;
 };
-
-namespace Messages {
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageObserver {
-public:
-    static ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-};
-}
 
 namespace SmartData {
 class SmartObject {
@@ -45,7 +43,7 @@ void* ArmyControl::StaticClassInfo()
                 Messages::MessageObserver::GetClassInfo::s_guard |= 1;
                 Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
             }
-            SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
+            SmartData::SmartObject::s_classInfo.parent = reinterpret_cast<ClassInfo*>(&Messages::MessageObserver::s_classInfo);
         }
         s_classInfo.parent = &SmartData::SmartObject::s_classInfo;
     }

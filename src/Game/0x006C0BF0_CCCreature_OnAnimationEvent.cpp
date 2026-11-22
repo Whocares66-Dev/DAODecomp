@@ -1,23 +1,14 @@
 #include <windows.h>
+// Keep string construction out of line, as in the original translation unit.
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"
+#undef __forceinline
+#pragma auto_inline(off)
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 class String : public std::wstring {
 public:
     long WideToLongSigned();
 };
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
 
 class CCObject {
 public:
@@ -50,6 +41,7 @@ public:
     bool OnAnimationEvent(int* param_1, bool param_2);
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x006C0BF0
 bool CCCreature::OnAnimationEvent(int* param_1, bool param_2)
 {

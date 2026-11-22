@@ -1,21 +1,13 @@
 #include "ToggleTacticalCameraMessage.h"  // verified class header (tools/adopt.py)
+// The registry's legacy send facade conflicts with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct GameModeClassInfo {
     int unk0;
     void* parent;
-};
-
-namespace Messages {
-
-
-}
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 class GameMode {
@@ -68,5 +60,5 @@ void GameModeExplore::RegisterHandler_ToggleTacticalCameraMessage() {
             GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
         }
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &ToggleTacticalCameraMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&ToggleTacticalCameraMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,5 +1,6 @@
 // Candidate for 0x007A7300 CSSubActionHandler::Execute.
 
+#include "SubAction.h"  // verified class header (tools/adopt.py)
 class Stub {
 public:
     float GetFloat_0xC();
@@ -15,12 +16,6 @@ public:
     int pad[4];
     template <class T>
     bool VectorContains(const T &value);
-};
-
-struct SubAction {
-    int id;
-    int pad[2];
-    int unk0C;
 };
 
 class CSSubActionHandler {
@@ -40,10 +35,10 @@ int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
 {
     int result = -1;
     if (subAction != 0 && owner != 0) {
-        int id = subAction->id;
+        int id = subAction->type;
         if (handlers[id] != 0) {
             int *st = (int *)((int (__thiscall *)(void *))(*(void ***)owner)[0x5D])(owner);
-            if (st != 0 && subAction->unk0C == 0) {
+            if (st != 0 && subAction->elapsedMs == 0) {
                 if (st[0] == 0 ||
                     ((Stub *)(st + 1))->GetFloat_0xC() == 0.0f ||
                     ((Stub *)(st + 1))->GetFloat_0xC() == 1.0f ||

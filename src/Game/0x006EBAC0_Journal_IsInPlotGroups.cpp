@@ -1,9 +1,9 @@
-#include <intrin.h>
+#include "ECBase/ECString.h"
+
+extern "C" void _ReadBarrier(void);
+#pragma intrinsic(_ReadBarrier)
+
 namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-};
 
 template<class T> class ECDynArray {
 public:

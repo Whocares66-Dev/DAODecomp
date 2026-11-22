@@ -1,11 +1,9 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+// Supply the literal-construction overload omitted by the minimal header,
+// without changing the verified string's data layout.
+#define compare _LiteralConstructorDeclarationAnchor(); wstring(const wchar_t*); int compare
+#include "InputModes.h"
+#undef compare
+
 
 class ScreenFade {
 public:
@@ -43,11 +41,6 @@ public:
     static Input* __cdecl Get();
     bool IsDown(const int& key);
     int* AxisPair(int* out, const int& key);
-};
-class InputModes {
-public:
-    static InputModes* __cdecl Get();
-    void Pop(void* name);
 };
 class AbilityTargeting {
 public:
@@ -106,7 +99,7 @@ void GameModeExplore::Update(float dt)
         if (s_postCutsceneInputFilterTimer <= zero) {
             {
                 std::wstring name(L"PostCutsceneInputFilter");
-                InputModes::Get()->Pop(&name);
+                static_cast<InputModes*>(InputModes::Get())->Pop(&name);
             }
             s_postCutsceneInputFilterTimer = zero;
         }

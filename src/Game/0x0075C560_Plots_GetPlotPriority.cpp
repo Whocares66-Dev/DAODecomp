@@ -1,17 +1,6 @@
 // Candidate for 0x0075C3E0 Plots::GetPlotPriority. Check: python tools/daocheck.py <this file>
 
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4
-{
-
-
-    class StructReader
-    {
-    public:
-        TemplateView* GetTemplateView(void* out);
-        wchar_t* ReadDword(void* field, void* defaultValue);
-    };
-}
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 class Plots
 {
@@ -23,10 +12,10 @@ public:
 // FUNCTION: 0x0075C560
 const wchar_t* Plots::GetPlotPriority(unsigned int plotIndex)
 {
-    int defaultValue = 0;
+    unsigned int defaultValue = 0;
     int plotBuf[4];
     Gff4::StructReader* reader = (Gff4::StructReader*)GetPlotStruct(plotBuf, plotIndex);
     int viewBuf[4];
-    void* field = reader->GetTemplateView(viewBuf)->FindFieldById(13010);
-    return reader->ReadDword(field, &defaultValue);
+    Gff4::Field* field = reader->GetTemplateView(viewBuf)->FindFieldById(13010);
+    return (const wchar_t*)reader->ReadDword((unsigned int*)field, &defaultValue);
 }

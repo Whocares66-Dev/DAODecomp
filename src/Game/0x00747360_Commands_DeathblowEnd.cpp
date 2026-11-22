@@ -1,35 +1,17 @@
+// SyncAlign.h supplies the creature layout but not these two nonvirtual
+// member declarations. Add them at the last field without changing its ABI.
+#define unk7B0 unk7B0; void* Movement(); void SetControllerInteractionCount(unsigned char count)
+#include "SyncAlign.h"
+#undef unk7B0
 class CCArea;
-class CCCreature;
 class CDataArrays;
 class CameraControllerBase;
 
 class CCObject {
 public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCCreature* GetCreature();
-    void SetPosition(void* position, bool force);
-};
-
-class SyncAlign {
-public:
-    void ReverseIfPositive();
-};
-
-namespace SmartData {
-class Attribute {
-public:
-    int value;
-    unsigned int Get();
-};
-}
-
-class CCCreature {
-public:
     virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
+    virtual CCCreature* GetCreature();
+    virtual void vf14(); virtual void vf18(); virtual void vf1C();
     virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
     virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
     virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
@@ -55,15 +37,7 @@ public:
     virtual void vf160(); virtual void vf164(); virtual void vf168(); virtual void vf16C();
     virtual void vf170(); virtual void vf174();
     virtual void EndManualPlacement();
-    void* Movement();
-    int HasRangedWeapon();
-    void ClearRootMotionFlags();
-    void SetControllerInteractionCount(unsigned char count);
-    SmartData::Attribute field4;
-    int pad8[(0x120 - 8) / 4];
-    int position[9];
-    int pad144[(0x744 - 0x144) / 4];
-    SyncAlign syncAlign;
+    void SetPosition(void* position, bool force);
 };
 
 class CDataArrays {
@@ -117,18 +91,18 @@ int Commands::DeathblowEnd(void* command, void* object)
             CCCreature* c = ((CCObject*)object)->GetCreature();
             if (c != 0) {
                 if (arr->GetFlag(1)) {
-                    g_clientExoApp->gameModeController->cameraController->SetObjectFollowed(c->field4.Get(), false);
+                    g_clientExoApp->gameModeController->cameraController->SetObjectFollowed(c->attr.Get(), false);
                 }
-                g_clientExoApp->ReleaseTimeScale(c->field4.Get());
+                g_clientExoApp->ReleaseTimeScale(c->attr.Get());
                 c->SetControllerInteractionCount(1);
-                c->EndManualPlacement();
-                c->syncAlign.ReverseIfPositive();
+                ((CCObject*)c)->EndManualPlacement();
+                ((SyncAlign*)c->pad744)->ReverseIfPositive();
                 Vec3 pos;
                 pos.x = 0.0f;
                 pos.y = 0.0f;
                 pos.z = 0.0f;
                 float minRadius = 0.0f;
-                int ok = c->GetArea()->GetSafeLocation(&c->position, 5.0f, c->Movement(), 0, &pos, false, 0, minRadius);
+                int ok = ((CCObject*)c)->GetArea()->GetSafeLocation(&c->unk120, 5.0f, c->Movement(), 0, &pos, false, 0, minRadius);
                 if (ok != 0) {
                     ((CCObject*)c)->SetPosition(&pos, false);
                 }

@@ -1,10 +1,11 @@
 #include <xmmintrin.h>
 #include "CRules.h"
+// Supply the legacy member declaration missing from the verified interface;
+// no data members or existing signatures are changed.
+#define NormalizedOrXAxis(...) NormalizedOrXAxis(__VA_ARGS__); void* FromHomogeneous(void* v)
+#include "Quaternion.h"
+#undef NormalizedOrXAxis
 // Candidate for 0x007E80E0 CProjectile::Launch.
-
-struct Vec4 { float x, y, z, w; };
-struct Vector3 { float x, y, z; void* FromHomogeneous(void* v); };
-struct Quaternion { float x, y, z, w; float* GetYAxis(float* out); };
 struct __declspec(align(16)) AlignedVec4 { float x,y,z,w; AlignedVec4() {} AlignedVec4(float a,float b,float c) : x(a),y(b),z(c) {} };
 
 namespace std {
@@ -125,7 +126,7 @@ void CProjectile::Launch()
     float speed;
     AlignedVec4 pos;
     Quaternion buf74;
-    union { Vector3 position; Quaternion rotation; } spawn;
+    union { float position[3]; float rotation[4]; } spawn;
     struct { Quaternion rotation; Vec4 direction; } axis;
 
     g_rules->GetFloat(4, projectileRow, 0x90fc93bb, &mass);
@@ -137,7 +138,7 @@ void CProjectile::Launch()
             part->vf34(&pos);
             part->vf38(&buf74);
             part->vfF8(holdNode);
-            SetPosition(spawn.position.FromHomogeneous(&pos), false);
+            SetPosition(((Vector3*)&spawn.position)->FromHomogeneous(&pos), false);
             SetModelRotation(&buf74);
             goto afterSpawn;
         }
@@ -159,7 +160,7 @@ afterSpawn:
     SetWeaponTrailsActive(true);
     Play(0x1f5, 1.0f, -1.0f, 1);
     speed = initialSpeed;
-    float* d = ((Quaternion*)GetModelRotation(&axis.rotation))->GetYAxis(&axis.direction.x);
+    float* d = &((Quaternion*)GetModelRotation(&axis.rotation))->GetYAxis((Vector3*)&axis.direction)->x;
     pos.AlignedVec4::AlignedVec4(speed * d[0], d[1] * speed, speed * d[2]);
     _mm_store_ps(&velocity.x, _mm_load_ps(&pos.x));
     std::wstring sound;

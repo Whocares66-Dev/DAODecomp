@@ -1,20 +1,9 @@
+#include "ECBase/ECString.h"
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int find(wchar_t c, unsigned int pos) const;
-    void operator=(const wstring& other);
-};
+template<> basic_string<unsigned short>::size_type basic_string<unsigned short>::find(unsigned short, size_type) const;
+template<> basic_string<unsigned short>& basic_string<unsigned short>::operator=(const basic_string<unsigned short>&);
 }
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    std::wstring Left(unsigned int count) const;
-};
-}
+typedef std::basic_string<unsigned short> MorphString;
 class CAppearance {
 public:
     char pad0[0x1C8];
@@ -24,7 +13,6 @@ public:
 // FUNCTION: 0x00747BA0
 void CAppearance::SetMorphName(const ECBase::ECString* name)
 {
-    int pos = name->find(L'.', 0);
-    headMorphName = pos <= 0 ? (const std::wstring&)*name : (const std::wstring&)name->Left(pos);
+    int pos = reinterpret_cast<const MorphString*>(name)->find(L'.', 0);
+    reinterpret_cast<MorphString&>(headMorphName) = pos <= 0 ? reinterpret_cast<const MorphString&>(*name) : reinterpret_cast<const MorphString&>(const_cast<ECBase::ECString*>(name)->Left(pos));
 }
-

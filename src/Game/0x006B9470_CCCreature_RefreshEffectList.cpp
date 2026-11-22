@@ -1,3 +1,12 @@
+// Isolate the unused STL vector and folded helper declarations in the headers.
+#define vector NativeVector
+#include "SmartData/IAttribute.h"
+#undef vector
+#define Stub EffectsStub
+#define vector EffectsVector
+#include "EffectsHolder.h"
+#undef vector
+#undef Stub
 extern "C" void _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -33,38 +42,38 @@ public:
 namespace Core {
 template<class T> __declspec(noalias) bool __fastcall VectorContains(const std::vector<T>& values, unsigned int keyValue, const T& key);
 }
-class CGameEffect {
-public:
-    int unk0[0x44/4];
-    unsigned int abilityId;
-};
 class EffectGUIInfo {
 public:
     int unk0[0x98/4];
     EffectGUIInfo();
     void SyncFromEffect(CGameEffect* effect);
 };
-class EffectsHolder {
-public:
-    void GetAbilityEffects(std::vector<CGameEffect*>* out);
-};
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void NotifyObservers();
-};
 template<class T> class Attribute : public IAttribute {
 public:
     T* Get();
+    virtual void* FindMember(unsigned int);
+    virtual int HasMember(unsigned int);
+    virtual void AddMember(unsigned int, void*);
+    virtual void RemoveMember(unsigned int);
+    virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual unsigned int GetMemberId(void*);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void*);
 };
 }
 class CCCreature {
 public:
     int pad0[0x70 / 4];
     EffectsHolder effects;
-    int pad1[(0x5B8 - 0x74) / 4];
+    int pad1[(0x5B8 - 0x78) / 4];
     SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo*> > effectList;
     void RefreshEffectList();
 };
@@ -80,10 +89,10 @@ void CCCreature::RefreshEffectList()
     seen.ReserveIfAboveSize(abilityEffects.size());
     for (unsigned int i = 0; i < abilityEffects.size(); ++i)
     {
-        unsigned int id = abilityEffects[i]->abilityId;
+        unsigned int id = *(unsigned int*)((char*)abilityEffects[i] + 0x44);
         if (!Core::VectorContains(seen, id, id))
         {
-            id = abilityEffects[i]->abilityId;
+            id = *(unsigned int*)((char*)abilityEffects[i] + 0x44);
             seen.push_back(id);
             EffectGUIInfo* e = new EffectGUIInfo;
             e->SyncFromEffect(abilityEffects[i]);

@@ -1,18 +1,37 @@
 // Candidate for 0x0073BFF0 GUI::GUICharacterRecord::~GUICharacterRecord.
 
+#include "Messages/MessageReceiver.h"
+// These slots use the concrete IAttribute implementations in this binary.
+// Absorb the recovered pure specifiers without adding instance storage.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+// Isolate the helper declarations embedded in the two observer headers.
+#define std ObserverContainers
+#define Observable ObserverObservable
+#include "Messages/Observer.h"
+#undef Observable
+#undef std
+#define std ObservableContainers
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
+
 namespace std {
-class wstring {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
 public:
     int pad[7];
-    wstring(const char* text);
-    ~wstring();
+    basic_string(const char* text);
+    ~basic_string();
 };
 }
 
-namespace Messages { class Observable { public: virtual ~Observable(); }; }
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); }; class NamedMemberLookup {};
+class NamedMemberLookup {};
 class TokenLookup {
 public:
     virtual void s0();
@@ -39,7 +58,20 @@ class ObserverNotification {};
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public Messages::Observable {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     ~Attribute();
 };
 }
@@ -61,24 +93,6 @@ public:
 };
 
 }
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void Slot3();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void*);
-    virtual void OnNotifierDestroyed(void*);
-    virtual ~Observer();
-    int pad[4];
-};
-}
 namespace GUI {
 class GUIScene : public Messages::MessageReceiver, public Messages::Observer, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
 public:
@@ -86,13 +100,13 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void OnNotify(void*);
-    char pad[0xc0 - 0x24];
+    char pad[0xc0 - sizeof(Messages::MessageReceiver) - sizeof(Messages::Observer) - sizeof(SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>)];
 };
 class GUICharacterRecord : public GUIScene {
 public:
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUICharacterRecord();
     virtual void OnShow();
     virtual void Close();

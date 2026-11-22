@@ -1,19 +1,11 @@
 // Candidate for 0x007A6DA0 CSSubActionHandler::SyncEffectPlacement.
 #include <xmmintrin.h>
+#include "SyncAlign.h"  // verified class header (tools/adopt.py)
 
 class CGameEffect {
 public:
     bool IsHolderCreator(CGameEffect* effect);
     int SyncPartner(CGameEffect* effect);
-};
-
-class SyncAlign {
-public:
-    void SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigned int creatureId);
-};
-
-__declspec(align(16)) struct Vector3 {
-    float x, y, z, w;
 };
 
 class CDataArrays {
@@ -47,7 +39,7 @@ struct ClipArgs {
     float f2;                 // 0x14
     float f0;                 // 0x18
     int pad1C;                // 0x1c
-    Vector3 vec;              // 0x20
+    __declspec(align(16)) Math::Vector4f vec; // 0x20
     unsigned char b1;         // 0x30
     unsigned char b2;         // 0x31
     unsigned char p32, p33;

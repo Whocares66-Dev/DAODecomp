@@ -1,4 +1,8 @@
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
+// Complete the missing nonvirtual SetObject declaration in CDataArrays.
+#define SetInteger(int_type, value_type) SetObject(int, void*); void SetInteger(int_type, value_type)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef SetInteger
 typedef int (__thiscall *DestroyFn)(void* self, int param);
 typedef void (__thiscall *SetLocationFn)(void* self, void* area, void* pos, int z);
 
@@ -9,12 +13,6 @@ public:
     int f20;
     int f24;
     char pad1[0x50 - 0x28];
-};
-
-class CDataArrays {
-public:
-    void SetObject(int index, void* obj);
-    void SetInteger(int index, int value);
 };
 
 class CCArea;
@@ -51,15 +49,6 @@ public:
     void* Get();
 };
 }
-
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void UpdateEffects();
-};
 
 class CCAreaOfEffectObject {
 public:

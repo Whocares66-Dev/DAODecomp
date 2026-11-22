@@ -1,13 +1,6 @@
 // Candidate for 0x00691D60 GameModeCutscene::HandleMessage_SkipCutsceneMessage.
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class OnlineFeatures {
 public:
@@ -20,12 +13,6 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
 
 class CutscenePlayer {
 public:
@@ -46,12 +33,14 @@ public:
     bool HandleMessage_SkipCutsceneMessage(void* m);
 };
 
+#pragma strict_gs_check(on)
+
 // FUNCTION: 0x00691D60
 bool GameModeCutscene::HandleMessage_SkipCutsceneMessage(void* m)
 {
     if (player != 0) {
         if (!skipTelemetrySent) {
-            std::wstring text;
+            ECBase::ECString text;
             float v = player->progress;
             ECBase::ECString::Format(&text, (unsigned short*)L"%f", (double)v);
             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d54494d, &text, 0);

@@ -1,28 +1,22 @@
 // Candidate for 0x00640C60 GameModeController::TakeRequest.
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad;
-    T* first;
-    T* last;
-    T* cap;
-    bool VectorEmpty_Shift4();
-    T* back();
-};
+#include "GameModeRequest.h"
+#include "Messages/MessageObserver.h"
+// The standalone headers describe older, incompatible versions of the bases.
+// Keep these declarations separate from the bases bundled with MessageObserver.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
+}
+namespace StandaloneObserver {
+#include "Messages/Observer.h"
 }
 
-class GameModeRequestData {
-public:
-    virtual void vf00();
-    virtual ~GameModeRequestData();
-};
+template<> std::vector<GameModeRequest>::reference std::vector<GameModeRequest>::back();
 
-struct GameModeRequest {
-    int mode;
-    int filedInMode;
-    int force;
-    GameModeRequestData* data;
+class RequestQueue : public std::vector<GameModeRequest> {
+public:
+    using std::vector<GameModeRequest>::_Myfirst;
+    using std::vector<GameModeRequest>::_Mylast;
+    bool VectorEmpty_Shift4();
 };
 
 class GameMode {
@@ -32,7 +26,7 @@ public:
     virtual void vf08();
     virtual void vf0C();
     virtual void vf10();
-    virtual bool AcceptData(GameModeRequestData* data);
+    virtual bool AcceptData(GameModeData* data);
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
@@ -41,35 +35,6 @@ public:
     virtual bool IsFinished();
     virtual bool IsInterruptible();
 };
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
 
 namespace SmartData {
 class AttrSub1 {
@@ -95,7 +60,7 @@ class CameraControllerExplore;
 
 class GameModeController : public SmartData::SmartObject {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -111,7 +76,7 @@ public:
     int clearedAtSwitch;
     int previousMode;
     GameModeRequest baseRequest;
-    std::vector<GameModeRequest> requestQueue;
+    RequestQueue requestQueue;
     int field_0xAC;
     char roofPad[0xd8 - 0xb0];
 
@@ -126,33 +91,33 @@ bool GameModeController::TakeRequest(GameModeRequest* out, bool* taken, bool* fr
         *fromQueue = false;
         while (currentModeObject == 0 || (*(GameMode* volatile*)&currentModeObject)->IsBaseMode() || (*(GameMode* volatile*)&currentModeObject)->IsFinished() ||
                ((*(GameMode* volatile*)&currentModeObject)->IsInterruptible() && !requestQueue.VectorEmpty_Shift4())) {
-            std::vector<GameModeRequest>* queue = &requestQueue;
+            RequestQueue* queue = &requestQueue;
             bool empty = queue->VectorEmpty_Shift4();
             *fromQueue = !empty;
             if (*fromQueue) {
-                GameModeRequest* b = queue->back();
-                out->mode = b->mode;
-                out->filedInMode = b->filedInMode;
-                out->force = b->force;
+                GameModeRequest* b = &queue->back();
+                ((int*)out->unk0)[0] = ((int*)b->unk0)[0];
+                ((int*)out->unk0)[1] = ((int*)b->unk0)[1];
+                ((int*)out->unk0)[2] = ((int*)b->unk0)[2];
                 out->data = b->data;
-                if (queue->first != 0 && (unsigned)(((int)queue->last - (int)queue->first) >> 4) > 0) {
-                    queue->last = queue->last - 1;
+                if (queue->_Myfirst != 0 && (unsigned)(((int)queue->_Mylast - (int)queue->_Myfirst) >> 4) > 0) {
+                    queue->_Mylast = queue->_Mylast - 1;
                 }
             } else {
-                out->mode = baseRequest.mode;
-                out->filedInMode = baseRequest.filedInMode;
-                out->force = baseRequest.force;
+                ((int*)out->unk0)[0] = ((int*)baseRequest.unk0)[0];
+                ((int*)out->unk0)[1] = ((int*)baseRequest.unk0)[1];
+                ((int*)out->unk0)[2] = ((int*)baseRequest.unk0)[2];
                 out->data = baseRequest.data;
             }
-            if (out->force != 0 || currentMode != out->mode) {
+            if (((int*)out->unk0)[2] != 0 || currentMode != ((int*)out->unk0)[0]) {
                 *taken = true;
                 break;
             }
             if (!*fromQueue) break;
             if (out->data != 0) {
-                out->data->vf00();
+                out->data->Slot0();
                 if (out->data != 0) {
-                    delete out->data;
+                    out->data->Slot1(1);
                     out->data = 0;
                 }
             }
@@ -161,25 +126,25 @@ bool GameModeController::TakeRequest(GameModeRequest* out, bool* taken, bool* fr
 
         {
             bool ret = true;
-            if (out->mode == -1) {
+            if (((int*)out->unk0)[0] == -1) {
                 if (out->data == 0) return true;
-                out->data->vf00();
+                out->data->Slot0();
                 if (out->data != 0) {
-                    delete out->data;
+                    out->data->Slot1(1);
                     out->data = 0;
                 }
                 return true;
             }
-            GameMode* m = modes[out->mode];
+            GameMode* m = modes[((int*)out->unk0)[0]];
             bool takes = m->TakesData();
             if (takes) {
                 if (out->data == 0) goto fail;
-                m = modes[out->mode];
+                m = modes[((int*)out->unk0)[0]];
                 ret = m->AcceptData(out->data);
                 if (!*fromQueue) ret = true;
             }
             if (out->data != 0) {
-                delete out->data;
+                out->data->Slot1(1);
                 out->data = 0;
             }
             if (ret) return true;
@@ -188,7 +153,3 @@ bool GameModeController::TakeRequest(GameModeRequest* out, bool* taken, bool* fr
 fail:
     return false;
 }
-
-
-
-

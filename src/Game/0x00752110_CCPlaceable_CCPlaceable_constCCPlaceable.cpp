@@ -1,16 +1,55 @@
 // Candidate for 0x00752110 CCPlaceable::CCPlaceable(const CCPlaceable&). Check: python tools/daocheck.py <this file>
 
-#include "Resources.h"  // verified class header (tools/adopt.py)
-#include "ResRef.h"  // verified class header (tools/adopt.py)
-namespace std {
+#define wstring LibraryWstring
+#include <vector>
+#include <hash_map>
+#undef wstring
+#define _interlockedbittestandset _intrin_interlockedbittestandset
+#define _interlockedbittestandreset _intrin_interlockedbittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 
-template<class K> class vector {
-public:
-    vector(const vector& other);
-    ~vector();
-    int pad[4];
-};
+// Keep the reconstruction-only STL helpers local to their respective headers.
+#include "Resources.h"
+#undef RegisterClass
+#include "ResRef.h"
+#define vector ObserverVector
+#define Messages ObserverDeclarations
+#include "Messages/Observer.h"
+#undef Messages
+#undef vector
+#include "CGameObject.h"
+#define Stub EffectsStub
+#define vector EffectVector
+// Slot 15 is StartEffectVfx in CCObject (0x00695E70).
+#define CreateVisualForEffect StartEffectVfx
+#include "SEffectsHolder.h"
+#undef CreateVisualForEffect
+#undef vector
+#undef Stub
+// These template operations are instantiated out of line in the game.
+namespace std {
+template<> vector<unsigned int>::vector(const vector<unsigned int>&);
+template<> vector<unsigned int>::~vector();
 }
+#include "Messages/MessageObserver.h"
+// As in SmartObject's constructor, the map attribute inherits the two
+// out-of-line IAttribute implementations rather than purecall slots.
+#define HasMember(args) HasMember(args); static const int HasMemberPureMarker
+#define GetMemberId(args) GetMemberId(args); static const int GetMemberIdPureMarker
+#define Stub AttributeStub
+#include "SmartData/IAttribute.h"
+#undef Stub
+#undef GetMemberId
+#undef HasMember
+#include "ItemPossessor.h"
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"
+#undef Messages
+
+inline ItemPossessor::ItemPossessor() {}
+inline ItemPossessor::~ItemPossessor() {}
 
 struct TlkString {};
 class ItemRepository;
@@ -20,34 +59,50 @@ struct NoMemberLookup {};
 struct InternalStorage {};
 struct ObserverNotification { virtual ~ObserverNotification(); int pad[13]; };
 struct NamedMemberLookup {};
-class IAttribute { public: virtual void* FindMember(unsigned int); virtual ~IAttribute(); };
 template<class T> struct IndexedPointerMemberLookup {};
-
-template<class T, class L, class S, class N> class Attribute {
-public:
-    Attribute(const Attribute& other) throw();
-    ~Attribute();
-    int pad[4];
-};
+template<class L, class S, class N> class Attribute<bool,L,S,N> { public: Attribute(const Attribute&) throw(); ~Attribute(); int pad[4]; };
+template<class T, class L, class S, class N> class Attribute<T*,L,S,N> { public: Attribute(const Attribute&) throw(); ~Attribute(); int pad[4]; };
 template<class L, class S, class N> class Attribute<TlkString,L,S,N> { public: Attribute(const Attribute&); ~Attribute(); int pad[13]; };
 }
 
-namespace Messages {
-class MessageReceiver { public: virtual ~MessageReceiver(); int unk4; };
-class Observer { public: virtual void OnNotify(void* message); virtual ~Observer(); int pad[4]; };
-class MessageObserver : public MessageReceiver, public Observer { public: virtual void OnNotify(void* message); virtual ~MessageObserver(); };
-}
 namespace ECBase { template<class T> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace SmartData {
-template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public ObserverNotification { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); };
+template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public ObserverNotification { public:
+    virtual void* FindMember(unsigned int);
+    virtual ~Attribute();
+    virtual void AddMember(unsigned int, void*);
+    virtual void RemoveMember(unsigned int);
+    virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void*);
+    virtual void* CreateMemberIterator();
+};
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual ~SmartObject(); };
 }
-class CGameObject { public: virtual ~CGameObject(); int pad[5]; };
-class SEffectsHolder { public: virtual ~SEffectsHolder(); int pad; };
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
     CCObject(const CCObject& source);
     virtual ~CCObject();
+    virtual unsigned char LoadPlacementFromStruct(void*, int);
+    virtual void GetDebugString(void*);
+    virtual void QueueEffectAnimation(CGameEffect*);
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+    virtual void PlayAnimation(unsigned int);
+    virtual int StartEffectVfx(void*);
+    virtual int CreateVisual(int,int,int,int,int);
+    virtual void ApplyCameraShake(void*);
+    virtual int GetModelLodLevel();
+    virtual int IsActive();
     char pad0[0x440 - 0x78];
 };
 
@@ -69,13 +124,22 @@ struct LocString {
     unsigned char isLiteral;
 };
 
-class ItemPossessor { public: ItemPossessor() {} virtual ~ItemPossessor() {} };
+
 
 
 class CCPlaceable : public CCObject, public ItemPossessor {
 public:
     CCPlaceable(const CCPlaceable& source);
     virtual ~CCPlaceable();
+    virtual void SaveToStruct(void*);
+    virtual int ReadFields(void*, void*, void*);
+    virtual void* RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual void* FindItemByTag(void*);
+    virtual int unk14();
+    virtual ItemLocation* GetItemLocation();
+    virtual void OnItemAdded(void*);
+    virtual void OnItemRemoved(void*);
 
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> isPlaceable;
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> placeableName;

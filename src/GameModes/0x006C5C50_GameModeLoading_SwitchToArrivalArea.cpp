@@ -1,14 +1,14 @@
 // Candidate for 0x006C5C50 GameModeLoading::SwitchToArrivalArea.
 #include <xmmintrin.h>
-
-namespace std {
-struct wstring {
-    int pad0[5];
-    int size;
-    int pad1;
-    wstring& operator=(const wstring& other);
-};
-}
+// RenderContext's scalar vector declaration is distinct from ArrivalPoint's SIMD vector.
+#define Vector4f RenderContextVector4f
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+#undef Vector4f
+#include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
+// The loading-state header carries its own ABI-compatible string declaration.
+#define wstring LoadingStateString
+#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
 struct Vector3 {
     float x, y, z;
@@ -39,19 +39,6 @@ public:
     virtual void vf04();
     virtual void vf08();
     virtual Stub* GetRoomAtIndex(int index);
-};
-
-class Graphics {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20(void* scene);
 };
 
 extern Graphics* g_graphics;
@@ -116,21 +103,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-struct GameModeLoadingState {
-    char pad0[0x68];
-    unsigned char loadedFromSave;
-};
-
-class ArrivalPoint {
-public:
-    char pad0[0x44];
-    std::wstring areaTag;
-    std::wstring waypointTag;
-    int pad1;
-    Vector4 position;
-    Vector4 facing;
-};
-
 class GameModeLoading {
 public:
     void SwitchToArrivalArea();
@@ -161,9 +133,10 @@ void GameModeLoading::SwitchToArrivalArea()
                     arrivalPoint.areaTag = arrival->tag;
                 }
                 if (arrival->scene != 0) {
-                    g_graphics->vf20(arrival->scene);
+                    typedef void (__thiscall *SetScene)(Graphics*, void*);
+                    ((SetScene*)g_graphics->unk0)[8](g_graphics, arrival->scene);
                 }
-                if (arrivalPoint.waypointTag.size != 0) {
+                if (arrivalPoint.waypointTag.pad[5] != 0) {
                     int id = module->GetWaypointIdByTag(&arrivalPoint.waypointTag);
                     CWayPoint* wp = g_clientExoApp->GetWayPointById(id);
                     if (wp != 0) {
@@ -209,12 +182,3 @@ void GameModeLoading::SwitchToArrivalArea()
         }
     }
 }
-
-
-
-
-
-
-
-
-

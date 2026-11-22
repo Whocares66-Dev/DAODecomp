@@ -1,5 +1,10 @@
 #include <new>
 #include "ObjectTimer.h"
+// Supplement the partial CDataArrays interface with the two event setters.
+// Neither is virtual, so the effects header's layouts are unchanged.
+#define SetInteger(i, v) SetInteger(i, v); void SetObject(unsigned, unsigned); void SetFloat(unsigned, float)
+#include "SEffectsHolder.h"
+#undef SetInteger
 class CCCreatureStats;
 class MeleeRing;
 namespace SmartData { template<class T> class Attribute { public: int pad0[3];
@@ -63,33 +68,26 @@ struct Key { int a,b;
 namespace std { class wstring { public: int pad[7];
     };
     }
-class CDataArrays { public: virtual ~CDataArrays();
+class CScriptEvent { public:
+    // CDataArrays is the event's prefix in the engine; the effects header
+    // only describes its nonvirtual API, not the polymorphic event layout.
+    CDataArrays* DataArrays() { return reinterpret_cast<CDataArrays*>(this); }
+    virtual ~CScriptEvent();
     virtual bool Equals(const void*);
     virtual bool NotEquals(unsigned);
     int unk4[7];
-    void SetObject(unsigned,unsigned);
-    void SetFloat(unsigned,float);
-    };
-class CScriptEvent : public CDataArrays { public: int type;
+    int type;
     unsigned creator, target;
     std::wstring ownScript;
     void* resourceNames;
     void* attachedPointers;
     CScriptEvent();
-    virtual ~CScriptEvent();
     };
-class CGameEffect { public: char pad[0x48];
-    int invalid;
-    };
-class Stub { public: CGameEffect* GetDword_0x0();
-    bool GetByte_0xC();
-    };
-class SEffectsHolder { public: virtual void vf0();
-    virtual void vf1();
-    virtual Stub* vf2();
-    virtual void vf3();
-    virtual void UpdateEffects();
-    bool HasTopDeathEffect(bool);
+class CreatureEffects : public SEffectsHolder { public:
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
     };
 class CCCombatData { public: int combatState;
     void ClearTargetIfGone();
@@ -182,8 +180,8 @@ void UpdateRoom();
 };
 class CCCreature : public CCObject { public:
 char pad14[0x70-0x14];
-    SEffectsHolder effects;
-    char pad74[0x120-0x74];
+    CreatureEffects effects;
+    char pad74[0x120-0x70-sizeof(CreatureEffects)];
     float pos[4];
     char pad130[0x150-0x130];
     int roomId;
@@ -276,7 +274,7 @@ void CCCreature::Update()
                         CScriptEvent* event = new CScriptEvent;
                         event->type = 0x402;
                         event->creator = owner;
-                        event->SetObject(0, id);
+                        event->DataArrays()->SetObject(0, id);
                         event->target = owner;
                         RunEventScript(&event);
                     }
@@ -290,7 +288,7 @@ void CCCreature::Update()
     if (roomId == -1)
         UpdateRoom();
     effects.UpdateEffects();
-    CGameEffect* effect = effects.vf2()->GetDword_0x0();
+    CGameEffect* effect = effects.vf08()->GetDword_0x0();
     if (effect && !effect->invalid) {
         if (!HasCommandOfType(0x20))
             QueueExecuteEffect(effect);
@@ -333,7 +331,7 @@ void CCCreature::Update()
             CScriptEvent* event = new CScriptEvent();
             event->creator = objectId.Get();
             event->type = 0x51;
-            event->SetFloat(0, heartbeatTimer);
+            event->DataArrays()->SetFloat(0, heartbeatTimer);
             g_clientExoApp->aiMaster->AddEventDeltaTime(
                 0, 0, objectId.Get(), objectId.Get(), 10, (int)event);
             heartbeatTimer = 0.0;

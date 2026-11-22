@@ -1,34 +1,17 @@
 // Candidate for 0x006AA1B0 CCCreature::RegisterHandler_UnequipItemMessage.
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+// The registry's legacy send facade is a class, not the Messages namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// Expose the type-initialization guards without changing object layout.
+#define s_classInfo s_classInfo; struct GetType { static unsigned int s_guard; }
+#include "UnequipItemMessage.h"
+#undef s_classInfo
 
-class UnequipItemMessage;
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-}
-
-class UnequipItemMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+#define UnequipItemMessage_GetType_guard UnequipItemMessage::GetType::s_guard
+#define GameMessage_GetType_guard Messages::GameMessage::GetType::s_guard
 
 class CCObjectBase {
 public:
@@ -49,24 +32,11 @@ public:
 
 typedef bool (CCCreature::*HandlerFn)(const UnequipItemMessage&);
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
+class MemberFunctionMessageHandler {
 public:
-    virtual ~MessageHandler() {}
-};
-}
-}
-
-class MemberFunctionMessageHandler : public Messages::Private::MessageHandler {
-public:
+    virtual ~MemberFunctionMessageHandler() {}
     HandlerFn fn;
     MemberFunctionMessageHandler(HandlerFn f) : fn(f) {}
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, MemberFunctionMessageHandler* h);
 };
 
 void* operator_new(unsigned int size);
@@ -83,16 +53,16 @@ void CCCreature::RegisterHandler_UnequipItemMessage()
     {
         h = 0;
     }
-    if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
+    if ((UnequipItemMessage_GetType_guard & 1) == 0)
     {
-        UnequipItemMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        UnequipItemMessage_GetType_guard |= 1;
+        if ((GameMessage_GetType_guard & 1) == 0)
         {
-            Messages::GameMessage::GetType::s_guard |= 1;
+            GameMessage_GetType_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         UnequipItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     MessageRegistry* r = (MessageRegistry*)this;
-    r->Register(StaticClassInfo(), &UnequipItemMessage::s_classInfo, h);
+    r->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&UnequipItemMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,109 +1,81 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
+#include "Messages/Observer.h"
+#include "Messages/Private/MessageHandler.h"
+#include "PartyBackpackChangedMessage.h"
 
-namespace Messages {
-class Message {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-};
-
-namespace Private {
-class MemberFunctionMessageHandler;
-}
-}
-
-namespace Messages {
-
-}
+// The registry declares its own vector model and legacy Messages facade.
+#define vector RegistryVector
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#undef vector
 
 namespace SmartData {
 class StubAttr {
 public:
     int unk0;
 };
-class SmartObject : public Messages::Observer, public StubAttr {
-public:
-};
+class SmartObject : public Messages::Observer, public StubAttr {};
 }
 
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
-    static void* GetClassInfo();
-};
-
-class GUIInventory : public GUI::GUIScene {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    __forceinline void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-    bool HandleMessage_ForceInventoryRefreshMessage(void* msg);
-    void RegisterHandler_PartyBackpackChangedMessage();
+    static Messages::ClassInfo* GetClassInfo();
 };
 }
 
-GUI::GUIInventory::ClassNode GUI::GUIInventory::s_classInfo;
+// Extend the receiver declaration with the registration members used in this unit.
+#define GUIInventory GUIInventory : public GUIScene
+#define HandleMessage(argument) HandleMessage(argument); __if_exists(OnNotifierDestroyed) { \
+    __if_not_exists(RegisterHandler_PartyBackpackChangedMessage) { \
+        static Messages::ClassInfo s_classInfo; \
+        static void GetClassInfo(); \
+        void RegisterHandler_PartyBackpackChangedMessage(); \
+        bool HandleMessage_ForceInventoryRefreshMessage(void* message); \
+    } }
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef HandleMessage
+#undef GUIInventory
+
+__forceinline void GUI::GUIInventory::GetClassInfo() {
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard |= 1;
+        s_classInfo.parent = GUIScene::GetClassInfo();
+    }
+}
+
+Messages::ClassInfo GUI::GUIInventory::s_classInfo;
+Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo;
+unsigned int PartyBackpackChangedMessage::GetType::s_guard;
 
 namespace Messages {
 namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIInventory::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GUI::GUIInventory::*fn)(void*);
-};
+inline MessageHandler::MessageHandler() {}
+typedef MemberFunctionMessageHandler<GUI::GUIInventory, PartyBackpackChangedMessage,
+    &GUI::GUIInventory::HandleMessage> BackpackHandler;
+
+template<> inline BackpackHandler::MemberFunctionMessageHandler()
+{
+    // The executable folds the backpack callback into the inventory refresh handler.
+    typedef bool (GUI::GUIInventory::*Callback)(void*);
+    Callback callback = &GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = callback;
 }
 }
-
-class MessageRegistry {
-public:
-    void Register(void* ownerNode, void* msgNode, void* handler);
-};
-
-class PartyBackpackChangedMessage {
-public:
-    struct ClassNode {
-        int id;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    __forceinline static ClassNode* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
-PartyBackpackChangedMessage::ClassNode PartyBackpackChangedMessage::s_classInfo;
+}
 
 // FUNCTION: 0x00731DB0
 void GUI::GUIInventory::RegisterHandler_PartyBackpackChangedMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
-    PartyBackpackChangedMessage::GetType();
+    Messages::Private::BackpackHandler* h = new Messages::Private::BackpackHandler;
+    if ((PartyBackpackChangedMessage::GetType::s_guard & 1) == 0) {
+        PartyBackpackChangedMessage::GetType::s_guard |= 1;
+        PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUIInventory::s_classInfo, &PartyBackpackChangedMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&PartyBackpackChangedMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

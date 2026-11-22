@@ -1,19 +1,5 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class ModelObj {
 public:
@@ -80,6 +66,7 @@ public:
     int LoadModel(void* modelName, int unused);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x007539B0
 int CCItem::LoadModel(void* modelName, int unused)
 {
@@ -87,7 +74,7 @@ int CCItem::LoadModel(void* modelName, int unused)
     AnimBase* anim = ((AnimHolder*)((char*)this + 0x70))->GetAnimation();
     ModelObj* cur = anim->modelLods->currentModel;
     if (cur != 0) {
-        if (cur->GetName()->operator==(modelName)) {
+        if (cur->GetName()->operator==(*(const ECBase::ECString*)modelName)) {
             return 1;
         }
         anim->Unload();
@@ -100,7 +87,7 @@ int CCItem::LoadModel(void* modelName, int unused)
     if (ok == true) {
         return 1;
     }
-    std::wstring tmp;
+    ECBase::ECString tmp;
     unsigned short bi = baseItem;
     bool r = g_rules->GetString(6, bi, 0xe7779c8c, &tmp);
     if (r == true && *(unsigned int*)((char*)&tmp + 0x14) > 0u) {

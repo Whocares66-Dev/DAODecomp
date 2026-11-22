@@ -1,13 +1,14 @@
-namespace std { struct wstring { int data[7];
- wstring& operator=(const wstring&);
- };
- }
-class CItem { public: virtual ~CItem();
- virtual void SetBaseItem(unsigned short);
- int pad[0x64/4];
- };
+// The item ABI uses an out-of-line string assignment. Complete the legacy
+// string declaration beside its storage without changing its size.
+#define pad : 0; wstring& operator=(const wstring&); int pad
+#include "CItem.h"
+#undef pad
+// Keep the library typedef distinct from CItem.h's layout declaration.
+#define wstring LibraryWString
+#include "ECBase/ECString.h"
+#undef wstring
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
+namespace ItemCopyDetail {
 template<class T> struct vector {
  int unk0;
  T* begin;
@@ -41,17 +42,14 @@ template<class T> struct vector {
 // Keep the out-of-line insert wrapper visible so the compiler sees that
 // its const input is copied before any vector storage can be changed.
 template<class T>
-__declspec(noinline) typename std::vector<T>::iterator std::vector<T>::insert(iterator where, const T& value) {
+__declspec(noinline) typename ItemCopyDetail::vector<T>::iterator ItemCopyDetail::vector<T>::insert(iterator where, const T& value) {
     unsigned offset=count()==0 ? 0 : where.ptr-begin;
     const T savedValue=value;
     _Insert_n(where,1,savedValue);
     return iterator(begin+offset,this);
 }
 namespace ECBase {
-struct ECString { int data[7];
- ECString& operator=(const ECString&);
- };
-template<class T> struct ECDynArray : std::vector<T> {
+template<class T> struct ECDynArray : ItemCopyDetail::vector<T> {
  static T s_default;
  __forceinline T& checked(unsigned i) { if(!(i<this->count())) _invalid_parameter_noinfo();
  return this->begin[i];
@@ -360,21 +358,21 @@ __declspec(noinline) int SmartData::Attribute<T,A,B,C>::Get() { return (int)valu
 int CCItem::CopyFrom(CCItem* src, int flag) {
  if (src == 0) { return 0;
  }
- if (tagText.data[5]!=0) g_clientExoApp->GetModule()->RemoveNamedSlot(&this->tagText,objectId.Get());
- this->tagText=src->tagText;
+ if (tagText.pad[5]!=0) g_clientExoApp->GetModule()->RemoveNamedSlot(&this->tagText,objectId.Get());
+ this->tagText = src->tagText;
  g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText,objectId.Get());
  this->nameAttribute= &src->nameAttribute;
- this->unk1CC=src->unk1CC;
+ this->unk1CC = src->unk1CC;
  char plotValue = src->plot;
  this->plot = plotValue;
  if (1==flag) this->scriptVariables.CopyFrom(&src->scriptVariables);
  EffectList* source=src->effectList;
  EffectList* dst=this->effectList;
  if (source && dst) { ECBase::ECDynArray<CGameEffect*>* a=source->GetAddress_0x4();
- for(unsigned i=0;i<((std::vector<unsigned>*)a)->size();i++) { CGameEffect* effect=a->at(i);
+ for(unsigned i=0;i<((ItemCopyDetail::vector<unsigned>*)a)->size();i++) { CGameEffect* effect=a->at(i);
  if(effect && !effect->invalid) dst->AddEffect(new CGameEffect(*effect));
  } }
- this->unk1E8=src->unk1E8;
+ this->unk1E8 = src->unk1E8;
  this->wearerId=-1;
  this->unk4AC=src->unk4AC;
  this->infiniteStock.copy(&src->infiniteStock);
@@ -384,7 +382,7 @@ int CCItem::CopyFrom(CCItem* src, int flag) {
  this->bodyTintOverride=src->bodyTintOverride;
  this->recipeId.copy(&src->recipeId);
  location=0;
- this->item.SetBaseItem(*(unsigned short*)((char*)&src->item+0x24));
+ this->item.SetBaseItem(src->item.baseItemRow);
  SetStackSize(src->stackSize);
  SetMaterialType(src->materialType.Get());
  this->materialProgression.copy(&src->materialProgression);

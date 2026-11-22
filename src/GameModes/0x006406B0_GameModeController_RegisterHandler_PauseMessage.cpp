@@ -1,10 +1,12 @@
 // Candidate for 0x006406B0 GameModeController::RegisterHandler_PauseMessage.
 
+// The registry header's unrelated Send facade collides with the message namespace.
+#define Messages MessageSendFacade
+#include "MessageRegistry.h"
+#undef Messages
+#include "PauseMessage.h"
+
 namespace Messages {
-class Message {
-public:
-    static int s_classInfo[8];
-};
 class MessageReceiverStub {
 public:
     virtual ~MessageReceiverStub();
@@ -14,23 +16,6 @@ public:
     virtual ~ObserverStub();
 };
 }
-
-namespace Messages {
-class GameMessage {
-public:
-    static int s_classInfo[8];
-};
-}
-
-class PauseMessage {
-public:
-    static int s_classInfo[8];
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
 
 void* operator_new(unsigned int size);
 
@@ -65,9 +50,9 @@ void GameModeController::RegisterHandler_PauseMessage() {
         DAT_00C34670 = DAT_00C34670 | 1;
         if ((DAT_00C1D264 & 1) == 0) {
             DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo[1] = (int)&Messages::Message::s_classInfo;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        PauseMessage::s_classInfo[1] = (int)&Messages::GameMessage::s_classInfo;
+        PauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &PauseMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&PauseMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,14 +1,6 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 struct TypeInfo { int unk0; int unk4; };
-#include "GameModeData.h"
-struct GameModeRequest {
-    int mode;
-    struct Details {
-        int filedInMode;
-        int force;
-        GameModeData* data;
-    } details;
-};
+#include "GameModeRequest.h"
 namespace std {
 template<class T> class vector {
 public:
@@ -36,30 +28,35 @@ public:
     void InsertRequest(GameModeRequest*, int);
     void SetGameMode(int mode, int force, GameModeData* data);
 };
+// The request header declares only the first two data slots.
+typedef int (__thiscall *GetDataType)(GameModeData*);
+__forceinline int GetType(GameModeData* data) { return (*(GetDataType**)data)[5](data); }
 // FUNCTION: 0x006414A0
 void GameModeController::SetGameMode(int mode, int force, GameModeData* data) {
-    GameModeRequest request;
+    // Word storage avoids introducing a /GS cookie for the header's opaque char array.
+    struct Words { int a, b, c, d; } requestStorage;
+    GameModeRequest& request = reinterpret_cast<GameModeRequest&>(requestStorage);
     const int activeMode = static_cast<const volatile int&>(mode);
     const int savedMode = mode;
-    request.mode = savedMode;
-    request.details.filedInMode = GetGameMode();
-    request.details.force = force;
-    request.details.data = data;
+    *(int*)request.unk0 = savedMode;
+    *(int*)(request.unk0 + 4) = GetGameMode();
+    *(int*)(request.unk0 + 8) = force;
+    request.data = data;
     if (activeMode != -1 && !modes[activeMode]->IsBaseMode()) {
         if (activeMode == 9) {
-            int type = ((TypeInfo*)data->vf14())->unk4;
+            int type = ((TypeInfo*)GetType(data))->unk4;
             if (type == 4 || type == 5 || type == 7) {
                 unsigned count = requestQueue.size();
                 for (unsigned i = 0; i < count; ++i) {
-                    if (requestQueue[i].mode == 9) {
-                        int queuedType = ((TypeInfo*)requestQueue[i].details.data->vf14())->unk4;
+                    if (*(int*)requestQueue[i].unk0 == 9) {
+                        int queuedType = ((TypeInfo*)GetType(requestQueue[i].data))->unk4;
                         if (queuedType == 4 || queuedType == 5 || queuedType == 7) {
                             GameModeRequest& old = requestQueue[i];
-                            if (old.details.data) {
-                                old.details.data->FreeContents();
-                                if (old.details.data) {
-                                    delete old.details.data;
-                                    old.details.data = 0;
+                            if (old.data) {
+                                old.data->Slot0();
+                                if (old.data) {
+                                    old.data->Slot1(1);
+                                    old.data = 0;
                                 }
                             }
                             GameModeRequest* __restrict destination = &requestQueue[i];
@@ -73,13 +70,18 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData* data) {
         ((GameModeController*)&requestQueue)->InsertRequest(&request, 0);
         return;
     }
-    GameModeRequest updated = { savedMode, request.details };
+    Words updatedStorage;
+    GameModeRequest& updated = reinterpret_cast<GameModeRequest&>(updatedStorage);
+    *(int*)updated.unk0 = savedMode;
+    *(int*)(updated.unk0 + 4) = *(int*)(request.unk0 + 4);
+    *(int*)(updated.unk0 + 8) = *(int*)(request.unk0 + 8);
+    updated.data = request.data;
     baseRequest = updated;
-    if (baseRequest.details.data) {
-        baseRequest.details.data->FreeContents();
-        if (baseRequest.details.data) {
-            delete baseRequest.details.data;
-            baseRequest.details.data = 0;
+    if (baseRequest.data) {
+        baseRequest.data->Slot0();
+        if (baseRequest.data) {
+            baseRequest.data->Slot1(1);
+            baseRequest.data = 0;
         }
     }
     if (activeMode != -1 && modes[activeMode]->disablesSaving) {

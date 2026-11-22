@@ -1,3 +1,4 @@
+#include "DirtyFlaggable.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <windows.h>
 
@@ -95,19 +96,16 @@ public:
     unsigned int ownerId;
 };
 
-class DirtyFlaggable {
+class __declspec(novtable) RegisteredDirtyFlaggable : public DirtyFlaggable {
 public:
-    virtual ~DirtyFlaggable() {}
-    virtual void vf04();
-    unsigned char dirty;
-    static std::vector<DirtyFlaggable*> s_registry;
-    DirtyFlaggable() : dirty(0) {
+    RegisteredDirtyFlaggable() throw() {
+        dirty = false;
         DirtyFlaggable* self = this;
-        s_registry.push_back(self);
+        reinterpret_cast<std::vector<DirtyFlaggable*>&>(s_registry).push_back(self);
     }
 };
 
-class Equipment : public ItemLocation, public DirtyFlaggable {
+class Equipment : public ItemLocation, public RegisteredDirtyFlaggable {
 public:
     Equipment(CCCreature* ownerObj);
     static __forceinline void* OwnerId(CCCreature* o) {

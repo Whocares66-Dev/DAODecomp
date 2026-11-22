@@ -1,43 +1,26 @@
 // Candidate for 0x0070E720 GameModeExplore::RegisterHandler_DisableObjectGlowMessage.
 
+// The registry header's legacy Send facade is distinct from the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "DisableObjectGlowMessage.h"
+
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct DisableObjectGlowMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+// Function-local GetType guards, not exposed by the message declarations.
+extern int DAT_00C36128;
+extern int DAT_00C1D264;
+#define DisableObjectGlowMessage_GetType_guard DAT_00C36128
+#define GameMessage_GetType_guard DAT_00C1D264
 
 class GameMode {
 public:
     static void* StaticClassInfo();
 };
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
 #define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo ClassInfo
+#define DAOH_STATIC_s_classInfo Messages::ClassInfo
 #include <GameModeExplore.h>
 
 class DisableGlowHandler {
@@ -68,17 +51,17 @@ void GameModeExplore::RegisterHandler_DisableObjectGlowMessage() {
     } else {
         h = 0;
     }
-    if ((DisableObjectGlowMessage::GetType::s_guard & 1) == 0) {
-        DisableObjectGlowMessage::GetType::s_guard = DisableObjectGlowMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+    if ((DisableObjectGlowMessage_GetType_guard & 1) == 0) {
+        DisableObjectGlowMessage_GetType_guard = DisableObjectGlowMessage_GetType_guard | 1;
+        if ((GameMessage_GetType_guard & 1) == 0) {
+            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         DisableObjectGlowMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
+        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &DisableObjectGlowMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&DisableObjectGlowMessage::s_classInfo, (unsigned int)h);
 }

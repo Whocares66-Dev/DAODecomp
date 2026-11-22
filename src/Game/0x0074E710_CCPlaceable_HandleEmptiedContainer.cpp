@@ -1,21 +1,7 @@
 // Candidate for 0x0074E710 CCPlaceable::HandleEmptiedContainer.
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    char pad[0x1c];
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(const wchar_t* s);
-};
-}
-
+#include "ECBase/ECString.h"
+#pragma strict_gs_check(on)
 class ItemLocation {
 public:
     int GetItemCount();
@@ -177,7 +163,7 @@ void CCPlaceable::HandleEmptiedContainer()
             SetObjectInteractive(0);
             if (lootableObjectId != 0xffffffff) {
                 CCCreature* creature = (CCCreature*)g_clientExoApp->GetCreatureById(lootableObjectId);
-                std::wstring name;
+                ECBase::ECString name;
                 GetBodyBagModelName(&name, creature);
                 bool param = ((ECBase::ECString*)&name)->EqualsNoCase(L"plc_bagcoin03_0");
                 abStack[0] = param;

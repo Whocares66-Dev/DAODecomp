@@ -1,51 +1,22 @@
 #include <new>
+// Supplement the header's partial application declaration with this TU's
+// additional nonvirtual method (no change to its layout).
+#define GetGameMode() GetGameMode(); int GetControlledCreatureId()
+#include "CProjectileManager.h"
+#undef GetGameMode
+// The two verified headers carry independent legacy vector declarations.
+#define vector EffectsVector
+#include "SEffectsHolder.h"
+#undef vector
 class CCCreature;
 class CCCreatureStats;
 class CAppearance;
-namespace SmartData {
-template<class T> class Attribute {
-public:
-   T Get();
-    int pad[4];
-};
-}
 class AnimBase {
 public:
     int pad[0x160/4];
     void (*modelActivatedCallback)(unsigned int, int);
     unsigned int modelActivatedCallbackArg;
     unsigned int UnavailableLevels();
-};
-
-class SEffectsHolder {
-public:
-
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual AnimBase* GetAnimation();
-    virtual int GetModelLodLevel();
 };
 
 class CAppearance {
@@ -70,17 +41,11 @@ public:
     void CheckModalAbilities(char, unsigned int, char);
 };
 
-class CProjectileManager {
-public:
-    void RemoveProjectilesStuckInTarget(unsigned int);
-};
-
-class CClientExoApp {
+// Additional application fields not yet exposed by the projectile header.
+class AppearanceClientApp : public CClientExoApp {
 public:
     char pad[0x104];
     CProjectileManager* projectileManager;
-    int GetControlledCreatureId();
-    int GetGameMode();
 };
 
 class LodManager {
@@ -177,8 +142,9 @@ public:
     virtual bool SetModelLodLevel(int);
     SmartData::Attribute<unsigned int> id;
     char pad0[0x70-0x14];
-    SEffectsHolder effects;
-    char pad1[0x240-0x74];
+    // Embedded abstract effects interface, owned by the complete game object.
+    unsigned char effects[sizeof(SEffectsHolder)];
+    char pad1[0x240-0x70-sizeof(SEffectsHolder)];
     int lodClass;
     char pad2[0x7b0-0x244];
     CAppearance* appearance;
@@ -209,7 +175,7 @@ bool CCCreature::SetAppearance(CAppearance* requested, bool async, bool flag, bo
     if (!requested)
         return true;
 
-    AnimBase* anim = effects.GetAnimation();
+    AnimBase* anim = (AnimBase*)((SEffectsHolder*)effects)->GetAnimation();
     if (!anim)
         return false;
 
@@ -231,7 +197,7 @@ appearanceCompared:
     bool rebuild = !flag;
     if (rebuild) {
         SetSceneControlled(1);
-        if (effects.GetModelLodLevel() == -1) {
+        if (((SEffectsHolder*)effects)->GetModelLodLevel() == -1) {
             if (id.Get() == g_clientExoApp->GetControlledCreatureId()) {
                 SetModelLodLevel(0);
             } else if (g_clientExoApp->GetGameMode() == 9) {
@@ -243,7 +209,7 @@ appearanceCompared:
                         break;
                     }
                 }
-                if (effects.GetModelLodLevel() == -1)
+                if (((SEffectsHolder*)effects)->GetModelLodLevel() == -1)
                     SetModelLodLevel(3);
             }
         }
@@ -257,7 +223,7 @@ appearanceCompared:
             if (!force)
                 stats.Get()->CheckModalAbilities(0, 0, 1);
             unsigned int targetId = id.Get();
-            CProjectileManager* projectiles = g_clientExoApp->projectileManager;
+            CProjectileManager* projectiles = ((AppearanceClientApp*)g_clientExoApp)->projectileManager;
             projectiles->RemoveProjectilesStuckInTarget(targetId);
             RemoveVisualEffects();
             ReloadHeldItemModels();

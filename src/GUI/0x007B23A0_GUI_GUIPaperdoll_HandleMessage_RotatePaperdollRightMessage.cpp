@@ -1,20 +1,16 @@
 // Candidate for 0x007B23A0 GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage.
 
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 struct GraphicsDevice {
     char pad0[0x48];
     double f48;
 };
 extern GraphicsDevice* g_graphics;
 
-struct Quaternion {
-    float x, y, z, w;
-    static Quaternion* FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
-    static Quaternion* Multiply(Quaternion* out, Quaternion* a, Quaternion* b);
-};
-
 namespace GUI {
 }
 #define DAOH_HAS_Quaternion
+#define DAOH_NOUNION
 #include <GUI/GUIPaperdoll.h>
 namespace GUI {
 }
@@ -23,12 +19,11 @@ namespace GUI {
 bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage(void* msg)
 {
     Quaternion qa;
-    Quaternion qb;
     float a = (float)g_graphics->f48;
-    Quaternion* quat = &q120;
+    Quaternion* quat = &field_0x120;
     float yaw = (float)(-a * unk11c * 0.0010000000474974513);
     Quaternion* r = Quaternion::FromYawPitchRoll(&qa, yaw, 0.0f, 0.0f);
-    Quaternion* p = Quaternion::Multiply(&qb, quat, r);
+    Quaternion* p = &Quaternion::Multiply(*quat, *r);
     quat->x = p->x;
     quat->y = p->y;
     quat->z = p->z;

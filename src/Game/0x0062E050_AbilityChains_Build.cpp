@@ -1,35 +1,10 @@
 #include <intrin.h>
-class GdaStore;
-
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual int GetRowCount();
-    virtual int FindColumn(unsigned int id);
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual bool GetIntByIndices(int row, int col, int* out);
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+// CRules.h carries a legacy, partial source declaration. Keep it distinct
+// from the complete source interface used below.
+#define C2DASource CRulesC2DASource
+#include "CRules.h"
+#undef C2DASource
+#include "C2DASource.h"
 extern CRules* g_rules;
 
 class GuiAbilityRecords;
@@ -78,7 +53,7 @@ public:
 void AbilityChains::Build()
 {
     if (s_built == 0) {
-        C2DASource* table = g_rules->gdaStore->FindTable(1);
+        C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(1));
         int colA = table->FindColumn(0x66fbc936);
         int colB = table->FindColumn(0xde32796d);
         int colC = table->FindColumn(0xacefc4c2);
@@ -88,7 +63,8 @@ void AbilityChains::Build()
         int a = -1;
         int b = -1;
         int c = -1;
-        int rows = table->GetRowCount();
+        // Slot 0x14 returns the row count; its header name/type is provisional.
+        int rows = (*reinterpret_cast<int (__thiscall***)(C2DASource*)>(table))[5](table);
         bool ok = true;
         int row = 0;
         if (rows > 0) {

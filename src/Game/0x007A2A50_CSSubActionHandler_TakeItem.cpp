@@ -1,14 +1,9 @@
-#include "ItemMove.h"  // verified class header (tools/adopt.py)
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    int GetFlag(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
+// Supplement the shared declaration with its object-array accessor.
+#define GetFlag(args) GetFlag(args); int GetObject(args)
+#include "SubAction.h"
+#undef GetFlag
+#include "ItemPossessor.h"
+#undef GetObject
 
 class CClientExoApp {
 public:
@@ -16,13 +11,6 @@ public:
 };
 
 extern CClientExoApp *g_clientExoApp;
-
-
-
-class ItemPossessor {
-public:
-    void *MoveItemIn(void *out, void *item);
-};
 
 class CCObject {
 public:
@@ -53,18 +41,16 @@ public:
 int CSSubActionHandler::TakeItem(void *subAction, void *owner)
 {
     SubAction *sa = (SubAction *)subAction;
-    CDataArrays *arrays = sa->arrays;
+    CDataArrays *arrays = sa->data;
     unsigned int id = arrays->GetObject(0);
     arrays->GetFlag(0);
     void *item = g_clientExoApp->GetItemById(id);
     if (owner != 0) {
         CCObject *o = (CCObject *)owner;
         if (o->ForScript_IsDead() != 1 && item != 0) {
-            int raw[0x18];
             ItemPossessor *p = o->GetPossessor();
             if (p != 0) {
-                p->MoveItemIn(raw, item);
-                ((ItemMove *)raw)->~ItemMove();
+                p->MoveItemIn(item);
             }
             return 1;
         }

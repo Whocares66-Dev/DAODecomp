@@ -1,4 +1,10 @@
 #include "CSubActionController.h"
+// Supplement the partial CDataArrays interface until the two nonvirtual
+// accessors can be declared in SubAction.h. Keep GetFlag's declaration intact.
+#define GetFlag(arg) GetFlag(arg); int GetObject(unsigned int index); float GetFloat(unsigned int index)
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#undef GetFlag
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 // Candidate for 0x007A49E0 CSSubActionHandler::StayNearObjectBand.
 
@@ -9,54 +15,9 @@ struct __declspec(align(16)) Vec4f {
     float w;
 };
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    float GetFloat(unsigned int index);
-    int GetFlag(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
-
 class CCCreature;
 class CCArea;
 class SubActionProgress;
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCCreature *vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void * GetItemContainer();
-    virtual void vf38();
-    virtual void * AsEffectsHolder();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void SaveToStruct(void*saveBlock);
-    virtual unsigned char LoadPlacementFromStruct(void*gff4Struct, int b);
-    virtual bool ReadFields(void* a1, void* a2, void* a3);
-    virtual void GetDebugString(void*outString);
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-};
-
 class CCObject : public CGameObject {
 public:
     virtual void GetStrikePoint(float *out, int unused);
@@ -142,7 +103,7 @@ public:
     virtual void SetMouseOver(bool value);
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(void*outVector);
-    int pad4[0x47];
+    int pad4[0x42];
     Vec4f position;
     int AddApproachRangedSubAction(CCObject *owner, unsigned int targetId, int flag, float outerRange, float innerRange, int unused, int front);
 };
@@ -186,10 +147,10 @@ int CSSubActionHandler::StayNearObjectBand(SubAction * __restrict subAction, CCO
     SubAction * __restrict sa = (SubAction * volatile &)subAction;
     BandState s;
     s.self = this;
-    s.creature = owner->vf10();
+    s.creature = (CCCreature *)owner->vf10();
     if (s.creature != 0
         && s.creature->IsDead() != 1) {
-        CDataArrays *arrays = sa->arrays;
+        CDataArrays *arrays = sa->data;
         unsigned int id = arrays->GetObject(0);
         s.outerRange = arrays->GetFloat(0);
         s.innerRange = arrays->GetFloat(1);

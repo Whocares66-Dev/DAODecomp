@@ -1,12 +1,11 @@
+#include "CreatureProperty.h"
 extern const double DAT_00ADE210;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-
-class CreatureProperty;
-
+// This legacy specialization supplies the out-of-line size query used here;
+// the primary vector declaration comes from CreatureProperty.h.
 namespace std {
-template <class T>
-class vector {
+template <> class vector<unsigned int> {
 public:
     unsigned int size();
 };
@@ -32,26 +31,6 @@ public:
     int unkC;
 };
 }
-
-class CreatureProperty {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void SetBase(float v);
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void SetCurrent(float v);
-    int pad0[10];
-    float minimum;
-    int unk30;
-    float maximum;
-};
 
 class CreatureProperties {
 public:
@@ -79,6 +58,3 @@ void CreatureProperties::ResetToDefaults()
         } while (i < n);
     }
 }
-
-
-

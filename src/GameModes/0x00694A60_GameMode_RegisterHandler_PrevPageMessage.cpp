@@ -1,58 +1,20 @@
+// The registry's legacy send facade is distinct from the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+// Declare the executable's lazy type guards alongside the header's type data.
+#define s_classInfo s_classInfo; struct GetType { static int s_guard; }
+#include "PrevPageMessage.h"
+#undef s_classInfo
+#include "Messages/Private/MessageHandler.h"
+// This translation unit needs the registration members as well as the
+// receiver-only declaration supplied for the template catalogue.
+#define GameMode GameModeReceiver
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameMode
+
 int Stub_ReturnTrue_4();
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
-
-class PrevPageMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
 class GameMode {
 public:
     bool HandleMessage(const PrevPageMessage& msg);
@@ -60,16 +22,18 @@ public:
     static void* StaticClassInfo();
 };
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
 // FUNCTION: 0x00694A60
 void GameMode::RegisterHandler_PrevPageMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GameMode, PrevPageMessage, &GameMode::HandleMessage> Handler;
     Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
+        struct TargetValue { void* fn; int adj; } v;
         v.fn = (void*)Stub_ReturnTrue_4;
         v.adj = 0;
-        h->target = v;
+        *(TargetValue*)&h->handlerFn = v;
     } else {
         h = 0;
     }
@@ -81,5 +45,5 @@ void GameMode::RegisterHandler_PrevPageMessage() {
         }
         PrevPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameMode::StaticClassInfo(), &PrevPageMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)GameMode::StaticClassInfo(), (unsigned int*)&PrevPageMessage::s_classInfo, (unsigned int)h);
 }

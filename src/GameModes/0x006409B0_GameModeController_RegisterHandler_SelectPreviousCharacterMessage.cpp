@@ -1,55 +1,25 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-struct ClassInfoRecord {
-    int classId;
-    ClassInfoRecord* parent;
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfoRecord s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-class SelectPreviousCharacterMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
+#include "Messages/MessageReceiver.h"
+// Observer's historical vector facade is independent of the registry vector.
+#define std ObserverStd
+#include "Messages/Observer.h"
+#undef std
+#include "SelectPreviousCharacterMessage.h"
+// Registry exposes a legacy global Messages facade.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#define GameModeController GameModeControllerHandlerDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeController
 
 void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
-namespace Messages {
-
-
-}
-
 namespace SmartData {
-class SmartObject : public Messages::MessageReceiver, public Messages::Observer {
-public:
-};
+class SmartObject : public Messages::MessageReceiver, public Messages::Observer {};
 }
-
 class GameModeController : public SmartData::SmartObject {
 public:
     char pad0[0xd8 - 0x10];
-    bool HandleMessage_SelectNextCharacterMessage(void* msg);
+    bool HandleMessage_SelectNextCharacterMessage(const SelectNextCharacterMessage& msg);
     void RegisterHandler_GameMessage();
     void RegisterHandler_ShutDownToStartMenuMessage();
     void RegisterHandler_GUIMessage();
@@ -68,24 +38,22 @@ public:
     static void* StaticClassInfo();
 };
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GameModeController::*f)(void* msg)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GameModeController::*fn)(void* msg);
-};
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+template<> inline Messages::Private::MemberFunctionMessageHandler<GameModeController, SelectNextCharacterMessage, &GameModeController::HandleMessage_SelectNextCharacterMessage>::MemberFunctionMessageHandler()
+{
+    bool (GameModeController::*pm)(const SelectNextCharacterMessage&) = &GameModeController::HandleMessage_SelectNextCharacterMessage;
+    *(bool (GameModeController::**)(const SelectNextCharacterMessage&))&handlerFn = pm;
 }
 
 // FUNCTION: 0x006409B0
 void GameModeController::RegisterHandler_SelectPreviousCharacterMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SelectNextCharacterMessage, &GameModeController::HandleMessage_SelectNextCharacterMessage> Handler;
+    Handler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&GameModeController::HandleMessage_SelectNextCharacterMessage);
+        h = new (mem) Handler;
     } else {
         h = 0;
     }
@@ -97,5 +65,5 @@ void GameModeController::RegisterHandler_SelectPreviousCharacterMessage()
         }
         SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&SelectPreviousCharacterMessage::s_classInfo, (unsigned int)h);
 }

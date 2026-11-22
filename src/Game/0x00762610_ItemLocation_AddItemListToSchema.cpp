@@ -1,45 +1,36 @@
 #include <string.h>
-#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h"
+// The schema header's vector specialization is a separate legacy layout.
 namespace std {
-template<class T> struct vector {
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    void* unk0C;
-};
+    template<class T> class allocator;
+    template<class T, class A = allocator<T> > class SchemaVector;
+}
+#define _VECTOR_
+#define vector SchemaVector
+#include "Gff4/Template.h"
+#undef vector
+#undef _VECTOR_
+
+inline Gff4::Template::Template(unsigned int t)
+    : unkC(unkC), fields((memset(this, 0, 16), 0))
+{
+    templateId = t;
 }
 
-namespace Gff4 { struct Template; }
 class CCItem {
 public: static void SaveSchema(Gff4::Template* out, void* file);
 };
 
-namespace Gff4 {
-
-struct Template {
-    unsigned int tag;
-    int unk04;
-    int unk08;
-    int unk0c;
-    std::vector<void*> fields;
-
-    Template(unsigned int t)
-        : fields((memset(this, 0, 16), 0))
-    {
-        tag = t;
-    }
-    void AddField(unsigned int id, TypeWord typeWord);
+struct LocalTemplate : Gff4::Template {
+    LocalTemplate(unsigned int t) : Gff4::Template(t) {}
+    ~LocalTemplate() { reinterpret_cast<std::vector<void*>*>(&fields)->_Tidy(); }
 };
-struct RootedFile {
-    int AddTemplate(void* templateByValue);
-};
-}
 
 __forceinline void AddListField(Gff4::Template* schema, Gff4::RootedFile* file, Gff4::Template* t, unsigned int id) {
-    schema->AddField(id, file->AddTemplate(t) | 0xc0000000);
+    typedef void (Gff4::Template::*AddFieldFn)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddWordFn)(unsigned int, Gff4::TypeWord);
+    AddFieldFn add = &Gff4::Template::AddField;
+    (schema->*reinterpret_cast<AddWordFn>(add))(id, file->AddTemplate(t) | 0xc0000000);
 }
 class ItemLocation {
 public:
@@ -49,10 +40,7 @@ public:
 // FUNCTION: 0x00762610
 void ItemLocation::AddItemListToSchema(Gff4::Template* schema, Gff4::RootedFile* file, unsigned int id)
 {
-    Gff4::Template t(0x314c5449);
+    LocalTemplate t(0x314c5449);
     CCItem::SaveSchema(&t, file);
     AddListField(schema, file, &t, id);
 }
-
-
-

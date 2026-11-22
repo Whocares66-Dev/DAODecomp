@@ -1,114 +1,41 @@
-// Verified declarations extended locally: shared headers omit the methods used here.
 #include <DirtyFlaggable.h>
-class CCItem;
-struct ItemLocationKey;
+
+// Supplement the partial interfaces with the out-of-line members needed here.
+// These are nonvirtual declarations; the shared fields and vtables are unchanged.
+#define MoveItemFindingPlace(...) MoveItemFindingPlace(__VA_ARGS__); \
+    CCItem* GetItemAt(const ItemLocationKey& key); \
+    static ItemMove RemoveItemFromItsLocation(CCItem* item, int count); \
+    static ItemMove TryAddItem(CCItem* item, ItemLocation* dest, const ItemLocationKey& key)
+#include <ItemMove.h>
+#undef MoveItemFindingPlace
+#define handle handle; ItemLocationKey GetLocation()
+#include <ItemIteratorHandle.h>
+#undef handle
 #include <ItemIteratorImpl.h>
-class ItemIterator;
-class ItemContainer {
-public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual ItemIterator* CreateIterator();
-};
 
-
-#include <LocString.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
-class CCItem;
-namespace ECBase {
-template<class T> struct ECDynArray {
-    void* unk0; T* first; T* last; void* unk1;
-    void* operator=(void* other);
-    void Clear(bool);
-    static T s_default;
-    unsigned int Size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& at(unsigned int n) { if (!(n < Size())) _invalid_parameter_noinfo(); return *(first + n); }
-    T& operator[](unsigned int i) { if (i < Size()) return at(i); return s_default; }
-};
-}
-namespace std {
-template<class T> struct vector : ECBase::ECDynArray<T> {
-    vector() {}
-    vector(unsigned int count);
-    vector(const vector& other);
-    using ECBase::ECDynArray<T>::operator=;
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-};
-}
-struct KeyHead { int index; int group; KeyHead() { index = 0; group = 0; } };
-struct KeyTail { int slot; int set; int field10; int field14; KeyTail() { slot = 0xff; set = -1; field10 = -1; field14 = -1; } };
-struct ItemLocationKey { KeyHead head; KeyTail tail; };
-#define V(n) virtual void v##n();
-#define V10(n) V(n##0) V(n##1) V(n##2) V(n##3) V(n##4) V(n##5) V(n##6) V(n##7) V(n##8) V(n##9)
-class CCItem { public: V10(0) V10(1) V10(2) V10(3) V10(4) V10(5) V10(6) V10(7) V10(8) V10(9) V(100) V(101) virtual void ForScript_DestroyObject(int); };
-class ItemLocation;
-class ItemMove {
-public:
-    unsigned char success;
-    ItemLocationKey key;
-    CCItem* item;
-    std::vector<CCItem*> displaced;
-    unsigned char itemChanged;
-    int count;
-    LocString message;
-    void* operator=(void* other);
-    ItemMove(const ItemMove& other);
-    ~ItemMove();
-    ItemMove();
-    void DestroyDisplacedItems();
-    void MoveItemsTo(ItemLocation* holder);
-};
-class ItemLocation : public ItemContainer {
+class ContainerLocation : public ItemContainer {
 public:
     int ownerId;
-    CCItem* GetItemAt(const ItemLocationKey& key);
-    static ItemMove RemoveItemFromItsLocation(CCItem* item, int count);
-    static ItemMove TryAddItem(CCItem* item, ItemLocation* dest, const ItemLocationKey& location);
-    static ItemMove MoveItemFindingPlace(CCItem* item, ItemLocation* dest);
+    ItemLocation* AsLocation() { return reinterpret_cast<ItemLocation*>(this); }
 };
-class ItemIteratorHandle {
+class IteratorAccess : public ItemIteratorHandle {
+    __forceinline ItemIteratorImpl* Impl() const { return reinterpret_cast<ItemIteratorImpl*>(handle); }
 public:
-    ItemIteratorHandle(ItemContainer* container);
-    ~ItemIteratorHandle();
-    ItemLocationKey GetLocation();
-    __forceinline bool IsValid() const { if (handle) return handle->IsValid(); return false; }
-    __forceinline void Next() { if (handle) handle->Next(); }
-    __forceinline CCItem* Current() { if (handle) return handle->Current(); return 0; }
-    ItemIteratorImpl* handle;
+    __forceinline IteratorAccess(ItemContainer* c) : ItemIteratorHandle(c) {}
+    __forceinline bool IsValid() const { if (handle) return Impl()->IsValid(); return false; }
+    __forceinline void Next() { if (handle) Impl()->Next(); }
+    __forceinline CCItem* Current() { if (handle) return Impl()->Current(); return 0; }
 };
-
 
 // These two scoped layouts reproduce VC8's stack slots for the iterator handles.
 struct IteratorWorkspace {
     unsigned int pad0;
-    ItemIteratorHandle first;
+    IteratorAccess first;
     __forceinline IteratorWorkspace(ItemContainer* c) : first(c) {}
 };
 #pragma pack(push,1)
 struct TargetIteratorWorkspace {
-    ItemIteratorHandle first;
+    IteratorAccess first;
     unsigned char pad4;
     __forceinline TargetIteratorWorkspace(ItemContainer* c) : first(c) {}
 };
@@ -119,7 +46,7 @@ struct InventoryFlagGuard {
     __forceinline InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags) { g_inventoryFlags |= flags; }
     __forceinline ~InventoryFlagGuard() { g_inventoryFlags = saved; }
 };
-struct EquipmentSet : ItemLocation { int unk8, unkC, unk10, unk14, unk18, unk1C; };
+struct EquipmentSet : ContainerLocation { int unk8, unkC, unk10, unk14, unk18, unk1C; };
 namespace SmartData {
 template<class T> class Attribute {
 public:
@@ -150,14 +77,14 @@ public:
     T& GetReference();
 };
 }
-class Inventory : public ItemLocation {};
+class Inventory : public ContainerLocation {};
 class CCCreature {
 public:
     int pad0[0xbf0 / 4];
     SmartData::Attribute<Inventory*> inventory;
     bool Equip(CCItem* item, int slot, int set);
 };
-class Equipment : public ItemLocation, public DirtyFlaggable {
+class Equipment : public ContainerLocation, public DirtyFlaggable {
 public:
     SmartData::Attribute<unsigned int> activeWeaponSet;
     CCCreature* owner;
@@ -177,27 +104,27 @@ void Equipment::SwitchToSet(unsigned int setIndex)
             InventoryFlagGuard guard(0x202);
             {
                 IteratorWorkspace workspace(&weaponSets[setIndex]);
-                ItemIteratorHandle& it = workspace.first;
+                IteratorAccess& it = workspace.first;
                 while (it.IsValid()) {
-                    CCItem* equipped = ItemLocation::GetItemAt(it.GetLocation());
+                    CCItem* equipped = AsLocation()->GetItemAt(it.GetLocation());
                     if (equipped != 0) {
                         ItemLocation::RemoveItemFromItsLocation(equipped, -1);
                         EquipmentSet* previousSet = &weaponSets[activeWeaponSet.Get()];
-                        ItemLocation::TryAddItem(equipped, previousSet, it.GetLocation());
+                        ItemLocation::TryAddItem(equipped, previousSet->AsLocation(), it.GetLocation());
                     }
                     it.Next();
                 }
             }
             {
                 TargetIteratorWorkspace destination(&weaponSets[setIndex]);
-                ItemIteratorHandle& target = destination.first;
+                IteratorAccess& target = destination.first;
                 while (target.IsValid()) {
                     CCItem* item = target.Current();
                     if (item != 0) {
                         bool ok = owner->Equip(item, target.GetLocation().tail.slot, target.GetLocation().tail.set);
                         if (!ok) {
                             InventoryFlagGuard innerGuard(0x10);
-                            ItemLocation::MoveItemFindingPlace(item, owner->inventory.GetReference());
+                            ItemLocation::MoveItemFindingPlace(item, reinterpret_cast<ItemLocation*>(owner->inventory.GetReference()));
                         }
                     }
                     target.Next();

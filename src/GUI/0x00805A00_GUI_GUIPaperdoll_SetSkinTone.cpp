@@ -1,21 +1,9 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
-
 template<class T> class ECDynArray {
 public:
     int hdr;
@@ -70,6 +58,7 @@ void GUI::GUIPaperdoll::SetSkinTone(float value)
     else
         dst = (std::wstring*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
 
-    dst->operator=(*src);
+    std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+    (dst->*copy)(*src);
     QueueMorphUpdate();
 }

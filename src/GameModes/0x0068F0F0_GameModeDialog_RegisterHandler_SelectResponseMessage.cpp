@@ -1,73 +1,55 @@
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-class MessageRegistry {
-public:
-    void Register(void* recvType, ClassInfo* info, void* handler);
-};
-
+// The legacy registry facade predates the Messages namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+// The message header supplies the layout but omits GameMessage's guard.
+// Keep the layout and the executable's static metadata names separate.
+#define GameMessage GameMessageLayout
+#include "SelectResponseMessage.h"
+#undef GameMessage
 namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    struct GetType {
-        static int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
+namespace GameMessage {
+    extern ClassInfo s_classInfo;
+    namespace GetType { extern int s_guard; }
 }
+}
+#include "Messages/Private/MessageHandler.h"
+// These receiver-only declarations are not the receiver class layouts.
+#define GameMessage GameMessageLayout
+#define GameMode HeaderGameMode
+#define GameModeDialog HeaderGameModeDialog
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeDialog
+#undef GameMode
+#undef GameMessage
 
-class SelectResponseMessage {
-public:
-    struct GetType {
-        static int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-
+typedef Messages::ClassInfo ClassInfo;
 class GameMode {
 public:
     static void* StaticClassInfo();
 };
-
 class BaseA { public: virtual void unkA(); int a; };
 class BaseB { public: virtual void unkB(); int b; };
-
 class GameModeDialog : public BaseA, public BaseB {
 public:
-    struct GetClassInfo {
-        static int s_guard;
-    };
+    struct GetClassInfo { static int s_guard; };
     static ClassInfo s_classInfo;
-    bool HandleMessage_SelectResponseMessage(const void* msg);
+    bool HandleMessage_SelectResponseMessage(const SelectResponseMessage& msg);
     void RegisterHandler_SelectResponseMessage();
 };
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GameModeDialog::*f)(const void*)) : fn(f) {}
-    bool (GameModeDialog::*fn)(const void*);
-};
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage_SelectResponseMessage> ResponseHandler;
+template<> inline ResponseHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GameModeDialog::*Function)(const SelectResponseMessage&);
+    *reinterpret_cast<Function*>(&handlerFn) = &GameModeDialog::HandleMessage_SelectResponseMessage;
 }
 
 // FUNCTION: 0x0068F0F0
 void GameModeDialog::RegisterHandler_SelectResponseMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* handler =
-        new Messages::Private::MemberFunctionMessageHandler(&GameModeDialog::HandleMessage_SelectResponseMessage);
+    ResponseHandler* handler = new ResponseHandler;
     if ((SelectResponseMessage::GetType::s_guard & 1) == 0) {
         SelectResponseMessage::GetType::s_guard = SelectResponseMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -81,5 +63,5 @@ void GameModeDialog::RegisterHandler_SelectResponseMessage()
         s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(&s_classInfo, &SelectResponseMessage::s_classInfo, handler);
+    reg->Register((unsigned int*)&s_classInfo, (unsigned int*)&SelectResponseMessage::s_classInfo, (unsigned int)handler);
 }

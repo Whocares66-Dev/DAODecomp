@@ -1,5 +1,6 @@
 // Candidate for 0x0079F540 CGameEffect::GetVisualParams. Check: python tools/daocheck.py <this file>
 
+#include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
 class CDataArrays {
 public:
     int GetInteger(unsigned int index);
@@ -11,14 +12,6 @@ class Vector4f {
 public:
     float x, y, z, w;
     void* SetFromVector3W(void* xyz, float w);
-};
-
-class VisualEffectParams {
-public:
-    int row;
-    int pad4;
-    float scale;
-    void SetTint(void* rgba);
 };
 
 class CGameEffect {
@@ -43,6 +36,6 @@ void __stdcall CGameEffect::GetVisualParams(CGameEffect* self, VisualEffectParam
     if (s < 0.000001f) {
         param_2->scale = 1.0f;
     }
-    param_2->row = a->GetInteger(2);
+    param_2->f0 = a->GetInteger(2);
     *param_3 = a->GetInteger(5);
 }

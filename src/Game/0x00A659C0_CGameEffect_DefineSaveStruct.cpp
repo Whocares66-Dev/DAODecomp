@@ -1,39 +1,34 @@
 #include <string.h>
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+#include <new>
+#include <vector>
+// Isolate RootedFile's compact vector ABI from the STL template.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+// Complete the vector specialization's out-of-line cleanup declaration.
+#define end end; void _Tidy() throw()
+#include "Gff4/Template.h"
+#undef end
 
-namespace Gff4 {
-class FieldType {
-public:
+inline Gff4::Template::Template(unsigned int id)
+    : unkC((memset(&templateId, 0, 16), unkC)), fields(0) { templateId = id; }
+
+struct FieldArgument {
     unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
+    FieldArgument(unsigned int v) : value(v) {}
+    FieldArgument(const FieldArgument& o) : value(o.value) {}
 };
 
-class Template {
+class SaveTemplate : public Gff4::Template {
 public:
-    int magic;
-    int f1;
-    int f2;
-    int f3;
-    std::vector<void*> fields;
-    Template(int k) : fields((memset(&magic, 0, 16), 0)) { magic = k; }
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) { AddField(id, FieldType(v)); }
+    __forceinline SaveTemplate(unsigned int id) : Gff4::Template(id) {}
+    ~SaveTemplate() { fields._Tidy(); }
+    __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
+        typedef void (Gff4::Template::*Method)(unsigned int, Gff4::FieldType);
+        typedef void (Gff4::Template::*AbiMethod)(unsigned int, FieldArgument);
+        (this->*reinterpret_cast<AbiMethod>(static_cast<Method>(&Gff4::Template::AddField)))(id, FieldArgument(v));
+    }
 };
-
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
-}
 
 class CDataArrays {
 public:
@@ -48,7 +43,7 @@ public:
 // FUNCTION: 0x00A659C0
 unsigned int __cdecl CGameEffect::DefineSaveStruct(void* templateSet)
 {
-    Gff4::Template t(0x31454d47);
+    SaveTemplate t(0x31454d47);
     t.AddFieldInline(0x40e5, 5);
     t.AddFieldInline(0x40e6, 5);
     t.AddFieldInline(0x40e7, 5);

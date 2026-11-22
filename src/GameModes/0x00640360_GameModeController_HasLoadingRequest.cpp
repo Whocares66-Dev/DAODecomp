@@ -1,5 +1,5 @@
+#include "GameModeRequest.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-struct GameModeRequest { int mode, filedInMode, force; void* data; };
 namespace std {
 template<class T> struct vector {
  int unk0; T* first; T* last; T* end;
@@ -18,7 +18,7 @@ public:
 bool GameModeController::HasLoadingRequest() {
  bool result = false;
  for (unsigned i = 0; i < requestQueue.size(); ++i) {
-  if (requestQueue[i].mode == 9) result = true;
+  if (*reinterpret_cast<int*>(requestQueue[i].unk0) == 9) result = true;
  }
  return result;
 }

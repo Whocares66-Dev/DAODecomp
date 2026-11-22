@@ -1,4 +1,8 @@
 #include "CancelAbilityTargetingMessage.h"  // verified class header (tools/adopt.py)
+// The registry header's legacy send facade shares a name with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -16,11 +20,6 @@ namespace Messages {
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 #define DAOH_GCI_GUARD_T int
@@ -67,5 +66,5 @@ void GameModeExplore::RegisterHandler_CancelAbilityTargetingMessage() {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &CancelAbilityTargetingMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&CancelAbilityTargetingMessage::s_classInfo, (unsigned int)h);
 }

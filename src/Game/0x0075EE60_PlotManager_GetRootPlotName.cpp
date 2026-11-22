@@ -1,15 +1,22 @@
+// Keep the legacy string declarations in these headers separate from the
+// consolidated string used by LocString.
+#define wstring ResourcesWString
+#include "Resources.h"
+#undef wstring
+#define _interlockedbittestandset intrin_interlockedbittestandset
+#define _interlockedbittestandreset intrin_interlockedbittestandreset
+#define wstring GffReaderWString
+#define TemplateView ReaderTemplateView
+#include "Gff4/StructReader.h"
+#undef TemplateView
+#undef wstring
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Gff4/TemplateView.h"
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
-class Resources {
-public:
-    void* resource;
-    Resources(const Resources&);
-    ~Resources() { Release(); }
-    int Size();
-    void* Data();
-    void Release();
-};
+inline Resources::~Resources() { Release(); }
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -25,23 +32,10 @@ public:
 };
 }
 
-namespace Gff4 {
-class TemplateView {
-public:
-    int unk0[4];
-    unsigned int* FindFieldById(unsigned int);
-};
-class StructReader {
-public:
-    int unk0[4];
-    TemplateView* GetTemplateView(void*);
-    unsigned int ReadDword(unsigned int*, unsigned int*);
-    __forceinline unsigned int ReadDwordById(unsigned int id, unsigned int fallback) {
-        TemplateView view;
-        unsigned int* field = GetTemplateView(&view)->FindFieldById(id);
-        return ReadDword(field, &fallback);
-    }
-};
+__forceinline unsigned int ReadPlotDword(Gff4::StructReader* reader, unsigned int id, unsigned int fallback) {
+    Gff4::TemplateView view;
+    unsigned int* field = (unsigned int*)((Gff4::TemplateView*)reader->GetTemplateView(&view))->FindFieldById(id);
+    return reader->ReadDword(field, &fallback);
 }
 
 class Plots {
@@ -74,7 +68,7 @@ LocString PlotManager::GetRootPlotName(void* guid)
         Plots plots(resource.Data(), resource.Size());
         Gff4::StructReader reader;
         unsigned int plotIndex = plot->plotIndex;
-        if (plots.GetPlotStruct(&reader, plotIndex)->ReadDwordById(0x32de, 0) != 0xe) {
+        if (ReadPlotDword(plots.GetPlotStruct(&reader, plotIndex), 0x32de, 0) != 0xe) {
             plots.GetPlotName(plot->plotIndex).CopyTo(&name);
         }
         std::wstring parent = plots.GetParentPlot(plot->plotIndex);

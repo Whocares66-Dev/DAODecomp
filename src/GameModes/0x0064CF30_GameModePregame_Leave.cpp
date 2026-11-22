@@ -1,17 +1,11 @@
 // Candidate for 0x0064CF30 GameModePregame::Leave. Check: python tools/daocheck.py <this file>
 
 #include "PopupData.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
-
-
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Deactivate(int* slot, void* name);
-};
+// InputModes carries an older, layout-compatible string declaration.
+// Keep it distinct from the shared StdWString used by PopupData.
+#define wstring InputModesWString
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
 class EclipseGame {
 public:
@@ -94,7 +88,7 @@ void GameModePregame::Leave(int nextMode)
     {
         std::wstring name(L"GameModePregame");
         int slot = 0;
-        InputModes::Get()->Deactivate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
     }
     GameMode::Leave(nextMode);
 }

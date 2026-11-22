@@ -1,18 +1,11 @@
 // Candidate for 0x006C6D90 GameModeLoading::AcceptData. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& s);
-};
-}
-
-class ArrivalPoint {
-public:
-    void* operator=(void* src);
-    int pad0[0xa0 / 4];
-};
+#include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
+// The state header carries its own minimal string declaration. Keep it
+// isolated from ArrivalPoint's more complete std::wstring declaration.
+#define std LoadingStateStd
+#include "GameModeLoadingState.h"
+#undef std
 
 class AcceptDataSource {
 public:
@@ -36,17 +29,6 @@ struct AcceptRecord {
     int saveKind;
     std::wstring copyToPath;
     std::wstring saveName;
-};
-
-struct GameModeLoadingState {
-    int pad0[2];
-    int saveSlot;
-    int saveKind;
-    std::wstring copyToPath;
-    std::wstring saveName;
-    std::wstring moduleName;
-    int pad1[1];
-    unsigned char loadedFromSave;
 };
 
 class GameMode {
@@ -93,11 +75,17 @@ public:
     virtual unsigned short GetLoadKind();
     virtual bool SetLoadKind(unsigned short kind);
 
-    int pad0[(0x90 - 4) / 4];
+    // MSVC inserts an aligned vfptr prefix for the SIMD-bearing member.
+    // The resulting arrivalPoint and state offsets remain 0x90 and 0x130.
+    int pad0[(0x80 - 4) / 4];
     ArrivalPoint arrivalPoint;
     GameModeLoadingState* volatile state;
 };
 
+typedef char AssertArrivalSize[sizeof(ArrivalPoint) == 0xa0 ? 1 : -1];
+typedef char AssertArrivalOffset[(unsigned int)&((AcceptRecord*)0)->arrivalPoint == 0x30 ? 1 : -1];
+typedef char AssertStateOffset[(unsigned int)&((GameModeLoading*)0)->state == 0x130 ? 1 : -1];
+typedef char AssertSaveOffset[(unsigned int)&((AcceptRecord*)0)->saveKind == 0xd4 ? 1 : -1];
 // FUNCTION: 0x006C6D90
 bool GameModeLoading::AcceptData(void* data)
 {
@@ -124,7 +112,7 @@ bool GameModeLoading::AcceptData(void* data)
         this->SetLoadKind(kind);
         this->state->loadedFromSave = r->loadedFromSave;
         {
-            std::wstring* dst = &this->state->moduleName;
+            std::wstring* dst = reinterpret_cast<std::wstring*>(&this->state->moduleName);
             dst->operator=(r->moduleName);
         }
         return true;
@@ -138,8 +126,8 @@ bool GameModeLoading::AcceptData(void* data)
         this->SetLoadKind(kind);
         this->state->saveSlot = r->saveSlot;
         ((GameModeLoadingState*&)this->state)->saveKind = r->saveKind;
-        this->state->copyToPath = r->copyToPath;
-        { std::wstring* dst = &this->state->saveName; dst->operator=(r->saveName); }
+        *reinterpret_cast<std::wstring*>(&this->state->copyToPath) = r->copyToPath;
+        { std::wstring* dst = reinterpret_cast<std::wstring*>(&this->state->saveName); dst->operator=(r->saveName); }
         return true;
     }
     return false;

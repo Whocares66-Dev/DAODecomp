@@ -1,63 +1,40 @@
 #include <new>
+// The legacy registry also declares a class named Messages.
+namespace RegistryDeclarations {
+#include "MessageRegistry.h"
+}
+// Keep the header's receiver overload set as a base: this translation unit
+// also needs the executable's specialization-specific registration names.
+#define Store StoreMessageReceiver
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef Store
+#include "CloseStoreMessage.h"
 
 void* operator_new(unsigned int size);
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-    int unk8;
-};
-
-struct MemberPtr {
-    void* fn;
-    int adj;
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(const MemberPtr& p) : mp(p) {}
-    virtual ~MemberFunctionMessageHandler();
-    int unk4;
-    MemberPtr mp;
-};
-}
-}
-
-class CloseStoreMessage : public Messages::Message {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(int* info, ClassInfo* type, Messages::Private::MemberFunctionMessageHandler* handler);
-};
-
-class Store {
+class Store : public StoreMessageReceiver {
 public:
     static int* StaticClassInfo();
-    static void HandleMessage_CloseStoreMessage();
+    bool HandleMessage_CloseStoreMessage(const CloseStoreMessage&);
     void RegisterHandler_CloseStoreMessage();
 };
+typedef Messages::Private::MemberFunctionMessageHandler<Store, CloseStoreMessage,
+    &Store::HandleMessage_CloseStoreMessage> CloseStoreHandler;
+struct MemberPtr { void* fn; int adj; };
 
 // FUNCTION: 0x007ED270
 void Store::RegisterHandler_CloseStoreMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    CloseStoreHandler* h = (CloseStoreHandler*)operator_new(0x10);
     if (h) {
-        MemberPtr mp = { (void*)&Store::HandleMessage_CloseStoreMessage, 0 };
-        h->MemberFunctionMessageHandler::MemberFunctionMessageHandler(mp);
+        union {
+            bool (Store::*method)(const CloseStoreMessage&);
+            MemberPtr words;
+        } mp;
+        mp.method = &Store::HandleMessage_CloseStoreMessage;
+        h->CloseStoreHandler::MemberFunctionMessageHandler();
+        *(MemberPtr*)&h->handlerFn = mp.words;
     } else {
         h = 0;
     }
@@ -65,6 +42,6 @@ void Store::RegisterHandler_CloseStoreMessage()
         CloseStoreMessage::GetType::s_guard |= 1;
         CloseStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register((int*)Store::StaticClassInfo(), &CloseStoreMessage::s_classInfo, h);
+    RegistryDeclarations::MessageRegistry* reg = (RegistryDeclarations::MessageRegistry*)this;
+    reg->Register((unsigned int*)Store::StaticClassInfo(), (unsigned int*)&CloseStoreMessage::s_classInfo, (unsigned int)h);
 }

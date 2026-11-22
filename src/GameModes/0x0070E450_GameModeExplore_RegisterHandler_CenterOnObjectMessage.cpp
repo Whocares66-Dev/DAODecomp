@@ -1,6 +1,10 @@
 // Candidate for 0x0070E450 GameModeExplore::RegisterHandler_CenterOnObjectMessage.
 
 #include "CenterOnObjectMessage.h"  // verified class header (tools/adopt.py)
+// The registry's legacy sender class shares a name with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -8,22 +12,9 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-namespace Messages {
-
-
-
-}
-
-
-
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 #define DAOH_GCI_GUARD_T int
@@ -70,5 +61,5 @@ void GameModeExplore::RegisterHandler_CenterOnObjectMessage() {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &CenterOnObjectMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&CenterOnObjectMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,21 +1,17 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4
-{
+// Isolate the auxiliary declarations embedded in the reader headers.
+#define TemplateView StructReaderTemplateView
+#define ImageView StructReaderImageView
+#define ListReader StructReaderListReader
+#include "Gff4/StructReader.h"
+#undef ListReader
+#undef ImageView
+#undef TemplateView
+#define StructReader ListStructReader
+#include "Gff4/ListReader.h"
+#undef StructReader
 
-
-struct ListReader
-{
-    int pad[4];
-    void GetStructElement(void *out, unsigned int index);
-};
-
-struct StructReader
-{
-    int pad[4];
-    TemplateView *GetTemplateView(void *out);
-    void ReadList(void *out, void *field);
-};
-}
+inline void* operator new(size_t, void* p) { return p; }
 
 class Plots
 {
@@ -34,8 +30,9 @@ void *Plots::GetFlagAssistStruct(void *out, unsigned int plotIndex, int flagId, 
         Gff4::TemplateView view;
     } l;
     Gff4::StructReader *reader = FindFlagStruct(&l.found, plotIndex, flagId);
-    void *field = reader->GetTemplateView(&l.view)->FindFieldById(0x32db);
+    void *field = reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(&l.view))->FindFieldById(0x32db);
     reader->ReadList(&l.list, field);
-    l.list.GetStructElement(out, index);
+    __assume(out != 0);
+    new(out) Gff4::ListStructReader(l.list.GetStructElement(index));
     return out;
 }

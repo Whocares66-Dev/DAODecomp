@@ -1,18 +1,17 @@
 #include <string.h>
+#include "DerivedFunctionality.h"
 
-class __declspec(novtable) CreatureProperty {
+// Storage and additional virtual slots of the property base, beyond the
+// interface exposed by DerivedFunctionality.h.
+class __declspec(novtable) CreaturePropertyStorage : public CreatureProperty {
 public:
-    CreatureProperty() {
+    CreaturePropertyStorage() {
         minimum = 0.0f;
         minimumAsCleared = 0.0f;
         maximum = 0.0f;
         maximumAsCleared = 0.0f;
         memset(name, 0, 20);
     }
-    virtual void vf00() = 0;
-    virtual ~CreatureProperty();
-    virtual void* Clone(void* owner) = 0;
-    virtual float GetTotal() = 0;
     virtual void SetBase(float value);
     virtual float GetBase();
     virtual float GetModifier();
@@ -33,25 +32,14 @@ public:
     float minimum, minimumAsCleared, maximum, maximumAsCleared;
 };
 
-class CreatureProperties;
-
-class DerivedFunctionality {
-public:
-    __declspec(noinline) DerivedFunctionality(void* stats, int linkIndex);
-    virtual ~DerivedFunctionality();
-    int engineLink;
-    CreatureProperties* owner;
-    bool evaluating;
-};
-
-DerivedFunctionality::DerivedFunctionality(void *stats, int linkIndex)
+__declspec(noinline) DerivedFunctionality::DerivedFunctionality(void *stats, int linkIndex)
 {
     engineLink = linkIndex;
     owner = (CreatureProperties *)stats;
     evaluating = false;
 }
 
-class CreaturePropertySimple : public CreatureProperty, public DerivedFunctionality {
+class CreaturePropertySimple : public CreaturePropertyStorage, public DerivedFunctionality {
 public:
     CreaturePropertySimple(void* stats, int linkIndex);
     virtual void vf00();
@@ -71,6 +59,6 @@ public:
 
 // FUNCTION: 0x0079C660
 CreaturePropertySimple::CreaturePropertySimple(void* stats, int linkIndex)
-    : CreatureProperty(), DerivedFunctionality(stats, linkIndex), base(0.0f), baseAsCleared(0.0f)
+    : CreaturePropertyStorage(), DerivedFunctionality(stats, linkIndex), base(0.0f), baseAsCleared(0.0f)
 {
 }

@@ -1,34 +1,26 @@
 // Candidate for 0x006C2010 CCCreature::OnCreated.
 
+// Avoid the SDK's long/int intrinsic declaration collision with intrin.h.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#pragma inline_depth(0)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma inline_depth(255)
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <intrin.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+// The effect header's legacy one-parameter vector is distinct from the STL vector.
+#define vector EffectVector
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef vector
 #pragma intrinsic(_ReadWriteBarrier)
 int __cdecl rand();
-
-namespace std {
-class wstring {
-public:
-    unsigned int unk0; union { wchar_t buf[8]; wchar_t* ptr; }; unsigned int len; unsigned int cap;
-    wstring();
-    ~wstring();
-    const wchar_t* c_str() const {
-        if (cap >= 8) return ptr;
-        return buf;
-    }
-};
-}
 
 namespace SmartData {
 class Attribute {
 public:
     int Get();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
 };
 }
 
@@ -48,11 +40,6 @@ public:
 class MovementController {
 public:
     void SetAppearanceType(unsigned short appearanceType, int gender);
-};
-
-class SEffectsHolder {
-public:
-    bool HasTopDeathEffect(bool requireFlag3);
 };
 
 class CCModule {
@@ -105,7 +92,7 @@ public:
     virtual int GetModelLodLevel();
     virtual void vf26();
     virtual void vf27();
-    virtual void SEffectsHolder_OnSyncEffectApplied(void* effect);
+    virtual void SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect);
     virtual void vf29();
     virtual void vf30();
     virtual void vf31();
@@ -200,8 +187,7 @@ public:
 
     SmartData::Attribute attr4;             // 0x4
     char pad0[0x70 - 5];
-    SEffectsHolder effects;                 // 0x70
-    char pad1[0xB8 - 0x71];
+    char effects[0xB8 - 0x70];              // 0x70: abstract SEffectsHolder subobject
     std::wstring tagText;                   // 0xB8
     char pad2[0x2E0 - 0xB8 - sizeof(std::wstring)];
     ScriptVariableTable scriptVariables;          // 0x2E0
@@ -256,13 +242,13 @@ void CCCreature::OnCreated(int gffStruct)
     {
         ResetTwitchCountdown(-(int)CRules::GetGlobalFloat(13, 0x3fc13de1, 0.0f));
     }
-    if (effects.HasTopDeathEffect(false))
+    if (((SEffectsHolder*)effects)->HasTopDeathEffect(false))
     {
         AddInteractiveEffect();
     }
-    std::wstring label;
+    ECBase::ECString label;
     ECBase::ECString::Format(&label, (unsigned short*)L"(%u)%ls", attr4.Get(), tagText.c_str());
     CCCreature* self = this;
-    self->SEffectsHolder_OnSyncEffectApplied((void*)label.c_str());
+    self->SEffectsHolder_OnSyncEffectApplied((CGameEffect*)((std::wstring&)label).c_str());
     self->GetModelLodLevel();
 }

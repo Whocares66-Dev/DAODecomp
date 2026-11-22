@@ -1,28 +1,32 @@
 // Candidate for 0x0070DA30 GameModeExplore::RegisterHandler_SelectNextCharacterMessage.
-
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-class MessageRegistry {
-public:
-    void Register(int* classInfo, int* messageClassInfo, void* handler);
-};
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+// Declare the external initialization guard alongside each class-info record.
+#define s_classInfo s_classInfo; struct GetType { static unsigned int s_guard; }
+#include "SelectNextCharacterMessage.h"
+#undef s_classInfo
+// The registry header carries its own legacy STL and Messages facade.
+namespace RegistryDeclarations {
+#include "MessageRegistry.h"
+}
+#define GameModeExplore HandlerGameModeExplore
+#define GameMode HandlerGameMode
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameMode
+#undef GameModeExplore
 
 void* operator_new(unsigned int size);
-
+typedef struct SelectNextCharacterMessage::GetType SelectTypeState;
+typedef struct Messages::GameMessage::GetType GameTypeState;
 class GameMode {
 public:
     static int* StaticClassInfo();
 };
 
-namespace Messages {
-
-
-}
-
-// keeps its own GameModeExplore: C3083 'GetClassInfo': the symbol to the left of a '::' must be a type
+// This receiver retains its multiple-inheritance layout.
 class GameModeExplore : public Messages::MessageReceiver, public Messages::Observer {
 public:
-    bool ForwardMessageToParty(void* message);
+    bool ForwardMessageToParty(const SelectNextCharacterMessage& message);
     static int s_classInfo[2];
     class GetClassInfo {
     public:
@@ -31,62 +35,34 @@ public:
     void RegisterHandler_SelectNextCharacterMessage();
 };
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (GameModeExplore::*fn)(void*);
-};
-}
-class Message {
-public:
-    static int s_classInfo[2];
-};
-class GameMessage {
-public:
-    static int s_classInfo[2];
-    class GetType {
-    public:
-        static unsigned int s_guard;
-    };
-};
-}
-
-class SelectNextCharacterMessage {
-public:
-    static int s_classInfo[2];
-    class GetType {
-    public:
-        static unsigned int s_guard;
-    };
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextCharacterMessage, &GameModeExplore::ForwardMessageToParty> SelectNextHandler;
 
 // FUNCTION: 0x0070DA30
 void GameModeExplore::RegisterHandler_SelectNextCharacterMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    SelectNextHandler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        Messages::Private::MemberFunctionMessageHandler* p = (Messages::Private::MemberFunctionMessageHandler*)mem;
-        p->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
-        p->fn = &GameModeExplore::ForwardMessageToParty;
+        SelectNextHandler* p = (SelectNextHandler*)mem;
+        p->SelectNextHandler::MemberFunctionMessageHandler();
+        typedef bool (GameModeExplore::*PartyForwarder)(const SelectNextCharacterMessage&);
+        *(PartyForwarder*)&p->handlerFn = &GameModeExplore::ForwardMessageToParty;
         h = p;
     } else {
         h = 0;
     }
-    if ((SelectNextCharacterMessage::GetType::s_guard & 1) == 0) {
-        SelectNextCharacterMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo[1] = (int)Messages::Message::s_classInfo;
+    if ((SelectTypeState::s_guard & 1) == 0) {
+        SelectTypeState::s_guard |= 1;
+        if ((GameTypeState::s_guard & 1) == 0) {
+            GameTypeState::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        SelectNextCharacterMessage::s_classInfo[1] = (int)Messages::GameMessage::s_classInfo;
+        SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
         GameModeExplore::GetClassInfo::s_guard |= 1;
         GameModeExplore::s_classInfo[1] = (int)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(GameModeExplore::s_classInfo, SelectNextCharacterMessage::s_classInfo, h);
+    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)GameModeExplore::s_classInfo, (unsigned int*)&SelectNextCharacterMessage::s_classInfo, (unsigned int)h);
 }

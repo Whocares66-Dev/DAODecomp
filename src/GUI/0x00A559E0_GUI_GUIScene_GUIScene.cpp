@@ -1,12 +1,22 @@
-
-// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// Isolate incompatible support declarations in the verified message headers.
+#define vector ObserverVector
+#define Observer StandaloneObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef vector
+#include "Messages/MessageReceiver.h"
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+namespace std {
+template<> basic_string<unsigned short>::~basic_string();
+}
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
-struct ECString {
-    int pad[1];
-};
 }
 
 namespace SmartData {
@@ -37,28 +47,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
 namespace SmartData {
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -76,18 +64,10 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public AttributeHashBase, public AttributeHashInner {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
-};
-}
-
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
 };
 }
 
@@ -97,12 +77,12 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
-    std::wstring name;
+    std::basic_string<unsigned short> name;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
     int layer;
     unsigned int behaviourMask;

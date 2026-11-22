@@ -1,11 +1,10 @@
-#include <intrin.h>
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include "GUI/ForceInventoryRefreshMessage.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x0062FB40 CCParty::RemoveItemAbilityFromMembers.
 
 class CCItem;
-namespace ECBase {
-class ECString { int storage[7]; };
-}
 class Core {
 public:
     int unk0;

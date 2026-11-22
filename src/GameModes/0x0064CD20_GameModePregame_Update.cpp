@@ -1,23 +1,9 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 class GameMode {
 public:
     int pad0[0x84 / 4];
     void Update(float dt);
     void ProcessGUIRequest();
-};
-
-class Resources {
-public:
-    bool AreCoreRimFilesLoaded();
-};
-
-class EclipseGame {
-public:
-    static Resources* Get();
-};
-
-class Stub {
-public:
-    unsigned char GetByte_0xC();
 };
 
 class PregameMember {
@@ -61,8 +47,10 @@ void GameModePregame::Update(float dt)
     ProcessGUIRequest();
     PregameMember* m = &member8C;
     if (!m->GetByte_0xC()) {
-        Resources* r = EclipseGame::Get();
-        if (r->AreCoreRimFilesLoaded()) {
+        EclipseGame::Get();
+        // Preserve the original unused this-register setup for this static call.
+        __asm mov ecx, eax
+        if (Resources::AreCoreRimFilesLoaded()) {
             m->Slot21(1);
         }
     }

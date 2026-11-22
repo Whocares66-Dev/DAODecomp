@@ -1,6 +1,20 @@
 // Candidate for 0x006AC2A0 CCCreature::CreateMeleeRings.
 
-class MeleeRing;
+#include "MeleeRing.h"  // verified class header (tools/adopt.py)
+// MeleeRings.h supplies abbreviated declarations for the entries in its vector.
+#define vector RingPointerVector
+#define ECDynArray RingPointerDynArray
+#define FixedArray RingPointerFixedArray
+#define Vector3 RingPosition
+#define Vec4f RingPoint
+#define MeleeRing MeleeRingEntry
+#include "MeleeRings.h"  // verified class header (tools/adopt.py)
+#undef MeleeRing
+#undef Vec4f
+#undef Vector3
+#undef FixedArray
+#undef ECDynArray
+#undef vector
 class C2DASource;
 class CAppearance;
 class CRules;
@@ -16,31 +30,6 @@ public:
 class Stub {
 public:
     void SetFloatPair_0x1C(float minimum, float maximum);
-};
-
-class MeleeRing {
-public:
-    int pad0[4];                    // 0x00
-    float radius;                   // 0x10
-    int pad1;                       // 0x14
-    int countIndex;                 // 0x18
-    int pad2[(0x24 - 0x1C) / 4];    // 0x1C
-    float offset;                   // 0x24
-    unsigned char updateAlways;     // 0x28
-    unsigned char pad3[3];
-    int crustId;                    // 0x2C
-    void BuildPlaces();
-};
-
-class MeleeRings {
-public:
-    int unk0;
-    MeleeRing** first;              // 0x04
-    MeleeRing** last;               // 0x08
-    int unkC;
-    __forceinline unsigned Size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    void DestroyRings();
-    MeleeRing* At(int index);
 };
 
 #include "CRules.h"
@@ -131,13 +120,13 @@ void CCCreature::CreateMeleeRings()
     f18 = (volatile float&)f18 * s_bodyRadiusScale;
     i = 0;
 
-    MeleeRing* r = rings->At(0);
+    MeleeRing* r = reinterpret_cast<MeleeRing*>(rings->At(0));
     r->radius = fc + 1.2000000476837158;
     r->countIndex = 0;
     r->BuildPlaces();
     ((Stub*)r)->SetFloatPair_0x1C(f10, f14);
     r->offset = f18;
-    r->updateAlways = b19;
+    reinterpret_cast<unsigned char&>(r->updateAlways) = b19;
 
     do {
         GdaStore* store = g_rules->gdaStore;
@@ -151,19 +140,19 @@ void CCCreature::CreateMeleeRings()
             t->GetFloatByRowId(appearanceType, 0x6b668b36, &f10);
             t->GetFloatByRowId(appearanceType, 0x126d9f8a, &f14);
             t->GetBoolByRowId(appearanceType, 0x7acd13ee, &b19);
-            r = rings->At(i + 1);
+            r = reinterpret_cast<MeleeRing*>(rings->At(i + 1));
             r->radius = fc + 1.2000000476837158;
             r->countIndex = 0;
             r->BuildPlaces();
             ((Stub*)r)->SetFloatPair_0x1C(f10, f14);
-            r->updateAlways = b19;
+            reinterpret_cast<unsigned char&>(r->updateAlways) = b19;
             r->crustId = crust;
         }
         i = i + 1;
     } while (i < 9);
 
     for (unsigned int j = 0;
-         j < rings->Size();
+         j < rings->rings._Size();
          ++j) {
         self->UpdateMeleeRingCentre((int)j);
     }

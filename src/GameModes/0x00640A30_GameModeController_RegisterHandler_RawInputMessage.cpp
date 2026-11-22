@@ -1,20 +1,14 @@
 #include "RawInputMessage.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-
-
+// The registry's legacy Messages facade is distinct from the message namespace.
+namespace RegistryABI {
+#include "MessageRegistry.h"
 }
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
+// The template header's receiver catalog is only an overload declaration,
+// not the controller's complete ABI layout used by this translation unit.
+#define GameModeController GameModeControllerHandlerCatalog
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeController
+void* operator_new(unsigned int size);
 
 class GameModeController {
 public:
@@ -24,29 +18,13 @@ public:
     virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();
-    void HandleMessage_RawInputMessage(void* msg);
+    bool HandleMessage_RawInputMessage(const RawInputMessage& msg);
     static void* StaticClassInfo();
     void RegisterHandler_RawInputMessage();
     char pad0[0xd8 - 4];
 };
 
-
-
-namespace Messages {
-namespace Private {
-template <class C, class M, void (C::*F)(void*)> class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    virtual ~MemberFunctionMessageHandler() {}
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 // FUNCTION: 0x00640A30
 void GameModeController::RegisterHandler_RawInputMessage() {
@@ -54,11 +32,11 @@ void GameModeController::RegisterHandler_RawInputMessage() {
     Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
-        void (GameModeController::*pm)(void*) = &GameModeController::HandleMessage_RawInputMessage;
+        struct TargetWords { void* fn; int adj; } v;
+        bool (GameModeController::*pm)(const RawInputMessage&) = &GameModeController::HandleMessage_RawInputMessage;
         v.fn = *(void**)&pm;
         v.adj = 0;
-        h->target = v;
+        *(TargetWords*)&h->handlerFn = v;
     } else {
         h = 0;
     }
@@ -70,5 +48,5 @@ void GameModeController::RegisterHandler_RawInputMessage() {
         }
         RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &RawInputMessage::s_classInfo, h);
+    ((RegistryABI::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&RawInputMessage::s_classInfo, (unsigned int)h);
 }

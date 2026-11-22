@@ -1,29 +1,28 @@
 #include <string.h>
-#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T> class vector {
-public:
-    int pad0[4];
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+#include "Gff4/TypeWord.h"
+// RootedFile carries a legacy one-parameter vector declaration.
+#define std RootedFileStd
+#define TypeWord RootedFileTypeWord
+#include "Gff4/RootedFile.h"
+#undef TypeWord
+#undef std
+#include "Gff4/Template.h"
+
+inline Gff4::Template::Template(unsigned int i) : unkC((memset(this, 0, 16), *reinterpret_cast<Gff4::Z*>((char*)this + 12))), fields(0)
+{
+    templateId = i;
 }
 
-namespace Gff4 {
-
-struct Hdr { unsigned int id; int a,b,c; Hdr() { memset(this,0,16); } };
-class Template {
-public:
-    Hdr h;
-    Template(unsigned int i) : fields(0) { h.id = i; }
-    std::vector<void*> fields;
-    void AddField(unsigned int id, TypeWord typeWord);
-    void AddField(unsigned int id, unsigned int tw) { AddField(id, TypeWord(tw)); }
-};
-class RootedFile {
-public:
-    int AddTemplate(Template* templateByValue);
+namespace {
+struct SaveTemplate : Gff4::Template {
+    SaveTemplate(unsigned int i) : Gff4::Template(i) {}
+    ~SaveTemplate() { reinterpret_cast<RootedFileStd::vector<void*>*>(&fields)->_Tidy(); }
+    void AddField(unsigned int id, unsigned int word) {
+        typedef void (Gff4::Template::*LegacyAddField)(unsigned int, Gff4::TypeWord);
+        typedef void (Gff4::Template::*HeaderAddField)(unsigned int, Gff4::FieldType);
+        LegacyAddField add = reinterpret_cast<LegacyAddField>(static_cast<HeaderAddField>(&Gff4::Template::AddField));
+        (this->*add)(id, Gff4::TypeWord(word));
+    }
 };
 }
 
@@ -58,7 +57,7 @@ public:
 // FUNCTION: 0x00751C30
 unsigned int CCPlaceable::BuildSaveTemplate(void* registry)
 {
-    Gff4::Template local(0x31434c50);
+    SaveTemplate local(0x31434c50);
     CCObject::SaveSchema_IdTagPosition(&local, (int)registry);
     CCObject::SaveSchema_TemplateResRef(&local, (int)registry);
     CCObject::SaveSchema_Orientation(&local, (int)registry);

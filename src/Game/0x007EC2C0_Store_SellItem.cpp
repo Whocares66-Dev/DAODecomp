@@ -1,19 +1,10 @@
 // Candidate for 0x007EC2C0 Store::SellItem. Check: python tools/daocheck.py <this file>
-
-namespace std {
-class wstring {
-public:
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wchar_t buf[8];
-    int pad[3];
-};
-template<class T> struct vector {
-    void* storage[4];
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-};
-}
+#define STDWSTRING_GS_BUFFER
+// Supply the removal operation omitted by the shared ItemLocation declaration.
+// The extra static declaration is unused; the instance method retains its ABI.
+#define MoveItemFindingPlace(a, b) MoveItemFindingPlace(a, b); ItemMove RemoveItemFromItsLocation_stdcall(void* item, int count); static ItemMove MoveItemFindingPlaceUnused(a, b)
+#include <ItemMove.h>
+#undef MoveItemFindingPlace
 
 namespace SmartData {
 class Attribute {
@@ -44,24 +35,6 @@ public:
     int pad[3];
 };
 }
-
-class ItemMove {
-public:
-    bool success;
-    int pad4[6];
-    void* item;
-    std::vector<void*> displaced;
-    int pad30[5];
-    std::wstring wtext;
-    void* operator=(const ItemMove& other);
-    ~ItemMove();
-};
-
-class ItemLocation {
-public:
-    ItemMove RemoveItemFromItsLocation_stdcall(void* item, int count);
-    static ItemMove __cdecl MoveItemFindingPlace(void* item, void* dest);
-};
 
 class Money {
 public:
@@ -130,8 +103,8 @@ bool Store::SellItem(void* creature, void* item, int count)
                 if (cls == 1) ((SmartData::Attribute*)((char*)removed.item + 0x5c0))->vf54(0);
                 else ((SmartData::Attribute*)((char*)removed.item + 0x5c0))->vf54(2);
                 {
-                    void* dest = (void*)inventory.Get();
-                    removed = ItemLocation::MoveItemFindingPlace(removed.item, dest);
+                    ItemLocation* dest = (ItemLocation*)inventory.Get();
+                    removed.operator=((void*)&ItemLocation::MoveItemFindingPlace(removed.item, dest));
                 }
                 if (removed.success != 0) {
                     if (money != -1) {
@@ -142,16 +115,13 @@ bool Store::SellItem(void* creature, void* item, int count)
                     ((Money*)(*(void**)((Stub*)attr)->GetAddress_0xC()))->Add(price);
                     inventory.vf24();
                 } else {
-                    void* pv = (void*)((SmartData::Attribute*)((char*)creature + 0xbf0))->Get();
+                    ItemLocation* pv = (ItemLocation*)((SmartData::Attribute*)((char*)creature + 0xbf0))->Get();
                     ItemLocation::MoveItemFindingPlace(removed.item, pv);
                     ((SmartData::Attribute*)((char*)removed.item + 0x5c0))->vf54(cls);
                 }
             }
-            return removed.success;
+            return *(bool*)&removed.success;
         }
     }
     return false;
 }
-
-
-

@@ -1,21 +1,14 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Keep the shared, out-of-line vector size instantiation.
+namespace std {
+template<> vector<unsigned int>::size_type vector<unsigned int>::size() const;
+}
 extern "C" void __cdecl _invalid_parameter_noinfo();
 struct Stub {
     void* GetAddress_0xC();
 };
 
-namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    unsigned int size();
-};
-}
-
 namespace ECBase {
-struct ECString {
-    bool operator==(void* other);
-};
 template <class T>
 struct ECDynArray {
     int unk0;
@@ -55,7 +48,7 @@ void* CodexGroup::FindEntry(void* resRef)
     unsigned int i = 0;
     if (((std::vector<unsigned int>*)list)->size() > 0) {
         do {
-            if (((ECBase::ECString*)list->Elem(i)->resRef.GetAddress_0xC())->operator==(resRef)) {
+            if (((ECBase::ECString*)list->Elem(i)->resRef.GetAddress_0xC())->operator==(*(const ECBase::ECString*)resRef)) {
                 result = list->Elem(i);
                 break;
             }

@@ -1,14 +1,10 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include "Math/VectorUA4f.h"
 namespace Math { struct Vector4f; }
 class Vector3 { public: static bool __cdecl NotEquals(const Vector3*, const Vector3*); };
 namespace ECBase {
-class ECString {
-public:
-    bool operator!=(ECString*);
-    char pad0[28];
-};
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -31,8 +27,8 @@ public:
 };
 template<> class ECDynArray<Math::Vector4f> { public: int unk0; unsigned count; void* At(unsigned); };
 }
-namespace std { class wstring; template<class T> class vector { public: int unk0; T* first; T* last; unsigned size(); }; }
-namespace std { struct wstring { int pad[7]; }; }
+// Keep this shared STL helper out of line.
+template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 class Core {
 public:
     int unk0;

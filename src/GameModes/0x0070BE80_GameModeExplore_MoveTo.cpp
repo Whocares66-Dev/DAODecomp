@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "PlayerSteering.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) Vector4f {
     float x, y, z, w;
@@ -9,11 +10,6 @@ class CCObject;
 class Orders {
 public:
     static void OrderReceived(CCObject* param_1, unsigned param_2);
-};
-
-class PlayerSteering {
-public:
-    unsigned char MoveToPoint(void* position, int unused);
 };
 
 class Creature {
@@ -60,7 +56,7 @@ int GameModeExplore::MoveTo(int id, const Vector4f* dest, int mode)
     int result = 0;
     Creature* c = g_clientExoApp->GetCreatureById(id);
     if (c != 0 && c->vf116() == 0 && c->steering != 0) {
-        result = c->steering->MoveToPoint((void*)dest, mode);
+        result = c->steering->MoveToPoint((Math::Vector4f*)dest, mode);
         Orders::OrderReceived((CCObject*)c, mode);
     }
     return result;

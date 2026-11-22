@@ -1,49 +1,23 @@
 // Candidate for 0x0070D9A0 GameModeExplore::RegisterHandler_FocusCameraOnObject.
 
+// The registry header's unrelated send facade conflicts with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "FocusCameraOnObject.h"
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct FocusCameraOnObjectMessage {
-    int unk0;
-    void* target;
-};
-
-struct FocusCameraOnObject {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+// Function-local initialization guard not exposed by the message header.
+extern int DAT_00C1D264;
+#define GameMessage_GetType_guard DAT_00C1D264
 
 class GameMode {
 public:
     static void* StaticClassInfo();
 };
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
 #define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo ClassInfo
+#define DAOH_STATIC_s_classInfo Messages::ClassInfo
 #include <GameModeExplore.h>
 
 class FocusCameraHandler {
@@ -76,15 +50,15 @@ void GameModeExplore::RegisterHandler_FocusCameraOnObject() {
     }
     if ((FocusCameraOnObject::GetType::s_guard & 1) == 0) {
         FocusCameraOnObject::GetType::s_guard = FocusCameraOnObject::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        if ((GameMessage_GetType_guard & 1) == 0) {
+            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         FocusCameraOnObject::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
+        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &FocusCameraOnObject::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&FocusCameraOnObject::s_classInfo, (unsigned int)h);
 }

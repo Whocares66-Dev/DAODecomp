@@ -1,46 +1,35 @@
 #include <string.h>
+// Keep the legacy File vector declaration separate from Template's STL
+// specialization. Expose that specialization's out-of-line cleanup routine.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#define unk0 unk0; void _Tidy() throw()
+#include "Gff4/Template.h"
+#undef unk0
 
-namespace std {
-template<class T>
-struct vector {
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    char _Alval;
-};
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(unkC), fields((memset(&templateId, 0, 16), 0))
+{
+    templateId = id;
 }
 
-namespace Gff4 {
-class FieldType {
-public:
+namespace {
+struct FieldArgument {
     unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
+    FieldArgument(unsigned int v) : value(v) {}
+    FieldArgument(const FieldArgument& other) : value(other.value) {}
 };
-
-class Template {
-public:
-    int kind;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<void*> fields;
-    Template(int k) : fields((memset(&kind, 0, 16), 0)) {
-        kind = k;
+struct LocalTemplate : Gff4::Template {
+    LocalTemplate(unsigned int id) : Gff4::Template(id) {}
+    ~LocalTemplate() throw() {
+        fields._Tidy();
     }
-    ~Template() throw() {}
-    void AddField(unsigned int id, FieldType typeWord);
     __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
-        AddField(id, FieldType(v));
+        typedef void (Gff4::Template::*Add)(unsigned int, Gff4::FieldType);
+        typedef void (Gff4::Template::*LegacyAdd)(unsigned int, FieldArgument);
+        (this->*reinterpret_cast<LegacyAdd>(static_cast<Add>(&Gff4::Template::AddField)))(id, FieldArgument(v));
     }
-};
-
-class RootedFile {
-public:
-    int AddTemplate(Template* t);
 };
 }
 
@@ -52,7 +41,7 @@ public:
 // FUNCTION: 0x00A5C6D0
 unsigned int CDataArrays::DefineSaveStruct(void* templateSet)
 {
-    Gff4::Template local(0x31415444);
+    LocalTemplate local(0x31415444);
     local.AddFieldInline(0x4101, 0x80000005);
     local.AddFieldInline(0x4102, 0x80000008);
     local.AddFieldInline(0x4103, 0x80000000);

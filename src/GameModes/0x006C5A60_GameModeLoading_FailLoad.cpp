@@ -1,41 +1,25 @@
 // Candidate for 0x006C5A60 GameModeLoading::FailLoad. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    char pad[0x1c];
-};
+// These legacy headers contain private placeholder dependencies. Keep those
+// dependencies scoped separately from the complete string and popup types.
+namespace LoadingStateDecl {
+#include "GameModeLoadingState.h"
 }
+using LoadingStateDecl::GameModeLoadingState;
+#define PopupData PregamePopupData
+// Supply the inlined initializing constructor missing from the legacy header;
+// the fields and virtual declarations still come solely from that header.
+#define unk4 unk4; GameModePregameData(int a, PregamePopupData* b) : unk4(a), popup(b) {}
+#include "GameModePregameData.h"
+#undef unk4
+#undef PopupData
+#define wstring ECHeaderWString
+#include "ECBase/ECString.h"
+#undef wstring
+#define STDWSTRING_GS_BUFFER
+#include "PopupData.h"
 
-namespace ECBase {
-class ECString {
-public:
-    ECString* Assign(const wchar_t* s);
-    ECString& operator=(const wchar_t* s) { return *Assign(s); }
-    int pad;
-};
-}
-
-class LocString {
-public:
-    void* SetStringId(unsigned int stringId);
-};
-
-class PopupData {
-public:
-    PopupData();
-    int pad0[0x164 / 4];
-};
-
-class GameModePregameData {
-public:
-    GameModePregameData(int a, PopupData* b) : field4(a), field8(b) {}
-    virtual void FreeContents();
-    int field4;
-    PopupData* field8;
-};
+inline GameModeData::GameModeData() {}
 
 class CClientExoApp {
 public:
@@ -64,11 +48,6 @@ public:
     virtual bool SetLoadKind(unsigned short kind);
 };
 
-class GameModeLoadingState {
-public:
-    int failCode;
-};
-
 class GameModeLoading : public GameMode {
 public:
     void FailLoad(int code);
@@ -76,6 +55,7 @@ public:
     GameModeLoadingState* state;
 };
 
+#pragma code_seg(".text$FailLoad")
 // FUNCTION: 0x006C5A60
 void GameModeLoading::FailLoad(int code)
 {
@@ -95,11 +75,11 @@ void GameModeLoading::FailLoad(int code)
     std::wstring text;
     ECBase::ECString& str = *(ECBase::ECString*)&text;
     switch (code) {
-    case 0x11: str = L"COULD NOT LOAD IFO"; break;
-    case 0x12: str = L"LOAD AREA FAILED"; break;
-    case 0x21: stringId = 0x5b697; str = L"BAD SAVE GAME"; break;
-    case 0x22: stringId = 0x609f7; str = L"VERSION MISMATCH"; break;
-    case 0x23: stringId = 0x609f7; str = L"FAILED CHARACTER LOAD"; break;
+    case 0x11: str.Assign(L"COULD NOT LOAD IFO"); break;
+    case 0x12: str.Assign(L"LOAD AREA FAILED"); break;
+    case 0x21: stringId = 0x5b697; str.Assign(L"BAD SAVE GAME"); break;
+    case 0x22: stringId = 0x609f7; str.Assign(L"VERSION MISMATCH"); break;
+    case 0x23: stringId = 0x609f7; str.Assign(L"FAILED CHARACTER LOAD"); break;
     }
     g_clientExoApp->UnloadModule();
     g_clientExoApp->DeleteSaveGame();
@@ -113,6 +93,6 @@ void GameModeLoading::FailLoad(int code)
         ((LocString*)((char*)popup + 0x28))->SetStringId(0x4f76b);
         ((ECBase::ECString*)((char*)popup + 0xc8))->Assign(L"GUI.DialogBoxClosed");
     }
-    GameModePregameData* data = new GameModePregameData(-1, popup);
+    GameModePregameData* data = new GameModePregameData(-1, (PregamePopupData*)popup);
     g_clientExoApp->SetGameMode(8, 0, data);
 }

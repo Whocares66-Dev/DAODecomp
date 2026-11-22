@@ -1,18 +1,13 @@
 // Candidate for 0x007A2650 CSSubActionHandler::Unequip.
 
 #include "ItemMove.h"  // verified class header (tools/adopt.py)
+// The shared header does not yet list the object-array accessor. Add its
+// declaration to the shared class without replacing its layout or other API.
+#define DefineSaveStruct DefineSaveStruct(void* templateSet); unsigned int GetObject(unsigned int index); static unsigned int __cdecl DefineSaveStructUnused
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#undef DefineSaveStruct
 class CCItem;
 class CCCreature;
-
-class CDataArrays {
-public:
-    unsigned int GetObject(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
 
 class CSubActionOwner {
 public:
@@ -46,7 +41,7 @@ public:
 int CSSubActionHandler::Unequip(void *subAction, void *owner)
 {
     SubAction *sa = (SubAction *)subAction;
-    unsigned int id = sa->arrays->GetObject(0);
+    unsigned int id = sa->data->GetObject(0);
     CSubActionOwner *o = (CSubActionOwner *)owner;
     CCCreature *creature = o->GetCreature();
     if (creature == 0) {

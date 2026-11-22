@@ -1,5 +1,6 @@
 #include "SellItemMessage.h"
 #include "ItemIteratorImpl.h"
+#include "ItemIteratorHandle.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 template<class T> class Attribute {
@@ -14,19 +15,25 @@ public:
 class ItemContainer;
 class CCCreature;
 
-// ItemIteratorHandle.h exposes only the destructor slot of its iterator.
-// The handle forwards these operations through the ItemIteratorImpl interface.
-class ItemIteratorHandle {
-public:
-    ItemIteratorHandle(ItemContainer* container);
-    ~ItemIteratorHandle();
+// The public handle exposes only the destructor slot; use the implementation
+// interface for traversal operations.
+static __forceinline bool Valid(const ItemIteratorHandle& it)
+{
+    ItemIteratorImpl* handle = reinterpret_cast<ItemIteratorImpl*>(it.handle);
+    return handle && handle->IsValid();
+}
 
-    __forceinline bool Valid() { return handle && handle->IsValid(); }
-    __forceinline CCItem* Current() { return handle ? handle->Current() : 0; }
-    __forceinline void Next() { if (handle) handle->Next(); }
+static __forceinline CCItem* Current(const ItemIteratorHandle& it)
+{
+    ItemIteratorImpl* handle = reinterpret_cast<ItemIteratorImpl*>(it.handle);
+    return handle ? handle->Current() : 0;
+}
 
-    ItemIteratorImpl* handle;
-};
+static __forceinline void Next(const ItemIteratorHandle& it)
+{
+    ItemIteratorImpl* handle = reinterpret_cast<ItemIteratorImpl*>(it.handle);
+    if (handle) handle->Next();
+}
 
 class CCItem {
 public:
@@ -69,11 +76,11 @@ bool Store::HandleMessage_SellItemMessage(const SellItemMessage* message)
     int count = 0;
     location = item->location;
     ItemIteratorHandle it(location);
-    for (;; it.Next()) {
-        if (!it.Valid()) return true;
-        CCItem* current = it.Current();
+    for (;; Next(it)) {
+        if (!Valid(it)) return true;
+        CCItem* current = Current(it);
         if (current->stackingGroupId.Get() == group) {
-            CCItem* sellItem = it.Current();
+            CCItem* sellItem = Current(it);
             if (!SellItem(creature, sellItem, 1)) break;
             if (++count >= message->count) return true;
         }

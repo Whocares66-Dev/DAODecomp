@@ -1,11 +1,11 @@
 // Candidate for 0x007B2310 GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage.
 
+// Isolate the renderer header's independent Vector4f declaration.
+#define Vector4f RenderContextVector4f
 #include "Graphics.h"  // verified class header (tools/adopt.py)
-struct Quaternion {
-    float x, y, z, w;
-    static Quaternion* FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
-    static Quaternion* Multiply(Quaternion* out, Quaternion* a, Quaternion* b);
-};
+#undef Vector4f
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+__forceinline void* operator new(unsigned int, Quaternion* p) { return p; }
 
 
 
@@ -33,7 +33,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void* msg)
     Quaternion local10;
     Quaternion* quaternion = &field_0x120;
     Quaternion* t = Quaternion::FromYawPitchRoll(&local20, angle, 0.0f, 0.0f);
-    Quaternion* r = Quaternion::Multiply(&local10, quaternion, t);
+    Quaternion* r = new (&local10) Quaternion(Quaternion::Multiply(*quaternion, *t));
     quaternion->x = r->x;
     quaternion->y = r->y;
     quaternion->z = r->z;

@@ -1,25 +1,21 @@
 // Candidate for 0x006C61E0 GameModeLoading::GameModeLoading(const GameModeLoading&).
 
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-class MsgRecv {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MsgRecv();
-    int unk4;
-};
-
-namespace Messages {
-class MessageObserver {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~MessageObserver();
-    int observed[4];
-};
-}
+// These legacy headers each supply an independent string declaration.
+#define wstring ResourcesWString
+#define Stub ResourcesStub
+#include "Resources.h"  // verified class header (tools/adopt.py)
+#undef Stub
+#undef wstring
+#undef GetClassInfo
+#undef RegisterClass
+#define wstring ArrivalWString
+#include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#define wstring LoadingStateWString
+#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class K> struct ECHashParams {};
@@ -43,27 +39,7 @@ public:
     virtual void vf00();
 };
 
-class Resources {
-public:
-    Resources(const Resources& other);
-    ~Resources();
-    int pad0;
-};
-
-class ArrivalPoint {
-public:
-    ArrivalPoint(const ArrivalPoint& src);
-    ~ArrivalPoint();
-    int pad0[0xa0 / 4];
-};
-
-struct GameModeLoadingState {
-    int pad0;
-    bool begun;
-    char pad1[0x78 - 5];
-};
-
-class GameMode : public MsgRecv, public Messages::MessageObserver, public VB1c, public VB20 {
+class GameMode : public Messages::MessageObserver, public VB1c, public VB20 {
 public:
     GameMode(const GameMode& other);
     char gm0[0x5c - 0x24];
@@ -77,9 +53,9 @@ public:
 class GameModeLoading : public GameMode {
 public:
     GameModeLoading(const GameModeLoading& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeLoading();
     virtual bool AcceptData(void* data);

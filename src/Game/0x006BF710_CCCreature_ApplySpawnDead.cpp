@@ -1,97 +1,35 @@
 // Candidate for 0x006BF710 CCCreature::ApplySpawnDead.
 
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+// These legacy verified headers have overlapping support declarations.
+#include "Gff4/TypeWord.h"
+namespace EffectQueries {
+namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectsHolder.h"
+}
+
+class CreatureEffects : public SEffectsHolder {
+public:
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+};
+
+namespace EffectFlags {
+class CDataArrays : public ::CDataArrays {
+public:
+    void SetFlag(int, int);
+};
+}
 void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* p) { return p; }
-
-class CGameEffect;
-class CDataArrays;
-class EffectMatcher;
-
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
-
-class EffectMatcher {
-public:
-    static void TypeIs();
-};
 
 class ScriptVariableTable {
 public:
     char pad0[0xd4];
     int ForScript_GetLocalInt(const void* key);
-};
-
-class EffectMatcherVector {
-public:
-    EffectMatcherVector(void (*matcher)(), int type, bool zero);
-    std::vector<void*> values;
-};
-
-class CDataArrays {
-public:
-    void SetFlag(int index, int value);
-};
-
-class CGameEffect {
-public:
-    CGameEffect(int a);
-    void SetCreator(int id);
-    char pad0[0x28];
-    int durationType;          // 0x28
-    char pad1[0x54 - 0x2c];
-    CDataArrays engineParams;  // 0x54
-    char pad2[0x7c - 0x58];
-};
-
-class EffectsHolder {
-public:
-    virtual ~EffectsHolder();                 // slot 0
-    virtual void vf04();                      // slot 1
-    virtual void vf08();                      // slot 2
-    virtual int GetDefaultEffectFlags();      // slot 3
-    void RemoveMatchingEffects(void* matcherVector, bool includeProtected);
-    bool HasSimulateDeath(bool flag);
-    unsigned char notify;      // 0x4
-    unsigned char immediate;   // 0x5
-};
-
-class SEffectsHolder : public EffectsHolder {
-public:
-    virtual void vf10();                      // slot 4
-    virtual void vf14();                      // slot 5
-    virtual void vf18();                      // slot 6
-    virtual void vf1C();                      // slot 7
-    virtual unsigned int Get();               // slot 8
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void RemoveDeathEffects();        // slot 21 (+0x54)
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void SEffectsHolder_OnDeath();   // slot 30 (+0x78)
-    int AddEffect(void* effect);
 };
 
 class CCCreature {
@@ -172,7 +110,7 @@ public:
     virtual void SetCurrentHealth(int value, int flag);  // slot 73 (+0x124)
 
     char pad0[0x70 - 4];
-    SEffectsHolder effects;                 // 0x70
+    CreatureEffects effects;                 // 0x70
     char pad1[0x2c5 - 0x78];
     unsigned char active;                   // 0x2C5
     char pad2[0x2e0 - 0x2c6];
@@ -202,7 +140,7 @@ bool CCCreature::ApplySpawnDead()
         {
             effects.immediate = 1;
             effects.RemoveDeathEffects();
-            EffectMatcherVector filter(&EffectMatcher::TypeIs, 0x415, false);
+            EffectMatcherVector filter((EffectMatcher::Fn)&EffectMatcher::TypeIs, 0x415, false);
             effects.RemoveMatchingEffects(&filter, true);
             effects.immediate = 0;
         }
@@ -211,13 +149,13 @@ bool CCCreature::ApplySpawnDead()
             SetCurrentHealth(0, 1);
             break;
         case 2:
-            if (!effects.HasSimulateDeath(true))
+            if (!reinterpret_cast<EffectQueries::EffectsHolder*>(&effects)->HasSimulateDeath(true))
             {
                 eff = new CGameEffect(0x415);
                 unsigned int id = effects.Get();
                 eff->SetCreator(id);
                 eff->durationType = 3;
-                eff->engineParams.SetFlag(4, 1);
+                static_cast<EffectFlags::CDataArrays*>(&eff->arrays)->SetFlag(4, 1);
                 effects.AddEffect(eff);
                 effects.SEffectsHolder_OnDeath();
             }

@@ -1,67 +1,54 @@
-namespace std {
-template<class T> class vector {
-public:
-    explicit vector(unsigned int count);
-    void ReserveIfAboveSize(unsigned int n);
-    void push_back(T const& value);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int unk[4];
-};
-}
+// Complete the static operation declarations without changing the header layout.
+#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); \
+    static ItemMove MoveItemList(std::vector<void*>& items, int count)
+#include "ItemMove.h"
+#undef MoveItemFindingPlace
+#include "ItemIteratorHandle.h"
 
-class ItemMove {
+class ItemIteratorOperations : public ItemIterator {
 public:
-    char pad[96];
-    ItemMove();
-    ItemMove(const ItemMove& other);
-    ~ItemMove();
-};
-
-class ItemLocation;
-
-class ItemIterator {
-public:
-    virtual ~ItemIterator();
     virtual void Advance();
     virtual void Slot8();
     virtual bool IsValid();
     virtual void* Current();
 };
 
-class ItemIteratorHandle {
+class ItemVectorOperations : public std::vector<void*> {
 public:
-    ItemIteratorHandle(ItemLocation* container);
-    ~ItemIteratorHandle();
-    __forceinline bool Valid() { return handle != 0 && handle->IsValid(); }
-    __forceinline void* Cur() { return handle ? handle->Current() : 0; }
-    __forceinline void Next() { if (handle) handle->Advance(); }
-    ItemIterator* handle;
+    void ReserveIfAboveSize(unsigned int n);
+    void push_back(void* const& value);
 };
 
-class ItemLocation {
+class ItemLocationOperations : public ItemLocation {
 public:
-    virtual ~ItemLocation();
+    virtual ~ItemLocationOperations();
     virtual int GetItemCount() = 0;
-
-    static ItemMove MoveAllItems(ItemLocation* src, int count);
-    static ItemMove MoveItemList(std::vector<void*>& items, int count);
+    static ItemMove MoveAllItems(ItemLocationOperations* src, int count);
 };
 
+__forceinline bool IteratorValid(ItemIteratorHandle& it) {
+    return it.handle != 0 && static_cast<ItemIteratorOperations*>(it.handle)->IsValid();
+}
+__forceinline void* IteratorCurrent(ItemIteratorHandle& it) {
+    return it.handle ? static_cast<ItemIteratorOperations*>(it.handle)->Current() : 0;
+}
+__forceinline void IteratorNext(ItemIteratorHandle& it) {
+    if (it.handle) static_cast<ItemIteratorOperations*>(it.handle)->Advance();
+}
 
 // FUNCTION: 0x00762E90
-ItemMove ItemLocation::MoveAllItems(ItemLocation* src, int count)
+ItemMove ItemLocationOperations::MoveAllItems(ItemLocationOperations* src, int count)
 {
     void* item;
     if (src == 0 || count == 0)
         return ItemMove();
     std::vector<void*> items(0);
-    items.ReserveIfAboveSize(src->ItemLocation::GetItemCount());
+    static_cast<ItemVectorOperations&>(items).ReserveIfAboveSize(src->ItemLocationOperations::GetItemCount());
     {
-        ItemIteratorHandle it(src);
-        for (; it.Valid(); it.Next()) {
-            item = it.Cur();
-            items.push_back(item);
+        ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(src));
+        for (; IteratorValid(it); IteratorNext(it)) {
+            item = IteratorCurrent(it);
+            static_cast<ItemVectorOperations&>(items).push_back(item);
         }
     }
     return MoveItemList(items, count);

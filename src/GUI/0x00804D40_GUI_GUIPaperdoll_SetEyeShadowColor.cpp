@@ -1,25 +1,13 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-    int pad0[5];
-    unsigned _Mysize;
-    unsigned _Myres;
-};
-}
-
-void __cdecl _invalid_parameter_noinfo();
+#define __forceinline __declspec(noinline) inline
+#pragma optimize("", off)
+#define throw(...)
+#include "ECBase/ECString.h"
+#undef throw
+#pragma optimize("", on)
+#undef __forceinline
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString(const wchar_t* s) : std::wstring(s) {}
-};
-
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -27,22 +15,14 @@ public:
     T* end;
     int cap;
     static T s_default;
-
-    __forceinline unsigned size() const {
-        return begin == 0 ? 0 : (unsigned)(end - begin);
-    }
-
+    __forceinline unsigned size() const { return begin == 0 ? 0 : (unsigned)(end - begin); }
     __forceinline T& operator[](unsigned i) {
-        if (begin == 0 || i >= size())
-            return s_default;
-        // The underlying checked vector access retains its validation here.
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
+        if (begin == 0 || i >= size()) return s_default;
+        if (!(i < size())) _invalid_parameter_noinfo();
         return begin[i];
     }
 };
 }
-
 namespace GUI {
 class CharGenMorphConfig {
 public:
@@ -50,12 +30,10 @@ public:
     ECBase::ECDynArray<ECBase::ECString> colors;
     static CharGenMorphConfig* Get();
 };
-
 struct PaperdollData {
     char pad0[0x10];
     ECBase::ECDynArray<ECBase::ECString> colors;
 };
-
 class GUIPaperdoll {
 public:
     char pad0[0x1e4];
@@ -63,26 +41,25 @@ public:
     char pad1[0x218 - 0x1e8];
     float unk218;
     float unk21C;
-
     void SetMorphMaterialFloat(void*, void*, int, float);
     void QueueMorphUpdate();
     void SetEyeShadowColor(float);
 };
 }
-
+#pragma inline_depth(0)
 // FUNCTION: 0x00804D40
 void GUI::GUIPaperdoll::SetEyeShadowColor(float value) {
     unk218 = value;
     CharGenMorphConfig* cfg = CharGenMorphConfig::Get();
     unsigned idx = (unsigned)unk218;
-    field_0x1E4->colors[4] = cfg->colors[idx];
+    (static_cast<std::wstring&>(field_0x1E4->colors[4]).*(&std::wstring::operator=))(static_cast<const std::wstring&>(cfg->colors[idx]));
     if (field_0x1E4->colors[4]._Mysize) {
-        ECBase::ECString mml(L"mml_vTintMaskColours");
-        ECBase::ECString face(L"FaceM1");
+        std::wstring mml(L"mml_vTintMaskColours");
+        std::wstring face(L"FaceM1");
         SetMorphMaterialFloat(&face, &mml, 1, unk21C);
     } else {
-        ECBase::ECString mml(L"mml_vTintMaskColours");
-        ECBase::ECString face(L"FaceM1");
+        std::wstring mml(L"mml_vTintMaskColours");
+        std::wstring face(L"FaceM1");
         SetMorphMaterialFloat(&face, &mml, 1, 0.0f);
     }
     QueueMorphUpdate();

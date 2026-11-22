@@ -1,39 +1,17 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
+// These standalone headers describe earlier versions of the two base classes.
+// Keep both layouts available to check the bases declared in MessageObserver.h.
+namespace Standalone {
+#include "StdWString.h"
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
 }
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+#include "Messages/MessageObserver.h"
 
 
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
-namespace Messages {
-
-}
-
+typedef char ReceiverLayoutCheck[
+    sizeof(Standalone::Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
+typedef char ObserverLayoutCheck[
+    sizeof(Standalone::Messages::Observer) == sizeof(Messages::Observer) ? 1 : -1];
 namespace SmartData {
 class AttrA {
 public:
@@ -41,14 +19,14 @@ public:
     virtual ~AttrA();
 };
 
-class AttrPair : public AttrA, public Messages::Observable {
+class AttrPair : public AttrA, public Standalone::Messages::Observable {
 public:
     virtual ~AttrPair();
 };
 
 class SmartObject : public Messages::MessageObserver, public AttrPair {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -67,7 +45,7 @@ public:
     virtual void OnShow();
     virtual void* Close();
     virtual void* Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -124,7 +102,7 @@ public:
     virtual void vf48();
     virtual void vf4c();
     virtual void vf50();
-    virtual void vf54(std::wstring* s);
+    virtual void vf54(Standalone::std::wstring* s);
 };
 
 class Panel {
@@ -165,7 +143,7 @@ public:
         void* parent;
     };
     static ClassNode s_classInfo;
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUISpellsTalents();
@@ -190,7 +168,7 @@ void GUI::GUISpellsTalents::OnShow()
     CCCreature* creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0) {
         {
-            std::wstring s("abilities");
+            Standalone::std::wstring s("abilities");
             this->s74.vf54(&s);
         }
         CCCreatureStats* stats = (CCCreatureStats*)creature->attr7c4.Get();

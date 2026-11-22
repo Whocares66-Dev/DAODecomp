@@ -1,5 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase { class ECString { public: bool operator==(const ECString&); int pad[4]; }; template<class T> class ECDynArray; }
+namespace ECBase { template<class T> class ECDynArray; }
 namespace SmartData {
 class NoMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T, class L = NoMemberLookup, class S = InternalStorage, class N = ObserverNotification> class Attribute {
@@ -9,16 +10,14 @@ template<class T, class L, class S, class N> class Attribute<ECBase::ECDynArray<
 public: ECBase::ECDynArray<T>& Get(); int pad[7];
 };
 }
-namespace std { template<class T> class vector { public: int unk0; T* first; T* last; T* end; unsigned size();
-    __forceinline unsigned Count() { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T& operator[](unsigned i) { if (!(i < Count())) _invalid_parameter_noinfo(); return first[i]; }
-}; }
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
+    using std::vector<T>::_Myfirst;
+    using std::vector<T>::_Mylast;
     int IndexOf(T* value);
     static T s_default;
-    __forceinline unsigned Count() { return first == 0 ? 0 : (unsigned)(last - first); }
+    __forceinline unsigned Count() { return _Myfirst == 0 ? 0 : (unsigned)(_Mylast - _Myfirst); }
     __forceinline T& operator[](unsigned i) {
         if (i < Count()) return std::vector<T>::operator[](i);
         return s_default;
@@ -32,7 +31,7 @@ class CCItem {
 public:
     int pad0[0xb8/4];
     ECBase::ECString name;
-    int pad1[(0x4fc-0xc8)/4];
+    int pad1[(0x4fc-0xd4)/4];
     IntAttr materialType;
     int pad2[(0x5c0-0x50c)/4];
     UintAttr storeFlag;
@@ -66,12 +65,12 @@ bool CCItem::CanMergeWith(CCItem* other)
     bool result = false;
     int count = 0;
     ECBase::ECDynArray<IntAttr>* a = (ECBase::ECDynArray<IntAttr>*)&properties.Get();
-    if (a->first == 0) count = 0;
-    else count = (int)(a->last - a->first);
+    if (a->_Myfirst == 0) count = 0;
+    else count = (int)(a->_Mylast - a->_Myfirst);
     ECBase::ECDynArray<IntAttr>* o = (ECBase::ECDynArray<IntAttr>*)&other->properties.Get();
     int ocount = 0;
-    if (o->first == 0) ocount = 0;
-    else ocount = (int)(o->last - o->first);
+    if (o->_Myfirst == 0) ocount = 0;
+    else ocount = (int)(o->_Mylast - o->_Myfirst);
     if (count != ocount) return (volatile bool&)result;
 
     result = true;

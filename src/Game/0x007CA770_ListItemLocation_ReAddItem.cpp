@@ -1,10 +1,10 @@
-extern unsigned int g_inventoryFlags;
+// The shared ItemLocation declaration lacks this nonvirtual member. Supply its
+// prototype locally without changing the layout or redeclaring the class.
+#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); void* AddItemFindingPlace(void* outRecord, void* object)
+#include "ItemMove.h"
+#undef MoveItemFindingPlace
 
-class ItemMove {
-public:
-    int pad0[0x18];
-    ~ItemMove() throw();
-};
+extern unsigned int g_inventoryFlags;
 
 class FlagGuard {
 public:
@@ -13,9 +13,9 @@ public:
     ~FlagGuard() { g_inventoryFlags = saved; }
 };
 
-class ItemLocation {
+class ListItemLocation : public ItemLocation {
 public:
-    virtual ~ItemLocation();
+    virtual ~ListItemLocation();
     virtual void Add(void* a, void* b);
     virtual void* Remove(void* outRecord, void* item, int count);
     virtual void* RemoveByTag(void* outRecord, void* tag, int count);
@@ -26,23 +26,17 @@ public:
     virtual bool SameKey(int* a, int* b);
     virtual unsigned int GetItemByIndex(unsigned int index);
     virtual void ReAddItem(void* item);
-    void* AddItemFindingPlace(void* out, void* item);
     int ownerId;
-};
-
-class ListItemLocation : public ItemLocation {
-public:
-    virtual void ReAddItem(void* item);
 };
 
 // FUNCTION: 0x007CA770
 void ListItemLocation::ReAddItem(void* item)
 {
     FlagGuard guard;
-    int raw[0x18];
+    int raw[sizeof(ItemMove) / sizeof(int)];
     ItemMove* move = (ItemMove*)raw;
-    ((ItemLocation*)this)->Remove(move, item, -1);
+    Remove(move, item, -1);
     move->~ItemMove();
-    ((ItemLocation*)this)->AddItemFindingPlace(move, item);
+    reinterpret_cast<ItemLocation*>(this)->AddItemFindingPlace(move, item);
     move->~ItemMove();
 }

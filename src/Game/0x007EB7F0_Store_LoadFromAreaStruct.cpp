@@ -1,25 +1,9 @@
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t* heap;
-        wchar_t buffer[8];
-    };
-    unsigned int length;
-    unsigned int capacity;
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma inline_depth(0)
 
-    __forceinline const wchar_t* c_str() const {
-        return capacity >= 8 ? heap : buffer;
-    }
-    ~wstring();
-};
+__forceinline const wchar_t* StoreTagChars(const ECBase::ECString& text) {
+    return text._Myres >= 8 ? text.heap : text.buffer;
 }
-
-namespace ECBase {
-class ECString : public std::wstring {};
-}
-
 class CResRef {
 public:
     void* FromCString(const char* name);
@@ -222,7 +206,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF* gff, unsigned int* structHandle,
 
     int id = objectId.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, id);
-    vf70(tagText.c_str());
+    vf70(StoreTagChars(tagText));
     vf64();
     return result;
 }

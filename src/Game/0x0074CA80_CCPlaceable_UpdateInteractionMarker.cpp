@@ -1,5 +1,6 @@
 // Candidate for 0x0074CA80 CCPlaceable::UpdateInteractionMarker.
 
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class GUIFloatyLayer {
 public:
@@ -11,38 +12,6 @@ public:
 class FloatyLayer {
 public:
     static GUI::GUIFloatyLayer* Get();
-};
-
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual unsigned char IsActive();
 };
 
 // keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor
@@ -157,8 +126,9 @@ public:
     virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // 0x1A8
 
     char pad0[0x70 - 4];
-    SEffectsHolder effects;
-    char pad1[0x1AC - 0x74];
+    // Embedded abstract effects interface; storage retains the original offsets.
+    char effects[sizeof(SEffectsHolder)];
+    char pad1[0x1AC - 0x70 - sizeof(SEffectsHolder)];
     unsigned char visible;
     char pad2[0x421 - 0x1AD];
     unsigned char deactivationPending;
@@ -175,7 +145,7 @@ public:
 void CCPlaceable::UpdateInteractionMarker(bool force, bool highlightHeld)
 {
     if ((highlightHeld || highlighted != 0) && CanGlow() && IsWithinCameraRange()
-        && interactive != 0 && baseType != 1 && effects.IsActive() && deactivationPending == 0
+        && interactive != 0 && baseType != 1 && (unsigned char)reinterpret_cast<SEffectsHolder*>(effects)->IsActive() && deactivationPending == 0
         && visible != 0) {
         if (interactionMarker != 0)
             return;

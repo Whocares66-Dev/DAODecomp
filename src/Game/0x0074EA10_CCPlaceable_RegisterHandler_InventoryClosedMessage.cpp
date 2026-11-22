@@ -1,78 +1,48 @@
-#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
-class CCObject {
-};
+#include "ItemPossessor.h"
+#include "InventoryClosedMessage.h"
+// The callback catalog doesn't describe CCPlaceable's multiple inheritance.
+#define CCPlaceable CCPlaceableCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CCPlaceable
 
-
-
-// keeps its own CCPlaceable: DIFFERS 0x0074ea10 CCPlaceable::RegisterHandler_InventoryClosedMessage  (108 bytes, original 114)
+class CCObject {};
 class CCPlaceable : public CCObject, public ItemPossessor {
 public:
     static void* StaticClassInfo();
-    bool HandleMessage_InventoryClosedMessage(int unused);
+    bool HandleMessage_InventoryClosedMessage(const InventoryClosedMessage& message);
     void RegisterHandler_InventoryClosedMessage();
 };
-
 namespace Messages {
-class ClassInfo {
-public:
-    int unk0;
-    ClassInfo* parent;
-};
-
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-
-class GameMessage : public Message {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (CCPlaceable::*f)(int)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (CCPlaceable::*fn)(int);
-    int extra;
-};
-}
-
 class MessageRegistry {
 public:
     void Register(void* staticInfo, void* classInfo, void* handler);
 };
 }
-
-class InventoryClosedMessage {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-};
-
+extern unsigned int DAT_00C1D264; // GameMessage type guard
 void* operator_new(unsigned int size);
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
+    &CCPlaceable::HandleMessage_InventoryClosedMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCPlaceable::*Callback)(const InventoryClosedMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCPlaceable::HandleMessage_InventoryClosedMessage;
+}
 
 // FUNCTION: 0x0074EA10
 void CCPlaceable::RegisterHandler_InventoryClosedMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
-        bool (CCPlaceable::*mf)(int) = &CCPlaceable::HandleMessage_InventoryClosedMessage;
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(mf);
+        h->Handler::MemberFunctionMessageHandler();
     } else {
         h = 0;
     }
     if ((InventoryClosedMessage::GetType::s_guard & 1) == 0) {
-        InventoryClosedMessage::GetType::s_guard = InventoryClosedMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        InventoryClosedMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         InventoryClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

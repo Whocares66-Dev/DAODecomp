@@ -1,15 +1,6 @@
 // Candidate for 0x0070B6C0 GameModeExplore::UpdateCamera.
 
-struct __declspec(align(16)) Vec4 {
-    float x, y, z, w;
-};
-
-class Quaternion {
-public:
-    float x, y, z, w;
-    static float Yaw(Quaternion* q);
-};
-
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 class CameraRig {
 public:
     char pad0[0x70];
@@ -139,7 +130,7 @@ void GameModeExplore::UpdateCamera(float dt)
         ((AttributeFloat*)&s_cameraPositionY)->SetValue(cameraRig->finalPositionY);
         CameraRig* rig = cameraRig;
         ((AttributeFloat*)&s_cameraOrientationY)->SetValue(Quaternion::Yaw(&rig->orientation));
-        Vec4 focus;
+        __declspec(align(16)) Vec4 focus;
         cam = g_clientExoApp->gameModeController->cameraController;
         Vec4* f1 = cam->GetFocus(&focus);
         ((AttributeFloat*)&s_cameraPivotPositionX)->SetValue(f1->x);

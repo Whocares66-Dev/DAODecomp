@@ -1,9 +1,5 @@
 #include <xmmintrin.h>
-
-class Quaternion {
-public:
-    static float* RotateVector(float* out, const Quaternion* q, float* v);
-};
+#include "Quaternion.h"
 
 class CCAreaOfEffectObject {
 public:
@@ -18,7 +14,7 @@ void CCAreaOfEffectObject::CornerFromLocal(__m128* base, const Quaternion* q, fl
     v[0] = x;
     v[1] = y;
     v[2] = 0.0f;
-    float* rot = Quaternion::RotateVector(r, q, v);
+    Vector3* rot = Quaternion::RotateVector(reinterpret_cast<Vector3*>(r), q, reinterpret_cast<const Vector3*>(v));
     __m128 sum = _mm_add_ps(*base, *(__m128*)rot);
     *out = sum;
 }

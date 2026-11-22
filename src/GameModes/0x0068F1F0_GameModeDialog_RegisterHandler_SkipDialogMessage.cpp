@@ -1,10 +1,13 @@
 // Candidate for 0x0068F1F0 GameModeDialog::RegisterHandler_SkipDialogMessage.
 
+// The registry header's legacy Messages class conflicts with the message namespace.
+namespace RegistryDeclarations {
+#include "MessageRegistry.h"
+}
+using RegistryDeclarations::MessageRegistry;
+#include "SkipDialogMessage.h"
+
 namespace Messages {
-class Message {
-public:
-    static int s_classInfo[8];
-};
 class MessageReceiverStub {
 public:
     virtual ~MessageReceiverStub();
@@ -14,23 +17,6 @@ public:
     virtual ~ObserverStub();
 };
 }
-
-namespace Messages {
-class GameMessage {
-public:
-    static int s_classInfo[8];
-};
-}
-
-class SkipDialogMessage {
-public:
-    static int s_classInfo[8];
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
 
 class GameMode {
 public:
@@ -73,13 +59,13 @@ void GameModeDialog::RegisterHandler_SkipDialogMessage() {
         DAT_00C34DDC = DAT_00C34DDC | 1;
         if ((DAT_00C1D264 & 1) == 0) {
             DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo[1] = (int)&Messages::Message::s_classInfo;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        SkipDialogMessage::s_classInfo[1] = (int)&Messages::GameMessage::s_classInfo;
+        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((DAT_00C34DE4 & 1) == 0) {
         DAT_00C34DE4 = DAT_00C34DE4 | 1;
         GameModeDialog::s_classInfo[1] = (int)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeDialog::s_classInfo, &SkipDialogMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeDialog::s_classInfo, (unsigned int*)&SkipDialogMessage::s_classInfo, (unsigned int)h);
 }

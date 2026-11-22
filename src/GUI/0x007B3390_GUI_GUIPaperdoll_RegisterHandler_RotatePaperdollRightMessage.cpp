@@ -1,93 +1,59 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
+#include "Messages/MessageReceiver.h"
+#include "RotatePaperdollRightMessage.h"
+#include "Messages/Private/MessageHandler.h"
+// This file keeps the paperdoll layout; isolate the handler header's receiver projections.
+#define GUI HandlerReceivers
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUI
+// The registry's legacy facade shares a name with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
 
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-
+struct ClassNode { int id; void* parent; };
+// Type-registration metadata is separate from the message object layout.
+namespace RegistrationMetadata {
+namespace Message { extern ClassNode s_classInfo; }
+namespace RotatePaperdollRightMessage {
+extern ClassNode s_classInfo;
+namespace GetType { extern unsigned s_guard; }
 }
-
-namespace SmartData {
-class SmartObject {
-public:
-};
 }
-
+namespace SmartData { class SmartObject {}; }
 namespace GUI {
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-struct SecondBase {
-};
-
-// keeps its own GUIPaperdoll: DIFFERS 0x007b3390 GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollRightMessage  (92 bytes, original 113)
+struct SecondBase {};
 class GUIPaperdoll : public SmartData::SmartObject, public SecondBase {
 public:
     void RegisterHandler_RotatePaperdollRightMessage();
     void RegisterMessageHandlers();
-    bool HandleMessage_RotatePaperdollRightMessage(void* msg);
+    bool HandleMessage_RotatePaperdollRightMessage(const RotatePaperdollRightMessage&);
     static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static int s_guard;
-    };
-    __forceinline static void* GetClassInfoInline() {
-        if ((GetClassInfo::s_guard & 1) == 0) {
-            GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
-            s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
-        }
-        return &s_classInfo;
+    struct GetClassInfo { static unsigned s_guard; };
+};
+}
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll,
+    RotatePaperdollRightMessage, &GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage> PaperdollHandler;
+class HandlerStorage {
+public:
+    PaperdollHandler handler;
+    HandlerStorage(bool (GUI::GUIPaperdoll::*method)(const RotatePaperdollRightMessage&)) {
+        typedef bool (GUI::GUIPaperdoll::*Method)(const RotatePaperdollRightMessage&);
+        *reinterpret_cast<Method*>(&handler.handlerFn) = method;
     }
 };
-ClassNode GUIPaperdoll::s_classInfo;
-int GUIPaperdoll::GetClassInfo::s_guard;
-}
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIPaperdoll::*f)(void*)) : fn_(f) {}
-    virtual void Handle(void* message);
-    bool (GUI::GUIPaperdoll::*fn_)(void*);
-};
-}
-}
-
-class RotatePaperdollRightMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode RotatePaperdollRightMessage::s_classInfo;
-
 // FUNCTION: 0x007B3390
 void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollRightMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage);
-    RotatePaperdollRightMessage::GetType();
-    GetClassInfoInline();
-    ((MessageRegistry*)this)->Register(&GUI::GUIPaperdoll::s_classInfo, &RotatePaperdollRightMessage::s_classInfo, h);
+    HandlerStorage* h = new HandlerStorage(&GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage);
+    if ((RegistrationMetadata::RotatePaperdollRightMessage::GetType::s_guard & 1) == 0) {
+        RegistrationMetadata::RotatePaperdollRightMessage::GetType::s_guard |= 1;
+        RegistrationMetadata::RotatePaperdollRightMessage::s_classInfo.parent = &RegistrationMetadata::Message::s_classInfo;
+    }
+    if ((GetClassInfo::s_guard & 1) == 0) {
+        GetClassInfo::s_guard |= 1;
+        s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned*)&s_classInfo,
+        (unsigned*)&RegistrationMetadata::RotatePaperdollRightMessage::s_classInfo, (unsigned)h);
 }

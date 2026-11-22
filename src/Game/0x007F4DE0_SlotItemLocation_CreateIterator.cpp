@@ -1,3 +1,4 @@
+#include "SlotItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct _Tree {
     _Tree(const _Tree& right);
@@ -10,12 +11,6 @@ template <class K, class V> struct map : public _Tree {
     int unk10;
 };
 }
-
-class SlotItemIteratorImpl {
-public:
-    int pad0[5];
-    SlotItemIteratorImpl(void* map);
-};
 
 class ItemLocation {
 public:

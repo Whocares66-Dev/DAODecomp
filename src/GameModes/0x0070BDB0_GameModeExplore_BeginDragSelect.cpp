@@ -1,12 +1,6 @@
 // Candidate for 0x0070BDB0 GameModeExplore::BeginDragSelect. Check: python tools/daocheck.py <this file>
 
-namespace GraphicsStructures {
-class SelectionBox {
-public:
-    void SetCorners(int* topLeft, int* bottomRight);
-};
-}
-
+#include "GraphicsStructures/SelectionBox.h"  // verified class header (tools/adopt.py)
 class GuiSystem {
 public:
     virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();

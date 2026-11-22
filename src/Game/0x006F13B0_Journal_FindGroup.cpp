@@ -1,14 +1,8 @@
-namespace ECBase {
-template<class T> class ECDynArray;
-}
+#include "ECBase/ECString.h"
 
 class PlotGroup;
 
 namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-};
 template<class T> class ECDynArray {
 public:
     static T s_default;
@@ -16,7 +10,7 @@ public:
 }
 
 namespace std {
-template<class T> class vector {
+template<> class vector<void*, allocator<void*> > {
 public:
     vector(void* other);
     void _Tidy() throw();

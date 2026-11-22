@@ -1,5 +1,6 @@
 // Candidate for 0x006BBCB0 CCCreature::RefreshPoolMemberState.
 
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCParty {
 public:
     int IsInPartyPool(unsigned int value);
@@ -21,39 +22,6 @@ public:
 class CCCreatureStats {
 public:
     void SetQuickbarLocked(unsigned char locked);
-};
-
-class EffectList {
-public:
-    void CollectEffectsMatchingPattern(void* outEffects, void* pattern);
-};
-
-class EffectMatcher {
-public:
-    static bool TypeIs();
-    bool (*matchFn)();
-    int typeId;
-    unsigned char flag;
-};
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad0;
-    T* first;
-    T* last;
-    T* end;
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(((int)last - (int)first) >> 2); }
-};
-}
-
-class EffectMatcherVector : public std::vector<void*> {
-public:
-    EffectMatcherVector(unsigned int count);
-    void PushBack(EffectMatcher* m);
 };
 
 namespace ECBase {
@@ -94,21 +62,13 @@ public:
 
 } // namespace SmartData
 
-class EffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual EffectList* vf08();
-    unsigned int GetEffectsFlags();
-};
-
 class CCCreature {
 public:
     char pad0[4];
     SmartData::Attribute<unsigned int> idAttr;                    // 0x004
     char pad1[0x70 - 0x14];
     EffectsHolder effects;                // 0x070
-    char pad2[0x5D4 - 0x74];
+    char pad2[0x5D4 - 0x78];
     SmartData::Attribute<bool> paralyzed;          // 0x5D4
     SmartData::Attribute<bool> poisoned;           // 0x5E4
     SmartData::Attribute<bool> canChangeEquipment; // 0x5F4
@@ -154,8 +114,8 @@ void CCCreature::RefreshPoolMemberState()
 
             EffectMatcherVector matchers(0);
             EffectMatcher m;
-            m.matchFn = &EffectMatcher::TypeIs;
-            m.typeId = 0x3f1;
+            m.fn = (void*)&EffectMatcher::TypeIs;
+            m.arg = 0x3f1;
             m.flag = 0;
             matchers.PushBack(&m);
             std::vector<void*> outVec(0);
@@ -163,7 +123,7 @@ void CCCreature::RefreshPoolMemberState()
             {
                 effects.vf08()->CollectEffectsMatchingPattern(&outVec, &matchers);
             }
-            if (outVec.size() == 1)
+            if ((outVec.first == 0 ? 0 : (unsigned)(((int)outVec.last - (int)outVec.first) >> 2)) == 1)
             {
                 unsigned int id = idAttr.Get();
                 void** slot = ((ECBase::ECDynArray<void*>*)&outVec)->At(0);

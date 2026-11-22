@@ -3,18 +3,27 @@
 #include <math.h>
 #include <intrin.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+// Complete the shared helper's nonvirtual API from Command.h without changing layout.
+#define GetFlag GetObject(unsigned int); int GetInteger(unsigned int); int GetFlag
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#undef GetFlag
+// The shared vector view needs the nonvirtual insertion entry used here.
+#define empty empty(); void push_back(const int&); bool unusedEmpty
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef empty
+// These headers carry separate, incomplete views of shared support types.
+#define BlockRef CommandBlockRef
+#define CDataArrays CommandDataArrays
+#define vector CommandVector
+#define Template CommandTemplate
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef Template
+#undef vector
+#undef CDataArrays
+#undef BlockRef
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace std {
-template<class T> class vector {
-public:
-    int p0; T* first; T* last; T* end;
-    vector(unsigned int n);
-    void push_back(const int& v);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+
 
 #define V1(n) virtual void n();
 #define V10(p) V1(p##0) V1(p##1) V1(p##2) V1(p##3) V1(p##4) V1(p##5) V1(p##6) V1(p##7) V1(p##8) V1(p##9)
@@ -77,24 +86,14 @@ __forceinline V4 StrikeOffset(const V4& from, const V4& spot) {
 
 extern CRules* g_rules;
 
-class EffectsHolder {
-public:
-    virtual void vf0();
-    unsigned int GetEffectsFlags();
-};
+
 namespace SmartData {
 class Attribute {
 public:
     int Get();
 };
 }
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    int GetFlag(unsigned int index);
-    int GetObject(unsigned int index);
-    void SetFlag(unsigned int index, int value);
-};
+
 
 class CCCreature;
 class CCCombatData {
@@ -114,7 +113,7 @@ public:
     SmartData::Attribute attr;                                // +0x4
     char pad5[0x70 - 5];
     EffectsHolder effects;                                    // +0x70
-    char pad74[0x120 - 0x74];
+    char pad74[0x120 - 0x78];
     float pos[4];                                             // +0x120
     float facing[4];                                          // +0x130
     int ForScript_IsDead();
@@ -134,10 +133,7 @@ public:
     void StartRootMotionLunge(__m128* pos);
 };
 
-struct Command {
-    V1(f0) V1(f1) V1(f2) V1(f3)
-    virtual CCCreature* GetCreature();
-};
+
 
 class CClientExoApp {
 public:
@@ -154,13 +150,7 @@ public:
     unsigned int PickAnimation(void* firstValues, void* secondValues, void* thirdValues, unsigned int attackerId);
 };
 
-struct SubAction {
-    int pad0[5];
-    int field14;
-    int pad18;
-    CDataArrays* arrays;
-    int RemainingMs(SubAction* self);
-};
+
 
 class CSSubActionHandler {
 public:
@@ -173,14 +163,14 @@ public:
 int CSSubActionHandler::Swing(void* subAction, void* command)
 {
     SubAction* sa = (SubAction*)subAction;
-    CCCreature* c = ((Command*)command)->GetCreature();
+    CCCreature* c = ((CCObject*)command)->AsCreature();
     if (c != 0 && c->IsDead() != 1) {
         if (c->effects.GetEffectsFlags() & 4)
             return -8;
         unsigned int attackerId = c->attr.Get();
 
-        if (sa->arrays->GetFlag(0) == 0) {
-            unsigned int targetId = sa->arrays->GetObject(0);
+        if (sa->data->GetFlag(0) == 0) {
+            unsigned int targetId = sa->data->GetObject(0);
             CCObject* t = g_clientExoApp->GetObjectById(targetId);
             if (t == 0 || t->ForScript_IsDead() != 0)
                 return -7;
@@ -196,7 +186,7 @@ int CSSubActionHandler::Swing(void* subAction, void* command)
             if (cc != 0) {
                 int swing;
                 int wield;
-                int v = sa->arrays->GetInteger(2);
+                int v = sa->data->GetInteger(2);
                 if (v == 0) {
                     cc->SignalAttackPending((void*)targetId);
                     if (!cc->GetSwingResults(&swing, &wield))
@@ -219,9 +209,9 @@ int CSSubActionHandler::Swing(void* subAction, void* command)
                     anim = cc->PlayAttackAnimationRow(row);
                 }
             }
-            sa->field14 = anim;
+            sa->durationMs = anim;
             if (anim > 0) {
-                sa->arrays->SetFlag(0, 1);
+                sa->data->SetFlag(0, 1);
                 CCCreature* tc = t->AsCreature();
                 if (tc != 0 && (tc->combatData == 0 || (unsigned int)c->attr.Get() != tc->combatData->attackTargetId || !tc->IsRootMotionLunging())) {
                     V4 spot;
@@ -241,7 +231,7 @@ int CSSubActionHandler::Swing(void* subAction, void* command)
             }
         } else {
         }
-        return ((SubAction*)this)->RemainingMs(sa) <= 0;
+        return ((int (__thiscall *)(void*, SubAction*))SubAction::RemainingMs)(this, sa) <= 0;
     }
     return -1;
 }

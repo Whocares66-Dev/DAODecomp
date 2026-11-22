@@ -1,16 +1,8 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "SmartData/IAttribute.h"
+#include <vector>
 
-namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    unsigned int size();
-};
-}
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
 template <class T>
@@ -31,33 +23,16 @@ struct ECDynArray {
 };
 }
 
-// Stand-in with the virtual slot that ClearUpdated calls (slot 9, +0x24).
-namespace SmartData {
-class IAttribute {
-public:
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void NotifyObservers();
-};
-}
-
 class CodexEntry {
 public:
     int pad0[0xd4 / 4];
-    SmartData::IAttribute unkD4;
+    int unkD4;
 };
 
 class CodexGroup {
 public:
     int pad0[0x8c / 4];
-    SmartData::IAttribute updated;
+    int updated;
     int pad90[3];
     Stub codexList;
     void ClearUpdated();
@@ -72,10 +47,10 @@ void CodexGroup::ClearUpdated()
         do {
             *(char*)((Stub*)((char*)list->Elem(i) + 0xd4))->GetAddress_0xC() = 0;
             CodexEntry* e = list->Elem(i);
-            e->unkD4.NotifyObservers();
+            ((SmartData::IAttribute*)&e->unkD4)->NotifyObservers();
             ++i;
         } while (i < ((std::vector<unsigned int>*)list)->size());
     }
     *(char*)((Stub*)&updated)->GetAddress_0xC() = 0;
-    updated.NotifyObservers();
+    ((SmartData::IAttribute*)&updated)->NotifyObservers();
 }

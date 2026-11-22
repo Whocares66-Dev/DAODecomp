@@ -1,3 +1,5 @@
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
+#undef GetObject
 class CDataArrays {
 public:
     int pad0[8];
@@ -8,11 +10,6 @@ public:
     void SetFlag(int index, int value);
     void SetFloat(int index, float value);
     void SetInteger(int index, int value);
-};
-
-class CSCommandHandler {
-public:
-    int GetMovementMode(void* creature, unsigned int commandType);
 };
 
 class CCObject {

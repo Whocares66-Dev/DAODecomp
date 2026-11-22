@@ -1,3 +1,5 @@
+#include "CooldownEntry.h"
+
 namespace std {
 template<class T>
 class list {
@@ -6,11 +8,6 @@ public:
     ~list();
     __declspec(noalias) void push_back(void* value);
     int pad[4];
-};
-
-struct wstring {
-    int pad[7];
-    wstring(void* source);
 };
 }
 
@@ -22,49 +19,6 @@ public:
     int pad[4];
 };
 }
-
-namespace SmartData {
-struct NoMemberLookup;
-struct InternalStorage;
-struct ObserverNotification;
-template<class T, class A, class B, class C>
-struct Attribute {
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void SetValue(float value);
-    int pad[3];
-    Attribute(const float& value);
-};
-}
-
-class CooldownEntry {
-public:
-    int abilityId;
-    std::wstring tag;
-    float duration;
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> timeLeft;
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> fractionLeft;
-    CooldownEntry(int id, void* tag, float duration);
-};
 
 class CooldownManager {
 public:
@@ -84,8 +38,9 @@ void* CooldownManager::FindOrCreate(int ability, void* tag)
         CooldownEntry* __restrict e = new CooldownEntry(ability, owner, 0.0f);
         result = e;
         entry = e;
-        e->timeLeft.SetValue(0.0f);
-        e->fractionLeft.SetValue(0.0f);
+        typedef void (__thiscall *SetValueFn)(void*, float);
+        ((SetValueFn)(*(void***)&e->timeLeft)[21])(&e->timeLeft, 0.0f);
+        ((SetValueFn)(*(void***)&e->fractionLeft)[21])(&e->fractionLeft, 0.0f);
     } else if (((ECBase::ECList<void*>*)this)->Contains(&entry)) {
         return result;
     }

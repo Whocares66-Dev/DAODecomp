@@ -1,4 +1,15 @@
 #include <xmmintrin.h>
+// SubAction.h currently exposes only the save/flag subset of CDataArrays.
+// Supplement its member declarations without replacing its definition or layout.
+namespace Math { struct Vector4f; }
+#define DefineSaveStruct(parameter) DefineSaveStruct(parameter); \
+    int GetInteger(unsigned int index); \
+    float GetFloat(unsigned int index); \
+    int GetObject(unsigned int index); \
+    void SetVector(unsigned int index, Math::Vector4f *value); \
+    void SetFloat(unsigned int index, float v)
+#include "SubAction.h"
+#undef DefineSaveStruct
 
 namespace Math {
 struct __declspec(align(16)) Vector4f {
@@ -17,15 +28,6 @@ public:
     CCCreatureStats *Get();
 };
 }
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    float GetFloat(unsigned int index);
-    int GetFlag(unsigned int index);
-    int GetObject(unsigned int index);
-    void SetVector(unsigned int index, Math::Vector4f *value);
-    void SetFloat(unsigned int index, float v);
-};
 class CCObject {
 public:
     CCArea *Area();
@@ -50,10 +52,6 @@ struct Creature {
     char pad2[0xcec - 0x7c4 - 4];
     int approachTimer;
     bool approachTimerActive;
-};
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
 };
 class CClientExoApp {
 public:
@@ -103,7 +101,7 @@ int CSSubActionHandler::ApproachRanged(void *subAction, Owner *owner)
     if (!HasCreatureAndSubAction(c, subAction)) {
         return -3;
     }
-    CDataArrays *d = ((SubAction *)subAction)->arrays;
+    CDataArrays *d = ((SubAction *)subAction)->data;
     if (!HasData(d, c)) {
         return -3;
     }

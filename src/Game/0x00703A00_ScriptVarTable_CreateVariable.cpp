@@ -1,13 +1,16 @@
 // Candidate for 0x00703A00 ScriptVarTable::CreateVariable.
 
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
+// Isolate Command's legacy standard-library declarations from the real STL.
+#define std CommandHeaderStd
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef std
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class ScriptVariable;
-inline void* operator new(unsigned int, void* p) { return p; }
 
-namespace std {
-template<class T> class vector {
+template<class T> class ScriptVariableArray {
 public:
-    vector();
+    ScriptVariableArray();
     void _Tidy() throw() {
         if (first) {
             ::operator delete(first);
@@ -16,35 +19,22 @@ public:
         last = 0;
         end = 0;
     }
-    ~vector() { _Tidy(); }
+    ~ScriptVariableArray() { _Tidy(); }
     void push_back(T* value);
     int alloc;
     T* first;
     T* last;
     T* end;
 };
-class wstring {
-public:
-    wstring();
-
-    int pad[7];
-};
-}
-
-void operator delete(void*);
-void* operator_new(unsigned int size);
 
 namespace ECBase {
-class ECString : public std::wstring {};
 template<class T> class ECDynArray {
 public:
     T* Back();
 };
 }
 
-
 class CScriptEvent { public: CScriptEvent(); int pad[20]; };
-class Command { public: Command(); int pad[5]; };
 class CGameEffect { public: CGameEffect(int); int pad[31]; };
 
 class ScriptVariable {
@@ -63,7 +53,7 @@ struct CreateLocal {
 class ScriptVarTable {
 public:
     void CreateVariable(void* name, unsigned char type);
-    std::vector<ScriptVariable> byType[13];
+    ScriptVariableArray<ScriptVariable> byType[13];
 };
 
 // FUNCTION: 0x00703A00
@@ -103,4 +93,3 @@ void ScriptVarTable::CreateVariable(void* name, unsigned char type)
     byType[type].push_back(&loc.v);
     reinterpret_cast<ECBase::ECDynArray<ScriptVariable>*>(&byType[type])->Back();
 }
-

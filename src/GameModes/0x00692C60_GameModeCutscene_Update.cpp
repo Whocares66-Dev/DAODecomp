@@ -1,32 +1,15 @@
 #include <intrin.h>
-namespace Graphics {
-class ISceneInstance {
-public:
-    char pad0[0x68];
-    unsigned int focusObject;
-    void SetFocusObject(unsigned int object);
-};
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+namespace ECBase {
+template<class T> T ECDynArray<T>::s_default;
 }
 
-void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int unkC;
-    static T s_default;
-    __forceinline unsigned int size() const { return first == 0 ? 0 : last-first; }
-    __forceinline T& operator[](unsigned int i) {
-        if (i < size()) {
-            if (!(i < size())) _invalid_parameter_noinfo();
-            T* result = first; _ReadWriteBarrier(); result += i; return *result;
-        }
-        return s_default;
+template<class T> __forceinline T& ArrayAt(ECBase::ECDynArray<T>& a, unsigned int i) {
+    if (i < a.size()) {
+        if (!(i < a.size())) _invalid_parameter_noinfo();
+        T* result = a.first; _ReadWriteBarrier(); result += i; return *result;
     }
-};
-template<class T> T ECDynArray<T>::s_default;
+    return ECBase::ECDynArray<T>::s_default;
 }
 
 class CCArea {
@@ -178,7 +161,7 @@ void GameModeCutscene::Update(float dt)
                 CCArea* area = g_clientExoApp->GetModule()->CurrentArea();
                 if (area != 0) {
                     Graphics::ISceneInstance* scene = area->scene;
-                    unsigned int focus = scene->focusObject;
+                    unsigned int focus = (unsigned int)scene->focusObject;
                     unsigned int obj = (unsigned int)area->RoomAt(&cameraRig->finalPosition);
                     if (focus != obj) {
                         scene->SetFocusObject(obj);
@@ -187,7 +170,7 @@ void GameModeCutscene::Update(float dt)
                     unsigned int i = 0;
                     if (i < count) {
                         do {
-                            unsigned int* q = &area->soundObjectIds[i];
+                            unsigned int* q = &ArrayAt(area->soundObjectIds, i);
                             CCObject* o = g_clientExoApp->GetObjectById(*q);
                             if (o != 0 && o->ReturnZero_40() != 0) {
                                 o->NoOp_4_160(dt);

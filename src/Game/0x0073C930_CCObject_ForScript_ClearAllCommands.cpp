@@ -1,4 +1,10 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
+// Isolate the older embedded pool/vector declarations in this header.
+#define CommandPool CSCommandHandlerPoolLayout
+#define vector CSCommandHandlerVector
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef CommandPool
 namespace std {
 template<class T> struct _Tree_iterator { void* owner; void* node; };
 template<class A, class B> struct pair {
@@ -12,11 +18,6 @@ typedef std::pair<std::_Tree_iterator<int>, bool> CommandIterator;
 class CCommand { public: int pad0[3]; int unkC; };
 
 
-class CSCommandHandler {
-public:
-    int pad0;
-    CommandPool pool;
-};
 class AIMaster {
 public:
     char pad0[0x6c];
@@ -58,7 +59,7 @@ void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
         CCommand* next = *(CCommand**)commandQueue.GetNext_0xC(&it);
         if (cur != 0 && cur->unkC == 0) {
             commandQueue.ListRemoveValue(&item);
-            h->pool.Release(&item);
+            reinterpret_cast<CommandPool*>(&h->pool)->Release(&item);
         }
         item = (unsigned int)next;
     }

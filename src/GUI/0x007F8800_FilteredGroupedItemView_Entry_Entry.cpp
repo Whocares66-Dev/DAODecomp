@@ -1,23 +1,35 @@
-namespace std {
-class wstring {
-public:
-	wstring(const wchar_t* s);
-	~wstring();
-	int head;
-	union {
-		wchar_t* ptr;
-		int inl[4];
-	} storage;
-	unsigned int size;
-	unsigned int capacity;
-	void* Data() {
-		if (capacity >= 8) return storage.ptr;
-		return &storage;
-	}
-};
-}
+// The recovered headers embed independent versions of their dependencies.
+#define wstring LibraryWString
+#define Messages ReceiverDeclarations
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#include "Messages/MessageObserver.h"
+// These slots use the concrete base implementations in this binary.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#define Messages ObserverDeclarations
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+#undef wstring
+#include "StdWString.h"
 
 unsigned int Crc32Wide(void* data, int length);
+
+__forceinline void* StringData(std::wstring& s)
+{
+    if (s.cap >= 8) return s.ptr;
+    return &s.buf;
+}
 
 namespace ECBase { template<class K, class V, class P> class ECHashMap {}; template<class K> class ECHashParams {}; }
 namespace SmartData {
@@ -40,59 +52,30 @@ public:
 
 class AbilityInstance;
 
-namespace Messages {
-class MessageReceiver {
-public:
-	virtual void* GetClassInfo();
-	virtual void* Clone() = 0;
-	virtual void* RegisterClass();
-	virtual void RegisterMessageHandlers();
-	virtual ~MessageReceiver();
-	int unk4;
-};
-class Observer {
-public:
-	virtual void OnNotify(void* message) = 0;
-	virtual void OnNotifierDestroyed(void* attribute);
-	virtual ~Observer();
-	int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-	virtual void* GetClassInfo();
-	virtual void* Clone();
-	virtual void* RegisterClass();
-	virtual ~MessageObserver();
-	virtual void OnNotify(void* message);
-};
-}
-
-namespace SmartData {
-class IAttribute {
-public:
- virtual void FindMember();
- virtual void vf04();
- virtual void HasMember();
- virtual void AddMember(unsigned int, void*);
- virtual void RemoveMember();
- virtual unsigned char SetMemberName(void*, unsigned int);
-};
-}
-namespace Messages { class Observable { public: virtual ~Observable(); }; }
 namespace SmartData {
 typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > MapType;
 template<> class Attribute<MapType, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Messages::Observable {
 public:
- virtual void FindMember();
+ virtual void* FindMember(unsigned int token);
  virtual void AddMember(unsigned int, void*);
- virtual void RemoveMember();
+ virtual void RemoveMember(unsigned int key);
  virtual unsigned char SetMemberName(void*, unsigned int);
- int pad[13];
+ virtual void* GetMemberName(unsigned int key);
+ virtual void vf20();
+ virtual void NotifyObservers();
+ virtual void SetFromText(void* text);
+ virtual void* GetTextInto(void* outText);
+ virtual void* GetText(void* out);
+ virtual double GetNumber();
+ virtual int* GetTypeTag();
+ virtual bool SetFromAttribute(void* other);
+ virtual void* CreateMemberIterator();
+ int pad[12];
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<MapType, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
 	SmartObject();
-	virtual void* GetClassInfo();
+	virtual Messages::ClassInfo* GetClassInfo();
 	virtual void* Clone();
 	virtual void* RegisterClass();
 	virtual ~SmartObject();
@@ -122,7 +105,7 @@ FilteredGroupedItemView::Entry::Entry(unsigned int item, int groupSize)
 {
 	{
 		std::wstring s(L"Item");
-		unsigned int key = Crc32Wide(s.Data(), s.size);
+		unsigned int key = Crc32Wide(StringData(s), s.size);
 		IAttribute* self = this;
 		self->AddMember(key, &attr58);
 		self->SetMemberName(&s, key);
@@ -130,14 +113,14 @@ FilteredGroupedItemView::Entry::Entry(unsigned int item, int groupSize)
 	unsigned int key2;
 	{
 		std::wstring s(L"GroupSize");
-		key2 = Crc32Wide(s.Data(), s.size);
+		key2 = Crc32Wide(StringData(s), s.size);
 		IAttribute* self = this;
 		self->AddMember(key2, &attr68);
 		self->SetMemberName(&s, key2);
 	}
 	{
 		std::wstring s(L"AbilityInstance");
-		key2 = Crc32Wide(s.Data(), s.size);
+		key2 = Crc32Wide(StringData(s), s.size);
 		IAttribute* self = this;
 		self->AddMember(key2, &attr78);
 		self->SetMemberName(&s, key2);

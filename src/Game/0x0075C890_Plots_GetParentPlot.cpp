@@ -1,8 +1,18 @@
-namespace std { class wstring { public: int pad[7]; wstring(); ~wstring(); }; }
-namespace Gff4 { class StructReader { public: std::wstring ReadWStringById(unsigned int, const std::wstring&); }; }
-class Plots { public: Gff4::StructReader* GetPlotStruct(void*, unsigned int); std::wstring GetParentPlot(unsigned int); };
+#include "Gff4/StructReader.h"
+
+// The fastcall return slot is passed in ECX, as required by the string ctor.
+std::wstring __fastcall FUN_004c0d90();
+struct PlotText;
+class Plots { public: Gff4::StructReader* GetPlotStruct(void*, unsigned int); PlotText GetParentPlot(unsigned int); };
+struct PlotText {
+    int storage[sizeof(std::wstring) / sizeof(int)];
+    PlotText(Plots* plots, void* buf, unsigned int plot, std::wstring& empty) {
+        plots->GetPlotStruct(buf, plot)->ReadWStringById(storage, 0x32d9, &empty);
+    }
+    ~PlotText() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+};
 // FUNCTION: 0x0075C890
-std::wstring Plots::GetParentPlot(unsigned int plot) {
+PlotText Plots::GetParentPlot(unsigned int plot) {
     int buf[4];
-    return GetPlotStruct(buf, plot)->ReadWStringById(0x32d9, std::wstring());
+    return PlotText(this, buf, plot, FUN_004c0d90());
 }

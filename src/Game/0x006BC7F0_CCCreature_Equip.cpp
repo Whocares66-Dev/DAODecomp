@@ -1,32 +1,21 @@
+#define STDWSTRING_GS_BUFFER
+class Equipment;
+// The shared location declaration does not yet expose this static overload.
+#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); static ItemMove MoveItemTo(CCItem*, Equipment*, const ItemLocationKey&)
+#include <ItemMove.h>
+#undef MoveItemFindingPlace
+#include <CRules.h>
+
 namespace std {
-template<class T> class vector {
-public:
-    char data[16];
+template<> struct vector<void*> : ECBase::ECDynArray<void*> {
     bool empty() const;
 };
 }
-#include <CRules.h>
-
-class CCItem;
-class Equipment;
-class ItemLocation;
 
 struct ItemSlot {
     int type;
     int index;
-
     __forceinline ItemSlot(int slot, int weaponSet) : type(slot), index(weaponSet) {}
-};
-
-struct ItemLocationKey {
-    int index;
-    int group;
-    ItemSlot slot;
-    int unk10;
-    int unk14;
-
-    __forceinline ItemLocationKey(const ItemSlot& position)
-        : index(0), group(0), slot(position), unk10(-1), unk14(-1) {}
 };
 
 class Stub {
@@ -34,15 +23,15 @@ public:
     unsigned char GetByte_0xC();
 };
 
-class CCItem {
+// Additional item operations and fields not yet exposed by the shared header.
+class EquipItem : public CCItem {
 public:
-    virtual ~CCItem();
     int GetBaseItemType();
     __forceinline unsigned short GetBaseItemId() const { return baseItem; }
     char pad0[0x464 - 4];
-    unsigned short baseItem;   // 0x464
+    unsigned short baseItem;
     char pad1[0x5d0 - 0x466];
-    Stub defaultAmmo;          // 0x5d0
+    Stub defaultAmmo;
 };
 
 namespace SmartData {
@@ -56,37 +45,16 @@ public:
 };
 }
 
-class ItemMove {
-public:
-    unsigned char success;     // 0x00
-    char pad0[0x0c - 1];
-    int keySlot;               // 0x0c
-    char pad1[0x1c - 0x10];
-    CCItem* item;              // 0x1c
-    std::vector<void*> displaced;  // 0x20
-    char pad2[0x60 - 0x20 - 0x10];
-    ItemMove();
-    ItemMove(const ItemMove& other);
-    ~ItemMove();
-    ItemMove& operator=(const ItemMove& other);
-    void MoveItemsTo(ItemLocation* holder);
-};
-
-class ItemLocation {
-public:
-    virtual ~ItemLocation();
-    CCItem* GetItemAt(const ItemLocationKey& key);
-    static ItemMove MoveItemFindingPlace(CCItem* item, Equipment* dest);
-    static ItemMove MoveItemTo(CCItem* item, Equipment* dest, const ItemLocationKey& key);
-};
-
 class Equipment : public ItemLocation {
+public:
+    CCItem* GetItemAt(const ItemLocationKey& key);
 };
 
 class Inventory : public ItemLocation {
 public:
+    int vtable;
     int unk4;
-    SmartData::Attribute<ItemLocation*> holder;   // +8
+    SmartData::Attribute<ItemLocation*> holder;
 };
 
 extern CRules* g_rules;
@@ -113,7 +81,7 @@ public:
 class CCModule {
 public:
     char pad0[0x498];
-    TutorialControl* tutorial;  // 0x498
+    TutorialControl* tutorial;
 };
 
 class CClientExoApp {
@@ -137,12 +105,12 @@ public:
 class CCCreature : public CCObject {
 public:
     int pad0;
-    SmartData::Attribute<unsigned int> id;                 // 0x04
+    SmartData::Attribute<unsigned int> id;
     char pad1[0x7c4 - 0x14];
-    SmartData::Attribute<CCCreatureStats*> stats;          // 0x7c4
+    SmartData::Attribute<CCCreatureStats*> stats;
     char pad2[0xbe0 - 0x7d4];
-    SmartData::Attribute<Equipment*> equipment;            // 0xbe0
-    SmartData::Attribute<Inventory*> inventory;            // 0xbf0
+    SmartData::Attribute<Equipment*> equipment;
+    SmartData::Attribute<Inventory*> inventory;
     void DestroyMadeAmmo(int weaponSet);
     ItemMove Unequip(CCItem* item);
     unsigned char Equip(CCItem* item, int slot, int weaponSet);
@@ -151,15 +119,21 @@ public:
 // FUNCTION: 0x006BC7F0
 unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
 {
-    CCItem* localItem = item;
+    EquipItem* localItem = static_cast<EquipItem*>(item);
     InventoryFlagGuard guard(0x52);
 
-    if (item->GetBaseItemType() == 7 && !item->defaultAmmo.GetByte_0xC())
+    if (static_cast<EquipItem*>(item)->GetBaseItemType() == 7 && !static_cast<EquipItem*>(item)->defaultAmmo.GetByte_0xC())
     {
         DestroyMadeAmmo(weaponSet);
-        ItemLocationKey primaryKey(ItemSlot(0, weaponSet));
-        CCItem* primary = equipment.Get()->GetItemAt(primaryKey);
-        ItemLocationKey secondaryKey(ItemSlot(1, weaponSet));
+        ItemLocationKey primaryKey;
+        *reinterpret_cast<ItemSlot*>(&primaryKey.tail) = ItemSlot(0, weaponSet);
+        primaryKey.tail.field10 = -1;
+        primaryKey.tail.field14 = -1;
+        EquipItem* primary = static_cast<EquipItem*>(equipment.Get()->GetItemAt(primaryKey));
+        ItemLocationKey secondaryKey;
+        *reinterpret_cast<ItemSlot*>(&secondaryKey.tail) = ItemSlot(1, weaponSet);
+        secondaryKey.tail.field10 = -1;
+        secondaryKey.tail.field14 = -1;
         CCItem* secondary = equipment.Get()->GetItemAt(secondaryKey);
         if (primary != 0)
         {
@@ -180,18 +154,21 @@ unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
     ItemMove move;
     if (slot == 0xff)
     {
-        move = ItemLocation::MoveItemFindingPlace(localItem, equipment.Get());
+        move.operator=(&ItemLocation::MoveItemFindingPlace(localItem, equipment.Get()));
         equipment.NotifyObservers();
     }
     else
     {
-        ItemLocationKey destination(ItemSlot(slot, weaponSet));
-        move = ItemLocation::MoveItemTo(localItem, equipment.Get(), destination);
+        ItemLocationKey destination;
+        *reinterpret_cast<ItemSlot*>(&destination.tail) = ItemSlot(slot, weaponSet);
+        destination.tail.field10 = -1;
+        destination.tail.field14 = -1;
+        move.operator=(&ItemLocation::MoveItemTo(localItem, equipment.Get(), destination));
     }
 
     if (move.success)
     {
-        if (!move.displaced.empty())
+        if (!reinterpret_cast<const std::vector<void*>&>(move.displaced).empty())
         {
             InventoryFlagGuard displacedFlags(0x10);
             SmartData::Attribute<ItemLocation*>& holder = inventory.Get()->holder;
@@ -201,8 +178,11 @@ unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
             localItem->GetBaseItemType() == 2 ||
             localItem->GetBaseItemType() == 5)
         {
-            ItemLocationKey ammoKey(ItemSlot(2, weaponSet));
-            CCItem* ammo = equipment.Get()->GetItemAt(ammoKey);
+            ItemLocationKey ammoKey;
+            *reinterpret_cast<ItemSlot*>(&ammoKey.tail) = ItemSlot(2, weaponSet);
+            ammoKey.tail.field10 = -1;
+            ammoKey.tail.field14 = -1;
+            EquipItem* ammo = static_cast<EquipItem*>(equipment.Get()->GetItemAt(ammoKey));
             if (ammo != 0 && !ammo->defaultAmmo.GetByte_0xC())
             {
                 Unequip(ammo);
@@ -218,7 +198,7 @@ unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
                     if (g_clientExoApp->GetModule()->tutorial != 0)
                     {
                         TutorialControl* tutorial = g_clientExoApp->GetModule()->tutorial;
-                        tutorial->SendEvent(0x42f, move.keySlot);
+                        tutorial->SendEvent(0x42f, move.key.tail.slot);
                     }
                 }
             }

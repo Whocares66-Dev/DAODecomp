@@ -1,12 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
+#include "SetQuickslotMessage.h"  // verified class header (tools/adopt.py)
+
 
 namespace Messages {
 struct MessageFactoryEntry {
@@ -27,10 +20,6 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class SetQuickslotMessage {
-public:
-    static void* Create();
-};
 
 class MessageFactoryRegistry {
 public:
@@ -47,7 +36,8 @@ template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& 
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry& slot = entries[key];
     slot.create = entry.create;
-    slot.name = entry.name;
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (slot.name.*assign)(entry.name);
     slot.flags = entry.flags;
 }
 

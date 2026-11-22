@@ -1,9 +1,7 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
-    struct wstring {
-        int pad[7];
-    };
-    template<class T> struct vector {
+    template<class T> struct vector<T, allocator<T> > {
         int pad;
         T* first;
         T* last;
@@ -23,8 +21,6 @@ namespace Math {
     };
 }
 namespace ECBase {
-    class ECString : public std::wstring {
-    };
     template<class T> struct ECDynArray : std::vector<T> {
         static T s_default;
         __forceinline T& At(unsigned i) {

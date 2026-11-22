@@ -1,29 +1,13 @@
 #include <windows.h>
+#define __forceinline __declspec(noinline)
+#define throw(...)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef __forceinline
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 
-namespace std {
-class wstring {
-public:
-    int pad0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } storage;
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-    wchar_t& operator[](unsigned i) {
-        if (i <= size) return (capacity >= 8 ? storage.ptr : storage.buf)[i];
-        return (capacity >= 8 ? storage.ptr : storage.buf)[size];
-    }
-};
-}
-
 namespace ECBase {
-class ECString : public std::wstring { public: ECString(const wchar_t* s):std::wstring(s) {} };
 template<class T> class ECDynArray {
 public:
     static std::wstring s_default;
@@ -49,6 +33,18 @@ public:
 };
 }
 
+__forceinline wchar_t& SkinCharacter(std::wstring& s, unsigned i) {
+    if (i <= s._Mysize) return (s._Myres >= 8 ? s.heap : s.buffer)[i];
+    return (s._Myres >= 8 ? s.heap : s.buffer)[s._Mysize];
+}
+
+class SkinString : public std::wstring {
+public:
+    __forceinline SkinString(const wchar_t* s) : std::wstring(s) {}
+};
+
+#pragma inline_depth(0)
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00805800
 void GUI::GUIPaperdoll::SetSkinComplexion(float value)
 {
@@ -65,11 +61,11 @@ void GUI::GUIPaperdoll::SetSkinComplexion(float value)
     } else src = &ECBase::ECDynArray<ECBase::ECString>::s_default;
     std::wstring copy(*src);
     {
-        SetMorphTexture(ECBase::ECString(L"FaceM1"), ECBase::ECString(L"mml_tDiffuse"), copy);
+        SetMorphTexture(SkinString(L"FaceM1"), SkinString(L"mml_tDiffuse"), copy);
     }
-    if (copy.size > 0) {
-        copy[copy.size - 1] = L'n';
-        SetMorphTexture(ECBase::ECString(L"FaceM1"), ECBase::ECString(L"mml_tNormalMap"), copy);
+    if (copy._Mysize > 0) {
+        SkinCharacter(copy, copy._Mysize - 1) = L'n';
+        SetMorphTexture(SkinString(L"FaceM1"), SkinString(L"mml_tNormalMap"), copy);
     }
     QueueMorphUpdate();
 }

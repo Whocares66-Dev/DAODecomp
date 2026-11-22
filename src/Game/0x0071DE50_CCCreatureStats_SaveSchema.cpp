@@ -1,22 +1,4 @@
-namespace std {
-template<class T> class vector {
-public:
-    void* first;
-    void* last;
-    void* end;
-    void* unk;
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
-}
+#include "Gff4/RootedFile.h"
 
 struct SchemaTag {
     int tag;
@@ -28,7 +10,7 @@ struct SchemaTag {
 struct SchemaHolder {
     SchemaTag t;
     std::vector<void*> v;
-    SchemaHolder() : t(), v(0) {
+    SchemaHolder() : t(), v(*(const std::vector<void*>*)0) {
         t.tag = 0x31535243;
     }
 };

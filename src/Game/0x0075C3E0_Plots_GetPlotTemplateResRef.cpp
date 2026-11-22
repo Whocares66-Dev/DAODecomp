@@ -1,17 +1,6 @@
 // Candidate for 0x0075C3E0 Plots::GetPlotTemplateResRef. Check: python tools/daocheck.py <this file>
 
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4
-{
-
-
-    class StructReader
-    {
-    public:
-        TemplateView* GetTemplateView(void* out);
-        wchar_t* ReadStringPtr(void* field, void* defaultValue);
-    };
-}
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 class Plots
 {
@@ -28,5 +17,5 @@ const wchar_t* Plots::GetPlotTemplateResRef(unsigned int plotIndex)
     Gff4::StructReader* reader = (Gff4::StructReader*)GetPlotStruct(plotBuf, plotIndex);
     int viewBuf[4];
     void* field = reader->GetTemplateView(viewBuf)->FindFieldById(3);
-    return reader->ReadStringPtr(field, &defaultValue);
+    return static_cast<const wchar_t*>(reader->ReadStringPtr(field, &defaultValue));
 }

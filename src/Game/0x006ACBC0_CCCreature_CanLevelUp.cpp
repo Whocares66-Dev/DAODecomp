@@ -1,15 +1,11 @@
+// Supplement the partial VC8 wstring declaration with its default ctor.
+// The verified header still supplies the complete storage layout.
+#define capacity capacity; wstring()
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
+#undef capacity
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x006ACBC0 CCCreature::CanLevelUp.
-
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wchar_t buf[8];
-    int pad[3];
-};
-}
 
 namespace SmartData {
 class Attribute {
@@ -19,14 +15,6 @@ public:
     int pad[3];
 };
 }
-
-class CreatureProperty {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual float GetValue();
-};
 
 class CreatureProperties {
 public:
@@ -51,29 +39,6 @@ public:
     CreatureProperties properties;
     int GetClass();
     bool HasAbility(unsigned int ability, int abilityType);
-};
-
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual int GetRowCount();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual bool GetIntByRowId(int rowId, unsigned int key, int* out);
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual bool GetStringByRowIndex(int rowIndex, unsigned int key, std::wstring* out);
-    virtual void vf17();
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int key, int* out);
 };
 
 class GdaStore {
@@ -112,7 +77,7 @@ __forceinline double ReadStatValue(SmartData::Attribute* attr, unsigned int idx)
     CreatureProperty** slot = st->properties.Find(idx);
     if (slot && *slot) {
         CreatureProperty* o = *st->properties.GetProperty(idx);
-        return o->GetValue();
+        return o->GetTotal();
     }
     return 0.0f;
 }
@@ -142,7 +107,9 @@ bool CCCreature::CanLevelUp()
         C2DASource* __restrict table = g_rules->gdaStore->FindTable(3);
         if (table != 0) {
             int cls = ((CCCreatureStats*)attr->Get())->GetClass();
-            int rows = table->GetRowCount();
+            // The row-count slot (vf14) returns an int in this engine build.
+            typedef int (__thiscall *RowCount)(C2DASource*);
+            int rows = (*reinterpret_cast<RowCount**>(table))[5](table);
             for (int i = 0; i < rows; ++i) {
                 state.property.rowVal = 0;
                 bool ok = table->GetIntByRowIndex(i, 0x37760e31, &state.property.rowVal);

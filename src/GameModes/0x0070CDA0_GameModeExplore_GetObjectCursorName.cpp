@@ -1,36 +1,29 @@
-#include <intrin.h>
+extern "C" void __cdecl _ReadWriteBarrier();
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
 
+
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    __forceinline wstring(const wstring& lhs, const wchar_t* rhs, wstring*& result);
-};
-wstring operator+(const wstring& lhs, const wchar_t* rhs);
-// The executable gives this free operator an LTCG convention: lhs in ECX,
-// followed by the explicit result buffer and right operand on the stack.
-__forceinline wstring::wstring(const wstring& lhs, const wchar_t* rhs, wstring*& result)
-{
-    typedef wstring* (__thiscall *ConcatProc)(const wstring&, wstring*, const wchar_t*);
-    result = ((ConcatProc)&std::operator+)(lhs, this, rhs);
-}
-}
-__forceinline const std::wstring& ConcatValue(const std::wstring&, std::wstring* const& result)
-{
-    return *result;
+template<> wstring operator+<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >(const wstring&, const wchar_t*);
 }
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString* Assign(const wchar_t* s);
-    bool FUN_004C0E80(const wchar_t* s);
+// The executable's concatenation uses an LTCG result-buffer convention.
+void DestroyString(std::wstring*);
+typedef void (__thiscall *DestroyStringProc)(std::wstring*);
+typedef std::wstring& (__thiscall *AssignStringProc)(std::wstring*, const std::wstring&);
+struct ConcatTemporary {
+    char storage[sizeof(std::wstring)];
+    __forceinline ConcatTemporary(const std::wstring& lhs, const wchar_t* rhs, std::wstring*& result) {
+        typedef std::wstring (__cdecl *StandardConcat)(const std::wstring&, const wchar_t*);
+        typedef std::wstring* (__thiscall *ConcatProc)(const std::wstring&, void*, const wchar_t*);
+        result = ((ConcatProc)(StandardConcat)&std::operator+)(lhs, storage, rhs);
+    }
+    __forceinline ~ConcatTemporary() { ((DestroyStringProc)&DestroyString)((std::wstring*)storage); }
 };
+__forceinline const std::wstring& ConcatValue(const ConcatTemporary&, std::wstring* const& result) {
+    return *result;
 }
 
 class CCPlaceable;
@@ -223,11 +216,16 @@ void GameModeExplore::GetObjectCursorName(GameObject* volatile obj, ECBase::ECSt
             if (down) table->GetStringByRowId(act, columnHash, out);
         }
     }
-    if (str->FUN_004C0E80(L"standard")) {
+    if (str->operator==(L"standard")) {
         obj = (GameObject*)0x49;
         if (Input::Get()->IsDown((int*)&obj)) {
             std::wstring* result;
-            static_cast<std::wstring&>(*str) = ConcatValue(std::wstring(*str, L"_pressed", result), result);
+            union {
+                std::wstring& (std::wstring::*member)(const std::wstring&);
+                AssignStringProc proc;
+            } assignment;
+            assignment.member = &std::wstring::operator=;
+            assignment.proc(str, ConcatValue(ConcatTemporary(*str, L"_pressed", result), result));
         }
     }
 }

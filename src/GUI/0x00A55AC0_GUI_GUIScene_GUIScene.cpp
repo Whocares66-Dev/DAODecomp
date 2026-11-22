@@ -1,12 +1,31 @@
 // Candidate for 0x00A55AC0 GUI::GUIScene::GUIScene (the 5-argument constructor).
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// Isolate the independently recovered observer dependencies.
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#include "Messages/MessageReceiver.h"
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverObserver
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
+// These two base slots have out-of-line defaults in this binary.  Keep
+// their header signatures and vtable positions, without making them pure.
+#define HasMember(id) HasMember(id); static const int HasMemberPureMarker
+#define GetMemberId(name) GetMemberId(name); static const int GetMemberIdPureMarker
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"
+#undef __forceinline
+#undef RegisterClass
+#undef GetClassInfo
+#pragma inline_depth(0)
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
-struct ECString {
-    int pad[1];
-};
 }
 
 namespace SmartData {
@@ -41,60 +60,24 @@ public:
 };
 }
 
-namespace std {
-struct wstring {
-    int pad0;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    };
-    unsigned int size;
-    unsigned int capacity;
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember();
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-};
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
 public:
-    virtual void* FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
+    virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* CreateMemberIterator();
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
 };
 class AttributeHashInner {
 public:
@@ -106,7 +89,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     SmartObject();
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -120,7 +103,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -155,19 +138,19 @@ GUI::GUIScene::GUIScene(void* name, void* filename, int layer, unsigned int b, u
     field_0xBF = 0;
     {
         std::wstring key(L"Filename");
-        void* data = key.ptr;
-        if (key.capacity < 8) data = key.buf;
-        name = (void*)Crc32Wide(data, key.size);
+        void* data = key.heap;
+        if (key._Myres < 8) data = key.buffer;
+        name = (void*)Crc32Wide(data, key._Mysize);
         h->AddMember((unsigned int)name, &this->filename);
         h->SetMemberName(&key, (unsigned int)name);
     }
     {
         std::wstring key(L"Cached");
-        void* data = key.ptr;
-        if (key.capacity < 8) data = key.buf;
-        name = (void*)Crc32Wide(data, key.size);
+        void* data = key.heap;
+        if (key._Myres < 8) data = key.buffer;
+        name = (void*)Crc32Wide(data, key._Mysize);
         h->AddMember((unsigned int)name, &cached);
         h->SetMemberName(&key, (unsigned int)name);
     }
-    this->Messages::Observer::Observe(&cached ? &cached.observableVftable : 0);
+    ((Messages::Observer*)(Messages::MessageObserverObserver*)this)->Observe(&cached ? &cached.observableVftable : 0);
 }

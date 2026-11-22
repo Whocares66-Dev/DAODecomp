@@ -1,5 +1,15 @@
-#include <intrin.h>
-// Candidate for 0x006F58E0 Journal::RemovePlotDestination.
+#include "ECBase/ECString.h"
+#include <new>
+// PlotDestinationMap.h supplies its own layout-only STL and string types.
+// Keep them separate from the library types used by ECString.h.
+#define std PlotMapStorage
+#define ECString PlotMapString
+#include "PlotDestinationMap.h"
+#undef ECString
+#undef std
+
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct PlotFindResult {
     void* head;
@@ -7,23 +17,15 @@ struct PlotFindResult {
     bool found;
 };
 
-namespace std { struct wstring { int pad[7]; }; template<class T> struct vector {
-    int unk0;
-    char* first;
-    char* last;
-    void Vector_RemoveValue(void* value);
-}; }
-
 struct TagNode {
     char pad0[0x28];
     std::vector<std::wstring> list;
 };
 
-namespace ECBase { struct ECString {}; template<class T> struct ECDynArray {}; }
-class PlotDestinationMap {
-public:
-    char pad0[0x38];
-
+struct PlotListOperations {
+    void Vector_RemoveValue(void* value);
+};
+struct PlotMapOperations {
     void FUN_006F36E0(void* a, void* b, void* c);
 };
 
@@ -41,7 +43,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-void __cdecl _invalid_parameter_noinfo();
 
 class Journal {
 public:
@@ -69,11 +70,13 @@ void Journal::RemovePlotDestination(void* tag, void* plotGuid)
         if ((char*)n == ((char**)head)[1]) {
             _invalid_parameter_noinfo();
         }
-        
+
         std::vector<std::wstring>* list = &n->list;
-        list->Vector_RemoveValue(plotGuid);
-        if (list->first == 0 || (list->last - list->first) / 28 == 0) {
-            map->FUN_006F36E0(&r, r.head, n);
+        ((PlotListOperations*)list)->Vector_RemoveValue(plotGuid);
+        char* first = (char*)list->pad[1];
+        char* last = (char*)list->pad[2];
+        if (first == 0 || (last - first) / (int)sizeof(std::wstring) == 0) {
+            ((PlotMapOperations*)map)->FUN_006F36E0(&r, r.head, n);
             int count = 0;
             unsigned int id = g_clientExoApp->GetModule()->ForScript_GetObjectByTag(key, count);
             while (id != 0xffffffff) {
@@ -90,13 +93,3 @@ void Journal::RemovePlotDestination(void* tag, void* plotGuid)
     }
     self->RebuildPlotDestinations();
 }
-
-
-
-
-
-
-
-
-
-

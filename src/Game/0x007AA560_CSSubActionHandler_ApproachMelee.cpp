@@ -1,14 +1,22 @@
 #include <xmmintrin.h>
 #include "CSubActionController.h"
+// Isolate EffectsHolder's legacy container declaration from MovementPath's.
+#define std EffectsHolderContainers
 #include "EffectsHolder.h"
-struct Vector4f {
- float x,y,z,w;
- Vector4f() : x(0.0f), y(0.0f), z(0.0f) {}
-};
-class Vector3 { public: float x,y,z; static float __cdecl LengthSquared2D(float*); };
-// MovementPath.h and EffectsHolder.h redefine std::vector incompatibly;
-// retain the verified signatures needed here.
-class MovementPath { public: void FinishDirectPath(); bool LookAheadApproach(void*,void*,float); };
+#undef std
+struct Vector4f;
+// Supplement declarations absent from the shared headers, without replacing
+// their class definitions or layouts.
+#define DefineSaveStruct DefineSaveStruct(void* templateSet); \
+ unsigned GetObject(unsigned); float GetFloat(unsigned); int GetInteger(unsigned); \
+ Vector4f* GetVector(unsigned); void SetVector(unsigned,Vector4f*); \
+ void SetInteger(unsigned,int); void SetFloat(unsigned,float); \
+ static unsigned int __cdecl UnusedSaveStructDeclaration
+#include "SubAction.h"
+#undef DefineSaveStruct
+#define CopyXYZ CopyXYZ(void* src); static float __cdecl LengthSquared2D(float*); void* UnusedCopyXYZDeclaration
+#include "MovementPath.h"
+#undef CopyXYZ
 class CCArea;
 class CCCreature;
 class CCCreatureStats { public: void CheckModalAbilities(char,unsigned,char); };
@@ -32,7 +40,11 @@ public:
  virtual bool MeleeRingSpot(CCCreatureStats*,Vector4f*,float,int,int);
  SmartData::Attribute attr;
  char pad14[0x120-0x14];
- Vector4f position;
+ // The embedded position is four-byte aligned in the object's packed ABI.
+ struct PositionStorage {
+  float coordinates[4];
+  __forceinline Vector4f* operator&() { return reinterpret_cast<Vector4f*>(this); }
+ } position;
  CCArea* Area();
 };
 struct TimerData { int unk0,unk4,elapsed; };
@@ -45,14 +57,8 @@ public:
  MovementPath* Movement(); int PathBlocker();
 };
 #pragma pack(pop)
-class CDataArrays { public:
- unsigned GetObject(unsigned); float GetFloat(unsigned); int GetFlag(unsigned); int GetInteger(unsigned);
- Vector4f* GetVector(unsigned);
- void SetVector(unsigned,Vector4f*); void SetInteger(unsigned,int); void SetFloat(unsigned,float); void SetFlag(unsigned,int);
-};
 class CClientExoApp { public: CCObject* GetObjectById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
-struct SubAction { int pad0[7]; CDataArrays* arrays; };
 class CSSubActionHandler : public CSubActionController { public:
  bool HasCreatureAndSubAction(CCCreature*,SubAction*);
  static bool __stdcall HasData(CDataArrays*,CCCreature*);
@@ -69,7 +75,7 @@ int CSSubActionHandler::ApproachMelee(SubAction* action, CCObject* owner) {
  static float s_pathShortcutBudgetSeconds=0.003f;
  CCCreature* creature=owner->Creature();
  if (!HasCreatureAndSubAction(creature,action)) return -3;
- CDataArrays* data=action->arrays;
+ CDataArrays* data=action->data;
  if (!HasData(data,creature)) return -3;
  unsigned id=data->GetObject(0);
  CCObject* target=g_clientExoApp->GetObjectById(id);

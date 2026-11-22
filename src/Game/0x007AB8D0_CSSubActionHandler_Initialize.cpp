@@ -1,38 +1,27 @@
 #include "CSubActionController.h"  // verified class header (tools/adopt.py)
+#include "CombatAnimPicker.h"  // verified class header (tools/adopt.py)
+#include "SubActionPool.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
-void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-template<class T> class vector {
+// The unsigned specialization is opaque in SubActionPool.h. Use the
+// unsigned long also represents the four-byte column IDs on this target.
+typedef unsigned long ColumnId;
+typedef std::vector<ColumnId> CombatColumns;
+class ColumnInsertion : public CombatColumns {
 public:
-    int unk00;
-    T* first;
-    T* last;
-    T* end;
-    explicit vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void push_back(const T& v);
-    struct iterator { vector* container; T* ptr; };
-    iterator insert(iterator where, const T& value);
+    struct iterator { CombatColumns* container; ColumnId* ptr; };
+    iterator insert(iterator where, const ColumnId& value);
 };
-}
 
 class Core {
 public:
     template<class T> int VectorIndexOf(const T& value);
 };
 
-class CombatAnimTable {
+// Loading is not yet declared by the shared table header.
+class CombatAnimTableLoader : public CombatAnimTable {
 public:
-    int pad[0x50 / 4];
-    void Load(unsigned int tableId, const std::vector<unsigned int>& firstColumns,
-              const std::vector<unsigned int>& secondColumns, const std::vector<unsigned int>& thirdColumns);
-};
-
-class CombatAnimPicker : public CombatAnimTable {
-public:
-    int pad50[0x18 / 4];
+    void FUN_00A3B240(unsigned int tableId, const CombatColumns& firstColumns,
+              const CombatColumns& secondColumns, const CombatColumns& thirdColumns);
 };
 
 struct SubAction;
@@ -40,29 +29,23 @@ class CCObject;
 class CSSubActionHandler;
 typedef int (CSSubActionHandler::*ActionHandler)(SubAction*, CCObject*);
 
-class SubActionPool {
-public:
-    int pad[0x44 / 4];
-};
-
-
 
 class CSSubActionHandler : public CSubActionController {
 public:
     virtual ~CSSubActionHandler();
     virtual void Initialize();
-    virtual int Execute(void* owner, SubAction* action);
+    virtual void Execute();
     SubActionPool pool;
     ActionHandler* handlers;
     ActionHandler* commandSteps;
-    std::vector<unsigned int> progressTypes;
+    CombatColumns progressTypes;
     CombatAnimPicker combatAnimPicker;
 
     // The three no-op handlers were folded to Stub::ReturnTrue_8 by the linker.
     int HandleAction1D(SubAction* action, CCObject* owner);
     int HandleAction29(SubAction* action, CCObject* owner);
     int HandleAction31(SubAction* action, CCObject* owner);
-    __forceinline void InitializeCombatProgress(unsigned int value);
+    __forceinline void InitializeCombatProgress(ColumnId value);
     int Swing(SubAction* action, CCObject* owner);
     int AttackPendingTurn(SubAction* action, CCObject* owner);
     int ShotPending(SubAction* action, CCObject* owner);
@@ -107,40 +90,40 @@ public:
     int UseAbilityPending(SubAction* action, CCObject* owner);
 };
 
-static __forceinline void AppendColumn(std::vector<unsigned int>& columns, const unsigned int& value)
+static __forceinline void AppendColumn(CombatColumns& columns, const ColumnId& value)
 {
     unsigned int size = columns.first ? (unsigned int)(columns.last - columns.first) : 0u;
     unsigned int capacity = columns.first ? (unsigned int)(columns.end - columns.first) : 0u;
     if (size < capacity) {
-        unsigned int* next = columns.last;
+        ColumnId* next = columns.last;
         *next++ = value;
         columns.last = next;
     } else {
-        unsigned int* where = columns.last;
+        ColumnId* where = columns.last;
         if (columns.first > where)
             _invalid_parameter_noinfo();
-        std::vector<unsigned int>::iterator it;
+        ColumnInsertion::iterator it;
         it.container = &columns;
         it.ptr = where;
-        columns.insert(it, value);
+        static_cast<ColumnInsertion&>(columns).insert(it, value);
     }
 }
 
-__forceinline void CSSubActionHandler::InitializeCombatProgress(unsigned int value)
+__forceinline void CSSubActionHandler::InitializeCombatProgress(ColumnId value)
 {
     int idx = ((Core*)&progressTypes)->VectorIndexOf(value);
     if (idx == -1) {
         progressTypes.push_back(value);
     }
 
-    std::vector<unsigned int> thirdColumns(0);
-    std::vector<unsigned int> firstColumns(0);
-    std::vector<unsigned int> secondColumns(0);
+    CombatColumns thirdColumns(0);
+    CombatColumns firstColumns(0);
+    CombatColumns secondColumns(0);
     value = 0xe4d64bce;
     AppendColumn(secondColumns, value);
     value = 0x1de44006;
     AppendColumn(firstColumns, value);
-    combatAnimPicker.Load(0x68, firstColumns, secondColumns, thirdColumns);
+    ((CombatAnimTableLoader*)&combatAnimPicker)->FUN_00A3B240(0x68, firstColumns, secondColumns, thirdColumns);
 }
 
 // FUNCTION: 0x007AB8D0

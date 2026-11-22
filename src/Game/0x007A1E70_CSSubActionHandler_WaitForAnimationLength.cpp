@@ -1,24 +1,14 @@
 // Candidate for 0x007A1E70 CSSubActionHandler::WaitForAnimationLength.
 
-class CDataArrays {
-public:
-    int GetFlag(int index);
-    unsigned short GetInteger(int index);
-    void SetFlag(int index, int value);
-};
+// Supply the integer accessor declaration missing from the verified header.
+// This adds no fields or virtual slots to CDataArrays.
+#define WriteToSave(a, b, c) WriteToSave(a, b, c); unsigned short GetInteger(int index)
+#include "SubAction.h"
+#undef WriteToSave
 
 class CCObject {
 public:
     int AnimationLength(int id);
-};
-
-struct SubAction {
-    int pad0[3];
-    int field0C;
-    int field10;
-    int field14;
-    int pad18;
-    CDataArrays *arrays;
 };
 
 class CSSubActionHandler {
@@ -32,12 +22,12 @@ int CSSubActionHandler::WaitForAnimationLength(void *subAction, void *owner)
 {
     SubAction *sa = (SubAction *)subAction;
     CCObject *obj = (CCObject *)owner;
-    int flag = sa->arrays->GetFlag(0);
-    unsigned short id = sa->arrays->GetInteger(0);
+    int flag = sa->data->GetFlag(0);
+    unsigned short id = sa->data->GetInteger(0);
     if (flag == 0) {
-        sa->arrays->SetFlag(flag, 1);
-        sa->field14 = obj->AnimationLength(id);
+        sa->data->SetFlag(flag, 1);
+        sa->durationMs = obj->AnimationLength(id);
         return 0;
     }
-    return (sa->field14 - sa->field0C) <= 0;
+    return (sa->durationMs - sa->elapsedMs) <= 0;
 }

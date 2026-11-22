@@ -1,5 +1,9 @@
-#include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+// Local declaration supplement until the shared CGameEffect declaration includes
+// the static object-ID helper (0x0079F410). SetCreator itself is unchanged.
+#define SetCreator(arg) SetCreator(arg); static void __cdecl SetCreatorFromObjectId(CGameEffect*, int)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef SetCreator
 
 namespace SmartData {
 class Attribute {
@@ -9,36 +13,7 @@ public:
 };
 }
 
-
-
-
-
-
 extern CRules* g_rules;
-
-class CDataArrays {
-public:
-    char pad[0x20];
-    void SetInteger(int index, int value);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int type);
-    int id;
-    char pad1[0x28 - 0x24];
-    int durationType;
-    char pad2[0x44 - 0x2c];
-    unsigned int abilityId;
-    char pad3[0x7c - 0x48];
-    static void SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-};
-
-class SEffectsHolder {
-public:
-    char pad[4];
-    int AddEffect(void* effect);
-};
 
 class CCCreature {
 public:
@@ -58,8 +33,8 @@ public:
     int pad0;
     SmartData::Attribute attr4;
     char pad1[0x70 - 0x14];
-    SEffectsHolder effects;
-    char pad2[0x464 - 0x74];
+    char effects[sizeof(SEffectsHolder)]; // embedded abstract base subobject
+    char pad2[0x464 - 0x70 - sizeof(SEffectsHolder)];
     unsigned short baseItem;
     char pad3[0x4a8 - 0x466];
     unsigned int wearerId;
@@ -107,11 +82,11 @@ void CCItem::ApplyPropertyVfx(void* itemArg, int index, unsigned int propertyId,
                 this->RemovePropertyVfx(item);
                 effect->durationType = 4;
                 effect->SetInteger(0, propertyId);
-                effect->abilityId = rowId;
+                *(unsigned int*)((char*)effect + 0x44) = rowId;
                 int creatorId = item->attr4.Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
-                item->effects.AddEffect(effect);
-                int id = effect->id;
+                ((SEffectsHolder*)item->effects)->AddEffect(effect);
+                int id = *(int*)((char*)effect + 0x20);
                 item->currentVfxPropertyId = rowId;
                 item->currentVfxPower = power;
                 this->SetPropertyVfxId(index, id);
@@ -119,5 +94,3 @@ void CCItem::ApplyPropertyVfx(void* itemArg, int index, unsigned int propertyId,
         }
     }
 }
-
-

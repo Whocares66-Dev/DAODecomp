@@ -1,16 +1,13 @@
 // Candidate for 0x007A1F10 CSSubActionHandler::ForceFollowObject.
 
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    float GetFloat(unsigned int index);
-    int GetInteger(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
+// Complete the nonvirtual accessor declarations missing from this version of
+// the shared header, without replacing its CDataArrays definition or layout.
+#define DefineSaveStruct(arg) DefineSaveStruct(arg); \
+    int GetObject(unsigned int index); \
+    float GetFloat(unsigned int index); \
+    int GetInteger(unsigned int index)
+#include "SubAction.h"
+#undef DefineSaveStruct
 
 class CCObject {
 public:
@@ -29,7 +26,7 @@ public:
 int CSSubActionHandler::ForceFollowObject(void *subAction, void *owner)
 {
     SubAction *sa = (SubAction *)subAction;
-    CDataArrays *arrays = sa->arrays;
+    CDataArrays *arrays = sa->data;
     unsigned int targetId = arrays->GetObject(0);
     float fVal = arrays->GetFloat(0);
     arrays->GetFloat(2);

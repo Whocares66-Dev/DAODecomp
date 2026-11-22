@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase { class ECString; }
 extern ECBase::ECString g_emptyString;
@@ -21,11 +22,6 @@ public:
         if (i < size()) return vec_at(i);
         return s_default;
     }
-};
-class ECString {
-public:
-    int pad[5];
-    int length;
 };
 }
 
@@ -76,8 +72,8 @@ ECBase::ECString* Journal::GetPlotGroup(const ECBase::ECString* quest)
             e = (*arr)[idx];
         }
         if (e) {
-            if (e->name.Get()->length != 0
-                || e->parent.Get()->length == 0)
+            if (e->name.Get()->length() != 0
+                || e->parent.Get()->length() == 0)
                 return e->name.Get();
             quest = e->parent.Get();
         } else {

@@ -1,39 +1,33 @@
 // Candidate for 0x00713490 GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage.
 
+// The registry's legacy Messages utility is distinct from the message namespace.
+namespace RegistryDeclarations {
+#include "MessageRegistry.h"
+}
+using RegistryDeclarations::MessageRegistry;
+// Supply the function-local type guard omitted from the base message header.
+// Only the second class-info declaration belongs to GameMessage. Static
+// declarations do not change the verified object layouts.
+#define ADOPT_INFO_0 s_classInfo
+#define ADOPT_INFO_1 s_classInfo; struct GetType { static int s_guard; }
+#define ADOPT_INFO_2 s_classInfo
+#define ADOPT_INFO_SELECT_(n) ADOPT_INFO_##n
+#define ADOPT_INFO_SELECT(n) ADOPT_INFO_SELECT_(n)
+#define s_classInfo ADOPT_INFO_SELECT(__COUNTER__)
+#include "PerformPrimaryActionOnTargetUnderCursorMessage.h"
+#undef s_classInfo
+#undef ADOPT_INFO_SELECT
+#undef ADOPT_INFO_SELECT_
+#undef ADOPT_INFO_0
+#undef ADOPT_INFO_1
+#undef ADOPT_INFO_2
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct PerformPrimaryActionOnTargetUnderCursorMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+typedef Messages::ClassInfo ClassInfo;
 
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 #define DAOH_GCI_GUARD_T int
@@ -81,5 +75,5 @@ void GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMes
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

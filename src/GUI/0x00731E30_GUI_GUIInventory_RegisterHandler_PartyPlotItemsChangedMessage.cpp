@@ -1,23 +1,20 @@
 #include <new>
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "PartyPlotItemsChangedMessage.h"  // verified class header (tools/adopt.py)
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-void* __cdecl operator_new(unsigned int size);
+#include "Messages/Observer.h"
+#include "PartyPlotItemsChangedMessage.h"
+#include "Messages/Private/MessageHandler.h"
 
-namespace Messages {
+// The registry and observer headers model different parts of the VC8 vector.
+#define vector RegistryVector
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#undef vector
 
+#define GUIInventory GUIInventoryCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIInventory
 
-
-
-namespace Private {
-class MemberFunctionMessageHandler;
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(void* ownerClass, void* msgClass, void* handler);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace GUI {
 class GUIScene {
@@ -25,7 +22,7 @@ public:
     static void* GetClassInfo();
 };
 
-class GUIInventory : public GUIScene, public Messages::Observer {
+class GUIInventory : public GUIScene, public Messages::Observer, public GUIInventoryCallbacks {
 public:
     struct ClassNode {
         int unk0;
@@ -35,39 +32,34 @@ public:
     struct GetClassInfo {
         static unsigned s_guard;
     };
-    bool HandleMessage_PartyPlotItemsChangedMessage(void* msg);
+    bool HandleMessage_PartyPlotItemsChangedMessage(const PartyPlotItemsChangedMessage& message);
     void RegisterHandler_PartyPlotItemsChangedMessage();
 };
 }
-
-
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-    int unk4;
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIInventory::*f)(void*)) { fn = f; }
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (GUI::GUIInventory::*fn)(void*);
-};
-}
-}
-
 
 GUI::GUIInventory::ClassNode GUI::GUIInventory::s_classInfo;
 unsigned PartyPlotItemsChangedMessage::GetType::s_guard;
 unsigned GUI::GUIInventory::GetClassInfo::s_guard;
 
+namespace Messages {
+namespace Private {
+template<>
+inline MemberFunctionMessageHandler<GUI::GUIInventory, PartyPlotItemsChangedMessage,
+    &GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage>::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUIInventory::*callback)(const PartyPlotItemsChangedMessage&) = &GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage;
+    typedef bool (GUI::GUIInventory::*Callback)(const PartyPlotItemsChangedMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = callback;
+}
+}
+}
+
 // FUNCTION: 0x00731E30
 void GUI::GUIInventory::RegisterHandler_PartyPlotItemsChangedMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUIInventory::HandleMessage_PartyPlotItemsChangedMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<GUIInventory,
+        PartyPlotItemsChangedMessage, &GUIInventory::HandleMessage_PartyPlotItemsChangedMessage> Handler;
+    Handler* h = new Handler;
     if ((PartyPlotItemsChangedMessage::GetType::s_guard & 1) == 0) {
         PartyPlotItemsChangedMessage::GetType::s_guard = PartyPlotItemsChangedMessage::GetType::s_guard | 1;
         PartyPlotItemsChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
@@ -76,5 +68,5 @@ void GUI::GUIInventory::RegisterHandler_PartyPlotItemsChangedMessage()
         GUIInventory::GetClassInfo::s_guard = GUIInventory::GetClassInfo::s_guard | 1;
         GUIInventory::s_classInfo.parent = GUIScene::GetClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GUIInventory::s_classInfo, &PartyPlotItemsChangedMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned*>(&GUIInventory::s_classInfo), reinterpret_cast<unsigned*>(&PartyPlotItemsChangedMessage::s_classInfo), reinterpret_cast<unsigned>(h));
 }

@@ -1,18 +1,34 @@
+#include "ECBase/ECString.h"
+#undef GetClassInfo
+#undef RegisterClass
+
+// The paperdoll callback at 0x00738860 identifies the unnamed interface slot.
+#define _purecall OnPaperdollChanged
+#include "GUI/IPaperdollLister.h"
+#undef _purecall
+#include "Messages/MessageObserver.h"
+
+// MessageObserver.h supplies the receiver and observer definitions for this hierarchy.
+// Isolate the standalone variants while retaining ECBase::ECDynArray's symbol names.
+namespace Standalone {
+#include "Messages/MessageReceiver.h"
+}
+#define Messages StandaloneMessages
+#define std ObserverStorage
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+
+class unk_ptr;
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
-struct ECString {
-    int pad[1];
-};
-template<class T> class ECDynArray {
+template<> class ECDynArray<unk_ptr> : public std::vector<unk_ptr*> {
 public:
     void DestroyAll(char freeStorage);
-    int pad[1];
 };
 }
-
-struct unk_ptr;
-
+inline GUI::IPaperdollLister::~IPaperdollLister() {}
 namespace GUI {
 template<class T> class AppearanceSlider;
 class AppearanceSliderGroup;
@@ -87,33 +103,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
 
 namespace SmartData {
 template<>
@@ -131,7 +120,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -145,7 +134,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -156,7 +145,7 @@ public:
 class GUICharGenBase : public GUIScene {
 public:
     GUICharGenBase(const GUICharGenBase& other) : GUIScene(other), unkC0(other.unkC0) {}
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -165,16 +154,10 @@ public:
     int unkC0;
 };
 
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister() {}
-    virtual void OnPaperdollChanged() = 0;
-};
-
 class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
     GUICharGen(const GUICharGen& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

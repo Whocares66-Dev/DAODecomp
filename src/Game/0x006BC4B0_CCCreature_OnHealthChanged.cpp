@@ -1,4 +1,18 @@
-class Stub {
+#include "EffectsHolder.h"
+// The two verified headers carry incompatible auxiliary declarations.
+namespace ServerEffects {
+#include "SEffectsHolder.h"
+}
+
+class CreatureEffects : public ServerEffects::SEffectsHolder {
+public:
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+};
+
+class PartyMembership {
 public:
     unsigned char GetByte_0xC();
 };
@@ -12,29 +26,6 @@ public:
 class CCParty {
 public:
     void UpdateSurvival();
-};
-
-class EffectsHolder {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    unsigned char HasSimulateDeath(unsigned char flag);
-};
-
-class SEffectsHolder : public EffectsHolder {
-public:
-    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
-    virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11();
-    virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
-    virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
-    virtual void ApplyDeathEffect();
-    virtual void RemoveDeathEffects();
-    virtual void vf22(); virtual void vf23(); virtual void vf24(); virtual void vf25();
-    virtual void vf26(); virtual void vf27(); virtual void vf28(); virtual void vf29();
-    virtual void SEffectsHolder_OnDeath();
-    virtual void SEffectsHolder_OnRevive();
 };
 
 class CCObject {
@@ -78,13 +69,13 @@ public:
 class CCCreature : public CCObject {
 public:
     char pad0[0x70 - 4];
-    SEffectsHolder effects;          // 0x070
-    int pad1[(0x120 - 0x74) / 4];
+    CreatureEffects effects;        // 0x070
+    char pad1[0x120 - 0x70 - sizeof(CreatureEffects)];
     int pos[4];                      // 0x120
     int pad1b[(0x2E0 - 0x130) / 4];
     ScriptVariableTable scriptVars;  // 0x2E0
     char pad2[0x4F8 - 0x2E1];
-    Stub isInParty;                  // 0x4F8
+    PartyMembership isInParty;                  // 0x4F8
     char pad3[0xC88 - 0x4F9];
     int decayTime;                   // 0xC88
 
@@ -107,7 +98,7 @@ void CCCreature::OnHealthChanged(float oldHealth, bool playEffects)
         if (isInParty.GetByte_0xC())
             GetParty()->UpdateSurvival();
         SetGlow(0);
-        if (!effects.HasSimulateDeath(0))
+        if (!reinterpret_cast<EffectsHolder*>(&effects)->HasSimulateDeath(false))
             effects.SEffectsHolder_OnDeath();
         return;
     }
@@ -135,7 +126,7 @@ void CCCreature::OnHealthChanged(float oldHealth, bool playEffects)
             }
         }
         RemoveInteractiveEffect();
-        if (!effects.HasSimulateDeath(0))
+        if (!reinterpret_cast<EffectsHolder*>(&effects)->HasSimulateDeath(false))
             effects.SEffectsHolder_OnRevive();
     }
 }

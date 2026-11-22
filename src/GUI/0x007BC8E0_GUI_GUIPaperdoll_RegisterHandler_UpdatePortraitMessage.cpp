@@ -1,25 +1,11 @@
-namespace Messages {
-struct ClassInfo {
-    void* unk0;
-    ClassInfo* parent;
-};
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-}
-
-class UpdatePortraitMessage {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+#include "Messages/MessageReceiver.h"
+#include "UpdatePortraitMessage.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#define GUIPaperdoll GUIPaperdollCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIPaperdoll
 
 namespace SmartData {
 struct MIBaseA { virtual void BaseA(); };
@@ -31,54 +17,51 @@ public:
 }
 
 namespace GUI {
-// keeps its own GUIPaperdoll: DIFFERS 0x007bc8e0 GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage  (107 bytes, original 113)
-class GUIPaperdoll : public SmartData::SmartObject {
+class GUIPaperdoll : public SmartData::SmartObject, public GUIPaperdollCallbacks {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    bool HandleMessage_UpdatePortraitMessage(void* msg);
+    struct GetClassInfo { static unsigned s_guard; };
+    bool HandleMessage_UpdatePortraitMessage(const UpdatePortraitMessage& message);
     void RegisterHandler_UpdatePortraitMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUIPaperdoll::*f)(void*)) : fn_(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    virtual void Handle(void* msg);
-    bool (GUI::GUIPaperdoll::*fn_)(void*);
-};
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* h);
-};
-
 Messages::ClassInfo UpdatePortraitMessage::s_classInfo;
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo;
-unsigned UpdatePortraitMessage::GetType::s_guard;
+unsigned DAT_00C331BC;
 unsigned GUI::GUIPaperdoll::GetClassInfo::s_guard;
 Messages::ClassInfo Messages::Message::s_classInfo;
-Messages::ClassInfo Messages::MessageReceiver::s_classInfo;
+int Messages::MessageReceiver::s_classInfo;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+void* operator_new(unsigned int size);
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll,
+    UpdatePortraitMessage, &GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage> PortraitHandler;
+__forceinline PortraitHandler* ConstructHandler(PortraitHandler* h,
+    bool (GUI::GUIPaperdoll::*callback)(const UpdatePortraitMessage&))
+{
+    h->PortraitHandler::MemberFunctionMessageHandler();
+    *reinterpret_cast<bool (GUI::GUIPaperdoll::**)(const UpdatePortraitMessage&)>(&h->handlerFn) = callback;
+    return h;
+}
 
 // FUNCTION: 0x007BC8E0
 void GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage);
-    if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0) {
-        UpdatePortraitMessage::GetType::s_guard = UpdatePortraitMessage::GetType::s_guard | 1;
+    PortraitHandler* h = static_cast<PortraitHandler*>(operator_new(0x10));
+    if (h) {
+        h = ConstructHandler(h, &GUIPaperdoll::HandleMessage_UpdatePortraitMessage);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C331BC & 1) == 0) {
+        DAT_00C331BC |= 1;
         UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     if ((GUI::GUIPaperdoll::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIPaperdoll::GetClassInfo::s_guard = GUI::GUIPaperdoll::GetClassInfo::s_guard | 1;
-        GUI::GUIPaperdoll::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+        GUI::GUIPaperdoll::GetClassInfo::s_guard |= 1;
+        GUI::GUIPaperdoll::s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
-    ((MessageRegistry*)this)->Register(&GUI::GUIPaperdoll::s_classInfo, &UpdatePortraitMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&GUI::GUIPaperdoll::s_classInfo), reinterpret_cast<unsigned int*>(&UpdatePortraitMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
+

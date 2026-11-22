@@ -1,52 +1,17 @@
+#include "ImportHeroMessage.h"
+// The shared header provides callbacks without registration or RTTI members.
+#define GUICharGen GUICharGenCallbacks
+#define GUICharGenBase GUICharGenBaseCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICharGenBase
+#undef GUICharGen
+
 namespace Messages {
-class ClassNode {
-public:
-    int unk0;
-    ClassNode* parent;
-};
-
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-
-class GameMessage : public Message {
-public:
-    static ClassNode s_classInfo;
-    class GetType {
-    public:
-        static unsigned s_guard;
-    };
-};
-
-namespace Private {
-struct MemberPtr {
-    void* fn;
-    int adjustor;
-};
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(MemberPtr p) : target(p) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    int pad4;
-    MemberPtr target;
-};
-}
-
 class MessageRegistry {
 public:
-    void Register(ClassNode* a, ClassNode* b, void* handler);
+    void Register(ClassInfo* a, ClassInfo* b, void* handler);
 };
 }
-
-class ImportHeroMessage : public Messages::GameMessage {
-public:
-    static Messages::ClassNode s_classInfo;
-    class GetType {
-    public:
-        static unsigned s_guard;
-    };
-};
 
 namespace GUI {
 class GUIScene {
@@ -56,7 +21,7 @@ public:
 
 class GUICharGenBase : public GUIScene {
 public:
-    static Messages::ClassNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     class GetClassInfo {
     public:
         static unsigned s_guard;
@@ -66,8 +31,8 @@ public:
 class GUICharGen : public GUICharGenBase {
 public:
     void RegisterHandler_ImportHeroMessage();
-    static void HandleMessage_ImportHeroMessage(void* msg);
-    static Messages::ClassNode s_classInfo;
+    bool HandleMessage_ImportHeroMessage(const ImportHeroMessage& msg);
+    static Messages::ClassInfo s_classInfo;
     class GetClassInfo {
     public:
         static unsigned s_guard;
@@ -77,18 +42,25 @@ public:
 
 void* operator_new(unsigned int size);
 
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
+    ImportHeroMessage, &GUI::GUICharGen::HandleMessage_ImportHeroMessage> Handler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler() {
+    *(bool (GUI::GUICharGen::**)(const ImportHeroMessage&))&handlerFn =
+        &GUI::GUICharGen::HandleMessage_ImportHeroMessage;
+}
+}}
+
 // FUNCTION: 0x00738A20
 void GUI::GUICharGen::RegisterHandler_ImportHeroMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    Handler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        Messages::Private::MemberPtr p;
-        p.fn = (void*)HandleMessage_ImportHeroMessage;
-        p.adjustor = 0;
-        h = (Messages::Private::MemberFunctionMessageHandler*)mem;
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(p);
-        h = (Messages::Private::MemberFunctionMessageHandler*)mem;
+        h = (Handler*)mem;
+        h->Handler::MemberFunctionMessageHandler();
+        h = (Handler*)mem;
     } else {
         h = 0;
     }
@@ -104,7 +76,7 @@ void GUI::GUICharGen::RegisterHandler_ImportHeroMessage()
         GUICharGen::GetClassInfo::s_guard |= 1;
         if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
             GUICharGenBase::GetClassInfo::s_guard |= 1;
-            GUICharGenBase::s_classInfo.parent = (Messages::ClassNode*)GUIScene::GetClassInfo();
+            GUICharGenBase::s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
         }
         GUICharGen::s_classInfo.parent = &GUICharGenBase::s_classInfo;
     }

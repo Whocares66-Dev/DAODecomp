@@ -1,40 +1,62 @@
+#include <string>
+#include <vector>
+#include <hash_map>
+
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
- virtual void* GetClassInfo(); virtual void* Clone() = 0; virtual void* RegisterClass();
- virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4;
-};
-class Observer {
-public:
- virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer(); void* observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
- virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~MessageObserver();
-};
-}
+// These independently consolidated headers describe overlapping support classes.
+// Isolate the alternate declarations while retaining each verified definition.
+#define Messages ReceiverHeader
+#include "Messages/MessageReceiver.h"
+#undef Messages
+#include "Messages/MessageObserver.h"
+// These slots inherit the out-of-line defaults defined in IAttribute.cpp.
+// Absorb the header's pure specifiers without adding object data or vtable slots.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#define SetFromAttribute(other) SetFromAttribute(other); static const int setFromAttributePureSpecifier
+#include "SmartData/IAttribute.h"
+#undef SetFromAttribute
+#undef GetMemberId
+#undef HasMember
+#define Messages ObserverHeader
+#define std ObserverContainers
+#include "Messages/Observer.h"
+#undef std
+#undef Messages
+#define Observer ObservableObserver
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#undef Observer
+
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
 }
-namespace Messages { class Observable { public: virtual ~Observable(); }; }
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
 class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
 template<class T, class A, class B, class C> class Attribute : public IAttribute, public Messages::Observable {
-public: virtual void FindMember(); virtual ~Attribute();
+public: virtual void* FindMember(unsigned int token); virtual ~Attribute();
+ virtual int* GetTypeTag();
+ virtual double GetNumber();
+ virtual void* GetText(void* out);
+ virtual void* GetTextInto(void* outText);
+ virtual void NotifyObservers();
+ virtual void vf20();
+ virtual void* CreateMemberIterator();
+ virtual void SetFromText(void* text);
+ virtual void* GetMemberName(unsigned int key);
+ virtual unsigned char SetMemberName(void* name, unsigned int key);
+ virtual void RemoveMember(unsigned int key);
+ virtual void AddMember(unsigned int key, void* value);
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
-public: virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject();
+public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject();
 };
 }
 namespace GUI {
@@ -42,13 +64,13 @@ class GUIScene : public SmartData::SmartObject {
 public:
  GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
  virtual void OnShow(); virtual void Close(); virtual void Hide();
- virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
- int pad[(0xc0 - 0x24) / 4];
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
+ int pad[(0xc0 - sizeof(SmartData::SmartObject)) / 4];
 };
 class GUIConversation : public GUIScene {
 public:
  GUIConversation();
- virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIConversation();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIConversation();
  virtual void OnShow();
 };
 }

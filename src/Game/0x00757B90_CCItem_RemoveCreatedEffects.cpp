@@ -1,38 +1,9 @@
 #include "CGameObject.h"
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-
-struct EffectMatcher {
-    bool (*fn)(void*);
-    unsigned int arg;
-    bool flag;
-    static bool CreatorIs(void* e);
-    static bool DurationTypeIs(void* e);
-};
-
-class EffectMatcherVector : public std::vector<void*> {
-public:
-    EffectMatcherVector(unsigned int count);
-    void PushBack(EffectMatcher* m);
-};
-
-class EffectsHolder {
-public:
-    virtual ~EffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int GetDefaultEffectFlags();
-    void RemoveMatchingEffects(EffectMatcherVector* matchers, bool includeProtected);
-    bool notify;
-    bool immediate;
-};
+// Supplement the header's matcher declarations with the predicate used here.
+// This adds only a static member declaration; the verified layout is unchanged.
+#define AbilityIs() AbilityIs(); static bool CreatorIs(void* e)
+#include "EffectsHolder.h"
+#undef AbilityIs
 
 class CCItem;
 class CClientExoApp {
@@ -90,11 +61,11 @@ void CCItem::RemoveCreatedEffects(CCObject* wearer, unsigned int creatorId)
         creatorId = CGameObject_data.Get();
     EffectMatcher m;
     EffectMatcherVector matchers(0);
-    m.fn = &EffectMatcher::CreatorIs;
+    m.fn = (void*)&EffectMatcher::CreatorIs;
     m.arg = creatorId;
     m.flag = false;
     matchers.PushBack(&m);
-    m.fn = &EffectMatcher::DurationTypeIs;
+    m.fn = (void*)&EffectMatcher::DurationTypeIs;
     m.arg = 4;
     m.flag = false;
     matchers.PushBack(&m);

@@ -1,48 +1,38 @@
 // Candidate for 0x00712030 GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage.
 
+// The registry's send facade is not the Messages type namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+// Supply the omitted GameMessage function-static guard declaration. Only
+// static declarations are added; the verified instance layout is unchanged.
+#define DAOH_INFO_0 s_classInfo
+#define DAOH_INFO_1 s_classInfo; struct GetType { static int s_guard; }
+#define DAOH_INFO_2 s_classInfo
+#define DAOH_INFO_JOIN_(n) DAOH_INFO_##n
+#define DAOH_INFO_JOIN(n) DAOH_INFO_JOIN_(n)
+#define s_classInfo DAOH_INFO_JOIN(__COUNTER__)
+#include "PerformAbilityOnTargetUnderCursorMessage.h"
+#undef s_classInfo
+#undef DAOH_INFO_JOIN
+#undef DAOH_INFO_JOIN_
+#undef DAOH_INFO_0
+#undef DAOH_INFO_1
+#undef DAOH_INFO_2
+
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct PerformAbilityOnTargetUnderCursorMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
 
 class GameMode {
 public:
     static void* StaticClassInfo();
 };
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
 #define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo ClassInfo
+#define DAOH_STATIC_s_classInfo Messages::ClassInfo
 #include <GameModeExplore.h>
 
-class MessageHandler {
+class BoundMessageHandler : public MessageHandler {
 public:
-    int* vptr;
     int pad4;
     struct Target {
         void* fn;
@@ -58,11 +48,11 @@ void GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage()
     void* mem = operator_new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage;
-        MessageHandler::Target v;
+        BoundMessageHandler::Target v;
         v.fn = *(void**)&pm;
         v.adj = 0;
-        MessageHandler* p = (MessageHandler*)mem;
-        p->vptr = &DAT_00B164D0;
+        BoundMessageHandler* p = (BoundMessageHandler*)mem;
+        *(int**)p = &DAT_00B164D0;
         p->target = v;
         h = p;
     } else {
@@ -78,7 +68,7 @@ void GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage()
     }
     if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
+        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &PerformAbilityOnTargetUnderCursorMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformAbilityOnTargetUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

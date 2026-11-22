@@ -1,51 +1,41 @@
 #include "SetActiveQuestMessage.h"  // verified class header (tools/adopt.py)
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Messages {
-
-
 class MessageRegistry {
 public:
     void Register(void* owner, void* msgClass, void* handler);
 };
 }
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-
+namespace Registration {
 struct JournalBaseA { int baseA_; };
 struct JournalBaseB { int baseB_; };
-
 class __multiple_inheritance Journal : public JournalBaseA, public JournalBaseB {
 public:
     char pad0[0x1ec];
-    bool HandleMessage_SetActiveQuestMessage(void* message);
+    bool HandleMessage_SetActiveQuestMessage(const SetActiveQuestMessage& message);
     static void* StaticClassInfo();
     void RegisterHandler_SetActiveQuestMessage();
 };
-
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (Journal::*fn)(void*));
-    bool (Journal::*fn_)(void*);
-};
-inline MemberFunctionMessageHandler::MemberFunctionMessageHandler(bool (Journal::*fn)(void*)) : fn_(fn) {}
 }
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, SetActiveQuestMessage,
+    &Journal::HandleMessage> JournalHandler;
+
+template<> inline JournalHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::Journal::*Callback)(const SetActiveQuestMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::Journal::HandleMessage_SetActiveQuestMessage;
 }
 
 // FUNCTION: 0x006F5D20
-void Journal::RegisterHandler_SetActiveQuestMessage()
+void Registration::Journal::RegisterHandler_SetActiveQuestMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&Journal::HandleMessage_SetActiveQuestMessage);
+    JournalHandler* h = new JournalHandler();
     if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0) {
         SetActiveQuestMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {

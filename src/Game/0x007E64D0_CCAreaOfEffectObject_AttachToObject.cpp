@@ -1,16 +1,8 @@
+#include "CGameObject.h"
 class CCCreature;
 
 extern const unsigned int DAT_00B5940C;
 extern const bool DAT_00B59409;
-
-namespace SmartData {
-class Attribute {
-    int pad0[3];
-    int unkC;
-public:
-    int Get();
-};
-}
 
 namespace std {
 template<class T> class vector {
@@ -43,18 +35,6 @@ template<class T> void __fastcall VectorRemoveValue(std::vector<T>& values, Stac
 template<class T> int __fastcall VectorIndexOf(const std::vector<T>& values, StackReference<T> key);
 }
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCCreature* vf10();
-    SmartData::Attribute objectId;
-    unsigned char typeId;
-    char pad15[3];
-};
-
 class CGameObjectArray {
 public:
     bool GetGameObject(unsigned int id, CGameObject** out);
@@ -63,7 +43,7 @@ public:
 __forceinline CCCreature* LookupCreature(CGameObjectArray* objects, unsigned int id, CGameObject*& raw)
 {
     if (objects->GetGameObject(id, &raw) == DAT_00B59409 && raw)
-        return raw->vf10();
+        return reinterpret_cast<CCCreature*>(raw->vf10());
     return 0;
 }
 
@@ -108,24 +88,23 @@ void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
     if (attachedToId != DAT_00B5940C) {
         CCCreature* oldOwner = LookupCreature(g_clientExoApp->stubObject, attachedToId, locals.raw);
         if (oldOwner) {
-            locals.key = objectId.Get();
+            locals.key = CGameObject_data.Get();
             Core::VectorRemoveValue(reinterpret_cast<std::vector<void*>&>(oldOwner->ownedAreasOfEffect),
                                     StackRef(reinterpret_cast<void*&>(locals.key)));
-            oldOwner->RemoveAttachedObject(objectId.Get());
+            oldOwner->RemoveAttachedObject(CGameObject_data.Get());
         }
     }
 
     CCCreature* owner = LookupCreature(g_clientExoApp->stubObject, ownerId, locals.raw);
     if (owner) {
-        locals.key = objectId.Get();
+        locals.key = CGameObject_data.Get();
         if (Core::VectorIndexOf(owner->ownedAreasOfEffect, StackRef(locals.key)) == -1)
             owner->ownedAreasOfEffect.push_back(locals.key);
-        owner->AddAttachedObject(objectId.Get());
+        owner->AddAttachedObject(CGameObject_data.Get());
         if (g_clientExoApp->GetGameMode() == 9) {
-            locals.key = objectId.Get();
+            locals.key = CGameObject_data.Get();
             owner->triggerSet.FindOrAppend(locals.key);
         }
     }
     attachedToId = ownerId;
 }
-

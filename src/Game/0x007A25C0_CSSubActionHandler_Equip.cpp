@@ -1,11 +1,11 @@
+// Supply the two missing nonvirtual CDataArrays declarations for this TU.
+// Keep the shared GetFlag declaration and class layout unchanged.
+#define GetFlag(indexDecl) GetObject(indexDecl); int GetInteger(indexDecl); int GetFlag(indexDecl)
+#include "SubAction.h"
+#undef GetFlag
+
 class CCItem;
 class CCCreature;
-
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    int GetInteger(unsigned int index);
-};
 
 class CClientExoApp {
 public:
@@ -19,11 +19,6 @@ public:
     char Equip(CCItem *item, int a, int b);
 };
 
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
-
 class CSSubActionHandler {
 public:
     int Equip(void *subAction, void *owner);
@@ -33,7 +28,7 @@ public:
 int CSSubActionHandler::Equip(void *subAction, void *owner)
 {
     SubAction *sa = (SubAction *)subAction;
-    CDataArrays *arrays = sa->arrays;
+    CDataArrays *arrays = sa->data;
     unsigned int id = arrays->GetObject(0);
     int a = arrays->GetInteger(0);
     int b = arrays->GetInteger(1);

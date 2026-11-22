@@ -1,4 +1,34 @@
 #include <stddef.h>
+// The recovered headers carry different declarations for their dependencies.
+// Keep each dependency local to the header that describes its layout.
+#include "Messages/MessageReceiver.h"
+// These two slots have inherited implementations at 0x00407230 and
+// 0x00406000. Bind the header's trailing "= 0" to layout-neutral constants
+// so the declarations retain their signatures and occupy their original slots.
+#define HasMember(parameter) HasMember(parameter); static const int hasMemberPureSpecifier
+#define GetMemberId(parameter) GetMemberId(parameter); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include <vector>
+
+#define MessageReceiver MessageObserverReceiverBase
+#define Observer MessageObserverNotificationBase
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
+
+#define std ObserverContainers
+#define Observable ObservedObject
+#include "Messages/Observer.h"
+#undef Observable
+#undef std
+
+#define std ObservableContainers
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
 
 void* operator_new(unsigned int size);
 
@@ -14,46 +44,24 @@ public:
     ~Attribute();
     int unk[4];
 };
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
 class NamedMemberLookup {};
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
-};
-}
-
-namespace Messages {
-class Observable {
-public:
-    virtual void GetOwner2();
-    virtual void AddObserver(void* observer);
-    virtual void RemoveObserver(void* observer);
-    virtual void NotifyObservers(void* message);
-    virtual ~Observable();
-};
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 }
 
@@ -64,17 +72,17 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void OnNotify(void* message);
     virtual ~GUIScene();
-    int pad[(0xC0 - 0x1C - 8) / 4];
+    int pad[(0xC0 - 0x1C - 12) / 4];
 };
 
 class GUIMain : public GUIScene {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIMain();

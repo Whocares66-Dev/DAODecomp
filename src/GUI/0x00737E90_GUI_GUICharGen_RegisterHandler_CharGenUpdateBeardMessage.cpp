@@ -1,10 +1,15 @@
 // Candidate for 0x00737E90 GUI::GUICharGen::RegisterHandler_CharGenUpdateBeardMessage.
 
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
+#define GUICharGen GUICharGenCallbacks
+#define GUICharGenBase GUICharGenBaseCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef GUICharGenBase
+#undef GUICharGen
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
 
 void* operator_new(unsigned int size);
 
@@ -57,22 +62,6 @@ public:
     }
 };
 
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-    int unk4;
-};
-
-template<class C, class M, bool (C::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() : fn_(F) {}
-    virtual void Handle(void* message) {}
-    bool (C::*fn_)(const M&);
-};
-}
 }
 
 namespace GUI {
@@ -110,12 +99,24 @@ public:
 
 }
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
+    Messages::CharGenUpdateBeardMessage, &GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GUI::GUICharGen::*Callback)(const Messages::CharGenUpdateBeardMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage;
+}
+
 // FUNCTION: 0x00737E90
 void GUI::GUICharGen::RegisterHandler_CharGenUpdateBeardMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<GUICharGen, Messages::CharGenUpdateBeardMessage, &GUICharGen::HandleMessage_CharGenUpdateBeardMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<GUICharGen, Messages::CharGenUpdateBeardMessage, &GUICharGen::HandleMessage_CharGenUpdateBeardMessage>();
+    Handler* h = new Handler;
     Messages::CharGenUpdateBeardMessage::GetType();
     GetClassInfo();
-    ((MessageRegistry*)this)->Register(&GUICharGen::s_classInfo, &Messages::CharGenUpdateBeardMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo),
+        reinterpret_cast<unsigned int*>(&Messages::CharGenUpdateBeardMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

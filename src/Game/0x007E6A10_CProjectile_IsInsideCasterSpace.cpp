@@ -1,8 +1,11 @@
-struct TwoDimArrayCache {
-    void* GetEntry(unsigned int key);
-};
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+// ProjectileCache.h carries an older, incomplete definition of the base.
+// Keep its layout while using the complete cache declaration for GetEntry.
+#define TwoDimArrayCache ProjectileCacheHeaderBase
+#include "ProjectileCache.h"  // verified class header (tools/adopt.py)
+#undef TwoDimArrayCache
 
-extern TwoDimArrayCache g_projectileCache;
+extern ProjectileCache g_projectileCache;
 
 struct CCreature {
     virtual void vf00();
@@ -67,7 +70,7 @@ struct CProjectile {
 // FUNCTION: 0x007E6A10
 bool CProjectile::IsInsideCasterSpace()
 {
-    void* row = g_projectileCache.GetEntry(projectileRow);
+    void* row = reinterpret_cast<TwoDimArrayCache*>(&g_projectileCache)->GetEntry(projectileRow);
     if (*((char*)row + 0x3a) == 0) {
         unsigned int caster = casterId;
         CCreature* creature = g_clientExoApp->GetCreatureById(caster);

@@ -1,13 +1,9 @@
-struct FieldType {
-    unsigned int v;
-    FieldType(unsigned int x) : v(x) {}
-    FieldType(const FieldType& o) : v(o.v) {}
-};
+#include "Gff4/Template.h"
 
-namespace Gff4 {
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
+namespace {
+struct SchemaFieldType : Gff4::FieldType {
+    SchemaFieldType(unsigned int x) { value = x; }
+    SchemaFieldType(const SchemaFieldType& other) { value = other.value; }
 };
 }
 
@@ -25,5 +21,7 @@ public:
 void __cdecl ListItemLocation::AddSaveFieldsToSchema(void* tmpl, unsigned int listLabel, unsigned int unused)
 {
     ItemLocation::AddItemListToSchema(tmpl, listLabel, unused);
-    reinterpret_cast<Gff4::Template*>(tmpl)->AddField(0x3f62, FieldType(5));
+    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*SchemaAddFieldMethod)(unsigned int, SchemaFieldType);
+    (reinterpret_cast<Gff4::Template*>(tmpl)->*reinterpret_cast<SchemaAddFieldMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField)))(0x3f62, SchemaFieldType(5));
 }

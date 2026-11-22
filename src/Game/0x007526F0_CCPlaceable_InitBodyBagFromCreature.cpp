@@ -1,3 +1,5 @@
+#include "CGameObject.h"
+#include "SEffectsHolder.h"
 namespace std {
 class wstring {
 public:
@@ -70,58 +72,18 @@ public:
     float GroundHeight(void* pos, void* found, void* outPoint);
 };
 
-class SEffectsHolder {
+class CCObject : public CGameObject {
 public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
-
-class CGameObject {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual void vf60(); virtual void vf64(); virtual void vf68(); virtual void vf6C();
-    virtual void vf70(); virtual void vf74(); virtual void vf78(); virtual void vf7C();
+    virtual void vf74(); virtual void vf78(); virtual void vf7C();
     virtual void vf80(); virtual void vf84(); virtual void vf88(); virtual void vf8C();
     virtual void vf90(); virtual void vf94(); virtual void vf98(); virtual void vf9C();
     virtual int GetArea();
-    char pad0[0x70 - 4];
-    SEffectsHolder effects;
-};
-
-class CCObject {
-public:
+    char pad0[0x70 - sizeof(CGameObject)];
+    char effectsStorage[sizeof(SEffectsHolder)];
     void SetPosition(void* position, bool force);
 };
 
-// keeps its own CCPlaceable: C2621 member 'CCPlaceable::effects' of union 'CCPlaceable::<unnamed-tag>' has copy constructor
+// The embedded effects interface is abstract; retain its storage at offset 0x70.
 class CCPlaceable {
 public:
     virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
@@ -143,8 +105,8 @@ public:
     virtual void vfF4(); virtual void vfF8(); virtual void vfFC(); virtual void vf100();
     virtual void AddToScene(void* scene);
     char pad0[0x70 - 4];
-    SEffectsHolder effects;
-    char pad1[0x120 - 0x74];
+    char effectsStorage[sizeof(SEffectsHolder)];
+    char pad1[0x120 - 0x70 - sizeof(SEffectsHolder)];
     float position[4];
     char pad2[0x2BD - 0x130];
     unsigned char destroyRequested;
@@ -173,10 +135,10 @@ void CCPlaceable::InitBodyBagFromCreature(void* creature)
             GetBodyBagModelName(&name, creature);
             SetIsBodyBag(0);
             LoadModel(&name, 0);
-            int area = ((CGameObject*)creature)->GetArea();
+            int area = ((CCObject*)creature)->GetArea();
             void* scene = (void*)*(int*)(area + 0x62c);
             AddToScene(scene);
-            effects.GetAnimation()->SetOrientation(((CGameObject*)creature)->effects.GetAnimation()->GetOrientation(&q));
+            ((AnimBase*)((SEffectsHolder*)effectsStorage)->GetAnimation())->SetOrientation(((AnimBase*)((SEffectsHolder*)((CCObject*)creature)->effectsStorage)->GetAnimation())->GetOrientation(&q));
             CCArea* a = (CCArea*)GetArea();
             if (a != 0)
             {

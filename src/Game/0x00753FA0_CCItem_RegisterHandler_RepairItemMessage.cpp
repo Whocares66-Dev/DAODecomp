@@ -1,68 +1,33 @@
-// Candidate for 0x00753FA0 CCItem::RegisterHandler_RepairItemMessage. Check: python tools/daocheck.py <this file>
+// Candidate for 0x00753FA0 CCItem::RegisterHandler_RepairItemMessage.
+// The registry's legacy Send facade predates the Messages namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+#include "RepairItemMessage.h"
+// This unit needs the complete multiple-inheritance receiver declaration below.
+#define CCItem CCItemReceiverDeclaration
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CCItem
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-class MessageRegistry {
-public:
-    void Register(void* classInfo, void* messageInfo, void* handler);
-};
-
-class Base1 {
-public:
-    virtual void Slot0();
-};
-
-class Base2 {
-public:
-    virtual void Slot0();
-};
-
+class Base1 { public: virtual void Slot0(); };
+class Base2 { public: virtual void Slot0(); };
 class CCItem : public Base1, public Base2 {
 public:
     static void* StaticClassInfo();
-    bool HandleMessage_RepairItemMessage(void* message);
+    bool HandleMessage_RepairItemMessage(const RepairItemMessage&);
     void RegisterHandler_RepairItemMessage();
 };
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-
-template<class C, class M, bool (C::*F)(void*)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    bool (C::*fn)(void*);
-    MemberFunctionMessageHandler() : fn(F) {}
-};
+namespace Messages { namespace Private {
+template<> inline MemberFunctionMessageHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage_RepairItemMessage>::MemberFunctionMessageHandler()
+{
+    typedef bool (CCItem::*Function)(const RepairItemMessage&);
+    *reinterpret_cast<Function*>(&handlerFn) = &CCItem::HandleMessage_RepairItemMessage;
 }
-}
-
-class RepairItemMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+}}
 
 // FUNCTION: 0x00753FA0
 void CCItem::RegisterHandler_RepairItemMessage()
@@ -77,5 +42,5 @@ void CCItem::RegisterHandler_RepairItemMessage()
         }
         RepairItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &RepairItemMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RepairItemMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,5 +1,6 @@
 // Candidate for 0x007EC4F0 Store::Store(const Store&). Check: python tools/daocheck.py <this file>
 
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 class ItemRepository;
 
 namespace SmartData {
@@ -32,13 +33,7 @@ public:
     char pad[0x43c];
 };
 
-class ItemPossessor {
-public:
-    static char vftable;
-    __forceinline ItemPossessor() { *(void* volatile*)this = &ItemPossessor::vftable; }
-    ~ItemPossessor();
-    int unk0;
-};
+__forceinline ItemPossessor::ItemPossessor() {}
 
 class Store : public CCObject, public ItemPossessor {
 public:

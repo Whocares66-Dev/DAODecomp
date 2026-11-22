@@ -1,15 +1,9 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
-
-struct CombatTreeSetRecord {
-    int styleId;
-    std::wstring nameA;
-    std::wstring nameB;
-};
+// The string layout header declares the wide-pointer assignment but omits
+// the out-of-line copy assignment. Supply that overload alongside it here
+// so MSVC does not synthesize a shallow copy of the string storage.
+#define operator operator=(const wstring&); wstring& operator
+#include "CombatTreeSetRecord.h"
+#undef operator
 
 class CCCombatData {
 public:
@@ -28,10 +22,10 @@ public:
 void CCCombatData::SetWeaponSetRecord(void* record)
 {
     CombatTreeSetRecord* rec = (CombatTreeSetRecord*)record;
-    weaponSetRecord.styleId = rec->styleId;
-    weaponSetRecord.nameA = rec->nameA;
-    weaponSetRecord.nameB = rec->nameB;
-    int id = weaponSetRecord.styleId;
+    weaponSetRecord.weaponSet = rec->weaponSet;
+    weaponSetRecord.name = rec->name;
+    weaponSetRecord.desc = rec->desc;
+    int id = weaponSetRecord.weaponSet;
     if (id == s_weaponSetWS || id == s_weaponSetOW) {
         weaponStyle = 1;
         return;

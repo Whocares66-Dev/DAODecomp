@@ -1,5 +1,15 @@
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
-namespace GUI { class GUICharGen; }
+// Keep the header's callback-only receivers separate from the complete local layouts.
+#define GUICharGen GUICharGenCallbacks
+#define GUICharGenBase GUICharGenBaseCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICharGenBase
+#undef GUICharGen
+#include "Messages/Private/MessageHandler.h"
+// The legacy registry dispatch facade is a class, unlike namespace Messages.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
 
 namespace Messages {
 struct ClassNode { int id; ClassNode* parent; };
@@ -31,22 +41,16 @@ public:
 };
 }
 
-namespace Messages { namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::GUICharGen::*f)(const Messages::CharGenStartMessage&)) : fn(f) {}
-    bool (GUI::GUICharGen::*fn)(const Messages::CharGenStartMessage&);
-};
-} }
-
-class MessageRegistry {
-public:
-    void Register(Messages::ClassNode* owner, Messages::ClassNode* msgClass, void* handler);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
+    Messages::CharGenStartMessage, &GUI::GUICharGen::HandleMessage_CharGenStartMessage> CharGenHandler;
+template<> inline CharGenHandler::MemberFunctionMessageHandler() {}
+__forceinline CharGenHandler* ConstructHandler(CharGenHandler* h,
+    bool (GUI::GUICharGen::*callback)(const Messages::CharGenStartMessage&)) {
+    h->CharGenHandler::MemberFunctionMessageHandler();
+    *reinterpret_cast<bool (GUI::GUICharGen::**)(const Messages::CharGenStartMessage&)>(&h->handlerFn) = callback;
+    return h;
+}
 
 void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
@@ -54,10 +58,10 @@ __forceinline void* operator new(unsigned int, void* p) { return p; }
 // FUNCTION: 0x00737910
 void GUI::GUICharGen::RegisterHandler_CharGenStartMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    CharGenHandler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&GUICharGen::HandleMessage_CharGenStartMessage);
+        h = ConstructHandler((CharGenHandler*)mem, &GUICharGen::HandleMessage_CharGenStartMessage);
     } else {
         h = 0;
     }
@@ -77,5 +81,5 @@ void GUI::GUICharGen::RegisterHandler_CharGenStartMessage()
         }
         GUICharGen::s_classInfo.parent = &GUICharGenBase::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUICharGen::s_classInfo, &Messages::CharGenStartMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned*)&GUICharGen::s_classInfo, (unsigned*)&Messages::CharGenStartMessage::s_classInfo, (unsigned)h);
 }

@@ -1,22 +1,26 @@
 // Candidate for 0x00640630 GameModeController::RegisterHandler_OpenConsoleMessage.
 
-struct ClassInfoRecord {
-    int classId;
-    ClassInfoRecord* parent;
-};
+// The registry's legacy Send facade is distinct from the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+// Supply the omitted GameMessage lazy-type guard at its declaration. The
+// other two class-info declarations remain unchanged.
+#define CLASSINFO_0 s_classInfo
+#define CLASSINFO_1 s_classInfo; struct GetType { static unsigned int s_guard; }
+#define CLASSINFO_2 s_classInfo
+#define CLASSINFO_SELECT_INNER(n) CLASSINFO_##n
+#define CLASSINFO_SELECT(n) CLASSINFO_SELECT_INNER(n)
+#define s_classInfo CLASSINFO_SELECT(__COUNTER__)
+#include "OpenConsoleMessage.h"
+#undef s_classInfo
+#undef CLASSINFO_SELECT
+#undef CLASSINFO_SELECT_INNER
+#undef CLASSINFO_2
+#undef CLASSINFO_1
+#undef CLASSINFO_0
 
 namespace Messages {
-class Message {
-public:
-    static ClassInfoRecord s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
 class MessageReceiverStub {
 public:
     virtual ~MessageReceiverStub();
@@ -26,19 +30,6 @@ public:
     virtual ~ObserverStub();
 };
 }
-
-class OpenConsoleMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
 
 void* operator_new(unsigned int size);
 
@@ -75,5 +66,5 @@ void GameModeController::RegisterHandler_OpenConsoleMessage() {
         }
         OpenConsoleMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &OpenConsoleMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&OpenConsoleMessage::s_classInfo, (unsigned int)h);
 }

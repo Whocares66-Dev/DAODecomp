@@ -1,25 +1,20 @@
+#define TemplateView LayoutTemplateView
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
+#undef TemplateView
+// Keep the ancillary reader views separate: these verified headers describe
+// different views of the same GFF storage.
+#define StructReader ListStructReader
+#define ImageView ListImageView
+#include "Gff4/ListReader.h"
+#undef ImageView
+#undef StructReader
+#define ImageView StructImageView
+#define ListReader StructListReader
+#include "Gff4/StructReader.h"
+#undef ListReader
+#undef ImageView
 
-
-class StructReader
-{
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    void* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    void* ReadList(void* field, void* valueRef);
-    int ReadDword(void* field, unsigned int* out);
-};
-
-class ListReader
-{
-public:
-    void GetStructElement(StructReader* out, unsigned int index);
-};
-}
+inline void* __cdecl operator new(unsigned int, void* p) { return p; }
 
 class Plots
 {
@@ -44,16 +39,14 @@ int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
         unsigned int count = *(volatile unsigned int*)cp;
         if (count > index)
         {
-            ((Gff4::ListReader*)local20)->GetStructElement(&local30, index);
+            new (&local30) Gff4::ListStructReader(((Gff4::ListReader*)local20)->GetStructElement(index));
             if (local30.dataPtr != 0)
             {
                 plot = 0;
                 void* f2 = local30.GetTemplateView(buf)->FindFieldById(0x32c9);
-                result = local30.ReadDword(f2, &plot);
+                result = local30.ReadDword((unsigned int*)f2, &plot);
             }
         }
     }
     return result;
 }
-
-

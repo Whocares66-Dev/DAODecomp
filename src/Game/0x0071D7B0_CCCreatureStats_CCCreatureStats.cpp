@@ -1,11 +1,5 @@
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+#include "Messages/MessageObserver.h"
+#include "SmartData/IAttribute.h"
 
 class CooldownManager { public: ~CooldownManager(); };
 class CreatureAbilities { public: ~CreatureAbilities(); };
@@ -29,7 +23,6 @@ public:
     char pad[AttrSize<T>::value];
 };
 
-struct IAttribute {};
 struct NamedMemberLookup {};
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
@@ -40,27 +33,17 @@ public:
     virtual void Slot0();
 };
 
-class SmartObject {
+class SmartObject : public Messages::MessageObserver {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~SmartObject();
-    int pad4;
 };
 }
 
-namespace Messages {
-class MessageObserver {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    char pad[0x14 - 4];
-};
-}
-
-class CCCreatureStats : public SmartData::SmartObject, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public SmartData::ObsStub {
+class CCCreatureStats : public SmartData::SmartObject, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public SmartData::ObsStub {
 public:
     virtual ~CCCreatureStats();
     char pad0[0x48];
@@ -76,6 +59,7 @@ public:
     CreatureAbilities* creatureAbilities;
 };
 
+#pragma inline_depth(1)
 // FUNCTION: 0x0071D7B0
 CCCreatureStats::~CCCreatureStats() {
     if (cooldowns != 0) {
@@ -87,4 +71,3 @@ CCCreatureStats::~CCCreatureStats() {
         creatureAbilities = 0;
     }
 }
-

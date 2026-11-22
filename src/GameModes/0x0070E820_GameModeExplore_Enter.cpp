@@ -1,14 +1,10 @@
 #include <windows.h>
 #include "EnableObjectGlowMessage.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-    class wstring {
-    public:
-        int pad[7];
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
-}
+// Supplement the verified string's missing literal-constructor declaration,
+// without changing its fields or layout.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 
 namespace Messages {
 
@@ -75,12 +71,7 @@ public:
     void SetPaused(int paused, unsigned char flag);
 };
 
-class InputModes {
-public:
-    static InputModes* Get();
-    void Activate(int* slot, void* name);
-    void Push(std::wstring* name);
-};
+
 
 class Input {
 public:
@@ -151,7 +142,7 @@ void GameModeExplore::Enter()
         std::wstring name(L"GameModeExplore");
         int slot = 0;
 
-        InputModes::Get()->Activate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, &name);
     }
     unkC0 = 0.0f;
     unkC4 = 0;
@@ -183,7 +174,7 @@ void GameModeExplore::Enter()
     }
     if (s_postCutsceneInputFilterTimer > 0.0f) {
         std::wstring name(L"PostCutsceneInputFilter");
-        InputModes::Get()->Push(&name);
+        static_cast<InputModes*>(InputModes::Get())->Push(&name);
     }
     {
         int key = 0x2c;
@@ -198,7 +189,7 @@ void GameModeExplore::Enter()
         if (t->unk88 != 0) {
             g_clientExoApp->SetPaused(1, 0);
             std::wstring name(L"TrainingTutorialMode");
-            InputModes::Get()->Push(&name);
+            static_cast<InputModes*>(InputModes::Get())->Push(&name);
         }
     }
 }

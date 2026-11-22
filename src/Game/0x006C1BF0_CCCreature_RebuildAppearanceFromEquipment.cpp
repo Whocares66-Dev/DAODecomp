@@ -1,6 +1,7 @@
 // Candidate for 0x006C1BF0 CCCreature::RebuildAppearanceFromEquipment.
 
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
+#include "ItemIteratorHandle.h"  // verified class header (tools/adopt.py)
 class CAppearance;
 class ItemContainer;
 class ScriptBackend;
@@ -19,13 +20,9 @@ public:
 
 
 
-class ItemIteratorHandle {
+class AppearanceItemIteratorHandle : public ItemIteratorHandle {
 public:
-    ItemIteratorHandle(ItemContainer* container);
-    ~ItemIteratorHandle();
-    ItemIteratorImpl* handle;
     int* CopyPointeeVfunc6Struct24(void* out);
-    __forceinline bool IsValid() const { return handle ? handle->IsValid() : false; }
 };
 
 class __declspec(align(16)) CAppearance {
@@ -69,22 +66,22 @@ int CCCreature::RebuildAppearanceFromEquipment()
         ItemIteratorHandle it((ItemContainer*)equipment.Get());
         int buf1[6];
         int buf2[6];
-        while (it.IsValid())
+        while (it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)
         {
             void* item;
             if (it.handle != 0)
-                item = it.handle->Current();
+                item = ((ItemIteratorImpl*)it.handle)->Current();
             else
                 item = 0;
-            int* s = it.CopyPointeeVfunc6Struct24(buf1);
+            int* s = ((AppearanceItemIteratorHandle*)&it)->CopyPointeeVfunc6Struct24(buf1);
             int slotSet = s[3];
             if (item != 0 && (slotSet == -1 || slotSet == activeSet))
             {
-                local.SetSlotFromItem(it.CopyPointeeVfunc6Struct24(buf2)[2],
-                                      it.handle ? it.handle->Current() : 0);
+                local.SetSlotFromItem(((AppearanceItemIteratorHandle*)&it)->CopyPointeeVfunc6Struct24(buf2)[2],
+                                      it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0);
             }
             if (it.handle)
-                it.handle->Next();
+                ((ItemIteratorImpl*)it.handle)->Next();
 
         }
     }

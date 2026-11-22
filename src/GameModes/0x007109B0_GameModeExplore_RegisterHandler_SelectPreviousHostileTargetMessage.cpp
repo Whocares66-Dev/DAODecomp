@@ -1,6 +1,10 @@
 // Candidate for 0x007109B0 GameModeExplore::RegisterHandler_SelectPreviousHostileTargetMessage.
 
 #include "SelectPreviousHostileTargetMessage.h"  // verified class header (tools/adopt.py)
+// The registry's legacy send facade shares a name with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -21,10 +25,7 @@ public:
     static void* StaticClassInfo();
 };
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
+
 
 #define DAOH_GCI_GUARD_T int
 #define DAOH_STATIC_s_classInfo ClassInfo
@@ -70,5 +71,5 @@ void GameModeExplore::RegisterHandler_SelectPreviousHostileTargetMessage() {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &SelectPreviousHostileTargetMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectPreviousHostileTargetMessage::s_classInfo, (unsigned int)h);
 }

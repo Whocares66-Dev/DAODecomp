@@ -1,11 +1,13 @@
-namespace std {
-class wstring {
+#include "InputModes.h"
+
+// ABI declaration for the literal constructor overload not exposed by InputModes.h.
+class WStringLiteral {
 public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
+    void FUN_004C2480(const wchar_t*);
+    __forceinline WStringLiteral(const wchar_t* s) { FUN_004C2480(s); }
+    __forceinline ~WStringLiteral() { reinterpret_cast<std::wstring*>(this)->~wstring(); }
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
 };
-}
 
 class EclipseGame {
 public:
@@ -21,12 +23,6 @@ EclipseGame* FUN_00401F30();
 class Stub {
 public:
     bool GetByte_0x270();
-};
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Push(std::wstring* name);
 };
 
 namespace Console {
@@ -56,8 +52,8 @@ bool GameModeController::HandleMessage_OpenConsoleMessage(void* msg) {
         }
     }
     {
-        std::wstring name(L"Console");
-        InputModes::Get()->Push(&name);
+        WStringLiteral name(L"Console");
+        static_cast<InputModes*>(InputModes::Get())->Push(reinterpret_cast<std::wstring*>(&name));
     }
     FUN_00401F30()->unk1EE = true;
     static_cast<Console::Console*>(Console::Console::Get())->vfC(DAT_00AF02C0);

@@ -2,26 +2,7 @@
 
 #include "CSubActionController.h"  // verified class header (tools/adopt.py)
 #include "CombatAnimPicker.h"  // verified class header (tools/adopt.py)
-class SubActionPool {
-public:
-    SubActionPool(unsigned int count);
-    ~SubActionPool();
-    int pad[0x44 / 4];
-};
-
-namespace std {
-template <class T>
-class vector {
-public:
-    explicit vector(unsigned int count);
-    ~vector();
-    int pad[4];
-};
-}
-
-
-
-
+#include "SubActionPool.h"  // verified class header (tools/adopt.py)
 
 class CSSubActionHandler : public CSubActionController {
 public:
@@ -33,7 +14,7 @@ public:
     SubActionPool pool;
     void **handlers;
     void **commandSteps;
-    std::vector<unsigned int> progressTypes;
+    std::vector<unsigned long> progressTypes;
     CombatAnimPicker combatAnimPicker;
 };
 

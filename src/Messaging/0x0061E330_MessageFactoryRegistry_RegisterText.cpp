@@ -1,28 +1,14 @@
-namespace std {
-class wstring {
-public:
-    int pad0;
-    int buf[4];
-    int len;
-    unsigned int cap;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "SetForwardingIdMessage.h"  // verified class header (tools/adopt.py)
 
 unsigned int Crc32Wide(void* data, int length);
 
-class SetForwardingIdMessage {
-public:
-    static void* Create();
-};
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
     void* (*create)();
     std::wstring name;
+    int unk18[2];
     int unk20;
     MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
         unk20 = 0;
@@ -46,8 +32,14 @@ public:
 
 // FUNCTION: 0x0061E330
 template<> void MessageFactoryRegistry::RegisterText<SetForwardingIdMessage>(const std::wstring& name) {
-    int length = name.len;
-    unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
+    int length = reinterpret_cast<const int*>(&name)[5];
+    unsigned int key = Crc32Wide(reinterpret_cast<const unsigned int*>(&name)[6] >= 8 ? (void*)name.pad[1] : (void*)&name.pad[1], length);
     Messages::MessageFactoryEntry entry(SetForwardingIdMessage::Create, name);
-    *table[&key] = entry;
+    Messages::MessageFactoryEntry* dst = table[&key];
+    dst->create = entry.create;
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (dst->name.*assign)(entry.name);
+    dst->unk20 = entry.unk20;
 }
+
+

@@ -1,5 +1,8 @@
+// The verified entry header supplies its own std::wstring layout.
+#define wstring stl_wstring
 #include <xtree>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
@@ -19,17 +22,6 @@ public:
 template<class K, class V>
 class map : public _Tree<_Tmap_traits<K, V, less<K>, allocator<pair<const K, V> >, false> > {};
 }
-
-namespace ECBase {
-
-}
-struct QuickslotEntry {
-    int abilityId;
-    ECBase::ECString itemTag;
-    int unk20[(0x64-0x20)/4];
-    int reason;
-    unsigned char perceptionFlag;
-};
 
 template<class K, class V>
 class Map {
@@ -81,13 +73,13 @@ void CCCreatureStats::PublishQuickslotReasons() {
     bar.First(cursor);
     while (cursor.valid) {
         QuickslotEntry* entry = bar.Value(cursor);
-        if (entry && entry->perceptionFlag) { RefreshQuickslotUsable(1); break; }
+        if (entry && entry->flag68) { RefreshQuickslotUsable(1); break; }
         bar.Next(cursor);
     }
     bar.First(cursor);
     while (cursor.valid) {
         QuickslotEntry* entry = bar.Value(cursor);
-        if (entry) creatureAbilities->SetInstanceError(entry->abilityId, entry->reason, &entry->itemTag);
+        if (entry) creatureAbilities->SetInstanceError(entry->unk0, entry->unk64, &entry->name);
         bar.Next(cursor);
     }
 }

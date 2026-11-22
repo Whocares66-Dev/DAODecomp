@@ -1,14 +1,8 @@
-namespace Gff4 {
-class TemplateView {
-public:
-    void * FindFieldById();
-};
-class StructReader {
-public:
-    void * GetTemplateView(void* out, unsigned int fieldId);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
-}
+// StructReader's legacy embedded view declaration is distinct from the full view.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"
+#undef TemplateView
+#include "Gff4/TemplateView.h"
 
 class Plots {
 public:
@@ -25,8 +19,7 @@ bool Plots::GetPlotAllowPausing(unsigned int line)
     int local20[4];
     int local10[4];
     Gff4::StructReader* reader = GetPlotStruct(local20, line);
-    void* view = reader->GetTemplateView(local10, 0x32df);
-    void* field = ((Gff4::TemplateView*)view)->FindFieldById();
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local10))->FindFieldById(0x32df);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;
 }

@@ -1,42 +1,75 @@
-extern unsigned char DAT_00B593FD;
-namespace std {
-class wstring { public: wstring(); ~wstring(); char pad[28]; };
-template<class T> class vector { public: vector(unsigned int n); void _Tidy() throw(); ~vector() { _Tidy(); } int pad[4]; };
-template<> class vector<void*> { public: vector(unsigned int n); void _Tidy() throw(); ~vector() { _Tidy(); } int pad[4]; };
-}
-class LocString { public: LocString(); int pad[2]; std::wstring text; int unk24; };
-class TlkString : public LocString {};
-namespace ECBase { class ECString : public std::wstring {}; template<class T> class ECDynArray; template<class K,class V,class P> class ECHashMap {}; template<class T> class ECHashParams {}; }
+// Isolate the ABI-only library declarations embedded in the two game headers
+// from the complete VC library used by MessageObserver and ECString.
+#include "CItem.h"
+namespace GameABI { using std::wstring; }
+// Reserve std::wstring for CItem's out-of-line ABI declaration. The STL
+// typedef still denotes basic_string<wchar_t> throughout ECString.h.
+#define wstring stl_wstring
 namespace SmartData {
-struct NoMemberLookup {}; struct InternalStorage {}; struct IndexedMemberLookup {}; struct NamedMemberLookup {};
+class NoMemberLookup; class InternalStorage; class ObserverNotification;
+template<class T,class L=NoMemberLookup,class S=InternalStorage,class O=ObserverNotification> class Attribute;
+}
+#include "CGameObject.h"
+#include <intrin.h>
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "ECBase/ECString.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+#include "SmartData/IAttribute.h"
+#undef wstring
+#define Stub EffectListStub
+#define std GameABI
+// Slot 15 is called CreateVisualForEffect in the area hierarchy, but the
+// implementation in this vtable is CCObject::StartEffectVfx.
+#define CreateVisualForEffect StartEffectVfx
+#include "SEffectsHolder.h"
+#undef CreateVisualForEffect
+#undef std
+#undef Stub
+
+extern unsigned char DAT_00B593FD;
+class LocString { public: LocString(); int pad[2]; GameABI::wstring text; int unk24; };
+class TlkString : public LocString {};
+namespace ECBase { template<class T> class ECDynArray; template<class K,class V,class P> class ECHashMap {}; template<class T> class ECHashParams {}; }
+namespace SmartData {
+template<> Attribute<unsigned int>::Attribute(const unsigned int&) throw();
+
+template<> Attribute<unsigned int>::~Attribute() throw();
+extern template __declspec(noinline) Attribute<unsigned int>::Attribute(const Attribute<unsigned int>&);
+struct IndexedMemberLookup {}; struct NamedMemberLookup {};
 class ObserverNotification { public: virtual ~ObserverNotification(); int pad[13]; };
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
-template<class T,class L=NoMemberLookup,class S=InternalStorage,class O=ObserverNotification> class Attribute { public: Attribute(const T&) throw(); Attribute(const Attribute&) throw(); ~Attribute() throw(); int pad[4]; };
+template<class L,class S,class O> class Attribute<int,L,S,O> { public: Attribute(const int&) throw(); Attribute(const Attribute&) throw(); ~Attribute() throw(); int pad[4]; };
+template<class L,class S,class O> class Attribute<bool,L,S,O> { public: Attribute(const bool&) throw(); ~Attribute() throw(); int pad[4]; };
 template<> class Attribute<TlkString> { public: Attribute(const LocString&); ~Attribute() throw(); int pad[13]; };
-template<> class Attribute<ECBase::ECString> { public: Attribute(const std::wstring&); ~Attribute() throw(); int pad[10]; };
+template<> class Attribute<ECBase::ECString> { public: Attribute(const GameABI::wstring&); ~Attribute() throw(); int pad[10]; };
 }
 struct ObjectIDArrayMemberLookup {};
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray(unsigned int n):std::vector<T>(n) {} };
-template<> class ECDynArray<unsigned int> { public: ECDynArray(unsigned int n) { ((std::vector<unsigned int>*)this)->std::vector<unsigned int>::vector(n); } ~ECDynArray() { ((std::vector<void*>*)this)->_Tidy(); } int pad[4]; };
-template<> class ECDynArray<SmartData::Attribute<int> > { public: ECDynArray(unsigned int); int pad[4]; ~ECDynArray() { ((std::vector<SmartData::Attribute<unsigned int> >*)this)->_Tidy(); } };
+template<class T> class ECDynArray : public GameABI::vector<T> { public: ECDynArray(unsigned int n):GameABI::vector<T>(n) {} };
+template<> class ECDynArray<SmartData::Attribute<int> > { public: ECDynArray(unsigned int); int pad[4]; ~ECDynArray() { ((GameABI::vector<SmartData::Attribute<unsigned int> >*)this)->_Tidy(); } };
 }
 namespace SmartData {
 template<class T,class L,class S,class O> class Attribute<ECBase::ECDynArray<T>,L,S,O> { public: Attribute(const ECBase::ECDynArray<T>&); ~Attribute() throw(); int pad[7]; };
-template<> class Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup> { public: Attribute(const std::vector<unsigned int>&); ~Attribute() throw(); int pad[7]; };
-template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup> { public: virtual void FindMember(); virtual ~Attribute(); };
-class SmartObject { public: virtual void GetClassInfo(); virtual ~SmartObject(); int pad[1]; };
+template<> class Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup> { public: Attribute(const GameABI::vector<unsigned int>&); ~Attribute() throw(); int pad[7]; };
+template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup> { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); };
 }
-namespace Messages { class MessageObserver { public: virtual void OnNotify(); virtual ~MessageObserver(); int pad[4]; }; }
-class CGameObject { public: virtual ~CGameObject(); int pad[5]; };
-class SEffectsHolder { public: virtual ~SEffectsHolder(); int pad[243]; };
-class CCObject : public CGameObject, public SmartData::SmartObject, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup>, public SmartData::ObserverNotification, public SEffectsHolder {
+class CCObject : public CGameObject, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup>, public SmartData::ObserverNotification, public SEffectsHolder {
 public: CCObject(int type, int id); virtual ~CCObject();
+virtual unsigned int Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer();
+virtual void GetDebugString(void*);
+virtual void QueueEffectAnimation(CGameEffect*); virtual void PlayAnimation(unsigned int);
+virtual int StartEffectVfx(void*); virtual int CreateVisual(int,int,int,int,int);
+virtual void ApplyCameraShake(void*); virtual int GetModelLodLevel(); virtual int IsActive();
+char unknown[0x440 - sizeof(CGameObject) - sizeof(Messages::MessageObserver) - 4 - sizeof(SmartData::ObserverNotification) - sizeof(SEffectsHolder)];
 };
-class CItem { public: CItem(); CItem(const CItem&); virtual ~CItem(); virtual void SetBaseItem(int); int pad[25]; };
-class ItemLocation;
 class CCItem : public CCObject, public CItem {
-public: CCItem(int id,int baseItem); CCItem(const CCItem& other); virtual ~CCItem(); virtual void SetBaseItem(int); void InitDefaults(int);
+public: CCItem(int id,int baseItem); CCItem(const CCItem& other); virtual ~CCItem(); virtual void SetBaseItem(unsigned short); void InitDefaults(int);
+virtual void* RegisterClass(); virtual void RegisterMessageHandlers();
+virtual void SaveToStruct(void*); virtual unsigned char LoadPlacementFromStruct(void*, int); virtual int ReadFields(void*, void*, void*);
 int pad4A8[5];
 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup> runeSlots;
 SmartData::Attribute<unsigned int> runeSlotMask;
@@ -64,16 +97,16 @@ SmartData::Attribute<bool> infiniteStock;
 SmartData::Attribute<unsigned int> abilityId;
 SmartData::Attribute<int> recipeId;
 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >,SmartData::IndexedMemberLookup> properties, propertyPowers;
-std::vector<unsigned char> propertyEffectIds, propertyVfxIds;
+GameABI::vector<unsigned char> propertyEffectIds, propertyVfxIds;
 int currentVfxPropertyId; unsigned int currentVfxPower; int baseItemType; int showMaterial;
 bool dataTreeRegistered;
-std::vector<unsigned int> reservations;
+GameABI::vector<unsigned int> reservations;
 };
 // FUNCTION: 0x00756DA0
 CCItem::CCItem(const CCItem& other) : CCObject(DAT_00B593FD,-1), CItem(other),
-runeSlots(std::vector<unsigned int>(0)), runeSlotMask(0u), location(0),
+runeSlots(GameABI::vector<unsigned int>(0)), runeSlotMask(0u), location(0),
 baseItemId(0), materialType(0), materialProgression(0),
-description(LocString()), sizeX(0), sizeY(0), icon(std::wstring()),
+description(LocString()), sizeX(0), sizeY(0), icon(GameABI::wstring()),
 equippableSlots(0u), cost(0), storeFlag(0u),
 defaultAmmo(false), damaged(0), stackSize(other.stackSize), stackingGroupId(other.stackingGroupId),
 unique(0), newlyAcquired(false), irremovable(false), indestructible(false), infiniteStock(false),

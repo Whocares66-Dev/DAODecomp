@@ -1,29 +1,26 @@
 // Candidate for 0x00641370 GameModeController::GameModeController.
 
+#include "GameModeRequest.h"
+// These independently verified legacy declarations overlap the consolidated
+// MessageObserver header. Keep their incompatible declaration sets isolated.
+namespace ReceiverDeclarations {
+#include "Messages/MessageReceiver.h"
+}
+namespace ObserverDeclarations {
+#include "Messages/Observer.h"
+}
+#include "Messages/MessageObserver.h"
+
+namespace std {
+template<> vector<GameModeRequest>::vector(unsigned int count);
+template<> vector<GameModeRequest>::~vector();
+}
+
 class GameMode;
 class CameraRig;
 class CameraControllerExplore;
 
 void* operator_new(unsigned int size);
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual ~MessageReceiver() {}
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute) {}
-    virtual ~Observer() {}
-    char observed[0x10];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-};
-}
 
 namespace ECBase {
 template<class T> class ECHashParams;
@@ -61,24 +58,15 @@ public:
 };
 }
 
-namespace std {
-template<class T>
-class vector {
+// The verified request exposes its first three words as opaque storage.
+class InitializedGameModeRequest : public GameModeRequest {
 public:
-    vector() {}
-    vector(unsigned int count);
-    ~vector();
-    char pad[0x10];
-};
-}
-
-struct GameModeRequest {
-    int mode;
-    int filedInMode;
-    int force;
-    void* data;
-    GameModeRequest() {}
-    GameModeRequest(int m, int f, int fo, void* d) : mode(m), filedInMode(f), force(fo), data(d) {}
+    InitializedGameModeRequest(int mode, int filedInMode, int force, GameModeData* value) {
+        ((int*)unk0)[0] = mode;
+        ((int*)unk0)[1] = filedInMode;
+        ((int*)unk0)[2] = force;
+        data = value;
+    }
 };
 
 namespace Math {
@@ -120,13 +108,16 @@ public:
     int requestForce;
     int clearedAtSwitch;
     int previousMode;
-    GameModeRequest baseRequest;
+    InitializedGameModeRequest baseRequest;
     std::vector<GameModeRequest> requestQueue;
     int unkAC;
     Math::SineFade roofFade;
     float roofFadeValueCopy;
     bool roofFadeFlag;
 };
+
+typedef char SmartObjectSizeCheck[sizeof(SmartData::SmartObject) == 0x58 ? 1 : -1];
+typedef char QueueSizeCheck[sizeof(std::vector<GameModeRequest>) == 0x10 ? 1 : -1];
 
 // FUNCTION: 0x00641370
 GameModeController::GameModeController()
@@ -141,4 +132,3 @@ GameModeController::GameModeController()
     roofFade.active = false;
     roofFade.SetOne();
 }
-

@@ -1,4 +1,5 @@
 #include <new>
+#include "Abilities.h"  // verified class header (tools/adopt.py)
 
 int GetAbilityType(unsigned int ability, int hint);
 
@@ -32,11 +33,6 @@ public:
 
 void* operator_new(unsigned int size);
 
-class Abilities {
-public:
-    bool SetItemObjectForAbility(void* data, int ability, int objectId, int index);
-};
-
 class AIMaster {
 public:
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
@@ -66,7 +62,8 @@ void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int a3) {
         ev->type = 0x49;
         ev->object = obj;
         ev->SetObject(0, obj);
-        ((Abilities*)creature)->SetItemObjectForAbility(ev, ability, a3, 1);
+        typedef bool (__thiscall *SetItemObjectForAbilityCall)(Abilities*, void*, int, int, int);
+        ((SetItemObjectForAbilityCall)&Abilities::SetItemObjectForAbility)((Abilities*)creature, ev, ability, a3, 1);
         ev->SetInteger(0, a2);
         ev->SetInteger(1, ability);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)obj, (int)obj, 10, (int)ev);

@@ -1,19 +1,11 @@
 #include <windows.h>
+#include <xstring>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
+// Declare the out-of-line copy assignment missing from the string specialization.
+// Restore the macro immediately after its typedef; the header retains its layout.
+#pragma push_macro("size_type")
+#define size_type size_type; basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
+#include "ECBase/ECString.h"
 
 class Core {
 public:

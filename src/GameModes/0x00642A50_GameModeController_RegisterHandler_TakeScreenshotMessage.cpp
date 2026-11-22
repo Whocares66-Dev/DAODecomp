@@ -1,22 +1,9 @@
 #include "TakeScreenshotMessage.h"  // verified class header (tools/adopt.py)
+// The registry header's unrelated Send facade conflicts with the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-
-
-}
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
 
 extern int DAT_00B06618;
 
@@ -63,5 +50,5 @@ void GameModeController::RegisterHandler_TakeScreenshotMessage() {
         }
         TakeScreenshotMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &TakeScreenshotMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&TakeScreenshotMessage::s_classInfo, (unsigned int)h);
 }

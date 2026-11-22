@@ -1,3 +1,4 @@
+#include "ItemIteratorHandle.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -12,26 +13,28 @@ public:
 };
 }
 
-class ItemIterator {
+class ItemLocationIterator : public ItemIterator {
 public:
-    virtual void unk00();
     virtual void Next();
     virtual void unk08();
     virtual bool IsValid();
     virtual void* Current();
 };
 
-class ItemContainer {};
+static __forceinline bool IsValid(const ItemIteratorHandle& it)
+{
+    return it.handle && static_cast<ItemLocationIterator*>(it.handle)->IsValid();
+}
 
-class ItemIteratorHandle {
-public:
-    ItemIteratorHandle(ItemContainer* container);
-    ~ItemIteratorHandle();
-    ItemIterator* handle;
-    __forceinline bool IsValid() { return handle && handle->IsValid(); }
-    __forceinline void* Current() { return handle ? handle->Current() : 0; }
-    __forceinline void Next() { if (handle) handle->Next(); }
-};
+static __forceinline void* Current(const ItemIteratorHandle& it)
+{
+    return it.handle ? static_cast<ItemLocationIterator*>(it.handle)->Current() : 0;
+}
+
+static __forceinline void Next(const ItemIteratorHandle& it)
+{
+    if (it.handle) static_cast<ItemLocationIterator*>(it.handle)->Next();
+}
 
 class ItemLocation : public ItemContainer {
 public:
@@ -47,12 +50,12 @@ void ItemLocation::AppendItemsTo(void* outVector)
     out->ReserveIfAboveSize(n);
     {
         ItemIteratorHandle it(this);
-        while (it.IsValid()) {
-            if (it.Current()) {
-                void* item = it.Current();
+        while (IsValid(it)) {
+            if (Current(it)) {
+                void* item = Current(it);
                 ((std::vector<void*>*)out)->push_back(item);
             }
-            it.Next();
+            Next(it);
         }
     }
 }

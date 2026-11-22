@@ -1,11 +1,7 @@
 // Candidate for 0x007E8700 CProjectile::Start.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-struct Attribute {
-    unsigned int Get();
-};
-}
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CClientExoApp {
 public:
@@ -83,36 +79,6 @@ public:
     AnimHolder* holder;
 };
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-};
-
 class CProjectile : public CGameObject {
 public:
     void Start(void* area);
@@ -121,7 +87,7 @@ public:
     void SetWeaponTrailsActive(bool active);
 
 private:
-    char pad0[0x154 - 4];
+    char pad0[0x154 - sizeof(CGameObject)];
     AnimBase* animBase;
     char pad1[0x254 - 0x158];
     unsigned int areaId;
@@ -135,11 +101,11 @@ private:
 void CProjectile::Start(void* area)
 {
     if (area != 0) {
-        areaId = ((SmartData::Attribute*)((char*)area + 4))->Get();
+        areaId = ((CGameObject*)area)->CGameObject_data.Get();
     } else {
         void* pvVar2 = g_clientExoApp->GetControlledCreatureArea();
         if (pvVar2 != 0) {
-            areaId = ((SmartData::Attribute*)((char*)pvVar2 + 4))->Get();
+            areaId = ((CGameObject*)pvVar2)->CGameObject_data.Get();
         }
     }
     AddModelToArea(area);

@@ -1,9 +1,11 @@
-class MessageRegistry {
-public:
-    static MessageRegistry* Get();
-};
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include <MessageRegistry.h>
 
+// The consolidated header's unused Messages namespace forward declarations
+// conflict with the registry's Messages class. Keep them local to that header.
+#define Messages GameModeExploreMessages
 #include <GameModeExplore.h>
+#undef Messages
 
 // FUNCTION: 0x007136D0
 void GameModeExplore::RegisterMessageHandlers()

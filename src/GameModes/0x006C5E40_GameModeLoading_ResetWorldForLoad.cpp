@@ -1,20 +1,12 @@
 // Candidate for 0x006C5E40 GameModeLoading::ResetWorldForLoad. Check: python tools/daocheck.py <this file>
 
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void RemoveAllEffects();
-};
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
 class CCArea {
 public:
     char pad0[0xcc];
-    SEffectsHolder effects;
+    // Storage for the area's embedded, abstract effects-holder subobject.
+    char effects[sizeof(SEffectsHolder)];
     void SetSoundsAndMusicActive(bool active);
 };
 
@@ -144,7 +136,7 @@ void GameModeLoading::ResetWorldForLoad()
         CCArea* area = module->CurrentArea();
         if (area != 0) {
             area->SetSoundsAndMusicActive(false);
-            area->effects.RemoveAllEffects();
+            reinterpret_cast<SEffectsHolder*>(area->effects)->RemoveAllEffects();
         }
     }
     VfxManager::Get()->DestroyAllEffects();

@@ -1,5 +1,20 @@
 #include <xmmintrin.h>
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+// Keep the save-only auxiliary arrays interface distinct from its read view.
+#define CDataArrays SubActionDataArrays
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#undef CDataArrays
+// The verified headers carry independent auxiliary vector and creature views.
+#define std MovementPathStd
+#define Vector3 MovementPathVector3
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#undef Vector3
+#undef std
+#define Vector3 SyncAlignVector3
+#define CCCreature SyncAlignCreatureLayout
+#include "SyncAlign.h"  // verified class header (tools/adopt.py)
+#undef CCCreature
+#undef Vector3
 
 __declspec(align(16)) struct Vector4 {
     float x, y, z, w;
@@ -11,25 +26,6 @@ struct Vec3 {
 struct __declspec(align(16)) JumpLocals { Vec3 out; int padding[4]; int flag; Vector4 a0, a1, d; };
 
 namespace Vector3 { float LengthSquared2D(float *vec); }
-
-class MovementParams {
-public:
-    int moverId;
-};
-
-class MovementPath {
-public:
-    char pad0[0x10];
-    MovementParams *parameters;
-    void Clear();
-};
-
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
 
 class CCArea;
 class CCCreature;
@@ -101,16 +97,12 @@ public:
                         bool snap, int creatureCheck, float minRadius);
 };
 
+// Read interface for the arrays; the save interface is carried by SubAction.h.
 class CDataArrays {
 public:
     Vector4 *GetVector(unsigned int index);
     int GetObject(unsigned int index);
     int GetFlag(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
 };
 
 class CSubActionOwner {
@@ -120,11 +112,7 @@ public:
     SmartData::Attribute attribute;
 };
 
-class SyncAlign {
-public:
-    void SetRate(float r);
-    void StopPartnerRate();
-};
+
 
 
 
@@ -140,7 +128,7 @@ int CSSubActionHandler::JumpToLocation(void *subAction, void *owner)
     v.a0.x = 0; v.a0.y = 0; v.a0.z = 0;
     v.a1.x = 0; v.a1.y = 0; v.a1.z = 0;
     v.out.x = 0; v.out.y = 0; v.out.z = 0;
-    CDataArrays *arrays = ((SubAction *)subAction)->arrays;
+    CDataArrays *arrays = (CDataArrays *)((SubAction *)subAction)->data;
     CSubActionOwner *own = (CSubActionOwner *)owner;
     *(__m128 *)&v.a0 = *(__m128 *)arrays->GetVector(0);
     *(__m128 *)&v.a1 = *(__m128 *)arrays->GetVector(1);

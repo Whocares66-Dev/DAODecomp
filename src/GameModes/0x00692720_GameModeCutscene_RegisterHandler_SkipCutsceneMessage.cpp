@@ -1,86 +1,69 @@
 // Candidate for 0x00692720 GameModeCutscene::RegisterHandler_SkipCutsceneMessage.
-
-#pragma pointers_to_members(full_generality, multiple_inheritance)
+#include "SkipCutsceneMessage.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Messages {
-struct ClassInfo {
-    int unk0;
-    void* parent;
-};
-
-class Message {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-
-class GameMessage : public Message {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static ClassInfo s_classInfo;
-};
-
 class MessageRegistry {
 public:
     void Register(ClassInfo* owner, ClassInfo* type, void* handler);
 };
-
-namespace Private {
-template <class C, class M, class F>
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    void (C::*fn)(M*);
-    MemberFunctionMessageHandler(void (C::*f)(M*)) : fn(f) {}
-};
-}
 }
 
-class SkipCutsceneMessage : public Messages::GameMessage {
-public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-};
+// Registration metadata is separate from the receiver interface.
+namespace RegistrationMetadata {
+namespace Messages { namespace GameMessage { struct GetType { static unsigned int s_guard; }; } }
+namespace GameModeCutscene {
+    struct GetClassInfo { static unsigned int s_guard; };
+    extern ::Messages::ClassInfo s_classInfo;
+    bool HandleMessage_SkipCutsceneMessage(const ::SkipCutsceneMessage&);
+}
+namespace GameMode { ::Messages::ClassInfo* StaticClassInfo(); }
+}
+#define GameMessage_GetType_guard RegistrationMetadata::Messages::GameMessage::GetType::s_guard
+#define GameModeCutscene_GetClassInfo_guard RegistrationMetadata::GameModeCutscene::GetClassInfo::s_guard
+#define GameModeCutscene_classInfo RegistrationMetadata::GameModeCutscene::s_classInfo
+#define GameMode_StaticClassInfo RegistrationMetadata::GameMode::StaticClassInfo
 
-class GameMode {
+class GameModeCutsceneRegistration : public GameModeCutscene {
 public:
-    static void* StaticClassInfo();
-};
-
-class GameModeCutscene : public GameMode {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-    void HandleMessage_SkipCutsceneMessage(SkipCutsceneMessage* m);
     void RegisterHandler_SkipCutsceneMessage();
 };
 
-void* operator_new(unsigned int size);
+namespace RegistrationMetadata { namespace Messages { namespace Private {
+template<class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType&)>
+struct MemberFunctionMessageHandler {
+    static void* vftable[];
+};
+} } }
+typedef RegistrationMetadata::Messages::Private::MemberFunctionMessageHandler<GameModeCutscene, SkipCutsceneMessage, &GameModeCutscene::HandleMessage> HandlerMetadata;
+namespace RegistrationMetadata { namespace Receiver {
+class GameModeCutscene {
+public:
+    bool HandleMessage_SkipCutsceneMessage(const ::SkipCutsceneMessage&);
+};
+} }
+struct SkipCutsceneHandlerStorage {
+    void** vtable;
+    bool (RegistrationMetadata::Receiver::GameModeCutscene::*fn)(const SkipCutsceneMessage&);
+    SkipCutsceneHandlerStorage() : vtable(HandlerMetadata::vftable), fn(&RegistrationMetadata::Receiver::GameModeCutscene::HandleMessage_SkipCutsceneMessage) {}
+};
 
 // FUNCTION: 0x00692720
-void GameModeCutscene::RegisterHandler_SkipCutsceneMessage()
+void GameModeCutsceneRegistration::RegisterHandler_SkipCutsceneMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeCutscene, SkipCutsceneMessage, void> Handler;
-    Handler* h = new Handler(&GameModeCutscene::HandleMessage_SkipCutsceneMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<GameModeCutscene, SkipCutsceneMessage, &GameModeCutscene::HandleMessage> Handler;
+    Handler* h = reinterpret_cast<Handler*>(new SkipCutsceneHandlerStorage);
     if (!(SkipCutsceneMessage::GetType::s_guard & 1)) {
         SkipCutsceneMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+        if (!(GameMessage_GetType_guard & 1)) {
+            GameMessage_GetType_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SkipCutsceneMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (!(GameModeCutscene::GetClassInfo::s_guard & 1)) {
-        GameModeCutscene::GetClassInfo::s_guard |= 1;
-        GameModeCutscene::s_classInfo.parent = GameMode::StaticClassInfo();
+    if (!(GameModeCutscene_GetClassInfo_guard & 1)) {
+        GameModeCutscene_GetClassInfo_guard |= 1;
+        GameModeCutscene_classInfo.parent = GameMode_StaticClassInfo();
     }
-    reinterpret_cast<Messages::MessageRegistry*>(this)->Register(&GameModeCutscene::s_classInfo, &SkipCutsceneMessage::s_classInfo, h);
+    reinterpret_cast<Messages::MessageRegistry*>(this)->Register(&GameModeCutscene_classInfo, &SkipCutsceneMessage::s_classInfo, h);
 }

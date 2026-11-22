@@ -1,73 +1,52 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "AcceptChantersQuestMessage.h"
+// Isolate the registry's legacy sender and vector declarations.
+#define Messages RegistryMessageSender
+#define std RegistryStd
+#include "MessageRegistry.h"
+#undef std
+#undef Messages
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace Messages {
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-
-class Message {
-public:
-    static int s_classInfo[2];
-};
-class GameMessage {
-public:
-    static int s_classInfo[2];
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-}
-
+namespace Registration {
 class Journal : public Messages::MessageReceiver, public Messages::Observer {
 public:
-    static void* StaticClassInfo();
-    bool HandleMessage_AcceptChantersQuestMessage(void* message);
+    static Messages::ClassInfo* StaticClassInfo();
+    bool HandleMessage_AcceptChantersQuestMessage(const AcceptChantersQuestMessage& message);
     void RegisterHandler_AcceptChantersQuestMessage();
     char pad0[0x1ec];
 };
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (Journal::*fn)(void*);
-};
-}
 }
 
-class AcceptChantersQuestMessage {
-public:
-    static int s_classInfo[2];
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+// Initialization guards for AcceptChantersQuestMessage and GameMessage, respectively.
+extern unsigned int DAT_00C35B14;
+extern unsigned int DAT_00C1D264;
 
-class MessageRegistry {
-public:
-    void Register(void* classInfo, void* messageClassInfo, void* handler);
-};
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, AcceptChantersQuestMessage, &Journal::HandleMessage> QuestHandler;
+
+template<> inline QuestHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::Journal::*Callback)(const AcceptChantersQuestMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::Journal::HandleMessage_AcceptChantersQuestMessage;
+}
 
 // FUNCTION: 0x006ED380
-void Journal::RegisterHandler_AcceptChantersQuestMessage()
+void Registration::Journal::RegisterHandler_AcceptChantersQuestMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
-    if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
-        h->fn = &Journal::HandleMessage_AcceptChantersQuestMessage;
-    } else {
-        h = 0;
-    }
-    if ((AcceptChantersQuestMessage::GetType::s_guard & 1) == 0) {
-        AcceptChantersQuestMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo[1] = (int)Messages::Message::s_classInfo;
+    QuestHandler* h = new QuestHandler();
+    if ((DAT_00C35B14 & 1) == 0) {
+        DAT_00C35B14 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        AcceptChantersQuestMessage::s_classInfo[1] = (int)Messages::GameMessage::s_classInfo;
+        AcceptChantersQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(Journal::StaticClassInfo(), AcceptChantersQuestMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&AcceptChantersQuestMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }

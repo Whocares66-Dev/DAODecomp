@@ -1,33 +1,14 @@
 // Candidate for 0x006FC580 ArmyInfo::~ArmyInfo.
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
+#include "Messages/MessageObserver.h"
+// The standalone receiver header describes a different receiver interface.
+// Keep it scoped separately from MessageObserver's receiver declaration.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
 }
+#include <string>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
+template<> std::basic_string<wchar_t>::~basic_string();
 
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
@@ -63,7 +44,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -92,4 +73,3 @@ public:
 ArmyInfo::~ArmyInfo()
 {
 }
-

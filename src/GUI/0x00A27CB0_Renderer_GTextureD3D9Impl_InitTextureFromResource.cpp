@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 struct Stub {
     int GetDword_0x0();
 };
@@ -7,10 +8,6 @@ struct Attribute {
     void* Get();
 };
 }
-
-struct ResourceHandle {
-    void operator=(void* other);
-};
 
 namespace GTexture {
 struct GTexture {
@@ -45,7 +42,7 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void* textureHandle, in
     if (*(int*)textureHandle != 0) {
         field_0x20 = width;
         field_0x24 = height;
-        ((ResourceHandle*)&field_0x38)->operator=(textureHandle);
+        ((ResourceHandle*)&field_0x38)->operator=(*(const ResourceHandle*)textureHandle);
         int d = ((Stub*)textureHandle)->GetDword_0x0();
         field_0x40 = ((SmartData::Attribute*)d)->Get();
     }

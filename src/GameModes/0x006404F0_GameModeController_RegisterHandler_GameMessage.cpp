@@ -1,5 +1,16 @@
 // Candidate for 0x006404F0 GameModeController::RegisterHandler_GameMessage.
 
+// The registry header's legacy Messages facade is not the message namespace.
+namespace RegistryDeclarations {
+#include "MessageRegistry.h"
+}
+#include "Messages/Private/MessageHandler.h"
+// Keep the header's overload-only receiver description distinct from the
+// controller declaration needed by this registration implementation.
+#define GameModeController GameModeControllerReceiverDeclaration
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeController
+
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -17,32 +28,10 @@ struct GameMessage {
         static int s_guard;
     };
 };
-
 namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
+inline MessageHandler::MessageHandler() {}
 }
 }
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
 
 class GameModeController {
 public:
@@ -64,11 +53,14 @@ void GameModeController::RegisterHandler_GameMessage() {
     Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
+        struct HandlerTarget {
+            void* fn;
+            int adj;
+        } v;
         bool (GameModeController::*pm)(const Messages::GameMessage&) = &GameModeController::HandleMessage_GameMessage;
         v.fn = *(void**)&pm;
         v.adj = 0;
-        h->target = v;
+        *(HandlerTarget*)&h->handlerFn = v;
     } else {
         h = 0;
     }
@@ -76,5 +68,5 @@ void GameModeController::RegisterHandler_GameMessage() {
         Messages::GameMessage::GetType::s_guard |= 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &Messages::GameMessage::s_classInfo, h);
+    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&Messages::GameMessage::s_classInfo, (unsigned int)h);
 }

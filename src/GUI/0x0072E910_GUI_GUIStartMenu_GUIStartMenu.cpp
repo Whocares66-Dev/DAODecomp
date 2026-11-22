@@ -1,21 +1,27 @@
-
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace ECBase { class ECString { public: int unk0; }; template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
-
-namespace std {
-class wstring {
-public:
-    int unk0;
-    int storage[4];
-    unsigned int size;
-    unsigned int capacity;
-    wstring(const wchar_t* s);
-    wstring();
-    ~wstring();
-};
+// The standalone receiver header and the observer header publish distinct
+// receiver declarations. Keep the standalone variant outside the active hierarchy.
+namespace StandaloneReceiverHeader {
+#include "Messages/MessageReceiver.h"
 }
-
-unsigned int Crc32Wide(void* data, int length);
+#include <windows.h>
+#include <xstring>
+// Use the out-of-line string destructor so MSVC emits the original unwind states.
+#pragma push_macro("throw")
+#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
+#define __forceinline __declspec(noinline)
+#include "ECBase/ECString.h"
+#undef __forceinline
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+// This vtable inherits the two default lookup implementations from IAttribute.
+// Keep their header signatures and consume the pure specifiers on these slots.
+#define HasMember(args) HasMember(args); static const int hasMemberDefault
+#define GetMemberId(args) GetMemberId(args); static const int getMemberIdDefault
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -48,30 +54,25 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver() {}
-    int unk4;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver() {}
-};
-}
-
 namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
 class NamedMemberLookup {};
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 class HashBase {
 public:
@@ -101,22 +102,24 @@ class GUIStartMenu : public GUIScene {
 public:
     GUIStartMenu();
     GUIStartMenu(const GUIStartMenu& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual ~GUIStartMenu();
     virtual void Close();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;
 };
 }
 
+#pragma inline_depth(0)
 // FUNCTION: 0x0072E910
 GUI::GUIStartMenu::GUIStartMenu()
     : GUIScene(L"StartMenu", L"startmenu2", 3, 0, 0), data(std::wstring())
 {
     std::wstring name(L"GUIStartMenu");
     SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    unsigned int id = Crc32Wide(name.capacity >= 8 ? *(void**)name.storage : (void*)name.storage, name.size);
+    unsigned int id = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
     tm->SetObject(id, this);
     tm->reg.Register(&name, id);
 }
+

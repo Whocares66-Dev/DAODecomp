@@ -1,20 +1,22 @@
 #include <intrin.h>
+#define STDWSTRING_GS_BUFFER
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
-class ItemMove {
+// ItemMove.h exposes only ItemLocation's static helper. These concrete
+// locations use the RemoveByTag virtual at slot 3.
+class Inventory : public ItemLocation {
 public:
-    ItemMove();
-    ItemMove(const ItemMove& other);
-    ~ItemMove();
-    char pad0[0x34];
-    int count;
-    char pad1[0x60 - 0x38];
-};
-class ItemLocation {
-public:
-    virtual ~ItemLocation();
+    virtual ~Inventory();
     virtual void unk4();
     virtual void unk8();
-    virtual ItemMove TakeByTag(void* tag, int count);
+    virtual ItemMove RemoveByTag(void* tag, int count);
+};
+class Equipment : public ItemLocation {
+public:
+    virtual ~Equipment();
+    virtual void unk4();
+    virtual void unk8();
+    virtual ItemMove RemoveByTag(void* tag, int count);
 };
 class Stub {
 public:
@@ -32,10 +34,10 @@ public:
 // FUNCTION: 0x006B3410
 ItemMove CCCreature::TakeItemsByTag(void* tag, int n)
 {
-    ItemMove taken = (*inventory.GetAddress_0xC())->TakeByTag(tag, n);
+    ItemMove taken = reinterpret_cast<Inventory*>(*inventory.GetAddress_0xC())->RemoveByTag(tag, n);
     if (taken.count < n) {
         _ReadWriteBarrier();
-        ItemMove rest = (*equipment.GetAddress_0xC())->TakeByTag(tag, n - taken.count);
+        ItemMove rest = reinterpret_cast<Equipment*>(*equipment.GetAddress_0xC())->RemoveByTag(tag, n - taken.count);
         return rest;
     }
     return taken;

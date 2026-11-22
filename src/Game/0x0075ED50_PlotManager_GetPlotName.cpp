@@ -1,18 +1,12 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 #define LOCSTRING_ASSIGN
-#define STDWSTRING_GS_BUFFER
+// Resources.h supplies the compatible string layout (including its GS buffer).
+#define STDWSTRING_H
 #include <LocString.h>
 
 void __cdecl _invalid_parameter_noinfo();
 
-class Resources {
-public:
-    void* resource;
-    Resources(const Resources& other);
-    ~Resources() { Release(); }
-    int Size();
-    void* Data();
-    void Release();
-};
+inline Resources::~Resources() { Release(); }
 
 namespace ECBase {
 template <class T>

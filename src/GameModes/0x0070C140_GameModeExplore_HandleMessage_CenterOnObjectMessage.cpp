@@ -1,5 +1,6 @@
 // Candidate for 0x0070C140 GameModeExplore::HandleMessage_CenterOnObjectMessage.
 
+#include "CenterOnObjectMessage.h"  // verified class header (tools/adopt.py)
 class CCParty;
 
 class CameraControllerExplore {
@@ -34,18 +35,13 @@ public:
     void Select(unsigned int id, bool add);
 };
 
-struct CenterOnObjectMessage {
-    int unk0;
-    unsigned int objectId;
-};
-
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C140
 bool GameModeExplore::HandleMessage_CenterOnObjectMessage(void* message)
 {
     CenterOnObjectMessage* msg = (CenterOnObjectMessage*)message;
-    g_clientExoApp->GetParty()->Select(msg->objectId, false);
+    g_clientExoApp->GetParty()->Select(msg->unk4, false);
     g_clientExoApp->gameModeController->cameraController->SnapToTarget();
     return true;
 }

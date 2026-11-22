@@ -1,44 +1,40 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-
-}
+// Observer.h supplies Observable, but also contains a legacy vector and Observer.
+// Keep those legacy declarations separate from the standard-library observer.
+#define std ObserverHeaderStd
+#define Observer LegacyObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef std
+#include "Messages/MessageReceiver.h"
+// MessageObserver.h carries its own, independently described receiver base.
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
+#include "SmartData/IAttribute.h"
 
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void F0();
-    virtual ~IAttribute();
-    virtual void HasMember();
-};
-
 class SmartObject : public Messages::MessageObserver, public IAttribute, public Messages::Observable {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
+    virtual void* FindMember(unsigned int token);
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
 };
 }
 

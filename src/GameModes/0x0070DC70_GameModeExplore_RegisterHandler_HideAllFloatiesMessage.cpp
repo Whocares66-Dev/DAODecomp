@@ -1,19 +1,11 @@
 #include "HideAllFloatiesMessage.h"  // verified class header (tools/adopt.py)
+// The registry's send facade and the message namespace share a legacy name.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 struct ClassInfoRecord {
     int classId;
     ClassInfoRecord* parent;
-};
-
-namespace Messages {
-
-
-}
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* ci, void* classInfo, void* handler);
 };
 
 void* operator_new(unsigned int size);
@@ -66,5 +58,5 @@ void GameModeExplore::RegisterHandler_HideAllFloatiesMessage() {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfoRecord*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &HideAllFloatiesMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&HideAllFloatiesMessage::s_classInfo, (unsigned int)h);
 }

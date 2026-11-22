@@ -1,15 +1,7 @@
+#include "Gff4/StructReader.h"
+// StructReader.h supplies the 0x1c-byte std::wstring declaration.
+#define STDWSTRING_H
 #include <LocString.h>
-
-
-namespace Gff4 {
-struct StructReader {
-    int unk0;
-    int unk4;
-    int unk8;
-    void* dataPtr;
-    void* GetLocalisedString(void* out, unsigned int fieldId, const LocString& defaultValue);
-};
-}
 
 class Plots
 {
@@ -26,7 +18,7 @@ LocString* Plots::GetFlagJournalText(LocString* out, unsigned int plotIndex, int
     FindFlagStruct(&reader, plotIndex, flagId);
     if (reader.dataPtr != 0)
     {
-        reader.GetLocalisedString(out, 0x32cc, LocString());
+        reader.GetLocalisedString(out, 0x32cc, &static_cast<const LocString&>(LocString()));
         return out;
     }
     out->LocString::LocString();

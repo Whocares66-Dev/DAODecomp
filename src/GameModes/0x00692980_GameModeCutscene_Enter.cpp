@@ -1,17 +1,24 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+// InputModes.h describes the string storage but omits the literal constructor.
+// Supplement its declaration locally, without introducing another string type.
+#define cap cap; wstring(const wchar_t*)
+#include "InputModes.h"
+#undef cap
+#include "Quaternion.h"
+#define Vector3 SceneVector3
+#define Vec4 SceneVec4
+#define Quaternion SceneQuaternion
+#define Vector4f SceneVector4f
+#define std SceneStd
+#include "Graphics/ISceneInstance.h"
+#undef std
+#undef Vector4f
+#undef Quaternion
+#undef Vec4
+#undef Vector3
 
 struct Vec3f { float x, y, z; float pad; Vec3f() : x(0.0f),y(0.0f),z(0.0f) {} };
 struct Vec3 { float x,y,z; __forceinline Vec3& operator=(const Vec3& v) { x=v.x; y=v.y; z=v.z; return *this; } };
-struct Quaternion { float x, y, z, w; __forceinline Quaternion& operator=(const Quaternion& v) { x=v.x; y=v.y; z=v.z; w=v.w; return *this; } };
 
 class CutscenePlayer {
 public:
@@ -31,8 +38,7 @@ public:
 };
 class CCParty { public: void RemoveMembersAreaEntries(); };
 class GameModeController { public: void ShowRoofsForScene(bool restore); };
-class InputModes { public: static InputModes* Get(); void Activate(int* slot, void* name); };
-namespace Graphics { class ISceneInstance { public: void* GetPhysicsScene(int unused); }; class IGraphicsInternal; }
+namespace Graphics { class IGraphicsInternal; }
 class CClientExoApp {
 public:
     char pad0[0x114];
@@ -46,7 +52,6 @@ public:
     void SetObject(unsigned crc, void* obj);
 }; }
 namespace GameModes { void ClearType2EffectVisualsInArea(); }
-namespace Animation { class AnimationManager { public: static AnimationManager* Get(); }; }
 unsigned int Crc32Wide(void* data, int length);
 class CCreature { public: char pad0[0xa30]; MovementController movementController; };
 CCreature* GetControlledCreature();
@@ -113,7 +118,7 @@ void GameModeCutscene::Enter()
     if (p != 0) {
         float camFov;
         __declspec(align(16)) Vec3f pos;
-        Quaternion orient = { 0.0f, 0.0f, 0.0f, 1.0f };
+        Quaternion orient(0.0f, 0.0f, 0.0f, 1.0f);
         p->GetCameraView(&pos, &orient, &camFov);
         cameraRig->SetCutscenePlayer(player);
         cameraRig->SetCollisionMode(0, true);
@@ -125,7 +130,7 @@ void GameModeCutscene::Enter()
         if (scene != 0) {
             void* phys = ((Graphics::ISceneInstance*)scene)->GetPhysicsScene(0);
             if (phys != 0) {
-                ((FnV)(*(void***)phys)[0x64 / 4])(phys);
+                static_cast<Physics::PhysicsScene*>(phys)->vf64();
             }
         }
         ((void (__thiscall*)(void*, int))(*(void***)graphics)[0x6c / 4])(graphics, 0);
@@ -135,10 +140,9 @@ void GameModeCutscene::Enter()
     {
         std::wstring token(L"Cutscene");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned* tw = (unsigned*)&token;
-        const wchar_t* data = *(const wchar_t**)&tw[1];
-        if (tw[6] < 8) data = (const wchar_t*)&tw[1];
-        unsigned crc = Crc32Wide((void*)data, tw[5]);
+        const wchar_t* data = *(const wchar_t**)&token.pad0[1];
+        if (token.cap < 8) data = (const wchar_t*)&token.pad0[1];
+        unsigned crc = Crc32Wide((void*)data, token.len);
         tm->SetObject(crc, this);
         void** inner = (void**)((char*)tm + 4);
         ((void (__thiscall*)(void*, void*, unsigned))(*(void***)inner)[0x14 / 4])(inner, &token, crc);
@@ -155,6 +159,6 @@ void GameModeCutscene::Enter()
     {
         std::wstring name(L"GameModeCutscene");
         int slot = 0;
-        InputModes::Get()->Activate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, &name);
     }
 }

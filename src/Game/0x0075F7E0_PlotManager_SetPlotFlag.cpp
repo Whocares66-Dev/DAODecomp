@@ -1,6 +1,30 @@
-void __cdecl _invalid_parameter_noinfo();
-#define STDWSTRING_GS_BUFFER
-#include <StdWString.h>
+extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <windows.h>
+#define wstring ECBaseWString
+#include "ECBase/ECString.h"
+#undef wstring
+// These headers carry independent legacy dependency declarations.
+#define wstring GffReaderWString
+#define _interlockedbittestandset intrin_bittestandset
+#define _interlockedbittestandreset intrin_bittestandreset
+#include "Gff4/StructReader.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#undef wstring
+#define C2DASource RulesC2DASource
+#include "CRules.h"
+#undef C2DASource
+#include "C2DASource.h"
+#define ECString ResourceECString
+#define CClientExoApp ResourceClientExoApp
+#define g_clientExoApp g_resourceClientExoApp
+#define Stub ResourceStub
+#include "Resources.h"
+#undef Stub
+#undef g_clientExoApp
+#undef CClientExoApp
+#undef ECString
+inline Resources::~Resources() { Release(); }
 class LocString {
     public:
     int unk0, stringId;
@@ -11,10 +35,6 @@ class LocString {
     void SetText(const wchar_t*);
 };
 namespace ECBase {
-    struct ECString {
-        int p[7];
-        bool operator==(const ECString&);
-    };
     template<class T> struct ECDynArray {
         T* first;
         T* last;
@@ -32,17 +52,6 @@ namespace ECBase {
         }
     };
 }
-class Resources {
-    public:
-    int x;
-    Resources(const Resources&);
-    void Release();
-    ~Resources() {
-        Release();
-    }
-    int Size();
-    void* Data();
-};
 class Journal {
     public:
     std::wstring GetStoryPlotResRef();
@@ -96,49 +105,7 @@ class CClientOptions {
     Stub option;
 };
 extern CClientOptions* g_ClientOptions;
-class C2DASource {
-    public:
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual int f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual void f15();
-    virtual bool GetStringByRowIndex(int,unsigned,std::wstring*);
-    virtual void f17();
-    virtual bool GetIntByRowIndex(int,unsigned,int*);
-};
-class GdaStore {
-    public:
-    C2DASource* FindTable(unsigned);
-};
-class CRules {
-    public:
-    int p;
-    GdaStore* store;
-};
 extern CRules* g_rules;
-namespace Gff4 {
-    struct StructReader {
-        char* image;
-        unsigned size;
-        unsigned typeIndex;
-        char* dataPtr;
-        bool IsValid() const {
-            return dataPtr!=0;
-        }
-    };
-}
 class StringTemporary {
     int storage[7];
     public:
@@ -162,7 +129,7 @@ class Plots {
     bool HasFlag(unsigned i,int f) {
         bool result=false;
         Gff4::StructReader reader;
-        result=FindFlagStruct(&reader,i,f)->IsValid();
+        result=FindFlagStruct(&reader,i,f)->dataPtr!=0;
         return result;
     }
     const wchar_t* GetPlotScript(unsigned);
@@ -240,9 +207,11 @@ void PlotManager::SetPlotFlag(void* guid,int flag,bool value,bool callScript,uns
             LocString text=plots.GetFlagJournalText(entry->index,flag);
             bool normal=true;
             if(type==12) {
-                C2DASource* table=g_rules->store->FindTable(0x74);
+                C2DASource* table=(C2DASource*)g_rules->gdaStore->FindTable(0x74);
                 if(table) {
-                    int count=table->f5();
+                    // vf14 is the legacy row-count query; its header return is incomplete.
+                    typedef int (__thiscall *RowCountQuery)(C2DASource*);
+                    int count=reinterpret_cast<RowCountQuery>((*reinterpret_cast<void***>(table))[5])(table);
                     for(int i=0;i<count;++i) {
                         std::wstring s;
                         int n;

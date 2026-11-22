@@ -1,3 +1,30 @@
+#define std HeaderStd
+#include <vector>
+#include <hash_map>
+#undef std
+#include "Messages/MessageReceiver.h"
+
+// These independently verified headers contain incompatible companion views.
+namespace MessageObserverHeader {
+namespace std = ::HeaderStd;
+#include "Messages/MessageObserver.h"
+}
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+namespace ObservableHeader {
+#include "Messages/Observable.h"
+}
+#include "SmartData/IAttribute.h"
+
+namespace Messages {
+using MessageObserverHeader::Messages::MessageObserver;
+using MessageObserverHeader::Messages::ClassInfo;
+using ObserverHeader::Messages::Observer;
+using ObservableHeader::Messages::Observable;
+}
+
+// The executable uses this out-of-line string ABI.
 namespace std {
 class wstring {
 public:
@@ -22,57 +49,41 @@ public:
     template<class T> void RegisterText(const std::wstring& name);
 };
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
-namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void* observer);
-    virtual void RemoveObserver(void* observer);
-    virtual void NotifyObservers(void* observer);
-};
-}
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 }
-namespace SmartData {
-class IAttribute { public: virtual void FindMember(); virtual ~IAttribute(); };
-class NamedMemberLookup; class InternalStorage; class ObserverNotification;
-template<class T, class L, class S, class N> class Attribute : public IAttribute, public Messages::Observable {
+// Supply the two inherited defaults made pure by the published interface.
+namespace AttributeDefaults {
+class IAttribute : public SmartData::IAttribute {
 public:
-    virtual void FindMember();
+    virtual int HasMember(unsigned int id);
+    virtual unsigned int GetMemberId(void* name);
+};
+}
+namespace SmartData {
+class NamedMemberLookup; class InternalStorage; class ObserverNotification;
+template<class T, class L, class S, class N> class Attribute : public AttributeDefaults::IAttribute, public Messages::Observable {
+public:
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -92,7 +103,7 @@ public:
 class GUICharGenBase : public GUI::GUIScene {
 public:
     GUICharGenBase(void* name, int b);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

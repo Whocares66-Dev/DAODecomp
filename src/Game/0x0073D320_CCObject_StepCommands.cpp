@@ -1,5 +1,6 @@
 // Candidate for 0x0073D320 CCObject::StepCommands.
 
+#include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -28,12 +29,6 @@ public:
     ~stringstream();
 };
 }
-
-class ObjectTimer {
-public:
-    int pad0[2];
-    int deltaMilliseconds;
-};
 
 class CurrentAction;
 class CurrentActionQueue {
@@ -86,7 +81,7 @@ void CCObject::StepCommands(int p1, int p2)
         if (unk2D4 == 0) return;
         StartNextCommand();
     }
-    int dt = objectTimer->deltaMilliseconds;
+    int dt = objectTimer->unk8;
     int r = RunCurrentCommand(p1, p2, dt);
     if (r != 1 && r != 0) {
         std::stringstream ss;

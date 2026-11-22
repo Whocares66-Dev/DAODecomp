@@ -1,77 +1,37 @@
-class JournalBaseA {
-public:
-    int unk0;
-};
+// Avoid the registry header's unused facade colliding with namespace Messages.
+#define Messages RegistryMessagesFacade
+#include "MessageRegistry.h"
+#undef Messages
 
-class JournalBaseB {
-public:
-    int unk0;
-};
+// Complete the partial declarations locally without changing their layout.
+#define s_classInfo s_classInfo; __if_exists(GameMessage) { __if_not_exists(GetName) { struct GetType { static unsigned int s_guard; }; } }
+#include "ClearChanterBoardMessage.h"
+#undef s_classInfo
 
-class Journal;
+#define HandleMessage(arg) HandleMessage(arg); __if_exists(Journal) { __if_not_exists(Journal::StaticClassInfo) { static int* StaticClassInfo(); void RegisterHandler_ClearChanterBoardMessage(); } }
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef HandleMessage
 
 void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
-namespace Messages {
-class Message {
-public:
-    static int s_classInfo;
-};
-namespace GameMessage {
-    struct ClassInfoT {
-        int unk0;
-        int* parent;
-    };
-    extern ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-}
-}
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoardMessage,
+    &Journal::HandleMessage> ClearBoardHandler;
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class ClearChanterBoardMessage {
-public:
-    struct ClassInfoT {
-        int unk0;
-        int* parent;
-    };
-    static ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
-class Journal : public JournalBaseA, public JournalBaseB {
-public:
-    static int* StaticClassInfo();
-    void RegisterHandler_ClearChanterBoardMessage();
-    bool HandleMessage_ClearChanterBoardMessage(int message);
-};
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (Journal::*f)(int)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (Journal::*fn)(int);
-};
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
+template<> inline ClearBoardHandler::MemberFunctionMessageHandler()
+{
+    bool (Journal::*f)(const ClearChanterBoardMessage&) = &Journal::HandleMessage;
+    *(bool (Journal::**)(const ClearChanterBoardMessage&))(&handlerFn) = f;
 }
 
 // FUNCTION: 0x006F4F30
 void Journal::RegisterHandler_ClearChanterBoardMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    ClearBoardHandler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&Journal::HandleMessage_ClearChanterBoardMessage);
+        h = new (mem) ClearBoardHandler;
     } else {
         h = 0;
     }
@@ -79,9 +39,9 @@ void Journal::RegisterHandler_ClearChanterBoardMessage()
         ClearChanterBoardMessage::GetType::s_guard |= 1;
         if (!(Messages::GameMessage::GetType::s_guard & 1)) {
             Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = (int*)&Messages::Message::s_classInfo;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
-        ClearChanterBoardMessage::s_classInfo.parent = (int*)&Messages::GameMessage::s_classInfo;
+        ClearChanterBoardMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &ClearChanterBoardMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&ClearChanterBoardMessage::s_classInfo, (unsigned int)h);
 }

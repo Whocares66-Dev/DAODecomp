@@ -1,4 +1,5 @@
 #include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCArea;
 class CScriptEvent;
 class AIMaster;
@@ -40,36 +41,13 @@ public:
 
 
 
-class SEffectsHolder {
+// Concrete view of the placeable's embedded effects interface.
+class PlaceableEffects : public SEffectsHolder {
 public:
-    virtual ~SEffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int GetDefaultEffectFlags();
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects(unsigned char param_1);
-    virtual void RemoveAllEffects();
-    virtual void QueueEffectAnimation();
     virtual unsigned int Get();
     virtual unsigned char GetObjectType();
     virtual void RunEventScript(int event_id);
     virtual void* GetObjectTimer();
-    virtual void PlayAnimation(unsigned int animId);
-    virtual void MarkEffectsDirty();
-    virtual void SetControllerInteractionCount();
-    virtual int CreateVisualForEffect(void* effect);
-    virtual void CreateVisual();
-    virtual void RemoveVfx(int handle, int immediate);
-    virtual void ApplyCameraShake(void* effect);
-    virtual void SetAnimationPaused();
-    virtual void ApplyDeathEffect();
-    virtual void RemoveDeathEffects();
-    virtual void SetMovementSpeedMultiplier(float value);
-    virtual void SetFadeScale(float value);
-    virtual void* GetAnimation();
-    virtual int GetModelLodLevel();
-    virtual unsigned char IsNotDeathblowing();
-    virtual unsigned char IsActive();
 };
 
 class CCObject {
@@ -84,8 +62,8 @@ public:
 
 class CCPlaceable : public CCObject {
 public:
-    SEffectsHolder effects;
-    char pad1[0x610 - 0x74];
+    PlaceableEffects effects;
+    char pad1[0x610 - 0x70 - sizeof(PlaceableEffects)];
     unsigned char usesOwnRoom;
     char pad2[0x654 - 0x611];
     PlaceableStateTable* stateTable;
@@ -123,7 +101,7 @@ void CCPlaceable::SetLocation(CCArea* area, void* position, int flag)
                     if ((roomId1 != -1 || roomId2 != -1) && roomId1 != roomId2) {
                         area->RegisterDoorBetweenRooms(attr4.Get(), roomId1, roomId2);
                         usesOwnRoom = 0;
-                        void* pCVar1 = effects.GetAnimation();
+                        int pCVar1 = effects.GetAnimation();
                         int iVar5 = (int)pCVar1;
                         if (iVar5 != 0) {
                             int* piVar2 = *(int**)(*(int*)(iVar5 + 0x18) + 4);

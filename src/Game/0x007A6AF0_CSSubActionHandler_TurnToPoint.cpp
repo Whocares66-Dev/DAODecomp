@@ -1,20 +1,16 @@
 #include <windows.h>
 #include <xmmintrin.h>
+class Vector3;
+// Supplement the incomplete CDataArrays interface for this TU only.
+// Both functions are nonvirtual; this adds no storage or vtable entry.
+#define GetFlag(indexDecl) GetFlag(indexDecl); Vector3 *GetVector(unsigned int index)
+#include "SubAction.h"
+#undef GetFlag
 
 class Vector3 {
 public:
     float x, y, z;
     static void Normalized(Vector3 *__restrict out, const Vector3 *v);
-};
-
-class CDataArrays {
-public:
-    Vector3 *GetVector(unsigned int index);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
 };
 
 class CCCreature {
@@ -40,7 +36,7 @@ int CSSubActionHandler::TurnToPoint(void *subAction, void *owner)
     CCCreature *c = (CCCreature *)((void *(__thiscall *)(void *))(*(void ***)owner)[4])(owner);
     if (c != 0) {
         if (((int (__thiscall *)(void *))(*(void ***)c)[0x74])(c) != 1) {
-            CDataArrays *arrays = ((SubAction *)subAction)->arrays;
+            CDataArrays *arrays = ((SubAction *)subAction)->data;
             if (arrays != 0) {
                 Vector3 *v = arrays->GetVector(0);
                 __m128 p = c->pos;

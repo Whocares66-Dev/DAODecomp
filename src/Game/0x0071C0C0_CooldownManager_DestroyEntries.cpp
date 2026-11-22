@@ -1,30 +1,13 @@
-namespace SmartData {
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
-template<class T, class A, class B, class C>
-class Attribute {
-public:
-    int pad[4];
-    ~Attribute();
-};
-}
-
+// The verified entry header supplies its own legacy wstring declaration.
+#define wstring stl_wstring
 #include <list>
-namespace std { template<> basic_string<wchar_t>::~basic_string(); }
-void operator delete(void* p);
+#undef wstring
+#include "CooldownEntry.h"
 
+void operator delete(void* p);
 void _invalid_parameter_noinfo();
 
-class CooldownEntry {
-public:
-    int ability;
-    std::wstring name;
-    int unk20;
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk24;
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk34;
-    __forceinline ~CooldownEntry() {}
-};
+__forceinline CooldownEntry::~CooldownEntry() {}
 
 class CooldownManager {
 public:
@@ -40,4 +23,3 @@ void CooldownManager::DestroyEntries()
     }
     known.clear();
 }
-

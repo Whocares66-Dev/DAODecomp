@@ -4,19 +4,15 @@ struct Vector3 {
     float z;
 };
 
-class CDataArrays {
-public:
-    Vector3* GetVector(unsigned int index);
-};
+// Supplement the partial CDataArrays declaration until its header exposes GetVector.
+// Both accessors are nonvirtual; this adds no data or vtable entries.
+#define GetFlag(indexDecl) GetFlag(indexDecl); Vector3* GetVector(unsigned int index)
+#include "SubAction.h"
+#undef GetFlag
 
 class CCObject {
 public:
     int ForScript_IsDead();
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
 };
 
 class CSSubActionHandler {
@@ -33,7 +29,7 @@ int CSSubActionHandler::Turn(void *subAction, void *owner)
         CCObject *obj = (CCObject *)owner;
         if (obj->ForScript_IsDead() == 0) {
             SubAction *sa = (SubAction *)subAction;
-            CDataArrays *arr = sa->arrays;
+            CDataArrays *arr = sa->data;
             if (arr != 0) {
                 Vector3 *src = arr->GetVector(0);
                 __declspec(align(16)) Vector3 local;

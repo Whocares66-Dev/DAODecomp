@@ -1,40 +1,22 @@
 // Candidate for 0x00713520 GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetUnderCursorMessage.
 
+// The registry's legacy Send facade is unrelated to the Messages namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+typedef Messages::ClassInfo ClassInfo;
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct PerformSecondaryActionOnTargetUnderCursorMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+// GameMessage's GetType local-static guard is not exposed by its header.
+// Messages::GameMessage::GetType::s_guard
+extern int DAT_00C1D264;
+#define GameMessageTypeGuard DAT_00C1D264
 
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 #define DAOH_GCI_GUARD_T int
@@ -71,8 +53,8 @@ void GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetUnderCursorM
     }
     if ((PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0) {
         PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard = PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        if ((GameMessageTypeGuard & 1) == 0) {
+            GameMessageTypeGuard = GameMessageTypeGuard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         PerformSecondaryActionOnTargetUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -81,5 +63,5 @@ void GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetUnderCursorM
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &PerformSecondaryActionOnTargetUnderCursorMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformSecondaryActionOnTargetUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

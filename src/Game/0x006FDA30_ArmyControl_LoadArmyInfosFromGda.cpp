@@ -1,7 +1,11 @@
 #include <windows.h>
+#include "C2DASource.h"
+// CRules.h carries an older, partial C2DASource declaration.
+#define C2DASource CRulesC2DASource
+#include "CRules.h"
+#undef C2DASource
 
 class ArmyInfo;
-class C2DASource;
 
 namespace std {
 template<class T> struct vector {
@@ -9,38 +13,6 @@ template<class T> struct vector {
 };
 }
 
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual int GetRowCount();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnId, int* out);
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-struct CRules {
-    int pad0;
-    GdaStore* gdaStore;
-};
 extern CRules* g_rules;
 
 void* operator new(unsigned int size);
@@ -68,10 +40,11 @@ public:
 void ArmyControl::LoadArmyInfosFromGda()
 {
     RegisterClass();
-    C2DASource* table = g_rules->gdaStore->FindTable(0x8e);
+    C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(0x8e));
     if (table != 0) {
         int count;
-        int initialCount = table->GetRowCount();
+        // vf14 is the row-count slot, but the header has not typed its result.
+        int initialCount = reinterpret_cast<int (__thiscall*)(C2DASource*)>((*reinterpret_cast<void***>(table))[5])(table);
         // Keep the loop bound in its stack slot while testing the returned snapshot.
         *(volatile int*)&count = initialCount;
         int row = 0;

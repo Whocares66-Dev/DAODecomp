@@ -1,92 +1,74 @@
-#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
-class ClassNode {
-public:
-    int unk0;
-    void* parent;
-    int pad[6];
-};
-
-class MessageRegistry {
-public:
-    void Register(void* classInfo, void* msgClassInfo, void* handler);
-};
-
-namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-
-class GameMessage {
-public:
-    struct GetType { static unsigned s_guard; };
-    static ClassNode s_classInfo;
-};
-}
-
-class CharGenSelectNameMessage {
-public:
-    struct GetType { static unsigned s_guard; };
-    static ClassNode s_classInfo;
-};
+#include "GUI/IPaperdollLister.h"
+#include "CharGenSelectNameMessage.h"
+// The registry's legacy send facade shares its name with the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+// The receiver lists supply callback declarations. Registration also uses the GUI layout.
+#define GUICharGen GUICharGenCallbacks
+#define GUICharGenBase GUICharGenBaseCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICharGenBase
+#undef GUICharGen
 
 namespace GUI {
 class GUIScene {
 public:
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
 
-class GUICharGen;
-
-class GUICharGenBase {
+class GUICharGenBase : public GUICharGenBaseCallbacks {
 public:
     virtual ~GUICharGenBase();
-    struct GetClassInfo { static unsigned s_guard; };
-    static ClassNode s_classInfo;
+    struct GetClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
 };
 
-
-
-class GUICharGen : public GUICharGenBase, public IPaperdollLister {
+class GUICharGen : public GUICharGenBase, public IPaperdollLister, public GUICharGenCallbacks {
 public:
     virtual ~GUICharGen();
     virtual void OnPaperdollChanged();
-    struct GetClassInfo { static unsigned s_guard; };
-    static ClassNode s_classInfo;
-    void HandleMessage_CharGenSelectNameMessage(void* msg);
+    struct GetClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_CharGenSelectNameMessage(const CharGenSelectNameMessage&);
     void RegisterHandler_CharGenSelectNameMessage();
 };
 }
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler();
-    void (GUI::GUICharGen::*fn)(void*);
-    MemberFunctionMessageHandler(void (GUI::GUICharGen::*f)(void*)) : fn(f) {}
-};
-}
-}
+extern unsigned int DAT_00C1D264;
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
+    CharGenSelectNameMessage, &GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage> Handler;
+typedef bool (GUI::GUICharGen::*Method)(const CharGenSelectNameMessage&);
+
+__forceinline Handler* ConstructHandler(void* storage, Method method)
+{
+    Handler* h = new (storage) Handler();
+    *reinterpret_cast<Method*>(&h->handlerFn) = method;
+    return h;
+}
+
 // FUNCTION: 0x00737DE0
 void GUI::GUICharGen::RegisterHandler_CharGenSelectNameMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+
+    Handler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage);
+        h = ConstructHandler(mem, &GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage);
     } else {
         h = 0;
     }
     if (!(CharGenSelectNameMessage::GetType::s_guard & 1)) {
         CharGenSelectNameMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+        if (!(DAT_00C1D264 & 1)) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         CharGenSelectNameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -99,5 +81,5 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectNameMessage()
         }
         GUI::GUICharGen::s_classInfo.parent = &GUI::GUICharGenBase::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUI::GUICharGen::s_classInfo, &CharGenSelectNameMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUICharGen::s_classInfo, (unsigned int*)&CharGenSelectNameMessage::s_classInfo, (unsigned int)h);
 }

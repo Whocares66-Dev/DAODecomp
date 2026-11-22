@@ -1,24 +1,22 @@
 // Candidate for 0x006F8320 Journal::Journal(const Journal&).
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
-template<class T> struct vector {
-    int pad[4];
-    vector(const vector& other);
-    ~vector();
-};
+// These independently verified headers contain incompatible historical
+// declarations of the same support types. Keep the standalone variants
+// separate; MessageObserver supplies the bases used by SmartObject below.
+namespace ObserverHeader {
+#include "Messages/Observer.h"
 }
-
-class PlotDestinationMap {
-public:
-    PlotDestinationMap(const PlotDestinationMap& source);
-    ~PlotDestinationMap();
-    int pad[0x38 / 4];
-};
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "PlotDestinationMap.h"
+#undef RegisterClass
+#undef GetClassInfo
+// PlotDestinationMap supplies the ABI vector declaration used here, rather
+// than the library implementation pulled in by MessageObserver.
+#define _VECTOR_
+#include "Messages/MessageObserver.h"
+#undef _VECTOR_
 
 class JournalEntry;
 class PlotGroup;
@@ -31,10 +29,6 @@ class ChanterBoard;
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
-template<class T> class ECDynArray {
-public:
-    int pad[4];
-};
 }
 
 namespace SmartData {
@@ -72,33 +66,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
 namespace SmartData {
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
@@ -133,9 +100,9 @@ struct LocString {
 class Journal : public SmartData::SmartObject {
 public:
     Journal(const Journal& source);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~Journal();
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotList;

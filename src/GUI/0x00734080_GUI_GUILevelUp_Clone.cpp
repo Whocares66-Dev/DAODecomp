@@ -1,25 +1,7 @@
 // Candidate for 0x00734080 GUI::GUILevelUp::Clone.
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotified(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-}
-
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Interface1C {
 public:
@@ -37,16 +19,16 @@ class GUIScene : public Messages::MessageReceiver, public Messages::Observer,
                  public SmartData::Interface1C, public SmartData::Interface20 {
 public:
     GUIScene(const GUIScene& src);
-    virtual void OnNotified(void* message);
+    virtual void OnNotify(void* message);
     char pad[0xCC - 0x30];
 };
 
 class GUICharGenBase : public GUIScene {
 public:
     GUICharGenBase(const GUICharGenBase& src) : GUIScene(src) { field0xC0 = src.field0xC0; }
-    virtual void GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();
@@ -56,9 +38,9 @@ public:
 class GUILevelUp : public GUICharGenBase {
 public:
     GUILevelUp(const GUILevelUp& src);
-    virtual void GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUILevelUp() {}
     virtual void Slot0() {}

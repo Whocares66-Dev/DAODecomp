@@ -2,18 +2,18 @@
 
 #include <xmmintrin.h>
 #include <math.h>
+// The graphics header supplies a separate virtual interface for the scene.
+#define PhysicsScene PhysicsSceneInterface
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#undef PhysicsScene
+#include "Physics/PhysicsControllerCapsule.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template<class T> struct vector {
-    int allocator;
-    T* first;
-    T* last;
-    T* end;
-    vector() : first(0), last(0), end(0) {}
-    void _Tidy() throw();
-    void push_back(T const& value);
-    ~vector() { _Tidy(); }
-};
+// The shared header declares only the size constructor. Initialize the empty
+// pointer vector inline, retaining the original empty-vector construction.
+template<> __forceinline std::vector<void*>::vector(unsigned n)
+    : first(0), last(0), capacity(0)
+{
+    if (n != 0) resize(n);
 }
 
 namespace SmartData {
@@ -33,42 +33,6 @@ __declspec(align(16)) struct Vec4f {
     Vec4f() : x(0), y(0), z(0) {}
 };
 
-namespace Physics {
-class PhysicsScene {
-public:
-    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
-    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
-    virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11();
-    virtual void vf12();
-    virtual bool OverlapCapsule(Vec4f* a, Vec4f* b, float radius, unsigned flags, int zero, void* out);
-};
-
-}
-namespace Graphics {
-class ISceneInstance {
-public:
-    Physics::PhysicsScene* GetPhysicsScene(int unused);
-};
-}
-
-namespace Physics {
-class PhysicsControllerCapsule {
-public:
-    virtual void vf0(); virtual void vf1();
-    virtual int vf08();
-    virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
-    virtual Vec4f* GetDebugPosition(Vec4f* out);
-    virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12();
-    virtual void vf13(); virtual void vf14(); virtual void vf15(); virtual void vf16();
-    virtual void vf17(); virtual void vf18(); virtual void vf19(); virtual void vf20();
-    virtual void vf21(); virtual void vf22(); virtual void vf23(); virtual void vf24();
-    virtual float GetRadius();
-    virtual bool SetRadius(float v);
-    virtual float GetHeight();
-    virtual bool SetHeight(float v);
-};
-
-}
 class CCArea {
 public:
     char pad0[0x62C];
@@ -111,11 +75,13 @@ void CCCreature::UpdateControllerExtents()
     float acceptedHeight;
     bool changed;
     bool overlaps;
-    Physics::PhysicsScene* scene;
+    Physics::PhysicsSceneInterface* scene;
+    typedef int (__thiscall *ControllerQuery)(Physics::PhysicsControllerCapsule*);
+    typedef bool (__thiscall *OverlapQuery)(Physics::PhysicsSceneInterface*, Vec4f*, Vec4f*, float, unsigned, int, void*);
     Vec4p tmp;
 
     if (((controllerRadius != -1.0f) || (controllerHeight != -1.0f)) &&
-        (physicsController != 0) && (physicsController->vf08() == 0))
+        (physicsController != 0) && ((*reinterpret_cast<ControllerQuery**>(physicsController))[2](physicsController) == 0))
     {
         pc = physicsController;
         initialRadius = pc->GetRadius();
@@ -126,14 +92,14 @@ void CCCreature::UpdateControllerExtents()
         CCArea* area = GetArea();
         if (area != 0 && area->scene != 0)
         {
-            scene = area->scene->GetPhysicsScene(0);
+            scene = static_cast<Physics::PhysicsSceneInterface*>(area->scene->GetPhysicsScene(0));
             if (scene != 0)
             {
                 radius = initialRadius;
                 acceptedRadius = radius;
                 height = initialHeight;
                 acceptedHeight = height;
-                std::vector<void*> filter;
+                std::vector<void*> filter(0);
                 void* attrPtr = (void*)attr4.Get();
                 filter.push_back(attrPtr);
                 do {
@@ -166,12 +132,12 @@ void CCCreature::UpdateControllerExtents()
                             changed = true;
                         }
                     }
-                    Vec4f* p = pc->GetDebugPosition((Vec4f*)&tmp);
+                    float* p = pc->GetDebugPosition((float*)&tmp);
                     *(__m128*)&a = *(__m128*)p;
                     *(__m128*)&b = *(__m128*)&a;
                     a.z += height * 0.5;
                     b.z -= height * 0.5;
-                    overlaps = scene->OverlapCapsule(&b, &a, radius, 0x11024, 0, &filter);
+                    overlaps = (*reinterpret_cast<OverlapQuery**>(scene))[13](scene, &b, &a, radius, 0x11024, 0, &filter);
                     if (!overlaps) { acceptedRadius = radius; acceptedHeight = height; }
                 } while (!overlaps);
                 if (initialRadius != acceptedRadius) {

@@ -1,3 +1,13 @@
+// These independently verified headers describe overlapping messaging types.
+// Keep the standalone variants separate from the combined MessageObserver view.
+namespace ObserverHeader {
+#include "Messages/Observer.h"
+}
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
+
 struct Stub {
     void* GetAddress_0xC();
 };
@@ -5,38 +15,14 @@ struct Stub {
 struct unk_ptr {};
 
 namespace ECBase {
-template <class T>
-struct ECDynArray {
+// Retain the verified storage layout and expose the legacy cleanup entry point.
+template<class T>
+class ECDynArray : public ObserverHeader::ECBase::ECDynArray<T> {
+public:
     void DestroyAll(char freeStorage);
 };
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
 }
 
 namespace SmartData {
@@ -68,7 +54,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification, 0x3c> {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -89,5 +75,3 @@ CodexGroup::~CodexGroup()
 {
     ((ECBase::ECDynArray<unk_ptr>*)((Stub*)&codexList)->GetAddress_0xC())->DestroyAll(0);
 }
-
-

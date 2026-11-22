@@ -1,71 +1,63 @@
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+#include "CGameObject.h"
+#include "Messages/MessageObserver.h"
+// These legacy headers each carry private container and effect declarations.
+// Keep the two sets separate from the standard library and from one another.
+#include <intrin.h>
+// Isolate the header's legacy helpers from MessageObserver's real STL types.
+#define std ObservableContainers
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef std
+#define std SEffectsContainers
+#define EffectsHolder SEffectsBase
+#define CreateVisualForEffect StartEffectVfx
+#include "SEffectsHolder.h"
+#undef CreateVisualForEffect
+#undef EffectsHolder
+#undef std
+#define std EffectsContainers
+#define CGameEffect HolderGameEffect
+#define Stub HolderStub
+#define EffectList HolderEffectList
+#define EffectMatcher HolderEffectMatcher
+#define EffectMatcherVector HolderEffectMatcherVector
+#include "EffectsHolder.h"
+#undef EffectMatcherVector
+#undef EffectMatcher
+#undef EffectList
+#undef Stub
+#undef CGameEffect
+#undef std
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void* vf10();
-    char pad0[0x14];
-};
-
-namespace Messages {
-class MessageObserver {
-public:
-    virtual void OnNotify();
-    virtual void OnNotifierDestroyed();
-    virtual ~MessageObserver();
-    int pad0[4];
-};
-}
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K,class V,class P> struct ECHashMap {};
 }
 namespace SmartData {
-struct IAttribute; struct NamedMemberLookup; struct InternalStorage; struct ObserverNotification;
-template<class T=unsigned, class N=NamedMemberLookup, class S=InternalStorage, class O=ObserverNotification> class Attribute {
+struct IAttribute; struct NamedMemberLookup;
+// The named map policy is an interface-only specialization; the object-id
+// specialization supplied by CGameObject.h owns inline storage instead.
+template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     virtual void FindMember();
-    int Get();
 };
-class SmartObject {
+// SmartObject shares the receiver and observer subobjects, rather than
+// introducing another independent MessageReceiver vptr.
+class SmartObject : public Messages::MessageObserver,
+                    public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>,
+                    public Messages::Observable {
 public:
-    virtual void GetClassInfo();
-    virtual void Clone();
-    virtual void RegisterClass();
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~SmartObject();
-    int pad0;
+    char pad40[0x30];
 };
 }
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-    int pad0[13];
-};
-class EffectsHolder {
-public:
-    virtual ~EffectsHolder();
-};
-
-class Core {
-public:
-    int pad0[1];
-    int begin;
-    int end;
-    __forceinline unsigned size() const { return begin == 0 ? 0 : (end - begin) >> 2; }
-    template<class T> void VectorRemoveValue(T value);
-    __forceinline void RemoveValue(void* value, bool checkEmpty) { if (!checkEmpty || size() != 0) VectorRemoveValue<void*>(&value); }
-};
+typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectIdAttribute;
+typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectAttributes;
 
 class CGameObjectArray {
 public:
@@ -96,13 +88,26 @@ extern unsigned int DAT_00B5940C;
 extern unsigned char DAT_00B59409;
 void operator_delete(void* p);
 
-class CCObject : public CGameObject, public SmartData::SmartObject, public Messages::MessageObserver,
-                 public SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> > >, public SEffectsHolder, public EffectsHolder {
+class CCObject : public CGameObject, public SmartData::SmartObject,
+                 public SEffectsHolder {
 public:
     virtual ~CCObject();
-    char pad0[0x108 - 0x74];
-    Core attachedIds;
-    char pad1[0x118 - 0x114];
+    virtual void QueueEffectAnimation(CGameEffect*);
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+    virtual void PlayAnimation(unsigned int);
+    virtual int StartEffectVfx(void*);
+    virtual int CreateVisual(int, int, int, int, int);
+    virtual void ApplyCameraShake(void*);
+    virtual int GetModelLodLevel();
+    virtual int IsActive();
+    virtual unsigned char LoadPlacementFromStruct(void*, int);
+    virtual int ReadFields(void*, void*, void*);
+    virtual void GetDebugString(void*);
+    char pad0[0x108 - (sizeof(CGameObject) + sizeof(SmartData::SmartObject) + sizeof(SEffectsHolder))];
+    Core::Vector attachedIds;
     unsigned int attachedToId;
     char pad2[0x440 - 0x11c];
 };
@@ -114,8 +119,9 @@ public:
     char pad0[0x4c8 - 0x440];
     Math::Vector4f* corners;
     char pad1[0x4e0 - 0x4cc];
-    std::vector<void*> stampedGridCells;
+    SEffectsContainers::vector<void*> stampedGridCells;
     virtual ~CCAreaOfEffectObject();
+    virtual void SaveToStruct(void*);
     void FreeStateBuffers();
     void RemoveFromArea();
 };
@@ -129,13 +135,17 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
         CGameObjectArray* objects = g_clientExoApp->stubObject;
         if (objects->GetGameObject(this->attachedToId, &obj) == DAT_00B59409) {
             CGameObject* o = (CGameObject*)obj;
-            void* p = o->vf10();
+            void* p = (void*)o->vf10();
             if (p != 0) {
                 {
-                    void* item = (void*)((SmartData::Attribute<>*)((char*)this + 4))->Get();
-                    ((Core*)((char*)p + 0xb98))->VectorRemoveValue<void*>(&item);
+                    void* item = (void*)((ObjectIdAttribute*)((char*)this + 4))->Get();
+                    ((Core::Vector*)((char*)p + 0xb98))->VectorRemoveValue<void*>(&item);
                 }
-                ((Core*)((char*)p + 0x108))->RemoveValue((void*)((SmartData::Attribute<>*)((char*)this + 4))->Get(), true);
+                {
+                    void* item = (void*)((ObjectIdAttribute*)((char*)this + 4))->Get();
+                    Core::Vector* ids = (Core::Vector*)((char*)p + 0x108);
+                    if (ids->size() != 0) ids->VectorRemoveValue<void*>(&item);
+                }
             }
         }
     }
@@ -146,6 +156,6 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
     g_clientExoApp->aiMaster->ClearAILevel(this);
     CCModule* module = g_clientExoApp->GetModule();
     if (module != 0) {
-        module->RemoveNamedSlot((char*)this + 0xb8, ((SmartData::Attribute<>*)((char*)this + 4))->Get());
+        module->RemoveNamedSlot((char*)this + 0xb8, ((ObjectIdAttribute*)((char*)this + 4))->Get());
     }
 }

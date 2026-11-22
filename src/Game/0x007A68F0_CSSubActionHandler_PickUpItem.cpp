@@ -1,20 +1,14 @@
 // Candidate for 0x007A68F0 CSSubActionHandler::PickUpItem.
 
-#include "ItemMove.h"  // verified class header (tools/adopt.py)
+// Supply the non-layout object accessor omitted from the shared header.
+#define GetFlag GetObject(unsigned int index); int GetFlag
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#undef GetFlag
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#undef GetObject
+
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);
-
-class CDataArrays {
-public:
-    int GetObject(unsigned int index);
-    int GetFlag(unsigned int index);
-    void SetFlag(unsigned int index, int value);
-};
-
-struct SubAction {
-    int pad0[7];
-    CDataArrays *arrays;
-};
 
 class CClientExoApp {
 public:
@@ -28,13 +22,6 @@ public:
     static void __cdecl AddPlayAnimationSubAction(void *owner, int a, int b, int c, int d, int e, int f);
 };
 
-
-
-class ItemPossessor {
-public:
-    char *MoveItemIn(ItemMove *out, void *item);
-};
-
 class CSSubActionHandler {
 public:
     int PickUpItem(void *subAction, void *owner);
@@ -43,7 +30,7 @@ public:
 // FUNCTION: 0x007A68F0
 int CSSubActionHandler::PickUpItem(void *subAction, void *owner)
 {
-    CDataArrays *arrays = ((SubAction *)subAction)->arrays;
+    CDataArrays *arrays = ((SubAction *)subAction)->data;
     unsigned int id = arrays->GetObject(0);
     arrays->GetObject(1);
     int flag = arrays->GetFlag(0);
@@ -57,10 +44,12 @@ int CSSubActionHandler::PickUpItem(void *subAction, void *owner)
                 arrays->SetFlag(0, 1);
                 return 0;
             }
+            ItemPossessor *poss = (ItemPossessor *)((char *)piVar3 + 0x440);
             __declspec(align(16)) int moveBuf[0x18];
             ItemMove *move = (ItemMove *)moveBuf;
-            ItemPossessor *poss = (ItemPossessor *)((char *)piVar3 + 0x440);
-            char c = *poss->MoveItemIn(move, item);
+            // Explicit return storage for the shared declaration's value result.
+            typedef char *(ItemPossessor::*MoveItemInABI)(ItemMove *, void *);
+            char c = *(poss->*reinterpret_cast<MoveItemInABI>(&ItemPossessor::MoveItemIn))(move, item);
             move->~ItemMove();
             return (int)(c != 0) * 2 - 1;
         }

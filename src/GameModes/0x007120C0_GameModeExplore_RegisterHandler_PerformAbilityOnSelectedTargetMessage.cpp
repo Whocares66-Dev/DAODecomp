@@ -1,3 +1,12 @@
+// The registry's legacy Send facade is distinct from the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+// Expose the out-of-line GetType local-static guard without changing
+// the virtual declaration or adding any object storage.
+#define GetType GetType(); struct GetType { static int s_guard; }; typedef void* GetTypeSignature
+#include "PerformAbilityOnSelectedTargetMessage.h"
+#undef GetType
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -5,41 +14,17 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct PerformAbilityOnSelectedTargetMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 #define DAOH_GCI_GUARD_T int
 #define DAOH_STATIC_s_classInfo ClassInfo
 #include <GameModeExplore.h>
 
-class MessageHandler {
-public:
+// Storage for the concrete member-function adapter (base plus target payload).
+struct AbilityHandlerStorage {
     int* vptr;
     int pad4;
     struct Target {
@@ -52,14 +37,14 @@ extern int DAT_00B164DC;
 
 // FUNCTION: 0x007120C0
 void GameModeExplore::RegisterHandler_PerformAbilityOnSelectedTargetMessage() {
-    MessageHandler* h;
+    AbilityHandlerStorage* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage;
-        MessageHandler::Target v;
+        AbilityHandlerStorage::Target v;
         v.fn = *(void**)&pm;
         v.adj = 0;
-        MessageHandler* p = (MessageHandler*)mem;
+        AbilityHandlerStorage* p = (AbilityHandlerStorage*)mem;
         p->vptr = &DAT_00B164DC;
         p->target = v;
         h = p;
@@ -78,5 +63,5 @@ void GameModeExplore::RegisterHandler_PerformAbilityOnSelectedTargetMessage() {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &PerformAbilityOnSelectedTargetMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformAbilityOnSelectedTargetMessage::s_classInfo, (unsigned int)h);
 }

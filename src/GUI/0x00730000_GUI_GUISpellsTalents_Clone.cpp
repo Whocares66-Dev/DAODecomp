@@ -1,39 +1,24 @@
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+// Some headers carry partial declarations of their dependencies. Give those
+// declarations distinct names here while including each class's own header.
+#include "Messages/MessageReceiver.h"
 
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+#define Observable ObserverObservable
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#undef Observable
 
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
+#define Observer ObservableObserver
+#define vector ObservableVector
+#include "Messages/Observable.h"
+#undef vector
+#undef Observer
 
-namespace Messages {
-class Observable {
-public:
-    virtual void* GetOwner2();
-    virtual void AddObserver(void* observer);
-};
-}
-
+#define MessageReceiver MessageObserverReceiver
+#define Observer MessageObserverBase
+#include "Messages/MessageObserver.h"
+#undef Observer
+#undef MessageReceiver
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
 class IAttribute; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
@@ -50,7 +35,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public AttrPair {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -64,7 +49,7 @@ public:
     virtual void* OnShow();
     virtual void* Close();
     virtual void* Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -76,13 +61,13 @@ namespace GUI {
 class GUISpellsTalents : public GUI::GUIScene {
 public:
     GUISpellsTalents(void* parent) : GUI::GUIScene(parent) {}
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUISpellsTalents();
     virtual void* OnShow();
     virtual void* Close();
-    int pad0[(0xc0 - 0x24) / 4];
+    int pad0[(0xc0 - sizeof(GUIScene)) / 4];
 };
 }
 

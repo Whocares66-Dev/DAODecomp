@@ -1,4 +1,12 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
+#include <windows.h>
+#include <C2DASource.h>
+// The two verified headers carry incompatible CommandPool/vector declarations.
+// Keep the handler's complete layout isolated, and use the pool API below.
+namespace HandlerLayout {
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
+}
+using HandlerLayout::CSCommandHandler;
 namespace std {
 template<class A, class B> struct pair {
     A first;
@@ -11,12 +19,6 @@ template<class K, class V> struct map {
 }
 
 
-
-class CSCommandHandler {
-public:
-    int pad0;
-    CommandPool pool;
-};
 
 class AIMaster {
 public:
@@ -64,7 +66,7 @@ void CCObject::ForScript_RemoveCommandByIndex(unsigned short param_1)
             if (uVar2 == param_1) {
                 int outIt[3];
                 ((std::map<int, void*>*)&commandQueue)->erase(outIt, &it);
-                g_clientExoApp->aiMaster->commandHandler->pool.Release(&local_1c);
+                reinterpret_cast<CommandPool*>(&g_clientExoApp->aiMaster->commandHandler->pool)->Release(&local_1c);
                 return;
             }
             puVar1 = (int*)((ECBase::ECList<int>*)&commandQueue)->GetNext_0xC(&it);

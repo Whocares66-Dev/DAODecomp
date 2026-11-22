@@ -1,14 +1,9 @@
 #include <windows.h>
-
-namespace std {
-    class wstring {
-    public:
-        int pad[7];
-        wstring(const wchar_t* s);
-        wstring(const char* s);
-        ~wstring();
-    };
-}
+// Supply the two existing string constructor overloads used here; the verified
+// header supplies the string layout and all InputModes declarations.
+#define cap cap; wstring(const wchar_t*); wstring(const char*)
+#include "InputModes.h"  // verified class header (tools/adopt.py)
+#undef cap
 
 class CCModule;
 class SaveLoadProxy {
@@ -65,12 +60,6 @@ public:
     int pad0[0x120 / 4];
     MusicController* music;
     static SoundManager* Get();
-};
-
-class InputModes {
-public:
-    static InputModes* Get();
-    void Activate(int* slot, void* name);
 };
 
 class EclipseGame {
@@ -165,7 +154,7 @@ void GameModePregame::Enter()
     {
         std::wstring name(L"GameModePregame");
         int slot = 0;
-        InputModes::Get()->Activate(&slot, &name);
+        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, &name);
     }
 
     if (EclipseGame::Get()->field1E8 != 0) {

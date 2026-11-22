@@ -1,25 +1,20 @@
-// Candidate for 0x00A204B0 Renderer::ScaleformRenderer::FillStyleDisable. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+#include "Renderer/ScaleformRenderer/FillStyle.h"
 
 namespace Renderer {
 
-class ScaleformRenderer {
+// The shared declaration covers the renderer prefix up to the fill-style state.
+class ScaleformRendererFillState : public ScaleformRenderer {
 public:
-    class FillStyle {
-    public:
-        void Disable();   // 0x00A1FFC0, plain ret, no stack arguments
-    };
-
-    int pad0[0x30C / 4];  // up to the FillStyle member at +0x30C
+    unsigned char padding[0x30C - sizeof(ScaleformRenderer)];
     FillStyle fillStyle;
 
     void FillStyleDisable();
 };
 
-}
-
 // FUNCTION: 0x00A204B0
-void Renderer::ScaleformRenderer::FillStyleDisable()
+void ScaleformRendererFillState::FillStyleDisable()
 {
     fillStyle.Disable();
+}
+
 }

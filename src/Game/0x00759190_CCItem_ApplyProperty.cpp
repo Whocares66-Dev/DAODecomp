@@ -1,39 +1,35 @@
-// Candidate for 0x00759190 CCItem::ApplyProperty. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+// Candidate for 0x00759190 CCItem::ApplyProperty.
+#include "CRules.h"
+#pragma auto_inline(off)
+#include "ECBase/ECString.h"
+#pragma auto_inline(on)
+// The effects header's minimal vector declaration is independent of the STL vector.
+#define vector EffectsHeaderVector
+#define _interlockedbittestandset effects_interlockedbittestandset
+#define _interlockedbittestandreset effects_interlockedbittestandreset
+// Complete the minimal header's operation declarations without changing its layout.
+#define SetInteger SetFloat(int, float); void SetInteger
+#define SetCreator(id) SetCreator(id); static void SetCreatorFromObjectId(CGameEffect*, int)
+#include "SEffectsHolder.h"
+#undef SetCreator
+#undef SetInteger
+#undef CGameEffect_STATIC_UNUSED
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef vector
 
-#include "CRules.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
-
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    ~wstring();
-};
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
+extern "C" void __cdecl ReportInvalidParameter();
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    unsigned int Crc32();
-};
-
 template<class T> class ECDynArray {
 public:
     virtual void unk0();
     unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
     T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
+        if (!(n < size())) ReportInvalidParameter();
         return *(first + n);
     }
     T* GetAtInline(unsigned int index) {
-        if (index < size()) {
-            return &(*this)[index];
-        }
+        if (index < size()) return &(*this)[index];
         return &s_default;
     }
     T* GetAt(unsigned int index);
@@ -42,66 +38,35 @@ public:
     static T s_default;
 };
 }
-
+struct PropertyString;
+__forceinline void* operator new(size_t, PropertyString* destination) { return destination; }
+struct PropertyString {
+    __declspec(align(4)) wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    __forceinline PropertyString() { ::new(this) std::wstring; }
+    __declspec(noinline) ~PropertyString() { typedef std::wstring W; ((W*)storage)->~W(); }
+};
 class String {
 public:
     ECBase::ECString ToLowerAscii();
 };
-
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template<class T, class L, class S, class N>
-class Attribute {
+template<class T, class L, class S, class N> class Attribute {
 public:
     int pad[4];
     T Get();
 };
-
-template<class T>
-class ArrayAttribute {
+template<class T> class ArrayAttribute {
 public:
     int pad[7];
     ECBase::ECDynArray<T>* GetArray();
 };
 }
-
 typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IntAttr;
-
-
-
-
-
-
-
 extern CRules* g_rules;
 
-class CDataArrays {
-public:
-    void SetInteger(int index, int value);
-    void SetFloat(int index, float value);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int param_1);
-    void SetCreator(int id);
-    static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-    char pad0[0x20];
-    int id;
-    int pad24;
-    int durationType;
-    char pad2C[0x18];
-    int abilityId;
-    char pad48[0x7c - 0x48];
-};
-
-class SEffectsHolder {
-public:
-    int AddEffect(void* effect);
-};
 
 class CCObject {
 public:
@@ -133,31 +98,19 @@ public:
     virtual void vf64();
     int pad4;
     char pad8[0x70 - 8];
-    SEffectsHolder fx;
+    char fxStorage[4];
 };
-
 class CCItem : public CCObject {
 public:
     void SetPropertyEffectId(unsigned int index, int effectId);
     void SetPropertyVfxId(unsigned int index, int vfxId);
     void ApplyPropertyVfx(void* item, int index, unsigned int propertyId, int power);
     void ApplyProperty(CCObject* target, CCObject* item, int index);
-
     char pad74[0x680 - 0x74];
     SmartData::ArrayAttribute<IntAttr> properties;
     SmartData::ArrayAttribute<IntAttr> propertyPowers;
 };
-
-static __forceinline int GetAttrInline(ECBase::ECDynArray<IntAttr>* arr, unsigned int index) {
-    IntAttr* attr;
-    if (arr->first != 0 && index < (unsigned int)(arr->last - arr->first)) {
-        attr = &arr->first[index];
-    } else {
-        attr = &ECBase::ECDynArray<IntAttr>::s_default;
-    }
-    return attr->Get();
-}
-
+#pragma strict_gs_check(off)
 // FUNCTION: 0x00759190
 void CCItem::ApplyProperty(CCObject* target, CCObject* item, int index)
 {
@@ -165,7 +118,6 @@ void CCItem::ApplyProperty(CCObject* target, CCObject* item, int index)
     C2DASource* table = g_rules->gdaStore->FindTable(0x6b);
     int applyType = 0;
     table->GetIntByRowId(propertyId, 0x4fe5e973, &applyType);
-
     switch (applyType) {
     case 1: {
         int effectId = -1;
@@ -183,7 +135,7 @@ void CCItem::ApplyProperty(CCObject* target, CCObject* item, int index)
             table->GetIntByRowId(propertyId, 0xba783aaa, &i1);
             table->GetFloatByRowId(propertyId, 0x861984a9, &f0);
             table->GetFloatByRowId(propertyId, 0x9f02b5e8, &f1);
-            std::wstring str;
+            PropertyString str;
             table->GetStringByRowId(propertyId, 0x36001b03, &str);
             unsigned int crc = ((String*)&str)->ToLowerAscii().Crc32();
             if (crc == 0x861984a9) {
@@ -195,8 +147,8 @@ void CCItem::ApplyProperty(CCObject* target, CCObject* item, int index)
             effect->SetInteger(1, i1);
             effect->SetFloat(0, f0);
             effect->SetFloat(1, f1);
-            target->fx.AddEffect(effect);
-            effectId = effect->id;
+            ((SEffectsHolder*)target->fxStorage)->AddEffect(effect);
+            effectId = *(int*)((char*)effect + 0x20);
         }
         SetPropertyEffectId(index, effectId);
         int vfxId = -1;
@@ -207,10 +159,10 @@ void CCItem::ApplyProperty(CCObject* target, CCObject* item, int index)
             if (vfxEffect != 0) {
                 vfxEffect->durationType = 4;
                 vfxEffect->SetInteger(0, vfxType);
-                vfxEffect->abilityId = propertyId;
+                *(int*)((char*)vfxEffect + 0x44) = propertyId;
                 CGameEffect::SetCreatorFromObjectId(vfxEffect, ((IntAttr*)((char*)item + 4))->Get());
-                fx.AddEffect(vfxEffect);
-                vfxId = vfxEffect->id;
+                ((SEffectsHolder*)fxStorage)->AddEffect(vfxEffect);
+                vfxId = *(int*)((char*)vfxEffect + 0x20);
             }
         }
         SetPropertyVfxId(index, vfxId);

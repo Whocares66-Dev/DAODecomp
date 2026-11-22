@@ -1,10 +1,8 @@
-#include <intrin.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class CCItem;
-
-namespace ECBase {
-    class ECString { int storage[7]; };
-}
 
 namespace SmartData {
     template<class T> class Attribute {

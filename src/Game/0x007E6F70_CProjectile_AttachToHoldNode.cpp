@@ -1,4 +1,4 @@
-#include <windows.h>
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 struct Vec4 { float x, y, z, w; };
 
@@ -21,14 +21,15 @@ struct VfxManager {
     int Place(void* a, int id, int b, int c, int d, int e);
 };
 
-struct Stub {
+// VFX placement parameters, unrelated to the effect-list Stub.
+struct VfxPlacementParams {
     int value;
     unsigned int attr;
     float scale;
     int unk;
     void FreeBuffer_0xC();
-    __forceinline Stub() : scale(1.0f), unk(0) {}
-    ~Stub() { FreeBuffer_0xC(); }
+    __forceinline VfxPlacementParams() : scale(1.0f), unk(0) {}
+    ~VfxPlacementParams() { FreeBuffer_0xC(); }
 };
 
 // Target object (the animation's target): slot 19 and slot 60 are used
@@ -60,8 +61,9 @@ struct HoldNode {
     virtual unsigned int vf28();
 };
 
-// Effects holder at +0x70 of a CCObject: slot 24 is GetAnimation
-struct EffectsHolder {
+// Animation interface at +0x70 of a CCObject (not an EffectsHolder).
+// Slot 24 is GetAnimation.
+struct ObjectAnimationInterface {
     virtual void d0(); virtual void d1(); virtual void d2(); virtual void d3();
     virtual void d4(); virtual void d5(); virtual void d6(); virtual void d7();
     virtual void d8(); virtual void d9(); virtual void d10(); virtual void d11();
@@ -90,7 +92,7 @@ struct CCObject {
     char pad0[4];
     SmartData::Attribute field4;
     char pad1[0x70 - 4 - 0x10];
-    EffectsHolder fx;
+    ObjectAnimationInterface fx;
 
     void SetPosition(void* pos, bool force);
 };
@@ -142,7 +144,7 @@ void CProjectile::AttachToHoldNode()
     SetPosition(&sourcePosition, false);
 LAB_skip:
     if (attachedVfxRow != 0) {
-        Stub s;
+        VfxPlacementParams s;
         s.value = attachedVfxRow;
         s.attr = field4.Get();
         attachedVfxHandle = VfxManager::Get()->Place(&s, -1, 0, 0, 0, 0);

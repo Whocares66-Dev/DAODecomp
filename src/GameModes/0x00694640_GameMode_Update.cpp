@@ -1,46 +1,18 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-
-
+// These standalone headers describe older, incompatible receiver/observer
+// declarations. Keep their declarations separate from MessageObserver's bases.
+namespace StandaloneMessages {
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
 }
+#include "Messages/MessageObserver.h"
+#include "SmartData/IAttribute.h"
 
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void F0();
-    virtual ~IAttribute();
-    virtual void HasMember();
-};
 
-class SmartObject : public Messages::MessageObserver, public IAttribute, public Messages::Observable {
+class SmartObject : public Messages::MessageObserver, public IAttribute, public StandaloneMessages::Messages::Observable {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -63,7 +35,7 @@ public:
     virtual void OnPausedChanged(bool paused);
     virtual bool ShouldShowSelectionRings();
     virtual bool ShouldUpdateLod();
-    virtual void vf48();
+    virtual void ModeSlot48();
     virtual void vf4C();
     virtual bool vf50();
     virtual void vf54();
@@ -75,7 +47,7 @@ public:
     virtual void vf6C();
     virtual void UpdateCursorShape(float dt);
     virtual void UpdateInputContext();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

@@ -1,18 +1,4 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-
-class StructReader
-{
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    void* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    int ReadDword(void* field, int* out);
-};
-}
+#include "Gff4/StructReader.h"
 
 class Plots
 {
@@ -30,8 +16,8 @@ int Plots::GetFlagReward(unsigned int plotIndex, int flagId)
     if (local.dataPtr != 0)
     {
         flagId = 0;
-        void* field = local.GetTemplateView(buf)->FindFieldById(0x32cb);
-        return local.ReadDword(field, &flagId);
+        Gff4::Field* field = local.GetTemplateView(buf)->FindFieldById(0x32cb);
+        return local.ReadDword(reinterpret_cast<unsigned int*>(field), reinterpret_cast<unsigned int*>(&flagId));
     }
     return 0;
 }

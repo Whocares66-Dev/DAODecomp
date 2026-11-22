@@ -1,82 +1,55 @@
-struct ClassInfoRecord {
-    int classId;
-    ClassInfoRecord* parent;
-};
+#include "SelectNextCharacterMessage.h"
+// The registry header also declares an unrelated legacy Messages facade.
+#define Messages RegistryMessagesFacade
+#include "MessageRegistry.h"
+#undef Messages
+// This header supplies the handler receiver interface, not the mode layout.
+#define GameModeController GameModeControllerMessageReceiver
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeController
 
 void* operator_new(unsigned int size);
-
-class MessageRegistry {
-public:
-    void Register(void* classInfo, void* messageClassInfo, void* handler);
-};
-
 class GameModeBaseA {
 public:
     virtual ~GameModeBaseA();
     int padA[3];
 };
-
 class GameModeBaseB {
 public:
     virtual ~GameModeBaseB();
     int padB[3];
 };
-
 class GameModeController : public GameModeBaseA, public GameModeBaseB {
 public:
     char pad0[0xd8 - 0x20];
-    bool HandleMessage_SelectNextCharacterMessage(void* msg);
+    bool HandleMessage_SelectNextCharacterMessage(const SelectNextCharacterMessage&);
     void RegisterHandler_SelectNextCharacterMessage();
     static void* StaticClassInfo();
 };
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GameModeController::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler();
-    bool (GameModeController::*fn)(void*);
-};
-}
-class Message {
-public:
-    static ClassInfoRecord s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-}
-
-class SelectNextCharacterMessage {
-public:
-    static ClassInfoRecord s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeControllerMessageReceiver, SelectNextCharacterMessage, &GameModeControllerMessageReceiver::HandleMessage> SelectNextHandler;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+// Static initialization guards for SelectNextCharacterMessage and GameMessage.
+extern unsigned int DAT_00C33200;
+extern unsigned int DAT_00C1D264;
 
 // FUNCTION: 0x00640930
 void GameModeController::RegisterHandler_SelectNextCharacterMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+    SelectNextHandler* h = (SelectNextHandler*)operator_new(0x10);
     if (h != 0) {
-        h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler(&GameModeController::HandleMessage_SelectNextCharacterMessage);
+        h->SelectNextHandler::MemberFunctionMessageHandler();
+        typedef bool (GameModeController::*Method)(const SelectNextCharacterMessage&);
+        *(Method*)&h->handlerFn = &GameModeController::HandleMessage_SelectNextCharacterMessage;
     } else {
         h = 0;
     }
-    if ((SelectNextCharacterMessage::GetType::s_guard & 1) == 0) {
-        SelectNextCharacterMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+    if ((DAT_00C33200 & 1) == 0) {
+        DAT_00C33200 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), &SelectNextCharacterMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SelectNextCharacterMessage::s_classInfo, (unsigned int)h);
 }

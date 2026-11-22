@@ -1,7 +1,4 @@
-struct CItem {
-    char pad0[0x4b4];
-    int bodyTintOverride;
-};
+#include "CItem.h"  // verified class header (tools/adopt.py)
 class CAppearance {
 public:
     char pad0[0x10];
@@ -58,7 +55,7 @@ void CAppearance::ClearInventorySlot(int invSlot, CItem* item)
         SetSlotMaterialType(slot, -1);
         SetSlotTintOverride(slot, -1);
     }
-    if (item && item->bodyTintOverride) {
+    if (item && *reinterpret_cast<const int*>(reinterpret_cast<const char*>(item) + 0x4b4)) {
         SetBodyTint(originalBodyTint);
         SetBodyTintMask(originalBodyTintMask);
     }

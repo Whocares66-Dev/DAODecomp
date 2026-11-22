@@ -1,37 +1,13 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-struct wstring {
-    int pad0[7];
-};
-
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const;
-    void push_back(const T& value);
-
-    __forceinline unsigned int _Size() const {
-        return first == 0 ? 0 : static_cast<unsigned int>(last - first);
-    }
-
-    __forceinline T& operator[](unsigned int index) {
-        if (index >= _Size())
-            _invalid_parameter_noinfo();
-        return first[index];
-    }
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString : public std::wstring {};
 
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     static T s_default;
+
+    __forceinline unsigned int _Size() const {
+        return this->_Myfirst == 0 ? 0 : static_cast<unsigned int>(this->_Mylast - this->_Myfirst);
+    }
 
     __forceinline T& operator[](unsigned int index) {
         if (index < this->_Size())

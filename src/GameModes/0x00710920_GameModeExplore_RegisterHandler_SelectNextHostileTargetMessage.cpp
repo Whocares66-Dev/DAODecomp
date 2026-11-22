@@ -1,5 +1,10 @@
 // Candidate for 0x00710920 GameModeExplore::RegisterHandler_SelectNextHostileTargetMessage.
 
+// The registry's legacy send facade is distinct from the message namespace.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
+#include "SelectNextHostileTargetMessage.h"
 void* operator_new(unsigned int size);
 
 struct ClassInfo {
@@ -7,33 +12,13 @@ struct ClassInfo {
     ClassInfo* parent;
 };
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
-}
-
-struct SelectNextHostileTargetMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+// Function-local guard not exposed by the GameMessage declaration.
+extern unsigned int DAT_00C1D264;
+#define gameMessageGetTypeGuard DAT_00C1D264
 
 class GameMode {
 public:
     static void* StaticClassInfo();
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
 };
 
 #define DAOH_GCI_GUARD_T int
@@ -70,8 +55,8 @@ void GameModeExplore::RegisterHandler_SelectNextHostileTargetMessage() {
     }
     if ((SelectNextHostileTargetMessage::GetType::s_guard & 1) == 0) {
         SelectNextHostileTargetMessage::GetType::s_guard = SelectNextHostileTargetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        if ((gameMessageGetTypeGuard & 1) == 0) {
+            gameMessageGetTypeGuard = gameMessageGetTypeGuard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SelectNextHostileTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -80,5 +65,5 @@ void GameModeExplore::RegisterHandler_SelectNextHostileTargetMessage() {
         GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&GameModeExplore::s_classInfo, &SelectNextHostileTargetMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectNextHostileTargetMessage::s_classInfo, (unsigned int)h);
 }

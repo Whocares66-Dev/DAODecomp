@@ -1,5 +1,22 @@
 // Candidate for 0x0073C9E0 CCObject::ForScript_RemoveCommand.
 
+// These legacy headers carry independent dependency declarations. Keep their
+// private views separate while adopting the complete public classes.
+#define C2DASource RulesC2DASource
+#include "CRules.h"
+#undef C2DASource
+#include "Command.h"
+#define Command PoolCommand
+#define vector PoolVector
+#include "CommandPool.h"
+#undef vector
+#undef Command
+#define CommandPool HandlerCommandPool
+#define vector HandlerVector
+#include "CSCommandHandler.h"
+#undef vector
+#undef CommandPool
+
 namespace std {
 template<class A, class B> struct pair {
     int pad[3];
@@ -23,17 +40,6 @@ public:
     void* ListFrontOrDefault(void* out);
 };
 
-class CommandPool {
-public:
-    void Release(unsigned int* p);
-};
-
-class CSCommandHandler {
-public:
-    int pad0;
-    CommandPool pool;
-};
-
 class AIMaster {
 public:
     char pad0[0x6c];
@@ -51,10 +57,6 @@ extern CClientExoApp* g_clientExoApp;
 class CurrentActionQueue {
 public:
     int firstCommand;
-};
-
-struct Command {
-    short id;
 };
 
 class CCObject {
@@ -78,16 +80,16 @@ void CCObject::ForScript_RemoveCommand(short commandId)
 {
     std::pair<int, bool> it;
     Command* cur = (Command*)GetCurrentCommand();
-    if (cur != 0 && cur->id == commandId) {
+    if (cur != 0 && cur->sequence == (unsigned short)commandId) {
         ClearCurrentCommand(-2, 0, 1, 0);
         return;
     }
     for (Command* cmd = *(Command**)commandQueue.ListFrontOrDefault(&it); cmd != 0;
          cmd = *(Command**)((ECBase::ECList<Command*>*)&commandQueue)->GetNext_0xC(&it)) {
-        if (cmd->id == commandId) {
+        if (cmd->sequence == (unsigned short)commandId) {
             int outIt[3];
             ((std::map<int, void*>*)&commandQueue)->erase(&outIt, &it);
-            g_clientExoApp->aiMaster->commandHandler->pool.Release((unsigned int*)&cmd);
+            reinterpret_cast<CommandPool*>(&g_clientExoApp->aiMaster->commandHandler->pool)->Release((unsigned int*)&cmd);
             return;
         }
     }

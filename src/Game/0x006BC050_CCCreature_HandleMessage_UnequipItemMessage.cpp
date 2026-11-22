@@ -1,34 +1,15 @@
 // Candidate for 0x006BC050 CCCreature::HandleMessage_UnequipItemMessage.
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int buf[7];
-};
-}
 
-class LocString {
-public:
-    int buf[7];
-    void* GetText();
-};
+// Isolate the callback header's partial string layout from StdWString.h.
+#define wstring InvokeCallbackWideString
+#include "GUI/InvokeCallbackMessage.h"
+#undef wstring
 
-class CCItem {
-public:
-    int GetSoundVariation();
-    int GetBaseItemType();
-};
-
-class ItemMove {
-public:
-    unsigned char success;      // 0x00
-    char pad0[0x38 - 1];
-    LocString message;          // 0x38
-    int unk54[3];
-    ~ItemMove();
-};
+// Complete the nonvirtual CCItem declarations used by this caller.
+#define ForScript_DestroyObject(...) ForScript_DestroyObject(__VA_ARGS__); int GetSoundVariation(); int GetBaseItemType()
+#include "ItemMove.h"
+#undef ForScript_DestroyObject
 
 namespace GUI {
 class DragonAgeGUISystem;
@@ -38,12 +19,7 @@ public:
     void PlayGUISound(int row, std::wstring* column);
 };
 
-class InvokeCallbackMessage {
-public:
-    InvokeCallbackMessage(const std::wstring& movie, const std::wstring& function, const std::wstring& argument);
-    virtual ~InvokeCallbackMessage();
-    int pad[(0x58 - 4)/4];
-};
+
 }
 
 namespace Messages {
@@ -88,6 +64,16 @@ public:
     SmartData::Attribute<Equipment*> equipment;    // 0xbe0
     ItemMove Unequip(CCItem* item);
     bool HandleMessage_UnequipItemMessage(UnequipMessage* msg);
+};
+
+inline void* __cdecl operator new(unsigned int, void* p) { return p; }
+struct BufferedItemMove {
+    char storage[sizeof(ItemMove)];
+    __forceinline BufferedItemMove(CCCreature* creature, CCItem* item) {
+        new (storage) ItemMove(creature->Unequip(item));
+    }
+    __forceinline ~BufferedItemMove() { ((ItemMove*)storage)->~ItemMove(); }
+    __forceinline ItemMove& get() { return *(ItemMove*)storage; }
 };
 
 // FUNCTION: 0x006BC050
@@ -136,10 +122,13 @@ bool CCCreature::HandleMessage_UnequipItemMessage(UnequipMessage* msg)
             std::wstring click(L"Click");
             GUI::GUIManager::Get()->PlayGUISound(iVar1, &click);
         }
-        ItemMove move = Unequip(item);
+        BufferedItemMove bufferedMove(this, item);
+        ItemMove& move = bufferedMove.get();
         if (move.success == 0)
         {
-            Messages::Send(GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *(std::wstring*)move.message.GetText()), g_clientExoApp->GetGUISystem());
+            std::wstring function(L"Inventory.FlashFullOverlay");
+            std::wstring movie(L"inventory");
+            Messages::Send(GUI::InvokeCallbackMessage((std::InvokeCallbackWideString*)&movie, (std::InvokeCallbackWideString*)&function, (std::InvokeCallbackWideString*)move.message.GetText()), g_clientExoApp->GetGUISystem());
         }
         equipment.NotifyObservers();
         return true;

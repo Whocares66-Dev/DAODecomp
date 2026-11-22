@@ -1,4 +1,9 @@
 #include <xtree>
+#include "ECBase/ECString.h"
+// Keep the legacy header's opaque string declaration distinct from the STL typedef.
+#define wstring QuickslotWString
+#include "QuickslotEntry.h"
+#undef wstring
 
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
@@ -18,19 +23,6 @@ public:
 template<class K, class V>
 class map : public _Tree<_Tmap_traits<K, V, less<K>, allocator<pair<const K, V> >, false> > {};
 }
-
-namespace ECBase {
-struct ECString {
-    int pad0[5];
-    unsigned length;
-    unsigned capacity;
-    bool operator==(const ECString& other);
-};
-}
-struct QuickslotEntry {
-    int abilityId;
-    ECBase::ECString itemTag;
-};
 
 template<class K, class V>
 class Map {
@@ -68,8 +60,8 @@ bool CreatureAbilities::HasQuickslotFor(int abilityId, ECBase::ECString* itemTag
         cursor.valid = true;
         do {
             QuickslotEntry* entry = bar.Value(cursor);
-            if (entry && entry->abilityId == abilityId &&
-                (!itemTag || !itemTag->length || *itemTag == entry->itemTag))
+            if (entry && entry->unk0 == abilityId &&
+                (!itemTag || !itemTag->size() || *itemTag == reinterpret_cast<const ECBase::ECString&>(entry->name)))
                 return true;
             if (!cursor.valid) break;
             ++cursor.it;
