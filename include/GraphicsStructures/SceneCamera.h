@@ -3,7 +3,7 @@
 #include <windows.h>
 class Vector3 { public: float x,y,z; Vector3() : x(0), y(0), z(0) {} static Vector3& Zero() { static Vector3 s_vector; return s_vector; } };
 namespace Math { struct Vector3 { float x,y,z; }; struct __declspec(align(16)) Vector4f { float x,y,z,w; __forceinline Vector4f(const ::Vector3& v) : x(v.x), y(v.y), z(v.z) {} }; }
-namespace std { class wstring { int pad[7]; public: wstring(const wstring&); wstring(const wchar_t*); ~wstring(); wstring operator+(const wchar_t*) const; }; }
+namespace std { class wstring { int pad[7]; public: wstring(const wstring&); wstring(const wchar_t*); wstring& operator=(const wstring&); ~wstring(); wstring operator+(const wchar_t*) const; }; }
 namespace Graphics {
 class ISceneInstance;
 class ICamera { public: virtual ~ICamera() {} virtual void SetPositionOrientation(float*, float*) = 0;
@@ -34,6 +34,7 @@ class ICamera { public: virtual ~ICamera() {} virtual void SetPositionOrientatio
     virtual void vf68();
 };
 class IViewportTarget { public: virtual void Slot0(); virtual void Slot1(); virtual void SetViewport(int,int,int,int); };
+#ifndef DAO_USE_FULL_SCENE_INSTANCE
 class ISceneInstance { public:
     virtual void Slot0();
     virtual void Slot1();
@@ -62,7 +63,9 @@ class ISceneInstance { public:
     virtual void Slot24();
     virtual void* GetSubmissionQueue(int);
     IViewportTarget* GetDword_0xC0(); static ISceneInstance* Create(bool); void SetCamera(void*, bool, unsigned char); static void __cdecl Destroy(ISceneInstance*);
-}; }
+};
+#endif
+}
 namespace GraphicsStructures { class InnerCamera { public:
     virtual ~InnerCamera() {}
     virtual void Slot1();

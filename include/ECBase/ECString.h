@@ -12,7 +12,16 @@ public:
     typedef __w64 unsigned size_type;
     typedef _String_iterator<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > iterator;
     typedef _String_const_iterator<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > const_iterator;
+#if defined(DAO_WSTRING_CONCAT_OPERATIONS)
+    // The allocator occupies the first byte. Keep the buffer at +4 with its natural alignment.
+    unsigned short storagePadding;
+    wchar_t buffer[8];
+#elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
+    // VC8 protects this inline buffer with /GS when the string operations are external.
+    __declspec(align(4)) wchar_t buffer[8];
+#else
     union { wchar_t buffer[8]; wchar_t* heap; };
+#endif
     unsigned _Mysize;
     unsigned _Myres;
     __declspec(noinline) basic_string();
@@ -24,16 +33,29 @@ public:
         _Eos(newsize);
     }
     basic_string(const basic_string&);
+#if defined(DAO_WSTRING_CONCAT_OPERATIONS)
+    basic_string(const char*);
+    basic_string& operator=(const basic_string&);
+    basic_string operator+(const wchar_t*) const;
+#elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
+    explicit basic_string(const char*);
+#endif
     __forceinline basic_string(const wchar_t* s) {
         _Myres = 7; _Mysize = 0; buffer[0] = 0;
         assign(s, (unsigned)wcslen(s));
     }
 #pragma intrinsic(wcslen)
     basic_string(const wchar_t*, unsigned);
+#if defined(DAO_WSTRING_CONCAT_OPERATIONS)
+    ~basic_string();
+#elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
+    ~basic_string() throw();
+#else
     ~basic_string() throw() {
         if (_Myres >= 8) ::operator delete(*(void**)buffer);
         _Myres = 7; _Mysize = 0; buffer[0] = 0;
     }
+#endif
     basic_string& assign(const wchar_t*, unsigned);
     basic_string& assign(const wchar_t*);
     basic_string& assign(const basic_string&);
@@ -72,7 +94,21 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 namespace std {
 template<> class vector<wstring, allocator<wstring> > {
 public:
+#ifdef DAO_EXTERNAL_WSTRING_OPERATIONS
+    int unk0;
+    wstring* first;
+    wstring* last;
+    wstring* end;
+    explicit vector(unsigned);
+    ~vector();
+    __forceinline unsigned size() const { return first == 0 ? 0 : unsigned(last - first); }
+    __forceinline wstring& operator[](unsigned index) {
+        if (index >= size()) _invalid_parameter_noinfo();
+        return first[index];
+    }
+#else
     int pad[4];
+#endif
     void push_back(const wstring&);
 };
 }
@@ -88,6 +124,16 @@ int __cdecl FID_conflict___vscprintf_p(const wchar_t*, va_list);
 namespace ECBase {
 class ECString : public std::wstring {
 public:
+#ifdef DAO_WSTRING_CONCAT_OPERATIONS
+    using std::wstring::operator=;
+    std::wstring operator+(const std::wstring&) const;
+
+    __forceinline wchar_t& operator[](unsigned index) {
+        if (index <= textref().size())
+            return textref()[index];
+        return textref()[textref().size()];
+    }
+#endif
     static wchar_t s_emptyChars[];
     struct Layout { int unk0; void* data4; int unk8, unkC, unk10, unk14; unsigned capacity18; };
     Layout& layout() { return *(Layout*)this; }
@@ -124,6 +170,7 @@ public:
     ~ECString();
     ECString Left(unsigned n);
     ECString() {}
+    __forceinline explicit ECString(const std::wstring& text) : std::wstring(text) {}
     ECString Right(unsigned n);
     int FUN_004C10C0(void* chars, int n);
     int FUN_004C1120(void* chars, int n);

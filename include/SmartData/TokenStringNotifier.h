@@ -1,0 +1,35 @@
+#pragma once
+
+#include "Messages/Observer.h"
+
+namespace SmartData {
+class Pending;
+
+class TokenStringObserver : public Messages::Observer {
+public:
+    TokenStringObserver(void* path, float delay);
+    virtual void OnNotify(void* message);
+    virtual void OnNotifierDestroyed(void* attribute);
+    virtual ~TokenStringObserver();
+    virtual void Notify();
+
+    int text[7];
+    bool resolved;
+    bool dirty;
+    bool singlePath;
+    void* finalAttribute;
+    int unk38;
+    float delay;
+    float elapsed;
+};
+
+class TokenStringNotifier : public TokenStringObserver {
+public:
+    TokenStringNotifier(void* path, void* arg2, void* arg3);
+    virtual ~TokenStringNotifier();
+    virtual void Notify();
+
+    Pending* unk44;
+    void* unk48;
+};
+}

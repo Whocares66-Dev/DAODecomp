@@ -1,6 +1,12 @@
 #pragma once
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"
+#include "D3DDriver/D3DViewport.h"
+// Some material headers already supply the graphics memory-footprint interface.
+namespace Graphics {}
+__if_not_exists(Graphics::IMemoryFootprint) {
+#include "Graphics/IMemoryFootprint.h"
+}
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -54,15 +60,20 @@ class Core { public:
     void VectorReserveIfLarger(unsigned n);
 };
 namespace Graphics {
-class RenderTarget {
+class RenderTarget : public General::Token, public IMemoryFootprint {
 public:
-    virtual void vf00();
+    virtual ~RenderTarget() {}
     virtual int vf04();
     virtual int vf08();
-    int unk4;
+    virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;
+    virtual void MarkUnbound() = 0;
+    virtual void SaveToFile() = 0;
+    virtual void vf18() = 0;
     float f8, fC;
-    int unk10;
+    IViewport* viewport;
     unsigned flags14;
+    int width;
+    int height;
 };
 class MaterialSemantic { public: int GetTechnique(); };
 class MaterialObjectInstance {

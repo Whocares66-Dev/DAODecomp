@@ -40,11 +40,27 @@ class ListReader { public:
 }
 struct __declspec(align(16)) Vec4 { float x, y, z, w; };
 struct Quaternion { static void* RotateVector(void* out, void* q, void* v); };
-struct CutscenePlayer { int pad0[0xA0 / 4]; Vec4 stagePosition; Vec4 stageOrientation; };
+namespace FacialAnimation { class FacialAnimationPlayer; }
+struct CutscenePlayer {
+    int pad0[0x94 / 4];
+    int state;
+    int pad98[2];
+    Vec4 stagePosition;
+    Vec4 stageOrientation;
+    // Some matched sources supply their own trailing layout at stageOrientation.
+#ifndef stageOrientation
+    char padC0[0x119 - 0xC0];
+    bool playedThrough;
+    char pad11A[0x1B4 - 0x11A];
+    bool skipped;
+#endif
+};
 namespace EC { namespace Cutscene {
 class Curve { public: Curve(void*); float ValueAt(float); char pad[0x2c]; };
 class Actor {
 public:
+    class ActionSpeakLine;
+    FacialAnimation::FacialAnimationPlayer* GetFacialAnimationPlayer();
     void* GetStagePlacePosition(void* out, void* placeTag);
     bool SnapToWalkmesh(float* position);
     class Action {

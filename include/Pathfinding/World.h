@@ -46,7 +46,13 @@ public:
 #include <EC/ITimer.h>
 struct __declspec(align(16)) Vec4 { float x,y,z,w; };
 struct Quat4 { float x,y,z,w; };
-class Vector3 { public: static void* UnitY(); };
+class Vector3 {
+public:
+    float x, y, z;
+    static void* UnitY();
+    static float ToAngle(const Vector3&);
+    static float SignedAngleBetween(void*, void*);
+};
 class Quaternion { public:
  static float* FromTo(float*, void*, void*);
  static Vec4* FromTo(Vec4*, void*, void*);

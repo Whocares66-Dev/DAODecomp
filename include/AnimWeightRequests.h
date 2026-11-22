@@ -16,6 +16,8 @@ template<class T> struct vector {
 };
 }
 
+#ifndef DAO_ANIMBASE_DEFINED
+#define DAO_ANIMBASE_DEFINED
 class AnimBase {
 public:
     virtual ~AnimBase();
@@ -55,6 +57,8 @@ public:
     virtual bool SetWeight(void* name, float weight, float blend, void* treeName);
     bool SetWeightById(unsigned int animId, float weight, float blendTime, void* extra);
 };
+
+#endif
 
 class AnimBase;
 

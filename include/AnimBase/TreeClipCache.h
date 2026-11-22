@@ -1,7 +1,9 @@
 #pragma once
 
 class AnimClip;
+#ifndef DAO_ANIMBASE_CLASS_DECLARED
 namespace AnimBase { class ClipEventsEntry; }
+#endif
 namespace ECMemory { void operator_delete(void* p); }
 
 namespace std {
@@ -43,8 +45,12 @@ struct map {
     int pad2;
 };
 }
+#ifdef DAO_ANIMBASE_CLASS_DECLARED
+class AnimBase::TreeClipCache {
+#else
 namespace AnimBase {
 class TreeClipCache {
+#endif
 public:
     TreeClipCache();
     ~TreeClipCache();
@@ -52,4 +58,6 @@ public:
     std::map<int, AnimClip*> gadByRow;
     std::map<int, ClipEventsEntry*> eventsByRow;
 };
+#ifndef DAO_ANIMBASE_CLASS_DECLARED
 }
+#endif

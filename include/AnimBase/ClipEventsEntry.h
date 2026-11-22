@@ -36,8 +36,13 @@ public:
 };
 }
 
+// AnimBase has RTTI as a class. Some earlier translations open it as a namespace.
+#ifdef DAO_ANIMBASE_CLASS_DECLARED
+class AnimBase::ClipEventsEntry {
+#else
 namespace AnimBase {
 class ClipEventsEntry {
+#endif
 public:
     ~ClipEventsEntry();
     int GetEventTimeMs(int eventId);
@@ -50,4 +55,6 @@ public:
     std::wstring name;
     unsigned char valid;
 };
+#ifndef DAO_ANIMBASE_CLASS_DECLARED
 }
+#endif

@@ -18,6 +18,7 @@ namespace std {
 template<class T> struct vector : ECBase::ECDynArray<T> {
     vector() {}
     vector(unsigned int count);
+    void push_back(const T& value);
     vector(const vector& other);
     using ECBase::ECDynArray<T>::operator=;
     void _Tidy() throw();

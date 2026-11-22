@@ -5,7 +5,7 @@
 #include "AtmosphereConstants.h"
 #include "Math/VectorUA4f.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-struct Vector3 { float x,y,z; struct Zero { static unsigned s_guard; static Vector3 s_vector; }; };
+struct Vector3 { float x,y,z; static void Normalized(Vector3* __restrict out, const Vector3* v); struct Zero { static unsigned s_guard; static Vector3 s_vector; }; };
 struct Vec4 { float x,y,z,w; };
 class Quaternion { public: float x,y,z,w; static Quaternion* Multiply(Quaternion*,const Quaternion*,const Quaternion*); static Vector3* RotateVector(Vector3*,const Quaternion*,const Vector3*); };
 namespace Math { struct Vector4f { union { __m128 v; struct {float x,y,z,w;}; }; }; }
@@ -351,7 +351,7 @@ virtual void vf34();
 virtual void vf38();
 virtual void vf3C();
 virtual void vf40();
-virtual void vf44();
+virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f* nearPoint, Math::Vector4f* farPoint);
 virtual void vf48();
 virtual void vf4C();
 virtual void vf50();
