@@ -1,12 +1,6 @@
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder() {}
-    virtual void vf04();
-    virtual void vf08();
-    virtual void GetDefaultEffectFlags();
-    virtual void UpdateEffects();
-};
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+
 
 
 

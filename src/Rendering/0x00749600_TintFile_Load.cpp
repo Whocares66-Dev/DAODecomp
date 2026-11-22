@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std {
     class wstring {
     public:
@@ -7,11 +8,7 @@ namespace std {
 }
 
 namespace Math {
-    class VectorUA4f {
-    public:
-        int pad[4];
-        VectorUA4f(const VectorUA4f& o);
-    };
+
 }
 
 class TintBlock : public std::wstring {

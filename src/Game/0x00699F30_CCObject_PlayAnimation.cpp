@@ -1,5 +1,6 @@
 // Candidate for 0x00699F30 CCObject::PlayAnimation.
 
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CGameObject {
 public:
     virtual ~CGameObject();
@@ -50,22 +51,7 @@ public:
     int pad0[0x1B];
 };
 
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void PlayAnimation(unsigned int animId);
-};
+
 
 class CCObject : public CGameObject, public SEffectsHolder {
 public:

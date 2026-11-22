@@ -1,7 +1,8 @@
 #include "GFxResource.h"
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct GASEnvironment { char pad[0xe4]; ~GASEnvironment() throw(); };
 class GMemory { public: static void __stdcall Free(void*); };
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); char pad[12]; };
+
 template<class T> class GFxLogBase { public: virtual ~GFxLogBase() throw(); char pad[0x58]; };
 class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> { public: virtual ~GFxCharacter() throw(); };
 class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int unk4; };

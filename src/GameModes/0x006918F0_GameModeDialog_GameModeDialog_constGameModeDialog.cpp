@@ -1,5 +1,6 @@
 // Candidate for 0x006918F0 GameModeDialog::GameModeDialog(const GameModeDialog&).
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -48,15 +49,7 @@ public:
 };
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
+
 
 class Observer {
 public:

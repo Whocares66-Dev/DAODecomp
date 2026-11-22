@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 namespace std { template<class K, class V> struct map { V& operator[](const K&); }; }
 
@@ -64,11 +65,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 
 class RenderTarget : public General::Token, public IMemoryFootprint {
 public:

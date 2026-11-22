@@ -1,7 +1,5 @@
-class SEffectsHolder {
-public:
-    void RemoveEffectById(int effectId);
-};
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+
 
 class CClientExoApp {
 public:
