@@ -1,17 +1,8 @@
-namespace Gff4 {
-class StructReader {
-public:
-    void * GetTemplateView(void* out, unsigned int fieldId);
-    void GetStructField(StructReader* out, void* field);
-    int ReadDword(void* field, unsigned int* defaultValue);
-    int pad0[3];
-    void * dataPtr;
-};
-class TemplateView {
-public:
-    void * FindFieldById();
-};
-}
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declaration bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 class Conversation {
 public:
@@ -29,17 +20,14 @@ struct PlotScratch {
 // FUNCTION: 0x007EFA00
 int Conversation::GetLineActionPlotFlag(unsigned int line)
 {
-    Gff4::StructReader local30;
     PlotScratch s;
     Gff4::StructReader* reader = GetLine(s.first, line);
-    void* view = reader->GetTemplateView(s.second, 0x2fb1);
-    void* field = ((Gff4::TemplateView*)view)->FindFieldById();
-    reader->GetStructField(&local30, field);
+    void* field = reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(s.second))->FindFieldById(0x2fb1);
+    Gff4::StructReader local30 = reader->GetStructField(static_cast<Gff4::Field*>(field));
     if (local30.dataPtr != 0) {
         line = 0;
-        view = local30.GetTemplateView(s.second, 0x300d);
-        field = ((Gff4::TemplateView*)view)->FindFieldById();
-        return local30.ReadDword(field, &line);
+        field = reinterpret_cast<Gff4::TemplateView*>(local30.GetTemplateView(s.second))->FindFieldById(0x300d);
+        return local30.ReadDword(static_cast<unsigned int*>(field), &line);
     }
     return 0;
 }

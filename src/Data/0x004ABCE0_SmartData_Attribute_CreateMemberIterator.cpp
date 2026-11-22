@@ -1,26 +1,17 @@
 #include <windows.h>
+#include <new>
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
 void* __cdecl operator_new(unsigned int size);
 
 namespace ECBase {
 class PRCOffer;
-template <class T>
-class ECDynArray {};
 }
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* p) : owner(p), index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -54,7 +45,9 @@ void* SmartData::Attribute<ECBase::ECDynArray<ECBase::PRCOffer*>, SmartData::Ind
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::PRCOffer*> > Impl;
     Impl* p = (Impl*)operator_new(0xc);
     if (p != 0) {
-        p->SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::PRCOffer*> >::PointerArrayMemberIteratorImpl((char*)this + 0xc);
+        new (p) Impl;
+        p->view = (ECBase::ECDynArray<ECBase::PRCOffer*>*)((char*)this + 0xc);
+        p->index = 0;
         return p;
     }
     return 0;

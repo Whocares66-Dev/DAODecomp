@@ -1,34 +1,54 @@
 // Full Update body: 0x007E3D30 through 0x007E45BD, including its jump table.
+#include <windows.h>
+#include <new>
+#include <stddef.h>
+#include <xmmintrin.h>
+#include "AtmosphereConstants.h"
+#include "Quaternion.h"
+namespace ProjectileDeclarations {
+#include "CProjectileManager.h"
+}
+using ProjectileDeclarations::CProjectileManager;
+namespace BindingDeclarations {
+#include "CutscenePlayer/BindRecord.h"
+}
+namespace LayoutDeclarations {
+#include "IAreaLayout.h"
+}
+using LayoutDeclarations::IAreaLayout;
+// The scene header carries alternate declarations for these support types.
+#define EclipseUmbraScene SceneUmbraBase
+#define Quaternion SceneQuaternion
+#define Vector3 SceneVector3
+#define Vector4f SceneVector4f
+#define Vec4 SceneVec4
+#include "Graphics/ISceneInstance.h"
+#undef Vec4
+#undef Vector4f
+#undef Vector3
+#undef Quaternion
+#undef EclipseUmbraScene
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
-class wstring { public: int unk0; wchar_t buf[8]; unsigned size, capacity; ~wstring(); __forceinline wstring(const wstring&, const wchar_t*, wstring*&); };
-std::wstring operator+(const std::wstring&, const wchar_t*);
-// The free concatenation operator uses the executable's LTCG convention.
-__forceinline wstring::wstring(const wstring& lhs, const wchar_t* rhs, wstring*& value) {
- typedef wstring* (__thiscall *ConcatProc)(const wstring&, wstring*, const wchar_t*);
- value=((ConcatProc)&std::operator+)(lhs,this,rhs);
-}
-__forceinline const wstring& ConcatValue(const wstring&, wstring* const& result) { return *result; }
-template<class T> class vector { public: int unk0; T* first; T* last; T* end;
- unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
- T& operator[](unsigned i) { if(!(i<size())) _invalid_parameter_noinfo(); return first[i]; }
+wstring operator+(const wstring&, const wchar_t*);
+// Construct the return object using the free concatenation operator's LTCG convention.
+struct MovieName {
+ int storage[sizeof(wstring)/sizeof(int)];
+ ~MovieName() { reinterpret_cast<wstring*>(storage)->~wstring(); }
+ __forceinline MovieName(const wstring& lhs, const wchar_t* rhs, wstring*& result) {
+  typedef wstring* (__thiscall *ConcatProc)(const wstring&, wstring*, const wchar_t*);
+  result=((ConcatProc)&std::operator+)(lhs,reinterpret_cast<wstring*>(storage),rhs);
+ }
 };
+__forceinline const wstring& ConcatValue(const MovieName&, wstring* const& result) { return *result; }
 }
-namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public:
- static T s_default;
- __forceinline T& operator[](unsigned i) { if(i<size()) return std::vector<T>::operator[](i); return s_default; }
-}; }
-namespace Math { struct __declspec(align(16)) Vector4f { float x,y,z,w; }; }
-struct Quaternion { float x,y,z,w; };
 class CutscenePlayer;
 namespace EC { namespace Cutscene { class Actor; } }
-class IAreaLayout { public: int CountPendingRooms(); };
-namespace EC { class ChunkManager : public IAreaLayout { public: int pad0[0x560/4]; bool useViewers; char pad561[0x1f]; bool unk580; void Update(); }; }
+namespace EC { class ChunkManager : public IAreaLayout { public: char padLayout[0x560 - (offsetof(IAreaLayout, p4a4) + sizeof(int))]; bool useViewers; char pad561[0x1f]; bool unk580; void Update(); }; }
 class CCArea { public: int pad0[0x658/4]; EC::ChunkManager* chunkManager; __forceinline EC::ChunkManager* GetChunkManager() { return chunkManager; } void SuspendForCutscene(int); void UpdateLayout(); };
-namespace Renderer { class EclipseUmbraScene { public: void BuildSceneDatabase(); }; class LightManagerDefault { public: char pad0[0x121]; bool useLightSubsets; void MarkLayoutChanged(); }; }
-namespace Graphics { class ISceneInstance { public: int pad0[0xd4/4]; Renderer::EclipseUmbraScene* umbraScene; Renderer::LightManagerDefault* GetManager(int); }; }
+namespace Renderer { class EclipseUmbraScene : public SceneUmbraBase { public: void BuildSceneDatabase(); }; class LightManagerDefault { public: char pad0[0x121]; bool useLightSubsets; void MarkLayoutChanged(); }; }
 class IGUISystem { public:
 virtual void vf00();
 virtual void vf04();
@@ -209,7 +229,8 @@ virtual void SetFade(float);
 class GameModeMovie { public: void PlayMovie(const std::wstring&); };
 class GameModeController { public: int pad0[0x58/4]; GameModeMovie** modes; __forceinline GameModeMovie* GetMovieMode() { return modes[10]; } };
 class Conversation { public: void RemoveMarkedParticipants(); };
-class CProjectileManager { public: void TailCallVirtual_0x4(); };
+// The executable calls a non-virtual thunk that dispatches RemoveAllProjectiles.
+class Stub { public: void TailCallVirtual_0x4(); };
 class CClientExoApp { public: int pad0[0x104/4]; CProjectileManager* projectileManager; int pad108[3]; GameModeController* gameModeController; int pad118[(0x158-0x118)/4]; IGUISystem* guiSystem; __forceinline GameModeController* GetGameModeController() { return gameModeController; } void* GetCamera(); CCObject* GetObjectById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
 class EclipseGame { public: char pad0[0x259]; bool unk259; static EclipseGame* Get(); void SetCurrentScene(Graphics::ISceneInstance*); };
@@ -218,7 +239,7 @@ class LodManager { public: char pad0[0x15c]; char updatePending; void Update(flo
 extern LodManager g_lodManager;
 extern char g_areaChunkQueueEmpty;
 class CutscenePlayer { public:
- struct BindRecord { unsigned objectId; int pad4[18]; };
+ typedef BindingDeclarations::CutscenePlayer::BindRecord BindRecord;
  CCArea* area; float fps,runTime,clock,accumulator; int lastFrame; bool ended; Graphics::ISceneInstance* scene; Graphics::ISceneInstance* savedScene; float savedShadowRangeSq; bool lightOcclusion;
  int pad2C[(0x94-0x2c)/4]; int state; unsigned char unk98,flags; char pad9A[0xe8-0x9a]; int speakingLines;
  std::vector<BindRecord> bindRecords; int padFC[5]; bool holdAtEnd,yieldWhileBinding; int warmUp; bool unk118,playedThrough,showLoadingScene; char pad11B[9];
@@ -247,7 +268,7 @@ bool CutscenePlayer::Update(float dt) {
  case 1: {
   if(area && area->chunkManager) { area->chunkManager->useViewers=false; area->GetChunkManager()->unk580=true; }
   for(unsigned i=0; i<actors.size(); ++i) {
-   if(!actors[i]->GetBindRecord() && actors[i]->Bind() && yieldWhileBinding && !flag) { if(showLoadingScene && g_clientExoApp) { g_clientExoApp->guiSystem->Show(0x21); _ReadWriteBarrier(); } return true; }
+   if(!actors.At(i)->GetBindRecord() && actors.At(i)->Bind() && yieldWhileBinding && !flag) { if(showLoadingScene && g_clientExoApp) { g_clientExoApp->guiSystem->Show(0x21); _ReadWriteBarrier(); } return true; }
   }
   UpdateLodPositions(0.0f);
   EC::ChunkManager* chunks=0;
@@ -269,39 +290,39 @@ bool CutscenePlayer::Update(float dt) {
   if((flags&2) && g_areaChunkQueueEmpty) {
    if(area) area->SuspendForCutscene(1);
    g_graphics->SetCutsceneRunning();
-   if(scene && scene->umbraScene) scene->umbraScene->BuildSceneDatabase();
+   if(scene && scene->umbraScene) static_cast<Renderer::EclipseUmbraScene*>(scene->umbraScene)->BuildSceneDatabase();
    if(flags&4) state=5;
    else {
-    g_clientExoApp->projectileManager->TailCallVirtual_0x4();
+    reinterpret_cast<Stub*>(g_clientExoApp->projectileManager)->TailCallVirtual_0x4();
     for(unsigned i=0; i<bindRecords.size(); ++i) {
      CCObject* object=g_clientExoApp->GetObjectById(GetBindRecord(i).objectId);
      if(object) object->SetShownInRoom(true);
     }
     for(unsigned i=0; i<actors.size(); ++i) {
-     if(actors[i]->GetBindRecord()) {
-      actors[i]->Bind();
+     if(actors.At(i)->GetBindRecord()) {
+      actors.At(i)->Bind();
       if(!conversation) {
-       unsigned id=actors[i]->boundPlaceableId;
+       unsigned id=actors.At(i)->boundPlaceableId;
        if(id!=~0u) { CCObject* object=g_clientExoApp->GetObjectById(id);
        if(object) object->SetFade(0.0f); }
       }
      }
     }
     if(conversation) conversation->RemoveMarkedParticipants();
-    if(cameraActor) { Math::Vector4f position; Quaternion orientation; SetView(cameraActor->GetPosition(&position),cameraActor->GetOrientation(&orientation),cameraActor->fov); }
+    if(cameraActor) { __declspec(align(16)) Math::Vector4f position; Quaternion orientation; SetView(cameraActor->GetPosition(&position),cameraActor->GetOrientation(&orientation),cameraActor->fov); }
     state=3;
     if(unk98 && scene && g_graphics->GetCurrentScene()!=scene) {
      savedScene=g_graphics->GetCurrentScene();
      EclipseGame::Get()->SetCurrentScene(scene);
     }
-    if(animatic.size && EclipseGame::Get() && !flag) {
+    if(animatic.data[5] && EclipseGame::Get() && !flag) {
      state=7;
      std::wstring* movieName;
-     g_clientExoApp->GetGameModeController()->GetMovieMode()->PlayMovie(std::ConcatValue(std::wstring(animatic,L".bik",movieName),movieName));
+     g_clientExoApp->GetGameModeController()->GetMovieMode()->PlayMovie(std::ConcatValue(std::MovieName(animatic,L".bik",movieName),movieName));
     }
    }
   }
-  if(scene) { Renderer::LightManagerDefault* lights=scene->GetManager(1); lights->useLightSubsets=lightOcclusion; lights->MarkLayoutChanged(); }
+  if(scene) { Renderer::LightManagerDefault* lights=static_cast<Renderer::LightManagerDefault*>(scene->GetManager(1)); lights->useLightSubsets=lightOcclusion; lights->MarkLayoutChanged(); }
   if(state!=3) break;
  case 3:
   if(g_areaChunkQueueEmpty) {
@@ -312,7 +333,7 @@ bool CutscenePlayer::Update(float dt) {
     accumulator+=dt;
     if(accumulator<jumpTarget) {
      accumulator=jumpTarget;
-     for(unsigned i=0;i<actors.size();++i) actors[i]->StopActions();
+     for(unsigned i=0;i<actors.size();++i) actors.At(i)->StopActions();
      speakingLines=0; playAll=false;
     }
     jumpTarget=0.0f;
@@ -333,7 +354,7 @@ bool CutscenePlayer::Update(float dt) {
   clock=(float)(int)(accumulator*fps+0.5)/fps;
   if(unk118 || clock<oldTime) {
    oldTime=0.0f;
-   for(unsigned i=0;i<actors.size();++i) { actors[i]->StopActions(); actors[i]->Reset(); }
+   for(unsigned i=0;i<actors.size();++i) { actors.At(i)->StopActions(); actors.At(i)->Reset(); }
   }
   Step(clock-oldTime,true); break;
  }

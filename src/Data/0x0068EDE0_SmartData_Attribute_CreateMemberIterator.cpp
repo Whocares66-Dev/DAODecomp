@@ -1,23 +1,10 @@
-class Response {};
-
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
+#include "SmartData/PointerArrayMemberIteratorImpl.h"
+#include <new>
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : owner(owner), index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -30,5 +17,13 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<Response*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response*> >((char*)this + 0xc);
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response*> > Iterator;
+    Iterator* iterator = (Iterator*)operator new(sizeof(Iterator));
+    if (iterator) {
+        iterator->view = (ECBase::ECDynArray<Response*>*)((char*)this + 0xc);
+        new (iterator) Iterator;
+        iterator->index = 0;
+        return iterator;
+    }
+    return 0;
 }

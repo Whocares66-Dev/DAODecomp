@@ -1,37 +1,18 @@
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union { wchar_t buffer[8]; wchar_t* dataPtr; } text;
-    unsigned size;
-    unsigned capacity;
-
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring&);
-
-    const wchar_t* c_str() const {
-        return capacity >= 8 ? text.dataPtr : text.buffer;
-    }
-protected:
-    struct Uninitialized {};
-    explicit wstring(Uninitialized) throw() {}
+#pragma strict_gs_check(on)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Member-call entry points used by this routine but absent from the string header.
+struct VoiceNameOps {
+    std::wstring& FUN_004C2AB0(const std::wstring& rhs);
+    ECBase::ECString FUN_004C3420(const wchar_t*) const;
+    ECBase::ECString& FUN_004C2840(unsigned long, const wchar_t*) throw();
 };
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString() {}
-    __forceinline ECString(unsigned long value, ECString*& formatted) : wstring(Uninitialized()) {
-        formatted = &FromUnsignedLong(value, 0);
+struct FormattedLine {
+    wchar_t storage[sizeof(ECBase::ECString)/sizeof(wchar_t)];
+    __forceinline FormattedLine(int value, ECBase::ECString*& formatted) {
+        formatted = &reinterpret_cast<VoiceNameOps*>(storage)->FUN_004C2840(value, 0);
     }
-    ECString& FromUnsignedLong(unsigned long value, const wchar_t* format) throw();
-    std::wstring operator+(const wchar_t* rhs) const;
-    void Format(const wchar_t* format, ...);
+    __forceinline ~FormattedLine() { reinterpret_cast<ECBase::ECString*>(storage)->~ECString(); }
 };
-}
-
 namespace SmartData {
 template<class T> class Attribute {
 public:
@@ -76,18 +57,21 @@ void Conversation::BuildVoiceOverName(int lineStrref, const std::wstring& bankNa
                                       std::wstring* outEventPath, std::wstring* outLineName)
 {
     ECBase::ECString base;
-    base.Format(L"%ls/VO/%ld", bankName.c_str(), lineStrref);
+    ECBase::ECString::Format(&base, (unsigned short*)L"%ls/VO/%ld", bankName.c_str(), lineStrref);
 
     CCCreature* creature;
     bool female = g_clientExoApp &&
         (creature = g_clientExoApp->GetCreatureById(g_clientExoApp->GetParty()->Leader()->Get())) &&
-        creature->GetGender() == 2 && SoundManager::Get()->EventExists(base + L"_f");
+        creature->GetGender() == 2 && SoundManager::Get()->EventExists(reinterpret_cast<VoiceNameOps&>(base).FUN_004C3420(L"_f"));
 
     const wchar_t* suffix = female ? L"_f" : L"_m";
     if (outEventPath)
-        *outEventPath = base + suffix;
+        reinterpret_cast<VoiceNameOps*>(outEventPath)->FUN_004C2AB0(reinterpret_cast<VoiceNameOps&>(base).FUN_004C3420(suffix));
     if (outLineName) {
         ECBase::ECString* formatted;
-        *outLineName = (ECBase::ECString(lineStrref, formatted), *formatted + suffix);
+        reinterpret_cast<VoiceNameOps*>(outLineName)->FUN_004C2AB0((FormattedLine(lineStrref, formatted), reinterpret_cast<VoiceNameOps*>(formatted)->FUN_004C3420(suffix)));
     }
 }
+
+
+

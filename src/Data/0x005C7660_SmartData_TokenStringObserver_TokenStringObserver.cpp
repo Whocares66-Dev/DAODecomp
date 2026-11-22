@@ -1,24 +1,8 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
     ~wstring() throw();
-};
-}
-
-namespace Core {
-struct VectorOps {
-    void VectorRemoveValue(void** value);
-};
-}
-
-namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    void StopObservingAll();
-    int observedPad[4];
 };
 }
 
@@ -27,7 +11,7 @@ extern unsigned char DAT_00bf9b51;
 namespace SmartData {
 class TokenStringObserver : public Messages::Observer {
 public:
-    static Core::VectorOps s_all;
+    static Core::VectorOps<void*> s_all;
     virtual void UpdateValue();
     virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
@@ -46,7 +30,7 @@ public:
 SmartData::TokenStringObserver::~TokenStringObserver()
 {
     void* b = this;
-    s_all.VectorRemoveValue(&b);
+    s_all.VectorRemoveValue(b);
     DAT_00bf9b51 = 1;
     ((std::wstring*)text)->~wstring();
 }

@@ -1,22 +1,11 @@
+#include <new>
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 class Equipment;
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-class MemberIteratorImpl {
-public:
-    virtual ~MemberIteratorImpl() {}
-};
-
-template <class T>
-class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(T* owner) : owner_(owner), index_(0) {}
-    T* owner_;
-    int index_;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -42,7 +31,9 @@ void* SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, Sm
         if (p != 0)
         {
             PointerArrayMemberIteratorImpl<Equipment>* it = (PointerArrayMemberIteratorImpl<Equipment>*)p;
-            it->PointerArrayMemberIteratorImpl<Equipment>::PointerArrayMemberIteratorImpl(v);
+            new (it) PointerArrayMemberIteratorImpl<Equipment>;
+            it->view = v;
+            it->index = 0;
             return it;
         }
     }

@@ -1,3 +1,4 @@
+#include "SmartData/MemberIterator.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -48,17 +49,6 @@ __forceinline SmartData::IAttribute* const& ECDynArray<SmartData::IAttribute*>::
 
 namespace SmartData {
 
-class MemberIterator {
-public:
-    MemberIterator(IAttribute* owner);
-    virtual ~MemberIterator();
-    void MoveNext();
-    bool IsValid();
-    const std::wstring& GetName() const;
-    IAttribute* owner;
-    MemberNode* current;
-};
-
 class TokenManager {
 public:
     virtual int* GetName();
@@ -74,7 +64,7 @@ void SmartData::TokenManager::ListRootMemberNames(ECBase::ECDynArray<std::wstrin
 {
     for (unsigned int i = 0; i < lookups.size(); ++i) {
         for (MemberIterator it(lookups.GetAt(i)); it.IsValid(); it.MoveNext()) {
-            outNames.Add(it.GetName());
+            outNames.Add(*static_cast<const std::wstring*>(it.GetName()));
         }
     }
 }

@@ -1,27 +1,9 @@
-class HeroInfo;
-
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
+#include "SmartData/PointerArrayMemberIteratorImpl.h"
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-class MemberHolder {
-public:
-    MemberHolder(void* m) : member(m) {}
-    void* member;
-};
-
-template <class T>
-class PointerArrayMemberIteratorImpl : public MemberHolder {
-public:
-    PointerArrayMemberIteratorImpl(void* m) : MemberHolder(m) { unk8 = 0; }
-    virtual ~PointerArrayMemberIteratorImpl();
-    int unk8;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -40,7 +22,13 @@ void* SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>, SmartData::IndexedPoin
 {
     void* p = operator_new(0xc);
     if (p != 0) {
-        return new (p) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo*>>((char*)this + 0xc);
+        SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo*> >* iterator =
+            (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo*> >*)p;
+        iterator->view = (ECBase::ECDynArray<HeroInfo*>*)((char*)this + 0xc);
+        new (iterator) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo*> >;
+        iterator->index = 0;
+        return iterator;
     }
     return 0;
 }
+

@@ -1,23 +1,10 @@
-class SaveFileInfo {};
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
+#include <new>
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : owner(owner), index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    virtual void IncrementDword_0x8();
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -32,5 +19,13 @@ void* operator_new(unsigned int size);
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo*> >((char*)this + 0xc);
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo*> > Impl;
+    Impl* p = (Impl*)operator_new(sizeof(Impl));
+    if (p != 0) {
+        new (p) Impl;
+        p->view = (ECBase::ECDynArray<SaveFileInfo*>*)((char*)this + 0xc);
+        p->index = 0;
+        return p;
+    }
+    return 0;
 }

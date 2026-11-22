@@ -1,11 +1,4 @@
-#include <sstream>
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 template<class T> void ValueToString(T* value, ECBase::ECString* outString);

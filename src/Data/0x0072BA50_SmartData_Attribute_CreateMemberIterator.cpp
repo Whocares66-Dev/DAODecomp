@@ -1,32 +1,17 @@
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace GUI {
 class TournamentScoreboardEntry {};
 }
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    T* first;
-    T* last;
-};
-}
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
 
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    __forceinline static void* operator new(unsigned int, void* p) { return p; }
-    PointerArrayMemberIteratorImpl() : index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -42,8 +27,9 @@ void* SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>, 
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::TournamentScoreboardEntry*> > Impl;
     Impl* it = (Impl*)operator_new(12);
     if (it != 0) {
-        it->owner = (char*)this + 0xc;
-        new (it) Impl();
+        it->view = (ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>*)((char*)this + 0xc);
+        new (it) Impl;
+        it->index = 0;
         return it;
     }
     return 0;

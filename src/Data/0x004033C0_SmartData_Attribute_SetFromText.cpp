@@ -1,23 +1,21 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wchar_t* ptr;
-    wchar_t buf[8];
-    int size;
-    int cap;
-};
-}
+#include <string.h>
+#include <wchar.h>
+#include <windows.h>
+#include <stdarg.h>
+#include <xstring>
+#pragma push_macro("throw")
+// Preserve the original out-of-line string destructor and its exception behavior.
+#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
+#include "ECBase/ECString.h"
+#undef throw
 
+class StringAssignment {
+public:
+    std::wstring& FUN_004C2AB0(const std::wstring& other);
+};
 struct Stub {
     void* GetAddress_0xC();
 };
-
-namespace ECBase {
-class ECString {};
-}
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -53,11 +51,13 @@ public:
 };
 }
 
+#pragma strict_gs_check(on)
+#pragma inline_depth(0)
 // FUNCTION: 0x004033C0
 template <>
 void SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::SetFromText(void* text)
 {
     std::wstring local(*(std::wstring*)((Stub*)this)->GetAddress_0xC());
-    local = *(std::wstring*)text;
+    ((StringAssignment&)local).FUN_004C2AB0(*(std::wstring*)text);
     this->vf54(&local);
 }

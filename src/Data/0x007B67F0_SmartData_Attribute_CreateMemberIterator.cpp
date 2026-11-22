@@ -1,32 +1,27 @@
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
+#include "SmartData/ArrayMemberIteratorImpl.h"
+#include <new>
 
 namespace SmartData {
-class NoMemberLookup {};
-class IndexedMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
+class IndexedMemberLookup;
+template <>
+class Attribute<FloatArray, IndexedMemberLookup, InternalStorage, ObserverNotification> {
 public:
+    int unk0[4];
     void* CreateMemberIterator();
-};
-
-template <class T>
-class ArrayMemberIteratorImpl {
-public:
-    ArrayMemberIteratorImpl(void* p) : owner(p), index(0) {}
-    virtual ~ArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
 };
 }
 
 // FUNCTION: 0x007B67F0
-template <>
-void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<SmartData::FloatArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>>>((char*)this + 0xc);
+    typedef SmartData::ArrayMemberIteratorImpl<SmartData::FloatArray> Iterator;
+    Iterator* iterator = (Iterator*)operator new(sizeof(Iterator));
+    if (iterator) {
+    iterator->container = (SmartData::FloatArray*)((char*)this + 0xc);
+    new (iterator) Iterator;
+    iterator->index = 0;
+    return iterator;
+    }
+    return 0;
 }
+

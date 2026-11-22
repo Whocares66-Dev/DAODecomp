@@ -1,26 +1,10 @@
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
-
-class CCWayPoint;
-namespace ECBase {
-template <class T> class ECDynArray {};
-}
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) {
-        this->owner = owner;
-        this->index = 0;
-    }
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -56,7 +40,12 @@ void* SmartData::Attribute<ECBase::ECDynArray<CCWayPoint*>, SmartData::IndexedPo
 {
     void* p = operator_new(12);
     if (p != 0) {
-        return new (p) PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint*>>((char*)this + 0xc);
+        typedef PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint*> > Iterator;
+        Iterator* iterator = (Iterator*)p;
+        iterator->view = (ECBase::ECDynArray<CCWayPoint*>*)((char*)this + 0xc);
+        new (iterator) Iterator;
+        iterator->index = 0;
+        return iterator;
     }
     return 0;
 }

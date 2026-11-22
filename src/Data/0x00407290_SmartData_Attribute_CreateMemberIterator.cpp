@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "SmartData/MapMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace ECBase {
@@ -16,17 +17,6 @@ class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
 
-template <class M>
-class MapMemberIteratorImpl {
-public:
-    MapMemberIteratorImpl() {}
-    virtual ~MapMemberIteratorImpl();
-    void* map;
-    void* cur;
-    unsigned int value;
-    bool valid;
-};
-
 template <class T, class L, class S, class N>
 class Attribute {
 public:
@@ -38,15 +28,16 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::Attribute<int, int, int, int>*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    typedef MapMemberIteratorImpl<int> Iter;
+    typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > Map;
+    typedef MapMemberIteratorImpl<Map> Iter;
     Iter* it = (Iter*)operator_new(0x14);
     if (it != 0)
     {
-        it->MapMemberIteratorImpl<int>::MapMemberIteratorImpl();
+        it->MapMemberIteratorImpl<Map>::MapMemberIteratorImpl();
         _ReadWriteBarrier();
-        it->map = (char*)this + 0xc;
-        it->cur = 0;
-        it->value = 0;
+        it->map = (Map*)((char*)this + 0xc);
+        it->it.owner = 0;
+        it->it.node = 0;
         it->valid = false;
         _ReadWriteBarrier();
         char* m = *(char* volatile*)&it->map;
@@ -55,11 +46,12 @@ void* SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::Attribute<
             it->valid = false;
             return it;
         }
-        unsigned int first = **(unsigned int**)(m + 8);
-        it->cur = m + 4;
-        it->value = first;
+        MapMemberNode* first = **(MapMemberNode***)(m + 8);
+        it->it.owner = (MapMemberTable*)(m + 4);
+        it->it.node = first;
         it->valid = true;
         return it;
     }
     return 0;
 }
+

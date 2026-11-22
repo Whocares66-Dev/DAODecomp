@@ -1,20 +1,9 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 class ECStandIn {};
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-}
-
-struct Stub {
-    void TailCallVirtual_0xC(void* p);
-};
 
 bool FUN_00406C80(void* a, void* b);
 
 namespace SmartData {
-class IAttribute {};
 class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
@@ -50,7 +39,7 @@ void* SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute
     {
         if (m != value)
             ((ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>*)m)->operator=(value);
-        ((Stub*)((char*)this + 4))->TailCallVirtual_0xC(this);
+        ((Stub::TailCallVirtual*)((char*)this + 4))->TailCallVirtual_0xC(this);
     }
     return this;
 }

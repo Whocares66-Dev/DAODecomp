@@ -1,7 +1,5 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T> struct vector {
-    void push_back(const T& v);
-};
 struct wstring {
     int pad[7];
     wstring();
@@ -12,17 +10,6 @@ struct wstring {
 
 extern unsigned char DAT_00bf9b51;
 
-namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    Observer();
-    int observed[4];
-};
-}
-
 namespace SmartData {
 class TokenStringObserver : public Messages::Observer {
 public:
@@ -31,7 +18,7 @@ public:
     virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
-    static std::vector<unsigned int> s_all;
+    static std::vector<TokenStringObserver*> s_all;
     std::wstring text;
     bool resolved;
     bool dirty;
@@ -55,6 +42,6 @@ SmartData::TokenStringObserver::TokenStringObserver(void* path, float delayTime)
     unk38 = -1;
     singlePath = true;
     path = this;
-    s_all.push_back((unsigned int&)path);
+    s_all.push_back(&path);
     DAT_00bf9b51 = 1;
 }
