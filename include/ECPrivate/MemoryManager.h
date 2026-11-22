@@ -1,12 +1,8 @@
 #pragma once
+#include "Multithreading/Mutex.h"
 
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    int pad[8];
-};
+
 }
 
 namespace ECPrivate {

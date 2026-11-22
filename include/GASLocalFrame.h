@@ -1,6 +1,7 @@
 #pragma once
+#include "GRefCountBaseImpl.h"
 #include <new>
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); virtual ~GRefCountBaseImpl() throw(); int unk4; int unk8; int unkC; };
+
 struct Value { unsigned char type; char pad[15]; void FUN_00983360(); ~Value() throw() { if (type >= 5) FUN_00983360(); } };
 struct Entry { int pad[4]; void FUN_0099E960(); };
 struct Object { int pad[2]; void **vtable; };

@@ -1,8 +1,9 @@
 #pragma once
+#include "GRefCountBaseImpl.h"
 
 #include <windows.h>
 
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); int unk4; int unk8; int* unkC; virtual ~GRefCountBaseImpl() throw(); };
+
 
 #pragma pack(push, 1)
 struct GFxKeyboardStateData {
