@@ -1,4 +1,5 @@
-struct Elem16 { int a, b, c, d; };
+#include <string.h>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 class FUN_009E1CF0_Class {
 public:
     unsigned count;
@@ -14,6 +15,7 @@ void FUN_009E1CF0_Class::FUN_009E1CF0(const Elem16& value)
     unsigned index = count >> 10;
     if (index >= capacity)
         FUN_009E1890(index);
-    data[index][count & 0x3ff] = value;
+    // The stored records use a 16-byte stride and a shallow four-word copy.
+    memcpy(reinterpret_cast<char*>(data[index]) + (count & 0x3ff) * 16, &value, 16);
     ++count;
 }

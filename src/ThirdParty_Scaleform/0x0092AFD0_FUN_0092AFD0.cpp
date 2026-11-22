@@ -1,18 +1,17 @@
+#include "GFxTextEditorKit.h"
+// The two verified headers use the same helper names for distinct layouts.
+#define GRefCountBaseImpl DocViewRefCountBaseImpl
+#define GRefCountBase DocViewRefCountBase
+#define Obj DocViewObj
+#include "GFxTextDocView.h"
+#undef Obj
+#undef GRefCountBase
+#undef GRefCountBaseImpl
+
 struct GFxEditTextCharacterDef {
     char pad0[0x50];
     unsigned char : 5;
     unsigned char bit : 1;
-};
-
-struct GFxTextEditorKit {
-    char pad0[0x64];
-    unsigned char : 1;
-    unsigned char bit : 1;
-};
-
-struct GFxTextDocView {
-    char pad0[0x11c];
-    GFxTextEditorKit* editorKit;
 };
 
 class GFxEditTextCharacter {
@@ -34,6 +33,6 @@ int GFxEditTextCharacter::FUN_0092AFD0() {
         return 1;
 
     GFxTextDocView* document = view;
-    GFxTextEditorKit* kit = document->editorKit;
-    return (kit ? kit->bit : definition->bit) ? 2 : 0;
+    GFxTextEditorKit* kit = reinterpret_cast<GFxTextEditorKit*>(document->p11c.p);
+    return (kit ? static_cast<unsigned char>((*reinterpret_cast<unsigned char*>(&kit->unk64) >> 1) & 1) : definition->bit) ? 2 : 0;
 }

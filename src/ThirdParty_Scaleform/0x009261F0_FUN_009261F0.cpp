@@ -1,5 +1,5 @@
 #include <string.h>
-struct Elem16 { unsigned a, b, c, d; };
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 // Scaleform-style array of 16-byte elements: InsertAt.
 struct Array16 {
     Elem16* data; unsigned size;
@@ -12,11 +12,12 @@ void Array16::FUN_009261F0(unsigned index, const Elem16* value)
     FUN_009243E0(size + 1);
     if (index < size - 1)
     {
-        memmove(data + index + 1, data + index, (size - index - 1) * sizeof(Elem16));
+        memmove(reinterpret_cast<unsigned (*)[4]>(data) + index + 1,
+                reinterpret_cast<unsigned (*)[4]>(data) + index, (size - index - 1) * 16);
     }
-    Elem16* dst = data + index;
+    unsigned* dst = reinterpret_cast<unsigned*>(data) + index * 4;
     if (dst)
     {
-        *dst = *value;
+        memcpy(dst, value, 16);
     }
 }

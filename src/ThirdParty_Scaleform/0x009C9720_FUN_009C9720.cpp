@@ -1,18 +1,15 @@
 #include <intrin.h>
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 struct RefObj { int pad[3]; int refs; void FUN_009802B0(); };
-struct Value { unsigned char type; unsigned char pad1, pad2, pad3; union { int number; bool boolean; RefObj* ptr; }; int rest[2]; void FUN_00983360(); };
-template<class T> struct GRefCountBase { virtual ~GRefCountBase() throw(); int pad[3]; };
-struct GASObjectInterface { virtual ~GASObjectInterface() throw(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); };
-struct GASObject : GRefCountBase<GASObject>, GASObjectInterface { void vfunction13(void*, RefObj**, Value*, unsigned char*); };
+struct GASObject : GRefCountBase<GASObject>, GASObjectInterface { virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual bool vf13(GASEnvironment*,char*,GASValue*); virtual void vf15(); void vfunction13(void*, RefObj**, GASValue*, unsigned char*); };
 struct GASFunctionObject : GASObject {};
-struct GASCFunctionObject : GASFunctionObject { GASCFunctionObject(int) throw(); virtual ~GASCFunctionObject() throw(); int pad[8]; };
+struct GASCFunctionObject : GASFunctionObject { GASCFunctionObject(int) throw(); virtual ~GASCFunctionObject() throw(); int pad[7]; };
 struct GASStringContext;
-struct GASCapabilitiesCtorFunction : GASCFunctionObject { GASCapabilitiesCtorFunction(GASStringContext*) throw(); virtual void vf18(); virtual void vf30(); };
-struct GASStringBuiltinManager { int pad[0x22c/4]; unsigned* strings[2]; };
-struct GASGlobalContext : GRefCountBase<GASGlobalContext>, GASStringBuiltinManager {};
+struct GASCapabilitiesCtorFunction : GASCFunctionObject { GASCapabilitiesCtorFunction(GASStringContext*) throw(); virtual void vf6(); virtual void vf12(); };
 struct GASStringContext { GASGlobalContext* global; unsigned char version; };
-__forceinline unsigned** GetStrings(GASStringContext* env) { unsigned __int64 address=(unsigned)env->global; address+=0x10; GASStringBuiltinManager* builtin=(GASStringBuiltinManager*)(unsigned)address; return builtin->strings; }
+__forceinline unsigned** GetStrings(GASStringContext* env) { unsigned address=(unsigned)env->global; address+=0x10; return (unsigned**)((unsigned*) (unsigned)address + 0x22c/4); }
 RefObj* __fastcall FUN_00980310(unsigned**, void*, const char*, int, unsigned);
 #define INTERN(s) ((RefObj* (__thiscall *)(unsigned**,const char*,int,unsigned))FUN_00980310)(GetStrings((GASStringContext*)env),s,sizeof(s)-1,0)
 #define RELEASE(p) do { RefObj* rp=(p); --rp->refs; _ReadWriteBarrier(); if (rp->refs == 0) rp->FUN_009802B0(); } while (0)
@@ -20,14 +17,14 @@ RefObj* __fastcall FUN_00980310(unsigned**, void*, const char*, int, unsigned);
 #define SETINITIALIZED(name,kind,init) do { unsigned** manager=GetStrings(env); values.val.type=kind; init; context=(GASStringContext*)((RefObj* (__thiscall *)(unsigned**,const char*,int,unsigned))FUN_00980310)(manager,name,sizeof(name)-1,0); ++((RefObj*)context)->refs; reinterpret_cast<GASObject*>(static_cast<GASObjectInterface*>(this))->GASObject::vfunction13(env,(RefObj**)&context,&values.val,&flags); RELEASE(((RefObj*)context)); } while (0)
 #define CLEAR(v) do { if ((v).type>=5) (v).FUN_00983360(); } while (0)
 #define RELEASEREG(p) do { if (--(p)->refs == 0) (p)->FUN_009802B0(); } while (0)
-#define SETSTR(key, text) do { RefObj* str=INTERN(text); ++str->refs; values.val.type=5; values.val.ptr=str; ++str->refs; SET(key,values.val); CLEAR(values.val); RELEASEREG(str); } while (0)
-#define SETSTRCOPY(key, text) do { RefObj* str=INTERN(text); ++str->refs; _ReadWriteBarrier(); ++str->refs; _ReadWriteBarrier(); RELEASEREG(str); values.val.type=5; values.val.ptr=str; ++str->refs; SET(key,values.val); CLEAR(values.val); RELEASEREG(str); } while (0)
+#define SETSTR(key, text) do { RefObj* str=INTERN(text); ++str->refs; values.val.type=5; values.val.data0=(int)str; ++str->refs; SET(key,values.val); CLEAR(values.val); RELEASEREG(str); } while (0)
+#define SETSTRCOPY(key, text) do { RefObj* str=INTERN(text); ++str->refs; _ReadWriteBarrier(); ++str->refs; _ReadWriteBarrier(); RELEASEREG(str); values.val.type=5; values.val.data0=(int)str; ++str->refs; SET(key,values.val); CLEAR(values.val); RELEASEREG(str); } while (0)
 // Initializes the capabilities object's properties.
 // FUNCTION: 0x009C9720
 GASCapabilitiesCtorFunction::GASCapabilitiesCtorFunction(GASStringContext* context) throw() : GASCFunctionObject(0) {
- GASStringContext* env=context; unsigned char flags; struct { Value boolean; Value val; } values;
+ GASStringContext* env=context; unsigned char flags; struct { GASValue boolean; GASValue val; } values;
  unsigned** manager=GetStrings(env);
- flags=6; values.boolean.type=2; values.boolean.boolean=false;
+ flags=6; values.boolean.type=2; *(bool*)&values.boolean.data0=false;
  context=(GASStringContext*)((RefObj* (__thiscall *)(unsigned**,const char*,int,unsigned))FUN_00980310)(manager,"avHardwareDisable",17,0);
  ++((RefObj*)context)->refs;
  reinterpret_cast<GASObject*>(static_cast<GASObjectInterface*>(this))->GASObject::vfunction13(env,(RefObj**)&context,&values.boolean,&flags);
@@ -49,10 +46,10 @@ GASCapabilitiesCtorFunction::GASCapabilitiesCtorFunction(GASStringContext* conte
  SETSTR("language","en");
  SETSTRCOPY("manufacturer","Scaleform Windows");
  SETSTRCOPY("os","Windows");
- SETINITIALIZED("pixelAspectRatio",4,values.val.number=1); CLEAR(values.val);
+ SETINITIALIZED("pixelAspectRatio",4,values.val.data0=1); CLEAR(values.val);
  SETSTR("playerType","External");
  SETSTR("screenColor","color");
- SETINITIALIZED("screenDPI",4,values.val.number=72); CLEAR(values.val);
+ SETINITIALIZED("screenDPI",4,values.val.data0=72); CLEAR(values.val);
  SETSTRCOPY("version","WIN 8,0,0,0");
  SET("windowlessDisable",values.boolean);
  SETINITIALIZED("screenResolutionX",10,(void)0); CLEAR(values.val);

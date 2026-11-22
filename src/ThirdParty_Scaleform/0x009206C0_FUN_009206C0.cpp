@@ -1,18 +1,9 @@
 #include <windows.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
+inline GFxResource::~GFxResource() {}
 
 struct GMemory { static void __stdcall Free(void* ptr); };
-
-struct GFxResource {
-    int unk04;
-    int unk08;
-    int unk0C;
-    int lib;
-    GFxResource* pLib;
-    void Release() throw();
-    virtual ~GFxResource() throw() {
-    }
-    char pad[0x48 - 0x18];
-};
 
 struct RefBuf { int a; int b; volatile LONG refCount; };
 
@@ -26,9 +17,14 @@ static __forceinline void ReleaseBuf(RefBuf* p) {
 }
 
 struct GFxEditTextCharacterDef : GFxResource {
+    int unk0C;
+    int lib;
+    GFxResource* pLib;
+    char pad[0x48 - 0x18];
     RefPtr a;
     RefPtr b;
     virtual ~GFxEditTextCharacterDef() throw();
+    virtual int vf08();
 };
 
 // FUNCTION: 0x009206C0
@@ -39,3 +35,4 @@ GFxEditTextCharacterDef::~GFxEditTextCharacterDef() throw() {
         if (pLib) pLib->Release();
     }
 }
+

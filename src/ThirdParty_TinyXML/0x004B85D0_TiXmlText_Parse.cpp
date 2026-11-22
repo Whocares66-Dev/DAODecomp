@@ -1,16 +1,9 @@
 #include <string.h>
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
+#include "TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 void __cdecl operator_delete(void*);
+inline TiXmlString::~TiXmlString() { if (rep_ != nullrep_) operator_delete(rep_); }
 typedef int TiXmlEncoding;
-class TiXmlString {
-public:
-    static char nullrep_;
-    char* rep;
-    TiXmlString() : rep(&nullrep_) {}
-    ~TiXmlString() { if (rep != &nullrep_) operator_delete(rep); }
-    TiXmlString& assign(const char*, unsigned);
-    TiXmlString& append(const char*, unsigned);
-};
-class TiXmlParsingData { public: void Stamp(const char*, TiXmlEncoding); int curRow, curCol; };
 class TiXmlBase { public:
     static const char* ReadText(const char*, TiXmlString*, bool, const char*, bool, TiXmlEncoding);
     char pad0[4]; int locRow, locCol;
@@ -29,8 +22,8 @@ const char* TiXmlText::Parse(const char* p, TiXmlParsingData* data, TiXmlEncodin
     TiXmlDocument* document = GetDocument();
     if (data != 0) {
         data->Stamp(p, encoding);
-        locRow = data->curRow;
-        locCol = data->curCol;
+        locRow = data->cursor.row;
+        locCol = data->cursor.col;
     }
     if (!cdata && !NXU::TiXmlBase::StringEqual(p, "<![CDATA[", false, encoding)) {
         const char* r = ReadText(p, &value, true, "<", false, encoding);

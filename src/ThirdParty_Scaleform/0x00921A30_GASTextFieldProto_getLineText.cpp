@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct TypeObject;
 struct TypeVtable { void* unk0; void* unk4; int (__thiscall *getType)(TypeObject*); };
 struct TypeObject { TypeVtable* vtable; };
@@ -6,14 +7,12 @@ struct RefObj { int unk0[3]; int refs; void FUN_009802B0(); };
 struct Data;
 struct RefPtr { Data* p; void Release(); void FUN_0090F560(unsigned short*, unsigned); };
 int** __fastcall FUN_0090F280(int**);
-struct Value { unsigned char type; void FUN_00983360(); void FUN_0091F9A0(RefObj**); };
-struct GASEnvironment { RefObj** FUN_0091FA50(RefObj**, Data**); RefObj** FUN_0091FA10(RefObj**, const char*); };
+struct RefCountedStringManager { RefObj** FUN_0091FA50(RefObj**, Data**); RefObj** FUN_0091FA10(RefObj**, const char*); };
 struct Args { int unk0; Value* result; TypeObject* object; int unkC[3]; GASEnvironment* env; int count; };
-struct GASValue { double FUN_00983A20(GASEnvironment*); };
+struct GASValue { double FUN_00983A20(GASEnvironment*); void FUN_0091F9A0(RefObj**); };
 GASValue* __fastcall FUN_00983430(Args*, void*, unsigned);
 struct ScaleformObject { unsigned short* FUN_00996EC0(unsigned, unsigned*); };
 struct TextField { char pad[0x9c]; ScaleformObject* text; };
-struct Data { void FUN_0090F560(unsigned short*, unsigned); };
 class GASTextFieldProto { public: static void getLineText(Args*); };
 // FUNCTION: 0x00921A30
 void GASTextFieldProto::getLineText(Args* args) {
@@ -29,13 +28,13 @@ void GASTextFieldProto::getLineText(Args* args) {
     FUN_0090F280((int**)&data);
     data.FUN_0090F560(text, length);
     RefObj* str;
-    args->env->FUN_0091FA50(&str, &data.p);
-    args->result->FUN_0091F9A0(&str);
+    ((RefCountedStringManager*)args->env)->FUN_0091FA50(&str, &data.p);
+    ((GASValue*)args->result)->FUN_0091F9A0(&str);
     RefObj* __restrict tmp = str; if (--tmp->refs == 0) tmp->FUN_009802B0();
     data.Release();
    } else {
     RefObj* str;
-    args->result->FUN_0091F9A0(args->env->FUN_0091FA10(&str, ""));
+    ((GASValue*)args->result)->FUN_0091F9A0(((RefCountedStringManager*)args->env)->FUN_0091FA10(&str, ""));
     RefObj* tmp = str; int* refs = &tmp->refs; --*refs; _ReadWriteBarrier(); if (*refs == 0) tmp->FUN_009802B0();
    }
   }

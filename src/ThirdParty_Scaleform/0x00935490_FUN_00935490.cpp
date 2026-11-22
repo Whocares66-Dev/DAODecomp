@@ -1,4 +1,4 @@
-class GASEnvironment;
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 class RefObj { public: void* data; int unk4, unk8, refs; void FUN_009802B0(); };
 struct Node { void* data; int unk4, unk8, refs; };
 struct Object { Node* node; int FUN_0097FD20(int); Node** FUN_009806C0(Node**, int, int); };
@@ -10,12 +10,12 @@ class GASObject { public:
  virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v2a(); virtual void v2b(); virtual void v2c(); virtual void v2d(); virtual void v2e(); virtual void v2f();
  virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v3a(); virtual void v3b(); virtual void v3c(); virtual void v3d(); virtual void v3e(); virtual void v3f(); virtual void v40(); virtual bool v41(void*, unsigned*, bool);
 };
-class GASEnvironment { public: int pad[29]; GASObject* object; GASObject* FUN_00934930(Node**, int); };
+class ScaleformContext { public: GASObject* FUN_00934930(Node**, int); };
 static __forceinline void release(Node* n) { if (--n->refs == 0) ((RefObj*)n)->FUN_009802B0(); }
 // Resolves a tagged value to an object and index.
 // FUNCTION: 0x00935490
 bool __stdcall FUN_00935490(GASEnvironment* env, GASValue* value, GASObject** out, unsigned* index) {
-    GASObject* object = env->object;
+    GASObject* object = (GASObject*)env->unk74;
     bool result = false;
     if (value->type == 5) {
         Object str;
@@ -25,7 +25,7 @@ bool __stdcall FUN_00935490(GASEnvironment* env, GASValue* value, GASObject** ou
             if (str.FUN_0097FD20(i) == ':') {
                 Node* prefix;
                 str.FUN_009806C0(&prefix, 0, i);
-                object = env->FUN_00934930(&prefix, 0);
+                object = ((ScaleformContext*)env)->FUN_00934930(&prefix, 0);
                 if (object) {
                     if (i < len) {
                         Node* suffix;

@@ -1,4 +1,4 @@
-struct GFxResource { virtual void f0(); virtual void f1(); virtual int GetType(); void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 struct ResourceSource { int pad[6]; unsigned int id : 16; char pad1[0x2c]; void* text; };
 struct ResourceRef { GFxResource* resource; int unk4; };
 struct SlotOwner { ResourceRef* FUN_00922F10(ResourceRef*, ResourceSource*); };
@@ -15,7 +15,7 @@ GFxResource* GFxEditTextCharacter::FUN_00923C40() {
  if (!source->id) return 0;
  ResourceRef ref;
  owner->FUN_00922F10(&ref, (ResourceSource*)((char*)source + 0x10));
- if ((ref.resource->GetType() & 0xff00) != 0x200) {
+ if ((ref.resource->vf08() & 0xff00) != 0x200) {
   Log* log = f35();
   if (log) {
    log->ops->begin(log);

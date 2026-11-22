@@ -1,13 +1,8 @@
-#include <intrin.h>
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 #include <new>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-class GRefCountBaseImpl {
-public:
- GRefCountBaseImpl() throw();
- bool SetRefCountMode(unsigned);
- virtual ~GRefCountBaseImpl() throw();
- unsigned unk4, unk8, unkC;
-};
 int** __fastcall FUN_0090F280(int**);
 class GASActionBufferData : public GRefCountBaseImpl {
 public:

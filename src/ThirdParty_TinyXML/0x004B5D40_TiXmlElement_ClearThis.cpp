@@ -1,18 +1,14 @@
-namespace NXU {
+#include "NXU/TiXmlAttributeSet.h"
+
 class TiXmlAttribute {
 public:
     virtual ~TiXmlAttribute();
-    int unk04[6];
-    TiXmlAttribute* prev;
-    TiXmlAttribute* next;
 };
-class TiXmlAttributeSet {
-public:
-    TiXmlAttribute sentinel;
-    TiXmlAttribute* First() { return sentinel.next == &sentinel ? 0 : sentinel.next; }
-    void Remove(TiXmlAttribute* attribute);
-};
+
+__forceinline NXU::TiXmlAttribute* First(NXU::TiXmlAttributeSet& attributes) {
+    return attributes.sentinel.next == &attributes.sentinel ? 0 : attributes.sentinel.next;
 }
+
 class TiXmlNode {
 public:
     virtual ~TiXmlNode();
@@ -27,9 +23,9 @@ public:
 // FUNCTION: 0x004B5D40
 void TiXmlElement::ClearThis() {
     Clear();
-    while (attributeSet.First()) {
-        NXU::TiXmlAttribute* attribute = attributeSet.First();
+    while (First(attributeSet)) {
+        NXU::TiXmlAttribute* attribute = First(attributeSet);
         attributeSet.Remove(attribute);
-        delete attribute;
+        delete reinterpret_cast<TiXmlAttribute*>(attribute);
     }
 }

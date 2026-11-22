@@ -1,7 +1,8 @@
 #include <intrin.h>
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_WriteBarrier)
 
-struct GASGlobalContext;
 struct GASStringContext;
 struct GASFunctionRef;
 GASFunctionRef* FUN_009B3880(GASFunctionRef*, GASGlobalContext*);
@@ -27,55 +28,25 @@ struct Value {
     unsigned char type;
     GASStringNode* node;
     int unk8, unkC;
-    void FUN_00983360();
 };
 union Local { Pair pair; Value value; };
 
-struct GASObjectInterface {
-    virtual ~GASObjectInterface() throw();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30(GASStringContext*, const GASString*, const Value*, char*);
-};
-template<class T> struct GRefCountBase {
-    virtual ~GRefCountBase() throw();
-    int unk4;
-    RefOps* ops;
-    int unkC;
-};
 struct GASObject : GRefCountBase<GASObject>, GASObjectInterface {};
 struct FactoryTable { void FUN_00927C90(const Pair&, unsigned); };
-struct GASGlobalContext {
-    char pad0[0x20];
-    GASString unk20;
-    char pad24[0x254];
-    FactoryTable factories;
-    void FUN_0093AE20(GASStringContext*, GASObject*);
-};
-
 // Registers the factory for the class name at +0x20 and sets that name on the package object.
 // FUNCTION: 0x0093AE20
-void GASGlobalContext::FUN_0093AE20(GASStringContext* sc, GASObject* package) {
-    const GASString* name = &unk20;
+void __fastcall FUN_0093AE20(GASGlobalContext* __restrict context, void*, GASStringContext* sc, GASObject* package) {
+    const GASString* name = reinterpret_cast<GASString*>(&context->pad14[0x20 - 0x14]);
     Local temp;
     Binding binding;
     binding.create = FUN_009B3880;
     binding.owner = 0;
-    temp.pair.key = &unk20;
+    temp.pair.key = reinterpret_cast<GASString*>(&context->pad14[0x20 - 0x14]);
     const GASString* __restrict key = temp.pair.key;
     _WriteBarrier();
     temp.pair.binding = &binding;
     unsigned hash = key->node->hash;
-    factories.FUN_00927C90(temp.pair, hash);
+    reinterpret_cast<FactoryTable*>(&context->m278)->FUN_00927C90(temp.pair, hash);
     if (binding.owner) {
         RefObject* owner = binding.owner;
         owner->ops->release(owner, 0);
@@ -85,7 +56,9 @@ void GASGlobalContext::FUN_0093AE20(GASStringContext* sc, GASObject* package) {
     char flags = 0;
     temp.value.type = 11;
     ++temp.value.node->refs;
-    package->vf30(sc, name, &temp.value, &flags);
+    typedef void (__thiscall *SetMember)(GASObjectInterface*, GASStringContext*, const GASString*, const GASValue*, char*);
+    GASObjectInterface* receiver = reinterpret_cast<GASObjectInterface*>(reinterpret_cast<char*>(package) + sizeof(GRefCountBase<GASObject>));
+    (*reinterpret_cast<SetMember**>(receiver))[12](receiver, sc, name, reinterpret_cast<GASValue*>(&temp.value), &flags);
     if (temp.value.type >= 5)
-        temp.value.FUN_00983360();
+        reinterpret_cast<GASValue*>(&temp.value)->FUN_00983360();
 }

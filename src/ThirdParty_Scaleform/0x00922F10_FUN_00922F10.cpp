@@ -1,6 +1,7 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
+
 class SlotOwner;
 struct ResourceRef { GFxResource* resource; SlotOwner* owner; };
 struct ResourceSource { int type; GFxResource* resource; };
@@ -17,7 +18,7 @@ ResourceRef* SlotOwner::FUN_00922F10(ResourceRef* out, ResourceSource* source) {
     out->owner = this;
     GFxResource* resource = source->type == 0 ? source->resource : 0;
     if (resource) {
-        resource->AddRef();
+        reinterpret_cast<GRefCountBaseImpl*>(resource)->AddRef();
         if (out->resource) out->resource->Release();
     }
     out->resource = resource;

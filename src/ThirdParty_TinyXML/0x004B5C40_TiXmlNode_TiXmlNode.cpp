@@ -1,12 +1,9 @@
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
 void operator_delete(void* p);
 
-struct TiXmlString {
-    void* rep_;
-    static int nullrep_[3];
-    ~TiXmlString() {
-        if (rep_ != nullrep_) operator_delete(rep_);
-    }
-};
+inline TiXmlString::~TiXmlString() {
+    if (rep_ != nullrep_) operator_delete(rep_);
+}
 
 class TiXmlBase {
 public:
@@ -39,3 +36,4 @@ TiXmlNode::~TiXmlNode()
         delete doomed;
     }
 }
+

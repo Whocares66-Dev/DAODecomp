@@ -1,14 +1,7 @@
 #include <stdio.h>
 #include <stddef.h>
-class TiXmlString {
-public:
- struct Rep { unsigned size, capacity; char str[1]; };
- static Rep nullrep_;
- Rep* rep_;
- TiXmlString() : rep_(&nullrep_) {}
- ~TiXmlString() { if (rep_ != &nullrep_) operator delete(rep_); }
- const char* c_str() const { return rep_->str; }
-};
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
+inline TiXmlString::~TiXmlString() { if (rep_ != nullrep_) operator delete(rep_); }
 class TiXmlBase { public: static void EncodeString(const TiXmlString&, TiXmlString*); };
 class TiXmlText : public TiXmlBase {
 public:
@@ -24,10 +17,10 @@ void TiXmlText::Print(FILE* cfile, int depth) const {
  if (cdata) {
   fprintf(cfile, "\n");
   for (int i = 0; i < depth; ++i) fprintf(cfile, "    ");
-  fprintf(cfile, "<![CDATA[%s]]>\n", value.c_str());
+  fprintf(cfile, "<![CDATA[%s]]>\n", value.start());
  } else {
   TiXmlString buffer;
   EncodeString(value, &buffer);
-  fprintf(cfile, "%s", buffer.c_str());
+  fprintf(cfile, "%s", buffer.start());
  }
 }

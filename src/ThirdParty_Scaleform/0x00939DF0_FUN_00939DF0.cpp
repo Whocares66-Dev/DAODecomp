@@ -1,7 +1,8 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int pad[7]; };
-class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: GASObject(int) throw(); };
+
+class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: int pad[6]; GASObject(int) throw(); };
 class GASStringContext;
 struct RefVTable { void (__fastcall *unused)(void*, int); void (__fastcall *release)(void*, int); };
 struct RefObject { int pad[2]; RefVTable* vtable; };
@@ -9,6 +10,18 @@ struct ClipState { int unk30, unk34; __forceinline ClipState() : unk30(0), unk34
 class GASMovieClipObject : public GASObject {
 public:
     virtual ~GASMovieClipObject() throw();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
     ClipState state;
     GASMovieClipObject(GASStringContext*) throw();
     void vfunction16(GASStringContext*, GASObject*);

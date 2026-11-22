@@ -1,16 +1,18 @@
-struct GFxLog;
+#include "GFxLog.h"  // verified class header (tools/adopt.py)
 struct GFxLogRefOps {
     void (__thiscall *AddRef)(GFxLog*) throw();
     void (__fastcall *Release)(GFxLog*, int) throw();
 };
 
-struct GFxLog {
-    int unk0, unk4;
-    GFxLogRefOps* unk8;
+__forceinline void AddRef(GFxLog* log) throw()
+{
+    reinterpret_cast<GFxLogRefOps*>(log->unk08)->AddRef(log);
+}
 
-    __forceinline void AddRef() throw() { unk8->AddRef(this); }
-    __forceinline void Release() throw() { unk8->Release(this, 0); }
-};
+__forceinline void Release(GFxLog* log) throw()
+{
+    reinterpret_cast<GFxLogRefOps*>(log->unk08)->Release(log, 0);
+}
 
 struct GFxSharedState {
     virtual void vf00();
@@ -21,10 +23,10 @@ struct GFxSharedState {
 template<class T> struct GPtr {
     T* pObject;
     __forceinline explicit GPtr(T* p) throw() : pObject(p) {}
-    __forceinline ~GPtr() throw() { if (pObject) pObject->Release(); }
+    __forceinline ~GPtr() throw() { if (pObject) Release(pObject); }
     __forceinline GPtr& operator=(const GPtr& other) throw() {
-        if (other.pObject) other.pObject->AddRef();
-        if (pObject) pObject->Release();
+        if (other.pObject) AddRef(other.pObject);
+        if (pObject) Release(pObject);
         pObject = other.pObject;
         return *this;
     }

@@ -1,6 +1,6 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
 struct State {
     void FUN_009CEB90(unsigned char);
     unsigned char unk0, unk1;
@@ -29,7 +29,7 @@ void __fastcall FUN_009CEE50(State* self, int, unsigned char flags, GFxResource*
     self->unk10[3] *= 20.0;
     self->unk10[4] *= 20.0;
     self->unk10[5] *= 20.0;
-    if (resource) resource->AddRef();
+    if (resource) reinterpret_cast<GRefCountBaseImpl*>(resource)->AddRef();
     if (!self->unk8 && self->unkC) self->unkC->Release();
     self->unkC = resource;
     self->unk8 = 0;

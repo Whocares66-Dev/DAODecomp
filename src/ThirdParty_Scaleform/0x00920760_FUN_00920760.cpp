@@ -1,20 +1,26 @@
-class GRefCountBaseImpl;
+#include "GRefCountBaseImpl.h"
+// These independently recovered headers each contain their own base declarations.
+namespace StateHeader {
+#include "GFxState.h"
+}
+namespace EditorHeader {
+#include "GFxTextEditorKit.h"
+}
+namespace ClipboardHeader {
+#include "GFxTextClipboard.h"
+}
+namespace KeyMapHeader {
+#include "GFxTextKeyMap.h"
+}
+using StateHeader::GFxState;
+using EditorHeader::GFxTextEditorKit;
+using ClipboardHeader::GFxTextClipboard;
+using KeyMapHeader::GFxTextKeyMap;
+
 struct RefCountOps {
     void (__thiscall *AddRef)(GRefCountBaseImpl*);
     void (__fastcall *Release)(GRefCountBaseImpl*, int);
 };
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    int unk04;
-    RefCountOps* ops;
-    int unk0C;
-};
-
-struct GFxState : GRefCountBaseImpl { int stateType; };
-struct GFxTextClipboard : GFxState {};
-struct GFxTextKeyMap : GFxState {};
 
 class GFxStateBag {
 public:
@@ -31,14 +37,6 @@ struct GFxMovieRoot {
 
 struct GFxEditTextCharacterDef {
     char pad00[0x50];
-    unsigned short flags;
-};
-
-struct GFxTextEditorKit {
-    char pad00[0x14];
-    GFxTextClipboard* clipboard;
-    GFxTextKeyMap* keyMap;
-    char pad1C[0x48];
     unsigned short flags;
 };
 
@@ -65,19 +63,24 @@ public:
     GFxTextEditorKit* FUN_00920760();
 };
 
-static __forceinline void releaseState(GFxState* state)
+template<class T>
+static __forceinline void releaseState(T* state)
 {
-    if (state)
-        state->ops->Release(state, 0);
+    if (state) {
+        GRefCountBaseImpl* base = reinterpret_cast<GRefCountBaseImpl*>(state);
+        reinterpret_cast<RefCountOps*>(base->unk8)->Release(base, 0);
+    }
 }
 
 template<class T>
-static __forceinline void assignState(T*& slot, T* state)
+static __forceinline void assignState(EditorHeader::ObjPtr<EditorHeader::Obj>& slot, T* state)
 {
-    if (state)
-        state->ops->AddRef(state);
-    releaseState(slot);
-    slot = state;
+    if (state) {
+        GRefCountBaseImpl* base = reinterpret_cast<GRefCountBaseImpl*>(state);
+        reinterpret_cast<RefCountOps*>(base->unk8)->AddRef(base);
+    }
+    releaseState(slot.p);
+    slot = reinterpret_cast<EditorHeader::Obj*>(state);
 }
 
 // Initializes the editor kit with the definition flags, text clipboard and key map on first use.
@@ -88,21 +91,21 @@ GFxTextEditorKit* GFxEditTextCharacter::FUN_00920760()
     if (!kit) {
         kit = host->GetKit();
         if ((definition->flags & 0x08) ? true : false)
-            kit->flags |= 1;
+            kit->unk64 |= 1;
         if ((definition->flags & 0x20) ? true : false)
-            kit->flags |= 2;
+            kit->unk64 |= 2;
 
-        GFxTextClipboard* clipboard = static_cast<GFxTextClipboard*>(
+        GFxTextClipboard* clipboard = reinterpret_cast<GFxTextClipboard*>(
             vfunction17()->stateBag.vfunction1()->GetState(0x17));
-        assignState(kit->clipboard, clipboard);
-        GFxTextKeyMap* keyMap = static_cast<GFxTextKeyMap*>(
+        assignState(kit->unk14, clipboard);
+        GFxTextKeyMap* keyMap = reinterpret_cast<GFxTextKeyMap*>(
             vfunction17()->stateBag.vfunction1()->GetState(0x18));
-        assignState(kit->keyMap, keyMap);
+        assignState(kit->unk18, keyMap);
 
         if (unkC5 & 1)
-            kit->flags |= 4;
+            kit->unk64 |= 4;
         else
-            kit->flags &= ~4;
+            kit->unk64 &= ~4;
 
         releaseState(keyMap);
         releaseState(clipboard);

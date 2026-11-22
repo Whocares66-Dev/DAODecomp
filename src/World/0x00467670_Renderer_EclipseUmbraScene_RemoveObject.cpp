@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 
 namespace Umbra {
 class ReferenceCount {
@@ -32,12 +33,6 @@ public:
 }
 
 namespace Graphics {
-
-class IRenderable {
-public:
-    virtual void vf00();
-    virtual std::vector<unsigned int>* vf04();
-};
 
 class IBaseObject {
 public:
@@ -121,7 +116,8 @@ void EclipseUmbraScene::RemoveObject(void* objectInterface)
         return;
     }
     Graphics::IRenderable* a = (Graphics::IRenderable*)(esi + 4);
-    std::vector<unsigned int>* list = a->vf04();
+    typedef std::vector<unsigned int>* (__thiscall *GetList)(Graphics::IRenderable*);
+    std::vector<unsigned int>* list = reinterpret_cast<GetList>((*reinterpret_cast<void***>(a))[1])(a);
     unsigned int i = 0;
     if ((unsigned int)list->size() > 0) {
         do {

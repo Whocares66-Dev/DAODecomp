@@ -1,19 +1,9 @@
 #include <string.h>
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
 
 int FUN_004B5940(char* buf, unsigned size, const char* fmt, ...);
 
 
-
-class TiXmlString {
-public:
-    struct Rep { unsigned size; unsigned capacity; char str[1]; };
-    Rep* rep_;
-    TiXmlString& append(const char* str, unsigned len);
-    unsigned length() const { return rep_->size; }
-    const char* c_str() const { return rep_->str; }
-    char operator[](unsigned i) const { return rep_->str[i]; }
-    TiXmlString& operator+=(char c) { return append(&c, 1); }
-};
 
 class TiXmlBase {
 public:
@@ -31,17 +21,22 @@ public:
 };
 
 
+static __forceinline void AppendChar(TiXmlString* str, char c)
+{
+    str->append(&c, 1);
+}
+
 // FUNCTION: 0x004B5AA0
 void TiXmlBase::EncodeString(const TiXmlString& str, TiXmlString* outString)
 {
     int i = 0;
-    while (i < (int)str.length()) {
-        unsigned char c = (unsigned char)str[i];
-        if (c == '&' && i < ((int)str.length() - 2) && str[i + 1] == '#' && str[i + 2] == 'x') {
-            while (i < (int)str.length() - 1) {
-                outString->append(str.c_str() + i, 1);
+    while (i < (int)str.size()) {
+        unsigned char c = (unsigned char)str.start()[i];
+        if (c == '&' && i < ((int)str.size() - 2) && str.start()[i + 1] == '#' && str.start()[i + 2] == 'x') {
+            while (i < (int)str.size() - 1) {
+                outString->append(str.start() + i, 1);
                 ++i;
-                if (str[i] == ';') break;
+                if (str.start()[i] == ';') break;
             }
         } else if (c == '&') {
             outString->append(entity[0].str, entity[0].strLength);
@@ -64,7 +59,7 @@ void TiXmlBase::EncodeString(const TiXmlString& str, TiXmlString* outString)
             outString->append(buf, strlen(buf));
             ++i;
         } else {
-            *outString += (char)c;
+            AppendChar(outString, (char)c);
             ++i;
         }
     }

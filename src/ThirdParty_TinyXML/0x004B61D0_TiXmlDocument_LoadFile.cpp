@@ -1,22 +1,15 @@
 #include <stdio.h>
 #include <string.h>
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
 
 void* operator_new(unsigned int size);
 void operator_delete(void* p);
 
-class TiXmlString {
-public:
-    char* rep_;
-    TiXmlString() : rep_((char*)nullrep_) {}
-    ~TiXmlString() {
-        if (rep_ != (char*)nullrep_) {
-            operator_delete(rep_);
-        }
+inline TiXmlString::~TiXmlString() {
+    if (rep_ != nullrep_) {
+        operator_delete(rep_);
     }
-    void reserve(unsigned int n);
-    TiXmlString& append(const char* str, size_t len);
-    static char nullrep_[12];
-};
+}
 
 class TiXmlNode {
 public:

@@ -1,9 +1,16 @@
-namespace ECBase {
-class ECString {
-public:
-    void Assign(void* s);
-};
+#include "ECBase/ECString.h"
+#include <xmmintrin.h>
+#include <ResourceHandle.h>
+
+// Isolate the physics header's older duplicate declarations.
+namespace std {
+template<class Char, class Traits, class Alloc> class PHYBuilderBasicString;
 }
+#define basic_string PHYBuilderBasicString
+#define ECString PHYBuilderECString
+#include "GraphicsStructures/PHYToBlueprintBuilder.h"
+#undef ECString
+#undef basic_string
 
 namespace GraphicsStructures {
 class PHYJoint {
@@ -11,19 +18,12 @@ public:
     char pad0[0x120];
     ECBase::ECString target;
 };
-
-class PHYToBlueprintBuilder {
-public:
-    void SetJointTarget(void* wideTarget);
-private:
-    char pad0[0x9c];
-    PHYJoint* joint;
-};
 }
 
 // FUNCTION: 0x0092B8F0
 void GraphicsStructures::PHYToBlueprintBuilder::SetJointTarget(void* wideTarget)
 {
+    PHYJoint* joint = *(PHYJoint**)((char*)this + 0x9c);
     if (joint)
-        joint->target.Assign(wideTarget);
+        joint->target.Assign((const wchar_t*)wideTarget);
 }

@@ -1,3 +1,4 @@
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct BoolValue { bool v; __forceinline BoolValue(bool b) : v(b) {} };
 struct GASValue {
     unsigned char type;
@@ -9,7 +10,7 @@ struct GASValue {
 };
 struct GASStringNode;
 struct GASStringManager { char pad0[0x108]; GASStringNode* builtin; };
-struct GASEnvironment { char pad0[0x78]; GASStringManager* strMgr; };
+
 struct GASString { GASStringNode* node; };
 struct GASObjectData { char pad0[0x294]; unsigned char flag; };
 struct GASObject {
@@ -23,7 +24,7 @@ struct GASGlobalObject : GASObject {
 // Returns the global object's boolean flag for its built-in string key, or delegates to GASObject.
 // FUNCTION: 0x0093A640
 bool GASGlobalObject::FUN_0093A640(GASEnvironment* env, const GASString& name, GASValue* val) {
-    if (name.node == env->strMgr->builtin) {
+    if (name.node == reinterpret_cast<GASStringManager*>(env->unk78)->builtin) {
         unsigned char f = data->flag;
         if (f) {
             val->SetBool(f == 1);

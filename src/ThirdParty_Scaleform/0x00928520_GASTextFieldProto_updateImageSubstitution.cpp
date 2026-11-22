@@ -1,12 +1,12 @@
 #include <windows.h>
 #include <new>
+#include "GFxTextImageDesc.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 struct TypeObject; struct TypeVtable { void* a; void* b; int (__thiscall *getType)(TypeObject*); }; struct TypeObject { TypeVtable* vtable; };
 struct GASEnvironment;
 struct RefObj { char pad[12]; int refs; void FUN_009802B0(); };
 struct StringData { char* text; int unk4; volatile LONG refs; };
 struct Object { StringData* data; Object* FUN_0090F2A0(const char*); void FUN_00926AA0(const char*); };
-struct GFxTextImageDesc;
 struct Container { void FUN_009936E0(GFxTextImageDesc*); };
 struct GFxObj { char pad[0x14e]; unsigned char flags; Container* FUN_009284E0(); };
 struct FUN_00926EC0_Object { GFxTextImageDesc** FUN_00926EC0(Object*); };
@@ -16,7 +16,6 @@ struct GRefCountedObject { void AddRef(); };
 struct RefCountedObject; void __fastcall FUN_00948990(RefCountedObject*);
 struct GFxResource;
 struct GFxShapeWithStyles : GRefCountedObject { GFxShapeWithStyles(unsigned) throw(); void FUN_0094CF30(GFxResource*, bool); };
-struct GFxTextImageDesc { char pad[0x10]; GFxShapeWithStyles* shape; };
 struct ImageObject { char pad[0x10]; TypeObject type; char pad14[0x1c]; GFxResource* resource; };
 struct Value { unsigned char type; char pad[3]; unsigned char data; void FUN_00983360(); ImageObject* FUN_00983120(GASEnvironment*); RefObj** FUN_00983980(RefObj**, GASEnvironment*, int); };
 struct Args { int unk0; Value* result; TypeObject* object; int pad[3]; GASEnvironment* env; int count; Value* FUN_00983430(unsigned); };
@@ -46,8 +45,9 @@ void GASTextFieldProto::updateImageSubstitution(Args* args) {
         if (shape) shape = new(shape) GFxShapeWithStyles(0x1fe2); else shape = 0;
         shape->FUN_0094CF30(resource,true);
         if (shape) shape->AddRef();
-        if (desc->shape) FUN_00948990((RefCountedObject*)desc->shape);
-        desc->shape = shape; FUN_0091FE10(field);
+        GFxShapeWithStyles*& descShape = reinterpret_cast<GFxShapeWithStyles*&>(const_cast<int&>(desc->unk10));
+        if (descShape) FUN_00948990((RefCountedObject*)descShape);
+        descShape = shape; FUN_0091FE10(field);
         if (shape) FUN_00948990((RefCountedObject*)shape);
        }
       }

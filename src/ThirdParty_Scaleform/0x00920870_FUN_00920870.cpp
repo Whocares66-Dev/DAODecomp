@@ -1,17 +1,17 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+// The view header carries a layout-only definition of the reference-count base.
+#define GRefCountBaseImpl GFxTextDocViewRefCountBaseImpl
+#include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
+#undef GRefCountBaseImpl
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-class GFxTextDocView {
+class DocumentListener : public GRefCountBaseImpl {
 public:
-    class DocumentListener : public GRefCountBase<DocumentListener> {
-    public:
-        DocumentListener() throw() : unk10(14) {}
-        unsigned char unk10;
-    };
+    DocumentListener() throw() : unk10(14) {}
+    unsigned char unk10;
 };
 class GFxEditTextCharacter {
 public:
-    class TextDocumentListener : public GFxTextDocView::DocumentListener {
+    class TextDocumentListener : public DocumentListener {
     public:
         TextDocumentListener() throw();
         virtual ~TextDocumentListener() throw();

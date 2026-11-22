@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
 template<class T> struct GPoint { T x,y; GPoint() {} GPoint(T a,T b):x(a),y(b) {} };
 struct GMatrix2D { float m[6]; void TransformByInverse(GPoint<float>*,const GPoint<float>&) const; };
 struct Event { int type; char pad[7]; signed char index; };
@@ -7,7 +8,13 @@ struct NodeOps { void (__thiscall *first)(Node*); void (__fastcall *second)(Node
 struct Node { int unk0,unk4; NodeOps* ops; };
 struct State { char pad[0x18]; unsigned flags; char pad1[4]; GPoint<float> point; char pad2[8]; };
 struct Movie { char pad[0x8f8]; State states[4]; State* FUN_0092A9B0(unsigned); void FUN_00956C00(unsigned,unsigned); };
-struct GFxTextEditorKit { char pad[0x64]; unsigned short flags; __forceinline bool HasFlag() const { unsigned char f=flags >> 5; return (f & 1) ? true : false; } void FUN_0099A240(float,float); void FUN_0099A1A0(float,float,unsigned); void FUN_00998770(float,float,unsigned); };
+// Input methods not yet declared by the shared editor header.
+struct EditorInput : GFxTextEditorKit {
+ void FUN_0099A240(float,float);
+ void FUN_0099A1A0(float,float,unsigned);
+ void FUN_00998770(float,float,unsigned);
+};
+__forceinline bool EditorHasFlag(const GFxTextEditorKit* editor) { unsigned char f=editor->unk64 >> 5; return (f & 1) ? true : false; }
 struct Data10 { char pad[0x28]; unsigned char flags; };
 struct Data { char pad[0x10]; Data10* p; char pad2[0x108]; GFxTextEditorKit* editor; };
 struct GFxEditTextCharacter {
@@ -31,7 +38,7 @@ void GFxEditTextCharacter::FUN_0092D8C0(Event* arg) {
  ((Helper*)state)->FUN_0092B7C0((Node**)&arg); focus=*(Node* volatile*)&arg;
  if ((void*)focus != this) {
   if (text && *text && HasFlag() && (data->p->flags & 1)) { FUN_00925E10(1,event->index,0); FUN_00925E10(3,event->index,0); }
-  if (data->editor == 0) goto end; if (!data->editor->HasFlag()) goto end;
+  if (data->editor == 0) goto end; if (!EditorHasFlag(data->editor)) goto end;
  }
  if (!f3()) { if(focus) focus->ops->second(focus,0); return; }
  switch(event->type) { case 0x20: {
@@ -40,16 +47,16 @@ void GFxEditTextCharacter::FUN_0092D8C0(Event* arg) {
    if(FUN_0092BCE0(i,0,&p) && text && *text && !(s->flags&1)) FUN_00925E10(1,event->index,&p);
    FUN_00925E10(1,event->index,0);
   }
-  if(data->editor) { State* s=movie->FUN_0092A9B0(event->index); FUN_0092AB10(&m); m.TransformByInverse(&p,GPoint<float>(s->point.x,s->point.y)); data->editor->FUN_00998770(p.x,p.y,s->flags); }
+  if(data->editor) { State* s=movie->FUN_0092A9B0(event->index); FUN_0092AB10(&m); m.TransformByInverse(&p,GPoint<float>(s->point.x,s->point.y)); static_cast<EditorInput*>(data->editor)->FUN_00998770(p.x,p.y,s->flags); }
  break; } case 0x10: {
   if(FUN_00920A40(this) && HasFlag() && (data->p->flags&1)) {
    unsigned i=event->index; State* s=movie->FUN_0092A9B0(i); *(int*)&p.x=0; *(int*)&p.y=0;
    if(FUN_0092BCE0(i,0,&p) && text && *text && (s->flags&1)) FUN_00925E10(0,event->index,&p);
   }
-  if(data->editor) { State* s=movie->FUN_0092A9B0(event->index); FUN_0092AB10(&m); m.TransformByInverse(&p,GPoint<float>(s->point.x,s->point.y)); data->editor->FUN_0099A1A0(p.x,p.y,s->flags); }
+  if(data->editor) { State* s=movie->FUN_0092A9B0(event->index); FUN_0092AB10(&m); m.TransformByInverse(&p,GPoint<float>(s->point.x,s->point.y)); static_cast<EditorInput*>(data->editor)->FUN_0099A1A0(p.x,p.y,s->flags); }
  break; } case 8: {
   unsigned idx=event->index; if(idx>=4) state=0; else state=&movie->states[idx];
-  if(data->editor) { FUN_0092AB10(&m); m.TransformByInverse(&p,GPoint<float>(state->point.x,state->point.y)); data->editor->FUN_0099A240(p.x,p.y); }
+  if(data->editor) { FUN_0092AB10(&m); m.TransformByInverse(&p,GPoint<float>(state->point.x,state->point.y)); static_cast<EditorInput*>(data->editor)->FUN_0099A240(p.x,p.y); }
   if(text && *text && HasFlag() && (data->p->flags&1)) {
    *(int*)&p.x=0; *(int*)&p.y=0; bool b=FUN_0092BCE0(event->index,0,&p);
    if(b) FUN_00925E10((state->flags&1) ? 0 : 2,event->index,&p); else { FUN_00925E10(1,event->index,0); FUN_00925E10(3,event->index,0); }

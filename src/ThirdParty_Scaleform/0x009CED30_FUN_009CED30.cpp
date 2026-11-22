@@ -1,9 +1,4 @@
-namespace GFxResourceData {
-class DataInterface {
-public:
-    void FUN_009CED30(void* key);
-};
-}
+#include "GFxResourceData/DataInterface.h"  // verified class header (tools/adopt.py)
 // Invokes the first operation in the interface referenced by the key.
 // FUNCTION: 0x009CED30
 void GFxResourceData::DataInterface::FUN_009CED30(void* key) {

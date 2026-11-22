@@ -1,14 +1,14 @@
-#include <intrin.h>
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 int** __fastcall FUN_0090F280(int**) throw();
-class GFxResource {
+class __declspec(novtable) GFxCharacterDef : public GFxResource {
 public:
- virtual ~GFxResource() throw();
- volatile int unk4; int unk8, unkC;
- GFxResource() { unk4=1; unk8=0; unkC=0x40000; }
+ volatile int unkC;
+ GFxCharacterDef() : unkC(0x40000) {}
 };
-class GFxEditTextCharacterDef : public GFxResource {
+class GFxEditTextCharacterDef : public GFxCharacterDef {
 public:
  virtual ~GFxEditTextCharacterDef() throw();
+ virtual int vf08();
  int unk10, unk14, unk18;
  float unk1C, unk20, unk24, unk28, unk2C;
  unsigned char unk30, unk31, unk32, unk33;

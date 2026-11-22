@@ -1,15 +1,11 @@
 #include <string.h>
 #include <stddef.h>
 #include "TiXmlParsingData.h"  // verified class header (tools/adopt.py)
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
 
 extern const char* DAT_00BF45E0[];
 
-class TiXmlString {
-public:
-    int pad[2];
-    void assign(const char* s, size_t n);
-    TiXmlString& operator=(const char* s) { assign(s, (size_t)strlen(s)); return *this; }
-};
+inline TiXmlString& TiXmlString::operator=(const char* s) { assign(s, (size_t)strlen(s)); return *this; }
 
 
 
@@ -28,6 +24,7 @@ public:
     bool error;
     int errorId;
     TiXmlString errorDesc;
+    char pad38[4];
     TiXmlCursor errorLocation;
 };
 

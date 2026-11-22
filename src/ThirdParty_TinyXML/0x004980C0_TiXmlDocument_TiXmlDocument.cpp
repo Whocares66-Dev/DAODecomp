@@ -1,15 +1,11 @@
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
 void __cdecl Free(void* p);
 
-class TiXmlString {
-public:
-    char* rep_;
-    static char nullrep_[12];
-    ~TiXmlString() throw() {
-        if (rep_ != nullrep_) {
-            Free(rep_);
-        }
+inline TiXmlString::~TiXmlString() {
+    if (rep_ != nullrep_) {
+        Free(rep_);
     }
-};
+}
 
 class TiXmlBase {
 public:

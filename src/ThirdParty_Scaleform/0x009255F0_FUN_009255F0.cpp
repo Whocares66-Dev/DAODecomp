@@ -1,11 +1,9 @@
-#include <intrin.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-struct GRefCountBaseImpl {
-    virtual ~GRefCountBaseImpl() throw();
-    int pad[3];
-    GRefCountBaseImpl();
-    void SetRefCountMode(int) throw();
-};
+static __forceinline void SetTextFormatRefCountMode(GRefCountBaseImpl* value) throw() {
+    value->SetRefCountMode(1);
+}
 int** __fastcall FUN_0090F280(int**) throw();
 struct GString {
     int* p;
@@ -27,6 +25,6 @@ public:
 GFxTextFormat::GFxTextFormat() {
     unk18 = 0; unk1C = 0; _ReadWriteBarrier(); unk20 = 0xff000000;
     unk24 = 0; unk26 = 0; unk28 = 0; unk2A = 0;
-    SetRefCountMode(1);
+    SetTextFormatRefCountMode(this);
 }
 

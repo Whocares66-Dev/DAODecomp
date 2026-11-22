@@ -1,9 +1,7 @@
 #include <string.h>
+#include "GFxMeshSet.h"  // verified class header (tools/adopt.py)
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-};
+void* __stdcall FUN_00419220(unsigned size);
 
 // The two record types have not been identified by name.
 struct Entry {
@@ -19,7 +17,7 @@ struct Array {
     Array() : data(0), size(0), capacity(0) {}
 
     static __forceinline void* operator new(unsigned size) throw() {
-        return GMemory::Alloc(size);
+        return FUN_00419220(size);
     }
 
     void FUN_009D19D0(unsigned size);
@@ -52,31 +50,16 @@ struct ItemArray {
     }
 };
 
-// The owning type is identified by the destructor at 0x009D41C0,
-// which destroys the same arrays at +0x4C and +0x60.
-class GFxMeshSet {
-public:
-    virtual void vf00();
-    char pad4[0x10];
-    bool unk14;
-    bool unk15;
-    char pad16[0x36];
-    ItemArray unk4C;
-    char pad58[8];
-    Array* unk60;
-
-    void FUN_009D3840(const Entry&);
-};
-
 // Appends an entry and records its index in the item array.
 // FUNCTION: 0x009D3840
-void GFxMeshSet::FUN_009D3840(const Entry& value) {
+void __fastcall FUN_009D3840(GFxMeshSet* self, void*, const Entry& value) {
+    Array*& unk60 = reinterpret_cast<Array*&>(self->p60);
     if (!unk60)
         unk60 = new Array;
 
     Item item;
     item.index = unk60->size;
     unk60->Append(value);
-    unk4C.Append(item);
-    unk15 = !unk14;
+    reinterpret_cast<ItemArray&>(self->array4).Append(item);
+    self->unk15 = !self->unk14;
 }

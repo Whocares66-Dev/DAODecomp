@@ -1,35 +1,4 @@
-class GRenderer {
-public:
-    virtual ~GRenderer();
-    virtual void GetRenderCaps();
-    virtual void CreateTexture();
-    virtual void BeginFrame();
-    virtual void vf10();
-    virtual void BeginDisplay();
-    virtual void EndDisplay();
-    virtual void SetMatrix();
-    virtual void SetUserMatrix();
-    virtual void SetCxform();
-    virtual void PushBlendMode(int);
-    virtual void PopBlendMode();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void SetVertexData();
-    virtual void SetIndexData();
-    virtual void ReleaseCachedData();
-    virtual void DrawIndexedTriList();
-    virtual void DrawLineStrip();
-    virtual void LineStyleDisable();
-    virtual void LineStyleColor();
-    virtual void FillStyleDisable();
-    virtual void FillStyleColor();
-    virtual void FillStyleBitmap();
-    virtual void FillStyleGouraud();
-    virtual void DrawBitmaps();
-    virtual void BeginSubmitMask(int);
-    virtual void EndSubmitMask();
-    virtual void DisableMask();
-};
+#include "GRenderer.h"  // verified class header (tools/adopt.py)
 class GFxCharacter {
 public:
     virtual ~GFxCharacter();
@@ -103,7 +72,8 @@ void __fastcall FUN_009DAEB0(int* self, void*, unsigned index) {
                 context[15] = 1;
                 do {
                     if ((unsigned)context[16] <= 64) {
-                        renderer->BeginSubmitMask(2);
+                        // This call supplies the mask mode omitted by the verified declaration.
+                        reinterpret_cast<void (__thiscall **)(GRenderer*, int)>(*reinterpret_cast<void***>(renderer))[26](renderer, 2);
                         GFxCharacter* entry = (GFxCharacter*)context[context[16] + 17];
                         entry->vf60(context);
                         renderer->EndSubmitMask();

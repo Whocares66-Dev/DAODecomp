@@ -1,16 +1,12 @@
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct RefObj { int pad[3]; int refs; void FUN_009802B0(); };
-struct GASEnvironment { int pad[31]; unsigned char version; };
 struct Log;
-struct Value {
- unsigned char type; char pad[3]; int data; int pad8[2];
- int FUN_00983120(Log*); unsigned FUN_00983CF0(void*); void FUN_00983360();
-};
-struct GASValue { int* FUN_00983980(int*, GASEnvironment*, int) const; };
+struct GASValue { int* FUN_00983980(int*, GASEnvironment*, int) const; int FUN_00983120(Log*); unsigned FUN_00983CF0(void*); };
 struct RefThingCtor { int FUN_00983240(int); };
 struct ScaleformValue { int FUN_00983C00(int*); };
-struct State { int pad[6]; GASEnvironment* env; int nargs;  };
-char* __fastcall FUN_00983430(State*, void*, unsigned);
-typedef char* (__thiscall *ArgumentFn)(State*, unsigned);
+struct FunctionCall { int pad[6]; GASEnvironment* env; int nargs;  };
+char* __fastcall FUN_00983430(FunctionCall*, void*, unsigned);
+typedef char* (__thiscall *ArgumentFn)(FunctionCall*, unsigned);
 #define GetArgument(state, index) ((ArgumentFn)FUN_00983430)(state, index)
 struct Dispatch { void (__fastcall *acquire)(void*); void (__fastcall *release)(void*, int); };
 struct ObjectType { virtual void f0(); virtual void f1(); virtual int GetType(); };
@@ -25,9 +21,9 @@ Obj** __cdecl FUN_009B4FA0(Obj**, GASEnvironment*, int*, const char*, int);
 extern const char DAT_00AE32F0[];
 // Sets property flags on an object, optionally for a list of member names.
 // FUNCTION: 0x009343E0
-void GAS_GlobalASSetPropFlags(State& call) {
+void GAS_GlobalASSetPropFlags(FunctionCall& call) {
  GASEnvironment* env = call.env;
- unsigned version = env->version;
+ unsigned version = (unsigned char&)env->unk7c;
  ObjectInterface* __restrict target = (ObjectInterface*)((RefThingCtor*)GetArgument(&call,0))->FUN_00983240((int)env);
  if (!target) return;
  GASValue* value = (GASValue*)GetArgument(&call,1);
@@ -42,7 +38,7 @@ void GAS_GlobalASSetPropFlags(State& call) {
   RefObj* p = (RefObj*)s;
   if (--p->refs == 0) p->FUN_009802B0();
  } else if (((Value*)value)->type == 6) {
-  Obj* obj = (Obj*)((Value*)GetArgument(&call,1))->FUN_00983120((Log*)call.env);
+  Obj* obj = (Obj*)((GASValue*)GetArgument(&call,1))->FUN_00983120((Log*)call.env);
   if (obj) {
    if (obj->type.GetType() == 7) {
     obj->dispatch->acquire(obj);
@@ -61,7 +57,7 @@ void GAS_GlobalASSetPropFlags(State& call) {
   }
  } else if (((Value*)value)->type != 1) return;
  unsigned char set = ((ScaleformValue*)GetArgument(&call,2))->FUN_00983C00((int*)call.env) & 7;
- unsigned char clear = (call.nargs == 3 ? (version == 5 ? -1 : 0) : ((Value*)GetArgument(&call,3))->FUN_00983CF0(call.env)) & 7;
+ unsigned char clear = (call.nargs == 3 ? (version == 5 ? -1 : 0) : ((GASValue*)GetArgument(&call,3))->FUN_00983CF0(call.env)) & 7;
  int context = (int)call.env + 0x78;
  union { int storage[4]; PropertyValue value; } work;
  if (!names) {

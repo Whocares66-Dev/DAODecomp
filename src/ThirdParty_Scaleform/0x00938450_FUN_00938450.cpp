@@ -1,12 +1,13 @@
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
 struct Context; struct Value; struct State; void __fastcall FUN_00980BF0(State*) throw(); struct ScaleformObject { int a,b,c; ~ScaleformObject() throw(); ScaleformObject* FUN_00982CD0(ScaleformObject*) throw(); }; inline ScaleformObject::~ScaleformObject() throw() { FUN_00980BF0((State*)this); }
 struct Interface { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual bool f5(void*, Value*, Value*); };
-struct State { int a,b; unsigned char c; void FUN_00980BA0(void*, unsigned char) throw(); };
+
 struct State; void __fastcall FUN_00980BA0(State*, void*, void*, unsigned char) throw();
 void __fastcall FUN_00980BF0(State*) throw();
 struct Value { unsigned char tag; unsigned char pad[15]; void FUN_00983360(); bool FUN_00983070(Context*, Interface*, Value*); ScaleformObject* FUN_00982CD0(ScaleformObject*) throw(); Value* FUN_00982A50(const Value*); };
-struct GASFnCall { virtual ~GASFnCall() throw(); Value* result; Interface* object; State state; void* context; int count,index; GASFnCall(Value* r, Interface* o, void* c, int n, int i) throw(); };
-inline GASFnCall::GASFnCall(Value* r, Interface* o, void* c, int n, int i) throw() : result(r), object(o) { state.FUN_00980BA0(0,0); context=c; count=n; index=i; }
-inline GASFnCall::~GASFnCall() throw() { FUN_00980BF0(&state); }
+
+inline GASFnCall::GASFnCall(int r, int o, int c, int n, int i) : unk04(r), unk08(o) { unk0C.FUN_00980BA0(0,0); unk18=c; unk1C=n; unk20=i; }
+inline GASFnCall::~GASFnCall() { FUN_00980BF0(&unk0C); }
 struct Wrapper { void FUN_00980CD0(const GASFnCall&, int) throw(); };
 struct Stack { Value* current; Value* base; Value* end; int unkC,unk10,blocks; void FUN_00925520(); void FUN_00926290(); };
 struct Context { int pad[2]; Stack stack; bool FUN_00938450(Interface*, Value*, Value*) throw(); };
@@ -35,7 +36,7 @@ bool Context::FUN_00938450(Interface* object, Value* name, Value* result) throw(
   result->FUN_00983360(); result->tag=0;
   Interface* target = ref ? &ref->iface : object;
   int index = (s->current - s->base) + s->blocks * 32 - 32;
-  ((Wrapper*)&temp)->FUN_00980CD0(GASFnCall(result,target,this,1,index),0);
+  ((Wrapper*)&temp)->FUN_00980CD0(GASFnCall((int)result,(int)target,(int)this,1,index),0);
   if (s->current->tag >= 5) s->current->FUN_00983360();
   --s->current;
   if (s->current < s->base) s->FUN_00926290();

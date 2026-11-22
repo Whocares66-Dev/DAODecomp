@@ -1,16 +1,19 @@
 // best attempt, score 0 (0 = match), GPT-6.1 Sol (Codex): LTCG: free std::operator+ at 0x004C3420 receives lhs in ecx and hidden result plus rhs on stack (ret 8); no truthful per-file free-function declaration matches this calling convention. NAME: 0x004C3420 std::operator+ cannot be declared truthfully with that convention: __thiscall free declaration gives C3865. Best.cpp matches all 1096 bytes but requires the forbidden std::wstring::operator+ member masquerade, which the checker incorrectly accepts as ok for std::operator+. Do not accept that best without resolving the library name/convention. Check 9 was byte MATCH; check 10 free __fastcall differed; check 11 free __thiscall C3865; check 12 free cdecl differs. Matching changes: forceinline append helper separates map lookup from push_back; split g_rules store lookup from FindTableByName; At returns const wchar_t reference; fieldwise find-result assignment copies bool byte; String this points at cell itself. Baseline score884 improved642 then0.
 // Candidate for 0x007E2210 EC::Cutscene::Actor::FindFollowerAniHackEntry.
 
-// CRules.h has a partial C2DASource declaration and omits the named lookup.
+// GdaStore's named lookup is defined at 0x004E0590.
 #define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
 #include "CRules.h"
 #undef LoadEnvironmentTables
+
+// CRules.h embeds the shorter table declaration.
 namespace table_interface {
 #include "C2DASource.h"
 }
 
-__forceinline int GetRowCount(table_interface::C2DASource* table) {
-    // vf14 returns the signed row count in the game ABI.
+__forceinline int GetRowCount(table_interface::C2DASource* table)
+{
+    // Slot 0x14 returns the signed row count in the game ABI.
     typedef int (__thiscall *RowCount)(table_interface::C2DASource*);
     return (*reinterpret_cast<RowCount**>(table))[5](table);
 }

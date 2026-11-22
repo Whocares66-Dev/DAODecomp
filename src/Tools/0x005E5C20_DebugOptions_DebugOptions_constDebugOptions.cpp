@@ -1,44 +1,16 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
+#include <map>
+#include <vector>
 
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
-
+// MessageObserver.h declares its receiver base with different virtual return
+// types from the standalone receiver. Keep that base local to this hierarchy.
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#undef MessageReceiver
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
 class ECString;
-}
-
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
-template<class K, class V> struct _Tree {
-    int pad[3];
-    ~_Tree();
-};
-template<class K, class V> struct map : public _Tree<K, V> {
-    map(const map& other);
-    ~map() {}
-};
 }
 
 namespace SmartData {
@@ -80,7 +52,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

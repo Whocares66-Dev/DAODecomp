@@ -1,20 +1,4 @@
-struct FUN_009CF450;
-
-struct GFxLineStyle {
-    virtual ~GFxLineStyle();
-    unsigned short unk4, pad6;
-    volatile int unk8;
-    FUN_009CF450* unkC;
-    unsigned short unk10, pad12;
-    float unk14;
-
-    __forceinline void ToggleFlags(unsigned short bits) {
-        unk10 ^= bits;
-    }
-
-    GFxLineStyle* Assign(GFxLineStyle*);
-};
-
+#include "GFxLineStyle.h"  // verified class header (tools/adopt.py)
 struct Array {
     GFxLineStyle* data;
     unsigned size;
@@ -24,7 +8,7 @@ struct Array {
     __forceinline void Append(GFxLineStyle* style) {
         unsigned newSize = size + 1;
         FUN_00947970(newSize);
-        data[newSize - 1].Assign(style);
+        data[newSize - 1].FUN_009CFA20((int)style);
     }
 };
 
@@ -55,7 +39,7 @@ void GFxDrawingContext::FUN_009DB990(float width, int color, bool hinting, unsig
     GFxLineStyle* style = &self->lineStyle;
 
     self->lineStyle.unk4 = (unsigned short)width;
-    self->lineStyle.unk8 = color;
+    *(volatile int*)&self->lineStyle.unk8.unk0 = color;
 
     unsigned short* flags = &style->unk10;
     *flags &= ~1;
@@ -65,7 +49,7 @@ void GFxDrawingContext::FUN_009DB990(float width, int color, bool hinting, unsig
     *flags = (*flags & ~6) | (scaleFlags & 6);
     *flags = (*(volatile unsigned short*)flags & 0xff3f) | (capFlags & 0xc0);
     *flags = (*flags & 0xfcff) | ((capFlags & 0xc0) << 2);
-    self->lineStyle.ToggleFlags((*(unsigned char*)flags ^ joinFlags) & 0x30);
+    style->unk10 ^= (unsigned short)((*(unsigned char*)flags ^ joinFlags) & 0x30);
     self->lineStyle.unk14 = miterLimit;
 
     GFxShapeWithStyles* shape = self->shape;
@@ -73,3 +57,5 @@ void GFxDrawingContext::FUN_009DB990(float width, int color, bool hinting, unsig
     self->lineStyleIndex = shape->lineStyles.size;
     self->dirty = 1;
 }
+
+

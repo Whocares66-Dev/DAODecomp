@@ -1,67 +1,45 @@
-// Candidate for 0x0061B830 GUI::GUIDebugOptions::RegisterHandler_TestMessage.
-
-struct ClassInfoNode {
-    int unk0;
-    void* parent;
-};
-
-class MessageRegistry {
-public:
-    void Register(ClassInfoNode* owner, ClassInfoNode* cls, void* handler);
-};
-
-namespace Messages {
-namespace Private {
-template<class C, bool (C::*F)(void*)>
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    MemberFunctionMessageHandler() : fn(F) {}
-    bool (C::*fn)(void*);
-};
-}
-}
-
-class Message {
-public:
-    static ClassInfoNode s_classInfo;
-};
-
-class TestMessage {
-public:
-    static ClassInfoNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+// Candidate for GUI::GUIDebugOptions::RegisterHandler_TestMessage.
+// Isolate the registry's legacy sender class from the Messages namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "TestMessage.h"
+// The catalog supplies receiver overloads, not this receiver's layout.
+#define GUIDebugOptions GUIDebugOptionsReceiverDeclarations
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUIDebugOptions
 
 namespace GUI {
 class GUIScene {
 public:
     static void* GetClassInfo();
 };
-
 class MultiBase {
 public:
     virtual void unkB();
 };
-
 class GUIDebugOptions : public GUIScene, public MultiBase {
 public:
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    static ClassInfoNode s_classInfo;
-    bool HandleMessage_TestMessage(void* message);
+    struct GetClassInfo { static unsigned s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_TestMessage(const TestMessage& message);
     void RegisterHandler_TestMessage();
 };
 }
 
+inline Messages::Private::MessageHandler::MessageHandler() {}
 void* operator_new(unsigned int size);
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIDebugOptions, TestMessage,
+    &GUI::GUIDebugOptions::HandleMessage_TestMessage> TestHandler;
+template<> inline TestHandler::MemberFunctionMessageHandler()
+{
+    bool (GUI::GUIDebugOptions::*callback)(const TestMessage&) = &GUI::GUIDebugOptions::HandleMessage_TestMessage;
+    *(bool (GUI::GUIDebugOptions::**)(const TestMessage&))&handlerFn = callback;
+}
 
 // FUNCTION: 0x0072A970
 void GUI::GUIDebugOptions::RegisterHandler_TestMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIDebugOptions, &GUI::GUIDebugOptions::HandleMessage_TestMessage> Handler;
+    typedef TestHandler Handler;
     Handler* h;
     void* mem = operator_new(0x10);
     if (mem) {
@@ -72,11 +50,12 @@ void GUI::GUIDebugOptions::RegisterHandler_TestMessage() {
     }
     if (!(TestMessage::GetType::s_guard & 1)) {
         TestMessage::GetType::s_guard |= 1;
-        TestMessage::s_classInfo.parent = &Message::s_classInfo;
+        TestMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     if (!(GUI::GUIDebugOptions::GetClassInfo::s_guard & 1)) {
         GUI::GUIDebugOptions::GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+        s_classInfo.parent = (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
     }
-    ((MessageRegistry*)this)->Register(&s_classInfo, &TestMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&TestMessage::s_classInfo, (unsigned int)h);
 }
+

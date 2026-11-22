@@ -1,14 +1,12 @@
-struct TiXmlString {
- struct Rep { unsigned size; unsigned capacity; char str[1]; };
- Rep* rep_; static Rep nullrep_;
- void init(unsigned sz, unsigned cap);
-};
+#include "TiXmlString.h"
+
+// Initializes the string representation with the requested size and capacity.
 // FUNCTION: 0x004B50F0
-void TiXmlString::init(unsigned sz, unsigned cap) {
- if (cap) {
-   rep_ = (Rep*)new int[(cap + 15) >> 2];
-   rep_->size = sz;
-   rep_->str[sz] = 0;
-   rep_->capacity = cap;
- } else rep_ = &nullrep_;
+void __fastcall FUN_004B50F0(TiXmlString* self, void*, unsigned sz, unsigned cap) {
+    if (cap) {
+        self->rep_ = (char*)new int[(cap + 15) >> 2];
+        ((TiXmlString::Rep*)self->rep_)->size = sz;
+        self->rep_[sz + sizeof(TiXmlString::Rep)] = 0;
+        ((TiXmlString::Rep*)self->rep_)->capacity = cap;
+    } else self->rep_ = TiXmlString::nullrep_;
 }

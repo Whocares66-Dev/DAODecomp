@@ -1,8 +1,4 @@
-struct Elem16 {
-    int x, y;
-    int cover, area;
-};
-
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 class FUN_009E1CF0_Class {
 public:
     unsigned count, capacity;
@@ -21,13 +17,13 @@ public:
 
     __forceinline void SetCell(int x, int y)
     {
-        if ((cell.x - x) | (cell.y - y)) {
-            if (cell.cover | cell.area)
+        if ((reinterpret_cast<int*>(&cell.list0)[0] - x) | (reinterpret_cast<int*>(&cell.list0)[1] - y)) {
+            if (reinterpret_cast<int*>(&cell.list0)[2] | cell.d)
                 cells.FUN_009E1CF0(cell);
-            cell.x = x;
-            cell.y = y;
-            cell.cover = 0;
-            cell.area = 0;
+            reinterpret_cast<int*>(&cell.list0)[0] = x;
+            reinterpret_cast<int*>(&cell.list0)[1] = y;
+            reinterpret_cast<int*>(&cell.list0)[2] = 0;
+            cell.d = 0;
         }
     }
 
@@ -52,8 +48,8 @@ void FUN_009E1D40_Class::FUN_009E1D40(int y, int x1, int y1, int x2, int y2)
     int delta;
     if (x == endX) {
         delta = y2 - y1;
-        cell.cover += delta;
-        cell.area += (startFraction + endFraction) * delta;
+        reinterpret_cast<int*>(&cell.list0)[2] += delta;
+        cell.d += (startFraction + endFraction) * delta;
         return;
     }
 
@@ -74,8 +70,8 @@ void FUN_009E1D40_Class::FUN_009E1D40(int y, int x1, int y1, int x2, int y2)
         --delta;
         remainder += dx;
     }
-    cell.cover += delta;
-    cell.area += (startFraction + boundary) * delta;
+    reinterpret_cast<int*>(&cell.list0)[2] += delta;
+    cell.d += (startFraction + boundary) * delta;
 
     x += step;
     SetCell(x, y);
@@ -98,8 +94,8 @@ void FUN_009E1D40_Class::FUN_009E1D40(int y, int x1, int y1, int x2, int y2)
                 remainder -= dx;
                 ++delta;
             }
-            cell.cover += delta;
-            cell.area += subpixelScale * delta;
+            reinterpret_cast<int*>(&cell.list0)[2] += delta;
+            cell.d += subpixelScale * delta;
             y1 += delta;
             x += step;
             SetCell(x, y);
@@ -107,6 +103,6 @@ void FUN_009E1D40_Class::FUN_009E1D40(int y, int x1, int y1, int x2, int y2)
     }
 
     delta = y2 - y1;
-    cell.cover += delta;
-    cell.area += (endFraction + subpixelScale - boundary) * delta;
+    reinterpret_cast<int*>(&cell.list0)[2] += delta;
+    cell.d += (endFraction + subpixelScale - boundary) * delta;
 }

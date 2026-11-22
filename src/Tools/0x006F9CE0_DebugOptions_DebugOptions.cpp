@@ -1,35 +1,17 @@
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include <string>
+
+// MessageObserver.h defines both bases. Keep the standalone declarations
+// in a separate namespace because they describe the same classes differently.
+namespace StandaloneDeclarations {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 }
 
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
 class ECString;
-}
-
-namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
 }
 
 namespace SmartData {
@@ -74,7 +56,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();

@@ -1,14 +1,12 @@
+#include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
+
+void* operator new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* p) throw() { return p; }
+
+namespace {
 class WorldDatabase {
 public:
-    class IdPool {
-    public:
-        unsigned int first;
-        unsigned int last;
-        unsigned int lastGiven;
-        unsigned char wrapped;
-
-        IdPool(unsigned int first, unsigned int last) throw();
-    };
+    typedef ::WorldDatabase::IdPool IdPool;
 
     void CreateIdPools();
 private:
@@ -22,7 +20,12 @@ public:
 // FUNCTION: 0x004D59A0
 void WorldDatabase::CreateIdPools()
 {
-    this->idPoolGroup0 = new IdPool(1, 0x3fffffff);
-    this->idPoolGroup1 = new IdPool(0x40000000, 0x7fffffff);
-    this->idPoolGroup2 = new IdPool(0x80000000, 0xfffffffe);
+    void* p0 = operator new(sizeof(IdPool));
+    this->idPoolGroup0 = p0 ? new (p0) IdPool(1, 0x3fffffff) : 0;
+    void* p1 = operator new(sizeof(IdPool));
+    this->idPoolGroup1 = p1 ? new (p1) IdPool(0x40000000, 0x7fffffff) : 0;
+    void* p2 = operator new(sizeof(IdPool));
+    this->idPoolGroup2 = p2 ? new (p2) IdPool(0x80000000, 0xfffffffe) : 0;
 }
+}
+

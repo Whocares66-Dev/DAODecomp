@@ -1,5 +1,9 @@
 #include <windows.h>
 #include <new>
+// The commander header carries a camera-only view of the scene.
+#define EclipseUmbraScene EclipseUmbraSceneCameraView
+#include "Renderer/EclipseUmbraCommander.h"
+#undef EclipseUmbraScene
 
 namespace Umbra {
 class ReferenceCount {
@@ -25,16 +29,8 @@ public:
 };
 }
 
-namespace std {
-template <class T>
-struct vector {
-    vector() {}
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
+template<class T>
+inline std::vector<T>::~vector() { _Tidy(); }
 
 void* operator_new(unsigned int size);
 
@@ -63,12 +59,6 @@ namespace Renderer {
 class VirtualObject {
 public:
     virtual ~VirtualObject();
-};
-
-class EclipseUmbraCommander {
-public:
-    EclipseUmbraCommander(void* owner);
-    int pad[16];
 };
 
 class EclipseUmbraScene {

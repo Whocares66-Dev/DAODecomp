@@ -1,12 +1,7 @@
 #include "TiXmlString.h"  // verified class header (tools/adopt.py)
+#include "TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 class TiXmlString;
 class TiXmlNode;
-struct TiXmlCursor { int row; int col; };
-struct TiXmlParsingData {
-    TiXmlCursor cursor;
-    const char* start;
-    int indent;
-};
 class TiXmlDocument;
 
 
@@ -90,9 +85,9 @@ const char* TiXmlDocument::Parse(const char* text, void* prevData, int encoding)
         location.col = 0;
     }
     TiXmlParsingData data;
-    data.start = text;
+    data.stamp = text;
     data.cursor.row = location.row;
-    data.indent = unk38;
+    data.tabsize = unk38;
     data.cursor.col = location.col;
     location = data.cursor;
     TiXmlParsingData* cur = &data;

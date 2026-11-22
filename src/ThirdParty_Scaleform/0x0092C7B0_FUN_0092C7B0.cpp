@@ -1,3 +1,4 @@
+#include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 struct RefObj {
  const char* text; void* manager; RefObj* lowerCase; int refCount; unsigned flags; unsigned length;
  void FUN_009802B0() throw();
@@ -23,10 +24,6 @@ struct GASValue {
  void FUN_00983360() throw();
  void FUN_00984200(void*) throw();
  __forceinline void SetType(unsigned char t) { FUN_00983360(); type=t; }
-};
-struct GASGlobalContext {
- int pad0[4]; ScaleformStringRef unk10;
- int pad14[(0x290-0x14)/4]; void* unk290; unsigned char unk294;
 };
 struct Owner {
  int pad0[0x78/4]; GASGlobalContext* unk78;
@@ -190,10 +187,10 @@ bool GFxEditTextCharacter::FUN_0092C7B0(Owner* context,const ScaleformStringRef&
  case 0x34: out->FUN_0091F9F0(~(*(unsigned char*)((char*)unk30+0x14d)>>5)&1); return true;
  case 0x42: out->FUN_0091F9F0((unk58>>2)&1); return true;
  case 0x43:
-  if(context->unk78->unk294!=1) break;
-  out->FUN_0091F9A0(unk7C ? *(ScaleformStringRef*)(unk7C+4) : context->unk78->unk10); return true;
+  if(context->unk78->pad294[0]!=1) break;
+  out->FUN_0091F9A0(unk7C ? *(ScaleformStringRef*)(unk7C+4) : *(ScaleformStringRef*)&context->unk78->m10); return true;
  case 0x44:
-  if(context->unk78->unk294!=1) break;
+  if(context->unk78->pad294[0]!=1) break;
   out->FUN_0092A5A0(*(unsigned*)((char*)unk30+0x140)&0xffffff); return true;
  case 0x36: out->FUN_0091F9D0(FUN_0092AAD0(unk30->FUN_009965E0())); return true;
  case 0x37: out->FUN_0091F9D0(unk30->FUN_00996600()+1); return true;
@@ -212,34 +209,34 @@ bool GFxEditTextCharacter::FUN_0092C7B0(Owner* context,const ScaleformStringRef&
   out->SetType(0);
   if(unk60) { void* object=*unk60; if(object) out->FUN_00984200(object); }
   return true;
- case 0x45: if(character->vf5C()->unk78->unk294!=1) break; out->FUN_0091F9F0((unk20>>11)&1); return true;
- case 0x46: if(character->vf5C()->unk78->unk294!=1) break; out->FUN_0091F9F0((unk58>>3)&1); return true;
+ case 0x45: if(character->vf5C()->unk78->pad294[0]!=1) break; out->FUN_0091F9F0((unk20>>11)&1); return true;
+ case 0x46: if(character->vf5C()->unk78->pad294[0]!=1) break; out->FUN_0091F9F0((unk58>>3)&1); return true;
  case 0x47: {
-  if(context->unk78->unk294!=1) break;
+  if(context->unk78->pad294[0]!=1) break;
   Stub* object=*(Stub**)((char*)unk30+0x11c);
   out->FUN_0091F9D0(object ? (double)object->GetDword_0x20() : -1.0); return true; }
  case 0x4f:
-  if(context->unk78->unk294!=1) break;
+  if(context->unk78->pad294[0]!=1) break;
   out->FUN_0091F9D0(character->FUN_0092ABE0() && *(void**)((char*)unk30+0x11c) ? (double)character->vf12C() : -1.0); return true;
  case 0x50:
-  if(context->unk78->unk294!=1) break;
+  if(context->unk78->pad294[0]!=1) break;
   out->FUN_0091F9D0(character->FUN_0092ABE0() && *(void**)((char*)unk30+0x11c) ? (double)character->vf130() : -1.0); return true;
- case 0x59: if(context->unk78->unk294!=1) break; out->FUN_0091F9F0(*(unsigned char*)((char*)unk30+0x14d)>>7); return true;
- case 0x5a: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A760()); return true;
- case 0x5b: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A780()); return true;
- case 0x5c: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A7A0()); return true;
- case 0x5e: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A930()); return true;
- case 0x5f: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A8C0()); return true;
- case 0x60: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A7C0()); return true;
- case 0x61: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A7E0()); return true;
- case 0x62: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A910()); return true;
- case 99: if(context->unk78->unk294!=1) break; out->FUN_0091F9F0((*(unsigned char*)((char*)unk30+0x133)>>6)&1); return true;
- case 100: if(context->unk78->unk294!=1) break; out->FUN_0091F9F0((*(unsigned char*)((char*)unk30+0x133)>>5)&1); return true;
- case 101: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0((unsigned)(((signed char)(*(unsigned char*)((char*)unk30+0x133)&0x80)!=0)+1)); return true;
- case 102: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A800()); return true;
- case 0x48: if(context->unk78->unk294!=1) break; out->FUN_0091F9D0(unk30->FUN_009966A0()); return true;
+ case 0x59: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9F0(*(unsigned char*)((char*)unk30+0x14d)>>7); return true;
+ case 0x5a: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A760()); return true;
+ case 0x5b: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A780()); return true;
+ case 0x5c: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A7A0()); return true;
+ case 0x5e: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A930()); return true;
+ case 0x5f: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A8C0()); return true;
+ case 0x60: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A7C0()); return true;
+ case 0x61: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A7E0()); return true;
+ case 0x62: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A910()); return true;
+ case 99: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9F0((*(unsigned char*)((char*)unk30+0x133)>>6)&1); return true;
+ case 100: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9F0((*(unsigned char*)((char*)unk30+0x133)>>5)&1); return true;
+ case 101: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0((unsigned)(((signed char)(*(unsigned char*)((char*)unk30+0x133)&0x80)!=0)+1)); return true;
+ case 102: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_0092A800()); return true;
+ case 0x48: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9D0(unk30->FUN_009966A0()); return true;
  case 0x49:
-  if(context->unk78->unk294!=1) break;
+  if(context->unk78->pad294[0]!=1) break;
   if(!(*(unsigned char*)((char*)unk30+0x14d)&2)) { out->FUN_0091F9A0(context->MakeString("none")); return true; }
   switch((*(unsigned char*)((char*)unk30+0x14c)>>2)&3) {
    case 0: out->FUN_0091F9A0(context->MakeString("none")); break;
@@ -248,9 +245,9 @@ bool GFxEditTextCharacter::FUN_0092C7B0(Owner* context,const ScaleformStringRef&
    case 3: out->FUN_0091F9A0(context->MakeString("center")); break;
    default: out->SetType(0); break;
   } return true;
- case 0x4a: if(context->unk78->unk294==1) out->FUN_0091F9D0(unk30->FUN_0092AB50()); break;
+ case 0x4a: if(context->unk78->pad294[0]==1) out->FUN_0091F9D0(unk30->FUN_0092AB50()); break;
  case 0x4b:
-  if(context->unk78->unk294!=1) break;
+  if(context->unk78->pad294[0]!=1) break;
   switch((*(unsigned char*)((char*)unk30+0x14c)>>2)&3) {
    case 0: out->FUN_0091F9A0(context->MakeString("none")); break;
    case 1: out->FUN_0091F9A0(context->MakeString("top")); break;
@@ -259,20 +256,20 @@ bool GFxEditTextCharacter::FUN_0092C7B0(Owner* context,const ScaleformStringRef&
    default: out->SetType(0); break;
   } return true;
  case 0x4c:
-  if(context->unk78->unk294!=1) break;
+  if(context->unk78->pad294[0]!=1) break;
   switch((*(unsigned char*)((char*)unk30+0x14c)>>4)&3) {
    case 1: out->FUN_0091F9A0(context->MakeString("shrink")); break;
    case 2: out->FUN_0091F9A0(context->MakeString("fit")); break;
    default: out->FUN_0091F9A0(context->MakeString("none")); break;
   } break;
- case 0x4d: if(context->unk78->unk294==1) out->FUN_0091F9F0((unk58>>8)&1); break;
- case 0x4e: if(context->unk78->unk294==1) out->FUN_0091F9F0((unk58>>9)&1); break;
- case 0x52: { if(context->unk78->unk294!=1) break; char* selection=*(char**)((char*)unk30+0x11c); if(!selection) break; out->FUN_0091F9D0(*(unsigned*)(selection+0x58)); return true; }
- case 0x51: { if(context->unk78->unk294!=1) break; char* selection=*(char**)((char*)unk30+0x11c); if(!selection) break; out->FUN_0091F9D0(*(unsigned*)(selection+0x54)); return true; }
- case 0x54: { if(context->unk78->unk294!=1) break; char* selection=*(char**)((char*)unk30+0x11c); if(!selection) break; out->FUN_0091F9D0(*(unsigned*)(selection+0x60)); return true; }
- case 0x53: { if(context->unk78->unk294!=1) break; char* selection=*(char**)((char*)unk30+0x11c); if(!selection) break; out->FUN_0091F9D0(*(unsigned*)(selection+0x5c)); return true; }
- case 0x55: if(context->unk78->unk294!=1) break; out->FUN_0091F9F0((unk58>>10)&1); return true;
- case 0x56: if(context->unk78->unk294!=1) break; out->FUN_0091F9F0((unk58>>11)&1); return true;
+ case 0x4d: if(context->unk78->pad294[0]==1) out->FUN_0091F9F0((unk58>>8)&1); break;
+ case 0x4e: if(context->unk78->pad294[0]==1) out->FUN_0091F9F0((unk58>>9)&1); break;
+ case 0x52: { if(context->unk78->pad294[0]!=1) break; char* selection=*(char**)((char*)unk30+0x11c); if(!selection) break; out->FUN_0091F9D0(*(unsigned*)(selection+0x58)); return true; }
+ case 0x51: { if(context->unk78->pad294[0]!=1) break; char* selection=*(char**)((char*)unk30+0x11c); if(!selection) break; out->FUN_0091F9D0(*(unsigned*)(selection+0x54)); return true; }
+ case 0x54: { if(context->unk78->pad294[0]!=1) break; char* selection=*(char**)((char*)unk30+0x11c); if(!selection) break; out->FUN_0091F9D0(*(unsigned*)(selection+0x60)); return true; }
+ case 0x53: { if(context->unk78->pad294[0]!=1) break; char* selection=*(char**)((char*)unk30+0x11c); if(!selection) break; out->FUN_0091F9D0(*(unsigned*)(selection+0x5c)); return true; }
+ case 0x55: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9F0((unk58>>10)&1); return true;
+ case 0x56: if(context->unk78->pad294[0]!=1) break; out->FUN_0091F9F0((unk58>>11)&1); return true;
  case 0x5d: case 0x67: break;
  default: if(character->vfF4(property,out,false)) return true; break;
  }
@@ -281,6 +278,6 @@ bool GFxEditTextCharacter::FUN_0092C7B0(Owner* context,const ScaleformStringRef&
   void* object=unk80+0x10;
   return ((GetMemberFn)(*(void***)object)[6])(object,context,key,out);
  }
- if(key.FUN_0091F920("_global") && context) { out->FUN_00984200(context->unk78->unk290); return true; }
+ if(key.FUN_0091F920("_global") && context) { out->FUN_00984200(context->unk78->o290); return true; }
  return false;
 }

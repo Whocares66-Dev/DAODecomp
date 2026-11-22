@@ -1,6 +1,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <windows.h>
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 class GMemory {
 public:
@@ -8,16 +9,11 @@ public:
     static void __stdcall Free(void* ptr);
 };
 
-class GRefCountBaseImpl;
 typedef void (__fastcall *RefCountCallback)(GRefCountBaseImpl*, int);
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    int unk4;
-    RefCountCallback* unk8;
-
-    __forceinline void Release() { unk8[1](this, 0); }
-};
+__forceinline void Release(GRefCountBaseImpl* value)
+{
+    reinterpret_cast<RefCountCallback*>(value->unk8)[1](value, 0);
+}
 
 struct GStringData {
     unsigned length;
@@ -90,7 +86,7 @@ void HashTable::FUN_00926F50(unsigned size)
                 replacement.FUN_00927E00(pair, hash);
 
                 if (pair->value)
-                    pair->value->Release();
+                    Release(pair->value);
                 key = pair->key;
                 if (InterlockedExchangeAdd(&key->refCount, -1) - 1 == 0)
                     GMemory::Free(key);

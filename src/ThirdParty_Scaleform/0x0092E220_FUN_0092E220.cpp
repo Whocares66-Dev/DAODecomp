@@ -1,5 +1,7 @@
 #include <windows.h>
 #include "GRefCountBaseImpl.h"
+#include "GFxLogBase.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void __stdcall Free(void*); }
 struct Table; void __fastcall FUN_00926310(Table**);
 struct State; void __fastcall FUN_00991070(State*);
@@ -13,13 +15,16 @@ struct StatePtr { State* p; ~StatePtr() throw() { if (p) { void** vt = *(void***
 struct Shared { char pad[8]; volatile LONG refs; };
 struct SharedPtr { Shared* p; ~SharedPtr() throw() { Shared* q = p; if (InterlockedExchangeAdd(&q->refs,-1)-1==0) GMemory::Free(q); } };
 struct RecordPtr { GRecord* p; bool own; ~RecordPtr() throw() { if (p) { if (own) { own=false; FUN_00928AD0(p); } p=0; } own=false; } };
-class GFxLogBase { public: virtual ~GFxLogBase() throw(); char pad[12]; };
-class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase { public: char pad[0x4c]; virtual ~GFxCharacter() throw(); };
-class GASObjectInterface { public: virtual ~GASObjectInterface() throw(); int unk4; };
+class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> { public: char pad[0x58]; virtual ~GFxCharacter() throw(); };
 class GFxASCharacter : public GFxCharacter, public GASObjectInterface { public: char pad[0x28]; virtual ~GFxASCharacter() throw(); };
 class GFxEditTextCharacter : public GFxASCharacter { public:
  StatePtr state; char pada0[0x10]; RefPtr ref; Value val; SharedPtr shared; RecordPtr record; GRefCountBaseImpl count; int padE4; Arr* arr; StatePtr other; Table** table;
  virtual ~GFxEditTextCharacter() throw();
+ virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6();
+ virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10();
+ virtual void vf11(); virtual void vf12();
+ virtual bool vf13(GASEnvironment*, char*, GASValue*);
+ virtual void vf15();
 };
 // Releases edit text state and owned resources.
 // FUNCTION: 0x0092E220

@@ -1,27 +1,24 @@
-struct GASValue {
-    unsigned char type;
-    int data0, data1, data2;
-    GASValue* FUN_00983020(GASValue*, unsigned int);
-    void FUN_00983360();
-    void FUN_00980BA0(void*, unsigned char);
-};
-void __fastcall FUN_00980BA0(char*, void*, void*, unsigned char);
-struct GASEnvironment { char* unk0; };
-struct GASObjectInterface {
-    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
-    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
-    virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11();
-    virtual void vf12();
-    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+#include "GASEnvironment.h"
+#include <new>
+// This header carries a separate, minimal environment declaration.
+namespace object_interface_header {
+#include "GASObjectInterface.h"
+}
+using object_interface_header::GASValue;
+
+// The verified interface has no declaration for this additional helper.
+class GASObjectInterface_00931810 : public object_interface_header::GASObjectInterface {
+public:
     GASValue* FUN_00931810(GASValue*, GASEnvironment*);
 };
+
 // Retrieves a value through the object interface and converts it to the output.
 // FUNCTION: 0x00931810
-GASValue* GASObjectInterface::FUN_00931810(GASValue* out, GASEnvironment* env) {
+GASValue* GASObjectInterface_00931810::FUN_00931810(GASValue* out, GASEnvironment* env) {
     GASValue value;
-    char* name = env->unk0 + 0x124;
+    char* name = *reinterpret_cast<char**>(env) + 0x124;
     value.type = 0;
-    if (vf13(env, name, &value))
+    if (vf13(reinterpret_cast<object_interface_header::GASEnvironment*>(env), name, &value))
         value.FUN_00983020(out, 0);
     else
         out->FUN_00980BA0(0, 0);

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "GFxStream.h"  // verified class header (tools/adopt.py)
 
 class GMemory {
 public:
@@ -13,15 +14,7 @@ struct RCPtr {
 };
 
 struct Logger;
-struct GFxStream {
-    int pad0[5];
-    unsigned char unk14, unk15;
-    short unk16;
-    RCPtr unk18;
-    int pad1C[3];
-    int unk28, unk2C, unk30;
-    unsigned char* unk34;
-
+struct GFxStreamOperations : GFxStream {
     void FUN_00915D20();
     bool FUN_00915C40(int);
     unsigned char FUN_00915B10();
@@ -79,17 +72,17 @@ template<class T> struct GArrayDataBase {
 };
 
 __forceinline unsigned char ReadByte(GFxStream* s) {
-    s->unk15 = 0;
-    if (s->unk2C - s->unk28 < 1) s->FUN_00915D20();
-    unsigned char value = s->unk34[s->unk28];
+    ((unsigned char*)&s->unk14)[1] = 0;
+    if (s->unk2C - s->unk28 < 1) static_cast<GFxStreamOperations*>(s)->FUN_00915D20();
+    unsigned char value = ((unsigned char*)s->unk34)[s->unk28];
     s->unk28++;
     return value;
 }
 
 __forceinline unsigned short ReadWord(GFxStream* s) {
-    s->unk15 = 0;
-    if (s->unk2C - s->unk28 < 2) s->FUN_00915C40(2);
-    unsigned short value = (unsigned short)(s->unk34[s->unk28] | (s->unk34[s->unk28 + 1] << 8));
+    ((unsigned char*)&s->unk14)[1] = 0;
+    if (s->unk2C - s->unk28 < 2) static_cast<GFxStreamOperations*>(s)->FUN_00915C40(2);
+    unsigned short value = (unsigned short)(((unsigned char*)s->unk34)[s->unk28] | (((unsigned char*)s->unk34)[s->unk28 + 1] << 8));
     s->unk28 += 2;
     return value;
 }
@@ -106,7 +99,7 @@ struct GASActionBufferData {
 // Reads terminated ActionScript bytecode records and optionally disassembles them.
 // FUNCTION: 0x00936A50
 void GASActionBufferData::FUN_00936A50(GFxStream* stream) {
-    unk1C.Assign(stream->unk18);
+    unk1C.Assign(reinterpret_cast<const RCPtr&>(stream->unk18));
     GArrayDataBase<unsigned char>& buffer = actions;
     unsigned char opcode;
     do {
@@ -128,10 +121,10 @@ void GASActionBufferData::FUN_00936A50(GFxStream* stream) {
                 } while (--remaining);
             }
         }
-        if (stream->FUN_00915B10()) {
+        if (static_cast<GFxStreamOperations*>(stream)->FUN_00915B10()) {
             FUN_00933CB0(stream, DAT_00B4AC10, offset);
             struct { Logger* logger; int level; } context;
-            context.logger = stream->GetDword_0x4();
+            context.logger = static_cast<GFxStreamOperations*>(stream)->GetDword_0x4();
             context.level = 0x33;
             ((DisasmCall)FUN_009310B0)(&context, buffer.data + offset);
         }

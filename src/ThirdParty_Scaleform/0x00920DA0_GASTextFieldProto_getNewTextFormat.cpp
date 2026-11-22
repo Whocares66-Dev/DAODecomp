@@ -1,12 +1,15 @@
 #include <new>
-namespace GMemory { void* __stdcall Alloc(unsigned); }
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
+// GASEnvironment.h exposes only GMemory::Free; bind the allocator separately.
+void* __stdcall GMemory_Alloc(unsigned);
+#pragma comment(linker, "/alternatename:?GMemory_Alloc@@YGPAXI@Z=?Alloc@GMemory@@SGPAXI@Z")
 struct TypeObject;
 struct TypeVtable { void* unk0; void* unk4; int (__thiscall *getType)(TypeObject*); };
 struct TypeObject { TypeVtable* vtable; };
 struct Object;
-struct Value { unsigned char type; void FUN_00983360(); };
+
 struct GASValue : Value { void FUN_00984200(Object*); };
-struct GASEnvironment { char pad[0x78]; int unk78; };
+
 struct Args { int unk0; GASValue* result; TypeObject* object; int unkC[3]; GASEnvironment* env; };
 struct FormatData { char pad[0x20]; void* unk20; void* unk24; };
 struct TextData { char pad[0x10]; FormatData* unk10; };
@@ -25,7 +28,7 @@ void GASTextFieldProto::getNewTextFormat(Args* args) {
   FormatData* data = field->text->unk10;
   void* a = data->unk24;
   void* b = data->unk20;
-  GFxTextParagraphFormat* p = (GFxTextParagraphFormat*)GMemory::Alloc(0x88);
+  GFxTextParagraphFormat* p = (GFxTextParagraphFormat*)GMemory_Alloc(0x88);
   if (p) { p->unk4 = 0x56471e89; p->unk8 = (RefOps*)0x9fe1234a; p = new(p) GFxTextParagraphFormat(args->env); }
   else p = 0;
   if (a) p->FUN_009A2710(&args->env->unk78, a);
