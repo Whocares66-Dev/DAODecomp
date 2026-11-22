@@ -7,8 +7,10 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
+import class_size
 import daocheck
 import daodb
 import hierarchy
@@ -358,15 +360,28 @@ def tables(obj, pe, classes, selected, rows, unindexed):
     return table_summary(vt, "vftables"), table_summary(rt, "RTTI")
 
 
+@lru_cache(maxsize=1)
+def function_names():
+    names = defaultdict(list)
+    for address, row in daodb.table().items():
+        if row["kind"] == "function":
+            name = row["name"]
+            head = name.split("(")[0]
+            if head in ("operator_new", "operator new") and name != head:
+                continue  # Only the address library's plain allocator has the one-size ABI.
+            names[head].append(address)
+    return names
+
+
 def allocation_sizes(cls, pe):
     """Recognize a literal-size allocation whose returned pointer reaches this constructor."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_32
     from capstone.x86 import X86_OP_IMM, X86_OP_REG
 
-    table = daodb.table()
-    news = {a for a, t in table.items() if t["name"] in ("operator_new", "operator new")}
+    names = function_names()
+    news = set(names.get("operator_new", []) + names.get("operator new", []))
     short = cls.rsplit("::", 1)[-1].split("<")[0]
-    ctors = {a for a, t in table.items() if t["name"].split("(")[0] == f"{cls}::{short}"}
+    ctors = names.get(f"{cls}::{short}", [])
     callers = {int(c["address"], 16) for a in ctors for c in (daodb.facts(a) or {}).get("callers", [])}
     md = Cs(CS_ARCH_X86, CS_MODE_32)
     md.detail = True
@@ -408,18 +423,30 @@ def allocation_sizes(cls, pe):
     return found
 
 
-def size_evidence(cls, pe):
-    evidence = {f"structs.csv: {r['evidence']}": int(r["size"], 0)
+def size_evidence(cls, pe, classes=None):
+    evidence = {f"structs.csv ({r['size']}): {r['evidence']}": int(r["size"], 0)
                 for r in daodb.structs().get(cls, []) if r["field"] == "sizeof"}
     evidence.update(allocation_sizes(cls, pe))
+    if not hasattr(pe, "iterator_sizes"):
+        pe.iterator_sizes = class_size.iterator_sizes(pe)
+    evidence.update(pe.iterator_sizes.get(cls, {}))
+    if not hasattr(pe, "matched_files"):
+        pe.matched_files = {int(r["address"], 16): r for entry in (classes or {}).values()
+                            for r in entry.get("matched", [])}
+    evidence.update(class_size.container_sizes(cls, pe, pe.matched_files))
+    evidence.update(class_size.declared_strides(cls, pe))
+    evidence.update(class_size.placement_sizes(cls, pe, function_names()))
+    evidence.update(class_size.inlined_placement(cls, pe, (classes or {}).get(cls, {}), function_names(), pe.matched_files))
+    evidence.update(class_size.contained_sizes(cls, classes or {}, pe))
     return evidence
 
 
-def size_probe(src, selected, pe, work):
+def size_probe(src, selected, pe, work, classes=None, rows=()):
+    definitions = class_size.definitions(src, rows)
     lines = [f'#include "{src.as_posix()}"']
     entries = {}
     for i, cls in enumerate(selected):
-        entries[cls] = dict(evidence=size_evidence(cls, pe))
+        entries[cls] = dict(evidence=size_evidence(cls, pe, classes))
         lines.append(f'extern "C" unsigned dao_class_probe_{i}[] = {{sizeof({cls}), __is_polymorphic({cls})}};')
         if not selected[cls]["vftables"]:
             # The hierarchy index can omit a table. Ask VC8 for the exact type descriptor.
@@ -428,16 +455,19 @@ def size_probe(src, selected, pe, work):
     probe.write_text("\n".join(lines) + "\n", encoding="utf-8")
     flags = re.search(r'^\s*//\s*FLAGS:\s*(/[^\r\n]+?)\s*$', src.read_text(encoding="utf-8"), re.M)
     rc, log, obj, _ = daocheck.compile_unit(probe, (flags[1] if flags else daocheck.DEFAULT_FLAGS).split(), work)
+    evidence = {cls: item["evidence"] for cls, item in entries.items()}
     if rc:
-        return result("fail", reason="sizeof probe did not compile", diagnostic=log, classes=entries), {}
+        return result("fail", reason="sizeof probe did not compile", diagnostic=log, classes=entries,
+                      evidence=evidence), {}
     obj = Coff(obj)
     unindexed = {}
     for i, (cls, item) in enumerate(entries.items()):
         sym = obj.defined(f"_dao_class_probe_{i}")
         actual, poly = ObjectPointer(obj, sym["section"], sym["value"]).words(0, 2)
+        item["evidence"].update(class_size.matched_operations(cls, pe, definitions, actual))
         sizes = set(item["evidence"].values())
         if not sizes:
-            status, reason = "unverified", "no allocation or structs.csv class size"
+            status, reason = "unverified", "no exact class-size evidence"
         elif sizes == {actual}:
             status, reason = "pass", f"sizeof {actual} agrees with the evidence"
         else:
@@ -449,7 +479,8 @@ def size_probe(src, selected, pe, work):
         item.update(actual=actual, status=status, reason=reason)
     statuses = {v["status"] for v in entries.values()}
     status = "fail" if "fail" in statuses else "unverified" if "unverified" in statuses else "pass"
-    return result(status, classes=entries, reason=", ".join(f"{k}: {v['reason']}" for k, v in entries.items())), unindexed
+    return result(status, classes=entries, evidence=evidence,
+                  reason=", ".join(f"{k}: {v['reason']}" for k, v in entries.items())), unindexed
 
 
 def verify(source, cls=None, classes=None):
@@ -508,7 +539,7 @@ def verify(source, cls=None, classes=None):
             report["diagnostic"] = log if not start else run.stdout[:start.start()].strip()
         if compiled:
             obj, pe = Coff(work / "unit.obj"), Pe(daodb.EXE)
-            report["size"], unindexed = size_probe(src, selected, pe, work)
+            report["size"], unindexed = size_probe(src, selected, pe, work, classes, rows)
             report["vftables"], report["rtti"] = tables(obj, pe, classes, selected, rows, unindexed)
     report["verified"] = (report["compile"]["status"] == report["functions"]["status"] == "pass" and
                           all(report[k]["status"] in ("pass", "unverified") for k in ("vftables", "rtti", "size")))
