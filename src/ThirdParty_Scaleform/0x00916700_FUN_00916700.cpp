@@ -1,4 +1,5 @@
-struct GColor { int value; void Format(char* buffer) const; };
+#include "GColor.h"  // verified class header (tools/adopt.py)
+
 void FUN_00910540(void* self, const char* text);
 // Formats a color and forwards its text to the output object.
 // FUNCTION: 0x00916700
