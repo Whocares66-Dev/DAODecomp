@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
 
@@ -68,29 +69,11 @@ public:
     bool IsDown(int* key);
 };
 
-class C2DASource {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void GetStringByRowId(unsigned row, unsigned hash, ECBase::ECString* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned tableId);
-};
 
-class CRules {
-public:
-    char pad0[4];
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 class GameObject {

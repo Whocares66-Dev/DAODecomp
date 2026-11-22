@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 
 class CNetLayerWindow;
 class CNetLayerBufferPool;
@@ -15,10 +16,7 @@ extern unsigned char DAT_00B58E1C;
 
 #include <CNetLayer.h>
 
-class CNetLayerBufferPool {
-public:
-    int GetData(unsigned int id, void** outData, unsigned int* outSize, unsigned int* outAux, unsigned short* outNextId, int locked);
-};
+
 
 class CNetLayerWindow {
 public:

@@ -1,9 +1,6 @@
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-class Matrix4x4f {
-public:
-    int pad0[16];
-    void SetRow(unsigned int row, float* v);
-};
+
 }
 
 namespace GraphicsStructures {

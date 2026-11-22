@@ -1,12 +1,11 @@
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Math/VectorUA4f.h"
 #include "Graphics/IMemoryFootprint.h"
 namespace Math {
-struct Vector4f { float x, y, z, w; };
 
-struct Matrix4x4f {
-    static void* GetIdentity();
-};
+
+
 }
 
 namespace ECBase {

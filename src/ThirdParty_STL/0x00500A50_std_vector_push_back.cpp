@@ -8,7 +8,8 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
-namespace Math { struct Matrix4x4f { int d[16];   bool operator==(const Matrix4x4f& o) const { return d[0] == o.d[0]; } bool operator<(const Matrix4x4f& o) const { return d[0] < o.d[0]; } };  }
+namespace Math {   }
 // FUNCTION: 0x00500A50 std::vector<Math::Matrix4x4f>::push_back
 template class std::vector<Math::Matrix4x4f >;

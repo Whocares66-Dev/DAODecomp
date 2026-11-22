@@ -1,9 +1,7 @@
 #include <windows.h>
+#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 
-class CNetLayerBufferPool {
-public:
-    ~CNetLayerBufferPool() throw();
-};
+
 
 class CNetLayerInternal {
 public:

@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -36,11 +37,7 @@ extern unsigned int DAT_00AF045C;
 extern unsigned char DAT_00AF0462;
 
 namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace ECBase {

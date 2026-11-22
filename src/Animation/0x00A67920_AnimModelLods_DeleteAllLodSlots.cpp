@@ -1,7 +1,5 @@
-class AnimModelLod {
-public:
-    ~AnimModelLod();
-};
+#include "AnimModelLod.h"  // verified class header (tools/adopt.py)
+
 
 class ECMemory {
 public:

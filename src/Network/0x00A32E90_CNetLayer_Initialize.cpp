@@ -1,5 +1,6 @@
 // Candidate for 0x00A32E90 CNetLayer::Initialize. Check: python tools/daocheck.py <this file>
 
+#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 struct CNetLayerSessionListEntry;
 
 class CNetLayerInternal {
@@ -8,11 +9,7 @@ public:
     CNetLayerInternal(void* owner);
 };
 
-class CNetLayerBufferPool {
-public:
-    char pad[0x438];
-    CNetLayerBufferPool();
-};
+
 
 class CNetLayerWindow {
 public:

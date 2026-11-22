@@ -1,4 +1,5 @@
 #include "CNetLayerIdQueue.h"  // verified class header (tools/adopt.py)
+#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 struct ZStream {
     int unk0;
     int pad4[7];
@@ -11,10 +12,7 @@ void __cdecl Free(void* p);
 int __cdecl deflateEnd(void* strm);
 int __cdecl inflateEnd(void* strm);
 
-class CNetLayerBufferPool {
-public:
-    unsigned int ChangeRefCount(unsigned short id, int delta, int noLock);
-};
+
 
 #include <CNetLayer.h>
 

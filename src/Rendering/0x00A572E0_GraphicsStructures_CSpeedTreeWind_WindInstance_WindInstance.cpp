@@ -1,9 +1,8 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IWindInstance.h"  // verified class header (tools/adopt.py)
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-struct Matrix4x4f {
-    float m[16];
-};
+
 
 class Matrix4x4fArray {
 public:

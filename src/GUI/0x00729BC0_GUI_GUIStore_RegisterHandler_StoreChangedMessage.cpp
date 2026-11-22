@@ -1,16 +1,10 @@
+#include "StoreChangedMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
 namespace Messages {
-class Message {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-};
+
 }
 
 namespace GUI {
@@ -39,17 +33,7 @@ public:
     void Register(void* a, void* b, void* c);
 };
 
-class StoreChangedMessage {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
+
 
 #pragma pointers_to_members(multiple_inheritance)
 namespace Messages {

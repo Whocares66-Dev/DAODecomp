@@ -1,8 +1,6 @@
+#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class SpeedTreeInstance {
-public:
-    void BuildBillboardData(void* out, unsigned short id);
-};
+
 }
 
 class Core {

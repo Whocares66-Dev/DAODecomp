@@ -1,8 +1,6 @@
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-class Matrix4x4f {
-public:
-    float m[16];
-};
+
 }
 
 namespace Graphics {

@@ -1,6 +1,7 @@
 #include <xmmintrin.h>
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 class MovementPathParams { public: int pad0; float radius; };
-class MovementPath { public: int pad0[4]; MovementPathParams* parameters; };
+
 struct __declspec(align(16)) Vec4f { float x,y,z,w; };
 class World { public:
  class __declspec(align(16)) HitResult { public: int pad0[9]; HitResult(); };

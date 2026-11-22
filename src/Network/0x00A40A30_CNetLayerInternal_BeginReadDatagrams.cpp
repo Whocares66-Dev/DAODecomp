@@ -1,12 +1,9 @@
 #include <windows.h>
+#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 
 extern WORD DAT_00B58EA8;
 
-class CNetLayerBufferPool {
-public:
-    int Lock();
-    unsigned short GetFirstUsedId(int noLock);
-};
+
 
 class CNetLayerInternal {
 public:

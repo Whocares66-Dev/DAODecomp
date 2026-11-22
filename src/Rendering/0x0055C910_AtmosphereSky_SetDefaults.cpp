@@ -1,11 +1,9 @@
 // Candidate for 0x0055C910 AtmosphereSky::SetDefaults.
 #include <xmmintrin.h>
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
-class Matrix4x4f {
-public:
-    static void* GetIdentity();
-};
+
 }
 
 class AtmosphereSky {

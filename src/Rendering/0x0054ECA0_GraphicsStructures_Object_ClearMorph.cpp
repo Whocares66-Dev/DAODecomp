@@ -1,6 +1,7 @@
 #include <vector>
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 namespace General { class SafePointer { public: SafePointer& Assign(void*); void* target; int pad; }; }
-namespace Math { class Matrix4x4f { public: static void* GetIdentity(); }; }
+namespace Math {  }
 namespace GraphicsStructures { class Morph; class ObjectNode; }
 namespace Multithreading {
 template<class T> class SynchSafePointer : public General::SafePointer {

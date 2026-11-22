@@ -1,14 +1,12 @@
 #include <windows.h>
 #include <string.h>
 #include <xmmintrin.h>
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 extern "C" void _ReadWriteBarrier(void);
 
 namespace Math {
-class Matrix4x4f {
-public:
-    static void* __cdecl GetIdentity();
-};
+
 }
 
 namespace GraphicsStructures {

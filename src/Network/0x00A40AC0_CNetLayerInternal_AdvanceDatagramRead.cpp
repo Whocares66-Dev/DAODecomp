@@ -1,10 +1,7 @@
 #include <windows.h>
+#include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
 
-class CNetLayerBufferPool {
-public:
-    int Lock();
-    unsigned int ChangeRefCount(unsigned short id, int delta, int noLock);
-};
+
 
 class CNetLayerInternal {
 public:

@@ -2,17 +2,14 @@
 // Best state reached (15 daocheck runs): 671 bytes vs 676, 160 bytes differ. Remaining: the index and
 // window pointer swap stack slots (+0x10/+0x14), and the split block is laid out out-of-line.
 
+#include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 extern "C" void* __cdecl memset(void* dst, int value, unsigned int count);
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
 extern unsigned int DAT_00B58E08;
 extern unsigned int DAT_00B58E10;
 
-class CNetLayerPlayerInfo {
-public:
-    int pad0[0x28 / 4];
-    int unk28;
-};
+
 
 class CNetLayerWindow {
 public:

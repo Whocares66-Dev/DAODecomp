@@ -1,6 +1,7 @@
 #include <map>
 #include <vector>
 #include "Math/VectorUA4f.h"
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 template<class T>
@@ -23,9 +24,7 @@ public:
 }
 
 namespace Math {
-struct Matrix4x4f {
-    float m[16];
-};
+
 }
 
 namespace Core {

@@ -1,5 +1,6 @@
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 namespace Math {
-struct Matrix4x4f { float m[16]; };
+
 }
 
 namespace Graphics {

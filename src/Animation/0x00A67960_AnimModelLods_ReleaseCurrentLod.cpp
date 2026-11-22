@@ -1,9 +1,5 @@
-class AnimModelLod {
-public:
-    char pad0[0x18];
-    unsigned int flags;
-    ~AnimModelLod();
-};
+#include "AnimModelLod.h"  // verified class header (tools/adopt.py)
+
 
 class ECMemory {
 public:
