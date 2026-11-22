@@ -1,10 +1,10 @@
 #include <algorithm>
+#include "Renderer/SOMaterialSort.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class IRenderableNode { public: int unk0; }; }
 namespace Renderer {
-class SOMaterialSort { public: bool Less(void*, void*) const; };
-struct MaterialSortLess : SOMaterialSort {
+struct MaterialSortLess {
     unsigned char unk0;
-    bool operator()(Graphics::IRenderableNode* const& a, Graphics::IRenderableNode* const& b) const { return Less(a, b); }
+    bool operator()(Graphics::IRenderableNode* const& a, Graphics::IRenderableNode* const& b) const { return reinterpret_cast<const SOMaterialSort*>(this)->Less(a, b); }
 };
 }
 // FUNCTION: 0x00470120 std::_Adjust_heap

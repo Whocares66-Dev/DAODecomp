@@ -67,7 +67,7 @@ Renderer::SOMaterialSort::SOMaterialSort() : ISubmissionOperation(0)
 
 // From src/Rendering/0x0046F760_Renderer_SOMaterialSort_Less.cpp
 // FUNCTION: 0x0046F760
-bool __stdcall Renderer::SOMaterialSort::Less(void* a, void* b)
+bool Renderer::SOMaterialSort::Less(void* a, void* b) const
 {
     Graphics::MaterialObjectInstance* x = ((ISortable*)a)->GetMaterial();
     Graphics::MaterialObjectInstance* y = ((ISortable*)b)->GetMaterial();

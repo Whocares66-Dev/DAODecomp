@@ -137,6 +137,11 @@ public:
         unsigned id;
         ResRef ref;
         __forceinline Entry() : id(-1) {}
+        __forceinline Entry& operator=(const Entry& rhs) {
+            id = rhs.id;
+            reinterpret_cast<CResRef*>(&ref)->CopyLowered(rhs.ref);
+            return *this;
+        }
     };
     void RunPRCScripts();
     int WriteNextAreaToSave();

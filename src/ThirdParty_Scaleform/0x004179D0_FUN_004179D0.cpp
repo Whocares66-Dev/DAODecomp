@@ -1,3 +1,4 @@
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 class GWaitable {
 public:
     virtual ~GWaitable() {}
@@ -5,10 +6,13 @@ public:
     GWaitable(int);
     bool AddWaitHandler(void (*)(void*), void*) throw();
 };
-class GAcquireInterface { public: virtual ~GAcquireInterface() {} };
 class GSemaphoreWaitableIncrement : public GWaitable, public GAcquireInterface {
 public:
     virtual ~GSemaphoreWaitableIncrement() {}
+    virtual bool TryAcquire();
+    virtual bool CanAcquire();
+    virtual bool TryAcquireCommit();
+    virtual bool TryAcquireCancel();
     GWaitable* waitable;
     int value;
     GSemaphoreWaitableIncrement(GWaitable* p, int v);

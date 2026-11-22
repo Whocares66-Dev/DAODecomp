@@ -3,18 +3,15 @@
 // header, declare the element type, instantiate, and keep the name after the address below.
 
 #include <algorithm>
+#include "Renderer/SOMaterialSort.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class IRenderableNode;
 }
 
 namespace Renderer {
-class SOMaterialSort {
-public:
-    bool Less(Graphics::IRenderableNode* a, Graphics::IRenderableNode* b) const;
-};
-struct MaterialSortLess : SOMaterialSort {
-    bool operator()(Graphics::IRenderableNode* const& a, Graphics::IRenderableNode* const& b) const { return Less(a, b); }
+struct MaterialSortLess {
+    bool operator()(Graphics::IRenderableNode* const& a, Graphics::IRenderableNode* const& b) const { return reinterpret_cast<const SOMaterialSort*>(this)->Less(a, b); }
 };
 }
 

@@ -23,6 +23,6 @@ public:
     virtual void Execute(void* nodes);  // override slot 1, matched, 0x00472230
     SOMaterialSort();
     virtual void Get();
-    static bool __stdcall Less(void* a, void* b);
+    bool Less(void* a, void* b) const;
 };
 }
