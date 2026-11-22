@@ -1,14 +1,6 @@
-namespace std {
-struct wstring {
-    int proxy;
-    wchar_t buf[8];
-    unsigned size, res;
-    wstring(const char* s);
-    wstring(const wchar_t* s);
-    wstring(const wstring&);
-    ~wstring();
-};
-}
+#pragma strict_gs_check(on)
+#include "GameModeLoadingData.h"  // verified class header (tools/adopt.py)
+
 
 namespace SmartData {
 class Attribute {
@@ -103,11 +95,6 @@ public:
     virtual void* GetScene(int i);
 };
 
-class GameModeLoadingData {
-public:
-    GameModeLoadingData(int kind, void* request);
-    char pad[0x110];
-};
 
 class GameMode;
 class GameModeController {
@@ -175,10 +162,20 @@ public:
 };
 }
 
+// Own a narrow-literal temporary using the game's constructor, which is not
+// declared by the verified header (see CClientOptions::CreateGlobals).
+class StringTemporary {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+    void FUN_004C4140(const char* text);
+public:
+    __forceinline StringTemporary(const char* text) { FUN_004C4140(text); }
+    __forceinline ~StringTemporary() { value().~wstring(); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
+};
 static __forceinline void SendTelemetry()
 {
-    std::wstring zero("0");
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, zero, 0);
+    StringTemporary zero("0");
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, zero.value(), 0);
 }
 
 // Passing the token name by value preserves the original temporary stack order.

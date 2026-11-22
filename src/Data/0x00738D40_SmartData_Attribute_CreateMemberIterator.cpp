@@ -1,30 +1,11 @@
-namespace GUI {
-class AppearanceSliderGroup {};
-}
+#include "SmartData/PointerArrayMemberIteratorImpl.h"
 
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
+inline void* operator new(unsigned int, void* p) { return p; }
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-class MemberIteratorImpl {
-public:
-    MemberIteratorImpl(void* o) : owner(o) {}
-    virtual ~MemberIteratorImpl() {}
-    void* owner;
-};
-
-template <class T>
-class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* o) : MemberIteratorImpl(o), index(0) {}
-    int index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -38,9 +19,13 @@ template <>
 void* SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup*> > Impl;
-    Impl* p = new Impl((char*)this + 0xc);
+    Impl* p = (Impl*)operator new(sizeof(Impl));
     if (p != 0) {
+        p->view = (ECBase::ECDynArray<GUI::AppearanceSliderGroup*>*)((char*)this + 0xc);
+        new (p) Impl;
+        p->index = 0;
         return p;
     }
     return 0;
 }
+

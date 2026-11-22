@@ -1,52 +1,23 @@
+#include "MinimapRefreshOperation.h"
+
 void* __cdecl GetFullMapScene();
 
-class ExploredAreaMap;
-
-class MinimapRefreshOperation {
-public:
-    int unk0;
-    unsigned char pending;
-    unsigned char unk5;
-    unsigned short unk6;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-    int unk18;
-    int unk1C;
-    void* guiMap;
-    int unk24;
-    int unk28;
-    int unk2C;
-    float brushScale;
-    ExploredAreaMap* exploredMap;
-};
-
-class ExploredAreaMap {
-public:
-    float left;
-    float bottom;
-    float right;
-    float top;
-    int unk10;
-    int unk14;
-    int width;
-    int height;
-    int lastCellX;
-    int pad0[2];
-    MinimapRefreshOperation* refreshOperation;
-    void RequestMaskRepaint();
-    static ExploredAreaMap* s_current;
-    static float s_exploreRadius;
-};
+extern "C" ExploredAreaMap* DAT_00c38dec;
+extern "C" float DAT_00c38df0;
+#pragma comment(linker, "/alternatename:_DAT_00c38dec=?s_current@ExploredAreaMap@@2PAV1@A")
+#pragma comment(linker, "/alternatename:_DAT_00c38df0=?s_exploreRadius@ExploredAreaMap@@2MA")
 
 // FUNCTION: 0x007C9D70
 void ExploredAreaMap::RequestMaskRepaint()
 {
-    if (s_current == this) {
-        void* scene = GetFullMapScene();
+    if (DAT_00c38dec == this) {
+        GUI::GUIMap* scene = static_cast<GUI::GUIMap*>(GetFullMapScene());
         if (scene != 0) {
-            float brush = (float)((s_exploreRadius / (right - left)) * 2.0 * 2.0 * 1.25);
+            float left = *reinterpret_cast<float*>(pad0);
+            float right = *reinterpret_cast<float*>(pad0 + 8);
+            float brush = (float)((DAT_00c38df0 / (right - left)) * 2.0 * 2.0 * 1.25);
+            MinimapRefreshOperation*& refreshOperation =
+                *reinterpret_cast<MinimapRefreshOperation**>(reinterpret_cast<char*>(this) + 0x2C);
             refreshOperation->guiMap = scene;
             refreshOperation->exploredMap = this;
             refreshOperation->brushScale = brush;

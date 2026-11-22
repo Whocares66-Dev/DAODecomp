@@ -1,9 +1,6 @@
-#include <sstream>
-namespace std { template<> basic_string<wchar_t>::basic_string(); }
-
-namespace ECBase {
-class ECString : public std::wstring { public: void Assign(const wchar_t*); };
-}
+#pragma strict_gs_check(on)
+#include "ECBase/ECString.h"
+#pragma strict_gs_check(off)
 
 namespace String {
 void FromFloat(const float& value, ECBase::ECString& text)
@@ -46,7 +43,7 @@ template<>
 ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetText() const
 {
     ECBase::ECString text;
-    const float value = Get();
-    String::FromFloat(value, text);
+    
+    String::FromFloat(Get(), text);
     return text;
 }

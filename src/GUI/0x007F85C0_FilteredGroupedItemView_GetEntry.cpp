@@ -1,30 +1,11 @@
 // Candidate for 0x007F85C0 FilteredGroupedItemView::GetEntry.
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
+#include "Messages/MessageObserver.h"
+
+// The standalone headers describe the bases independently of MessageObserver.h.
+namespace Standalone {
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
 }
 
 namespace ECBase {
@@ -50,41 +31,22 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 
 class SmartObject : public Messages::MessageObserver, public SmartObjectAttribute {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
 };
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
 template<class T>
-class vector {
+class EntryArray : public std::vector<T> {
 public:
-    void* _Myproxy;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    static T s_default;
-    __forceinline unsigned size() const {
-        return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size())) {
-            _invalid_parameter_noinfo();
-        }
-        return _Myfirst[i];
-    }
-    __forceinline T& At(unsigned i) {
-        if (i < size()) {
-            return (*this)[i];
-        }
-        return s_default;
+    __forceinline T& At(unsigned index) {
+        if (index < this->size())
+            return (*this)[index];
+        return Standalone::std::vector<T>::s_default;
     }
 };
-}
 
 class FilteredGroupedItemView : public SmartData::SmartObject {
 public:
@@ -93,7 +55,7 @@ public:
         int pad[(0x88 - 0x58) / 4];
     };
 
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~FilteredGroupedItemView();
@@ -102,7 +64,7 @@ public:
 
     unsigned int unk58;
     unsigned int unk5C;
-    std::vector<Entry> entries;
+    EntryArray<Entry> entries;
     unsigned int unk70;
 };
 

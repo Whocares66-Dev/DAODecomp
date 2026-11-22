@@ -1,5 +1,6 @@
 // Candidate for 0x00636180 CCParty::SetLeader.
 
+#include "CTlkTable.h"  // verified class header (tools/adopt.py)
 class Core {
 public:
     int pad0[1];
@@ -10,10 +11,13 @@ public:
 };
 
 namespace ECBase {
-template<class T> class ECDynArray : public Core {
-public:
-    static T s_default;
+template<> struct ECDynArray<void*> {
+    std::vector<void*> storage;
     void InsertAt(void* value, unsigned int index);
+};
+template<> struct ECDynArray<unsigned int> {
+    std::vector<unsigned int> storage;
+    static unsigned int s_default;
 };
 }
 
@@ -62,16 +66,10 @@ public:
     CCCreature* GetCreatureById(unsigned int id);
 };
 
-class CTlkTable {
-public:
-    void SetGender(int female);
-};
-
 extern CClientExoApp* g_clientExoApp;
 extern CTlkTable* g_tlkTable;
-extern unsigned char DAT_00AF1110;
-extern unsigned char DAT_00AF1111;
-void __cdecl _invalid_parameter_noinfo();
+extern bool DAT_00AF1110;
+extern bool DAT_00AF1111;
 
 class CCParty {
 public:
@@ -97,17 +95,17 @@ void CCParty::SetLeader(volatile unsigned int id)
         else
             g_tlkTable->SetGender(DAT_00AF1110);
         ECBase::ECDynArray<void*>& ids = self->activePartyIds;
-        if (ids.VectorContains((unsigned int*)&id)) {
-            unsigned int* p = (unsigned int*)ids.first;
+        if (((Core*)&ids.storage)->VectorContains((unsigned int*)&id)) {
+            unsigned int* p = (unsigned int*)ids.storage.first;
             unsigned int n;
-            if (p == 0 || (n = ((int)ids.last - (int)p) >> 2) == 0) {
+            if (p == 0 || (n = ((int)ids.storage.last - (int)p) >> 2) == 0) {
                 p = &ECBase::ECDynArray<unsigned int>::s_default;
             } else {
                 if (!(n > 0)) _invalid_parameter_noinfo();
-                p = (unsigned int*)ids.first;
+                p = (unsigned int*)ids.storage.first;
             }
             if (*p != leaderId) {
-                ids.VectorRemoveValue<void*>((void*)&id);
+                ((Core*)&ids.storage)->VectorRemoveValue<void*>((void*)&id);
                 ids.InsertAt((void*)&id, 0);
                 self->RebuildSelectedCreatures();
                 self->RebuildBar();

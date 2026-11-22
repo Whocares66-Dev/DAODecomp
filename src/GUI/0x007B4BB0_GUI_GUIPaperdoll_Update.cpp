@@ -1,5 +1,18 @@
-// Candidate for 0x007B4BB0 GUI::GUIPaperdoll::Update.
+// Candidate for 0x007B4BB0 GUI::GUIPaperdoll::GUIPaperdoll::Update.
 #include <xmmintrin.h>
+// The shared declarations omit the command state and these static math helpers.
+#define Finish() Finish(); bool done
+#include "GUI/GUIPaperdoll/Command.h"  // verified class header (tools/adopt.py)
+#undef Finish
+#define NormalizedOrXAxis(...) NormalizedOrXAxis(__VA_ARGS__); static Math::Vector4f* __cdecl Lerp(Math::Vector4f* out, Math::Vector4f* a, Math::Vector4f* b, float t)
+#define NormalizedXYZ(...) NormalizedXYZ(__VA_ARGS__); static float __cdecl DistanceSquared(const Vector4f* a, const Vector4f* b)
+#define Negate() Negate(); static Quaternion* __cdecl Slerp(void* out, Quaternion* a, Quaternion* b, float t)
+namespace Math { class Vector4f; }
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+
+#undef NormalizedOrXAxis
+#undef NormalizedXYZ
+#undef Negate
 
 extern "C" int __cdecl rand(void);
 void __cdecl _invalid_parameter_noinfo();
@@ -10,25 +23,6 @@ public:
     int Get();
 };
 }
-
-namespace Math {
-__declspec(align(16)) class Vector4f {
-public:
-    float x, y, z, w;
-    static float __cdecl DistanceSquared(const Vector4f* a, const Vector4f* b);
-};
-}
-
-class Vector3 {
-public:
-    static Math::Vector4f* __cdecl Lerp(Math::Vector4f* out, Math::Vector4f* a, Math::Vector4f* b, float t);
-};
-
-class Quaternion {
-public:
-    float x, y, z, w;
-    static Quaternion* __cdecl Slerp(void* out, Quaternion* a, Quaternion* b, float t);
-};
 
 class CameraRig {
 public:
@@ -98,14 +92,9 @@ public:
 }
 
 namespace GUI {
+namespace GUIPaperdoll {
 class GUIPaperdoll {
 public:
-    class Command {
-    public:
-        virtual ~Command();
-        virtual void Execute();
-        bool done;
-    };
 
     char pad0000[0x5C];
     SmartData::Attribute attr5c;         // +0x5C
@@ -113,7 +102,7 @@ public:
     int field140;                        // +0x140
     SmartData::Attribute attr144;        // +0x144
     char pad0145[0x170 - 0x145];
-    Math::Vector4f v170;                 // +0x170
+    __declspec(align(16)) Math::Vector4f v170;                 // +0x170
     Math::Vector4f v180;                 // +0x180
     char pad0190[0x1A0 - 0x190];
     Quaternion v1A0;                     // +0x1A0
@@ -123,21 +112,22 @@ public:
     float field1C8;                      // +0x1C8
     float field1CC;                      // +0x1CC
     char pad01D0[0x2DC - 0x1D0];
-    ECBase::ECDynArray<GUIPaperdoll::Command*> field2DC;  // +0x2DC
+    ECBase::ECDynArray<GUI::GUIPaperdoll::Command*> field2DC;  // +0x2DC
     char pad02EC[0x2EC - 0x2E8];
-    GUIPaperdoll::Command* field2EC;     // +0x2EC
+    GUI::GUIPaperdoll::Command* field2EC;     // +0x2EC
 
     void Update(float dt);
 
     static float s_cameraBlendExtraSeconds;
 };
 }
+}
 
 __forceinline int RandMod(int n) { return rand() % n; }
 __forceinline unsigned int RandModU(unsigned int n) { return (unsigned int)rand() % n; }
 
 // FUNCTION: 0x007B4BB0
-void GUI::GUIPaperdoll::Update(float dt)
+void GUI::GUIPaperdoll::GUIPaperdoll::Update(float dt)
 {
     if (attr144.Get() != 1) {
         field1CC = field1CC - dt;
@@ -179,7 +169,7 @@ void GUI::GUIPaperdoll::Update(float dt)
                 }
                 else {
                     v = v / (s_cameraBlendExtraSeconds + 4.0);
-                    Math::Vector4f tmp;
+                    __declspec(align(16)) Math::Vector4f tmp;
                     Math::Vector4f* lp = Vector3::Lerp(&tmp, pCur, pTgt, v);
                     _mm_store_ps(&pCur->x, _mm_load_ps(&lp->x));
                     Quaternion* o2 = &v1A0;
@@ -202,11 +192,11 @@ void GUI::GUIPaperdoll::Update(float dt)
         field2DC.At0()->Execute();
         if (!field2DC.At0()->done) {
             if (field2EC == field2DC.At0()) field2EC = 0;
-            GUIPaperdoll::Command* c = field2DC.At0();
+            GUI::GUIPaperdoll::Command* c = field2DC.At0();
             if (c) delete c;
             field2DC.RemoveAt(0);
         }
     }
 }
 
-float GUI::GUIPaperdoll::s_cameraBlendExtraSeconds = 0.0f;
+float GUI::GUIPaperdoll::GUIPaperdoll::s_cameraBlendExtraSeconds = 0.0f;

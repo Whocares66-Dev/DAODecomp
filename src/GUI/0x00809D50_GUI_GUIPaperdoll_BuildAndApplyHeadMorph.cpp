@@ -1,38 +1,9 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
-
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    ~SynchSafePointer() { Release(); }
-    void Release();
-    T* ptr; int weak;
-};
-}
-
-namespace GUI {
-class HeadPreset {
-public:
-    HeadPreset();
-    ~HeadPreset();
-    int pad[0x60 / 4];
-};
-}
-
-class ResourceHandle {
-public:
-    void operator=(void* p);
-    void operator=(Multithreading::SynchSafePointer<int>& p);
-};
+#include "ResourceHandle.h"
+// ComposeMorphTask.h also declares a legacy, partial ResourceHandle.
+#define ResourceHandle ComposeMorphResourceHandle
+#include "GUI/ComposeMorphTask.h"
+#undef ResourceHandle
 
 class CAppearance {
 public:
@@ -53,18 +24,6 @@ public:
     CCObject* Get();
     char pad[0x7c];
 };
-}
-
-namespace GraphicsStructures {
-class GraphicsStructuresManager {
-public:
-    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
-    virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7();
-    virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11();
-    virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
-    virtual void Slot16(void* a, void* b, void* c);
-};
-GraphicsStructuresManager* Get();
 }
 
 class SubObj8 {
@@ -111,11 +70,6 @@ public:
 };
 
 namespace GUI {
-class ComposeMorphTask {
-public:
-    static void ReloadPartModel(void* model, void* newPartNames, void* storedPartNames);
-};
-
 class GUIPaperdoll {
 public:
     void BuildAndApplyHeadMorph(int unused);
@@ -150,19 +104,19 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
             {
                 std::wstring name(L"Head_Morph");
                 void* puVar5 = *model ? (char*)*model + 8 : 0;
-                GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::Get();
-                mgr->Slot16(puVar5, &name, &preset);
+                GraphicsStructuresManager* mgr = GraphicsStructuresManager::Get();
+                mgr->vf40((int)puVar5, name, &preset);
             }
             CCObject* o1 = attr5c.Get();
             CAppearance* app = o1->appearance7b0;
-            app->handle1e4 = (void*)(*model)->Slot57();
+            app->handle1e4 = *(const ResourceHandle*)(*model)->Slot57();
             CCObject* o2 = attr5c.Get();
             RefreshPaperCreature(o2->appearance7b0);
             {
-                Multithreading::SynchSafePointer<int> tmp((void*)0);
+                Multithreading::SynchSafePointer tmp((void*)0);
                 CCObject* o3 = attr5c.Get();
                 CAppearance* app3 = o3->appearance7b0;
-                app3->handle1e4.operator=(tmp);
+                app3->handle1e4.operator=(*(const ResourceHandle*)&tmp);
             }
             (*model)->sub8.Slot51();
             if (field140 == 1) {

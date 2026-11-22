@@ -1,16 +1,8 @@
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    __forceinline PointerArrayMemberIteratorImpl(void* owner) : owner(owner), unk08(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner;
-    int unk08;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -35,7 +27,9 @@ void* SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLooku
         void* mem = operator_new(0xc);
         if (mem != 0)
         {
-            ((PointerArrayMemberIteratorImpl<ItemRepository>*)mem)->PointerArrayMemberIteratorImpl<ItemRepository>::PointerArrayMemberIteratorImpl(owner);
+            ((PointerArrayMemberIteratorImpl<ItemRepository>*)mem)->PointerArrayMemberIteratorImpl<ItemRepository>::PointerArrayMemberIteratorImpl();
+            ((PointerArrayMemberIteratorImpl<ItemRepository>*)mem)->view = (ItemRepository*)owner;
+            ((PointerArrayMemberIteratorImpl<ItemRepository>*)mem)->index = 0;
             return mem;
         }
     }

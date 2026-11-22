@@ -1,22 +1,32 @@
-#pragma pointers_to_members(full_generality, multiple_inheritance)
+#include "CharGenSelectLevelupClassMessage.h"
+// This header supplies callback-only receiver declarations.
+#define GUILevelUp GUILevelUpCallbacks
+#define GUICharGenBase GUICharGenBaseCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GUICharGenBase
+#undef GUILevelUp
+// The registry declares a legacy global send facade.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+
+void* __cdecl operator_new(unsigned int size);
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+// Type initialization guards for the message and its base.
+extern unsigned DAT_00c36984;
+extern unsigned DAT_00c1d264;
 
 namespace GUI {
-
 class GUIScene {
 public:
-    static void* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
 
 class GUICharGenBase {
 public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned s_guard; };
 };
 
 class ExtraBase {
@@ -26,111 +36,51 @@ public:
 
 class GUILevelUp : public GUICharGenBase, public ExtraBase {
 public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetClassInfo {
-        static unsigned s_guard;
-    };
-    void RegisterClass();
-    void RegisterMessageHandlers();
-    bool HandleMessage_CharGenSelectLevelupClassMessage(int* msg);
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned s_guard; };
+    bool HandleMessage_CharGenSelectLevelupClassMessage(const CharGenSelectLevelupClassMessage&);
     void RegisterHandler_CharGenSelectLevelupClassMessage();
 };
 
+typedef bool (GUILevelUp::*LevelUpCallback)(const CharGenSelectLevelupClassMessage&);
+typedef Messages::Private::MemberFunctionMessageHandler<GUILevelUp,
+    CharGenSelectLevelupClassMessage, &GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage> LevelUpHandler;
+
+__forceinline LevelUpHandler* ConstructHandler(LevelUpHandler* h, LevelUpCallback callback)
+{
+    h->LevelUpHandler::MemberFunctionMessageHandler();
+    *reinterpret_cast<LevelUpCallback*>(&h->handlerFn) = callback;
+    return h;
 }
-
-namespace Messages {
-
-class Message {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-};
-
-class GameMessage : public Message {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-
-namespace Private {
-template<class C, class M, bool (C::*F)(M*)>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler() : fn(F) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (C::*fn)(M*);
-};
-}
-
-}
-
-class CharGenSelectLevelupClassMessage : public Messages::GameMessage {
-public:
-    struct ClassNode {
-        int unk0;
-        void* parent;
-    };
-    static ClassNode s_classInfo;
-    struct GetType {
-        static unsigned s_guard;
-    };
-};
-
-void* __cdecl operator_new(unsigned int size);
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-GUI::GUICharGenBase::ClassNode GUI::GUICharGenBase::s_classInfo;
-unsigned GUI::GUICharGenBase::GetClassInfo::s_guard;
-GUI::GUILevelUp::ClassNode GUI::GUILevelUp::s_classInfo;
-unsigned GUI::GUILevelUp::GetClassInfo::s_guard;
-unsigned Messages::GameMessage::GetType::s_guard;
-unsigned CharGenSelectLevelupClassMessage::GetType::s_guard;
 
 // FUNCTION: 0x00733F40
-void GUI::GUILevelUp::RegisterHandler_CharGenSelectLevelupClassMessage()
+void GUILevelUp::RegisterHandler_CharGenSelectLevelupClassMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUILevelUp, int, &GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage> Handler;
-    Handler* h;
-    void* mem = operator_new(0x10);
-    if (mem != 0) {
-        h = (Handler*)mem;
-        h->Messages::Private::MemberFunctionMessageHandler<GUILevelUp, int, &GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage>::MemberFunctionMessageHandler();
-        h = (Handler*)mem;
+    void* memory = operator_new(0x10);
+    LevelUpHandler* h;
+    if (memory) {
+        h = ConstructHandler(static_cast<LevelUpHandler*>(memory), &GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage);
     } else {
         h = 0;
     }
-    if ((CharGenSelectLevelupClassMessage::GetType::s_guard & 1) == 0) {
-        CharGenSelectLevelupClassMessage::GetType::s_guard = CharGenSelectLevelupClassMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+    if ((DAT_00c36984 & 1) == 0) {
+        DAT_00c36984 |= 1;
+        if ((DAT_00c1d264 & 1) == 0) {
+            DAT_00c1d264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         CharGenSelectLevelupClassMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((GUILevelUp::GetClassInfo::s_guard & 1) == 0) {
-        GUILevelUp::GetClassInfo::s_guard = GUILevelUp::GetClassInfo::s_guard | 1;
+        GUILevelUp::GetClassInfo::s_guard |= 1;
         if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-            GUICharGenBase::GetClassInfo::s_guard = GUICharGenBase::GetClassInfo::s_guard | 1;
+            GUICharGenBase::GetClassInfo::s_guard |= 1;
             GUICharGenBase::s_classInfo.parent = GUIScene::GetClassInfo();
         }
         GUILevelUp::s_classInfo.parent = &GUICharGenBase::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&GUILevelUp::s_classInfo, &CharGenSelectLevelupClassMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(&GUILevelUp::s_classInfo),
+        reinterpret_cast<unsigned int*>(&CharGenSelectLevelupClassMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
 }

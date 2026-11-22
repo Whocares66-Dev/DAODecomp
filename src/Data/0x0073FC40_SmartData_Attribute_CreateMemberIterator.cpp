@@ -1,21 +1,11 @@
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
+#include <new>
+
 class PlotItems;
 
 void* __cdecl operator_new(unsigned int size);
 
 namespace SmartData {
-
-class MemberIteratorImpl {
-public:
-    virtual ~MemberIteratorImpl() {}
-};
-
-template <class T>
-class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(T* o) : owner(o), index(0) {}
-    T* owner;
-    int index;
-};
 
 class Attribute {
 public:
@@ -32,7 +22,14 @@ void* SmartData::Attribute::CreateMemberIterator()
     PlotItems* v = value0C;
     if (v != 0)
     {
-        return new PointerArrayMemberIteratorImpl<PlotItems>(v);
+        PointerArrayMemberIteratorImpl<PlotItems>* result = static_cast<PointerArrayMemberIteratorImpl<PlotItems>*>(operator_new(sizeof(PointerArrayMemberIteratorImpl<PlotItems>)));
+        if (result != 0)
+        {
+            result->view = v;
+            new (result) PointerArrayMemberIteratorImpl<PlotItems>;
+            result->index = 0;
+            return result;
+        }
     }
     return 0;
 }

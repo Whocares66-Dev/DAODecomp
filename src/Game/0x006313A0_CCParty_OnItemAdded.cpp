@@ -1,21 +1,16 @@
 #include "CGameObject.h"
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> UIntAttribute;
 
 class Stub {
 public:
     void* GetAddress_0xC();
+    int GetItemCount();
 };
 
 class Notifications {
 public:
     void AddItemsReceived();
-};
-
-class ItemLocation {
-public:
-    char pad0[0x28];
-    UIntAttribute attr28;
-    int GetItemCount();
 };
 
 class CCItem {
@@ -35,20 +30,14 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int g_inventoryFlags;
 
-class ItemPossessor {
-public:
-    int pad0[(0x19c - 4) / 4];
-    void* inventory;                 // 0x19c
-    int pad1[(0x2c0 - 0x1a0) / 4];
-    Notifications notifications;     // 0x2c0
-    char pad2[0x439 - 0x2c1];
-    unsigned char inventoryFullFlag; // 0x439
-    virtual void OnItemAdded(void* item);
-    void RaiseInventoryAddedEvent(void* item);
-};
-
 class CCParty {
 public:
+    char pad0[0x19c];
+    void* inventory;
+    int pad1[(0x2c0 - 0x1a0) / 4];
+    Notifications notifications;
+    char pad2[0x439 - 0x2c1];
+    unsigned char inventoryFullFlag;
     void OnItemAdded(void* item);
     void AddItemAbilityToMembers(void* item);
 };
@@ -60,12 +49,12 @@ void CCParty::OnItemAdded(void* item)
     CCItem* it = (CCItem*)item;
     ip->ItemPossessor::OnItemAdded(item);
 
-    ItemLocation* loc = *(ItemLocation**)((Stub*)((char*)ip->inventory + 8))->GetAddress_0xC();
+    ItemLocation* loc = *(ItemLocation**)((Stub*)((char*)this->inventory + 8))->GetAddress_0xC();
     if (loc != 0) {
-        int cap = loc->attr28.Get();
-        int count = loc->GetItemCount();
+        int cap = ((UIntAttribute*)((char*)loc + 0x28))->Get();
+        int count = ((Stub*)loc)->GetItemCount();
         if ((count >= cap && count != cap) || count == cap) {
-            ip->inventoryFullFlag = 1;
+            this->inventoryFullFlag = 1;
         }
     }
 
@@ -81,7 +70,7 @@ void CCParty::OnItemAdded(void* item)
             ((ItemPossessor*)((char*)creature + 0x440))->RaiseInventoryAddedEvent(item);
         }
         if (((unsigned char)g_inventoryFlags & 4) == 0) {
-            ip->notifications.AddItemsReceived();
+            this->notifications.AddItemsReceived();
         }
     }
 

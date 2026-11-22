@@ -1,5 +1,6 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+#include "GUI/GoToOnlineProfileMessage.h"  // verified class header (tools/adopt.py)
 // The shared receiver declarations supply callbacks only.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks
@@ -16,19 +17,6 @@
 inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace GUI { class DragonAgeGUISystem; }
 extern int DAT_00C3139C;
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-
-
-}
 
 class IGUISystem {
 public:
@@ -84,21 +72,15 @@ ClassNode DragonAgeGUISystem::s_classInfo;
 unsigned DragonAgeGUISystem::GetClassInfo::s_guard;
 }
 
-namespace GUI {
-class GoToOnlineProfileMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
+__forceinline void* GUI::GoToOnlineProfileMessage::GetType() {
+    static unsigned s_guard;
+    if ((s_guard & 1) == 0) {
+        s_guard = s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-};
-Messages::MessageClassNode GoToOnlineProfileMessage::s_classInfo;
+    return &s_classInfo;
 }
+Messages::ClassInfo GUI::GoToOnlineProfileMessage::s_classInfo;
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     GUI::GoToOnlineProfileMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage> Handler;
@@ -111,7 +93,7 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToOnlineProfileMessage()
 {
     Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GoToOnlineProfileMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage>* h = new Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GoToOnlineProfileMessage, &GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage>();
-    GoToOnlineProfileMessage::GetType();
+    ((GoToOnlineProfileMessage*)0)->GoToOnlineProfileMessage::GetType();
     void* c = GetClassInfoInline();
     ((MessageRegistry*)this)->Register((unsigned int*)c, (unsigned int*)&GoToOnlineProfileMessage::s_classInfo, (unsigned int)h);
 }

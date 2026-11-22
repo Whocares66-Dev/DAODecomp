@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -12,15 +13,6 @@ public:
 };
 }
 
-namespace Messages {
-class Observer {
-public:
-    int pad[5];
-    void Observe(void* observable);
-};
-}
-
-namespace ECBase { template<class T> class ECDynArray {}; }
 class CCCreature;
 namespace SmartData {
 class SmartObject {
@@ -102,7 +94,8 @@ public:
     int pad0[5];
     SmartData::SmartObject unk18;
     int pad1[1];
-    Messages::Observer observer20;
+    // Storage for the abstract Observer subobject at +0x20.
+    int observer20[sizeof(Messages::Observer) / sizeof(int)];
     int pad2[(0x194 - 0x34) / 4];
     SmartData::Attribute<ECBase::ECDynArray<CCCreature*> > selectedCreatures;
     void RegisterWithTokenManager();
@@ -123,6 +116,6 @@ void CCParty::RegisterWithTokenManager()
         tm->inner4.Store(&name, id);
     }
     void* observable = selectedCreatures.vf48();
-    observer20.Observe(observable);
+    reinterpret_cast<Messages::Observer*>(observer20)->Observe(observable);
     vf64();
 }

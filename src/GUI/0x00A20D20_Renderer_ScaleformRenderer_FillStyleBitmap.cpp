@@ -1,14 +1,11 @@
+#include "Renderer/ScaleformRenderer/FillStyle.h"
+
 namespace Renderer {
 
-class ScaleformRenderer {
+// The verified renderer declaration ends at 0x2FC.
+class ScaleformRendererBitmap : public ScaleformRenderer {
 public:
-    class FillStyle {
-    public:
-        void SetBitmap(const void* fill, void* target);
-    };
-
-    int pad0[0x20C / 4];
-    int unk20C[(0x30C - 0x20C) / 4];
+    int pad2FC[4];
     FillStyle fillStyle;
 
     void FillStyleBitmap(const void* fill);
@@ -17,7 +14,7 @@ public:
 }
 
 // FUNCTION: 0x00A20D20
-void Renderer::ScaleformRenderer::FillStyleBitmap(const void* fill)
+void Renderer::ScaleformRendererBitmap::FillStyleBitmap(const void* fill)
 {
-    fillStyle.SetBitmap(fill, unk20C);
+    fillStyle.SetBitmap(fill, &pad3C[(0x20C - 0x3C) / sizeof(int)]);
 }

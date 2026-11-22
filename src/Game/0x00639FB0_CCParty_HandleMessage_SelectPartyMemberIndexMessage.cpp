@@ -1,3 +1,4 @@
+#include "SelectPartyMemberIndexMessage.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -24,11 +25,6 @@ public:
     __declspec(noinline) T* Get() { return &value; }
 };
 }
-struct SelectPartyMemberIndexMessage {
-    int unk0;
-    unsigned short index;
-    bool add;
-};
 class CCParty {
 public:
     int pad0[0xc8/4];
@@ -39,10 +35,10 @@ public:
 // FUNCTION: 0x00639FB0
 bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage* msg)
 {
-    unsigned short index = msg->index;
+    unsigned short index = msg->unk4;
     ECBase::ECDynArray<unsigned int>* array = members.Get();
     if (index < array->size())
-        Select((*array)[index], msg->add);
+        Select((*array)[index], reinterpret_cast<bool&>(msg->unk6));
     return true;
 }
 

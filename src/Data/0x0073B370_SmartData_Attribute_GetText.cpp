@@ -1,15 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int unk0;
-    wchar_t buf[8];
-    unsigned length;
-    unsigned capacity;
-};
-}
-namespace ECBase { class ECString : public std::wstring {}; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace String { void FromFloat(float* value, ECBase::ECString* textOut); }
 namespace SmartData {
 class NoMemberLookup {};
@@ -27,6 +16,8 @@ public:
 // FUNCTION: 0x0073B370
 template<> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage, SmartData::ObserverNotification>::GetText()
 {
+    char buffer[8];
+    *buffer = 0;
     ECBase::ECString text;
     float value = Get();
     String::FromFloat(&value, &text);

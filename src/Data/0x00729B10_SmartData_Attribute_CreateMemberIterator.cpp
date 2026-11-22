@@ -1,18 +1,7 @@
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 
-class FilteredGroupedItemView;
-
-namespace SmartData {
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    int unk04;
-    int unk08;
-    PointerArrayMemberIteratorImpl(int v) : unk04(v), unk08(0) {}
-};
-
-class Attribute {
+namespace SmartData {class Attribute {
 public:
     char pad0[0xc];
     int value0C;
@@ -31,8 +20,14 @@ void* SmartData::Attribute::CreateMemberIterator()
         void* p = operator_new(12);
         if (p != 0)
         {
-            return new (p) PointerArrayMemberIteratorImpl<FilteredGroupedItemView>(v);
+            PointerArrayMemberIteratorImpl<FilteredGroupedItemView>* iterator = (PointerArrayMemberIteratorImpl<FilteredGroupedItemView>*)p;
+            iterator->view = (FilteredGroupedItemView*)v;
+            new (p) PointerArrayMemberIteratorImpl<FilteredGroupedItemView>;
+            iterator->index = 0;
+            return iterator;
         }
     }
     return 0;
 }
+
+

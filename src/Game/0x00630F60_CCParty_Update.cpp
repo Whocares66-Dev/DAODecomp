@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CKeyboardLCD.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class Attribute {
@@ -21,11 +22,6 @@ public:
     void DeliverNow(unsigned int a, unsigned int b, int c, void* ev);
 };
 
-class CKeyboardLCD {
-public:
-    void UpdateCharacterInfo(void* party, float dt, unsigned char force);
-};
-
 class CCModule {
 public:
     char pad0[4];
@@ -42,7 +38,7 @@ public:
     CCModule* GetModule();
     char pad0[0x11c];
     CKeyboardLCD keyboard;
-    char pad1[0x1ac - 0x11d];
+    char pad1[0x1ac - 0x11c - sizeof(CKeyboardLCD)];
     AIMaster* aiMaster;
 };
 

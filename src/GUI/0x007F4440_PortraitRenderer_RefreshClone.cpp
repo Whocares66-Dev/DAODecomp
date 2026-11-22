@@ -1,70 +1,14 @@
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+// These verified headers provide different partial vector declarations.
+#define vector EffectHolderVector
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef vector
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 class AnimBase {
 public:
     bool SetAnimationTimeById(int animId, float time);
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
-
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    int pad4[5];
-};
 namespace SmartData {
 class SmartObject { public: virtual void* GetClassInfo(); int pad4[21]; };
 }
@@ -123,6 +67,10 @@ public:
     virtual void vf13C();
     virtual void vf140();
     virtual bool SetModelLodLevel(int lod);
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int event_id);
+    virtual void* GetObjectTimer();
     bool CreateAnimBase(int arg);
     void SetUnavailableLevels(unsigned int mask);
     void ResetFade();
@@ -146,11 +94,6 @@ public:
     void SetAppearanceType(unsigned short appearanceType, unsigned char gender);
 };
 
-struct ScriptVariableKey {
-    unsigned int unk0;
-    unsigned int unk4;
-};
-
 class ScriptVariableTable {
 public:
     void ForScript_SetLocalInt(const ScriptVariableKey& key, int value, int create, bool flag);
@@ -162,12 +105,9 @@ public:
     float expressionTime;
 };
 namespace SmartData {
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-template<class T, class Lookup, class Storage, class Notification> class Attribute {
+template<> class Attribute<PortraitProperties, NoMemberLookup, InternalStorage, ObserverNotification> {
 public:
-    T* Get();
+    PortraitProperties* Get();
 };
 }
 
@@ -176,7 +116,7 @@ bool __cdecl SetModelGoreThreshold(AnimBaseWield* model, float goreLevel);
 
 class CCCreature : public CCObject {
 public:
-    char pad1[0x2e0 - 0x74];
+    char pad1[0x2e0 - sizeof(CCObject)];
     ScriptVariableTable scriptBackend;
     char pad2[0x598 - 0x2e0 - 1];
     SmartData::Attribute<PortraitProperties, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> portraitProperties;
@@ -233,15 +173,17 @@ void PortraitRenderer::RefreshClone(CAppearance* appearance)
         creature.CreateAnimBase(8);
         creature.SetUnavailableLevels(0xe);
         creature.SetModelLodLevel(0);
-        ScriptVariableKey key;
-        key.unk0 = 0;
-        key.unk4 = 11;
+        // The verified key has no default constructor; this call uses its two-word representation.
+        struct { ScriptVariableNames* table; unsigned mode; } keyStorage;
+        ScriptVariableKey& key = reinterpret_cast<ScriptVariableKey&>(keyStorage);
+        key.table = 0;
+        key.mode = 11;
         creature.scriptBackend.ForScript_SetLocalInt(key, 1, 1, true);
         unsigned char saved = TexManager::TextureManager::Get()->field_0xa8;
         TexManager::TextureManager::Get()->field_0xa8 = 0;
         creature.LoadAppearance(&local, 0, 0, 1);
         TexManager::TextureManager::Get()->field_0xa8 = saved;
-        SetModelGoreThreshold(static_cast<AnimBaseWield*>(creature.GetAnimation()), 0.0f);
+        SetModelGoreThreshold(reinterpret_cast<AnimBaseWield*>(creature.GetAnimation()), 0.0f);
         creature.ResetFade();
         CAppearance* pa = sourceCreature->appearance;
         unsigned short cur = pa->appearanceType;
@@ -254,9 +196,9 @@ void PortraitRenderer::RefreshClone(CAppearance* appearance)
             }
             creature.Play(animId, 0.0f, -1.0f, true);
             if (s_expressionTimeOverride != 0.0f) {
-                creature.GetAnimation()->SetAnimationTimeById(animId, s_expressionTimeOverride);
+                reinterpret_cast<AnimBase*>(creature.GetAnimation())->SetAnimationTimeById(animId, s_expressionTimeOverride);
             } else {
-                creature.GetAnimation()->SetAnimationTimeById(animId, sourceCreature->portraitProperties.Get()->expressionTime);
+                reinterpret_cast<AnimBase*>(creature.GetAnimation())->SetAnimationTimeById(animId, sourceCreature->portraitProperties.Get()->expressionTime);
             }
         }
     }

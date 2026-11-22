@@ -1,4 +1,5 @@
 #include "CGameObject.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class CCCreatureStats;
 class CCCreature;
@@ -23,12 +24,6 @@ public:
     int pad[8];
 };
 
-namespace ECBase { class ECString {
-public:
-    bool operator==(const wchar_t* text);
-    int pad[0x1c / 4];
-}; }
-
 class CCCreatureStats {
 public:
     unsigned int GetAutoLevelUp();
@@ -36,15 +31,6 @@ public:
     void EnsureCreatureAbilities();
     void ForScript_SetAutoLevelUp(int value);
 };
-
-namespace std {
-template<class T> class vector { public: void push_back(const T& value); };
-class wstring {
-public:
-    void operator=(void* s);
-    int pad[7];
-};
-}
 
 struct InsertResult { unsigned int iterator; bool inserted; };
 namespace stdext { template<class K, class V> class hash_map { public: InsertResult insert(const void* value); }; }
@@ -139,7 +125,8 @@ int CCParty::AddToPool(unsigned int id, int state)
         } else {
             if (creature->name.operator==(L"gen00fl_dog")) {
                 void* txt = ((LocString*)((Stub*)&creature->locName)->GetAddress_0xC())->GetText();
-                this->dogName.operator=(txt);
+                std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+                (this->dogName.*copy)(*(const std::wstring*)txt);
             }
         }
     } else {

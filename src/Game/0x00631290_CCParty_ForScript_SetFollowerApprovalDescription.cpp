@@ -1,23 +1,32 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <intrin.h>
+// Use the VC8 standard string supplied by the verified header.
+#define STDWSTRING_H
+namespace std {
+template<> wstring& wstring::operator=(const wstring&);
+}
 #include <LocString.h>
 
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int);
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int);
-    virtual void AddMember(unsigned int, IAttribute*);
-    virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void*, unsigned int);
-    virtual unsigned int GetMemberId(void*);
-    virtual void GetMemberName();
-    virtual void vf20();
-    virtual void NotifyObservers();
-};
 template<class T> class Attribute : public IAttribute {
 public:
+    virtual void* FindMember(unsigned int token);
+    virtual ~Attribute();
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     int unk4;
     int unk8;
     T value;
@@ -25,6 +34,22 @@ public:
 };
 template<> class Attribute<int> : public IAttribute {
 public:
+    virtual void* FindMember(unsigned int token);
+    virtual ~Attribute();
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     int unk4;
     int unk8;
     int value;
@@ -39,21 +64,6 @@ public:
     int pad68[0x10/4];
     SmartData::Attribute<LocString> desc;
 };
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad0;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    __forceinline unsigned int size() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
-    __forceinline T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(_Myfirst + n);
-    }
-};
-}
 
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {

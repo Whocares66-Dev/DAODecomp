@@ -1,7 +1,12 @@
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> class vector {
+template<> class vector<unsigned int> {
 public:
-    void push_back(T* value);
+    int unk00;
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
+    void push_back(const unsigned int& value);
 };
 }
 
@@ -10,23 +15,13 @@ public:
     template<class T> bool VectorContains(T* value);
 };
 
-class Stub {
+namespace SmartData {
+class Attribute {
 public:
     int pad[0x1c / 4];
     void* GetAddress_0xC();
 };
-
-class SEffectsHolder {
-public:
-    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
-    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
-    virtual void vf08(); virtual void vf09(); virtual void vf0A(); virtual void vf0B();
-    virtual void vf0C(); virtual void vf0D(); virtual void vf0E(); virtual void vf0F();
-    virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13();
-    virtual void vf14(); virtual void vf15(); virtual void vf16(); virtual void vf17();
-    virtual void vf18(); virtual void vf19(); virtual void vf1A();
-    virtual bool IsActive();
-};
+}
 
 class CCCreature {
 public:
@@ -54,7 +49,7 @@ public:
     virtual void vf51(); virtual void vf52(); virtual void vf53(); virtual void vf54();
     virtual void UpdateAILevel();
     int pad0[(0x70 - 4) / 4];
-    SEffectsHolder effects;
+    int effects[1];
     int pad1[(0x240 - 0x74) / 4];
     int unk240;
 };
@@ -83,7 +78,7 @@ public:
     virtual void vf18();
     virtual void vf19();
     int pad0[(0x244 - 4) / 4];
-    Stub poolMembers;
+    SmartData::Attribute poolMembers;
     std::vector<unsigned int> nonPartyFollowerIds;
     int ForScript_AddNonPartyFollower(unsigned int id);
 };
@@ -97,10 +92,10 @@ int CCParty::ForScript_AddNonPartyFollower(unsigned int id)
     }
     if (!reinterpret_cast<Core*>(&nonPartyFollowerIds)->VectorContains(&id)) {
         if (!reinterpret_cast<Core*>(poolMembers.GetAddress_0xC())->VectorContains(&id)) {
-            nonPartyFollowerIds.push_back(&id);
+            nonPartyFollowerIds.push_back(id);
             creature->UpdateAILevel();
             creature->unk240 = 0;
-            if (!creature->effects.IsActive()) {
+            if (!static_cast<unsigned char>(reinterpret_cast<SEffectsHolder*>(creature->effects)->IsActive())) {
                 creature->SetActive(1);
             }
             g_lodManager.bandPassTimer = -1.0f;

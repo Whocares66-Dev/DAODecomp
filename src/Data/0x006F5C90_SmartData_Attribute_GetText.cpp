@@ -1,23 +1,10 @@
-#include <sstream>
-#include "Messages/IObservable.h"  // verified class header (tools/adopt.py)
+#define vector ObservableVector
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+#undef vector
+#pragma strict_gs_check(push, on)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma strict_gs_check(pop)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<> basic_string<wchar_t>::basic_string();
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t*);
-};
-}
-
-namespace Messages {
-
-class Observable : public IObservable {
-    void* observers;
-};
-}
 
 class Convert {
 public:
@@ -30,8 +17,11 @@ void Convert::Uint16ToString(unsigned short* value, ECBase::ECString* outString)
     outString->Assign(ss.str().c_str());
 }
 
-namespace SmartData {
+static __forceinline void FormatAttributeValue(unsigned short value, ECBase::ECString& text) {
+    Convert::Uint16ToString(&value, &text);
+}
 
+namespace SmartData {
 
 template<class T> class NoMemberLookup {};
 template<class T> class InternalStorage {
@@ -59,7 +49,6 @@ template<>
 ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetText() const
 {
     ECBase::ECString text;
-    unsigned short value = Get();
-    Convert::Uint16ToString(&value, &text);
+    FormatAttributeValue(Get(), text);
     return text;
 }

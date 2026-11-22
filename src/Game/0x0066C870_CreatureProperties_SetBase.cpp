@@ -1,5 +1,5 @@
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class CreatureProperty { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void SetValue(float); };
 namespace ECBase {
 template<class T> class ECDynArray { public:
  virtual void vf00(); T* begin; T* end; int unkC; static T s_default;
@@ -14,11 +14,11 @@ class CreatureProperties : public PropArray { public:
 // FUNCTION: 0x0066C870
 void CreatureProperties::SetBase(unsigned int id, float value) {
  if (id < 1000 && id < size() && *Ptr(id)) {
-  (*GetProperty(id))->SetValue(value); return;
+  (*GetProperty(id))->SetBase(value); return;
  } else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.size() && *((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000)) {
-  (*((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000))->SetValue(value); return;
+  (*((CreatureProperties*)&heroicProperties)->GetProperty(id - 1000))->SetBase(value); return;
  } else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.Ptr(id - 2000)) {
-  (*((CreatureProperties*)&s_partyProperties)->GetProperty(id - 2000))->SetValue(value); return;
+  (*((CreatureProperties*)&s_partyProperties)->GetProperty(id - 2000))->SetBase(value); return;
  }
  dirty = true;
 }

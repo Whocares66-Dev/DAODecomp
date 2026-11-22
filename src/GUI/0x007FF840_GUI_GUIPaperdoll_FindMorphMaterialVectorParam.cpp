@@ -1,26 +1,8 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    bool EqualsNoCase(ECString* other);
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    unsigned size() const { return first == 0 ? 0 : last - first; }
-    T& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return *(first + i);
-    }
-    T* get(unsigned i, T* dflt) { return i < size() ? &(*this)[i] : dflt; }
-};
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+template<class T>
+__forceinline T* GetVectorElement(std::vector<T>& values, unsigned i, T* dflt)
+{
+    return i < values.size() ? &values[i] : dflt;
 }
 
 extern char DAT_00C31CE8;
@@ -53,9 +35,9 @@ public:
 int GUI::GUIPaperdoll::FindMorphMaterialVectorParam(ECBase::ECString* material, ECBase::ECString* parameter, int index)
 {
     for (unsigned i = 0; i < field_0x1E4->params.size(); ++i) {
-        if (field_0x1E4->params.get(i, (HeadPreset::MaterialVectorParam*)&DAT_00C31CE8)->material.EqualsNoCase(material)
-            && field_0x1E4->params.get(i, (HeadPreset::MaterialVectorParam*)&DAT_00C31CE8)->parameter.EqualsNoCase(parameter)
-            && field_0x1E4->params.get(i, (HeadPreset::MaterialVectorParam*)&DAT_00C31CE8)->index == index)
+        if (GetVectorElement(field_0x1E4->params, i, (HeadPreset::MaterialVectorParam*)&DAT_00C31CE8)->material.EqualsNoCase(material)
+            && GetVectorElement(field_0x1E4->params, i, (HeadPreset::MaterialVectorParam*)&DAT_00C31CE8)->parameter.EqualsNoCase(parameter)
+            && GetVectorElement(field_0x1E4->params, i, (HeadPreset::MaterialVectorParam*)&DAT_00C31CE8)->index == index)
             return i;
     }
     return -1;

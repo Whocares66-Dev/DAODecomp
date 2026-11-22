@@ -1,23 +1,6 @@
+// FLAGS: /O2 /Ob0 /Oy /GS /EHsc /Gy /GF /MT /GR
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-
-template<class T>
-class vector {
-public:
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    void* operator=(void* other);
-};
-}
+#include "ECBase/ECString.h"
 
 namespace GUI {
 namespace HeadPreset {
@@ -25,8 +8,18 @@ struct ModelWeight;
 }
 }
 
+namespace std {
+template<> class vector<GUI::HeadPreset::ModelWeight, allocator<GUI::HeadPreset::ModelWeight> > {
+public:
+    int pad[4];
+    vector(unsigned int n);
+    void _Tidy();
+    ~vector() { _Tidy(); }
+    vector& operator=(const vector& other);
+};
+}
+
 namespace ECBase {
-class ECString { public: int pad[7]; };
 template<class T>
 class ECDynArray {
 public:
@@ -112,7 +105,14 @@ void GUI::GUIPaperdoll::BuildMorphRecipe(void* recipe)
     std::vector<GUI::HeadPreset::ModelWeight> tmp(0);
 
     char* pcVar1 = field_0x1E4;
-    char* puVar4 = (char*)&(*(ECBase::ECDynArray<ECBase::ECString>*)pcVar1)[3];
+    ECBase::ECDynArray<ECBase::ECString>* strings = (ECBase::ECDynArray<ECBase::ECString>*)pcVar1;
+    char* puVar4;
+    if (3 < (strings->first == 0 ? 0u : unsigned(strings->last - strings->first))) {
+        ECBase::ECString* volatile* p = &strings->first;
+        puVar4 = (char*)&(*p)[3];
+    } else {
+        puVar4 = (char*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
+    }
 
     if (*(int*)(puVar4 + 0x14) != 0) {
         SetMouthHeight(0.0f);
@@ -157,7 +157,7 @@ done:
     pcVar1 = field_0x1E4;
     ((ECBase::ECDynArray<ECBase::ECString>*)recipe)->operator=(pcVar1);
     ((ECBase::ECDynArray<ECBase::ECString>*)((char*)recipe + 0x10))->operator=(pcVar1 + 0x10);
-    ((std::vector<GUI::HeadPreset::ModelWeight>*)((char*)recipe + 0x20))->operator=(pcVar1 + 0x20);
+    ((std::vector<GUI::HeadPreset::ModelWeight>*)((char*)recipe + 0x20))->operator=(*(const std::vector<GUI::HeadPreset::ModelWeight>*)(pcVar1 + 0x20));
     ((GUI::MorphMatParamList*)((char*)recipe + 0x30))->operator=((GUI::MorphMatParamList*)(pcVar1 + 0x30));
     ((GUI::MorphMatVecParamList*)((char*)recipe + 0x40))->operator=((GUI::MorphMatVecParamList*)(pcVar1 + 0x40));
     ((GUI::MorphTextureParamList*)((char*)recipe + 0x50))->operator=(pcVar1 + 0x50);

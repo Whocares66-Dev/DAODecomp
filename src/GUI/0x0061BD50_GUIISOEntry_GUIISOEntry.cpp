@@ -1,56 +1,48 @@
 // Candidate for 0x0061BD50 GUIISOEntry::GUIISOEntry.
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    const wchar_t* Data() const {
-        const wchar_t* p = ptr;
-        if (capacity < 8) p = (const wchar_t*)&ptr;
-        return p;
-    }
-    int unk0;
-    const wchar_t* ptr;
-    int pad[3];
-    unsigned int size;
-    unsigned int capacity;
+// This vtable inherits the out-of-line IAttribute implementations of both slots.
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"
+
+// The standalone headers also declare private views of the observer bases.
+namespace StandaloneReceiver {
+#include "Messages/MessageReceiver.h"
+}
+namespace StandaloneObserver {
+#include "Messages/Observer.h"
+}
+#define vector ObservableVector
+#define Observer ObservableObserver
+#include "Messages/Observable.h"
+#undef Observer
+#undef vector
+
+template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
+template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
+struct MemberNameStorage {
+    unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)];
 };
+
+inline void* operator new(size_t, MemberNameStorage& storage) throw() {
+    return storage.words;
 }
 
+class MemberName {
+    MemberNameStorage storage;
+public:
+    explicit __forceinline MemberName(const wchar_t* text) { new (storage) std::wstring(text); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage.words); }
+    __forceinline ~MemberName() { value().~basic_string(); }
+};
 namespace ECBase {
 class ECString;
 template<class K, class V, class P> class ECHashMap;
 template<class K> class ECHashParams;
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class Observable { public: virtual ~Observable(); int pad[13]; };
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
 }
 
 namespace SmartData {
@@ -59,75 +51,49 @@ class NamedMemberLookup;
 class InternalStorage;
 class ObserverNotification;
 
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual void vf04();
-    virtual void HasMember(unsigned int key);
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual void GetMemberId(unsigned int key);
-    virtual void GetMemberName();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void SetFromText(void* text);
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void CreateMemberIterator();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void Set(void* value);
-};
-
-
-
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public Messages::Observable {
 public:
     Attribute() {}
-    virtual void FindMember();
-    virtual void GetMemberName();
+    virtual void* FindMember(unsigned int token);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* GetMemberName(unsigned int key);
     virtual void AddMember(unsigned int key, void* value);
     virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
     virtual void SetFromText(void* text);
-    virtual void CreateMemberIterator();
+    virtual void* CreateMemberIterator();
     virtual void Set(void* value);
+    int pad[12]; // Preserve the original attribute extent after adopting Observable.
 };
 
 template<>
-class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
+class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Messages::Observable {
 public:
     Attribute(const std::wstring& value);
     virtual ~Attribute();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void GetMemberName();
+    virtual void* FindMember(unsigned int token);
     virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
+    virtual void NotifyObservers();
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void SetFromText(void* text);
+    virtual void* CreateMemberIterator();
     virtual void Set(void* value);
-    int pad[9];
+    int pad[7];
 };
 }
 
@@ -136,7 +102,7 @@ class SmartObject : public Messages::MessageObserver,
                     public Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -157,19 +123,18 @@ public:
 GUIISOEntry::GUIISOEntry(void* isoCode, void* name)
     : m58(std::wstring()), m80(std::wstring())
 {
-    SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* base =
-        (SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 0x1c);
+    SmartData::IAttribute* base = this;
     {
-        std::wstring tag(L"ISOCode");
-        unsigned int h = Crc32Wide(tag.Data(), tag.size);
+        MemberName tag(L"ISOCode");
+        unsigned int h = Crc32Wide(tag.value().c_str(), tag.value().size());
         base->AddMember(h, &m58);
-        base->SetMemberName(&tag, h);
+        base->SetMemberName(&tag.value(), h);
     }
     {
-        std::wstring tag(L"Name");
-        unsigned int h = Crc32Wide(tag.Data(), tag.size);
+        MemberName tag(L"Name");
+        unsigned int h = Crc32Wide(tag.value().c_str(), tag.value().size());
         base->AddMember(h, &m80);
-        base->SetMemberName(&tag, h);
+        base->SetMemberName(&tag.value(), h);
     }
     m58.Set(isoCode);
     m80.Set(name);

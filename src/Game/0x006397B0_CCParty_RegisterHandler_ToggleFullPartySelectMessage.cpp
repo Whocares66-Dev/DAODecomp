@@ -1,73 +1,46 @@
-class CCPartyBaseA {
-public:
-    int unk0;
-};
+// The registry's global sender facade is unrelated to the message namespace.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
 
-class CCPartyBaseB {
-public:
-    int unk0;
-};
+// Supplement the base-message header with its type-initialization guard.
+#define GameMessage() GameMessage() {} struct GetType { static unsigned int s_guard; }; void HeaderSupplement()
+#include "ToggleFullPartySelectMessage.h"
+#undef GameMessage
 
-class CCParty;
+// Keep the receiver's existing multiple-inheritance layout.
+#define CCParty CCPartyHandlerInterface
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CCParty
 
-void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
-namespace Messages {
-struct ClassInfoT {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static ClassInfoT s_classInfo;
-};
-namespace GameMessage {
-    extern ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-}
-}
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class ToggleFullPartySelectMessage {
-public:
-    static Messages::ClassInfoT s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
+class CCPartyBaseA { public: int unk0; };
+class CCPartyBaseB { public: int unk0; };
 class CCParty : public CCPartyBaseA, public CCPartyBaseB {
 public:
     static int* StaticClassInfo();
     void RegisterHandler_ToggleFullPartySelectMessage();
-    bool HandleMessage_ToggleFullPartySelectMessage(void* msg);
+    bool HandleMessage_ToggleFullPartySelectMessage(const ToggleFullPartySelectMessage& msg);
 };
 
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (CCParty::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (CCParty::*fn)(void*);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
+__forceinline void* operator new(unsigned int, void* p) { return p; }
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage_ToggleFullPartySelectMessage> Handler;
+namespace Messages { namespace Private {
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    *(bool (CCParty::**)(const ToggleFullPartySelectMessage&))(&handlerFn) = &CCParty::HandleMessage_ToggleFullPartySelectMessage;
 }
-}
+} }
 
 // FUNCTION: 0x006397B0
 void CCParty::RegisterHandler_ToggleFullPartySelectMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
+    Handler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&CCParty::HandleMessage_ToggleFullPartySelectMessage);
+        h = new (mem) Handler();
     } else {
         h = 0;
     }
@@ -79,5 +52,5 @@ void CCParty::RegisterHandler_ToggleFullPartySelectMessage()
         }
         ToggleFullPartySelectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &ToggleFullPartySelectMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&ToggleFullPartySelectMessage::s_classInfo, (unsigned int)h);
 }

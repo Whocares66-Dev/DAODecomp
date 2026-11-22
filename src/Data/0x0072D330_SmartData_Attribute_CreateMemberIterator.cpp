@@ -1,35 +1,12 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-}
+#include <intrin.h>
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
-namespace GUI {
-class GeneralScoreboardEntry {};
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    int pad[4];
-};
-}
+void* operator_new(unsigned int size);
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class C>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : m_owner(owner), m_index(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* m_owner;
-    int m_index;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -43,5 +20,18 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    return new PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*> >((char*)this + 0xc);
+    typedef ECBase::ECDynArray<GUI::GeneralScoreboardEntry*> Array;
+    typedef PointerArrayMemberIteratorImpl<Array> Iter;
+    Iter* it = (Iter*)operator_new(0xc);
+    if (it != 0)
+    {
+        it->view = (Array*)((char*)this + 0xc);
+        _ReadWriteBarrier();
+        it->PointerArrayMemberIteratorImpl<Array>::PointerArrayMemberIteratorImpl();
+        it->index = 0;
+        return it;
+    }
+    return 0;
 }
+
+

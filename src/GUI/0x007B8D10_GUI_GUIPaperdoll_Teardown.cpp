@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
 class CCObject {
 public:
@@ -50,19 +51,14 @@ public:
 };
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
+template<> class SynchSafePointer<int> {
 public:
     void MakeWeak();
-    int handle;
+    int* target;
+    void* unk4;
 };
 }
 
-namespace Graphics {
-class ISceneInstance {
-public:
-    void RemoveObject(void* obj, bool flag);
-};
-}
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -119,11 +115,13 @@ struct _Tree {
 };
 }
 
+namespace Core {
 class Core {
 public:
     void VectorClear(unsigned char b);
     int unk0;
 };
+}
 
 namespace GUI {
 // keeps its own GUIPaperdoll: C2621 member 'GUI::GUIPaperdoll::attr' of union 'GUI::GUIPaperdoll::<unnamed-tag>' has copy constructor
@@ -148,7 +146,7 @@ public:
     char pad5[0xdc - 0x8c];
     std::_Tree tree;
     char pad5b[0xf0 - 0xe8];
-    Core vec;
+    Core::Core vec;
     char pad6[0x140 - 0xf4];
     int field140;
     char pad7[0x30c - 0x144];
@@ -165,7 +163,7 @@ void GUI::GUIPaperdoll::Teardown()
         p30c->vf10(1);
         p30c = 0;
     }
-    if (field310.handle != 0) {
+    if (field310.target != 0) {
         field310.MakeWeak();
     }
     SmartData::Attribute* at = &attr5c;

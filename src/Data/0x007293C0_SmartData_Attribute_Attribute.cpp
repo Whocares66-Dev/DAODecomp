@@ -1,3 +1,4 @@
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 class FilteredGroupedItemView;
 
 namespace SmartData {
@@ -7,32 +8,45 @@ public:
 };
 
 class IndexedPointerMemberLookup {};
-class InternalStorage {};
+class InternalStorage {
+public:
+    inline InternalStorage(IAttribute* owner, const unsigned int& v);
+};
 
 template <class T, class L, class S, class N>
 class Attribute;
 
-class IAttribute {
-public:
-    virtual void FindMember() = 0;
-    IAttribute(const unsigned int& v);
-    virtual ~IAttribute();
-};
-
 template <class T, class L, class S, class N>
-class Attribute : public IAttribute, public ObserverNotification {
+class Attribute : public IAttribute, public InternalStorage, public ObserverNotification {
 public:
     Attribute(const unsigned int& valueRef);
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual int GetMemberCount();
+    virtual void* CreateMemberIterator();
+    virtual void vf48();
     virtual ~Attribute() {}
     unsigned int unk08;
     unsigned int value;
 };
 
-inline IAttribute::IAttribute(const unsigned int& v)
+inline InternalStorage::InternalStorage(IAttribute* owner, const unsigned int& v)
 {
     Attribute<FilteredGroupedItemView*, IndexedPointerMemberLookup, InternalStorage, ObserverNotification>* self =
-        (Attribute<FilteredGroupedItemView*, IndexedPointerMemberLookup, InternalStorage, ObserverNotification>*)this;
+        (Attribute<FilteredGroupedItemView*, IndexedPointerMemberLookup, InternalStorage, ObserverNotification>*)owner;
     self->value = v;
     self->unk08 = 0;
 }
@@ -40,6 +54,6 @@ inline IAttribute::IAttribute(const unsigned int& v)
 
 // FUNCTION: 0x007293C0
 template <>
-SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const unsigned int& valueRef) : IAttribute(valueRef)
+SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const unsigned int& valueRef) : InternalStorage(this, valueRef)
 {
 }

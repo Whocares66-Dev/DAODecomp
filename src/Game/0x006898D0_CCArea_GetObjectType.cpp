@@ -1,19 +1,6 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
-
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder() {}
-    virtual void vf04();
-    virtual void vf08();
-    virtual void GetDefaultEffectFlags();
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects();
-    virtual void RemoveAllEffects();
-    virtual void QueueEffectAnimation();
-    virtual unsigned int Get() = 0;
-    virtual int GetObjectType() = 0;
-};
 
 class CResARE {
 public:
@@ -23,11 +10,13 @@ public:
 
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder {
 public:
-    virtual int GetObjectType();
+    virtual unsigned char GetObjectType();
 };
 
 // FUNCTION: 0x006898D0
-int CCArea::GetObjectType()
+unsigned char CCArea::GetObjectType()
 {
-    return objectType;
+    unsigned int result = objectType;
+    _ReadWriteBarrier();
+    return result;
 }

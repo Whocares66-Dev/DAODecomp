@@ -1,5 +1,6 @@
+#include "PlayerSteering.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std { template<class T> struct vector { int pad; T* first; T* last; T* end; unsigned int size(); void push_back(const T&); }; }
+namespace std { template<> class vector<unsigned int> { public: int unk0; unsigned int* first; unsigned int* last; unsigned int* end; unsigned int size(); void push_back(const unsigned int&); }; }
 namespace ECBase {
 template<class T> struct ECDynArray : std::vector<T> {
  static T s_default;
@@ -12,7 +13,7 @@ template<class T> struct ECDynArray : std::vector<T> {
 }
 namespace std { class wstring { public: int data[7]; wstring(const wchar_t*); ~wstring(); }; }
 namespace SmartData { template<class T> struct Attribute { int data[4]; int Get(); }; }
-class PlayerSteering { public: void Reset(); };
+
 class CCCreature { public: char pad0[0x764]; PlayerSteering* playerSteering; char pad1[0xba8-0x768]; ECBase::ECDynArray<unsigned int> triggerSet; void SetLookAtOffset(float,float); void RefreshInputEffectGroups(); };
 class CCTrigger { public:
 virtual void vf0();

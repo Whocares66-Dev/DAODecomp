@@ -1,19 +1,28 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// The named-member vtable inherits these two IAttribute implementations.
+#define HasMember(args) HasMember(args); static const int HasMemberPureMarker
+#define GetMemberId(args) GetMemberId(args); static const int GetMemberIdPureMarker
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef GetClassInfo
+#undef RegisterClass
+
+// MessageObserver supplies its own receiver declaration for this hierarchy.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 class GUIISOEntry;
 
 namespace ECBase {
-class ECString {};
+template <class T> class ECDynArray;
 
 template <class K, class V, class P> class ECHashMap {};
 template <class K> class ECHashParams {};
 }
 
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember();
-    virtual ~IAttribute() {}
-};
 class NoMemberLookup {};
 class NamedMemberLookup {};
 class IndexedPointerMemberLookup {};
@@ -32,7 +41,20 @@ template <class T, class L, class S, class N>
 class Attribute : public IAttribute, public Observable {
 public:
     Attribute(const void* other);
-    virtual void* FindMember();
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     ~Attribute();
 };
 
@@ -50,25 +72,6 @@ public:
     Attribute(const void* other) throw();
     ~Attribute();
     int pad[4];
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
 };
 }
 
@@ -98,9 +101,9 @@ class GUILogin : public GUIScene {
 public:
     GUILogin(const GUILogin& other);
     virtual ~GUILogin();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
 
     AttrString s0c0;

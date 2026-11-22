@@ -1,5 +1,40 @@
 // Candidate for 0x007BB3A0 GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage.
 
+#include "CharGenSelectBackgroundMessage.h"  // verified class header (tools/adopt.py)
+// Each standalone header repeats its base declarations. Keep those copies
+// private, but bind the actual selection messages to the shared GameMessage.
+#include <windows.h>
+namespace ClassSelectionMessages { using Messages::GameMessage; }
+namespace RaceSelectionMessages { using Messages::GameMessage; }
+namespace GenderSelectionMessages { using Messages::GameMessage; }
+#define DAO_SELECT_BASE_I(n) DAO_SELECT_BASE_##n
+#define DAO_SELECT_BASE(n) DAO_SELECT_BASE_I(n)
+#define DAO_SELECT_BASE_0 StandaloneGameMessage
+#define DAO_SELECT_BASE_1 GameMessage
+#define DAO_SELECT_BASE_2 StandaloneGameMessage
+#define DAO_SELECT_BASE_3 GameMessage
+#define DAO_SELECT_BASE_4 StandaloneGameMessage
+#define DAO_SELECT_BASE_5 GameMessage
+#define GameMessage DAO_SELECT_BASE(__COUNTER__)
+#define Messages ClassSelectionMessages
+#include "CharGenSelectClassMessage.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#define Messages RaceSelectionMessages
+#include "CharGenSelectRaceMessage.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#define Messages GenderSelectionMessages
+#include "CharGenSelectGenderMessage.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#undef GameMessage
+#undef DAO_SELECT_BASE
+#undef DAO_SELECT_BASE_I
+#undef DAO_SELECT_BASE_0
+#undef DAO_SELECT_BASE_1
+#undef DAO_SELECT_BASE_2
+#undef DAO_SELECT_BASE_3
+#undef DAO_SELECT_BASE_4
+#undef DAO_SELECT_BASE_5
+
 class Stub {
 public:
     void* GetAddress_0xC();
@@ -17,49 +52,6 @@ public:
 }
 
 void* __cdecl __RTDynamicCast(void* inptr, long vfDelta, void* srcType, void* targetType, void* isReference);
-
-namespace Messages {
-class Message {
-public:
-    virtual ~Message();
-};
-}
-
-class CharGenSelectRaceMessage : public Messages::Message {
-public:
-    CharGenSelectRaceMessage();
-    int field_0x4;
-    int field_0x8;
-    int field_0xC;
-    int field_0x10;
-};
-
-class CharGenSelectGenderMessage : public Messages::Message {
-public:
-    CharGenSelectGenderMessage();
-    int field_0x4;
-    int field_0x8;
-    int field_0xC;
-    int field_0x10;
-};
-
-class CharGenSelectClassMessage : public Messages::Message {
-public:
-    CharGenSelectClassMessage();
-    int field_0x4;
-    int field_0x8;
-    int field_0xC;
-    int field_0x10;
-};
-
-class CharGenSelectBackgroundMessage : public Messages::Message {
-public:
-    CharGenSelectBackgroundMessage();
-    int field_0x4;
-    int field_0x8;
-    int field_0xC;
-    int field_0x10;
-};
 
 namespace SmartData {
 class Attribute {
@@ -205,39 +197,39 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
             }
             GUIPaperdoll::ReadCharFile(((Stub*)&(*seeded->At(((unsigned int*)msg)[1]))->field130)->GetAddress_0xC(), &charData);
             CharGenSelectGenderMessage gender;
-            gender.field_0xC = ((Stub*)&charData.field58)->GetByte_0xC();
+            gender.unkC = ((Stub*)&charData.field58)->GetByte_0xC();
             GUIPaperdoll* p = cg->paperdoll110;
             void* q = p->unk58;
-            gender.field_0x4 = ((SmartData::Attribute*)((char*)q + 4))->Get();
-            gender.field_0x8 = 0;
-            gender.field_0x10 = 0;
+            gender.unk4 = ((SmartData::Attribute*)((char*)q + 4))->Get();
+            gender.unk8 = 0;
+            gender.unk10 = 0;
             cg->HandleMessage_CharGenSelectGenderMessage((int*)&gender);
 
             CharGenSelectRaceMessage race;
             p = cg->paperdoll110;
             q = p->unk58;
-            race.field_0x4 = ((SmartData::Attribute*)((char*)q + 4))->Get();
-            race.field_0xC = ((SmartData::Attribute*)&charData.field68)->Get();
-            race.field_0x8 = 0;
-            race.field_0x10 = 0;
+            race.unk4 = ((SmartData::Attribute*)((char*)q + 4))->Get();
+            race.unkC = ((SmartData::Attribute*)&charData.field68)->Get();
+            race.unk8 = 0;
+            race.unk10 = 0;
             cg->HandleMessage_CharGenSelectRaceMessage((int*)&race);
 
             CharGenSelectClassMessage cls;
             p = cg->paperdoll110;
             q = p->unk58;
-            cls.field_0x4 = ((SmartData::Attribute*)((char*)q + 4))->Get();
-            cls.field_0xC = ((SmartData::Attribute*)&charData.field78)->Get();
-            cls.field_0x8 = 0;
-            cls.field_0x10 = 0;
+            cls.unk4 = ((SmartData::Attribute*)((char*)q + 4))->Get();
+            cls.unkC = ((SmartData::Attribute*)&charData.field78)->Get();
+            cls.unk8 = 0;
+            cls.unk10 = 0;
             cg->HandleMessage_CharGenSelectClassMessage((int*)&cls);
 
             CharGenSelectBackgroundMessage bg;
             p = cg->paperdoll110;
             q = p->unk58;
-            bg.field_0x4 = ((SmartData::Attribute*)((char*)q + 4))->Get();
-            bg.field_0xC = ((SmartData::Attribute*)&charData.field88)->Get();
-            bg.field_0x8 = 0;
-            bg.field_0x10 = 1;
+            bg.unk4 = ((SmartData::Attribute*)((char*)q + 4))->Get();
+            bg.unkC = ((SmartData::Attribute*)&charData.field88)->Get();
+            bg.unk8 = 0;
+            bg.unk10 = 1;
             cg->HandleMessage_CharGenSelectBackgroundMessage((int*)&bg);
 
             GUIPaperdoll* pd = cg->paperdoll110;

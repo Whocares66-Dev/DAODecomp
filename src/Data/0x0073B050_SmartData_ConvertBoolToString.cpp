@@ -1,11 +1,4 @@
-#include <sstream>
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
+#include "ECBase/ECString.h"
 
 namespace SmartData {
 // FUNCTION: 0x0073B050

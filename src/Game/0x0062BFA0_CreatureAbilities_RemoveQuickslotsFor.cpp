@@ -1,5 +1,8 @@
+#define wstring VC8WString
 #include <xtree>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#include "QuickslotEntry.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
 class _Tmap_traits : public _Container_base {
@@ -24,7 +27,7 @@ template<class T, class A, class B, class C> struct Attribute {
 }; }
 typedef SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AbilityAttr;
 struct Stub { void* GetAddress_0xC(); };
-struct QuickslotEntry { int abilityId; ECBase::ECString itemTag; };
+
 template<class K,class V> class Map {
 public:
  std::map<K,V> map; K defaultKey; V defaultValue;
@@ -46,7 +49,7 @@ void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECBase::ECString* ite
   cursor.it = bar.map.begin(); cursor.valid=true;
   do {
    QuickslotEntry* entry = bar.Value(cursor);
-   if (entry && entry->abilityId == abilityId && (!itemTag || *itemTag == entry->itemTag)) {
+   if (entry && entry->unk0 == abilityId && (!itemTag || *itemTag == (ECBase::ECString&)entry->name)) {
     (*table)[bar.Key(cursor)].Set(0);
     bar.Release(cursor);
     if (bar.map.empty()) return;

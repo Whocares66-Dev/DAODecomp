@@ -1,10 +1,24 @@
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include <windows.h>
+#include <xstring>
+// Preserve the external string construction and destruction used by this caller.
+#define throw(...)
+#define __forceinline __declspec(noinline)
+#pragma optimize("", off)
+#include "ECBase/ECString.h"
+#pragma optimize("", on)
+#undef __forceinline
+#undef throw
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"
+// MessageObserver supplies the active bases; these headers have standalone views.
+namespace StandaloneMessageHeaders {
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+}
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
-struct ECString {
-    int pad[1];
-};
 }
 
 namespace SmartData {
@@ -35,40 +49,6 @@ public:
 };
 }
 
-namespace std {
-struct wstring {
-    int unk0;
-    int st[4];
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-
-}
-
 namespace SmartData {
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -85,7 +65,7 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~SmartObject();
@@ -99,7 +79,7 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUIScene();
@@ -113,7 +93,7 @@ public:
 class GUISpellsTalents : public GUIScene {
 public:
     GUISpellsTalents();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual ~GUISpellsTalents();
@@ -150,8 +130,8 @@ GUI::GUISpellsTalents::GUISpellsTalents()
 {
     std::wstring tag(L"GUISpellsTalents");
     SmartData::TokenManager* mgr = SmartData::TokenManager::Get();
-    const wchar_t* p = tag.capacity >= 8 ? *(const wchar_t**)tag.st : (const wchar_t*)tag.st;
-    unsigned int id = Crc32Wide((void*)p, tag.size);
+    const wchar_t* p = tag._Myres >= 8 ? *(const wchar_t**)tag.buffer : (const wchar_t*)tag.buffer;
+    unsigned int id = Crc32Wide((void*)p, tag._Mysize);
     mgr->SetObject(id, this);
     mgr->sub.Register(&tag, id);
 }

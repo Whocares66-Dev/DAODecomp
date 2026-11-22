@@ -1,37 +1,27 @@
 #include <string.h>
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* p[4];
-};
-}
+// Isolate the rooted-file header's single-parameter vector declaration.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Restore the inline operations needed by this save-schema call site.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } \
+    FieldType(unsigned int word) : value(word) {} \
+    FieldType(const FieldType& word) : value(word.value) {} \
+    bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#include "Gff4/Template.h"
+#undef Z
+#undef Flag
+#undef end
 
-namespace Gff4 {
-struct FieldType {
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
-class Template {
-public:
-    unsigned int templateId;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<void*> fields;
-    Template(int k) : fields((memset(&templateId, 0, 16), 0)) { templateId = k; }
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) { AddField(id, FieldType(v)); }
-    void AddField(unsigned int id, FieldType typeWord);
-};
-
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
+__forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
 }
 
 namespace CGameObject { void __cdecl DefineObjectIdField(void* saveTemplate, void* registry); }
@@ -49,41 +39,41 @@ int CCParty::DefineSaveStruct(Gff4::RootedFile* param_1)
 {
     Gff4::Template t8(0x59545250);
     CGameObject::DefineObjectIdField(&t8, param_1);
-    t8.AddFieldInline(0x3f4c, SaveSchema::MakeCRL1Template(param_1) | 0xc0000000);
+    AddFieldInline(t8, 0x3f4c, SaveSchema::MakeCRL1Template(param_1) | 0xc0000000);
     unsigned int v;
     v = PlotManager::BuildSaveTemplate(param_1);
-    t8.AddFieldInline(0x4010, v | 0x40000000);
-    t8.AddFieldInline(0x4077, 0x80000004);
+    AddFieldInline(t8, 0x4010, v | 0x40000000);
+    AddFieldInline(t8, 0x4077, 0x80000004);
     Inventory::SaveSchema(&t8, param_1);
-    t8.AddFieldInline(0x3f96, 4);
-    t8.AddFieldInline(0x3f8e, 4);
-    t8.AddFieldInline(0x3fa3, 0);
-    t8.AddFieldInline(0x3fa4, 0);
-    t8.AddFieldInline(0x3fa5, 0);
-    t8.AddFieldInline(0x3fa6, 0);
-    t8.AddFieldInline(0x3fb6, 8);
-    t8.AddFieldInline(0x3f92, 4);
-    t8.AddFieldInline(0x3fab, 0);
+    AddFieldInline(t8, 0x3f96, 4);
+    AddFieldInline(t8, 0x3f8e, 4);
+    AddFieldInline(t8, 0x3fa3, 0);
+    AddFieldInline(t8, 0x3fa4, 0);
+    AddFieldInline(t8, 0x3fa5, 0);
+    AddFieldInline(t8, 0x3fa6, 0);
+    AddFieldInline(t8, 0x3fb6, 8);
+    AddFieldInline(t8, 0x3f92, 4);
+    AddFieldInline(t8, 0x3fab, 0);
 
     Gff4::Template tB(0x56525041);
-    tB.AddFieldInline(0x3f94, 4);
-    tB.AddFieldInline(0x3f95, 5);
-    tB.AddFieldInline(0x3fa9, 0x11);
+    AddFieldInline(tB, 0x3f94, 4);
+    AddFieldInline(tB, 0x3f95, 5);
+    AddFieldInline(tB, 0x3fa9, 0x11);
     v = param_1->AddTemplate(&tB);
-    t8.AddFieldInline(0x3f93, v | 0xc0000000);
+    AddFieldInline(t8, 0x3f93, v | 0xc0000000);
 
     Gff4::Template tA(0x54495450);
-    tA.AddFieldInline(0x3f9c, 4);
-    tA.AddFieldInline(0x3f9d, 4);
-    tA.AddFieldInline(0x3f9e, 4);
-    tA.AddFieldInline(0x3f9f, 4);
+    AddFieldInline(tA, 0x3f9c, 4);
+    AddFieldInline(tA, 0x3f9d, 4);
+    AddFieldInline(tA, 0x3f9e, 4);
+    AddFieldInline(tA, 0x3f9f, 4);
     v = param_1->AddTemplate(&tA);
-    t8.AddFieldInline(0x3fa0, v | 0xc0000000);
+    AddFieldInline(t8, 0x3fa0, v | 0xc0000000);
 
     Gff4::Template tC(0x494e5450);
-    tC.AddFieldInline(0x3fa1, 4);
+    AddFieldInline(tC, 0x3fa1, 4);
     v = param_1->AddTemplate(&tC);
-    t8.AddFieldInline(0x3fa2, v | 0xc0000000);
+    AddFieldInline(t8, 0x3fa2, v | 0xc0000000);
 
     return param_1->AddTemplate(&t8);
 }

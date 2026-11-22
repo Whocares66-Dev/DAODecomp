@@ -1,3 +1,4 @@
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 class Backpack;
 __forceinline void* operator new(unsigned int, void* p) { return p; }
@@ -6,19 +7,6 @@ namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-class MemberIteratorImpl {
-public:
-    virtual ~MemberIteratorImpl() {}
-};
-
-template <class T>
-class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* c) : container(c), unk08(0) {}
-    void* container;
-    int unk08;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -39,7 +27,11 @@ void* SmartData::Attribute<Backpack*, SmartData::IndexedPointerMemberLookup, Sma
         void* p = operator_new(0xc);
         if (p != 0)
         {
-            return new (p) PointerArrayMemberIteratorImpl<Backpack>(c);
+            PointerArrayMemberIteratorImpl<Backpack>* iterator = static_cast<PointerArrayMemberIteratorImpl<Backpack>*>(p);
+            iterator->view = static_cast<Backpack*>(c);
+            new (p) PointerArrayMemberIteratorImpl<Backpack>;
+            iterator->index = 0;
+            return iterator;
         }
     }
     return 0;

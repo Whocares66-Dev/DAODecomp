@@ -1,55 +1,40 @@
-#include "HideUberAlertMessage.h"  // verified class header (tools/adopt.py)
-class CCPartyBaseA {
-public:
-    int unk0;
-};
+#include "HideUberAlertMessage.h"
+// The registry header also declares a legacy sender class named Messages.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-class CCPartyBaseB {
+namespace Registration {
+class CCParty : public ::CCParty {
 public:
-    int unk0;
+    static int* StaticClassInfo();
+    void RegisterHandler_HideUberAlertMessage();
 };
-
-class CCParty;
+}
 
 void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
-namespace Messages {
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-}
+typedef Messages::Private::MemberFunctionMessageHandler<
+    CCParty, HideUberAlertMessage, &CCParty::HandleMessage> HideUberAlertHandler;
 
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-
-
-class CCParty : public CCPartyBaseA, public CCPartyBaseB {
-public:
-    static int* StaticClassInfo();
-    void RegisterHandler_HideUberAlertMessage();
-    bool HandleMessage_HideUberAlertMessage(void* msg);
-};
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (CCParty::*f)(void*)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (CCParty::*fn)(void*);
-};
-}
+template<> inline HideUberAlertHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (CCParty::*Callback)(const HideUberAlertMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &CCParty::HandleMessage;
 }
 
 // FUNCTION: 0x00630A00
-void CCParty::RegisterHandler_HideUberAlertMessage()
+void Registration::CCParty::RegisterHandler_HideUberAlertMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h;
-    void* mem = operator_new(0x10);
+    HideUberAlertHandler* h;
+    void* mem = operator_new(sizeof(HideUberAlertHandler));
     if (mem != 0) {
-        h = new (mem) Messages::Private::MemberFunctionMessageHandler(&CCParty::HandleMessage_HideUberAlertMessage);
+        h = new (mem) HideUberAlertHandler();
     } else {
         h = 0;
     }
@@ -57,5 +42,6 @@ void CCParty::RegisterHandler_HideUberAlertMessage()
         HideUberAlertMessage::GetType::s_guard |= 1;
         HideUberAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &HideUberAlertMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&HideUberAlertMessage::s_classInfo, (unsigned int)h);
 }

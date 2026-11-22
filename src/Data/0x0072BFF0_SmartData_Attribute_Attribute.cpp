@@ -1,30 +1,14 @@
-namespace std {
-template<class T> class vector {
-public:
-    vector(const vector&);
-    ~vector();
-    int pad[4];
-};
-}
+#define _HASH_MAP_
+#include "Messages/Observable.h"
+#include "SmartData/IAttribute.h"
 namespace GUI { class TournamentScoreboardEntry; }
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace SmartData {
-class IAttribute {
+class InitializedObservable : public Messages::Observable {
 public:
-    virtual void FindMember();
-    virtual ~IAttribute();
+    InitializedObservable() { observers = 0; }
 };
-} 
-namespace Messages {
-class Observable {
-public:
-    Observable() : unk04(0) {}
-    virtual ~Observable();
-    int unk04;
-};
-}
-namespace SmartData {
-class ObserverNotification : public Messages::Observable {};
+class ObserverNotification : public InitializedObservable {};
 template<class T> class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class Storage {
@@ -36,12 +20,31 @@ template<class T, template<class> class L, class S, class N>
 class Attribute : public IAttribute, public Storage, public ObserverNotification {
 public:
     Attribute(const Attribute& other);
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual int GetMemberCount();
+    virtual void* CreateMemberIterator();
+    virtual void vf48();
 };
 }
 // FUNCTION: 0x0072BFF0
 template<>
 SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : Storage(*(const std::vector<unsigned int>*)((const char*)&other + 12)), ObserverNotification() {}
+
+
 
 
