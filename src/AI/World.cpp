@@ -1,0 +1,621 @@
+#include "../../include/Pathfinding/World.h"
+
+template<class T> struct AllocationGuard {
+    T* ptr;
+    __forceinline AllocationGuard(T* p) : ptr(p) {}
+    __forceinline ~AllocationGuard() throw() { if (ptr) ::operator delete(ptr); }
+    __forceinline void release() { ptr = 0; }
+};
+
+namespace Pathfinding { struct AreaGrid { char pad0[0x20]; int width, height; char pad1[8]; float cellSize, clearance; }; }
+double __cdecl ceil(double x);
+extern "C" int _ftol2_sse();
+
+__declspec(align(16)) struct Float4 {
+    float x, y, z, w;
+};
+
+struct StampVec4 {
+    float x, y, z, w;
+    StampVec4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
+};
+
+
+namespace Geometry {
+struct Vec4f {
+    float x, y, z, w;
+};
+}
+
+namespace Geometry {
+int PointWithinRadius2D(const Vec4f* a, const Vec4f* b, float r);
+}
+
+namespace Geometry {
+bool __cdecl PointInTriangle(void* p, void* a, void* b, void* c);
+}
+
+__declspec(align(16)) struct Vec4f {
+    float x, y, z, w;
+};
+
+namespace ECBase {
+template<class T> class ECDynArray {
+public:
+    void Clear(bool freeStorage);
+    char pad[0x10];
+};
+}
+
+namespace Pathfinding {
+class PathSub24 {
+public:
+    void FUN_005198D0(bool b);
+    char pad[0x20];
+};
+}
+
+namespace Pathfinding {
+class PathData {
+public:
+    int unk0;
+    int unk4;
+    int unk8;
+    float unkC;
+    int unk10;
+    ECBase::ECDynArray<int> unk14;
+    PathSub24 sub24;
+};
+}
+
+namespace Pathfinding {
+class PathState {
+public:
+    char pad0[0x74];
+    int unk74;
+    int unk78;
+    char pad7C[4];
+    PathData* data;
+};
+}
+
+// From src/AI/0x00A454D0_Pathfinding_World_CreateInstance.cpp
+// FUNCTION: 0x00A454D0
+Pathfinding::World* Pathfinding::World::CreateInstance()
+{
+    World* p = s_instance;
+    if (!p) {
+        p = (World*)::operator new(sizeof(World));
+        AllocationGuard<World> guard(p);
+        if (p) p->World::World();
+        else p = 0;
+        guard.release();
+        s_instance = p;
+    }
+    return s_instance;
+}
+
+// From src/AI/0x00A45540_Pathfinding_World_DestroyInstance.cpp
+// FUNCTION: 0x00A45540
+void Pathfinding::World::DestroyInstance()
+{
+    if (s_instance != 0) {
+        delete s_instance;
+        s_instance = 0;
+    }
+}
+
+// From src/AI/0x00A46590_Pathfinding_World_World.cpp
+// FUNCTION: 0x00A46590
+Pathfinding::World::World()
+{
+    areaGrids = new AreaGridMap();
+    timer = new EC::ITimer();
+}
+
+// From src/AI/0x00A46630_Pathfinding_World_AddAreaGrid.cpp
+namespace Pathfinding {
+// FUNCTION: 0x00A46630
+bool World::AddAreaGrid(unsigned int areaId, unsigned int arg2, AreaGridBounds bounds, unsigned int arg7)
+{
+    return areaGrids->AddAreaGrid(areaId, arg2, bounds, arg7);
+}
+
+}
+
+// From src/AI/0x00A46670_Pathfinding_World_RemoveAreaGrid.cpp
+// FUNCTION: 0x00A46670
+int Pathfinding::World::RemoveAreaGrid(int a0)
+{
+    return p->RemoveAreaGrid(a0);
+}
+
+// From src/AI/0x00A46680_Pathfinding_World_World.cpp
+// FUNCTION: 0x00A46680
+Pathfinding::World::~World()
+{
+    if (timer != 0) {
+        delete timer;
+        timer = 0;
+    }
+    if (areaGrids != 0) {
+        delete areaGrids;
+        areaGrids = 0;
+    }
+}
+
+// From src/AI/0x00A46710_Pathfinding_World_CanWalkStraight.cpp
+// FUNCTION: 0x00A46710
+bool Pathfinding::World::CanWalkStraight(void* location, void* goal, int flagA, int flagB)
+{
+    bool result = false;
+    void* grid = (void*)areaGrids->Find(*(int*)((char*)location + 0x20));
+    if (grid != 0) {
+        pathfinder.areaGrid = grid;
+        if (pathfinder.CanWalkStraight((const float*)location, (const float*)goal, (char)flagA, (char)flagB)) {
+            result = true;
+        }
+    }
+    return result;
+}
+
+// From src/AI/0x00A46760_Pathfinding_World_CanWalkStraightInArea.cpp
+// FUNCTION: 0x00A46760
+bool Pathfinding::World::CanWalkStraightInArea(int areaId, void* from, void* to, int flagA, int flagB)
+{
+    void* grid = (void*)areaGrids->Find(areaId);
+    if (grid != 0) {
+        pathfinder.areaGrid = grid;
+        return pathfinder.CanWalkStraight(from, to, (char)flagA, (char)flagB);
+    }
+    return false;
+}
+
+// From src/AI/0x00A467A0_Pathfinding_World_StepPath.cpp
+// FUNCTION: 0x00A467A0
+int Pathfinding::World::StepPath(void* start, void* goal, unsigned int params, Path** pathPtr, float timeLimit)
+{
+    Path** pp = pathPtr;
+    int result = 8;
+    Pathfinder* pf = &pathfinder;
+    pathfinder.BeginStep(timer, timeLimit);
+    pathfinder.moverSize = (*pp)->waypointExtra->moverRadius;
+    AreaGridEntry* e = (AreaGridEntry*)areaGrids->Find(*(int*)((int)start + 0x20));
+    if (e != 0) {
+        pathfinder.areaGrid = e;
+        Grid* g = (Grid*)e->unk0;
+        if (g != 0 && 0 < g->columns && 0 < g->rows) {
+            result = pf->Step(start, goal, pp);
+        }
+    }
+    return result;
+}
+
+// From src/AI/0x00A46830_Pathfinding_World_GetClearance.cpp
+namespace Pathfinding {
+// FUNCTION: 0x00A46830
+float World::GetClearance(int* areaId)
+{
+    float result = 1.0f;
+    if (areaGrids != 0) {
+        int grid = areaGrids->Find(*areaId);
+        if (grid != 0) {
+            AreaGrid* g = *(AreaGrid**)grid;
+            if (g != 0 && g->width > 0 && g->height > 0) {
+                result = g->clearance;
+            }
+        }
+    }
+    return result;
+}
+
+}
+
+// From src/AI/0x00A46870_Pathfinding_World_GetCellData.cpp
+// FUNCTION: 0x00A46870
+bool Pathfinding::World::GetCellData(void* location, void* soundOut, void* lightSubsetOut)
+{
+    int* entry = (int*)areaGrids->Find(*(int*)((char*)location + 0x20));
+    if (entry != 0) {
+        Grid* grid = (Grid*)*entry;
+        if (grid != 0 && grid->columns > 0 && grid->rows > 0) {
+            int row = grid->RowOfPoint((float*)location);
+            int column = grid->ColumnOfPoint((float*)location);
+            if (soundOut != 0) {
+                *(unsigned char*)soundOut = grid->CellSoundData(row, column);
+            }
+            if (lightSubsetOut != 0) {
+                *(int*)lightSubsetOut = grid->GetLightSubset(row, column);
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// From src/AI/0x00A468F0_Pathfinding_World_GetStampRecordSize.cpp
+// FUNCTION: 0x00A468F0
+int Pathfinding::World::GetStampRecordSize(int areaId, float radius)
+{
+    int* grid = (int*)areaGrids->Find(areaId);
+    if (grid != 0) {
+        int g = *grid;
+        if (g != 0 && *(int*)(g + 0x20) > 0 && *(int*)(g + 0x24) > 0) {
+            volatile float d = *(float*)(g + 0x30);
+            float q = (radius + radius) / d;
+            float a = (float)ceil((double)q);
+            int n = (int)a;
+            float c = (float)((double)(n * n) * 0.125);
+            float b = (float)ceil((double)c);
+            return (int)b;
+        }
+    }
+    return -1;
+}
+
+// From src/AI/0x00A46980_Pathfinding_World_GetCellSize.cpp
+// FUNCTION: 0x00A46980
+float Pathfinding::World::GetCellSize(int areaId)
+{
+    int* found = (int*)areaGrids->Find(areaId);
+    if (found != 0) {
+        Pathfinding::AreaGrid* grid = (Pathfinding::AreaGrid*)*found;
+        if (grid != 0 && grid->width > 0 && grid->height > 0) {
+            return grid->cellSize;
+        }
+    }
+    return 0.5f;
+}
+
+// From src/AI/0x00A469C0_Pathfinding_World_StampCreature.cpp
+// FUNCTION: 0x00A469C0
+void Pathfinding::World::StampCreature(bool lift, void* position, float radius, bool ghost, bool soft, void* record)
+{
+    float radiusPadding = soft ? 0.5f : 1.0f;
+    float* pos = (float*)position;
+    unsigned char* bits = (unsigned char*)record;
+    int* slot = (int*)areaGrids->Find(*(int*)((char*)pos + 0x20));
+    if (slot == 0) {
+        return;
+    }
+    Pathfinding::Grid* grid = (Pathfinding::Grid*)*slot;
+    if (grid == 0 || grid->columns <= 0 || grid->rows <= 0) {
+        return;
+    }
+    float cellSize = grid->cellSize;
+    double dr = radiusPadding + (double)radius;
+    Float4 lo;
+    Float4 hi;
+    lo.x = (float)(pos[0] - dr);
+    lo.y = (float)(pos[1] - dr);
+    lo.z = 0.0f;
+    hi.x = (float)(pos[0] + dr);
+    hi.y = (float)(pos[1] + dr);
+    hi.z = 0.0f;
+    int minCol = grid->ColumnOfPoint((float*)&lo);
+    int minRow = grid->RowOfPoint((float*)&lo);
+    int maxCol = grid->ColumnOfPoint((float*)&hi);
+    int maxRow = grid->RowOfPoint((float*)&hi);
+    int cCol = grid->ColumnOfPoint(pos);
+    int cRow = grid->RowOfPoint(pos);
+    int idx = -1;
+
+    float r2 = radius * radius;
+    float sq = (float)(dr * dr);
+    float thr = (float)(cellSize * cellSize * 0.5);
+    int lastCol = -1;
+    int lastRow = -1;
+    float zero = 0.0f;
+    for (int row = minRow; row <= maxRow; ++row) {
+        for (int col = minCol; col <= maxCol; ++col) {
+            bool isRing = false;
+            if (row == cRow && col == cCol) {
+                goto cell;
+            }
+            {
+                Float4 c;
+                grid->CellCentreXY((float*)&c, row, col);
+                __m128 dv = _mm_sub_ps(_mm_load_ps((float*)&c), _mm_load_ps(pos));
+                Float4 d;
+                _mm_store_ps((float*)&d, dv);
+                float distanceSquared = d.x * d.x + d.y * d.y + zero * zero;
+                if (!(distanceSquared > r2) || distanceSquared - r2 < thr) {
+                    goto cell;
+                }
+                if (!(distanceSquared > sq) && !ghost) {
+                    isRing = true;
+                    goto cell;
+                }
+                continue;
+            }
+cell:
+            if (row != lastRow || col != lastCol) {
+                lastRow = row;
+                lastCol = col;
+                int kind = grid->CellKind(row, col);
+                idx = idx + 1;
+                if (!lift) {
+                    if (kind < 7 && kind != 6 && (!isRing || (unsigned)grid->CellRingCounter(row, col) < 3u)) {
+                        bits[idx >> 3] = (unsigned char)(bits[idx >> 3] | (1 << (idx & 7)));
+                        if (isRing || soft) {
+                            grid->AddRingCounter(row, col);
+                        } else {
+                            grid->SetCellKind(row, col, !ghost + 5);
+                        }
+                    }
+                } else {
+                    unsigned char stamped = bits[idx >> 3] & 1;
+                    bits[idx >> 3] >>= 1;
+                    if (stamped) {
+                        if (isRing || soft) {
+                            grid->RemoveRingCounter(row, col);
+                        } else if (kind == 6 || kind == 5) {
+                            grid->SetCellKind(row, col, 1);
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+}
+
+// From src/AI/0x00A46CC0_Pathfinding_World_StampPatch.cpp
+// FUNCTION: 0x00A46CC0
+void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void* position, void* facing, Pathfinding::Grid* extra, int mode)
+{
+    float* pv = (float*)position;
+    int* slot = (int*)areaGrids->Find((int)areaId);
+    if (slot == 0) {
+        return;
+    }
+    Pathfinding::Grid* g = (Pathfinding::Grid*)*slot;
+    if (g == 0 || g->unk20 <= 0 || g->unk24 <= 0) {
+        return;
+    }
+    float tmp[4];
+    __declspec(align(16)) float sum[4];
+    StampVec4 dir(0.0f, 0.0f, 0.0f, 1.0f);
+    float* qp = Quaternion::FromTo(sum, Vector3::UnitY(), facing);
+    dir.x = qp[0];
+    dir.y = qp[1];
+    int outer = 0;
+    dir.z = qp[2];
+    dir.w = qp[3];
+    if (extra->unk20 > 0) {
+        int inner = 0;
+
+        do {
+            inner = 0;
+            if (extra->unk24 > 0) {
+                do {
+                    float* pos = extra->CellPosition(tmp, inner, outer, false, 0);
+
+                    Quaternion::RotateVector(sum, (float*)&dir, pos);
+                    *(__m128*)sum = _mm_add_ps(*(__m128*)pv, *(__m128*)sum);
+                    int row = g->RowOfPoint(sum);
+                    int column = g->ColumnOfPoint(sum);
+                    switch (mode) {
+                    case 0:
+                        if (g->CellKind(row, column) < 8) {
+                            g->SetCellKind(row, column, extra->CellKind(inner, outer));
+                        }
+                        break;
+                    case 1:
+                        if (g->CellKind(row, column) != 8) {
+                            if (g->CellKind(row, column) != 7) {
+                                break;
+                            }
+                        }
+                        g->SetCellKind(row, column, 1);
+                        break;
+                    }
+                    ++inner;
+                } while (inner < extra->unk24);
+            }
+            ++outer;
+        } while (outer < extra->unk20);
+    }
+}
+
+// From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
+// FUNCTION: 0x00A46E60
+void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void* position, void* orientation, void* patch, int mode)
+{
+    int found = areaGrids->Find(areaId);
+    if (found == 0) return;
+    Grid* grid = *(Grid**)found;
+    if (grid == 0) return;
+    if (grid->columns <= 0) return;
+    if (grid->rows <= 0) return;
+
+    Quat4 q;
+    q.x = 0; q.y = 0; q.z = 0; q.w = 1;
+    Vec4 rot;
+    Vec4* f = Quaternion::FromTo(&rot, Vector3::UnitY(), orientation);
+    q.x = f->x; q.y = f->y; q.z = f->z; q.w = f->w;
+
+    Grid* patchGrid = (Grid*)patch;
+    int j = 0;
+    int i = 0;
+    if (patchGrid->columns > 0) {
+        do {
+            j = 0;
+            if (patchGrid->rows > 0) {
+                do {
+                    Vec4 cell;
+                    Vec4* pc = patchGrid->CellPosition(&cell, j, i, false, 0);
+                    Quaternion::RotateVector(&rot, &q, pc);
+                    *(__m128*)&rot = _mm_add_ps(*(__m128*)position, *(__m128*)&rot);
+                    int row = grid->RowOfPoint(&rot);
+                    int column = grid->ColumnOfPoint(&rot);
+                    switch (mode) {
+                    case 0:
+                        grid->AddPlaceableCounter(row, column);
+                        break;
+                    case 1:
+                        grid->RemovePlaceableCounter(row, column);
+                        break;
+                    }
+                    ++j;
+                } while (j < patchGrid->rows);
+            }
+            ++i;
+        } while (i < patchGrid->columns);
+    }
+}
+
+// From src/AI/0x00A46FC0_Pathfinding_World_CircleClear.cpp
+// FUNCTION: 0x00A46FC0
+bool Pathfinding::World::CircleClear(int areaId, void* position, float radius, bool flagA, bool flagB)
+{
+    void* volatile spill = position;
+    float* pos = (float*)position;
+    int found = areaGrids->Find(areaId);
+    if (found == 0) {
+        return false;
+    }
+    Pathfinding::Grid* grid = *(Pathfinding::Grid**)found;
+    if (grid == 0 || grid->columns <= 0 || grid->rows <= 0) {
+        return false;
+    }
+    struct { int rowMax; float cellSize; } limits;
+    limits.cellSize = grid->cellSize;
+
+    struct Box3 {
+        float x, y, z, w;
+    };
+    struct Bounds { Box3 lo, hi; } bounds;
+
+    bounds.lo.x = pos[0] - radius;
+    bounds.lo.y = pos[1] - radius;
+    bounds.lo.z = pos[2];
+    bounds.hi.x = pos[0] + radius;
+    bounds.hi.y = radius + pos[1];
+    bounds.hi.z = pos[2];
+
+    if (bounds.lo.x < Grid::s_infinityClear && bounds.hi.x > -Grid::s_infinityClear) {
+        __declspec(align(16)) Geometry::Vec4f cell;
+        cell.z = 0.0f;
+        cell.x = bounds.hi.x;
+        cell.y = bounds.lo.y;
+        int row = grid->RowOfPoint((float*)&bounds.lo);
+        limits.rowMax = grid->RowOfPoint((float*)&bounds.hi);
+        int colMin = grid->ColumnOfPoint((float*)&bounds.lo);
+        int colMax = grid->ColumnOfPoint((float*)&bounds.hi);
+
+        for (; row <= limits.rowMax; ++row) {
+            for (int col = colMin; col <= colMax; ++col) {
+                unsigned char kind = grid->CellKind(row, col);
+                if (kind >= 8 || kind == 7 || (flagA && kind == 6) || (flagB && grid->CellCounter(row, col) > 0)) {
+                    __declspec(align(16)) Geometry::Vec4f delta;
+                    __declspec(align(16)) Geometry::Vec4f tmp;
+
+                    *(__m128*)&cell = *(__m128*)grid->CellPosition((float*)&tmp, row, col, false, 0);
+                    if ((char)Geometry::PointWithinRadius2D(&cell, (Geometry::Vec4f*)spill, radius)) {
+                        return false;
+                    }
+                    *(__m128*)&delta = _mm_sub_ps(*(__m128*)&cell, *(__m128*)spill);
+                    float dx = ((float*)&delta)[0];
+                    float dy = ((float*)&delta)[1];
+                    float zero = 0.0f;
+                    float d2 = (dy * dy + dx * dx) + zero * zero;
+                    float dist = (float)sqrt((double)d2);
+                    if (dist < limits.cellSize) {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// From src/AI/0x00A471E0_Pathfinding_World_TriangleClear.cpp
+// FUNCTION: 0x00A471E0
+bool Pathfinding::World::TriangleClear(int areaId, float* p0, void* p1, void* p2)
+{
+    int* slot = (int*)areaGrids->Find(areaId);
+    if (slot == 0) {
+        return false;
+    }
+    Pathfinding::Grid* grid = (Pathfinding::Grid*)*slot;
+    if (grid == 0) {
+        return false;
+    }
+    if (!(0 < grid->columns) || !(0 < grid->rows)) {
+        return false;
+    }
+    Vec4f mnv;
+    mnv.x = p0[0];
+    mnv.y = p0[1];
+    mnv.z = p0[2];
+    _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(*(__m128*)&mnv, *(__m128*)p1), *(__m128*)p2));
+    Vec4f mxv;
+    mxv.x = p0[0];
+    mxv.y = p0[1];
+    mxv.z = p0[2];
+    _mm_store_ps(&mxv.x, _mm_max_ps(_mm_max_ps(*(__m128*)&mxv, *(__m128*)p1), *(__m128*)p2));
+
+    if (mnv.x < Pathfinding::Grid::s_infinityClear && mxv.x > -Pathfinding::Grid::s_infinityClear) {
+        Vec4f pt;
+        pt.z = 0.0f;
+        pt.x = mxv.x;
+        pt.y = mnv.y;
+        int row = grid->RowOfPoint(&pt.x);
+        int rowMax = grid->RowOfPoint(&mxv.x);
+        int colMax = grid->ColumnOfPoint(&mnv.x);
+        int colMin = grid->ColumnOfPoint(&pt.x);
+        for (int rowIndex = row; rowIndex <= rowMax; ++rowIndex) {
+            for (int column = colMax; column <= colMin; ++column) {
+                unsigned char kind = grid->CellKind(rowIndex, column);
+                if (kind >= 8 || kind == 7) {
+                    Vec4f buf;
+                    float* r = grid->CellPosition(&buf.x, rowIndex, column, false, 0);
+                    _mm_store_ps(&pt.x, *(__m128*)r);
+                    if (Geometry::PointInTriangle(&pt, p0, p1, p2)) return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// From src/AI/0x00A473A0_Pathfinding_World_GetCellHeight.cpp
+namespace Pathfinding {
+// FUNCTION: 0x00A473A0
+float World::GetCellHeight(int areaId, void* position)
+{
+    int* entry = (int*)areaGrids->Find(areaId);
+    if (entry != 0) {
+        Grid* grid = (Grid*)*entry;
+        if (grid != 0 && grid->columns > 0 && grid->rows > 0) {
+            int row = grid->RowOfPoint((float*)position);
+            int column = grid->ColumnOfPoint((float*)position);
+            return grid->CellHeight(row, column);
+        }
+    }
+    return 0.0f;
+}
+
+}
+
+// From src/AI/0x00A473F0_Pathfinding_World_Step.cpp
+// FUNCTION: 0x00A473F0
+int Pathfinding::World::Step(void* start, void* goal, unsigned int params, void** pathPtr, float timeLimit)
+{
+    int iVar3 = 8;
+    if (*pathPtr != 0 && ((Pathfinding::PathState*)*pathPtr)->data != 0) {
+        Pathfinding::PathData* d = ((Pathfinding::PathState*)*pathPtr)->data;
+        if (((Pathfinding::PathState*)*pathPtr)->unk74 == 0 ||
+            (((Pathfinding::PathState*)*pathPtr)->unk78 - ((Pathfinding::PathState*)*pathPtr)->unk74) / 12 == 0) {
+            d->unk10 = 0;
+            ((Pathfinding::PathState*)*pathPtr)->data->unkC = 0.0f;
+            ((Pathfinding::PathState*)*pathPtr)->data->unk14.Clear(false);
+            ((Pathfinding::PathState*)*pathPtr)->data->sub24.FUN_005198D0(false);
+            d->unk0 = 0;
+        }
+        iVar3 = StepPath(start, goal, params, pathPtr, timeLimit);
+    }
+    return iVar3;
+}

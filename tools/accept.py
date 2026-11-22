@@ -24,7 +24,7 @@ import daodb  # noqa: E402
 ANNOT = re.compile(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)')
 
 
-def main():
+def main(argv=None, *, provenance=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('candidate')
     ap.add_argument('--model', required=True)
@@ -33,7 +33,7 @@ def main():
     ap.add_argument('--giveup', action='store_true')
     ap.add_argument('--result', help='a JSON file {"giveup": bool, "checks": N, "notes": "..."} in place of those '
                                      'options (for agents allowed only one fixed command line)')
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     if a.result:
         import json as _json
         r = _json.loads(open(a.result, encoding='utf-8').read())
@@ -49,19 +49,28 @@ def main():
     p = subprocess.run([sys.executable, str(daodb.REPO / 'tools' / 'daocheck.py'), str(src), '--json'],
                        capture_output=True, text=True)
     try:
-        res = json.loads(p.stdout[p.stdout.index('['):])[0]
+        results = json.loads(p.stdout[p.stdout.index('['):])
+        res = results[0]
+        if provenance and (p.returncode or len(results) != 1 or int(res['address'], 16) != addr):
+            res = dict(match=False, score=res.get('score'))
     except (ValueError, IndexError):
         res = dict(match=False, score=None, errors=[p.stdout.strip()[:500]])
     name = daodb.table().get(addr, {}).get('name') or 'FUN_%08X' % addr
     record = dict(address='0x%08X' % addr, name=name, model=a.model, checks=a.checks, notes=a.notes,
                   result='match' if res.get('match') else 'giveup', score=res.get('score'),
                   when=datetime.datetime.now().isoformat(timespec='seconds'))
+    if provenance:
+        record.update({k: provenance[k] for k in ('host', 'vm_event', 'when')})
     if res.get('match'):
         sub = daodb.subsystem(addr).replace(':', '_')
         safe = re.sub(r'[^A-Za-z0-9_]+', '_', daodb.strip_templates(name)).strip('_')[:80]
         dest = daodb.REPO / 'src' / sub / ('0x%08X_%s.cpp' % (addr, safe))
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dest)
+        if provenance:
+            from cloud.worker_host import atomic
+            atomic(dest, src.read_bytes())
+        else:
+            shutil.copyfile(src, dest)
         record['file'] = dest.relative_to(daodb.REPO).as_posix()
         print('MATCH: filed as %s' % record['file'])
     elif a.giveup:
@@ -89,7 +98,8 @@ def main():
         return 1
     import jsonlog
     jsonlog.append(daodb.REPO / 'build' / 'attempts.jsonl', json.dumps(record))
-    (daodb.REPO / 'build' / 'claims' / ('0x%08X' % addr)).unlink(missing_ok=True)
+    if not provenance:  # a batch owns its claim until every terminal artifact is durable
+        (daodb.REPO / 'build' / 'claims' / ('0x%08X' % addr)).unlink(missing_ok=True)
     return 0
 
 

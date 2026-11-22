@@ -38,8 +38,11 @@ def claimed():
     out = set()
     if CLAIMS.exists():
         for p in CLAIMS.iterdir():
-            if time.time() - p.stat().st_mtime < 3 * 3600:
-                out.add(int(p.name, 16))
+            try:
+                if time.time() - p.stat().st_mtime < 3 * 3600 or p.read_text().startswith('vm-batch '):
+                    out.add(int(p.name, 16))
+            except FileNotFoundError:
+                continue
     return out
 
 
@@ -98,12 +101,14 @@ def compiler_made():
     return out
 
 
-def candidates(lo, hi, subsystem=None):
+def candidates(lo, hi, subsystem=None, *, only=None):
     done, held, fails = matched(), claimed(), gave_up()
-    covered = library_covered()
+    covered = library_covered() | compiler_made()
     included = queue_included()
     subs = daodb.subsystems()
     for addr, t in daodb.table().items():
+        if only is not None and addr not in only:
+            continue
         if t['kind'] != 'function' or addr in done or addr in held:
             continue
         sub, _cls, how = (subs.get(t['id']) or ('unknown', '', ''))[:3]
@@ -123,7 +128,7 @@ def candidates(lo, hi, subsystem=None):
             continue
         if t['name'].endswith('::except_block'):  # a piece of its owner function (addr-lib-agent, 2026-11-20)
             continue
-        if addr in compiler_made() or addr in covered:
+        if addr in covered:
             continue
         size = daodb.extent(addr)
         if size is None or not lo <= size <= hi:

@@ -1,0 +1,541 @@
+"""Transfer durable batches to the independent Windows VM driver. Run from the repository root."""
+import argparse
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+import zipfile
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent), str(HERE)]
+import accept
+import daodb
+import drive
+import jsonlog
+import batch_host as protocol
+from cloud import remote
+from cloud.worker_host import atomic, digest
+from drive_jobs import contain_worker, read
+
+VM_DIR = 'C:/dao/batch/'
+VM_STATUS = 'C:/dao/DAODecomp/build/vm-status.json'
+
+
+def write(path, value):
+    protocol.save(path, value)
+
+
+def clock():
+    return time.strftime('%Y-%m-%dT%H:%M:%S%z')
+
+
+class Transport:
+    def __init__(self, instance):
+        self.instance = instance
+
+    def command(self, command, timeout=120):
+        cmd = [*remote.ssh_base('ssh', self.instance), '-T', remote.user_host(), command]
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
+        if r.returncode:
+            raise RuntimeError('VM command exited with status %d' % r.returncode)
+        return r.stdout.decode('utf-8-sig').strip()
+
+    def ps(self, script, timeout=120):
+        payload = base64.b64encode(("$ErrorActionPreference='Stop'; "+script).encode('utf-16-le')).decode()
+        # Avoid echoing a long encoded command in any error.
+        try:
+            return self.command('powershell -NoProfile -NonInteractive -EncodedCommand '+payload, timeout)
+        except RuntimeError:
+            raise RuntimeError('VM PowerShell setup failed') from None
+
+    def put(self, source, target):
+        source = Path(source).resolve()
+        cmd = [*remote.ssh_base('scp', self.instance), source.name, remote.user_host()+':'+target]
+        result = subprocess.run(cmd, cwd=source.parent, stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
+        if result.returncode:
+            raise RuntimeError('VM upload failed (SCP exit %d)' % result.returncode)
+
+    def get(self, source, dest, timeout=600):
+        r = subprocess.run([*remote.ssh_base('scp', self.instance), remote.user_host()+':'+source, str(dest)],
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
+        if r.returncode:
+            raise RuntimeError('VM download failed: '+source)
+
+    def bootstrap(self):
+        self.ps("New-Item -Force -ItemType Directory C:/dao/batch,(Join-Path $env:USERPROFILE '.dao-batch') | Out-Null")
+        for name in ('worker_host.py', 'batch_host.py', 'batch_task.ps1'):
+            self.put(HERE/name, VM_DIR+name+'.new')
+            self.ps("Move-Item -Force -LiteralPath 'C:/dao/batch/%s.new' -Destination 'C:/dao/batch/%s'" % (name, name))
+
+    def host(self, op, key=''):
+        if key:
+            protocol.batch_id(key)
+        protocol.checked(op, r'snapshot|export|inventory|publish|cancel')
+        try:
+            return self.ps(r"& 'C:\Program Files\Python311\python.exe' -u C:\dao\batch\batch_host.py "
+                           +op+' '+key+"; if ($LASTEXITCODE) { throw 'VM batch command failed' }", timeout=1800)
+        except RuntimeError as exc:
+            raise RuntimeError('VM '+op+' failed') from exc
+
+    def task(self, action):
+        return self.command(r'powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\dao\batch\batch_task.ps1 '+action)
+
+
+def queue_order(repo):
+    args = drive.parser().parse_args([])
+    prior = read(repo/'build/driver-defaults.json', {})
+    for k, v in prior.items():
+        if k in vars(args):
+            setattr(args, k, v)
+    p = drive.Pipeline(args)
+    p.read_control()
+    # The planner can observe exhausted tiers without writing coordinator triage.
+    p.to_triage = lambda *args: None
+    p.refill()
+    state = read(repo/'build/jobs/scheduler.json', {})
+    front = [job[0] for job, _ in state.get('front', [])]
+    if front:
+        import next as picker
+        unavailable = picker.matched() | picker.claimed()
+        only = {int(x, 16) for x in Path(args.only).read_text().splitlines() if x.strip()} if args.only else None
+        front = [job[0] for job, _ in state.get('front', []) if args.min <= job[2] <= args.max_size
+                 and int(job[0], 16) not in unavailable and (only is None or int(job[0], 16) in only)
+                 and not (repo/'build/triage'/(job[0]+'.json')).exists()]
+    active = {s['job'][0] for path in (repo/'build/jobs/active').glob('*/job.json') if (s := read(path))}
+    return list(dict.fromkeys(addr for addr in [*front, *(job[0] for job in p.queue)]
+                              if addr not in active))
+
+
+class Coordinator:
+    def __init__(self, repo, transport):
+        self.repo, self.transport = repo, transport
+        self.build = repo/'build'
+        self.vm = self.build/'vm'
+        self.vm.mkdir(parents=True, exist_ok=True)
+        self.plans = self.vm/'batches'
+        self.plans.mkdir(exist_ok=True)
+        self.name = transport.instance
+
+    def alarm(self, message):
+        jsonlog.append(self.vm/'alarms.log', clock()+' ALARM '+message)
+        print('ALARM '+message, file=sys.stderr, flush=True)
+
+    def manifests(self):
+        return [read(p) for p in self.plans.glob('*.json')]
+
+    def label(self, key):
+        return 'vm-batch '+self.name+' '+protocol.batch_id(key)
+
+    def owned(self, addr, key):
+        try:
+            return (self.build/'claims'/protocol.address(addr)).read_text() == self.label(key)
+        except FileNotFoundError:
+            return False
+
+    def release(self, addr, key):
+        if self.owned(addr, key):
+            (self.build/'claims'/addr).unlink()
+
+    def held(self):
+        response = json.loads(self.transport.host('inventory'))
+        if not isinstance(response, dict):
+            raise ValueError('invalid VM inventory')
+        for key, addrs in response.items():
+            protocol.batch_id(key)
+            if not isinstance(addrs, list) or not addrs:
+                raise ValueError('invalid VM batch')
+            for addr in addrs:
+                protocol.address(addr)
+        return response
+
+    def reserve(self, limit):
+        path = self.vm/'pending.json'
+        pending = read(path)
+        claims = self.build/'claims'
+        claims.mkdir(exist_ok=True)
+        if pending is None:
+            key = uuid.uuid4().hex
+            # Persist allocation intent first. Hard links publish a complete claim or nothing.
+            pending = dict(id=key, host=self.name, candidates=queue_order(self.repo), limit=limit)
+            write(path, pending)
+        if pending['host'] != self.name:
+            raise ValueError('pending batch belongs to another VM')
+        key = pending['id']
+        if 'addresses' in pending:
+            return pending
+        token = self.vm/(key+'.claim')
+        atomic(token, self.label(key).encode('ascii'))
+        addresses = []
+        for addr in pending['candidates']:
+            protocol.address(addr)
+            if not self.owned(addr, key) and ((self.build/'triage'/(addr+'.json')).exists() or
+                                                  any((self.repo/'src').glob('*/'+addr+'_*.cpp'))):
+                continue
+            try:
+                os.link(token, claims/addr)
+            except FileExistsError:
+                if not self.owned(addr, key):
+                    continue
+            addresses.append(addr)
+            if len(addresses) == pending['limit']:
+                break
+        pending = dict(id=key, host=self.name, addresses=addresses)
+        write(path, pending)
+        token.unlink(missing_ok=True)
+        return pending
+
+    def context(self, path, addrs):
+        selected = set(addrs)
+        with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+            for name in ('attempts.jsonl', 'requeue.jsonl'):
+                rows = [json.dumps(r) for r in drive.read_jsonl(self.build/name) if r['address'] in selected]
+                z.writestr(name, ''.join(r+'\n' for r in rows))
+            z.writestr('queue-include.txt', '\n'.join(addrs))
+            for addr in addrs:
+                p = self.build/'attempts'/(addr+'.cpp')
+                if p.exists():
+                    z.write(p, 'attempts/'+p.name)
+
+    def send(self, n):
+        pending_path = self.vm/'pending.json'
+        plans = self.manifests()
+        outstanding = sum(self.owned(addr, m['id']) for m in plans for addr in m['addresses'])
+        if not pending_path.exists() and outstanding >= n/4:
+            return 0
+        self.transport.bootstrap()
+        inventory = self.held()
+        if not pending_path.exists() and any(m['id'] not in inventory and any(self.owned(a, m['id']) for a in m['addresses'])
+                                             for m in plans):
+            raise RuntimeError('VM lost a batch; inspect inventory and run reclaim')
+        with tempfile.TemporaryDirectory(dir=self.vm) as tmp:
+            d = Path(tmp)
+            pending = read(pending_path)
+            if not pending or pending['id'] not in inventory:
+                self.transport.host('snapshot')
+                self.transport.get(VM_DIR+'snapshot.json', d/'snapshot.json')
+                pending = self.reserve(n)
+                key, addrs = pending['id'], pending['addresses']
+                if not addrs:
+                    pending_path.unlink()
+                    return 0
+                login = Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')/'auth.json'
+                api = os.environ.get('OPENAI_API_KEY') or drive.dotenv(self.repo/'.env').get('OPENAI_API_KEY')
+                if not login.is_file() or not api or any(c in api for c in '\r\n\0'):
+                    raise RuntimeError('Codex file login and OPENAI_API_KEY are required')
+                roots = dict(tables=daodb.ADDRLIB/'data', exports=daodb.ADDRLIB/'build/for-decomp',
+                             facts=daodb.FACTS, vtables=daodb.VTABLES)
+                head = remote.make_update(d/'update.zip', self.repo, roots, read(d/'snapshot.json'), self.vm/'hashes.json')
+                self.context(d/'context.zip', addrs)
+                manifest = dict(pending, head=head, login_version=login.stat().st_mtime_ns,
+                                sha256={name:digest(d/name) for name in ('update.zip', 'context.zip')})
+                write(d/'delivery.json', manifest)
+                for name in ('update.zip', 'context.zip', 'delivery.json'):
+                    self.transport.put(d/name, VM_DIR+name)
+                # Secrets use separate SCPs. The key-only temporary lives in the user's private temp folder.
+                with tempfile.TemporaryDirectory() as private:
+                    env = Path(private)/'.env'
+                    env.write_text('OPENAI_API_KEY='+api+'\n', encoding='utf-8')
+                    self.transport.put(env, './.dao-batch/'+key+'.env')
+                self.transport.put(login, './.dao-batch/'+key+'.login')
+                self.transport.host('publish', key)
+            elif inventory[pending['id']] != pending['addresses']:
+                raise RuntimeError('VM receipt disagrees with pending reservation')
+            self.transport.task('install')
+            write(self.plans/(pending['id']+'.json'), pending)
+            pending_path.unlink()
+            return len(pending['addresses'])
+
+    def health(self):
+        with tempfile.TemporaryDirectory(dir=self.vm) as tmp:
+            dest = Path(tmp)/'status.json'
+            self.transport.get(VM_STATUS, dest, timeout=35)
+            status = read(dest)
+            if not isinstance(status, dict) or not isinstance(status.get('tail'), list):
+                raise ValueError('invalid heartbeat')
+            with protocol.exclusive(self.vm/'health.lock'):
+                old = read(self.vm/'vm-status.json', {})
+                if status['time'] > old.get('time', 0):
+                    atomic(self.vm/'pipeline-tail.log', ('\n'.join(status['tail'])+'\n').encode('utf-8'))
+                    write(self.vm/'vm-status.json', status)
+            return status
+
+    def collect(self):
+        # A heartbeat failure does not prevent filing durable work.
+        try:
+            status = self.health()
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+            status = read(self.vm/'vm-status.json', {})
+        try:
+            self.health_alarms(status)
+        except PermissionError:
+            pass  # the independent health monitor is publishing the same transition
+        cursors = read(self.vm/'cursors.json', {})
+        plans = {m['id']:m for m in self.manifests()}
+        with tempfile.TemporaryDirectory(dir=self.vm) as tmp:
+            d = Path(tmp)
+            write(d/'request.json', cursors)
+            self.transport.put(d/'request.json', VM_DIR+'request.json')
+            self.transport.host('export')
+            self.transport.get(VM_DIR+'results.zip', d/'results.zip')
+            with zipfile.ZipFile(d/'results.zip') as z:
+                if z.testzip():
+                    raise ValueError('corrupt VM result transfer')
+                return self.import_results(z, d, plans, cursors)
+
+    def import_results(self, z, temp, plans, cursors):
+        filed = set()
+        count = 0
+        original = json.dumps(cursors, sort_keys=True)
+        info = json.loads(z.read('results.json'))
+        if any(w['rows'] for w in info):
+            filed = {r.get('vm_event') for r in drive.read_jsonl(self.build/'attempts.jsonl')}
+        for wave in info:
+            key = protocol.batch_id(wave['id'])
+            if key not in plans:  # publication may have raced an interrupted send; resume send first
+                continue
+            addresses = set(plans[key]['addresses'])
+            cursor = cursors.setdefault(key, dict(offset=wave['start'], done=[]))
+            if cursor['offset'] != wave['start']:
+                end = wave['rows'][-1][0] if wave['rows'] else wave['start']
+                if end <= cursor['offset'] and set(wave['done']) <= set(cursor['done']):
+                    continue  # the entire snapshot has already been committed
+                raise ValueError('result offset disagrees with coordinator')
+            verified = set(cursor.get('verified', []))
+            terminal = set(wave['done'])
+            if terminal - addresses:
+                raise ValueError('terminal address outside batch')
+            for end, row in wave['rows']:
+                addr = protocol.address(row['address'])
+                if addr not in addresses or not isinstance(end, int) or end <= cursor['offset']:
+                    raise ValueError('unexpected attempt address or position')
+                event = key+'/'+str(end)
+                rejected = read(self.vm/'rejected'/key/(addr+'.json'), {})
+                if event not in filed and event != rejected.get('vm_event'):
+                    if not self.owned(addr, key):
+                        raise RuntimeError('lost ownership of '+addr)
+                    if row['result'] == 'match':
+                        candidate = temp/(addr+'.cpp')
+                        candidate.write_bytes(z.read(key+'/match/'+addr+'.cpp'))
+                        annotations = accept.ANNOT.findall(candidate.read_text(errors='replace'))
+                        correct = len(annotations) == 1 and int(annotations[0], 16) == int(addr, 16)
+                        meta = dict(host=self.name, vm_event=event, when=row['when'])
+                        rc = accept.main([str(candidate), '--model', row['model'], '--checks', str(row['checks']),
+                                          '--notes='+row.get('notes', '')], provenance=meta) if correct else 1
+                        if rc:
+                            self.alarm('VM MATCH failed local re-check '+addr+' batch '+key)
+                            folder = self.vm/'rejected'/key
+                            atomic(folder/(addr+'.cpp'), candidate.read_bytes())
+                            number = int(addr, 16)
+                            record = dict(address=addr, size=daodb.extent(number), name=row.get('name') or
+                                          daodb.table().get(number, {}).get('name') or 'FUN_%08X' % number,
+                                          reason='VM MATCH failed local re-check', attempts=[row], runs=[],
+                                          best_code=(folder/(addr+'.cpp')).relative_to(self.repo).as_posix(), **meta)
+                            write(self.build/'triage'/(addr+'.json'), record)
+                            write(folder/(addr+'.json'), record)
+                    elif row['result'] in ('giveup', 'note'):
+                        record = dict(row, vm_event=event, host=self.name)
+                        jsonlog.append(self.build/'attempts.jsonl', json.dumps(record))
+                    else:
+                        raise ValueError('unknown VM attempt result')
+                    count += 1
+                if row['result'] == 'match' and not (self.vm/'rejected'/key/(addr+'.json')).exists():
+                    verified.add(addr)  # either accepted here or already present in the local attempt journal
+                cursor['offset'] = end
+            for addr in terminal | {r['address'] for _,r in wave['rows']}:
+                name = key+'/attempts/'+addr+'.cpp'
+                if name in z.NameToInfo:
+                    data = z.read(name)
+                    dest = self.build/'attempts'/(addr+'.cpp')
+                    score = re.match(rb'// best attempt, score (\d+)', data)
+                    previous = re.match(rb'// best attempt, score (\d+)', dest.read_bytes()) if dest.exists() else None
+                    if not score:
+                        raise ValueError('missing best attempt score for '+addr)
+                    if not previous or int(score[1]) < int(previous[1]):
+                        atomic(dest, data)
+                triage = key+'/triage/'+addr+'.json'
+                if triage in z.NameToInfo and not (self.vm/'rejected'/key/(addr+'.json')).exists():
+                    record = json.loads(z.read(triage))
+                    if record['address'] != addr:
+                        raise ValueError('triage address mismatch')
+                    write(self.build/'triage'/(addr+'.json'), dict(record, host=self.name, vm_batch=key))
+            for addr in terminal - verified:
+                if (key+'/triage/'+addr+'.json' not in z.NameToInfo and
+                        not (self.vm/'rejected'/key/(addr+'.json')).exists()):
+                    raise ValueError('terminal result lacks verified source or triage: '+addr)
+            cursor['verified'] = sorted(verified)
+            cursor['done'] = sorted(set(cursor['done']) | terminal)
+        if original != json.dumps(cursors, sort_keys=True):
+            write(self.vm/'cursors.json', cursors)
+        for key, cursor in cursors.items():
+            for addr in cursor['done']:
+                self.release(addr, key)
+        return count
+
+    def reclaim(self):
+        self.transport.bootstrap()
+        path = self.vm/'pending.json'
+        pending = read(path)
+        if pending:
+            self.transport.host('cancel', pending['id'])
+        held = self.held()
+        count = 0
+        for p in (self.build/'claims').glob('0x*'):
+            try:
+                label = p.read_text()
+            except FileNotFoundError:
+                continue
+            prefix = 'vm-batch '+self.name+' '
+            if label.startswith(prefix):
+                key = protocol.batch_id(label[len(prefix):])
+                if p.name not in held.get(key, []):
+                    self.release(p.name, key)
+                    count += 1
+        if pending and pending['id'] not in held:
+            path.unlink()
+        return count
+
+    def evaluate(self, status, now=None):
+        now = time.time() if now is None else now
+        issues = []
+        if now-status.get('time', 0) > 300:
+            issues.append('heartbeat older than 5 minutes')
+        if not status:
+            return issues
+        if status['active'] and not status['alive']:
+            issues.append('pipeline not running')
+        incident = status.get('pipeline_exit')
+        if incident and now-incident['time'] < 300:
+            issues.append('pipeline exited: code '+str(incident['code']))
+        if status['left'] and now-max(status.get('work_since') or 0, status['last_result']) >= 1800:
+            issues.append('no results for 30 minutes with work remaining')
+        counts = status['results']['15']
+        if counts.get('error', 0) > .3*sum(counts.values()):
+            issues.append('error rate over 30% in 15 minutes')
+        if status['breaker_until'] > now:
+            issues.append('circuit breaker tripped')
+        issues.extend('quota out: '+k for k,v in status['quota_out'].items() if v > now)
+        if status['free_disk'] < 10*1024**3:
+            issues.append('disk under 10 GB')
+        return issues
+
+    def health_alarms(self, status):
+        issues = self.evaluate(status)
+        with protocol.exclusive(self.vm/'alarms.lock'):
+            path = self.vm/'health-alarms.json'
+            previous = read(path, {})
+            since = previous.get('since', time.time())
+            if not status and time.time()-since < 300:
+                issues = []
+            for issue in issues:
+                if issue not in previous.get('active', []):
+                    self.alarm(issue)
+            if issues != previous.get('active'):
+                write(path, dict(since=since, active=issues))
+
+    def summary(self):
+        s = read(self.vm/'vm-status.json', {})
+        if not s:
+            return 'No VM heartbeat collected.'
+        state = 'paused' if s['pause'] else 'running' if s['alive'] else 'stopped' if s['active'] else 'idle'
+        lines = ['%s  %s  PID %s  heartbeat %.0fs old  %d left' % (
+            self.name, state, s['pid'], time.time()-s['time'], s['left']),
+            'Agents %s   CPU %.0f%%   disk %.1f GiB free' % (s['running'], s['cpu'], s['free_disk']/1024**3)]
+        for window in ('15', '60'):
+            c = s['results'][window]
+            lines.append('%s min: %d MATCH, %d give-up, %d error' % (window, c.get('match',0), c.get('giveup',0), c.get('error',0)))
+        for e in s['errors'][-3:]:
+            lines.append('%s %s %s' % (e['address'], e['runner'], ' '.join(e['report'].split())[:120]))
+        return '\n'.join(lines+self.evaluate(s))
+
+    def operation(self, name, fn):
+        path = self.vm/'failures.json'
+        failures = read(path, {})
+        try:
+            result = fn()
+        except Exception as exc:
+            failures[name] = failures.get(name, 0)+1
+            write(path, failures)
+            detail = str(exc).splitlines()[0][:240] if str(exc) else type(exc).__name__
+            message = '%s failed (%d consecutive): %s' % (name, failures[name], detail)
+            jsonlog.append(self.vm/'rounds.log', clock()+' '+message)
+            if failures[name] == 2:
+                self.alarm(message)
+            return False
+        if failures.pop(name, None):
+            write(path, failures)
+        jsonlog.append(self.vm/'rounds.log', '%s %s %s' % (clock(), name, result))
+        return True
+
+    def round(self, n):
+        if self.operation('collect', self.collect):
+            self.operation('send', lambda:self.send(n))
+
+    def run(self, n):
+        def monitor():
+            # A slow IAP connection can outlast the alarm deadline. Evaluate cached age independently.
+            fetch = None
+            while True:
+                if not fetch or not fetch.is_alive():
+                    fetch = threading.Thread(target=subprocess.run, args=([sys.executable, str(HERE/'batch.py'),
+                        'heartbeat', '--instance', self.name],), kwargs=dict(stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL), daemon=True)
+                    fetch.start()
+                try:
+                    self.health_alarms(read(self.vm/'vm-status.json', {}))
+                except OSError:
+                    pass  # a concurrent collect can own the health alarm lock
+                time.sleep(45)
+        threading.Thread(target=monitor, daemon=True).start()
+        while True:
+            started = time.monotonic()
+            # Each round owns its SSH, SCP and IAP descendants. Exiting also closes their Windows job.
+            subprocess.run([sys.executable, str(HERE/'batch.py'), 'cycle', '--instance', self.name, '--n', str(n)])
+            time.sleep(max(1, 600 - (time.monotonic() - started)))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('command', choices=['send', 'collect', 'reclaim', 'run', 'status', 'heartbeat', 'cycle', 'start', 'stop', 'query'])
+    p.add_argument('--n', type=int, default=200)
+    p.add_argument('--instance', default=remote.VM)
+    a = p.parse_args()
+    if a.n < 1:
+        p.error('--n must be positive')
+    if a.command != 'status':
+        contain_worker()
+    target = Transport(a.instance)
+    c = Coordinator(daodb.REPO, target)
+    if a.command == 'heartbeat':
+        c.health()
+    elif a.command == 'status':
+        print(c.summary())
+    elif a.command in ('start','stop','query'):
+        print(target.task(a.command))
+    elif a.command == 'cycle':
+        try:
+            with protocol.exclusive(c.vm/'transfer.lock'):
+                if not c.manifests() or (c.vm/'pending.json').exists():
+                    c.operation('send', lambda: c.send(a.n))
+                    c.operation('collect', c.collect)
+                else:
+                    c.round(a.n)
+        except PermissionError:
+            print('Another transfer owns this round', file=sys.stderr)
+    elif a.command == 'run':
+        with protocol.exclusive(c.vm/'run.lock'):
+            c.run(a.n)
+    else:
+        with protocol.exclusive(c.vm/'transfer.lock'):
+            count = c.send(a.n) if a.command == 'send' else getattr(c, a.command)()
+            print(a.command, count)
+
+
+if __name__ == '__main__':
+    main()
