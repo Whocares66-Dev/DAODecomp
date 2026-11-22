@@ -1,13 +1,9 @@
 #include <map>
 #include <list>
-class InputMapper {
-public:
-    struct Entry;
-    struct KeyWord {
-        unsigned int word, state;
-        bool operator<(const KeyWord& other) const;
-    };
-};
+#include "InputMapper/KeyWord.h"  // verified class header (tools/adopt.py)
+namespace InputMapper {
+    class Entry;
+}
 
 // The surrounding list is outside VC8's 12-byte std::map.
 // Map is the engine wrapper shown by the packet's matching destructor shape.

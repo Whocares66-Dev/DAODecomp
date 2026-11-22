@@ -1,14 +1,6 @@
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "Elem16.h"
+#include "ECInput/Event.h"
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
-// FUNCTION: 0x0087C060 std::vector<Elem16>::_Insert_n
-template class std::vector<Elem16 >;
+// FUNCTION: 0x0087C060 std::vector<ECInput::Event>::_Insert_n
+template void std::vector<ECInput::Event>::_Insert_n(iterator, size_type, const ECInput::Event&);

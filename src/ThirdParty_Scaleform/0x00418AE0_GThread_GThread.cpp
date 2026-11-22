@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 class GRefCountBaseBase { public: virtual ~GRefCountBaseBase(); };
 template<class T> class GRefCountBase : public GRefCountBaseBase {};
 class GWaitable : public GRefCountBase<GWaitable> {
@@ -8,14 +9,6 @@ public:
     virtual void IsSignaled();
     virtual void GetAcquireInterface();
     int pad[4];
-};
-class GAcquireInterface {
-public:
-    virtual ~GAcquireInterface();
-    virtual void TryAcquire();
-    virtual void TryAcquire(int);
-    virtual void TryAcquireCommit();
-    virtual void TryAcquireCancel();
 };
 class GThread : public GWaitable, public GAcquireInterface {
 public:
@@ -30,8 +23,8 @@ public:
     virtual void Sleep();
     virtual void MSleep();
 
-    virtual void TryAcquire();
-    virtual void TryAcquire(int);
+    virtual bool TryAcquire();
+    virtual bool CanAcquire();
     volatile LONG unk18, unk1C;
     unsigned int unk20;
     HANDLE unk24;

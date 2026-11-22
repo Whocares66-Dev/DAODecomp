@@ -1,16 +1,8 @@
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 class GWaitable {
 public:
     int unk4[4];
     virtual ~GWaitable();
-};
-
-class GAcquireInterface {
-public:
-    virtual ~GAcquireInterface() {}
-    virtual bool TryAcquire();
-    virtual bool TryAcquire(int);
-    virtual bool TryAcquireCommit();
-    virtual void TryAcquireCancel();
 };
 
 class GMutex {
@@ -32,7 +24,7 @@ public:
     GWaitCondition waitCondition;
     virtual ~GEvent();
     virtual bool TryAcquire();
-    virtual bool TryAcquire(int);
+    virtual bool CanAcquire();
     virtual bool TryAcquireCommit();
 };
 

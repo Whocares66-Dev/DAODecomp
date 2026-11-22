@@ -1,15 +1,19 @@
-#include <string>
-#include <utility>
+#define wstring VC8WideString
 #include <vector>
-namespace std { template<> pair<wstring, wstring>::pair(); }
-namespace EC { namespace Cutscene { namespace Actor {
-struct ClipRecord { std::pair<std::wstring, std::wstring> names; float f38, f3C; int unk40; };
-}}}
+#undef wstring
+// The shared declaration omits the default constructor used by resize.
+#define i40 i40; ClipRecord()
+#include "EC/Cutscene/Actor/ClipRecord.h"
+#undef i40
+
+EC::Cutscene::Actor::ClipRecord::ClipRecord() {}
+
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     ECDynArray(unsigned int n);
 };
+
 // FUNCTION: 0x007D6E40 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray
 template<class T> ECDynArray<T>::ECDynArray(unsigned int n) {
     if (n > 0) this->resize(n, T());

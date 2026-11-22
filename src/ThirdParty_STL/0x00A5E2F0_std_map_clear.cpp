@@ -1,6 +1,9 @@
+// Keep the VC8 typedef separate from the verified header's std::wstring class.
+#define wstring VC8WString
 #include <map>
 #include <string>
-namespace AnimBase { class ClipEventsEntry { public: ~ClipEventsEntry(); }; }
+#undef wstring
+#include "AnimBase/ClipEventsEntry.h"  // verified class header (tools/adopt.py)
 typedef std::_Tree<std::_Tmap_traits<int,AnimBase::ClipEventsEntry*,std::less<int>,std::allocator<std::pair<const int,AnimBase::ClipEventsEntry*> >,false> > ClipTree;
 template<> void ClipTree::_Erase(_Nodeptr);
 namespace std {

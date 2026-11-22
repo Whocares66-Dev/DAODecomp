@@ -1,3 +1,4 @@
+#define wstring NativeWString
 #include <vector>
 #include <list>
 #include <map>
@@ -8,7 +9,11 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#undef wstring
+#include "InputMapper/Entry.h"  // verified class header (tools/adopt.py)
 
-namespace InputMapper { struct Entry { int d[10];   bool operator==(const Entry& o) const { return d[0] == o.d[0]; } bool operator<(const Entry& o) const { return d[0] < o.d[0]; } };  }
+namespace InputMapper { bool operator==(const Entry&, const Entry&); bool operator<(const Entry&, const Entry&); }
 // FUNCTION: 0x0087C490 std::vector<InputMapper::Entry>::push_back
-template class std::vector<InputMapper::Entry >;
+template void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry&);
+
+

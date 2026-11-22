@@ -1,14 +1,5 @@
 #include <windows.h>
-
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned int mode) throw();
-    int unk4;
-    int unk8;
-    int* unkC;
-    virtual ~GRefCountBaseImpl() throw();
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 class GLock {
 public:
@@ -45,10 +36,15 @@ public:
     virtual ~GWaitable() throw();
 };
 
+__forceinline void SetWaitableRefCountMode(GRefCountBaseImpl* waitable) throw()
+{
+    waitable->SetRefCountMode(1);
+}
+
 // FUNCTION: 0x00417550
 GWaitable::GWaitable(bool createHandlers)
 {
-    SetRefCountMode(1);
+    SetWaitableRefCountMode(this);
     HandlerArray* h;
     if (createHandlers) {
         h = new HandlerArray;

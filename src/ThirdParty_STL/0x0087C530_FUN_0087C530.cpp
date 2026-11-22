@@ -1,14 +1,12 @@
 #include <map>
 #include <list>
-class InputMapper {
-public:
+#include "InputMapper/KeyWord.h"  // verified class header (tools/adopt.py)
+namespace InputMapper {
     struct Entry;
-    struct KeyWord {
-        unsigned int word;
-        unsigned int state;
-        bool operator<(const KeyWord& o) const { return word < o.word; }
-    };
-};
+    inline bool operator<(const KeyWord& left, const KeyWord& right) {
+        return left.operator<(&right.word) != 0;
+    }
+}
 template<class T> struct StatefulAllocator : std::allocator<T> {
     short state;
     StatefulAllocator() {} 

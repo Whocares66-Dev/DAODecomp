@@ -1,6 +1,11 @@
 #include <vector>
 #include <string>
+#include "CutscenePlayer/BindRecord.h"  // verified class header (tools/adopt.py)
 template<> std::vector<std::wstring>::~vector();
-namespace CutscenePlayer { struct BindRecord { int pad[15]; std::vector<std::wstring> values; BindRecord& operator=(const BindRecord&); }; }
+template<> inline void std::vector<CutscenePlayer::BindRecord>::_Destroy(pointer first, pointer last)
+{
+    for (; first != last; ++first)
+        reinterpret_cast<std::vector<std::wstring>*>(&first->animationTreeNames)->~vector();
+}
 // FUNCTION: 0x007DE8F0 std::vector<CutscenePlayer::BindRecord>::erase
-template class std::vector<CutscenePlayer::BindRecord>;
+template std::vector<CutscenePlayer::BindRecord>::iterator std::vector<CutscenePlayer::BindRecord>::erase(iterator, iterator);

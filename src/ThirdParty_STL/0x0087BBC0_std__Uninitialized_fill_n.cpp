@@ -1,16 +1,8 @@
+// Keep VC8's string alias separate from the verified header declaration.
+#define wstring VC8WString
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#undef wstring
+#include "InputMapper/Entry.h"  // verified class header (tools/adopt.py)
 
-namespace InputMapper {
-struct Entry { int d[10]; bool operator==(const Entry& o) const { return d[0] == o.d[0]; } bool operator<(const Entry& o) const { return d[0] < o.d[0]; } };
-}
 // FUNCTION: 0x0087BBC0 std::vector<InputMapper::Entry>::_Ufill
-template class std::vector<InputMapper::Entry>;
+template InputMapper::Entry* std::vector<InputMapper::Entry>::_Ufill(InputMapper::Entry*, unsigned int, const InputMapper::Entry&);

@@ -1,14 +1,14 @@
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "Elem16.h"
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
-// FUNCTION: 0x0087E7A0 std::vector<Elem16>::reserve
-template class std::vector<Elem16 >;
+namespace D3DDriver {
+struct D3DStateChange {
+    int type;
+    int value;
+    int state;
+    int pad;
+};
+}
+
+// FUNCTION: 0x0087E7A0 std::vector<D3DDriver::D3DStateChange>::reserve
+template void std::vector<D3DDriver::D3DStateChange>::reserve(size_type);

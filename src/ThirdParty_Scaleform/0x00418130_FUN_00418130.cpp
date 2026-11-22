@@ -1,9 +1,4 @@
-class GAcquireInterface {
-public:
-    virtual void vfunction0();
-    virtual void vfunction1();
-    virtual void vfunction2();
-};
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 class GMutex {
 public:
     int unk0[5];
@@ -19,5 +14,5 @@ public:
 // FUNCTION: 0x00418130
 void GMutex_AreadyLockedAcquireInterface::FUN_00418130()
 {
-    unk4->unk14.vfunction2();
+    unk4->unk14.CanAcquire();
 }

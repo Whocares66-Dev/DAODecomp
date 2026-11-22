@@ -3,8 +3,8 @@
 // header, declare the element type, instantiate, and keep the name after the address below.
 
 #include <algorithm>
-
-struct Elem16 { int a, b, c, d; };  // 16 bytes, copied by assignment (four dword moves)
+#include "Elem16.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ListReader.h"
 
 // FUNCTION: 0x00A4EC70 std::fill<?*,?>
-template void std::fill<Elem16*, Elem16>(Elem16*, Elem16*, const Elem16&);
+template void std::fill<Gff4::StructReader*, Gff4::StructReader>(Gff4::StructReader*, Gff4::StructReader*, const Gff4::StructReader&);

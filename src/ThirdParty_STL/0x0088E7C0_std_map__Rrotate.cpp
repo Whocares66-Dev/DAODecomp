@@ -1,14 +1,12 @@
-#include <vector>
-#include <list>
 #include <map>
-#include <set>
-#include <deque>
 #include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
 
-struct InputModeGroup { int d[34];   bool operator==(const InputModeGroup& o) const { return d[0] == o.d[0]; } bool operator<(const InputModeGroup& o) const { return d[0] < o.d[0]; } }; 
+// Keep the header's reconstructed containers separate from the VC8 STL.
+#define std InputModeGroupHeaderStd
+#include "InputModeGroup.h"
+#undef std
+
+typedef std::map<std::wstring, InputModeGroup>::_Mybase GroupTree;
+
 // FUNCTION: 0x0088E7C0 std::_Tree<std::_Tmap_traits<std::basic_string<wchar_t>,InputModeGroup>>::_Rrotate
-template class std::map<std::wstring,InputModeGroup >; template class std::_Tree<std::_Tmap_traits<std::wstring,InputModeGroup,std::less<std::wstring >,std::allocator<std::pair<const std::wstring,InputModeGroup > >,false > >;
+template void GroupTree::_Rrotate(GroupTree::_Nodeptr);
