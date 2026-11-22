@@ -52,3 +52,13 @@ Revised order (the user, 2026-11-22 ~01:15: "the consolidation pass should come 
 2. only then `work: adopt` (one file per agent, its own file only), so every adoption job sees every verified header;
 3. then the close set-asides (deep retry), then one more consolidation pass and its adoption.
 Never run classes and adopt at the same time.
+
+## Set-aside round: order by what it unlocks (the user, 2026-11-22 09:40)
+
+"which functions correspond to classes that are very close to being done. So if we do those functions first, we can
+consolidate and adopt those classes, which may help with the later ones."
+Counted 09:40: 290 classes blocked by a single set-aside function, 89 by two (not LTCG/compiler-generated); 159 of them
+have every blocker within score 50; 13 blockers already match (8 tool problems, 5 name problems).
+Order: (1) no agents: recheck matching tool problems, send class-blocking name problems to addr-lib-agent first;
+(2) deep retries: sole blockers, then two-blocker classes, then the other close ones, guided by
+build/out/setaside-analysis.tsv's cause per function; (3) after each wave: consolidation pass, then adoption.
