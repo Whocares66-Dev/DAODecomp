@@ -81,3 +81,7 @@ GFxLogBase<GFxCharacter>* GFxLogBase<GFxCharacter>::DeletingDestructor(unsigned 
 template class GFxLogBase<GASEnvironment>;
 template class GFxLogBase<GFxSharedStateImpl>;
 template class GFxLogBase<GFxStream>;
+
+// FUNCTION: 0x009134C0 GFxLogBase<GFxSharedStateImpl>::`scalar deleting destructor'
+// FUNCTION: 0x00915B40 GFxLogBase<GFxStream>::`scalar deleting destructor'
+// FUNCTION: 0x00965C70 GFxLogBase<GASEnvironment>::`scalar deleting destructor'

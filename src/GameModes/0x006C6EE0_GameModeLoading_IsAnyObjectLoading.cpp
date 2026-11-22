@@ -1,33 +1,6 @@
 #include <windows.h>
+#include "CSAreaList.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int size();
-    T& Checked(unsigned int n) {
-        if (!(n < Count())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    unsigned int Count() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline T& operator[](unsigned int i)
-    {
-        if (i < Count())
-            return Checked(i);
-        return ECBase::ECDynArray<T>::s_default;
-    }
-};
-}
 
 class Stub {
 public:
@@ -43,14 +16,6 @@ public:
 class CCArea {
 public:
     bool AddWaitingObjects();
-};
-
-class CSAreaList {
-public:
-    char pad0[0xb8];
-    int* first;
-    int* last;
-    CCArea* GetAreaByIndex(int index);
 };
 
 class CCModule {
@@ -115,9 +80,9 @@ bool GameModeLoading::IsAnyObjectLoading()
         }
     }
     CSAreaList* areaList = g_clientExoApp->GetModule()->areaList;
-    int count = areaList->first == 0 ? 0 : ((int)areaList->last - (int)areaList->first) / 0x48;
+    int count = areaList->entries._Myfirst == 0 ? 0 : ((int)areaList->entries._Mylast - (int)areaList->entries._Myfirst) / 0x48;
     for (i = 0; i < count; ++i) {
-        CCArea* area = areaList->GetAreaByIndex(i);
+        CCArea* area = static_cast<CCArea*>(areaList->GetAreaByIndex(i));
         if (area != 0) {
             any |= area->AddWaitingObjects();
         }

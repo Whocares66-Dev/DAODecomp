@@ -1,32 +1,4 @@
-namespace std {
-template<class T>
-class deque {
-public:
-    void push_back(T* value);
-    int unk[9];
-};
-}
-
-class DADM {
-public:
-    class PacketBuffer {
-    public:
-        PacketBuffer() throw();
-        bool Allocate(unsigned int size);
-        void WriteByte(unsigned char value);
-        void WriteDword(unsigned int value);
-        void WriteBytes(void* src, unsigned int length);
-        void WriteWString(void* str);
-        int unk0;
-        unsigned char* cursor;
-        int unk8;
-        int consumed;
-    };
-    bool QueueDownloadRequest(void* s1, void* s2, void* s3, void* s4, bool flag);
-    char pad0[0x168];
-    std::deque<unsigned int> queue;
-};
-
+#include "DADM/PacketBuffer.h"  // verified class header (tools/adopt.py)
 // stand-in body so the compiler knows WriteByte leaves ecx alone
 __declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
 {
@@ -44,10 +16,10 @@ bool DADM::QueueDownloadRequest(void* s1, void* s2, void* s3, void* s4, bool fla
     unsigned int size = total * 2 + 0x12;
     a->Allocate(size);
     a->WriteByte(1);
-    a->WriteWString(s1);
-    a->WriteWString(s2);
-    a->WriteWString(s3);
-    a->WriteWString(s4);
+    a->WriteWString(*(const std::wstring*)s1);
+    a->WriteWString(*(const std::wstring*)s2);
+    a->WriteWString(*(const std::wstring*)s3);
+    a->WriteWString(*(const std::wstring*)s4);
     a->WriteByte(flag);
     PacketBuffer* b = new PacketBuffer();
     s3 = b;

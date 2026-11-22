@@ -25,3 +25,5 @@ void* GFxLoaderImpl::GetState()
     return 0;
 }
 
+// FUNCTION: 0x009143A0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
+// FUNCTION: 0x009143B0 [thunk]:GFxLoaderImpl::`vector deleting destructor'

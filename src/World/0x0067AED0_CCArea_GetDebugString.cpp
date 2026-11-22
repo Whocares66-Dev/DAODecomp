@@ -1,6 +1,5 @@
 // best attempt, score 4 (0 = match), agy:gemini-4-hydrogen: LTCG: free std::operator+ (0x004c3420 and 0x004c3360) receives its left operand in ecx with hidden return ptr and right operand on stack (ret 8), which VC8 cannot emit for a free function in one-file compilation without /GL. Solved the 2-byte stack offset diff (esp+0x64 -> esp+0x67) by adding __declspec(align(1)) to ResRef; candidate.cpp has score 4 (0 bytes differ, only the 0x004c3420 member-vs-free name check).
 #include <windows.h>
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring {
@@ -22,17 +21,22 @@ struct __declspec(align(1)) ResRef {
 };
 #pragma pack(pop)
 
-class CCArea : public CGameObject {
+class CGameObject {
 public:
-    int pad0[0x68 / 4];
-    ResRef resRef;
+    virtual ~CGameObject() {}
     void GetDebugString(void* outString);
 };
 
+class CCArea : public CGameObject {
+public:
+    int pad0[0x7C / 4];
+    ResRef resRef;
+    void GetDebugString(std::wstring* text);
+};
+
 // FUNCTION: 0x0067AED0
-void CCArea::GetDebugString(void* outString)
+void CCArea::GetDebugString(std::wstring* text)
 {
-    std::wstring* text = static_cast<std::wstring*>(outString);
     CGameObject::GetDebugString(text);
     ResRef r = resRef;
     *text = (*text + L" ResRef:") + std::wstring(r.ToCString());

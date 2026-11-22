@@ -444,3 +444,6 @@ void __cdecl ECBase::ECString::AssignInt(int value, ECString* out) {
     out->Assign(stream.str().c_str());
 }
 
+// FUNCTION: 0x00403880 std::basic_ostream<wchar_t,std::char_traits<wchar_t> >::`scalar deleting destructor'
+// FUNCTION: 0x004064F0 std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> >::`scalar deleting destructor'
+// FUNCTION: 0x004E12F0 std::basic_ios<wchar_t,std::char_traits<wchar_t> >::`scalar deleting destructor'

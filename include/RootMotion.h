@@ -31,7 +31,7 @@ class AnimClip { public:
  bool GetGobTranslation(int,void*);
 };
 class RootMotion { public:
- RootMotion(); void Start(void*,void*,void*,float); void Init(const Math::Vector4f*,const Vector3*); void Reset(); void SetYawScale(float); void AddRotation(const Math::Vector4f*); bool Update(Math::Vector4f*,Math::Vector4f*,int); void Rebase(Math::Vector4f*,Math::Vector4f*);
+ RootMotion(); ~RootMotion(); void Start(void*,void*,void*,float); void Init(const Math::Vector4f*,const Vector3*); void Reset(); void SetYawScale(float); void AddRotation(const Math::Vector4f*); bool Update(Math::Vector4f*,Math::Vector4f*,int); void Rebase(Math::Vector4f*,Math::Vector4f*);
  Math::Vec3Init position; Math::QuatInit baseOrientation; Math::Vector4f currentOrientation;
  float playRate; float translationScale, yawScale; int clipTimeMs; AnimClip* clip; char pad[12]; Math::Vector4f targetPosition; float targetYaw; int endTimeMs; unsigned char hasTargetPosition,hasTargetYaw,runWithoutClip; char pad2; float pauseFactor;
 };

@@ -1,19 +1,12 @@
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-class wstring {
-public:
-    union { wchar_t buf[8]; wchar_t* ptr; };
-    unsigned int size;
-    unsigned int res;
-    const wchar_t* c_str() const { if (res >= 8) return ptr; return buf; }
-};
-
 template <class T>
-class vector {
+class vector<T, allocator<T> > {
 public:
     vector(unsigned int count);
     int pad0;
@@ -32,13 +25,6 @@ public:
 namespace PtrVector_AtOrDefault { extern void* s_default; }
 
 namespace ECBase {
-struct ECString {
-    int pad0;
-    union { wchar_t buf[8]; wchar_t* ptr; };
-    unsigned size, res;
-    const wchar_t* c_str() const { if (res >= 8) return ptr; return buf; }
-};
-
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     ECDynArray(unsigned n) : std::vector<T>(n) {}

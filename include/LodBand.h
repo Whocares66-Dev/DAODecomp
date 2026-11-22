@@ -2,7 +2,8 @@
 #include "std/_Tree/const_iterator.h"
 
 struct LodEntry {
-    unsigned id, count;
+    unsigned id;
+    union { unsigned count; float dist; };
     union { float weight; unsigned weightBits; };
     union { float cost; unsigned costBits; };
     __declspec(noinline) LodEntry();

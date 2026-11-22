@@ -54,3 +54,4 @@ void GFxLoadProcess::FUN_0091F010(char p) {
     }
 }
 
+// FUNCTION: 0x0091EFF0 [thunk]:GFxLoadProcess::`vector deleting destructor'

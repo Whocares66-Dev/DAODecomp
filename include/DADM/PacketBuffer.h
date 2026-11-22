@@ -10,7 +10,17 @@ public:
     unsigned int res;
 };
 }
-namespace DADM {
+namespace std {
+template<class T>
+class deque {
+public:
+    void push_back(T* value);
+    int unk[9];
+};
+}
+
+class DADM {
+public:
 class PacketBuffer {
 public:
     PacketBuffer() throw();
@@ -31,7 +41,9 @@ public:
     union { int unk8; unsigned int size; };
     union { int consumed; int count; int unkC; };
 };
-}
-
-
-
+    bool SendToControlSocket(void* data, unsigned int length);
+    bool SendConfiguration(const std::wstring& idString);
+    bool QueueDownloadRequest(void* s1, void* s2, void* s3, void* s4, bool flag);
+    char pad0[0x168];
+    std::deque<unsigned int> queue;
+};

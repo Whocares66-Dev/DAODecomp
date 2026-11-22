@@ -1,15 +1,4 @@
-namespace Pathfinding {
-struct MapAbstraction {
-    void Free();
-};
-
-struct Grid {
-    char pad0[0x54];
-    MapAbstraction* abstraction;  // +0x54
-    void SetAbstraction(void* mapAbstraction);
-};
-}
-
+#include "Pathfinding/MapAbstraction.h"  // verified class header (tools/adopt.py)
 struct ECMemory {
     static void operator_delete(void* p);
 };

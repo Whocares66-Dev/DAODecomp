@@ -1,12 +1,12 @@
 #pragma once
 #include "Multithreading/Mutex.h"
-namespace Graphics { class IMemoryFootprint { public: virtual ~IMemoryFootprint() {} virtual void GetMemoryFootprint(int*, int*) = 0; }; }
+#include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/ScopedLock.h"
 #include "ResourceHandle.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace ECBase { class ECString { public: bool EqualsNoCase(ECString*); }; }
+namespace ECBase { class ECString; }
 namespace Graphics {
 class Material : public IMemoryFootprint {
 public:
@@ -16,12 +16,13 @@ public:
 };
 }
 namespace Multithreading {
-template<class T> class SynchSafePointer : public ResourceHandle {
+template<class T> class SynchSafePointer;
+template<> class SynchSafePointer<Graphics::Material> : public ResourceHandle {
 public:
  SynchSafePointer();
  SynchSafePointer(const SynchSafePointer&);
  ~SynchSafePointer() { Release(); }
- T* Get() const;
+ Graphics::Material* Get() const;
  void CommitReference();
  void Release();
 };

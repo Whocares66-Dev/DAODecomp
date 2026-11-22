@@ -1,20 +1,15 @@
-#include "../../include/Graphics/ISceneSubManager.h"
+#include "Graphics/ISceneSubManager.h"
+#include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
 // The animation header carries its own base declaration; isolate that declaration
 // while retaining the consolidated Graphics base and its layout.
 #define Graphics AnimationHeaderGraphics
+#define vector AnimationHeaderVector
 #include "Animation/AnimSceneManagerDefault.h"
+#undef vector
 #undef Graphics
 
 namespace Graphics {
 class ISceneInstance;
-}
-
-namespace Renderer {
-class LightManagerDefault {
-public:
-    LightManagerDefault(void* scene);
-    char pad0[0x130];
-};
 }
 
 namespace Renderer {

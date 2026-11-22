@@ -1,16 +1,11 @@
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-class D3DStateCache {
-public:
-    void FUN_0086F420();
-};
-
 class D3DGraphicsDriver {
 public:
     int pad0[0x100 / 4];
-    void* device;
+    IDirect3DDevice9* device;
     int pad1[(0x1ac - 0x104) / 4];
     D3DStateCache stateCache;
-    int pad2[(0x735c - 0x1b0) / 4];
     bool inScene;
     void BeginScene();
 };
@@ -20,8 +15,8 @@ public:
 void D3DDriver::D3DGraphicsDriver::BeginScene()
 {
     if (!inScene) {
-        void* dev = device;
-        ((int (__stdcall*)(void*))(*(void***)dev)[0xa4 / 4])(dev);
+        IDirect3DDevice9* dev = device;
+        dev->BeginScene();
         inScene = true;
     }
     stateCache.FUN_0086F420();

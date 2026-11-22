@@ -4,7 +4,19 @@
 #define Vector4f RenderContextVector4f
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 #undef Vector4f
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
+#include "CSAreaList.h"  // verified class header (tools/adopt.py)
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+// ArrivalPoint retains its empty base and its original dependency layouts.
+#define wstring ArrivalWideString
+#define CResRef ArrivalCResRef
+#define ResRef ArrivalResRef
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
+#undef ResRef
+#undef CResRef
+#undef wstring
 // The loading-state header carries its own ABI-compatible string declaration.
 #define wstring LoadingStateString
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
@@ -53,12 +65,6 @@ public:
     ISceneInstance* scene;
     char pad2[0x658 - 0x630];
     ChunkManager* chunkManager;
-};
-
-class CSAreaList {
-public:
-    CCArea* FindArea(void* tag);
-    void* GetAreaByIndex(int index);
 };
 
 class CCModule {
@@ -124,13 +130,13 @@ void GameModeLoading::SwitchToArrivalArea()
                 if (area != 0) {
                     area->UnloadRooms();
                 }
-                CCArea* arrival = module->areaList->FindArea(&arrivalPoint.areaTag);
+                CCArea* arrival = (CCArea*)module->areaList->FindArea((ECBase::ECString*)&arrivalPoint.areaTag);
                 if (arrival == 0) {
                     arrival = (CCArea*)module->areaList->GetAreaByIndex(0);
                     if (arrival == 0) {
                         return;
                     }
-                    arrivalPoint.areaTag = arrival->tag;
+                    ((std::wstring&)arrivalPoint.areaTag) = arrival->tag;
                 }
                 if (arrival->scene != 0) {
                     typedef void (__thiscall *SetScene)(Graphics*, void*);

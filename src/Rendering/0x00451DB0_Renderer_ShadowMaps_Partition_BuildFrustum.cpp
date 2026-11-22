@@ -1,4 +1,5 @@
 #include "Math/Plane.h"
+#include "Renderer/ICameraInternal.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) Vector3 {
     union {
@@ -27,44 +28,6 @@ struct __declspec(align(16)) Vector3 {
 };
 
 namespace Renderer {
-class ICameraInternal {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual float GetAspectRatio();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void GetForward(Vector3* out);
-    virtual void v12();
-    virtual void GetRight(Vector3* out);
-    virtual void GetPosition(Vector3* out);
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual float GetFieldOfView();
-};
-
 namespace ShadowMaps {
 class Partition {
 public:
@@ -99,9 +62,9 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal* camera, floa
     farHeight = halfTan * sliceEnd;
     farWidth = aspect * farHeight;
 
-    camera->GetPosition(&pos);
-    camera->GetForward(&fwd);
-    camera->GetRight(&right);
+    camera->GetPosition(&pos.x);
+    camera->GetForward(&fwd.x);
+    camera->GetRight(&right.x);
     up = right.Cross(fwd);
 
     Vector3 nearCenter = pos + fwd.ScaledDirection(sliceStart);

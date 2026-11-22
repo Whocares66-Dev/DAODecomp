@@ -1,12 +1,7 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CResARE.h"  // verified class header (tools/adopt.py)
 
-
-class CResARE {
-public:
-    virtual ~CResARE() {}
-    int pad[0x2C];
-};
 
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder {
 public:

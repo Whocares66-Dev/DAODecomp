@@ -1,29 +1,11 @@
 // best attempt, score 4 (0 = match), Claude Haiku 5.5: score 4, 0 bytes differ: body matches byte for byte. Record is HostWindow* w = (HostWindow*)((char*)this + hostWindowIndex*0x950) with active at +0x18 and endpointId at +0x20 (pad0[6], active, pad1, endpointId). The only remaining item is a reference-name note: function-local static s_text (0x00C4BE68) demangles as CNetLayer::??GetHostAddressPortString::?L::s_text while the library says CNetLayer::GetHostAddressPortString::s_text. The address is right. Likely a checker demangling quirk for local statics in members (the ?1 scope), not a wrong library name. NAME: 0x00A34FC0 CNetLayer::GetHostAddressPortString::s_text cannot be spelled differently in C++ as a function-local static; please verify the checker's handling of ?1 local-static scopes.
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-private:
-    int pad[7];
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
-
-int __cdecl atexit(void (__cdecl* func)(void));
-
-class CNetLayerInternal {
-public:
-    void* GetEndpointAddressString(unsigned int endpointId);
-    int GetEndpointPort(unsigned int endpointId);
-};
+#include <winsock2.h>
+#define string LibraryString
+#define wstring LibraryWString
+#include "ECBase/ECString.h"
+#undef wstring
+#undef string
+#include "CNetLayerInternal.h"
 
 extern void* DAT_00C4BE6C;
 extern unsigned int DAT_00C4BE80;

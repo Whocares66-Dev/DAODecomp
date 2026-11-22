@@ -4,7 +4,7 @@
 #include <string>
 #include <d3d9.h>
 void operator delete(void*) throw();
-namespace std { template<class T> class vector { public: vector(int); void _Tidy() throw(); ~vector() { _Tidy(); } int pad[4]; }; }
+#include "D3DStateCache.h"
 namespace D3DDriver {
 class D3DGraphicsDriver; class ShaderConstant; class D3DStateCache;
 class ShaderParameter { public: int pad0[7]; union { int unk1C; int kind; int type; }; union { unsigned int startRegister; unsigned int unk20; }; union { unsigned int count; unsigned int unk24; }; void* PackData(unsigned int, unsigned int, unsigned int*); };

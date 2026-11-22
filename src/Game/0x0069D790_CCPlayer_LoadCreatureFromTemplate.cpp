@@ -2,6 +2,7 @@
 
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "CExoGFF.h"  // verified class header (tools/adopt.py)
 using ECBase::ECString;
 
 // The null-terminated narrow constructor and copy assignment are out of line.
@@ -20,12 +21,6 @@ class CreatureName : public ECString {
 public:
     ECString& FUN_004C2AB0(const ECString&);
 };
-class CResGFF {
-public:
-    virtual void Slot0(int flags);
-    int GetRootStruct(unsigned int* structHandle);
-};
-
 namespace SmartData {
 struct NoMemberLookup;
 struct InternalStorage;
@@ -38,14 +33,6 @@ public:
     T value;
 };
 }
-
-class CExoGFF : public CResGFF {
-public:
-    CExoGFF(void* name, unsigned int resType);
-    char pad0[0x58];
-    int field5c;
-    char pad1[0xd8 - 0x60];
-};
 
 class CCCreature {
 public:
@@ -164,9 +151,9 @@ unsigned int __stdcall CCPlayer::LoadCreatureFromTemplate(void* templateName, CC
 
                 reader->GetRootStruct(&root);
                 int loaded = cr->Load(reader, &root, gffStruct, flag);
-                if (!loaded) { reader->Slot0(1); return 0xf917; }
+                if (!loaded) { delete reader; return 0xf917; }
                 {
-                    reader->Slot0(1);
+                    delete reader;
                     ResRef* name = (ResRef*)templateName;
                     char* text = name->ToCString();
                     CreatureNameTemporary tmp(text);
@@ -181,7 +168,7 @@ unsigned int __stdcall CCPlayer::LoadCreatureFromTemplate(void* templateName, CC
                     return 0;
                 }
             }
-            reader->Slot0(1);
+            delete reader;
         }
     }
     return 0xf917;

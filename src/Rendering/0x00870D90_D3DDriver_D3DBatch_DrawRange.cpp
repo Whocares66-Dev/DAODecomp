@@ -1,10 +1,5 @@
-class D3DDriver {
-public:
-    class D3DStateCache {
-    public:
-        void DrawPrimitive(int primitiveType, unsigned startVertex, unsigned primitiveCount);
-    };
-
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
+namespace D3DDriver {
     class VertexDecl {
     public:
         virtual void unk0();
@@ -41,7 +36,7 @@ public:
         void BindVertexStreams(D3DStateCache* a, unsigned b, unsigned c, unsigned d, unsigned e);
         void DrawRange(D3DStateCache* a1, unsigned a2, unsigned a3, unsigned a4, unsigned a5, unsigned a6, unsigned a7);
     };
-};
+}
 
 // FUNCTION: 0x00870D90
 void D3DDriver::D3DBatch::DrawRange(D3DStateCache* a1, unsigned a2, unsigned a3, unsigned a4, unsigned a5, unsigned a6, unsigned a7)

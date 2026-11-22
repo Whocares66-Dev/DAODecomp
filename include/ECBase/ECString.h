@@ -7,12 +7,21 @@
 #include <stdarg.h>
 #include <xstring>
 namespace std {
-template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > : public _String_val<wchar_t, allocator<wchar_t> > {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >
+#ifndef DAO_ADOPT_AREA_LOAD_TYPES
+    : public _String_val<wchar_t, allocator<wchar_t> >
+#endif
+{
 public:
     typedef __w64 unsigned size_type;
     typedef _String_iterator<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > iterator;
     typedef _String_const_iterator<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > const_iterator;
-#if defined(DAO_WSTRING_CONCAT_OPERATIONS)
+#if defined(DAO_ADOPT_AREA_LOAD_TYPES)
+    unsigned allocatorStorage;
+    wchar_t buffer[8];
+#elif defined(DAO_GFF_WSTRING_OPERATIONS)
+    unsigned int buffer[4];
+#elif defined(DAO_WSTRING_CONCAT_OPERATIONS)
     // The allocator occupies the first byte. Keep the buffer at +4 with its natural alignment.
     unsigned short storagePadding;
     wchar_t buffer[8];
@@ -28,7 +37,11 @@ public:
     explicit basic_string(const allocator<wchar_t>&) { _Tidy(); }
     void _Eos(unsigned n) { _Mysize = n; _Myptr()[n] = 0; }
     void _Tidy(bool built = false, unsigned newsize = 0) {
+#ifdef DAO_ADOPT_AREA_LOAD_TYPES
+        if (built && _Myres >= 8) allocator<wchar_t>().deallocate(*(wchar_t**)buffer, _Myres + 1);
+#else
         if (built && _Myres >= 8) _Alval.deallocate(*(wchar_t**)buffer, _Myres + 1);
+#endif
         _Myres = 7;
         _Eos(newsize);
     }
@@ -40,13 +53,17 @@ public:
 #elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
     explicit basic_string(const char*);
 #endif
+#if defined(DAO_GFF_WSTRING_OPERATIONS)
+    basic_string(const wchar_t*);
+#else
     __forceinline basic_string(const wchar_t* s) {
         _Myres = 7; _Mysize = 0; buffer[0] = 0;
         assign(s, (unsigned)wcslen(s));
     }
+#endif
 #pragma intrinsic(wcslen)
     basic_string(const wchar_t*, unsigned);
-#if defined(DAO_WSTRING_CONCAT_OPERATIONS)
+#if defined(DAO_WSTRING_CONCAT_OPERATIONS) || defined(DAO_GFF_WSTRING_OPERATIONS) || defined(DAO_ADOPT_AREA_LOAD_TYPES)
     ~basic_string();
 #elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
     ~basic_string() throw();
@@ -64,8 +81,8 @@ public:
         return _Assign(first, last, _Iter_cat(first));
     }
     template<class It> basic_string& _Assign(It first, It last, input_iterator_tag);
-    iterator begin() { return iterator(_Myptr(), this); }
-    iterator end() { return iterator(_Myptr() + _Mysize, this); }
+    iterator begin() { return iterator(_Myptr(), (const _Container_base*)this); }
+    iterator end() { return iterator(_Myptr() + _Mysize, (const _Container_base*)this); }
     basic_string& erase(unsigned = 0, unsigned = ~0u);
     basic_string& insert(unsigned, const wchar_t*, unsigned);
     basic_string& append(unsigned, wchar_t);
@@ -77,8 +94,8 @@ public:
     basic_string substr(int offset, int count);
     unsigned size() const { return _Mysize; }
     unsigned length() const { return _Mysize; }
-    const wchar_t* c_str() const { return _Myres >= 8 ? *(const wchar_t* const*)buffer : buffer; }
-    wchar_t* _Myptr() { return _Myres >= 8 ? *(wchar_t**)buffer : buffer; }
+    const wchar_t* c_str() const { return _Myres >= 8 ? *(const wchar_t* const*)buffer : (const wchar_t*)buffer; }
+    wchar_t* _Myptr() { return _Myres >= 8 ? *(wchar_t**)buffer : (wchar_t*)buffer; }
     const wchar_t* _Myptr() const { return c_str(); }
     wchar_t& operator[](unsigned i) { if (i > _Mysize) _invalid_parameter_noinfo(); return _Myptr()[i]; }
     const wchar_t& operator[](unsigned i) const { if (i > _Mysize) _invalid_parameter_noinfo(); return _Myptr()[i]; }
@@ -167,7 +184,12 @@ public:
     int ReplaceFirst(ECString* from, ECString* to, int start);
     void ReplaceAll(ECString* from, ECString* to);
     static void __cdecl Format(void* dest, unsigned short* format, ...);
+#ifdef DAO_ADOPT_AREA_LOAD_TYPES
+    __forceinline ~ECString() {}
+    __forceinline explicit ECString(const char* text) : std::wstring(text) {}
+#else
     ~ECString();
+#endif
     ECString Left(unsigned n);
     ECString() {}
     __forceinline explicit ECString(const std::wstring& text) : std::wstring(text) {}

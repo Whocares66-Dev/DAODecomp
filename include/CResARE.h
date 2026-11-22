@@ -1,12 +1,6 @@
 #pragma once
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include <xstring>
 
 class CResGFF {
 public:
@@ -19,5 +13,5 @@ class CResARE : public CResGFF {
 public:
     CResARE(void* arg);
     virtual ~CResARE() {}
-    int pad[0x2C];
+    int pad[0x17];
 };

@@ -1,14 +1,5 @@
+#include "Renderer/LightSlot.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-namespace Renderer {
-class LightSlot {
-public:
-    int ref;
-    int unk4;
-    int state;
-    float fadeTime;
-};
-}
 
 namespace ECBase {
 template<class T>
@@ -57,18 +48,18 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
         else
             p = &DAT_00C1EF24;
         LightSlot* slot = *p;
-        if (slot->ref == 0) {
+        if (slot->light.unk0 == 0) {
             RemoveSlot((unsigned int)i);
         } else {
-            int st = slot->state;
+            int st = slot->fadeState;
             if (st != 2) {
-                float f = g_graphics->frameStep + slot->fadeTime;
-                slot->fadeTime = f;
+                float f = g_graphics->frameStep + slot->fadeSeconds;
+                slot->fadeSeconds = f;
 
                 if (force != 0 || f > s_fadeOutSeconds) {
                     if (st == 1) {
-                        slot->state = 2;
-                        slot->fadeTime = 0.0f;
+                        slot->fadeState = 2;
+                        slot->fadeSeconds = 0.0f;
                     } else if (st == 3) {
                         RemoveSlot((unsigned int)i);
                         removed = removed + 1;

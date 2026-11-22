@@ -135,14 +135,22 @@ public:
 };
 }
 namespace Graphics {
+class MaterialShader;
 class MaterialState {
 public:
-    int pad0[0x13];
+    int pad0[0x12];
+    void* driver;
     int unk4C;
     unsigned short unk50;
+    unsigned short pad52;
+    Multithreading::SynchSafePointer<MaterialShader> safePtr;
+    int stateData;
+    void CreateDeviceStates(void* material);
+    bool SetMaterialObject(void* safePointer);
     std::vector<MaterialStateEntry>& GetAddress_0x38();
     std::vector<MaterialSamplerState>* FUN_00423DF0();
     int GetDword_0x4C();
+    bool IsValid();
 };
 class MaterialStateManager : public IMemoryFootprint {
 public:
@@ -176,3 +184,4 @@ public:
     unsigned char unk5F0;
 };
 }
+

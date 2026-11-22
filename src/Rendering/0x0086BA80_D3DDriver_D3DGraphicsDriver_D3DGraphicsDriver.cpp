@@ -2,22 +2,13 @@
 #include <string.h>
 #include <new>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 // Keep the capabilities header's minimal owner view separate from the full driver layout below.
 #define D3DGraphicsDriver D3DGraphicsDriverHeaderView
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"  // verified class header (tools/adopt.py)
 #undef D3DGraphicsDriver
 
 void* operator_new(unsigned int size);
-
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    ~vector();
-    void VectorClear(char c);
-    int pad[4];
-};
-}
 
 namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray() : std::vector<T>(0) {} void Clear(bool); }; }
 
@@ -29,13 +20,6 @@ namespace Graphics { class GraphicsDriver { public: virtual ~GraphicsDriver(); }
 namespace D3DDriver {
 class D3DGraphicsDriver;
 class D3DGraphicsDriverManager;
-
-class D3DStateCache {
-public:
-    D3DStateCache();
-    ~D3DStateCache();
-    int pad[1];
-};
 
 class D3DGraphicsDriver : public Graphics::GraphicsDriver {
 public:
@@ -67,7 +51,6 @@ public:
     unsigned int unsupportedFilterFlags;    // +0x1A4
     volatile unsigned int unsupportedFilterFlags2;   // +0x1A8
     D3DStateCache stateCache;               // +0x1AC
-    int pad1B0[(0x735c - 0x1b0) / 4];
     bool inScene;                           // +0x735C
     int textureLoadWidth;                   // +0x7360
     int textureLoadHeight;                  // +0x7364

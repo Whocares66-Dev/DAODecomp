@@ -1,4 +1,5 @@
 #include <CRules.h>
+#include "PerformAbilityMessage.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 template<class T> class Attribute {
@@ -46,12 +47,6 @@ public:
     bool IsDown(int* key);
 };
 
-struct PerformAbilityMessage {
-    int unk0;
-    int ability;
-    int caster;
-    int item;
-};
 
 struct __declspec(align(16)) Vector3 {
     float x, y, z;
@@ -93,20 +88,20 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage*
     } locals;
 
     locals.targetFlags = 0;
-    g_rules->GetInt(1, message->ability, 0xf642429, &locals.targetFlags);
+    g_rules->GetInt(1, message->unk4, 0xf642429, &locals.targetFlags);
     if (locals.targetFlags != 0) {
         g_aimRemake = true;
         locals.abilityType = 0;
-        g_rules->GetInt(1, message->ability, 0xacefc4c2, &locals.abilityType);
+        g_rules->GetInt(1, message->unk4, 0xacefc4c2, &locals.abilityType);
         locals.modeOn = -1;
-        creature = g_clientExoApp->GetCreatureById(message->caster);
+        creature = g_clientExoApp->GetCreatureById(message->unk8);
         if (creature && creature->stats.Get()) {
             CCCreatureStats* stats = creature->stats.Get();
-            locals.modeOn = stats->IsModeOn(message->ability);
+            locals.modeOn = stats->IsModeOn(message->unk4);
         }
 
         locals.itemTag = 0;
-        CCObject* itemObject = g_clientExoApp->GetObjectById(message->item);
+        CCObject* itemObject = g_clientExoApp->GetObjectById(message->unkC);
         if (itemObject) {
             locals.itemTag = &itemObject->tagText;
         }
@@ -114,37 +109,37 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage*
         int usable = 1;
         if (creature) {
             CCCreatureStats* stats = creature->stats.Get();
-            usable = stats->CanUseAbility(message->ability, 0, locals.itemTag);
+            usable = stats->CanUseAbility(message->unk4, 0, locals.itemTag);
         }
         if (!usable) {
             return true;
         }
 
         if (locals.targetFlags == 1) {
-            UseAbility(message->ability, message->caster, message->item, message->caster, Vector3());
+            UseAbility(message->unk4, message->unk8, message->unkC, message->unk8, Vector3());
         } else {
             locals.key = 0x2f;
             if (Input::Get()->IsDown(&locals.key) && (locals.targetFlags & 1)) {
-                UseAbility(message->ability, message->caster, message->item, message->caster, Vector3());
+                UseAbility(message->unk4, message->unk8, message->unkC, message->unk8, Vector3());
             } else if (locals.abilityType == 2 && locals.modeOn == 1) {
-                UseAbility(message->ability, message->caster, message->item, message->caster, Vector3());
+                UseAbility(message->unk4, message->unk8, message->unkC, message->unk8, Vector3());
             } else {
                 locals.useAttackTarget = 0;
-                g_rules->GetInt(1, message->ability, 0x1c7ca631, &locals.useAttackTarget);
+                g_rules->GetInt(1, message->unk4, 0x1c7ca631, &locals.useAttackTarget);
                 bool beginTargeting = false;
                 if (g_clientExoApp->GetObjectById(g_selectedTarget)) {
                     if (ValidTarget(g_clientExoApp->GetObjectById(g_selectedTarget), locals.targetFlags)) {
-                        UseAbility(message->ability, message->caster, message->item, g_selectedTarget, Vector3());
+                        UseAbility(message->unk4, message->unk8, message->unkC, g_selectedTarget, Vector3());
                     } else {
-                        BeginTargeting(message->ability, message->caster, message->item);
+                        BeginTargeting(message->unk4, message->unk8, message->unkC);
                     }
                 } else if (locals.useAttackTarget) {
-                    CCCreature* caster = g_clientExoApp->GetCreatureById(message->caster);
+                    CCCreature* caster = g_clientExoApp->GetCreatureById(message->unk8);
                     if (caster) {
                         CClientExoApp* app = g_clientExoApp;
                         CCObject* target = app->GetObjectById(AttackTarget(caster));
                         if (target && ValidTarget(target, locals.targetFlags)) {
-                            UseAbility(message->ability, message->caster, message->item, target->id.Get(),
+                            UseAbility(message->unk4, message->unk8, message->unkC, target->id.Get(),
                                        Vector3());
                         } else {
                             beginTargeting = true;
@@ -154,7 +149,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage*
                     beginTargeting = true;
                 }
                 if (beginTargeting) {
-                    BeginTargeting(message->ability, message->caster, message->item);
+                    BeginTargeting(message->unk4, message->unk8, message->unkC);
                 }
             }
         }

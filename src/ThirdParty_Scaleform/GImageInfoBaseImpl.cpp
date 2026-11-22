@@ -58,7 +58,5 @@ void GImageInfoBaseImpl::NoOp_8(int unused, int event)
     }
 }
 
-
-
-
-
+// FUNCTION: 0x0090D0A0 [thunk]:GImageInfoBaseImpl::`vector deleting destructor'
+// FUNCTION: 0x009DCF60 GTexture::ChangeHandler::`scalar deleting destructor'

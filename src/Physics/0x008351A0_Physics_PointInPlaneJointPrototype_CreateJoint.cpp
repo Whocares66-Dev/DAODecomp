@@ -20,7 +20,7 @@ public:
  NX_INLINE bool isValid() const { return NxJointDesc::isValid(); }
 };
 #endif
-#include "Physics/Joint.h"
+#include "Physics/PointInPlaneJoint.h"  // verified class header (tools/adopt.py)
 struct Vec3 { float x,y,z,w; };
 namespace Physics {
 class PhysicsActor {
@@ -29,7 +29,6 @@ public:
  int unk4; void* unk8;
 };
 NxVec3 ToNxVec3(const Vec3&);
-class PointInPlaneJoint : public Joint { public: PointInPlaneJoint(void* p) : Joint(p) {} };
 class PointInPlaneJointPrototype {
 public:
  char pad0[0x10]; Vec3 unk10,unk20,unk30,unk40,unk50,unk60; float unk70,unk74; char unk78;

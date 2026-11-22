@@ -1,3 +1,4 @@
+#include "LodBand.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -154,16 +155,6 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern float g_objectShowDistance;
 extern float g_creatureShowDistance;
-
-struct LodEntry {
-    int id;
-    float dist;
-};
-
-class LodBand {
-public:
-    void EvictOverBudget();
-};
 
 class LodManager {
 public:

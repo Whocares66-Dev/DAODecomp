@@ -3,6 +3,7 @@
 #include <windows.h>
 #undef Yield
 #undef FindResource
+#ifndef DAO_ADOPT_AREA_LOAD_TYPES
 namespace std {
 struct wstring {
     unsigned unk0; wchar_t buffer[8]; unsigned size; unsigned capacity;
@@ -45,6 +46,10 @@ class EclipseGame { public: static EclipseGame* Get(); AddInsManager* GetAddInMa
 std::wstring ConcatWString(const wchar_t*, const std::wstring&);
 void FUN_004C35F0(void*, const wchar_t*, void*);
 namespace ECFileAccess { class Aliases { public: static Aliases* Get(); const std::wstring& Find(const std::wstring&); }; }
+
+#else
+class Resource;
+#endif
 
 class Resources {
 public:

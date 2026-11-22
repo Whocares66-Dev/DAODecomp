@@ -1,32 +1,22 @@
 #include <windows.h>
 #include "ResRef.h"
 #include <new>
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "Resources.h"
+#include "GameModeCutsceneData.h"  // verified class header (tools/adopt.py)
+#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+#include "IAreaLayout.h"  // verified class header (tools/adopt.py)
+#include "GameModeData.h"  // verified class header (tools/adopt.py)
 extern "C" unsigned long __stdcall FUN_0041E870();
 namespace std {
-    class wstring {
-        public: char buf[20];
-        unsigned size;
-        unsigned cap;
-        wstring(const char*);
-        wstring(const wstring&);
-        ~wstring();
-        wstring substr(unsigned, unsigned) const;
-    };
-    template<class T> class vector {
-        public: int pad;
-        T* first;
-        T* last;
-        T* end;
-        vector(unsigned);
-        void _Tidy() throw();
-        ~vector(){ ((vector<void*>*)this)->_Tidy();
-        } };
-}
-namespace ECBase {
-    class ECString : public std::wstring {
-        public: ECString(const char* s):std::wstring(s){} ECString Left(unsigned);
-    };
-    template<class T> class ECDynArray;
+template<> class vector<void*> { public: void _Tidy() throw(); };
+template<> class vector<unsigned int> {
+public: int pad; unsigned int* first; unsigned int* last; unsigned int* end;
+vector(unsigned); void _Tidy() throw();
+~vector(){ ((vector<void*>*)this)->_Tidy(); }
+};
 }
 namespace SmartData {
     class Attribute {
@@ -41,9 +31,6 @@ namespace EC {
         int CountPendingRooms();
     };
 }
-class IAreaLayout {
-    public: int CountPendingRooms();
-};
 class CCPlayer;
 class CCArea;
 class CCCreature;
@@ -211,7 +198,7 @@ class EclipseGame {
     std::wstring cutscene;
     std::wstring stage;
     __forceinline unsigned CutsceneLength() const {
-        return cutscene.size;
+        return cutscene._Mysize;
     } char pad2[0x25c-0x17c];
     int unk25c;
     static EclipseGame* Get();
@@ -221,23 +208,6 @@ class EclipseGame {
     void SetStartupScript(std::wstring);
 };
 extern std::wstring g_emptyString;
-class CutscenePlayer {
-    public: bool SetStageByTag(void*);
-};
-class GameModeData { public: virtual void FreeContents(); virtual ~GameModeData(); };
-class GameModeCutsceneData : public GameModeData {
-    public:
-    CutscenePlayer* player;
-    static GameModeCutsceneData* Create(void*);
-};
-class GameModeLoadingState {
-public:
-    void SetAreaStep(int);
-    char pad[0x68];
-    unsigned char loadedFromSave;
-    char pad2[0xb];
-    int areaStep;
-};
 #include <Eclipse/IGraphics.h>
 extern Eclipse::IGraphics* g_graphics;
 class GameModeLoading {
@@ -299,7 +269,7 @@ void GameModeLoading::AreaLoadSteps() {
             CCPlayer* p;
             CCCreature* c;
             CCArea* a;
-            if(!FUN_00402CA0()->cutscene.size && (p=g_clientExoApp->player) && (c=p->GetControlledCreature()) && (a=c->Area())) a->RaiseAreaLoadSpecialEvent(p,s->loadedFromSave);
+            if(!FUN_00402CA0()->cutscene._Mysize && (p=g_clientExoApp->player) && (c=p->GetControlledCreature()) && (a=c->Area())) a->RaiseAreaLoadSpecialEvent(p,s->loadedFromSave);
             s->SetAreaStep(4);
             break;
         }
@@ -322,7 +292,7 @@ void GameModeLoading::AreaLoadSteps() {
             break;
         }
         case 5: {
-            if(g_clientExoApp->ai && FUN_00402CA0()->cutscene.size == 0) {
+            if(g_clientExoApp->ai && FUN_00402CA0()->cutscene._Mysize == 0) {
                 g_clientExoApp->ai->UpdateObjects();
                 g_clientExoApp->ai->Update(0);
                 CCArea* a=g_clientExoApp->GetControlledCreatureArea();
@@ -371,7 +341,7 @@ void GameModeLoading::AreaLoadSteps() {
                 a->SetSoundsAndMusicActive(true);
                 a->ApplyEffectsAfterLoad();
             }
-            if(FUN_00402CA0()->GetStartupScript().size > 0) {
+            if(FUN_00402CA0()->GetStartupScript()._Mysize > 0) {
                 if(!g_clientExoApp->RunScriptOnControlledCreature(FUN_00402CA0()->GetStartupScript())) FUN_00402CA0()->Shutdown();
                 FUN_00402CA0()->SetStartupScript(g_emptyString);
             }
@@ -381,18 +351,18 @@ void GameModeLoading::AreaLoadSteps() {
                 a->RoomsSeen(&rooms);
             }
             if(FUN_00402CA0()->CutsceneLength() > 0) {
-                GameModeCutsceneData* d=GameModeCutsceneData::Create(&FUN_00402CA0()->cutscene);
+                GameModeCutsceneData* d=(GameModeCutsceneData*)GameModeCutsceneData::Create(&FUN_00402CA0()->cutscene);
                 if(d) {
-                    if(FUN_00402CA0()->stage.size > 0 && d->player) d->player->SetStageByTag(&FUN_00402CA0()->stage);
+                    if(FUN_00402CA0()->stage._Mysize > 0 && d->player4) d->player4->SetStageByTag(&FUN_00402CA0()->stage);
                     g_clientExoApp->controller->SetGameMode(5,1,d);
                 } }
             if(EclipseGame::Get()) {
                 ResRef r=a->resRef;
                 ECBase::ECString name(r.ToCString());
                 ECBase::ECString left=name.Left(15);
-                std::wstring right=name.substr(15,-1);
+                std::wstring right=((const std::wstring&)name).substr(15u,~0u);
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x4d415241,&left,0);
-                if(right.size) EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x4d415242,&right,0);
+                if(right._Mysize) EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x4d415242,&right,0);
             }
             FUN_00402CA0()->unk25c=0;
             field150=FUN_0041E870();

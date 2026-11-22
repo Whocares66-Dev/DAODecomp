@@ -14,6 +14,7 @@
 #include "ResRef.h"
 
 namespace std {
+#ifndef DAO_AREA_EXTERNAL_WSTRING
 class wstring {
 public:
     int unk0;
@@ -25,6 +26,7 @@ public:
     unsigned rfind(wchar_t);
     wstring substr(unsigned,unsigned) const;
 };
+#endif
 }
 namespace ECBase { template<class T> class ECDynArray; }
 namespace std {
@@ -43,6 +45,20 @@ public:
     __forceinline T& operator[](unsigned i) { if(i<size()) return CheckedAt(i); return ECBase::ECDynArray<T>::s_default; }
     __forceinline T* At(unsigned i) { return reinterpret_cast<ECBase::ECDynArray<T>*>(this)->At(i); }
     __forceinline T* AtInline(unsigned i) { return &(*this)[i]; }
+};
+template<> class vector<unsigned int> {
+public:
+    int _Alval;
+    unsigned int* _Myfirst;
+    unsigned int* _Mylast;
+    unsigned int* _Myend;
+    int size();
+    unsigned int& Checked(unsigned int n) {
+        if (!(n < Count())) _invalid_parameter_noinfo();
+        return *(_Myfirst + n);
+    }
+    unsigned int Count() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
+    unsigned int& operator[](unsigned int i);
 };
 template<> class vector<wstring> {
 public:
@@ -106,6 +122,12 @@ public:
     T* At(unsigned);
     __forceinline T* AtInline(unsigned i) { return &(*this)[i]; }
 };
+}
+namespace std {
+__forceinline unsigned int& vector<unsigned int>::operator[](unsigned int i) {
+    if (i < Count()) return Checked(i);
+    return ECBase::ECDynArray<unsigned int>::s_default;
+}
 }
 class CSAreaList : public CResLST {
 public:

@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MemoryFootprintTally;
 
@@ -16,12 +17,6 @@ public:
 }
 
 namespace D3DDriver {
-class D3DStateCache {
-public:
-    void SetIndices(void* index_buffer, bool force);
-    void DrawIndexedPrimitive(int type, int baseVertexIndex, unsigned minVertexIndex, unsigned numVertices, unsigned startIndex, unsigned primCount);
-};
-
 class VertexDecl {
 public:
     virtual void unk0();
@@ -74,6 +69,6 @@ void D3DDriver::D3DBatchIndex::DrawRange(D3DStateCache* a1, int a2, int a3, int 
     if (a10) a1->SetIndices(a10->GetIndexBuffer(), false);
     else a1->SetIndices(indexStream->GetIndexBuffer(), false);
     vertexDeclaration->unk6((unsigned)a1);
-    a1->DrawIndexedPrimitive(unk16(), a2, a3, a4, a5, a6);
+    a1->DrawIndexedPrimitive((D3DPRIMITIVETYPE)unk16(), a2, a3, a4, a5, a6);
     UnbindStreams(a1, a9, a10);
 }

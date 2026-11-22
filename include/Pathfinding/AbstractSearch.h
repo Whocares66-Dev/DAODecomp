@@ -2,6 +2,9 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();
+namespace ECMemory { void operator_delete(void* p) throw(); }
+#ifndef DAO_PATHFINDING_VECTOR_DEFINED
+#define DAO_PATHFINDING_VECTOR_DEFINED
 namespace std {
 struct _Container_base {};
 struct _Iterator_base {
@@ -12,10 +15,18 @@ template<class T>
 class vector : public _Container_base {
 public:
     vector() : first(0), last(0), capacityEnd(0) {}
+    struct _Iter {
+        vector* c; T* p;
+        _Iter(vector* c_, T* p_) : c(c_), p(p_) {}
+    };
+    _Iter erase(_Iter a, _Iter b);
     void FUN_0072C730(int n);
     void resize(unsigned int count, T value);
     unsigned size();
-    void _Tidy();
+    void _Tidy() throw() {
+        if (first != 0) ECMemory::operator_delete(first);
+        first = 0; last = 0; capacityEnd = 0;
+    }
     ~vector() { _Tidy(); }
 
     class const_iterator : public _Iterator_base {
@@ -60,6 +71,7 @@ public:
 };
 }
 
+#endif
 #include <Pathfinding/SearchEnvironment.h>
 #include <EC/ITimer.h>
 namespace Pathfinding {
@@ -67,7 +79,7 @@ struct Quad { float priority; float costSoFar; unsigned id; unsigned parent; };
 class AStarSearch {
 public:
     AStarSearch();
-    ~AStarSearch();
+    ~AStarSearch() throw();
     Quad* HeapFront(Quad* result);
     void HeapPop();
     void HeapPush(const Quad& node);

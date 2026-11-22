@@ -1,4 +1,5 @@
 #pragma once
+#include "Multithreading/Mutex.h"
 #include <windows.h>
 #include <new>
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -54,7 +55,7 @@ template<> struct vector<CCVisualEffect*> : ECBase::ECDynArray<CCVisualEffect*> 
     void resize(unsigned int n);
 };
 }namespace Multithreading {
-class Mutex { public: int pad[8]; Mutex(bool recursive = false, int unused = 0); ~Mutex(); };
+
 }
 class CCVisualEffectPool {
 public:

@@ -1,33 +1,7 @@
+#define DAO_WSTRING_CONCAT_OPERATIONS
+#include "ECBase/ECString.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wchar_t buf[8];
-    int pad[3];
-};
-}
-
-
-
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    int GetRootStruct(unsigned int* structHandle);
-    int pad[0x16];
-    int field5c;
-};
-
-class CExoGFF : public CResGFF {
-public:
-    CExoGFF(void* name, unsigned short resType);
-    virtual ~CExoGFF();
-    int tail[(0xd8 - 0x60) / 4];
-};
-
+#include "CExoGFF.h"  // verified class header (tools/adopt.py)
 struct TagRec {
     int pad0[5];
     int field14;

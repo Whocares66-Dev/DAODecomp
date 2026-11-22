@@ -3,6 +3,7 @@
 namespace InputMapper {
 class KeyWord {
 public:
+    KeyWord() : word(0), state(0) {}
     KeyWord(const unsigned int *first, const unsigned int *second);
     void * StripModifiers(void *out);
     int operator<(const unsigned int *other) const;

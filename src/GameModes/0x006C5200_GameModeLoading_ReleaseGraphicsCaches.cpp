@@ -1,6 +1,7 @@
 // Candidate for 0x006C5200 GameModeLoading::ReleaseGraphicsCaches.
 
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialStateManager.h"  // verified class header (tools/adopt.py)
 // MaterialManager's legacy container declarations must not redefine the STL
 // types used by SynchSafeDeleteQueue. Keep those layout stand-ins isolated.
 #define std MaterialManagerLegacyStd
@@ -81,14 +82,6 @@ public:
 
 namespace Graphics {
 
-
-class MaterialStateManager {
-public:
-    static MaterialStateManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void PurgeExpired();
-};
 
 class MaterialShaderManager {
 public:

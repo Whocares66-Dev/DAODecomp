@@ -37,8 +37,17 @@ template<class T> struct _Vector_iterator : _Vector_const_iterator<T> {
 template<class T> struct vector {
     int _Proxy;
     union { T* _Myfirst; T* first; }; union { T* _Mylast; T* last; }; T* _Myend;
-    vector(unsigned int); ~vector() { _Tidy(); } void _Tidy() throw(); void FUN_0087EA20(unsigned int);
+    vector(int); vector(unsigned int); ~vector() { _Tidy(); } void _Tidy() throw(); void FUN_0087EA20(unsigned int);
     void resize(unsigned int);
+    static T s_default;
+    __forceinline T& operator[](unsigned int i) {
+        if (!(i < (unsigned int)size())) _invalid_parameter_noinfo();
+        return first[i];
+    }
+    __forceinline T& At(unsigned int i) {
+        if (i < (unsigned int)size()) return (*this)[i];
+        return s_default;
+    }
     __forceinline int size() const {return _Myfirst==0 ? 0 : int(_Mylast-_Myfirst);}
     __forceinline _Vector_iterator<T> begin() {return _Vector_iterator<T>(_Myfirst,this);}
     __forceinline _Vector_iterator<T> end() {return _Vector_iterator<T>(_Mylast,this);}
@@ -89,6 +98,7 @@ class D3DStateCache { public:
     void SetStreamSourceFreq(int stream, int setting, bool force);
     void SetIndices(void* index_buffer, bool force);
     void Flush(int unused);
+    void FUN_0086F420();
     void DrawPrimitive(int primitiveType, unsigned int startVertex, unsigned int primitiveCount);
     void DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT baseVertexIndex, UINT minVertexIndex, UINT numVertices, UINT startIndex, UINT primCount);
     void Reset(void*);

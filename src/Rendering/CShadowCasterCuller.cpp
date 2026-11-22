@@ -1,4 +1,5 @@
 #include "../../include/Renderer/CShadowCasterCuller.h"
+#include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
 struct PaddingByte { unsigned char value; };
 #define char PaddingByte
 #define Vector4f SphereVector4f
@@ -52,22 +53,6 @@ public:
     virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
     virtual void vf20();
     virtual ISceneInstance* vf24();
-};
-}
-
-namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f():x(0),y(0),z(0) {} void* NormalizedW(float*);
-    static float* NormalizedXYZ(float* out, float* in);
-};
-}
-
-namespace Renderer {
-class LightManagerDefault {
-public:
-    bool GetShadowDirection(float* out);
 };
 }
 
@@ -197,7 +182,7 @@ void Renderer::CShadowCasterCuller::SetCamera(void* camera)
     }
     float* pfVar1 = Math::Vector4f::NormalizedXYZ((float*)&out, (float*)&local);
     if ((float*)&local != pfVar1) {
-        *(Math::Vector4f*)&local = *(Math::Vector4f*)pfVar1;
+        local = *(Four*)pfVar1;
     }
     sunDirection.x = local.x;
     sunDirection.y = local.y;
@@ -347,6 +332,7 @@ bool Renderer::CShadowCasterCuller::TestObject(IObjectStandIn* object)
 bool Renderer::CShadowCasterCuller::TestNode(IRenderable* node) {
     int kind = node->GetKind();
     Math::Vector4f center;
+    center.x = 0; center.y = 0; center.z = 0;
     bool result;
     bool merge = false;
     Vec3 minv, maxv;

@@ -1,25 +1,17 @@
 #pragma once
 
-namespace std {
-struct wstring {
-    int unk0;
-    int u[4];
-    int size14;
-    unsigned int capacity;
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    const wchar_t* c_str() const {
-        return capacity >= 8 ? (const wchar_t*)u[0] : (const wchar_t*)u;
-    }
-};
-}
+#define DAO_GFF_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"
 
 struct ResRefBuffer { char data[65]; };
 
 class CResRef {
 public:
-    int pad[0x4c / 4];
+    char data[65];
+    CResRef() {}
+    __forceinline CResRef(const char* s) { FromCString((char*)s); }
+    CResRef(void* wstring);
+    void* FromCString(char* name);
     ResRefBuffer CopyLowered(void*);
 };
 
@@ -27,8 +19,18 @@ class CResGFF {
 public:
     virtual ~CResGFF();
     CResGFF(unsigned short, const std::wstring&, void*);
-    int pad[(0x68 - 4) / 4];
+    int pad[(0x5c - 4) / 4];
+    int field5c;
+    int pad60[2];
+    int GetRootStruct(unsigned int*);
     CResRef resRef;
+    char padA9[0xB];
+    unsigned int GetStructType(unsigned int* structHandle);
+    int GetList(void* outList, unsigned int* structHandle, char* label);
+    unsigned int GetListCount(void* list);
+    int GetListElement(unsigned int* outStruct, void* list, unsigned int index);
+    int ReadFieldINT(unsigned int* structHandle, char* label, int* success, int defaultValue);
+    CResRef ReadFieldCResRef(void* structRef, char* label, int* success, const CResRef& defaultValue);
 };
 
 class CExoGFF : public CResGFF {

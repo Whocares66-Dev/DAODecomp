@@ -1,22 +1,6 @@
-#include <windows.h>
+#include "Pathfinding/MapAbstraction.h"  // verified class header (tools/adopt.py)
 
 void __cdecl operator_delete(void* p) throw();
-
-void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned int size() const { if (!first) return 0; return (unsigned int)(last-first); }
-    __forceinline T& operator[](unsigned int i) { if (!first || i >= (unsigned int)(last-first)) _invalid_parameter_noinfo(); return first[i]; }
-    vector() : first(0), last(0), end(0) {}
-    ~vector() { if (first != 0) operator_delete(first); }
-};
-}
-
-void __cdecl _invalid_parameter_noinfo();
 
 namespace Pathfinding {
 
@@ -25,20 +9,29 @@ struct EdgeRef {
     unsigned short entrance;
 };
 
+}
+namespace std {
+template<> class vector<Pathfinding::EdgeRef> {
+public:
+    Pathfinding::EdgeRef* first;
+    Pathfinding::EdgeRef* last;
+    Pathfinding::EdgeRef* end;
+    __forceinline unsigned int size() const { if (!first) return 0; return (unsigned int)(last-first); }
+    __forceinline Pathfinding::EdgeRef& operator[](unsigned int i) { if (!first || i >= (unsigned int)(last-first)) _invalid_parameter_noinfo(); return first[i]; }
+    vector() : first(0), last(0), end(0) {}
+    ~vector() { if (first != 0) operator_delete(first); }
+};
+}
+namespace Pathfinding {
+
 class EntryList {
 public:
     int unk0;
     std::vector<EdgeRef> items;
 };
 
-class MapAbstraction {
-public:
-    void Neighbours(unsigned int block, unsigned int entrance, EntryList* out);
-};
-
 class VisitedSet {
 public:
-    int unk0;
     std::vector<unsigned int> bits;
 };
 
@@ -67,7 +60,7 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction* abstraction, 
         set->bits.first[block] |= 1u << entrance;
         EntryList local;
 
-        abstraction->Neighbours(block, entrance, &local);
+        abstraction->Neighbours(block, entrance, (std::vector<unsigned int>*)&local);
 
         i = 0;
         while (i < local.items.size()) {

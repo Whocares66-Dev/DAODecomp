@@ -25,3 +25,5 @@ void GFxResourceData::DataInterface::FUN_00AD9210()
 {
     reinterpret_cast<GFxResourceData::DataInterface*>(DAT_00C1B7AC)->GFxResourceData::DataInterface::~DataInterface();
 }
+
+// FUNCTION: 0x0091DE70 GFxResourceData::DataInterface::`scalar deleting destructor'

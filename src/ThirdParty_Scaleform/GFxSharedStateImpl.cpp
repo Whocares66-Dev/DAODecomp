@@ -84,12 +84,5 @@ GFxSharedStateImpl::~GFxSharedStateImpl() throw() {
 
 }
 
-
-
-
-
-
-
-
-
-
+// FUNCTION: 0x00915420 [thunk]:GFxSharedStateImpl::`vector deleting destructor'
+// FUNCTION: 0x00915430 [thunk]:GFxSharedStateImpl::`vector deleting destructor'

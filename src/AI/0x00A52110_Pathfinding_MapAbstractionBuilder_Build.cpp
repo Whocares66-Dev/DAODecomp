@@ -1,36 +1,5 @@
-void __cdecl _invalid_parameter_noinfo();
-namespace ECMemory { void operator_delete(void*) throw(); }
-namespace std {
-template<class T> class vector {
-public:
-    int pad;
-    T* first;
-    T* last;
-    T* end;
-    vector() : first(0), last(0), end(0) {}
-    vector(const vector& other) : first(0), last(0), end(0) { if (other.first) copy(other); }
-    void copy(const vector&);
-    ~vector() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
-    unsigned int size() const { return first == 0 ? 0 : last - first; }
-    T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    void resize(unsigned int n, T v);
-};
-}
-
-class Grid {
-public:
-    int pad0[8];
-    int w20;
-    int w24;
-};
-
+#include "Pathfinding/MapAbstraction.h"
 namespace Pathfinding {
-class MapAbstraction {
-    char pad[0x68];
-public:
-    MapAbstraction(Grid* grid, int sectorSize, const std::vector<void*>& sectors, const std::vector<unsigned char>& memory);
-};
-
 class MapAbstractionBuilder {
 public:
     struct EdgeRecord { int a, b, c, d; };
@@ -51,6 +20,13 @@ public:
 };
 }
 
+namespace ECMemory { void operator_delete(void*) throw(); }
+namespace std {
+template<> inline void vector<int>::_Tidy() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
+template<> inline void vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>::_Tidy() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
+template<> inline void vector<void*>::_Tidy() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
+template<> inline void vector<unsigned char>::_Tidy() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
+}
 void __cdecl _invalid_parameter_noinfo();
 void* __cdecl operator_new(unsigned int size);
 void __cdecl operator_delete(void* p);
@@ -62,8 +38,8 @@ using namespace Pathfinding;
 void* MapAbstractionBuilder::Build()
 {
     Grid* g = gridPtr;
-    int h24 = g->w24;
-    int h20 = g->w20;
+    int h24 = g->height;
+    int h20 = g->width;
     int bs = blockSide;
     int y = (bs + h24 - 1) / bs;
     int x = (bs + h20 - 1) / bs;
@@ -102,3 +78,5 @@ void* MapAbstractionBuilder::Build()
     BuildSuperLevelFromComponents(&v38, &v24);
     return new MapAbstraction(gridPtr, blockSide, v38, v24);
 }
+
+

@@ -1,5 +1,6 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
 namespace ECBase { template<class K, class V, class P> class ECHashMap; template<class T> class ECHashParams; }
 namespace SmartData {
 class IAttribute;
@@ -32,24 +33,7 @@ struct ObserverNotification;
 
 
 
-class TokenStringObserver : public Messages::Observer {
-public:
-    TokenStringObserver(const TokenStringObserver& other);
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    ~TokenStringObserver();
-    int pad[12];
-};
 
-class TokenStringNotifier : public TokenStringObserver {
-public:
-    TokenStringNotifier(const TokenStringNotifier& other) : TokenStringObserver(other) {
-        f44 = other.f44;
-        f48 = other.f48;
-    }
-    int f44;
-    int f48;
-};
 }
 
 namespace GUI {

@@ -1,91 +1,9 @@
+#include "Pathfinding/MapAbstraction.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void operator_delete(void*) throw();
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<class T>
-class vector {
-public:
-    int hdr;
-    T* first;
-    T* last;
-    T* end;
-
-    vector() : first(0), last(0), end(0) {}
-    ~vector() {
-        if (first)
-            ECMemory::operator_delete(first);
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-
-    unsigned size();
-    void push_back(const T&);
-    void resize(unsigned, T);
-
-    T& operator[](unsigned i) {
-        if (!(i < (first == 0 ? 0 : (unsigned)(last - first))))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-
-    class const_iterator {
-    public:
-        const vector* owner;
-        T* ptr;
-
-        const_iterator(T* p, const vector* v) : owner(0) {
-            if (!(v && v->first <= p && p <= v->last))
-                _invalid_parameter_noinfo();
-            owner = v;
-            ptr = p;
-        }
-
-        const_iterator& operator+=(int n) {
-            if (!owner)
-                _invalid_parameter_noinfo();
-            if (!(ptr + n <= owner->last && ptr + n >= owner->first))
-                _invalid_parameter_noinfo();
-            ptr += n;
-            return *this;
-        }
-
-        const T& operator*() const {
-            if (!owner)
-                _invalid_parameter_noinfo();
-            if (!(ptr < owner->last))
-                _invalid_parameter_noinfo();
-            return *ptr;
-        }
-    };
-
-    class iterator : public const_iterator {
-    public:
-        iterator(T* p, const vector* v) : const_iterator(p, v) {}
-        iterator& operator+=(int n) {
-            const_iterator::operator+=(n);
-            return *this;
-        }
-        iterator& operator-=(int n) { return *this += -n; }
-        iterator operator-(int n) const {
-            iterator tmp = *this;
-            return tmp -= n;
-        }
-        T& operator*() const { return const_cast<T&>(const_iterator::operator*()); }
-    };
-
-    iterator end_it() { return iterator(last, this); }
-    T& back() { return *(end_it() - 1); }
-    void pop_back() {
-        if (!empty())
-            --last;
-    }
-    bool empty() const { return (first == 0 ? 0 : (unsigned)(last - first)) == 0; }
-};
-}
 
 namespace Pathfinding {
 struct Entry;
@@ -94,11 +12,6 @@ struct EdgeRef {
     unsigned short entrance;
 };
 typedef std::vector<Entry> EntryVec;
-
-class MapAbstraction {
-public:
-    void Neighbours(unsigned, unsigned, std::vector<EdgeRef>*);
-};
 
 class MapAbstractionBuilder {
 public:
@@ -112,9 +25,18 @@ public:
 };
 }
 
-template<class T>
-__declspec(noinline) unsigned std::vector<T>::size() {
+namespace std {
+template<> __declspec(noinline) unsigned vector<Pathfinding::EdgeRef>::size() {
     return first == 0 ? 0 : (unsigned)(last - first);
+}
+template<> vector<int>::~vector() {
+    if (first) ECMemory::operator_delete(first);
+    first = 0; last = 0; end = 0;
+}
+template<> vector<Pathfinding::EdgeRef>::~vector() {
+    if (first) ECMemory::operator_delete(first);
+    first = 0; last = 0; end = 0;
+}
 }
 
 using namespace Pathfinding;
@@ -157,7 +79,7 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction* abstraction, EntryVe
                 std::vector<EdgeRef> neighbours;
                 SetParentEntrance(*table, bytes, component.back().block, component.back().entrance,
                                   block, counts[block] - 1);
-                abstraction->Neighbours(component.back().block, component.back().entrance, &neighbours);
+                abstraction->Neighbours(component.back().block, component.back().entrance, (std::vector<unsigned int>*)&neighbours);
                 component.pop_back();
                 for (unsigned j = 0; j < neighbours.size(); ++j) {
                     if (ParentEntrance(table, bytes, neighbours[j].block, neighbours[j].entrance) != 255)

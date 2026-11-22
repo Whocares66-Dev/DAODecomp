@@ -1,13 +1,7 @@
 #include <windows.h>
+#include "CExoGFF.h"  // verified class header (tools/adopt.py)
 
-class CResRef {
-public:
-    char pad0[0x41];
-    CResRef() {}
-    __forceinline CResRef(const char* s) { FromCString((char*)s); }
-    CResRef(void* wstring);
-    void* FromCString(char* name);
-};
+static __forceinline void* ResRefAddress(const CResRef& name) { return (void*)&name; }
 
 struct CResGFFList {
     char pad0[20];
@@ -33,26 +27,6 @@ public:
     SmartData::Attribute materialType;
     char padEnd[0x700 - 0x500];
     int LoadTemplate(const CResRef* resref, bool flag, void* tagInfo);
-};
-
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    char pad0[0x5C - 4];
-    int field_0x5C;
-    void GetRootStruct(unsigned int* structHandle);
-    unsigned int GetStructType(unsigned int* structHandle);
-    int GetList(void* outList, unsigned int* structHandle, char* label);
-    unsigned int GetListCount(void* list);
-    int GetListElement(unsigned int* outStruct, void* list, unsigned int index);
-    int ReadFieldINT(unsigned int* structHandle, char* label, int* success, int defaultValue);
-    CResRef ReadFieldCResRef(void* structRef, char* label, int* success, const CResRef& defaultValue);
-};
-
-class CExoGFF : public CResGFF {
-public:
-    char pad60[0x78];
-    CExoGFF(const CResRef& name, unsigned short resType);
 };
 
 class CAppearance {
@@ -84,9 +58,9 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance* appearance, void
     int success;
     unsigned char slot;
     unsigned int index;
-    CExoGFF* gff = new CExoGFF(resref, 0x7eb);
+    CExoGFF* gff = new CExoGFF(ResRefAddress(resref), 0x7eb);
 
-    if (gff->field_0x5C == 0) {
+    if (gff->field5c == 0) {
         delete gff;
         return false;
     }

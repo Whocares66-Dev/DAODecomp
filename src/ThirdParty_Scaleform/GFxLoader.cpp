@@ -58,5 +58,4 @@ GFxLoader::GFxLoader(void** a, void** b, void** c) throw() {
  }
 }
 
-
-
+// FUNCTION: 0x0090C320 GFxSharedState::`scalar deleting destructor'

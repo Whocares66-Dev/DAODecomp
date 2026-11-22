@@ -11,3 +11,5 @@ GFxState* GFxFontManagerStates::FUN_0099E070(int type) {
  if (type == 3) { GFxState* p = unk20; if (p) p->unk8[0](p); return unk20; }
  return unk24->FUN_0099E070(type);
 }
+
+// FUNCTION: 0x0094DDF0 [thunk]:GFxFontManagerStates::`vector deleting destructor'

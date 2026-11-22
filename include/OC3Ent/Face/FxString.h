@@ -11,13 +11,26 @@ template<class T> struct FxArrayBase {
     unsigned int length;
     FxArrayBase() : data(0), size(0), length(0) {}
     __forceinline FxArrayBase(unsigned int n) { T* p; if (!n) p = 0; else p = static_cast<T*>(FxAlloc(n * sizeof(T))); data = p; size = n; length = 0; }
-    __forceinline ~FxArrayBase() { FxFree(data, size); }
+    __forceinline ~FxArrayBase() { FxFree(data, size); data = 0; length = 0; size = 0; }
     __forceinline void Swap(FxArrayBase& other) { FxSwap(data, other.data); FxSwap(size, other.size); FxSwap(length, other.length); }
 };
 class FxWString { public: FxWString(const char* ansi); };
 class FxString {
 public:
     FxArrayBase<char> buf;
+    __forceinline const char* c_str() {
+        if (!buf.data) {
+            char* buffer = static_cast<char*>(FxAlloc(16));
+            char* oldBuffer = buf.data;
+            buf.data = buffer;
+            unsigned oldCapacity = buf.size;
+            buf.size = 16;
+            memset(&buf.length, 0, sizeof(buf.length));
+            FxFree(oldBuffer, oldCapacity);
+        }
+        buf.data[buf.length] = 0;
+        return buf.data;
+    }
     FxString(unsigned int reserve);
     FxString(const char* __restrict str, unsigned int len);
     FxString* Substring(FxString* out, unsigned int pos, unsigned int count);

@@ -113,5 +113,4 @@ void GDebugAllocator::FUN_00AD52D0()
 // FUNCTION: 0x00AD5B90
 void GDebugAllocator::FUN_00AD5B90() { *(int*)&GUI::g_scaleformDebugAllocator = (int)&GDebugAllocator::vftable; }
 
-
-
+// FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'

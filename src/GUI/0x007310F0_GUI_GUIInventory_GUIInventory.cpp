@@ -33,6 +33,8 @@
 #undef Observer
 #undef MessageReceiver
 
+#include "SmartData/TokenStringNotifier.h"
+
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 struct NamedMemberLookup {};
@@ -62,11 +64,6 @@ template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::EC
     virtual void* CreateMemberIterator();
 };
 
-class TokenStringNotifier {
-public:
-    ~TokenStringNotifier();
-    int pad[0x13];
-};
 }
 
 namespace SmartData {

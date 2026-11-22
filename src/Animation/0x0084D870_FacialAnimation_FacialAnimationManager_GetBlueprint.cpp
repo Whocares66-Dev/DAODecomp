@@ -2,13 +2,23 @@
 // best attempt, score 4 (0 = match), sol, from a run that did not finish (error: Only four bytes now differ: two `test al, al` instructions where the original uses `cmp al, bl`. Every other byte, inclu)
 #include <Multithreading/ScopedLock.h>
 #include <Graphics/IMemoryFootprint.h>
-#define ECString ResourceECString
-#include "Resources.h"
-#undef ECString
-#define wstring NativeWString
-#include "ECBase/ECString.h"
-#undef wstring
+namespace std {
+struct wstring {
+    unsigned unk0;
+    wchar_t buffer[8];
+    unsigned size, capacity;
+    wstring();
+    wstring(const wstring&);
+    ~wstring();
+    wstring operator+(const wstring&) const;
+};
+}
 namespace ECBase {
+class ECString : public std::wstring {
+public:
+    bool FUN_004C0F10(const ECString& suffix, unsigned count) const;
+    ECString Left(unsigned n);
+};
 struct ListIter {
     void* owner; void* node; bool valid;
     ListIter() : owner(0), node(0), valid(false) {}
@@ -29,17 +39,12 @@ public:
     void* insert(int*, void*);
     __forceinline bool InsertValue(const std::wstring& key, T value) { return Insert(key, value) != 0; }
 };
-namespace std {
-    wstring operator+(const wstring&, const ECBase::ECString&);
-}
-// The LTCG operator receives the left operand in ECX and constructs its result in caller storage.
-struct BlueprintResourceName {
-    __declspec(align(4)) wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
-    __forceinline BlueprintResourceName(const std::wstring& left, const ECBase::ECString& right) {
-        typedef std::wstring* (__thiscall *ConcatCall)(const std::wstring&, void*, const ECBase::ECString&);
-        reinterpret_cast<ConcatCall>(static_cast<std::wstring (*)(const std::wstring&, const ECBase::ECString&)>(&std::operator+))(left, storage, right);
-    }
-    ~BlueprintResourceName() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+class Resources {
+public:
+    void* resource;
+    void* Data(); int Size(); void Release();
+    ~Resources() { Release(); }
+    static Resources Find(void*, unsigned);
 };
 extern int DAT_00AF046C;
 namespace OC3Ent { namespace Face {
@@ -87,8 +92,8 @@ FacialAnimation::FacialAnimationBlueprint* FacialAnimation::FacialAnimationManag
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
     std::wstring key;
-    if (name->EndsWith(&s_fxaExtension, s_fxaExtension.size())) {
-        unsigned length = name->size() - s_fxaExtension.size();
+    if (name->FUN_004C0F10(s_fxaExtension, s_fxaExtension.size)) {
+        unsigned length = name->size - s_fxaExtension.size;
         AsString(name->Left(length))->ToLowerAscii(&key);
     } else {
         ((String*)name)->ToLowerAscii(&key);
@@ -98,7 +103,7 @@ FacialAnimation::FacialAnimationBlueprint* FacialAnimation::FacialAnimationManag
     OC3Ent::Face::FxActor* actor = CreateFxActor();
     if (!actor) return 0;
     {
-        BlueprintResourceName full(key, s_fxaExtension);
+        std::wstring full = key + s_fxaExtension;
         Resources res = Resources::Find(&full, DAT_00AF046C);
         if (!res.resource) { delete actor; return 0; }
         if (OC3Ent::Face::FxLoadFromMemory(actor, res.Data(), res.Size(), 0, 0.01f) != 1) {

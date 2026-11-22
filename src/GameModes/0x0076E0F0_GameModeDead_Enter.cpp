@@ -6,6 +6,7 @@
 #include "ECBase/ECString.h"
 #undef throw
 #undef __forceinline
+#include "CResARE.h"  // verified class header (tools/adopt.py)
 // The input-mode header's legacy STL declarations require their own namespace.
 #define std InputModesStd
 #include "InputModes.h"
@@ -21,13 +22,6 @@ struct __declspec(align(4)) TelemetryLocals {
 };
 #pragma pack(pop)
 #include "CGameObject.h"
-
-class CResARE {
-public:
-    virtual ~CResARE();
-    char pad0[0x64];
-    ResRef res;
-};
 
 class CCArea : public CGameObject, public CResARE {
 public:

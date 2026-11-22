@@ -1,3 +1,5 @@
+#define DAO_GFF_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"
 #include "../../include/CResARE.h"
 #include <string.h>
 

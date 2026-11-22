@@ -1,5 +1,14 @@
 #include "../../include/Graphics/MaterialManager.h"
 
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
+namespace ECBase {
+class ECString {
+public:
+    bool EqualsNoCase(ECString*);
+};
+}
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Graphics {

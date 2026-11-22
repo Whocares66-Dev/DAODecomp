@@ -2,6 +2,10 @@
 #include <xmmintrin.h>
 #include <dao_x87.h>
 #include <new>
+// The effect header carries a smaller CDataArrays declaration for CGameEffect.
+#define CDataArrays EffectDataArrays
+#include "SEffectsHolder.h"
+#undef CDataArrays
 // The verified clip-event header supplies its own VC8 wstring layout.
 #define wstring VC8WString
 #include "Pathfinding/World.h"
@@ -44,34 +48,6 @@ public:
 #undef DAO_ANIMBASE_CLASS_DECLARED
 
 class CCObject;
-class SEffectsHolder {
-public:
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0c();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1c();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2c();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3c();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4c();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5c();
-    virtual AnimBase* GetAnimation();
-};
 class CCCreature;
 class CCObject {
 public:
@@ -123,8 +99,7 @@ public:
     virtual void v98();
     virtual float PersonalSpace();
     int pad04[27];
-    SEffectsHolder animation;
-    int pad74[43];
+    int pad70[44];
     Vector4 position;
     Vector4 direction;
     int pad140[69];
@@ -244,7 +219,7 @@ int CSSubActionHandler::Fly(SubAction* subAction, CCObject* owner) {
                 }
             }
         }
-        AnimBase::ClipEventsEntry* entry = creature->animation.GetAnimation()->FindNodeByAnimationId(anim);
+        AnimBase::ClipEventsEntry* entry = reinterpret_cast<AnimBase*>(((SEffectsHolder*)((char*)creature + 0x70))->GetAnimation())->FindNodeByAnimationId(anim);
         if (!entry || entry->GetEventTimeMs(0x23) == -1) creature->DisableControllerCollision();
         float fraction = s_flyDefaultEventFraction;
         if (entry) {

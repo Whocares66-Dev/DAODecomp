@@ -1,3 +1,4 @@
+#include "Graphics/MaterialStateManager.h"  // verified class header (tools/adopt.py)
 namespace Stub {
     struct Stub {
         int GetDword_0x0();
@@ -14,35 +15,8 @@ namespace Graphics {
     struct MaterialShader;
 }
 
-namespace Multithreading {
-    template<class T> class SynchSafePointer {
-    public:
-        int pad0[2];
-        ~SynchSafePointer() {}
-        SynchSafePointer<T>& operator=(const SynchSafePointer& other);
-        void MakeWeak();
-    };
-}
-
 namespace Graphics {
     void* __cdecl GetCurrentDriver();
-
-    class MaterialStateManager {
-    public:
-        static MaterialStateManager* Get();
-        void SetState(void* state);
-    };
-
-    struct MaterialState {
-        char pad0[0x48];
-        void* driver;
-        char pad1[8];
-        Multithreading::SynchSafePointer<MaterialShader> safePtr;
-        int stateData;
-
-        void CreateDeviceStates(void* material);
-        bool SetMaterialObject(void* safePointer);
-    };
 }
 
 __forceinline bool ColumnCountsDiffer(void* a, void* b)

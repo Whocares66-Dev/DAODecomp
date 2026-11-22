@@ -13,6 +13,7 @@ namespace ReceiverHeader {
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
+#include "SmartData/TokenStringNotifier.h"
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
@@ -49,11 +50,6 @@ public:
     ~Attribute();
 };
 
-class TokenStringNotifier {
-public:
-    int pad[0x14 / 4];
-    ~TokenStringNotifier();
-};
 }
 
 namespace SmartData {
@@ -115,7 +111,6 @@ public:
     SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr2;
     SmartData::TokenStringNotifier notif0;
-    char pad3[0x4c - 0x14 + 0];
     SmartData::TokenStringNotifier notif1;
 };
 }

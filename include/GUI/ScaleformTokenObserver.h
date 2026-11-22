@@ -13,9 +13,30 @@ public:
 };
 }
 
+namespace std {
+template<class K, class V> class map {
+public:
+    V& operator[](const K* key);
+};
+}
+namespace stdext {
+template<class K, class V> class hash_map {
+public:
+    V& operator[](const K* key);
+};
+}
+
 class GuiMovie {
 public:
+    char pad0[0x3c];
+    stdext::hash_map<std::wstring, void*> objects;
+    char pad1[0x84 - 0x3c - sizeof(stdext::hash_map<std::wstring, void*>)];
+    std::map<unsigned int, void*> observersById;
+    char pad2[0x98 - 0x84 - sizeof(std::map<unsigned int, void*>)];
+    unsigned int nextObserverId;
     void QueueTokenValue(unsigned int id, void* value);
+    bool HasTokenObserver(std::wstring* label);
+    unsigned int AddTokenObserver(std::wstring* label, std::wstring* tokenPath, std::wstring* extra);
 };
 
 namespace SmartData {

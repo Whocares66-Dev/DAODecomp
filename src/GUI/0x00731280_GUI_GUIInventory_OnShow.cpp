@@ -1,3 +1,4 @@
+#include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -44,16 +45,6 @@ public:
     virtual void Set(void* v);
     int pad[3];
     void* Get();
-};
-class TokenStringObserver {
-public:
-    int pad[0x13];
-    void Refresh();
-};
-class TokenStringNotifier {
-public:
-    int pad[0x13];
-    void Refresh();
 };
 class TokenInner {
 public:
@@ -152,10 +143,10 @@ public:
 class GUIInventory : public GUIScene {
 public:
     GUIPaperdoll* paper;
-    SmartData::TokenStringObserver n0C4;
-    SmartData::TokenStringObserver n110;
-    SmartData::TokenStringObserver n15C;
-    SmartData::TokenStringObserver n1A8;
+    SmartData::TokenStringNotifier n0C4;
+    SmartData::TokenStringNotifier n110;
+    SmartData::TokenStringNotifier n15C;
+    SmartData::TokenStringNotifier n1A8;
     char pad3[0x1fc - 0x1f4];
     SmartData::Attribute attr1FC;
     SmartData::Attribute attr20C;

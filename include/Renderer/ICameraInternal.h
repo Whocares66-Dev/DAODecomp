@@ -1,5 +1,4 @@
 #pragma once
-#include <windows.h>
 #include <xmmintrin.h>
 #include <Renderer/SubmissionQueue.h>
 namespace Renderer {
@@ -43,7 +42,7 @@ public:
     virtual void SetVec120(float*);
     virtual int* GetVec120();
     virtual void SetNearFar(float, float);
-    virtual void slot7();
+    virtual float GetAspectRatio();
     virtual void SetFloat13C(float);
     virtual void SetFloat138(float);
     virtual int* GetName();
@@ -91,7 +90,7 @@ public:
     virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
     virtual void SetProjectionMatrix(const Matrix4x4f* matrix);  // new slot 31, matched, 0x004659E0
     virtual void SetViewMatrix(float* matrix);  // new slot 32, matched, 0x00465960
-    virtual void slot33();
+    virtual float GetFieldOfView();
     virtual Math::Matrix4x4f GetProjectionMatrix();  // new slot 34, matched, 0x00465AA0
     virtual float *GetViewMatrix(float *out);  // new slot 35, matched, 0x00465AF0
     virtual void slot36();

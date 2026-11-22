@@ -1,6 +1,6 @@
 #include "../../include/D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 
-namespace D3DDriver { class D3DStateCache { public: int SetPixelShaderConstantF(unsigned, const void*, unsigned, int); int SetPixelShaderConstantI(unsigned, const void*, unsigned, int); }; }
 void* __cdecl operator_new(unsigned int);
 class ID3DXBuffer : public IUnknown { public: virtual void* __stdcall GetBufferPointer() = 0; virtual DWORD __stdcall GetBufferSize() = 0; };
 extern "C" long __stdcall D3DXCompileShaderFromFileW(const wchar_t*, const void*, void*, const char*, const char*, DWORD, ID3DXBuffer**, ID3DXBuffer**, IUnknown**);

@@ -134,3 +134,5 @@ void GImageInfo::vf04(int a, int b) {
         texture = 0;
     }
 }
+
+// FUNCTION: 0x0090D2D0 [thunk]:GImageInfo::`vector deleting destructor'

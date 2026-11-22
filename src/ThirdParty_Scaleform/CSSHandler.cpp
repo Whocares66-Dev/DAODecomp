@@ -13,3 +13,5 @@ CSSHandler<wchar_t>* CSSHandler<wchar_t>::DeletingDestructor(unsigned char flags
 }
 
 template class CSSHandler<char>;
+
+// FUNCTION: 0x009A9170 CSSHandler<char>::`scalar deleting destructor'

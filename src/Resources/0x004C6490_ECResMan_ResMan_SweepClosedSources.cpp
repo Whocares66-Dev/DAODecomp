@@ -1,3 +1,4 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct TreeIter {
     void* node;
@@ -25,14 +26,6 @@ class Stub {
 public:
     void** ListFrontOrDefault(void* out);
 };
-
-namespace Multithreading {
-class Mutex {
-public:
-    bool Lock(int timeout);
-    bool Unlock();
-};
-}
 
 namespace ECResMan {
 class Source {

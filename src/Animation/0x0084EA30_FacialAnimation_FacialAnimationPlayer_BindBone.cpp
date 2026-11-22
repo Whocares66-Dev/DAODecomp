@@ -1,4 +1,5 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "FacialAnimation/FacialAnimationBlueprint.h"  // verified class header (tools/adopt.py)
+
 
 namespace std {
 template<class T> struct vector {
@@ -12,12 +13,6 @@ template<class T> struct vector {
 }
 
 namespace FacialAnimation {
-class FacialAnimationBlueprint {
-public:
-    virtual ~FacialAnimationBlueprint();
-    virtual void GetMemoryFootprint();
-    virtual unsigned GetBoneIndex(void* name);
-};
 class FacialAnimationPlayer {
 public:
     struct Bone { int data[22]; };

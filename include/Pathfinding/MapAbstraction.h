@@ -13,6 +13,8 @@ public:
     T* last;
     T* end;
     vector() : first(0), last(0), end(0) {}
+    vector(const vector& other) : first(0), last(0), end(0) { if (other.first) copy(other); }
+    void copy(const vector&);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
     vector& operator=(const vector&);
@@ -22,13 +24,69 @@ public:
     void push_back(const T&);
     void push_back(const Input::Binding*);
     unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last-first); }
+    class const_iterator {
+    public:
+        const vector* owner;
+        T* ptr;
+
+        const_iterator(T* p, const vector* v) : owner(0) {
+            if (!(v && v->first <= p && p <= v->last))
+                _invalid_parameter_noinfo();
+            owner = v;
+            ptr = p;
+        }
+
+        const_iterator& operator+=(int n) {
+            if (!owner)
+                _invalid_parameter_noinfo();
+            if (!(ptr + n <= owner->last && ptr + n >= owner->first))
+                _invalid_parameter_noinfo();
+            ptr += n;
+            return *this;
+        }
+
+        const T& operator*() const {
+            if (!owner)
+                _invalid_parameter_noinfo();
+            if (!(ptr < owner->last))
+                _invalid_parameter_noinfo();
+            return *ptr;
+        }
+    };
+
+    class iterator : public const_iterator {
+    public:
+        iterator(T* p, const vector* v) : const_iterator(p, v) {}
+        iterator& operator+=(int n) {
+            const_iterator::operator+=(n);
+            return *this;
+        }
+        iterator& operator-=(int n) { return *this += -n; }
+        iterator operator-(int n) const {
+            iterator tmp = *this;
+            return tmp -= n;
+        }
+        T& operator*() const { return const_cast<T&>(const_iterator::operator*()); }
+    };
+
+    iterator end_it() { return iterator(last, this); }
+    T& back() { return *(end_it() - 1); }
+    unsigned int size() { return first == 0 ? 0 : (unsigned int)(last-first); }
     bool empty() const { return size() == 0; }
-    void pop_back() { if (first != 0 && size() != 0) --last; }
-    T& operator[](unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
+    void pop_back() { if (!empty()) --last; }
+    T& operator[](unsigned int i) { if (!(i < (first == 0 ? 0 : (unsigned int)(last-first)))) _invalid_parameter_noinfo(); return first[i]; }
 };
 }
 namespace Pathfinding {
-struct Grid { int pad[8]; union { int width; int columns; }; union { int height; int rows; }; };
+class MapAbstraction;
+struct Grid {
+    int pad[8];
+    union { int width; int columns; };
+    union { int height; int rows; };
+    char pad28[0x2c];
+    MapAbstraction* abstraction;  // +0x54
+    void SetAbstraction(void* mapAbstraction);
+};
 struct Block { unsigned short offset; unsigned char entranceCount; unsigned char unk3; };
 struct FloodBits { int bitCount; std::vector<unsigned int> words; FloodBits() : bitCount(0) {} };
 class MapAbstraction {
@@ -77,3 +135,4 @@ public:
     std::vector<Input::Binding> savedSuperPlaces;
 };
 }
+

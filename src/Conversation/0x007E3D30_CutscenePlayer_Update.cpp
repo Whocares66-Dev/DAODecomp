@@ -28,6 +28,9 @@ using LayoutDeclarations::IAreaLayout;
 #undef Vector3
 #undef Quaternion
 #undef EclipseUmbraScene
+#define DAO_LIGHT_SCENE_DECLARED
+#include "Renderer/LightManagerDefault.h"
+#undef DAO_LIGHT_SCENE_DECLARED
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -48,7 +51,7 @@ class CutscenePlayer;
 namespace EC { namespace Cutscene { class Actor; } }
 namespace EC { class ChunkManager : public IAreaLayout { public: char padLayout[0x560 - (offsetof(IAreaLayout, p4a4) + sizeof(int))]; bool useViewers; char pad561[0x1f]; bool unk580; void Update(); }; }
 class CCArea { public: int pad0[0x658/4]; EC::ChunkManager* chunkManager; __forceinline EC::ChunkManager* GetChunkManager() { return chunkManager; } void SuspendForCutscene(int); void UpdateLayout(); };
-namespace Renderer { class EclipseUmbraScene : public SceneUmbraBase { public: void BuildSceneDatabase(); }; class LightManagerDefault { public: char pad0[0x121]; bool useLightSubsets; void MarkLayoutChanged(); }; }
+namespace Renderer { class EclipseUmbraScene : public SceneUmbraBase { public: void BuildSceneDatabase(); }; }
 class IGUISystem { public:
 virtual void vf00();
 virtual void vf04();

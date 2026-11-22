@@ -1,5 +1,7 @@
 #pragma once
 namespace Pathfinding { void FUN_Xlen(); }
+#ifndef DAO_PATHFINDING_VECTOR_DEFINED
+#define DAO_PATHFINDING_VECTOR_DEFINED
 namespace std {
 template<class T> class vector {
 public:
@@ -22,6 +24,7 @@ public:
     _Iter erase(_Iter a, _Iter b);
 };
 }
+#endif
 namespace Pathfinding {
 class NodeWordTable {
 public:

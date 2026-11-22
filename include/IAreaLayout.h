@@ -62,6 +62,27 @@ struct __declspec(align(16)) Vec4 {
 };
 }
 
+#ifdef DAO_ADOPT_AREA_LOAD_TYPES
+namespace std {
+template<> class vector<Math::CollisionOutputParameter> {
+    typedef Math::CollisionOutputParameter T;
+public:
+    int unk0;
+    T* first;
+    T* last;
+    T* end;
+    vector(unsigned int count);
+    ~vector();
+    void _Tidy();
+    __forceinline T& operator[](unsigned i);
+    __forceinline unsigned size() const { if (first == 0) return 0; return last - first; }
+};
+}
+
+extern Math::CollisionOutputParameter g_collisionOutputParameter;
+namespace std { __forceinline Math::CollisionOutputParameter& vector<Math::CollisionOutputParameter>::operator[](unsigned i) { if(i < size()) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; } return g_collisionOutputParameter; } }
+
+#else
 namespace std {
 template<class T> class vector {
 public:
@@ -80,6 +101,7 @@ public:
 extern Math::CollisionOutputParameter g_collisionOutputParameter;
 namespace std { template<class T> __forceinline T& vector<T>::operator[](unsigned i) { if(i < size()) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; } return g_collisionOutputParameter; } }
 
+#endif
 namespace Physics {
 class IPhysicsScene {
 public:

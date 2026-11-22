@@ -41,13 +41,11 @@ void DADM::PacketBuffer::Free()
 
 // From src/Online/0x004A49E0_DADM_PacketBuffer_ReadDword.cpp
 // FUNCTION: 0x004A49E0
-namespace DADM {
-unsigned int PacketBuffer::ReadDword() {
+unsigned int DADM::PacketBuffer::ReadDword() {
     unsigned int v = *dwordCursor;
     consumed += 4;
     dwordCursor += 1;
     return v;
-}
 }
 
 // From src/Online/0x004A49F0_DADM_PacketBuffer_ReadByte.cpp
@@ -62,23 +60,19 @@ unsigned char DADM::PacketBuffer::ReadByte()
 
 // From src/Online/0x004A4A00_DADM_PacketBuffer_ReadWChars.cpp
 // FUNCTION: 0x004A4A00
-namespace DADM {
-void PacketBuffer::ReadWChars(void* dest, unsigned int count) {
+void DADM::PacketBuffer::ReadWChars(void* dest, unsigned int count) {
     unsigned int bytes = count * 2;
     memcpy(dest, cursor, bytes);
     cursor += bytes;
     consumed += bytes;
 }
-}
 
 // From src/Online/0x004A4A30_DADM_PacketBuffer_WriteDword.cpp
 // FUNCTION: 0x004A4A30
-namespace DADM {
-void PacketBuffer::WriteDword(unsigned int value) {
+void DADM::PacketBuffer::WriteDword(unsigned int value) {
     *dwordCursor = value;
     dwordCursor += 1;
     consumed += 4;
-}
 }
 
 // From src/Online/0x004A5750_DADM_PacketBuffer_WriteWString.cpp
@@ -103,23 +97,19 @@ void DADM::PacketBuffer::WriteByte(unsigned char value)
 
 // From src/Online/0x004A4A70_DADM_PacketBuffer_WriteBytes.cpp
 // FUNCTION: 0x004A4A70
-namespace DADM {
-void PacketBuffer::WriteBytes(void* src, unsigned int length) {
+void DADM::PacketBuffer::WriteBytes(void* src, unsigned int length) {
     memcpy(cursor, src, length);
     cursor += length;
     consumed += length;
 }
-}
 
 // From src/Online/0x004A4AA0_DADM_PacketBuffer_WriteWChars.cpp
 // FUNCTION: 0x004A4AA0
-namespace DADM {
-void PacketBuffer::WriteWChars(void* src, unsigned int count) {
+void DADM::PacketBuffer::WriteWChars(void* src, unsigned int count) {
     unsigned int n = count * 2;
     memcpy((void*)unk4, src, n);
     unk4 += n;
     unkC += n;
-}
 }
 
 // From src/Online/0x004A55A0_DADM_PacketBuffer_Allocate.cpp

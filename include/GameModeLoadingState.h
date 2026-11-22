@@ -1,5 +1,6 @@
 #pragma once
 
+#ifndef DAO_ADOPT_AREA_LOAD_TYPES
 namespace std {
 struct wstring {
     int pad[7];
@@ -8,8 +9,11 @@ wstring();
 };
 }
 
+#endif
+
 class GameModeLoadingState {
 public:
+    void SetAreaStep(int);
     void Begin();
     ~GameModeLoadingState();
     GameModeLoadingState();

@@ -1,4 +1,5 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 // Batch.h carries minimal dependency declarations; keep them local to that header.
 #define Token BatchHeaderToken
 #define IMemoryFootprint BatchHeaderMemoryFootprint
@@ -24,12 +25,6 @@ public:
 }
 
 namespace D3DDriver {
-class D3DStateCache {
-public:
-    void SetIndices(void* index_buffer, bool force);
-    void DrawIndexedPrimitive(int type, int baseVertexIndex, unsigned minVertexIndex, unsigned numVertices, unsigned startIndex, unsigned primCount);
-};
-
 class VertexDeclaration {
 public:
     virtual void s0();
@@ -77,7 +72,7 @@ void D3DDriver::D3DBatchIndex::Draw(D3DStateCache* cache, unsigned a2, unsigned 
     if (a5) cache->SetIndices(a5->GetIndexBuffer(), false);
     else cache->SetIndices(indexStream->GetIndexBuffer(), false);
     vertexDeclaration->s6(cache);
-    cache->DrawIndexedPrimitive(vf40(), firstVertex, minVertexIndex, vertexCount, startIndex, primitiveCount);
+    cache->DrawIndexedPrimitive(static_cast<D3DPRIMITIVETYPE>(vf40()), firstVertex, minVertexIndex, vertexCount, startIndex, primitiveCount);
     UnbindStreams(cache, a4, a5);
 }
 

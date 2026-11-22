@@ -1,42 +1,7 @@
 #include <intrin.h>
 #include <new>
 #include <string.h>
-
-namespace OC3Ent {
-namespace Face {
-
-void* __cdecl FxAlloc(unsigned size);
-void __cdecl FxFree(void* data, unsigned size);
-
-struct FxString {
-    char* data;
-    unsigned capacity;
-    unsigned length;
-
-    ~FxString() {
-        FxFree(data, capacity);
-        data = 0;
-        length = 0;
-        capacity = 0;
-    }
-
-    __forceinline const char* c_str() {
-        if (!data) {
-            char* buffer = static_cast<char*>(FxAlloc(16));
-            char* oldBuffer = data;
-            data = buffer;
-            unsigned oldCapacity = capacity;
-            capacity = 16;
-            memset(&length, 0, sizeof(length));
-            FxFree(oldBuffer, oldCapacity);
-        }
-        data[length] = 0;
-        return data;
-    }
-};
-
-}
-}
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 
 struct FaceString {
     char* data;

@@ -1,15 +1,32 @@
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#undef GetObject
 #include <xmmintrin.h>
 #include <intrin.h>
+#define vector EffectsVector
 #include "EffectsHolder.h"
+#undef vector
 // Supplement the incomplete CDataArrays interface without changing its layout.
 #define GetFlag(index) GetObject(index); int GetFlag(index)
 #include "SubAction.h"
 #undef GetFlag
 #include "ArrivalPoint.h"
+#define DAO_AREA_EXTERNAL_WSTRING
+#define CResRef AreaListCResRef
+#define ResRef AreaListResRef
+#include "CSAreaList.h"
+#undef ResRef
+#undef CResRef
+#undef DAO_AREA_EXTERNAL_WSTRING
 // Loading data stores a packed view of the arrival record.
 #define ArrivalPoint LoadingArrivalPoint
 #define wstring LoadingString
+#define ECString LoadingECString
 #include "GameModeLoadingData.h"
+#undef ECString
 #undef wstring
 #undef ArrivalPoint
 
@@ -71,10 +88,6 @@ public:
 };
 extern CClientExoApp *g_clientExoApp;
 
-class CSAreaList {
-public:
-    int FindAreaIndexById(unsigned int areaId);
-};
 
 class CCObject {
 public:

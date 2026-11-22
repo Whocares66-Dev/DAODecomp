@@ -8,10 +8,13 @@ public:
 }; }
 #include "std/_Tree/const_iterator.h"
 #include "ResRef.h"
+// The entry header describes the same VC8 string storage under an opaque name.
+#define wstring QuickslotWString
+#include "QuickslotEntry.h"
+#undef wstring
 
 namespace SmartData { struct Attribute { int pad[4]; int Get(); }; }
 struct Stub { char GetByte_0xC(); };
-struct QuickslotEntry { unsigned abilityId; std::wstring name; ResRef resRef; };
 template<class K, class V> class Map {
 public:
  std::map<K,V> map;
@@ -54,9 +57,9 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef* saveStruct) {
     QuickslotEntry* entry=bar.Value(cursor);
     if(entry) {
      Gff4::BlockRef item; list.GetStructListElement(&item,idx);
-     item.SetUInt32(0x3fb7,&entry->abilityId);
-     item.SetStringById(0x3fb8,entry->name);
-     if(item.HasField(0x3fbf)) item.SetStringById(0x3fbf,std::wstring(entry->resRef.ToCString()));
+     item.SetUInt32(0x3fb7,&entry->unk0);
+     item.SetStringById(0x3fb8,reinterpret_cast<const std::wstring&>(entry->name));
+     if(item.HasField(0x3fbf)) item.SetStringById(0x3fbf,std::wstring(reinterpret_cast<ResRef&>(entry->resRef).ToCString()));
      if(item.HasField(0x3fcb)) { char key=(char)bar.Key(cursor); item.SetInt8(0x3fcb,&key); }
     }
     bar.Next(cursor); ++idx;

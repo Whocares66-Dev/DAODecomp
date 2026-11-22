@@ -16,9 +16,34 @@ template<class A, class B> struct pair {
     A first;
     B second;
 };
+struct _Iterator_base { const void* _Mycont; };
 template<class T> class list {
 public:
     struct Node { Node* next; Node* prev; T value; };
+    class const_iterator : public _Iterator_base {
+    public:
+        Node* _Ptr;
+        __forceinline const_iterator() : _Ptr(0) {}
+        __forceinline const_iterator(Node* node, const list* owner) : _Ptr(node) {
+            if (!(owner != 0)) _invalid_parameter_noinfo();
+            _Mycont = owner;
+        }
+        __forceinline const T& operator*() const {
+            if (!(_Mycont != 0)) _invalid_parameter_noinfo();
+            if (!(_Ptr != ((list*)_Mycont)->head)) _invalid_parameter_noinfo();
+            return _Ptr->value;
+        }
+        __forceinline const T* operator->() const {
+            return &(**this);
+        }
+        __forceinline bool operator==(const const_iterator& other) const {
+            if (!(_Mycont != 0 && _Mycont == other._Mycont)) _invalid_parameter_noinfo();
+            return _Ptr == other._Ptr;
+        }
+        __forceinline bool operator!=(const const_iterator& other) const {
+            return !(*this == other);
+        }
+    };
     int unk0;
     Node* head;
     unsigned count;
@@ -45,6 +70,7 @@ public:
             return node != other.node;
         }
     };
+    __forceinline const_iterator const_end() { return const_iterator(head, this); }
     __forceinline iterator begin() { return iterator(this, head->next); }
     __forceinline iterator end() { return iterator(this, head); }
 };
@@ -84,15 +110,31 @@ public:
 };
 } }
 
-namespace stdext {
-template<class K, class V> struct hash_map {
-    void find_pair(void* out, void* key);
-};
-}
 struct BoneBuckets {
     int unk0, unk4, unk8, unkC;
     void FUN_00519860(int, void*);
 };
+namespace stdext {
+template<class T> class _Hash {
+public:
+    typedef std::list<T> List;
+    typedef typename List::const_iterator iterator;
+    int pred;
+    List nodes;
+    BoneBuckets buckets;
+    int unk20, unk24;
+    iterator erase(iterator where);
+    __forceinline iterator end() { return nodes.const_end(); }
+    __forceinline bool empty() const { return nodes.empty(); }
+};
+template<class K, class V> class hash_map : public _Hash<std::pair<const K, V> > {
+public:
+    typedef typename _Hash<std::pair<const K, V> >::iterator iterator;
+    void find_pair(void* out, void* key);
+    iterator lower_bound(const K& key);
+    __forceinline iterator find(const K& key) { return lower_bound(key); }
+};
+}
 template<class V> class StringMap : public stdext::hash_map<std::wstring, V> {
 public:
     typedef std::list<std::pair<const std::wstring, V> > List;
@@ -101,10 +143,6 @@ public:
     ~StringMap();
     unsigned char Insert(const std::wstring&, const unsigned&);
     void* insert(int*, void*);
-    int pred;
-    List nodes;
-    BoneBuckets buckets;
-    int unk20, unk24;
     std::wstring defaultName;
     V defaultValue;
     __forceinline Position FirstPosition() {

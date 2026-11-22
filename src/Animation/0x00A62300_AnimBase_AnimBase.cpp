@@ -1,6 +1,7 @@
 #include <std/_Tree/const_iterator.h>
 #include <Multithreading/ScopedLock.h>
 #include <Multithreading/Mutex.h>
+#include "RootMotion.h"  // verified class header (tools/adopt.py)
 
 // This translation unit supplies the full AnimBase layout below.
 #define DAO_ANIMBASE_DEFINED
@@ -38,12 +39,6 @@ public:
         }
     };
     ~WStringMap();
-};
-
-class RootMotion {
-public:
-    int pad[0x70 / 4];
-    ~RootMotion();
 };
 
 class SoundEventInstance {

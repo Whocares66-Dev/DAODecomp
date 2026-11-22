@@ -1,4 +1,5 @@
 #include "InputWord.h"
+#include "InputMapper/KeyWord.h"  // verified class header (tools/adopt.py)
 
 int InputWord::GetCode()
 {
@@ -20,18 +21,9 @@ int __cdecl IsMouseButton(unsigned code)
 }
 }
 
-class InputMapper {
-public:
-    struct KeyWord {
-        unsigned word;
-        unsigned state;
-
-        KeyWord() : word(0), state(0) {}
-        KeyWord(const unsigned* word, const unsigned* state);
-    };
-
-    static KeyWord __cdecl MergeEvent(const unsigned* keyWord, const unsigned* volatile event);
-};
+namespace InputMapper {
+    KeyWord __cdecl MergeEvent(const unsigned* keyWord, const unsigned* volatile event);
+}
 
 namespace {
 const unsigned DeviceMask = 0xF0000000;
