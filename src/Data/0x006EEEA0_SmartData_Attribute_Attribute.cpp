@@ -1,19 +1,10 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-class vector {
-public:
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    int pad[2];
-};
+
 }
 
 namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    int pad04;
-};
+
 }
 
 namespace SmartData {

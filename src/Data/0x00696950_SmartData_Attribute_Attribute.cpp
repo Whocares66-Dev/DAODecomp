@@ -1,3 +1,4 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -10,10 +11,7 @@ class ECString {};
 }
 
 namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-};
+
 }
 
 namespace SmartData {

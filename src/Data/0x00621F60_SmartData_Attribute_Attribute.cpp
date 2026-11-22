@@ -1,3 +1,4 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 namespace GUICommunityFeatures {
 class GUIAchievementInfo;
@@ -5,10 +6,7 @@ class GUIAchievementInfo;
 }
 
 namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-};
+
 }
 
 namespace SmartData {

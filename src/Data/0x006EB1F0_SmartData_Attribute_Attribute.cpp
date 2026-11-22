@@ -1,12 +1,8 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 class ChanterBoard;
 
 namespace Messages {
-class Observable {
-public:
-    virtual void vf00();
-    ~Observable();
-    int pad[4];
-};
+
 }
 
 namespace SmartData {

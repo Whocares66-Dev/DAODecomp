@@ -1,3 +1,4 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 class PartyTactics;
 
 namespace SmartData {
@@ -7,12 +8,7 @@ class ObserverNotification {};
 }
 
 namespace Messages {
-class Observable {
-public:
-    virtual void vf00();
-    ~Observable();
-    int pad04[3];
-};
+
 }
 
 namespace SmartData {

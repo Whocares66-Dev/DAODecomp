@@ -1,5 +1,6 @@
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace std { class wstring { public: ~wstring(); int pad[7]; }; }
-namespace Messages { class Observable { public: virtual ~Observable(); int pad[1]; }; }
+namespace Messages {  }
 class TlkString { public: int pad[2]; std::wstring text; };
 namespace SmartData {
 class NoMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
