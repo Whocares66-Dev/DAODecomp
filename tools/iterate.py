@@ -98,8 +98,9 @@ def inventory(mode):
 
 def function_queue():
     import next as nx
-    tri = {p.stem.upper() for p in (REPO / 'build' / 'triage').glob('0x*.json')}
-    return sum(1 for r in nx.candidates(8, 10 ** 9) if '0x%08X' % r[1] not in tri)
+    # compare as integers: upper-casing '0x...' stems gave '0X...', which never matched '0x%08X' (2026-11-22)
+    tri = {int(p.stem, 16) for p in (REPO / 'build' / 'triage').glob('0x*.json')}
+    return sum(1 for r in nx.candidates(8, 10 ** 9) if r[1] not in tri)
 
 
 def metrics():
