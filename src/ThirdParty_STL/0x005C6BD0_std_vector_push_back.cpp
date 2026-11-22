@@ -1,3 +1,5 @@
+// Keep VC8's wide-string alias separate from the verified header's declaration.
+#define wstring VC8WString
 #include <vector>
 #include <list>
 #include <map>
@@ -8,7 +10,8 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#undef wstring
+#include "SmartData/TokenPath.h"
 
-namespace SmartData { struct TokenPath { int d[35];   bool operator==(const TokenPath& o) const { return d[0] == o.d[0]; } bool operator<(const TokenPath& o) const { return d[0] < o.d[0]; } };  }
 // FUNCTION: 0x005C6BD0 std::vector<SmartData::TokenPath>::push_back
-template class std::vector<SmartData::TokenPath >;
+template void std::vector<SmartData::TokenPath>::push_back(const SmartData::TokenPath&);

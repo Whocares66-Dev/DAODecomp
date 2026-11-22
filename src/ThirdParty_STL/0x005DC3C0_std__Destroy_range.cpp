@@ -1,12 +1,4 @@
-#include <string>
-
-struct AddInRecord {
-    std::wstring name;
-    int unk1C[78];
-    int sortKey;
-    int unk158[83];
-    ~AddInRecord();
-};
+#include "AddInRecord.h"
 
 namespace std {
 template<class T> void __stdcall _Destroy_range(T first, T last) {

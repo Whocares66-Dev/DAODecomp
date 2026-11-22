@@ -1,28 +1,8 @@
+// Keep the verified header's std::wstring declaration separate from VC8's typedef.
+#define wstring VC8_wstring
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
-struct WString { int pad[7]; WString(const WString&); ~WString(); };
-namespace Graphics {
-struct MaterialTextureDeclaration {
-    unsigned int parameterNameId;
-    WString prefix;
-    WString suffix;
-    unsigned int defaultNameId;
-    MaterialTextureDeclaration();
-    MaterialTextureDeclaration(const MaterialTextureDeclaration&);
-    ~MaterialTextureDeclaration();
-    bool operator==(const MaterialTextureDeclaration& o) const { return parameterNameId == o.parameterNameId; }
-    bool operator<(const MaterialTextureDeclaration& o) const { return parameterNameId < o.parameterNameId; }
-};
-}
+#undef wstring
+#include "Graphics/MaterialTextureDeclaration.h"
+
 // FUNCTION: 0x004FF700 std::vector<Graphics::MaterialTextureDeclaration>::_Ucopy
-template class std::vector<Graphics::MaterialTextureDeclaration>;
-
-
+template Graphics::MaterialTextureDeclaration* std::vector<Graphics::MaterialTextureDeclaration>::_Ucopy(Graphics::MaterialTextureDeclaration*, Graphics::MaterialTextureDeclaration*, Graphics::MaterialTextureDeclaration*);

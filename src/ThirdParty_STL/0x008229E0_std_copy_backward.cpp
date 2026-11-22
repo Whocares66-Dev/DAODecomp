@@ -1,14 +1,27 @@
 #define _SECURE_SCL 1
+#include "D3DDriver/D3DUmbraRenderer.h"
 #include <algorithm>
 
-namespace D3DDriver {
-struct Vec4 { float x, y, z, w; };
-struct D3DUmbraRenderer {
-    struct __declspec(align(16)) DebugLine { Vec4 from, to; unsigned int c0, c1, c2, c3; DebugLine& operator=(const DebugLine& o) { from = o.from; to = o.to; c0 = o.c0; c1 = o.c1; c2 = o.c2; c3 = o.c3; return *this; } };
-};
+typedef D3DDriver::DebugLine DL;
+
+namespace std {
+template<> inline DL* _Copy_backward_opt<DL*, DL*, forward_iterator_tag>(
+    DL* first, DL* last, DL* dest, forward_iterator_tag,
+    _Nonscalar_ptr_iterator_tag, _Range_checked_iterator_tag)
+{
+    while (first != last) {
+        --dest;
+        --last;
+        dest->from = last->from;
+        dest->to = last->to;
+        dest->c0 = last->c0;
+        dest->c1 = last->c1;
+        dest->c2 = last->c2;
+        dest->c3 = last->c3;
+    }
+    return dest;
+}
 }
 
-typedef D3DDriver::D3DUmbraRenderer::DebugLine DL;
-
-// FUNCTION: 0x008229E0 std::_Copy_backward_opt<D3DDriver::D3DUmbraRenderer::DebugLine*,D3DDriver::D3DUmbraRenderer::DebugLine*>
+// FUNCTION: 0x008229E0 std::_Copy_backward_opt<D3DDriver::DebugLine*,D3DDriver::DebugLine*>
 template DL* std::_Copy_backward_opt<DL*, DL*>(DL*, DL*, DL*, std::random_access_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);

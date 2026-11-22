@@ -8,7 +8,8 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "CutscenePlayer/BindRecord.h"  // verified class header (tools/adopt.py)
 
-namespace CutscenePlayer { struct BindRecord { int d[19];   bool operator==(const BindRecord& o) const { return d[0] == o.d[0]; } bool operator<(const BindRecord& o) const { return d[0] < o.d[0]; } };  }
 // FUNCTION: 0x007E0C70 std::vector<CutscenePlayer::BindRecord>::insert
-template class std::vector<CutscenePlayer::BindRecord >;
+template std::vector<CutscenePlayer::BindRecord>::iterator std::vector<CutscenePlayer::BindRecord>::insert(iterator, const CutscenePlayer::BindRecord&);
+template void std::vector<CutscenePlayer::BindRecord>::insert(iterator, size_type, const CutscenePlayer::BindRecord&);

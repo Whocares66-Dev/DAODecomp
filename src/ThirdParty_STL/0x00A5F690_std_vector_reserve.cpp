@@ -1,14 +1,7 @@
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "Elem16.h"
+#include "Math/Matrix4x4f.h"
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
-// FUNCTION: 0x00A5F690 std::vector<Elem16>::reserve
-template class std::vector<Elem16 >;
+// Vec4Vector::Reserve computes capacity in 16-byte Math::Vector4f elements.
+// FUNCTION: 0x00A5F690 std::vector<Math::Vector4f>::reserve
+template void std::vector<Math::Vector4f>::reserve(size_type);

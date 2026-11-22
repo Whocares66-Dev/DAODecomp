@@ -1,15 +1,46 @@
-#include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
 #include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "SmartData/TokenPath.h"
 
-namespace SmartData { struct TokenPath { int d[35];  TokenPath& operator=(const TokenPath& o) { d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d[6]; d[7] = o.d[7]; d[8] = o.d[8]; d[9] = o.d[9]; d[10] = o.d[10]; d[11] = o.d[11]; d[12] = o.d[12]; d[13] = o.d[13]; d[14] = o.d[14]; d[15] = o.d[15]; d[16] = o.d[16]; d[17] = o.d[17]; d[18] = o.d[18]; d[19] = o.d[19]; d[20] = o.d[20]; d[21] = o.d[21]; d[22] = o.d[22]; d[23] = o.d[23]; d[24] = o.d[24]; d[25] = o.d[25]; d[26] = o.d[26]; d[27] = o.d[27]; d[28] = o.d[28]; d[29] = o.d[29]; d[30] = o.d[30]; d[31] = o.d[31]; d[32] = o.d[32]; d[33] = o.d[33]; d[34] = o.d[34]; return *this; } bool operator==(const TokenPath& o) const { return d[0] == o.d[0]; } bool operator<(const TokenPath& o) const { return d[0] < o.d[0]; } };  }
+inline void* SmartData::TokenPath::operator=(const TokenPath& other)
+{
+    text.pad[0] = other.text.pad[0];
+    text.pad[1] = other.text.pad[1];
+    text.pad[2] = other.text.pad[2];
+    text.pad[3] = other.text.pad[3];
+    text.pad[4] = other.text.pad[4];
+    text.pad[5] = other.text.pad[5];
+    text.pad[6] = other.text.pad[6];
+    unk1C[0] = other.unk1C[0];
+    unk1C[1] = other.unk1C[1];
+    unk1C[2] = other.unk1C[2];
+    unk1C[3] = other.unk1C[3];
+    unk1C[4] = other.unk1C[4];
+    unk1C[5] = other.unk1C[5];
+    unk1C[6] = other.unk1C[6];
+    unk1C[7] = other.unk1C[7];
+    unk1C[8] = other.unk1C[8];
+    unk1C[9] = other.unk1C[9];
+    unk1C[10] = other.unk1C[10];
+    unk1C[11] = other.unk1C[11];
+    unk1C[12] = other.unk1C[12];
+    unk1C[13] = other.unk1C[13];
+    unk1C[14] = other.unk1C[14];
+    unk1C[15] = other.unk1C[15];
+    unk1C[16] = other.unk1C[16];
+    unk1C[17] = other.unk1C[17];
+    unk1C[18] = other.unk1C[18];
+    unk1C[19] = other.unk1C[19];
+    unk1C[20] = other.unk1C[20];
+    unk1C[21] = other.unk1C[21];
+    unk1C[22] = other.unk1C[22];
+    unk1C[23] = other.unk1C[23];
+    unk1C[24] = other.unk1C[24];
+    unk1C[25] = other.unk1C[25];
+    unk1C[26] = other.unk1C[26];
+    unk1C[27] = other.unk1C[27];
+    return this;
+}
+
 // FUNCTION: 0x005C75C0 std::_Copy_opt<SmartData::TokenPath*>
 void* g_0_0 = (void*)(SmartData::TokenPath*(*)(SmartData::TokenPath*,SmartData::TokenPath*,SmartData::TokenPath*,std::random_access_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<SmartData::TokenPath*,SmartData::TokenPath* >;
 void* g_0_1 = (void*)(SmartData::TokenPath*(*)(SmartData::TokenPath*,SmartData::TokenPath*,SmartData::TokenPath*,std::random_access_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<SmartData::TokenPath*,SmartData::TokenPath*,std::random_access_iterator_tag >;

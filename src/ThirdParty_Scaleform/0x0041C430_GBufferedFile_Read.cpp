@@ -1,31 +1,14 @@
 #include <string.h>
-
-class GFile {
-public:
-    virtual ~GFile();
-    virtual void GetFilePath();
-    virtual bool IsValid();
-    virtual bool vf0C();
-    virtual int Tell();
-    virtual __int64 LTell();
-    virtual int GetLength();
-    virtual __int64 LGetLength();
-    virtual int GetErrorCode();
-    virtual int Write(const unsigned char* data, int count);
-    virtual int Read(unsigned char* data, int count);
-
-    int pad04[3];
-};
-
-class GDelegatedFile : public GFile {
-protected:
-    GFile* unk10;
-};
+// The standalone and delegated headers describe the same base with different slot signatures.
+namespace standalone {
+#include "GFile.h"  // verified class header (tools/adopt.py)
+}
+#include "GDelegatedFile.h"  // verified class header (tools/adopt.py)
 
 #pragma pack(push, 4)
 class GBufferedFile : public GDelegatedFile {
 public:
-    virtual int Read(unsigned char* data, int count);
+    virtual int vfunction11(void* dest, void* size);
 
 protected:
     enum BufferModeType { Mode0, Mode1, Mode2 };
@@ -42,9 +25,11 @@ protected:
 #pragma pack(pop)
 
 // FUNCTION: 0x0041C430
-int GBufferedFile::Read(unsigned char* data, int count) {
+int GBufferedFile::vfunction11(void* dest, void* size) {
+    unsigned char* data = static_cast<unsigned char*>(dest);
+    int count = reinterpret_cast<int>(size);
     if (unk18 != Mode1 && !SetBufferMode(Mode1)) {
-        int bytesRead = unk10->Read(data, count);
+        int bytesRead = unk10->vfunction11(data, reinterpret_cast<void*>(count));
         if (bytesRead > 0)
             unk28 += bytesRead;
         return bytesRead;
@@ -63,7 +48,7 @@ int GBufferedFile::Read(unsigned char* data, int count) {
     unk1C = unk20;
 
     if (count > 0x1000) {
-        int bytesRead = unk10->Read(data, count);
+        int bytesRead = unk10->vfunction11(data, reinterpret_cast<void*>(count));
         if (bytesRead > 0) {
             unk28 += bytesRead;
             unk20 = 0;
@@ -80,3 +65,4 @@ int GBufferedFile::Read(unsigned char* data, int count) {
     unk1C += count;
     return available + count;
 }
+

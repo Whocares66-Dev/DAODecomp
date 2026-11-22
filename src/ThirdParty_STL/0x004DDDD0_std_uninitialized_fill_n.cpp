@@ -1,4 +1,4 @@
 #include <vector>
-namespace Gff4 { struct Template { int d[8]; }; }
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 // FUNCTION: 0x004DDDD0 std::vector<Gff4::Template>::_Ufill
-template class std::vector<Gff4::Template>;
+template Gff4::Template* std::vector<Gff4::Template>::_Ufill(Gff4::Template*, unsigned int, const Gff4::Template&);

@@ -1,8 +1,4 @@
-class GFile {
-public:
-    virtual void unk00(); virtual void unk04(); virtual void unk08(); virtual void unk0C();
-    virtual void unk10(); virtual __int64 LTell();
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 #pragma pack(push, 4)
 class GBufferedFile {
 public:
@@ -19,7 +15,9 @@ public:
 __int64 GBufferedFile::LTell() {
     if (unk18 == 1)
         return unk28 + ((unsigned __int64)unk1C - unk20);
-    __int64 pos = unk10->LTell();
+    // GFile::v5 is the LTell slot; its header declaration has a void return.
+    typedef __int64 (__thiscall *LTellMethod)(GFile*);
+    __int64 pos = (*reinterpret_cast<LTellMethod**>(unk10))[5](unk10);
     if (pos != -1) {
         switch (unk18) {
         case 1: pos -= (unsigned)(unk20 - unk1C); break;

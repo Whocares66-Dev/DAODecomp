@@ -1,14 +1,9 @@
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
 
-namespace InputMapper { struct Entry { int d[10];   bool operator==(const Entry& o) const { return d[0] == o.d[0]; } bool operator<(const Entry& o) const { return d[0] < o.d[0]; } };  }
+// Keep the verified header's fixed-layout string separate from the STL typedef.
+#define wstring VerifiedWString
+#include "InputMapper/Entry.h"
+#undef wstring
+
 // FUNCTION: 0x0087B6B0 std::vector<InputMapper::Entry>::size
-template class std::vector<InputMapper::Entry >;
+template std::vector<InputMapper::Entry>::size_type std::vector<InputMapper::Entry>::size() const;

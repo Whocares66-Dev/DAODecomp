@@ -1,14 +1,15 @@
-#include <vector>
 #include <memory>
-#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
+#include "MapTrail.h"  // verified class header (tools/adopt.py)
 
-class MapTrail {
+class MapTrailFill {
+    std::allocator<MapTrail> allocator;
 public:
-    virtual ~MapTrail();
-    std::wstring primaryPinTag;
-    std::wstring secondPinTag;
-    std::vector<MapTrailPoint> points;
+    MapTrail* _Ufill(MapTrail* ptr, unsigned int count, const MapTrail& value);
 };
-// FUNCTION: 0x007C67C0 std::vector<MapTrail>::_Ufill
-template class std::vector<MapTrail>;
 
+// FUNCTION: 0x007C67C0
+MapTrail* MapTrailFill::_Ufill(MapTrail* ptr, unsigned int count, const MapTrail& value)
+{
+    stdext::unchecked_uninitialized_fill_n(ptr, count, value, allocator);
+    return ptr + count;
+}

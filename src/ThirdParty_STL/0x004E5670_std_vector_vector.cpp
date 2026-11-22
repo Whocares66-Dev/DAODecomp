@@ -1,21 +1,25 @@
+#define wstring NativeWString
 #include <vector>
-class Resources {
-public:
-    Resources();
-    Resources(const Resources&);
-    void Release();
-    ~Resources() { Release(); }
-    int unk0;
-};
-class TlkFile;
-class CTlkTable {
-public:
-    struct TlkEntry {
-        TlkFile* file;
-        Resources resource;
-        int unk8;
-    };
-};
+#undef wstring
+
+// Isolate the table header's legacy STL declarations from the native vector.
+namespace TlkStd { using namespace std; }
+#define std TlkStd
+#define ECDynArray TlkDynArray
+#define Resources TlkResources
+#define Stub TlkStub
+#define ECString TlkECString
+#include "CTlkTable.h"
+#undef ECString
+#undef Stub
+#undef Resources
+#undef ECDynArray
+#undef std
+
+#define wstring ResourceWString
+#include "Resources.h"
+#undef wstring
+
 namespace std {
 template<> void vector<CTlkTable::TlkEntry>::resize(unsigned int, CTlkTable::TlkEntry);
 template<> void vector<CTlkTable::TlkEntry>::_Tidy();
@@ -32,4 +36,3 @@ public:
 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(unsigned int count) {
     if (count > 0) resize(count, CTlkTable::TlkEntry());
 }
-

@@ -1,22 +1,10 @@
-struct GFxRefVt {
+#include "GFxStream.h"  // verified class header (tools/adopt.py)
+#include "GFile.h"  // verified class header (tools/adopt.py)
+struct GFileRefVt {
     void* slot0;
-    void(__fastcall* Release)(struct GFxStream* s, int flag);
+    void(__fastcall* Release)(struct GFile* s, int flag);
 };
 
-struct GFxStream {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual int Write(const void* buf, int size);
-    int unk4;
-    GFxRefVt* refVt;
-};
 
 struct GFxWriteBuf {
     int unk0;
@@ -24,7 +12,7 @@ struct GFxWriteBuf {
     int unk8;
     int unkC;
     int unk10;
-    GFxStream* stream;
+    GFile* stream;
     char data[0x1000];
 };
 
@@ -42,12 +30,14 @@ void FUN_0090AD80(GFxWriter* w)
     GFxWriteBuf* b = w->buf;
     int n = 0x1000 - b->used;
     if (n > 0) {
-        if (b->stream->Write(b->data, n) != n)
+        if (reinterpret_cast<int (__thiscall **)(GFile*, const void*, int)>(*reinterpret_cast<void***>(b->stream))[9](b->stream, b->data, n) != n)
             return;
     }
-    GFxStream* s = b->stream;
+    GFile* s = b->stream;
     if (s)
-        s->refVt->Release(s, 0);
+        reinterpret_cast<GFileRefVt*>(s->unk8)->Release(s, 0);
     GMemory::Free(b);
     w->buf = 0;
 }
+
+

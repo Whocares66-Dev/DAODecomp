@@ -8,7 +8,9 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-namespace Gff4 { struct Template { virtual void vf() {} int d[7];  ~Template() {} bool operator==(const Template& o) const { return d[0] == o.d[0]; } bool operator<(const Template& o) const { return d[0] < o.d[0]; } };  }
+template<> void std::vector<Gff4::Template>::_Destroy(Gff4::Template*, Gff4::Template*);
+
 // FUNCTION: 0x004DDC80 std::vector<Gff4::Template>::operator=
-template class std::vector<Gff4::Template >;
+template std::vector<Gff4::Template>& std::vector<Gff4::Template>::operator=(const std::vector<Gff4::Template>&);

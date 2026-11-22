@@ -1,8 +1,9 @@
 #include <memory>
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 namespace Stub { class Guard { public: ~Guard(); int value; }; }
 namespace Multithreading { template<class T> class SynchSafePointer { public: int pad[2]; }; }
 namespace Animation {
-class WeightTween { public: int data[4]; };
+
 class ModelAnimationTree { public:
  class Entry : public Multithreading::SynchSafePointer<int> {
  public:
@@ -11,7 +12,7 @@ class ModelAnimationTree { public:
   Entry& operator=(const Entry& other);
   WeightTween tween;
   Stub::Guard guard;
-  int pad[6];
+  int pad[4];
  };
 };
 }

@@ -1,13 +1,11 @@
 #include <algorithm>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
 // The middle 16-byte aggregate is copied as four words; scalar floats
 // before and after it use floating-point assignment.
-struct Elem16 {
-    int unk0, unk4, unk8, unkC;
-};
 struct Elem32 {
     float unk0, unk4;
-    Elem16 unk8;
+    struct { int words[4]; } unk8;
     float unk18, unk1C;
 
     Elem32& operator=(const Elem32& other) {

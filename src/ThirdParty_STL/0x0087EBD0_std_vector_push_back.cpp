@@ -1,14 +1,7 @@
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "Elem16.h"
+#include "Math/Matrix4x4f.h"
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
-// FUNCTION: 0x0087EBD0 std::vector<Elem16>::push_back
-template class std::vector<Elem16 >;
+// The fill helper called by this push_back takes Math::Vector4f elements.
+// FUNCTION: 0x0087EBD0 std::vector<Math::Vector4f>::push_back
+template void std::vector<Math::Vector4f>::push_back(const Math::Vector4f&);

@@ -1,8 +1,23 @@
 #include <deque>
+#include "Messages/PostedMessage.h"  // verified class header (tools/adopt.py)
+
 namespace Messages {
-struct Message { virtual void f0(); virtual Message* Clone(); virtual void f2(); virtual void f3(); virtual void Destroy(int); };
-struct PostedMessage { unsigned unk0; Message* unk4; ~PostedMessage() { Message* p = unk4; if (p) p->Destroy(1); } };
+struct MessageResource {
+    virtual void Slot0();
+    virtual void* Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4(int);
+};
+}
+
+namespace std {
+template<> inline void _Destroy(Messages::PostedMessage* ptr) {
+    Messages::MessageResource* p = (Messages::MessageResource*)ptr->unk4;
+    if (p) p->Slot4(1);
+}
 }
 // Erases a range of posted messages from the deque.
 // FUNCTION: 0x004D86C0 std::deque<Messages::PostedMessage>::erase
-template class std::deque<Messages::PostedMessage>;
+template std::deque<Messages::PostedMessage>::iterator
+std::deque<Messages::PostedMessage>::erase(iterator, iterator);

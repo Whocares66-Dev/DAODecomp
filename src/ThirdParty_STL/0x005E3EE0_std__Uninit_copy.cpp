@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <vector>
 #include <list>
 #include <map>
@@ -10,11 +11,6 @@
 #include <hash_map>
 
 namespace ECBase {
-class ECString {
-public:
-    int data[7];
-};
-
 template<class T> class ECDynArray {
 public:
     int alloc;

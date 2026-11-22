@@ -1,3 +1,4 @@
+#define wstring stl_wstring
 #include <vector>
 #include <list>
 #include <map>
@@ -8,8 +9,32 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#undef wstring
+#include "InputMapper/Entry.h"  // verified class header (tools/adopt.py)
 
-namespace InputMapper { struct Entry { int d[10];  Entry& operator=(const Entry& o) { d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d[6]; d[7] = o.d[7]; d[8] = o.d[8]; d[9] = o.d[9]; return *this; } bool operator==(const Entry& o) const { return d[0] == o.d[0]; } bool operator<(const Entry& o) const { return d[0] < o.d[0]; } };  }
+namespace std {
+template<> inline InputMapper::Entry* _Copy_backward_opt<InputMapper::Entry*, InputMapper::Entry*, forward_iterator_tag>(
+    InputMapper::Entry* first, InputMapper::Entry* last, InputMapper::Entry* dest,
+    forward_iterator_tag, _Nonscalar_ptr_iterator_tag, _Range_checked_iterator_tag) {
+    while (first != last) {
+        --dest;
+        --last;
+        int* d = reinterpret_cast<int*>(dest);
+        const int* o = reinterpret_cast<const int*>(last);
+        d[0] = o[0];
+        d[1] = o[1];
+        d[2] = o[2];
+        d[3] = o[3];
+        d[4] = o[4];
+        d[5] = o[5];
+        d[6] = o[6];
+        d[7] = o[7];
+        d[8] = o[8];
+        d[9] = o[9];
+    }
+    return dest;
+}
+}
 // FUNCTION: 0x005DF700 std::_Copy_backward_opt<InputMapper::Entry*>
 void* g_0_0 = (void*)(InputMapper::Entry*(*)(InputMapper::Entry*,InputMapper::Entry*,InputMapper::Entry*,std::random_access_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_backward_opt<InputMapper::Entry*,InputMapper::Entry* >;
 void* g_0_1 = (void*)(InputMapper::Entry*(*)(InputMapper::Entry*,InputMapper::Entry*,InputMapper::Entry*,std::random_access_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_backward_opt<InputMapper::Entry*,InputMapper::Entry*,std::random_access_iterator_tag >;

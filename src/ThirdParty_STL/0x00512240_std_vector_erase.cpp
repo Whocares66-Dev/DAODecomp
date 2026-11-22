@@ -8,7 +8,21 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
 // FUNCTION: 0x00512240 std::vector<Elem16>::erase
-template class std::vector<Elem16 >;
+template<>
+std::vector<Elem16>::iterator std::vector<Elem16>::erase(iterator first, iterator last)
+{
+    // This shared erase body only copies the tail and updates the end pointer.
+    if (first != last)
+        _Mylast = stdext::unchecked_copy(_VEC_ITER_BASE(last), _Mylast,
+                                        _VEC_ITER_BASE(first));
+    return first;
+}
+
+
+// Retain the specialized inline member in this translation unit.
+std::vector<Elem16>::iterator (std::vector<Elem16>::* const elem16Erase)(
+    std::vector<Elem16>::iterator, std::vector<Elem16>::iterator) =
+    &std::vector<Elem16>::erase;

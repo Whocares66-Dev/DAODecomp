@@ -1,14 +1,19 @@
+#include "GUI/PrintToLogWindowMessage.h"
+
 namespace std {
-class wstring { public: ~wstring(); int data[7]; };
 template<class T> class vector { public: int data[4]; ~vector(); };
 }
-namespace GUI {
-class PrintToLogWindowMessage : public std::wstring {
+
+// The callers use this 0x3c-byte entry, rather than a GUI message.
+namespace EC { namespace Cutscene { namespace Actor {
+class FollowerAniHackEntry {
 public:
+    std::wstring name;
     std::vector<std::wstring> first;
     std::vector<std::wstring> second;
-    ~PrintToLogWindowMessage();
+    ~FollowerAniHackEntry();
 };
-}
+} } }
+
 // FUNCTION: 0x007D51A0
-GUI::PrintToLogWindowMessage::~PrintToLogWindowMessage() {}
+EC::Cutscene::Actor::FollowerAniHackEntry::~FollowerAniHackEntry() {}

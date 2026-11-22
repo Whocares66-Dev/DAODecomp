@@ -1,14 +1,8 @@
+#define wstring VC8WString
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#undef wstring
+#include "EC/Cutscene/Actor/ClipRecord.h"
 
-namespace EC { namespace Cutscene { namespace Actor { struct ClipRecord { int d[17];   bool operator==(const ClipRecord& o) const { return d[0] == o.d[0]; } bool operator<(const ClipRecord& o) const { return d[0] < o.d[0]; } };  } } }
 // FUNCTION: 0x007D4150 std::vector<EC::Cutscene::Actor::ClipRecord>::_Ufill
-template class std::vector<EC::Cutscene::Actor::ClipRecord >;
+template EC::Cutscene::Actor::ClipRecord* std::vector<EC::Cutscene::Actor::ClipRecord>::_Ufill(EC::Cutscene::Actor::ClipRecord*, unsigned int, const EC::Cutscene::Actor::ClipRecord&);
+

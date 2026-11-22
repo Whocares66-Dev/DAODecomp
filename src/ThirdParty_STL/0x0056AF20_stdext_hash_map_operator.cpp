@@ -1,13 +1,8 @@
 // best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): Score 4, zero byte differences. NAME: 0x005695D0 GraphicsStructures::Morph::NodeInfo::NodeInfo cannot be right because real VC8 hash_map calls std::pair<const std::wstring, GraphicsStructures::Morph::NodeInfo>::pair; the matched callee source confirms this pair constructor. The lower_bound name now passes.
 #include <string>
 #include <hash_map>
-namespace Graphics {
-class IMemoryFootprint {
-public:
- virtual ~IMemoryFootprint() {}
- virtual void GetMemoryFootprint(int*, int*) = 0;
-};
-}
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace GraphicsStructures { namespace Morph {
 class NodeInfo : public Graphics::IMemoryFootprint {
 public:

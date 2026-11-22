@@ -4,18 +4,9 @@
 
 #pragma inline_depth(0)
 #include <algorithm>
-#include <string>
-#include <vector>
-#include "MapTrailPoint.h"  // verified class header (tools/adopt.py)
+#include "MapTrail.h"  // verified class header (tools/adopt.py)
 
 
-
-struct MapTrail {
-    int unk0;
-    std::wstring name;
-    std::wstring tag;
-    std::vector<MapTrailPoint> points;
-};
 
 namespace std {
 // The VC8 fill() wrapper calls _Fill, which the game's build had inlined into fill itself.
@@ -23,8 +14,8 @@ namespace std {
 template<> void fill<MapTrail*, MapTrail>(MapTrail* first, MapTrail* last, const MapTrail& value)
 {
     for (; first != last; ++first) {
-        first->name = value.name;
-        first->tag = value.tag;
+        first->primaryPinTag = value.primaryPinTag;
+        first->secondPinTag = value.secondPinTag;
         first->points = value.points;
     }
 }

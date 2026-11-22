@@ -8,9 +8,12 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+// The verified header's fixed-layout vector is distinct from the STL template.
+#define vector SynchSafePointerListVector
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef vector
 namespace Graphics { class MaterialShader; }
 namespace Multithreading {
-class SynchSafePointerListBase { public: void AddHolder(void*, unsigned char); };
 template<class T> class SynchSafePointer {
 public:
     void CopyFrom(const SynchSafePointer<T>& other);

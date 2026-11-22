@@ -1,15 +1,16 @@
 #include <vector>
-class Resources {
-public:
-    int unk0;
-    Resources& operator=(const Resources&);
-    void Release();
-};
+// Keep the header's compact string declaration separate from the VC8 STL.
+#define std ResourcesHeaderStd
+#include "Resources.h"
+#undef std
+
+inline Resources::~Resources() { Release(); }
+
 namespace Multithreading {
 template<class T> struct SynchSafePointer : T {
-    ~SynchSafePointer() { this->Release(); }
-    bool operator==(const SynchSafePointer& o) const { return this->unk0 == o.unk0; }
-    bool operator<(const SynchSafePointer& o) const { return this->unk0 < o.unk0; }
+    ~SynchSafePointer() {}
+    bool operator==(const SynchSafePointer& o) const { return this->resource == o.resource; }
+    bool operator<(const SynchSafePointer& o) const { return this->resource < o.resource; }
 };
 }
 // FUNCTION: 0x005756A0 std::vector<Multithreading::SynchSafePointer<Resources> >::erase

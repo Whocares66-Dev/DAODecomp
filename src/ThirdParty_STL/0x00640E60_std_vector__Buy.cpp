@@ -8,7 +8,25 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
 // FUNCTION: 0x00640E60 std::vector<Elem16>::_Buy
-template class std::vector<Elem16 >;
+template<> __declspec(noinline) bool std::vector<Elem16>::_Buy(size_type _Capacity)
+{
+    _Myfirst = 0, _Mylast = 0, _Myend = 0;
+    if (_Capacity == 0)
+        return false;
+    else if (0x0fffffffU < _Capacity)
+        _Xlen();
+    else
+    {
+        // This instantiation uses the original binary's 16-byte storage stride.
+        typedef unsigned char Storage[16];
+        _Myfirst = reinterpret_cast<Elem16*>(std::_Allocate(_Capacity, static_cast<Storage*>(0)));
+        _Mylast = _Myfirst;
+        _Myend = reinterpret_cast<Elem16*>(reinterpret_cast<char*>(_Myfirst) + _Capacity * 16);
+    }
+    return true;
+}
+
+template std::vector<Elem16>::vector(const std::vector<Elem16>&);

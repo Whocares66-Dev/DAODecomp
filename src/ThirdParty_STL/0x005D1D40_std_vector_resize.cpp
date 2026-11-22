@@ -10,45 +10,33 @@
 #include <algorithm>
 #include <memory>
 #include <utility>
+#include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-struct Vector3 {
-    float x, y, z;
-    Vector3() {}
-    void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
-};
+inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
 
-class CollisionOutputParameter {
-public:
-    int unk4;
-    Vector3 unk8;
-    Vector3 unk14;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2C;
-    float unk30;
-    int unk34;
-    int unk38;
-    int unk3C;
-    CollisionOutputParameter()
-    {
+
+
+
+
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src = 0)
+{
+    if (src) {
+        Math::CollisionOutputParameter* s = (Math::CollisionOutputParameter*)src;
+        unk4 = s->unk4;
+        f8 = s->f8; fC = s->fC; f10 = s->f10;
+        f14 = s->f14; f18 = s->f18; f1C = s->f1C;
+        i20 = s->i20; i24 = s->i24; i28 = s->i28; i2C = s->i2C;
+        f30 = s->f30; i34 = s->i34; i38 = s->i38; i3C = s->i3C;
+    } else {
+        float z = 0.0f;
         unk3C = 0;
-        unk8.Set(0.0f, 0.0f, 0.0f);
-        unk14.Set(0.0f, 0.0f, 1.0f);
-        unk20 = 0;
-        unk24 = 0;
-        unk28 = -1;
-        unk2C = 0;
-        unk30 = 0.0f;
-        unk4 = 0;
-        unk34 = -1;
-        unk38 = -1;
+        unk8 = z; unkC = z; unk10 = z;
+        unk14 = z; unk18 = z; unk1C = 1.0f;
+        unk20 = 0; unk24 = 0;
+        unk30 = z;
+        unk28 = -1; unk2C = 0; unk4 = 0;
+        unk34 = -1; unk38 = -1;
     }
-    virtual ~CollisionOutputParameter() {}
-    virtual void Reset();
-};
 }
-
 // FUNCTION: 0x005D1D40 std::vector<Math::CollisionOutputParameter>::resize
 template class std::vector<Math::CollisionOutputParameter>;

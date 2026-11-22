@@ -1,6 +1,7 @@
+#define wstring vc_wstring
 #include <vector>
-#include <string>
-template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::~basic_string();
-class InputMapper { public: struct Entry { int unk0[2]; std::wstring unk8; int unk24; }; };
+#undef wstring
+#include "InputMapper/Entry.h"
+template __declspec(noinline) InputMapper::Entry* stdext::unchecked_copy(InputMapper::Entry*, InputMapper::Entry*, InputMapper::Entry*);
 // FUNCTION: 0x0087BC90 std::vector<InputMapper::Entry>::erase
-template class std::vector<InputMapper::Entry>;
+template std::vector<InputMapper::Entry>::iterator std::vector<InputMapper::Entry>::erase(iterator, iterator);

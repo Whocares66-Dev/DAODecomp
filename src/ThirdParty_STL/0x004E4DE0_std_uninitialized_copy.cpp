@@ -1,4 +1,3 @@
-#include <vector>
-class CTlkTable { public: struct TlkEntry { int data[4]; }; };
-// FUNCTION: 0x004E4DE0 std::vector<CTlkTable::TlkEntry>::_Ucopy
-template class std::vector<CTlkTable::TlkEntry>;
+#include "CTlkTable.h"
+// FUNCTION: 0x004E4DE0 std::VCVector<CTlkTable::TlkEntry>::_Ucopy
+template class std::VCVector<CTlkTable::TlkEntry>;

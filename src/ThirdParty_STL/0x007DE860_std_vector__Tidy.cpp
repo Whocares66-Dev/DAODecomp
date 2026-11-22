@@ -1,18 +1,21 @@
 #pragma inline_depth(255)
-#include <vector>
-#include <memory>
+#include <windows.h>
+// The specialized string vector keeps its four-word layout and uses the
+// out-of-line destructor present in the original cleanup loop.
+#define pad pad[4]; __declspec(noinline) ~vector(); typedef int unused_pad_type
+#include "ECBase/ECString.h"
+#undef pad
 #include <utility>
-#include <string>
-namespace std { template<> vector<wstring>::~vector(); }
-namespace ECBase { struct ECString { int unk0; }; template<class T> struct ECDynArray { int unk[4]; }; }
-namespace CutscenePlayer {
-struct Quaternion { float x,y,z,w; };
-struct BindRecord {
- unsigned objectId; float position[3]; float facing[3]; float finalPos[3]; Quaternion finalOri; bool putBack;
- std::vector<std::wstring> animationTreeNames;
-};
+// This header carries private declarations of its dependencies.
+namespace BindRecordLayout {
+#include "CutscenePlayer/BindRecord.h"
+}
+namespace CutscenePlayer { using BindRecordLayout::CutscenePlayer::BindRecord; }
+namespace std {
+template<> inline void allocator<CutscenePlayer::BindRecord>::destroy(CutscenePlayer::BindRecord* p) {
+    reinterpret_cast<vector<wstring>*>(&p->animationTreeNames)->~vector();
+}
 }
 // FUNCTION: 0x007DE860 std::vector<CutscenePlayer::BindRecord>::_Tidy
-template class std::vector<CutscenePlayer::BindRecord>;
-
+template void std::vector<CutscenePlayer::BindRecord>::_Tidy();
 

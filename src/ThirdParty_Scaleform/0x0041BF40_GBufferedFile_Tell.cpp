@@ -1,8 +1,4 @@
-class GFile {
-public:
-    virtual void unk00(); virtual void unk04(); virtual void unk08(); virtual void unk0C();
-    virtual int Tell();
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 #pragma pack(push, 4)
 class GBufferedFile {
 public:
@@ -18,7 +14,9 @@ public:
 int GBufferedFile::Tell() {
     if (unk18 == 1)
         return (int)unk28 - unk20 + unk1C;
-    int pos = unk10->Tell();
+    // GFile::v4 is the Tell slot; its opaque declaration omits the integer result.
+    typedef int (__thiscall *TellMethod)(GFile*);
+    int pos = (*reinterpret_cast<TellMethod**>(unk10))[4](unk10);
     if (pos != -1) {
         switch (unk18) {
         case 1: pos += unk1C - unk20; break;

@@ -1,11 +1,13 @@
 #include <d3d9.h>
 #include <map>
-class D3DDriver {
-public:
-    struct ScratchTextureKey {
-        int unk0, unk4, unk8;
-        bool operator<(const ScratchTextureKey&) const;
-    };
+#include "D3DDriver/ScratchTextureKey.h"  // verified class header (tools/adopt.py)
+namespace std {
+template<> struct less<D3DDriver::ScratchTextureKey> {
+    bool operator()(const D3DDriver::ScratchTextureKey& lhs,
+                    const D3DDriver::ScratchTextureKey& rhs) const {
+        return static_cast<unsigned char>(lhs < rhs) != 0;
+    }
 };
+}
 // FUNCTION: 0x00876050 std::map<D3DDriver::ScratchTextureKey,IDirect3DTexture9*>::operator[]
 template class std::map<D3DDriver::ScratchTextureKey, IDirect3DTexture9*>;

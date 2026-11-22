@@ -1,4 +1,13 @@
 #include <vector>
-namespace EC { struct ModelPlacement { struct LightmapAtlas { int d[18]; bool operator==(const LightmapAtlas& o) const { return d[0] == o.d[0]; } bool operator<(const LightmapAtlas& o) const { return d[0] < o.d[0]; } }; }; }
+#include <windows.h>
+#include <xmmintrin.h>
+
+// ModelPlacement.h supplies its own minimal STL declarations.
+#define std ModelPlacementSTL
+#include "EC/ModelPlacement.h"
+#undef std
+
+typedef std::vector<EC::ModelPlacement::LightmapAtlas> AtlasVector;
+
 // FUNCTION: 0x00A292B0 std::vector<EC::ModelPlacement::LightmapAtlas>::insert
-template class std::vector<EC::ModelPlacement::LightmapAtlas>;
+template AtlasVector::iterator AtlasVector::insert(iterator, const value_type&);

@@ -1,14 +1,8 @@
-#include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#define std verified_std
+#include "AddInRecord.h"
+#undef std
 
-struct AddInRecord { int d[169];   bool operator==(const AddInRecord& o) const { return d[0] == o.d[0]; } bool operator<(const AddInRecord& o) const { return d[0] < o.d[0]; } }; 
+#include <vector>
+
 // FUNCTION: 0x005D8680 std::vector<AddInRecord>::_Buy
-template class std::vector<AddInRecord >;
+template bool std::vector<AddInRecord>::_Buy(size_type);

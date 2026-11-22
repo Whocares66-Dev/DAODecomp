@@ -1,7 +1,12 @@
-// best attempt, score 4 (0 = match), GPT-6.2 Astra (Codex): NAME: 0x00A67B00 ModelDeleteTask::Queue cannot be right because all five callers pass their AnimModelLods receiver in ECX, and its constructor places LodOwner* at offset zero, incompatible with the ModelDeleteTask vptr. All 139 bytes match, score 4, sole name error at relocation +0x46. A scoped integer-map find result, checked iterator, by-value erase, and read barrier at currentModel reproduce all instructions. Using the filed static stdcall Queue, including its exact body or an inline forwarding member, drops mov ecx,edi at +0x43. A nonstatic AnimModelLods::Queue reproduces the call and register allocation. Confirmed call sites at 0xA67D35, 0xA67E72, 0xA67F7A, 0xA67FF6, 0xA68071, 0xA68750 and 0xA68B11.
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <intrin.h>
 #include <utility>
 #include "ILodRecycler.h"  // verified class header (tools/adopt.py)
+#include "ModelDeleteTask.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -77,7 +82,7 @@ public:
 
 class LodOwner;
 
-class ModelDeleteTask {
+class AnimModelLods {
 public:
     typedef Map<int, AnimModelBase*> ModelMap;
 
@@ -87,15 +92,12 @@ public:
     char padC[0x14];
     ModelMap models;
 
-    // All five callers pass their AnimModelLods pointer in ECX. The address library labels
-    // 0x00A67B00 as ModelDeleteTask::Queue.
-    void Queue(AnimModelBase* model);
     void FUN_00A67CF0(int level);
 };
 
 // Drops the cached model for this level and tells the recycler which object released it.
 // FUNCTION: 0x00A67CF0
-void ModelDeleteTask::FUN_00A67CF0(int level)
+void AnimModelLods::FUN_00A67CF0(int level)
 {
     ModelMap::iterator position;
     {
@@ -104,7 +106,9 @@ void ModelDeleteTask::FUN_00A67CF0(int level)
             return;
         position = entry.position;
     }
-    Queue(position->second);
+    // The callers supply the LOD receiver in ECX alongside the stack argument.
+    typedef void (__thiscall *QueueWithReceiver)(AnimModelLods*, void*);
+    reinterpret_cast<QueueWithReceiver>(&ModelDeleteTask::Queue)(this, position->second);
     models.erase(position);
 
     ILodRecycler* recycler = ILodRecycler::s_instance;

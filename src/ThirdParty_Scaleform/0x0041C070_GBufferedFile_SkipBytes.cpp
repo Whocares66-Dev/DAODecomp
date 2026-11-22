@@ -1,9 +1,4 @@
-class GFile {
-public:
-    virtual void unk00(); virtual void unk04(); virtual void unk08(); virtual void unk0C();
-    virtual void unk10(); virtual void unk14(); virtual void unk18(); virtual void unk1C();
-    virtual void unk20(); virtual int Write(const void*, int); virtual int Read(void*, int); virtual int SkipBytes(int);
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 #pragma pack(push, 4)
 class GBufferedFile {
 public:
@@ -28,7 +23,9 @@ int GBufferedFile::SkipBytes(int count) {
         count -= skipped;
     }
     if (count != 0) {
-        int n = unk10->SkipBytes(count);
+        // GFile::v11 is the SkipBytes slot; its header signature is still a placeholder.
+        typedef int (__thiscall *SkipBytesCall)(GFile*, int);
+        int n = reinterpret_cast<SkipBytesCall>((*reinterpret_cast<void***>(unk10))[11])(unk10, count);
         if (n != -1) {
             skipped += n;
             unk28 += n;

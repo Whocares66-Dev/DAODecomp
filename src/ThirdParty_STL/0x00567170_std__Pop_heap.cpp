@@ -4,13 +4,18 @@
 
 #include <algorithm>
 #include <vector>
-
-namespace GraphicsStructures {
-struct ExportValue { int d[12]; };   // 48 bytes, copied as 12 dwords
-}
+#include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
+#include <cstring>
 
 typedef bool (*ExportLess)(const GraphicsStructures::ExportValue&, const GraphicsStructures::ExportValue&);
 
 // FUNCTION: 0x00567170 std::_Pop_heap_0<GraphicsStructures::ExportValue*>
-template void std::_Pop_heap_0<GraphicsStructures::ExportValue*, GraphicsStructures::ExportValue, ExportLess>(
-    GraphicsStructures::ExportValue*, GraphicsStructures::ExportValue*, ExportLess, GraphicsStructures::ExportValue*);
+template<> void std::_Pop_heap_0<GraphicsStructures::ExportValue*, GraphicsStructures::ExportValue, ExportLess>(
+    GraphicsStructures::ExportValue* first, GraphicsStructures::ExportValue* last, ExportLess pred, GraphicsStructures::ExportValue*)
+{
+    int saved[sizeof(GraphicsStructures::ExportValue) / sizeof(int)];
+    std::memcpy(saved, last - 1, sizeof(saved));
+    *(last - 1) = *first;
+    std::_Adjust_heap(first, ptrdiff_t(0), (last - 1) - first,
+        *reinterpret_cast<GraphicsStructures::ExportValue*>(saved), pred);
+}

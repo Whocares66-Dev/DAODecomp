@@ -8,8 +8,32 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-namespace Gff4 { struct Template { int d[8];  Template& operator=(const Template& o) { d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d[6]; d[7] = o.d[7]; return *this; } bool operator==(const Template& o) const { return d[0] == o.d[0]; } bool operator<(const Template& o) const { return d[0] < o.d[0]; } };  }
+namespace std {
+template<> inline Gff4::Template* _Copy_backward_opt(
+    Gff4::Template* first, Gff4::Template* last, Gff4::Template* dest,
+    forward_iterator_tag, _Nonscalar_ptr_iterator_tag, _Range_checked_iterator_tag)
+{
+    while (first != last) {
+        --dest;
+        --last;
+        int* d = reinterpret_cast<int*>(dest);
+        const int* s = reinterpret_cast<const int*>(last);
+        d[0] = s[0];
+        d[1] = s[1];
+        d[2] = s[2];
+        d[3] = s[3];
+        d[4] = s[4];
+        d[5] = s[5];
+        d[6] = s[6];
+        d[7] = s[7];
+    }
+    return dest;
+}
+}
 // FUNCTION: 0x004DDA00 std::copy_backward<Gff4::Template*>
 void* g_0_0 = (void*)(Gff4::Template*(*)(Gff4::Template*,Gff4::Template*,Gff4::Template*))&std::copy_backward<Gff4::Template*,Gff4::Template* >;
 void* g_0_1 = (void*)(Gff4::Template*(*)(Gff4::Template*,Gff4::Template*,Gff4::Template*))&stdext::unchecked_copy_backward<Gff4::Template*,Gff4::Template* >;
+
+

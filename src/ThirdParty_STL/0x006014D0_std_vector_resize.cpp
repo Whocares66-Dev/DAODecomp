@@ -1,14 +1,13 @@
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+// Isolate the legacy string companion from the STL wstring typedef.
+#define wstring StructReaderWString
+#include "Gff4/StructReader.h"
+#undef wstring
 
-namespace Gff4 { struct StructReader { int d[4];   bool operator==(const StructReader& o) const { return d[0] == o.d[0]; } bool operator<(const StructReader& o) const { return d[0] < o.d[0]; } };  }
+namespace Gff4 {
+inline bool operator==(const StructReader& a, const StructReader& b) { return a.image == b.image; }
+inline bool operator<(const StructReader& a, const StructReader& b) { return a.image < b.image; }
+}
 // FUNCTION: 0x006014D0 std::vector<Gff4::StructReader>::resize
 template class std::vector<Gff4::StructReader >;
+

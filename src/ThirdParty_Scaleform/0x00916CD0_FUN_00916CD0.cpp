@@ -1,3 +1,4 @@
+#include "GFile.h"  // verified class header (tools/adopt.py)
 typedef unsigned char Byte;
 
 struct z_stream_s {
@@ -19,20 +20,6 @@ struct z_stream_s {
 
 extern "C" int __cdecl inflate(z_stream_s*, int);
 
-struct GFile {
-    virtual ~GFile();
-    virtual const char* GetFilePath() const;
-    virtual bool IsValid() const;
-    virtual bool IsWritable() const;
-    virtual int Tell() const;
-    virtual __int64 LTell() const;
-    virtual int GetLength() const;
-    virtual __int64 LGetLength() const;
-    virtual int GetErrorCode() const;
-    virtual int Write(const Byte*, int);
-    virtual int Read(Byte*, int);
-};
-
 struct StreamState {
     GFile* file;
     z_stream_s stream;
@@ -51,7 +38,7 @@ struct StreamState {
 __forceinline int StreamState::ReadChunks(int size) {
     for (;;) {
         if (!stream.avail_in) {
-            int n = file->Read(buffer, sizeof(buffer));
+            int n = reinterpret_cast<int (__thiscall **)(GFile*, void*, int)>(*reinterpret_cast<void***>(file))[10](file, buffer, sizeof(buffer));
             if (!n)
                 break;
             stream.next_in = buffer;

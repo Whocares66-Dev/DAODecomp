@@ -1,4 +1,6 @@
+#define wstring VC8_wstring
 #include <vector>
-namespace Graphics { struct MaterialTextureDeclaration { int data[16]; }; }
+#undef wstring
+#include "Graphics/MaterialTextureDeclaration.h"
 // FUNCTION: 0x004FF6C0 std::vector<Graphics::MaterialTextureDeclaration>::_Ufill
-template class std::vector<Graphics::MaterialTextureDeclaration>;
+template Graphics::MaterialTextureDeclaration* std::vector<Graphics::MaterialTextureDeclaration>::_Ufill(Graphics::MaterialTextureDeclaration*, unsigned, const Graphics::MaterialTextureDeclaration&);

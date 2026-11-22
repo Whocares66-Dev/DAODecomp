@@ -1,14 +1,8 @@
+// Keep VC8's wide-string typedef separate from the verified layout declaration.
+#define wstring VC8_wstring
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#undef wstring
+#include "SmartData/TokenPath.h"
 
-namespace SmartData { struct TokenPath { std::wstring w; int d[28];  ~TokenPath(); bool operator==(const TokenPath& o) const { return d[0] == o.d[0]; } bool operator<(const TokenPath& o) const { return d[0] < o.d[0]; } }; TokenPath::~TokenPath() {} }
 // FUNCTION: 0x005C77A0 std::vector<SmartData::TokenPath>::erase
-template class std::vector<SmartData::TokenPath >;
+template std::vector<SmartData::TokenPath>::iterator std::vector<SmartData::TokenPath>::erase(iterator, iterator);

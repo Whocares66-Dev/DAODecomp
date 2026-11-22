@@ -8,16 +8,7 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "D3DDriver/D3DUmbraRenderer.h"  // verified class header (tools/adopt.py)
 
-namespace D3DDriver {
-class D3DUmbraRenderer {
-public:
-    __declspec(align(16)) struct DebugLine {
-        float from[4];
-        float to[4];
-        unsigned int color[4];
-    };
-};
-}
-// FUNCTION: 0x00877690 std::_Allocate<D3DDriver::D3DUmbraRenderer::DebugLine>
-void* g_0_0 = (void*)(D3DDriver::D3DUmbraRenderer::DebugLine*(*)(unsigned int, D3DDriver::D3DUmbraRenderer::DebugLine*))&std::_Allocate<D3DDriver::D3DUmbraRenderer::DebugLine>;
+// FUNCTION: 0x00877690 std::_Allocate<D3DDriver::DebugLine>
+void* g_0_0 = (void*)(D3DDriver::DebugLine*(*)(unsigned int, D3DDriver::DebugLine*))&std::_Allocate<D3DDriver::DebugLine>;

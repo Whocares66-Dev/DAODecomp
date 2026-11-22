@@ -1,14 +1,18 @@
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "Elem16.h"
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
-// FUNCTION: 0x00A4ED80 std::vector<Elem16>::vector
-template class std::vector<Elem16 >;
+namespace Pathfinding {
+class MapAbstractionBuilder {
+public:
+    struct EdgeRecord {
+        unsigned int fromBlock;
+        int fromRegion;
+        unsigned int toBlock;
+        int toRegion;
+    };
+};
+}
+
+// FUNCTION: 0x00A4ED80 std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>::vector
+template std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>::vector(
+    const std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>&);

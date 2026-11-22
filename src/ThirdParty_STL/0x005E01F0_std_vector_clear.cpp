@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <vector>
 #include <list>
 #include <map>
@@ -9,7 +10,6 @@
 #include <utility>
 #include <hash_map>
 
-namespace ECBase { struct ECString { int a; }; }
 namespace SmartData { struct NoMemberLookup { int a; }; }
 namespace SmartData { struct InternalStorage { int a; }; }
 namespace SmartData { struct ObserverNotification { int a; }; }

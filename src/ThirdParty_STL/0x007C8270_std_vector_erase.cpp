@@ -1,7 +1,8 @@
+#define wstring MapTrailWString
+#define vector MapTrailVector
+#include "MapTrail.h"
+#undef vector
+#undef wstring
 #include <vector>
-struct MapTrail {
-    virtual ~MapTrail();
-    int data[18];
-};
 // FUNCTION: 0x007C8270 std::vector<MapTrail>::erase
 template class std::vector<MapTrail>;

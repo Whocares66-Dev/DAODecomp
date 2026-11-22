@@ -1,9 +1,9 @@
+// Resources.h supplies the game's std::wstring layout. Keep the STL's
+// incidental wstring typedef separate while including vector.
+#define wstring stl_wstring
 #include <vector>
-
-class Resources {
-public:
-    void Release();
-};
+#undef wstring
+#include "Resources.h"  // verified class header (tools/adopt.py)
 
 struct Elem4 {
     int value;

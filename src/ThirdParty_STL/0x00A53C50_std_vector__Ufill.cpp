@@ -8,7 +8,15 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
 // FUNCTION: 0x00A53C50 std::vector<Elem16>::_Ufill
-template class std::vector<Elem16 >;
+template<>
+Elem16* std::vector<Elem16>::_Ufill(Elem16* ptr, size_type count, const Elem16& value)
+{
+    stdext::unchecked_uninitialized_fill_n(ptr, count, value, this->_Alval);
+    // Preserve this instantiation's original 16-byte record stride.
+    return reinterpret_cast<Elem16*>(reinterpret_cast<char*>(ptr) + count * 16);
+}
+
+void InstantiateUfill(std::vector<Elem16>& values, const Elem16& value) { values.push_back(value); }

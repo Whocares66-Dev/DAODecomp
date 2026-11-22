@@ -1,7 +1,7 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GLock { public: void Lock(); void Unlock(); };
 class GEvent { public: void SetEvent(); };
 struct Context;
-class GRefCountBaseImpl { public: void AddRef(); char pad[8]; Context* unk8; };
 struct HashKey { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual unsigned f4(unsigned); };
 struct Key { HashKey* unk0; unsigned unk4; };
 struct Entry { int unk0; GRefCountBaseImpl* unk4; int unk8, unkC; };
@@ -21,7 +21,7 @@ void FUN_0090BC40_Class::FUN_0090BC40(GRefCountBaseImpl* p) {
  Entry* entry = table->Find(&unk1C);
  entry->unk4 = p;
  entry->unk0 = 0;
- p->unk8 = unk10;
+ p->unk8 = reinterpret_cast<int>(unk10);
  event.SetEvent();
  lock->Unlock();
 }

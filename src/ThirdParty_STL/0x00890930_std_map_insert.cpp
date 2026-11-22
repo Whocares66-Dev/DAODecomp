@@ -1,24 +1,25 @@
-// Diagnostic only: InputModes is proven by the sole caller; method ownership is unresolved.
+#include <windows.h>
 #include <map>
 #include <string>
-class InputModeGroup {
-public:
-    InputModeGroup();
-    InputModeGroup(const InputModeGroup&);
-    ~InputModeGroup();
-    char pad0[136];
-};
-typedef std::pair<const std::wstring, InputModeGroup> GroupValue;
-namespace std {
+
+// The group header describes its embedded maps with separate VC8 layout types.
+#define std GroupStorage
+#include "InputModeGroup.h"
+#undef std
+
+// The input modes header supplies a distinct view of the outer map.
+namespace InputModesLayout {
+#include "InputModes.h"
 }
-class InputModes {
-public:
-    struct InsertResult { void* tree; void* node; bool second; };
-    std::map<std::wstring, InputModeGroup> groups;
-    bool insert(const std::wstring&, const InputModeGroup&);
-};
+
+typedef InputModesLayout::InputModeGroup Group;
+typedef InputModesLayout::std::wstring Name;
+
 // FUNCTION: 0x00890930
-bool InputModes::insert(const std::wstring& name, const InputModeGroup& group)
+template<>
+bool InputModesLayout::std::map<Name, Group>::insert(const void* name, const Group& group)
 {
-    return groups.insert(GroupValue(name, group)).second;
+    typedef ::std::map<::std::wstring, Group> NativeMap;
+    return reinterpret_cast<NativeMap*>(this)->insert(
+        NativeMap::value_type(*static_cast<const ::std::wstring*>(name), group)).second;
 }

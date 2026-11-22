@@ -1,4 +1,5 @@
 #include <new>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class T> struct VectorUA4f {
@@ -7,10 +8,6 @@ template<class T> struct VectorUA4f {
     char pad[0x10];
 };
 }
-namespace Math {
-struct VectorUA4f { float x, y, z, w; };
-}
-
 void* __cdecl operator_new(unsigned int size);
 void __cdecl operator_delete(void* p);
 

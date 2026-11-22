@@ -1,14 +1,9 @@
+#ifndef WIN32
+#define WIN32
+#endif
+#include <Nxp.h>
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "Elem16.h"
 
-struct Elem16 { int d[4];  ~Elem16() {} bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
-// FUNCTION: 0x00824D50 std::vector<Elem16>::_Insert_n
-template class std::vector<Elem16 >;
+// FUNCTION: 0x00824D50 std::vector<NxGroupsMask>::_Insert_n
+template void std::vector<NxGroupsMask>::_Insert_n(std::vector<NxGroupsMask>::iterator, std::vector<NxGroupsMask>::size_type, const NxGroupsMask&);

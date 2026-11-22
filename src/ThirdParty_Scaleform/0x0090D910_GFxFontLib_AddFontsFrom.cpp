@@ -1,9 +1,12 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
+// GFxState.h publishes a separate reference-count base declaration.
+#define GRefCountBaseImpl GFxStateRefCountBaseImpl
+#include "GFxState.h"  // verified class header (tools/adopt.py)
+#undef GRefCountBaseImpl
 
 
 struct PointerArray { void FUN_0090D8C0(void**); };
-class GFxState { public: int pad[5]; };
 class GFxMovieDefImpl;
 struct MovieData { int pad[4]; GFxResource* resource; };
 class GFxMovieDefImpl { public: int pad[2]; void*** unk8; int padC[4]; MovieData* unk1C; };

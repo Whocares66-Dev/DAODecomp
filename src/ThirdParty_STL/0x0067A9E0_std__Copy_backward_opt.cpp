@@ -1,11 +1,32 @@
+#include "AreaEntry.h"
 #include <algorithm>
+// Avoid colliding with the storage-only string declaration in the verified header.
+#define wstring msvc_wstring
 #include <string>
-template<> std::wstring& std::wstring::operator=(const std::wstring&);
-struct AreaBox { float f0, f1, f2; AreaBox& operator=(const AreaBox& o) { f0=o.f0; f1=o.f1; f2=o.f2; return *this; } };
-struct AreaNamed { float f0, f1, f2; AreaNamed& operator=(const AreaNamed& o) { f0=o.f0; f1=o.f1; f2=o.f2; return *this; } };
-struct AreaEntry {
- AreaBox box; AreaNamed named; std::wstring unk18, unk34;
- AreaEntry& operator=(const AreaEntry& o) { box=o.box; named=o.named; unk18=o.unk18; unk34=o.unk34; return *this; }
-};
+#undef wstring
+
+template<> std::msvc_wstring& std::msvc_wstring::operator=(const std::msvc_wstring&);
+
+inline AreaBox& AssignBox(AreaBox& dest, const AreaBox& src)
+{
+    dest.f0=src.f0; dest.f1=src.f1; dest.f2=src.f2; return dest;
+}
+inline AreaNamed& AssignNamed(AreaNamed& dest, const AreaNamed& src)
+{
+    dest.f0=src.f0; dest.f1=src.f1; dest.f2=src.f2; return dest;
+}
+inline AreaEntry& AssignEntry(AreaEntry& dest, const AreaEntry& src)
+{
+    AssignBox(dest.box, src.box);
+    AssignNamed(dest.named, src.named);
+    reinterpret_cast<std::msvc_wstring&>(dest.name) = reinterpret_cast<const std::msvc_wstring&>(src.name);
+    reinterpret_cast<std::msvc_wstring&>(dest.path) = reinterpret_cast<const std::msvc_wstring&>(src.path);
+    return dest;
+}
 // FUNCTION: 0x0067A9E0 std::_Copy_backward_opt<AreaEntry*,AreaEntry*>
-template AreaEntry* std::_Copy_backward_opt(AreaEntry*, AreaEntry*, AreaEntry*, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
+template<> AreaEntry* std::_Copy_backward_opt(AreaEntry* first, AreaEntry* last, AreaEntry* dest, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag)
+{
+    while (first != last)
+        AssignEntry(*--dest, *--last);
+    return dest;
+}

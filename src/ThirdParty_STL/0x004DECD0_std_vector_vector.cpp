@@ -1,18 +1,12 @@
 #include <vector>
-template<> std::vector<void*>::vector(unsigned int);
-namespace Gff4 {
-// Reuse the zero-initializing member declaration proven by 0x004860C0.
-struct Z { int v; Z() : v(0) {} };
-struct Template {
-    unsigned int templateId;
-    int fieldCount, unk8;
-    Z unkC;
-    std::vector<void*> fields;
-    Template() : templateId(0), fieldCount(0), unk8(0), fields(0) {}
-    bool operator==(const Template& o) const { return templateId == o.templateId; }
-    bool operator<(const Template& o) const { return templateId < o.templateId; }
-};
-}
+// Supply the vector cleanup operation omitted from the minimal declaration.
+#define end end; vector(const vector&); void _Tidy() throw(); ~vector() throw() { _Tidy(); }
+#include "Gff4/Template.h"
+#undef end
+
+inline Gff4::Template::Template(unsigned int id)
+    : templateId(id), fieldCount(0), unk8(0), fields(0) {}
+
 template<> void std::vector<Gff4::Template>::resize(unsigned int, Gff4::Template);
 namespace ECBase {
 // The conditional resize constructor is the ECDynArray wrapper shape;
@@ -25,6 +19,8 @@ public:
 // FUNCTION: 0x004DECD0
 template<> ECBase::ECDynArray<Gff4::Template>::ECDynArray(unsigned int n) {
     if (n > 0)
-        resize(n, Gff4::Template());
+        resize(n, Gff4::Template(0));
 }
+
+
 

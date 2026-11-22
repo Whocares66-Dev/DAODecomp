@@ -1,20 +1,22 @@
+#include <string>
 #include <vector>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
+#include "CutscenePlayer/BindRecord.h"
 
-template<class T> class ECDynArray {
-public:
-    ~ECDynArray();
-    int unk0[4];
-};
+namespace std {
+template<> vector<wstring>::~vector();
+
+template<> inline void _Construct(CutscenePlayer::BindRecord* dest, const CutscenePlayer::BindRecord& src)
+{
+    void* storage = dest;
+    ::new (storage) CutscenePlayer::BindRecord(&src);
 }
-namespace CutscenePlayer {
-class BindRecord {
-public:
-    BindRecord(const BindRecord& other);
-    char pad0[0x3c];
-    ECBase::ECDynArray<ECBase::ECString> animationTreeNames;
-};
+
+template<> inline void _Destroy(CutscenePlayer::BindRecord* record)
+{
+    typedef vector<wstring> Names;
+    reinterpret_cast<Names*>(&record->animationTreeNames)->~Names();
 }
+}
+
 // FUNCTION: 0x007DA050 std::_Uninit_fill_n<CutscenePlayer::BindRecord*>
 void* g_0_0 = (void*)(void(*)(CutscenePlayer::BindRecord*,unsigned int,const CutscenePlayer::BindRecord&,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Uninit_fill_n<CutscenePlayer::BindRecord*,unsigned int,CutscenePlayer::BindRecord>;

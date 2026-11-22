@@ -1,15 +1,10 @@
+// Keep the STL convenience typedef separate from the legacy string declaration in Resources.h.
+#define wstring VC8WString
 #include <vector>
+#undef wstring
+#include "Resources.h"  // verified class header (tools/adopt.py)
 
-class Resource;
-class Resources {
-public:
-    Resources();
-    Resources(const Resources&);
-    Resources& operator=(const Resources&);
-    ~Resources() { Release(); }
-    void Release();
-    Resource* resource;
-};
+inline Resources::~Resources() { Release(); }
 
 template<> void std::vector<Resources>::resize(unsigned int, Resources);
 template<> void std::vector<Resources>::_Tidy();
@@ -28,3 +23,4 @@ template<> ECBase::ECDynArray<Resources>::ECDynArray(unsigned int count)
     if (count > 0)
         resize(count, Resources());
 }
+

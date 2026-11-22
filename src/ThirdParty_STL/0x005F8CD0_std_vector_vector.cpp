@@ -2,12 +2,12 @@
 // ECBase::ECDynArray<AddInRecord>::GetCount is named at 0x00474FB0.
 // The address library currently labels this wrapper std::vector<AddInRecord>::vector.
 #include <vector>
-struct AddInRecord {
-    AddInRecord();
-    AddInRecord(const AddInRecord&);
-    ~AddInRecord();
-    int unk0[169];
-};
+// Keep the verified layout types separate from the VC8 vector implementation.
+#define std AddInRecordStd
+#define ECBase AddInRecordECBase
+#include "AddInRecord.h"
+#undef ECBase
+#undef std
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:

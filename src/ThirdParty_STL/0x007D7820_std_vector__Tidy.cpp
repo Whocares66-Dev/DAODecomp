@@ -1,10 +1,10 @@
 #include <vector>
 #include <string>
-#include <utility>
+#define wstring ClipRecordWString
+#include "EC/Cutscene/Actor/ClipRecord.h"  // verified class header (tools/adopt.py)
+#undef wstring
 namespace std { template<> pair<wstring,wstring>::pair(); }
-namespace EC { namespace Cutscene { namespace Actor {
-struct ClipRecord { std::pair<std::wstring, std::wstring> names; int tail[3]; };
-} } }
+struct DefaultClipRecord { std::pair<std::wstring, std::wstring> names; int tail[3]; DefaultClipRecord() {} };
 namespace std {
 template<> void _Destroy_range(EC::Cutscene::Actor::ClipRecord*, EC::Cutscene::Actor::ClipRecord*, allocator<EC::Cutscene::Actor::ClipRecord>&, _Nonscalar_ptr_iterator_tag);
 }
@@ -21,6 +21,9 @@ void ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::Clear(bool release)
         this->clear();
         std::vector<EC::Cutscene::Actor::ClipRecord>().swap(*this);
     } else if (!this->empty()) {
-        this->resize(0);
+        typedef EC::Cutscene::Actor::ClipRecord Record;
+        typedef void (std::vector<Record>::*Resize)(unsigned int, DefaultClipRecord);
+        Resize resize = reinterpret_cast<Resize>(static_cast<void (std::vector<Record>::*)(unsigned int, Record)>(&std::vector<Record>::resize));
+        (this->*resize)(0, DefaultClipRecord());
     }
 }

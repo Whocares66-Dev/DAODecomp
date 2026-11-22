@@ -1,7 +1,10 @@
 #include <string>
 #include <hash_map>
+// Keep the header string layout separate from the VC8 hash-table key type.
+#define wstring ResourcesWString
+#include "Resources.h"  // verified class header (tools/adopt.py)
+#undef wstring
 unsigned int Crc32Wide(void*, int);
-struct Resources { int d[1]; };
 struct ECHashParams : stdext::hash_compare<std::wstring> {
  size_t operator()(const std::wstring& s) const { return Crc32Wide((void*)s.c_str(), s.size()); }
  bool operator()(const std::wstring& a, const std::wstring& b) const { return a < b; }

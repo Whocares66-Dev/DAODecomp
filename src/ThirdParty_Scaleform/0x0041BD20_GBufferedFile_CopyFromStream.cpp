@@ -1,10 +1,4 @@
-class GFile {
-public:
- virtual ~GFile();
- virtual void GetFilePath(); virtual void IsValid(); virtual void vf0C();
- virtual void Tell(); virtual void LTell(); virtual void GetLength(); virtual void LGetLength();
- virtual void GetErrorCode(); virtual int Write(const void*, int); virtual int Read(void*, int);
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 class GBufferedFile : public GFile {
 public:
  virtual int CopyFromStream(GFile*, int);
@@ -16,9 +10,9 @@ int GBufferedFile::CopyFromStream(GFile* stream, int count) {
  while (count) {
    int size = 1;
    if (count <= 0x4000) size = count;
-   int read = stream->Read(buffer, size);
+   int read = (reinterpret_cast<int (__thiscall**)(GFile*, void*, int)>(*reinterpret_cast<void***>(stream))[10])(stream, buffer, size);
    int written = 0;
-   if (read > 0) written = Write(buffer, read);
+   if (read > 0) written = (reinterpret_cast<int (__thiscall**)(GFile*, const void*, int)>(*reinterpret_cast<void***>(this))[9])(this, buffer, read);
    total += written;
    count -= written;
    if (written < size) break;

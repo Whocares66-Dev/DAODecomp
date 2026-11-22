@@ -1,11 +1,5 @@
 #include <string.h>
-class GFile {
-public:
- virtual ~GFile();
- virtual void GetFilePath(); virtual void IsValid(); virtual void vf0C();
- virtual void Tell(); virtual void LTell(); virtual void GetLength(); virtual void LGetLength();
- virtual void GetErrorCode(); virtual int Write(const void*, int);
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 enum BufferModeType { Mode0, Mode1, Mode2 };
 class GBufferedFile {
 public:
@@ -22,14 +16,14 @@ public:
 // FUNCTION: 0x0041C390
 int GBufferedFile::Write(const unsigned char* data, int count) {
  if (unk18 != 2 && !SetBufferMode(Mode2)) {
-  int result = unk10->Write(data, count);
+  int result = (reinterpret_cast<int (__thiscall**)(GFile*, const void*, int)>(*reinterpret_cast<void***>(unk10))[9])(unk10, data, count);
   if (result > 0) unk28 += result;
   return result;
  }
  if (0x1ff8 - unk1C < count) {
   FlushBuffer();
   if (count > 0x1000) {
-   int result = unk10->Write(data, count);
+   int result = (reinterpret_cast<int (__thiscall**)(GFile*, const void*, int)>(*reinterpret_cast<void***>(unk10))[9])(unk10, data, count);
    if (result > 0) unk28 += result;
    return result;
   }

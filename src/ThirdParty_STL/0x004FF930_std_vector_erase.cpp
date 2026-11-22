@@ -8,7 +8,9 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
-struct Elem16 { std::vector<int> v; int d[1];  ~Elem16() {} bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
+namespace stdext { template<> Elem16* unchecked_copy<Elem16*, Elem16*>(Elem16*, Elem16*, Elem16*); }
 // FUNCTION: 0x004FF930 std::vector<Elem16>::erase
-template class std::vector<Elem16 >;
+template std::vector<Elem16>::iterator std::vector<Elem16>::erase(std::vector<Elem16>::iterator, std::vector<Elem16>::iterator);
+

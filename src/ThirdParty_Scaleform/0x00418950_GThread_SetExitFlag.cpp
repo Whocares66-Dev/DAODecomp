@@ -1,15 +1,14 @@
 // Candidate for 0x00418950 GThread::SetExitFlag. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class GAcquireInterface {
-public:
-    void FUN_004188F0(unsigned int mask);
-    void FUN_00418920(long bits);
-};
+#include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
+unsigned int __fastcall FUN_004188F0(volatile long* value, void*, unsigned int mask);
+long __fastcall FUN_00418920(volatile long* value, void*, long bits);
 
-class GWaitable { public: int pad[6]; };
+class GWaitable { public: virtual ~GWaitable(); int pad[4]; };
 class GThread : public GWaitable, public GAcquireInterface {
 public:
+    volatile long unk18;
     void SetExitFlag(bool flag);
 };
 
@@ -17,7 +16,7 @@ public:
 void GThread::SetExitFlag(bool flag)
 {
     if (flag)
-        FUN_00418920(0x10);
+        ((long (__thiscall *)(volatile long*, long))FUN_00418920)(&unk18, 0x10);
     else
-        FUN_004188F0(0xffffffef);
+        ((unsigned int (__thiscall *)(volatile long*, unsigned int))FUN_004188F0)(&unk18, 0xffffffef);
 }

@@ -1,11 +1,5 @@
+#include "GFile.h"  // verified class header (tools/adopt.py)
 #pragma pack(push, 4)
-class GFile {
-public:
- virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
- virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
- virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
- virtual void v12(); virtual void v13(); virtual void v14(); virtual __int64 LSeek(__int64, int);
-};
 class GBufferedFile {
 public:
  virtual void v0();
@@ -28,7 +22,9 @@ __int64 GBufferedFile::LSeek(__int64 offset, int origin) {
   }
  }
  FlushBuffer();
- return unk28 = unk10->LSeek(offset, origin);
+ // GFile::v15 is the LSeek slot; the header leaves its signature unspecified.
+ typedef __int64 (__thiscall *LSeekSlot)(GFile*, __int64, int);
+ return unk28 = (*reinterpret_cast<LSeekSlot**>(unk10))[15](unk10, offset, origin);
 }
 
 

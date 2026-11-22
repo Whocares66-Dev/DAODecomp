@@ -8,11 +8,24 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
+// This instantiation copies the original four-word records; keep the verified
+// Elem16 declaration while expressing the legacy record stride explicitly.
 // FUNCTION: 0x00503C00 std::_Copy_opt<Elem16*>
-void* g_0_0 = (void*)(Elem16*(*)(Elem16*,Elem16*,Elem16*,std::random_access_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<Elem16*,Elem16* >;
-void* g_0_1 = (void*)(Elem16*(*)(Elem16*,Elem16*,Elem16*,std::random_access_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<Elem16*,Elem16*,std::random_access_iterator_tag >;
-void* g_0_2 = (void*)(Elem16*(*)(Elem16*,Elem16*,Elem16*,std::random_access_iterator_tag,std::_Scalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<Elem16*,Elem16*,std::random_access_iterator_tag >;
-void* g_0_3 = (void*)(Elem16*(*)(Elem16*,Elem16*,Elem16*,std::forward_iterator_tag,std::_Nonscalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<Elem16*,Elem16*,std::forward_iterator_tag >;
-void* g_0_4 = (void*)(Elem16*(*)(Elem16*,Elem16*,Elem16*,std::forward_iterator_tag,std::_Scalar_ptr_iterator_tag,std::_Range_checked_iterator_tag))&std::_Copy_opt<Elem16*,Elem16*,std::forward_iterator_tag >;
+namespace std {
+template<> Elem16* _Copy_opt<Elem16*, Elem16*>(
+    Elem16* first, Elem16* last, Elem16* dest,
+    random_access_iterator_tag, _Nonscalar_ptr_iterator_tag, _Range_checked_iterator_tag)
+{
+    typedef pair<pair<int, int>, pair<int, int> > Record;
+    Record* src = reinterpret_cast<Record*>(first);
+    Record* end = reinterpret_cast<Record*>(last);
+    Record* dst = reinterpret_cast<Record*>(dest);
+    Record* result = dst + (end - src);
+    for (; src != end; ++dst, ++src) {
+        *dst = *src;
+    }
+    return reinterpret_cast<Elem16*>(result);
+}
+}

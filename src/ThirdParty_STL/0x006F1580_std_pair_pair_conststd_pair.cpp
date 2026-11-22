@@ -1,29 +1,17 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace ECBase {
-struct ECString {
-    int pad[7];
-    ~ECString();
-};
-
 template<class T> struct ECDynArray {
     int pad[2];
     ECDynArray(const ECDynArray& other);
     ~ECDynArray();
 };
-
 }
 
 namespace std {
-template<class A, class B> struct pair {
-    A first;
-    B second;
+template<> struct pair<wstring, ECBase::ECDynArray<ECBase::ECString> > {
+    wstring first;
+    ECBase::ECDynArray<ECBase::ECString> second;
     pair(const pair& other);
     ~pair();
 };
@@ -34,3 +22,4 @@ std::pair<std::wstring, ECBase::ECDynArray<ECBase::ECString> >::pair(const std::
     : first(other.first), second(other.second)
 {
 }
+

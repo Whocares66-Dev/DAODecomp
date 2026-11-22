@@ -1,8 +1,4 @@
-class GFile {
-public:
-    virtual void unk00(); virtual void unk04(); virtual void unk08(); virtual void unk0C();
-    virtual int Tell(); virtual void unk14(); virtual int GetLength();
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 class GBufferedFile {
 public:
     virtual int GetLength();
@@ -13,9 +9,9 @@ public:
 };
 // FUNCTION: 0x0041BFE0
 int GBufferedFile::GetLength() {
-    int length = unk10->GetLength();
+    int length = (*reinterpret_cast<int (__thiscall***)(GFile*)>(unk10))[6](unk10);
     if (length != -1 && unk18 == 2) {
-        int end = unk10->Tell() + unk1C;
+        int end = (*reinterpret_cast<int (__thiscall***)(GFile*)>(unk10))[4](unk10) + unk1C;
         if (end <= length) end = length;
         return end;
     }

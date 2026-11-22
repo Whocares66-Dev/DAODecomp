@@ -1,11 +1,6 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxState.h"  // verified class header (tools/adopt.py)
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-class GFxState : public GRefCountBase<GFxState> {
-public:
-    int stateType;
-    virtual ~GFxState() throw() {}
-};
+inline GFxState::~GFxState() throw() {}
 class GFxFontLib : public GFxState {
 public:
     void* fontData;

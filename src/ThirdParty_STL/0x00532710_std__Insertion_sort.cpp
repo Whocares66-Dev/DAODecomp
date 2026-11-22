@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <xmmintrin.h>
-namespace Math { struct __declspec(align(16)) Vector4f { union { __m128 packed; struct { float x,y,z,w; }; }; __forceinline Vector4f(float a,float b,float c):x(a),y(b),z(c) {} __forceinline Vector4f(__m128 v):packed(v) {} __forceinline Vector4f operator-(const Vector4f& o) const { return Vector4f(_mm_sub_ps(packed,o.packed)); } }; }
-namespace GraphicsStructures { class SpeedTreeInstance { public: int pad0[8]; Math::Vector4f position; }; }
+#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 namespace SpeedTree { class FartherFromPoint { public: float x,y,z; int padding; __declspec(noinline) bool operator()(const GraphicsStructures::SpeedTreeInstance*,const GraphicsStructures::SpeedTreeInstance*); }; }
 bool SpeedTree::FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance* a,const GraphicsStructures::SpeedTreeInstance* b) {
     float da=0, db=0;

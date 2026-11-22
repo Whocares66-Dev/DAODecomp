@@ -1,11 +1,4 @@
-class GFile {
-public:
- virtual ~GFile();
- virtual void GetFilePath(); virtual void IsValid(); virtual void vf0C();
- virtual void Tell(); virtual void LTell(); virtual void GetLength(); virtual void LGetLength();
- virtual void GetErrorCode(); virtual void Write(); virtual void Read(); virtual void SkipBytes();
- virtual void BytesAvailable(); virtual void Flush(); virtual int Seek(int, int);
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 class GBufferedFile {
 public:
  virtual ~GBufferedFile();
@@ -25,7 +18,7 @@ int GBufferedFile::Seek(int offset, int origin) {
   }
  }
  FlushBuffer();
- return (int)(unk28 = unk10->Seek(offset, origin));
+ return (int)(unk28 = (reinterpret_cast<int (__thiscall**)(GFile*, int, int)>(*reinterpret_cast<void***>(unk10))[14])(unk10, offset, origin));
 }
 
 

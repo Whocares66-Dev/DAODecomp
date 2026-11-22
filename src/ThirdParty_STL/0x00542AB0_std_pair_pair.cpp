@@ -1,27 +1,13 @@
-namespace std {
-struct wstring {
-    wstring(const wstring& other);
-    ~wstring();
-    int pad[7];
-};
+#include "StringHandlePair.h"  // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
+
+inline Resources::Resources(const Resources& other)
+{
+    ((Math::VectorUA4f*)this)->Math::VectorUA4f::VectorUA4f((const void*)&other);
 }
-
-class VectorUA4f {
-public:
-    VectorUA4f(const VectorUA4f& other);
-    void Release();
-};
-
-class StringHandlePair {
-public:
-    std::wstring text;
-    VectorUA4f res;
-    StringHandlePair(const std::wstring& name, const void* handle);
-    ~StringHandlePair();
-};
 
 // FUNCTION: 0x00542AB0
 StringHandlePair::StringHandlePair(const std::wstring& name, const void* handle)
-    : text(name), res(*(const VectorUA4f*)handle)
+    : text(name), res(*(const Resources*)handle)
 {
 }

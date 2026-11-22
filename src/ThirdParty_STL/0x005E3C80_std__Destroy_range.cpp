@@ -1,9 +1,7 @@
-#include <string>
-#include <vector>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-struct ECString {};
 template<class T> struct ECDynArray { int data[4]; ~ECDynArray(); };
-template<> ECDynArray<ECString>::~ECDynArray() { ((std::vector<std::wstring>*)this)->~vector(); }
+template<> ECDynArray<ECString>::~ECDynArray() { ((std::vector<ECString>*)this)->~vector(); }
 }
 namespace std {
 template<class T> void __stdcall _Destroy_range(T* first, T* last) {

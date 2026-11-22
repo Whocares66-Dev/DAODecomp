@@ -8,8 +8,12 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+// Keep the header's four-word vector layout separate from the STL vector.
+#define vector ObjectNodeLightReferenceVector
+#include "Renderer/ObjectNodeLightReference.h"
+#undef vector
 
-namespace Renderer { struct ObjectNodeLightReference { int a; }; }
+
 namespace General { template<class T0> struct SafePointer; }
 namespace General { template<> struct SafePointer<Renderer::ObjectNodeLightReference> { int d[2];  SafePointer<Renderer::ObjectNodeLightReference>& operator=(const SafePointer<Renderer::ObjectNodeLightReference>&); bool operator==(const SafePointer<Renderer::ObjectNodeLightReference>& o) const { return d[0] == o.d[0]; } bool operator<(const SafePointer<Renderer::ObjectNodeLightReference>& o) const { return d[0] < o.d[0]; } }; SafePointer<Renderer::ObjectNodeLightReference>& SafePointer<Renderer::ObjectNodeLightReference>::operator=(const SafePointer<Renderer::ObjectNodeLightReference>& o) { d[0] = o.d[0]; d[1] = o.d[1]; return *this; } }
 // FUNCTION: 0x004FD7B0 std::_Copy_opt<General::SafePointer<Renderer::ObjectNodeLightReference>*>

@@ -1,27 +1,25 @@
-// best attempt, score 8 (0 = match), Claude Haiku 5.5: 0 bytes differ (score 8 = only name warnings). Copy ctor: `StringHandlePair(const StringHandlePair& source) : text(source.text), res(source.res) {}`, with stand-in wstring(const wstring&) and FollowerAniHackEntry(const FollowerAniHackEntry&). NAME: 0x004C2510 std::wstring::wstring_copy cannot be right because the call is the implicit copy constructor std::wstring(const wstring&) (called with ecx=this, push &source.text); NAME: 0x004D58E0 EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry_copy cannot be right because it is the copy constructor FollowerAniHackEntry(const FollowerAniHackEntry&) (ecx=this+0x1c, push &source.res). Both library names should become copy-ctor names.
-namespace std {
-struct wstring {
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#include "StringHandlePair.h"
+#include <utility>
+#include <new>
 
+namespace EC {
+namespace Cutscene {
+namespace Actor {
 class FollowerAniHackEntry {
 public:
-    FollowerAniHackEntry(const FollowerAniHackEntry& other);
+    FollowerAniHackEntry(const FollowerAniHackEntry& source);
+    std::wstring name;
+    int lists[8];
 };
+}
+}
+}
 
-class StringHandlePair {
-public:
-    StringHandlePair(const StringHandlePair& source);
-    std::wstring text;
-    int pad0[6];
-    FollowerAniHackEntry res;
-    ~StringHandlePair();
-};
+typedef std::pair<const std::wstring, EC::Cutscene::Actor::FollowerAniHackEntry> FollowerPair;
 
-// FUNCTION: 0x007D7740
-StringHandlePair::StringHandlePair(const StringHandlePair& source)
-    : text(source.text), res(source.res)
+#pragma inline_depth(0)
+// FUNCTION: 0x007D7740 std::pair::pair
+void CopyFollowerPair(FollowerPair* dest, const FollowerPair& source)
 {
+    new (dest) FollowerPair(source);
 }

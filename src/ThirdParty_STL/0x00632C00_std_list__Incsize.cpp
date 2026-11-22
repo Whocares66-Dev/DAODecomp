@@ -8,7 +8,14 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
+// The original instantiation used a 16-byte element capacity bound.
+template <>
+inline std::list<Elem16>::size_type std::list<Elem16>::max_size() const
+{
+    return size_type(-1) / 16;
+}
+
 // FUNCTION: 0x00632C00 std::list<Elem16>::_Incsize
-template class std::list<Elem16 >;
+template void std::list<Elem16>::_Incsize(std::list<Elem16>::size_type);

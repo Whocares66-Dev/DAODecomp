@@ -1,12 +1,13 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void operator_delete(void* p);
 }
 
-namespace Graphics {
-struct IMemoryFootprint {
-    virtual ~IMemoryFootprint() {}
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
+struct MemoryFootprint : Graphics::IMemoryFootprint {
+    virtual void GetMemoryFootprint(int*, int*) {}
 };
-}
 
 namespace std {
 struct wstring {
@@ -44,7 +45,7 @@ public:
 
 struct Elem {
     std::wstring s;
-    Graphics::IMemoryFootprint f;
+    MemoryFootprint f;
 };
 
 template class std::list<Elem>;

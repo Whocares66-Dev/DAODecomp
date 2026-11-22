@@ -8,7 +8,8 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-namespace Gff4 { struct Template { int d[8];   bool operator==(const Template& o) const { return d[0] == o.d[0]; } bool operator<(const Template& o) const { return d[0] < o.d[0]; } };  }
 // FUNCTION: 0x004DE990 std::vector<Gff4::Template>::insert
-template class std::vector<Gff4::Template >;
+template std::vector<Gff4::Template>::iterator std::vector<Gff4::Template>::insert(iterator, const Gff4::Template&);
+template void std::vector<Gff4::Template>::insert(iterator, size_type, const Gff4::Template&);

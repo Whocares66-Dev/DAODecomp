@@ -1,14 +1,17 @@
-#include <vector>
 #include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#define std DirectoryEntryStd
+#include "ECFileAccess/DirectoryEntry.h"  // verified class header (tools/adopt.py)
+#undef std
 
-namespace ECFileAccess { struct DirectoryEntry { std::wstring w; int d[5];   bool operator==(const DirectoryEntry& o) const { return d[0] == o.d[0]; } bool operator<(const DirectoryEntry& o) const { return d[0] < o.d[0]; } };  }
+// The element construction helper is compiled separately in the game.
+namespace std {
+template<> void _Construct(ECFileAccess::DirectoryEntry* destination,
+    const ECFileAccess::DirectoryEntry& source);
+}
+
 // FUNCTION: 0x004C8EC0 std::list<ECFileAccess::DirectoryEntry>::_Buynode
-template class std::list<ECFileAccess::DirectoryEntry >;
+template std::list<ECFileAccess::DirectoryEntry>::_Nodeptr
+std::list<ECFileAccess::DirectoryEntry>::_Buynode(
+    std::list<ECFileAccess::DirectoryEntry>::_Nodeptr,
+    std::list<ECFileAccess::DirectoryEntry>::_Nodeptr,
+    const ECFileAccess::DirectoryEntry&);

@@ -1,14 +1,22 @@
-#include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "AddInRecord.h"
 
-struct AddInRecord { std::wstring w; int d[162];  ~AddInRecord(); bool operator==(const AddInRecord& o) const { return d[0] == o.d[0]; } bool operator<(const AddInRecord& o) const { return d[0] < o.d[0]; } }; AddInRecord::~AddInRecord() {}
+void __cdecl operator delete(void* memory);
+
+static __forceinline void DestroyAddInRecords(AddInRecord* first, AddInRecord* last)
+{
+    for (; first != last; ++first)
+        first->~AddInRecord();
+}
+
 // FUNCTION: 0x005DC3F0 std::vector<AddInRecord>::_Tidy
-template class std::vector<AddInRecord >;
+template<> void std::vector<AddInRecord>::_Tidy()
+{
+    if (pad[1] != 0) {
+        DestroyAddInRecords(reinterpret_cast<AddInRecord*>(pad[1]),
+                            reinterpret_cast<AddInRecord*>(pad[2]));
+        operator delete(reinterpret_cast<void*>(pad[1]));
+    }
+    pad[1] = 0;
+    pad[2] = 0;
+    pad[3] = 0;
+}

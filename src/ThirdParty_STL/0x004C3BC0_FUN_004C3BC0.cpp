@@ -1,34 +1,33 @@
-#include <wchar.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring {
+#define noinline noinline, nothrow
+#include "ECBase/ECString.h"
+#undef noinline
+
+
+class FilterString : public ECBase::ECString {
 public:
-    int allocator;
-    union { wchar_t buf[8]; wchar_t* ptr; } data;
-    unsigned size_, cap_;
-    wstring() throw();
-    ~wstring() throw();
-    __forceinline const wchar_t* ptr() const { if (cap_ >= 8) return data.ptr; return data.buf; }
-    wchar_t& operator[](unsigned i) const { if (i > size_) _invalid_parameter_noinfo(); return (wchar_t&)ptr()[i]; }
+    std::wstring FUN_004C3BC0();
 };
-}
-namespace ECBase { class ECString { public: std::wstring text; ECString* Assign(const wchar_t*); ECString FUN_004C3BC0(); }; }
+
 // Filters a wide string to alphanumeric characters and underscores.
 // FUNCTION: 0x004C3BC0
-ECBase::ECString ECBase::ECString::FUN_004C3BC0() {
-    ECString result;
+std::wstring FilterString::FUN_004C3BC0() {
+    std::wstring result;
     wchar_t buf[64];
-    unsigned n = text.size_;
+    unsigned n = textref().size();
     int j = 0;
     for (unsigned i = 0; i < n; ++i) {
-        if (iswalnum(text[i]) || text[i] == L'_') {
-            buf[j++] = text[i];
+        if (iswalnum(textref()[i]) || textref()[i] == L'_') {
+            buf[j++] = textref()[i];
             if (j > 62) break;
         }
     }
     buf[j] = 0;
-    result.Assign(buf);
+    reinterpret_cast<ECBase::ECString&>(result).Assign(buf);
     return result;
 }
+
+
+
+
 
 

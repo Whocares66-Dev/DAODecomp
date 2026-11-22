@@ -1,10 +1,4 @@
-class GFile {
-public:
-    virtual void vf00();
-    virtual void GetFilePath();
-    virtual void IsValid();
-    virtual bool vf0C();
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 class GBufferedFile {
 public:
     virtual bool Flush();
@@ -20,7 +14,8 @@ public:
 bool GBufferedFile::SetBufferMode(BufferModeType mode) {
     if (!unk14) return false;
     if (mode != unk18) FlushBuffer();
-    if (mode == Mode2 && (!unk10 || !unk10->vf0C())) return false;
+    // GFile::v3 is declared void; this caller consumes the slot's boolean result.
+    if (mode == Mode2 && (!unk10 || !(reinterpret_cast<bool (__thiscall**)(GFile*)>(*reinterpret_cast<void***>(unk10))[3])(unk10))) return false;
     unk18 = mode;
     unk1C = 0;
     unk20 = 0;

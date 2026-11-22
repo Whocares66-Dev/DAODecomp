@@ -1,3 +1,4 @@
+#include "GFxState.h"  // verified class header (tools/adopt.py)
 struct GFxInterface {
  virtual void f0();
  virtual void f1();
@@ -8,10 +9,10 @@ struct GFxInterface {
 };
 struct Pair { GFxInterface* object; int value; };
 struct GFxSource { virtual void f0(); virtual Pair* Get(Pair*); char pad[0x18]; Pair pair; };
-struct GFxState { int flag; GFxSource* source; };
+struct EntryValue { int flag; GFxSource* source; };
 // Retrieves a pair and invokes its interface when both operands are valid.
 // FUNCTION: 0x0090B110
-bool __fastcall FUN_0090B110(GFxState* self, void*, int* arg) {
+bool __fastcall FUN_0090B110(EntryValue* self, void*, int* arg) {
  if (!self->flag) {
   Pair local;
   Pair* pair = self->source->Get(&local);
@@ -25,4 +26,5 @@ bool __fastcall FUN_0090B110(GFxState* self, void*, int* arg) {
  if (pair->object && *arg) return pair->object->f5(pair->value, arg);
  return false;
 }
+
 

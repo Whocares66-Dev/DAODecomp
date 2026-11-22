@@ -1,7 +1,8 @@
 #include <vector>
-namespace Gff4 {
-struct StructReader { int a,b,c,d; StructReader():a(0),b(0),d(0) {} };
-}
+// Isolate the legacy string declaration from the standard library's typedef.
+#define wstring Gff4HeaderWstring
+#include "Gff4/StructReader.h"
+#undef wstring
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
@@ -9,7 +10,13 @@ public:
 };
 template<class T> void ECDynArray<T>::_Tidy(bool eraseAll) {
  if (eraseAll) { clear(); std::vector<T>().swap(*this); }
- else if (!empty()) resize(0,T());
+ else if (!empty()) {
+  T value;
+  value.image = 0;
+  value.imageSize = 0;
+  value.dataPtr = 0;
+  resize(0,value);
+ }
 }
 }
 // FUNCTION: 0x004EC6B0 ECBase::ECDynArray<Gff4::StructReader>::_Tidy

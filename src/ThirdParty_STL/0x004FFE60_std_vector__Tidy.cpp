@@ -1,14 +1,9 @@
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
 
-namespace Graphics { struct MaterialTextureDeclaration { std::vector<int> v; int d[13];  ~MaterialTextureDeclaration() {} bool operator==(const MaterialTextureDeclaration& o) const { return d[0] == o.d[0]; } bool operator<(const MaterialTextureDeclaration& o) const { return d[0] < o.d[0]; } };  }
+// The verified header supplies its own ABI string declaration.
+#define wstring MaterialTextureWString
+#include "Graphics/MaterialTextureDeclaration.h"
+#undef wstring
+
 // FUNCTION: 0x004FFE60 std::vector<Graphics::MaterialTextureDeclaration>::_Tidy
-template class std::vector<Graphics::MaterialTextureDeclaration >;
+template void std::vector<Graphics::MaterialTextureDeclaration>::_Tidy();

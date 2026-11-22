@@ -1,14 +1,19 @@
+// Keep VC8's unused wide-string typedef separate from the verified declaration.
+#define wstring VC8_wstring
 #include <vector>
-#include <string>
-namespace std { template<> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::~basic_string(); }
-namespace SmartData {
-struct TokenPath {
-    std::wstring text;
-    char data[112];
-    bool operator==(const TokenPath&) const;
-    bool operator<(const TokenPath&) const;
+#undef wstring
+#include "SmartData/TokenPath.h"
+struct ResizeStackBuffer {
+    char data[8];
+    __forceinline ~ResizeStackBuffer() {}
 };
-}
 // FUNCTION: 0x005C7870 std::vector<SmartData::TokenPath>::resize
-template class std::vector<SmartData::TokenPath>;
-
+template<> __declspec(noinline) void std::vector<SmartData::TokenPath>::resize(unsigned int _Newsize, SmartData::TokenPath _Val)
+{
+    ResizeStackBuffer stackBuffer;
+    if (size() < _Newsize)
+        _Insert_n(end(), _Newsize - size(), _Val);
+    else if (_Newsize < size())
+        erase(begin() + _Newsize, end());
+}
+void (std::vector<SmartData::TokenPath>::*TokenPathResize)(unsigned int, SmartData::TokenPath) = &std::vector<SmartData::TokenPath>::resize;
