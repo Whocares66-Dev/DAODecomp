@@ -167,6 +167,10 @@ def cli_command(backend, model, effort, timeout, repo, workspace, prompt, comman
                # DAO_CODEX_SANDBOX: the cloud VM sets danger-full-access (Codex's Windows sandbox is not set up there;
                # the VM is disposable and holds nothing sensitive); everywhere else the default stands
                '-s', os.environ.get('DAO_CODEX_SANDBOX', 'workspace-write'), '--skip-git-repo-check',
+               # the sandbox is this project only: not the system temp folder, which Codex adds by default and whose
+               # size made every session start crawl (agents' TEMP points inside the project instead)
+               '-c', 'sandbox_workspace_write.exclude_tmpdir_env_var=true',
+               '-c', 'sandbox_workspace_write.exclude_slash_tmp=true',
                '--ephemeral', '--json', *extra_dirs, '-C', str(cwd), '-']
         stdin = prompt
     elif backend == 'agy':
@@ -1167,6 +1171,13 @@ class Pipeline:
         label = label or (model_label(model) + (' (subscription)' if backend == 'claude' else ''))
         env = {k: v for k, v in os.environ.items() if k not in self.keys and
                not k.startswith(('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'))}
+        if backend == 'codex':
+            # Codex's Windows sandbox grants itself write access to TEMP at every session start: with the user's
+            # temp folder that took minutes each and 60 at once hung every launch (2026-11-22 01:57-03:30); a small
+            # folder of our own keeps it instant
+            tmp = REPO/'build/out/codex-tmp'
+            tmp.mkdir(parents=True, exist_ok=True)
+            env['TEMP'] = env['TMP'] = str(tmp)
         if work_id.kind(addr) == 'function':
             prompt = CLI_PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget,
                                        model_label=label, commands=CLI_COMMANDS[backend].format(addr=addr, label=label))
