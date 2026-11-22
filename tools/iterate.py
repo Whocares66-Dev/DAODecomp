@@ -171,7 +171,7 @@ def main():
             log('round %d begins: %s' % (rnd, start))
         # 1. decompile: functions (and any class jobs) until the function queue is empty on both machines
         set_work('both')
-        time.sleep(600)
+        time.sleep(120)
         # done when nothing is running on either machine: the queue also lists functions whose last attempt gave up,
         # which the pipeline does not retry until they are requeued, so it never reaches zero (2026-11-22)
         # a phase is done when at most 5 jobs are left on both machines: the last deep retries take up to 40 minutes
@@ -182,13 +182,13 @@ def main():
         rc, out = run(['tools/consolidate_drive.py', 'recheck'])
         if inventory('classes'):
             set_work('classes')
-            time.sleep(600)
+            time.sleep(120)
             wait(lambda: inventory('classes') == 0 and active_kinds()['class'] + vm_left() <= 5, 'consolidate')
         # 3. adopt: mechanical pass, then adoption jobs until none is left
         rc, out = run(['tools/adopt.py', '--all', '--min-files', '2'], timeout=6 * 3600)
         if inventory('adopt'):
             set_work('adopt')
-            time.sleep(600)  # let both machines dispatch before judging; files that failed every layer stay counted
+            time.sleep(120)  # let both machines dispatch before judging; files that failed every layer stay counted
             wait(lambda: active_kinds()['adopt'] + vm_left() <= 5, 'adopt', limit=4 * 3600)
         end = metrics()
         gained = dict(functions=end['functions'] - start['functions'], classes=end['classes'] - start['classes'],
