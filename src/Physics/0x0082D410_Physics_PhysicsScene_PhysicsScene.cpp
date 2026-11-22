@@ -1,3 +1,4 @@
+#include "Physics/MaterialPrototype.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
@@ -14,7 +15,7 @@ namespace Physics { inline IPhysicsScene::~IPhysicsScene() {} }
 void __cdecl operator_delete(void*) throw();
 void __cdecl _invalid_parameter_noinfo();
 namespace std {
-class wstring { public: int pad[7]; ~wstring(); };
+
 template<class T> class vector {
 public:
     int proxy; T* first; T* last; T* limit;
@@ -98,7 +99,7 @@ class PhysicsObject { public: virtual ~PhysicsObject(); };
 PhysicsObject* __cdecl GetActorOwner(NxActor*);
 void __cdecl DestroyActorUserRecord(NxActor*);
 void __cdecl DestroyShapeUserRecord(NxShape*);
-class MaterialPrototype { public: int pad[15]; std::wstring name; };
+
 class PhysicsContactReport : public NxUserContactReport {
 public:
     virtual void onContactNotify(NxContactPair&,NxU32);
