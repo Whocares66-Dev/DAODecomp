@@ -6,27 +6,37 @@ usage: python tools/drive.py [--parallel 64] [--hours H | --budget-usd X | --cou
 How it runs
 - The queue: every open engine function (tools/next.py's candidates: not in src/, not claimed, not compiler-made),
   easiest first. Functions the coordinator sent back (build/requeue.jsonl) go to the front.
-- Each worker takes the next function when it has none, runs one agent on it (tools/apiworker.py, a Messages API
-  loop in this process) and files the result. Workers are threads; the CPU they use is the compiler's.
+- The driver owns scheduling and completion. Each agent runs independently with a launch record and a result
+  in build/jobs/active/<id>/. A replacement driver adopts these records before building its queue.
 - The model is picked per function. Complexity (size, branches, calls, indirect jumps) gives a starting tier
-  (--tiers, default haiku,sonnet,opus; thresholds --haiku-max, --sonnet-max), and every earlier give-up raises it:
+  (--tiers, default two efforts each on haiku, sonnet and opus; thresholds --haiku-max, --sonnet-max), and every earlier give-up raises it:
   a function Haiku gave up on goes to Sonnet, then Opus, each agent reading its predecessors' notes in the packet.
 - What the pipeline cannot settle goes to build/triage/<addr>.json with its context (why, every attempt's notes,
   the last agent's report): a give-up at the top tier, an agent that errs or stops without a result twice, a
   refusal. Those are not claimed again until the coordinator decides: `python tools/triage.py` lists them,
   `triage.py requeue <addr> --tier opus --hint "..."` sends one back with a hint, `triage.py drop` sets it aside.
-- Live control without a restart: build/control.json, read every few seconds:
-    {"parallel": 48}   change how many agents run (up to the --parallel the pipeline started with)
-    {"pause": true}    finish running agents, start no new ones
-    {"stop": true}     finish running agents, then exit
-  Edits to AGENTS.md, docs/, tools/apiworker.py and the check tools reach the next agent started.
+- Edit build/control.json while running. Use CLI option names without -- (hyphens or underscores). Missing keys
+  use launch defaults. Invalid entries retain their last good value. In-flight agents keep their dispatch settings.
+  Scheduling: tiers, start-layer, haiku-max, sonnet-max, min, max-size, retry-penalty, requeued-only,
+  requeue-skip-haiku, count, hours, budget-usd, forever, dry-run, pause, stop.
+  Capacity: parallel, backend-parallel, max-parallel, cap-start, cap-max, caps, max, available, ramp-start,
+  ramp-step, ramp-seconds, cpu-high, cpu-low, subscription-parallel, per-key, limit-hours.
+  Agent policy: effort, kind-efforts, layer-efforts, kind-budgets, layer-budgets, deep-retry, deep-layer,
+  deep-effort, deep-budget, deep-retries, subscription-timeout, api-key-env, keys, subscription-fallback.
+  Completion: defer, systemic, agent-errors, continue-score, continue-checks, breaker-window, breaker-rate,
+  breaker-pause, systemic-minutes, rate-pause, subscription-rate-pause, idle-seconds, refill-seconds,
+  commit-every, push, sync-minutes. Use --help for CLI types and defaults.
+  caps/max/backend-parallel are backend-to-count maps; available is an array of reset backend names.
+  Kind/layer maps use kind names or zero-based layer numbers as JSON keys. stop drains. handoff exits with
+  agents running. After a code change, --takeover inherits the saved CLI defaults.
 - Circuit breaker: when more than --breaker-rate of the last --breaker-window runs fail, claiming pauses for
   --breaker-pause minutes (a systematic fault should be fixed, not paid for), then resumes.
 - Commits and pushes every --commit-every matches (tools/gitsync.py, through the user's guard).
 
 Auth: API keys from the environment or the gitignored .env: ANTHROPIC_API_KEY, then ANTHROPIC_API_KEY_2, _3 ...,
 given to agents in turn (--keys round-robin) or used only once the one before runs out (--keys failover). A key out
-of credit leaves the rotation and its function goes back on the queue; with every key spent the pipeline stops.
+of credit leaves the rotation and its function goes back on the queue. Once all keys are spent, subscription-fallback
+selects Claude's subscription or the driver stops.
 Keys are never printed or logged.
 
 Logs: build/driver.jsonl (one line per agent run: address, tier, result, score, cost, tokens, seconds, report),
@@ -49,6 +59,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
 import jsonlog  # noqa: E402
+import drive_config as config
+from drive_jobs import DriverRole, Scheduler, atomic_json, attempt_since, read, run_child
 
 REPO = daodb.REPO
 LOG = REPO / 'build' / 'driver.jsonl'
@@ -59,35 +71,7 @@ REQUEUE = REPO / 'build' / 'requeue.jsonl'
 CONTROL = REPO / 'build' / 'control.json'
 CAPS = REPO / 'build' / 'out' / 'caps.json'  # per subscription: the highest agent count it ran without a rate limit
 
-# Escalated agents start from their predecessors' code and notes: fewer checks, and Sonnet at medium effort
-# (its default is high), measured 2026-11-20 at $0.18-0.31 a 30-byte function otherwise.
-CHECKS = {'haiku': 25, 'sonnet': 15, 'opus': 12}
-# OpenAI models through the Codex CLI on the logged-in ChatGPT account (the user, 2026-11-19): a tier name that is an
-# alias here or a `gpt-` slug runs as `codex exec`; everything else about the pipeline is the same.
-CODEX_ALIASES = {'terra': 'gpt-6.1-terra', 'sol': 'gpt-6.1-sol', 'luna': 'gpt-6-luna', 'astra': 'gpt-6.2-astra'}
-CODEX_CHECKS = 25
-# Gemini through the Antigravity CLI (`agy -p`) on the logged-in Google account (the user, 2026-11-19: the fallback
-# if ChatGPT's limits run out). Its headless mode allows only exact command lines and exact file paths, so each agent
-# gets its own allow-list: its packet, its checks, its two files, and one fixed accept.py line reading result.json.
-AGY_ALIASES = {'hydrogen': 'gemini-4-hydrogen', 'neon': 'gemini-4-neon', 'argon': 'gemini-4-argon',
-               'flash': 'gemini-3.8-flash'}
-
-
-GEMINI_API = {'hydrogen-api': 'gemini-4-hydrogen', 'neon-api': 'gemini-4-neon', 'argon-api': 'gemini-4-argon'}
-
-
-def gemini_api_model(model):
-    """The Gemini API model for a tier's model ('neon-api' -> 'gemini-4-neon'), or None."""
-    return GEMINI_API.get(model)
-
-
-def agy_model(model, effort=None):
-    """The Antigravity model id for a tier's model ('hydrogen', effort 'high' -> 'gemini-4-hydrogen-high'), or None."""
-    base = AGY_ALIASES.get(model) or (model if model.startswith('gemini-') else None)
-    if not base:
-        return None
-    return base if base.rsplit('-', 1)[-1] in ('low', 'medium', 'high', 'xhigh') else '%s-%s' % (base, effort or 'medium')
-
+from drive_config import CODEX_ALIASES, GEMINI_API, AGY_ALIASES, codex_model, agy_model, gemini_api_model
 
 
 def codex_no_mcp():
@@ -96,19 +80,12 @@ def codex_no_mcp():
     server does. The user's own Codex sessions keep them."""
     out = []
     try:
-        text = (Path.home() / '.codex' / 'config.toml').read_text(encoding='utf-8')
+        text = (Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex') / 'config.toml').read_text(encoding='utf-8')
     except OSError:
         return out
     for name in sorted(set(re.findall(r'^\[mcp_servers\.("[^"]+"|[A-Za-z0-9_-]+)\]', text, re.M))):
         out += ['-c', 'mcp_servers.%s.enabled=false' % name]
     return out
-
-
-def codex_model(model):
-    """The Codex slug for a tier's model, or None for a Claude model."""
-    if model.endswith(('@api', '@vm')):
-        return None
-    return CODEX_ALIASES.get(model) or (model if model.startswith('gpt-') else None)
 
 
 def model_label(model):
@@ -163,6 +140,49 @@ CLI_COMMANDS = {
               '`python tools/accept.py scratch/{addr}/candidate.cpp ...`. Write files only under scratch/{addr}/; '
               'change nothing else in the repository.'),
 }
+def local_commands(addr, label):
+    candidate = 'scratch/%s/candidate.cpp' % addr
+    return ['python tools/packet.py ' + addr, 'python tools/daocheck.py ' + candidate,
+            'python tools/daocheck.py ' + candidate + ' --full',
+            'python tools/accept.py %s --model %s --result scratch/%s/result.json' %
+            (candidate, label, addr)]
+
+
+def cli_command(backend, model, effort, timeout, repo, workspace, prompt, commands, allowed, *, remote=False):
+    slug = codex_model(model) or AGY_ALIASES.get(model) or model
+    if backend == 'codex':
+        cwd = repo / workspace if remote else repo
+        writable = []
+        if remote:
+            compile_tmp = repo / 'build/out/tmp'
+            compile_tmp.mkdir(parents=True, exist_ok=True)
+            writable = ['--add-dir', str(compile_tmp)]
+        cmd = [shutil.which('codex') or 'codex', 'exec', '-m', slug, '-c',
+               'model_reasoning_effort=' + (effort or 'medium'),
+               *(['--ignore-user-config'] if remote else codex_no_mcp()),
+               # DAO_CODEX_SANDBOX: the cloud VM sets danger-full-access (Codex's Windows sandbox is not set up there;
+               # the VM is disposable and holds nothing sensitive); everywhere else the default stands
+               '-s', os.environ.get('DAO_CODEX_SANDBOX', 'workspace-write'), '--skip-git-repo-check',
+               '--ephemeral', '--json', *writable, '-C', str(cwd), '-']
+        stdin = prompt
+    elif backend == 'agy':
+        root = repo.as_posix()
+        allow = ['command(%s)' % command for command in commands]
+        allow += ['write_file(%s/%s/%s)' % (root, workspace, name) for name in ('candidate.cpp', 'result.json')]
+        (repo / workspace).mkdir(parents=True, exist_ok=True)
+        cmd = [shutil.which('agy') or 'agy', '-p', prompt, '--model', agy_model(model, effort) or slug, '--output-format',
+               'json', '--settings', json.dumps({'permissions': {'allow': allow}}),
+               '--print-timeout', '%ds' % int(timeout)]
+        stdin = None
+    else:
+        cmd = [shutil.which('claude') or 'claude', '-p', prompt, '--model', slug] + (
+            ['--effort', effort] if effort in ('low', 'medium', 'high', 'xhigh', 'max') else []) + ['--output-format', 'json',
+               '--permission-mode', 'dontAsk', '--strict-mcp-config', '--no-session-persistence',
+               '--disallowedTools', 'PowerShell', '--allowedTools'] + allowed
+        stdin = None
+    return cmd, stdin
+
+
 EFFORT = {'sonnet': 'medium', 'terra': 'medium'}
 CODEX_LIMIT = re.compile(r'usage limit|rate.?limit|too many requests|quota|try again (in|at)', re.I)
 CREDIT = re.compile(r'credit balance is too low|insufficient[_ ]?(credit|funds|balance)|billing', re.I)
@@ -210,6 +230,18 @@ def limit_until(report, default_hours):
     return t + default_hours * 3600
 
 
+def cli_limit(backend, out, err):
+    own = (out + '\n' + err) if backend == 'claude' else '\n'.join(
+        [l for l in out.splitlines() if re.match(r'\s*\{"type":\s*"(?:turn\.failed|error)"', l)] + err.splitlines())
+    limited = (SUB_LIMIT if backend == 'claude' else CODEX_LIMIT).search(own)
+    if limited:
+        # the subscription's own words, not the agent's last progress message: they say whether the quota is
+        # spent and when it resets (2026-11-19: agents cut off mid-task reported progress text, and the limit
+        # was taken for a concurrency one)
+        said = [l for l in own.splitlines() if SUB_LIMIT.search(l) or CODEX_LIMIT.search(l)]
+        return 'rate limited: %s usage limit: %s' % (backend, (said[-1] if said else err)[:600])
+
+
 def now():
     return datetime.datetime.now().isoformat(timespec='seconds')
 
@@ -230,6 +262,8 @@ def tier_of_label(label):
     """'Claude Haiku 5.5' -> 'haiku', 'GPT-6.1 Terra (Codex)' -> 'gpt-6.1-terra'; None for the coordinator or an
     unknown label."""
     low = (label or '').lower()
+    if low.startswith('route:'):
+        return low[6:]
     if low.startswith('vm:'):
         return low[3:] + '@vm'
     if low.startswith('openai:'):
@@ -259,40 +293,22 @@ def read_jsonl(path):
 class Pipeline:
     def __init__(self, a):
         self.a = a
-        self.tiers = a.tiers.split(',')                       # steps: model[:effort], or peers a|b|c (one is picked)
-        self.groups = [t.split('|') for t in self.tiers]
-        self.models = [g[0].split(':')[0] for g in self.groups]
-        self.model_group = {}                                  # any name a model goes by -> its step
-        self.openai_models = {}
-        self.vm_models = {}
-        for i, g in enumerate(self.groups):
-            for m in g:
-                base = m.split(':')[0]
-                if base.endswith(('@api', '@vm')):
-                    from apiworker import resolve_openai
-                    alias, suffix = base.split('@')
-                    slug = resolve_openai(alias)
-                    models = self.vm_models if suffix == 'vm' else self.openai_models
-                    models[base] = slug
-                    self.model_group.setdefault(slug + '@' + suffix, i)
-                for k in (base, codex_model(base), AGY_ALIASES.get(base), gemini_api_model(base)):
-                    if k:
-                        self.model_group.setdefault(k, i)
-        if self.vm_models:
-            from cloud.remote import Remote
-            self.vm = Remote()
-        self.caps = {}
-        for kv in (a.backend_parallel or '').split(','):
-            if '=' in kv:
-                k, v = kv.split('=', 1)
-                self.caps[k.strip()] = int(v)
-        self.backend_busy = {}
+        self.settings = config.Settings(a)
+        self.exhausted, self.clients, self.busy = set(), {}, {}
+        self.configure_keys()
+        self.remotes = {}
+        self.configure_tiers()
+        self._cpu_cache = {}
+        self.host_health = {}
+        self.cpu_states = {}
+        self.account_out = {}
+        self.backend_busy, self.machine_busy, self.provider_busy = {}, {}, {}
         # every subscription scales the same way: from --cap-start, by --ramp-step a --ramp-seconds while it has work
         # waiting and no rate limit, up to its maximum (--backend-parallel, else --cap-max) and its learned ceiling
-        self.cap_max = dict(self.caps)
+        self.cap_max = self.canonical_caps(self.settings.current["backend_parallel"])
         self.ceilings = {}
         try:
-            self.ceilings = {k: v['cap'] for k, v in json.loads(CAPS.read_text()).items()
+            self.ceilings = {config.backend(k): v['cap'] for k, v in json.loads(CAPS.read_text()).items()
                              if v.get('reason') == 'highest without a rate limit'}
         except (OSError, ValueError, KeyError, TypeError):
             pass
@@ -304,9 +320,7 @@ class Pipeline:
         self.wanted = {}                                       # backend -> a pick wanted it while it was full
         self.backed_off = {}                                   # backend -> when its cap was last set back
         self.cap_at = time.time()
-        self.chosen = {}                                       # thread -> the member of its step it runs
         self.meta = {}                                         # addr -> its work metadata (classify())
-        self.running_meta = {}                                 # thread -> the metadata of the job it runs
         self.lock = threading.RLock()  # re-entrant: choose(), target() and the scaler nest
         self.started = time.time()
         self.cost = 0.0
@@ -317,63 +331,135 @@ class Pipeline:
         self.paused_until = 0
         self.recent = []
         self.since_commit = 0
+        self.resting = []  # pre-upgrade global rests, retained through handoff
+        self.slot_rests = {}
         self.commit_lock = threading.Lock()
+        self.commit_held = False
         self.queue = []          # [(addr, name, size, tier)] in order of priority
         self.front = []          # escalations and retries: before the queue
         self.taken = set()       # addresses handed out by this pipeline (claims guard against other processes)
         self.errors = {}         # addr -> agent errors / runs with no result, this session
         self.last_refill = 0
-        self.requeue_seen = 0
         self.last_requeue_check = 0
         self.requeue_mtime = REQUEUE.stat().st_mtime if REQUEUE.exists() else 0
         self.control = {}
+        self.filing = None
         self.apiworker_mtime = 0
         self.apiworker = None
-        env_file = dotenv(REPO / '.env')
-        if self.openai_models and not a.dry_run:
-            from apiworker import openai_client
-            self.openai = openai_client(env_file.get('OPENAI_API_KEY') or os.getenv('OPENAI_API_KEY'))
-        self.keys = []
-        for n in range(1, 10):
-            var = a.api_key_env if n == 1 else '%s_%d' % (a.api_key_env, n)
-            k = os.environ.get(var) or env_file.get(var)
-            if k:
-                self.keys.append(k)
-        self.exhausted = set()
-        self.clients = {}
         self.rr = 0
         self.busy = {}
-        # no API key at all (the user, 2026-11-19: the credits are used up for the month, keys commented out in .env):
-        # Claude tiers run on the subscription from the start
-        self.backend_out = {}  # backend -> when its usage limit was last hit
-        self.subscription = not self.keys and a.subscription_fallback
-        if self.subscription:
-            print('no API keys: Claude agents run on the subscription (claude -p), %d at once' % a.subscription_parallel,
-                  flush=True)
+        self.backend_out = {}
         self.signatures = {}
 
+    def configure_keys(self):
+        env = dotenv(REPO / '.env')
+        names = [self.a.api_key_env] + ['%s_%d' % (self.a.api_key_env, i) for i in range(2, 10)]
+        self.keys = {k: os.environ.get(k) or env.get(k) for k in names if os.environ.get(k) or env.get(k)}
+        self.subscription = self.a.subscription_fallback and not (self.keys.keys() - self.exhausted)
+        self.clients.clear()
+
+    def configure_tiers(self):
+        self.tiers = self.a.tiers.split(',')
+        self.groups = [t.split('|') for t in self.tiers]
+        self.routes = {m: config.resolve(m, self.subscription) for group in self.groups for m in group}
+        if self.a.batch_worker and any(r.host != 'local' for r in self.routes.values()):
+            raise ValueError('batch workers require local runners')
+        self.models = [self.routes[g[0]].model for g in self.groups]
+        self.model_group, self.vm_models = {}, {}
+        for i, group in enumerate(self.groups):
+            for m in group:
+                r = self.routes[m]
+                if r.host != 'local':
+                    self.vm_models[r.name] = r.slug
+                for k in (r.name, r.slug + ':' + r.backend, r.model + ':' + r.backend):
+                    self.model_group.setdefault(k, i)
+                if r.host == 'local':
+                    self.model_group.setdefault(r.slug + ('@api' if r.provider == 'openai' else ''), i)
+                    if r.provider == 'openai':
+                        self.model_group.setdefault(r.model + '@api', i)
+                    elif (r.runner == 'codex' and codex_model(r.model) or r.runner == 'agy' and agy_model(r.model)
+                          or r.runner == 'claude' and (r.model in ('haiku', 'sonnet', 'opus') or r.model.startswith('claude-'))):
+                        self.model_group.setdefault(r.model, i)
+                elif r.backend == 'api@vm':
+                    for model in (r.slug, r.model):
+                        self.model_group.setdefault(model + '@vm', i)
+        self.active_backends = {r.backend for r in self.routes.values()}
+
+    def canonical_caps(self, values):
+        result = {config.backend(k): v for k, v in values.items() if '@' not in k}
+        # Old controls could limit the two local API providers independently.
+        legacy = {self.legacy_provider(r) for r in self.routes.values() if r.backend == 'api@local'}
+        if legacy:
+            result.pop('api@local', None)
+            if legacy & values.keys():
+                result['api@local'] = sum(values.get(k, self.a.cap_max) for k in legacy)
+        result.update({k: v for k, v in values.items() if '@' in k})
+        return result
+
+    @staticmethod
+    def legacy_provider(route):
+        return 'openai' if route.provider == 'openai' else 'claude'
+
+    def provider_room(self, route, room):
+        if route.backend != 'api@local':
+            return True
+        for field in ('caps', 'max', 'backend_parallel'):
+            mapping = self.settings.current[field]
+            if route.backend in mapping:
+                return True
+            name = self.legacy_provider(route)
+            if name in mapping:
+                busy = self.provider_busy.get((route.backend, route.provider), 0) if room else 0
+                return busy < mapping[name]
+        return True
+
+    def remote_for(self, host):
+        endpoint = self.endpoint(host)
+        if endpoint not in self.remotes:
+            from cloud.remote import Remote
+            self.remotes[endpoint] = Remote(self.a.hosts[host])
+        return self.remotes[endpoint]
+
+    @property
+    def vm(self):
+        return self.remote_for('vm')
+
+    @vm.setter
+    def vm(self, remote):
+        self.remotes[self.endpoint('vm')] = remote
+
+    def dispatch_meta(self, meta, member, tier, size):
+        meta = dict(meta)
+        kind = meta.get('kind', 'decompile')
+        route = self.routes[member]
+        model, effort = route.model, route.effort
+        explicit = meta.get('explicit', {})
+        a = self.a
+        meta.update(layer=tier,
+                    effort=(explicit.get('effort') or a.kind_efforts.get(kind) or a.layer_efforts.get(str(tier))
+                            or effort or a.effort or (a.deep_effort if kind == 'deep' else meta.get('effort'))
+                            or EFFORT.get(model)),
+                    budget=(explicit.get('budget') or a.kind_budgets.get(kind) or a.layer_budgets.get(str(tier))
+                            or (a.deep_budget if kind == 'deep' else meta.get('budget')) or (40 if size > 200 else 25)))
+        return meta
+
     # ---------- choosing the model ----------
-    def step(self, tier):
-        """(model, effort) of a step of --tiers: 'sonnet:high' -> ('sonnet', 'high'); no effort part means --effort,
-        else the default for the model (EFFORT)."""
-        group = self.groups[tier]
-        member = self.chosen.get(threading.get_ident())
-        member = member if member in group else group[0]
-        model, _, effort = member.partition(':')
-        job = self.running_meta.get(threading.get_ident()) or {}
-        return model, (job.get('effort') or effort or self.a.effort or EFFORT.get(model.partition('@')[0]))
-
     def member_backend(self, member):
-        model, _, effort = member.partition(':')
-        if model.endswith('@vm'):
-            return 'vm'
-        if model.endswith('@api'):
-            return 'openai'
-        return ('codex' if codex_model(model) else 'agy' if agy_model(model, effort or None) else
-                'gemini-api' if gemini_api_model(model) else 'claude')
+        return self.routes[member].backend
 
-    def available(self, member):
-        return self.backend_ready(self.member_backend(member))
+    def available(self, member, *, room=True):
+        route = self.routes[member]
+        if self.a.budget_usd and route.runner == 'api':
+            from apiworker import MODELS, PRICES
+            if MODELS.get(route.slug, route.slug) not in PRICES:
+                self.settings.warn(member, 'no price for API model under a dollar budget')
+                return False
+        if not self.provider_room(route, room) or self.account_out.get(route.account, 0) > time.time():
+            return False
+        if route.provider == 'anthropic' and (self.keys or ':' in route.name or route.host != 'local'):
+            if not any(not room or self.busy.get(k, 0) < self.a.per_key for k in self.live_keys()):
+                return False
+        return self.backend_ready(route.backend)
 
     def backend_ready(self, b):
         """Not out, or past the reset time its limit message named."""
@@ -392,6 +478,17 @@ class Pipeline:
         """The most agents a subscription may grow to: its learned ceiling, its --backend-parallel maximum, --cap-max."""
         return min(self.ceilings.get(b, 10 ** 6), self.cap_max.get(b, self.a.cap_max))
 
+    def cap_for(self, backend):
+        cap = min(self.caps.get(backend, self.a.cap_start), self.limit_of(backend))
+        if backend.startswith('claude@'):
+            cap = min(cap, self.a.subscription_parallel)
+        rests = self.slot_rests.get(backend)
+        if rests:
+            now = time.time()
+            self.slot_rests[backend] = [end for end in rests if end > now]
+            cap = max(0, cap - len(self.slot_rests[backend]))
+        return cap
+
     def autoscale(self):
         """Each --ramp-seconds: a subscription that had work waiting while full grows by --ramp-step, up to its limit."""
         now = time.time()
@@ -401,18 +498,22 @@ class Pipeline:
             self.cap_at = now
             for b, cap in list(self.caps.items()):
                 lim = self.limit_of(b)
-                if self.wanted.pop(b, False) and cap < lim and self.backend_ready(b):
+                host = b.split('@')[1]
+                if host != 'local' and (self.host_health.get(self.endpoint(host)) or (cap > 0 and not self.vm_cpu(host))):
+                    continue
+                if self.wanted.pop(b, False) and cap < lim and any(self.available(m) for m, r in self.routes.items() if r.backend == b):
                     self.caps[b] = min(lim, cap + self.a.ramp_step)
                     print('[%s] %s: up to %d agents' % (time.strftime('%H:%M:%S'), b, self.caps[b]), flush=True)
 
-    def hit_limit(self, b, report):
+    def hit_limit(self, b, report, account=None, reset_at=None):
         """A limit message from subscription b, handled the same for every subscription: quota spent sets it aside
         until its reset; too many at once sets its cap back one step, as its learned ceiling."""
         with self.lock:
             if QUOTA.search(report):
-                until = limit_until(report, self.a.limit_hours)
-                prev = self.backend_out.get(b)
-                self.backend_out[b] = until
+                until = reset_at if reset_at and reset_at > time.time() else limit_until(report, self.a.limit_hours)
+                account = account or b.split('@')[0]
+                prev = self.account_out.get(account)
+                self.account_out[account] = max(prev or 0, until)
                 if prev is None or abs(prev - until) > 300:  # once a set-aside, not once an agent already running
                     print('[%s] %s: quota spent; set aside until %s' % (
                         time.strftime('%H:%M:%S'), b, time.strftime('%a %H:%M', time.localtime(until))), flush=True)
@@ -427,13 +528,15 @@ class Pipeline:
             ceiling = max(1, cap - self.a.ramp_step)
             if self.ceilings.get(b) == ceiling and cap == ceiling:
                 return
-            self.caps[b] = self.ceilings[b] = ceiling
+            self.ceilings[b] = ceiling
+            if b in self.active_backends:
+                self.caps[b] = ceiling
             print('[%s] %s: rate limited at %d agents; ceiling %d' % (time.strftime('%H:%M:%S'), b, cap, ceiling), flush=True)
             try:
                 rec = json.loads(CAPS.read_text()) if CAPS.exists() else {}
                 rec[b] = dict(cap=ceiling, reason='highest without a rate limit', when=now())
                 CAPS.parent.mkdir(parents=True, exist_ok=True)
-                CAPS.write_text(json.dumps(rec, indent=1))
+                atomic_json(CAPS, rec)
             except (OSError, ValueError):
                 pass
 
@@ -442,12 +545,15 @@ class Pipeline:
         least loaded first (the user, 2026-11-19: Sonnet, Terra and Hydrogen are peers; so are Opus, Sol, Neon)."""
         best, free = None, []
         with self.lock:
-            local_full = self.vm_models and sum(n for b, n in self.backend_busy.items() if b != 'vm') >= self.machine_limit()
             for m in self.groups[tier]:
-                b = self.member_backend(m)
-                if (local_full and b != 'vm') or not self.available(m):
+                route = self.routes[m]
+                b = route.backend
+                if not self.available(m):
                     continue
-                cap = self.caps.get(b)
+                if self.host_busy(route.host) >= self.host_limit(route.host):
+                    self.wanted[b] = True
+                    continue
+                cap = self.cap_for(b)
                 busy = self.backend_busy.get(b, 0)
                 if cap is not None and busy >= cap:
                     self.wanted[b] = True  # work waited on it: room to grow
@@ -462,12 +568,25 @@ class Pipeline:
                     if pick <= 0:
                         break
                 best = (w, m, b)
-                self.backend_busy[b] = self.backend_busy.get(b, 0) + 1
+                route = self.routes[m]
+                self.reserve(b, self.endpoint(route.host), route.provider)
         return (best[1], best[2]) if best else (None, None)
 
-    def done_with(self, backend):
+    def endpoint(self, host):
+        if host == 'local':
+            return host
+        return '/'.join(config.vm_target(self.a.hosts[host]))
+
+    def reserve(self, backend, endpoint, provider):
+        for slots, key in ((self.backend_busy, backend), (self.machine_busy, endpoint),
+                           (self.provider_busy, (backend, provider))):
+            slots[key] = slots.get(key, 0) + 1
+
+    def done_with(self, backend, endpoint, provider):
         with self.lock:
-            self.backend_busy[backend] = max(0, self.backend_busy.get(backend, 0) - 1)
+            for slots, key in ((self.backend_busy, backend), (self.machine_busy, endpoint),
+                               (self.provider_busy, (backend, provider))):
+                slots[key] = max(0, slots.get(key, 0) - 1)
 
     def base_tier(self, addr, size):
         f = daodb.facts(addr) or {}
@@ -481,8 +600,9 @@ class Pipeline:
         if any(len(g) > 1 for g in self.groups):
             # peer layers: simple functions start on the cheapest layer (the user, 2026-11-20), the rest at
             # --start-layer
-            return 0 if cx <= self.a.haiku_max else self.a.start_layer
-        return self.models.index(t) if t in self.models else len(self.tiers) - 1
+            return 0 if cx <= self.a.haiku_max else min(self.a.start_layer, len(self.tiers) - 1)
+        start = min(self.a.start_layer, len(self.tiers) - 1)
+        return max(start, self.models.index(t)) if t in self.models else start
 
     def failed_tiers(self):
         """addr -> the step of --tiers its last give-up was on: one step per give-up recorded (any session), so a
@@ -513,14 +633,19 @@ class Pipeline:
         forced = {}
         for r in req:  # the coordinator's latest decision per function wins
             forced[int(r['address'], 16)] = r
-        rows = sorted(picker.candidates(self.a.min, self.a.max_size))
+        only = None
+        if self.a.only:
+            only = {int(line.strip(), 16) for line in Path(self.a.only).read_text().splitlines() if line.strip()}
+        rows = sorted(picker.candidates(self.a.min, self.a.max_size, only=only)) if only is not None else sorted(
+            picker.candidates(self.a.min, self.a.max_size))
         first, rest = [], []
+        queued_front = {int(job[0], 16) for job in self.front}
         for cost, addr, size, sub, name in rows:
-            if addr in triaged or addr in self.taken:
+            if addr in triaged or addr in self.taken or addr in queued_front:
                 continue
             if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
-                want = (forced[addr].get('tier') or '').partition(':')[0]
-                if want and want not in self.model_group and (codex_model(want) or agy_model(want) or want.endswith(('@api', '@vm'))) \
+                want = config.split_effort(forced[addr].get('tier') or '')[0]
+                if not self.a.batch_worker and want and want not in self.model_group and (codex_model(want) or agy_model(want) or '@' in want or ':' in want) \
                         and 'layer' not in forced[addr]:
                     continue  # meant for a GPT or Gemini tier this pipeline does not run: another pipeline takes it
                 meta = self.classify(addr, size, failed.get(addr, -1), forced[addr])
@@ -561,26 +686,31 @@ class Pipeline:
                 meta.update(kind='continue', effort='medium', budget=25)
             elif k:
                 meta['kind'] = k
-            want = (req.get('tier') or '').partition(':')[0]
+            want = config.split_effort(req.get('tier') or '')[0]
             if 'layer' in req:
                 meta['layer'] = int(req['layer'])
             elif want in self.model_group:
                 meta['layer'] = self.model_group[want]
+            if self.a.requeue_skip_haiku and want == 'sonnet' and 'layer' not in req and 'sonnet' in self.model_group:
+                meta['layer'] = self.model_group['sonnet']
+            elif want == 'sonnet' and 'haiku' in self.model_group and 'layer' not in req and failed_layer < 0 and not self.a.requeue_skip_haiku:
+                meta['layer'] = self.model_group['haiku']
+            meta['layer'] = max(0, min(meta['layer'], len(self.tiers) - 1))
+            meta['explicit'] = {k: req[k] for k in ('effort', 'budget') if req.get(k)}
             for key in ('effort', 'budget'):
                 if req.get(key):
                     meta[key] = req[key]
             if req.get('why') or req.get('hint'):
                 meta['why'] = (req.get('why') or req.get('hint'))[:160]
-        if failed_layer >= 0 and failed_layer == self.deep_layer() and not req                 and not self.deep_retried('0x%08X' % addr):
-            meta.update(kind='deep', layer=failed_layer, effort='xhigh', budget=40,
+        if failed_layer >= 0 and failed_layer == self.deep_layer() and not req and not self.deep_retried('0x%08X' % addr):
+            meta.update(kind='deep', layer=failed_layer, effort=self.a.deep_effort, budget=self.a.deep_budget,
                         why='the escalation layer again, higher effort, every earlier note')
-        meta['layer'] = min(meta['layer'], len(self.tiers) - 1) if meta['layer'] < len(self.tiers) else meta['layer']
         return meta
 
     def requeued_since_refill(self):
         """The coordinator sent functions back (build/requeue.jsonl changed): refill so they go first. Checked at
         most every 30 s."""
-        if time.time() - self.last_requeue_check < 30:
+        if time.time() - self.last_requeue_check < self.a.refill_seconds:
             return False
         self.last_requeue_check = time.time()
         m = REQUEUE.stat().st_mtime if REQUEUE.exists() else 0
@@ -670,11 +800,11 @@ class Pipeline:
             return False  # ordinary per-function errors (a missing override), not a shared cause
         nowt = time.time()
         with self.lock:
-            hits = [(t, a) for t, a in self.signatures.get(sig, []) if nowt - t < 1800 and a != addr] + [(nowt, addr)]
+            hits = [(t, a) for t, a in self.signatures.get(sig, []) if nowt - t < self.a.systemic_minutes * 60 and a != addr] + [(nowt, addr)]
             self.signatures[sig] = hits  # one entry per function: retries of one function are not systemic
             if len(hits) == self.a.systemic:
-                print('[%s] systemic failure: "%s" in %d functions in 30 min; holding them in triage' % (
-                    time.strftime('%H:%M:%S'), sig, len(hits)), flush=True)
+                print('[%s] systemic failure: "%s" in %d functions in %g min; holding them in triage' % (
+                    time.strftime('%H:%M:%S'), sig, len(hits), self.a.systemic_minutes), flush=True)
             return len(hits) >= self.a.systemic
 
     def top_reason(self, tier):
@@ -683,12 +813,14 @@ class Pipeline:
         return 'gave up at the top tier (%s)' % self.tiers[tier]
 
     def note(self, addr, text):
-        jsonlog.append(ATTEMPTS, json.dumps(dict(address=addr, name='', model='coordinator', checks=0, result='note',
+        job_id = self.filing.name if self.filing else None
+        if job_id and any(r.get('job_id') == job_id for r in read_jsonl(ATTEMPTS)):
+            return
+        jsonlog.append(ATTEMPTS, json.dumps(dict(address=addr, name='', job_id=job_id, model='coordinator', checks=0, result='note',
                                                  score=None, notes=text, when=now())))
 
     def backend_of(self, tier):
-        model, effort = self.step(tier)
-        return self.member_backend(model + (':' + effort if effort else ''))
+        return self.member_backend(self.groups[tier][0])
 
     def next_available_tier(self, tier):
         """The next step after `tier` whose backend has not hit its usage limit in the last --limit-hours, or None
@@ -715,7 +847,6 @@ class Pipeline:
             return False
         if r.returncode != 0:
             return False
-        (CLAIMS / addr).write_text('rename.py')
         a = subprocess.run([sys.executable, str(REPO / 'tools' / 'accept.py'), str(cand), '--model', 'rename.py',
                             '--checks', '1', '--notes', 'names fixed in place by tools/rename.py'],
                            cwd=REPO, capture_output=True, text=True)
@@ -731,21 +862,27 @@ class Pipeline:
     def close_and_early(self, addr):
         """The last give-up was within 20 points (one or two instructions) after fewer than 15 checks."""
         r = self.last_giveup(addr)
-        return r.get('score') is not None and r['score'] <= 20 and (r.get('checks') or 0) < 15
+        return r.get('score') is not None and r['score'] <= self.a.continue_score and (r.get('checks') or 0) < self.a.continue_checks
 
     def continued(self, addr):
         """Sent back once already to continue (one CONTINUE a function; after that it escalates or is parked)."""
-        return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('CONTINUE')
+        return any(r.get('address', '').upper() == addr.upper() and (not self.filing or r.get('job_id') != self.filing.name)
+                   and (r.get('notes') or '').startswith('CONTINUE')
                    for r in read_jsonl(ATTEMPTS))
 
     def deep_layer(self):
         """The layer whose give-ups get one deeper retry before the last layer (the user, 2026-11-20: Sol again on a
         higher effort with more context, and only then Astra): the second-to-last, when there are three or more."""
+        if not self.a.deep_retry or self.a.deep_retries == 0:
+            return None
+        if self.a.deep_layer >= 0:
+            return min(self.a.deep_layer, len(self.tiers) - 1)
         return len(self.tiers) - 2 if len(self.tiers) >= 3 else None
 
     def deep_retried(self, addr):
-        return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('DEEP RETRY')
-                   for r in read_jsonl(ATTEMPTS))
+        return sum(1 for r in read_jsonl(ATTEMPTS) if r.get('address', '').upper() == addr.upper()
+                   and (not self.filing or r.get('job_id') != self.filing.name)
+                   and (r.get('notes') or '').startswith('DEEP RETRY')) >= self.a.deep_retries
 
     def deep_context(self, addr):
         """Every earlier give-up on addr in one note: who tried, how close, what they found."""
@@ -758,11 +895,12 @@ class Pipeline:
         return ('DEEP RETRY (coordinator): %d earlier attempts gave up; the best reached score %s (its code is the closest '
                 'earlier attempt, start from it). Read every note below before the first check: each found something, and '
                 'together they rule out what not to try again. Then read the callers in the packet and the matched callees, '
-                'take the time for a thorough plan, and spend up to 40 checks; keep the best version.\n- %s'
-                % (len(rows), best, '\n- '.join(parts)))
+                'take the time for a thorough plan, and spend up to %d checks; keep the best version.\n- %s'
+                % (len(rows), best, self.dispatch_meta({'kind': 'deep'}, self.groups[self.deep_layer()][0], self.deep_layer(), 0)['budget'], '\n- '.join(parts)))
 
     def name_retried(self, addr):
-        return any(r.get('address', '').upper() == addr.upper() and (r.get('notes') or '').startswith('NAME RETRY')
+        return any(r.get('address', '').upper() == addr.upper() and (not self.filing or r.get('job_id') != self.filing.name)
+                   and (r.get('notes') or '').startswith('NAME RETRY')
                    for r in read_jsonl(ATTEMPTS))
 
     def marked(self, addr, marker):
@@ -785,27 +923,23 @@ class Pipeline:
                               report=(r.get('report') or '')[:1500]) for r in runs],
                    last_report=report[:3000],
                    best_code=('build/attempts/%s.cpp' % addr) if (REPO / 'build' / 'attempts' / (addr + '.cpp')).exists() else None)
-        (TRIAGE / (addr + '.json')).write_text(json.dumps(rec, indent=1), encoding='utf-8')
+        atomic_json(TRIAGE / (addr + '.json'), rec)
         print('[%s] triage %s %s: %s' % (time.strftime('%H:%M:%S'), addr, name, reason), flush=True)
 
     # ---------- keys and the agent ----------
+    def live_keys(self):
+        return [k for k in self.keys if k not in self.exhausted and self.account_out.get('key:' + k, 0) <= time.time()]
+
     def pick_key(self):
-        """A key with credit and with room under --per-key concurrent agents (each account caps concurrent
-        requests); waits for room. The caller releases it with self.free(key)."""
-        if not self.keys:
-            return None
-        while not self.stop.is_set():
-            with self.lock:
-                live = [i for i in range(len(self.keys)) if i not in self.exhausted]
-                if not live:
-                    return None
-                order = live if self.a.keys == 'failover' else live[self.rr % len(live):] + live[:self.rr % len(live)]
+        live = self.live_keys()
+        if self.a.keys == 'round-robin' and live:
+            i = self.rr % len(live)
+            live = live[i:] + live[:i]
+        for key in live:
+            if self.busy.get(key, 0) < self.a.per_key:
+                self.busy[key] = self.busy.get(key, 0) + 1
                 self.rr += 1
-                for i in order:
-                    if self.busy.get(i, 0) < self.a.per_key:
-                        self.busy[i] = self.busy.get(i, 0) + 1
-                        return i
-            time.sleep(2)
+                return key
         return None
 
     def free(self, key):
@@ -833,56 +967,69 @@ class Pipeline:
             self.release(addr)
             time.sleep(20)
             return None
-        self.chosen[threading.get_ident()] = member
-        meta = dict(self.meta.get(int(addr, 16)) or {})
-        if meta.get('layer') != tier:  # escalated or moved since it was classified: the step decides
-            meta.update(layer=tier, effort=None if meta.get('kind') == 'rename' else meta.get('effort'))
-        self.running_meta[threading.get_ident()] = meta
+        meta = self.dispatch_meta(self.meta.get(int(addr, 16), {}), member, tier, size)
+        route = self.routes[member]
+        endpoint = self.endpoint(route.host)
+        key = self.pick_key() if route.provider == 'anthropic' else None
         try:
-            return self._run(addr, name, size, tier)
-        finally:
-            self.chosen.pop(threading.get_ident(), None)
-            self.running_meta.pop(threading.get_ident(), None)
-            self.done_with(backend)
-
-    def _run(self, addr, name, size, tier):
-        model, effort = self.step(tier)
-        if model in self.vm_models:
-            from cloud import vmjob
-            since = now()
-            meta = self.running_meta.get(threading.get_ident()) or {}
-            budget = meta.get('budget') or (40 if size > 200 else 25)
-            row = vmjob.run(self.vm, addr, self.vm_models[model], effort, budget,
-                            max(1, int(self.a.subscription_timeout * 60)))
-            row.update(address=addr, name=name, size=size, model=model, when=since, effort=effort, kind=meta.get('kind'))
+            row = self.run_agent(addr, name, size, member, meta, key)
             if row.get('vm_rate_limit'):
-                self.hit_limit('vm', row['vm_rate_limit'])
+                self.hit_limit(backend, row['vm_rate_limit'], self.routes[member].account)
             jsonlog.append(LOG, json.dumps(row))
-            self.after(row, tier, None)
+            self.after(row, tier, key)
             return row
-        if codex_model(model):
-            return self.run_cli(addr, name, size, tier, 'codex')
-        if agy_model(model, effort):
-            return self.run_cli(addr, name, size, tier, 'agy')
-        gapi = gemini_api_model(model)
-        oapi = self.openai_models.get(model)
+        finally:
+            self.free(key)
+            self.done_with(backend, endpoint, route.provider)
+
+    def filed_attempt(self, addr, since):
+        if hasattr(self, 'attempt_offset'):
+            return attempt_since(ATTEMPTS, self.attempt_offset, addr)
+        return next((r for r in reversed(read_jsonl(ATTEMPTS)) if r.get('address', '').upper() == addr.upper()
+                     and r.get('when', '') >= since and r.get('result') in ('match', 'giveup')), None)
+
+    def prepare_result(self, row):
+        # Slow compiler/rename work belongs to the detached agent. The driver only applies its routing policy.
+        addr = row['address']
+        if row['result'] == 'giveup' and not any(self.marked(addr, marker) for marker in ('COMPILER:', 'LTCG:')):
+            verdict, detail = self.examine(addr)
+            if verdict == 'name' and self.rename_in_place(addr):
+                verdict = 'match'
+            row['inspection'] = [verdict, detail]
+        elif row['result'] not in ('match', 'giveup') and row['auth'] != 'vm':
+            self.salvage(row)
+            row['salvaged'] = True
+
+    def run_agent(self, addr, name, size, member, meta, key):
+        route = self.routes[member]
+        model = route.model
+        effort, budget = meta['effort'], meta['budget']
+        if route.host != 'local':
+            from cloud import vmjob
+            since, t0 = now(), time.time()
+            remote = self.remote_for(route.host)
+            row = vmjob.run(remote, addr, route.slug, effort, budget,
+                            max(1, int(self.a.subscription_timeout * 60)), runner=route.runner,
+                            provider=route.provider, key_env=key, member=(route.slug + ':' + route.backend if ':' in route.name or route.backend != 'api@vm' else None))
+            row.update(address=addr, name=name, size=size, model=route.name, when=since, effort=effort,
+                       start_time=t0, kind=meta.get('kind'), backend=route.backend, endpoint=self.endpoint(route.host), account=route.account)
+            return row
+        label = 'route:' + route.slug + ':' + route.backend if ':' in route.name else None
+        if route.runner in ('codex', 'claude', 'agy'):
+            row = self.run_cli(addr, name, size, model, meta, route.runner, label)
+            row.update(model=route.name, backend=route.backend, account=route.account)
+            return row
+        gapi = route.slug if route.runner == 'gemini-api' else None
+        oapi = route.slug if route.provider == 'openai' else None
         if oapi:
-            worker, client, key, wmodel = self.worker_module(), self.openai, None, oapi
+            worker, key, wmodel = self.worker_module(), None, oapi
+            client = worker.openai_client(os.environ.get('OPENAI_API_KEY') or dotenv(REPO / '.env').get('OPENAI_API_KEY'))
         elif gapi:
             # Gemini on Google's API with the user's key (tools/geminiworker.py): only reached by a hop from a
             # subscription that ran out (next_available_tier), never by escalation
             import geminiworker
             worker, client, key, wmodel = importlib.reload(geminiworker), None, None, gapi
         else:
-            if self.subscription:
-                return self.run_cli(addr, name, size, tier, 'claude')
-            key = self.pick_key()
-            if self.keys and key is None:
-                self.all_keys_spent()
-                if self.subscription:
-                    return self.run_cli(addr, name, size, tier, 'claude')
-                self.release(addr)
-                return None
             with self.lock:
                 client = self.clients.get(key)
                 if client is None:
@@ -893,9 +1040,9 @@ class Pipeline:
         since = now()
         t0 = time.time()
         try:
-            budget = int((self.running_meta.get(threading.get_ident()) or {}).get('budget')
-                         or CHECKS.get(model, 25) * (1.6 if size > 200 else 1))
             options = dict(provider='openai', log=self.openai_wait) if oapi else {}
+            if label and not gapi:
+                options['label'] = label
             r = worker.work(client, addr, name, size, wmodel, budget=budget, effort=effort, **options)
             text, err = r['result_text'], ''
             if gapi and re.search(r'credits are depleted|RESOURCE_EXHAUSTED|quota', text, re.I) \
@@ -905,91 +1052,61 @@ class Pipeline:
                 text = 'rate limited: gemini-api usage limit: ' + text
         except Exception as e:  # one agent never takes the pipeline down
             r, text, err = dict(cost_usd=0, usage={}, turns=0, checks=0), '', 'worker error: %r' % e
-        finally:
-            self.free(key)
         secs = time.time() - t0
-        rec = None
-        for x in read_jsonl(ATTEMPTS):
-            if x.get('address', '').upper() == addr.upper() and x.get('when', '') >= since and x.get('result') != 'note':
-                rec = x
+        rec = self.filed_attempt(addr, since)
         result = rec['result'] if rec else ('error' if (err or text.startswith('API error')) else
                                             'refused' if '(refused)' in text else 'no-result')
         report = text or err
         u = r.get('usage') or {}
-        row = dict(address=addr, name=name, size=size, model=self.step(tier)[0], result=result,
+        row = dict(address=addr, name=name, size=size, model=model, result=result,
                    score=rec.get('score') if rec else None, checks=r.get('checks'), cost_usd=r.get('cost_usd'),
                    turns=r.get('turns'), input_tokens=u.get('input_tokens'), output_tokens=u.get('output_tokens'),
                    cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'),
-                   seconds=round(secs), report=report[:3000], when=since, kind=(self.running_meta.get(threading.get_ident()) or {}).get('kind'),
-                   effort=self.step(tier)[1],
-                   auth='openai' if oapi else 'gemini-api' if gapi else ('api-key-%d' % (key + 1)) if key is not None else 'account')
-        jsonlog.append(LOG, json.dumps(row))
-        self.after(row, tier, key)
+                   seconds=round(secs), report=report[:3000], when=since, kind=meta.get('kind'),
+                   effort=effort,
+                   auth='openai' if oapi else 'gemini-api' if gapi else ('api-key-' + key.rsplit('_', 1)[-1] if key.rsplit('_', 1)[-1].isdigit() else 'api-key-1') if key is not None else 'account')
+        row.update(model=route.name, backend=route.backend, account=route.account)
         return row
 
     def openai_wait(self, report):
         """A 429 can recover in the same agent turn. Tell the scaler while its slot is still occupied."""
         print('[%s] %s' % (time.strftime('%H:%M:%S'), report), flush=True)
         with self.lock:
-            self.hit_limit('openai', report)
+            self.hit_limit('api@local', report, 'openai')
             wait = re.search(r'wait ([0-9.e+]+) s', report)
             if wait:
-                self.backend_out['openai'] = max(self.backend_out.get('openai', 0),
+                self.backend_out['api@local'] = max(self.backend_out.get('api@local', 0),
                                                  time.time() + float(wait.group(1)))
 
     def all_keys_spent(self):
         """Every API key is out of credit (the user, 2026-11-20: switch to the subscription only then)."""
         if self.subscription:
             return
+        if not any(r.provider == 'anthropic' and ':' not in r.name and '@' not in r.name
+                   for r in self.routes.values()):
+            return  # explicit API routes wait for a key; other subscriptions can continue
         if not self.a.subscription_fallback:
             print('[%s] every API key is out of credit: stopping' % time.strftime('%H:%M:%S'), flush=True)
             self.stop.set()
             return
         self.subscription = True
-        self.control['parallel'] = min(self.a.parallel, self.a.subscription_parallel)
+        self.refresh_routes()
         print('[%s] every API key is out of credit: switching to the Claude subscription (claude -p on the logged-in '
-              'account), %d agents' % (time.strftime('%H:%M:%S'), self.control['parallel']), flush=True)
+              'account), %d agents' % (time.strftime('%H:%M:%S'), self.a.subscription_parallel), flush=True)
 
-    def run_cli(self, addr, name, size, tier, backend):
+    def run_cli(self, addr, name, size, model, meta, backend, label=None):
         """One agent as a command-line process on a logged-in account: `claude -p` (the Claude subscription, once
         every API key is spent) or `codex exec` (an OpenAI model on the ChatGPT login). No API key in its
         environment; same prompt, same tools, same bookkeeping as an API agent."""
-        model, effort = self.step(tier)
-        slug = codex_model(model)
-        budget = int((self.running_meta.get(threading.get_ident()) or {}).get('budget')
-                     or (CODEX_CHECKS if slug else CHECKS.get(model, 25)) * (1.6 if size > 200 else 1))
+        effort, budget = meta['effort'], meta['budget']
+        label = label or (model_label(model) + (' (subscription)' if backend == 'claude' else ''))
         prompt = CLI_PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget,
-                                   model_label=model_label(model) + ('' if slug or backend == 'agy' else ' (subscription)'),
-                                   commands=CLI_COMMANDS[backend].format(
-                                       addr=addr, label=model_label(model) + ('' if slug or backend == 'agy' else ' (subscription)')))
-        env = {k: v for k, v in os.environ.items() if not k.startswith(('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'))}
-        if backend == 'codex':
-            cmd = [shutil.which('codex') or 'codex', 'exec', '-m', slug, '-c',
-                   'model_reasoning_effort=' + (effort or 'medium'),
-                   *codex_no_mcp(),  # no MCP servers: the user's global ones (e.g. Skyrim tools) cost CPU per agent
-                   '-s', 'workspace-write', '--skip-git-repo-check',
-                   '--ephemeral', '--json', '-C', str(REPO), '-']
-            stdin = prompt
-        elif backend == 'agy':
-            root = REPO.as_posix()
-            allow = ['command(python tools/packet.py %s)' % addr,
-                     'command(python tools/daocheck.py scratch/%s/candidate.cpp)' % addr,
-                     'command(python tools/daocheck.py scratch/%s/candidate.cpp --full)' % addr,
-                     'command(python tools/accept.py scratch/%s/candidate.cpp --model %s --result scratch/%s/result.json)'
-                     % (addr, model_label(model), addr),
-                     'write_file(%s/scratch/%s/candidate.cpp)' % (root, addr),
-                     'write_file(%s/scratch/%s/result.json)' % (root, addr)]
-            (REPO / 'scratch' / addr).mkdir(parents=True, exist_ok=True)
-            cmd = [shutil.which('agy') or 'agy', '-p', prompt, '--model', agy_model(model, effort), '--output-format',
-                   'json', '--settings', json.dumps({'permissions': {'allow': allow}}),
-                   '--print-timeout', '%ds' % int(self.a.subscription_timeout * 60)]
-            stdin = None
-        else:
-            cmd = [shutil.which('claude') or 'claude', '-p', prompt, '--model', model] + (
-                ['--effort', effort] if effort in ('low', 'medium', 'high', 'xhigh', 'max') else []) + ['--output-format', 'json',
-                   '--permission-mode', 'dontAsk', '--strict-mcp-config', '--no-session-persistence',
-                   '--disallowedTools', 'PowerShell', '--allowedTools'] + CLI_ALLOWED
-            stdin = None
+                                   model_label=label, commands=CLI_COMMANDS[backend].format(addr=addr, label=label))
+        env = {k: v for k, v in os.environ.items() if k not in self.keys and
+               not k.startswith(('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'))}
+        workspace = 'scratch/' + addr
+        cmd, stdin = cli_command(backend, model, effort, self.a.subscription_timeout * 60, REPO, workspace,
+                                 prompt, local_commands(addr, label), CLI_ALLOWED)
         since, t0 = now(), time.time()
         out = err = ''
         try:
@@ -1004,10 +1121,7 @@ class Pipeline:
         text, usage, turns = self.parse_cli(backend, out)
         if backend == 'codex' and not text and '"turn.failed"' in out:
             err = (err + ' ' + out[-1500:]).strip()
-        rec = None
-        for x in read_jsonl(ATTEMPTS):
-            if x.get('address', '').upper() == addr.upper() and x.get('when', '') >= since and x.get('result') != 'note':
-                rec = x
+        rec = self.filed_attempt(addr, since)
         text = text or err or out[-500:]
         ran = usage.get('_checks_run')
         if rec is None and re.search(r'RESULT %s GIVEUP' % re.escape(addr), text or '', re.I):
@@ -1016,26 +1130,18 @@ class Pipeline:
             src = REPO / 'scratch' / addr / ('best.cpp' if (REPO / 'scratch' / addr / 'best.cpp').exists() else 'candidate.cpp')
             if src.exists():
                 subprocess.run([sys.executable, str(REPO / 'tools' / 'accept.py'), str(src), '--giveup',
-                                '--model', model_label(self.step(tier)[0]), '--checks', str(ran or 0),
+                                '--model', label, '--checks', str(ran or 0),
                                 '--notes', '(filed by the pipeline from the agent\'s RESULT line) ' + ' '.join(text.split())[-900:]],
                                cwd=REPO, capture_output=True, text=True, timeout=600)
-                for x in read_jsonl(ATTEMPTS):
-                    if x.get('address', '').upper() == addr.upper() and x.get('when', '') >= since and x.get('result') != 'note':
-                        rec = x
+                rec = self.filed_attempt(addr, since)
         if rec and ran is not None and rec.get('checks') and rec['checks'] > ran + 2:
             text = ('[driver: the agent reported %s daocheck runs but ran %d] ' % (rec['checks'], ran)) + text
         # only the CLI's own error events count, never what the agent's commands printed (2026-11-20: a packet that
         # mentioned a quota was read as Codex's usage limit and set a ceiling of 19)
-        own = (out + '\n' + err) if backend == 'claude' else '\n'.join(
-            [l for l in out.splitlines() if re.match(r'\s*\{"type":\s*"(?:turn\.failed|error)"', l)] + err.splitlines())
-        limited = rec is None and (SUB_LIMIT if backend == 'claude' else CODEX_LIMIT).search(own)
+        limited = cli_limit(backend, out, err) if rec is None else None
         if limited:
-            # the subscription's own words, not the agent's last progress message: they say whether the quota is
-            # spent and when it resets (2026-11-19: agents cut off mid-task reported progress text, and the limit
-            # was taken for a concurrency one)
-            said = [l for l in own.splitlines() if SUB_LIMIT.search(l) or CODEX_LIMIT.search(l)]
-            text = 'rate limited: %s usage limit: %s' % (backend, (said[-1] if said else text)[:600])
-        row = dict(address=addr, name=name, size=size, model=self.step(tier)[0],
+            text = limited
+        row = dict(address=addr, name=name, size=size, model=model,
                    result=rec['result'] if rec else ('no-result' if limited or not err else 'error'),
                    score=rec.get('score') if rec else None,
                    checks=ran if ran is not None else (rec.get('checks') if rec else None),
@@ -1043,10 +1149,8 @@ class Pipeline:
                    output_tokens=usage.get('output_tokens'),
                    cache_read=usage.get('cache_read_input_tokens', usage.get('cached_input_tokens')),
                    cache_write=usage.get('cache_creation_input_tokens'), seconds=round(time.time() - t0),
-                   report=text[:3000], when=since, kind=(self.running_meta.get(threading.get_ident()) or {}).get('kind'),
-                   effort=self.step(tier)[1], auth={'claude': 'subscription'}.get(backend, backend))
-        jsonlog.append(LOG, json.dumps(row))
-        self.after(row, tier, None)
+                   report=text[:3000], when=since, kind=meta.get('kind'),
+                   effort=effort, auth={'claude': 'subscription'}.get(backend, backend))
         return row
 
     @staticmethod
@@ -1125,8 +1229,16 @@ class Pipeline:
         """Decide what happens to the function, and keep the counts."""
         addr, name, size, result = row['address'], row['name'], row['size'], row['result']
         report = row['report'] or ''
-        vm_error = row.get('auth') == 'vm' and result == 'error'
-        if result not in ('match', 'giveup') and not vm_error:
+        backend = row.get('backend') or config.backend(row.get('auth', ''))
+        account = row.get('account') or ('openai' if backend.startswith('api@') else backend.partition('@')[0])
+        host = backend.partition('@')[2]
+        endpoint = row.get('endpoint') or (self.endpoint(host) if host in self.a.hosts else host)
+        remote_job = row.get('auth') == 'vm'
+        vm_error = remote_job and result == 'error' and row.get('transport_error', True)
+        if (host and host != 'local' and result in ('match', 'giveup')
+                and row.get('start_time', time.time()) >= self.host_health.get(endpoint, 0)):
+            self.host_health.pop(endpoint, None)
+        if result not in ('match', 'giveup') and not remote_job and not row.get('salvaged'):
             try:
                 self.salvage(row)
             except Exception as e:  # salvaging is a courtesy: never let it lose the run's record
@@ -1139,10 +1251,10 @@ class Pipeline:
         elif result == 'giveup' and self.marked(addr, 'LTCG:'):
             triage = 'LTCG convention (set aside for a whole-program build)'
         elif result == 'giveup':
-            verdict, sig = self.examine(addr)
+            verdict, sig = row.get('inspection') or self.examine(addr)
             if verdict == 'match':
                 pass  # the closest code matches now (a fix landed meanwhile): examine() filed it
-            elif verdict == 'name' and self.rename_in_place(addr):
+            elif verdict == 'name' and 'inspection' not in row and self.rename_in_place(addr):
                 pass  # a pure rename: tools/rename.py fixed the closest code and it is filed
             elif verdict == 'name' and not self.name_retried(addr):
                 self.note(addr, 'NAME RETRY (coordinator): your bytes match; only names differ. The address library is '
@@ -1160,11 +1272,11 @@ class Pipeline:
                 # escalated or parked (agents tend to stop at a median of 5 checks however close they are)
                 last = self.last_giveup(addr)
                 self.note(addr, 'CONTINUE (coordinator): the last attempt stopped at score %s after %s checks; that is '
-                          'one or two instructions. Start from the closest earlier attempt, spend at least 15 checks, '
+                          'one or two instructions. Start from the closest earlier attempt, spend at least %d checks, '
                           'and work through docs/compiler_tips.md "Only one register differs" one item per check. '
-                          'Its notes: %s' % (last.get('score'), last.get('checks'), (last.get('notes') or '')[:300]))
+                          'Its notes: %s' % (last.get('score'), last.get('checks'), self.a.continue_checks, (last.get('notes') or '')[:300]))
                 self.meta[int(addr, 16)] = dict(kind='continue', layer=tier, effort='medium', budget=25,
-                                                why='within 20 points after %s checks' % last.get('checks'))
+                                                why='within %s points after %s checks' % (self.a.continue_score, last.get('checks')))
                 requeue = (addr, name, size, tier)
             elif verdict == 'tool':
                 triage = 'tool problem (%s)' % sig
@@ -1172,29 +1284,40 @@ class Pipeline:
                 triage = 'held: %s (the same failure in several functions: fix the cause, then requeue)' % sig
             elif tier == self.deep_layer() and not self.deep_retried(addr):
                 self.note(addr, self.deep_context(addr))
-                self.meta[int(addr, 16)] = dict(kind='deep', layer=tier, effort='xhigh', budget=40,
+                self.meta[int(addr, 16)] = dict(kind='deep', layer=tier, effort=self.a.deep_effort, budget=self.a.deep_budget,
                                                 why='the escalation layer again, higher effort, every earlier note')
                 requeue = (addr, name, size, tier)
-            elif tier + 1 < len(self.tiers) and self.backend_of(tier + 1) != 'gemini-api':
+            elif tier + 1 < len(self.tiers) and self.backend_of(tier + 1) != 'gemini-api@local':
                 # (escalation stops before the paid API tiers: those are only reached when a subscription ran out)
+                self.meta[int(addr, 16)] = dict(kind='escalate', layer=tier + 1, effort='high',
+                                                budget=40 if size > 200 else 25, why='escalated after give-up')
                 requeue = (addr, name, size, tier + 1)
             else:
                 triage = self.top_reason(tier)
         elif vm_error:
             # Lost SSH, a stale RESULT or a dead VM says nothing about this function.
             with self.lock:
-                if report.startswith('rate limited: vm usage limit'):
-                    self.hit_limit('vm', report)
-                wait = re.search(r'HTTP 429, wait ([0-9.e+-]+) s', report)
-                delay = max(60, float(wait.group(1))) if wait else 60
-                self.backend_out['vm'] = max(self.backend_out.get('vm', 0), time.time() + delay)
+                if report.startswith('rate limited:'):
+                    if key and CREDIT.search(report):
+                        self.exhausted.add(key)
+                        if not self.keys.keys() - self.exhausted:
+                            self.all_keys_spent()
+                    else:
+                        self.hit_limit(backend, report, 'key:' + key if key else account, row.get('reset_at'))
+                else:
+                    self.host_health[endpoint] = time.time()
+                    state = self.cpu_states.setdefault(endpoint, {})
+                    state['limit'] = min(state.get('limit', self.a.max_parallel), max(1, self.machine_busy.get(endpoint, 0) - 1))
+                    for b in self.active_backends:
+                        if self.endpoint(b.split('@')[1]) == endpoint:
+                            self.backend_out[b] = time.time() + 60
             requeue = (addr, name, size, tier)
         elif CREDIT.search(report) and key is not None:
             with self.lock:
-                if key not in self.exhausted:
+                if key in self.keys and key not in self.exhausted:
                     self.exhausted.add(key)
-                    left = len(self.keys) - len(self.exhausted)
-                    print('[%s] API key %d is out of credit; %d left' % (time.strftime('%H:%M:%S'), key + 1, left), flush=True)
+                    left = len(self.keys.keys() - self.exhausted)
+                    print('[%s] API key %s is out of credit; %d left' % (time.strftime('%H:%M:%S'), key, left), flush=True)
                     if not left:
                         self.all_keys_spent()
             requeue = (addr, name, size, tier)
@@ -1202,8 +1325,8 @@ class Pipeline:
             # a subscription's usage limit lasts hours: hand the function to the next tier that runs on another
             # backend (GPT out: Terra's functions go to Hydrogen) rather than wait (the user, 2026-11-19)
             m = re.match(r'rate limited: (codex|agy|claude|gemini-api|openai) usage limit', report)
-            if m:
-                self.hit_limit(m.group(1), report)
+            if m or (account == 'anthropic' and key):
+                self.hit_limit(backend, report, account if not key else 'key:' + key)
             if any(self.available(m) for m in self.groups[tier]):
                 requeue = (addr, name, size, tier)  # a peer of the same layer takes it
             else:
@@ -1211,13 +1334,13 @@ class Pipeline:
                 requeue = (addr, name, size, tier if nxt is None else nxt)
         else:  # error, refusal, or an agent that stopped without finishing
             n = self.errors[addr] = self.errors.get(addr, 0) + 1
-            if result == 'refused' or n >= 2:
+            if result == 'refused' or n >= self.a.agent_errors:
                 triage = '%s (%d time%s)' % (result, n, '' if n == 1 else 's')
             else:
                 requeue = (addr, name, size, tier)
         if triage:
             self.to_triage(addr, name, size, triage, report)
-        if row.get('auth') != 'vm' or vm_error:  # accept already released a filed VM claim
+        if not self.filing and (not remote_job or result not in ('match', 'giveup')):
             self.release(addr)
         with self.lock:
             if requeue:
@@ -1249,59 +1372,86 @@ class Pipeline:
             commit = self.a.commit_every and self.since_commit >= self.a.commit_every
             if commit:
                 self.since_commit = 0
-            print('[%s] %s %-7s %4dB %-9s %-9s $%.4f %3ds  (%d done, $%.2f)' % (
+            charge = 'unpriced' if row['cost_usd'] is None else '$%.4f' % row['cost_usd']
+            print('[%s] %s %-7s %4dB %-9s %-9s %s %3ds  (%d done, $%.2f)' % (
                 time.strftime('%H:%M:%S'), addr, row['model'], size, result,
-                ('score %s' % row['score']) if row['score'] is not None else '', row['cost_usd'] or 0, row['seconds'],
+                ('score %s' % row['score']) if row['score'] is not None else '', charge, row['seconds'],
                 self.done, self.cost), flush=True)
-            if RATE_LIMITED.search(report):
-                print('[%s] rate limited or overloaded (%s): this worker pauses 60 s' % (time.strftime('%H:%M:%S'), row['auth']), flush=True)
-        if commit:
+            if RATE_LIMITED.search(report) and not QUOTA.search(report):
+                delay = (self.a.subscription_rate_pause if self.subscription and all(len(g) == 1 for g in self.groups)
+                         else self.a.rate_pause)
+                self.slot_rests.setdefault(backend, []).append(time.time() + delay)
+                print('[%s] rate limited (%s): slot rests for %g s' % (time.strftime('%H:%M:%S'), row['auth'], delay), flush=True)
+        if commit and not self.a.dry_run:
             self.commit()
 
     def commit(self):
-        if self.commit_lock.acquire(blocking=False):
+        if not self.commit_held and self.commit_lock.acquire(blocking=False):
             try:
                 import gitsync
                 if gitsync.commit_and_push(push=self.a.push, log=lambda m: print(m, flush=True)) == 'held':
-                    self.a.commit_every = 0  # a person has to look first
+                    self.commit_held = True
             finally:
                 self.commit_lock.release()
 
     # ---------- control ----------
     def read_control(self):
-        try:
-            control = Path(self.a.control) if self.a.control else CONTROL
-            self.control = json.loads(control.read_text(encoding='utf-8')) if control.exists() else {}
-        except ValueError:
-            pass
+        path = Path(self.a.control) if self.a.control else CONTROL
+        changes = self.settings.read(path)
+        self.apply_control(changes)
+        return changes
+
+    def apply_control(self, changes):
+        for k, (_, value) in changes.items():
+            if k not in config.EXTRA:
+                setattr(self.a, k, value)
+        self.control = self.settings.overrides
+        if 'commit_every' in changes:
+            self.commit_held = False
+        if {'api_key_env', 'subscription_fallback'} & changes.keys():
+            self.configure_keys()
+        if {'tiers', 'hosts', 'api_key_env', 'subscription_fallback'} & changes.keys():
+            self.configure_tiers()
+        if {'tiers', 'hosts', 'api_key_env', 'subscription_fallback', 'cap_start', 'cap_max', 'backend_parallel', 'max', 'caps'} & changes.keys():
+            self.cap_max = {**self.canonical_caps(self.settings.current['backend_parallel']),
+                            **self.canonical_caps(self.control.get('caps', {})),
+                            **self.canonical_caps(self.control.get('max', {}))}
+            old_caps = self.caps
+            self.caps = {}
+            for b in self.active_backends:
+                cap = old_caps.get(b, self.a.cap_start)
+                if 'cap_start' in changes:
+                    cap = self.a.cap_start
+                for k in ('max', 'caps'):
+                    before, after = (self.canonical_caps(v) for v in changes.get(k, ({}, {})))
+                    if b in after and before.get(b) != after[b]:
+                        self.ceilings.pop(b, None)
+                        if k == 'caps':
+                            cap = after[b]
+                if b not in old_caps:
+                    cap = self.canonical_caps(self.control.get('caps', {})).get(b, cap)
+                self.caps[b] = min(cap, self.limit_of(b))
+        if 'available' in changes:
+            for b in changes['available'][1]:
+                b = config.backend(b)
+                self.backend_out.pop(b, None)
+                self.slot_rests.pop(b, None)
+                for r in self.routes.values():
+                    if r.backend == b:
+                        self.account_out.pop(r.account, None)
+                        if r.provider == 'anthropic':
+                            for key in self.keys:
+                                self.account_out.pop('key:' + key, None)
+        if 'ramp_start' in changes:
+            self._effective = min(self.a.ramp_start, self.target())
+            self._ramp_at = time.time()
         if self.control.get('stop'):
             self.stop.set()
-        # {"available": ["codex"]}: that subscription is back (its quota reset): use it again now rather than after
-        # --limit-hours (the user, 2026-11-19)
-        # {"caps": {"codex": 48}}: agents per subscription, live (the user, 2026-11-19: raise until a rate limit)
-        for b, n in (self.control.get('caps') or {}).items():
-            try:
-                if self.caps.get(b) != int(n):
-                    self.caps[b] = self.cap_max[b] = int(n)
-                    self.ceilings.pop(b, None)  # an explicit number from the coordinator replaces a learned one
-                    print('[%s] %s: up to %d agents' % (time.strftime('%H:%M:%S'), b, int(n)), flush=True)
-            except (TypeError, ValueError):
-                pass
-        # {"max": {"codex": 128}}: how far a subscription may grow (the scaler grows toward it while work waits)
-        for b, n in (self.control.get('max') or {}).items():
-            try:
-                if self.cap_max.get(b) != int(n):
-                    self.cap_max[b] = int(n)
-                    self.ceilings.pop(b, None)
-                    print('[%s] %s: may grow to %d agents' % (time.strftime('%H:%M:%S'), b, int(n)), flush=True)
-            except (TypeError, ValueError):
-                pass
-        for b in self.control.get('available') or []:
-            if self.backend_out.pop(b, None) is not None:
-                print('[%s] %s is available again' % (time.strftime('%H:%M:%S'), b), flush=True)
 
     def should_stop(self):
         a = self.a
+        if a.batch_worker and os.environ.get('DAO_BATCH_DRAIN') and Path(os.environ['DAO_BATCH_DRAIN']).exists():
+            return True
         return (self.stop.is_set() or (a.count and self.launched >= a.count)
                 or (a.hours and time.time() - self.started > a.hours * 3600)
                 or (a.budget_usd and self.cost >= a.budget_usd))
@@ -1310,79 +1460,68 @@ class Pipeline:
         """The agents wanted: build/control.json's "parallel" when it says; otherwise --parallel, or
         --subscription-parallel on the subscription."""
         self.autoscale()
-        total = sum(c for b, c in self.caps.items() if self.backend_ready(b)) if self.caps else None
-        want = self.control.get('parallel')
-        if want is None:
-            want = total if total is not None else (
-                min(self.a.parallel, self.a.subscription_parallel) if self.subscription else self.a.parallel)
-        elif total is not None:
-            want = min(int(want), total)
-        vm_slots = self.caps.get('vm', 0) if self.vm_models and self.backend_ready('vm') else 0
-        want = min(int(want), self.machine_limit() + vm_slots)
-        return max(0, min(int(want), self.a.max_parallel))
+        capacity = {}
+        for member, route in self.routes.items():
+            if self.available(member, room=False):
+                capacity.setdefault(route.host, {})[route.backend] = self.cap_for(route.backend)
+        total = sum(min(sum(slots.values()), self.host_limit(host)) for host, slots in capacity.items())
+        return min(self.a.parallel, total, self.a.max_parallel)
 
-    def machine_limit(self):
-        """This machine's share of the limit (the user, 2026-11-19: 128 agents saturated 20 cores, every run took 6x
-        as long and throughput barely rose). Sampled each --ramp-seconds: CPU over --cpu-high for two samples in a
-        row lowers the limit by --ramp-step below the agents running; under --cpu-low raises it by a step."""
-        if not hasattr(self, '_cpu_lock'):
-            self._cpu_lock = threading.Lock()
-        # one reader at a time: worker threads call this together, and a second reading milliseconds after the first
-        # measured an empty interval (2026-11-20: it read 6% at 100% and let the pool grow to 88)
-        if not self._cpu_lock.acquire(blocking=False):
-            return getattr(self, '_machine_lim', None) or self.a.max_parallel
-        try:
-            return self._machine_limit()
-        finally:
-            self._cpu_lock.release()
+    def refresh_routes(self):
+        self.apply_control({'tiers': (self.a.tiers, self.a.tiers)})
 
-    def _machine_limit(self):
+    def host_busy(self, host):
+        return self.machine_busy.get(self.endpoint(host), 0)
+
+    def vm_cpu(self, host):
+        from drive_vm import cpu_sample
+        instance = self.a.hosts[host]
+        now = time.monotonic()
+        at, sample = self._cpu_cache.get(instance, (-1, None))
+        if at < 0 or now - at >= min(2, self.a.ramp_seconds):
+            sample = cpu_sample(REPO, instance)
+            self._cpu_cache[instance] = now, sample
+        return sample
+
+    def host_limit(self, host):
         now = time.time()
-        lim = getattr(self, '_machine_lim', None)
-        if lim is None:
-            lim = self._machine_lim = self.a.max_parallel
-            self._cpu_at, self._cpu_hot = 0, 0
-        if now - self._cpu_at < self.a.ramp_seconds:
+        endpoint = self.endpoint(host)
+        state = self.cpu_states.setdefault(endpoint, {})
+        lim = min(state.get('limit', self.a.max_parallel if host == 'local' else max(1, self.a.cap_start)),
+                  self.a.max_parallel)
+        if now - state.get('at', 0) < self.a.ramp_seconds:
             return lim
-        try:
-            import psutil
-            times = psutil.cpu_times()
-        except Exception:
-            return lim
-        prev = getattr(self, '_cpu_times', None)
-        self._cpu_at, self._cpu_times = now, times
-        if prev is None:
-            return lim
-        total = sum(times) - sum(prev)
-        if total <= 0:
-            return lim
-        cpu = 100.0 * (1 - (times.idle - prev.idle) / total)  # busy share since the last reading, by this method only
-        running = sum(n for b, n in self.backend_busy.items() if b != 'vm')
-        # smoothed, so a brief lull (several agents finishing at once) does not read as spare capacity
-        ema = getattr(self, '_cpu_ema', None)
-        self._cpu_ema = ema = cpu if ema is None else 0.5 * ema + 0.5 * cpu
-        if ema >= self.a.cpu_high:
-            self._cpu_hot += 1
-            self._cpu_cool = 0
-            if self._cpu_hot >= 2 and running > self.a.ramp_step:
-                new = max(self.a.ramp_step, min(lim, running) - self.a.ramp_step)
-                if new < lim:
-                    print('[%s] machine: CPU %d%%; agents limited to %d' % (time.strftime('%H:%M:%S'), ema, new), flush=True)
-                self._machine_lim = lim = new
+        state['at'] = now
+        if host == 'local':
+            try:
+                import psutil
+                times = psutil.cpu_times()
+                sample = (sum(times), times.idle)
+            except (ImportError, OSError):
+                return lim
         else:
-            self._cpu_hot = 0
-            if ema >= self.a.cpu_low and running < lim:
-                # between the two marks: hold at the agents running, so the subscriptions' ramps cannot push the
-                # machine into saturation before it sheds (2026-11-20: 108 agents, packet.py hung)
-                self._machine_lim = lim = max(self.a.ramp_step, running)
-            # room to add agents only after three cool readings in a row
-            self._cpu_cool = getattr(self, '_cpu_cool', 0) + 1 if ema < self.a.cpu_low else 0
-            # far below the mark (under 50%), one cool reading is enough: after a spike from outside the pipeline the
-            # limit was at 4 and took ~25 minutes of an idle machine to recover (2026-11-20)
-            if (self._cpu_cool >= 3 or (ema < 50 and self._cpu_cool >= 1)) and lim < self.a.max_parallel:
-                self._cpu_cool = 0
-                self._machine_lim = lim = min(self.a.max_parallel, lim + self.a.ramp_step)
-                print('[%s] machine: CPU %d%%; agents may grow to %d' % (time.strftime('%H:%M:%S'), ema, lim), flush=True)
+            sample = self.vm_cpu(host)
+            if not sample:
+                return lim
+        prev = state.get('sample')
+        state['sample'] = sample
+        if not prev or sample[0] <= prev[0]:
+            return lim
+        cpu = 100 * (1 - (sample[1] - prev[1]) / (sample[0] - prev[0]))
+        ema = state['ema'] = (cpu + state.get('ema', cpu)) / 2
+        running = self.host_busy(host)
+        state['hot'] = state.get('hot', 0) + 1 if ema >= self.a.cpu_high else 0
+        state['cool'] = state.get('cool', 0) + 1 if ema < self.a.cpu_low else 0
+        if state['hot'] >= 2 and running > self.a.ramp_step:
+            lim = max(self.a.ramp_step, min(lim, running) - self.a.ramp_step)
+        elif self.a.cpu_low <= ema < self.a.cpu_high:
+            lim = min(lim, max(self.a.ramp_step, running))
+        elif state['cool'] and (state['cool'] >= 3 or ema < 50) and not self.host_health.get(endpoint):
+            lim = min(self.a.max_parallel, lim + self.a.ramp_step)
+            state['cool'] = 0
+        if lim != state.get('limit'):
+            print('[%s] %s CPU %.0f%%, machine limit %d' % (time.strftime('%H:%M:%S'), host, ema, lim), flush=True)
+        state['limit'] = lim
         return lim
 
     def effective(self):
@@ -1403,62 +1542,6 @@ class Pipeline:
                 print('[%s] agents: %d (moving to %d)' % (time.strftime('%H:%M:%S'), cur, t), flush=True)
             return cur
 
-    def may_start(self, wid):
-        return wid < self.effective() and not self.control.get('pause') and time.time() > self.paused_until
-
-    def worker(self, wid):
-        """One pool thread; an unexpected error is logged and the thread carries on (2026-11-20: a file renamed
-        under a refill killed a thread)."""
-        while not self.should_stop():
-            try:
-                return self._worker(wid)
-            except Exception:
-                import traceback
-                print('[%s] worker %d: %s' % (time.strftime('%H:%M:%S'), wid, traceback.format_exc(limit=3)), flush=True)
-                time.sleep(15)
-
-    def _worker(self, wid):
-        idle_since = None
-        while not self.should_stop():
-            if not self.may_start(wid):
-                time.sleep(5)
-                continue
-            job = self.next_job()
-            if job is None or self.requeued_since_refill():
-                if job is not None:
-                    with self.lock:
-                        self.queue.insert(0, job)
-                        self.taken.discard(int(job[0], 16))
-                    self.release(job[0])
-                    self.refill()
-                    continue
-                if time.time() - self.last_refill > 30:
-                    self.refill()
-                    continue
-                idle_since = idle_since or time.time()
-                if not self.a.forever and time.time() - idle_since > 120:
-                    return
-                time.sleep(15)
-                continue
-            idle_since = None
-            with self.lock:
-                self.launched += 1
-            if self.a.dry_run:
-                print('[dry-run] %s %s (%s, %d bytes)' % (self.tiers[job[3]], job[0], job[1], job[2]), flush=True)
-                self.release(job[0])
-                with self.lock:
-                    self.done += 1
-                continue
-            try:
-                row = self.run(*job)
-            except Exception as e:  # a worker never dies: log, give the function back, go on
-                print('[%s] worker %d: %r while running %s; released' % (time.strftime('%H:%M:%S'), wid, e, job[0]), flush=True)
-                self.release(job[0])
-                row = None
-            if row and RATE_LIMITED.search(row.get('report') or ''):
-                # a subscription limit lasts longer than a burst; with peer layers a peer takes over, so only a short pause
-                time.sleep(60 if any(len(g) > 1 for g in self.groups) else 600 if self.subscription else 60)
-
     def summary(self):
         print('\n== %d runs in %.1f min, $%.2f reported ==' % (self.done, (time.time() - self.started) / 60, self.cost))
         for m, s in self.stats.items():
@@ -1471,18 +1554,17 @@ class Pipeline:
 
 def parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--parallel', type=int, default=64, help='agents at most (build/control.json can lower it live)')
+    ap.add_argument('--only', help='restrict work to a file of hexadecimal addresses, one per line')
+    ap.add_argument('--batch-worker', action='store_true', help='local runners only, disable repository maintenance')
+    ap.add_argument('--parallel', type=int, default=64, help='total agent target before the machine and backend limits')
     ap.add_argument('--count', type=int, default=0, help='stop after this many agent runs (0: no limit)')
-    ap.add_argument('--hours', type=float, default=0)
-    ap.add_argument('--budget-usd', type=float, default=0, help='stop once agents report this much spent (0: no limit)')
+    ap.add_argument('--hours', type=float, default=0.0)
+    ap.add_argument('--budget-usd', type=float, default=0.0, help='stop once agents report this much spent (0: no limit)')
     ap.add_argument('--forever', action='store_true', help='when the queue is empty, wait for requeues instead of exiting')
+    ap.add_argument('--hosts', type=json.loads, default=config.DEFAULT_HOSTS, help='JSON object mapping host names to VM instances')
     ap.add_argument('--tiers', default='haiku,haiku:high,sonnet,sonnet:high,opus,opus:high',
-                    help='steps in escalation order, model or model:effort. Models: haiku, sonnet, opus (Claude: API keys, '
-                         'then the subscription) or terra, sol, luna, astra, gpt-<slug> (OpenAI through codex exec on '
-                         'the ChatGPT login), terra@api, sol@api, astra@api, luna@api (OpenAI API), terra@vm (OpenAI API on the worker VM) or hydrogen, neon, argon, '
-                         'flash, gemini-<id> (Gemini through agy on the Google login), '
-                         'e.g. --tiers terra or haiku,terra:high (one step per give-up; the user, 2026-11-20: '
-                         'a higher effort on the same model before escalating to the next)')
+                    help='comma-separated layers of pipe-separated model[:runner][@host] members, optionally '
+                         'followed by :effort. Runners: codex, claude, agy, api. See --hosts.')
     ap.add_argument('--haiku-max', type=int, default=130, help='complexity up to which a function starts on haiku '
                     '(default 130: about 100 bytes, where Haiku matched 60-87%% of fresh functions; measured 2026-11-20)')
     ap.add_argument('--sonnet-max', type=int, default=10**9, help='complexity up to which it starts on sonnet')
@@ -1501,19 +1583,19 @@ def parser():
                     help='hold a failure signature (not plain byte differences) seen in this many functions in 30 min')
     ap.add_argument('--breaker-window', type=int, default=40)
     ap.add_argument('--breaker-rate', type=float, default=0.3, help='share of non-give-up runs that may fail')
-    ap.add_argument('--breaker-pause', type=float, default=10, help='minutes without new agents after a trip')
+    ap.add_argument('--breaker-pause', type=float, default=10.0, help='minutes without new agents after a trip')
     ap.add_argument('--dry-run', action='store_true', help='print what would run, claim nothing for long')
     ap.add_argument('--subscription-fallback', action=argparse.BooleanOptionalAction, default=True,
                     help='once every API key is out of credit, go on with claude -p on the logged-in subscription')
-    ap.add_argument('--control', help='the control file to read (default build/control.json): one a pipeline when several run')
+    ap.add_argument('--control', help='the control file to poll (default build/control.json)')
     ap.add_argument('--requeued-only', action='store_true',
-                    help='work only on functions requeued for the tiers of this pipeline (a second pipeline for hard functions)')
-    ap.add_argument('--limit-hours', type=float, default=5,
+                    help='work only on functions requeued for these tiers')
+    ap.add_argument('--limit-hours', type=float, default=5.0,
                     help='how long a subscription that hit its usage limit is skipped for later tiers')
-    ap.add_argument('--retry-penalty', type=float, default=150,
+    ap.add_argument('--retry-penalty', type=float, default=150.0,
                     help='queue cost added per earlier give-up (the cost of a function is about its size in bytes)')
-    ap.add_argument('--cpu-high', type=float, default=90, help='CPU %% at which the pipeline sheds agents')
-    ap.add_argument('--cpu-low', type=float, default=75, help='CPU %% under which it may add them again')
+    ap.add_argument('--cpu-high', type=float, default=90.0, help='CPU %% at which the pipeline sheds agents')
+    ap.add_argument('--cpu-low', type=float, default=75.0, help='CPU %% under which it may add them again')
     ap.add_argument('--start-layer', type=int, default=0,
                     help='the layer of --tiers new work starts at; earlier (cheaper) layers take only requeues sent to them')
     ap.add_argument('--cap-start', type=int, default=16, help='agents a subscription starts at; it grows from there')
@@ -1522,59 +1604,48 @@ def parser():
                     help='agents at once per subscription, e.g. claude=32,codex=8,agy=8 (with peer layers in --tiers)')
     ap.add_argument('--ramp-start', type=int, default=16, help='agents at start (or the target, if lower); then ramp')
     ap.add_argument('--ramp-step', type=int, default=4, help='agents added or shed at a time on the way to a new count')
-    ap.add_argument('--ramp-seconds', type=float, default=60, help='seconds between steps')
+    ap.add_argument('--ramp-seconds', type=float, default=60.0, help='seconds between steps')
     ap.add_argument('--max-parallel', type=int, default=128,
                     help='the most agents build/control.json can scale to while running (idle workers cost nothing)')
     ap.add_argument('--subscription-parallel', type=int, default=16, help='agents at once on the subscription')
-    ap.add_argument('--subscription-timeout', type=float, default=20, help='minutes per subscription agent')
-    ap.add_argument('--sync-minutes', type=float, default=10, help='how often to check for upstream changes (0: never)')
+    ap.add_argument('--subscription-timeout', type=float, default=20.0, help='minutes per subscription agent')
+    ap.add_argument('--sync-minutes', type=float, default=10.0, help='how often to check for upstream changes (0: never)')
+    ap.add_argument('--takeover', action='store_true', help='request the active driver to hand off and adopt its jobs')
+    ap.add_argument('--deep-retry', action=argparse.BooleanOptionalAction, default=True)
+    ap.add_argument('--deep-layer', type=int, default=-1, help='layer for one deep retry (-1: automatic)')
+    ap.add_argument('--deep-retries', type=int, default=1)
+    ap.add_argument('--rate-pause', type=float, default=60.0, help='seconds a slot rests after a rate limit')
+    ap.add_argument('--subscription-rate-pause', type=float, default=600.0, help='slot rest on single-member subscription tiers')
+    ap.add_argument('--systemic-minutes', type=float, default=30.0)
+    ap.add_argument('--idle-seconds', type=float, default=120.0, help='empty queue wait before exiting unless --forever')
+    ap.add_argument('--refill-seconds', type=float, default=30.0, help='interval for idle queue and requeue checks')
+    ap.add_argument('--deep-budget', type=int, default=40)
+    ap.add_argument('--deep-effort', default='xhigh')
+    ap.add_argument('--agent-errors', type=int, default=2, help='errors before triage')
+    ap.add_argument('--continue-score', type=int, default=20)
+    ap.add_argument('--continue-checks', type=int, default=15)
+    for key in config.MAPS:
+        ap.add_argument('--' + key.replace('_', '-'), type=json.loads, default={}, help='JSON object')
     return ap
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == '--run-job':
+        return run_child(Path(sys.argv[2]), Pipeline, parser)
     ap = parser()
     a = ap.parse_args()
     try:
-        p = Pipeline(a)
-    except (ImportError, ValueError) as exc:
-        ap.exit(2, str(exc) + '\n')
-    first, rest = p.refill()
-    print('pipeline: up to %d agents, tiers %s, %d API key(s) %s; queue: %d requeued, %d open' % (
-        a.parallel, a.tiers, len(p.keys), a.keys, first, rest), flush=True)
-    def upstream():
-        # what addr-lib-agent and Ghidra change reaches finished work too (tools/sync_upstream.py)
-        import sync_upstream
-        while not p.stop.is_set():
-            try:
-                r = importlib.reload(sync_upstream).run(log=lambda m: print(m, flush=True))
-                if r.get('changed'):
-                    p.refill()
-            except Exception as e:
-                print('[%s] upstream sync failed: %r' % (time.strftime('%H:%M:%S'), e), flush=True)
-            p.stop.wait(a.sync_minutes * 60)
-    if a.sync_minutes and not a.dry_run:
-        threading.Thread(target=upstream, daemon=True).start()
-    p.read_control()  # the ramp starts from control.json's count, not the default
-    # a pool as large as control.json may ask for: idle workers only sleep, so scaling up needs no restart
-    threads = [threading.Thread(target=p.worker, args=(i,), daemon=True) for i in range(max(a.parallel, a.max_parallel))]
-    for t in threads:
-        t.start()
-        time.sleep(0.3)
-    try:
-        while any(t.is_alive() for t in threads):
-            p.read_control()
-            time.sleep(3)
-    except KeyboardInterrupt:
-        print('stopping: no new agents; waiting for running ones (Ctrl+C again to abandon them)', flush=True)
-        p.stop.set()
-        try:
-            while any(t.is_alive() for t in threads):
-                time.sleep(1)
-        except KeyboardInterrupt:
-            pass
-    if a.commit_every and not a.dry_run:
-        p.commit()
-    p.summary()
+        with DriverRole(REPO / 'build', a.takeover) as role:
+            if a.takeover:
+                previous = read(role.build / 'driver-defaults.json', {})
+                defaults = argparse.Namespace(**{k: v for k, v in previous.items() if k in vars(a)})
+                a = ap.parse_args(namespace=defaults)
+            print('Tier defaults: terra = terra:codex@local, terra@api = terra:api@local, terra@vm = terra:api@vm', flush=True)
+            p = Pipeline(a)
+            atomic_json(role.build / 'driver-defaults.json', {k: v for k, v in vars(a).items() if k != 'takeover'})
+            Scheduler(p, role).serve()
+    except (ImportError, ValueError, RuntimeError) as exc:
+        ap.exit(2, str(exc) + '\\n')
     return 0
 
 
