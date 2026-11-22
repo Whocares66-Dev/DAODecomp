@@ -222,6 +222,8 @@ INCLUDE = re.compile(rb'^\s*#\s*(?:include|import)\b\s*(.+)', re.M)
 LITERAL = re.compile(rb'(["<])([^">]+)[">]')
 
 
+# Restored 2026-11-22 14:40: the compiler-traced include map (include_map.refresh) rescanned thousands of units under
+# the filing lock on every class filing and froze the driver for 15+ minutes.
 def include_graph(repo, updates, new_function):
     """Resolve includes in the post-merge tree, including relative paths and cycles."""
     files = {p.relative_to(repo).as_posix(): p for root in ('include', 'src')
@@ -323,9 +325,10 @@ def verify_unit(repo, folder, rel, expected, cls=None, plan=None):
             # consolidation accepted them so; requiring "pass" rejected every change to them (2026-11-22 12:42)
             if report[section]['status'] not in ('pass', 'n/a', 'unverified'):
                 raise ValueError(rel+' '+section+': '+str(report[section].get('reason', 'failed')))
+    return report
 
 
-def review(repo, job, event, primary, content, changes, bases, expected, *, plan=None):
+def review(repo, job, event, primary, content, changes, bases, expected, *, plan=None, checks=None, preview=False):
     """Caller owns filing_lock. Check only immutable staged bytes before the single commit."""
     catalog = jobs.verified(repo)
     owners = {rel: cls for cls, files in catalog.items() for rel in files.values()}
@@ -368,33 +371,48 @@ def review(repo, job, event, primary, content, changes, bases, expected, *, plan
                 path = Path(root)/name
                 if path.suffix.lower() != '.cpp':
                     jobs.put(clean/path.relative_to(repo), path.read_bytes())
-        checks = {}
+        units = {}
         for cls in sorted(classes):
             src = catalog[cls]['source']
-            checks[src] = cls
+            units[src] = cls
         for rel in sorted(affected | {primary}):
-            checks.setdefault(rel, None)
-        for rel in set(checks) | set(merged):
+            units.setdefault(rel, owners.get(rel))
+        for rel in set(units) | set(merged):
             jobs.put(clean/rel, merged[rel] if rel in merged else (repo/rel).read_bytes())
+        assigned = {rel: expected if rel == primary else jobs.annotations((repo/rel).read_bytes()) for rel in units}
+
+        def check_unit(rel, cls=None, adoption=None):
+            if checks is None:
+                return verify_unit(repo, clean, rel, assigned[rel], cls, adoption)
+            spec = (rel, assigned[rel], cls, adoption)
+            return checks.run(repo, clean, spec, lambda: verify_unit(repo, clean, rel, assigned[rel], cls, adoption),
+                              source=clean/rel, include_root=clean/'include')
+
         checked = []
-        for rel, cls in checks.items():
-            assigned = expected if rel == primary else jobs.annotations((repo/rel).read_bytes())
-            if cls:
-                src = clean/rel
-                header = (clean/catalog[cls]['header']).resolve()
-                if not any(header in ((src.parent/name).resolve(), (clean/'include'/name).resolve())
-                           for name in jobs.INCLUDES.findall(src.read_text(encoding='utf-8-sig'))):
-                    raise ValueError(rel+' must include its verified class header '+catalog[cls]['header'])
-                verify_unit(repo, clean, rel, assigned, cls)
-                checked.append(dict(file=rel, checker='classcheck'))
-            if rel in affected or rel == primary:
-                adoption = plan if rel == primary else None
-                if adoption and adoption.get('cls'):
-                    # The adoption contract also checks removal of stand-ins and required includes.
-                    verify_unit(repo, clean, rel, assigned, plan=dict(adoption, cls=None))
-                else:
-                    verify_unit(repo, clean, rel, assigned, plan=adoption)
-                checked.append(dict(file=rel, checker='daocheck'))
+        for rel, cls in units.items():
+            try:
+                if cls:
+                    src = clean/rel
+                    header = (clean/catalog[cls]['header']).resolve()
+                    if not any(header in ((src.parent/name).resolve(), (clean/'include'/name).resolve())
+                               for name in jobs.INCLUDES.findall(src.read_text(encoding='utf-8-sig'))):
+                        raise ValueError(rel+' must include its verified class header '+catalog[cls]['header'])
+                    check_unit(rel, cls=cls)
+                    checked.append(dict(file=rel, checker='classcheck'))
+                if rel in affected or rel == primary:
+                    adoption = plan if rel == primary else None
+                    if adoption and adoption.get('cls'):
+                        # The adoption contract also checks removal of stand-ins and required includes.
+                        check_unit(rel, adoption=dict(adoption, cls=None))
+                    else:
+                        check_unit(rel, adoption=adoption)
+                    checked.append(dict(file=rel, checker='daocheck'))
+            except ValueError as exc:
+                if rel in affected and rel != primary and rel not in changes:
+                    raise ValueError('dependent file '+rel+' failed: '+str(exc)) from exc
+                raise
+        if preview:
+            return
         rows = [dict(job=job, event=event, request=request, **{'class': cls},
                      files={p:h for p,h in hashes.items() if owners[p] == cls}, rechecked=checked)
                 for cls in sorted(classes)]

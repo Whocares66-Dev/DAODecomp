@@ -1,6 +1,6 @@
 """Single-owner scheduler and durable per-agent mailboxes. Only the owner runs Pipeline.after()."""
 import copy
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 import contextlib
 import errno
 import json
@@ -326,6 +326,11 @@ class Scheduler:
         self.idle = None
         self.received_rate = {}
         self.stopping = False
+        # Class and adoption filings re-check every dependent file and can take many minutes; run them off the
+        # dispatch loop (filing itself is serialized by source_jobs' filing lock). 2026-11-22 14:19: one filing
+        # froze dispatch for 15+ minutes.
+        self.filer = ThreadPoolExecutor(max_workers=4, thread_name_prefix='filer')
+        self.filers = {}
         # gitsync may wait for a network push. It owns a separate lock and survives a role handoff.
         self.p.commit = self.request_commit
         self.only = ({work_id.key(line) for line in Path(pipeline.a.only).read_text().splitlines() if line.strip()}
@@ -542,7 +547,7 @@ class Scheduler:
                 return True
         return False
 
-    def complete(self, folder, spec, row):
+    def complete(self, folder, spec, row, filed=False):
         p = self.p
         addr, name, size, layer = spec['job']
         tier = min(layer, len(p.tiers)-1)
@@ -575,7 +580,10 @@ class Scheduler:
             row['endpoint'] = spec['endpoint']
             if work_id.kind(addr) != 'function' and (started or row['result'] in ('match', 'giveup')):
                 row['layer'] = tier
-                source_jobs.finish(self.repo, row, folder.name, batch=p.a.batch_worker)
+                if not filed:
+                    self.filers[folder] = (self.filer.submit(source_jobs.finish, self.repo, row, folder.name,
+                                                             batch=p.a.batch_worker), row)
+                    return
                 if row['result'] == 'match':
                     self.need_refill = True
             receipt = folder / 'filing.json'
@@ -629,6 +637,14 @@ class Scheduler:
                 self.control()
             if self.role.requested() or self.p.control.get('handoff') and not self.handoff_seen:
                 break
+            if folder in self.filers:
+                future, saved = self.filers[folder]
+                if not future.done():
+                    continue
+                del self.filers[folder]
+                future.result()  # a filing error surfaces here, as it did when filing ran inline
+                self.complete(folder, spec, saved, filed=True)
+                continue
             event = read(folder/'rate.json')
             if event and self.received_rate.get(folder) != event:
                 self.received_rate[folder] = event
