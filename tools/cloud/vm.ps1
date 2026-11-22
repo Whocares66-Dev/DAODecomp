@@ -36,7 +36,9 @@ switch ($Do) {
     # Ghidra's facts and vtables stores, and addr-lib-agent's tables (files, not its private repo)
     Compress-Archive -Path "$env:LOCALAPPDATA\paragon-chain\facts", "$env:LOCALAPPDATA\paragon-chain\vtables" -DestinationPath "$tmp\chain.zip" -Force
     Compress-Archive -Path C:\project\DAOAddressLibrary\data, C:\project\DAOAddressLibrary\build\for-decomp -DestinationPath "$tmp\addrlib.zip" -Force
-    & $g storage cp "$tmp\*.zip" "$bucket/"
+    # the repo is private: its committed history goes as a bundle (no build/ state, nothing untracked)
+    git -C $repo bundle create "$tmp\DAODecomp.bundle" master
+    & $g storage cp "$tmp\*.zip" "$tmp\DAODecomp.bundle" "$bucket/"
     & $g storage cp 'C:\project\DAOAddressLibrary\game\gog\DAOrigins.exe' "$bucket/DAOrigins.exe"
   }
 }

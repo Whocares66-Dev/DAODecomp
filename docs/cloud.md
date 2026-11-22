@@ -9,7 +9,7 @@ machine's own `daocheck` has checked it.
 - `tools/cloud/vm.ps1`: `status`, `create`, `start`, `stop`, `delete`, `password`, `upload` (`gcloud` underneath;
   the project is whatever `gcloud config get-value project` says).
 - `tools/cloud/provision.ps1`: the VM's startup script, run on every boot, skipping what is done. Installs Python
-  3.11, Git and the VC 2005 runtime, clones this repo from GitHub, and unpacks from the private bucket: the toolchain
+  3.11, Git and the VC 2005 runtime, clones this repo from a git bundle in the bucket (the repo is private; the VM has no GitHub credentials), and unpacks from the private bucket: the toolchain
   (`msvc8`, its two updates, PhysX; not the original downloads), `third_party/`, Ghidra's facts and vtables stores,
   addr-lib-agent's tables (copied as files, so the VM needs no access to that repo) and the exe. It sets `DAO_EXE`,
   `DAO_ADDRLIB` and `CHAIN_CACHE` to point at them. Log on the VM: `C:\dao\provision.log`.

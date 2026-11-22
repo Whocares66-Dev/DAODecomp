@@ -26,7 +26,12 @@ if (-not (Test-Path C:\dao\vcredist.done)) {
 $env:Path = 'C:\Program Files\Python311;C:\Program Files\Python311\Scripts;C:\Program Files\Git\cmd;' + $env:Path
 & python -m pip install --quiet capstone pefile psutil openai anthropic libclang
 
-if (-not (Test-Path C:\dao\DAODecomp\.git)) { git clone https://github.com/Whocares66-Dev/DAODecomp.git C:\dao\DAODecomp }
+# the repo is private: it comes as a git bundle from the bucket, never from GitHub (no credentials on the VM)
+$env:GIT_TERMINAL_PROMPT = '0'
+if (-not (Test-Path C:\dao\DAODecomp\.git)) {
+  if (Test-Path C:\dao\DAODecomp) { Remove-Item -Recurse -Force C:\dao\DAODecomp }
+  gcloud storage cp "$bucket/DAODecomp.bundle" "$dl\"; git clone "$dl\DAODecomp.bundle" C:\dao\DAODecomp
+}
 if (-not (Test-Path C:\toolchains\msvc8)) {
   gcloud storage cp "$bucket/toolchains.zip" "$dl\"; Expand-Archive "$dl\toolchains.zip" C:\toolchains -Force
 }
