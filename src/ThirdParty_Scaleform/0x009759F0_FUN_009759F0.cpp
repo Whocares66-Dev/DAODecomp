@@ -1,14 +1,12 @@
+#include "GFxFontResource.h"  // verified class header (tools/adopt.py)
 class GLock { public: void Lock(); void Unlock(); };
 class GMemory { public: static void __stdcall Free(void*); };
 struct ListOwner; struct Buffer; struct RefCountedObject;
 void __fastcall FUN_00974E70(ListOwner*);
 void __fastcall FUN_00972AB0(Buffer*);
 void __fastcall FUN_00948990(RefCountedObject*);
-class GFxFontResource {
-public:
-    class DisposeHandler;
-    void FUN_00964BB0(DisposeHandler* handler);
-};
+extern "C" void FUN_00964BB0();
+typedef void (__thiscall *RemoveListener)(GFxFontResource*, Listener*);
 struct Entry { int key; int unk; GFxFontResource* value; };
 struct Table { int unk; unsigned size; Entry entries[1]; };
 struct Entry16 { int key; unsigned unk4[3]; };
@@ -68,7 +66,7 @@ void __fastcall FUN_009759F0(char* self) {
     ClearFirstList(self);
     Table** table=(Table**)(self+0x8e8);
     for(Iterator it=Begin(table); !it.IsFinished(); it.Advance())
-        (*it.owner)->entries[it.index].value->FUN_00964BB0((GFxFontResource::DisposeHandler*)(self+4));
+        reinterpret_cast<RemoveListener>(&FUN_00964BB0)((*it.owner)->entries[it.index].value, (Listener*)(self+4));
     if (*table) {
         unsigned mask=(*table)->size;
         for(unsigned i=0; i<=mask; ++i) {

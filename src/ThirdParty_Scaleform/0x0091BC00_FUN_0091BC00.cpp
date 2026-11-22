@@ -1,4 +1,6 @@
 #include <intrin.h>
+#include <string.h>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
 class GLock {
@@ -6,16 +8,6 @@ public:
     void Lock();
     void Unlock();
     int pad0[5];
-};
-
-class GFxResource;
-struct ResourceHandle {
-    int kind;
-    union {
-        GFxResource* resource;
-        unsigned index;
-    };
-    __forceinline ResourceHandle(unsigned i) : kind(1), index(i) {}
 };
 
 struct ResourceId {
@@ -58,7 +50,10 @@ __forceinline void insertResource(ResourceTable& table, const ResourceId& key, c
 // FUNCTION: 0x0091BC00
 ResourceHandle GFxMovieDataDef::LoadTaskData::FUN_0091BC00(ResourceId key)
 {
-    ResourceHandle handle(nextIndex);
+    unsigned index = nextIndex;
+    ResourceHandle handle;
+    handle.target = reinterpret_cast<void*>(1);
+    memcpy(reinterpret_cast<unsigned char*>(&handle) + sizeof(handle.target), &index, sizeof(index));
     ++nextIndex;
 
     LoadTaskData* locked = 0;

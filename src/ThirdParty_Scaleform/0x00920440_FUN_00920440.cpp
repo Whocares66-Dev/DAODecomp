@@ -1,3 +1,4 @@
+#include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct GASValue {
     unsigned char type;
     int data1, data2, data3;
@@ -8,8 +9,6 @@ struct GASRefVTable {
     void (__thiscall *AddRef)(GASObject*);
     void (__fastcall *Release)(GASObject*, int);
 };
-struct GASEnvironmentData { char pad[0x120]; };
-struct GASEnvironment { GASEnvironmentData* data; };
 struct GASObject {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
@@ -26,7 +25,7 @@ void GASObject::FUN_00920440(GASEnvironment* env, GASObject* obj) {
         unsigned char flags = 3;
         GASValue value;
         value.type = 10;
-        v12(env, &env->data->pad[0x120], &value, &flags);
+        v12(env, *reinterpret_cast<char**>(env) + 0x120, &value, &flags);
         if (value.type >= 5) value.FUN_00983360();
     }
     if (obj) obj->unk8->AddRef(obj);

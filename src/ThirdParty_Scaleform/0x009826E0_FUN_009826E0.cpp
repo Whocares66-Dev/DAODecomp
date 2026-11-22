@@ -1,25 +1,20 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 
-class GASObjectInterface {
-public:
- virtual ~GASObjectInterface() throw();
- virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4();
- virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8();
- virtual void f9(); virtual void f10(); virtual void f11();
- virtual void vfunction12(int**, void*, void*, void*);
- int unk4;
-};
-struct GASValue;
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface {
 public:
  GASObject(int*, int) throw();
+ virtual void vf3(); virtual void vf4(); virtual void vf5();
+ virtual void vf6(); virtual void vf7(); virtual void vf8();
+ virtual void vf9(); virtual void vf10(); virtual void vf11();
+ virtual void vf12();
+ virtual bool vf13(GASEnvironment*, char*, GASValue*);
+ virtual void vf15();
  int pad18[6];
  void FUN_009CB2C0(int**, GASValue*);
 };
-struct GASValue {
- unsigned char type; int pad[3];
+struct GASObjectValue : GASValue {
  GASValue* FUN_00982B90(GASObject*);
- void FUN_00983360();
 };
 struct FUN_00982C80 { void* Run(int*); };
 struct State {
@@ -41,7 +36,7 @@ template<> GASPrototype<GASObject,GASEnvironment>::GASPrototype(int** context, i
  unk30.FUN_00980BA0(0,2); unk30.FUN_00980C30(1);
  unk3C.FUN_00980BA0(0,2); unk3C.FUN_00980C30(1);
  unk48=0;
- GASValue temp;
+ GASObjectValue temp;
  ((FUN_00982C80*)&temp)->Run(value);
  FUN_009CB2C0(context,&temp);
  if(temp.type>=5) temp.FUN_00983360();

@@ -1,5 +1,16 @@
+#define _interlockedbittestandset sdk_bittestandset
+#define _interlockedbittestandreset sdk_bittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include <intrin.h>
+#include "ResourceHandle.h"
 #include <GFxFontResourceCreator.h>
 
+// Isolate the loader header's version of GRefCountBaseImpl.
+namespace LoaderHeader {
+#include "GFxLoadProcess.h"
+}
 class GFxFont;
 struct FontRefOps {
     void (__thiscall *addRef)(GFxFont*);
@@ -27,10 +38,6 @@ struct ResourceId {
     ResourceId(const ResourceId& other) : value(other.value) {}
 };
 
-struct ResourceHandle {
-    unsigned kind;
-    union { GFxResource* resource; unsigned index; };
-};
 
 struct FontNode {
     unsigned id;
@@ -67,26 +74,18 @@ public:
 };
 typedef GFxMovieDataDef::LoadTaskData LoadTaskData;
 
-class GFxLoadProcess {
+
+class GFxLoadProcessOperations : public LoaderHeader::GFxLoadProcess {
 public:
-    virtual ~GFxLoadProcess();
-    char pad4[0x24];
-    LoadTaskData* loadData;
-    char pad2C[0x298];
-    unsigned resourceCount;
-    unsigned fontCount;
-    char pad2CC[8];
-    ResourceNode* firstResource;
-    unsigned unk2D8;
-    FontNode* firstFont;
     ResourceHandle* FUN_0091EAD0(ResourceHandle*, ResourceId, ResourceData*);
     ResourceHandle FUN_0091EBA0(ResourceId, GFxFont*);
 };
 
-ResourceHandle* GFxLoadProcess::FUN_0091EAD0(ResourceHandle* result, ResourceId id, ResourceData* data)
+ResourceHandle* GFxLoadProcessOperations::FUN_0091EAD0(ResourceHandle* result, ResourceId id, ResourceData* data)
 {
-    *result = loadData->FUN_0091BC00(id);
-    LoadTaskData* pool = loadData;
+    ResourceHandle binding = reinterpret_cast<LoadTaskData*>(unk28)->FUN_0091BC00(id);
+    memcpy(result, &binding, sizeof(binding));
+    LoadTaskData* pool = reinterpret_cast<LoadTaskData*>(unk28);
     FUN_00917220& allocator = pool->allocator;
     ResourceNode* entry;
     if (allocator.remaining >= sizeof(ResourceNode)) {
@@ -105,22 +104,22 @@ ResourceHandle* GFxLoadProcess::FUN_0091EAD0(ResourceHandle* result, ResourceId 
         if (entry->data.iface)
             entry->data.iface->FUN_0095EB50(entry->data.value);
         entry->data = *data;
-        entry->index = result->index;
-        if (!firstResource)
-            firstResource = entry;
+        entry->index = *reinterpret_cast<unsigned*>(&result->weak);
+        if (!unk2D4)
+            unk2D4 = reinterpret_cast<int>(entry);
         if (pool->resourceHead)
             InterlockedExchange((LONG*)&pool->resourceTail->next, (LONG)entry);
         else
             InterlockedExchange((LONG*)&pool->resourceHead, (LONG)entry);
         pool->resourceTail = entry;
-        ++resourceCount;
+        ++unk2C4;
     }
     return result;
 }
 
 // Registers a font resource ID and appends its font and binding index to the load queue.
 // FUNCTION: 0x0091EBA0
-ResourceHandle GFxLoadProcess::FUN_0091EBA0(ResourceId id, GFxFont* font)
+ResourceHandle GFxLoadProcessOperations::FUN_0091EBA0(ResourceId id, GFxFont* font)
 {
     ResourceHandle result;
     fontCreator()->FUN_009CED30(font);
@@ -128,7 +127,7 @@ ResourceHandle GFxLoadProcess::FUN_0091EBA0(ResourceId id, GFxFont* font)
     data.iface = &DAT_00C17D28;
     data.value = font;
     FUN_0091EAD0(&result, id, &data);
-    LoadTaskData* __restrict owner = loadData;
+    LoadTaskData* __restrict owner = reinterpret_cast<LoadTaskData*>(unk28);
     FUN_00917220* allocator = &owner->allocator;
     FontNode* node;
     if (allocator->remaining >= sizeof(FontNode)) {
@@ -143,23 +142,23 @@ ResourceHandle GFxLoadProcess::FUN_0091EBA0(ResourceId id, GFxFont* font)
         node->font = 0;
         node->index = 0;
         node->next = 0;
-        LoadTaskData* pool = loadData;
+        LoadTaskData* pool = reinterpret_cast<LoadTaskData*>(unk28);
         node->id = id.value;
         if (font)
             refOps(font)->addRef(font);
         if (node->font)
             refOps(node->font)->release(node->font, 0);
         node->font = font;
-        node->index = result.index;
-        if (!firstFont)
-            firstFont = node;
+        node->index = *reinterpret_cast<unsigned*>(&result.weak);
+        if (!unk2DC)
+            unk2DC = reinterpret_cast<int>(node);
         if (pool->fontHead)
             InterlockedExchange((LONG*)&pool->fontTail->next, (LONG)node);
         else
             InterlockedExchange((LONG*)&pool->fontHead, (LONG)node);
         LoadTaskData* destination = reinterpret_cast<LoadTaskData* volatile&>(pool);
         destination->fontTail = node;
-        ++fontCount;
+        ++unk2C8;
     }
     data.iface->FUN_0095EB50(data.value);
     return result;

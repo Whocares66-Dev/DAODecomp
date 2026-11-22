@@ -1,15 +1,9 @@
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int pad[3];
-    GRefCountBaseImpl();
-    bool SetRefCountMode(unsigned int) throw();
-};
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GFxASCSSFileLoader : public GRefCountBaseImpl {
 public:
     virtual void vf0() = 0;
     int unk10, unk14, unk18;
-    __forceinline GFxASCSSFileLoader() { SetRefCountMode(1); unk10 = 0; unk14 = 0; unk18 = 0; }
+    __forceinline GFxASCSSFileLoader() throw() { SetRefCountMode(1); unk10 = 0; unk14 = 0; unk18 = 0; }
 };
 class GFxCSSFileLoaderAndParserImpl : public GFxASCSSFileLoader {
 public:

@@ -1,8 +1,10 @@
+template<class T> class __declspec(novtable) GFxLogBase;
+#include "GASFnCall.h"  // verified class header (tools/adopt.py)
 struct Value { unsigned char type; int a,b,c; void FUN_00983360(); Value* FUN_00982A50(const Value*); };
-struct State { Value* current; Value* begin; Value* end; int unk0C; int unk10; int page; void FUN_00925520(); void FUN_00926290(); };
-struct GFxHolder { virtual void f0(); virtual bool f1(); int unk04; State state; };
-void __fastcall FUN_00980BF0(State*);
-struct GASFnCall { virtual ~GASFnCall() { FUN_00980BF0((State*)((char*)this + 12)); } int unk04, unk08; int a,b,c,d,e,f; GASFnCall(int,int,int,int,int); };
+struct Stack { Value* current; Value* begin; Value* end; int unk0C; int unk10; int page; void FUN_00925520(); void FUN_00926290(); };
+struct GFxHolder { virtual void f0(); virtual bool f1(); int unk04; Stack state; };
+
+inline GASFnCall::~GASFnCall() { unk0C.FUN_00980BF0(); }
 struct Wrapper { int value; void FUN_00980CD0(GASFnCall*, int); };
 struct Property { char pad[28]; Wrapper setter; };
 struct Object { unsigned char type; char pad[3]; Property* property; void FUN_00984C40(GFxHolder*, int, Value*); };
@@ -13,7 +15,7 @@ void Object::FUN_00984C40(GFxHolder* holder, int arg, Value* value) {
  if (type == 9) {
   if (holder) {
    if (property->setter.value) {
-    State* state = &holder->state;
+    Stack* state = &holder->state;
     state->current++;
     Value result; result.type = 0;
     if (state->current >= state->end) state->FUN_00925520();
@@ -30,5 +32,7 @@ void Object::FUN_00984C40(GFxHolder* holder, int arg, Value* value) {
   }
  }
 }
+
+
 
 

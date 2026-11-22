@@ -1,12 +1,10 @@
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned int);
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4, unk8, unkC;
-};
 int** __fastcall FUN_0090F280(int**);
 class GFxTextFormat : public GRefCountBaseImpl {
 public:

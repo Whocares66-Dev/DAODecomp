@@ -1,13 +1,12 @@
-class GFxFontDataCompactedSwf {
-public:
-    int unk0[8];
-    void* unk20;
-    void FUN_00985E50(void* value);
-};
+// Supply the setter declaration alongside the header's other nonvirtual method.
+#define FUN_0098C2B0() FUN_0098C2B0(); void FUN_00985E50(GFxTextParagraphFormat*)
+#include "GFxStyledText.h"  // verified class header (tools/adopt.py)
+#undef FUN_0098C2B0
+// The caller at 0x009915A0 uses this setter on its GFxStyledText document.
 // Replaces the referenced object, retaining the new one and releasing the old one.
 // FUNCTION: 0x00985E50
-void GFxFontDataCompactedSwf::FUN_00985E50(void* value) {
-    if (value) (*(void (__thiscall ***)(void*))((char*)value + 8))[0](value);
-    if (unk20) (*(void (__fastcall ***)(void*, int))((char*)unk20 + 8))[1](unk20, 0);
-    unk20 = value;
+void GFxStyledText::FUN_00985E50(GFxTextParagraphFormat* value) {
+    if (value) static_cast<Ops*>(value->unk8)->AddRef(value);
+    if (unk20.p) static_cast<Ops*>(unk20.p->unk8)->Release(unk20.p, 0);
+    unk20.p = value;
 }

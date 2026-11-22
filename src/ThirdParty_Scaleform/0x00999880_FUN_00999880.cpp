@@ -1,8 +1,9 @@
-struct ScaleformUnknown { unsigned FUN_009884B0(); };
-struct GFxTextDocView {
- char pad0[0x10]; ScaleformUnknown* unk10; char pad14[12]; int unk20; unsigned unk24, unk28;
- void FUN_009915A0(unsigned);
- void FUN_00994170(unsigned,unsigned);
+#include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
+struct ScaleformUnknown { int FUN_009884B0(); };
+// Methods recovered in other translation units but absent from the shared header.
+struct DocViewMethods : GFxTextDocView {
+ void FUN_009915A0(int);
+ void FUN_00994170(unsigned, unsigned);
 };
 struct Entry { int unk0; unsigned short unk4; };
 struct ScaleformObject {
@@ -17,10 +18,10 @@ struct ScaleformObject {
 void ScaleformObject::FUN_00999880(unsigned pos, bool select) {
  unsigned value = pos;
  if (value != -1) {
-  unsigned max = unk10->unk10->FUN_009884B0();
+  unsigned max = ((ScaleformUnknown*)unk10->p10.p)->FUN_009884B0();
   if (value > max) value = max;
   FUN_00998740(true,false);
-  if (unk10->unk20) {
+  if (unk10->p20) {
    Entry* e = FUN_00999430(value,&pos);
    if (e && (e->unk4 & 0xf000) != 0x1000 && pos != value) {
     if (value >= unk20) value = pos + (e->unk4 >> 12);
@@ -33,7 +34,7 @@ void ScaleformObject::FUN_00999880(unsigned pos, bool select) {
  unk48 = -1.0f;
  if (unk20 != -1) {
   FUN_009995F0(unk20,1, ((unsigned char*)&unk64)[1] & ~0xfe);
-  unk10->FUN_009915A0(unk20);
+  static_cast<DocViewMethods*>(unk10)->FUN_009915A0(unk20);
  }
  unsigned short flags = unk64;
  unsigned char f1 = flags >> 1;
@@ -42,9 +43,9 @@ void ScaleformObject::FUN_00999880(unsigned pos, bool select) {
  if (f1 & 1) {
   if (select) {
   if (!(f6 & 1) && !(f5 & 1)) {
-   if (unk10->unk24 != unk20 || unk10->unk28 != unk20) unk10->FUN_00994170(unk20,unk20);
-  } else if (unk10->unk28 != unk20) unk10->FUN_00994170(unk10->unk24,unk20);
-  } else unk10->FUN_00994170(unk20,unk20);
+   if (((unsigned*)unk10->pad24)[0] != unk20 || ((unsigned*)unk10->pad24)[1] != unk20) static_cast<DocViewMethods*>(unk10)->FUN_00994170(unk20,unk20);
+  } else if (((unsigned*)unk10->pad24)[1] != unk20) static_cast<DocViewMethods*>(unk10)->FUN_00994170(((unsigned*)unk10->pad24)[0],unk20);
+  } else static_cast<DocViewMethods*>(unk10)->FUN_00994170(unk20,unk20);
  }
 }
 

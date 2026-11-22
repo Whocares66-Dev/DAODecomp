@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <string.h>
-__forceinline void* operator new(size_t, void* p) { return p; }
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void* __stdcall Alloc(unsigned) throw(); }
 struct RefObj { int unk0[3]; int refs; void FUN_009802B0() throw(); };
 struct GASEnvironment;
@@ -13,33 +13,27 @@ struct GString {
  GString(Entry* x) throw():p(x) { ++p->refs; }
  void Release() const { Entry* r=p; if(--r->refs==0) r->FUN_009802B0(); }
 };
-struct GASValue {
- unsigned char type; int data[3];
- GASValue() {}
- const GASValue& SetType(unsigned char t) { type=t; return *this; }
- const GASValue& Init(const int* s) { type=5; Entry* p=*(Entry**)s; data[0]=(int)p; ++p->refs; return *this; }
- const GASValue& InitNumber(double x) { *(double*)data=x; return *this; }
- const GASValue& Init(double x) { *(double*)data=x; type=3; return *this; }
- const GASValue& Init(bool b) { *(bool*)data=b; type=2; return *this; }
- GASValue(const int* s) { type=5; Entry* p=*(Entry**)s; data[0]=(int)p; ++p->refs; }
- GASValue(double x) throw() { *(double*)data=x; type=3; }
- GASValue(bool b) throw() { *(bool*)data=b; type=2; }
- void Release() const { if(type>=5) const_cast<GASValue*>(this)->FUN_00983360(); }
+struct ValueEx : GASValue {
+ ValueEx() {}
+ const ValueEx& SetType(unsigned char t) { type=t; return *this; }
+ const ValueEx& Init(const int* s) { type=5; Entry* p=*(Entry**)s; data0=(int)p; ++p->refs; return *this; }
+ const ValueEx& InitNumber(double x) { *(double*)&data0=x; return *this; }
+ const ValueEx& Init(double x) { *(double*)&data0=x; type=3; return *this; }
+ const ValueEx& Init(bool b) { *(bool*)&data0=b; type=2; return *this; }
+ ValueEx(const int* s) { type=5; Entry* p=*(Entry**)s; data0=(int)p; ++p->refs; }
+ ValueEx(double x) throw() { *(double*)&data0=x; type=3; }
+ ValueEx(bool b) throw() { *(bool*)&data0=b; type=2; }
+ void Release() const { if(type>=5) const_cast<ValueEx*>(this)->FUN_00983360(); }
  int* FUN_00983980(int*,GASEnvironment*,int) const;
  double FUN_00983A20(GASEnvironment*) const throw();
  bool FUN_00982F20(GASEnvironment*) const throw();
- void FUN_00983360() throw(); void FUN_00984200(void*);
+ void FUN_00984200(void*);
 };
 struct PropFlags { unsigned char flags; PropFlags() throw(){} const PropFlags& Init() { flags=0; return *this; } };
-struct GASObjectInterface {
- virtual void a(); virtual void b(); virtual int GetType(); virtual void d();
- virtual void Set(GASEnvironment*,const GString&,const GASValue&,const PropFlags&) throw();
- virtual void f(); virtual void g(); virtual void h(); virtual void i(); virtual void j(); virtual void k(); virtual void l(); virtual void m(); virtual void n(); virtual void o(); virtual void p(); virtual void q(); virtual void r(); virtual bool Check();
-};
 typedef void (__thiscall *Setter)(GASObjectInterface*,GASEnvironment*,const GString&,const GASValue&,const PropFlags&);
 struct RefOps { void (__thiscall *add)(void*); void (__fastcall *release)(void*,int); };
-struct GASTextFormatObject { int unk0,unk4; RefOps* unk8; int unkC; GASObjectInterface iface; GASTextFormatObject(GASEnvironment*) throw(); };
-struct State { int unk0; GASValue* result; GASObjectInterface* obj; int unkC,unk10,unk14; GASEnvironment* env; int count; GASValue* FUN_00983430(unsigned) throw(); };
+struct GASTextFormatObject { int unk0,unk4; RefOps* unk8; int unkC; int iface[2]; GASTextFormatObject(GASEnvironment*) throw(); };
+struct State { int unk0; ValueEx* result; GASObjectInterface* obj; int unkC,unk10,unk14; GASEnvironment* env; int count; ValueEx* FUN_00983430(unsigned) throw(); };
 struct Store { Entry* FUN_00980310(const char*,int,unsigned) throw(); };
 struct Context { int pad[0x22c/4]; Store store; };
 struct Env { int pad[0x78/4]; char* context; };
@@ -60,32 +54,32 @@ static __forceinline MemberSetter ReadSetter(Setter* slot) {
  u.direct=*slot; return u.member;
 }
 static __forceinline void SetProperty(GASObjectInterface* obj, GASEnvironment* env, const GString& key, const GASValue& value, const PropFlags& flags) {
- obj->Set(env,key,value,flags);
- key.Release(); value.Release();
+ (obj->*ReadSetter(*(Setter**)obj+4))(env,key,value,flags);
+ key.Release(); ((const ValueEx&)value).Release();
 }
 static __forceinline void InitializeProperties(GASTextFormatObject* obj,State* state) {
- PropFlags flags0; GASValue v0; GString key0;
- PropFlags flags1; GASValue v1; GString key1;
- PropFlags flags2; GASValue v2; GString key2;
- PropFlags flags3; GASValue v3; GString key3;
- PropFlags flags4; GASValue v4; GString key4;
- PropFlags flags5; GASValue v5; GString key5;
- PropFlags flags6; GASValue v6; GString key6;
- PropFlags flags7; GASValue v7; GString key7;
- PropFlags flags8; GASValue v8; GString key8;
- PropFlags flags9; GASValue v9; GString key9;
- PropFlags flags10; GASValue v10; GString key10;
- PropFlags flags11; GASValue v11; GString key11;
- PropFlags flags12; GASValue v12; GString key12;
+ PropFlags flags0; ValueEx v0; GString key0;
+ PropFlags flags1; ValueEx v1; GString key1;
+ PropFlags flags2; ValueEx v2; GString key2;
+ PropFlags flags3; ValueEx v3; GString key3;
+ PropFlags flags4; ValueEx v4; GString key4;
+ PropFlags flags5; ValueEx v5; GString key5;
+ PropFlags flags6; ValueEx v6; GString key6;
+ PropFlags flags7; ValueEx v7; GString key7;
+ PropFlags flags8; ValueEx v8; GString key8;
+ PropFlags flags9; ValueEx v9; GString key9;
+ PropFlags flags10; ValueEx v10; GString key10;
+ PropFlags flags11; ValueEx v11; GString key11;
+ PropFlags flags12; ValueEx v12; GString key12;
  if(state->count>=1) {
   GStringContext* env=(GStringContext*)&((Env*)state->env)->context;
-  GASObjectInterface* iface=&obj->iface;
+  GASObjectInterface* iface=(GASObjectInterface*)&obj->iface;
   GString str0;
-  iface->Set(state->env,key0.Init(InternKey(env,"font")),v0.Init(state->FUN_00983430(0)->FUN_00983980((int*)&str0,state->env,-1)),flags0.Init());
+  (iface->*ReadSetter(*(Setter**)iface+4))(state->env,key0.Init(InternKey(env,"font")),v0.Init(state->FUN_00983430(0)->FUN_00983980((int*)&str0,state->env,-1)),flags0.Init());
   key0.Release(); v0.Release();
   str0.Release();
   if(state->count<2) goto done;
-  iface->Set(state->env,key1.Init(InternNumberKey(env,"size",v1)),v1.InitNumber(state->FUN_00983430(1)->FUN_00983A20(state->env)),flags1.Init());
+  (iface->*ReadSetter(*(Setter**)iface+4))(state->env,key1.Init(InternNumberKey(env,"size",v1)),v1.InitNumber(state->FUN_00983430(1)->FUN_00983A20(state->env)),flags1.Init());
   key1.Release(); v1.Release();
   if(state->count<3) goto done;
   flags2.Init(); v2.InitNumber(state->FUN_00983430(2)->FUN_00983A20(state->env));
@@ -167,11 +161,23 @@ static __forceinline void InitializeProperties(GASTextFormatObject* obj,State* s
  }
 done:;
 }
+typedef int (__thiscall *TypeGetter)(GASObjectInterface*);
+typedef int (GASObjectInterface::*MemberTypeGetter)();
+static __forceinline MemberTypeGetter ReadTypeGetter(TypeGetter* slot) {
+ union { TypeGetter direct; MemberTypeGetter member; } u;
+ u.direct=*slot; return u.member;
+}
+typedef bool (__thiscall *Checker)(GASObjectInterface*);
+typedef bool (GASObjectInterface::*MemberChecker)();
+static __forceinline MemberChecker ReadChecker(Checker* slot) {
+ union { Checker direct; MemberChecker member; } u;
+ u.direct=*slot; return u.member;
+}
 // Constructs a text format object and initializes its properties from arguments.
 // FUNCTION: 0x009A3150
 void FUN_009A3150(State* state) {
  GASTextFormatObject* obj;
- if(state->obj && state->obj->GetType()==30 && !state->obj->Check()) {
+ if(state->obj && (*(TypeGetter**)state->obj)[2](state->obj)==30 && !(*(Checker**)state->obj)[18](state->obj)) {
   GASTextFormatObject* p=state->obj ? (GASTextFormatObject*)((char*)state->obj-16):0;
   if(p) p->unk8->add(p);
   obj=p;
@@ -183,3 +189,4 @@ void FUN_009A3150(State* state) {
 done:
  state->result->FUN_00984200(obj); if(obj) obj->unk8->release(obj,0);
 }
+

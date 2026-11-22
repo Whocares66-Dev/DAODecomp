@@ -1,4 +1,5 @@
 #include <GRefCountBaseImpl.h>
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 class GMemory {
 public:
     static void* __stdcall Alloc(unsigned size);
@@ -25,13 +26,6 @@ struct Result {
 
 struct GFxMovieRoot {
     GASStringNode** FUN_0094E0C0(GASStringNode** out);
-};
-
-struct GASObjectInterface {
-    virtual ~GASObjectInterface();
-    virtual void vf1();
-    virtual int vf2();
-    void* unk4;
 };
 
 struct Owner {
@@ -88,7 +82,10 @@ Result* GFxASCharacter::FUN_0097DC20()
     GASStringNode* name;
     GASStringNode** source = &name;
     if (!unk78) {
-        if (vf2() == 2 && (unk1C8 & 4)) {
+        // This slot returns a character kind; the shared header currently declares it void.
+        typedef int (__thiscall *GetCharacterKind)(GASObjectInterface*);
+        GASObjectInterface* object = this;
+        if ((*reinterpret_cast<GetCharacterKind**>(object))[2](object) == 2 && (unk1C8 & 4)) {
             Result* storage = static_cast<Result*>(GMemory::Alloc(sizeof(Result)));
             Result* handle;
             if (storage) {

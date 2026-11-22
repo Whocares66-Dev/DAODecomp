@@ -1,16 +1,11 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxLogBase.h"  // verified class header (tools/adopt.py)
 
-
-template<class T>
-class GFxLogBase {
-public:
-    int pad[3];
-    virtual ~GFxLogBase() throw() {}
-};
 
 class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> {
 public:
     virtual ~GFxCharacter() throw();
+    virtual bool vf04();
 };
 
 // FUNCTION: 0x0097B780

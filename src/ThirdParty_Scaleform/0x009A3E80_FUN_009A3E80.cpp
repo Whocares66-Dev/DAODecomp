@@ -1,8 +1,9 @@
 // Candidate for 0x009A3E80 FUN_009A3E80. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+class GMemory { public: static void __stdcall Free(void*); };
 struct State;
-namespace GMemory { void __stdcall Free(void* ptr); }
+#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 void __fastcall FUN_00980BF0(State* state);
 
 // Scaleform: GFxTextParagraphFormat, base at offset 0 of the GAS prototype.
@@ -12,13 +13,24 @@ public:
     int pad[3];
 };
 
-class GASTextFormatObject : public GFxTextParagraphFormat {
+class GASTextFormatObject : public GFxTextParagraphFormat, public GASObjectInterface {
+public:
+    virtual ~GASTextFormatObject() throw();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment*, char*, GASValue*);
+    virtual void vf15();
+    char unk18[0x70];
 };
 
-class GASEnvironment {
-public:
-    virtual void vf1();
-};
 
 // Buffer at +0xA0: data pointer at +0, one method (ret 4).
 struct GASBuffer {
@@ -26,10 +38,9 @@ struct GASBuffer {
     void FUN_00924580(int);
 };
 
-template<class A, class B> class GASPrototype : public A, public B {
+template<class A, class B> class GASPrototype : public A {
 public:
     virtual ~GASPrototype() throw();
-    char unk14[0x74];
     char unk88[0xc];
     char unk94[0xc];
     GASBuffer* unkA0;
