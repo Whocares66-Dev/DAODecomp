@@ -1,9 +1,5 @@
-class PlaceableStateTable {
-public:
-    char pad0[0x1c];
-    int useCount;
-    ~PlaceableStateTable() throw();
-};
+#include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
+
 
 namespace ECMemory {
     void operator_delete(void* p);

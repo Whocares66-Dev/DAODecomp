@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -8,31 +9,11 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class C2DASource {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void vslot24();
-    virtual void GetIntByRowId(int row, unsigned int key, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 
 extern CRules* g_rules;
 

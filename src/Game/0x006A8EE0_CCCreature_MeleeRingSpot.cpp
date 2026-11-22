@@ -1,5 +1,6 @@
 // Candidate for 0x006A8EE0 CCCreature::MeleeRingSpot.
 
+#include "MeleeRing.h"  // verified class header (tools/adopt.py)
 struct Vec4 {
     float x, y, z, w;
 };
@@ -16,10 +17,7 @@ public:
     void LiftObstacle();
 };
 
-struct MeleeRing {
-    int pad0[9];
-    float offset;  // 0x24
-};
+
 
 class MeleeRings {
 public:

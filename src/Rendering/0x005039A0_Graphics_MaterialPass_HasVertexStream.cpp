@@ -1,11 +1,9 @@
 // Candidate for 0x005039A0 Graphics::MaterialPass::HasVertexStream. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Graphics/VertexStreamMask.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class VertexStreamMask {
-public:
-    bool HasUsage(int usage);
-};
+
 
 class MaterialPass {
 public:

@@ -1,3 +1,4 @@
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 namespace Stub {
     struct Stub {
         int GetDword_0x0();
@@ -12,12 +13,7 @@ namespace D3DDriver {
 }
 
 namespace Multithreading {
-    template<class T> class SynchSafePointer {
-    public:
-        int pad0[2];
-        void Release();
-        ~SynchSafePointer() { Release(); }
-    };
+
 }
 
 namespace Graphics {
@@ -26,12 +22,7 @@ namespace Graphics {
         void operator=(const Multithreading::SynchSafePointer<int>& h);
     };
 
-    class MaterialObjectManager {
-    public:
-        static MaterialObjectManager* Get();
-        static void* GetDefaultMaterialName();
-        Multithreading::SynchSafePointer<int> GetObject(void* name);
-    };
+
 
     class MaterialObjectInstance {
     public:

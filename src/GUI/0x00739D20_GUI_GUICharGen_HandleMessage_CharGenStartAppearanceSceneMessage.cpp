@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "CharGenUpdateBeardMessage.h"
+#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -211,11 +212,7 @@ struct AppearanceData;
 
 namespace GUI {
 class IUnk150;
-class IPaperdollLister {
-public:
-    virtual ~IPaperdollLister() {}
-    virtual void OnPaperdollChanged() = 0;
-};
+
 class GUIScene {
 public:
     char pad[0x58];

@@ -1,14 +1,10 @@
 #include "Input/StateAnswer.h"  // verified class header (tools/adopt.py)
+#include "InputWord.h"  // verified class header (tools/adopt.py)
 namespace Input {
 
 }
 
-class InputWord {
-public:
-    unsigned int value;
-    unsigned int GetCode();
-    unsigned int GetModifiers() const;
-};
+
 
 namespace ECInput {
 class RawInputWin32 {

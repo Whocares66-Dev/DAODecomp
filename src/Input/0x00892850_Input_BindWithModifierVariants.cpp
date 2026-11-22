@@ -1,14 +1,9 @@
 // Candidate for 0x00892850 Input::BindWithModifierVariants. Check: python tools/daocheck.py <this file>
 
+#include "InputWord.h"  // verified class header (tools/adopt.py)
 typedef unsigned int uint;
 
-class InputWord {
-public:
-    uint GetCode();
-    uint* MakeKeyboard(uint* code, uint* mods);
-    uint* MakeMouse(uint* code, uint* mods);
-    uint unk0;
-};
+
 
 class Stub {
 public:

@@ -1,3 +1,4 @@
+#include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
 class CCArea;
 class CScriptEvent;
 class AIMaster;
@@ -37,12 +38,7 @@ public:
     void RegisterDoorBetweenRooms(unsigned int doorId, unsigned int roomA, unsigned int roomB);
 };
 
-class PlaceableStateTable {
-public:
-    unsigned int GetBlockVis(int state);
-    char pad0[0x20];
-    int stateCount;
-};
+
 
 class SEffectsHolder {
 public:

@@ -1,16 +1,11 @@
 #include "CGameObject.h"
 #include "ItemPossessor.h"
+#include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
 
 class CCArea;
 class PlaceableStateTable;
 
-class PlaceableStateTable {
-public:
-    char pad0[0x20];
-    int stateCount;
-    unsigned int GetTransitionAnimation(unsigned short fromState, unsigned short toState);
-    unsigned short GetAction(int state, unsigned int index);
-};
+
 
 class CCArea {
 public:

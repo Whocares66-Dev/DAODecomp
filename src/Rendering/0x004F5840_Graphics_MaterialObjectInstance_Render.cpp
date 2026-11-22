@@ -1,13 +1,8 @@
 #include <intrin.h>
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Multithreading {
-    template<class T> class SynchSafePointer {
-    public:
-        T* target;
-        unsigned char weak;
-        void Release();
-        ~SynchSafePointer() { Release(); }
-    };
+
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -43,15 +38,11 @@ namespace Graphics {
         void Apply();
     };
 
-    class MaterialObjectManager {
-    public:
-        static MaterialObjectManager* Get();
-        Multithreading::SynchSafePointer<int> GetObject(void* name);
-    };
+
 }
 
 namespace std {
-    struct wstring { int pad[7]; };
+
     template<class T> struct vector {
         int unk0;
         T* first;

@@ -1,5 +1,6 @@
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -26,13 +27,7 @@ public:
     int unk4;
 };
 
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
+
 
 class MessageObserver : public MessageReceiver, public Observer {
 public:
@@ -46,7 +41,7 @@ class ECString {
 public:
     int pad[10];
 };
-template<class T> class ECDynArray { };
+
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
 }

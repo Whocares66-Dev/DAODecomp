@@ -1,9 +1,7 @@
 // Candidate for 0x0087E050 ECInput::RawInputWin32::IsKeyDown.
 
-struct InputWord {
-    unsigned int value;
-    unsigned int GetCode();
-};
+#include "InputWord.h"  // verified class header (tools/adopt.py)
+
 
 namespace ECInput {
 class RawInputWin32 {

@@ -1,8 +1,6 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-class AnimWeightRequests {
-public:
-    void SetRequest(unsigned int slot, int mode, float weight, float blendTime);
-};
+#include "AnimWeightRequests.h"  // verified class header (tools/adopt.py)
+
 
 class CAppearance {
 public:

@@ -1,9 +1,7 @@
 // Candidate for 0x0074BCC0 CCPlaceable::DoorBlocks.
 
-class PlaceableStateTable {
-public:
-    unsigned int GetBlockVis(int state);
-};
+#include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
+
 
 // keeps its own CCPlaceable: C2065 'field_0x2C5' : undeclared identifier
 class CCPlaceable {

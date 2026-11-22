@@ -1,7 +1,5 @@
-class PlaceableStateTable {
-public:
-    unsigned short GetActionResult(int state, unsigned int action, unsigned int variation);
-};
+#include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
+
 
 #include <CCPlaceable.h>
 

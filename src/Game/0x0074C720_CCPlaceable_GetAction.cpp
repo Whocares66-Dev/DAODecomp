@@ -1,23 +1,5 @@
-class PlaceableStateTable {
-public:
-    class Row {
-    public:
-        unsigned int* animations;
-        unsigned short action0;
-        unsigned short result0;
-        unsigned short result0Variation;
-        unsigned short action1;
-        unsigned short result1;
-        unsigned short result1Variation;
-        int blockVis;
-    };
+#include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
 
-    char pad0[0x20];
-    int stateCount;
-    Row* rows;
-
-    unsigned short GetAction(int state, int index);
-};
 
 // keeps its own CCPlaceable: C2065 'field_0x2C4' : undeclared identifier
 class CCPlaceable {

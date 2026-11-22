@@ -1,4 +1,5 @@
 #include "../../include/GraphicsStructures/SplatObject.h"
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 
 namespace Renderer {
 struct VertexStream { unsigned int index,unk4,unk8,unkC; };
@@ -17,7 +18,7 @@ template<class T> class vector { public: vector(unsigned int); void push_back(co
 }
 
 namespace Graphics {
-class MaterialObjectManager { public: static MaterialObjectManager* Get(); void* CreateInstance(void*); };
+
 }
 
 namespace GraphicsStructures {
