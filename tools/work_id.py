@@ -17,7 +17,7 @@ def validate(job):
     prefix, _, target = job.partition(':')
     if prefix == 'class' and re.fullmatch(r'[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*', target):
         return job
-    if prefix == 'adopt' and re.fullmatch(r'src/[^/]+/[^/]+\.cpp', target):
+    if prefix == 'adopt' and re.fullmatch(r'(?:src/[^/]+/[^/]+\.cpp|include/(?:[^/]+/)*[^/]+\.h)', target):
         if all(re.fullmatch(r'[\w .()+,-]+', p) and not p.endswith(('.', ' ')) and
                not PureWindowsPath(p).is_reserved() for p in target.split('/')):
             return job
