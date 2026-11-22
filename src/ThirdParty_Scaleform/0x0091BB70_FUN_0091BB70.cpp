@@ -1,6 +1,6 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
 class GLock { public: void Lock(); void Unlock(); };
 struct Pair { int flag; GFxResource* resource; };
 struct Args { unsigned* key; Pair* value; };
@@ -12,7 +12,7 @@ void ResourceTableOwner::FUN_0091BB70(unsigned key, GFxResource* resource) {
  ResourceTableOwner* locked = 0;
  if (unk70 < 2) { locked = this; lock.Lock(); }
  Pair pair; pair.flag = 0; pair.resource = resource;
- if (resource) resource->AddRef();
+ if (resource) reinterpret_cast<GRefCountBaseImpl*>(resource)->AddRef();
  Args args; args.key = &key; args.value = &pair;
  table.FUN_0091A010(&args, (key >> 8) ^ key);
  if (!pair.flag && pair.resource) pair.resource->Release();

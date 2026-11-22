@@ -1,48 +1,43 @@
-#include "GFxLogBase.h"  // verified class header (tools/adopt.py)
+#include "GFxStream.h"
 
+struct StreamWindow {
+    int cursor;
+    int size;
+    int fileEnd;
 
+    __forceinline int Position() const { return fileEnd - size + cursor; }
+};
 
-
-class GFxStream : public GFxLogBase<GFxStream> {
-public:
-    char pad4[0x11];
-    unsigned char unk15;
-    char pad16[6];
+struct TagState {
     int tagEnds[2];
     int tagDepth;
-
-    struct {
-        int cursor;
-        int size;
-        int fileEnd;
-
-        __forceinline int Position() const {
-            return fileEnd - size + cursor;
-        }
-    } window;
+    StreamWindow window;
     unsigned char* buffer;
+};
 
+struct GFxStreamOperations : GFxStream {
+    __forceinline TagState& Tags() { return *reinterpret_cast<TagState*>(&unk1C); }
     bool FUN_00915C40(int requested);
     bool FUN_00915AF0();
 
     __forceinline unsigned short Read16(int remaining) {
-        unk15 = 0;
+        reinterpret_cast<unsigned char*>(&unk14)[1] = 0;
         if (remaining < 2)
             FUN_00915C40(2);
-        int cursor = window.cursor;
-        unsigned short value = (buffer[cursor + 1] << 8) | buffer[cursor];
-        window.cursor = cursor + 2;
+        int cursor = Tags().window.cursor;
+        unsigned short value = (Tags().buffer[cursor + 1] << 8) | Tags().buffer[cursor];
+        Tags().window.cursor = cursor + 2;
         return value;
     }
 
     __forceinline unsigned Read32() {
-        unk15 = 0;
-        if (window.size - window.cursor < 4)
+        reinterpret_cast<unsigned char*>(&unk14)[1] = 0;
+        if (Tags().window.size - Tags().window.cursor < 4)
             FUN_00915C40(4);
-        int cursor = window.cursor;
-        unsigned value = (((buffer[cursor + 3] << 8 | buffer[cursor + 2]) << 8
-                            | buffer[cursor + 1]) << 8) | buffer[cursor];
-        window.cursor = cursor + 4;
+        int cursor = Tags().window.cursor;
+        unsigned value = (((Tags().buffer[cursor + 3] << 8 | Tags().buffer[cursor + 2]) << 8
+                            | Tags().buffer[cursor + 1]) << 8) | Tags().buffer[cursor];
+        Tags().window.cursor = cursor + 4;
         return value;
     }
 
@@ -53,10 +48,10 @@ void FUN_00910540(GFxStream*, const char*, ...);
 
 // Reads the tag type and length, records the header and payload offsets, and pushes the tag end.
 // FUNCTION: 0x00916130
-int GFxStream::FUN_00916130(int* out) {
-    int size = window.size;
-    int cursor = window.cursor;
-    int offset = window.fileEnd;
+int GFxStreamOperations::FUN_00916130(int* out) {
+    int size = Tags().window.size;
+    int cursor = Tags().window.cursor;
+    int offset = Tags().window.fileEnd;
     offset -= size;
     offset += cursor;
 
@@ -69,12 +64,12 @@ int GFxStream::FUN_00916130(int* out) {
     out[1] = offset;
     out[0] = type;
     out[2] = length;
-    out[3] = window.Position();
+    out[3] = Tags().window.Position();
     if (FUN_00915AF0())
         FUN_00910540(this, "---------------Tag type = %d, Tag length = %d, offset = %d\n",
                      type, length, offset);
 
-    tagEnds[tagDepth] = window.Position() + length;
-    ++tagDepth;
+    Tags().tagEnds[Tags().tagDepth] = Tags().window.Position() + length;
+    ++Tags().tagDepth;
     return type;
 }

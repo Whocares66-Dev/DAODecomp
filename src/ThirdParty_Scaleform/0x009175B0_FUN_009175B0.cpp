@@ -1,9 +1,8 @@
 #include <intrin.h>
+#include "GRenderer.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_WriteBarrier, _ReadWriteBarrier)
 
-struct GRenderer {
-    struct Cxform { float v[8]; };
-};
+struct Cxform { float v[8]; };
 
 struct GMatrix2D { float v[6]; };
 struct ResourceId { unsigned value; };
@@ -20,7 +19,7 @@ struct ReleaseObject {
 };
 
 struct PositionInfo {
-    GRenderer::Cxform colorTransform;
+    Cxform colorTransform;
     GMatrix2D matrix;
     volatile unsigned unk38;
     volatile float ratio;
@@ -30,14 +29,14 @@ struct PositionInfo {
     volatile bool matrixFlag, colorFlag;
     ReleaseObject* volatile ref;
 
-    PositionInfo* FUN_009175B0(ResourceId, unsigned, bool, const GRenderer::Cxform&,
+    PositionInfo* FUN_009175B0(ResourceId, unsigned, bool, const Cxform&,
                                bool, const GMatrix2D*, float, unsigned short, unsigned);
 };
 
 // Copies the display object's transforms and placement fields, then clears its reference.
 // FUNCTION: 0x009175B0
 PositionInfo* PositionInfo::FUN_009175B0(volatile ResourceId id, volatile unsigned newDepth,
-                                         volatile bool hasColor, const GRenderer::Cxform& color,
+                                         volatile bool hasColor, const Cxform& color,
                                          volatile bool hasMatrix, const GMatrix2D* volatile transform,
                                          float newRatio, volatile unsigned short newClipDepth,
                                          volatile unsigned field38) {

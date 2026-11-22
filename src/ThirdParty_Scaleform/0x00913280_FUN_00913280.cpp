@@ -1,24 +1,5 @@
 #include <string.h>
-
-class GFile
-{
-public:
-    virtual void vf00();
-    virtual const char* GetFilePath();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual int Tell();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual int Read(unsigned char* buf, int numBytes);
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual int Seek(int offset, int origin);
-};
+#include "GFile.h"  // verified class header (tools/adopt.py)
 
 int __stdcall FUN_0090F000(const char* a, const char* b);
 
@@ -29,10 +10,13 @@ int FUN_00913280(GFile* file)
     if (file == 0)
         return 0;
 
-    int pos = file->Tell();
+    int pos = (*reinterpret_cast<int (__thiscall***)(GFile*)>(file))[4](file);
     int format = 1;
-    unsigned char buf[4] = { 0, 0, 0, 0 };
-    if (file->Read(buf, 4) <= 0)
+    void** __restrict vtable = *reinterpret_cast<void***>(file);
+    unsigned char buf[4];
+    buf[0] = 0; buf[1] = 0; buf[2] = 0; buf[3] = 0;
+    int bytesRead = reinterpret_cast<int (__thiscall*)(GFile*, unsigned char*, int)>(vtable[10])(file, buf, 4);
+    if (bytesRead <= 0)
         return 1;
 
     switch (buf[0])
@@ -74,11 +58,11 @@ int FUN_00913280(GFile* file)
         break;
     }
 
-    file->Seek(pos, 0);
+    (*reinterpret_cast<int (__thiscall***)(GFile*, int, int)>(file))[14](file, pos, 0);
 
     if (format == 1)
     {
-        const char* path = file->GetFilePath();
+        const char* path = (*reinterpret_cast<const char* (__thiscall***)(GFile*)>(file))[1](file);
         if (path != 0)
         {
             const char* ext = strrchr(path, '.');

@@ -1,6 +1,6 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
 struct PointerArray {
     GFxResource** data;
     unsigned size;
@@ -14,7 +14,7 @@ void PointerArray::FUN_00918E10(const PointerArray& other) {
     for (unsigned i = 0; i < size; ++i) {
         GFxResource** src = &other.data[i];
         GFxResource** dst = &data[i];
-        if (*src) (*src)->AddRef();
+        if (*src) reinterpret_cast<GRefCountBaseImpl*>(*src)->AddRef();
         if (*dst) (*dst)->Release();
         *dst = *src;
     }

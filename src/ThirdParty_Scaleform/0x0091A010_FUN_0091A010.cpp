@@ -1,5 +1,6 @@
 #include "GRefCountBaseImpl.h"
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+
 struct RefPayload { int count; GFxResource* object; };
 struct RefInput { unsigned* base; RefPayload* payload; };
 class ResourceRef { public: unsigned key; int count; GFxResource* object; __forceinline unsigned GetHash() const { return (key >> 8) ^ key; } void Assign(const RefInput&); };
@@ -19,12 +20,12 @@ void FUN_00919070_Context::FUN_0091A010(const RefInput& input, unsigned hash) {
   unsigned key = *input.base;
   int count = input.payload->count;
   GFxResource* object = input.payload->object;
-  if (!count && object) object->AddRef();
+  if (!count && object) reinterpret_cast<GRefCountBaseImpl*>(object)->AddRef();
   entry->link = -1;
   entry->ref.key = key;
   entry->ref.count = count;
   entry->ref.object = object;
-  if (!count && object) { object->AddRef(); object->Release(); }
+  if (!count && object) { reinterpret_cast<GRefCountBaseImpl*>(object)->AddRef(); object->Release(); }
  } else {
   unsigned mask = table->mask;
   unsigned next = hash;

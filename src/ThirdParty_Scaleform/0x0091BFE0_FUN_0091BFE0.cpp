@@ -1,13 +1,27 @@
+#include <windows.h>
+#define _interlockedbittestandset crt_interlockedbittestandset
+#define _interlockedbittestandreset crt_interlockedbittestandreset
 #include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
-namespace GMemory { void* __stdcall Alloc(unsigned); }
+#include "GFxResource.h"
+#include "GFxFontData.h"
+// The resource header also publishes compact views of its dependencies.
+#define GFxFont ResourceFont
+#define GFxResource FontResourceBase
+#define GNewOverrideBase FontResourceNewBase
+#include "GFxFontResource.h"
+#undef GNewOverrideBase
+#undef GFxResource
+#undef GFxFont
 struct GLock { void Lock(); void Unlock(); };
-struct GFxResource { void Release(); };
-struct RefOps { void (__thiscall *add)(void*); void (__fastcall *release)(void*, int); };
-struct Font { void* unk0; int unk4; RefOps* unk8; char padC[0x10]; unsigned unk1C; };
-struct GFxFontData : Font { GFxFontData(const char*, int) throw(); __forceinline void* operator new(size_t) throw() { void* p=GMemory::Alloc(0x48); if (p) { ((Font*)p)->unk4=0x56471e89; ((Font*)p)->unk8=(RefOps*)0x9fe1234a; } return p; } char pad20[0x28]; };
-struct GFxFontResource : GFxResource { GFxFontResource(Font* volatile, int) throw(); char pad[0x2c]; };
+__forceinline void* AllocateFontData() throw() {
+ void* p=GMemory::Alloc(0x48);
+ if (p) { ((GFxFontData*)p)->unk4=0x56471e89; ((GFxFontData*)p)->unk8=0x9fe1234a; }
+ return p;
+}
 struct Pair { GFxResource* resource; int value; };
 struct Key { unsigned value; Key(const Key& k) { value=k.value; } };
 struct Entry { char* name; Key key; int unk8; };
@@ -23,14 +37,14 @@ bool State::FUN_0091BFE0(Entries* entries) {
   Entry* entry = &entries->data[i];
   Pair pair; pair.resource = 0; pair.value = (int)&unk1C;
   GFxFontData* font = 0;
-  void* fmem=GFxFontData::operator new(0x48); if (fmem) { const char* name=entry->name+12; font = &((GFxFontData*)fmem)->GFxFontData::GFxFontData(name, 0); } else font=0;
+  void* fmem=AllocateFontData(); if (fmem) { const char* name=entry->name+12; font = &((GFxFontData*)fmem)->GFxFontData::GFxFontData(name, 0); } else font=0;
   font->unk1C |= 0x40;
   void* mem = GMemory::Alloc(0x2c);
-  GFxFontResource* p = mem ? new(mem) GFxFontResource(font, (int)&unk1C) : 0;
+  GFxFontResource* p = mem ? &((GFxFontResource*)mem)->GFxFontResource::GFxFontResource((Font*)font, (int)&unk1C) : 0;
   if (pair.resource) pair.resource->Release();
-  pair.resource = p;
+  pair.resource = (GFxResource*)p;
   { const char* name=entry->name+12; _ReadWriteBarrier(); FUN_0091B9A0(entry->key, &pair.resource, (int)name); }
-  font->unk8->release(font, 0);
+  ((RefOps*)font->unk8)->release(font, 0);
   if (pair.resource) pair.resource->Release();
  } while (++i < entries->count);
  lock.Lock();

@@ -1,14 +1,16 @@
-struct GRefCountBaseImpl { void AddRef() throw(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+
 struct GLock { void Lock() throw(); void Unlock() throw(); };
-struct GFxResource : GRefCountBaseImpl { void Release() throw(); };
+
 struct ResEntry {
     GFxResource* res;
     int extra;
     ResEntry() : res(0) {}
     __forceinline const ResEntry& Empty() { res = 0; extra = 0; return *this; }
-    ~ResEntry() { if (res) res->Release(); }
-    ResEntry& operator=(const ResEntry& other) {
-        if (other.res) other.res->AddRef();
+    ~ResEntry() throw() { if (res) res->Release(); }
+    ResEntry& operator=(const ResEntry& other) throw() {
+        if (other.res) reinterpret_cast<GRefCountBaseImpl*>(other.res)->AddRef();
         if (res) res->Release();
         res = other.res;
         extra = other.extra;

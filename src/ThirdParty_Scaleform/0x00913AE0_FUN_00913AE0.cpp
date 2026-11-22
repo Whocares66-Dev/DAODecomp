@@ -1,14 +1,19 @@
-namespace GMemory { void* __stdcall Alloc(unsigned); }
-struct GImageBase { void FUN_00419270(int,int,unsigned); };
-struct GImage {
- int unk0, unk4; struct VTable { void* addref; void (__fastcall *release)(GImage*, int); } *unk8; int unkC; GImageBase base; char pad[0x24];
- GImage(int,unsigned,unsigned) throw();
- void* operator new(unsigned n) throw() { int* p=(int*)GMemory::Alloc(n); if(p) { p[1]=0x56471e89; p[2]=0x9fe1234a; } return p; }
-};
-struct GImageInfo {
- int pad[10]; GImageInfo(GImage*, bool) throw();
- void* operator new(unsigned n) throw() { int* p=(int*)GMemory::Alloc(n); if(p) { p[1]=0x56471e89; p[2]=0x9fe1234a; } return p; }
-};
+// GImage.h omits the pixel writer from the recovered GImageBase declaration.
+#define unk2C unk2C; void FUN_00419270(unsigned, unsigned, unsigned)
+#include "GImage.h"
+#undef unk2C
+
+// Isolate the short refcount declarations in GImageInfo.h. Restore GImage
+// for the image-info constructor and fields after the short declaration.
+#pragma push_macro("GImage")
+#define GImage GImageRefCountView
+#define GRefCountBaseImpl GImageInfoRefCountBaseImpl
+#define GRefCountBase GImageInfoRefCountBase
+#define CreateTexture() CreateTexture(); __pragma(pop_macro("GImage"))
+#include "GImageInfo.h"
+#undef CreateTexture
+#undef GRefCountBase
+#undef GRefCountBaseImpl
 // Creates a colored image from a character pattern and wraps it in image info.
 // FUNCTION: 0x00913AE0
 GImageInfo* FUN_00913AE0() {
@@ -21,13 +26,17 @@ GImageInfo* FUN_00913AE0() {
    do {
     unsigned color=0;
     switch (pattern[y*19+x]) { default: break; case '#': color=0xff000000; break; case 'r': color=0x80ff2020; break; case 'g': color=0x8020ff20; break; case 'b': color=0x802020ff; break; case 'y': color=0x80ffff00; break; case 'a': color=0x80ff00ff; break; case 'c': color=0x8000ffff; break; }
-    for(int j=0;j<3;j++) for(int i=0;i<3;i++) image->base.FUN_00419270(3*x+i,3*y+j,color);
+    for(int j=0;j<3;j++) for(int i=0;i<3;i++) image->FUN_00419270(3*x+i,3*y+j,color);
     ++x;
    } while(x<19);
   }
  }
- GImageInfo* info=new GImageInfo(image,false);
- if(image) image->unk8->release(image,0);
+ void* storage = GImage::operator new(sizeof(GImageInfo));
+ GImageInfo* info = storage ? ::new(storage) GImageInfo(image,false) : 0;
+ if(image) image->unk8->unk4(image,0);
  return info;
 }
+
+
+
 

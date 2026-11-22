@@ -1,5 +1,5 @@
 #include <windows.h>
-class GRefCountBaseImpl { public: ~GRefCountBaseImpl() throw(); };
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace GMemory { void __stdcall Free(void*); }
 struct Ref { int unk0, unk4; volatile LONG unk8; };
 struct Entry { int unk0, unk4; void (__fastcall **unk8)(Entry*, int); };
@@ -12,6 +12,6 @@ void __fastcall FUN_009179B0(Data* p) {
     e = p->unk14; if (e) e->unk8[1](e, 0);
     Ref* r = p->unk10;
     if (InterlockedExchangeAdd(&r->unk8, -1) - 1 == 0) GMemory::Free(r);
-    ((GRefCountBaseImpl*)p)->~GRefCountBaseImpl();
+    ((GRefCountBaseImpl*)p)->GRefCountBaseImpl::~GRefCountBaseImpl();
 }
 

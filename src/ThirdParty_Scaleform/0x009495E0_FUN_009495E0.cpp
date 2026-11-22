@@ -1,36 +1,29 @@
-class GFxStream {
-public:
-    char pad0[0x15];
-    unsigned char unk15;
-    char pad16[0x12];
-    int unk28;
-    int unk2C;
-    int unk30;
-    unsigned char* unk34;
+// VC8 SDK and CRT intrinsic declarations use different signatures.
+#define _interlockedbittestandset sdk_bittestandset
+#define _interlockedbittestandreset sdk_bittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include <intrin.h>
+#include "GFxLineStyle.h"
+#include "GFxStream.h"
+// Isolate the loader header's independent legacy logging declarations.
+namespace LoaderHeader {
+#include "GFxLoadProcess.h"
+}
+using LoaderHeader::GFxLoadProcess;
 
+// Operations not yet present in the partial verified interfaces.
+struct GFxStreamOperations : GFxStream {
     void FUN_00915D20();
-    void FUN_00915C40(int bytes);
+    bool FUN_00915C40(int bytes);
 };
-
-class GFxLoadProcess {
-public:
-    char pad0[0x1c];
-    char unk1C[0x14];
-    GFxStream unk30;
-    char pad68[0x310 - 0x68];
-    GFxStream* unk310;
-
-    __forceinline GFxStream* GetStream() {
-        return unk310 ? unk310 : &unk30;
-    }
-};
-
-class GFxLineStyle {
-public:
-    virtual ~GFxLineStyle() throw();
-    char pad4[20];
+struct GFxLineStyleOperations : GFxLineStyle {
     void FUN_009CFAF0(GFxLoadProcess* load, int tag);
 };
+__forceinline GFxStream* GetStream(GFxLoadProcess* load) {
+    return load->unk310 ? (GFxStream*)load->unk310 : (GFxStream*)&load->stream;
+}
 
 class GFxArrayData {
 public:
@@ -44,19 +37,19 @@ void FUN_009105E0(char* log, const char* format, ...);
 void FUN_00910580(char* log, const char* format, ...);
 
 __forceinline unsigned char ReadByte(GFxStream* s) {
-    s->unk15 = 0;
+    ((unsigned char*)&s->unk14)[1] = 0;
     if (s->unk2C - s->unk28 < 1)
-        s->FUN_00915D20();
-    unsigned char value = s->unk34[s->unk28];
+        static_cast<GFxStreamOperations*>(s)->FUN_00915D20();
+    unsigned char value = ((unsigned char*)s->unk34)[s->unk28];
     ++s->unk28;
     return value;
 }
 
 __forceinline unsigned short ReadWord(GFxStream* s) {
-    s->unk15 = 0;
+    ((unsigned char*)&s->unk14)[1] = 0;
     if (s->unk2C - s->unk28 < 2)
-        s->FUN_00915C40(2);
-    unsigned short value = (unsigned short)(s->unk34[s->unk28] | (s->unk34[s->unk28 + 1] << 8));
+        static_cast<GFxStreamOperations*>(s)->FUN_00915C40(2);
+    unsigned short value = (unsigned short)(((unsigned char*)s->unk34)[s->unk28] | (((unsigned char*)s->unk34)[s->unk28 + 1] << 8));
     s->unk28 += 2;
     return value;
 }
@@ -64,25 +57,25 @@ __forceinline unsigned short ReadWord(GFxStream* s) {
 // Reads line styles into the shape's optional array and returns their starting stream position.
 // FUNCTION: 0x009495E0
 int GFx_ReadLineStyles(GFxArrayData* array, GFxLoadProcess* load, int tag) {
-    GFxStream* s = load->GetStream();
+    GFxStream* s = GetStream(load);
     unsigned count = ReadByte(s);
-    char* log = load->unk1C;
+    char* log = (char*)static_cast<LoaderHeader::GFxLogBase<GFxLoadProcess>*>(load);
     FUN_009105E0(log, "  GFx_ReadLineStyles: count = %d\n", count);
     if (count == 255) {
-        s = load->GetStream();
+        s = GetStream(load);
         count = ReadWord(s);
         FUN_009105E0(log, "  GFx_ReadLineStyles: count2 = %d\n", count);
     }
 
-    s = load->GetStream();
+    s = GetStream(load);
     int pos = s->unk30 - s->unk2C + s->unk28;
     if (array) {
         unsigned old = array->size;
         array->FUN_00947970(old + count);
         for (unsigned i = 0; i < count; ++i) {
-            s = load->GetStream();
-            s->unk15 = 0;
-            ((GFxArrayData* volatile&)array)->data[old + i].FUN_009CFAF0(load, (int volatile&)tag);
+            s = GetStream(load);
+            ((unsigned char*)&s->unk14)[1] = 0;
+            static_cast<GFxLineStyleOperations*>(&((GFxArrayData* volatile&)array)->data[old + i])->FUN_009CFAF0(load, (int volatile&)tag);
         }
     } else if (count > 0) {
         FUN_00910580(log, "Error: GFx_ReadLineStyles, trying to read %d linestyles into no-style shape\n", count);

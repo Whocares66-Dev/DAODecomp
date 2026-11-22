@@ -1,18 +1,21 @@
-class GFxResource {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44();
-};
-class GFxConstShapeCharacterDef {
-public:
-    void FUN_00910950();
-};
+#include <windows.h>
+
+// The standalone resource header describes the shorter resource layout.
+namespace StandaloneResource {
+#include "GFxResource.h"
+}
+
+// VC8's intrin.h and the SDK declare these with different pointer qualifiers.
+#define _interlockedbittestandset vc8_intrin_bittestandset
+#define _interlockedbittestandreset vc8_intrin_bittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "GFxConstShapeCharacterDef.h"
+
 // Forwards to the virtual function at slot 0x44 of the embedded object.
 // FUNCTION: 0x00910950
-void GFxConstShapeCharacterDef::FUN_00910950()
+void GFxConstShapeCharacterDef::f17()
 {
-    ((GFxResource*)((char*)this + 0x10))->vf44();
+    reinterpret_cast<GFxConstShapeCharacterDef*>(&shape)->f17();
 }

@@ -1,5 +1,6 @@
 #include "GFxResource.h"
 #include "GRefCountBaseImpl.h"
+#include "GFxStream.h"  // verified class header (tools/adopt.py)
 
 struct ResourceEntry {
     int tag;
@@ -10,39 +11,30 @@ struct GMatrix2D {
     float m[6];
 };
 
-class GFxStream {
-public:
-    char pad0[0x15];
-    unsigned char unusedBits;
-    char pad16[0x12];
-    int pos, end;
-    char pad30[4];
-    unsigned char* data;
+// Stream entry points not yet declared in the shared header.
+extern bool FUN_00915C40();
+extern void FUN_00915D20();
+extern void FUN_009165C0();
+extern void FUN_009162E0();
+extern void FUN_00916840();
+extern void FUN_00916630();
+extern void FUN_009166C0();
 
-    bool FUN_00915C40(int size);
-    void FUN_00915D20();
-    void FUN_009165C0(float* rect);
-    void FUN_009162E0(GMatrix2D* matrix);
-    void FUN_00916840(GMatrix2D* matrix);
-    void FUN_00916630(unsigned char* color);
-    void FUN_009166C0(unsigned char* color);
+__forceinline unsigned char ReadByte(GFxStream* stream) {
+    reinterpret_cast<unsigned char*>(&stream->unk14)[1] = 0;
+    if (stream->unk2C - stream->unk28 < 1)
+        reinterpret_cast<void (__thiscall *)(GFxStream*)>(FUN_00915D20)(stream);
+    return reinterpret_cast<unsigned char*>(stream->unk34)[stream->unk28++];
+}
 
-    __forceinline unsigned char ReadByte() {
-        unusedBits = 0;
-        if (end - pos < 1)
-            FUN_00915D20();
-        return data[pos++];
-    }
-
-    __forceinline unsigned short ReadWord() {
-        unusedBits = 0;
-        if (end - pos < 2)
-            FUN_00915C40(2);
-        unsigned short value = (data[pos + 1] << 8) | data[pos];
-        pos += 2;
-        return value;
-    }
-};
+__forceinline unsigned short ReadWord(GFxStream* stream) {
+    reinterpret_cast<unsigned char*>(&stream->unk14)[1] = 0;
+    if (stream->unk2C - stream->unk28 < 2)
+        reinterpret_cast<bool (__thiscall *)(GFxStream*, int)>(FUN_00915C40)(stream, 2);
+    unsigned short value = (reinterpret_cast<unsigned char*>(stream->unk34)[stream->unk28 + 1] << 8) | reinterpret_cast<unsigned char*>(stream->unk34)[stream->unk28];
+    stream->unk28 += 2;
+    return value;
+}
 
 struct ResourceKey {
     unsigned value;
@@ -76,7 +68,7 @@ struct Loader {
     ResourceTable* table;
     char pad2C[4];
     GFxStream stream;
-    char pad68[0x2a8];
+    char pad70[0x2a0];
     GFxStream* streamPtr;
 
     __forceinline ResourceTable* GetTable() { return table; }
@@ -101,14 +93,14 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader* loader, int tagType) {
     if (!stream)
         stream = &loader->stream;
 
-    stream->FUN_009165C0(rect);
+    reinterpret_cast<void (__thiscall *)(GFxStream*, float*)>(FUN_009165C0)(stream, rect);
     FUN_00910540(stream, "  TextRect = { l: %f, t: %f, r: %f, b: %f }\n",
                  (double)rect[0], (double)rect[1], (double)rect[2], (double)rect[3]);
-    stream->FUN_009162E0(&matrix);
+    reinterpret_cast<void (__thiscall *)(GFxStream*, GMatrix2D*)>(FUN_009162E0)(stream, &matrix);
     FUN_00910540(stream, "  mat:\n");
-    stream->FUN_00916840(&matrix);
+    reinterpret_cast<void (__thiscall *)(GFxStream*, GMatrix2D*)>(FUN_00916840)(stream, &matrix);
 
-    unsigned glyphBits = stream->ReadByte(), advanceBits = stream->ReadByte();
+    unsigned glyphBits = ReadByte(stream), advanceBits = ReadByte(stream);
     FUN_00910540(stream, "begin text records\n");
 
     bool pending = false;
@@ -122,7 +114,7 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader* loader, int tagType) {
     unsigned color;
 
     for (;;) {
-        int n = stream->ReadByte();
+        int n = ReadByte(stream);
         if (!n)
             break;
 
@@ -133,7 +125,7 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader* loader, int tagType) {
             FUN_00910540(stream, "  text style change\n");
 
             if (hasFont) {
-                short raw = stream->ReadWord();
+                short raw = ReadWord(stream);
                 unsigned key = (unsigned short)raw;
                 font = raw & 0xffff;
                 FUN_00910540(stream, "  HasFont: font id = %d\n", key);
@@ -150,21 +142,21 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader* loader, int tagType) {
             }
             if (hasColor) {
                 if (tagType == 11)
-                    stream->FUN_00916630((unsigned char*)&color);
+                    reinterpret_cast<void (__thiscall *)(GFxStream*, unsigned char*)>(FUN_00916630)(stream, (unsigned char*)&color);
                 else
-                    stream->FUN_009166C0((unsigned char*)&color);
+                    reinterpret_cast<void (__thiscall *)(GFxStream*, unsigned char*)>(FUN_009166C0)(stream, (unsigned char*)&color);
                 FUN_00910540(stream, "  HasColor\n");
             }
             if (hasX) {
-                offset.x = (short)stream->ReadWord();
+                offset.x = (short)ReadWord(stream);
                 FUN_00910540(stream, "  XOffset = %g\n", (double)offset.x);
             }
             if (hasY) {
-                offset.y = (short)stream->ReadWord();
+                offset.y = (short)ReadWord(stream);
                 FUN_00910540(stream, "  YOffset = %g\n", (double)offset.y);
             }
             if (hasFont) {
-                height = stream->ReadWord();
+                height = ReadWord(stream);
                 FUN_00910540(stream, "  TextHeight = %g\n", (double)height);
             }
         } else {

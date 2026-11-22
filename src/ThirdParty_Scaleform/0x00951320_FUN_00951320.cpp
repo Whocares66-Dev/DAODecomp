@@ -1,3 +1,4 @@
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GMemory {
 public:
     static void __stdcall Free(void* ptr);
@@ -9,9 +10,9 @@ struct RefOps {
     void (__fastcall *release)(T*, int);
 };
 
-class GRefCountBaseImpl {
+// Character operations extend the verified reference-counted base.
+class GFxASCharacter : public GRefCountBaseImpl {
 public:
-    virtual void vf0();
     virtual void vf4();
     virtual void vf8();
     virtual void vfC();
@@ -61,12 +62,14 @@ public:
     virtual void vfBC();
     virtual void vfC0();
     virtual void vfC4();
-    virtual bool vfC8(GRefCountBaseImpl* value, int flags);
+    virtual bool vfC8(GFxASCharacter* value, int flags);
 
-    int unk4;
-    RefOps<GRefCountBaseImpl>* ops;
-    char padC[0x18];
+    char pad10[0x14];
     int unk24;
+
+    __forceinline RefOps<GFxASCharacter>* GetOps() {
+        return reinterpret_cast<RefOps<GFxASCharacter>*>(unk8);
+    }
 };
 
 class Object {
@@ -74,8 +77,9 @@ public:
     virtual void vf0();
     int unk4;
     RefOps<Object>* ops;
+    __forceinline RefOps<Object>* GetOps() { return ops; }
 
-    GRefCountBaseImpl* FUN_009AE890(void*, GRefCountBaseImpl*, GRefCountBaseImpl*, GRefCountBaseImpl*);
+    GFxASCharacter* FUN_009AE890(void*, GFxASCharacter*, GFxASCharacter*, GFxASCharacter*);
 };
 
 struct Allocator {
@@ -117,7 +121,7 @@ struct Ref {
     char flag;
 };
 
-void __cdecl FUN_009BF040(int, GRefCountBaseImpl*, int);
+void __cdecl FUN_009BF040(int, GFxASCharacter*, int);
 
 class LookupData {
 public:
@@ -125,21 +129,21 @@ public:
     Allocator allocator;
     char pad14[0xab0];
     Ref* unkAC4;
-    GRefCountBaseImpl* unkAC8;
+    GFxASCharacter* unkAC8;
 
     Result* FUN_0094E080(int key);
-    void FUN_00951320(GRefCountBaseImpl* value, GRefCountBaseImpl* arg, int flags);
+    void FUN_00951320(GFxASCharacter* value, GFxASCharacter* arg, int flags);
 };
 
 template<class T>
 static __forceinline void ReleaseIfPresent(T* ptr) {
     if (ptr)
-        ptr->ops->release(ptr, 0);
+        ptr->GetOps()->release(ptr, 0);
 }
 
 // Lets the handler adjust the selection, then notifies listeners if the old object accepts the change.
 // FUNCTION: 0x00951320
-void LookupData::FUN_00951320(GRefCountBaseImpl* value, GRefCountBaseImpl* arg, int flags) {
+void LookupData::FUN_00951320(GFxASCharacter* value, GFxASCharacter* arg, int flags) {
     if (unkAC8 && !unkAC4->flag) {
         Ref* ref = unkAC4;
         if (ref && --ref->count == 0)
@@ -148,11 +152,11 @@ void LookupData::FUN_00951320(GRefCountBaseImpl* value, GRefCountBaseImpl* arg, 
         unkAC8 = 0;
     }
 
-    GRefCountBaseImpl* old = unkAC8;
+    GFxASCharacter* old = unkAC8;
     if (old) {
-        old->ops->add(old);
-        old->ops->add(old);
-        old->ops->release(old, 0);
+        old->GetOps()->add(old);
+        old->GetOps()->add(old);
+        old->GetOps()->release(old, 0);
     }
     if (old == value) {
         ReleaseIfPresent(old);
@@ -163,14 +167,14 @@ void LookupData::FUN_00951320(GRefCountBaseImpl* value, GRefCountBaseImpl* arg, 
     if (handler) {
         value = handler->FUN_009AE890(this, old, value, arg);
         if (old == value) {
-            handler->ops->release(handler, 0);
+            handler->GetOps()->release(handler, 0);
             ReleaseIfPresent(old);
             return;
         }
     }
     if (old && old->unk24 && !old->vfC8(value, flags)) {
         ReleaseIfPresent(handler);
-        old->ops->release(old, 0);
+        old->GetOps()->release(old, 0);
         return;
     }
 

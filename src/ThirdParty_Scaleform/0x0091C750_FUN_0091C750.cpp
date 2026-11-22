@@ -1,13 +1,17 @@
 #include "GFxResource.h"
 #include <new>
+// The placement header declares its own GRenderer to expose Cxform.
+namespace Rendering {
+#include "GRenderer.h"
+}
+#include "GFxPlaceObject2.h"  // verified class header (tools/adopt.py)
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned bytes);
-};
+namespace GMemory {
+    void* __stdcall Alloc(unsigned bytes);
+}
 
 struct Key {
     unsigned value;
@@ -53,21 +57,6 @@ public:
     void Unlock();
 };
 
-class GMatrix2D {
-public:
-    float m[2][3];
-    void SetIdentity();
-};
-
-class GRenderer {
-public:
-    class Cxform {
-    public:
-        float values[4][2];
-        Cxform();
-    };
-};
-
 struct PlacementValues {
     GRenderer::Cxform color;
     GMatrix2D matrix;
@@ -77,33 +66,24 @@ struct PlacementValues {
     Key unk44;
     unsigned short unk48;
     unsigned char unk4A, unk4B;
-    struct Ref {
-        int unk0, unk4;
-        struct Ops {
-            void (__fastcall *slot0)(Ref*, int);
-            void (__fastcall *slot4)(Ref*, int);
-        }* ops;
-    }* unk4C;
+    Ref* unk4C;
 
     PlacementValues(Key id, int depth, bool flag, const GRenderer::Cxform& color,
                     bool useMatrix, const GMatrix2D& matrix, float ratio,
                     unsigned short clipDepth, int finalValue);
     __forceinline void ClearReference() {
-        if (unk4C) unk4C->ops->slot4(unk4C, 0);
+        if (unk4C) unk4C->vt->release(unk4C, 0);
     }
 };
 
-class GFxPlaceObject2 {
-public:
-    virtual void vfunction0();
-    int pad4[26];
-    GFxPlaceObject2() throw();
+struct __declspec(novtable) ImagePlacement : GFxPlaceObject2 {
+    __forceinline ImagePlacement() throw() {}
     void FUN_009536C0(const PlacementValues& values);
 };
 
 struct PlacementBlock {
     GFxPlaceObject2* tag;
-    GFxPlaceObject2 placement;
+    ImagePlacement placement;
 };
 
 class ArrayData {
@@ -163,8 +143,8 @@ void GFxMovieDataDef::LoadTaskData::FUN_0091C750(int source, GFxResource* image,
     unk110 = 0;
     PlacementBlock* block = reinterpret_cast<PlacementBlock*>(allocator.Add(sizeof(PlacementBlock)));
     if (block) {
-        GFxPlaceObject2* place = &block->placement;
-        if (place) new(place) GFxPlaceObject2;
+        ImagePlacement* place = &block->placement;
+        if (place) new(place) ImagePlacement;
         GMatrix2D matrix;
         matrix.SetIdentity();
         PlacementValues values(1, 1, false, GRenderer::Cxform(), true, matrix, 0.0f, 0, 0);

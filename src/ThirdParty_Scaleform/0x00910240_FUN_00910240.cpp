@@ -1,20 +1,25 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
-struct GFxResource : GRefCountBaseImpl { void Release(); };
+// Scaleform stores a resource kind followed by a resource pointer or binding index.
+struct GFxResourceHandle {
+    int kind;
+    union {
+        GFxResource* resource;
+        unsigned index;
+    };
 
-struct ResourceHandle {
-    int refCount;
-    GFxResource* ref;
-    void Assign(ResourceHandle* other);
+    void Assign(const GFxResourceHandle& other);
 };
 
 // Copies a reference-counted resource handle.
 // FUNCTION: 0x00910240
-void ResourceHandle::Assign(ResourceHandle* other) {
-    if (other->refCount == 0 && other->ref != 0)
-        other->ref->AddRef();
-    if (refCount == 0 && ref != 0)
-        ((GFxResource*)ref)->Release();
-    refCount = other->refCount;
-    ref = other->ref;
+void GFxResourceHandle::Assign(const GFxResourceHandle& other) {
+    if (other.kind == 0 && other.resource)
+        reinterpret_cast<GRefCountBaseImpl*>(other.resource)->AddRef();
+    if (kind == 0 && resource)
+        resource->Release();
+    kind = other.kind;
+    index = other.index;
 }

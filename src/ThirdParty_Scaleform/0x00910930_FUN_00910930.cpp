@@ -1,23 +1,21 @@
-class GFxResource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08(int x);
-};
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#include "GFxConstShapeCharacterDef.h"
 
-class GFxConstShapeCharacterDef {
-public:
-    int pad0[4];
-    GFxResource unk10;
-    void FUN_00910930(int x);
-};
+// The standalone resource header describes a different resource layout.
+namespace StandaloneResource {
+#include "GFxResource.h"
+}
 
 // Forwards a call to virtual slot 2 of the subobject at offset 0x10.
 // FUNCTION: 0x00910930
-void GFxConstShapeCharacterDef::FUN_00910930(int x)
+void __fastcall FUN_00910930(GFxConstShapeCharacterDef* self, void*, int x)
 {
-    unk10.vf08(x);
+    typedef void (__thiscall *ShapeMethod)(GFxConstShapeWithStyles*, int);
+    GFxConstShapeWithStyles* shape = &self->shape;
+    ShapeMethod* methods = *reinterpret_cast<ShapeMethod**>(shape);
+    methods[2](shape, x);
 }
-
-
-

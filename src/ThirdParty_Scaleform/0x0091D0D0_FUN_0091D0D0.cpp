@@ -1,6 +1,12 @@
+// The VC8 SDK and CRT declare these intrinsics with different signatures.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <intrin.h>
-struct GRefCountBaseImpl { void AddRef(); };
-struct GFxResource { void Release(); };
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct HashNode { unsigned flags; };
 struct InputThing { HashNode* node; };
 struct HashThing { HashNode* node; unsigned mask; };

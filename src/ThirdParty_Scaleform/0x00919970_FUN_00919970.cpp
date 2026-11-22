@@ -1,14 +1,15 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 
-struct ResourceHandle { unsigned unk0; int unk4; GRefCountBaseImpl* resource; __forceinline unsigned GetHash() const { return (unk0 >> 8) ^ unk0; } ResourceHandle& operator=(const ResourceHandle&); };
-struct GFxRecord4 { unsigned hash; ResourceHandle value; __forceinline unsigned GetHash(unsigned mask) const { return value.GetHash() & mask; } GFxRecord4& operator=(const GFxRecord4&); };
+struct ResourceIdHandle { unsigned unk0; int unk4; GRefCountBaseImpl* resource; __forceinline unsigned GetHash() const { return (unk0 >> 8) ^ unk0; } ResourceIdHandle& operator=(const ResourceIdHandle&); };
+struct GFxRecord4 { unsigned hash; ResourceIdHandle value; __forceinline unsigned GetHash(unsigned mask) const { return value.GetHash() & mask; } GFxRecord4& operator=(const GFxRecord4&); };
 struct Table { int count; unsigned mask; GFxRecord4 entries[1]; };
-class FUN_00919070_Context { public: Table* table; void FUN_00919070(unsigned); void FUN_00919970(const ResourceHandle*, unsigned); };
+class FUN_00919070_Context { public: Table* table; void FUN_00919070(unsigned); void FUN_00919970(const ResourceIdHandle*, unsigned); };
 // Inserts a resource handle into the hash table, relocating an existing entry when needed.
 // FUNCTION: 0x00919970
-void FUN_00919070_Context::FUN_00919970(const ResourceHandle* value, unsigned hash) {
+void FUN_00919070_Context::FUN_00919970(const ResourceIdHandle* value, unsigned hash) {
  if (!table) FUN_00919070(8);
  else if (table->count * 5 > table->mask * 4 + 4) FUN_00919070((volatile unsigned&)table->mask * 2 + 2);
  hash &= table->mask;
