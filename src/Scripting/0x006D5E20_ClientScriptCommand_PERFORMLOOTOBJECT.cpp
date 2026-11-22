@@ -1,4 +1,9 @@
 #include <windows.h>
+// Supplement the partial header with the inventory transfer operation.
+#define MoveItemFindingPlace(itemArg, destArg) MoveItemFindingPlace(itemArg, destArg); \
+    static ItemMove MoveAllItems(void* dest, void* src)
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
+#undef MoveItemFindingPlace
 
 namespace SmartData {
 class Attribute {
@@ -37,17 +42,6 @@ public:
     SmartData::Attribute attr;
 };
 
-class ItemMove {
-public:
-    int pad0[0x18];
-    ~ItemMove() throw();
-};
-
-class ItemLocation {
-public:
-    static void MoveAllItems(ItemMove* move, void* dest, void* src);
-};
-
 extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
@@ -74,10 +68,7 @@ int ClientScriptCommand::PERFORMLOOTOBJECT(int commandId, int argumentCount)
         if (a != 0 && b != 0) {
             CCreature* cr = (CCreature*)a;
             CPlaceable* pl = (CPlaceable*)b;
-            int raw[0x18];
-            ItemMove* move = (ItemMove*)raw;
-            ItemLocation::MoveAllItems(move, pl->attr.Get(), cr->attr.Get());
-            move->~ItemMove();
+            ItemLocation::MoveAllItems(pl->attr.Get(), cr->attr.Get());
         }
     }
     return 0;

@@ -1,31 +1,12 @@
 // Candidate for 0x00702FE0 ScriptBackend::ForScript_GetLocalLocation.
 
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 struct ScriptLocValue {
     float unk0, unk4, unk8;
     int unkC;
     float unk10, unk14, unk18;
     int unk1C;
     int unk20;
-};
-
-class CScriptLocation {
-public:
-    float unk0, unk4, unk8;
-    int unkC;
-    float unk10, unk14, unk18;
-    int unk1C;
-    int unk20;
-    char pad24[0x30 - 0x24];
-    CScriptLocation();
-    CScriptLocation(const ScriptLocValue* s) {
-        unk0 = s->unk0;
-        unk4 = s->unk4;
-        unk8 = s->unk8;
-        unk10 = s->unk10;
-        unk14 = s->unk14;
-        unk18 = s->unk18;
-        unk20 = s->unk20;
-    }
 };
 
 class ScriptVariableTable {
@@ -44,7 +25,19 @@ void* ScriptBackend::ForScript_GetLocalLocation(const void* key)
 {
     void* v = ((ScriptVariableTable*)this)->FindVariable(key, 5);
     if (v != 0) {
-        return new CScriptLocation(*(ScriptLocValue**)((char*)v + 0xc));
+        CScriptLocation* result = (CScriptLocation*)operator new(sizeof(CScriptLocation));
+        if (result) {
+            ScriptLocValue* s = *(ScriptLocValue**)((char*)v + 0xc);
+            result->position.x = s->unk0;
+            result->position.y = s->unk4;
+            result->position.z = s->unk8;
+            result->orientation.x = s->unk10;
+            result->orientation.y = s->unk14;
+            result->orientation.z = s->unk18;
+            result->area = s->unk20;
+            return result;
+        }
+        return 0;
     }
     return new CScriptLocation;
 }

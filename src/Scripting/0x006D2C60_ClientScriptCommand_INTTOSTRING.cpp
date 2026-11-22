@@ -1,22 +1,22 @@
-#include <windows.h>
+#include <xstring>
+// The conversion used here is absent from the shared class header.
+#define AssignInt(a,b) AssignInt(a,b); void* FromLong(long, const wchar_t*)
+#pragma push_macro("throw")
+// Preserve the original out-of-line wide-string destructor call.
+#define throw(...) ; void unusedDestructorBody() __pragma(pop_macro("throw"))
+#pragma auto_inline(off)
+#include "ECBase/ECString.h"
+#pragma auto_inline(on)
+#undef AssignInt
 
-namespace ECBase {
-class ECString {
-public:
-    void* FromLong(long value, const wchar_t* format);
-};
-}
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    __forceinline wstring(long v) {
-        ((ECBase::ECString*)this)->FromLong(v, 0);
+// Own the string initialized by FromLong without default-constructing it first.
+struct IntegerString {
+    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    __forceinline IntegerString(long value) {
+        ((ECBase::ECString*)this)->FromLong(value, 0);
     }
-    ~wstring();
+    __forceinline ~IntegerString() { ((std::wstring*)this)->~basic_string(); }
 };
-}
 
 class CVirtualMachine {
 public:
@@ -53,8 +53,8 @@ int ClientScriptCommand::INTTOSTRING(int id, int nArgs)
     long value;
     if (g_VirtualMachine->StackPopInteger(&value) == 0)
         return -0x27f;
-    std::wstring s(value);
-    if (g_VirtualMachine->StackPushString(&s) == 0) {
+    IntegerString s(value);
+    if (g_VirtualMachine->StackPushString((std::wstring*)&s) == 0) {
         return -0x27e;
     }
     return 0;

@@ -1,10 +1,9 @@
-#include <windows.h>
-#include <new>
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T> class vector {
+template<> class vector<int> {
 public:
-    vector(int count);
+    vector(unsigned int count);
     void __declspec(nothrow) _Tidy();
     ~vector() { _Tidy(); }
     int pad[4];
@@ -19,21 +18,14 @@ public:
 };
 }
 
-class ScriptArray {
-public:
-    ScriptArray(void* objectVector);
-    ~ScriptArray();
-    int pad[2];
-};
-
 class CCAreaOfEffectObject {
 public:
-    int GetCreaturesInside(std::vector<void*>* out);
+    int GetCreaturesInside(std::vector<int>* out);
 };
 
 class CCModule {
 public:
-    void GetObjectsInAreaByTag(std::wstring* tag, void* area, std::vector<void*>* out);
+    void GetObjectsInAreaByTag(std::wstring* tag, void* area, std::vector<int>* out);
 };
 
 class CClientExoApp {
@@ -64,8 +56,8 @@ int ClientScriptCommand::GETOBJECTSINAREA(int commandId, int argumentCount)
     unsigned int areaId;
     if (g_VirtualMachine->StackPopObject(&areaId) == 0)
         return -0x27f;
-    std::vector<void*>* target = 0;
-    std::vector<void*> objects(0);
+    std::vector<int>* target = 0;
+    std::vector<int> objects(0);
     if (commandId == 0xa2) {
         std::wstring tag;
         if (argumentCount > 1 && g_VirtualMachine->StackPopString(&tag) == 0)
@@ -73,7 +65,7 @@ int ClientScriptCommand::GETOBJECTSINAREA(int commandId, int argumentCount)
         void* area = g_clientExoApp->GetAreaById(areaId);
         if (area != 0) {
             if (tag.size == 0)
-                target = (std::vector<void*>*)((char*)area + 0x690);
+                target = (std::vector<int>*)((char*)area + 0x690);
             else
                 g_clientExoApp->GetModule()->GetObjectsInAreaByTag(&tag, area, &objects);
         }

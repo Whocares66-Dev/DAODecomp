@@ -1,22 +1,16 @@
 #include <windows.h>
 #include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
-
+#define wstring HeaderWideString
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
 namespace std {
-class wstring {
+class wstring : public basic_string<wchar_t> {
 public:
-    wchar_t pad[14];
     wstring();
-    wstring(const wstring& other);
+    wstring(const wstring&);
     ~wstring();
-    unsigned find(unsigned short ch, unsigned pos);
-    wstring& operator=(const wstring& other);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring Left(unsigned count);
+    unsigned find(wchar_t, unsigned);
+    wstring& operator=(const ECBase::ECString&);
 };
 }
 
@@ -46,6 +40,7 @@ public:
     int BEGINSLIDESHOW(int, int);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x0065DC30
 int ScriptCommand::BEGINSLIDESHOW(int, int)
 {

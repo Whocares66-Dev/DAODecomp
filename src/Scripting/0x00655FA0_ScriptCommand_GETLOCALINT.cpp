@@ -1,24 +1,25 @@
 #include <windows.h>
+// Supply the default constructors omitted by the verified declaration.
+// These add no members and preserve the header layouts.
+#define pad0 pad0; wstring()
+#define ScriptVariableKey(...) ScriptVariableKey(__VA_ARGS__); __forceinline ScriptVariableKey() {}
+#include "ScriptVariableKey.h"
+#undef ScriptVariableKey
+#undef pad0
 
-namespace std {
-class wstring {
+// Preserve the original stack buffer protection while using the header's string.
+__forceinline void* operator new(size_t, wchar_t* storage) throw() { return storage; }
+class LocalString {
+    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
 public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    ~wstring();
+    __forceinline LocalString() { new (storage) std::wstring; }
+    __forceinline ~LocalString() { ((std::wstring*)storage)->~wstring(); }
+    __forceinline std::wstring* get() { return (std::wstring*)storage; }
 };
-}
 
 namespace Stub {
 void* GetDword_0x0();
 }
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
 
 class ScriptVariableTable {
 public:
@@ -65,11 +66,11 @@ int ScriptCommand::GETLOCALINT(int, int)
 {
     ScriptVariableKey key;
     int objId;
-    std::wstring name;
+    LocalString name;
 
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(&name) == 0)
+    if (g_pVirtualMachine->StackPopString(name.get()) == 0)
         return -639;
 
     ScriptVariableTable* backend = 0;
@@ -91,7 +92,7 @@ int ScriptCommand::GETLOCALINT(int, int)
 
     int value = 0;
     if (backend != 0) {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), name.get(), 1);
         value = backend->ForScript_GetLocalInt(&key);
     }
 

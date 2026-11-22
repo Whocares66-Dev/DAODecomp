@@ -1,14 +1,12 @@
+// Keep the compiler vector implementation while retaining the verified
+// header's compact vector declarations for AddInItem's embedded members.
+#define pair _Compiler_pair
+#define wstring _Compiler_wstring
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
-
-struct AddInItem { std::vector<int> v; int d[112];   bool operator==(const AddInItem& o) const { return d[0] == o.d[0]; } bool operator<(const AddInItem& o) const { return d[0] < o.d[0]; } }; 
+#undef wstring
+#undef pair
+#define vector _Header_vector
+#include "AddInItem.h"
+#undef vector
 // FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
-template class std::vector<AddInItem >;
+template void std::vector<AddInItem>::push_back(const AddInItem&);

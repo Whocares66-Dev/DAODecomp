@@ -1,19 +1,9 @@
 #include <string.h>
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 
 int FUN_004B5940(char* buf, unsigned size, const char* fmt, ...);
 
 namespace NXU {
-
-class TiXmlString {
-public:
-    struct Rep { unsigned size; unsigned capacity; char str[1]; };
-    Rep* rep_;
-    TiXmlString& append(const char* str, unsigned len);
-    unsigned length() const { return rep_->size; }
-    const char* c_str() const { return rep_->str; }
-    char operator[](unsigned i) const { return rep_->str[i]; }
-    TiXmlString& operator+=(char c) { return append(&c, 1); }
-};
 
 class TiXmlBase {
 public:
@@ -32,17 +22,22 @@ public:
 
 }
 
+static inline void AppendCharacter(NXU::TiXmlString* str, char c)
+{
+    str->append(&c, 1);
+}
+
 // FUNCTION: 0x008D63E0
 void NXU::TiXmlBase::PutString(const TiXmlString& str, TiXmlString* outString)
 {
     int i = 0;
     while (i < (int)str.length()) {
-        unsigned char c = (unsigned char)str[i];
-        if (c == '&' && i < ((int)str.length() - 2) && str[i + 1] == '#' && str[i + 2] == 'x') {
+        unsigned char c = (unsigned char)str.data()[i];
+        if (c == '&' && i < ((int)str.length() - 2) && str.data()[i + 1] == '#' && str.data()[i + 2] == 'x') {
             while (i < (int)str.length() - 1) {
-                outString->append(str.c_str() + i, 1);
+                outString->append(str.data() + i, 1);
                 ++i;
-                if (str[i] == ';') break;
+                if (str.data()[i] == ';') break;
             }
         } else if (c == '&') {
             outString->append(entity[0].str, entity[0].strLength);
@@ -65,7 +60,7 @@ void NXU::TiXmlBase::PutString(const TiXmlString& str, TiXmlString* outString)
             outString->append(buf, strlen(buf));
             ++i;
         } else {
-            *outString += (char)c;
+            AppendCharacter(outString, (char)c);
             ++i;
         }
     }

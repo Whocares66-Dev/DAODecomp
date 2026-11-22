@@ -1,26 +1,16 @@
+// Keep the SDK intrinsic declarations separate from the compiler declarations.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include <windows.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    int size();
-};
-}
-
-class ScriptArray {
-public:
-    int pad[2];
-    ScriptArray(int structureType, void* vector);
-    ~ScriptArray();
-};
-
-class EffectsHolder {
-public:
-    void CollectMatchingEffects(void* outEffects, int type, int creator, int field44, int effectId, int durationType);
-};
+// These headers provide independent partial vector interfaces.
+#include <intrin.h>
+#define std ScriptArrayContainers
+#include "ScriptArray.h"
+#undef std
+#include "EffectsHolder.h"
 
 class GameObject {
 public:

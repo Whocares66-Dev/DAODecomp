@@ -1,13 +1,4 @@
-#include <windows.h>
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
-}
+#include "EffectsHolder.h"
 
 class EngineStruct {
 public:
@@ -16,12 +7,6 @@ public:
     int unk20;
     int pad24;
     int kind;
-};
-
-class EffectMatcherVector;
-class EffectsHolder {
-public:
-    void RemoveMatchingEffects(const EffectMatcherVector& matcherVector, bool includeProtected);
 };
 
 class GameObject {
@@ -49,15 +34,12 @@ public:
     unsigned int GetGameObjectById(int id);
 };
 
-class EffectMatcherVector : public std::vector<void*> {
-public:
-    EffectMatcherVector(void* matcherFn, int value, bool flag);
-};
-
+namespace EffectPredicates {
 class EffectMatcher {
 public:
-    static int IdIs(void* effect, int id);
+    static bool __stdcall IdIs(void* effect, int id);
 };
+}
 
 class CVirtualMachine {
 public:
@@ -90,7 +72,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
         {
             if (obj->kind != 6 && obj->kind != 5)
             {
-                h->RemoveMatchingEffects(EffectMatcherVector((void*)&EffectMatcher::IdIs, obj->unk20, false), false);
+                h->RemoveMatchingEffects(&EffectMatcherVector((EffectMatcher::Fn)&EffectPredicates::EffectMatcher::IdIs, obj->unk20, false), false);
             }
         }
     }

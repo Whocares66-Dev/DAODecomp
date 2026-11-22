@@ -1,24 +1,23 @@
 #include <windows.h>
+// Supply the engine's default string constructor, absent from the shared
+// declaration, without changing its verified data layout.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"
+#undef pad0
 
-namespace std {
-class wstring {
+// The verified string declaration exposes only its copy constructor.
+// Retain the engine's default-construction entry point for stack strings.
+class DefaultWString {
+    union { std::wstring* alignment; unsigned char storage[sizeof(std::wstring)]; } data;
 public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    ~wstring();
+    __forceinline DefaultWString() { reinterpret_cast<std::wstring*>(this)->wstring::wstring(); }
+    __forceinline ~DefaultWString() { reinterpret_cast<std::wstring*>(this)->~wstring(); }
+    __forceinline std::wstring* Get() { return reinterpret_cast<std::wstring*>(this); }
 };
-}
 
 namespace Stub {
 void* GetDword_0x0();
 }
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
 
 class ScriptVariableTable {
 public:
@@ -63,14 +62,15 @@ public:
 // FUNCTION: 0x00656290
 int ScriptCommand::GETLOCALFLOAT(int, int)
 {
-    ScriptVariableKey key;
+    union { ScriptVariableKey* alignment; unsigned char bytes[sizeof(ScriptVariableKey)]; } keyStorage;
+    ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(&keyStorage);
     float value;
     int objId;
-    std::wstring name;
+    DefaultWString name;
 
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(&name) == 0)
+    if (g_pVirtualMachine->StackPopString(name.Get()) == 0)
         return -639;
 
     ScriptVariableTable* backend = 0;
@@ -92,7 +92,7 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
 
     value = 0.0f;
     if (backend != 0) {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), name.Get(), 1);
         value = backend->ForScript_GetLocalFloat(&key);
     }
 

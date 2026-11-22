@@ -1,9 +1,5 @@
 #include <windows.h>
-
-class CommandPool {
-public:
-    void ReleaseCommand(void* command);
-};
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -26,6 +22,7 @@ int ScriptCommand::GETCOMMANDPRIORITY(int, int)
         return -639;
     if (g_pVirtualMachine->StackPushInteger(0) == 0)
         return -638;
-    ((CommandPool*)this)->ReleaseCommand(&cmd);
+    typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
+    reinterpret_cast<ReleaseCommandCall>(&CommandPool::ReleaseCommand)((CommandPool*)this, &cmd);
     return 0;
 }

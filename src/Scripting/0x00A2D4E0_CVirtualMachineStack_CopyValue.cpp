@@ -1,6 +1,7 @@
 
 // best attempt, score 16 (0 = match), Claude Haiku 5.5: score 16 (9 checks). Full control flow, EH frame, cookie, all branch layouts, operator_new sizes (0x1c wstring pad[7], 8 ScriptArray pad[2]) and the implementer vcall (slot 8 = CopyGameDefinedStructure, this->owner->implementer at 0x1968) match. Remaining 16 bytes: register swap ecx/edx in the three source/destination loads (wstring copy, ScriptArray copy, null-store paths: original loads source into edx/ecx opposite to mine, and destination in edx where mine uses ecx; plain-copy path swaps eax/ecx too). Tried: local pointer temp for wstring source (worse, 181), reordering the plain copy via a local (no change). Suspect declaration/first-use order of destination vs source, or a different ScriptArray/wstring deref shape.
 #include "ScriptArray.h"  // verified class header (tools/adopt.py)
+#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 class CVirtualMachine;
 class CVirtualMachineCmdImplementer;
 
@@ -14,18 +15,6 @@ namespace std {
 
 
 
-class CVirtualMachineCmdImplementer {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void* CopyGameDefinedStructure(int tag, unsigned value);
-};
 
 class CVirtualMachine {
 public:
@@ -53,7 +42,7 @@ void CVirtualMachineStack::CopyValue(int tag, void* source, void* destination)
     }
     else if ((unsigned)(tag - 0x10) <= 9) {
         CVirtualMachineCmdImplementer* impl = this->owner->implementer;
-        pvVar1 = impl->CopyGameDefinedStructure(tag - 0x10, *(unsigned*)source);
+        pvVar1 = impl->CopyGameDefinedStructure(tag - 0x10, *(void**)source);
     }
     else {
         if ((tag >= 0x40 && tag <= 0x59) || tag == 0x44) {

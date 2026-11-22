@@ -1,8 +1,8 @@
-#include <windows.h>
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class vector;
-template<> class vector<void*> {
+template<> class vector<int> {
 public:
     int pad[4];
     vector(unsigned int count);
@@ -21,16 +21,9 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptArray {
-public:
-    int pad[2];
-    ScriptArray(void* objectVector);
-    ~ScriptArray();
-};
-
 class CCCreature {
 public:
-    std::vector<void*> ForScript_GetPerceivedCreatureList(int mode);
+    std::vector<int> ForScript_GetPerceivedCreatureList(int mode);
 };
 
 class CCObject {
@@ -65,7 +58,7 @@ int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
         return -0x27f;
     if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
         return -0x27f;
-    std::vector<void*> list(0);
+    std::vector<int> list(0);
     CCObject* obj = g_clientExoApp->GetObjectById(objectId);
     if (obj != 0) {
         if (obj->GetBackend() != 0) {

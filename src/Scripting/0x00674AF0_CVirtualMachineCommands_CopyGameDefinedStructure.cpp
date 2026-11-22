@@ -1,15 +1,28 @@
-#include "Command.h"  // verified class header (tools/adopt.py)
+#include "Command.h"
+// The header declares only the default constructor. Declare the out-of-line
+// copy constructor alongside it for this translation unit.
+#define CScriptLocation() CScriptLocation(); CScriptLocation(const CScriptLocation&) throw()
+#include "CScriptLocation.h"
+#undef CScriptLocation
+
+// The pool header carries private layout declarations for Command and vector.
+#define Command PoolCommandLayout
+#define vector PoolVectorLayout
+#include "CommandPool.h"
+#undef vector
+#undef Command
+
+// Keep the handler header's embedded pool layout separate from the full API.
+namespace HandlerLayout {
+#include "CSCommandHandler.h"
+}
+using HandlerLayout::CSCommandHandler;
 class CScriptEvent {
 public:
     CScriptEvent(const CScriptEvent& other);
     int pad[0x50 / 4];
 };
 
-class CScriptLocation {
-public:
-    CScriptLocation(const CScriptLocation& other) throw();
-    int pad[0x30 / 4];
-};
 
 class CGameEffect {
 public:
@@ -19,16 +32,7 @@ public:
 
 
 
-class CommandPool {
-public:
-    void* AllocateCommand();
-};
 
-class CSCommandHandler {
-public:
-    char pad0[4];
-    CommandPool pool;
-};
 
 class CAIMaster {
 public:
@@ -69,14 +73,14 @@ void* CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void*
     }
     else if (structureType == 1) {
         if (source != 0) {
-            return new CScriptLocation(*(CScriptLocation*)source);
+            return new CScriptLocation(*static_cast<const CScriptLocation*>(source));
         }
     }
     else if (structureType == 2) {
         if (source != 0) {
             CSCommandHandler* h = g_clientExoApp->aiMaster->commandHandler;
             if (h != 0) {
-                Command* c = (Command*)h->pool.AllocateCommand();
+                Command* c = (Command*)reinterpret_cast<CommandPool&>(h->pool).AllocateCommand();
                 c->CopyFrom((const Command*)source);
                 return c;
             }

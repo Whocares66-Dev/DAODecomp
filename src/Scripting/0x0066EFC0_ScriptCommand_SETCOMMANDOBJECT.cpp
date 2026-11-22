@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 
 class CDataArrays {
 public:
@@ -11,11 +12,6 @@ public:
     int StackPopObject(int* out);
     int StackPopInteger(int* out);
     int StackPushEngineStructure(int a, int b);
-};
-
-class CommandPool {
-public:
-    void ReleaseCommand(void* command);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -45,6 +41,7 @@ int ScriptCommand::SETCOMMANDOBJECT(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, local_c) == 0)
         return -638;
-    ((CommandPool*)this)->ReleaseCommand(&local_c);
+    typedef void (__thiscall *ReleaseCommandFn)(CommandPool*, void*);
+    reinterpret_cast<ReleaseCommandFn>(&CommandPool::ReleaseCommand)((CommandPool*)this, &local_c);
     return 0;
 }

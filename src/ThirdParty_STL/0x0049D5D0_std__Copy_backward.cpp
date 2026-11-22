@@ -1,15 +1,10 @@
-#include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <string>
-#include <algorithm>
-#include <memory>
-#include <utility>
-#include <hash_map>
+#include "AddInItem.h"
+#include <iosfwd>
+// AddInItem.h supplies std::pair; avoid redeclaring it in utility.
+#define _UTILITY_
+namespace std { template<class T> void swap(T&, T&); }
+#include <xutility>
 
-struct AddInItem { int d[116]; AddInItem& operator=(const AddInItem& o) { for (int i = 0; i < 116; ++i) d[i] = o.d[i]; return *this; } };
 namespace std {
 template<class In, class Out> Out _Copy_backward(In first, In last, Out dest) {
     int local4 = 0;

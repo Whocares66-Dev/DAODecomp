@@ -1,3 +1,4 @@
+#include "EC/Cutscene/Actor/Action.h"
 namespace std {
 class wstring {
 public:
@@ -7,23 +8,19 @@ public:
 
 namespace EC {
 namespace Cutscene {
-namespace Actor {
-class Action {
-public:
-    ~Action();
-    char pad4[0x4c];
-};
-
-class ActionJumpToCamera : public Action {
+class ActionJumpToCamera {
 public:
     ~ActionJumpToCamera();
+    Actor::Action action;
+    char pad2C[0x24];
     std::wstring name;
 };
 }
 }
-}
 
 // FUNCTION: 0x00A18E00
-EC::Cutscene::Actor::ActionJumpToCamera::~ActionJumpToCamera()
+EC::Cutscene::ActionJumpToCamera::~ActionJumpToCamera()
 {
 }
+
+

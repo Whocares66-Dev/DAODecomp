@@ -1,25 +1,9 @@
 #include <windows.h>
-
-class C2DASource {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void* vslot14();
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
+#include "C2DASource.h"  // verified class header (tools/adopt.py)
+// CRules.h embeds a shorter legacy C2DASource declaration.
+#define C2DASource CRulesC2DASource
+#include "CRules.h"  // verified class header (tools/adopt.py)
+#undef C2DASource
 
 class CVirtualMachine {
 public:
@@ -59,9 +43,13 @@ int ClientScriptCommand::GET2DAROWS(int commandId, int argumentCount)
     if (g_VirtualMachine->StackPopInteger(&tableId) == 0)
         return -0x27f;
     GdaStore* store = g_rules->gdaStore;
-    C2DASource* table = store->FindTable(tableId);
+    C2DASource* table = reinterpret_cast<C2DASource*>(store->FindTable(tableId));
     if (table != 0)
-        rows = table->vslot14();
+    {
+        // vf14 returns the row count in this implementation despite its void declaration.
+        typedef void* (__thiscall *RowCountMethod)(C2DASource*);
+        rows = reinterpret_cast<RowCountMethod>((*reinterpret_cast<void***>(table))[5])(table);
+    }
     int r = g_VirtualMachine->StackPushInteger((int)rows);
     return r != 0 ? 0 : -0x27e;
 }

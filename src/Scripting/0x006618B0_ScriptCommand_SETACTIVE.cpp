@@ -1,4 +1,43 @@
+// Isolate the independent helper declarations carried by each verified header.
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <windows.h>
+#undef small
+#define CDataArrays CommandDataArrays
+#include "Command.h"
+#undef CDataArrays
+#define Template EffectsTemplate
+#define CGameEffect HolderGameEffect
+#define vector EffectsVector
+#include "EffectsHolder.h"
+#undef vector
+#undef CGameEffect
+#undef Template
+#define CDataArrays SEffectDataArrays
+#define CGameEffect SEffectGameEffect
+#define Stub SEffectStub
+#define EffectList SEffectList
+#define vector SEffectVector
+#define EffectMatcher SEffectMatcher
+#define EffectMatcherVector SEffectMatcherVector
+#define EffectsHolder SEffectBase
+#include "SEffectsHolder.h"
+#undef EffectsHolder
+#undef EffectMatcherVector
+#undef EffectMatcher
+#undef vector
+#undef EffectList
+#undef Stub
+#undef CGameEffect
+#undef CDataArrays
+#define Command PoolCommand
+#define vector PoolVector
+#include "CommandPool.h"
+#undef vector
+#undef Command
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -32,19 +71,7 @@ public:
     int BlendLength(int lengthMs, float x);
 };
 
-class Command {
-public:
-    int unk0;
-    CDataArrays* data;
-    int unk8;
-    int isStatic;
-    void SetType(unsigned char t);
-};
 
-class CommandPool {
-public:
-    Command* New();
-};
 
 class AIMaster {
 public:
@@ -52,22 +79,6 @@ public:
     CommandPool* commandHandler;
 };
 
-class EffectsHolder {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    int GetTopEffectAnimationPriority();
-};
-class SEffectsHolder : public EffectsHolder {
-public:
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual void vf60(); virtual void vf64(); virtual void vf68();
-    virtual unsigned char vf6C();
-    int AddEffect(void* effect);
-};
 
 class CCObject {
 public:
@@ -94,7 +105,7 @@ public:
     virtual void vf130(); virtual void vf134(); virtual void vf138(); virtual void vf13C();
     virtual void vf140(int active);
     char pad0[0x70 - 4];
-    SEffectsHolder holder;
+    unsigned char holder[4];
     char pad1[0x421 - 0x74];
     unsigned char deactivationPending;
     void ForScript_ClearAllCommands(int a, int b);
@@ -140,10 +151,10 @@ int ScriptCommand::SETACTIVE(int, int argc)
     if (obj == 0)
         return 0;
     bool modeSet = mode != 0;
-    SEffectsHolder* holder = &obj->holder;
-    int pri = holder->GetTopEffectAnimationPriority();
+    int pri = ((EffectsHolder*)obj->holder)->GetTopEffectAnimationPriority();
+    SEffectsHolder* holder = (SEffectsHolder*)obj->holder;
     if (modeSet) {
-        if (obj->holder.vf6C())
+        if ((unsigned char)holder->IsActive())
             return 0;
         if (obj->deactivationPending != 0)
             obj->ForScript_ClearAllCommands(1, 1);
@@ -152,28 +163,28 @@ int ScriptCommand::SETACTIVE(int, int argc)
             obj->vfB0(a, 1.0f, -1.0f, 1);
             AIMaster* aiMaster = g_clientExoApp->aiMaster;
             CommandPool* pool = aiMaster->commandHandler;
-            Command* cmd = pool->New();
+            Command* cmd = (Command*)pool->New();
             int len = obj->AnimationLength(a);
             int blend = len - ((Animation*)obj)->BlendLength(len, -2.0f);
             CDataArrays* d = new CDataArrays();
             d->SetInteger(0, blend);
             cmd->SetType(0xd);
-            cmd->data = d;
+            cmd->data = (CommandDataArrays*)d;
             cmd->isStatic = 1;
             obj->AddCommand(cmd, 1, -1);
         }
     }
     if (!modeSet) {
-        if (!holder->vf6C())
+        if (!(unsigned char)holder->IsActive())
             return 0;
         if (a != 0 && pri <= 0) {
             AIMaster* aiMaster = g_clientExoApp->aiMaster;
             CommandPool* pool = aiMaster->commandHandler;
-            Command* cmd = pool->New();
+            Command* cmd = (Command*)pool->New();
             CDataArrays* d = new CDataArrays();
             d->SetInteger(0, a);
             cmd->SetType(0xe);
-            cmd->data = d;
+            cmd->data = (CommandDataArrays*)d;
             cmd->isStatic = 1;
             obj->AddCommand(cmd, 1, -1);
             obj->deactivationPending = 1;

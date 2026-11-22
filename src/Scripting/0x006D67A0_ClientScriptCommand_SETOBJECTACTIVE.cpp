@@ -1,11 +1,49 @@
+// The published headers carry independent partial dependency declarations.
 #include <new>
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#undef small
+#include <intrin.h>
+#include "Gff4/TypeWord.h"
+#include <string.h>
+#define CDataArrays CommandDataArrays
+#include "Command.h"
+#undef CDataArrays
+#define CDataArrays HolderDataArrays
+#define CGameEffect HolderGameEffect
+#define EffectsHolder SEffectsHolderBase
+#define vector SEffectsVector
+#include "SEffectsHolder.h"
+#undef vector
+#undef EffectsHolder
+#undef CGameEffect
+#undef CDataArrays
+#define CGameEffect EffectsGameEffect
+#define Stub EffectsStub
+#define EffectList EffectsList
+#define EffectMatcher EffectsMatcher
+#define EffectMatcherVector EffectsMatcherVector
+#define vector EffectsVector
+#define Template EffectsTemplate
+#include "EffectsHolder.h"
+#undef Template
+#undef vector
+#undef EffectMatcherVector
+#undef EffectMatcher
+#undef EffectList
+#undef Stub
+#undef CGameEffect
+#define Command PoolCommand
+#define vector PoolVector
+#include "CommandPool.h"
+#undef vector
+#undef Command
 class CDataArrays { public: int pad[8]; CDataArrays(); void SetInteger(int,int); };
 class CGameEffect : public CDataArrays { public: int unk20[2]; int durationType; int duration; int pad30[19]; CGameEffect(int); static void __cdecl SetCreatorFromObjectId(CGameEffect*,int); };
-class SEffectsHolder { public: int AddEffect(void*); };
-class EffectsHolder : public SEffectsHolder { public: int GetTopEffectAnimationPriority(); };
-class Command { public: int unk0; CDataArrays* data; int unk8; int isStatic; void SetType(unsigned char); };
 class CCommand;
-class CommandPool { public: Command* New(); };
 class ClientAIMaster { public: int pad[27]; CommandPool* commandHandler; };
 class Animation { public: virtual void vslot00(); int BlendLength(int,float); };
 class CCObject : public Animation { public:
@@ -89,7 +127,7 @@ class CCObject : public Animation { public:
  virtual void vslot138();
  virtual void vslot13C();
  virtual void SetActive(unsigned char);
- int pad04[27]; EffectsHolder effects; int pad74[0xEB]; unsigned char unk420; unsigned char deactivationPending;
+ int pad04[27]; EffectsHolder effects; char pad78[0x420 - 0x78]; unsigned char unk420; unsigned char deactivationPending;
  int AnimationLength(int); int AddCommand(CCommand*,int,int); void SetObjectInteractive(unsigned char);
 };
 class CClientExoApp { public: int pad[107]; ClientAIMaster* aiMaster; CCObject* GetObjectById(unsigned); };
@@ -113,19 +151,19 @@ int ClientScriptCommand::SETOBJECTACTIVE(int id, int nArgs) {
    if (animation && priority<=0) {
     object->Play(animation,1.0f,-1.0f,1);
     ClientAIMaster* ai = g_clientExoApp->aiMaster;
-    Command* command = ai->commandHandler->New();
+    Command* command = reinterpret_cast<Command*>(ai->commandHandler->New());
     int length=object->AnimationLength(animation);
     int delay=length-object->BlendLength(length,-2.0f);
     CDataArrays* data=new CDataArrays;
-    data->SetInteger(0,delay); command->SetType(13); command->data=data; command->isStatic=1;
+    data->SetInteger(0,delay); command->SetType(13); command->data=reinterpret_cast<CommandDataArrays*>(data); command->isStatic=1;
     object->AddCommand((CCommand*)command,1,-1);
    }
   } else {
    if (animation && priority<=0) {
     ClientAIMaster* ai = g_clientExoApp->aiMaster;
-    Command* command = ai->commandHandler->New();
+    Command* command = reinterpret_cast<Command*>(ai->commandHandler->New());
     CDataArrays* data=new CDataArrays;
-    data->SetInteger(0,animation); command->SetType(14); command->data=data; command->isStatic=1;
+    data->SetInteger(0,animation); command->SetType(14); command->data=reinterpret_cast<CommandDataArrays*>(data); command->isStatic=1;
     object->AddCommand((CCommand*)command,1,-1);
     object->deactivationPending=1; object->SetObjectInteractive(0);
    } else object->SetActive(0);
@@ -136,7 +174,7 @@ int ClientScriptCommand::SETOBJECTACTIVE(int id, int nArgs) {
     int length=0; int type;
     if (animation) { length=object->AnimationLength(animation); type=2; } else type=1;
     e->durationType=type; e->SetInteger(0,effect); e->duration=length;
-    CGameEffect::SetCreatorFromObjectId(e,objectId); holder->AddEffect(e);
+    CGameEffect::SetCreatorFromObjectId(e,objectId); reinterpret_cast<SEffectsHolder*>(holder)->AddEffect(e);
    }
   }
  }

@@ -1,26 +1,7 @@
-#include <windows.h>
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    int size();
-};
-}
-
-class ScriptArray {
-public:
-    int pad[2];
-    ScriptArray(int structureType, void* vector);
-    ~ScriptArray();
-};
-
-class EffectsHolder {
-public:
-    void CollectMatchingEffects(void* outEffects, int type, int creator, int field44, int effectId, int durationType);
-};
+#define std script_array_std
+#include "ScriptArray.h"
+#undef std
+#include "EffectsHolder.h"
 
 class GameObject {
 public:
@@ -121,3 +102,4 @@ int ScriptCommand::GETEFFECTS(int effectType, int argc)
     }
     return 0;
 }
+

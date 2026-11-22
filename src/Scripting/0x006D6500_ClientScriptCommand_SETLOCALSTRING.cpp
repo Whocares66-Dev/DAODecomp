@@ -1,19 +1,17 @@
 #include <windows.h>
+// Supply the two out-of-line string constructors used here, which the
+// verified header omits, without changing its data members or layout.
+#define pad0 pad0; wstring(); wstring(const char*)
+#include "ScriptVariableKey.h"
+#undef pad0
 
-namespace std {
-class wstring {
+// Retain the original character-buffer stack protection with the real type.
+class LocalString : public std::wstring {
+    char stackProtection[0];
 public:
-    char pad[28];
-    wstring();
-    wstring(const char* s);
-    ~wstring();
-};
-}
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
+    __forceinline LocalString() : std::wstring() {}
+    __forceinline LocalString(const char* text) : std::wstring(text) {}
+    __forceinline std::wstring& get() { return *this; }
 };
 
 class ScriptVariableTable {
@@ -81,15 +79,15 @@ __forceinline ScriptVariableTable* TableAt(int base, int offset) { return (Scrip
 // FUNCTION: 0x006D6500
 int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
 {
-    std::wstring name;
+    LocalString name;
     float f = 0.0f;
     int intVal = 0;
     int objId;
-    std::wstring value("");
+    LocalString value("");
 
     if (g_VirtualMachine->StackPopObject(&objId) == 0)
         return -0x27f;
-    if (g_VirtualMachine->StackPopString(&name) == 0)
+    if (g_VirtualMachine->StackPopString(&name.get()) == 0)
         return -0x27f;
     if (commandId == 0x5a) {
         if (g_VirtualMachine->StackPopInteger(&intVal) == 0)
@@ -100,7 +98,7 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
             return -0x27f;
     }
     else {
-        if (g_VirtualMachine->StackPopString(&value) == 0)
+        if (g_VirtualMachine->StackPopString(&value.get()) == 0)
             return -0x27f;
     }
 
@@ -120,22 +118,25 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
 
     if (commandId == 0x5a) {
         if (backend != 0) {
-            ScriptVariableKey key;
-            key.ScriptVariableKey_wstring(((Stub*)g_VirtualMachine)->GetDword_0x0(), &name, 1);
+            unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+            ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
+            key.ScriptVariableKey_wstring(((Stub*)g_VirtualMachine)->GetDword_0x0(), &name.get(), 1);
             backend->ForScript_SetLocalInt(&key, intVal, 1, true);
         }
     }
     else if (commandId == 0x5c) {
         if (backend != 0) {
-            ScriptVariableKey key;
-            key.ScriptVariableKey_wstring(((Stub*)g_VirtualMachine)->GetDword_0x0(), &name, 1);
+            unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+            ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
+            key.ScriptVariableKey_wstring(((Stub*)g_VirtualMachine)->GetDword_0x0(), &name.get(), 1);
             backend->ForScript_SetLocalFloat(&key, f, 1, true);
         }
     }
     else if (backend != 0) {
-        ScriptVariableKey key;
-        key.ScriptVariableKey_wstring(((Stub*)g_VirtualMachine)->GetDword_0x0(), &name, 1);
-        backend->ForScript_SetLocalString(&key, &value, 1, true);
+        unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+            ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
+        key.ScriptVariableKey_wstring(((Stub*)g_VirtualMachine)->GetDword_0x0(), &name.get(), 1);
+        backend->ForScript_SetLocalString(&key, &value.get(), 1, true);
     }
     return 0;
 }

@@ -1,25 +1,18 @@
 #include <windows.h>
+// OPENSTORE consumes the pointer returned by virtual slot 0x50.
+#define vf50() *vf50()
+#include "CGameObject.h"
+#undef vf50
+// Supply the default constructors missing from the shared declaration.
+#define vf0C() vf0C(); Message()
+#define GetName() GetName(); OpenStoreMessage() {}
+#include "OpenStoreMessage.h"
+#undef GetName
+#undef vf0C
 
 namespace Messages {
-class Message {
-public:
-    virtual int GetType();
-    virtual int Clone();
-    virtual int InitType();
-    ~Message();
-    Message();
-};
-
 bool Send(void* param_1, void* param_2);
 }
-
-class OpenStoreMessage : public Messages::Message {
-public:
-    virtual int GetType();
-    virtual int Clone();
-    virtual int InitType();
-    OpenStoreMessage() {}
-};
 
 class CVirtualMachine {
 public:
@@ -35,31 +28,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void* vf50();
-};
-
 class ScriptCommand {
 public:
     int OPENSTORE(int, int);
@@ -73,7 +41,7 @@ int ScriptCommand::OPENSTORE(int, int)
         return -639;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
-        char* store = (char*)obj->vf50();
+        char* store = static_cast<char*>(obj->vf50());
         if (store != 0) {
             OpenStoreMessage msg;
             Messages::Send(&msg, store + 0x18);
@@ -81,4 +49,9 @@ int ScriptCommand::OPENSTORE(int, int)
     }
     return 0;
 }
+
+
+
+
+
 

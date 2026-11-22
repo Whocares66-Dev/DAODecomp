@@ -1,24 +1,8 @@
-namespace std {
-    class wstring {
-    public:
-        char pad[28];
-        wstring();
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
-}
-
-namespace ECBase {
-    class ECString {
-    public:
-        void* p;
-        bool operator==(void* other);
-    };
-}
+#include "ECBase/ECString.h"
 
 class ScriptDebugger {
 public:
-    void ToggleExpanded(std::wstring name);
+    void ToggleExpanded(ECBase::ECString name);
 private:
     char pad[0x7c];
     int count;
@@ -29,15 +13,17 @@ private:
     ECBase::ECString* names;
 };
 
+#pragma inline_depth(0)
+
 // FUNCTION: 0x00A3D370
-void ScriptDebugger::ToggleExpanded(std::wstring name)
+void ScriptDebugger::ToggleExpanded(ECBase::ECString name)
 {
     int i = 0;
     if (count > 0) {
         int j = 0;
         do {
             if (flagsA[i] == 0) {
-                if (((ECBase::ECString*)((char*)names + j))->operator==(&name)) {
+                if (((ECBase::ECString*)((char*)names + j))->operator==((const ECBase::ECString&)name)) {
                     flagsB[i] = (flagsB[i] != 1);
                 }
             }

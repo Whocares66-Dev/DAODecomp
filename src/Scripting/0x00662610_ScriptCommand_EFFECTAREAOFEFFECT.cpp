@@ -1,30 +1,36 @@
 #include <windows.h>
+#pragma optimize("", off)
+#define throw(...)
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef __forceinline
+#undef throw
+#pragma optimize("", on)
 
-namespace std {
-class wstring {
+__forceinline void* operator new(unsigned int, wchar_t* storage) throw() { return storage; }
+
+__forceinline void* operator new(unsigned int, unsigned int* storage) throw() { return storage; }
+
+// Preserve the original stack-buffer classification using the verified string layout.
+class EffectResourceString {
 public:
-    wchar_t pad[14];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
+    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    __forceinline EffectResourceString() { new (storage) std::wstring; }
+    __forceinline EffectResourceString(const wchar_t* s) { new (storage) std::wstring(s); }
+    __forceinline ~EffectResourceString() { ((std::wstring*)storage)->std::wstring::~basic_string(); }
 };
-}
+
+class EffectResourceArgument {
+public:
+    unsigned int storage[sizeof(std::wstring) / sizeof(unsigned int)];
+    __forceinline EffectResourceArgument(const wchar_t* s) { new (storage) std::wstring(s); }
+    __forceinline ~EffectResourceArgument() { ((std::wstring*)storage)->std::wstring::~basic_string(); }
+};
 
 class String {
 public:
-    std::wstring ToLowerAscii();
+    EffectResourceString ToLowerAscii();
 };
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString(const wchar_t* s) : std::wstring(s) {}
-    int ReplaceFirst(const ECString& from, const ECString& to, int start);
-};
-}
-
-void* operator new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 class CDataArrays {
 public:
@@ -65,26 +71,28 @@ public:
     int EFFECTAREAOFEFFECT(int, int);
 };
 
+#pragma inline_depth(0)
+
 // FUNCTION: 0x00662610
 int ScriptCommand::EFFECTAREAOFEFFECT(int, int argc)
 {
     int extra = 0;
     int id;
     CGameEffect* effect;
-    std::wstring res;
+    EffectResourceString res;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopResource(&res) == 0)
+    if (g_pVirtualMachine->StackPopResource((std::wstring*)&res) == 0)
         return -639;
     if (argc > 2) {
         if (g_pVirtualMachine->StackPopInteger(&extra) == 0)
             return -639;
     }
     effect = new CGameEffect(5);
-    std::wstring lower = ((String*)&res)->ToLowerAscii();
-    ((ECBase::ECString*)&lower)->ReplaceFirst(ECBase::ECString(L".ncs"), ECBase::ECString(L""), 0);
+    EffectResourceString lower = ((String*)&res)->ToLowerAscii();
+    ((ECBase::ECString*)&lower)->ReplaceFirst((ECBase::ECString*)&EffectResourceArgument(L".ncs"), (ECBase::ECString*)&EffectResourceArgument(L""), 0);
     ((CDataArrays*)effect)->SetInteger(0, id);
-    ((CDataArrays*)effect)->SetString(0, &lower);
+    ((CDataArrays*)effect)->SetString(0, (std::wstring*)&lower);
     if (g_clientExoApp->GetGameObjectById(this->unk8) != 0)
         effect->SetCreator(this->unk8);
     if (extra > 0)

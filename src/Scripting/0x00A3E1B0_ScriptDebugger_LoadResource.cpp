@@ -1,24 +1,4 @@
-namespace std {
-    class wstring {
-    public:
-        char pad[28];
-        wstring(const wchar_t* s);
-        ~wstring();
-        void* append(const void* right);
-    };
-}
-
-class Resources {
-public:
-    int raw;
-    ~Resources();
-    void* Data();
-    int Size();
-    void Release();
-    Resources& operator=(const Resources& other);
-    static Resources Find(const std::wstring& name, int type);
-};
-
+#include "Resources.h"  // verified class header (tools/adopt.py)
 extern int DAT_00AF046C;
 
 class ScriptDebugger {
@@ -37,9 +17,9 @@ int ScriptDebugger::LoadResource(void* name, void* outData, void* outSize, void*
     }
     std::wstring local2c(s);
     if (owner != 0) {
-        local2c.append((char*)owner + 0x20);
+        local2c.append(*(const std::wstring*)((char*)owner + 0x20));
     }
-    *(Resources*)this = Resources::Find(local2c, DAT_00AF046C);
+    *(Resources*)this = Resources::Find(&local2c, DAT_00AF046C);
     if (*(int*)this == 0) {
         return -603;
     }

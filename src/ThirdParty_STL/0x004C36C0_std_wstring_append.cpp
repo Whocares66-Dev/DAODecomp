@@ -1,30 +1,17 @@
-#include <string.h>
-#pragma intrinsic(wcslen)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
+class String : public ECBase::ECString {
 public:
-    int pad0[7];
-    void* append(const wchar_t* ptr, unsigned int count);
+    std::wstring& FUN_004C1930(const wchar_t* value, unsigned count);
+    ECBase::ECString* FUN_004C36C0(const wchar_t* value);
 };
-}
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring text;
-    int unk1C;
-    static const wchar_t s_emptyChars[];
-    ECString* append(const wchar_t* value);
-};
-}
 
 // FUNCTION: 0x004C36C0
-ECBase::ECString* ECBase::ECString::append(const wchar_t* value)
+ECBase::ECString* String::FUN_004C36C0(const wchar_t* value)
 {
     if (value == 0) {
         value = s_emptyChars;
     }
-    text.append(value, wcslen(value));
+    FUN_004C1930(value, (unsigned)wcslen(value));
     return this;
 }

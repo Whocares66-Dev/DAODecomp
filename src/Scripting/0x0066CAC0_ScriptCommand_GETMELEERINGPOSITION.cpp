@@ -1,15 +1,20 @@
-#include <windows.h>
 #include <xmmintrin.h>
+#include "MeleeRing.h"  // verified class header (tools/adopt.py)
 
-struct Vector3 { float x, y, z; };
-struct MeleeRing { Vector3 centre; };
-
-struct MeleeRings {
-    int unk0;
-    MeleeRing** begin;
-    MeleeRing** end;
-    MeleeRing* At(unsigned int index);
-};
+// The collection header carries abbreviated versions of the shared ring types.
+#define vector RingCollectionVector
+#define ECDynArray RingCollectionDynArray
+#define FixedArray RingCollectionFixedArray
+#define Vector3 RingCollectionPosition
+#define Vec4f RingCollectionVec4
+#define MeleeRing RingCollectionEntry
+#include "MeleeRings.h"  // verified class header (tools/adopt.py)
+#undef MeleeRing
+#undef Vec4f
+#undef Vector3
+#undef FixedArray
+#undef ECDynArray
+#undef vector
 
 class CCCreature {
 public:
@@ -63,8 +68,8 @@ int ScriptCommand::GETMELEERINGPOSITION(int, int)
     CCCreature* c = g_clientExoApp->GetCreatureById(objectId);
     if (c != 0) {
         MeleeRings* r = &c->meleeRings;
-        if (index < (c->meleeRings.begin ? (unsigned)(r->end-c->meleeRings.begin) : 0)) {
-            MeleeRing* p = r->At(index);
+        if (index < (c->meleeRings.rings.first ? (unsigned)(r->rings.last-c->meleeRings.rings.first) : 0)) {
+            MeleeRing* p = reinterpret_cast<MeleeRing*>(r->At(index));
             Vec4 tmp;
             tmp.x = p->centre.x;
             tmp.y = p->centre.y;

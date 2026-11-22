@@ -1,17 +1,10 @@
-namespace Graphics {
-class MaterialLogicTemp {
-public:
-    int pad0[2];
-    int unk8;
-    void* technique;
-    void SetTechnique(void* child);
-};
-}
+#include "Graphics/MaterialLogicTemp.h"
 
 // FUNCTION: 0x00A132F0
 void Graphics::MaterialLogicTemp::SetTechnique(void* child)
 {
-    if (unk8 == 0) {
-        technique = child;
+    // Preserve the original accesses at offsets 0x08 and 0x0C.
+    if (name.pad[0] == 0) {
+        name.pad[1] = reinterpret_cast<int>(child);
     }
 }

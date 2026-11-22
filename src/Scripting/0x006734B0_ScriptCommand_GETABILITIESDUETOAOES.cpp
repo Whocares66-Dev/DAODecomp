@@ -1,43 +1,35 @@
-#include <windows.h>
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase { template<class T> class ECDynArray { public: static T s_default; }; }
 namespace std {
-template<class T> class vector {
+template<> class vector<unsigned int> {
 public:
     int unk0;
-    T* first;
-    T* last;
-    T* end;
-    vector(int);
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
+    vector(unsigned int);
     unsigned int size();
     __forceinline unsigned int count() const {
         return first == 0 ? 0 : static_cast<unsigned int>(last - first);
     }
-    __forceinline T& operator[](unsigned int i) {
+    __forceinline unsigned int& operator[](unsigned int i) {
         if (!(i < count()))
             _invalid_parameter_noinfo();
         return first[i];
     }
-    __forceinline T& at(unsigned int i) {
+    __forceinline unsigned int& at(unsigned int i) {
         if (i < count())
             return (*this)[i];
-        return ECBase::ECDynArray<T>::s_default;
+        return ECBase::ECDynArray<unsigned int>::s_default;
     }
-    void push_back(const T& v);
+    void push_back(const unsigned int& v);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
 }
-
-class ScriptArray {
-public:
-    int unk0;
-    int unk4;
-    ScriptArray(std::vector<unsigned int>* intVector);
-    ~ScriptArray();
-};
 
 class CVirtualMachine {
 public:

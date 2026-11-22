@@ -1,3 +1,4 @@
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 namespace NXU {
 class TiXmlNode {
 public:
@@ -14,7 +15,7 @@ public:
     char pad1C[0xC];
     TiXmlNode* nextSibling;
 };
-class TiXmlString { public: char* rep_; const char* c_str() const { return rep_ + 8; } };
+
 class TiXmlAttribute {
 public:
     TiXmlAttribute* Next();
@@ -30,7 +31,8 @@ public:
     TiXmlAttribute sentinel;
     TiXmlAttribute* firstAttribute;
 };
-__forceinline void CopyAttribute(TiXmlElement* target, TiXmlString name, TiXmlString value) { target->SetAttribute(name.c_str(), value.c_str()); }
+struct AttributeTextView { const char* rep; AttributeTextView(const TiXmlString& s) : rep(s.rep) {} };
+__forceinline void CopyAttribute(TiXmlElement* target, AttributeTextView name, AttributeTextView value) { target->SetAttribute(name.rep + 8, value.rep + 8); }
 }
 // FUNCTION: 0x008D7490
 void NXU::TiXmlElement::CopyTo(TiXmlElement* target) const {

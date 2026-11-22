@@ -1,12 +1,20 @@
 #include <windows.h>
-
-class Command;
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
-};
+#pragma push_macro("small")
+#undef small
+// Keep the standalone header's auxiliary data-array declaration separate.
+#define CDataArrays CommandHeaderDataArrays
+#include "Command.h"
+#undef CDataArrays
+#pragma pop_macro("small")
+// CommandPool carries its own minimal Command and vector declarations.
+#define Command CommandPoolHeaderCommand
+#define vector CommandPoolHeaderVector
+// This caller uses the instance overload omitted by the standalone header.
+#define ReleaseCommand(args) ReleaseCommand(args); void __thiscall ReleaseCommand(unsigned int* command)
+#include "CommandPool.h"
+#undef ReleaseCommand
+#undef vector
+#undef Command
 
 class CAIMaster {
 public:
@@ -38,13 +46,6 @@ public:
     void SetInteger(int index, int value);
 };
 
-class Command {
-public:
-    void SetType(unsigned char t);
-    int unk0;
-    CDataArrays* data;
-};
-
 class ScriptCommand {
 public:
     bool PopEquipSlotAndWeaponSet(int* a, int* b);
@@ -63,7 +64,7 @@ int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)
     Command* made = 0;
     Command* cmd = 0;
     if (pool) {
-        Command* active = pool->New();
+        Command* active = reinterpret_cast<Command*>(pool->New());
         cmd = active;
         data = new CDataArrays();
         data->SetObject(0, obj);
@@ -78,11 +79,11 @@ int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)
         } else {
             active->SetType(0x1e);
         }
-        active->data = data;
+        active->data = reinterpret_cast<CommandHeaderDataArrays*>(data);
         made = active;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)made) == 0)
         return -638;
-    ((CommandPool*)this)->ReleaseCommand(&cmd);
+    ((CommandPool*)this)->ReleaseCommand(reinterpret_cast<unsigned int*>(&cmd));
     return 0;
 }

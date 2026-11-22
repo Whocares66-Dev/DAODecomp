@@ -1,20 +1,8 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-    class wstring {
-    public:
-        int pad[7];
-        wstring();
-        wstring(const wchar_t* s);
-        ~wstring();
-        wstring& operator=(const wstring& o);
-    };
-}
-
-namespace ECBase {
-    class ECString {
-    public:
-        int pad[7];
-        void Assign(const wchar_t* s);
-    };
+template<> basic_string<unsigned short>::basic_string();
+template<> basic_string<unsigned short>::~basic_string();
+template<> basic_string<unsigned short>& basic_string<unsigned short>::operator=(const basic_string<unsigned short>&);
 }
 
 namespace ECMemory {
@@ -31,10 +19,10 @@ private:
     int* unk84;
     int* flagsB;
     int* slots;
-    std::wstring* names90;
-    std::wstring* types;
-    std::wstring* names98;
-    std::wstring* unk9c;
+    std::basic_string<unsigned short>* names90;
+    std::basic_string<unsigned short>* types;
+    std::basic_string<unsigned short>* names98;
+    std::basic_string<unsigned short>* unk9c;
 };
 
 // FUNCTION: 0x00A3D690
@@ -51,10 +39,10 @@ int ScriptDebugger::AllocVariableSlot()
     int* b = new int[n];
     int* c = new int[n];
     int* d = new int[n];
-    std::wstring* w1 = new std::wstring[n];
-    std::wstring* w2 = new std::wstring[n];
-    std::wstring* w3 = new std::wstring[n];
-    std::wstring* w4 = new std::wstring[n];
+    std::basic_string<unsigned short>* w1 = new std::basic_string<unsigned short>[n];
+    std::basic_string<unsigned short>* w2 = new std::basic_string<unsigned short>[n];
+    std::basic_string<unsigned short>* w3 = new std::basic_string<unsigned short>[n];
+    std::basic_string<unsigned short>* w4 = new std::basic_string<unsigned short>[n];
     for (i = 0; i < count; i++) {
         a[i] = flagsA[i];
         b[i] = unk84[i];

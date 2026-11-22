@@ -1,30 +1,21 @@
-#include <windows.h>
+// Supplement the missing static predicate without changing the header layout.
+#define AbilityIs() AbilityIs(); static bool __stdcall CreatorIs(void*, int)
+#include "EffectsHolder.h"
+#undef AbilityIs
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int size();
-    __forceinline unsigned count() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T* Data() const { return first; }
-    T& operator[](unsigned i) {
-        if (!(i < count())) _invalid_parameter_noinfo();
-        return ((T*)Data())[i];
-    }
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
-}
-
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     static T s_default;
+    __forceinline unsigned count() const { return this->first == 0 ? 0 : (unsigned)(this->last-this->first); }
+    __forceinline T* Data() const { return this->first; }
+    T& CheckedAt(unsigned i) {
+        if (!(i < count())) _invalid_parameter_noinfo();
+        return ((T*)Data())[i];
+    }
     T* At(unsigned i) {
-        if (i < this->count()) return &std::vector<T>::operator[](i);
+        if (i < this->count()) return &CheckedAt(i);
         return &s_default;
     }
 };
@@ -36,28 +27,6 @@ public:
     int StackPopInteger(int* out);
 };
 extern CVirtualMachine* g_pVirtualMachine;
-
-class EffectMatcher {
-public:
-    typedef bool (__stdcall *Fn)(void*,int);
-    static bool __stdcall CreatorIs(void*,int);
-    static bool __stdcall AbilityIs(void*,int);
-    Fn fn;
-    int value;
-    bool flag;
-};
-
-class EffectsHolder {
-public:
-    void RemoveMatchingEffects(void* matchers, bool includeProtected);
-};
-
-class EffectMatcherVector : public std::vector<void*> {
-public:
-    int unkC;
-    EffectMatcherVector(EffectMatcher::Fn fn, int creator, bool flag);
-    void PushBack(const EffectMatcher& arg);
-};
 
 class CCObject {
 public:
@@ -101,11 +70,11 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
                 unsigned* elem=((ECBase::ECDynArray<unsigned>*)areaVec)->At(i);
                 CCObject* o2 = g_clientExoApp->GetObjectById(*elem);
                 if (o2 != 0) {
-                    EffectMatcherVector matchers(EffectMatcher::CreatorIs, creator, false);
+                    EffectMatcherVector matchers((EffectMatcher::Fn)EffectMatcher::CreatorIs, creator, false);
 
                     if (ability != 0) {
-                        EffectMatcher arg = {EffectMatcher::AbilityIs, ability, false};
-                        matchers.PushBack(arg);
+                        EffectMatchRule arg = {(void*)EffectMatcher::AbilityIs, ability, false};
+                        matchers.PushBack((const EffectMatcher&)arg);
                     }
                     ((EffectsHolder*)((char*)o2 + 0x70))->RemoveMatchingEffects(&matchers, false);
                 }

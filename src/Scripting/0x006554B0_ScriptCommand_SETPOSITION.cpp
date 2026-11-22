@@ -1,12 +1,25 @@
-#include <windows.h>
-#include <xmmintrin.h>
+#include "EffectsHolder.h"
+
+// The animation headers describe different subsets of the same engine types.
+// Keep their auxiliary declarations local to the interface that uses them.
+#define Vector3 RootMotionVector3
+#include "RootMotion.h"
+#undef Vector3
+
+#define Vector3 SyncVector3
+#define Vector4f SyncVector4f
+#define Quaternion SyncQuaternion
+#define RootMotion SyncRootMotion
+#define CCCreature SyncCreature
+#include "SyncAlign.h"
+#undef CCCreature
+#undef RootMotion
+#undef Quaternion
+#undef Vector4f
+#undef Vector3
 
 struct __declspec(align(16)) Vec4 {
     float x, y, z, w;
-};
-
-struct Vec3 {
-    float x, y, z;
 };
 
 class CVirtualMachine {
@@ -25,49 +38,8 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class RootMotion {
-public:
-    void Reset();
-};
-
-class SyncAlign {
-public:
-    void SetRate(float rate);
-    void StopPartnerRate();
-};
-
 class MovementPath;
 class CCArea;
-
-class EffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void* GetAnimation();
-    void RemoveSyncEffects();
-};
 
 class CCObject {
 public:
@@ -163,8 +135,8 @@ int ScriptCommand::SETPOSITION(int, int)
             SyncAlign* sa = (SyncAlign*)((char*)c + 0x744);
             sa->SetRate(0.0f);
             sa->StopPartnerRate();
-            void* anim = eh->GetAnimation();
-            ((RootMotion*)((char*)anim + 0x80))->Reset();
+            AnimNode* anim = ((CCAnimBase*)eh)->GetAnimation();
+            ((RootMotion*)anim->GetRootMotion())->Reset();
             c->SetPosition(&out, false);
             return 0;
         }

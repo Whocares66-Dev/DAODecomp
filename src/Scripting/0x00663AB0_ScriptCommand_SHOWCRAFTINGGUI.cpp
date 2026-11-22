@@ -1,27 +1,27 @@
 #include <windows.h>
+#include "ShowCraftingGUIMessage.h"  // verified class header (tools/adopt.py)
+
+#include <new>
+
+class ScopedCraftingMessage;
+inline void* operator new(size_t, ScopedCraftingMessage* storage) throw() { return storage; }
+
+class ScopedCraftingMessage {
+public:
+    int storage[sizeof(ShowCraftingGUIMessage) / sizeof(int)];
+    __forceinline ScopedCraftingMessage(const int& value) {
+        int savedValue = value;
+        ShowCraftingGUIMessage* msg = new (this) ShowCraftingGUIMessage;
+        msg->unk4 = savedValue;
+    }
+    ~ScopedCraftingMessage() {
+        reinterpret_cast<Messages::Message*>(storage)->Message::~Message();
+    }
+};
 
 namespace Messages {
-class Message {
-public:
-    Message();
-    virtual int GetType();
-    virtual Message* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read();
-};
 bool Send(void* param_1, void* param_2);
 }
-
-class ShowCraftingGUIMessage : public Messages::Message {
-public:
-    int value;
-    ShowCraftingGUIMessage(int v) : value(v) {}
-    virtual int GetType();
-    virtual Messages::Message* Clone();
-    virtual void InitType();
-};
 
 class CVirtualMachine {
 public:
@@ -51,8 +51,9 @@ int ScriptCommand::SHOWCRAFTINGGUI(int param_1, int)
         int ok = g_pVirtualMachine->StackPopInteger(&param_1);
         if (ok == 0)
             return -639;
-        if (param_1 != 0) {
-            ShowCraftingGUIMessage msg(param_1);
+        int value = param_1;
+        if (value != 0) {
+            ScopedCraftingMessage msg(value);
             void* gui = g_clientExoApp->guiSystem;
             Messages::Send(&msg, gui);
         }

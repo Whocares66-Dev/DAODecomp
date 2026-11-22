@@ -1,7 +1,7 @@
-#include <windows.h>
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T> class vector {
+template<> class vector<void*> {
 public:
     int pad[4];
     vector(unsigned int count);
@@ -17,13 +17,6 @@ public:
     ECDynArray& operator=(const ECDynArray* other);
 };
 }
-
-class ScriptArray {
-public:
-    int pad[2];
-    ScriptArray(void* objectVector);
-    ~ScriptArray();
-};
 
 class CVirtualMachine {
 public:
@@ -71,7 +64,7 @@ int ClientScriptCommand::GETPARTYLIST(int commandId, int argumentCount)
         if (party != 0)
             ids = &party->activePartyIds;
     }
-    ScriptArray* p = new ScriptArray(&ids);
+    ScriptArray* p = new ScriptArray(reinterpret_cast<std::vector<int>*>(&ids));
     if (g_VirtualMachine->StackPushArray(p) == 0)
         return -0x27e;
     delete p;

@@ -1,4 +1,11 @@
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
 #include <windows.h>
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
+#include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
 
 namespace Stub {
 class Stub {
@@ -6,20 +13,6 @@ public:
     void ZeroDwords_0_4_8();
 };
 }
-
-class ScriptArray {
-public:
-    int Size();
-};
-
-class ScriptStackValue {
-public:
-    int tag;
-    void* value;
-    int unk8;
-    ScriptStackValue() { ((Stub::Stub*)this)->ZeroDwords_0_4_8(); }
-    ~ScriptStackValue();
-};
 
 class CVirtualMachine {
 public:
@@ -38,7 +31,7 @@ public:
 int ClientScriptCommand::GETARRAYSIZE(int commandId, int argumentCount)
 {
     int value = 0;
-    ScriptStackValue local;
+    ScriptStackValue local = (((Stub::Stub*)&local)->ZeroDwords_0_4_8(), local);
     if (g_VirtualMachine->StackPopValue(&local) == 0)
         return -0x27f;
     if ((local.tag == 0x40 || local.tag == 0x41 || local.tag == 0x42 || local.tag == 0x43 ||

@@ -1,14 +1,8 @@
 #include <string.h>
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(strlen)
 
 namespace NXU {
-
-class TiXmlString {
-public:
-    void assign(const char* s, unsigned n);
-    __forceinline const char* c_str() const { return (const char*)rep_ + 8; }
-    void* rep_;
-};
 
 class TiXmlNode {
 public:
@@ -23,7 +17,7 @@ public:
 
 // FUNCTION: 0x008D5F10
 void NXU::TiXmlNode::CopyTo(TiXmlNode* target) const {
-    const char* s = value.c_str();
+    const char* s = value.data();
     target->value.assign(s, (unsigned)strlen(s));
     target->userData = userData;
 }

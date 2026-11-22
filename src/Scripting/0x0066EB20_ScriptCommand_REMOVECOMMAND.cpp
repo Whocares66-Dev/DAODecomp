@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 
 class CCObject {
 public:
@@ -14,11 +15,6 @@ class CVirtualMachine {
 public:
     int StackPopObject(unsigned int* out);
     int StackPopEngineStructure(int type, unsigned short** out);
-};
-
-class CommandPool {
-public:
-    void ReleaseCommand(void* command);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -42,6 +38,7 @@ int ScriptCommand::REMOVECOMMAND(int, int)
     if (o != 0)
         o->ForScript_RemoveCommand(*cmd);
     CommandPool* pool = (CommandPool*)this;
-    pool->ReleaseCommand(&cmd);
+    typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
+    reinterpret_cast<ReleaseCommandCall>(&CommandPool::ReleaseCommand)(pool, &cmd);
     return 0;
 }

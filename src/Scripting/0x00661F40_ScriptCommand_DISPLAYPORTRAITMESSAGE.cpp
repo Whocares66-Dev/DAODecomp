@@ -1,9 +1,14 @@
 #include <windows.h>
+#define wstring VerifiedWString
+#include "GUI/InvokeCallbackMessage.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
+// Keep the caller's 28-byte string storage and out-of-line operations while
+// using the verified string type at the message boundary.
 namespace std {
-class wstring {
+class wstring : public VerifiedWString {
 public:
-    char buf[28];
+    char padding[8];
     wstring();
     wstring(const wchar_t* s);
     ~wstring();
@@ -15,13 +20,9 @@ public:
 };
 }
 
-namespace GUI {
-class InvokeCallbackMessage {
-public:
-    int pad[22];
-    InvokeCallbackMessage(const std::wstring& movie, const std::wstring& function, std::wstring* argument);
-    ~InvokeCallbackMessage();
-};
+__forceinline std::VerifiedWString* PortraitArgument(const std::wstring& s)
+{
+    return const_cast<std::wstring*>(&s);
 }
 
 namespace Messages {
@@ -71,7 +72,7 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
         text.append(n);
         text.append(L" ");
         text.append(s);
-        Messages::Send(&GUI::InvokeCallbackMessage(L"Portraits", L"SharedLibrary.Portrait.DisplayPortraitMessage", &text), gui);
+        Messages::Send(&GUI::InvokeCallbackMessage(PortraitArgument(L"Portraits"), PortraitArgument(L"SharedLibrary.Portrait.DisplayPortraitMessage"), &text), gui);
     }
     return 0;
 }

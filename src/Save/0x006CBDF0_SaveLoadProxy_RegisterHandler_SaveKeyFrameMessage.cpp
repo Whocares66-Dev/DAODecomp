@@ -1,68 +1,32 @@
 #include "SaveKeyFrameMessage.h"  // verified class header (tools/adopt.py)
+// The shared receiver declaration supplies the overloads. Add this file's
+// registration declarations at the start of SaveLoadProxy's public section.
+#define HandleMessage(signature) HandleMessage(signature); __if_exists(::SaveLoadProxy) { \
+    __if_not_exists(::SaveLoadProxy::StaticClassInfo) { \
+        static void* StaticClassInfo(); void RegisterHandler_SaveKeyFrameMessage(); \
+    } \
+}
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#undef HandleMessage
+#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
+// The legacy registry header also declares a separate static Send facade.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#include <string.h>
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
 void* operator_new(unsigned int size);
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-namespace Messages {
-
-
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* msg);
-};
-
-template <class T, class M, bool (T::*F)(const M&)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() {
-    }
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-}
-}
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* a, void* b, void* c);
-};
-
-class SaveLoadProxy {
-public:
-    SaveLoadProxy(const SaveLoadProxy& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SaveLoadProxy();
-    bool HandleMessage_SaveKeyFrameMessage(const SaveKeyFrameMessage& msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_SaveKeyFrameMessage();
-    char pad0[0x58 - 4];
-};
 
 // FUNCTION: 0x006CBDF0
 void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage, &SaveLoadProxy::HandleMessage_SaveKeyFrameMessage> Handler;
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage, &SaveLoadProxy::HandleMessage> Handler;
     Handler* h = (Handler*)operator_new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
-        Handler::Target v;
-        bool (SaveLoadProxy::*pm)(const SaveKeyFrameMessage&) = &SaveLoadProxy::HandleMessage_SaveKeyFrameMessage;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        h->target = v;
+        bool (SaveLoadProxy::*pm)(const SaveKeyFrameMessage&) = &SaveLoadProxy::HandleMessage;
+        memcpy(&h->handlerFn, &pm, sizeof(pm));
     } else {
         h = 0;
     }
@@ -74,5 +38,5 @@ void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage() {
         }
         SaveKeyFrameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(SaveLoadProxy::StaticClassInfo(), &SaveKeyFrameMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)SaveLoadProxy::StaticClassInfo(), (unsigned int*)&SaveKeyFrameMessage::s_classInfo, (unsigned int)h);
 }

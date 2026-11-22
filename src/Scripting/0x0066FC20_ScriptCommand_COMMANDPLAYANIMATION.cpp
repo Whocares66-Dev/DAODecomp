@@ -1,5 +1,12 @@
-class CommandPool;
-class Command;
+// Isolate auxiliary declarations shared by the standalone verified headers.
+#define CDataArrays CommandHeaderDataArrays
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef CDataArrays
+#define Command CommandPoolHeaderCommand
+#define vector CommandPoolHeaderVector
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Command
 
 class CDataArrays {
 public:
@@ -30,19 +37,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-
-class Command {
-public:
-    void SetType(unsigned char t);
-    int unk0;
-    CDataArrays* data;
-};
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
-};
 
 class ScriptCommand {
 public:
@@ -83,7 +77,7 @@ int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
             return -639;
     }
     if (handler != 0) {
-        command.value = handler->New();
+        command.value = reinterpret_cast<Command*>(handler->New());
         holder = command.value;
         CDataArrays* data = new CDataArrays();
         int flag = 0;
@@ -94,10 +88,14 @@ int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
         data->SetInteger(7, flag);
         data->SetFlag(4, animationFlag);
         command.value->SetType(0x0e);
-        command.value->data = data;
+        command.value->data = reinterpret_cast<CommandHeaderDataArrays*>(data);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, command.value) == 0)
         return -638;
-    ((CommandPool*)this)->ReleaseCommand(&holder);
+    // This caller uses the member-call ABI of the folded release routine.
+    typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
+    reinterpret_cast<ReleaseCommandCall>(&CommandPool::ReleaseCommand)(
+        reinterpret_cast<CommandPool*>(this), &holder);
     return 0;
 }
+

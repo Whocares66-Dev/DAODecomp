@@ -1,17 +1,7 @@
 #include <string.h>
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 
 namespace NXU {
-
-extern int DAT_00c3ec58;
-
-class TiXmlString {
-public:
-    TiXmlString() : rep(&DAT_00c3ec58) {}
-    ~TiXmlString();
-    TiXmlString& assign(const char* s, unsigned len);
-    TiXmlString& operator=(const char* copy) { return assign(copy, (unsigned)strlen(copy)); }
-    int* rep;
-};
 
 class TiXmlBase {
 public:
@@ -44,8 +34,8 @@ public:
 // FUNCTION: 0x008D62A0
 NXU::TiXmlAttribute::TiXmlAttribute(const char* _name, const char* _value)
 {
-    name = _name;
-    value = _value;
+    name.assign(_name, (unsigned)strlen(_name));
+    value.assign(_value, (unsigned)strlen(_value));
     unk10 = 0;
     unk20 = 0;
     unk1C = 0;

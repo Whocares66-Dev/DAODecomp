@@ -1,10 +1,16 @@
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
 #include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "CItem.h"  // verified class header (tools/adopt.py)
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
+// Retain the temporary vector's original cleanup with the shared vector layout.
 namespace std {
-template<class T> class vector {
+template<> class vector<void*> : public vector<int> {
 public:
-    int pad[4];
-    vector(unsigned int count);
+    vector(unsigned int count) : vector<int>(count) {}
     void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
@@ -15,21 +21,9 @@ public:
     void* GetAddress_0xC();
 };
 
-class CItem {
-public:
-    char pad0[0x4bc];
-    Stub stub;
-};
-
 class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);
-};
-
-class ScriptArray {
-public:
-    int pad[2];
-    ScriptArray(void* objectVector);
 };
 
 class CVirtualMachine {
@@ -56,8 +50,8 @@ int ScriptCommand::GETITEMSUBITEMS(int, int)
         return -639;
     CItem* item = (CItem*)g_clientExoApp->GetItemById(id);
     if (item != 0) {
-        void* addr = item->stub.GetAddress_0xC();
-        ScriptArray* arr = new ScriptArray(addr);
+        void* addr = ((Stub*)((char*)item + 0x4bc))->GetAddress_0xC();
+        ScriptArray* arr = new ScriptArray((std::vector<int>*)addr);
         if (g_pVirtualMachine->StackPushArray((int*)arr) == 0)
             return -638;
     } else {

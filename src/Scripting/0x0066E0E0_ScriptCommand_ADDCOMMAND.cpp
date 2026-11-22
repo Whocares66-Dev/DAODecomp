@@ -1,11 +1,12 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
+// CSCommandHandler.h carries layout-only helper declarations that overlap
+// CommandPool.h. Keep those helpers distinct within this translation unit.
+#define CommandPool CSCommandHandlerPoolLayout
+#define vector CSCommandHandlerVector
+#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef CommandPool
 
-
-class CSCommandHandler {
-public:
-    char pad0[4];
-    CommandPool pool;
-};
 
 class CClientAIMaster {
 public:
@@ -67,7 +68,7 @@ int ScriptCommand::ADDCOMMAND(int, int paramCount)
     CCObject* obj = g_clientExoApp->GetObjectById(local_c);
     if (obj == 0 || local_14 == 0) {
         if (pCVar1 != 0 && local_14 != 0) {
-            pCVar1->pool.Release(&local_14);
+            reinterpret_cast<CommandPool*>(&pCVar1->pool)->Release(&local_14);
         }
     } else {
         *(int*)(local_14 + 0xc) = local_8;

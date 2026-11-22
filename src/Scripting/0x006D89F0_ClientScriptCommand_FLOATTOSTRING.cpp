@@ -1,24 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t buf[8];
-        const wchar_t* ptr;
-    } bx;
-    int size;
-    unsigned int cap;
-    wstring();
-    ~wstring();
-    const wchar_t* c_str() const {
-        const wchar_t* p = bx.ptr;
-        if (cap < 8) p = bx.buf;
-        return p;
-    }
-};
-}
+#pragma strict_gs_check(on)
 
 class CVirtualMachine {
 public:
@@ -28,13 +11,6 @@ public:
 };
 
 extern CVirtualMachine* g_VirtualMachine;
-
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
 
 class ClientScriptCommand {
 public:
@@ -64,8 +40,8 @@ private:
 int ClientScriptCommand::FLOATTOSTRING(int commandId, int argumentCount)
 {
     float value = 0.0f;
-    std::wstring fmt;
-    std::wstring out;
+    ECBase::ECString fmt;
+    ECBase::ECString out;
     int width;
     int precision;
     if (g_VirtualMachine->StackPopFloat(&value) == 0)
@@ -88,7 +64,9 @@ int ClientScriptCommand::FLOATTOSTRING(int commandId, int argumentCount)
         ECBase::ECString::Format(&fmt, (unsigned short*)L"%%%2d.%02df", width, precision);
     else
         ECBase::ECString::Format(&fmt, (unsigned short*)L"%%%1d.%02df", width, precision);
-    ECBase::ECString::Format(&out, (unsigned short*)fmt.c_str(), value);
+    const wchar_t* format = fmt.heap;
+    if (fmt._Myres < 8) format = fmt.buffer;
+    ECBase::ECString::Format(&out, (unsigned short*)format, value);
     if (g_VirtualMachine->StackPushString(&out) == 0)
         return -0x27e;
     return 0;

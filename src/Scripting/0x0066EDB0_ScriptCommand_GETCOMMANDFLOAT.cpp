@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 
 class CDataArrays {
 public:
@@ -18,11 +19,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-
-class CommandPool {
-public:
-    void ReleaseCommand(void* command);
-};
 
 class ScriptCommand : public CommandPool {
 public:
@@ -45,6 +41,6 @@ int ScriptCommand::GETCOMMANDFLOAT(int, int)
         result = obj->arrays->GetFloat(index);
     if (g_pVirtualMachine->StackPushFloat(result) == 0)
         return -638;
-    ReleaseCommand(&obj);
+    ((void (__thiscall*)(CommandPool*, void*))CommandPool::ReleaseCommand)(this, &obj);
     return 0;
 }

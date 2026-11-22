@@ -1,17 +1,12 @@
-namespace GraphicsStructures {
-class ObjectNode {
-public:
-    int pad0[0x4 / 4];
-    char* owner;  // at +0x4
-    void* GetOwnerSimulatable();
-};
-}
+#include "GraphicsStructures/ObjectNode.h"
 
 // FUNCTION: 0x00431870
 void* GraphicsStructures::ObjectNode::GetOwnerSimulatable()
 {
-    if (owner != 0) {
-        return owner + 0x134;
+    Object* simulatableOwner = reinterpret_cast<ObjectNode*>(reinterpret_cast<char*>(this) - 0x14C)->owner;
+    if (simulatableOwner != 0) {
+        return reinterpret_cast<char*>(simulatableOwner) + 0x134;
     }
     return 0;
 }
+

@@ -1,4 +1,8 @@
+// Isolate the older LoadGameMessage base declarations from the resume header.
+#define Messages LoadGameMessageBases
 #include "LoadGameMessage.h"  // verified class header (tools/adopt.py)
+#undef Messages
+#include "ResumeGameMessage.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -19,23 +23,6 @@ public:
 };
 }
 
-// Use the shared message bases supplied by LoadGameMessage.h.
-class ResumeGameMessage : public Messages::GameMessage {
-public:
-    ResumeGameMessage() {}
-    virtual void vf18();
-    virtual void* GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    static void* Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
 
 class Stub {
 public:

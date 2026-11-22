@@ -1,3 +1,14 @@
+// Isolate the header string model from LocString's shared string layout.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#define std ECStringStd
+#include "ECBase/ECString.h"
+#undef std
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#define wstring ReaderWString
+#include "Gff4/StructReader.h"
+#undef wstring
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 #include <new>
@@ -27,17 +38,10 @@ protected:
 };
 }
 
+__forceinline const wchar_t* StringData(const std::wstring& text) {
+    return text.cap >= 8 ? *reinterpret_cast<const wchar_t* const*>(text.buf) : text.buf;
+}
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline const wchar_t* data() const {
-        return cap >= 8 ? *reinterpret_cast<const wchar_t* const*>(buf) : buf;
-    }
-    bool operator!=(ECString*);
-    ECString* Assign(const wchar_t*);
-    static void __cdecl Format(void*, const wchar_t*, ...);
-};
-
 template<class T>
 class ECDynArray : public std::vector<T> {
 public:
@@ -96,14 +100,15 @@ namespace DateTimeLocalization {
 void __cdecl FormatDateAndTime(unsigned __int64 time, ECBase::ECString* out);
 }
 
-namespace Gff4 {
-class StructReader {
-public:
-    unsigned int image, imageSize, typeIndex, data;
-};
-}
-
 typedef ECBase::ECDynArray<SaveFileInfo*> SaveList;
+
+// Keep the incoming value in opaque ABI storage; interpret it through the verified reader.
+struct SaveMetaValue {
+    unsigned __int64 storage[2];
+    __forceinline const Gff4::StructReader& reader() const {
+        return reinterpret_cast<const Gff4::StructReader&>(*this);
+    }
+};
 
 class SaveLoadProxy {
 public:
@@ -113,7 +118,7 @@ public:
     SmartData::Attribute<SaveList, SmartData::IndexedPointerMemberLookup> list134;
 
     void AddSaveFileInfo(int number, int kind, const ECBase::ECString& fileName,
-                         SaveTime time, Gff4::StructReader meta, const ECBase::ECString& screenshotPath);
+                         SaveTime time, SaveMetaValue meta, const ECBase::ECString& screenshotPath);
     void ReadMetaAreaName(Gff4::StructReader, ECBase::ECString&);
     void ReadMetaSaveName(Gff4::StructReader, ECBase::ECString&);
     void ReadMetaTimePlayed(Gff4::StructReader, ECBase::ECString&);
@@ -123,17 +128,17 @@ public:
 
 // FUNCTION: 0x006CF550
 void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString& fileName,
-                                    SaveTime time, Gff4::StructReader meta,
+                                    SaveTime time, SaveMetaValue meta,
                                     const ECBase::ECString& screenshotPath)
 {
     IntAttribute& saveMode = mode;
     SaveFileInfo* info = new SaveFileInfo(number, kind, time.low, time.high, screenshotPath);
     SaveFileInfo* selected = info;
 
-    ECBase::ECString prefix, separator;
+    std::wstring prefix, separator;
     switch (kind) {
     case 0:
-        prefix.Assign(L"");
+        reinterpret_cast<ECBase::ECString&>(prefix).Assign(L"");
         break;
     case 1:
         static_cast<std::wstring&>(prefix) = *LocString(0x618db).GetText();
@@ -148,29 +153,29 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
         return;
     }
 
-    ECBase::ECString::Format(&separator, L" (%d) - ", number);
-    if (meta.data) {
-        ECBase::ECString area(g_emptyString);
-        ReadMetaAreaName(meta, area);
-        ECBase::ECString name(g_emptyString);
-        ReadMetaSaveName(meta, name);
+    ECBase::ECString::Format(&separator, (unsigned short*)L" (%d) - ", number);
+    if (meta.reader().dataPtr) {
+        std::wstring area(reinterpret_cast<const std::wstring&>(g_emptyString));
+        ReadMetaAreaName(meta.reader(), reinterpret_cast<ECBase::ECString&>(area));
+        std::wstring name(reinterpret_cast<const std::wstring&>(g_emptyString));
+        ReadMetaSaveName(meta.reader(), reinterpret_cast<ECBase::ECString&>(name));
 
         if (area.size)
-            static_cast<std::wstring&>(selected->area.GetRef()) = area;
+            reinterpret_cast<std::wstring&>(selected->area.GetRef()) = area;
 
-        const wchar_t* title = name != &g_emptyString ? name.data() :
-                               area != &g_emptyString ? area.data() : fileName.data();
-        ECBase::ECString::Format(&selected->name.GetRef(), L"%ls%ls%ls", prefix.data(),
-                                 prefix != &g_emptyString ? separator.data() : L"", title);
-        ReadMetaTimePlayed(meta, selected->timePlayed.GetRef());
+        const wchar_t* title = reinterpret_cast<ECBase::ECString&>(name) != &g_emptyString ? StringData(name) :
+                               reinterpret_cast<ECBase::ECString&>(area) != &g_emptyString ? StringData(area) : StringData(reinterpret_cast<const std::wstring&>(fileName));
+        ECBase::ECString::Format(&selected->name.GetRef(), (unsigned short*)L"%ls%ls%ls", StringData(prefix),
+                                 reinterpret_cast<ECBase::ECString&>(prefix) != &g_emptyString ? StringData(separator) : L"", title);
+        ReadMetaTimePlayed(meta.reader(), selected->timePlayed.GetRef());
         if (saveMode.Get() == 2)
-            ReadMetaStoryText(meta, selected->story.GetRef());
+            ReadMetaStoryText(meta.reader(), selected->story.GetRef());
 
         LocString className;
-        ReadMetaClass(meta, className, selected->classID.GetRef());
+        ReadMetaClass(meta.reader(), className, selected->classID.GetRef());
     } else {
-        ECBase::ECString::Format(&selected->name.GetRef(), L"%ls%ls%ls", prefix.data(),
-                                 prefix != &g_emptyString ? separator.data() : L"", fileName.data());
+        ECBase::ECString::Format(&selected->name.GetRef(), (unsigned short*)L"%ls%ls%ls", StringData(prefix),
+                                 reinterpret_cast<ECBase::ECString&>(prefix) != &g_emptyString ? StringData(separator) : L"", StringData(reinterpret_cast<const std::wstring&>(fileName)));
     }
 
     DateTimeLocalization::FormatDateAndTime(time.value, &selected->lastPlayed.GetRef());

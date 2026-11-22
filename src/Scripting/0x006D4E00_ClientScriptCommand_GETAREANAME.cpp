@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -39,13 +40,6 @@ public:
 };
 #pragma pack(pop)
 
-class ResRef {
-public:
-    CResRef sub;
-    ResRef();
-    char* ToCString();
-};
-
 class CCObject {
 public:
     CCArea* Area();
@@ -82,7 +76,7 @@ int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
             ResRef* ref = (ResRef*)refBuf;
             ref->ResRef::ResRef();
             p.src = area->res;
-            ref->sub.CopyLowered(&p.out, &p.src);
+            ((CResRef*)ref)->CopyLowered(&p.out, &p.src);
             char* text = ref->ToCString();
             result = text;
         }

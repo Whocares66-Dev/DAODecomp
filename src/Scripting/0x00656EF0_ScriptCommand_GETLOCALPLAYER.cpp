@@ -1,14 +1,25 @@
 #include <windows.h>
+#define wstring VerifiedWString
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
+// Take the string layout from the verified declaration and retain the original
+// out-of-line default constructor and destructor symbols used by this command.
 namespace std {
-class wstring {
+class wstring : public VerifiedWString {
 public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
+    wchar_t gsBuffer[0];
     wstring();
     ~wstring();
 };
 }
+
+struct LocalKey {
+    unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+    __forceinline ScriptVariableKey* Get() { return reinterpret_cast<ScriptVariableKey*>(storage); }
+    __forceinline LocalKey() {}
+};
 
 class CVirtualMachine {
 public:
@@ -28,31 +39,9 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptVariableTable;
-class CCArea; class CCModule; class CCObject;
-class CGameObject {
-public:
-    __forceinline ScriptVariableTable* GetVariableTable();
-    virtual ~CGameObject();
-    virtual void SetId(int unique);
-    virtual CCArea* vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual CCObject* vf18();
-    virtual CCModule* vf1C();
-    int pad0[4];
-    unsigned char objectType;
-};
-
 class Stub {
 public:
     void* GetDword_0x0();
-};
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name, int mode);
 };
 
 class ScriptVariableTable {
@@ -68,11 +57,11 @@ public:
 };
 
 __forceinline ScriptVariableTable* TableAt(int base, int offset) { return (ScriptVariableTable*)(base + offset); }
-__forceinline ScriptVariableTable* CGameObject::GetVariableTable() {
+__forceinline ScriptVariableTable* GetVariableTable(CGameObject* obj) {
     ScriptVariableTable* backend = 0;
-    if (objectType == 4) backend = TableAt((int)vf08(), 0x260);
-    else if (objectType == 3) backend = TableAt((int)vf1C(), 0x394);
-    else if (vf18()) backend = TableAt((int)vf18(), 0x2e0);
+    if (obj->objectType == 4) backend = TableAt(obj->vf08(), 0x260);
+    else if (obj->objectType == 3) backend = TableAt(obj->vf1C(), 0x394);
+    else if (obj->vf18()) backend = TableAt(obj->vf18(), 0x2e0);
     return backend;
 }
 
@@ -80,7 +69,7 @@ __forceinline ScriptVariableTable* CGameObject::GetVariableTable() {
 int ScriptCommand::GETLOCALPLAYER(int, int)
 {
     int id;
-    ScriptVariableKey key;
+    LocalKey key;
     std::wstring name;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
@@ -88,11 +77,11 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
         return -639;
     ScriptVariableTable* backend = 0;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(id);
-    if (obj) backend = obj->GetVariableTable();
+    if (obj) backend = GetVariableTable(obj);
     unsigned int result = 0xffffffff;
     if (backend != 0) {
-        key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
-        result = backend->ForScript_GetLocalPlayer(&key);
+        key.Get()->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+        result = backend->ForScript_GetLocalPlayer(key.Get());
     }
     if (g_pVirtualMachine->StackPushEngineStructure(5, result) == 0)
         return -638;

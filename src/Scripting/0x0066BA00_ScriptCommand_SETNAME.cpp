@@ -1,15 +1,15 @@
+#pragma inline_depth(1)
+#pragma strict_gs_check(on)
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-#define STDWSTRING_GS_BUFFER
+#define STDWSTRING_H
 #include <LocString.h>
 
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    bool operator==(unsigned short* text);
+struct ScopedString : std::wstring {
+    __forceinline ScopedString() {}
+    __forceinline ~ScopedString() try {} catch (...) { throw; }
 };
-}
 
 
 class Stub {
@@ -64,17 +64,20 @@ public:
 int ScriptCommand::SETNAME(int, int)
 {
     int id = -1;
-    std::wstring text;
+    ScopedString text;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&text) == 0)
         return -639;
     CExoObject* obj = (CExoObject*)g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
-        if (obj->str.operator==((unsigned short*)L"gen00fl_dog")) {
+        if (obj->str.operator==(L"gen00fl_dog")) {
             CCParty* party = g_clientExoApp->GetParty();
             if (party != 0)
-                party->dogName = text;
+                {
+                std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+                (party->dogName.*copy)(text);
+            }
         }
         Stub* s = &obj->stub;
         ((LocString*)s->GetAddress_0xC())->SetText((wchar_t*)&text);
@@ -82,3 +85,4 @@ int ScriptCommand::SETNAME(int, int)
     }
     return 0;
 }
+

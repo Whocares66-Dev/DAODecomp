@@ -1,12 +1,7 @@
 #include <string.h>
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(strlen)
 namespace NXU {
-class TiXmlString {
-public:
-    TiXmlString& assign(const char*, unsigned);
-    const char* c_str() const { return (const char*)rep_ + 8; }
-    void* rep_;
-};
 class TiXmlNode {
 public:
     virtual ~TiXmlNode();
@@ -35,7 +30,7 @@ public:
 void NXU::TiXmlDocument::CopyTo(TiXmlDocument* target) const {
     TiXmlNode::CopyTo(target);
     target->error = error;
-    const char* s = errorDesc.c_str();
+    const char* s = errorDesc.data();
     target->errorDesc.assign(s, (unsigned)strlen(s));
     for (TiXmlNode* node = firstChild; node; node = node->nextSibling)
         target->LinkEndChild(node->Clone());

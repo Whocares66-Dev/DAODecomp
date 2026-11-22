@@ -1,9 +1,21 @@
 #include <deque>
 #include <algorithm>
+#include "Messages/PostedMessage.h"
 namespace Messages {
-struct Message { virtual void f0(); virtual Message* Clone(); virtual void f2(); virtual void f3(); virtual void Destroy(int); };
-struct PostedMessage { int a; Message* b; PostedMessage& operator=(const PostedMessage& o) { if (this != &o) { if (b) b->Destroy(1); a=o.a; Message* p = o.b; b=p ? p->Clone() : 0; } return *this; } };
+struct Message { virtual void f0(); virtual void* Clone(); virtual void f2(); virtual void f3(); virtual void Destroy(int); };
+}
+__forceinline void AssignPostedMessage(Messages::PostedMessage& dst, const Messages::PostedMessage& src) {
+    if (&dst != &src) {
+        if (dst.unk4) ((Messages::Message*)dst.unk4)->Destroy(1);
+        dst.unk0 = src.unk0;
+        PostedObject* p = (PostedObject*)src.unk4;
+        dst.unk4 = p ? p->Slot1() : 0;
+    }
 }
 typedef std::_Deque_iterator<Messages::PostedMessage, std::allocator<Messages::PostedMessage>, false> Iter;
 // FUNCTION: 0x004D8030 std::_Copy_backward_opt
-template Iter std::_Copy_backward_opt(Iter, Iter, Iter, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
+template<> Iter std::_Copy_backward_opt(Iter first, Iter last, Iter dest, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag) {
+    while (first != last)
+        AssignPostedMessage(*--dest, *--last);
+    return dest;
+}

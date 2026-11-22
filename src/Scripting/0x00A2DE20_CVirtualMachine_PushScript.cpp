@@ -1,31 +1,6 @@
 // Candidate for 0x00A2DE20 CVirtualMachine::PushScript.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
-
-class CVirtualMachineStack;
-
-class CVirtualMachineScript
-{
-public:
-    CVirtualMachineStack* savedStack;
-    int savedSp;
-    int startAddress;
-    int savedReturnDepth;
-    int savedReturnAddresses[128];
-    int savedLevelBaseDepth;
-    int field_0x214;
-    unsigned char* code;
-    int codeSize;
-    std::wstring name;
-    int pad;
-};
-
+#include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 class CVirtualMachine
 {
 public:
@@ -53,7 +28,8 @@ int CVirtualMachine::PushScript(CVirtualMachineScript* scriptState)
         }
     }
 
-    scripts[nestingLevel].name = scriptState->name;
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (scripts[nestingLevel].name.*assign)(scriptState->name);
     scripts[nestingLevel].savedStack = scriptState->savedStack;
     scripts[nestingLevel].savedSp = scriptState->savedSp;
     scripts[nestingLevel].startAddress = scriptState->startAddress;
@@ -69,7 +45,7 @@ int CVirtualMachine::PushScript(CVirtualMachineScript* scriptState)
         i = i + 4;
     } while (i < 0x80);
 
-    scripts[nestingLevel].field_0x214 = scriptState->field_0x214;
+    scripts[nestingLevel].unk214 = scriptState->unk214;
     if (scriptState->code != 0) {
         scripts[nestingLevel].code = scriptState->code;
         scripts[nestingLevel].codeSize = scriptState->codeSize;

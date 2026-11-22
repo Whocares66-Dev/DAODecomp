@@ -1,10 +1,4 @@
-class CVirtualMachineCmdImplementer
-{
-public:
-    virtual void unk0();
-    virtual void unk1();
-};
-
+#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 class CVirtualMachine
 {
 public:
@@ -18,6 +12,6 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer* imple
 {
     this->implementer = implementer;
     if (implementer != 0) {
-        implementer->unk1();
+        implementer->InitializeCommands();
     }
 }

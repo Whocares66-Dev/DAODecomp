@@ -1,5 +1,13 @@
 #include <windows.h>
 
+// Isolate the cache header's incompatible support declarations.
+#define std ScriptCacheStd
+#define Resources ScriptCacheResources
+#include "ScriptCache.h"
+#undef Resources
+#undef std
+#include "CVirtualMachineScript.h"
+
 namespace std {
 template<class T> class vector {
 public:
@@ -7,31 +15,12 @@ public:
     void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
 }
 
-class ScriptCache {
-public:
-    ~ScriptCache();
-};
-
-class CVirtualMachineStack {
-public:
+// Preserve the VM's embedded stack storage and automatic cleanup.
+struct VMStackStorage : CVirtualMachineStack {
     int pad[6];
-    void Clear();
-    ~CVirtualMachineStack() { Clear(); }
-};
-
-class CVirtualMachineScript {
-public:
-    int pad[0x240 / 4];
-    void Clear();
-    ~CVirtualMachineScript();
+    ~VMStackStorage() { Clear(); }
 };
 
 class CVirtualMachine {
@@ -47,7 +36,7 @@ public:
     CVirtualMachineScript scripts[10];
     int selfValid[10];
     int selfId[10];
-    CVirtualMachineStack stack;
+    VMStackStorage stack;
     int pad1[(0x1974 - 0x1750) / 4];
     ScriptCache* scriptCache;
     std::vector<void*> stringScratch;

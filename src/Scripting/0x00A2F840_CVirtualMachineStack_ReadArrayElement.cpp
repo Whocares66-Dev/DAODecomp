@@ -1,11 +1,28 @@
+#include "ECBase/ECString.h"
+// Isolate the auxiliary vector declaration in the standalone array header.
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#define vector ScriptArrayHeaderVector
 #include "ScriptArray.h"
-namespace ECBase { class ECString; }
+#undef vector
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 namespace std {
 template<> class vector<unsigned int> { public: unsigned int size() const; };
-class wstring { public: int pad[7]; wstring(const wstring&); wstring(const char*); wstring(const ECBase::ECString&); };
+}
+// The game supplies narrow-text and resource-string constructor overloads.
+// Inherit the verified storage without adding fields.
+namespace ScriptStrings {
+class NarrowString_FUN_004C4140 : public std::wstring {
+public:
+ NarrowString_FUN_004C4140(const char*);
+};
+class ResourceString_FUN_0069BBD0 : public std::wstring {
+public:
+ ResourceString_FUN_0069BBD0(const ECBase::ECString&);
+};
 }
 namespace ECBase {
-class ECString : public std::wstring {};
 template<class T> class ECDynArray { public: void* At(unsigned int); };
 }
 class Core { public: template<class T> T* VectorAt(unsigned int); };
@@ -52,16 +69,16 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
       ((std::wstring**)values)[destinationCell] = s;
       break;
      }
-     ((std::wstring**)values)[destinationCell] = new std::wstring("");
+     ((std::wstring**)values)[destinationCell] = new ScriptStrings::NarrowString_FUN_004C4140("");
      return 1;
     }
     case 0x60: {
      ECBase::ECDynArray<ECBase::ECString*>* v = (ECBase::ECDynArray<ECBase::ECString*>*)arr->GetResourceVector();
      if (v && elementIndex < ((std::vector<unsigned int>*)v)->size()) {
-      ((std::wstring**)values)[destinationCell] = new std::wstring(**(ECBase::ECString**)v->At(elementIndex));
+      ((std::wstring**)values)[destinationCell] = new ScriptStrings::ResourceString_FUN_0069BBD0(**(ECBase::ECString**)v->At(elementIndex));
       break;
      }
-     ((std::wstring**)values)[destinationCell] = new std::wstring("");
+     ((std::wstring**)values)[destinationCell] = new ScriptStrings::NarrowString_FUN_004C4140("");
      break;
     }
     case 0x10: case 0x11: case 0x12: case 0x13: case 0x14:

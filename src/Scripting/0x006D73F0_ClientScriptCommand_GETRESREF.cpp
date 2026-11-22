@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -10,12 +12,6 @@ public:
     void operator=(const wstring& other);
 };
 }
-
-class ResRef {
-public:
-    unsigned char raw[65];
-    char* GetBuffer();
-};
 
 class CVirtualMachine {
 public:
@@ -32,20 +28,6 @@ public:
 extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(int);
-    virtual char* vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual int vf18();
-    virtual char* vf1C();
-    int pad[4];
-    unsigned char objectType;
-};
-
 class ClientScriptCommand {
 public:
     int GETRESREF(int, int);
@@ -57,7 +39,7 @@ public:
 int ClientScriptCommand::GETRESREF(int, int)
 {
     #pragma pack(push, 1)
-    struct { char pad[7]; ResRef rr; std::wstring result; } ctx;
+    struct { char pad[7]; char rr[sizeof(ResRef)]; std::wstring result; } ctx;
     #pragma pack(pop)
     unsigned int objId;
     if (g_VirtualMachine->StackPopObject(&objId) == 0)
@@ -69,15 +51,15 @@ int ClientScriptCommand::GETRESREF(int, int)
         }
         else {
             if (obj->objectType == 4) {
-                char* p = obj->vf08() + 0x18;
-                ctx.rr = *(ResRef*)(p + 0x68);
-                std::wstring tmp(ctx.rr.GetBuffer());
+                char* p = (char*)obj->vf08() + 0x18;
+                *(ResRef*)ctx.rr = *(ResRef*)(p + 0x68);
+                std::wstring tmp(((ResRef*)ctx.rr)->GetBuffer());
                 ctx.result = tmp;
             }
             else if (obj->objectType == 3) {
-                char* p = obj->vf1C() + 0x18;
-                ctx.rr = *(ResRef*)(p + 0x68);
-                std::wstring tmp(ctx.rr.GetBuffer());
+                char* p = (char*)obj->vf1C() + 0x18;
+                *(ResRef*)ctx.rr = *(ResRef*)(p + 0x68);
+                std::wstring tmp(((ResRef*)ctx.rr)->GetBuffer());
                 ctx.result = tmp;
             }
         }

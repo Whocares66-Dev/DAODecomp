@@ -1,6 +1,10 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include "MovementParameters.h"
+// MovementPath.h retains an older parameter record, as in MovementController.
+#define MovementParameters MovementPathParameters
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#undef MovementParameters
 
 // Integer-backed lifetime storage avoids treating header padding as a character buffer.
 template<class T> class ScopedStorage {
@@ -29,15 +33,14 @@ public:
     ~Stub() { NoOp(); }
 };
 
-namespace Pathfinding { class World; }
-
-class MovementPath {
+// Keep the caller's scoped Free() lifetime while using the verified path layout.
+class ScopedMovementPath {
+    int storage[sizeof(MovementPath)/sizeof(int)];
 public:
-    int p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, p30, p31, p32, p33, p34, p35, p36, p37, p38, p39;
-    MovementPath(Pathfinding::World* w, MovementParameters* p);
-    void SetRadius(float r, int areaId);
-    void Free();
-    ~MovementPath() { Free(); }
+    __forceinline ScopedMovementPath(Pathfinding::World* w, MovementParameters* p)
+        { get()->MovementPath::MovementPath(w, reinterpret_cast<MovementPathParameters*>(p)); }
+    __forceinline ~ScopedMovementPath() { get()->Free(); }
+    __forceinline MovementPath* get() { return reinterpret_cast<MovementPath*>(storage); }
 };
 
 class CCArea {
@@ -85,12 +88,12 @@ int ScriptCommand::GETSAFELOCATION(int, int)
     if (area != 0) {
         ScopedStorage<MovementParameters> params;
         Pathfinding::World* world = g_clientExoApp->pathfindingWorld;
-        MovementPath path(world, params.get());
-        path.SetRadius(0.5f, -1);
+        ScopedMovementPath path(world, params.get());
+        path.get()->SetRadius(0.5f, -1);
         locals.pos.x = obj->x;
         locals.pos.y = obj->y;
         locals.pos.z = obj->z;
-        if (area->GetSafeLocation(&locals.pos, 20.0f, &path, 1, &locals.out, true, 0, 0.0f) == 0)
+        if (area->GetSafeLocation(&locals.pos, 20.0f, path.get(), 1, &locals.out, true, 0, 0.0f) == 0)
             _mm_store_ps((float*)obj, _mm_load_ps((float*)&locals.out));
 
     }

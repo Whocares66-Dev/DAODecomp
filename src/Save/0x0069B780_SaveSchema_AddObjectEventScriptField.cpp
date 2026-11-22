@@ -1,17 +1,5 @@
-// Candidate for 0x0069B780 SaveSchema::AddObjectEventScriptField. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
-
-namespace Gff4 {
-struct FieldType {
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
-class Template {
-public:
-    void AddField(unsigned int id, FieldType typeWord);
-};
-}
+#include "Gff4/Template.h"
+#include "Gff4/TypeWord.h"
 
 class SaveSchema {
 public:
@@ -21,5 +9,10 @@ public:
 // FUNCTION: 0x0069B780
 void SaveSchema::AddObjectEventScriptField(void* builder)
 {
-    ((Gff4::Template*)builder)->AddField(0x3f5d, Gff4::FieldType(0xe));
+    // This call constructs the type word directly in the outgoing argument slot.
+    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddTypeWordMethod)(unsigned int, Gff4::TypeWord);
+    AddTypeWordMethod addField = reinterpret_cast<AddTypeWordMethod>(
+        static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    (static_cast<Gff4::Template*>(builder)->*addField)(0x3f5d, Gff4::TypeWord(0xe));
 }

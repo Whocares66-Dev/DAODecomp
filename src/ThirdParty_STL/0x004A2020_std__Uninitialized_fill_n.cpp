@@ -8,6 +8,15 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
-class AddInItem { public: std::wstring w00; int pad[(0x1d0 - 0x1c)/4]; AddInItem(); ~AddInItem(); };
+// Keep the verified header's layout declarations separate from the VC8 templates.
+#define wstring AddInItemHeaderWstring
+#define pair AddInItemHeaderPair
+#define vector AddInItemHeaderVector
+#include "AddInItem.h"
+#undef vector
+#undef pair
+#undef wstring
+
 // FUNCTION: 0x004A2020 std::vector<AddInItem>::_Ufill
 template class std::vector<AddInItem>;
+

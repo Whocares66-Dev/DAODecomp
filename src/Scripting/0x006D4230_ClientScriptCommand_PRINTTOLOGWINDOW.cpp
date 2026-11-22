@@ -1,25 +1,14 @@
+#pragma strict_gs_check(on)
 #include <windows.h>
+#include "GUI/PrintToLogWindowMessage.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
+// The verified string header omits the default constructor at 0x004C0D90.
+// Inherit its layout and destructor, and bind only that omitted entry.
+class FUN_004C0D90 : public std::wstring {
 public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
+    FUN_004C0D90();
 };
-}
-
-namespace GUI {
-class PrintToLogWindowMessage {
-public:
-    int pad[16];
-    PrintToLogWindowMessage(const std::wstring& text, const std::wstring& logType, bool flag);
-    ~PrintToLogWindowMessage();
-};
-}
-
+#pragma comment(linker, "/alternatename:??0FUN_004C0D90@@QAE@XZ=??0wstring@std@@QAE@XZ")
 
 namespace Messages {
 bool Send(void* param_1, void* param_2);
@@ -53,10 +42,10 @@ public:
 // FUNCTION: 0x006D4230
 int ClientScriptCommand::PRINTTOLOGWINDOW(int id, int nArgs)
 {
-    std::wstring text;
+    FUN_004C0D90 text;
     if (g_VirtualMachine->StackPopString(&text) == 0)
         return -0x27f;
-    std::wstring logType;
+    FUN_004C0D90 logType;
     if (nArgs >= 2) {
         if (g_VirtualMachine->StackPopString(&logType) == 0)
             return -0x27f;

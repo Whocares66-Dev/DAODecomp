@@ -1,40 +1,15 @@
 // Candidate for 0x00A31D00 CVirtualMachine::RunLoadedScript.
 
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wchar_t* ptr;
-    wchar_t buf[8];
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+// The script header exposes only Clear() on the stack and omits the string
+// copy constructor. Complete those declarations for this translation unit.
+#pragma push_macro("Clear")
+#define Clear() Clear(); int sp; int stackPadding[5]; int GetDword_0x0(); void Truncate(int count) __pragma(pop_macro("Clear"))
+#pragma push_macro("wstring")
+#define wstring() wstring(); wstring(const wstring& other) __pragma(pop_macro("wstring"))
+#include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 
-class CVirtualMachine;
-
-class CVirtualMachineStack {
-public:
-    int sp;
-    int pad0[5];
-    int GetDword_0x0();
-    void Truncate(int count);
-};
-
-class CVirtualMachineScript {
-public:
-    char pad0[0x218];
-    void* code;
-    int codeSize;
-    std::wstring name;
-    char pad1[4];
-};
-
-
-
+#pragma strict_gs_check(on)
 class CVirtualMachine {
 public:
     char pad0[0x58];

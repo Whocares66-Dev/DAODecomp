@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -7,11 +8,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-
-class CommandPool {
-public:
-    void ReleaseCommand(void* command);
-};
 
 class ScriptCommand {
 public:
@@ -31,6 +27,7 @@ int ScriptCommand::GETCOMMANDTYPE(int, int)
         type = *(unsigned char*)(cmd + 2);
     if (g_pVirtualMachine->StackPushInteger(type) == 0)
         return -638;
-    ((CommandPool*)this)->ReleaseCommand((void*)&cmd);
+    typedef void (__thiscall *ReleaseCommandFn)(CommandPool*, void*);
+    reinterpret_cast<ReleaseCommandFn>(&CommandPool::ReleaseCommand)((CommandPool*)this, &cmd);
     return 0;
 }

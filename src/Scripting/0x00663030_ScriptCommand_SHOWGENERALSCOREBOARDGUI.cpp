@@ -1,25 +1,23 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
+
+struct StorageTag {};
+__forceinline void* operator new(size_t, void* storage, StorageTag) throw() { return storage; }
+
+template<class T>
+class ScopedStorage {
+    void* storage[(sizeof(T) + sizeof(void*) - 1) / sizeof(void*)];
 public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
+    template<class U> __forceinline ScopedStorage(const U& value) {
+        new (storage, StorageTag()) T(value);
+    }
+    __forceinline ~ScopedStorage() { get().T::~T(); }
+    __forceinline T& get() { return *reinterpret_cast<T*>(storage); }
 };
+namespace Messages {
+    bool Send(void* param_1, void* param_2);
 }
-
-class SetFullScreenGUIMessage {
-public:
-    SetFullScreenGUIMessage(const std::wstring& n);
-    ~SetFullScreenGUIMessage();
-    int pad[8];
-};
-
-class Messages {
-public:
-    static bool Send(void* param_1, void* param_2);
-};
 
 struct CClientExoApp {
     char* pad0[0x158 / 4];
@@ -39,7 +37,7 @@ public:
 // FUNCTION: 0x00663030
 int ScriptCommand::SHOWGENERALSCOREBOARDGUI(int, int)
 {
-    std::wstring name(L"GeneralScoreboard");
-    Messages::Send(&SetFullScreenGUIMessage(name), g_clientExoApp->GetGui());
+    ScopedStorage<std::wstring> name(L"GeneralScoreboard");
+    Messages::Send(&SetFullScreenGUIMessage(name.get()), g_clientExoApp->GetGui());
     return 0;
 }

@@ -1,22 +1,16 @@
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
 #include <windows.h>
-
-__declspec(align(16)) struct Vec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "PlayerSteering.h"  // verified class header (tools/adopt.py)
 
 class CCParty;
 
 class CVirtualMachine {
 public:
     int StackPopVector(float* v);
-};
-
-class PlayerSteering {
-public:
-    unsigned char MoveToPoint(void* position, int unused);
 };
 
 class CClientExoApp {
@@ -53,7 +47,7 @@ public:
 // FUNCTION: 0x006D3C70
 int ClientScriptCommand::PERFORMWALKTO(int id, int nArgs)
 {
-    Vec4f pos;
+    Math::Vector4f pos;
     float zero = 0.0f;
     pos.x = zero;
     pos.y = zero;

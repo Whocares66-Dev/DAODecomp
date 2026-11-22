@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -15,13 +16,6 @@ namespace ECBase {
 class ECString;
 }
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
 class CCObject {
 public:
     void SetTag(void* tag);
@@ -31,18 +25,6 @@ class CCModule {
 public:
     void RemoveNamedSlot(ECBase::ECString* a, int b);
     void SetNamedSlot(ECBase::ECString* a, int b);
-};
-
-class CGameObject {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual CCObject* vslot18();
-    SmartData::Attribute attr;
 };
 
 class CClientExoApp {
@@ -77,13 +59,13 @@ int ClientScriptCommand::SETOBJECTTAG(int commandId, int argumentCount)
     CCModule* module = g_clientExoApp->GetModule();
     CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);
     if (tag.size > 0 && obj != 0 && module != 0) {
-        if (obj->vslot18() != 0) {
-            int value = obj->attr.Get();
-            CCObject* o = obj->vslot18();
+        if ((CCObject*)obj->vf18() != 0) {
+            int value = obj->CGameObject_data.Get();
+            CCObject* o = (CCObject*)obj->vf18();
             module->RemoveNamedSlot((ECBase::ECString*)((char*)o + 0xb8), value);
-            obj->vslot18()->SetTag(&tag);
-            value = obj->attr.Get();
-            o = obj->vslot18();
+            ((CCObject*)obj->vf18())->SetTag(&tag);
+            value = obj->CGameObject_data.Get();
+            o = (CCObject*)obj->vf18();
             module->SetNamedSlot((ECBase::ECString*)((char*)o + 0xb8), value);
         }
     }

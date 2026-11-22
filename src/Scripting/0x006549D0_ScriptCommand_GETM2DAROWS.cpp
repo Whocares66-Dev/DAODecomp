@@ -1,35 +1,13 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
+// CRules.h omits the nonvirtual lookup defined at 0x004E0590.
+#define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
+#include "CRules.h"
+#undef LoadEnvironmentTables
+namespace table_interface {
+#include "C2DASource.h"
 }
-
-class C2DASource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual int vf14();
-};
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-    C2DASource* FindTableByName(std::wstring* name);
-};
-
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
+#define STDWSTRING_GS_BUFFER
+#include "StdWString.h"
 
 class CVirtualMachine {
 public:
@@ -65,10 +43,14 @@ int ScriptCommand::GETM2DAROWS(int, int argc)
         table = g_rules->gdaStore->FindTable(tableId);
     else {
         GdaStore* store = g_rules->gdaStore;
-        table = store->FindTableByName(&name);
+        table = static_cast<C2DASource*>(store->FindTableByName(&name));
     }
-    if (table != 0)
-        value = table->vf14();
+    if (table != 0) {
+        // Slot 0x14 returns the row count in the game ABI.
+        typedef int (__thiscall *RowCount)(table_interface::C2DASource*);
+        table_interface::C2DASource* source = reinterpret_cast<table_interface::C2DASource*>(table);
+        value = (*reinterpret_cast<RowCount**>(source))[5](source);
+    }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return -638;
     return 0;

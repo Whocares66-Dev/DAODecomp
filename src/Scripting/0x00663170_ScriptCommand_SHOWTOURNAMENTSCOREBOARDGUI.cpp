@@ -1,32 +1,16 @@
 #include <windows.h>
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
+inline void* operator new(unsigned int, void* p) { return p; }
+
+template<class T> class StackObject {
+    int storage[(sizeof(T) + sizeof(int) - 1) / sizeof(int)];
 public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
+    template<class U> StackObject(const U& value) { new (storage) T(value); }
+    ~StackObject() { get().T::~T(); }
+    T& get() { return *reinterpret_cast<T*>(storage); }
+    T* operator&() { return reinterpret_cast<T*>(storage); }
 };
-}
-
-class SetFullScreenGUIMessage {
-public:
-    SetFullScreenGUIMessage(const std::wstring& n);
-    ~SetFullScreenGUIMessage();
-    SetFullScreenGUIMessage* operator&() { return this; }
-    int pad[8];
-};
-
-class Stub {
-public:
-    void DestroyMessage_WString_0x4();
-};
-
-inline SetFullScreenGUIMessage::~SetFullScreenGUIMessage()
-{
-    reinterpret_cast<Stub*>(this)->DestroyMessage_WString_0x4();
-}
-
 class CClientExoApp {
 public:
     char pad0[0x158];
@@ -51,7 +35,7 @@ public:
 // FUNCTION: 0x00663170
 int ScriptCommand::SHOWTOURNAMENTSCOREBOARDGUI(int, int)
 {
-    std::wstring name(L"TournamentScoreboard");
-    Messages::Send(&SetFullScreenGUIMessage(name), g_clientExoApp->GetGui());
+    StackObject<std::wstring> name(L"TournamentScoreboard");
+    Messages::Send(&SetFullScreenGUIMessage(name.get()), g_clientExoApp->GetGui());
     return 0;
 }

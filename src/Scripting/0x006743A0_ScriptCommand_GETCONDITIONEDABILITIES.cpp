@@ -1,7 +1,7 @@
-#include <windows.h>
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T> class vector {
+template<> class vector<unsigned int> {
 public:
     int pad[4];
     vector(unsigned int n);
@@ -9,13 +9,6 @@ public:
     ~vector() { _Tidy(); }
 };
 }
-
-class ScriptArray {
-public:
-    int pad[2];
-    ScriptArray(void* intVector);
-    ~ScriptArray();
-};
 
 class CCCreatureStats {
 public:
@@ -67,7 +60,7 @@ int ScriptCommand::GETCONDITIONEDABILITIES(int, int)
     if (g_pVirtualMachine->StackPopInteger(&conditions) == 0)
         return -639;
     CCCreature* creature = (CCCreature*)g_clientExoApp->GetCreatureById(creatureId);
-    std::vector<unsigned int> abilities(0);
+    std::vector<unsigned int> abilities(0u);
     if (creature != 0) {
         CCCreatureStats* b = creature->attr.Get();
         b->ForScript_GetConditionedAbilities(&abilities, conditions);

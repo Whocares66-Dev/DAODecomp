@@ -1,7 +1,18 @@
 #include <windows.h>
+// Isolate the opaque result declarations from the detailed cleanup API.
+#define ItemMove OpaqueItemMove
+#define ItemLocation PossessorItemLocation
+#include "ItemPossessor.h"
+#undef ItemLocation
+#undef ItemMove
 
 #define STDWSTRING_GS_BUFFER
 #include "ItemMove.h"
+
+__forceinline OpaqueItemMove::~OpaqueItemMove()
+{
+    reinterpret_cast<ItemMove*>(this)->~ItemMove();
+}
 
 class CVirtualMachine {
 public:
@@ -11,13 +22,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-
-class ItemPossessor {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual ItemMove RemoveByTag(std::wstring* tag, int count);
-};
 
 class CClientExoApp {
 public:
@@ -50,8 +54,8 @@ int ScriptCommand::REMOVEITEMSBYTAG(int, int argc)
     }
     ItemPossessor* p = (ItemPossessor*)g_clientExoApp->GetItemPossessorById(objId);
     if (p != 0) {
-        ItemMove move = p->RemoveByTag(&tag, count);
-        move.DestroyDisplacedItems();
+        OpaqueItemMove move = p->TakeItemsByTag(&tag, count);
+        reinterpret_cast<ItemMove*>(&move)->DestroyDisplacedItems();
     }
     return 0;
 }

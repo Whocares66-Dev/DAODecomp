@@ -1,11 +1,8 @@
 #include <intrin.h>
 #include <string.h>
+#include "ErrorQueue.h"  // verified class header (tools/adopt.py)
 
 #pragma intrinsic(_ReadWriteBarrier)
-
-struct FeslCallback {
-    int unk0, unk4, unk8, unkC, unk10, unk14;
-};
 
 struct FeslObject {
     char pad0[0x1c];
@@ -19,11 +16,6 @@ struct FeslEntry {
     char payload[16];
     unsigned size, unk50, unk54;
     int unk58;
-};
-
-struct ErrorQueue {
-    bool AddNewErrorCase(int code, FeslCallback callback, const void* payload,
-                         volatile unsigned size);
 };
 
 struct Logger {
@@ -92,7 +84,7 @@ struct TransactorImpl {
 // FUNCTION: 0x00430840
 void TransactorImpl::Nonblock(FeslObject* obj, const FeslCallback* callback,
                               const void* payload, unsigned size, int delay) {
-    if (!callback->unk0 && !callback->unk8) {
+    if (!callback->prefix.unk0 && !callback->prefix.unk8) {
         vf0C(obj);
         return;
     }

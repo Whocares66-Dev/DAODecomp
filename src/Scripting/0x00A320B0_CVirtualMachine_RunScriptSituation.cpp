@@ -1,31 +1,22 @@
 // Candidate for 0x00A320B0 CVirtualMachine::RunScriptSituation.
 
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
+// Complete the dependency's missing SaveStack declaration without changing its layout.
+// The macro is scoped to this header, which supplies the Clear declarations.
+#define Clear() Clear(); void SaveStack(CVirtualMachineStack* s, int a, int b)
+#include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
+#undef Clear
 class CVirtualMachine;
 
-class CVirtualMachineStack {
+// The verified stack declaration exposes Clear; retain the embedded stack storage.
+class CVirtualMachineStackStorage : public CVirtualMachineStack {
 public:
     int sp;
     int pad0;
     int capacity;
     int pad1[2];
     CVirtualMachine* owner;
-    void Clear();
-    void SaveStack(void* s, int a, int b);
 };
-
-class CVirtualMachineScript {
-public:
-    int pad0[3];
-    int savedReturnDepth;
-    int savedReturnAddresses[128];
-    int savedLevelBaseDepth;
-    int pad2[(0x240 - 0x214) / 4];
-    void Clear();
-    ~CVirtualMachineScript();
-};
-
-
 
 void __cdecl operator_delete(void* p);
 
@@ -37,7 +28,7 @@ public:
     CVirtualMachineScript scripts[10];
     int selfValid[10];
     int selfId[10];
-    CVirtualMachineStack stack;
+    CVirtualMachineStackStorage stack;
     int returnDepth;
     int levelBaseDepth;
     int pad1;
@@ -56,7 +47,7 @@ int CVirtualMachine::RunScriptSituation(void** savedScript, int a, int b)
     stack.sp = *(int*)*savedScript;
     stack.capacity = *(int*)((int)*savedScript + 8);
     stack.owner = this;
-    stack.SaveStack(*savedScript, 0, 0);
+    stack.SaveStack((CVirtualMachineStack*)*savedScript, 0, 0);
     CVirtualMachineStack* old = (CVirtualMachineStack*)*savedScript;
     if (old != 0) {
         old->Clear();

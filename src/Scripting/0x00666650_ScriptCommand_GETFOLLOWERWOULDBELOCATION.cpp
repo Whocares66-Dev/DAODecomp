@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
@@ -34,14 +35,9 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class CScriptLocation {
+class Stub {
 public:
-    CScriptLocation();
-    ~CScriptLocation();
-    Vec4 a;
-    Vec4 b;
-    int c;
-    int pad[3];
+    void NoOp();
 };
 
 class ScriptCommand {
@@ -65,12 +61,16 @@ int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
     CScriptLocation* loc = new CScriptLocation();
     if (ok) {
         CCreature* c = g_clientExoApp->GetControlledCreature();
-        loc->c = c->unk254;
-        *(__m128*)&loc->a = *(__m128*)&v;
-        *(__m128*)&loc->b = *(__m128*)&c->pos130;
+        loc->area = c->unk254;
+        *(__m128*)&loc->position = *(__m128*)&v;
+        *(__m128*)&loc->orientation = *(__m128*)&c->pos130;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(1, (int)loc) == 0)
         return -638;
-    delete loc;
+    if (loc) {
+        // Preserve the original folded destructor call.
+        ((Stub*)loc)->NoOp();
+        delete loc;
+    }
     return 0;
 }

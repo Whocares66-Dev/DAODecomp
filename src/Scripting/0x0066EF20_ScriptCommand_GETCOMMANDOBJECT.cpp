@@ -1,10 +1,6 @@
 #include <windows.h>
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
 #undef GetObject  // wingdi.h macro (GetObjectA); the game's method is CDataArrays::GetObject
-
-class CommandPool {
-public:
-    void ReleaseCommand(void* command);
-};
 
 class CDataArrays {
 public:
@@ -53,6 +49,7 @@ int ScriptCommand::GETCOMMANDOBJECT(int, int)
         value = local8->arrays->GetObject(local4);
     if (g_pVirtualMachine->StackPushObject(value) == 0)
         return -638;
-    this->ReleaseCommand(&local8);
+    typedef void (__thiscall *ReleaseFunction)(CommandPool*, void*);
+    reinterpret_cast<ReleaseFunction>(&CommandPool::ReleaseCommand)(this, &local8);
     return 0;
 }

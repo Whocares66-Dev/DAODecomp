@@ -1,23 +1,25 @@
 #include <windows.h>
+#undef small
+// Isolate the pool header's compact record and vector declarations.
+#define Command CommandPoolRecord
+#define vector CommandPoolVector
+// This call site uses the instance ABI of ReleaseCommand.
+#define ReleaseCommand(args) ReleaseCommandStatic(args); void __thiscall ReleaseCommand(args)
+#include "CommandPool.h"
+#undef ReleaseCommand
+#undef vector
+#undef Command
+
+// Command's save-data view omits the integer mutator used here.
+#define CDataArrays CommandDataArrays
+#include "Command.h"
+#undef CDataArrays
 
 class CDataArrays {
 public:
     int pad0[8];
     CDataArrays();
     void SetInteger(int index, int value);
-};
-
-class Command {
-public:
-    int unk0;
-    CDataArrays* data;
-    void SetType(unsigned char t);
-};
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
 };
 
 class AIMaster {
@@ -56,12 +58,12 @@ int ScriptCommand::COMMANDSWITCHWEAPONSET(int, int)
     if (g_pVirtualMachine->StackPopInteger(&value) == 0)
         return -639;
     AIMaster* master = g_clientExoApp->aiMaster;
-    Command* cmd = master->commandHandler->New();
+    Command* cmd = reinterpret_cast<Command*>(master->commandHandler->New());
     Command* ref = cmd;
     CDataArrays* arr = new CDataArrays();
     arr->SetInteger(0, value);
     cmd->SetType('(');
-    cmd->data = arr;
+    cmd->data = reinterpret_cast<CommandDataArrays*>(arr);
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)cmd) == 0)
         return -638;
     pool->ReleaseCommand(&ref);

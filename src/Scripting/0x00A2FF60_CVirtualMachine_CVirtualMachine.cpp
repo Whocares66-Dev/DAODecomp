@@ -1,45 +1,25 @@
 #include <windows.h>
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    vector(int alloc = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring& operator=(const wstring& s);
-    ~wstring();
-};
-}
-
-class ScriptCache {
-public:
-    int pad[11];
-    ScriptCache(std::wstring* path);
-    ~ScriptCache();
-};
+#include "ScriptCache.h"  // verified class header (tools/adopt.py)
+// The script header has private layout declarations for its member types.
+#define wstring ScriptNameStorage
+#define Resources ScriptResourceHandle
+#define CVirtualMachineStack ScriptSavedStack
+#include "CVirtualMachineScript.h"
+#undef CVirtualMachineStack
+#undef Resources
+#undef wstring  // verified class header (tools/adopt.py)
 
 class CVirtualMachine;
 
 class CVirtualMachineStack {
 public:
-    int pad[5];
+    int sp, unk04, unk08;
+    int* tags;
+    int* values;
     CVirtualMachine* owner;
     CVirtualMachineStack() throw();
     ~CVirtualMachineStack() throw();
     void Clear();
-};
-
-class CVirtualMachineScript {
-public:
-    int pad[0x240 / 4];
-    CVirtualMachineScript();
-    ~CVirtualMachineScript();
 };
 
 class CVirtualMachine {
@@ -69,6 +49,7 @@ public:
 
 // FUNCTION: 0x00A2FF60
 CVirtualMachine::CVirtualMachine(std::wstring* scriptPath, std::wstring* secondName, std::wstring* thirdName)
+    : stringScratch(0)
 {
     pad0 = 0;
     nestingLevel = -1;

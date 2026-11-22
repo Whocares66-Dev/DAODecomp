@@ -1,38 +1,19 @@
-namespace std {
-template<class T> class vector {
-public:
-    vector();
-    void _Tidy() throw() {
-        if (first) {
-            ::operator delete(first);
-        }
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-    ~vector() { _Tidy(); }
-    int alloc;
-    T* first;
-    T* last;
-    T* end;
-};
-class wstring {
-public:
-    int alval;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } bx;
-    unsigned int size;
-    unsigned int res;
-    wstring();
-    wstring(const wstring& source);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
-void operator delete(void*);
+#include <new>
+// Both headers declare their own VC8 string and vector layouts.
+#define std key_std
+#include "ScriptVariableKey.h"
+#undef std
+#include "CScriptLocation.h"
+// Command.h supplies the BlockRef layout. Add the list accessors used by this reader.
+namespace Gff4 { class GenericRef; }
+#define GetStructField(id) GetStructField(id); \
+    BlockRef GetStructListField(unsigned int idValue); \
+    GenericRef GetGenericRefField(unsigned int idValue); \
+    unsigned int GetListCount(); \
+    BlockRef GetStructListElement(unsigned int index); \
+    std::wstring GetStringById(unsigned int idValue, void* defaultValue)
+#include "Command.h"
+#undef GetStructField
 
 namespace Gff4 {
 class GenericRef {
@@ -44,45 +25,7 @@ public:
     std::wstring GetWideString();
 };
 
-class BlockRef {
-public:
-    void* a;
-    int unk4;
-    int unk8;
-    BlockRef GetStructListField(unsigned int id);
-    GenericRef GetGenericRefField(unsigned int id);
-    unsigned int GetListCount();
-    BlockRef GetStructListElement(unsigned int index);
-    std::wstring GetStringById(unsigned int id, float* defaultValue);
-    unsigned char GetUInt8(unsigned int fieldId, unsigned char* defaultValue);
-};
 }
-
-class ScriptVariableKey {
-public:
-    ScriptVariableKey(void* table, std::wstring* name_wstring, int mode);
-    int pad[2];
-};
-
-struct __declspec(align(16)) Vector4 {
-    float x, y, z, w;
-};
-
-class CScriptLocation {
-public:
-    Vector4 position;
-    Vector4 orientation;
-    int area;
-    CScriptLocation();
-    ~CScriptLocation();
-};
-
-class CDataArrays {
-public:
-    CDataArrays();
-    virtual ~CDataArrays();
-    char unk4[28];
-};
 
 class CScriptEvent : public CDataArrays {
 public:
@@ -96,18 +39,23 @@ public:
     void* attachedPointers;
 };
 
-class Command {
+class SaveCommand : public Command {
 public:
-    int pad[5];
-    Command();
-    ~Command() { FreeData(); }
-    void FreeData();
+    ~SaveCommand() { FreeData(); }
+};
+class Stub {
+public:
+    void NoOp();
+    void* GetDword_0xD0();
+};
+class __declspec(align(16)) SaveLocation : public CScriptLocation {
+public:
+    ~SaveLocation() { reinterpret_cast<Stub*>(this)->NoOp(); }
 };
 
 class ScriptVariableTable {
 public:
     void ReadFromSaveFixedList(int* param_1, int param_2, bool param_3);
-    void* GetDword_0xD0();
     void ForScript_SetLocalInt(const void* key, int value, int create, bool flag);
     void ForScript_SetLocalFloat(const void* key, float value, int create, bool flag);
     void ForScript_SetLocalString(void* name, std::wstring* value, int create, bool flag);
@@ -124,10 +72,10 @@ void ScriptVariableTable::ReadFromSaveFixedList(int* param_1, int param_2, bool 
 {
     if (*param_1 != 0) {
         Gff4::BlockRef fieldList = ((Gff4::BlockRef*)param_1)->GetStructListField(0x4268);
-        if (fieldList.a != 0) {
-            CScriptLocation loc;
+        if (fieldList.block != 0) {
+            SaveLocation loc;
             CScriptEvent ev;
-            Command cmd;
+            SaveCommand cmd;
             std::wstring name;
             std::wstring value;
             unsigned int count = fieldList.GetListCount();
@@ -138,11 +86,13 @@ void ScriptVariableTable::ReadFromSaveFixedList(int* param_1, int param_2, bool 
                     Gff4::BlockRef elem = fieldList.GetStructListElement(i);
                     {
                         int defaultValue = 0;
-                        name = elem.GetStringById(0x4269, (float*)&defaultValue);
+                        name = elem.GetStringById(0x4269, &defaultValue);
                     }
                     unsigned char kind = elem.GetUInt8(0x426a, (unsigned char*)&def);
                     Gff4::GenericRef gref = elem.GetGenericRefField(0x426b);
-                    ScriptVariableKey key(GetDword_0xD0(), &name, 1);
+                    unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
+                    ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
+                    key.ScriptVariableKey_wstring(reinterpret_cast<Stub*>(this)->GetDword_0xD0(), (key_std::wstring*)&name, 1);
                     switch (kind) {
                     case 1: {
                         int v = gref.GetInt32();

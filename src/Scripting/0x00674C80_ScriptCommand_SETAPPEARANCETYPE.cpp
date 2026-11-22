@@ -1,5 +1,5 @@
-#include <windows.h>
 #include "ResourceHandle.h"
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -23,33 +23,30 @@ public:
     unsigned char flags;
 };
 
-class EffectsHolder {
+// Animation interface extending the verified EffectsHolder base.
+class SEffectsHolder : public EffectsHolder {
 public:
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual CAnimation* GetAnimation();
+    virtual void UpdateEffects();
+    virtual void ApplyAllEffects(unsigned char);
+    virtual void RemoveAllEffects();
+    virtual void QueueEffectAnimation(CGameEffect*);
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void* GetObjectTimer();
+    virtual void PlayAnimation(unsigned int);
+    virtual void MarkEffectsDirty();
+    virtual void SetControllerInteractionCount();
+    virtual int CreateVisualForEffect(void*);
+    virtual int CreateVisual(int, int, int, int, int);
+    virtual void RemoveVfx(int, int);
+    virtual void ApplyCameraShake(void*);
+    virtual void SetAnimationPaused(unsigned char);
+    virtual void ApplyDeathEffect();
+    virtual void RemoveDeathEffects();
+    virtual void SetMovementSpeedMultiplier(float);
+    virtual void SetFadeScale(float);
+    virtual int GetAnimation();
 };
 
 class CAppearance {
@@ -73,8 +70,8 @@ public:
 class CCCreature {
 public:
     char pad0[0x70];
-    EffectsHolder sub70;
-    char pad1[0x7b0 - 0x74];
+    SEffectsHolder sub70;
+    char pad1[0x7b0 - 0x70 - sizeof(SEffectsHolder)];
     CAppearance* appearance;
     bool modelBuildAllowed;
     CAppearance* GetAppearance() const { return appearance; }
@@ -132,7 +129,7 @@ int ScriptCommand::SETAPPEARANCETYPE(int, int argc)
             newApp->morphRef = *(ResourceHandle*)&ref;
         }
         if (creature->sub70.GetAnimation()) {
-            unsigned char flags = creature->sub70.GetAnimation()->flags;
+            unsigned char flags = ((CAnimation*)creature->sub70.GetAnimation())->flags;
             if (!(flags & (unsigned char)newApp->GetModelKind(0)))
                 goto cleanup;
         }

@@ -1,23 +1,21 @@
 #include <windows.h>
+#pragma push_macro("small")
+#undef small
+#define CDataArrays CommandHeaderDataArrays
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef CDataArrays
+#pragma pop_macro("small")
+#define Command CommandPoolHeaderCommand
+#define vector CommandPoolHeaderVector
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Command
 
 class CDataArrays {
 public:
     CDataArrays();
     void SetObject(int index, int value);
     int unk[8];
-};
-
-class Command {
-public:
-    void SetType(unsigned char t);
-    int unk0;
-    CDataArrays* data;
-};
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
 };
 
 class AIMaster {
@@ -63,15 +61,15 @@ int ScriptCommand::COMMANDJUMPTOOBJECT(int, int)
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     if (pool != 0) {
-        current.value = pool->New();
+        current.value = reinterpret_cast<Command*>(pool->New());
         rel[0] = current.value;
         CDataArrays* arr = new CDataArrays();
         arr->SetObject(0, obj);
         current.value->SetType(9);
-        current.value->data = arr;
+        current.value->data = reinterpret_cast<CommandHeaderDataArrays*>(arr);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)current.value) == 0)
         return -638;
-    ((CommandPool*)self)->ReleaseCommand(rel);
+    reinterpret_cast<void (__thiscall *)(CommandPool*, void*)>(&CommandPool::ReleaseCommand)((CommandPool*)self, rel);
     return 0;
 }

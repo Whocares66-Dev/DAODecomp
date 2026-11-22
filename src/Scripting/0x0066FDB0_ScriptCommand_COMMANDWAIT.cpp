@@ -1,23 +1,24 @@
 #include <windows.h>
+#include <new>
+#pragma push_macro("small")
+#undef small
+// Keep the header's auxiliary data-array declaration separate from its setter interface.
+#define CDataArrays CommandHeaderDataArrays
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef CDataArrays
+#pragma pop_macro("small")
+// CommandPool carries older auxiliary declarations; isolate them from Command.h.
+#define Command CommandPoolHeaderCommand
+#define vector CommandPoolHeaderVector
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Command
 
 class CDataArrays {
 public:
     char pad0[0x20];
     CDataArrays();
     void SetInteger(int index, int value);
-};
-
-class Command {
-public:
-    void SetType(unsigned char t);
-    int unk0;
-    CDataArrays* data;
-};
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
 };
 
 class CAIMaster {
@@ -62,7 +63,7 @@ int ScriptCommand::COMMANDWAIT(int, int)
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return -639;
     if (handler != 0) {
-        current.value = handler->New();
+        current.value = reinterpret_cast<Command*>(handler->New());
         saved = current.value;
         CDataArrays* data = new CDataArrays();
         if (f <= 0.0f)
@@ -70,11 +71,13 @@ int ScriptCommand::COMMANDWAIT(int, int)
         int ms = (int)(f * 1000.0);
         data->SetInteger(0, ms);
         current.value->SetType(13);
-        current.value->data = data;
+        current.value->data = reinterpret_cast<CommandHeaderDataArrays*>(data);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)current.value) == 0) return -638;
     {
-        reinterpret_cast<CommandPool*>(this)->ReleaseCommand(&saved);
+        // The original caller also supplied ECX; ReleaseCommand consumes only its stack argument.
+        typedef void (__fastcall *ReleaseCall)(void*, void*, void*);
+        reinterpret_cast<ReleaseCall>(&CommandPool::ReleaseCommand)(this, &saved, &saved);
         return 0;
     }
     return -638;

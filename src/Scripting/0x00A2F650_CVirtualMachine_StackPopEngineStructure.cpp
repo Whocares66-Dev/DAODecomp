@@ -1,19 +1,6 @@
 // Candidate for 0x00A2F650 CVirtualMachine::StackPopEngineStructure.
 
-class CVirtualMachineCmdImplementer
-{
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual int Func20(int a, int b);
-};
-
+#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 class CVirtualMachineStack
 {
 public:
@@ -58,7 +45,7 @@ int CVirtualMachine::StackPopEngineStructure(int a, int* out)
     if (implementer == 0) {
         return 0;
     }
-    *out = implementer->Func20(a, value);
+    *out = reinterpret_cast<int>(implementer->CopyGameDefinedStructure(a, reinterpret_cast<void*>(value)));
     stack.Truncate(n);
     return 1;
 }

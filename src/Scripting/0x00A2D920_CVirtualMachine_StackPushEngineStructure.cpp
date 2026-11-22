@@ -1,17 +1,4 @@
-class CVirtualMachineCmdImplementer
-{
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual int Slot8(int a, int b);
-};
-
+#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 class CVirtualMachineStack
 {
 public:
@@ -38,9 +25,9 @@ int CVirtualMachine::StackPushEngineStructure(int a, int b)
     if (implementer == 0) {
         return 0;
     }
-    int handle = implementer->Slot8(a, b);
+    void* handle = implementer->CopyGameDefinedStructure(a, reinterpret_cast<void*>(b));
     stack.PushCell(a + 0x10);
     int index = stack.GetDword_0x0();
-    stack.cells[index - 1] = handle;
+    stack.cells[index - 1] = reinterpret_cast<int>(handle);
     return 1;
 }

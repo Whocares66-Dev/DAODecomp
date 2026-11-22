@@ -1,18 +1,14 @@
 // Candidate for 0x00A31E70 CVirtualMachine::RunScript.
 
-namespace std {
-class wstring {
-public:
-    wchar_t* ptr;
-    wchar_t buf[8];
-    unsigned size;
-    unsigned capacity;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
+#include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
+inline void* __cdecl operator new(unsigned int, void* storage) { return storage; }
+
+// Preserve the original character buffer and its automatic string lifetime.
+struct ScriptMessage {
+    wchar_t storage[14];
+    __forceinline ScriptMessage() { new (storage) std::wstring; }
+    ~ScriptMessage() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
 };
-}
 
 class CVirtualMachine;
 
@@ -31,7 +27,8 @@ void __cdecl Format(void* dest, unsigned short* format, ...);
 }
 }
 
-class CVirtualMachineStack {
+// The verified stack declaration exposes Clear only; retain the VM storage layout.
+struct VirtualMachineStackStorage {
 public:
     int sp;
     int pad0[2];
@@ -39,18 +36,9 @@ public:
     int* values;
     CVirtualMachine* owner;
     int GetDword_0x0();
-    void Truncate(int count);
-    void Clear();
-};
-
-class CVirtualMachineScript {
-public:
-    char pad0[0x218];
-    void* code;
-    int codeSize;
-    std::wstring name;
-    char pad1[4];
-    void Clear();
+    // CVirtualMachineStack::Truncate, absent from the minimal verified declaration.
+    void Truncate_FUN_00A2F390(int count);
+    void Clear() { reinterpret_cast<CVirtualMachineStack*>(this)->Clear(); }
 };
 
 #include "CVirtualMachineCmdImplementer.h"
@@ -65,7 +53,7 @@ public:
     CVirtualMachineScript scripts[10];
     int selfValid[10];
     int selfId[10];
-    CVirtualMachineStack stack;
+    VirtualMachineStackStorage stack;
     int returnDepth;
     int levelBaseDepth;
     unsigned char balancedRun;
@@ -86,7 +74,7 @@ public:
     int RunScript(std::wstring* script, int id, int valid, int eventType);
 };
 
-__declspec(noinline) int CVirtualMachineStack::GetDword_0x0() { return sp; }
+__declspec(noinline) int VirtualMachineStackStorage::GetDword_0x0() { return sp; }
 
 // FUNCTION: 0x00A31E70
 int CVirtualMachine::RunScript(std::wstring* script, int id, int valid, int eventType)
@@ -95,7 +83,7 @@ int CVirtualMachine::RunScript(std::wstring* script, int id, int valid, int even
     int savedBase;
     int zero = 0;
     int initialLevel = -1;
-    if (script->size != zero) {
+    if (script->pad[5] != zero) {
         if (nestingLevel == initialLevel) {
             Stub::NoOp(8);
             if (nestingLevel == initialLevel) {
@@ -108,7 +96,7 @@ int CVirtualMachine::RunScript(std::wstring* script, int id, int valid, int even
         int loadResult = LoadScript(script);
         if (loadResult == zero) {
             if (nestingLevel != initialLevel) {
-                std::wstring msg;
+                ScriptMessage msg;
                 if (eventType >= 0) {
                     ECBase::ECString::Format(&msg, (unsigned short*)L"[EventType: %i]", eventType);
                 }
@@ -140,7 +128,7 @@ int CVirtualMachine::RunScript(std::wstring* script, int id, int valid, int even
                         returnType = 3;
                         returnValue = stack.values[count];
                     }
-                    stack.Truncate(count);
+                    stack.Truncate_FUN_00A2F390(count);
                     if (nestingLevel == -1) {
                         stack.Clear();
                     }
@@ -151,7 +139,7 @@ int CVirtualMachine::RunScript(std::wstring* script, int id, int valid, int even
                     }
                     return 1;
                 } else {
-                    stack.Truncate(count);
+                    stack.Truncate_FUN_00A2F390(count);
                     if (nestingLevel == -1) {
                         stack.Clear();
                     }

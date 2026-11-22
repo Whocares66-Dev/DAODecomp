@@ -1,30 +1,8 @@
-namespace std {
-class wstring {
-public:
-    int pad0;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } u;
-    unsigned int size;
-    unsigned int res;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+#include "HideGUIScreenMessage.h"
+
+namespace Messages {
+    bool Send(void* param_1, void* param_2);
 }
-
-class HideGUIScreenMessage {
-public:
-    virtual void GetType();
-    ~HideGUIScreenMessage();
-    std::wstring screenNameStr;
-    HideGUIScreenMessage(const std::wstring& screenName);
-};
-
-class Messages {
-public:
-    static bool Send(void* param_1, void* param_2);
-};
 
 class CClientExoApp {
 public:
@@ -39,6 +17,7 @@ public:
     static void ForScript_ClosePrimaryWorldMap();
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x006FFFF0
 void ScriptBackend::ForScript_ClosePrimaryWorldMap()
 {

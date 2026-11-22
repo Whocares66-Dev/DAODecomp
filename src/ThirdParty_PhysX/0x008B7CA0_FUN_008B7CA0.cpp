@@ -1,25 +1,16 @@
-namespace NXU {
-class SchemaStream {
-public:
-    char pad0[0x9f];
-    unsigned char mode;
-    void read(unsigned int* param);
-    void readMem(unsigned int* param, int size);
-    void ReadBlock(unsigned int* param, unsigned int count);
-};
+#include "NXU/SchemaStream.h"
 
+namespace NXU {
 // FUNCTION: 0x008B7CA0
-void NXU::SchemaStream::ReadBlock(unsigned int* param, unsigned int count)
+void NXU::SchemaStream::write(const NxVec3* param, unsigned int count)
 {
-    if (mode != 0) {
+    if (swapBytes != 0) {
         for (; count > 0; count = count - 1) {
-            read(param);
-            param = (unsigned int*)((char*)param + 12);
+            read(const_cast<NxVec3*>(param));
+            param = (const NxVec3*)((const char*)param + 12);
         }
         return;
     }
     readMem(param, count * 12);
 }
 }
-
-

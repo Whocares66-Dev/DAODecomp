@@ -1,15 +1,15 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CVirtualMachine { public: int StackPopInteger(int*); int StackPopObject(unsigned*); int StackPushObject(int); };
 extern CVirtualMachine* g_VirtualMachine;
 extern bool DAT_00B59409;
-namespace SmartData { class Attribute { public: void* Get(); int pad; }; }
+typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectAttribute;
 class EquipSlotKey { public: int pad[6]; EquipSlotKey(int*); };
 class Stub { public: unsigned char GetByte_0xC(); };
-class Item { public: int pad0; SmartData::Attribute attr; char pad1[0x5d0-8]; Stub stub; };
+class Item { public: int pad0; ObjectAttribute attr; char pad1[0x5d0-4-sizeof(ObjectAttribute)]; Stub stub; };
 class ItemLocation { public: Item* GetItemAt(EquipSlotKey*); };
 class Equipment { public: int GetSetCount(); };
-class ObjBody { public: char pad[0xbe0]; SmartData::Attribute attr; };
-class CGameObject { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0c(); virtual ObjBody* vf10(); };
+class ObjBody { public: char pad[0xbe0]; ObjectAttribute attr; };
 class CGameObjectArray { public: bool GetGameObject(unsigned int, int*); };
 class CClientExoApp { public: char pad[0xcc]; CGameObjectArray* objArray; };
 extern CClientExoApp* g_clientExoApp;
@@ -30,9 +30,9 @@ int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
     bool ok = objects->GetGameObject(v.objId, (int*)&v.gameObj);
     if (ok != DAT_00B59409) goto end;
     {
-        ObjBody* body = v.gameObj->vf10();
+        ObjBody* body = (ObjBody*)v.gameObj->vf10();
         if (!body) goto end;
-        SmartData::Attribute* attr = &body->attr;
+        ObjectAttribute* attr = &body->attr;
         if (!attr->Get()) goto end;
         if (v.slot >= ((Equipment*)attr->Get())->GetSetCount() || v.slot < 0) goto end;
         Item* item = 0;

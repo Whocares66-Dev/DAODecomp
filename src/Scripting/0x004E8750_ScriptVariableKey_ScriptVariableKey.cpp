@@ -1,122 +1,73 @@
-#include <wchar.h>
-#include <intrin.h>
+#include "ECBase/ECString.h"
+#include "Math/VectorUA4f.h"
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
-// The packet's three verified headers redefine these classes incompatibly.
-// These declarations preserve the layouts needed by this function.
-namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    int length;
-    unsigned capacity;
-    ECString* Assign(const wchar_t*);
-};
+// The recovered headers describe different portions of the same table.
+#define std key_std
+#define ECBase key_strings
+// These two static functions are also referenced by the original implementation.
+#define s_instance s_instance; static void RegisterWellKnown(); \
+    static Entry* CreateEntry(ScriptVariableNames*, wchar_t*, unsigned, Entry*)
+#include "ScriptVariableKey.h"
+#undef s_instance
+#undef std
+#undef ECBase
+
+namespace entry_types {
+#include "ScriptVariableNames/Entry.h"
 }
 
-class ScriptVariableNames;
-
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* capacity;
-    static T s_default;
-
-    void push_back(const T&);
-
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : unsigned(last - first);
-    }
-
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-
-    __forceinline T& Get(unsigned i) {
-        if (i < size())
-            return (*this)[i];
-        return s_default;
-    }
-};
+namespace table_types {
+namespace std { using ::std::allocator; }
+#include "ScriptVariableNames.h"
 }
+typedef table_types::ScriptVariableNames NameTable;
+typedef NameTable::Entry NameEntry;
 
-class ScriptVariableNames {
-public:
-    struct Entry {
-        int unk0;
-        int mode;
-        unsigned crc;
-        ECBase::ECString name;
-        Entry* next;
-        bool NameEquals_wcharptr(wchar_t*) const;
-    };
+template<> void std::vector<NameEntry*>::push_back(NameEntry* const&);
 
-    std::vector<Entry*> entries;
-    Entry* buckets[4096];
-    static ScriptVariableNames s_instance;
-    static void RegisterWellKnown();
-    static Entry* CreateEntry(ScriptVariableNames*, wchar_t*, unsigned, Entry*);
-};
-
-unsigned __cdecl Crc32Wide(void*, int);
 extern unsigned char DAT_00C2C108;
 
 __forceinline unsigned StringCRC(ECBase::ECString* str, int n) {
-    if (str->capacity >= 8) {
+    if (str->layout().capacity18 >= 8) {
         // Keep the CRC argument setup within the selected storage branch.
         _ReadWriteBarrier();
-        str = (ECBase::ECString*)str->ptr;
+        str = (ECBase::ECString*)str->layout().data4;
         return Crc32Wide(str, n);
     }
-    return Crc32Wide(str->buf, n);
+    return Crc32Wide(&str->layout().data4, n);
 }
 
-class ScriptVariableKey {
-public:
-    ScriptVariableNames* table;
-    unsigned mode;
-
-    // The original has ordinary member entry semantics and no return-this code.
-    void Init(ScriptVariableNames*, wchar_t*, int);
-};
-
+// The executable uses a void initializer with the key in ECX.
 // FUNCTION: 0x004E8750
-void ScriptVariableKey::Init(ScriptVariableNames* table, wchar_t* name, int mode) {
+__declspec(noinline) void __fastcall Init(ScriptVariableKey* key, void*, void* table, wchar_t* name, int mode) {
     int length = wcslen(name);
     if (!DAT_00C2C108)
         ScriptVariableNames::RegisterWellKnown();
 
     if (!*name) {
-        this->mode = 0;
-        this->table = 0;
+        key->mode = 0;
+        key->table = 0;
         return;
     }
 
-    this->table = table;
+    key->table = (ScriptVariableNames*)table;
     unsigned bucket = Crc32Wide(name, length);
-    ScriptVariableNames* inst = this->table;
+    NameTable* inst = reinterpret_cast<NameTable*>(key->table);
     if (!inst)
-        inst = &ScriptVariableNames::s_instance;
+        inst = reinterpret_cast<NameTable*>(&ScriptVariableNames::s_instance);
     bucket &= 0xfff;
 
-    ScriptVariableNames::Entry* e = inst->buckets[bucket];
+    NameEntry* e = inst->buckets[bucket];
     while (e) {
-        if (e->NameEquals_wcharptr(name) != false) {
-            this->mode = e->mode;
+        if (reinterpret_cast<entry_types::ScriptVariableNames::Entry*>(e)->NameEquals_wcharptr((unsigned short*)name) != false) {
+            key->mode = e->id;
             if (mode == 2) {
-                ECBase::ECString* str = &e->name;
+                ::ECBase::ECString* str = reinterpret_cast<::ECBase::ECString*>(e->padC);
                 str->Assign(name);
-                e->crc = StringCRC(str, str->length);
+                e->nameCRC = StringCRC(str, str->size());
             }
             return;
         }
@@ -124,15 +75,19 @@ void ScriptVariableKey::Init(ScriptVariableNames* table, wchar_t* name, int mode
     }
 
     if (!mode) {
-        this->mode = 0;
+        key->mode = 0;
         return;
     }
 
     mode = 0;
-    inst->entries.push_back(*(ScriptVariableNames::Entry**)&mode);
-    this->mode = inst->entries.size() - 1;
-    e = ScriptVariableNames::CreateEntry(this->table, name, this->mode,
-                                        inst->buckets[bucket]);
+    reinterpret_cast<::std::vector<NameEntry*>&>(inst->entries).push_back(*(NameEntry**)&mode);
+    key->mode = inst->entries.size() - 1;
+    e = reinterpret_cast<NameEntry*>(ScriptVariableNames::CreateEntry(key->table, name, key->mode,
+                reinterpret_cast<ScriptVariableNames::Entry*>(inst->buckets[bucket])));
     inst->buckets[bucket] = e;
-    inst->entries.Get(this->mode) = e;
+    reinterpret_cast<ScriptVariableNames*>(inst)->entries.Get(key->mode) = reinterpret_cast<ScriptVariableNames::Entry*>(e);
+}
+
+ScriptVariableKey::ScriptVariableKey(void* table, wchar_t* name, int mode) {
+    Init(this, 0, table, name, mode);
 }

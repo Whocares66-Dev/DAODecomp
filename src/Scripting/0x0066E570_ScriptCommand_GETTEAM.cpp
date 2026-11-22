@@ -1,5 +1,5 @@
-#include <windows.h>
 #include <math.h>
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -22,15 +22,6 @@ public:
 class CClientExoApp {
 public:
     CCModule* GetModule();
-};
-
-class ScriptArray {
-public:
-    ScriptArray(void* objectVector);
-    ScriptArray(int type);
-    ~ScriptArray();
-    int unk0;
-    int unk4;
 };
 
 void operator_delete(void* p);
@@ -88,7 +79,7 @@ int ScriptCommand::GETTEAM(int, int argc)
             if (area) {
                 void* obj = area->GetTeam(team, teamType);
                 if (obj)
-                    param = new ScriptArray(obj);
+                    param = new ScriptArray((std::vector<int>*)obj);
             }
         }
     }

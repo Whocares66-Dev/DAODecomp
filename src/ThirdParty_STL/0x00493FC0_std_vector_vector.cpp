@@ -1,15 +1,9 @@
+// Keep the VC8 string typedef separate from the verified header's string class.
+#define wstring VC8_wstring
 #include <vector>
+#undef wstring
 #include <string>
-
-struct LockerUploadRequest {
-    int unk0, unk4;
-    std::wstring name8, name24, name40;
-    int unk5C, unk60;
-    unsigned char unk64, unk65, unk66;
-    LockerUploadRequest();
-    LockerUploadRequest(const LockerUploadRequest&);
-    ~LockerUploadRequest();
-};
+#include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {

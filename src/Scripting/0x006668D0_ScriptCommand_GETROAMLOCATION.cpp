@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 
 __declspec(align(16)) struct Vec4 {
     float x;
@@ -8,17 +9,13 @@ __declspec(align(16)) struct Vec4 {
     float w;
 };
 
-class CScriptLocation {
-public:
-    CScriptLocation();
-    ~CScriptLocation();
-    Vec4 a;
-    Vec4 b;
-    unsigned int unk20;
-    unsigned int unk24;
-    unsigned int unk28;
-    unsigned int unk2c;
-};
+// Preserve the out-of-line destructor call used by this command.
+namespace LocationDestruction {
+    class CScriptLocation {
+    public:
+        ~CScriptLocation();
+    };
+}
 
 class CClientCreature {
 public:
@@ -61,20 +58,20 @@ int ScriptCommand::GETROAMLOCATION(int, int)
     CClientCreature* c = g_clientExoApp->GetCreatureById(id);
     if (c != 0) {
         Vec4 v;
-        loc->unk20 = c->f254;
+        loc->area = c->f254;
         v.x = c->fcd0;
         v.y = c->fcd4;
         v.z = c->fcd8;
-        *(__m128*)&loc->a = *(__m128*)&v;
+        *(__m128*)&loc->position = *(__m128*)&v;
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 0.0f;
-        *(__m128*)&loc->b = *(__m128*)&v;
+        *(__m128*)&loc->orientation = *(__m128*)&v;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(1, (int)loc) == 0)
         return -638;
     if (loc != 0) {
-        loc->~CScriptLocation();
+        reinterpret_cast<LocationDestruction::CScriptLocation*>(loc)->~CScriptLocation();
         operator delete(loc);
     }
     return 0;

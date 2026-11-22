@@ -1,12 +1,9 @@
-#include <algorithm>
+#include "AddInItem.h"
 
-class AddInItem {
-public:
-    char pad[0x1d0];
-    AddInItem(const AddInItem& other);
-    AddInItem& operator=(const AddInItem& other);
-    ~AddInItem();
-};
+namespace std {
+template<class ForwardIterator1, class ForwardIterator2>
+void iter_swap(ForwardIterator1, ForwardIterator2);
+}
 
 // FUNCTION: 0x0049D630 std::iter_swap<AddInItem*,AddInItem*>
 namespace std {

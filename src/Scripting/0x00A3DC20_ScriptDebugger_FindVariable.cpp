@@ -1,9 +1,4 @@
-namespace ECBase {
-    class ECString {
-    public:
-        bool operator==(void* other);
-    };
-}
+#include "ECBase/ECString.h"
 
 class ScriptDebugger {
 public:
@@ -27,9 +22,9 @@ int ScriptDebugger::FindVariable(void* name, void* type, int stackSlot)
         int off = 0;
         do {
             if (flagsA[i] == 0) {
-                bool m = ((ECBase::ECString*)(names + off))->operator==(name);
+                bool m = ((ECBase::ECString*)(names + off))->operator==(*(const ECBase::ECString*)name);
                 if (m) {
-                    m = ((ECBase::ECString*)(types + off))->operator==(type);
+                    m = ((ECBase::ECString*)(types + off))->operator==(*(const ECBase::ECString*)type);
                     if (m && slots[i] == stackSlot) {
                         return i;
                     }

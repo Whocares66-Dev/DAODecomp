@@ -1,19 +1,5 @@
+#include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 struct GuiSystem;
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class SetFullScreenGUIMessage {
-public:
-    int pad[7];
-    SetFullScreenGUIMessage(const std::wstring& n);
-    virtual ~SetFullScreenGUIMessage();
-};
-
 namespace Messages {
 bool Send(const SetFullScreenGUIMessage& m, struct GuiSystem* param_2);
 }
@@ -34,10 +20,20 @@ public:
     int mode;
 };
 
+// Integer-aligned storage preserves the original stack allocation with this compiler.
+inline void* operator new(unsigned int, void* p) { return p; }
+class LocalWString {
+    unsigned int storage[sizeof(std::wstring) / sizeof(unsigned int)];
+public:
+    __forceinline LocalWString(const wchar_t* text) { new (storage) std::wstring(text); }
+    __forceinline ~LocalWString() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+    __forceinline operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(storage); }
+};
+
 // FUNCTION: 0x006630D0
 int ScriptCommand::SHOWCHAMPIONSHIPSCOREBOARDGUI(int, int)
 {
-    std::wstring name(L"ChampionshipScoreboard");
+    LocalWString name(L"ChampionshipScoreboard");
     Messages::Send(SetFullScreenGUIMessage(name), GetGui());
     return 0;
 }

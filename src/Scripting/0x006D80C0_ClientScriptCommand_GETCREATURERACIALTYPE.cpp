@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -14,15 +15,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CGameObject {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual int vslot10();
-};
 
 class CCCreature : public CGameObject {
 public:
@@ -43,7 +35,7 @@ int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)
         return -0x27f;
     CGameObject* go = g_clientExoApp->GetGameObjectById((int)obj);
     if (go != 0) {
-        CCCreature* c = (CCCreature*)go->vslot10();
+        CCCreature* c = (CCCreature*)go->vf10();
         if (c != 0)
             racial = c->GetRacialType();
     }

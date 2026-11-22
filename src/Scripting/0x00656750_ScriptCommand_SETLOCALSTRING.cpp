@@ -1,19 +1,6 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class ScriptVariableTable {
 public:
@@ -31,20 +18,6 @@ public:
     unsigned int GetGameObjectById(int id);
 };
 
-class CGameObject {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual int vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual int vf6();
-    virtual int vf7();
-    int pad[4];
-    unsigned char type;
-};
-
 class Stub { public: void* GetDword_0x0(); };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -57,35 +30,47 @@ public:
 
 __forceinline ScriptVariableTable* TableAt(int base, int offset) { return (ScriptVariableTable*)(base + offset); }
 
+// The game exports the default constructor, which the shared header omits.
+// On x86 this one-argument fastcall passes the object address in ECX.
+extern "C" void __fastcall ConstructLocalString(std::wstring*);
+#pragma comment(linker, "/alternatename:@ConstructLocalString@4=??0wstring@std@@QAE@XZ")
+
+class LocalString {
+    __declspec(align(4)) wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+public:
+    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
+    __forceinline LocalString() { ConstructLocalString(get()); }
+    __forceinline ~LocalString() { get()->~wstring(); }
+};
 // FUNCTION: 0x00656750
 int ScriptCommand::SETLOCALSTRING(int, int)
 {
-    std::wstring name;
-    std::wstring value;
+    LocalString name;
+    LocalString value;
     int id;
-    ScriptVariableKey key;
+    struct { ScriptVariableNames* table; unsigned mode; } keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(&name) == 0)
+    if (g_pVirtualMachine->StackPopString(name.get()) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(&value) == 0)
+    if (g_pVirtualMachine->StackPopString(value.get()) == 0)
         return -639;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(id);
     if (obj != 0) {
         ScriptVariableTable* backend;
-        if (obj->type == 4) {
-            backend = TableAt(obj->vf2(), 0x260);
-        } else if (obj->type == 3) {
-            backend = TableAt(obj->vf7(), 0x394);
+        if (obj->objectType == 4) {
+            backend = TableAt(obj->vf08(), 0x260);
+        } else if (obj->objectType == 3) {
+            backend = TableAt(obj->vf1C(), 0x394);
         } else {
-            if (obj->vf6() == 0)
+            if (obj->vf18() == 0)
                 return 0;
-            backend = TableAt(obj->vf6(), 0x2e0);
+            backend = TableAt(obj->vf18(), 0x2e0);
         }
         if (backend != 0) {
             
-            key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
-            backend->ForScript_SetLocalString(&key, &value, 0, true);
+            reinterpret_cast<ScriptVariableKey*>(&keyStorage)->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), name.get(), 1);
+            backend->ForScript_SetLocalString(&keyStorage, value.get(), 0, true);
         }
     }
     return 0;

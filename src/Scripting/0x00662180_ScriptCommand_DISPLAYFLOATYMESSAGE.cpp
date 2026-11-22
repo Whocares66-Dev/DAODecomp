@@ -1,13 +1,5 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
+#include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 
 class CCObject {
 public:
@@ -37,23 +29,26 @@ namespace Messages {
 bool __cdecl Send(void* param_1, void* param_2);
 }
 
-class DisplayFloatyMessage {
-public:
-    int pad0[12];
-    DisplayFloatyMessage(int object, const std::wstring& text, int style, int colour, float duration);
-    ~DisplayFloatyMessage();
-};
-
 class ScriptCommand {
 public:
     int DISPLAYFLOATYMESSAGE(int, int);
+};
+
+inline void* __cdecl operator new(unsigned int, void* storage) { return storage; }
+
+struct TextStorage {
+    char storage[sizeof(std::wstring)];
+    TextStorage() { new (storage) std::wstring; }
+    ~TextStorage() { get().~wstring(); }
+    std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage); }
 };
 
 // FUNCTION: 0x00662180
 int ScriptCommand::DISPLAYFLOATYMESSAGE(int, int argc)
 {
     unsigned int objectId = 0xffffffff;
-    std::wstring text;
+    TextStorage textStorage;
+    std::wstring& text = textStorage.get();
     float duration = 0.0f;
     int style = 0;
     int colour = 0xffffff;

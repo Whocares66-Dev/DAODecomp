@@ -8,7 +8,7 @@
 #include <memory>
 #include <utility>
 #include <hash_map>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
-struct Elem16 { int d[4];   bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } }; 
 // FUNCTION: 0x0052B460 std::vector<Elem16>::_Ucopy
-template class std::vector<Elem16 >;
+template Elem16* std::vector<Elem16>::_Ucopy(Elem16*, Elem16*, Elem16*);

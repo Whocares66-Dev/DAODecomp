@@ -1,79 +1,41 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int alval;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } bx;
-    unsigned int size;
-    unsigned int res;
-    wstring();
-    wstring(const wstring& source);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "Command.h"
+#include "CScriptLocation.h"
+#include "Gff4/ValueRef.h"
+#include "Gff4/TemplateView.h"
 
-namespace Gff4 {
+// Give each header's partial auxiliary declarations their own names.
+#define TemplateView FieldLookup
+#define ListReader ListField
+#define wstring ReaderString
+#include "Gff4/StructReader.h"
+#undef wstring
+#undef ListReader
+#undef TemplateView
 
-struct ValueRef {
-    void* image;
-    unsigned imageSize;
-    unsigned offset;
-    int type;
-    unsigned int ReadDword();
-    float ReadFloat();
-    std::wstring ReadString();
-};
-struct StructReader;
-struct ListReader {
-    unsigned* dataPtr;
-    void* image;
-    int a, b;
-    StructReader GetStructElement(unsigned int index);
-};
-struct StructReader {
-    void* image;
-    unsigned imageSize;
-    int unk8;
-    void* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    void* ReadList(void* field, void* out);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-    std::wstring ReadWStringById(unsigned int fieldId, const std::wstring& defaultText);
-    unsigned int* GetFieldTypeWord(unsigned int* out, void* field);
-    unsigned int GetFieldRawDword(void* field);
-};
-}
+#define StructReader ListStruct
+#define ImageView ListImage
+#include "Gff4/ListReader.h"
+#undef ImageView
+#undef StructReader
 
-struct ScriptVariableKey {
-    int pad[2];
-    ScriptVariableKey(void* table, std::wstring* name, int mode);
-};
+#define wstring KeyString
+#define vector KeyVector
+#include "ScriptVariableKey.h"
+#undef vector
+#undef wstring
 
 struct Stub { void NoOp(); };
-
-struct __declspec(align(16)) Vector4 {
-    float x, y, z, w;
+struct __declspec(align(16)) ScopedLocation : CScriptLocation {
+    ~ScopedLocation() { reinterpret_cast<Stub*>(this)->NoOp(); }
 };
-
-class CScriptLocation {
-public:
-    Vector4 position;
-    Vector4 orientation;
-    int area;
-    CScriptLocation();
-    ~CScriptLocation() { reinterpret_cast<Stub*>(this)->NoOp(); }
+struct ScopedCommand : Command {
+    ~ScopedCommand() { FreeData(); }
 };
+struct TypedValue : Gff4::ValueRef { unsigned type; };
 
-class CDataArrays {
-public:
-    CDataArrays();
-    virtual ~CDataArrays();
-    char unk4[28];
-};
+// MSVC passes class return values through the leading output argument.
+typedef std::wstring (Gff4::StructReader::*ReadName)(unsigned int, const std::wstring&);
+typedef std::wstring (Gff4::ValueRef::*ReadValueString)();
 
 class CScriptEvent : public CDataArrays {
 public:
@@ -85,14 +47,6 @@ public:
     std::wstring ownScript;
     void* resourceNames;
     void* attachedPointers;
-};
-
-class Command {
-public:
-    int pad[5];
-    Command();
-    void FreeData();
-    ~Command() { FreeData(); }
 };
 
 class ScriptVariableTable {
@@ -118,33 +72,36 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int crea
 {
     if (r->dataPtr) {
         Gff4::ListReader list;
-        Gff4::ValueRef v;
-        r->ReadList(&list, r->GetTemplateView(&v)->FindFieldById(17000));
-        if (list.dataPtr) {
-            CScriptLocation loc;
+        TypedValue v;
+        r->ReadList(&list, reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(&v))->FindFieldById(17000));
+        if (list.first) {
+            ScopedLocation loc;
             CScriptEvent ev;
-            Command cmd;
+            ScopedCommand cmd;
             std::wstring name;
             std::wstring strVal;
-            unsigned count = list.dataPtr ? *list.dataPtr : 0;
+            unsigned count = list.first ? *list.first : 0;
             unsigned i = 0;
             if (count > 0) {
                 unsigned char def = 0;
                 do {
-                    Gff4::StructReader e = list.GetStructElement(i);
-                    name = e.ReadWStringById(17001, std::wstring());
+                    Gff4::ListStruct element = list.GetStructElement(i);
+                    Gff4::StructReader& e = reinterpret_cast<Gff4::StructReader&>(element);
+                    name = (e.*reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById))(17001, std::wstring());
                     Gff4::TemplateView tv2;
                     Gff4::TemplateView tv1;
                     unsigned int tw;
-                    void* f1 = e.GetTemplateView(&tv1)->FindFieldById(17002);
+                    void* f1 = reinterpret_cast<Gff4::TemplateView*>(e.GetTemplateView(&tv1))->FindFieldById(17002);
                     unsigned char kind = e.ReadByte(f1, &def);
-                    void* f = e.GetTemplateView(&tv2)->FindFieldById(17003);
+                    Gff4::Field* f = static_cast<Gff4::Field*>(reinterpret_cast<Gff4::TemplateView*>(e.GetTemplateView(&tv2))->FindFieldById(17003));
                     unsigned int ty = *e.GetFieldTypeWord(&tw, f);
                     v.offset = e.GetFieldRawDword(f);
-                    v.image = e.image;
-                    v.imageSize = e.imageSize;
+                    v.block = reinterpret_cast<Gff4::ValueBlock*>(e.image);
+                    v.unk4 = e.imageSize;
                     v.type = ty;
-                    ScriptVariableKey key(GetDword_0xD0(), &name, 1);
+                    int keyStorage[sizeof(ScriptVariableKey) / sizeof(int)];
+                    ScriptVariableKey& key = reinterpret_cast<ScriptVariableKey&>(keyStorage);
+                    key.ScriptVariableKey_wstring(GetDword_0xD0(), reinterpret_cast<std::KeyString*>(&name), 1);
                     switch (kind) {
                     case 1: {
                         unsigned int val = v.ReadDword();
@@ -157,7 +114,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int crea
                         break;
                     }
                     case 3:
-                        strVal = v.ReadString();
+                        strVal = (v.*reinterpret_cast<ReadValueString>(&Gff4::ValueRef::ReadString))();
                         ForScript_SetLocalString(&key, &strVal, create, flag);
                         break;
                     case 4:
@@ -169,7 +126,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int crea
                         break;
                     }
                     case 12: {
-                        std::wstring res(AsRef(v.ReadString()));
+                        std::wstring res(AsRef((v.*reinterpret_cast<ReadValueString>(&Gff4::ValueRef::ReadString))()));
                         ForScript_SetLocalResource(&key, &res, create, flag);
                         break;
                     }

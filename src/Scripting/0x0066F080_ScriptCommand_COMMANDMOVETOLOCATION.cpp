@@ -1,9 +1,21 @@
 #include <windows.h>
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
+#pragma push_macro("small")
+#undef small
+// Keep the auxiliary data-array declaration separate from this header.
+#define CDataArrays CommandHeaderDataArrays
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef CDataArrays
+#pragma pop_macro("small")
+// Isolate the standalone pool header's auxiliary declarations.
+#define Command CommandPoolHeaderCommand
+#define vector CommandPoolHeaderVector
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Command
 
 namespace Math { __declspec(align(16)) struct Vector4f { float x, y, z, w; }; }
 using Math::Vector4f;
-
-class CScriptLocation;
 
 class CDataArrays {
 public:
@@ -11,19 +23,6 @@ public:
     CDataArrays();
     void SetFlag(unsigned int index, int value);
     void SetVector(unsigned int index, Vector4f* value);
-};
-
-class Command {
-public:
-    int unk0;
-    CDataArrays* data;
-    void SetType(unsigned char t);
-};
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
 };
 
 class AIMaster {
@@ -38,11 +37,9 @@ public:
     AIMaster* aiMaster;
 };
 
-class CScriptLocation {
+class Stub {
 public:
-    Vector4f position, orientation;
-    unsigned int area;
-    ~CScriptLocation();
+    void NoOp();
 };
 
 class CVirtualMachine {
@@ -87,7 +84,7 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
     AIMaster* master = g_clientExoApp->aiMaster;
     CommandPool* pool = master->commandHandler;
     if (pool != 0) {
-        cmd = pool->New();
+        cmd = reinterpret_cast<Command*>(pool->New());
         held = cmd;
         CDataArrays* arr = new CDataArrays();
         arr->SetFlag(1, mode);
@@ -103,14 +100,17 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
         v2.z = args->orientation.z;
         arr->SetVector(1, &v2);
         cmd->SetType(0x14);
-        cmd->data = arr;
+        cmd->data = reinterpret_cast<CommandHeaderDataArrays*>(arr);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return -638;
     if (args != 0) {
-        delete args;
+        CScriptLocation* deleting = args;
+        reinterpret_cast<Stub*>(deleting)->NoOp();
+        operator_delete(deleting);
         args = 0;
     }
-    self->ReleaseCommand(&held);
+    typedef void (__thiscall *ReleaseCommandMethod)(CommandPool*, void*);
+    reinterpret_cast<ReleaseCommandMethod>(&CommandPool::ReleaseCommand)(self, &held);
     return 0;
 }

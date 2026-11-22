@@ -1,46 +1,27 @@
+#include "MeleeRings.h"
 
-
-#include <ScriptArray.h>
-
-// MeleeRings.h declares a second std::vector template. Keep its object-vector
-// layout and the MeleeRings declaration used by this handler together here.
-namespace std {
-template<> class vector<int> {
+// ScriptArray.h declares an incompatible shared vector stand-in.
+struct ScriptArrayRef;
+class ScriptArray {
 public:
-    void* _Myfirstiter;
-    int* first;
-    int* last;
-    int* end;
-
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-
-    __forceinline unsigned int size() const {
-        return first == 0 ? 0 : static_cast<unsigned int>(last - first);
-    }
+    ScriptArray(std::vector<int>* objectVector);
+    ~ScriptArray();
+    int tag;
+    ScriptArrayRef* ref;
 };
-}
 
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
+template<class T> struct ECDynArray;
+template<> struct ECDynArray<unsigned int> : public std::vector<unsigned int> {
     void RemoveAt(unsigned int index);
 };
 }
 
-struct Vector3 {
-    float x, y, z;
-    static const Vector3& UnitY();
-    static float SignedAngleBetween(const Vector3& a, const Vector3& b);
-};
-
-class MeleeRing;
-class MeleeRings {
-public:
-    std::vector<MeleeRing*> rings;
-    void GetBodiesInArc(void* out, float start, float end, unsigned int ringIndex);
-};
+#pragma warning(disable: 4483)
+// These static operations are absent from the storage-only Vector3 header.
+// Declare their existing ABI entry points without redeclaring the class.
+extern "C" const Vector3& __cdecl __identifier("?UnitY@Vector3@@SAABU1@XZ")();
+extern "C" float __cdecl __identifier("?SignedAngleBetween@Vector3@@SAMABU1@0@Z")(const Vector3&, const Vector3&);
 
 class Core {
 public:
@@ -106,14 +87,14 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
     std::vector<int> bodies(0);
     CCCreature* creature = g_clientExoApp->GetCreatureById(objectId);
     if (creature != 0) {
-        float angle = Vector3::SignedAngleBetween(creature->facing, Vector3::UnitY());
+        float angle = __identifier("?SignedAngleBetween@Vector3@@SAMABU1@0@Z")(creature->facing, __identifier("?UnitY@Vector3@@SAABU1@XZ")());
         start = angle + start;
         end = angle + end;
         MeleeRings* rings = &creature->meleeRings;
         rings->GetBodiesInArc(&bodies, start, end, ringIndex);
         if (hostileOnly == 1) {
             unsigned int index = 0;
-            while (index < bodies.size()) {
+            while (index < bodies._Size()) {
                 GroupHostility* hostility = g_clientExoApp->groupHostility;
                 if (hostility->ForScript_IsObjectHostile(objectId,
                         *reinterpret_cast<Core*>(&bodies)->VectorAt<unsigned int>(index)) == 0)
@@ -128,3 +109,4 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
         return -638;
     return 0;
 }
+

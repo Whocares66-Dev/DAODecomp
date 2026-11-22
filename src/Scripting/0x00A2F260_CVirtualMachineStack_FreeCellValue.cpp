@@ -1,14 +1,5 @@
 #include "ScriptArray.h"  // verified class header (tools/adopt.py)
-class CVirtualMachineCmdImplementer {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void DestroyGameDefinedStructure(int type, void* value);
-};
+#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -52,7 +43,7 @@ void CVirtualMachineStack::FreeCellValue(int type, void** cell)
         if ((unsigned)(type - 0x10) <= 9) {
             if (*cell != 0) {
                 CVirtualMachineCmdImplementer* impl = this->owner->implementer;
-                impl->DestroyGameDefinedStructure(type - 0x10, *cell);
+                reinterpret_cast<void (__thiscall *)(CVirtualMachineCmdImplementer*, int, void*)>((*reinterpret_cast<void***>(impl))[6])(impl, type - 0x10, *cell);
             }
             *cell = 0;
             return;

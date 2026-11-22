@@ -1,7 +1,8 @@
 #include <stdio.h>
+#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 namespace NXU {
 void nxu_fprintf(FILE*, const char*, ...);
-struct TiXmlString { struct Rep { int size; int capacity; char data[1]; }; Rep* rep_; };
+
 class TiXmlDeclaration {
 public:
     void Print(FILE*, int);
@@ -13,8 +14,8 @@ public:
 void NXU::TiXmlDeclaration::Print(FILE* file, int depth)
 {
     nxu_fprintf(file, "<?xml\t");
-    if (version.rep_->size) nxu_fprintf(file, "version=\"%s\" ", version.rep_->data);
-    if (encoding.rep_->size) nxu_fprintf(file, "encoding=\"%s\"\t", encoding.rep_->data);
-    if (standalone.rep_->size) nxu_fprintf(file, "standalone=\"%s\"\t", standalone.rep_->data);
+    if (version.length()) nxu_fprintf(file, "version=\"%s\" ", version.data());
+    if (encoding.length()) nxu_fprintf(file, "encoding=\"%s\"\t", encoding.data());
+    if (standalone.length()) nxu_fprintf(file, "standalone=\"%s\"\t", standalone.data());
     nxu_fprintf(file, "?>");
 }

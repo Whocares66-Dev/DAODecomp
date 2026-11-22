@@ -1,16 +1,22 @@
 #include <windows.h>
-
+#include <xstring>
 namespace std {
-class wstring {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
 public:
     int pad0[5];
     unsigned size;
     int pad1[1];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
+    basic_string();
+    ~basic_string();
+    basic_string& operator=(const basic_string& other);
 };
 }
+#include <string>
+
+// Keep the message header's compact string declaration separate from the runtime string.
+#define wstring MessageWideString
+#include "BuyDownloadMessage.h"
+#undef wstring
 
 class CVirtualMachine {
 public:
@@ -32,14 +38,6 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class BuyDownloadMessage {
-public:
-    BuyDownloadMessage();
-    ~BuyDownloadMessage();
-    char pad0[4];
-    int text[7];
-};
-
 namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
@@ -50,6 +48,8 @@ public:
     int unk0;
     int mode;
 };
+
+#pragma strict_gs_check(on)
 
 // FUNCTION: 0x00666B80
 int ScriptCommand::BUYDOWNLOAD(int, int)
@@ -65,7 +65,7 @@ int ScriptCommand::BUYDOWNLOAD(int, int)
             void* target = f->field_6d24;
             if (target) {
                 BuyDownloadMessage m;
-                reinterpret_cast<std::wstring*>(m.text)->operator=(s);
+                reinterpret_cast<std::wstring&>(m.name).operator=(s);
                 Messages::Send(&m, target);
                 value = 1;
             }

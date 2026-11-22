@@ -1,18 +1,21 @@
-#include <windows.h>
+// Keep the SDK declarations distinct from the compiler intrinsics.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "Resources.h"  // verified class header (tools/adopt.py)
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[10];
-    int size;
-    int pad2;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-};
-}
+// StructReader carries older declarations of these shared types.
+#define wstring ReaderWString
+#define ImageView ReaderImageView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef wstring
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
+// Supply the missing method declaration without changing the player's layout.
+#define unk94 unk94; bool BindObjectIdToActorByTag(std::wstring* tag, int objectId, bool putBack)
+#include "GameModeCutsceneData.h"  // verified class header (tools/adopt.py)
+#undef unk94
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -26,65 +29,9 @@ public:
     int* VectorAt(unsigned int index);
 };
 
-class ScriptArray {
-public:
-    unsigned int Size();
-    ECBase::ECDynArray<std::wstring*>* GetStringVector();
-    Core* GetObjectVector();
-    ~ScriptArray();
-};
-
-void __cdecl operator_delete(void* p);
-
-class Resources {
-public:
-    void* resource;
-    static Resources Find(std::wstring* name, int type);
-    int Size();
-    void* Data();
-    void Release();
-    ~Resources() { Release(); }
-};
-
-namespace Gff4 {
-
-class StructReader {
-public:
-    void* data;
-    int size;
-    bool HasGff4Header();
-    void* ReadStringById(unsigned int id, void* defaultString);
-};
-}
-
-class CutscenePlayer {
-public:
-    bool BindObjectIdToActorByTag(std::wstring* tag, int objectId, bool putBack);
-};
-
-class GameModeCutsceneData {
-public:
-    int unk0;
-    CutscenePlayer* player;
-    static GameModeCutsceneData* Create(std::wstring* name);
-};
-
 class GameModeController {
 public:
     void SetGameMode(int mode, int flag, void* data);
-};
-
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
-
-class EclipseGame {
-public:
-    char pad0[0x208];
-    char unk208;
-    static EclipseGame* Get();
 };
 
 class CVirtualMachine {
@@ -137,10 +84,10 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     {
         int size = res.Size();
         Gff4::StructReader* reader = (Gff4::StructReader*)buf;
-        reader->data = res.Data();
-        reader->size = size;
-        if (reader->HasGff4Header()) {
-            if (EclipseGame::Get()->unk208 != 0) {
+        reader->image = (Gff4::ReaderImageView*)res.Data();
+        reader->imageSize = size;
+        if ((unsigned char)reader->HasGff4Header()) {
+            if (*((char*)EclipseGame::Get() + 0x208) != 0) {
                 Gff4::ImageView* view = (Gff4::ImageView*)buf;
                 Gff4::StructReader* root = (Gff4::StructReader*)((char*)buf + 8);
                 view->GetRootStructReader(root);
@@ -150,16 +97,16 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 if (text.size != 0)
                     g_pVirtualMachine->RunScript(&text, -1, 0, -1);
             } else {
-                GameModeCutsceneData* cd = GameModeCutsceneData::Create(&copy);
+                GameModeCutsceneData* cd = (GameModeCutsceneData*)GameModeCutsceneData::Create(&copy);
                 if (cd != 0) {
-                    g_clientExoApp->gameModeController->SetGameMode(5, 1, cd);
+                    (*(GameModeController**)((char*)g_clientExoApp + 0x114))->SetGameMode(5, 1, cd);
                     unsigned int n = arrays[0]->Size();
-                    ECBase::ECDynArray<std::wstring*>* strs = arrays[0]->GetStringVector();
-                    Core* objs = arrays[1]->GetObjectVector();
+                    ECBase::ECDynArray<std::wstring*>* strs = (ECBase::ECDynArray<std::wstring*>*)arrays[0]->GetStringVector();
+                    Core* objs = (Core*)arrays[1]->GetObjectVector();
                     for (unsigned int i = 0; i < n; ++i) {
                         std::wstring s(*(*strs->At(i)));
                         int id = *objs->VectorAt(i);
-                        CutscenePlayer* player = cd->player;
+                        CutscenePlayer* player = cd->player4;
                         player->BindObjectIdToActorByTag(&s, id, true);
                     }
 

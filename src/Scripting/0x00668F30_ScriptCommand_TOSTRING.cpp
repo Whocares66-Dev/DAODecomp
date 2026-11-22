@@ -1,9 +1,9 @@
+#pragma strict_gs_check(on)
 #include <windows.h>
-namespace std { class wstring { public: wchar_t pad[14]; wstring(); ~wstring(); }; }
-namespace ECBase { class ECString { public: ECString* Assign(const wchar_t*); }; }
+#include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class String { public: void IntToWide(int); void FloatToWide(float); };
 class Stub { public: void ZeroDwords_0_4_8(); };
-class ScriptStackValue { public: int tag; int value; int extra; ScriptStackValue() { ((Stub*)this)->ZeroDwords_0_4_8(); } ~ScriptStackValue(); };
 class CVirtualMachine { public: int StackPopValue(ScriptStackValue*); int StackPushString(std::wstring*); };
 extern CVirtualMachine* g_pVirtualMachine;
 class GameObjectInfo { public: char pad[0xbc]; union { wchar_t data[8]; wchar_t* ptr; }; int size; unsigned capacity; };
@@ -13,12 +13,12 @@ extern CClientExoApp* g_clientExoApp;
 class ScriptCommand { public: int TOSTRING(int,int); };
 // FUNCTION: 0x00668F30
 int ScriptCommand::TOSTRING(int,int) {
- std::wstring s; std::wstring t; ScriptStackValue v;
+ ECBase::ECString s; ECBase::ECString t; ScriptStackValue v = { (((Stub*)&v)->ZeroDwords_0_4_8(), v.tag), v.value, v.owner };
  if (!g_pVirtualMachine->StackPopValue(&v)) return -639;
- if (v.tag == 3) ((String*)&s)->IntToWide(v.value);
+ if (v.tag == 3) ((String*)&s)->IntToWide((int)v.value);
  else if (v.tag == 4) ((String*)&s)->FloatToWide(*(float*)&v.value);
  else if (v.tag == 6) {
-  GameObject* o = g_clientExoApp->GetGameObjectById(v.value);
+  GameObject* o = g_clientExoApp->GetGameObjectById((int)v.value);
   if (o) {
    const wchar_t* p;
    if (o->vf18()) { GameObjectInfo* info = o->vf18(); p = info->capacity >= 8 ? info->ptr : info->data; }

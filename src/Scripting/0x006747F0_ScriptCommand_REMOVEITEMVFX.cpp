@@ -1,27 +1,9 @@
-#include <windows.h>
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+// Predicate absent from the consolidated header.
+namespace EffectPredicates {
+class EffectMatcher { public: static bool __stdcall IdIs(CGameEffect*, int); };
 }
-
-namespace EffectMatcher {
-    typedef void (*Fn)();
-    void TypeIs();
-    void IdIs();
-}
-
-struct EffectMatcherEntry { void* fn; int id; unsigned char flag; };
-
-class EffectMatcherVector : public std::vector<void*> {
-public:
-    EffectMatcherVector(EffectMatcher::Fn, int, bool);
-    void PushBack(EffectMatcherEntry* e);
-};
 
 class CVirtualMachine {
 public:
@@ -30,16 +12,10 @@ public:
 };
 extern CVirtualMachine* g_pVirtualMachine;
 
-class EffectsHolder {
-public:
-    void RemoveMatchingEffects(void* matchers, bool includeProtected);
-};
 class Item {
 public:
     char pad0[0x70];
     EffectsHolder effects;
-    char pad1[0x75 - 0x70 - sizeof(EffectsHolder)];
-    unsigned char busy;
 };
 class CClientExoApp {
 public:
@@ -57,15 +33,15 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     if (g_pVirtualMachine->StackPopInteger(&id) == 0) return -639;
     Item* item = g_clientExoApp->GetItemById(obj);
     if (item != 0) {
-        EffectMatcherEntry entry;
+        EffectMatchRule entry;
         EffectMatcherVector filter((EffectMatcher::Fn)EffectMatcher::TypeIs, 4, false);
-        entry.fn = (void*)EffectMatcher::IdIs;
-        entry.id = id;
-        entry.flag = 0;
+        entry.fn = (void*)EffectPredicates::EffectMatcher::IdIs;
+        entry.value = id;
+        entry.flag = false;
         filter.PushBack(&entry);
-        item->busy = 1;
+        item->effects.immediate = true;
         item->effects.RemoveMatchingEffects(&filter, false);
-        item->busy = 0;
+        item->effects.immediate = false;
     }
     return 0;
 }

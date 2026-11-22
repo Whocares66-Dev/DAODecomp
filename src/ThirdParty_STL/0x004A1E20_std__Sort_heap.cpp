@@ -1,11 +1,8 @@
+// Keep VC8 utility's pair implementation separate from the verified header's declaration.
+#define pair _Compiler_pair
 #include <algorithm>
-class AddInItem {
-public:
-    char pad[0x1d0];
-    AddInItem(const AddInItem&);
-    AddInItem& operator=(const AddInItem&);
-    ~AddInItem();
-};
+#undef pair
+#include "AddInItem.h"
 class AddInItemPriorityLess {
 public:
     bool operator()(AddInItem, AddInItem) const;

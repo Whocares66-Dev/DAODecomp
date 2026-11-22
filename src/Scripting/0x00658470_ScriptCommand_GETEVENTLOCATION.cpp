@@ -1,13 +1,17 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 
-struct __declspec(align(16)) Vector3 {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector3() : x(0.0f), y(0.0f), z(0.0f) {}
-    __forceinline Vector3& operator=(const Vector3& other) { *(__m128*)this = *(__m128*)&other; return *this; }
+struct __declspec(align(16)) VectorStorage {
+    Vector3 value;
+    float padding;
+    VectorStorage() {}
+    __forceinline VectorStorage& operator=(const VectorStorage& other) { *(__m128*)this = *(__m128*)&other; return *this; }
+};
+
+class Stub {
+public:
+    void NoOp();
 };
 
 class CDataArrays {
@@ -18,18 +22,6 @@ public:
     int pad1[2];
     int objectId;
     Vector3* GetVector(unsigned int index);
-};
-
-class CScriptLocation {
-public:
-    CScriptLocation();
-    ~CScriptLocation();
-    Vector3 pos;
-    Vector3 pos2;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2C;
 };
 
 class CVirtualMachine {
@@ -90,7 +82,7 @@ int ScriptCommand::GETEVENTLOCATION(int, int)
     int idx;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;
-    Vector3 pos;
+    VectorStorage pos;
 
     int* vecs = arr->vectors;
     if (vecs != 0) {
@@ -104,14 +96,14 @@ int ScriptCommand::GETEVENTLOCATION(int, int)
     if (obj != 0)
         objVal = obj->areaId;
     CScriptLocation* loc = new CScriptLocation();
-    loc->pos = pos;
-    loc->unk20 = objVal;
-    loc->pos2 = Vector3();
+    *reinterpret_cast<VectorStorage*>(&loc->position) = pos;
+    loc->area = objVal;
+    *reinterpret_cast<VectorStorage*>(&loc->orientation) = VectorStorage();
     if (g_pVirtualMachine->StackPushEngineStructure(1, loc) == 0)
         return -638;
     if (arr != 0)
         delete arr;
-    loc->~CScriptLocation();
+    reinterpret_cast<Stub*>(loc)->NoOp();
     operator delete(loc);
     return 0;
 }

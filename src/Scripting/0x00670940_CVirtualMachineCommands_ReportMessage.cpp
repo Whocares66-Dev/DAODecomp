@@ -1,18 +1,15 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+// The legacy narrow-string constructor is absent from the verified header.
+#include <xstring>
+#pragma push_macro("size_type")
+#define size_type size_type; basic_string(const char*) __pragma(pop_macro("size_type"))
+#include "ECBase/ECString.h"
 
-namespace ECBase {
-class ECString {
-public:
-    bool operator!=(const std::wstring& other);
+struct ReportString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)storage; }
+    __forceinline ReportString(const char* text) { value().textref().basic_string::basic_string(text); }
+    __forceinline ~ReportString() { value().~ECString(); }
 };
-}
-
 class AIMaster {
 public:
     void AppendCommaText(void* text);
@@ -39,8 +36,8 @@ void CVirtualMachineCommands::ReportMessage(void* text)
     AIMaster* master = g_clientExoApp->aiMaster;
     bool differs;
     {
-        std::wstring empty("");
-        differs = ((ECBase::ECString*)text)->operator!=(empty);
+        ReportString empty("");
+        differs = ((ECBase::ECString*)text)->operator!=(&empty.value());
     }
     if (differs) {
         master->AppendCommaText(text);

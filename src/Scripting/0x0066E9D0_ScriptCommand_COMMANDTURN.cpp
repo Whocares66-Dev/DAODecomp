@@ -1,9 +1,24 @@
 #include <windows.h>
 #include <new>
-
-class Command;
-class CommandPool;
-class CDataArrays;
+#pragma push_macro("small")
+#undef small
+// Isolate auxiliary declarations shared by the standalone headers.
+#define CDataArrays CommandHeaderDataArrays
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef CDataArrays
+#pragma pop_macro("small")
+#define Command CommandPoolHeaderCommand
+#define vector CommandPoolHeaderVector
+// The instance overload is the release entry used here; keep its verified symbol name.
+#define Release(parameter) COMMAND_POOL_RELEASE_##parameter)
+#define COMMAND_POOL_RELEASE_unsigned ReleaseCommand(unsigned
+#define COMMAND_POOL_RELEASE_void Release(void
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef COMMAND_POOL_RELEASE_void
+#undef COMMAND_POOL_RELEASE_unsigned
+#undef Release
+#undef vector
+#undef Command
 
 struct Vector3 {
     float x, y, z;
@@ -18,21 +33,6 @@ public:
     CDataArrays();
     ~CDataArrays();
     void SetVector(unsigned int index, Math::Vector4f* value);
-};
-
-class Command {
-public:
-    int unk0;
-    CDataArrays* data;
-    int unk8;
-    int isStatic;
-    void SetType(unsigned char t);
-};
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
 };
 
 class CVirtualMachine {
@@ -77,7 +77,7 @@ int ScriptCommand::COMMANDTURN(int, int)
     Command* cmd = 0;
     Command* held = 0;
     if (pool != 0) {
-        cmd = pool->New();
+        cmd = reinterpret_cast<Command*>(pool->New());
         held = cmd;
         if (cmd != 0) {
             CDataArrays* d = new CDataArrays();
@@ -85,13 +85,13 @@ int ScriptCommand::COMMANDTURN(int, int)
             Vector3::FromAngle(&v.x, angle);
             v.y = v.y * -1.0;
             d->SetVector(0, &v);
-            cmd->data = d;
+            cmd->data = reinterpret_cast<CommandHeaderDataArrays*>(d);
             cmd->SetType(0x29);
             cmd->isStatic = 0;
         }
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)cmd) == 0)
         return -638;
-    ((CommandPool*)this)->ReleaseCommand(&held);
+    ((CommandPool*)this)->ReleaseCommand(reinterpret_cast<unsigned int*>(&held));
     return 0;
 }
