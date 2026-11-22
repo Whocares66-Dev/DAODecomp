@@ -184,12 +184,13 @@ def main():
             set_work('classes')
             time.sleep(120)
             wait(lambda: inventory('classes') == 0 and active_kinds()['class'] + vm_left() <= 5, 'consolidate')
-        # 3. adopt: mechanical pass, then adoption jobs until none is left
-        rc, out = run(['tools/adopt.py', '--all', '--min-files', '2'], timeout=6 * 3600)
-        if inventory('adopt'):
-            set_work('adopt')
-            time.sleep(120)  # let both machines dispatch before judging; files that failed every layer stay counted
-            wait(lambda: active_kinds()['adopt'] + vm_left() <= 5, 'adopt', limit=4 * 3600)
+        # 3. adopt: the mechanical pass in the background and adoption jobs at once (the pass can take hours; a job
+        # whose file the pass changes is rejected and retried, so the two are safe together; 2026-11-22)
+        mech = subprocess.Popen([sys.executable, 'tools/adopt.py', '--all', '--min-files', '2'], cwd=REPO,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        set_work('adopt')
+        time.sleep(120)  # let both machines dispatch before judging; files that failed every layer stay counted
+        wait(lambda: mech.poll() is not None and active_kinds()['adopt'] + vm_left() <= 5, 'adopt', limit=6 * 3600)
         end = metrics()
         gained = dict(functions=end['functions'] - start['functions'], classes=end['classes'] - start['classes'],
                       adopted=end['adopted'] - start['adopted'])
