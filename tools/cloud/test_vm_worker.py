@@ -342,10 +342,13 @@ class SyncTests(unittest.TestCase):
             r.run(timeout=1)
             self.assertEqual(sync.call_count,2)
             git.return_value = 'b'
+            r.run(timeout=1)  # a moved master waits for the 15-minute mark
+            self.assertEqual(sync.call_count,2)
+            r.synced -= 1000
             sync.side_effect = remote.RemoteError('sync failed')
             with self.assertRaises(remote.RemoteError):
                 r.run(timeout=1)
-            self.assertEqual([call.args[0] for call in pipe.send.call_args_list], ['job','job','job'])
+            self.assertEqual([call.args[0] for call in pipe.send.call_args_list], ['job','job','job','job'])
 
 
 if __name__ == '__main__':

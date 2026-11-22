@@ -44,24 +44,33 @@ def tunnel():
     global TUNNEL_PORT
     if _tunnel is not None and _tunnel.poll() is None:
         return TUNNEL_PORT
-    # a free port each time: a stale tunnel on a fixed port made new ones exit and copies hit the dead one
-    with socket.socket() as probe:
-        probe.bind(('localhost', 0))
-        TUNNEL_PORT = probe.getsockname()[1]
-    _tunnel = subprocess.Popen([GCLOUD, 'compute', 'start-iap-tunnel', VM, '22',
-                                '--local-host-port=localhost:%d' % TUNNEL_PORT, '--zone=us-central1-a'],
-                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-    atexit.register(lambda: _tunnel.poll() is None and _tunnel.kill())
-    for _ in range(60):
-        if _tunnel.poll() is not None:
-            raise RemoteError('IAP tunnel exited')
-        try:
-            socket.create_connection(('localhost', TUNNEL_PORT), timeout=2).close()
-            return TUNNEL_PORT
-        except OSError:
-            time.sleep(1)
-    raise RemoteError('IAP tunnel did not open')
+    # gcloud tests the connection when the tunnel starts and exits if the VM's SSH is not answering yet (a VM that
+    # has just booted): start it again for up to 5 minutes
+    deadline = time.time() + 300
+    while True:
+        # a free port each time: a stale tunnel on a fixed port made new ones exit and copies hit the dead one
+        with socket.socket() as probe:
+            probe.bind(('localhost', 0))
+            TUNNEL_PORT = probe.getsockname()[1]
+        _tunnel = subprocess.Popen([GCLOUD, 'compute', 'start-iap-tunnel', VM, '22',
+                                    '--local-host-port=localhost:%d' % TUNNEL_PORT, '--zone=us-central1-a'],
+                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        proc = _tunnel
+        atexit.register(lambda: proc.poll() is None and proc.kill())
+        for _ in range(60):
+            if proc.poll() is not None:
+                break
+            try:
+                socket.create_connection(('localhost', TUNNEL_PORT), timeout=2).close()
+                return TUNNEL_PORT
+            except OSError:
+                time.sleep(1)
+        else:
+            proc.kill()
+        if time.time() > deadline:
+            raise RemoteError('IAP tunnel did not open')
+        time.sleep(15)
 
 
 def ssh_base(tool):
@@ -212,7 +221,9 @@ def make_update(path, repo, roots, remote, cache):
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         if head != base:
             bundle = path.with_suffix('.bundle')
-            host.git(repo, 'bundle', 'create', str(bundle), 'refs/heads/master', '^' + base)
+            # bundle exactly the recorded head, not whatever master is by now (the pipeline commits while syncing)
+            host.git(repo, 'update-ref', 'refs/dao/vm-sync', head)
+            host.git(repo, 'bundle', 'create', str(bundle), 'refs/dao/vm-sync', '^' + base)
             z.write(bundle, 'master.bundle', compress_type=zipfile.ZIP_STORED)
         for name in put:
             z.write(host.input_path(name, roots, repo), 'inputs/' + name)
@@ -269,7 +280,11 @@ class Remote:
             self.metrics['ssh_start_seconds'] = self.pipe.ssh_start_seconds
             self.metrics['connect_seconds'] = round(time.perf_counter() - start, 3)
         head = host.git(daodb.REPO, 'rev-parse', 'refs/heads/master')
-        if force or not self.synced or head != self.metrics.get('head') or time.perf_counter() - self.synced >= 1800:
+        # a sync waits for the VM's running jobs, and the pipeline commits every 50 matches: take a moved master at
+        # most every 15 minutes, and refresh every 30 regardless (results are re-checked here, so a slightly older
+        # packet costs nothing but context)
+        age = time.perf_counter() - self.synced
+        if force or not self.synced or age >= 1800 or (head != self.metrics.get('head') and age >= 900):
             self.synced = 0
             start = time.perf_counter()
             try:

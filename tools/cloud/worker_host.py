@@ -128,7 +128,7 @@ def apply(upload, head):
             bundle = STATE / 'master.bundle'
             with z.open('master.bundle') as source, bundle.open('wb') as dest:
                 shutil.copyfileobj(source, dest)
-            git(REPO, 'fetch', '--no-tags', str(bundle), 'refs/heads/master')
+            git(REPO, 'fetch', '--no-tags', str(bundle), 'refs/dao/vm-sync')
             if git(REPO, 'rev-parse', 'FETCH_HEAD') != head:
                 raise ValueError('bundle target changed')
         tracked = set(git(REPO, 'ls-files', '-z').split('\0'))
@@ -212,7 +212,7 @@ def serve():
     import msvcrt
     STATE.mkdir(parents=True, exist_ok=True)
     # One dispatcher owns this VM. A second coordinator cannot change inputs under an active job.
-    with (STATE / 'dispatcher.lock').open('a+b') as lock, ThreadPoolExecutor(max_workers=128) as pool:
+    with (STATE / 'dispatcher.lock').open('a+b') as lock, ThreadPoolExecutor(max_workers=256) as pool:
         msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         output = threading.Lock()
         running = []
