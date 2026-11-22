@@ -1,12 +1,10 @@
+#include "RootMotion.h"  // verified class header (tools/adopt.py)
 class GdaTables {
 public:
     static void* GetAnimName(unsigned int id, bool* found);
 };
 
-class RootMotion {
-public:
-    void Start(void* clip, void* position, void* orientation, float rate);
-};
+
 
 __declspec(align(16)) struct AnimBuf16 {
     int a, b, c, d;

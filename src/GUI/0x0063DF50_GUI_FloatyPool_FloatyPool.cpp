@@ -1,5 +1,6 @@
 #include <new>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "MessageFloaty.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template <class T>
@@ -16,10 +17,7 @@ namespace Multithreading {
 
 }
 
-class MessageFloaty {
-public:
-    MessageFloaty();
-};
+
 
 namespace GUI {
 

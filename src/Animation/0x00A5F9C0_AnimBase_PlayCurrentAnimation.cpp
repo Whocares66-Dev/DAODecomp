@@ -1,5 +1,6 @@
 // Candidate for 0x00A5F9C0 AnimBase::PlayCurrentAnimation
 
+#include "RootMotion.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 class ECString {
 public:
@@ -16,11 +17,7 @@ public:
     bool Contains(void* str);
 };
 
-class RootMotion {
-public:
-    int pad0[0x70 / 4];
-    void Start(void* clip, void* pos, void* orientation, float rate);
-};
+
 
 class ModelPart {
 public:

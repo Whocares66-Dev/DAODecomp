@@ -1,3 +1,4 @@
+#include "Floaty.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -8,10 +9,7 @@ template<class K, class V> struct map {
 };
 }
 
-class Floaty {
-public:
-    void Hide();
-};
+
 
 namespace Core {
 class MapBase {

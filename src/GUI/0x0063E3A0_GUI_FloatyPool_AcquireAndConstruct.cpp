@@ -1,9 +1,7 @@
 #include <new>
+#include "DebugWorldSpaceTextFloaty.h"  // verified class header (tools/adopt.py)
 
-class DebugWorldSpaceTextFloaty {
-public:
-    DebugWorldSpaceTextFloaty();
-};
+
 
 namespace GUI {
 

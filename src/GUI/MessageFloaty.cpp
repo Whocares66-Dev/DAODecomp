@@ -1,0 +1,103 @@
+#include "../../include/MessageFloaty.h"
+
+__declspec(noinline) Floaty::Floaty() { }
+
+__declspec(noinline) void Floaty::Init(bool announce, void* obj, unsigned int id)
+{
+    unk1C = -1.0f;
+    unk10 = obj;
+    unk14 = id;
+    unk18 = false;
+    unk20 = false;
+    unk21 = false;
+    unk22 = false;
+    unk24 = 0;
+    unk40 = 0;
+    unk44 = 0;
+    unk48 = 0;
+}
+
+namespace std {
+template<class T> class vector {
+    public:
+        void push_back(T value);
+    };
+}
+
+extern std::vector<void*> g_floatyBatchUpdateMessageIDs;
+
+extern std::vector<std::wstring*> g_floatyBatchUpdateMessageStrings;
+
+extern std::vector<void*> g_floatyBatchUpdateMessageStyles;
+
+extern std::vector<void*> g_floatyBatchUpdateMessageColours;
+
+extern std::vector<float*> g_floatyBatchUpdateMessageDurations;
+
+typedef float (__thiscall *SlotFn)(void*, int);
+
+// From src/GUI/0x007645E0_MessageFloaty_MessageFloaty.cpp
+// FUNCTION: 0x007645E0
+MessageFloaty::MessageFloaty()
+{
+}
+
+// From src/GUI/0x007645F0_MessageFloaty_IsKind.cpp
+// FUNCTION: 0x007645F0
+bool MessageFloaty::IsKind(int kind)
+{
+    return kind == 2;
+}
+
+// From src/GUI/0x00764600_MessageFloaty_HasStyle.cpp
+// FUNCTION: 0x00764600
+bool MessageFloaty::HasStyle(int style)
+{
+    return style == unk50;
+}
+
+// From src/GUI/0x00764A80_MessageFloaty_Init.cpp
+// FUNCTION: 0x00764A80
+void MessageFloaty::Init(bool announce, void* obj, unsigned int id)
+{
+    Floaty::Init(announce, obj, id);
+    unk1C = 4.0f;
+    if (announce) {
+        QueueCreate(1);
+    }
+}
+
+// From src/GUI/0x00765120_MessageFloaty_SetMessage.cpp
+// FUNCTION: 0x00765120
+void MessageFloaty::SetMessage(std::wstring* text, int style, unsigned int colour, float duration)
+{
+    this->style50 = style;
+    if ((unsigned int)style > 0) {
+        if ((unsigned int)style > 2) {
+            if (style == 3) {
+                this->duration = 0.0f;
+                duration = 2147483648.0f;
+                goto done;
+            }
+        } else {
+                this->duration = 1.25f;
+            if (this->target != 0) {
+                *(__m128*)&this->unk30[0] = *(__m128*)((char*)this->target + 0x120);
+                void* volatile* vt = (void* volatile*)&this->target;
+                void* tgt = *vt;
+                double t = ((SlotFn)(*(void***)tgt)[0x1b0 / 4])(tgt, 0) + 0.10000000149011612;
+                this->flag22 = 1;
+                this->unk38 = (float)(t + this->unk38);
+            }
+            goto done;
+        }
+    }
+    this->duration = (float)(duration + 2.0);
+done:
+    g_floatyBatchUpdateMessageIDs.push_back(&this->messageId);
+    g_floatyBatchUpdateMessageStrings.push_back(text);
+    g_floatyBatchUpdateMessageStyles.push_back(&style);
+    g_floatyBatchUpdateMessageColours.push_back(&colour);
+    g_floatyBatchUpdateMessageDurations.push_back(&duration);
+}
+

@@ -1,6 +1,7 @@
 // Candidate for 0x0063E310 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "DebugWorldSpaceTextFloaty.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
@@ -15,10 +16,7 @@ public:
 };
 }
 
-class DebugWorldSpaceTextFloaty {
-public:
-    DebugWorldSpaceTextFloaty();
-};
+
 
 namespace GUI {
 

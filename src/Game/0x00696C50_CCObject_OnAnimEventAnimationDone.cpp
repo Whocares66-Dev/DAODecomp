@@ -1,15 +1,10 @@
 // Candidate for 0x00696C50 CCObject::OnAnimEventAnimationDone.
 
 #include "AnimationEvent.h"  // verified class header (tools/adopt.py)
+#include "RootMotion.h"  // verified class header (tools/adopt.py)
 
 
-struct RootMotion {
-    int pad0[0x19];
-    int endTimeMs;
-    unsigned char hasTargetPosition;
-    unsigned char hasTargetYaw;
-    unsigned char runWithoutClip;
-};
+
 
 class AnimBase {
 public:

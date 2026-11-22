@@ -1,9 +1,7 @@
 #include <new>
+#include "MessageFloaty.h"  // verified class header (tools/adopt.py)
 
-class MessageFloaty {
-public:
-    MessageFloaty();
-};
+
 
 namespace GUI {
 

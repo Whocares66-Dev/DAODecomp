@@ -1,7 +1,5 @@
-class RootMotion {
-public:
-    void Reset();
-};
+#include "RootMotion.h"  // verified class header (tools/adopt.py)
+
 
 class AnimationObject {
 public:

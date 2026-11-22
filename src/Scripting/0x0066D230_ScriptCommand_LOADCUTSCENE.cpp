@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -46,10 +47,7 @@ public:
 };
 
 namespace Gff4 {
-class ImageView {
-public:
-    void GetRootStructReader(void* out);
-};
+
 class StructReader {
 public:
     void* data;

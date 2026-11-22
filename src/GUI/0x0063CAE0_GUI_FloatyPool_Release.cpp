@@ -1,11 +1,9 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "DebugWorldSpaceTextFloaty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class DebugWorldSpaceTextFloaty {
-public:
-    virtual ~DebugWorldSpaceTextFloaty();
-};
+
 
 namespace Core {
 class Core {

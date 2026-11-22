@@ -2,6 +2,9 @@
 // This local copy extends that declaration without modifying the verified ObjectNode layout.
 #include <xmmintrin.h>
 #include <intrin.h>
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "General/Token.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/IFaceAnimatableNode.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 inline void* operator new(unsigned int, void* p) throw() { return p; }
 
@@ -94,7 +97,7 @@ public:
     virtual void vf2C();
     virtual void vf30();
 };
-class IMemoryFootprint { public: virtual ~IMemoryFootprint() {} virtual void GetMemoryFootprint(int*,int*)=0; };
+
 class MaterialObjectInstance : public IMemoryFootprint {
 public:
     virtual ~MaterialObjectInstance();
@@ -106,7 +109,7 @@ public:
     void SetVector4ArrayParameter(const std::wstring&,const Vector4Array&,bool);
 };
 }
-namespace General { class Token { public: virtual ~Token(); }; }
+namespace General {  }
 namespace Graphics {
 class Batch : public General::Token, public IMemoryFootprint { public: virtual ~Batch(); virtual void GetMemoryFootprint(int*,int*); };
 class GraphicsDriver {
@@ -188,13 +191,7 @@ public:
 };
 }
 namespace FacialAnimation {
-class IFaceAnimatableNode {
-public:
-    virtual ~IFaceAnimatableNode() {}
-    virtual void SetFaceFXTransform(const float*,const float*,int)=0;
-    virtual Vector4Array* GetOrCreateVector4ArrayParameter(const std::wstring&)=0;
-    virtual void* SetVector4ArrayParameter(void*,void*)=0;
-};
+
 }
 namespace Umbra { class Object { public: void set(int,bool); void setObjectToCellMatrix(const float*); }; }
 namespace Core {

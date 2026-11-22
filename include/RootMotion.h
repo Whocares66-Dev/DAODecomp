@@ -1,0 +1,41 @@
+#pragma once
+#include <xmmintrin.h>
+#include <math.h>
+namespace Math {
+struct Vector4f {
+ float x,y,z,w;
+ Vector4f() {}
+ __forceinline Vector4f(const Vector4f& o) { *(__m128*)this = *(__m128*)&o; }
+};
+struct RollVector { float x,y,z,w; RollVector(const RollVector& o) { x=o.x; y=o.y; z=o.z; w=o.w; } ~RollVector() {} };
+struct Vec3Init : Vector4f { Vec3Init() { x=0; y=0; z=0; } };
+struct QuatInit : Vector4f { QuatInit() { x=0; y=0; z=0; w=1; } };
+struct Vector3f { float x,y,z; };
+}
+class Vector3 { public: float x,y,z; static float ToAngle(const Vector3*); static float Magnitude(const Vector3&); static Vector3* Normalized(Vector3*, const Vector3*); };
+class Quaternion { public:
+ float x,y,z,w;
+ static float Yaw(void*);
+ static float Pitch(Math::Vector4f*);
+ static float Roll(Math::RollVector);
+ static Math::Vector4f* FromYawPitchRoll(Math::Vector4f*,float,float,float);
+ static Math::Vector4f* Multiply(Math::Vector4f*,const Math::Vector4f*,const Math::Vector4f*);
+ static Quaternion* Multiply(Quaternion*,const Quaternion&,const Quaternion&);
+ static Math::Vector4f* RotateVector(Math::Vector4f*,const Math::Vector4f*,const Math::Vector3f*);
+ Quaternion* Conjugate(Quaternion*); float* GetYAxis(float*);
+};
+class AnimClip { public:
+ bool HasGobAnim(); int GetLengthMs(); void GetGobRotation(int,Math::Vector4f*);
+ bool GetRootTranslation(int,const Math::Vector4f*,const Quaternion*,float,Math::Vector4f*);
+ bool GetRootRotation(int,const Math::Vector4f*,float,Math::Vector4f*);
+ bool GetGobTranslation(int,void*);
+};
+class RootMotion { public:
+ RootMotion(); void Start(void*,void*,void*,float); void Init(const Math::Vector4f*,const Vector3*); void Reset(); void SetYawScale(float); void AddRotation(const Math::Vector4f*); bool Update(Math::Vector4f*,Math::Vector4f*,int); void Rebase(Math::Vector4f*,Math::Vector4f*);
+ Math::Vec3Init position; Math::QuatInit baseOrientation; Math::Vector4f currentOrientation;
+ float playRate; float translationScale, yawScale; int clipTimeMs; AnimClip* clip; char pad[12]; Math::Vector4f targetPosition; float targetYaw; int endTimeMs; unsigned char hasTargetPosition,hasTargetYaw,runWithoutClip; char pad2; float pauseFactor;
+};
+
+
+
+

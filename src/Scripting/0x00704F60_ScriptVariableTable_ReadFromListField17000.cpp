@@ -1,3 +1,4 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -16,12 +17,7 @@ public:
 }
 
 namespace Gff4 {
-struct TemplateView {
-    int unk0, unk4;
-    void* record;
-    void* fields;
-    void* FindFieldById(unsigned int fieldId);
-};
+
 struct ValueRef {
     void* image;
     unsigned imageSize;

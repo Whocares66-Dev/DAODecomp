@@ -1,14 +1,9 @@
 #include <new>
+#include "OffscreenIndicatorFloaty.h"  // verified class header (tools/adopt.py)
 
-class Floaty {
-public:
-    char pad0[0x10];
-};
 
-class OffscreenIndicatorFloaty : public Floaty {
-public:
-    OffscreenIndicatorFloaty();
-};
+
+
 
 namespace GUI {
 template <class T>

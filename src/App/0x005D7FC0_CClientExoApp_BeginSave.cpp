@@ -1,8 +1,5 @@
-class GameModeLoadingData {
-public:
-    char pad0[0x110];
-    GameModeLoadingData(int kind, int a, int b, void* name, void* desc);
-};
+#include "GameModeLoadingData.h"  // verified class header (tools/adopt.py)
+
 
 class CClientExoApp {
 public:

@@ -1,23 +1,6 @@
 #include <string.h>
-class Floaty {
-public:
-    void Init(bool announce, void* obj, unsigned int id);
-    void QueueCreate(int symbolId);
+#include "Floaty.h"  // verified class header (tools/adopt.py)
 
-    int pad0[4];
-    void* unk10;
-    unsigned int unk14;
-    bool unk18;
-    float unk1C;
-    bool unk20;
-    bool unk21;
-    bool unk22;
-    int unk24;
-    int pad28[6];
-    int unk40;
-    int unk44;
-    int unk48;
-};
 
 class StatsFloaty : public Floaty {
 public:
