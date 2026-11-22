@@ -198,6 +198,15 @@ class Host:
             build.mkdir(exist_ok=True)
             with zipfile.ZipFile(wave/'context.zip') as z:
                 for name in z.namelist():
+                    if re.fullmatch(r'class-proposals/[0-9a-f]{64}\.json', name):
+                        sync.atomic(build/name, z.read(name))
+                        continue
+                    if name.startswith('function-bases/'):
+                        token = name[len('function-bases/'):-5]
+                        if not name.endswith('.json') or address(token) not in m['addresses'] or work_id.kind(token) != 'function':
+                            raise ValueError('unexpected function checkout')
+                        sync.atomic(build/'work-packets'/token/'delivered-bases.json', z.read(name))
+                        continue
                     if name.startswith('work/'):
                         _, token, rel = name.split('/', 2)
                         jobs = {work_id.filename(j):j for j in m['addresses'] if work_id.kind(j) != 'function'}
@@ -205,7 +214,11 @@ class Host:
                             raise ValueError('unexpected work packet')
                         base = build/'work-packets'/token
                         if rel == 'plan.json':
-                            sync.atomic(base/rel, z.read(name))
+                            payload = z.read(name)
+                            sync.atomic(base/rel, payload)
+                            bases = json.loads(payload).get('edit_bases')
+                            if bases:
+                                save(work/'scratch'/token/'.class-bases.json', bases)
                         else:
                             dest = sync.safe_path(work/'scratch'/token, rel)
                             if rel != 'packet.md' and dest.suffix not in ('.cpp','.h','.hpp'):
@@ -278,13 +291,30 @@ class Host:
                         # row used to fail the whole export and block every result (2026-11-22 01:11)
                         print('export: skipping %s, outside batch %s' % (addr, key), file=sys.stderr, flush=True)
                         continue
-                    if work_id.kind(addr) != 'function' and r['result'] == 'giveup' and r.get('event'):
+                    envelope = {}
+                    if r.get('class_proposal'):
+                        digest = checked(r['class_proposal'], r'[0-9a-f]{64}')
+                        payload = (work/'build/class-proposals'/(digest+'.json')).read_bytes()
+                        z.writestr(key+'/proposals/'+str(end)+'.json', payload)
+                        envelope = json.loads(payload)
+                    if work_id.kind(addr) != 'function' and r['result'] != 'match' and r.get('event'):
                         state = work/'build/work-packets'/work_id.filename(addr)
                         attempt = state/'attempts'/batch_id(r['event'])
                         plan = load(state/'plan.json', {})
-                        for label in ('source','header'):
-                            if plan.get(label) and (path := attempt/label).is_file():
-                                z.write(path,key+'/draft/'+str(end)+'/'+label)
+                        prefix = key+'/draft/'+str(end)+'/'
+                        if r.get('archive_attempt'):
+                            archive = work/'build/consolidate/attempts'/state.name/('attempt-%02d' % r['archive_attempt'])
+                            for label in ('source','header'):
+                                if plan.get(label) and (path := sync.safe_path(archive, plan[label])).is_file():
+                                    z.write(path, prefix+label)
+                            z.write(archive/'check.json', prefix+'best.json')
+                            if (archive/'agent-last.json').is_file():
+                                z.write(archive/'agent-last.json', prefix+'agent-last.json')
+                            z.write(archive/('classcheck.json' if plan['cls'] else 'daocheck.json'), prefix+'last.json')
+                        else:  # wave produced by the earlier worker
+                            for label in ('source','header'):
+                                if plan.get(label) and (path := attempt/label).is_file():
+                                    z.write(path, prefix+label)
                     if r['result'] == 'match':
                         if work_id.kind(addr) != 'function':
                             token = work_id.filename(addr)
@@ -293,6 +323,9 @@ class Host:
                             for label in ('source','header'):
                                 if plan[label]:
                                     z.write(sync.safe_path(state/'result',plan[label]), key+'/match/'+token+'.'+label)
+                            continue
+                        if envelope:
+                            z.writestr(key+'/match/'+addr+'.cpp', envelope['candidate'].encode('utf-8'))
                             continue
                         path = sync.safe_path(work, r['file'])
                         if not path.is_relative_to(work/'src') or path.suffix != '.cpp':
@@ -305,6 +338,13 @@ class Host:
                         p = work/'build'/kind/filename
                         if p.exists():
                             z.write(p, key+'/'+kind+'/'+filename)
+                            if kind == 'attempts':
+                                marker = re.search(rb' \[class-proposal ([0-9a-f]{64})\]', p.read_bytes().splitlines()[0])
+                                if marker:
+                                    artifact = marker[1].decode()+'.json'
+                                    name = key+'/best-proposals/'+artifact
+                                    if name not in z.NameToInfo:
+                                        z.write(work/'build/class-proposals'/artifact, name)
                 info.append(dict(id=key, start=start, rows=rows, done=sorted(done)))
             z.writestr('results.json', json.dumps(info))
         os.replace(dest.with_suffix('.part'), dest)

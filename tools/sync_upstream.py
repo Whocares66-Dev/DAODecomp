@@ -122,7 +122,15 @@ def send_back(path, results, why='names'):
             m = re.search(r"your (.+?) is at the address of '(.+?)' \((0x[0-9a-f]{8})\)", e)
             if m and not any(m.group(2) in w for w in wanted):
                 wanted.append('%s at %s (in place of your %s)' % (m.group(2), m.group(3), m.group(1)))
-    addr = '0x%08X' % int(re.match(r'(0x[0-9A-Fa-f]{8})', path.name).group(1), 16)
+    m_addr = re.match(r'(0x[0-9A-Fa-f]{8})', path.name)
+    if not m_addr:
+        # a consolidated class file (named after its class, many functions): not a function to send back; list it for a
+        # class-file name fix (2026-11-22: a rename in it crashed the sync)
+        with open(REPO / 'build' / 'consolidate' / 'stale-class-files.txt', 'a', encoding='utf-8') as f:
+            f.write('\t'.join([datetime.datetime.now().isoformat(timespec='seconds'),
+                               path.relative_to(REPO).as_posix(), '; '.join(sorted(set(wanted)))]) + '\n')
+        return
+    addr = '0x%08X' % int(m_addr.group(1), 16)
     when = datetime.datetime.now().isoformat(timespec='seconds')
     dest = REPO / 'build' / 'attempts' / (addr + '.cpp')
     dest.parent.mkdir(parents=True, exist_ok=True)

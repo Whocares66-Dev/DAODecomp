@@ -41,7 +41,7 @@ def check(repo, folder, addr, filename, code):
         raise ValueError('wrong or missing candidate annotation')
     path = folder / filename
     path.write_text(code, encoding='utf-8')
-    p = tool(repo, 'daocheck', path, '--json')
+    p = tool(repo, 'job_daocheck' if (folder/'.class-bases.json').exists() else 'daocheck', path, '--json')
     # An early LTCG give-up can have only a starter. A checker traceback is an infrastructure failure.
     if ((p.returncode == 2 and p.stdout.startswith('COMPILE ERROR')) or
             (p.returncode == 1 and p.stdout.startswith('NOT FOUND') and p.stdout.rstrip().endswith('[]'))):
@@ -58,7 +58,11 @@ def run(remote, addr, model, effort, budget, timeout, *, trial=False, repo=None,
     start = time.perf_counter()
     row = dict(result='error', report='', score=None, checks=0, cost_usd=0, auth='vm', turns=0)
     try:
-        r = remote.run(address=addr, model=model, effort=effort, budget=budget, timeout=timeout,
+        import class_edits
+        bases = class_edits.function_bases(repo, addr)
+        pins = class_edits.dispatch_hashes(repo) if (repo/'build/consolidate').is_dir() else {}
+        dispatch = {'class_bases': bases} if bases else {}
+        r = remote.run(**dispatch, address=addr, model=model, effort=effort, budget=budget, timeout=timeout,
                        context=None if trial else context(repo, addr), runner=runner, provider=provider, key_env=key_env)
         if (r['address'] != addr or r['model'] != model or r.get('runner', 'api') != runner
                 or r.get('provider', 'openai') != provider):
@@ -94,8 +98,22 @@ def run(remote, addr, model, effort, budget, timeout, *, trial=False, repo=None,
         root.mkdir(parents=True, exist_ok=True)
         folder = Path(tempfile.mkdtemp(dir=root))
         row.update(scratch=folder.relative_to(repo).as_posix(), notes=r['notes'][:2000])
+        changes = r.get('class_edits', {})
+        if changes:
+            if not isinstance(changes, dict):
+                raise ValueError('invalid VM class proposal')
+            bases = class_edits.returned_bases(bases, changes, pins)
+            class_edits.checkout(folder, bases)
+            for rel, edit in changes.items():
+                if (rel in bases and isinstance(edit, dict) and edit.get('base') == bases[rel]
+                        and edit.get('base_hash') == class_edits.digest(bases[rel].encode())
+                        and isinstance(edit.get('edited'), str)):
+                    class_edits.jobs.put(folder/rel, edit['edited'].encode())
+                # The locked review records any invalid proposal and its reason on the attempt.
+            pin = repo/'build/vm-returns'/addr/(folder.name+'.json')
+            class_edits.jobs.put(pin, class_edits.encode(dict(changes=changes, bases=bases)))
         path, v = check(repo, folder, addr, 'candidate.cpp', r['candidate'])
-        if r['finished'] == 'match' and not v['match']:
+        if r['finished'] == 'match' and not v['match'] and not changes:
             raise ValueError('VM MATCH failed the local check')
         if r.get('best') and not v['match'] and r['best'] != r['candidate']:
             other, bv = check(repo, folder, addr, 'remote-best.cpp', r['best'])
@@ -104,14 +122,16 @@ def run(remote, addr, model, effort, budget, timeout, *, trial=False, repo=None,
         result = 'match' if v['match'] else 'giveup'
         if not trial:
             args = [path, '--model', ('route:' + member) if member else 'vm:' + model, '--checks', r['checks'], '--notes=' + row['notes']]
-            if result == 'giveup':
+            if changes:
+                args += ['--class-result', pin]
+            if result == 'giveup' and not (changes and r['finished'] == 'match'):
                 args.append('--giveup')
             accepted = tool(repo, 'accept', *args)
             if accepted.returncode or not (accepted.stdout.startswith('MATCH:') or
                                           'recorded the give-up' in accepted.stdout):
                 raise ValueError('local accept failed')
             result = 'match' if accepted.stdout.startswith('MATCH:') else 'giveup'
-        row.update(result=result, score=0 if result == 'match' else v['score'], report=r['result_text'])
+        row.update(result=result, score=0 if result == 'match' else v['score'], report=accepted.stdout.strip() if changes and not trial else r['result_text'])
     except Exception as exc:
         # Tool subprocess exceptions can include their command line. Only report controlled diagnostics.
         from cloud.remote import RemoteError

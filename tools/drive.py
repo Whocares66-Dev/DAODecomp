@@ -103,8 +103,8 @@ SUB_LIMIT = re.compile(r'usage limit|limit reached|rate.?limit|too many requests
 # The subscription fallback runs agents as `claude -p` processes, allowed the project tools only.
 CLI_ALLOWED = [
     'Read', 'Glob', 'Grep', 'Edit(scratch/**)', 'Write(scratch/**)',
-    'Bash(python tools/packet.py:*)', 'Bash(python tools/daocheck.py:*)', 'Bash(python tools/accept.py:*)',
-    'Bash(python ./tools/packet.py:*)', 'Bash(python ./tools/daocheck.py:*)', 'Bash(python ./tools/accept.py:*)',
+    'Bash(python tools/packet.py:*)', 'Bash(python tools/job_daocheck.py:*)', 'Bash(python tools/accept.py:*)',
+    'Bash(python ./tools/packet.py:*)', 'Bash(python ./tools/job_daocheck.py:*)', 'Bash(python ./tools/accept.py:*)',
     'Bash(cat:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(grep:*)', 'Bash(ls:*)', 'Bash(wc:*)', 'Bash(sed -n:*)',
 ]
 CLI_PROMPT = (
@@ -122,7 +122,7 @@ CLI_PROMPT = (
 CLI_COMMANDS = {
     'claude': ('Commands: use the Bash tool, one command per call, from the repository root (no cd, no &&, no pipes, '
                'no PowerShell), exactly in these forms: `python tools/packet.py {addr}`, '
-               '`python tools/daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing). Read and edit '
+               '`python tools/job_daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing). Read and edit '
                'files with the Read, Edit and Write tools (writes only under scratch/{addr}/). To finish (instead of '
                'the accept.py forms in AGENTS.md, whose free-text notes the permission check refuses): write '
                'scratch/{addr}/result.json with the Write tool as {{"giveup": false or true, "checks": <daocheck runs>, '
@@ -130,21 +130,21 @@ CLI_COMMANDS = {
                '"{label}" --result scratch/{addr}/result.json`.'),
     'agy': ('Your permissions allow exactly these command lines and nothing else (no other commands, no cd, no '
             'pipes; read files with your file-viewing tool): `python tools/packet.py {addr}`, '
-            '`python tools/daocheck.py scratch/{addr}/candidate.cpp` and '
-            '`python tools/daocheck.py scratch/{addr}/candidate.cpp --full`. You may write only '
-            'scratch/{addr}/candidate.cpp and scratch/{addr}/result.json. To finish (instead of the accept.py forms '
+            '`python tools/job_daocheck.py scratch/{addr}/candidate.cpp` and '
+            '`python tools/job_daocheck.py scratch/{addr}/candidate.cpp --full`. You may write only '
+            'scratch/{addr}/class-files.txt, the requested scratch class files, scratch/{addr}/candidate.cpp and scratch/{addr}/result.json. To finish (instead of the accept.py forms '
             'in AGENTS.md): write scratch/{addr}/result.json as {{"giveup": false or true, "checks": <daocheck runs>, '
             '"notes": "..."}}, then run exactly `python tools/accept.py scratch/{addr}/candidate.cpp --model '
             '{label} --result scratch/{addr}/result.json`.'),
     'codex': ('Commands, from the repository root: `python tools/packet.py {addr}`, '
-              '`python tools/daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing), '
+              '`python tools/job_daocheck.py scratch/{addr}/candidate.cpp` (add --full for the whole listing), '
               '`python tools/accept.py scratch/{addr}/candidate.cpp ...`. Write files only under scratch/{addr}/; '
               'change nothing else in the repository.'),
 }
 def local_commands(addr, label):
     candidate = 'scratch/%s/candidate.cpp' % addr
-    return ['python tools/packet.py ' + addr, 'python tools/daocheck.py ' + candidate,
-            'python tools/daocheck.py ' + candidate + ' --full',
+    return ['python tools/packet.py ' + addr, 'python tools/job_daocheck.py ' + candidate,
+            'python tools/job_daocheck.py ' + candidate + ' --full',
             'python tools/accept.py %s --model %s --result scratch/%s/result.json' %
             (candidate, label, addr)]
 
@@ -176,7 +176,7 @@ def cli_command(backend, model, effort, timeout, repo, workspace, prompt, comman
     elif backend == 'agy':
         root = repo.as_posix()
         allow = ['command(%s)' % command for command in commands]
-        allow += ['write_file(%s/%s/%s)' % (root, workspace, name) for name in (writable or ('candidate.cpp', 'result.json'))]
+        allow += ['write_file(%s/%s/%s)' % (root, workspace, name) for name in (writable or ('candidate.cpp', 'result.json', 'class-files.txt', 'include/**', 'src/**'))]
         (repo / workspace).mkdir(parents=True, exist_ok=True)
         cmd = [shutil.which('agy') or 'agy', '-p', prompt, '--model', agy_model(model, effort) or slug, '--output-format',
                'json', '--settings', json.dumps({'permissions': {'allow': allow}}),
@@ -814,6 +814,8 @@ class Pipeline:
         compile, or the checker cannot judge it), 'hard' (real byte differences: escalate)."""
         best = REPO / 'build' / 'attempts' / (addr + '.cpp')
         cand = REPO / 'scratch' / addr / 'candidate.cpp'
+        if best.is_file() and b' [class-proposal ' in best.read_bytes().split(b'\n', 1)[0]:
+            return 'hard', 'class proposal requires coordinator review (see attempt notes)'
         f = best if best.exists() else cand
         if not f.exists():
             return 'tool', 'no candidate was written'
@@ -980,6 +982,9 @@ class Pipeline:
                               report=(r.get('report') or '')[:1500]) for r in runs],
                    last_report=report[:3000],
                    best_code=('build/attempts/%s.cpp' % addr) if work_id.kind(addr) == 'function' and (REPO / 'build' / 'attempts' / (addr + '.cpp')).exists() else None)
+        if work_id.kind(addr) != 'function':
+            import source_jobs
+            rec.update(source_jobs.triage_details(REPO, addr))
         atomic_json(TRIAGE / (work_id.filename(addr) + '.json'), rec)
         print('[%s] triage %s %s: %s' % (time.strftime('%H:%M:%S'), addr, name, reason), flush=True)
 
@@ -1029,14 +1034,25 @@ class Pipeline:
         endpoint = self.endpoint(route.host)
         key = self.pick_key() if route.provider == 'anthropic' else None
         try:
-            row = self.run_agent(addr, name, size, member, meta, key)
+            import uuid
+            event = uuid.uuid4().hex
+            try:
+                row = self.run_agent(addr, name, size, member, meta, key, event)
+            except Exception as exc:
+                if work_id.kind(addr) == 'function':
+                    raise
+                import source_jobs
+                state, _ = source_jobs.paths(REPO, addr)
+                if source_jobs.read(state/'active-attempt.json') != event:
+                    raise
+                row = dict(address=addr, name=name, size=size, model=member, result='error', report=str(exc),
+                           when=now(), checks=0, seconds=0, cost_usd=0, auth=backend, backend=backend, score=None)
             if row.get('vm_rate_limit'):
                 self.hit_limit(backend, row['vm_rate_limit'], self.routes[member].account)
-            if work_id.kind(addr) != 'function' and row['result'] in ('match', 'giveup'):
+            if work_id.kind(addr) != 'function':
                 import source_jobs
-                import uuid
                 row['layer'] = tier
-                source_jobs.finish(REPO, row, uuid.uuid4().hex, batch=self.a.batch_worker)
+                source_jobs.finish(REPO, row, event, batch=self.a.batch_worker)
             jsonlog.append(LOG, json.dumps(row))
             self.after(row, tier, key)
             return row
@@ -1064,7 +1080,7 @@ class Pipeline:
             self.salvage(row)
             row['salvaged'] = True
 
-    def run_agent(self, addr, name, size, member, meta, key):
+    def run_agent(self, addr, name, size, member, meta, key, event=None):
         route = self.routes[member]
         model = route.model
         effort, budget = meta['effort'], meta['budget']
@@ -1073,6 +1089,8 @@ class Pipeline:
             source_jobs.prepare(REPO, addr, delivered=self.a.batch_worker)
             if meta.get('why'):
                 source_jobs.retry_context(REPO, addr, meta['why'])
+            if event:
+                atomic_json(source_jobs.paths(REPO, addr)[0]/'active-attempt.json', event)
         if route.host != 'local':
             from cloud import vmjob
             since, t0 = now(), time.time()
@@ -1126,12 +1144,14 @@ class Pipeline:
         result = rec['result'] if rec else ('error' if (err or text.startswith('API error')) else
                                             'refused' if '(refused)' in text else 'no-result')
         report = text or err
+        if work_id.kind(addr) != 'function' and r.get('notes'):
+            report += '\n' + r['notes']
         u = r.get('usage') or {}
         row = dict(address=addr, name=name, size=size, model=model, result=result,
                    score=rec.get('score') if rec else None, checks=r.get('checks'), cost_usd=r.get('cost_usd'),
                    turns=r.get('turns'), input_tokens=u.get('input_tokens'), output_tokens=u.get('output_tokens'),
                    cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'),
-                   seconds=round(secs), report=report[:3000], when=since, kind=meta.get('kind'),
+                   seconds=round(secs), report=report[:3000] if work_id.kind(addr) == 'function' else report, when=since, kind=meta.get('kind'),
                    effort=effort,
                    auth='openai' if oapi else 'gemini-api' if gapi else ('api-key-' + key.rsplit('_', 1)[-1] if key.rsplit('_', 1)[-1].isdigit() else 'api-key-1') if key is not None else 'account')
         row.update(model=route.name, backend=route.backend, account=route.account)
@@ -1185,7 +1205,9 @@ class Pipeline:
         else:
             import source_jobs
             plan, workspace, command, prompt = source_jobs.assignment(REPO, addr, budget)
-            writable = source_jobs.outputs(plan)
+            writable = source_jobs.writable(plan)
+            if addr.startswith('adopt:'):
+                writable += ['class-files.txt', 'include/**', 'src/**']
             if backend == 'codex':
                 env['DAO_CHECK_WORK'] = str(REPO/workspace/'.checker')
                 prompt += '\nRepository root is '+str(REPO)+'. Resolve the listed paths and run the checker from that root.'
@@ -1203,7 +1225,7 @@ class Pipeline:
                                creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
             out, err = p.stdout, p.stderr
         except subprocess.TimeoutExpired as e:
-            out = e.stdout if isinstance(e.stdout, str) else ''
+            out = e.stdout.decode('utf-8', errors='replace') if isinstance(e.stdout, bytes) else e.stdout or ''
             err = 'timed out after %g min' % self.a.subscription_timeout
         text, usage, turns = self.parse_cli(backend, out)
         if backend == 'codex' and not text and '"turn.failed"' in out:
@@ -1227,7 +1249,9 @@ class Pipeline:
         # mentioned a quota was read as Codex's usage limit and set a ceiling of 19)
         limited = cli_limit(backend, out, err) if rec is None else None
         if limited:
-            text = limited
+            text = limited + ('\n'+text if work_id.kind(addr) != 'function' and text != limited else '')
+        elif err.startswith('timed out') and work_id.kind(addr) != 'function' and err != text:
+            text = err+'\n'+text
         row = dict(address=addr, name=name, size=size, model=model,
                    result=rec['result'] if rec else ('no-result' if limited or not err else 'error'),
                    score=rec.get('score') if rec else None,
@@ -1236,7 +1260,7 @@ class Pipeline:
                    output_tokens=usage.get('output_tokens'),
                    cache_read=usage.get('cache_read_input_tokens', usage.get('cached_input_tokens')),
                    cache_write=usage.get('cache_creation_input_tokens'), seconds=round(time.time() - t0),
-                   report=text[:3000], when=since, kind=meta.get('kind'),
+                   report=text[:3000] if work_id.kind(addr) == 'function' else text, when=since, kind=meta.get('kind'),
                    effort=effort, auth={'claude': 'subscription'}.get(backend, backend))
         return row
 
@@ -1270,7 +1294,7 @@ class Pipeline:
                 text = it.get('text') or text
             elif ev.get('type') == 'item.completed' and it.get('type') == 'command_execution':
                 turns += 1
-                if re.search(r'(?:dao|class)check\.py', it.get('command') or ''):
+                if re.search(r'(?:dao|class|source_)check\.py', it.get('command') or ''):
                     usage['_checks_run'] = usage.get('_checks_run', 0) + 1
             elif ev.get('type') == 'turn.completed':
                 usage = dict(ev.get('usage') or {}, _checks_run=usage.get('_checks_run', 0))

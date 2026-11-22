@@ -39,7 +39,7 @@ def one(path):
                         (model.group(1).strip() if model else 'unknown'), '--checks', '0',
                         '--notes', 'matched on re-check after a checker fix'], cwd=REPO, capture_output=True, text=True,
                        creationflags=BELOW_NORMAL)
-    return path.stem, 'MATCH, filed' if a.returncode == 0 else 'match but accept failed: ' + a.stdout[-200:]
+    return path.stem, 'MATCH, filed' if a.returncode == 0 and a.stdout.startswith('MATCH:') else a.stdout[-200:]
 
 
 def main():

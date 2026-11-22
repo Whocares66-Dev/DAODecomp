@@ -9,6 +9,7 @@ original instructions (symbolized); Ghidra's decompile; every callee and global 
 to copy; the skeleton of its class and every base (vtable slot order, known fields); and already-matched source of
 other functions of the same class.
 """
+import os
 import argparse
 import functools
 import json
@@ -430,11 +431,11 @@ def candidate(address, name, cls):
 def _candidate(address, name, cls):
     parts = daodb.strip_templates(name).split('::')
     if name.startswith(('std::', 'stdext::')):
-        return ('// Candidate for 0x%08X %s. Check: python tools/daocheck.py <this file>\n'
+        return ('// Candidate for 0x%08X %s. Check: python tools/job_daocheck.py <this file>\n'
                 '// A standard-library function: see AGENTS.md, "Standard-library functions". Include the real\n'
                 '// header, declare the element type, instantiate, and keep the name after the address below.\n\n'
                 '// FUNCTION: 0x%08X %s\n' % (address, name, address, name.replace('<?>', '<T>')))
-    return ('// Candidate for 0x%08X %s. Check: python tools/daocheck.py <this file>\n'
+    return ('// Candidate for 0x%08X %s. Check: python tools/job_daocheck.py <this file>\n'
             '// Put the declarations it needs above (classes, callees, globals), then the function.\n\n'
             '// FUNCTION: 0x%08X\n' % (address, name, address))
 
@@ -452,6 +453,33 @@ def main():
     name, cls, md = build(address)
     out = Path(a.out or daodb.REPO / 'scratch' / ('0x%08X' % address))
     out.mkdir(parents=True, exist_ok=True)
+    import class_edits
+    from drive_jobs import read
+    state = daodb.REPO/'build/work-packets'/('0x%08X' % address)
+    delivered = read(state/'delivered-bases.json')
+    if os.environ.get('DAO_CLASS_BASES'):
+        delivered = read(Path(os.environ['DAO_CLASS_BASES']))
+    local = out.resolve() == (daodb.REPO/'scratch'/('0x%08X' % address)).resolve()
+    pinned = read(state/'class-bases.json') if local else None
+    retry = read(state/'retry-edits.json') if local else None
+    restored = read(out/'.restored-proposal.json')
+    if pinned is not None and retry == restored:
+        bases = pinned
+    else:
+        bases = delivered if delivered is not None else class_edits.function_bases(daodb.REPO, '0x%08X' % address)
+    if retry and retry != restored:
+        prior = class_edits.read_archive(daodb.REPO, retry)
+        if delivered is None:
+            verified = {p for files in class_edits.jobs.verified(daodb.REPO).values() for p in files.values()}
+            bases.update({p: (daodb.REPO/p).read_bytes().decode('utf-8') for p in prior['changes'] if p in verified})
+        class_edits.checkout(out, bases)
+        md += class_edits.restore(out, bases, prior['changes'])
+        class_edits.jobs.put(out/'.restored-proposal.json', class_edits.encode(retry))
+    if bases:
+        class_edits.checkout(out, bases)
+        md += '\n## Editable verified class files\n\n' + '\n'.join('- '+p for p in bases) + '\n'
+    if local and (bases or pinned):
+        class_edits.jobs.put(state/'class-bases.json', class_edits.encode(bases))
     (out / 'packet.md').write_text(md, encoding='utf-8')
     cand = out / 'candidate.cpp'
     if not cand.exists():

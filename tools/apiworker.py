@@ -147,8 +147,14 @@ class Task:
         if self.plan and not (q.is_relative_to(self.scratch) or any(
                 q.is_relative_to(REPO/d) for d in ('src','include','docs'))):
             raise ValueError('outside the assigned draft and reference directories')
-        if self.plan and write and q not in {self.scratch/p for p in (self.plan['source'],self.plan['header']) if p}:
-            raise ValueError('write outside assigned files')
+        if self.plan and write:
+            import source_jobs
+            allowed = source_jobs.writable(self.plan)
+            if self.addr.startswith('adopt:'):
+                import class_edits
+                allowed += [class_edits.REQUEST, *class_edits.read(self.scratch/class_edits.BASES, {})]
+            if q not in {self.scratch/p for p in allowed}:
+                raise ValueError('write outside assigned files')
         if write and not q.is_relative_to(self.scratch):
             raise ValueError('you may only write under scratch/%s/' % self.addr)
         return q
@@ -178,10 +184,9 @@ class Task:
                 return 'edited', False
             if name == 'check':
                 self.checks += 1
-                args = [str(REPO / 'tools' / 'daocheck.py'), str(self.scratch / 'candidate.cpp')] + (['--full'] if inp.get('full') else [])
+                args = [str(REPO / 'tools' / 'job_daocheck.py'), str(self.scratch / 'candidate.cpp')] + (['--full'] if inp.get('full') else [])
                 if self.plan:
-                    import source_jobs
-                    args = [str(REPO/'tools'/source_jobs.checker(self.plan)), *source_jobs.check_args(self.plan,self.scratch/self.plan['source'])]
+                    args = [str(REPO/'tools/source_check.py'), self.addr]
                 for _ in range(10):  # a traceback from inside tools/ is the checker's fault (say, mid-edit): wait it out
                     out, _ = run_py(args)
                     if 'Traceback (most recent call last)' not in out or 'tools' not in out:
@@ -196,14 +201,14 @@ class Task:
             if name == 'finish':
                 if self.plan:
                     self.finished = 'verified' if inp['result'] in ('verified','match') else 'giveup'
-                    self.notes = inp['notes'][:2000]
+                    self.notes = inp['notes']
                     return 'RESULT %s %s %d' % (self.addr, self.finished.upper(), self.checks), False
                 candidate = self.scratch / 'candidate.cpp'
                 annotations = re.findall(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)', candidate.read_text(encoding='utf-8'))
                 if [int(a, 16) for a in annotations] != [int(self.addr, 16)]:
                     return 'The candidate must annotate exactly your assigned function.', True
                 if self.trial:
-                    out, code = run_py([str(REPO / 'tools' / 'daocheck.py'), str(candidate), '--json'])
+                    out, code = run_py([str(REPO / 'tools' / 'job_daocheck.py'), str(candidate), '--json'])
                     matched = False
                     if code == 0:
                         rows = json.loads(out)
@@ -223,9 +228,9 @@ class Task:
                     args.append('--giveup')
                 out, code = run_py(args)
                 if code == 0:
-                    self.finished = 'match' if out.startswith('MATCH:') else inp['result']
+                    self.finished = 'match' if out.startswith('MATCH:') else 'giveup'
                     return out + '\nDone. Reply with one line: RESULT %s %s %d, then any tool problem (short).' % (
-                        self.addr, inp['result'].upper(), self.checks), False
+                        self.addr, self.finished.upper(), self.checks), False
                 return out + '\n(not accepted: keep working, or finish with "giveup")', True
         except Exception as e:  # a bad path or a tool failure goes back to the agent, not up the stack
             return 'error: %s' % e, True

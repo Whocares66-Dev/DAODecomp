@@ -213,7 +213,8 @@ def job(req):
                                   input=json.dumps(req).encode(), cwd=REPO, capture_output=True, timeout=req['timeout'])
             if proc.returncode:
                 raise RuntimeError('VM CLI worker failed')
-            return json.loads(proc.stdout)
+            result = json.loads(proc.stdout)
+            return with_edits(result, trial)
         provider = req.get('provider') or 'openai'
         env = os.environ.copy()
         if provider == 'anthropic':
@@ -222,6 +223,10 @@ def job(req):
                 '--budget', str(req['budget']), '--scratch-output', str(trial), '--json']
         if req.get('effort'):
             args += ['--effort', req['effort']]
+        if req.get('class_bases'):
+            pin = Path(tmp)/'class-bases.json'
+            pin.write_text(json.dumps(req['class_bases']), encoding='utf-8')
+            env['DAO_CLASS_BASES'] = str(pin)
         if req.get('context') is not None:
             prior = Path(tmp) / 'prior.md'
             prior.write_text(req['context'], encoding='utf-8')
@@ -258,7 +263,14 @@ def job(req):
         best = trial / 'best.cpp'
         if best.exists() and r['finished'] == 'giveup':
             r['best'] = best.read_text(encoding='utf-8')
-        return r
+        return with_edits(r, trial)
+
+
+def with_edits(result, trial):
+    if (trial/'.class-bases.json').is_file() and result.get('finished'):
+        import class_edits
+        result['class_edits'] = class_edits.proposal(trial)
+    return result
 
 
 def cli_job(req, trial):
@@ -272,12 +284,16 @@ def cli_job(req, trial):
     if req.get('context') is not None:
         context = trial / 'prior.md'
         context.write_text(req['context'], encoding='utf-8')
+    if req.get('class_bases'):
+        pin = trial/'dispatch.json'
+        pin.write_text(json.dumps(req['class_bases']), encoding='utf-8')
+        os.environ['DAO_CLASS_BASES'] = str(pin)  # this CLI runs in its own child process
     apiworker.prepare_packet(task, addr, context)
     workspace = trial.relative_to(REPO).as_posix()
     candidate = workspace + '/candidate.cpp'
     cwd = trial if runner == 'codex' else REPO
-    check = ('python "' + (REPO/'tools/daocheck.py').as_posix() + '" candidate.cpp' if runner == 'codex'
-             else 'python tools/daocheck.py ' + candidate)
+    check = ('python "' + (REPO/'tools/job_daocheck.py').as_posix() + '" candidate.cpp' if runner == 'codex'
+             else 'python tools/job_daocheck.py ' + candidate)
     commands = [check, check + ' --full']
     allowed = ['Read', 'Glob', 'Grep', 'Edit(%s/**)' % workspace, 'Write(%s/**)' % workspace,
                *['Bash(%s)' % c for c in commands]]

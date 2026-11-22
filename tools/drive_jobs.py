@@ -283,9 +283,9 @@ def run_child(folder, pipeline, make_parser):
             p.remotes[p.endpoint(remote_host)] = SharedRemote(folder, a.hosts[remote_host])
         p.openai_wait = lambda msg: atomic_json(folder / 'rate.json', dict(at=time.time(), report=msg))
         p.attempt_offset = spec['attempt_offset']
-        row = p.run_agent(addr, name, size, spec['member'], spec['meta'], spec['key'])
+        row = p.run_agent(addr, name, size, spec['member'], spec['meta'], spec['key'], folder.name)
     except Exception as exc:
-        detail = str(exc)[:500] if work_id.kind(addr) != 'function' and isinstance(exc, (ValueError, OSError)) else ''
+        detail = str(exc) if work_id.kind(addr) != 'function' else ''
         row = error_row(spec, 'worker error: ' + type(exc).__name__ + (' - '+detail if detail else ''))
     # A worker may have filed successfully just before an exception.
     if row['result'] not in ('match', 'giveup'):
@@ -552,6 +552,13 @@ class Scheduler:
                 row = error_row(spec, 'recovered filed attempt after worker exit')
                 row.update(result=attempt['result'], score=attempt.get('score'), checks=attempt.get('checks'))
                 atomic_json(folder/'result.json', row)
+        started = False
+        if work_id.kind(addr) != 'function':
+            import source_jobs
+            state, _ = source_jobs.paths(self.repo, addr)
+            started = read(state/'active-attempt.json') == folder.name
+            if started and row is None:
+                row = error_row(spec, 'worker exited without a result')
         if row is None and spec['backend'].partition('@')[2] != 'local':
             row = error_row(spec, 'VM job error: worker exited without a result')
             row['transport_error'] = True
@@ -566,8 +573,7 @@ class Scheduler:
             row['start_time'] = spec['start_time']
             row['account'] = spec['account']
             row['endpoint'] = spec['endpoint']
-            if work_id.kind(addr) != 'function' and row['result'] in ('match', 'giveup'):
-                import source_jobs
+            if work_id.kind(addr) != 'function' and (started or row['result'] in ('match', 'giveup')):
                 row['layer'] = tier
                 source_jobs.finish(self.repo, row, folder.name, batch=p.a.batch_worker)
                 if row['result'] == 'match':

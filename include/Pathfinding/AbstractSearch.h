@@ -1,3 +1,4 @@
+#pragma once
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();
@@ -11,6 +12,7 @@ template<class T>
 class vector : public _Container_base {
 public:
     vector() : first(0), last(0), capacityEnd(0) {}
+    void FUN_0072C730(int n);
     void resize(unsigned int count, T value);
     unsigned size();
     void _Tidy();
@@ -59,94 +61,31 @@ public:
 }
 
 #include <Pathfinding/SearchEnvironment.h>
-
 #include <EC/ITimer.h>
-
 namespace Pathfinding {
-struct Quad {
-    float priority;
-    float costSoFar;
-    unsigned id;
-    unsigned parent;
-};
-
+struct Quad { float priority; float costSoFar; unsigned id; unsigned parent; };
 class AStarSearch {
 public:
+    AStarSearch();
+    ~AStarSearch();
     Quad* HeapFront(Quad* result);
     void HeapPop();
     void HeapPush(const Quad& node);
+    void HeapPush(void* node);
+    void HeapUpdate(void* node);
     void Clear();
     int NodeState(Quad* node);
     void BuildPath(const Quad* node, std::vector<unsigned>* route);
     std::vector<unsigned> heap;
     char pad10[0x40];
 };
-
 class AbstractSearch : public AStarSearch {
 public:
-    void RelaxOpenNode(const Quad* current, Quad* next, SearchEnvironment* env, unsigned goal);
-    void PushOpenNode(const Quad* current, Quad* next, SearchEnvironment* env, unsigned goal);
-    void Search(SearchEnvironment* env, unsigned start, unsigned goal, std::vector<unsigned>* route,
-                EC::ITimer* timer, float timeLimit);
-
+    AbstractSearch();
+    void PushOpenNode(void* cur, float* node, void* env, unsigned goal);
+    void RelaxOpenNode(void* cur, float* node, void* env, unsigned goal);
+    void Search(SearchEnvironment* env, unsigned start, unsigned goal, std::vector<unsigned>* route, EC::ITimer* timer, float timeLimit);
     unsigned expanded;
     std::vector<unsigned> neighbours;
 };
-}
-
-// FUNCTION: 0x00A53440
-void Pathfinding::AbstractSearch::Search(SearchEnvironment* env, unsigned start, unsigned goal,
-                                         std::vector<unsigned>* route, EC::ITimer* timer, float timeLimit)
-{
-    if (timer) {
-        timer->Update(0.0f);
-    }
-    bool timedOut = false;
-    Clear();
-    Quad current;
-    current.priority = env->Cost(start, goal, goal);
-    current.costSoFar = 0.0f;
-    current.id = start;
-    current.parent = -1;
-    expanded = 0;
-    route->resize(0, 0);
-    HeapPush(current);
-    while (!timedOut) {
-        Quad top;
-        const Quad* __restrict front = HeapFront(&top);
-        current = *front;
-        unsigned id = current.id;
-        HeapPop();
-        ++expanded;
-        if (id == goal) {
-            goto found;
-        }
-        neighbours.resize(0, 0);
-        env->GetSuccessors(id, &neighbours);
-        std::vector<unsigned>::iterator it;
-        for (it = neighbours.begin(); !(it == neighbours.end()); ++it) {
-            Quad next;
-            next.id = *it;
-            switch (NodeState(&next)) {
-            case 0:
-                RelaxOpenNode(&current, &next, env, goal);
-                break;
-            case 2:
-                PushOpenNode(&current, &next, env, goal);
-                break;
-            }
-            if (timer && timer->SinceUpdate() > timeLimit) {
-                timedOut = true;
-                break;
-            }
-        }
-        if (heap.size() <= 0) goto finished;
-    }
-    Clear();
-    _ReadWriteBarrier();
-    return;
-found:
-    BuildPath(&current, route);
-finished:
-    Clear();
 }

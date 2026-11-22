@@ -40,7 +40,7 @@ class PipelineTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = r = Path(tmp.name)
         (r / 'tools').mkdir()
-        for name in ('daocheck', 'daodb', 'coff', 'accept', 'jsonlog'):
+        for name in ('daocheck', 'daodb', 'coff', 'accept', 'jsonlog', 'class_edits', 'source_jobs', 'drive_jobs', 'work_id', 'drive_config', 'job_daocheck'):
             shutil.copy(ROOT / 'tools' / (name + '.py'), r / 'tools')
         self.enterContext(patch.object(daodb, 'REPO', r))
         self.enterContext(patch.multiple(drive, REPO=r, LOG=r/'build/driver.jsonl', ATTEMPTS=r/'build/attempts.jsonl',

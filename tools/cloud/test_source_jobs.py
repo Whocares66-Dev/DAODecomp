@@ -23,7 +23,7 @@ CONTROL = {'tiers':'terra:api', 'min':1, 'parallel':4, 'max-parallel':4, 'ramp-s
            'cap-start':4, 'idle-seconds':1, 'refill-seconds':2, 'sync-minutes':0, 'commit-every':0,
            'kind-budgets':{'class':3,'adopt':2}}
 RUNNER = """
-import json, subprocess, sys, time
+import json, os, subprocess, sys, time
 from daodb import REPO
 from source_jobs import assignment, paths, checker
 def resolve_openai(m): return m
@@ -32,6 +32,15 @@ def work(client, addr, name, size, model, budget, **kwargs):
     plan, _, command, prompt = assignment(REPO,addr,budget)
     state, folder = paths(REPO,addr)
     source = folder/plan['source']
+    if (REPO/'crash-fixture').is_file():
+        if not (REPO/'checked-once').exists():
+            source.write_text(source.read_text() + '\\n// kept after worker exit\\n')
+            assert subprocess.run([sys.executable, 'tools/source_check.py', addr], capture_output=True).returncode == 0
+            source.write_text(source.read_text() + '#error unchecked edit\\n')
+            (REPO/'checked-once').touch()
+            os._exit(31)
+        assert 'kept after worker exit' in source.read_text() and '#error' not in source.read_text()
+        assert 'worker exited without a result' in (folder/'packet.md').read_text()
     if addr.startswith('class:') and (REPO/'hold-classes').exists():
         until=time.monotonic()+75
         while not (REPO/'resume-classes').exists():
@@ -47,13 +56,17 @@ def work(client, addr, name, size, model, budget, **kwargs):
                 time.sleep(.1)
         text = source.read_text().replace('struct BuildVersion {};','')
         if '0x004519D0' in addr:
+            source.write_text(text.replace('return sqrtf(s);', 'return s;'))
+            first = subprocess.run([sys.executable, 'tools/source_check.py', addr], capture_output=True)
+            assert first.returncode == 1 and json.loads(first.stdout)[0]['score'] > 0
             text += '\\n#error false VERIFIED fixture\\n'
         source.write_text(text)
     assert budget == (3 if addr.startswith('class:') else 2), budget
-    result=subprocess.run([sys.executable,'tools/'+checker(plan),str(source),'--json'],capture_output=True)
+    result=subprocess.run([sys.executable,'tools/source_check.py',addr],capture_output=True)
     if result.returncode and '0x004519D0' not in addr:
-        raise ValueError(result.stdout.decode(errors='replace')[-1800:])
-    return dict(result_text='RESULT '+addr+' VERIFIED 1',checks=1,usage={},cost_usd=0,turns=1)
+        raise ValueError((result.stdout + result.stderr).decode(errors='replace')[-1800:])
+    checks = 2 if '0x004519D0' in addr else 1
+    return dict(result_text='RESULT '+addr+' VERIFIED '+str(checks),notes='fixture notes '+('x'*9500)+' end of notes',checks=checks,usage={},cost_usd=0,turns=1)
 """
 
 
@@ -173,9 +186,11 @@ class SourceTests(unittest.TestCase):
                     self.assertFalse(task.tool('write_file',dict(path=str(folder/rel),content='draft'))[1])
                 with patch.object(apiworker,'run_py',return_value=('verified',0)) as run:
                     self.assertFalse(task.tool('check',dict(full=True))[1])
-                    self.assertEqual(Path(run.call_args.args[0][0]).name,'classcheck.py')
+                    self.assertEqual(run.call_args.args[0], [str(repo/'tools/source_check.py'), job])
                     self.assertTrue(task.tool('check',dict(full=True))[1])
-                self.assertTrue(task.tool('finish',dict(result='verified',notes='ok'))[0].startswith('RESULT '+job+' VERIFIED'))
+                notes = 'complete trial note '*600
+                self.assertTrue(task.tool('finish',dict(result='verified',notes=notes))[0].startswith('RESULT '+job+' VERIFIED'))
+                self.assertEqual(task.notes, notes)
             plan, workspace, cmd, prompt = source_jobs.assignment(repo,job,1)
             for backend in ('codex','agy','claude'):
                 argv, stdin = drive.cli_command(backend,'terra','medium',60,repo,workspace,prompt,[cmd],
@@ -186,6 +201,104 @@ class SourceTests(unittest.TestCase):
                     self.assertEqual(Path(argv[argv.index('-C')+1]),repo)  # the repo root: one sandbox setup, not one per job
                 if backend == 'agy':
                     self.assertIn(header,argv[argv.index('--settings')+1])
+
+    def test_retry_from_best_check(self):
+        import contextlib
+        import io
+        import source_jobs as jobs
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            repo = Path(tmp)
+            job = 'class:Example'
+            state, folder = jobs.paths(repo, job)
+            original = 'src/Test/0x1.cpp'
+            src, header = 'src/Test/Example.cpp', 'include/Example.h'
+            write_source(repo, original, b'// FUNCTION: 0x01')
+            plan = dict(job=job, source=src, header=header, cls='Example', heads={}, expected=[1, 2],
+                        hashes={original:jobs.digest((repo/original).read_bytes())})
+            write(state/'plan.json', plan)
+            write_source(repo, folder/'packet.md', b'Original packet\n')
+            def edit(version):
+                write_source(repo, folder/src, ('// FUNCTION: 0x1\n// FUNCTION: 0x2\n// '+version).encode())
+                write_source(repo, folder/header, version.encode())
+
+            def report(matched, score):
+                return dict(functions=dict(total=2, matched=matched, results=[
+                    dict(address='0x1', match=bool(matched), score=0 if matched else 6),
+                    dict(address='0x2', match=False, score=score, byte_diffs=score)]),
+                    compile=dict(status='pass'), vftables=dict(status='fail', tables=[dict(address='0x42',
+                    status='fail', slot_checks=[dict(status='fail', slot=3, reason='wrong target')])]),
+                    rtti=dict(status='fail', tables=[dict(address='0x42', status='fail', reason='wrong base')]),
+                    size=dict(status='fail', reason='sizeof 16, expected 20'))
+            def check(event, version, result):
+                write(state/'active-attempt.json', event)
+                edit(version)
+                with patch.object(jobs, 'check_draft', return_value=(result, 1)), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(jobs.tracked_check(repo, job), 1)
+
+            notes = 'first note '+('a'*10000)+' tail'
+            def finish(event, result, notes):
+                jobs.finish(repo, dict(address=job, result=result, model='fixture', when=event, report=notes), event)
+            early, better, regression = report(0, 6), report(1, 2), report(0, 9)
+            check('one', 'first', early)
+            finish('one', 'giveup', notes)
+            jobs.prepare(repo, job)
+            self.assertEqual((folder/header).read_bytes(), b'first')
+            self.assertIn(notes, (folder/'packet.md').read_text())
+            check('two', 'better', better)
+            check('two', 'regression', regression)
+            finish('two', 'error', 'worker timed out')
+            base = jobs.attempts_dir(repo, job)
+            att = base/'attempt-02'
+            self.assertEqual(read(att/'classcheck.json'), regression)
+            self.assertEqual(read(att/'check.json'), better)
+            self.assertEqual((att/header).read_bytes(), b'better')
+            for _ in range(2):
+                jobs.prepare(repo, job)
+                self.assertEqual((folder/src).read_bytes(), (att/src).read_bytes())
+                self.assertEqual((folder/header).read_bytes(), b'better')
+                packet = (folder/'packet.md').read_text()
+                for needle in ('0x2 score 2', 'slot 3', 'wrong base', 'sizeof 16', notes, 'worker timed out'):
+                    self.assertEqual(packet.count(needle), 1)
+            check('three', 'later regression', regression)
+            finish('three', 'giveup', 'later try')
+            finish('three', 'giveup', 'replay')
+            self.assertEqual(read(base/'best.json')['attempt'], 2)
+            self.assertEqual(len(list(base.glob('attempt-*'))), 3)
+            (folder/header).unlink()
+            jobs.prepare(repo, job)
+            self.assertEqual((folder/header).read_bytes(), b'better')
+            self.assertIn('later try', (folder/'packet.md').read_text())
+            self.assertGreater(jobs.draft_score([dict(score=2)]), jobs.draft_score([dict(score=9)]))
+            fixed = dict(better, rtti=dict(status='pass'))
+            self.assertGreater(jobs.draft_score(fixed), jobs.draft_score(dict(better, size=dict(status='pass'))))
+            self.assertGreater(jobs.draft_score(dict(better, vftables=dict(status='pass'))), jobs.draft_score(fixed))
+            self.assertIsNone(jobs.best_for(base, dict(plan, heads={'Other':'include/Other.h'})))
+
+            # An archive made before per-event checkpoints still carries a usable check and candidate.
+            write(base/'best.json', dict(attempt=2, score=12, summary='old aggregate'))
+            self.assertIn('0x2 score 2', jobs.triage_details(repo, job)['best_result'])
+            jobs.prepare(repo, job)
+            upgraded = read(base/'best.json')
+            self.assertEqual(upgraded['folder'], att.name)
+            self.assertIn('0x2 score 2', upgraded['summary'])
+
+            vm = repo/'wave'
+            vm_state, vm_folder = jobs.paths(vm, job)
+            write(vm_state/'plan.json', dict(plan, retry_seed=[upgraded, better]))
+            for rel in (src, header, 'packet.md'):
+                write_source(vm, vm_folder/rel, (folder/rel).read_bytes())
+            jobs.prepare(vm, job, delivered=True)
+            self.assertEqual((vm_folder/'packet.md').read_text().count(notes), 1)
+            write_source(vm, vm_folder/header, b'VM regression')
+            with patch.object(jobs, 'check_draft', return_value=(regression, 1)):
+                jobs.finish(vm, dict(address=job, result='giveup', model='fixture', when='vm', report='VM notes'), 'vm', batch=True)
+            jobs.prepare(vm, job, delivered=True)
+            self.assertEqual((vm_folder/header).read_bytes(), b'better')
+            packet = (vm_folder/'packet.md').read_text()
+            for needle in (notes, 'VM notes', 'Starting from attempt', '0x2 score 2'):
+                self.assertEqual(packet.count(needle), 1)
+
+
 
     def test_order(self):
         import source_jobs
@@ -251,8 +364,41 @@ class SourceTests(unittest.TestCase):
                 data = (repo/job.split(':',1)[1]).read_text()
                 self.assertIn('#include "BuildVersion.h"', data)
                 self.assertNotIn('struct BuildVersion {};', data)
+            failure = rows[ids[-1]]
+            base = repo/'build/consolidate/attempts'/work_id.filename(ids[-1])
+            best = read(base/'best.json')
+            archived = base/best['folder']
+            self.assertIn('return s;', (archived/ids[-1][6:]).read_text())
+            self.assertIn('false VERIFIED fixture', read(archived/'daocheck.json')['stdout'])
+            self.assertGreater(read(archived/'check.json')[0]['score'], 0)
+            self.assertIn('x'*9500+' end of notes', (archived/'notes.md').read_text())
+            triage = read(repo/'build/triage'/(work_id.filename(ids[-1])+'.json'))
+            self.assertEqual(repo/triage['attempts_dir'], base)
+            listing = command(repo, ['tools/triage.py'], capture_output=True, text=True).stdout
+            self.assertIn(ids[-1]+'  '+best['summary'], listing)
+            self.assertEqual(failure['archive_attempt'], 1)
+            if remote:
+                rejected = repo/'build/consolidate/attempts'/work_id.filename(ids[2])
+                self.assertIn('damaged after remote check', read(rejected/'attempt-01/classcheck.json')['diagnostic'])
             self.assertEqual(before,(repo/ids[-1].split(':',1)[1]).read_bytes())
             self.assertEqual((repo/'include/Animation/ControllerEntryVector.h').exists(),not remote)
+
+    def test_worker_exit_after_check(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            repo = Path(tmp)
+            job = seed(repo)[0]
+            (repo/'crash-fixture').touch()
+            (repo/'only.txt').write_text(job)
+            write(repo/'build/control.json', dict(CONTROL, work='classes'))
+            with patch.dict(os.environ, {'OPENAI_API_KEY':'offline-only'}):
+                command(repo, ['tools/drive.py', '--only', str(repo/'only.txt')], capture_output=True)
+            rows = drive.read_jsonl(repo/'build/consolidate/work.jsonl')
+            self.assertEqual([r['result'] for r in rows], ['error', 'match'])
+            self.assertIn('worker exited', rows[0]['notes'])
+            best = repo/'build/consolidate/attempts'/work_id.filename(job)/'attempt-01'
+            self.assertTrue(read(best/'check.json')['verified'])
+            self.assertTrue(read(best/'agent-last.json')['verified'])
+            self.assertIn('unchecked edit', read(best/'classcheck.json')['diagnostic'])
 
     def test_local(self):
         self.exercise(False)

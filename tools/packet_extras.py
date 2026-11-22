@@ -326,11 +326,7 @@ def verified_headers(daodb):
     return _HEADERS
 
 
-def header_section(cls, callee_names, daodb):
-    """Markdown: verified headers for this function's class and bases and for its callees' classes."""
-    heads = verified_headers(daodb)
-    if not heads:
-        return ''
+def related_classes(cls, callee_names, daodb):
     want = []
     try:
         h = json.loads((daodb.REPO / 'build' / 'out' / 'hierarchy.json').read_text(encoding='utf-8'))
@@ -347,8 +343,16 @@ def header_section(cls, callee_names, daodb):
     for n in callee_names:
         if '::' in n:
             want.append('::'.join(daodb.strip_templates(n).split('::')[:-1]))
+    return list(dict.fromkeys(want))
+
+
+def header_section(cls, callee_names, daodb):
+    """Markdown: verified headers for this function's class and bases and for its callees' classes."""
+    heads = verified_headers(daodb)
+    if not heads:
+        return ''
     rows, bodies, used = [], [], 0
-    for c in dict.fromkeys(want):
+    for c in related_classes(cls, callee_names, daodb):
         if c in heads:
             rows.append('#include "%s"   // %s: verified against the exe' % (heads[c].replace(chr(92), '/'), c))
             try:  # what it declares, so the members and methods are in front of the agent

@@ -13,7 +13,6 @@ import argparse
 import datetime
 import json
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -24,7 +23,7 @@ import daodb  # noqa: E402
 ANNOT = re.compile(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)')
 
 
-def main(argv=None, *, provenance=None):
+def main(argv=None, *, provenance=None, changes=None, bases=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('candidate')
     ap.add_argument('--model', required=True)
@@ -33,6 +32,7 @@ def main(argv=None, *, provenance=None):
     ap.add_argument('--giveup', action='store_true')
     ap.add_argument('--result', help='a JSON file {"giveup": bool, "checks": N, "notes": "..."} in place of those '
                                      'options (for agents allowed only one fixed command line)')
+    ap.add_argument('--class-result', type=Path, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.result:
         import json as _json
@@ -41,39 +41,114 @@ def main(argv=None, *, provenance=None):
         a.checks = int(r.get('checks', a.checks) or 0)
         a.notes = str(r.get('notes', a.notes) or '')
     src = Path(a.candidate).resolve()
-    addrs = [int(m.group(1), 16) for m in ANNOT.finditer(src.read_text(errors='replace'))]
+    content = src.read_bytes()
+    addrs = [int(m.group(1), 16) for m in ANNOT.finditer(content.decode('utf-8-sig', errors='replace'))]
     if len(addrs) != 1:
         print('the candidate must annotate exactly one function (it has %d)' % len(addrs))
         return 2
     addr = addrs[0]
-    p = subprocess.run([sys.executable, str(daodb.REPO / 'tools' / 'daocheck.py'), str(src), '--json'],
-                       capture_output=True, text=True)
+    import class_edits
+    import source_jobs
+    repo = daodb.REPO
+    job = '0x%08X' % addr
+    if src.parent.parent == repo/'scratch' and re.fullmatch(r'0x[0-9a-fA-F]{8}', src.parent.name) and src.parent.name.upper() != job.upper():
+        print('Candidate annotation disagrees with its assigned scratch directory.')
+        return 2
+    state = repo/'build/work-packets'/job
+    batch = (state/'delivered-bases.json').is_file() and not provenance
+    if a.class_result:
+        if a.class_result.resolve().parent != repo/'build/vm-returns'/job:
+            raise ValueError('expected a coordinator VM return for '+job)
+        payload = json.loads(a.class_result.read_bytes())
+        changes, bases = payload['changes'], payload['bases']
+    if changes is None and src.parent == (repo/'scratch'/job).resolve():
+        bases = class_edits.read(state/'class-bases.json', {})
+        changes = class_edits.proposal(src.parent, bases)
+        if src.name == 'best.cpp':
+            changes = class_edits.best_changes(src, changes)
+    if src.parent == repo/'build/attempts':
+        saved = class_edits.saved_attempt(repo, src)
+        if saved:
+            changes = saved['changes']
+            bases = {rel: change['base'] for rel, change in changes.items()}
+    # Most jobs have no class proposal. Compile these concurrently and retry under the
+    # filing lock only if a concurrent class-edit transaction crossed their comparison.
+    stamp = class_edits.generation(repo)
+    early = compare(src, addr) if not changes and not bases else None
+    with source_jobs.filing_lock(repo):
+        if stamp != class_edits.generation(repo):
+            early = None
+        return file_candidate(a, src, content, addr, provenance, changes or {}, bases or {}, batch, early)
+
+
+def compare(src, addr, env=None):
+    p = subprocess.run([sys.executable, str(daodb.REPO/'tools/daocheck.py'), str(src), '--json'],
+                       env=env, capture_output=True, text=True)
     try:
         results = json.loads(p.stdout[p.stdout.index('['):])
         res = results[0]
-        if provenance and (p.returncode or len(results) != 1 or int(res['address'], 16) != addr):
+        if p.returncode or len(results) != 1 or int(res['address'], 16) != addr:
             res = dict(match=False, score=res.get('score'))
     except (ValueError, IndexError):
         res = dict(match=False, score=None, errors=[p.stdout.strip()[:500]])
+    return res
+
+
+def file_candidate(a, src, content, addr, provenance, changes, bases, batch, early):
+    import class_edits
+    import source_jobs
+    repo = daodb.REPO
+    if changes and batch:
+        class_edits.mirror(repo, src.parent)
+    res = early or compare(src, addr, class_edits.environment(src.parent) if changes else None)
+    if content != src.read_bytes():
+        print('Candidate changed during comparison. Run accept again.')
+        return 1
     name = daodb.table().get(addr, {}).get('name') or 'FUN_%08X' % addr
     record = dict(address='0x%08X' % addr, name=name, model=a.model, checks=a.checks, notes=a.notes,
                   result='match' if res.get('match') else 'giveup', score=res.get('score'),
                   when=datetime.datetime.now().isoformat(timespec='seconds'))
     if provenance:
         record.update({k: provenance[k] for k in ('host', 'vm_event', 'when')})
-    if res.get('match'):
+    rejection = None
+    if changes:
+        record['class_proposal'] = class_edits.archive(repo, changes, content.decode('utf-8'))
+    if res.get('match') or (changes and not batch and not a.giveup):
         sub = daodb.subsystem(addr).replace(':', '_')
         safe = re.sub(r'[^A-Za-z0-9_]+', '_', daodb.strip_templates(name)).strip('_')[:80]
         dest = daodb.REPO / 'src' / sub / ('0x%08X_%s.cpp' % (addr, safe))
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if provenance:
-            from cloud.worker_host import atomic
-            atomic(dest, src.read_bytes())
+        rel = dest.relative_to(repo).as_posix()
+        if changes:
+            event = provenance['vm_event'] if provenance else record['address']+'/'+record['class_proposal']
+            try:
+                if not batch:
+                    class_edits.review(repo, record['address'], event, rel, content, changes, bases, [addr])
+            except (ValueError, OSError, subprocess.SubprocessError) as exc:
+                rejection = str(exc)
+                record['notes'] = 'Class edit rejected: '+rejection+'\n'+a.notes
+                a.notes = record['notes']
+                a.giveup = True
+                res = dict(match=False, score=res.get('score'))
+                if provenance is not None:
+                    provenance['rejection'] = rejection
+            else:
+                res = dict(match=True, score=0)
+                record.update(result='match', score=0)
         else:
-            shutil.copyfile(src, dest)
-        record['file'] = dest.relative_to(daodb.REPO).as_posix()
-        print('MATCH: filed as %s' % record['file'])
-    elif a.giveup:
+            if bases:
+                import tempfile
+                with tempfile.TemporaryDirectory(dir=repo/'build/consolidate') as tmp:
+                    clean = Path(tmp)
+                    source_jobs.put(clean/rel, content)
+                    source_jobs.relative_headers(repo, clean, rel)
+                    res = compare(clean/rel, addr)
+            if res.get('match'):
+                source_jobs.put(dest, content)
+        if res.get('match'):
+            record['file'] = rel
+            print('MATCH: returned proposal for collection' if changes and batch else 'MATCH: filed as '+rel)
+    if not res.get('match') and a.giveup:
+        record['result'] = 'giveup'
         keep = daodb.REPO / 'build' / 'attempts' / ('0x%08X.cpp' % addr)
         keep.parent.mkdir(parents=True, exist_ok=True)
         old = None
@@ -89,11 +164,22 @@ def main(argv=None, *, provenance=None):
         except (OSError, ValueError, KeyError):
             pass
         record['score'] = score
-        if score is not None and (old is None or score < old):
-            keep.write_text('// best attempt, score %s (0 = match), %s: %s\n' % (score, a.model, a.notes.replace('\n', ' '))
-                            + code.read_text(errors='replace'))
+        best_changes = changes
+        if code.name == 'best.cpp':
+            best_changes = class_edits.best_changes(code, changes)
+        best_key = class_edits.archive(repo, best_changes, code.read_bytes().decode('utf-8')) if best_changes else None
+        if rejection:
+            print(record['notes'])
+        if (score is not None and (old is None or score < old)) or (rejection and not keep.exists()):
+            marker = (' [class-proposal '+best_key+']') if best_key else ''
+            line = '// best attempt, score %s (0 = match), %s%s: %s\n' % (
+                score, a.model, marker, a.notes.replace('\n', ' '))
+            source_jobs.put(keep, line.encode()+code.read_bytes())
+        if record.get('class_proposal'):
+            state = repo/'build/work-packets'/record['address']
+            source_jobs.put(state/'retry-edits.json', class_edits.encode(record['class_proposal']))
         print('recorded the give-up (score %s)' % res.get('score'))
-    else:
+    elif not res.get('match'):
         print('not a MATCH (score %s): keep working, or pass --giveup with notes' % res.get('score'))
         return 1
     import jsonlog

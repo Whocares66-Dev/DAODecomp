@@ -85,14 +85,25 @@ def main():
         print('%d job(s) in triage' % len(its))
         for reason, group in sorted(by.items(), key=lambda kv: -len(kv[1])):
             print('\n%s: %d' % (reason, len(group)))
-            for it in group[:15]:
+            functions = []
+            for it in group:
+                if work_id.kind(it['address']) == 'function':
+                    functions.append(it)
+                else:
+                    import source_jobs
+                    detail = source_jobs.triage_details(REPO, it['address'])
+                    print('  %s  %s' % (it['address'], detail['best_result']))
+            for it in functions[:15]:
                 last = (it.get('attempts') or [{}])[-1]
                 print('  %s %5sB %-55s %s' % (it['address'], it['size'], it['name'][:55], (last.get('notes') or '')[:90]))
-            if len(group) > 15:
-                print('  ... %d more' % (len(group) - 15))
+            if len(functions) > 15:
+                print('  ... %d more' % (len(functions) - 15))
         return 0
     if a.action == 'show':
         it = json.loads((TRIAGE / (work_id.filename(identifier(a.address)) + '.json')).read_text(encoding='utf-8'))
+        if work_id.kind(it['address']) != 'function':
+            import source_jobs
+            it.update(source_jobs.triage_details(REPO, it['address']))
         print(json.dumps({k: v for k, v in it.items() if k != 'runs'}, indent=1))
         for r in it.get('runs', []):
             print('\n--- run: %s %s $%s\n%s' % (r['tier'], r['result'], r['cost'], r['report']))

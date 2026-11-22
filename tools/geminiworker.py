@@ -170,7 +170,8 @@ def _work(addr, name, size, model, budget, max_turns, effort):
     cost = (usage['input_tokens'] * p[0] + usage['output_tokens'] * p[1] + usage['cache_read_input_tokens'] * p[2]) / 1e6
     if task.plan and task.finished:
         text = 'RESULT %s %s %d' % (addr, task.finished.upper(), task.checks)
-    return dict(result_text=text, cost_usd=cost, usage=usage, turns=turns, finished=task.finished, checks=task.checks)
+    return dict(result_text=text, cost_usd=cost, usage=usage, turns=turns, finished=task.finished, checks=task.checks,
+                notes=task.notes)
 
 
 def main():
