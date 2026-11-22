@@ -1,0 +1,239 @@
+#include "../../include/CreaturePropertyDepletable.h"
+
+__declspec(noinline) bool CreaturePropertyAttribute::IsModified()
+{
+    return false;
+}
+
+__declspec(noinline) void CreatureProperty::ClearModified()
+{
+    minimumAsCleared = minimum;
+    maximumAsCleared = maximum;
+}
+
+__declspec(noinline) void CreaturePropertySimple::ClearModified() {
+    CreatureProperty::ClearModified();
+    baseAsCleared = base;
+}
+
+__declspec(noinline) void CreaturePropertyAttribute::ClearModified()
+{
+    CreaturePropertySimple::ClearModified();
+    modifierAsCleared = modifier;
+}
+
+void* operator_new(unsigned int size);
+
+inline void* operator new(unsigned int, void* where) { return where; }
+
+namespace Math {
+float __cdecl Clamp(float value, float maximum, float minimum);
+}
+
+namespace Gff4 {
+class BlockRef {
+public:
+    void SetInt32(unsigned int fieldId, void* value);
+    void SetFloat(unsigned int fieldId, float* value);
+float GetFloat(unsigned int fieldId, float* value);
+int GetRawDword(unsigned int fieldId, int* value);
+};
+}
+
+
+
+namespace Gff4 {
+class FieldType {
+public:
+    unsigned int value;
+    FieldType(unsigned int v) : value(v) {}
+    FieldType(const FieldType& o) : value(o.value) {}
+};
+class Template { public: void AddField(unsigned int, FieldType); };
+}
+
+// From src/Game/0x0079C490_CreaturePropertyDepletable_SetMinimumCurrent.cpp
+// FUNCTION: 0x0079C490
+void CreaturePropertyDepletable::SetMinimumCurrent(float value)
+{
+    minimumCurrent = value;
+}
+
+// From src/Game/0x0079C4A0_CreaturePropertyDepletable_AddCurrent.cpp
+// FUNCTION: 0x0079C4A0
+void CreaturePropertyDepletable::AddCurrent(float value)
+{
+    SetCurrent(GetCurrent() + value);
+}
+
+// From src/Game/0x0079C4D0_CreaturePropertyDepletable_SetRegenerationParameter.cpp
+// FUNCTION: 0x0079C4D0
+void CreaturePropertyDepletable::SetRegenerationParameter(int kind, int value)
+{
+    if (kind == 0) {
+        regenerationPropertyNonCombat = value;
+        return;
+    }
+    if (kind == 1) {
+        regenerationPropertyCombat = value;
+        return;
+    }
+    if (kind == 2) {
+        noRegeneration = value != 0;
+    }
+}
+
+// From src/Game/0x0079C510_CreaturePropertyDepletable_IsModified.cpp
+// FUNCTION: 0x0079C510
+bool CreaturePropertyDepletable::IsModified()
+{
+    if (CreaturePropertyAttribute::IsModified())
+        return true;
+    if (current == currentAsCleared
+        && regenerationPropertyNonCombat == regenerationPropertyNonCombatAsCleared
+        && regenerationPropertyCombat == regenerationPropertyCombatAsCleared)
+        return false;
+    return true;
+}
+
+// From src/Game/0x0079C540_CreaturePropertyDepletable_ClearModified.cpp
+// FUNCTION: 0x0079C540
+void CreaturePropertyDepletable::ClearModified()
+{
+    CreaturePropertyAttribute::ClearModified();
+    currentAsCleared = current;
+    regenerationPropertyNonCombatAsCleared = regenerationPropertyNonCombat;
+    regenerationPropertyCombatAsCleared = regenerationPropertyCombat;
+}
+
+// From src/Game/0x0079C7C0_CreaturePropertyDepletable_GetSaveStructType.cpp
+// FUNCTION: 0x0079C7C0
+int CreaturePropertyDepletable::GetSaveStructType()
+{
+    return s_saveTemplate;
+}
+
+// From src/Game/0x0079C7D0_CreaturePropertyDepletable_CreaturePropertyDepletable_constCreaturePropertyDeple.cpp
+// FUNCTION: 0x0079C7D0
+CreaturePropertyDepletable::CreaturePropertyDepletable(void* source, void* stats)
+    : CreaturePropertyAttribute(source, stats)
+{
+    CreaturePropertyDepletable* src = (CreaturePropertyDepletable*)source;
+    current = src->current;
+    currentAsCleared = src->currentAsCleared;
+    regenerationPropertyNonCombat = src->regenerationPropertyNonCombat;
+    regenerationPropertyNonCombatAsCleared = src->regenerationPropertyNonCombatAsCleared;
+    regenerationPropertyCombat = src->regenerationPropertyCombat;
+    regenerationPropertyCombatAsCleared = src->regenerationPropertyCombatAsCleared;
+    noRegeneration = src->noRegeneration;
+    minimumCurrent = src->minimumCurrent;
+}
+
+// From src/Game/0x0079C830_CreaturePropertyDepletable_Clone.cpp
+// FUNCTION: 0x0079C830
+void* CreaturePropertyDepletable::Clone(void* stats)
+{
+    void* mem = operator_new(0x7c);
+    if (mem != 0) {
+        return new (mem) CreaturePropertyDepletable(*this, stats);
+    }
+    return 0;
+}
+
+// From src/Game/0x0079C890_CreaturePropertyDepletable_SetModifier.cpp
+// FUNCTION: 0x0079C890
+void CreaturePropertyDepletable::SetModifier(float value)
+{
+    modifier = value;
+    SetCurrent(current);
+}
+
+// From src/Game/0x0079C8B0_CreaturePropertyDepletable_AddModifier.cpp
+// FUNCTION: 0x0079C8B0
+void CreaturePropertyDepletable::AddModifier(float value)
+{
+    modifier = modifier + value;
+    SetCurrent(current);
+}
+
+// From src/Game/0x0079C8D0_CreaturePropertyDepletable_SetCurrent.cpp
+// FUNCTION: 0x0079C8D0
+void CreaturePropertyDepletable::SetCurrent(float value)
+{
+    current = Math::Clamp(value, GetTotal(), minimumCurrent);
+    if (unk44 != 0) {
+        *(char*)(unk44 + 0x20) = 1;
+    }
+}
+
+// From src/Game/0x0079CA30_CreaturePropertyDepletable_CreaturePropertyDepletable.cpp
+// FUNCTION: 0x0079CA30
+CreaturePropertyDepletable::CreaturePropertyDepletable(void* stats, int linkIndex)
+    : CreaturePropertyAttribute(stats, linkIndex)
+{
+    modifier = 0.0f;
+    modifierAsCleared = 0.0f;
+    regenerationPropertyNonCombat = 0;
+    current = 0.0f;
+    regenerationPropertyNonCombatAsCleared = 0;
+    currentAsCleared = 0.0f;
+    regenerationPropertyCombat = 0;
+    regenerationPropertyCombatAsCleared = 0;
+    minimumCurrent = 0.0f;
+    noRegeneration = false;
+}
+
+// From src/Game/0x0079CA80_CreaturePropertyDepletable_WriteToSave.cpp
+// FUNCTION: 0x0079CA80
+void CreaturePropertyDepletable::WriteToSave(void* structReaderOrWriter)
+{
+    CreaturePropertyAttribute::WriteToSave(structReaderOrWriter);
+    reinterpret_cast<Gff4::BlockRef*>(structReaderOrWriter)->SetFloat(0x3fae, &current);
+    reinterpret_cast<Gff4::BlockRef*>(structReaderOrWriter)->SetInt32(0x3fb0, &regenerationPropertyNonCombat);
+    reinterpret_cast<Gff4::BlockRef*>(structReaderOrWriter)->SetInt32(0x3faf, &regenerationPropertyCombat);
+}
+
+// From src/Game/0x0079CAD0_CreaturePropertyDepletable_Regenerate.cpp
+// FUNCTION: 0x0079CAD0
+void CreaturePropertyDepletable::Regenerate(int param_1)
+{
+    CreatureProperties* props = owner;
+    if (props != 0 && !noRegeneration) {
+        if (param_1 == 0) {
+            int n = regenerationPropertyNonCombat;
+            if (n > 0) {
+                AddCurrent(props->GetTotal(n));
+                return;
+            }
+        }
+        else if (param_1 == 1) {
+            int n = regenerationPropertyCombat;
+            if (n > 0) {
+                AddCurrent(props->GetTotal(n));
+            }
+        }
+    }
+}
+
+// From src/Game/0x0079D230_CreaturePropertyDepletable_ReadFromSave.cpp
+// FUNCTION: 0x0079D230
+void CreaturePropertyDepletable::ReadFromSave(void* structReaderOrWriter)
+{
+    CreaturePropertyAttribute::ReadFromSave(structReaderOrWriter);
+    Gff4::BlockRef* r = reinterpret_cast<Gff4::BlockRef*>(structReaderOrWriter);
+    current = r->GetFloat(0x3fae, &current);
+    regenerationPropertyNonCombat = r->GetRawDword(0x3fb0, &regenerationPropertyNonCombat);
+    regenerationPropertyCombat = r->GetRawDword(0x3faf, &regenerationPropertyCombat);
+}
+
+// From src/Game/0x0079D300_CreaturePropertyDepletable_DefineSaveStruct.cpp
+// FUNCTION: 0x0079D300
+void CreaturePropertyDepletable::DefineSaveStruct(void* templ, void* registry)
+{
+    CreaturePropertyAttribute::DefineSaveStruct(templ, registry);
+    ((Gff4::Template*)templ)->AddField(0x3fae, Gff4::FieldType(8));
+    ((Gff4::Template*)templ)->AddField(0x3faf, Gff4::FieldType(5));
+    ((Gff4::Template*)templ)->AddField(0x3fb0, Gff4::FieldType(5));
+}
+
+
