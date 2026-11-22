@@ -8,6 +8,14 @@ $bucket = Get-Meta 'dao-bucket'
 $dl = 'C:\dao\dl'; New-Item -ItemType Directory -Force $dl | Out-Null
 function Get-File($url, $out) { if (-not (Test-Path $out)) { Invoke-WebRequest $url -OutFile $out -UseBasicParsing } }
 
+# SSH for `gcloud compute ssh --tunnel-through-iap` (with the enable-windows-ssh=TRUE metadata): Windows' OpenSSH
+# server and Google's key agent for it; the image has neither
+if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) {
+  Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+  & googet -noconfirm=true install google-compute-engine-ssh
+  Set-Service sshd -StartupType Automatic; Start-Service sshd
+}
+
 # Defender: the same exclusions as the main machine (docs/agent_results.md: compiles and Python were scanned again and again)
 Add-MpPreference -ExclusionPath C:\dao, C:\toolchains, 'C:\Program Files\Python311'
 
