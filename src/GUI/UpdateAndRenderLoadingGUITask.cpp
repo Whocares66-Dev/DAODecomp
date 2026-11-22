@@ -1,4 +1,5 @@
 #include "../../include/Eclipse/UpdateAndRenderLoadingGUITask.h"
+#include "GRenderer.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 void Yield();
@@ -7,14 +8,6 @@ void Yield();
 namespace Multithreading {
 void __cdecl Sleep(unsigned int ms);
 }
-
-class GRenderer {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-};
 
 namespace Graphics {
 class GraphicsDriver {
@@ -207,7 +200,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
         s->Clear(1);
         s->BeginScene();
         if (gfx->GetGRenderer() != 0) {
-            gfx->GetGRenderer()->Slot3();
+            gfx->GetGRenderer()->BeginFrame();
         }
         gfx->DrawGuiMovies();
         s->EndScene();

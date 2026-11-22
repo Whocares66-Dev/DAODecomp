@@ -1,11 +1,8 @@
 // Candidate for 0x0072D140 GUI::GeneralScoreboardEntry::~GeneralScoreboardEntry.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    int pad[0x28 / 4];
-    ~ECString();
-};
+
 }
 
 namespace SmartData {

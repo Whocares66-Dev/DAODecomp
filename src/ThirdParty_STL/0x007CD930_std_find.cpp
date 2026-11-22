@@ -1,10 +1,7 @@
 #include <algorithm>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    char data[0x1c];
-    bool operator==(const ECString& other);
-};
+
 }
 namespace EC { namespace Cutscene { namespace Actor {
 struct ClipRecord {

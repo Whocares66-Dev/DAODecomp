@@ -1,4 +1,5 @@
-namespace ECBase { struct ECString { int v; }; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {  }
 
 namespace SmartData {
 struct NoMemberLookup {};

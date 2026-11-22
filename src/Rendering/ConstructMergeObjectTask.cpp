@@ -1,3 +1,6 @@
+#define wstring NativeWstring
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#undef wstring
 #include "../../include/GraphicsStructures/ConstructMergeObjectTask.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
@@ -9,15 +12,6 @@ namespace Multithreading {
 class Event {
 public:
     bool Set();
-};
-}
-
-namespace Multithreading {
-class SynchSafeDeleteQueue {
-public:
-    static SynchSafeDeleteQueue* Get();
-    char pad0[0x10];
-    Mutex mutex;
 };
 }
 
@@ -51,16 +45,6 @@ struct PoolIdScope {
     ~PoolIdScope() { PopPoolId(id); }
 };
 
-namespace std {
-template<class T>
-class vector {
-public:
-    ~vector();
-private:
-    int pad[3];
-};
-}
-
 // From src/Rendering/0x00572A60_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
 // FUNCTION: 0x00572A60
 GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask()
@@ -75,11 +59,11 @@ int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
 {
     PoolIdScope scope(unk50);
     Multithreading::SynchSafeDeleteQueue* q = Multithreading::SynchSafeDeleteQueue::Get();
-    q->mutex.Lock(-1);
+    q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
     unk18 = mgr->vf30(unk20, &name, unk4C, unk50, unk40, unk44, unk48);
     q = Multithreading::SynchSafeDeleteQueue::Get();
-    q->mutex.Unlock();
+    q->drainMutex.Unlock();
     if (unk1C != 0) {
         ((Multithreading::Event*)unk1C)->Set();
     }

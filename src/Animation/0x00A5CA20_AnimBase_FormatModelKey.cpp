@@ -1,10 +1,8 @@
 // Candidate for 0x00A5CA20 AnimBase::FormatModelKey.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
+
 }
 
 class AnimBase {

@@ -1,6 +1,7 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase { class ECString { public: bool EqualsNoCase(ECString*); }; }
+namespace ECBase {  }
 namespace Graphics { class IMeshObject { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual ECBase::ECString* vf0C(); }; }
 namespace Multithreading {
 

@@ -1,3 +1,4 @@
+#include "Physics/PhysicsNxClothVariableSet.h"  // verified class header (tools/adopt.py)
 namespace Physics {
 template <class T> class PhysicsNxClothVariableSet;
 
@@ -7,12 +8,7 @@ public:
     PhysicsNxClothVariableSet<float>* Create();
 };
 
-template <class T> class PhysicsNxClothVariableSet {
-public:
-    PhysicsNxClothVariableSet() { unk4 = 0; }
-    virtual ~PhysicsNxClothVariableSet() {}
-    int unk4;
-};
+
 }
 
 // FUNCTION: 0x0082C1B0

@@ -1,5 +1,6 @@
 #include <xmmintrin.h>
 #include <Eclipse/IGraphics.h>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 extern "C" unsigned long __stdcall GetTickCount();
 namespace std {
 struct wstring { wchar_t data[10]; unsigned size, capacity; wstring(); wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); };
@@ -9,7 +10,7 @@ namespace Gff4 {
 struct BlockRef { void* a; unsigned b,c; BlockRef GetStructField(unsigned); bool IsFieldUnset(unsigned); unsigned GetRawDword(unsigned,unsigned*); unsigned char GetUInt8(unsigned,unsigned char*); };
 struct StructReader { void* image; unsigned imageSize,typeIndex; char* dataPtr; std::wstring ReadWStringById(unsigned,const std::wstring&); };
 }
-struct ResRef { char bytes[65]; };
+
 class CResRef { public: ResRef SetFromWString(const std::wstring&); int NotEqualsWString(const std::wstring&); };
 namespace Math { struct Vector4f { union { struct {float x,y,z,w;}; __m128 value; }; Vector4f() { x=0.0; y=0.0; z=0.0; } __forceinline Vector4f& operator=(const Vector4f& v) { value=v.value; return *this; } }; }
 class ArrivalPoint : public CResRef { public: ResRef areaResRef; ECBase::ECString areaTag; std::wstring waypointTag; int flags7C; Math::Vector4f position,facing; ArrivalPoint(const ArrivalPoint&); ~ArrivalPoint(); ArrivalPoint& operator=(const ArrivalPoint&); };

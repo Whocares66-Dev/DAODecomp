@@ -1,5 +1,6 @@
 // Candidate for 0x007A2AE0 CSSubActionHandler::MoveBlockedByHoldPosition.
 
+#include "Command.h"  // verified class header (tools/adopt.py)
 class EffectsHolder {
 public:
     unsigned int GetEffectsFlags();
@@ -16,12 +17,7 @@ public:
     Stub holdPositions;
 };
 
-class Command {
-public:
-    int pad0[4];
-    int playerIssued;
-    int RespectsHoldPosition();
-};
+
 
 class CCObject {
 public:

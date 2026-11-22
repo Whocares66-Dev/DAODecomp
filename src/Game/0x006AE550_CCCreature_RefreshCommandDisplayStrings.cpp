@@ -1,9 +1,10 @@
+#include "Command.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring { public: wstring(); ~wstring(); int pad[7]; };
+
 template<class T> class list { public: T& front(); int unk0, unk4, size; };
 }
-class LocString { public: LocString(); int pad0[2]; std::wstring text; int pad1; };
-class Command { public: LocString GetDisplayName(); std::wstring GetIconName(); };
+
+
 class CCObject { public: Command* GetCurrentCommand(); };
 class TlkAttribute { public:
     virtual void vf1();

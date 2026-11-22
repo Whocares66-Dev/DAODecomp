@@ -4,4 +4,6 @@ Work from the repository root. Read your packet and the original matched functio
 
 Run the assigned classcheck command after each revision. Inspect the function, vtable, RTTI and size results. Keep editing and checking until verification passes or the supplied check budget is spent. A final reply ends the run. Leave your candidate in scratch. The coordinator verifies it and files the source and header together.
 
+The assigned checker saves each checked revision. A retry packet restores the highest-ranked saved revision and includes the previous diagnostics and notes.
+
 Finish with one line `RESULT class:<qualified name> VERIFIED <checks>` or `RESULT class:<qualified name> GIVEUP <checks> <remaining diagnostic>`. In an API runner use the corresponding finish tool.

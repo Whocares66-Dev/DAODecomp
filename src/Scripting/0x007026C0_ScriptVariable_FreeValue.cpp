@@ -1,10 +1,8 @@
 // Candidate for 0x007026C0 ScriptVariable::FreeValue.
 
+#include "Command.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
+
 }
 
 namespace ECMemory {
@@ -15,9 +13,7 @@ struct Stub {
     void NoOp();
 };
 
-struct Command {
-    void FreeData();
-};
+
 
 struct VObj {
     virtual void vf0(int);

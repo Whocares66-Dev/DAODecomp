@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -8,7 +9,7 @@ public:
  __forceinline T& vec_at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
  __forceinline T& operator[](unsigned i) { if (i < size()) return vec_at(i); return s_default; }
 };
-class ECString { public: int unk0; bool operator==(const ECString& other); };
+
 }
 class CCSoundObject { public: int pad0[0xb8/4]; ECBase::ECString tag; void SetActive(bool); };
 class CClientExoApp { public: CCSoundObject* GetSoundObjectById(unsigned); };

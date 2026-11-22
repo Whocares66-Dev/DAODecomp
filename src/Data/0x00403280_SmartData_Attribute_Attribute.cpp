@@ -1,12 +1,8 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    wstring(const wstring&);
-    ~wstring();
-    int pad[7];
-};
+
 }
-namespace ECBase { class ECString {}; }
+namespace ECBase {  }
 namespace Messages {
 class Observable {
 public:

@@ -1,9 +1,10 @@
 #include "SmartData/IAttribute.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-struct ECString { int unk0[7]; };
+
 
 template<class T> class ECDynArray {
 public:

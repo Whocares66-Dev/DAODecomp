@@ -1,4 +1,5 @@
-namespace ECBase { class ECString {}; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {  }
 namespace Messages {
 class Observable {
 public:

@@ -1,10 +1,8 @@
 // Candidate for 0x006FA480 CSAreaList::RunPRCScripts
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
+
 
 template <class T>
 class ECDynArray {

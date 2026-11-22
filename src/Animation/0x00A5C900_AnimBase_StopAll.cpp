@@ -1,9 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    int data[7];
-    void Assign(void* s);
-};
+
 }
 
 extern char DAT_00adef14[];

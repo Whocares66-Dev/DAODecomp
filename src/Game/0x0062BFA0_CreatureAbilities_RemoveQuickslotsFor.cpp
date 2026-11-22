@@ -1,4 +1,5 @@
 #include <xtree>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
 class _Tmap_traits : public _Container_base {
@@ -9,7 +10,7 @@ public:
 };
 template<class K,class V> class map : public _Tree<_Tmap_traits<K,V,less<K>,allocator<pair<const K,V> >,false> > {};
 }
-namespace ECBase { struct ECString { int pad[5]; unsigned length, capacity; bool operator==(const ECString&); }; template<class T> class ECDynArray { public: int unk0; T* first; T* last; static T s_default;
+namespace ECBase {  template<class T> class ECDynArray { public: int unk0; T* first; T* last; static T s_default;
  __forceinline unsigned size() const { return first == 0 ? 0 : last-first; }
  __forceinline T& vec_at(unsigned i) { if(!(i<size())) _invalid_parameter_noinfo(); return first[i]; }
  __forceinline T& operator[](unsigned i) { if(i<size()) return vec_at(i); return s_default; }

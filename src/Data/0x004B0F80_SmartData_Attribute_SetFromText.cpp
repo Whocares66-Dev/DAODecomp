@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template <class T>
 class ECDynArray {
@@ -7,7 +8,7 @@ public:
     ~ECDynArray();
     int pad[4];
 };
-class ECString {};
+
 }
 
 namespace SmartData {

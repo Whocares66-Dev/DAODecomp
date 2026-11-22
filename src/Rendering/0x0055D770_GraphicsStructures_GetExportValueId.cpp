@@ -1,4 +1,5 @@
-namespace ECBase { class ECString { public: bool EqualsNoCase(const wchar_t*); }; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {  }
 namespace GraphicsStructures {
 // FUNCTION: 0x0055D770
 int __cdecl GetExportValueId(ECBase::ECString* name) {

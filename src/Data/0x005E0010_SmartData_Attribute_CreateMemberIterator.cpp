@@ -1,7 +1,8 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 namespace ECBase {
-class ECString {};
+
 template <class T> class ECDynArray {};
 }
 

@@ -1,4 +1,9 @@
 #include "../../include/Eclipse/ShutdownTask.h"
+// ThreadManager.h has a partial Task declaration; retain the complete base
+// from ShutdownTask.h for construction, destruction, and its virtual layout.
+#define Task ThreadManagerTaskDeclaration
+#include "Multithreading/ThreadManager.h"
+#undef Task
 
 namespace D3DDriver {
 class D3DDevice {
@@ -30,14 +35,6 @@ public:
 };
 }
 
-namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    void RequestShutdown();
-};
-}
-
 namespace Eclipse {
 class EclipseGame {
 public:
@@ -63,7 +60,7 @@ int Eclipse::ShutdownTask::Execute(float dt)
         }
     }
     Eclipse::EclipseGame::Get()->ShutdownSystems();
-    Multithreading::ThreadManager::Get()->RequestShutdown();
+    reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->RequestShutdown();
     delete (Multithreading::Task*)this;
     return 3;
 }

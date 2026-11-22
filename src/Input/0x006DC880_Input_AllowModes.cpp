@@ -1,3 +1,4 @@
+#include "InputModeGroup.h"  // verified class header (tools/adopt.py)
 class InputModeGroup;
 
 class InputModes {
@@ -6,10 +7,7 @@ public:
     InputModeGroup* Group(void* name);
 };
 
-class InputModeGroup {
-public:
-    void Allow(void* text);
-};
+
 
 class Input {
 public:

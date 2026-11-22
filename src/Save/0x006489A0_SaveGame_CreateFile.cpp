@@ -1,13 +1,11 @@
 // Candidate for 0x006489A0 SaveGame::CreateFile.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 void* operator new(unsigned int size);
 void operator delete(void* p);
 
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 namespace Gff4 {

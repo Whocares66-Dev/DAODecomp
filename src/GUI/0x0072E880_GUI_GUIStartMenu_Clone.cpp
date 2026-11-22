@@ -1,4 +1,5 @@
-namespace ECBase { class ECString { public: int unk0; }; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {  }
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};

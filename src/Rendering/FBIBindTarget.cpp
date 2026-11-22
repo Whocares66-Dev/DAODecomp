@@ -1,4 +1,5 @@
 #include "../../include/Renderer/FBIBindTarget.h"
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
 struct SubmitDriver {
     virtual void v0();
@@ -47,7 +48,7 @@ struct GraphicsDriver {
 };
 }
 
-extern RenderView* g_mainRenderTarget;
+
 
 class GraphicsDevice {
 public:
@@ -90,15 +91,6 @@ namespace Renderer {
 void SetRenderTarget(void* view, unsigned int slot);
 }
 
-namespace Renderer {
-class FrameBufferEffects { public:
-static float s_viewportScaleX;
-static float s_viewportScaleY;
-static unsigned s_mainWidth;
-static unsigned s_mainHeight;
-};
-}
-
 // From src/Rendering/0x0045D7E0_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045D7E0
 Renderer::FBIBindTarget::~FBIBindTarget()
@@ -126,9 +118,9 @@ Renderer::FBIBindTarget::FBIBindTarget(RenderTarget* target, int slot, int viewp
             float sy = Renderer::FrameBufferEffects::s_viewportScaleY;
             unsigned mh = Renderer::FrameBufferEffects::s_mainHeight;
             float sx = Renderer::FrameBufferEffects::s_viewportScaleX;
-            unsigned mrh = g_mainRenderTarget->GetH();
+            unsigned mrh = g_mainRenderTarget->vf08();
             unsigned mw = Renderer::FrameBufferEffects::s_mainWidth;
-            unsigned mrw = g_mainRenderTarget->GetW();
+            unsigned mrw = g_mainRenderTarget->vf04();
             field18->Run((unsigned)(((float)mw / (float)mrw) * (float)w),
                 (unsigned)(((float)mh / (float)mrh) * (float)h),
                 (unsigned)((float)w * sx), (unsigned)((float)h * sy), in->Slot7(), in->Slot8());
@@ -161,9 +153,9 @@ void Renderer::FBIBindTarget::Execute()
             float sy = FrameBufferEffects::s_viewportScaleY;
             unsigned mh = FrameBufferEffects::s_mainHeight;
             float sx = FrameBufferEffects::s_viewportScaleX;
-            unsigned d = g_mainRenderTarget->Slot2();
+            unsigned d = g_mainRenderTarget->vf08();
             unsigned mw = FrameBufferEffects::s_mainWidth;
-            unsigned e = g_mainRenderTarget->Slot1();
+            unsigned e = g_mainRenderTarget->vf04();
             
             
             
@@ -197,9 +189,9 @@ void Renderer::FBIBindTarget::Refresh() {
    float sy = FrameBufferEffects::s_viewportScaleY;
    float sx = FrameBufferEffects::s_viewportScaleX;
    unsigned h = FrameBufferEffects::s_mainHeight;
-   unsigned a = g_mainRenderTarget->v8();
+   unsigned a = g_mainRenderTarget->vf08();
    unsigned w = FrameBufferEffects::s_mainWidth;
-   unsigned b = g_mainRenderTarget->v4();
+   unsigned b = g_mainRenderTarget->vf04();
    field18->v4((unsigned)((float)s->v4() * ((float)w / (float)b)),
                (unsigned)((float)s->v8() * ((float)h / (float)a)),
                (unsigned)((float)s->v4() * sx),

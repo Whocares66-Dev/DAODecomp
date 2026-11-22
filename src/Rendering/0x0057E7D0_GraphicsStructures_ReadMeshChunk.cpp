@@ -1,6 +1,7 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Math {
 struct Vector4f;
 }
@@ -34,10 +35,7 @@ struct ListReader {
 };
 } // namespace Gff4
 namespace ECBase {
-struct ECString {
-    int pad[7];
-    ECString* Assign(const wchar_t*);
-};
+
 } // namespace ECBase
 namespace Math {
 struct __declspec(align(16)) Vector4f {

@@ -1,6 +1,7 @@
 #include <xmmintrin.h>
+#include "EC/Cutscene/Curve.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace EC { namespace Cutscene { class Curve { public: float ValueAt(float time); }; } }
+namespace EC { namespace Cutscene {  } }
 #include <vector>
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {

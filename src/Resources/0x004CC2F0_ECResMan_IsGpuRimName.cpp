@@ -1,16 +1,10 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int unk0[7];
-    ~wstring();
-};
+
 }
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    int Find(const wchar_t* s, int pos);
-};
+
 }
 
 class String {

@@ -1,12 +1,7 @@
+#include "GraphicsStructures/TriggerSubObject.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 
-class TriggerSubObject {
-public:
-    TriggerSubObject(const void* points, const void* triangleCorners, unsigned int pointCount, unsigned int cornerCount);
-    ~TriggerSubObject();
-private:
-    int pad0[0x160 / 4];
-};
+
 
 class Object {
 public:

@@ -1,18 +1,10 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-    class wstring {
-    public:
-        char pad[28];
-        wstring();
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
+
 }
 
 namespace ECBase {
-    class ECString {
-    public:
-        char EqualsNoCase(const wchar_t* s);
-    };
+
 }
 
 extern const short DAT_00b58d3c;

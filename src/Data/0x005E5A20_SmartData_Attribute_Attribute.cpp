@@ -1,5 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {};
+
 template<class T> class ECDynArray {
 public:
     ECDynArray(const ECDynArray&);

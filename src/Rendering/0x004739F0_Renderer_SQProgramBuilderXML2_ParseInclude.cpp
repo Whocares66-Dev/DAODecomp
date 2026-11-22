@@ -1,11 +1,8 @@
 #include <wchar.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    ECString* Assign(const wchar_t* s);
-};
+
 }
 
 namespace std {

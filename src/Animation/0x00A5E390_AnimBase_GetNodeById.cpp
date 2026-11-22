@@ -1,9 +1,8 @@
 #include <Multithreading/ScopedLock.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
-    int pad0[7];
-};
+
 
 template<class K, class V>
 struct map {
@@ -26,7 +25,7 @@ struct map {
 }
 
 namespace ECBase {
-class ECString : public std::wstring {};
+
 
 template<class T>
 struct ECDynArray {

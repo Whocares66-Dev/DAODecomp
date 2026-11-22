@@ -1,8 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
+
 }
 
 extern "C" void _ReadWriteBarrier();
@@ -20,9 +18,7 @@ public:
 };
 
 namespace ECBase {
-struct ECString : std::wstring {
-    bool operator==(const ECString& other) const;
-};
+
 
 template<class K, class V> struct ECList {
     struct Node {

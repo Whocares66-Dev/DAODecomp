@@ -1,8 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-};
+
 }
 
 class FormPackage {

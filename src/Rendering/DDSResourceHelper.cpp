@@ -1,4 +1,5 @@
 #include "../../include/TexManager/DDSResourceHelper.h"
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace ECMemory {
 void operator_delete(void* p);
@@ -8,14 +9,13 @@ void* operator_new(unsigned int size);
 
 void operator_delete(void* p);
 
-struct ResourceHandle {
-    void* target;
-    int unk4;
-    ResourceHandle(void* object);
+namespace Multithreading {
+template<> struct SynchSafePointer<int> : public ResourceHandle {
+    SynchSafePointer(void* object);
     void Release();
-    ~ResourceHandle() { Release(); }
-    void operator=(const Multithreading::SynchSafePointer<int>& other);
+    ~SynchSafePointer() { Release(); }
 };
+}
 
 struct GraphicsObj {
     char pad[0xc8];
@@ -38,8 +38,8 @@ void TexManager::DDSResourceHelper::FreeResource(void* holder, unsigned a, unsig
 bool __stdcall TexManager::DDSResourceHelper::LoadResource(void* ddsBytes, unsigned size, void** outObject, unsigned* outObjectSize)
 {
     unsigned char bl = g_graphics->flag;
-    ResourceHandle* h = new ResourceHandle(0);
-    h->operator=(TexManager::TextureManager::Get()->MakeTextureHandle(this, ddsBytes, 0, bl == 0));
+    Multithreading::SynchSafePointer<int>* h = new Multithreading::SynchSafePointer<int>(0);
+    h->ResourceHandle::operator=(TexManager::TextureManager::Get()->MakeTextureHandle(this, ddsBytes, 0, bl == 0));
     if (h->target != 0) {
         *outObject = h;
         *outObjectSize = 8;

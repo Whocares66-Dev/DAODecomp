@@ -1,4 +1,11 @@
 #include "../../include/Animation/ModelAnimationNode.h"
+#include <stdlib.h>
+#include <xmmintrin.h>
+
+// Isolate the class-form Animation declaration from the namespace in the node header.
+namespace KeyTrackDeclarations {
+#include "Animation/KeyTrack.h"
+}
 
 namespace Quaternion {
 void* __cdecl Slerp(void* out, void* a, void* b, float t);
@@ -17,10 +24,7 @@ void __cdecl DecodeRotation64(unsigned int low, unsigned int high, float* out);
 }
 
 namespace Animation {
-class KeyTrack {
-public:
-    void FindKeyPair(void* key0, void* key1, float* blend, unsigned short time, unsigned short* cache);
-};
+typedef KeyTrackDeclarations::Animation::KeyTrack KeyTrack;
 }
 
 // From src/Animation/0x008118D0_Animation_ModelAnimationNode_SampleRotation.cpp

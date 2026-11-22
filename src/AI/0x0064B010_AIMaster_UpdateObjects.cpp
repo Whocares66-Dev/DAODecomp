@@ -1,9 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-    char raw[0x1c];
-};
+
 }
 
 class CCArea {

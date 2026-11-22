@@ -1,5 +1,6 @@
 #include <wchar.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Math {
 
 }
@@ -24,10 +25,7 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const wchar_t* text);
-};
+
 }
 
 namespace PtrVector_AtOrDefault {

@@ -1,5 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString { public: bool operator==(const ECString& other); };
+
 }
 void __cdecl _invalid_parameter_noinfo();
 namespace Renderer {

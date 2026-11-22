@@ -1,3 +1,4 @@
+#include "Command.h"  // verified class header (tools/adopt.py)
 class CScriptEvent {
 public:
     int Equals(const void* other);
@@ -8,10 +9,7 @@ public:
     bool Equals(const CScriptLocation* other) const;
 };
 
-class Command {
-public:
-    int operator==(const Command& other) const;
-};
+
 
 class CVirtualMachineCommands {
 public:

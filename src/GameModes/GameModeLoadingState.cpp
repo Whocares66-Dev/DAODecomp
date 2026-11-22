@@ -1,13 +1,10 @@
 #include "../../include/GameModeLoadingState.h"
+// Keep the consolidated header's string layout and out-of-line lifetime calls.
+#define wstring VC8WString
+#include "ECBase/ECString.h"
+#undef wstring
 
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    void Assign(const wchar_t* s);
 
-};
-}
 
 extern const wchar_t DAT_00adef14[];
 

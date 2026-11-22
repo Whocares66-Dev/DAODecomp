@@ -1,5 +1,6 @@
 // Candidate for 0x005111B0 GUI::ScaleformManager::ResizeView.
 
+#include "Graphics.h"  // verified class header (tools/adopt.py)
 struct ViewportRect {
     char pad0[0x24];
     bool enabled;
@@ -168,10 +169,7 @@ public:
     virtual float GetZoom();
 };
 
-class Graphics {
-public:
-    static void* __cdecl GetCurrentDriver();
-};
+
 
 class GFxMovieView {
 public:

@@ -1,7 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-struct ECString {
-    int pad0[7];
-};
+
 }
 
 struct AddInItem {

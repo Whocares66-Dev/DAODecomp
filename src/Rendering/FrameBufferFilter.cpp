@@ -1,5 +1,10 @@
 #include "../../include/Renderer/FrameBufferFilter.h"
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
+// Keep the filter header's string declaration and layout; the manager's
+// string overloads are unused here and carry a different stand-in declaration.
+#define wstring MaterialManagerWString
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
 namespace SmartData {
 class Attribute {
@@ -16,13 +21,6 @@ public:
 
 extern ECBase::ECString g_emptyString;
 
-namespace Graphics {
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    MaterialObjectInstance* CreateInstance(ECBase::ECString* material);
-};
-}
 
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -137,7 +135,7 @@ Renderer::FrameBufferFilter::FrameBufferFilter(std::wstring* name, ECBase::ECStr
     material34 = 0;
     if (*material != g_emptyString) {
         Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
-        Graphics::MaterialObjectInstance* inst = mgr->CreateInstance(material);
+        Graphics::MaterialObjectInstance* inst = static_cast<Graphics::MaterialObjectInstance*>(mgr->CreateInstance(material));
         material34 = inst;
         if (inst != 0) {
             enabled5 = true;

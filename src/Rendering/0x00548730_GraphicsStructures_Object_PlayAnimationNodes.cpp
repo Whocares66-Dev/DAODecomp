@@ -1,12 +1,11 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Animation {
 class ModelAnimationTree;
 }
 
 namespace ECBase {
-class ECString {
-    int pad[7];
-};
+
 
 template<class T> class ECDynArray {
 public:

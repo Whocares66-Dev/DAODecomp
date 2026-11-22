@@ -1,13 +1,9 @@
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-    class wstring {
-    public:
-        int pad[7];
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
+
 
     class wstringVector {
     public:
@@ -20,10 +16,7 @@ namespace std {
 }
 
 namespace ECBase {
-    class ECString {
-    public:
-        int pad[7];
-    };
+
     template<class T> class ECDynArray {
     public:
         static ECDynArray s_default;

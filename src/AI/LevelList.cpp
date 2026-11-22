@@ -1,8 +1,7 @@
 #include "../../include/AIMaster/LevelList.h"
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class CGameObject;
 
 class CClientExoApp {
 public:
@@ -10,17 +9,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(unsigned int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual CCObject* vf18();
-};
 
 // From src/AI/0x0064AC10_AIMaster_LevelList_NextObject.cpp
 // FUNCTION: 0x0064AC10 AIMaster::LevelList::NextObject
@@ -36,7 +24,7 @@ CCObject* AIMaster::LevelList::NextObject()
         CClientExoApp* app = g_clientExoApp;
         CGameObject* obj = app->GetGameObjectById(id);
         if (obj && obj->vf18()) {
-            return obj->vf18();
+            return reinterpret_cast<CCObject*>(obj->vf18());
         }
     }
     return 0;

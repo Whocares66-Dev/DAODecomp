@@ -1,6 +1,12 @@
 #include "../../include/MeleeRing.h"
+// World.h also carries legacy math helper declarations; keep those distinct from MeleeRing.h math types.
+#define Vector3 WorldHeaderVector3
+#define Quaternion WorldHeaderQuaternion
+#include "Pathfinding/World.h"
+#undef Quaternion
+#undef Vector3
 struct Angle { static float Wrap(float,float,float); };
-namespace Pathfinding { class World { public: float GetCellHeight(int,void*); bool CircleClear(int,void*,float,bool,bool); }; }
+
 struct ClientExoApp { char pad0[0x118]; Pathfinding::World* pathfindingWorld; };
 extern ClientExoApp* g_clientExoApp;
 namespace Geometry { bool __cdecl SegmentMeetsCircle(void*,void*,void*,float); char __cdecl PointInTriangle(void*,void*,void*,void*); bool __cdecl WithinRadius2D(const Math::Vector4f*,float,const Centre*,float); }
@@ -758,4 +764,5 @@ unsigned int MeleeRing::WrapPlaceIndex(int index)
         index = index % (int)count;
     return index;
 }
+
 

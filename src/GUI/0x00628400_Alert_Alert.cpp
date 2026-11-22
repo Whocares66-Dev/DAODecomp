@@ -1,10 +1,8 @@
 // Candidate for 0x00628400 Alert::~Alert. Check: python tools/daocheck.py <this file>
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    ~ECString();
-};
+
 }
 
 namespace SmartData {

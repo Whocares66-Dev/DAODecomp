@@ -1,9 +1,7 @@
 // Candidate for 0x0067B390 CCArea::UnloadRooms.
 
-class IAreaLayout {
-public:
-    void UnloadRooms();
-};
+#include "IAreaLayout.h"  // verified class header (tools/adopt.py)
+
 
 class CCArea {
 public:

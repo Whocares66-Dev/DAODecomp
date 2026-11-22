@@ -1,17 +1,12 @@
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
+
 }
 
 namespace ECBase {
-struct ECString : std::wstring {
-    void Assign(const wchar_t* s);
-};
+
 }
 
 class Language {

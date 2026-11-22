@@ -1,4 +1,5 @@
 #include "../../include/GUI/GUIPaperdoll/CommandApplyMorph.h"
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -9,11 +10,6 @@ public:
     ~wstring();
 };
 }
-
-class ResourceHandle {
-public:
-    void operator=(void* source);
-};
 
 namespace Multithreading {
 template<class T>
@@ -94,7 +90,7 @@ void GUIPaperdoll::CommandApplyMorph::Execute()
     {
         char* a = this->paperdoll->attr5c.Get();
         char* ap = *(char**)(a + 0x7b0);
-        ((ResourceHandle*)(ap + 0x1e4))->operator=(&GUIPaperdoll::s_pendingHeadMorph);
+        ((ResourceHandle*)(ap + 0x1e4))->operator=(*(const ResourceHandle*)&GUIPaperdoll::s_pendingHeadMorph);
     }
     GUIPaperdoll* pd = this->paperdoll;
     {
@@ -105,7 +101,7 @@ void GUIPaperdoll::CommandApplyMorph::Execute()
         Multithreading::SynchSafePointer<int> tmp(0);
         char* a = this->paperdoll->attr5c.Get();
         char* ap = *(char**)(a + 0x7b0);
-        ((ResourceHandle*)(ap + 0x1e4))->operator=(&tmp);
+        ((ResourceHandle*)(ap + 0x1e4))->operator=(*(const ResourceHandle*)&tmp);
     }
     ((CCCreature*)this->paperdoll->attr5c.Get())->ForScript_SetSoundSet(name, false);
     {

@@ -1,5 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString { public: int pad[7]; bool operator==(const ECString& other); };
+
 }
 struct AddInItem { int pad0[14]; ECBase::ECString name; int pad54[95]; };
 namespace ECBase {

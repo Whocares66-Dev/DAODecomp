@@ -1,12 +1,10 @@
 #include "../../include/ItemFilter.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 ItemFilter::ItemFilter() {}
 
 namespace ECBase {
-class ECString {
-public:
-    int Find(const wchar_t* s, int pos);
-};
+
 }
 
 // From src/GUI/0x0080E090_ItemFilter_IsCraftingItem.cpp

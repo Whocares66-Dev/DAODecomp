@@ -1,9 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-    bool EqualsNoCase(ECString* other);
-};
+
 }
 
 namespace Core {

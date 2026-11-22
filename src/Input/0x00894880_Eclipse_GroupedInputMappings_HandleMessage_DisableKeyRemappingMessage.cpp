@@ -1,16 +1,10 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad0[7];
-    wstring(const wstring& source);
-    ~wstring() {}
-};
+
 }
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 extern wchar_t DAT_00adef14[];

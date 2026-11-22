@@ -1,17 +1,12 @@
 // Candidate for 0x006C4070 CameraRig::~CameraRig. Check: python tools/daocheck.py <this file>
 
+#include "ChunkPool.h"  // verified class header (tools/adopt.py)
 void operator delete(void* p);
 
 class CameraRigShake;
 
 namespace std {
-template<class T>
-class vector {
-public:
-    void _Tidy() throw();
-    int pad[4];
-    ~vector() { _Tidy(); }
-};
+
 }
 
 class NearFadeTree {
@@ -32,12 +27,7 @@ public:
     }
 };
 
-template<int N>
-class ChunkPool {
-public:
-    char pad0[0x44];
-    ~ChunkPool();
-};
+
 
 class CameraRig {
 public:

@@ -1,9 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    int unk0[7];
-    bool operator==(const ECString& other);
-};
+
 }
 
 class PlaceableStateTable {

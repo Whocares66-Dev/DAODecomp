@@ -1,4 +1,5 @@
 #include <GraphicsStructures/VertexElement.h>
+#include "GraphicsStructures/MeshChunk.h"  // verified class header (tools/adopt.py)
 
 namespace GraphicsStructures {
 class DrawBatch;
@@ -92,19 +93,7 @@ public:
 namespace GraphicsStructures {
 unsigned GetVertexStride(VertexElement* elements);
 
-struct MeshChunk {
-    char pad0[0x20];
-    VertexElement* vertexElements;
-    unsigned vertexSize;
-    unsigned unk28;
-    unsigned indexCount;
-    unsigned unk30;
-    char pad34[0xc];
-    unsigned unk40;
-    unsigned unk44;
-    char pad48[8];
-    unsigned unk50;
-};
+
 
 class ObjectNodeMeshBlueprint {
 public:

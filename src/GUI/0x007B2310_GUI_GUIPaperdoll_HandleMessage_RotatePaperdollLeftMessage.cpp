@@ -1,15 +1,13 @@
 // Candidate for 0x007B2310 GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage.
 
+#include "Graphics.h"  // verified class header (tools/adopt.py)
 struct Quaternion {
     float x, y, z, w;
     static Quaternion* FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
     static Quaternion* Multiply(Quaternion* out, Quaternion* a, Quaternion* b);
 };
 
-struct Graphics {
-    char pad0[0x48];
-    double field_0x48;
-};
+
 
 extern Graphics* g_graphics;
 extern const double DAT_00AE7118;

@@ -1,6 +1,7 @@
 #include <vector>
 #include <algorithm>
-namespace ECBase { class ECString {}; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {  }
 namespace SmartData {
 class NoMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
 template<class T, class L, class S, class O> class Attribute { public: int unk00[10]; };

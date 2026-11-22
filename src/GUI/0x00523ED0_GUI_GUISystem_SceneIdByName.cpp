@@ -1,6 +1,7 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase { class ECString { public: bool operator==(const ECString&); }; }
+namespace ECBase {  }
 namespace GUI { class GUIScene { public: int pad0[0x58 / 4]; ECBase::ECString name; }; }
 
 namespace std {

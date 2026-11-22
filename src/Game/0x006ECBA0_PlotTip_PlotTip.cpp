@@ -1,10 +1,8 @@
 // Candidate for 0x006ECBA0 PlotTip::~PlotTip.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    int pad[10];
-};
+
 }
 
 namespace SmartData {

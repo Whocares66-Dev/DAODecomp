@@ -1,10 +1,8 @@
 #include <string.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-class ECString {
-public:
-    unsigned long long ToInt64();
-};
+
 }
 
 class WString;

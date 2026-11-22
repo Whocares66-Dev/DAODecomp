@@ -1,10 +1,8 @@
 // Candidate for 0x00596C20 GraphicsStructures::ParseCollisionObjectType. Check: python tools/daocheck.py <this file>
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    char EqualsNoCase(const wchar_t* other);
-};
+
 }
 
 namespace GraphicsStructures {

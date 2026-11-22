@@ -1,11 +1,7 @@
-class GFxLogConstants {};
+#include "GFxLogBase.h"  // verified class header (tools/adopt.py)
 
-template<class T>
-class GFxLogBase : public GFxLogConstants {
-public:
-    virtual ~GFxLogBase() throw() {}
-    virtual bool vf04() { return true; }
-};
+
+
 
 class GFxStream : public GFxLogBase<GFxStream> {
 public:

@@ -1,11 +1,9 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Graphics { class MaterialObjectInstance; }
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-};
+
 
 template<class T>
 class ECDynArray {

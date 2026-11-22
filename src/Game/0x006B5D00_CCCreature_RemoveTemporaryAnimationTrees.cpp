@@ -1,13 +1,12 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-class wstring {
-    int unk0[7];
-};
+
 }
 
 namespace ECBase {
-class ECString : public std::wstring {};
+
 
 template<class T>
 class ECDynArray {

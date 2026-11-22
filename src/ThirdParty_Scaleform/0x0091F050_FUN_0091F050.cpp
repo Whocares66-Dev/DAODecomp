@@ -1,10 +1,11 @@
 #include <windows.h>
 #include "GFxLoaderTask.h"  // verified class header (tools/adopt.py)
+#include "GFxLogBase.h"  // verified class header (tools/adopt.py)
 class GMemory { public: static void __stdcall Free(void*); };
 
 
 
-template<class T> class GFxLogBase { public: virtual ~GFxLogBase() throw() {} };
+
 class GFxStream { public: char data[0x1c]; ~GFxStream() throw(); };
 template<class T> struct GArrayDataBase { T* data; unsigned size, capacity; void Clear(); ~GArrayDataBase() throw() { Clear(); } };
 struct ArrayPair { int raw[6]; __forceinline ~ArrayPair() throw() { int count=2; int* p=raw+count*3; int i=count-1; for(;i>=0;--i) { unsigned c=p[-1]; p-=3; unsigned f=c>>30; p[1]=0; if (!(f ? (((unsigned char)(f>>1)&1) && (c&0x3fffffff)>0 || (f&1)) : false)) { p[2]=c&0xc0000000; if(p[0]) GMemory::Free((void*)p[0]); p[0]=0; } else if(p[0]) GMemory::Free((void*)p[0]); } } };

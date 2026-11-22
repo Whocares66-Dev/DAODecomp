@@ -1,8 +1,5 @@
-class Command {
-public:
-    Command(const Command& source);
-    int pad0[5];
-};
+#include "Command.h"  // verified class header (tools/adopt.py)
+
 
 class ScriptVariableTable {
 public:

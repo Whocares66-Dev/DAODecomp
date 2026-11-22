@@ -1,11 +1,9 @@
 // Candidate for 0x0057F610 GraphicsStructures::MeshXMLBuilder::SetName. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 namespace GraphicsStructures {

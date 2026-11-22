@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template <class T>
 class ECDynArray {
@@ -5,7 +6,7 @@ public:
     bool operator!=(void* other);
     void* operator=(void* other);
 };
-class ECString {};
+
 }
 
 struct Stub {

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class Attribute {
@@ -35,10 +36,7 @@ public:
 
 void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
+
 template<class T> class ECDynArray {
 public:
     int unk0;

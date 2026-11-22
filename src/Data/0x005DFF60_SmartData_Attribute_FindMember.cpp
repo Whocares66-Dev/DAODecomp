@@ -1,6 +1,7 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
-class ECString { public: int unk00[7]; };
+
 template<class T> class ECDynArray { public: int unk00; T* begin; T* end; };
 }
 namespace SmartData {

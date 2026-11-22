@@ -1,11 +1,8 @@
 // Candidate for 0x00456280 Renderer::IsFBEffectFileLoaded.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    int unk0[7];
-    bool EqualsNoCase(ECString* other);
-};
+
 template<class T> class ECDynArray {
 public:
     T* begin;

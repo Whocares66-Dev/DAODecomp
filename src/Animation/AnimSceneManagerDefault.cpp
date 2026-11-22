@@ -1,12 +1,9 @@
 #include "../../include/Animation/AnimSceneManagerDefault.h"
+// The manager header carries a different vector layout; keep the scene header's layout.
+#define vector ThreadManagerVector
+#include "Multithreading/ThreadManager.h"
+#undef vector
 
-namespace Multithreading {
-class ThreadManager {
-public:
-    bool QueueTask(void* waiter, void* task);
-    static ThreadManager* Get();
-};
-}
 
 namespace Core {
 class VectorU32 {
@@ -68,8 +65,8 @@ void Animation::AnimSceneManagerDefault::BeginUpdate(void* unused1, void* unused
     if (g->GetTaskCount() > 0) {
         g->flag19 = false;
         g->flag18 = false;
-        Multithreading::ThreadManager* tm = Multithreading::ThreadManager::Get();
-        tm->QueueTask(g, 0);
+        Multithreading::ThreadManager* tm = (Multithreading::ThreadManager*)Multithreading::ThreadManager::Get();
+        tm->QueueTask((Multithreading::Task*)g, 0);
     }
 }
 
@@ -106,4 +103,5 @@ void Animation::AnimSceneManagerDefault::OnObjectRemoved(void* object)
         vec->VectorRemoveValueUnordered(value);
     }
 }
+
 

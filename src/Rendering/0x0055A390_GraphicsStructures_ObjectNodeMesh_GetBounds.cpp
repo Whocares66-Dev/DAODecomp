@@ -1,10 +1,8 @@
 // Candidate for 0x0055A390 GraphicsStructures::ObjectNodeMesh::GetBounds. Check: python tools/daocheck.py <this file>
 
+#include "GraphicsStructures/MeshChunk.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class MeshChunk {
-public:
-    void GetBounds(void* outSphere, void* outBox);
-};
+
 
 class ObjectNodeMeshData {
 public:

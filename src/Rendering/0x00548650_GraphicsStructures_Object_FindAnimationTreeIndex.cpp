@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Animation {
 class ModelAnimationTree {
 public:
@@ -17,10 +18,7 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    char EqualsNoCase(const wchar_t* other);
-};
+
 }
 
 namespace ECBase {

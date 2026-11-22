@@ -1,13 +1,10 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void operator_delete(void* p);
 }
 
 namespace ECBase {
-class ECString {
-public:
-    int pad0[7];
-    void Assign(const wchar_t* s);
-};
+
 }
 
 class MusicThemeWrapper {

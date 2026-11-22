@@ -1,15 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    char pad0[4];
-    union { wchar_t buffer[8]; const wchar_t* ptr; };
-    unsigned int length;
-    unsigned int capacity;
-    const wchar_t* c_str() const { if (capacity >= 8) return ptr; return buffer; }
-    ECString* Assign(const wchar_t*);
-    bool operator==(const wchar_t*);
-};
+
 }
 extern const wchar_t* DAT_00BF4890;
 // FUNCTION: 0x004E1BF0

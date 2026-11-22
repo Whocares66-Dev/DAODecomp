@@ -1,7 +1,8 @@
 // Candidate for 0x007B6FD0 GUI::GUIPaperdoll::CharData::~CharData
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {};
+
 template<class T> class ECDynArray {};
 }
 

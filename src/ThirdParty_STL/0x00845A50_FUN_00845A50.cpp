@@ -1,6 +1,7 @@
 #include <stddef.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase { struct ECString { int data[7]; bool EqualsNoCase(ECString*); }; }
+namespace ECBase {  }
 extern ECBase::ECString g_defaultMissingTextureName;
 namespace Graphics { class Texture; }
 namespace Multithreading { template<class T> struct SynchSafePointer { T* target; unsigned char weak; ~SynchSafePointer(){ Release(); } void Release(); bool operator==(const SynchSafePointer&) const; }; }

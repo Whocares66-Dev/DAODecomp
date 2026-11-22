@@ -1,14 +1,12 @@
 #include "../../include/EC/GameObjectProxy.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace EC {
 void Reg(WDObject*);
 }
 
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 namespace EC {

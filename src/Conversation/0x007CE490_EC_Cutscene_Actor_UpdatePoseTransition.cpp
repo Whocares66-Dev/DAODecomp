@@ -1,10 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-    static void Format(void* dest, unsigned short* format, ...);
-    int pad[7];
-};
+
 }
 
 namespace EC {

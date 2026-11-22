@@ -1,5 +1,6 @@
 #include <vector>
-namespace ECBase { class ECString { public: bool EqualsNoCase(const wchar_t*); }; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {  }
 namespace ECBase { template<class T> class ECDynArray { public: std::vector<T> values; __forceinline T* begin() { return !values.empty() ? &values.front() : 0; } __forceinline T* end() { return !values.empty() ? &values.back() + 1 : 0; } }; }
 namespace GraphicsStructures {
 class ObjectNodeEmitter { public:

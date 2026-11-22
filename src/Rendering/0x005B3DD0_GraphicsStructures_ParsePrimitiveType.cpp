@@ -1,11 +1,9 @@
 // Candidate for 0x005B3DD0 GraphicsStructures::ParsePrimitiveType. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    char EqualsNoCase(const wchar_t* other);
-};
+
 }
 
 namespace GraphicsStructures {

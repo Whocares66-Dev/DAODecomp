@@ -1,10 +1,8 @@
 #include "../../include/Messages/GFxValueDataStream.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 int _ftol2_sse();

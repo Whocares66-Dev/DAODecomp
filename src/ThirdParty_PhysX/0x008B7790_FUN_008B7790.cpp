@@ -1,14 +1,7 @@
 // Writes a 32-bit value: byte by byte, most significant first, when the stream's flag at +0x9f is set; otherwise the raw 4 bytes via writeMem.
+#include "NXU/SchemaStream.h"  // verified class header (tools/adopt.py)
 namespace NXU {
-class SchemaStream {
-public:
-    char pad0[0x9f];
-    unsigned char swapBytes;   // +0x9f: nonzero selects the byte-by-byte path
-    void writeMem(const void* data, unsigned int size);
-    void write(unsigned int value);
-    void write(unsigned char value);
-    void FUN_008B7790(unsigned int value);
-};
+
 }
 
 // FUNCTION: 0x008B7790

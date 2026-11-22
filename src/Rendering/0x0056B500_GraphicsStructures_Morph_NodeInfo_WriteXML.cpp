@@ -1,4 +1,5 @@
 #include "Graphics/IMemoryFootprint.h"
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 namespace std {
 struct wstring { int pad[5]; unsigned length; int capacity; wstring(const wstring&); ~wstring(); };
@@ -17,7 +18,7 @@ public:
 };
 struct Vector3 { float x,y,z; static Vector3* Zero(); static int Equals(const Vector3*,const Vector3*); static bool NotEquals(const Vector3*,const Vector3*); };
 
-namespace Math { struct VectorUA4f { float x,y,z,w; }; }
+namespace Math {  }
 namespace Graphics { class Texture; class IResourceVisitable; }
 namespace Multithreading { template<class T> struct SynchSafePointer { int pad[2]; }; }
 namespace std {

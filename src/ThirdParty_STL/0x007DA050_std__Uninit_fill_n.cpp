@@ -1,6 +1,7 @@
 #include <vector>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-struct ECString { int unk0; };
+
 template<class T> class ECDynArray {
 public:
     ~ECDynArray();

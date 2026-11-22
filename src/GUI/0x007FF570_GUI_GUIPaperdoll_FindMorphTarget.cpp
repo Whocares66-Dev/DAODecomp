@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace GUI {
 namespace HeadPreset {
@@ -9,10 +10,7 @@ struct ModelWeight {
 }
 
 namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-};
+
 
 template<class T> class ECDynArray {
 public:

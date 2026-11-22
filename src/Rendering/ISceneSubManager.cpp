@@ -1,15 +1,12 @@
 #include "../../include/Graphics/ISceneSubManager.h"
+// The animation header carries its own base declaration; isolate that declaration
+// while retaining the consolidated Graphics base and its layout.
+#define Graphics AnimationHeaderGraphics
+#include "Animation/AnimSceneManagerDefault.h"
+#undef Graphics
 
 namespace Graphics {
 class ISceneInstance;
-}
-
-namespace Animation {
-class AnimSceneManagerDefault {
-public:
-    AnimSceneManagerDefault(void* param_1);
-    char pad0[0x40];
-};
 }
 
 namespace Renderer {

@@ -1,4 +1,5 @@
 #include <xtree>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class K, class V, class Compare, class Alloc, bool Multi>
@@ -20,12 +21,7 @@ class map : public _Tree<_Tmap_traits<K, V, less<K>, allocator<pair<const K, V> 
 }
 
 namespace ECBase {
-struct ECString {
-    int pad0[5];
-    unsigned length;
-    unsigned capacity;
-    bool operator==(const ECString& other);
-};
+
 }
 struct QuickslotEntry {
     int abilityId;

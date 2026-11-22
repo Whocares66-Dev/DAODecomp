@@ -1,16 +1,10 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    int pad[7];
-};
+
 }
 
 namespace ECBase {
-struct ECString {
-    int pad[7];
-};
+
 template <class T>
 struct ECDynArray {
     ECDynArray(const ECDynArray& other);

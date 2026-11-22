@@ -1,12 +1,7 @@
 #include "../../include/GUI/ScaleformAtlas.h"
-
-class ScaleformAtlasReader {
-public:
-    char pad0[0x4c];
-    ScaleformAtlasReader(void* xmlName, void* atlasTable, void* textureNames);
-    bool FUN_00442940();
-    ~ScaleformAtlasReader();
-};
+#define std ScaleformAtlasReaderStd
+#include "ScaleformAtlasReader.h"
+#undef std
 
 __forceinline Pair MakePair(void* a, void* b) { Pair p; p.second = b; p.first = a; return p; }
 
@@ -15,7 +10,7 @@ __forceinline Pair MakePair(void* a, void* b) { Pair p; p.second = b; p.first = 
 bool GUI::ScaleformAtlas::LoadAtlasFile(void* xmlName)
 {
     ScaleformAtlasReader reader(xmlName, this, &textureNames);
-    bool result = reader.FUN_00442940();
+    bool result = reader.Parse();
     return result;
 }
 
@@ -68,4 +63,5 @@ void GUI::ScaleformAtlas::Clear()
     *(int*)((char*)this + 0x24) = 1;
     ((ECBase::ECDynArray<std::wstring>*)&this->textureNames)->Clear(false);
 }
+
 

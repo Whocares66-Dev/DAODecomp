@@ -1,12 +1,9 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #define _HAS_ITERATOR_DEBUGGING 0
 #include <list>
 #include <algorithm>
 namespace ECBase {
-class ECString {
-public:
-    int unk0; void* data4; int unk8, unkC, unk10, unk14; unsigned capacity18;
-    bool operator==(const ECString& other);
-};
+
 }
 namespace ECResMan {
 class NameList {

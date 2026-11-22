@@ -1,5 +1,6 @@
 #include <vector>
-namespace ECBase { class ECString {}; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {  }
 namespace SmartData {
 struct NoMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
 template<class T, class L, class S, class N> class Attribute {

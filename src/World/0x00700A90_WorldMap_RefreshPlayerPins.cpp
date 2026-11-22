@@ -1,9 +1,8 @@
 #include "SmartData/IAttribute.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-class ECString {
-    int data[7];
-};
+
 }
 
 class CCArea {

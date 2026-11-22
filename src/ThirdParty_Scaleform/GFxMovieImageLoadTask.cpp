@@ -1,0 +1,73 @@
+#include "../../include/GFxMovieImageLoadTask.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
+void* FUN_0090C680(File*, int, int, Log*, JPEG*, PNG*);
+
+__forceinline Image* OpenImage(File* file, const int& type, Log* log, JPEG* jpeg, PNG* png)
+{
+    return static_cast<Image*>(FUN_0090C680(file, type, 1, log, jpeg, png));
+}
+
+// From src/ThirdParty_Scaleform/0x009143D0_FUN_009143D0.cpp
+// FUNCTION: 0x009143D0
+GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBaseImpl* b, void* c, int d, int e) throw() : GFxLoaderTask(e, 0x20002) {
+ if (a) a->AddRef();
+ unk1C = reinterpret_cast<Owner*>(a);
+ if (b) b->AddRef();
+ unk20 = reinterpret_cast<Owner2*>(b);
+ if (c) (**(void (__thiscall ***)(void*))((char*)c + 8))(c);
+ file = static_cast<File*>(c);
+ unk28 = d;
+ _ReadWriteBarrier();
+ imageResource = 0;
+}
+
+// From src/ThirdParty_Scaleform/0x00914440_FUN_00914440.cpp
+// FUNCTION: 0x00914440
+void GFxMovieImageLoadTask::FUN_00914440()
+{
+    Image* image = 0;
+    Image* decoded = OpenImage(file, fileType, loadStates->log, loadStates->jpeg, loadStates->png);
+    if (decoded) {
+        ImageRequest info;
+        const Ptr<GFxLoadStates>& states = loadStates;
+        GRefCountBaseImpl* value = states->unk28;
+        info.type = 1;
+        info.decoded = decoded;
+        info.unk8 = 0;
+        info.unk4 = 0;
+        info.unk10 = 0;
+        info.log = 0;
+        info.jpeg = 0;
+        info.png = 0;
+        info.unk14 = value;
+        info.flag = false;
+        info.flag = states->unk44 || states->unk20;
+        image = loadStates.Get()->unk10->creator->load(&info);
+        if (image) {
+            void* storage = GMemory::Alloc(sizeof(GFxImageResource));
+            GFxResource* resource = storage ? new (storage) GFxImageResource(image, 1) : 0;
+            if (imageResource)
+                imageResource->Release();
+            imageResource = resource;
+        }
+    }
+
+    GFxResource* resource = imageResource;
+    if (resource) {
+        Owner* owner = unk1C;
+        int value = file->f6();
+        owner->unk1C->FUN_0091C750(value, resource, 1);
+        int other = unk1C->unk1C->unk24;
+        FUN_009173F0_owner* target = unk20->unk1C;
+        target->FUN_00918B60(unk1C->f13(), other);
+        unk20->unk1C->FUN_009173F0(0x302);
+    } else {
+        unk20->unk1C->FUN_009173F0(4);
+    }
+    if (image)
+        image->unk8->release(image, 0);
+    if (decoded)
+        decoded->unk8->release(decoded, 0);
+}

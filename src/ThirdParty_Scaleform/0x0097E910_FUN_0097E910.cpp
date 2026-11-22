@@ -1,3 +1,4 @@
+#include "GFxLogBase.h"  // verified class header (tools/adopt.py)
 struct RefCount {
     int unk0, unk4, unk8;
     int count;
@@ -29,10 +30,7 @@ struct GASValue {
     }
 };
 
-template<class T> struct GFxLogBase {
-    virtual ~GFxLogBase() throw() {}
-    virtual bool vf04();
-};
+
 
 struct GASFnCall : GFxLogBase<GASFnCall> {
     GASValue* result;

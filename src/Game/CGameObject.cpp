@@ -1,10 +1,8 @@
 #include "../../include/CGameObject.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 namespace Gff4 {

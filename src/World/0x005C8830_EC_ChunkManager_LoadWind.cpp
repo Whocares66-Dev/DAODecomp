@@ -1,5 +1,6 @@
 // Candidate for 0x005C8830 EC::ChunkManager::LoadWind.
 
+#include "GraphicsStructures/CSpeedTreeWind.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class ISpeedTreeWorld {
 public:
@@ -16,12 +17,7 @@ public:
 }
 
 namespace GraphicsStructures {
-class CSpeedTreeWind {
-public:
-    virtual ~CSpeedTreeWind();
-    static void* Create(void* arg);
-    bool LoadWnd(void* name);
-};
+
 }
 
 class IAreaLayout {

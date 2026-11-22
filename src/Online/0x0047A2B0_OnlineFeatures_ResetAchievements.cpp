@@ -1,5 +1,6 @@
 // Candidate for 0x0047A2B0 OnlineFeatures::ResetAchievements.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 void* FUN_0041E250();
 
 class Service {
@@ -23,10 +24,7 @@ public:
 };
 
 namespace ECBase {
-class ECString {
-public:
-    ECString* Assign(const wchar_t* s);
-};
+
 }
 struct Achievement {
     char pad0[0x10C];

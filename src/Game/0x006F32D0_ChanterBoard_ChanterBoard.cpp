@@ -1,7 +1,8 @@
 // Candidate for 0x006F32D0 ChanterBoard::~ChanterBoard.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString { public: ~ECString(); };
+
 template<class T> class ECDynArray { public: ~ECDynArray(); };
 }
 class TlkString { public: ~TlkString(); };

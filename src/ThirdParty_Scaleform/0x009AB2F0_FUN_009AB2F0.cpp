@@ -1,3 +1,4 @@
+#include "CSSHandler.h"  // verified class header (tools/adopt.py)
 enum TokenKind {
     Identifier = 0,
     Whitespace = 2,
@@ -42,13 +43,7 @@ template<class T> struct GArrayDataBase {
 class GFxTextFormat;
 typedef GArrayDataBase<GFxTextFormat*> Formats;
 
-template<class C> struct CSSHandler {
-    virtual ~CSSHandler();
-    virtual void OnSelector(Token* selector, Formats* formats) = 0;
-    virtual void OnEndRule(Formats* formats) = 0;
-    virtual void OnDeclaration(Token* property, GArrayDataBase<Token>* values,
-                               Formats* formats) = 0;
-};
+
 
 struct StyleParseState {
     Token selector, property;

@@ -1,11 +1,9 @@
+#include "CreatureProperty.h"
+// CreatureProperty supplies the VC8 string layout used by LocString.
+#define STDWSTRING_H
 #include "../../include/CKeyboardLCD.h"
 
 int _vswprintf_s(wchar_t* buffer, size_t sizeOfBuffer, const wchar_t* format, va_list argptr);
-
-class CreatureProperty { public:
-virtual void vf00(); virtual ~CreatureProperty(); virtual void* Clone(void*); virtual float GetTotal();
-virtual void SetBase(float); virtual float GetBase(); virtual float GetModifier(); virtual void AddModifier(float); virtual void SetModifier(float); virtual float GetCurrent();
-};
 
 class EclipseGame {
 public:
@@ -182,7 +180,7 @@ class Core { public: template<class T> void* VectorAt(unsigned int index); };
 
 __forceinline const wchar_t* NameText(LocString* name) {
     std::wstring* str = name->GetText();
-    if (str->cap >= 8) return *(wchar_t**)str->buf;
+    if (str->capacity >= 8) return *(wchar_t**)str->buf;
     return str->buf;
 }
 

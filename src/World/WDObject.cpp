@@ -1,10 +1,8 @@
 #include "../../include/EC/WDObject.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 // From src/World/0x004EB9F0_EC_WDObject_WDObject.cpp

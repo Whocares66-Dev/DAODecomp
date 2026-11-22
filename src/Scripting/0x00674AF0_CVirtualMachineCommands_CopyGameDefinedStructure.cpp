@@ -1,3 +1,4 @@
+#include "Command.h"  // verified class header (tools/adopt.py)
 class CScriptEvent {
 public:
     CScriptEvent(const CScriptEvent& other);
@@ -16,10 +17,7 @@ public:
     int pad[0x7c / 4];
 };
 
-class Command {
-public:
-    Command* CopyFrom(const Command* source);
-};
+
 
 class CommandPool {
 public:

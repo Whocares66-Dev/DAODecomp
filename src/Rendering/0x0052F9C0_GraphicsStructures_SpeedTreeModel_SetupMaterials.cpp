@@ -1,6 +1,7 @@
 // std::wstring storage has no character array; ECString exposes its inline buffer.
 // The distinction controls VC8 /GS local placement and temporary reuse.
 #include <windows.h>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace std { class wstring { public:
     int buf[4];
     int unk10;
@@ -29,8 +30,7 @@ namespace ECBase { class ECString { public:
     }
 namespace String { void __cdecl StripPathAndExtension(std::wstring*);
     }
-namespace Math { struct VectorUA4f { float v[4];
-    };
+namespace Math { 
     }
 namespace SpeedTree { extern Math::VectorUA4f CameraAngles;
     }

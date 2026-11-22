@@ -1,3 +1,4 @@
+#include "GuiCommands.h"  // verified class header (tools/adopt.py)
 class FSCommandSource {
 public:
     virtual void* unk00();
@@ -46,11 +47,7 @@ public:
     virtual void* GetFSCommandId();
 };
 
-class GuiCommands {
-public:
-    int pad0[0x28 / 4];
-    void DispatchFSCommand(void* id, char* name, int arg);
-};
+
 
 namespace GUI {
 class ScaleformManager {

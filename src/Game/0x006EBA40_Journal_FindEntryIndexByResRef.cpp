@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class JournalEntry;
 namespace ECBase { class ECString; }
@@ -10,10 +11,7 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(const ECString& other);
-};
+
 
 template<class T>
 class ECDynArray {

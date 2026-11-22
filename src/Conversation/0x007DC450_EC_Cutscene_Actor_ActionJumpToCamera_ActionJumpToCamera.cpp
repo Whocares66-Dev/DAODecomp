@@ -1,23 +1,16 @@
 #include <windows.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 extern int DAT_00adef14;
 extern float DAT_00adef18;
 
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
+
 }
 
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 namespace Gff4 {

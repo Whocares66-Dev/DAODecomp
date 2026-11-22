@@ -1,5 +1,6 @@
 // Candidate for 0x006ECF20 ChanterEntry::~ChanterEntry.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
@@ -19,7 +20,7 @@ public:
 };
 }
 
-namespace ECBase { struct ECString {}; }
+namespace ECBase {  }
 struct TlkString {};
 
 class ChanterEntry : public SmartData::SmartObject {

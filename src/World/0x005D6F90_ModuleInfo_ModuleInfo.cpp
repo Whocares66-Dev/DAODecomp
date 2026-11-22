@@ -1,6 +1,7 @@
 // Candidate for 0x005D6F90 ModuleInfo::~ModuleInfo.
 
-namespace ECBase { struct ECString { int pad[2]; }; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {  }
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};

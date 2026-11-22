@@ -1,5 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString { public: int pad[8]; };
+
 }
 
 namespace SmartData {

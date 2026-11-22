@@ -1,7 +1,6 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-struct ECString {
-    int pad[1];
-};
+
 
 template<class T> class ECDynArray {
 public:
