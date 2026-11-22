@@ -46,3 +46,9 @@ decompilation queue is drained, since it competes for GPT quota. First, the head
    its class complete).
 3. Classes with a set-aside function stay unconsolidated until it is fixed; LTCG and compiler-generated wait for the
    whole-program build.
+
+Revised order (the user, 2026-11-22 ~01:15: "the consolidation pass should come first in whole, then the adoption"):
+1. queue empty -> `work: classes` on both machines until a full pass verifies no new class;
+2. only then `work: adopt` (one file per agent, its own file only), so every adoption job sees every verified header;
+3. then the close set-asides (deep retry), then one more consolidation pass and its adoption.
+Never run classes and adopt at the same time.
