@@ -1,17 +1,17 @@
 #include <xmmintrin.h>
+#define Vector3 SceneVector3
+#include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
+#undef Vector3
 // Isolate incompatible support declarations supplied by the verified headers.
 #define wstring ContentWString
+#define Vector4f ContentVector4f
 #include "EclipsePrivate/CContent.h"
-#undef wstring
-#include "GraphicsStructures/CSpeedTreeWind.h"
-#define wstring SceneWString
-#define Vector3 SceneVector3
-#define Vector4f SceneVector4f
-#define ECDynArray SceneDynArray
-#include "Graphics/ISceneInstance.h"
-#undef ECDynArray
 #undef Vector4f
-#undef Vector3
+#undef wstring
+#define wstring WindWString
+#define ECDynArray WindDynArray
+#include "GraphicsStructures/CSpeedTreeWind.h"
+#undef ECDynArray
 #undef wstring
 
 __forceinline Math::VectorUA4f::VectorUA4f() {}
@@ -33,13 +33,6 @@ public:
     void LoadWinds(void* windSettings);
     bool AddTree(void* sptName, float size, float sizeVariance);
     bool FinishLoading();
-};
-}
-
-namespace Renderer {
-class LightManagerDefault {
-public:
-    bool GetSun(float* a, float* b, float* c, unsigned char* d);
 };
 }
 

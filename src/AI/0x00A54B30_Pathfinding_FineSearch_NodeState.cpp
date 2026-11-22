@@ -1,8 +1,7 @@
+#include "Pathfinding/NodeWordTable.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 
-struct NodeWordTable {
-    void ReadNodeWord(unsigned int node, unsigned int* out);
-};
+
 
 struct FineSearch : NodeWordTable {
     int NodeState(unsigned int node);

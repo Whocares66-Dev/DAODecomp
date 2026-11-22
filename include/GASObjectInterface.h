@@ -1,11 +1,13 @@
 #pragma once
 #include <new>
+struct GASEnvironment;
 struct GASValue {
     unsigned char type;
     int data0, data1, data2;
     GASValue* FUN_00983020(GASValue*, unsigned int);
     void FUN_00983360();
     void FUN_00980BA0(void*, unsigned char);
+    int* FUN_00983980(int*, GASEnvironment*, int) const;
 };
 struct GASEnvironment { char* unk0; };
 class GASObjectInterface {

@@ -1,13 +1,5 @@
 #include "CGameObject.h"
-
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    int GetList(void* outList, unsigned int* structHandle, char* label);
-    unsigned int GetListCount(void* volatile list);
-    int GetListElement(unsigned int* outStruct, unsigned int* list, unsigned int index);
-    unsigned int GetStructType(unsigned int* structHandle);
-};
+#include "CResARE.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
 struct BlockRef {
@@ -109,7 +101,7 @@ struct StoreConstruction {
     }
 };
 
-class CResARE : public CResGFF {};
+
 class CCArea : public CGameObject, public CResARE {
 public:
     int ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef);

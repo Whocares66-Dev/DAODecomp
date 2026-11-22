@@ -82,7 +82,7 @@ class CCArea;
 class CResRef {
 public:
     char data[65];
-    CResRef(const CResRef&);
+    // Resource references use the implicit bytewise copy constructor.
     __forceinline CResRef(const char* s) { FromCString(s); }
     CResRef CopyLowered(const ResRef&);
     void* FromCString(const char*);

@@ -126,3 +126,4 @@ void Renderer::SOMaterialSort::Execute(void* nodes)
     }
     std::_Sort(first, last, ((int)last - (int)first) >> 2, pred);
 }
+

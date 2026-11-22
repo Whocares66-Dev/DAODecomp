@@ -17,6 +17,8 @@ public:
 };
 
 
+#ifndef DAO_IMEMORYFOOTPRINT_DECLARED
+#define DAO_IMEMORYFOOTPRINT_DECLARED
 namespace Graphics {
 class IMemoryFootprint {
 public:
@@ -24,6 +26,8 @@ public:
     virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
 };
 }
+#endif
+
 namespace Physics {
 class Inner : public Graphics::IMemoryFootprint {
 public:

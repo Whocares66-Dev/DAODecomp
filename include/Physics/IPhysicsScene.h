@@ -1,6 +1,7 @@
 #pragma once
 
 namespace Physics {
+class MaterialPrototype;
 class IPhysicsScene {
 public:
     virtual __forceinline ~IPhysicsScene();
@@ -20,7 +21,13 @@ public:
     virtual void OverlapBox() = 0;
     virtual void SweepCapsule() = 0;
     virtual void SweepBox() = 0;
+    // Older standalone scene definitions still override the argumentless
+    // placeholder. Both declarations describe vtable slot 17.
+#ifdef DAO_PHYSICS_TYPED_CREATE_MATERIAL
+    virtual unsigned CreateMaterial(MaterialPrototype*) = 0;
+#else
     virtual void CreateMaterial() = 0;
+#endif
     virtual void ReleaseMaterial() = 0;
     virtual void ReleaseMaterialAndPrototype() = 0;
     virtual void ReleaseAllMaterials() = 0;

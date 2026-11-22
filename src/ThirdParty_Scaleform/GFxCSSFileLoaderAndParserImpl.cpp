@@ -4,7 +4,7 @@ class GMemory { public: static void __stdcall Free(void*) throw(); static unsign
 
 // From src/ThirdParty_Scaleform/0x009AC5E0_FUN_009AC5E0.cpp
 // FUNCTION: 0x009AC5E0
-GFxCSSFileLoaderAndParserImpl::GFxCSSFileLoaderAndParserImpl() {}
+GFxCSSFileLoaderAndParserImpl::GFxCSSFileLoaderAndParserImpl() throw() {}
 
 // From src/ThirdParty_Scaleform/0x009AC610_FUN_009AC610.cpp
 // FUNCTION: 0x009AC610

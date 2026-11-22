@@ -1,17 +1,16 @@
 #include <new>
+#include "GFxCSSFileLoaderAndParserImpl.h"  // verified class header (tools/adopt.py)
 class GASStyleSheetProto { public: static void load(void*); };
 class FUN_00982E20 { public: bool Check(int); };
 class FUN_00982E40 { public: void Run(const char*, int, int); };
 extern const char DAT_00B50920[];
 class GASEnvironment;
-class GASValue { public: int* FUN_00983980(int*, GASEnvironment*, int) const; };
 class Value { public: unsigned char type; char pad1[3]; union { unsigned char byteValue; int words[3]; }; void FUN_00983360(); };
 class State { public: bool FUN_00982E20(int); void FUN_00982E40(const char*, int, int); char* FUN_00983430(unsigned); };
 class RefObj { public: char* data; int pad[2]; int refs; void FUN_009802B0(); };
 class GASStyleSheetObject;
 struct Args { int pad; Value* result; void* object; int padC[3]; GASEnvironment* env; int count; };
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-class GFxCSSFileLoaderAndParserImpl { public: int unk0, unk4, unk8, rest[4]; GFxCSSFileLoaderAndParserImpl() throw(); };
 class LinkHolder { public: void FUN_00954820(GASStyleSheetObject*, GFxCSSFileLoaderAndParserImpl*, const char*, int); };
 LinkHolder* __fastcall FUN_00930D10(GASEnvironment*);
 // FUNCTION: 0x009AD2E0

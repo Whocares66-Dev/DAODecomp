@@ -4,14 +4,18 @@
 
 // FUNCTION: 0x0046FB00 std::_Push_heap<Graphics::IRenderableNode **,int,Graphics::IRenderableNode *,Renderer::MaterialSortLess>
 #include <algorithm>
+#include "Renderer/SOMaterialSort.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class IRenderableNode { public: int unk0; }; }
 namespace Renderer {
-class SOMaterialSort { public: bool Less(void*, void*) const; };
-struct MaterialSortLess : SOMaterialSort {
+struct MaterialSortLess {
     unsigned char unk0;
     bool operator()(Graphics::IRenderableNode* const& a, Graphics::IRenderableNode* const& b) const {
-        return Less(a, b);
+        return reinterpret_cast<const SOMaterialSort*>(this)->Less(a, b);
     }
 };
 }
 template void std::_Push_heap<Graphics::IRenderableNode**, int, Graphics::IRenderableNode*, Renderer::MaterialSortLess>(Graphics::IRenderableNode**, int, int, Graphics::IRenderableNode*, Renderer::MaterialSortLess);
+
+
+
+

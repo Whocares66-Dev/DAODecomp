@@ -4,6 +4,9 @@
 #include <intrin.h>
 #include <stddef.h>
 #include <xmmintrin.h>
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring {
@@ -18,17 +21,9 @@ namespace LocalisedString { void* __cdecl ReadGFF4(void* out, const void* base, 
 double __cdecl GetDoubleAtOffset(char* base, int offset);
 
 namespace Gff4 {
-struct Field {
-    unsigned int unk0;
-    union { unsigned int typeWord; struct { unsigned short type, unk6; }; };
-    unsigned int offset;
-};
-struct TemplateView { Field* FindFieldById(unsigned int fieldId); };
-struct ImageView {
-    int pad0[6];
-    int dataBase;
-    void GetTemplateView(void* out, unsigned int id);
-};
+
+
+
 struct ListReader { void* data; unsigned int offset; };
 
 __declspec(noinline) void* ReadStringPtrAt(void* base, int offset);

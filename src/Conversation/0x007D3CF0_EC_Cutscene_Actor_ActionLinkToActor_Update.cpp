@@ -1,4 +1,5 @@
 // Complete locally used methods without duplicating other sources' supplements.
+#include "CRules.h"  // verified class header (tools/adopt.py)
 #define Equals(a, b) Equals(a, b); void* FromHomogeneous(void* v)
 #define Cross(out, a, b) Cross(out, a, b); void* NormalizedW(float* source); static void* __cdecl AddHomogeneous(void* result, void* lhs, void* rhs)
 #include "Quaternion.h"
@@ -43,35 +44,11 @@ struct wstring {
 
 }
 
-class C2DASource {
 
-public:
 
-    virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0C();
 
-    virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1C();
 
-    virtual void GetStringByRowId(int row, unsigned id, std::wstring* out);
 
-};
-
-class GdaStore {
-
-public:
-
-    C2DASource* FindTable(unsigned int tableId);
-
-};
-
-class CRules {
-
-public:
-
-    int pad0;
-
-    GdaStore* gdaStore;
-
-};
 
 extern CRules* g_rules;
 

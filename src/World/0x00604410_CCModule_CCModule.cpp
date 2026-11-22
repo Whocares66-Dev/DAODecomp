@@ -11,6 +11,7 @@
 #define ECString ResourceECString
 #include "Resources.h"
 #undef ECString
+#include "CResIFO.h"  // verified class header
 #define wstring NativeWString
 #define vector NativeVector
 #define pair NativePair
@@ -36,8 +37,6 @@ struct Node { Node *left,*parent,*right; int x; char color, nil; };
 template<class T> class set; template<class T> class _Tree { protected: int p; Node* head; int size;  }; template<class T> class set : public _Tree<set<T> > { public: Node* _Buynode(); set() { head=_Buynode(); head->nil=1; head->parent=head; head->left=head; head->right=head; size=0; } ~set(); };
 }
 class CResRef { char data[65]; public: CResRef() {} CResRef(const char* s) { FromCString(s); } void* FromCString(const char*); CResRef SetFromWideCString(const wchar_t*); };
-class CResGFF { public: virtual ~CResGFF(); int pad[45]; };
-class CResIFO: public CResGFF { public: CResIFO(void*); ~CResIFO(); };
 extern unsigned char DAT_00B593FA;
 __declspec(align(16)) struct align16 { float x,y,z,w; };
 class LocString { int p[10]; public: LocString(); ~LocString(); };
@@ -78,7 +77,7 @@ public:
  virtual int vf1C(); virtual void GetDebugString(void*); virtual ~CCModule(); CCModule(std::wstring);
 };
 // FUNCTION: 0x00604410
-CCModule::CCModule(std::wstring n) : CGameObject(DAT_00B593FA, -1), CResIFO(&CResRef("CAMPAIGN")), unk174(false), unk184(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap((void*)-1), addInAreaMaps(0), unk31c(0),unk320(0),unk324(0),unk328(0),unk32c(0),unk33c(-1),linkedMiniMaps(0),unk470(0),worldMap(0),journal(0),armyControl(0),unk498(0)
+CCModule::CCModule(std::wstring n) : CGameObject(DAT_00B593FA, -1), CResIFO((ResRef*)&CResRef("CAMPAIGN")), unk174(false), unk184(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap((void*)-1), addInAreaMaps(0), unk31c(0),unk320(0),unk324(0),unk328(0),unk32c(0),unk33c(-1),linkedMiniMaps(0),unk470(0),worldMap(0),journal(0),armyControl(0),unk498(0)
 {
  unk468=operator new(0x28);
  ((ECBase::ECString*)&arrival.areaTag)->Assign(L""); ((CResRef*)&arrival.areaResRef)->SetFromWideCString(L""); ((ECBase::ECString*)&arrival.waypointTag)->Assign(L"");

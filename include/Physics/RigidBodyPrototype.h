@@ -1,6 +1,8 @@
 #pragma once
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Vector3 { namespace Zero { extern float s_vector[3]; extern unsigned int s_guard; } }
+#ifndef DAO_IMEMORYFOOTPRINT_DECLARED
+#define DAO_IMEMORYFOOTPRINT_DECLARED
 namespace Graphics {
 class IMemoryFootprint {
 public:
@@ -8,12 +10,15 @@ public:
     virtual void GetMemoryFootprint(unsigned*, unsigned*);
 };
 }
+#endif
+
 namespace std {
 class wstring {
 public:
     int pad[7];
     wstring();
     wstring(const wchar_t*);
+    wstring(const char*);
     ~wstring();
     wstring& operator=(const wstring&);
 };
@@ -37,8 +42,13 @@ template<class T> struct ECDynArray : public std::vector<T> {
     __forceinline T& operator[](unsigned i) { if (i < this->size()) return this->at(i); return s_default; }
 };
 }
+#ifdef DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
+#include "Physics/MeshShapePrototype.h"
+#endif
 namespace Physics {
+#ifndef DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
 class ShapePrototype : public Graphics::IMemoryFootprint { public: virtual ShapePrototype* Clone(); };
+#endif
 class JointPrototype : public Graphics::IMemoryFootprint {};
 class LinkedObjectPrototype { public: virtual ~LinkedObjectPrototype(); Graphics::IMemoryFootprint footprint; };
 struct ZeroCopy {
@@ -80,5 +90,3 @@ public:
     RigidBodyPrototype* ScalarDelete(unsigned char);
 };
 }
-
-

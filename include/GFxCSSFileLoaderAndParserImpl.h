@@ -31,7 +31,7 @@ struct GASStyleSheetObject : GASObject { StyleSheetField styles; };
 class GFxCSSFileLoaderAndParserImpl : public GFxASCSSFileLoader {
 public:
     virtual ~GFxCSSFileLoaderAndParserImpl() throw();
-    GFxCSSFileLoaderAndParserImpl();
+    GFxCSSFileLoaderAndParserImpl() throw();
     virtual void FUN_009AC640(void*, Loader*);
     virtual void FUN_009ADFE0(Context*, GASStyleSheetObject*);
 };

@@ -26,3 +26,4 @@ public:
     bool Less(void* a, void* b) const;
 };
 }
+
