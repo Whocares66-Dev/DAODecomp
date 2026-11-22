@@ -35,3 +35,14 @@ Plan: one GPT job per (file, class), Terra first then Sol, like the consolidatio
 fix the code so it compiles, keep the bytes" (the checker decides; the file is restored otherwise). Run it once the
 decompilation queue is drained, since it competes for GPT quota. First, the header cleanup
 (scratch/headers_std_brief.md, 2026-11-21: verified headers use the real <string>/<vector> where layouts fit).
+
+## Order after the decompilation queue (the user, 2026-11-22: "after the queue, before the set-asides, consolidate as much as possible, then try to fix the set-asides that are close")
+
+1. Queue empty: run `tools/consolidate_drive.py cycle` at once (not at the hourly mark), and again until a pass verifies
+   no new class; its agent steps may use both machines' Codex capacity.
+2. Then the close set-asides: functions in build/triage/ whose best attempt is within a small score (start at <= 50),
+   not LTCG or compiler-generated: one deep retry each (Sol, xhigh, 40 checks) with the gathered notes of all earlier
+   attempts and the verified headers of their classes. Then one more consolidation pass (a fixed set-aside can make
+   its class complete).
+3. Classes with a set-aside function stay unconsolidated until it is fixed; LTCG and compiler-generated wait for the
+   whole-program build.
