@@ -1,3 +1,4 @@
+#include "GuiCommands.h"  // verified class header (tools/adopt.py)
 class ExternalObject {
 public:
     virtual void v0();
@@ -46,23 +47,17 @@ public:
     virtual int GetExternalValue();
 };
 
-class GuiCommands {
-public:
-    char pad0[0x28];
-    void DispatchExternalInterface(int value, int a2, int a3, int a4);
-};
-
 namespace GUI {
 class ScaleformManager {
 public:
     char pad0[0xa8];
     GuiCommands commands;
-    void DispatchExternalInterface(ExternalObject* obj, int a2, int a3, int a4);
+    void DispatchExternalInterface(ExternalObject* obj, char* name, int a3, int a4);
 };
 }
 
 // FUNCTION: 0x005109B0
-void GUI::ScaleformManager::DispatchExternalInterface(ExternalObject* obj, int a2, int a3, int a4) {
+void GUI::ScaleformManager::DispatchExternalInterface(ExternalObject* obj, char* name, int a3, int a4) {
     int v = obj->GetExternalValue();
-    commands.DispatchExternalInterface(v, a2, a3, a4);
+    commands.DispatchExternalInterface(v, name, a3, a4);
 }

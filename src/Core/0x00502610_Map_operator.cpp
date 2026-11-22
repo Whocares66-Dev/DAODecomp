@@ -1,5 +1,6 @@
 #include <new>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> struct vector {
@@ -27,15 +28,10 @@ template<class T> struct ECDynArray {
 
 struct Map;
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> struct _Tree {
-    struct const_iterator {
-        ::Map* tree;
-        void* node;
-    };
+
+struct TreeTypes : DAO_WStringMultimapTree {
+    typedef _Nodeptr Nodeptr;
 };
-template<class K, class V> struct _Tmap_traits {};
-}
 
 struct Map {
     struct Pair {
@@ -52,7 +48,7 @@ struct Map {
         bool _Color;
         bool _Isnil;
     };
-    typedef std::_Tree<std::_Tmap_traits<unsigned, int>>::const_iterator TreeIter;
+    typedef DAO_WStringMultimapTree::const_iterator TreeIter;
     int unk0;
     Node* head;
     TreeIter insert(TreeIter hint, const Pair& kv);
@@ -69,9 +65,7 @@ struct Map {
                 x = x->_Left;
             }
         }
-        TreeIter r;
-        r.tree = this;
-        r.node = y;
+        TreeIter r((TreeTypes::Nodeptr)y, (DAO_WStringMultimapTree*)this);
         return r;
     }
 };
@@ -80,12 +74,12 @@ struct Map {
 void* Map::operator[](unsigned int* key)
 {
     TreeIter it = lower_bound(key);
-    if (it.node == head || *key < ((Node*)it.node)->_Key) {
+    if ((Node*)it._Mynode() == head || *key < ((Node*)it._Mynode())->_Key) {
         it = insert(it, Pair(*key, std::vector<Math::Vector4f>(0)));
     }
-    if (it.tree == 0)
+    if (it._Mycont == 0)
         _invalid_parameter_noinfo();
-    if (it.node == ((Map*)it.tree)->head)
+    if ((Node*)it._Mynode() == ((Map*)it._Mycont)->head)
         _invalid_parameter_noinfo();
-    return (char*)it.node + 0x10;
+    return (char*)it._Mynode() + 0x10;
 }

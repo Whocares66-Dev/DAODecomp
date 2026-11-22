@@ -1,3 +1,4 @@
+#include "Graphics.h"  // verified class header (tools/adopt.py)
 class MovieView {
 public:
     int pad0[2];
@@ -12,7 +13,8 @@ struct Ptr {
     Ptr(const Ptr& o) { if (o.p) o.p->AddRef(); p = o.p; }
 };
 
-class Graphics {
+namespace Eclipse {
+class IGraphicsInternal {
 public:
     virtual void vf0();  virtual void vf1();  virtual void vf2();  virtual void vf3();
     virtual void vf4();  virtual void vf5();  virtual void vf6();  virtual void vf7();
@@ -27,8 +29,10 @@ public:
     virtual void vf40(); virtual void vf41(); virtual void vf42(); virtual void vf43();
     virtual void vf44(); virtual void vf45(); virtual void vf46(); virtual void vf47();
     virtual void vf48(); virtual void vf49(); virtual void vf50(); virtual void vf51();
-    virtual void RenderDone(Ptr p);
+    virtual void RemoveGuiMovie(Ptr p);
 };
+
+}
 
 class GuiMovie {
 public:
@@ -39,13 +43,13 @@ public:
     void RemoveFromRenderer();
 };
 
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 // FUNCTION: 0x005187F0
 void GuiMovie::RemoveFromRenderer() {
     outroStarted = false;
-    Graphics* g = g_graphics;
+    Eclipse::IGraphicsInternal* g = g_graphics;
     if (g) {
-        g->RenderDone(Ptr(movieView));
+        g->RemoveGuiMovie(Ptr(movieView));
     }
 }

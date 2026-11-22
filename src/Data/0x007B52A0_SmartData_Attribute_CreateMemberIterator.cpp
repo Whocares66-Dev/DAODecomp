@@ -1,31 +1,9 @@
-namespace GUI {
-namespace GUIPaperdoll {
-class CharData {};
-}
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    T* first;
-    T* last;
-};
-}
+#include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
-
-template <class T>
-class PointerArrayMemberIteratorImpl {
-public:
-    PointerArrayMemberIteratorImpl(void* owner) : owner_(owner), index_(0) {}
-    virtual ~PointerArrayMemberIteratorImpl() {}
-    void* owner_;
-    int index_;
-};
 
 template <class T, class L, class S, class N>
 class Attribute {
@@ -42,9 +20,16 @@ __forceinline void* operator new(unsigned int, void* p) { return p; }
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
+    typedef ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*> Array;
+    typedef SmartData::PointerArrayMemberIteratorImpl<Array> Iter;
     void* m = operator_new(0xc);
     if (m != 0) {
-        return new (m) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*> >((char*)this + 0xc);
+        Iter* it = (Iter*)m;
+        it->view = (Array*)((char*)this + 0xc);
+        new (m) Iter;
+        it->index = 0;
+        return it;
     }
     return 0;
 }
+

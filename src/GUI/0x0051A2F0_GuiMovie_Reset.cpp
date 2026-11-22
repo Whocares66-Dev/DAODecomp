@@ -1,4 +1,10 @@
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Graphics.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring { int pad[7]; ~wstring(); };
 template<class A, class B> struct pair { A first; B second; };
@@ -7,7 +13,8 @@ template<class T> struct list { int unk0; void* head; void clear(); };
 namespace Multithreading {
 
 }
-class Graphics {
+namespace Eclipse {
+class IGraphicsInternal {
 public:    virtual void vf0();
     virtual void vf1();
     virtual void vf2();
@@ -69,9 +76,10 @@ public:    virtual void vf0();
     virtual void vf58();
     virtual void vf59();
     virtual void vf60();
-    virtual bool vf61();
+    virtual bool GetByte_0x16C();
 };
-extern Graphics* g_graphics;
+}
+extern Eclipse::IGraphicsInternal* g_graphics;
 extern char g_observerMutex;
 typedef std::list<std::pair<unsigned int, std::wstring> > TokenList;
 struct Pair { void* first; void* second; };
@@ -88,7 +96,7 @@ public:
 void GuiMovie::Reset() {
     RemoveFromRenderer();
     Multithreading::ScopedLock lock(&g_observerMutex, false);
-    if (g_graphics && g_graphics->vf61()) lock.Lock(-1);
+    if (g_graphics && g_graphics->GetByte_0x16C()) lock.Lock(-1);
     TokenList* l = &tokens;
     l->clear();
     Pair key = MakePair(l, l->head);
@@ -97,3 +105,5 @@ void GuiMovie::Reset() {
     ((GuiMovie*)((char*)this + 0x84))->DeleteTokenObserversByID();
     state = 0;
 }
+
+

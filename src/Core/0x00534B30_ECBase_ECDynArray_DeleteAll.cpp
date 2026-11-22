@@ -1,17 +1,16 @@
+#define vector runtime_vector
 #include <vector>
+#undef vector
+#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"
+
 namespace std {
-template<> class vector<void*> {
-public:
-    int unk0; void** first; void** last; void** end;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+template<class T> vector<T>::~vector() throw()
+{
+    reinterpret_cast<runtime_vector<T>*>(this)->~runtime_vector();
 }
-namespace GraphicsStructures { namespace SpeedTreeForest {
-struct ModelGroup { int unk0; std::vector<void*> a, b, c; };
-}}
+}
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+template<class T> class ECDynArray : public std::runtime_vector<T> {
 public:
     void DeleteAll(bool freeStorage);
 };
@@ -24,10 +23,9 @@ void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup*>::Delet
         delete (*this)[i];
     if (freeStorage) {
         clear();
-        std::vector<GraphicsStructures::SpeedTreeForest::ModelGroup*> empty;
+        std::runtime_vector<GraphicsStructures::SpeedTreeForest::ModelGroup*> empty;
         empty.swap(*this);
     } else {
         resize(0, 0);
     }
 }
-

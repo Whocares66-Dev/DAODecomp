@@ -1,22 +1,13 @@
 #include <vector>
-
-namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    int observers;
-};
-}
+// Isolate the legacy container declarations supplied by Observable.
+#define std ObservableContainers
+#include "Messages/Observable.h"
+#undef std
+#include "SmartData/IAttribute.h"
 
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
-
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-};
 
 class ObserverNotification : public Messages::Observable {
 public:
@@ -33,7 +24,21 @@ template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public Storage<T>, public ObserverNotification {
 public:
     Attribute(const T& value = T());
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     virtual ~Attribute();
 };
 }

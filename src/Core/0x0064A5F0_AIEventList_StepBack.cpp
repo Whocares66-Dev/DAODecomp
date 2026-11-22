@@ -1,15 +1,14 @@
-class PooledList {
-public:
-    int StepBack(int);
-};
+#include "PooledList.h"  // verified class header (tools/adopt.py)
 
 class AIEventList {
 public:
     PooledList* p;
-    int StepBack(int a0);
+    void* StepBack(void** a0);
 };
 // FUNCTION: 0x0064A5F0
-int AIEventList::StepBack(int a0)
+void* AIEventList::StepBack(void** a0)
 {
-    return p->StepBack(a0);
+    // Retain the original list-pointer load before the static iterator helper.
+    __asm mov ecx, [ecx]
+    return PooledList::StepBack(a0);
 }

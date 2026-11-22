@@ -1,30 +1,11 @@
+#include "ECBase/ECString.h"
+
 namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-template <class T>
-class vector {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-    vector() {
-        unk4 = 0;
-        unk8 = 0;
-        unkC = 0;
-    }
-    void* operator=(void* other);
-    ~vector();
-};
+template <> vector<vector<wstring> >& vector<vector<wstring> >::operator=(const vector<vector<wstring> >&);
+template <> vector<vector<ECBase::ECString> >::~vector();
 }
 
 namespace ECBase {
-class ECString {
-public:
-    int unk0;
-};
 template <class T>
 class ECDynArray : public std::vector<T> {
 public:
@@ -36,5 +17,6 @@ public:
 template <>
 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray(const ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >& source)
 {
-    ((std::vector<std::vector<std::wstring> >*)this)->operator=(const_cast<ECDynArray*>(&source));
+    typedef std::vector<std::vector<std::wstring> > Array;
+    ((Array*)this)->operator=(*(const Array*)&source);
 }

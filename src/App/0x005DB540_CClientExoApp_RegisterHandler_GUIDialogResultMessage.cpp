@@ -2,6 +2,7 @@
 
 // The legacy registry header names its send facade Messages, which is also
 // the namespace used by the message handler headers.
+#include "GUIDialogResultMessage.h"
 #define Messages RegistryMessages
 #include "MessageRegistry.h"
 #undef Messages
@@ -9,17 +10,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 void* __cdecl operator_new(unsigned int size);
-
-namespace Messages {
-class Message { public: static struct ClassInfoStub { int unk0; void* parent; } s_classInfo; };
-}
-
-class GUIDialogResultMessage {
-public:
-    struct ClassInfo { int unk0; void* parent; };
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
 
 // Registration is a thiscall entry point; the receiver declarations come
 // from MemberFunctionMessageHandler.h.

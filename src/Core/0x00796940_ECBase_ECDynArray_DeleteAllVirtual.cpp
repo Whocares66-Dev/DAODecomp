@@ -1,6 +1,12 @@
 // best attempt, score 0 (0 = match), terra, from a run that did not finish (no-result: rate limited: codex usage limit: The candidate now matches through the deletion loop and most of the storage cleanup. Th)
 #include <vector>
-class CreatureProperty { public: virtual void unk0(); virtual ~CreatureProperty(); };
+// Keep the header's simplified standard-library helpers separate from MSVC STL.
+#define wstring CreaturePropertyWstring
+#define vector CreaturePropertyVector
+#include "CreatureProperty.h"
+#undef vector
+#undef wstring
+
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:

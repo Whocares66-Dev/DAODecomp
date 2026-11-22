@@ -1,27 +1,20 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int pad1;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } storage;
-    unsigned size;
-    unsigned capacity;
-};
-}
+#include <windows.h>
+#define STDWSTRING_GS_BUFFER
+#define LOCSTRING_ASSIGN
+#include "LocString.h"
+#define wstring VCWString
+#include "ECBase/ECString.h"
+#undef wstring
 
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
-}
+// Isolate the independent verified header's legacy container and string declarations.
+namespace TlkStd { using namespace std; }
+#define std TlkStd
+#define ECString TlkECString
+#define Stub TlkStub
+#include "CTlkTable.h"
+#undef Stub
+#undef ECString
+#undef std
 
 class Stub {
 public:
@@ -34,32 +27,12 @@ public:
     Stub stub674;
 };
 
-class CTlkTable {
-public:
-    int pad0[7];
-    unsigned char flag1c;
-    unsigned char GetString(unsigned id, std::wstring* out, int flag);
-};
-
 __forceinline bool lookup(CTlkTable* table, unsigned id, unsigned char flag, std::wstring* s) {
-    table->flag1c = flag;
-    return table->GetString(id, s, 0);
+    table->unk1C = flag;
+    return table->GetString(id, (ECBase::TlkECString*)s, 0);
 }
 extern CTlkTable* g_tlkTable;
 extern CClientOptions* g_ClientOptions;
-
-class LocString {
-public:
-    LocString& operator=(const LocString& other);
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    std::wstring text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    void Resolve();
-};
 
 // FUNCTION: 0x004D1D50
 void LocString::Resolve()
@@ -72,9 +45,9 @@ void LocString::Resolve()
             if (g_ClientOptions != 0 && g_ClientOptions->stub674.GetByte_0xC() != 0
                 && (int)stringId != -1 && stringId != 0 && text.size != 0) {
                 std::wstring copy(text);
-                const wchar_t* p = copy.storage.ptr;
-                if (copy.capacity < 8)
-                    p = copy.storage.buf;
+                const wchar_t* p = *(wchar_t**)copy.buf;
+                if (copy.cap < 8)
+                    p = copy.buf;
                 ECBase::ECString::Format(&text, (unsigned short*)L"{%u - %ls}", stringId, p);
             }
             resolved = 1;

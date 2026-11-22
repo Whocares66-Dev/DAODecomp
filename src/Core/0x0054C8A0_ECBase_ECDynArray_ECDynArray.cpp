@@ -1,11 +1,12 @@
-namespace GraphicsStructures {
-struct ExportValue {
-    int pad0[10];
-    int unk28;
-    int pad2[1];
-    ExportValue() : unk28(4) {}
+#include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
+// The original call passes the 48-byte value on the stack. MSVC cannot
+// pass the verified, 16-byte-aligned ExportValue type by value.
+struct ExportValueArgument {
+    int storage[sizeof(GraphicsStructures::ExportValue) / sizeof(int)];
+    ExportValueArgument() {
+        reinterpret_cast<GraphicsStructures::ExportValue*>(storage)->valueType = 4;
+    }
 };
-}
 
 struct Guard {
     Guard() {}
@@ -16,7 +17,7 @@ namespace ECBase {
 class ECDynArray {
 public:
     ECDynArray(unsigned int count);
-    void FUN_0054B0E0(unsigned int count, GraphicsStructures::ExportValue v);
+    void FUN_0054B0E0(unsigned int count, ExportValueArgument v);
     int pad0;
     GraphicsStructures::ExportValue* first;
     GraphicsStructures::ExportValue* last;
@@ -30,7 +31,7 @@ ECBase::ECDynArray::ECDynArray(unsigned int count)
     : first(0), last(0), end(0)
 {
     if (count > 0) {
-        GraphicsStructures::ExportValue v;
+        ExportValueArgument v;
         FUN_0054B0E0(count, v);
     }
 }

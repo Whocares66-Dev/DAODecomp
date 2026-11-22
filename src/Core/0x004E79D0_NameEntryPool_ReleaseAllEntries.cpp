@@ -1,9 +1,4 @@
-namespace ScriptVariableNames {
-class Entry {
-public:
-    char pad0[0x2C];
-};
-}
+#include "ScriptVariableNames/Entry.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template <class T>

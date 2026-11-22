@@ -1,39 +1,10 @@
 // Candidate for 0x00518190 GUI::ScaleformManager::LoadIconAtlases.
 
-namespace ECBase {
-class ECString {
-public:
-    int pad0[7];
-    int Find(const wchar_t* s, int pos);
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    unsigned size() const;
-    void Clear(bool release);
-    void push_back(const T& value);
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline unsigned Count() const { return this->_Myfirst == 0 ? 0 : (unsigned)(this->_Mylast - this->_Myfirst); }
-    __forceinline T& operator[](unsigned i) {
-        if (i < Count())
-            return ((T* volatile&)this->_Myfirst)[i];
-        return s_default;
-    }
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// The atlas header owns legacy STL stand-ins; isolate those from ECString's VC8 STL.
+#define std ScaleformAtlasStd
+#include "GUI/ScaleformAtlas.h"  // verified class header (tools/adopt.py)
+#undef std
 namespace Multithreading {
 class ResourceHandleBase {
 public:
@@ -48,6 +19,38 @@ public:
 
 class Texture;
 
+namespace std {
+template<> class vector<ECBase::ECString, allocator<ECBase::ECString> > {
+public:
+    int unk0;
+    ECBase::ECString* _Myfirst;
+    ECBase::ECString* _Mylast;
+    ECBase::ECString* _Myend;
+    unsigned size() const;
+};
+template<> class vector<Multithreading::SynchSafePointer<Texture>, allocator<Multithreading::SynchSafePointer<Texture> > > {
+public:
+    int unk0;
+    Multithreading::SynchSafePointer<Texture>* _Myfirst;
+    Multithreading::SynchSafePointer<Texture>* _Mylast;
+    Multithreading::SynchSafePointer<Texture>* _Myend;
+    void Clear(bool release);
+    void push_back(const Multithreading::SynchSafePointer<Texture>& value);
+};
+}
+namespace ECBase {
+template<> class ECDynArray<ECString> : public std::vector<ECString> {
+public:
+    static ECString s_default;
+    __forceinline unsigned Count() const { return this->_Myfirst == 0 ? 0 : (unsigned)(this->_Mylast - this->_Myfirst); }
+    __forceinline ECString& operator[](unsigned i) {
+        if (i < Count())
+            return ((ECString* volatile&)this->_Myfirst)[i];
+        return s_default;
+    }
+};
+}
+
 namespace TexManager {
 class TextureManager {
 public:
@@ -57,12 +60,6 @@ public:
 }
 
 namespace GUI {
-class ScaleformAtlas {
-public:
-    int pad0[0x68 / 4];
-    ECBase::ECDynArray<ECBase::ECString>* GetTextureNames();
-};
-
 class ScaleformManager {
 public:
     int pad0[0xd0 / 4];
@@ -76,7 +73,7 @@ public:
 // FUNCTION: 0x00518190
 void GUI::ScaleformManager::LoadIconAtlases() {
     iconAtlasTextures.Clear(false);
-    ECBase::ECDynArray<ECBase::ECString>* names = atlas.GetTextureNames();
+    ECBase::ECDynArray<ECBase::ECString>* names = (ECBase::ECDynArray<ECBase::ECString>*)atlas.GetTextureNames();
     for (unsigned i = 0; i < names->size(); ++i) {
         if ((*names)[i].Find(L"atl_ico_", 0) == 0) {
             iconAtlasTextures.push_back(TexManager::TextureManager::Get()->Load((*names)[i], 1, 0));

@@ -1,12 +1,6 @@
 // Candidate for 0x004B9850 ECPrivate::Pool::Pool.
 
-namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    int pad[8];
-};
-}
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 namespace ECPrivate {
 class Pool {
@@ -14,7 +8,7 @@ public:
     Pool();
     virtual ~Pool();
     virtual bool FormatArena();
-    virtual void Reset();
+    virtual void Reset() throw();
     virtual void WalkBlocks();
     virtual void* Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
     virtual void* Reallocate(void* ptr, unsigned int newSize);

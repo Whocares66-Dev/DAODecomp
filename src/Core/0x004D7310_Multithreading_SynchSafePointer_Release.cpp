@@ -1,14 +1,10 @@
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-	void RemoveHolder(void* holder, unsigned char weak);
-};
-
 template <class T>
 class SynchSafePointer {
 public:
 	void* target;
-	unsigned char weak;
+	bool weak;
 	void Release();
 };
 }
@@ -20,7 +16,7 @@ void Multithreading::SynchSafePointer<int>::Release() {
 		int* vbt = *(int**)((char*)t + 0x30);
 		Multithreading::SynchSafePointerListBase* list =
 			(Multithreading::SynchSafePointerListBase*)((char*)t + 0x30 + vbt[1]);
-		list->RemoveHolder(this, weak);
+		list->RemoveHolder((unsigned int)this, weak);
 	}
 	target = 0;
 }

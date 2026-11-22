@@ -1,11 +1,5 @@
+#include "ECBase/ECString.h"
 #include <sstream>
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
 
 class Convert {
 public:

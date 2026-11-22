@@ -1,15 +1,11 @@
-class PooledList {
-public:
-    int GetNodeValue(int);
-};
-
+#include "PooledList.h"  // verified class header (tools/adopt.py)
 class AIEventList {
 public:
     PooledList* p;
-    int GetNodeValue(int a0);
+    void* GetNodeValue(void* a0);
 };
 // FUNCTION: 0x0064A5D0
-int AIEventList::GetNodeValue(int a0)
+void* AIEventList::GetNodeValue(void* a0)
 {
     return p->GetNodeValue(a0);
 }

@@ -1,22 +1,6 @@
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-    int FUN_004C1090(const wchar_t* s, unsigned pos);
-};
-}
+#include "ECBase/ECString.h"
 
-extern const wchar_t DAT_00aebf7c[];
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring Left(int count);
-};
-}
+extern wchar_t DAT_00aebf7c[];
 
 class SoundManager {
 public:
@@ -38,15 +22,21 @@ public:
     void PinProject(bool pin);
 };
 
+#pragma strict_gs_check(on)
+
 // FUNCTION: 0x005BAF30
 void SoundEventInstance::PinProject(bool pin)
 {
     if (ownedByManager == 0 && holdsProject == 0 && pin) {
-        std::wstring path;
+        ECBase::ECString path;
         if (GetEventPath(&path)) {
             int n = path.FUN_004C1090(DAT_00aebf7c, 0);
             if (n >= 0)
-                projectName = ((ECBase::ECString*)&path)->Left(n);
+                {
+                typedef std::wstring& (std::wstring::*CopyAssignment)(const std::wstring&);
+                const CopyAssignment copy = &std::wstring::operator=;
+                (projectName.*copy)(path.Left(n));
+            }
             holdsProject = SoundManager::Get()->LoadProject(&projectName, false);
         }
     }

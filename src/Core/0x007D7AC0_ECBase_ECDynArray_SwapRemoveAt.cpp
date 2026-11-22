@@ -1,25 +1,20 @@
 // Candidate for 0x007D7AC0 ECBase::ECDynArray<Resources>::SwapRemoveAt.
 
+#include "Resources.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
-class Resources {
-public:
-    Resources& operator=(const Resources& other);
-    int unk0;
-};
-
-struct Stub {
-    Stub() { ClearDword_0x0(); }
-    ~Stub() {}
-    Stub(const Stub& o) : value(o.value) {}
-    void* ClearDword_0x0();
+// Four-byte resize argument with the original initialization and copy behavior.
+struct ResizeValue : Stub {
+    ResizeValue() { ClearDword_0x0(); }
+    ~ResizeValue() {}
+    ResizeValue(const ResizeValue& o) : value(o.value) {}
     int value;
 };
 
 namespace std {
 template<class T> class vector {
 public:
-    void resize(unsigned int newSize, Stub value = Stub());
+    void resize(unsigned int newSize, ResizeValue value = ResizeValue());
 };
 }
 

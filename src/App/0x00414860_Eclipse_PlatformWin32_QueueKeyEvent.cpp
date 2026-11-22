@@ -1,15 +1,14 @@
 #include <windows.h>
+// Isolate the reconstructed headers' independent container declarations.
+#define vector RawInputVector
 #include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
+#undef vector
 
-// DeviceStates.h also defines incompatible copies of IRawInput and vector.
-// Only these accessors are needed here; RawInputWin32.h owns the input types.
-namespace Input {
-class DeviceStates {
-public:
-    static void* Get();
-    ECInput::IRawInput* GetRawInputDevice();
-};
-}
+// Use the verified interface while isolating DeviceStates' older declaration.
+namespace Input { namespace DeviceStatesHeaderInterfaces = ::ECInput; }
+#define ECInput DeviceStatesHeaderInterfaces
+#include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
+#undef ECInput
 
 namespace ECInput {
 struct KeyEvent {

@@ -1,89 +1,65 @@
-// Candidate for 0x00513210 GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMessage
+// Candidate for 0x00512FD0 GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMessage
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "GUICursorRightButtonDownMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/MessageReceiver.h"
 
 void* operator_new(unsigned int size);
-
-struct ClassNode {
-    int unk0;
-    ClassNode* parent;
-};
+__forceinline void* operator new(unsigned int, void* p) { return p; }
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace Messages {
-class Message {
-public:
-    static ClassNode s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassNode s_classInfo;
-    class GetType {
-    public:
-        static unsigned s_guard;
-    };
-};
-class MessageReceiver {
-public:
-    static ClassNode s_classInfo;
-};
-
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler() {}
-};
-template<class C, class M, bool (C::*F)(int)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler() : fn(F) {}
-    bool (C::*fn)(int);
-};
-}
-
 class MessageRegistry {
 public:
-    void Register(ClassNode* a, ClassNode* b, void* handler);
+    void Register(ClassInfo* a, ClassInfo* b, void* handler);
 };
 }
 
-class GUICursorRightButtonDownMessage {
+// This entry point supplements the minimal receiver declaration in the shared header.
+namespace Registration {
+class ScaleformManager : public GUI::ScaleformManager {
 public:
-    static ClassNode s_classInfo;
-    class GetType {
-    public:
-        static unsigned s_guard;
-    };
-};
-
-namespace GUI {
-class ScaleformManager {
-public:
-    static ClassNode s_classInfo;
-    class GetClassInfo {
-    public:
-        static unsigned s_guard;
-    };
-    bool HandleMessage_GUICursorRightButtonDownMessage(int message);
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned int s_guard; };
     void RegisterHandler_GUICursorRightButtonDownMessage();
 };
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
+    GUICursorRightButtonDownMessage,
+    &GUI::ScaleformManager::HandleMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler() {
+    union {
+        bool (GUI::ScaleformManager::*method)(const GUICursorRightButtonDownMessage&);
+        bool (__thiscall *address)(void*, void*);
+    } fn;
+    fn.method = &GUI::ScaleformManager::HandleMessage;
+    scaleformHandlerFn = fn.address;
+}
+
+extern unsigned int DAT_00C1D264;
+
 // FUNCTION: 0x00512FD0
-void GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
-        GUICursorRightButtonDownMessage,
-        &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDownMessage> Handler;
-    Handler* h = new Handler();
+void Registration::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMessage() {
+    Handler* h = (Handler*)operator_new(8);
+    if (h) {
+        h = new (h) Handler();
+    } else {
+        h = 0;
+    }
     if ((GUICursorRightButtonDownMessage::GetType::s_guard & 1) == 0) {
         GUICursorRightButtonDownMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorRightButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUI::ScaleformManager::GetClassInfo::s_guard & 1) == 0) {
-        GUI::ScaleformManager::GetClassInfo::s_guard |= 1;
-        GUI::ScaleformManager::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+    if ((ScaleformManager::GetClassInfo::s_guard & 1) == 0) {
+        ScaleformManager::GetClassInfo::s_guard |= 1;
+        ScaleformManager::s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
     Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
-    reg->Register(&GUI::ScaleformManager::s_classInfo, &GUICursorRightButtonDownMessage::s_classInfo, h);
+    reg->Register(&ScaleformManager::s_classInfo, &GUICursorRightButtonDownMessage::s_classInfo, h);
 }

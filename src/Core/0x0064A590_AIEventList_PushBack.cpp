@@ -1,15 +1,11 @@
-class PooledList {
-public:
-    int PushBack(int);
-};
-
+#include "PooledList.h"  // verified class header (tools/adopt.py)
 class AIEventList {
 public:
     PooledList* p;
-    int PushBack(int a0);
+    void PushBack(void* a0);
 };
 // FUNCTION: 0x0064A590
-int AIEventList::PushBack(int a0)
+void AIEventList::PushBack(void* a0)
 {
     return p->PushBack(a0);
 }

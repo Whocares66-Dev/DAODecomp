@@ -1,5 +1,6 @@
 // Candidate for 0x007BD6C0 Map<unsigned int,RefHandle>::Map.
 
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template<class T>
 class SynchSafePointer {
@@ -11,10 +12,9 @@ public:
 };
 }
 
-struct ResourceHandle {
+struct DefaultHandle {
     Multithreading::SynchSafePointer<int> ptr;
-    ResourceHandle() : ptr(0) {}
-    void operator=(ResourceHandle* other);
+    DefaultHandle() : ptr(0) {}
 };
 
 struct TreeNode {
@@ -55,7 +55,7 @@ struct map {
 class Map {
 public:
     std::map<unsigned int, void*> map;
-    ResourceHandle defaultValue;
+    DefaultHandle defaultValue;
     Map(Multithreading::SynchSafePointer<int> handlePtr, int handleFlag);
 };
 
@@ -63,5 +63,5 @@ public:
 Map::Map(Multithreading::SynchSafePointer<int> handlePtr, int handleFlag)
     : map(), defaultValue()
 {
-    defaultValue.operator=((ResourceHandle*)&handlePtr);
+    ((ResourceHandle*)&defaultValue)->operator=(*(const ResourceHandle*)&handlePtr);
 }

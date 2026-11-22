@@ -1,14 +1,6 @@
-#include <intrin.h>
-namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    void* data4;
-    int unk8, unkC, unk10, unk14;
-    unsigned capacity18;
-    bool operator==(const ECString& other);
-};
-}
+#define WIN32_LEAN_AND_MEAN
+#define NOUSER
+#include "ECBase/ECString.h"
 class GuiMovie { public: ECBase::ECString name; };
 void __cdecl _invalid_parameter_noinfo();
 template<class T> class DefaultSet;

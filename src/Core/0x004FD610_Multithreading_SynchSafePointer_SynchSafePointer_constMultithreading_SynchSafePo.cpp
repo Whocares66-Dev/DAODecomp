@@ -1,13 +1,9 @@
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialShader;
 }
 
 namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-	void AddHolder(void* holder, unsigned char weak);
-};
-
 template <class T>
 class SynchSafePointer {
 public:
@@ -26,7 +22,8 @@ void SynchSafePointer<T>::CopyFrom(const SynchSafePointer<T>& other) {
 			int* vbt = *(int**)((char*)target + 0x30);
 			SynchSafePointerListBase* list =
 				(SynchSafePointerListBase*)((char*)target + 0x30 + vbt[1]);
-			list->AddHolder(this, weak);
+			list->AddHolder(reinterpret_cast<unsigned int>(this),
+				*reinterpret_cast<const bool*>(&weak));
 		}
 	}
 }

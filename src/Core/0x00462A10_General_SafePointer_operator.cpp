@@ -1,12 +1,10 @@
+#include "General/SafePointerList.h"
+
 namespace General {
 
-class SafePointerList {
-public:
-    void RemoveReference(void* ref, unsigned char weak);
-    void AddReference(void* ref, unsigned char weak);
-};
-
-class SafePointer {
+// Copy-assignment specialization with the pointer and weak-reference flag.
+template<>
+class SafePointer<void> {
 public:
     int unk0;
     unsigned char unk4;
@@ -16,17 +14,17 @@ public:
 }
 
 // FUNCTION: 0x00462A10
-General::SafePointer& General::SafePointer::operator=(const SafePointer& source)
+General::SafePointer<void>& General::SafePointer<void>::operator=(const SafePointer& source)
 {
     if (&source != this) {
         if (unk0 != 0) {
-            ((SafePointerList*)unk0)->RemoveReference(this, unk4);
+            ((SafePointerList<void>*)unk0)->RemoveReference(this, unk4);
         }
         unk4 = source.unk4;
         void* target = (void*)source.unk0;
         unk0 = (int)target;
         if (target != 0) {
-            ((SafePointerList*)target)->AddReference(this, unk4);
+            ((SafePointerList<void>*)target)->AddReference(this, unk4);
         }
     }
     return *this;

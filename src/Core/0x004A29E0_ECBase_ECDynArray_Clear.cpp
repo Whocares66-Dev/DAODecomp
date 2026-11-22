@@ -1,12 +1,9 @@
 #include <vector>
 #include <string>
-class AddInItem {
-public:
-    std::wstring w00;
-    int pad[(0x1d0 - 0x1c)/4];
-    AddInItem();
-    ~AddInItem();
-};
+// Keep the header's compact container declarations separate from the VC8 STL used below.
+#define std AddInItemStd
+#include "AddInItem.h"
+#undef std
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -26,3 +23,4 @@ template<class T> void ECBase::ECDynArray<T>::Clear(bool release)
     }
 }
 template void ECBase::ECDynArray<AddInItem>::Clear(bool);
+

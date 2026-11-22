@@ -1,5 +1,10 @@
 // Candidate for 0x00513180 GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDownMessage
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// The registry header also carries an unrelated Messages facade.
+#define Messages MessageRegistryMessages
+#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef Messages
 struct ClassNode {
     int unk0;
     ClassNode* parent;
@@ -14,20 +19,11 @@ class GameMessage {
 public:
     static ClassNode s_classInfo;   // 0x00BF0C34
 };
-class MessageReceiver {
-public:
-    static ClassNode s_classInfo;   // 0x00BF0440
-};
 }
 
 namespace GUI {
     class ScaleformManager;
 }
-
-class MessageRegistry {
-public:
-    void Register(ClassNode* receiver, ClassNode* message, void* handler);
-};
 
 namespace GUI {
 class ScaleformManager {
@@ -68,7 +64,8 @@ void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDownMessage() {
     }
     if (!(DAT_00C3139C & 1)) {
         DAT_00C3139C |= 1;
-        DAT_00BF64EC.parent = &Messages::MessageReceiver::s_classInfo;
+        DAT_00BF64EC.parent = reinterpret_cast<ClassNode*>(&Messages::MessageReceiver::s_classInfo);
     }
-    ((MessageRegistry*)this)->Register(&DAT_00BF64EC, &DAT_00BF620C, h);
+    ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(&DAT_00BF64EC),
+        reinterpret_cast<unsigned int*>(&DAT_00BF620C), reinterpret_cast<unsigned int>(h));
 }

@@ -1,91 +1,61 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-namespace GUI { class ScaleformManager; }
-extern int DAT_00C3139C;
-
-class MessageRegistry {
-public:
-    void Register(void* guiClass, void* msgClass, void* handler);
-};
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
-};
-class Message {
-public:
-    static MessageClassNode s_classInfo;
-};
-
-
-namespace Private {
-class MemberFunctionMessageHandler;
-}
-}
+#include "Messages/MessageReceiver.h"
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
+#include "Messages/Private/MessageHandler.h"
+#include "StopMovieMessage.h"
+// The shared header describes only the receiver's callback overloads.
+#define ScaleformManager ScaleformManagerCallbacks
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef ScaleformManager
 
 namespace GUI {
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
-class ScaleformManager {
+class __single_inheritance ScaleformManager : public ScaleformManagerCallbacks {
 public:
     char pad0[0x204];
-    virtual void* GetClassInfo();
+    virtual int* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ScaleformManager();
+    bool HandleMessage_StopMovieMessage(const StopMovieMessage& message);
     void RegisterHandler_StopMovieMessage();
-    bool HandleMessage_StopMovieMessage(int message);
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfoInline() {
-        if ((DAT_00C3139C & 1) == 0) {
-            DAT_00C3139C = DAT_00C3139C | 1;
-            s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
-        }
-        return &s_classInfo;
-    }
+    static ClassInfo s_classInfo;
 };
-ClassNode ScaleformManager::s_classInfo;
+ClassInfo ScaleformManager::s_classInfo;
 }
 
-namespace Messages {
-namespace Private {
-class MessageHandler {
-public:
-    virtual ~MessageHandler();
-    virtual void Handle(void* message);
-};
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (GUI::ScaleformManager::*f)(int)) : fn_(f) {}
-    virtual void Handle(void* message);
-    bool (GUI::ScaleformManager::*fn_)(int);
-};
-}
-}
-
-class StopMovieMessage {
-public:
-    static Messages::MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-Messages::MessageClassNode StopMovieMessage::s_classInfo;
+extern int DAT_00C3139C;
+ClassInfo StopMovieMessage::s_classInfo;
+unsigned int StopMovieMessage::GetType::s_guard;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+void* operator_new(unsigned int size);
 
 // FUNCTION: 0x005122A0
 void GUI::ScaleformManager::RegisterHandler_StopMovieMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h = new Messages::Private::MemberFunctionMessageHandler(&GUI::ScaleformManager::HandleMessage_StopMovieMessage);
-    StopMovieMessage::GetType();
-    GetClassInfoInline();
-    ((MessageRegistry*)this)->Register(&GUI::ScaleformManager::s_classInfo, &StopMovieMessage::s_classInfo, h);
+    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager,
+        StopMovieMessage, &ScaleformManager::HandleMessage_StopMovieMessage> Handler;
+    Handler* h = static_cast<Handler*>(operator_new(8));
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        bool (ScaleformManager::*callback)(const StopMovieMessage&) =
+            &ScaleformManager::HandleMessage_StopMovieMessage;
+        h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&callback);
+    } else {
+        h = 0;
+    }
+    if ((StopMovieMessage::GetType::s_guard & 1) == 0) {
+        StopMovieMessage::GetType::s_guard |= 1;
+        StopMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    if ((DAT_00C3139C & 1) == 0) {
+        DAT_00C3139C |= 1;
+        s_classInfo.parent = reinterpret_cast<ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register(
+        reinterpret_cast<unsigned int*>(&s_classInfo.id),
+        reinterpret_cast<unsigned int*>(&StopMovieMessage::s_classInfo.id),
+        reinterpret_cast<unsigned int>(h));
 }
+

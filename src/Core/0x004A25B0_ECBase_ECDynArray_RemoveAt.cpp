@@ -1,19 +1,17 @@
+#include "AddInItem.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
-struct AddInItem {
-    int pad[0x1d0 / 4];
-};
-
 namespace std {
-template<class T> struct vector {
+template<> struct vector<AddInItem> {
+    int pad[3];
     void erase(void* outIter, void* firstContainer, void* firstPtr, void* lastContainer, void* lastPtr);
 };
 }
-
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
     void RemoveAt(unsigned int index);
+    void erase(void* outIter, void* firstContainer, void* firstPtr, void* lastContainer, void* lastPtr);
     int pad0;
     unsigned int unk4;
     unsigned int unk8;

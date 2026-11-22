@@ -1,3 +1,5 @@
+#include "GFxResource.h"  // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); };
 
@@ -15,15 +17,13 @@ template<class T> struct _Tree {
     ~_Tree();
 };
 }
-class GRefCountBaseImpl { public: void AddRef(); };
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
 template<class T> class SmartPtr {
 public:
     T* p;
     SmartPtr() : p(0) {}
-    SmartPtr(T* x) : p(x) { if (p) p->AddRef(); }
+    SmartPtr(T* x) : p(x) { if (p) reinterpret_cast<GRefCountBaseImpl*>(p)->AddRef(); }
     ~SmartPtr() { if (p) p->Release(); }
-    SmartPtr& operator=(const SmartPtr& o) { if (o.p) o.p->AddRef(); if (p) p->Release(); p = o.p; return *this; }
+    SmartPtr& operator=(const SmartPtr& o) { if (o.p) reinterpret_cast<GRefCountBaseImpl*>(o.p)->AddRef(); if (p) p->Release(); p = o.p; return *this; }
 };
 class GuiMovieDefCache {
 public:

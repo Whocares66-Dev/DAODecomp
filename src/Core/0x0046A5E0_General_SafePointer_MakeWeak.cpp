@@ -1,11 +1,8 @@
+#include "General/SafePointerList.h"  // verified class header (tools/adopt.py)
 namespace General {
 
-class SafePointerList {
-public:
-    int ReleaseStrongReference();
-};
-
-class SafePointer {
+template<>
+class SafePointer<Renderer::ObjectNodeLightReference> {
 public:
     int unk0;
     unsigned char unk4;
@@ -15,12 +12,12 @@ public:
 }
 
 // FUNCTION: 0x0046A5E0
-void General::SafePointer::MakeWeak()
+void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak()
 {
     if (unk4 == 0) {
         unk4 = 1;
         if (unk0 != 0) {
-            ((General::SafePointerList*)unk0)->ReleaseStrongReference();
+            ((General::SafePointerList<Renderer::ObjectNodeLightReference>*)unk0)->ReleaseStrongReference();
         }
     }
 }

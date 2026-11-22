@@ -1,18 +1,8 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
 
 struct Stub {
     void* GetAddress_0xC();
 };
-
-namespace ECBase {
-class ECString {};
-}
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -31,6 +21,7 @@ template <>
 void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetTextInto(void* out)
 {
     std::wstring* p = (std::wstring*)((Stub*)this)->GetAddress_0xC();
-    ((std::wstring*)out)->operator=(*p);
+    std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+    (((std::wstring*)out)->*copy)(*p);
     return out;
 }

@@ -1,10 +1,5 @@
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool IsShuttingDown();
-};
 
 class AtomicInt {
 public:
@@ -33,7 +28,7 @@ public:
 // FUNCTION: 0x004D7D60
 void Multithreading::TaskGroup::Begin()
 {
-    ThreadManager* tm = ThreadManager::Get();
+    ThreadManager* tm = reinterpret_cast<ThreadManager*>(ThreadManager::Get());
     if (!tm->IsShuttingDown()) {
         int count;
         if (this->firstTask == 0) {

@@ -1,50 +1,53 @@
-namespace std {
-template <class T>
-class vector {
-public:
-    vector(void* other);
-    ~vector() throw();
-    int pad[3];
-};
-}
+#define _HASH_MAP_ // IAttribute does not use hash_map declarations here.
+#include "Messages/Observable.h"
+#include "SmartData/IAttribute.h"
 
+class ClassRank;
+namespace ECBase { template<class T> class ECDynArray; }
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-};
-
-}
-namespace Messages {
-class Observable {
-public:
-    Observable() : observers(0) {}
-    virtual ~Observable();
-    virtual void AddObserver();
-    int observers;
-};
-}
-namespace SmartData {
+class IndexedPointerMemberLookup;
+class InternalStorage;
 class ObserverNotification : public Messages::Observable {
 public:
 };
-
 class Storage {
 public:
-    Storage(void* v) : vec(v) {}
+    Storage(void* v, Core::Vector*& observers)
+        : vec(*static_cast<std::vector<unsigned int>*>(v)) { observers = 0; }
     std::vector<unsigned int> vec;
 };
-
+template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public Storage, public ObserverNotification {
 public:
     Attribute(void* value);
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual int GetMemberCount();
+    virtual void* CreateMemberIterator();
+    virtual void vf48();
 };
 }
 
 // FUNCTION: 0x006B3D00
-SmartData::Attribute::Attribute(void* value) : Storage(value)
+template<>
+SmartData::Attribute<ECBase::ECDynArray<ClassRank*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value, observers)
 {
 }
+
+
+
+

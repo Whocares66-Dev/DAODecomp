@@ -1,4 +1,6 @@
 #include <new>
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -7,22 +9,12 @@ template<class T> struct ECDynArray {
     char pad[0x10];
 };
 }
-namespace Math {
-struct VectorUA4f { float x, y, z, w; };
-}
-
-struct Map;
-
-namespace std {
-template<class K, class V> struct _Tmap_traits {};
-template<class T> struct _Tree {
-    struct const_iterator {
-        Map* tree;
-        void* node;
-        void _Dec();
-    };
+typedef std::map<unsigned, ECBase::ECDynArray<Math::VectorUA4f> >::_Mybase MapTree;
+struct MapTreeTypes : MapTree {
+    typedef _Nodeptr NodePtr;
 };
-}
+
+template<> void MapTree::const_iterator::_Dec();
 
 struct Map {
     struct Pair {
@@ -38,7 +30,7 @@ struct Map {
         bool _Color;
         bool _Isnil;
     };
-    typedef std::_Tree<std::_Tmap_traits<unsigned, int>>::const_iterator TreeIter;
+    typedef MapTree::const_iterator TreeIter;
     struct PairIB {
         TreeIter first;
         bool second;
@@ -64,9 +56,7 @@ Map::PairIB Map::insert(Pair* kv)
             x = lc ? y->_Left : y->_Right;
         } while (!x->_Isnil);
     }
-    TreeIter it;
-    it.node = y;
-    it.tree = this;
+    TreeIter it((MapTreeTypes::NodePtr)y, (const MapTree*)this);
     if (lc) {
         if (y == head->_Left) {
             TreeIter* r = _Insert(&it, true, y, kv);
@@ -74,7 +64,7 @@ Map::PairIB Map::insert(Pair* kv)
         }
         it._Dec();
     }
-    if (((Node*)it.node)->_Key < kv->key) {
+    if (((Node*)it._Mynode())->_Key < kv->key) {
         TreeIter* r = _Insert(&it, lc, y, kv);
         return PairIB(*r, true);
     }

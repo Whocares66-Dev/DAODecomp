@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ResourceHandle.h"
+#include "GFxImageResource.h"  // verified class header (tools/adopt.py)
 
 void operator_delete(void*);
 namespace std { class string { public:
@@ -32,7 +33,51 @@ public:
 }
 
 
-#include "GImageInfo.h"
+class GRenderer;
+class GTexture : public GRefCountBaseImpl {
+public:
+    class ChangeHandler {
+    public:
+        ChangeHandler() throw() {}
+        virtual ~ChangeHandler() throw();
+        virtual void vf04(int, int);
+        virtual bool vf08(GRenderer*);
+    };
+
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24(ChangeHandler*);
+    virtual void f10(ChangeHandler*);
+};
+
+class GRenderer : public GRefCountBase<GRenderer> {
+public:
+    virtual void GetRenderCaps();
+    virtual GTexture* CreateTexture();
+};
+
+class GImageInfo : public GImageInfoBase {
+public:
+    virtual int vfunction2();
+    virtual int vfunction3();
+    void SetTexture(void*, int, int);
+};
+
+__forceinline unsigned int GFxImageResource::GetWidth() {
+    GImageInfo* p = (GImageInfo*)image.pObject;
+    return p ? p->vfunction2() : 0;
+}
+__forceinline unsigned int GFxImageResource::GetHeight() {
+    GImageInfo* p = (GImageInfo*)image.pObject;
+    return p ? p->vfunction3() : 0;
+}
+
 #include "Eclipse/IGraphics.h"
 namespace Renderer {
 class GTextureD3D9Impl : public GTexture {
@@ -41,25 +86,14 @@ public:
 };
 }
 __forceinline bool IsLastReference(LONG oldCount) { return oldCount - 1 == 0; }
-template<class T> class GPtr {
+template<class T> class TextureReference {
 public:
  T* p;
- GPtr(T& value) : p(&value) {}
- ~GPtr() { if (IsLastReference(InterlockedExchangeAdd(&p->refCount, -1))) delete p; }
+ TextureReference(T& value) : p(&value) {}
+ ~TextureReference() { if (IsLastReference(InterlockedExchangeAdd((LONG*)&p->refCount, -1))) delete p; }
  T* operator->() const { return p; }
  operator T*() const { return p; }
 };
-class GFxImageResource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual unsigned int vf08();
-    char pad[0x0c - 4];
-    GImageInfo* image;
-    __forceinline int GetWidth() { GImageInfo* p = image; return p ? p->vfunction2() : 0; }
-    __forceinline int GetHeight() { GImageInfo* p = image; return p ? p->vfunction3() : 0; }
-};
-
 class GFxMovieDef {
 public:
     virtual void vf00();
@@ -118,7 +152,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
     GFxMovieDef* a = movieView->vf04();
     GFxImageResource* b = a->vf50(imageName->FUN_004C3AE0().c_str());
     if (b != 0) {
-        unsigned int r = b->vf08();
+        unsigned int r = b->vfunction3();
         if ((r & 0xff00) == 0x100) {
             if (width == -1) {
                 width = b->GetWidth();
@@ -132,11 +166,11 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
             ECBase::ECString::Format(&label, L"%s%d", imageName->FUN_004C3AE0().c_str(), counter);
             ((ResourceHandle&)handle).operator=(
                 TexManager::TextureManager::Get()->CreateRenderTarget(&label, width, height, 1, 3, 1, 0, 1));
-            GPtr<Renderer::GTextureD3D9Impl> tex(*(Renderer::GTextureD3D9Impl*)((GRenderer*)g_graphics->GetScaleformRenderer())->CreateTexture());
+            TextureReference<Renderer::GTextureD3D9Impl> tex(*(Renderer::GTextureD3D9Impl*)((GRenderer*)g_graphics->GetScaleformRenderer())->CreateTexture());
             unsigned int uVar5 = b->GetHeight();
             int uVar6 = b->GetWidth();
             tex->InitTextureFromResource(&handle, uVar6, uVar5);
-            GImageInfo* image = b->image;
+            GImageInfo* image = (GImageInfo*)b->image.pObject;
             image->SetTexture(tex, image->vfunction2(), image->vfunction3());
 
         }

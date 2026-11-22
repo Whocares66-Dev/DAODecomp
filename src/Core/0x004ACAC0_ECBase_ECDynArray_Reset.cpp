@@ -1,25 +1,6 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    ~vector();
-    int pad[4];
-};
-}
+#include "ECBase/ECString.h"
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
-
 template<class T> class ECDynArray {
 public:
     void* operator=(void* other);
@@ -33,5 +14,5 @@ public:
 // FUNCTION: 0x004ACAC0
 void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int first, void* vec)
 {
-    ((ECBase::ECDynArray<ECBase::ECString>*)vec)->operator=(&std::vector<std::wstring>(0));
+    ((ECBase::ECDynArray<ECBase::ECString>*)vec)->operator=(&std::vector<ECBase::ECString>(0));
 }

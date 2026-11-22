@@ -1,23 +1,12 @@
 // Candidate for 0x005110F0 GUI::ScaleformManager::SetKeyboardFilter.
 
-namespace std {
-class wstring {
-public:
-    int pad0[5];
-    int len;
-    int pad1[1];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include <windows.h>
 
-class InputModes {
-public:
-    static InputModes* Get();
-    void Pop(std::wstring* name);
-    void Push(std::wstring* name);
-};
+// Supply the two out-of-line string overloads missing from InputModes.h.
+// Keep the header's storage and all of its existing member declarations.
+#define cap cap; wstring(const wchar_t*); wstring& operator=(const wstring&)
+#include "InputModes.h"
+#undef cap
 
 namespace GUI {
 class ScaleformManager {
@@ -32,10 +21,10 @@ public:
 void GUI::ScaleformManager::SetKeyboardFilter(std::wstring* field) {
     if (field->len == 0) {
         std::wstring name(L"GUITextInput");
-        InputModes::Get()->Pop(&name);
+        static_cast<InputModes*>(InputModes::Get())->Pop(&name);
     } else {
         std::wstring name(L"GUITextInput");
-        InputModes::Get()->Push(&name);
+        static_cast<InputModes*>(InputModes::Get())->Push(&name);
     }
     keyboardFilter = *field;
 }

@@ -1,4 +1,14 @@
 #include <vector>
+// Observable.h carries legacy declarations that conflict with the STL and
+// the independently published observer and interface headers.
+#define vector ObservableVector
+#define Observer ObservableObserver
+#define IObservable ObservableIObservable
+#include "Messages/Observable.h"
+#undef IObservable
+#undef Observer
+#undef vector
+#include "Messages/IObservable.h"
 namespace std { template<> vector<unsigned int>::vector(const vector<unsigned int>&); }
 #include "Messages/MessageReceiver.h"
 // The observer header has a distinct receiver declaration.
@@ -13,27 +23,6 @@ template<> basic_string<wchar_t>::~basic_string();
 #define STDWSTRING_H
 #include "CKeyboardLCD.h"
 #undef RegisterClass
-
-namespace Messages {
-class IObservable {
-public:
-    virtual ~IObservable() {}
-    virtual void AddObserver(void* observer) = 0;
-    virtual void RemoveObserver(void* observer) = 0;
-    virtual void NotifyObservers(void* arg) = 0;
-};
-}
-namespace Core { struct Vector; }
-namespace Messages {
-class Observable : public IObservable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void* observer);
-    virtual void RemoveObserver(void* observer);
-    virtual void NotifyObservers(void* arg);
-    Core::Vector* observers;
-};
-}
 
 namespace SmartData {
 struct NoMemberLookup {};
