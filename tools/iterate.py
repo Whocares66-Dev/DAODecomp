@@ -153,9 +153,15 @@ def main():
     rnd = state.get('round', 0)
     while True:
         rnd += 1
-        start = metrics()
-        verified_before = list(__import__('packet_extras').verified_headers(__import__('daodb')))
-        log('round %d begins: %s' % (rnd, start))
+        if state.get('current', {}).get('round') == rnd:  # a restart in the middle of this round: keep its baseline
+            start, verified_before = state['current']['start'], state['current']['verified_before']
+            log('round %d resumes (baseline %s)' % (rnd, start))
+        else:
+            start = metrics()
+            verified_before = list(__import__('packet_extras').verified_headers(__import__('daodb')))
+            state['current'] = dict(round=rnd, start=start, verified_before=verified_before)
+            STATE.write_text(json.dumps(state), encoding='utf-8')
+            log('round %d begins: %s' % (rnd, start))
         # 1. decompile: functions (and any class jobs) until the function queue is empty on both machines
         set_work('both')
         time.sleep(600)
@@ -176,11 +182,20 @@ def main():
         end = metrics()
         gained = dict(functions=end['functions'] - start['functions'], classes=end['classes'] - start['classes'],
                       adopted=end['adopted'] - start['adopted'])
+        # review before anything goes back on the queue (the user, 2026-11-22: "Before we just throw something onto
+        # the queue again, analyze the findings and see if there's anything we can improve to help the next round")
+        go = OUT / ('continue-%d' % rnd)
+        (OUT / ('review-%d.json' % rnd)).write_text(json.dumps(dict(round=rnd, start=start, end=end, gained=gained,
+                                                                   when=now())), encoding='utf-8')
+        set_work('functions')
+        log('round %d measured: gained %s; waiting for review (create %s to continue)' % (rnd, gained, go.name))
+        while not go.exists():
+            time.sleep(60)
         requeued = requeue_setasides(verified_before)
         row = dict(round=rnd, start=start, end=end, gained=gained, requeued=requeued)
         with open(OUT / 'rounds.jsonl', 'a', encoding='utf-8') as f:
             f.write(json.dumps(row) + '\n')
-        state = dict(round=rnd, last=row)
+        state = dict(round=rnd, last=row)  # 'current' cleared: the next round takes a new baseline
         STATE.write_text(json.dumps(state), encoding='utf-8')
         log('round %d done: gained %s; requeued %d set-asides' % (rnd, gained, requeued))
         if gained['functions'] < a.min_functions and gained['classes'] < a.min_classes and requeued == 0:
