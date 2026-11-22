@@ -32,3 +32,5 @@ file for file. A compiler that differs anywhere makes every result from it worth
 Stop the VM when it is idle (`vm.ps1 -Do stop`): a stopped VM bills only its disk. `c2d-highcpu-8` with the Windows
 licence is roughly US$0.65 an hour; 32 cores about $2.65, or about $1.80 as a spot VM (`-Spot`). Check current prices
 before relying on these.
+
+Scaling up: `c2d-highcpu-32` (the script's default). Chosen 2026-11-21 over `n2-highcpu-32` (32 GB, about $0.40 an hour less): the faster cores are worth the difference on compile-bound work, and 64 GB is more than enough.
