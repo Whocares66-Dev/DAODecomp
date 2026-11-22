@@ -1,5 +1,20 @@
 #include "../../include/Graphics/MaterialEffectParamTemp.h"
 #include "Graphics/MaterialArtParameter.h"  // verified class header (tools/adopt.py)
+// Isolate the standalone header's duplicate dependency declarations.
+#define wstring EffectTextureHeaderWstring
+#define IMemoryFootprint EffectTextureHeaderMemoryFootprint
+#define MaterialArtParameter EffectTextureHeaderArtParameter
+#include "Graphics/MaterialArtEffectTexture.h"  // verified class header (tools/adopt.py)
+#undef MaterialArtParameter
+#undef IMemoryFootprint
+#undef wstring
+#define wstring PassHeaderWstring
+#define MaterialBuilderTemp PassHeaderBuilderTemp
+#define MaterialArtParameter PassHeaderArtParameter
+#include "Graphics/MaterialPassTemp.h"  // verified class header (tools/adopt.py)
+#undef MaterialArtParameter
+#undef MaterialBuilderTemp
+#undef wstring
 
 class String {
 public:
@@ -35,20 +50,6 @@ namespace Graphics {
 }
 
 namespace Graphics {
-class MaterialArtEffectTexture {
-public:
-    int pad4[(0x6c - 4) / 4];
-    MaterialArtEffectTexture();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C(unsigned short v);
-    virtual void vf10(void* name);
-    void SetEffectSource(const void* effectName, const void* resourceName);
-};
-}
-
-namespace Graphics {
 class ShaderParamValue {
 public:
     virtual void vf00();
@@ -74,14 +75,6 @@ public:
 }
 
 int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
-
-namespace Graphics {
-class MaterialPassTemp {
-public:
-    void SetPixelShader(const std::wstring& value);
-    void SetVertexShader(const std::wstring& value);
-};
-}
 
 // From src/Rendering/0x00509DD0_Graphics_MaterialEffectParamTemp_MaterialEffectParamTemp.cpp
 // FUNCTION: 0x00509DD0
@@ -141,8 +134,8 @@ void Graphics::MaterialEffectParamTemp::Build()
         case 1: {
             MaterialArtEffectTexture* tex = new MaterialArtEffectTexture();
             unkBC = (int)tex;
-            tex->vf10(&samplerName);
-            ((MaterialArtEffectTexture*)unkBC)->vf0C(unk94);
+            tex->SetSamplerName(&samplerName);
+            ((Graphics::MaterialArtParameter*)unkBC)->SetStage(unk94);
             ((Graphics::MaterialArtParameter*)unkBC)->SetName(&unk24);
             ((MaterialArtEffectTexture*)unkBC)->SetEffectSource(&effectID, &unk78);
             goto done;
@@ -177,7 +170,7 @@ void Graphics::MaterialEffectParamTemp::ReadAttributes(wchar_t** attributes)
     int i = 0;
     while (attributes[i] != 0) {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0) {
-            ((MaterialPassTemp*)this)->SetVertexShader(std::wstring(attributes[i + 1]));
+            ((MaterialPassTemp*)this)->MaterialPassTemp::SetVertexShader((const std::PassHeaderWstring&)std::wstring(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"Stage") == 0) {
             SetStage(std::wstring(attributes[i + 1]));
@@ -186,7 +179,7 @@ void Graphics::MaterialEffectParamTemp::ReadAttributes(wchar_t** attributes)
             SetSamplerName(std::wstring(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"EffectName") == 0) {
-            ((MaterialPassTemp*)this)->SetPixelShader(std::wstring(attributes[i + 1]));
+            ((MaterialPassTemp*)this)->MaterialPassTemp::SetPixelShader((const std::PassHeaderWstring&)std::wstring(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"EffectID") == 0) {
             SetEffectID(std::wstring(attributes[i + 1]));

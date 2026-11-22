@@ -1,12 +1,8 @@
 #include "../../include/UpdateSplashScreenTask.h"
+#define Task ThreadManagerTask
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef Task
 
-namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool IsShuttingDown();
-};
-}
 
 extern unsigned char g_splashScreenActive;
 
@@ -16,7 +12,7 @@ int UpdateSplashScreenTask::Execute(float dt)
 {
     this->splash->Slot5();
     while (g_splashScreenActive != 0) {
-        Multithreading::ThreadManager* tm = Multithreading::ThreadManager::Get();
+        Multithreading::ThreadManager* tm = (Multithreading::ThreadManager*)Multithreading::ThreadManager::Get();
         if (tm->IsShuttingDown()) {
             break;
         }

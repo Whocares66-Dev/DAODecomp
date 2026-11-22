@@ -1,4 +1,16 @@
 #include "../../include/Renderer/ADIncludesSemanticAffinity.h"
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
+#include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
+
+// The VC8 typedef and the material header both use the name wstring.
+#define wstring NativeWideString
+#include <string>
+#undef wstring
+
+namespace std {
+template<> NativeWideString::basic_string(const wchar_t*);
+template<> NativeWideString::~basic_string();
+}
 
 namespace Graphics {
 class MaterialObjectInstance {
@@ -6,11 +18,6 @@ public:
     bool HasSemanticAffinity(int affinity);
 };
 }
-
-class MaterialObjectRef {
-public:
-    int CallShaderSlot3();
-};
 
 class ADNodeBase {
 public:
@@ -23,24 +30,6 @@ public:
     virtual MaterialObjectRef* GetMaterial();
 };
 
-namespace std {
-struct wstring {
-    wchar_t buf[8];
-    int size;
-    int res;
-    int extra;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace Graphics {
-class MaterialSemantic {
-public:
-    static int NameToId(const std::wstring& name);
-};
-}
-
 // From src/Rendering/0x0046E380_Renderer_ADIncludesSemanticAffinity_Matches.cpp
 // FUNCTION: 0x0046E380
 bool Renderer::ADIncludesSemanticAffinity::Matches(void* node)
@@ -48,7 +37,9 @@ bool Renderer::ADIncludesSemanticAffinity::Matches(void* node)
     bool result = false;
     MaterialObjectRef* ref = ((ADNodeBase*)node)->GetMaterial();
     if (ref != 0) {
-        int v = ref->CallShaderSlot3();
+        typedef int (MaterialObjectRef::*SlotQuery)();
+        SlotQuery query = reinterpret_cast<SlotQuery>(&MaterialObjectRef::CallShaderSlot3);
+        int v = (ref->*query)();
         if (v != cachedSlot) {
             cachedSlot = v;
             cachedResult = ((Graphics::MaterialObjectInstance*)ref)->HasSemanticAffinity(affinity);
@@ -64,6 +55,6 @@ Renderer::ADIncludesSemanticAffinity::ADIncludesSemanticAffinity(const wchar_t* 
     : cachedSlot(-1)
     , cachedResult(false)
 {
-    std::wstring s(name);
-    affinity = Graphics::MaterialSemantic::NameToId(s);
+    std::NativeWideString s(name);
+    affinity = Graphics::MaterialSemantic::NameToId(&s);
 }

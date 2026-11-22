@@ -1,9 +1,12 @@
 #include "../../include/Messages/MessageReceiver.h"
+// The registry header uses a class for the Messages::Send declaration.
+#define Messages RegistryMessageSender
+#include "MessageRegistry.h"
+#undef Messages
 
-class MessageRegistry {
-public:
-    static MessageRegistry* Get();
-    void FUN_004D8970(Messages::MessageReceiver* p);
+// The posted-message removal routine is defined in 0x004D8970_FUN_004D8970.cpp.
+struct Object {
+    void FUN_004D8970(int value);
 };
 
 // From src/Messaging/0x004E98C0_Messages_MessageReceiver_MessageReceiver.cpp
@@ -30,7 +33,7 @@ int* Messages::MessageReceiver::GetClassInfo()
 // FUNCTION: 0x004E98F0
 Messages::MessageReceiver::~MessageReceiver()
 {
-    MessageRegistry::Get()->FUN_004D8970(this);
+    reinterpret_cast<Object*>(MessageRegistry::Get())->FUN_004D8970(reinterpret_cast<int>(this));
 }
 
 // From src/Messaging/0x00692DF0_Messages_MessageReceiver_CallInitMessageReceiver.cpp

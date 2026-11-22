@@ -1,17 +1,10 @@
-#include "../../include/TexManager/TextureLoadTaskPool.h"
+#include <TexManager/TextureLoadTaskPool.h>
+// The pool header already supplies its embedded Mutex declaration.
+#pragma include_alias(<Multithreading/Mutex.h>, <TexManager/TextureLoadTaskPool.h>)
+#include "Multithreading/ScopedLock.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace Multithreading {
-class ScopedLock {
-public:
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    int pad[2];
-bool Unlock();
-};
-}
 
 class Core {
 public:

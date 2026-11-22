@@ -1,20 +1,12 @@
 #include "../../include/Renderer/RenderContext.h"
+// The two headers provide independent vector declarations.
+#define Vector4f MatrixVector4f
+#include "Math/Matrix4x4f.h"
+#undef Vector4f
 
 namespace Math {
 __declspec(align(16)) struct Row4 {
     float x, y, z, w;
-};
-}
-
-namespace Math {
-struct Matrix4x4f {
-    Row4 row0;
-    Row4 row1;
-    Row4 row2;
-    Row4 row3;
-    Matrix4x4f* Transpose(Matrix4x4f* out);
-    static void* __cdecl MultiplyVector4(void* out, void* matrix, void* v);
-    static void* GetIdentity();
 };
 }
 
@@ -77,8 +69,11 @@ void* Renderer::RenderContext::GetCameraPosition()
 {
     if (!unk140) {
         Math::Row4 neg;
-        Math::Matrix4x4f tr;
-        Math::Matrix4x4f m;
+        union MatrixStorage { struct { __m128 r0, r1, r2, r3; }; void* alignmentOnly; };
+        MatrixStorage trStorage;
+        MatrixStorage mStorage;
+        Math::Matrix4x4f& tr = *(Math::Matrix4x4f*)&trStorage;
+        Math::Matrix4x4f& m = *(Math::Matrix4x4f*)&mStorage;
         float saved = cameraPos.w;
         *(__m128*)&m.row0 = viewRows[0];
         *(__m128*)&m.row1 = viewRows[1];
@@ -105,7 +100,7 @@ void* Renderer::RenderContext::GetCameraPosition()
         if (pos != (Math::Vector4f*)&neg) {
             *pos = *(Math::Vector4f*)&neg;
         }
-        Math::Vector4f* p = (Math::Vector4f*)Math::Matrix4x4f::MultiplyVector4(&neg, &m, pos);
+        Math::Vector4f* p = (Math::Vector4f*)((void* (__cdecl *)(float*, float*, float*))Math::Matrix4x4f::MultiplyVector4)((float*)&neg, (float*)&m, (float*)pos);
         if (pos != p) {
             *pos = *p;
         }

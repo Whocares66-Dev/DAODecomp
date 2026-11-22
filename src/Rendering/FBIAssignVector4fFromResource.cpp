@@ -1,20 +1,12 @@
 #include "../../include/Renderer/FBIAssignVector4fFromResource.h"
 
-namespace std {
-struct wstring {
-    char pad[0x1c];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+// The filter header carries an independent instruction layout. Keep the
+// consolidated class's instruction base unchanged.
+#define FrameBufferInstruction FrameBufferFilterInstruction
+#include "Renderer/FrameBufferFilter.h"
+#undef FrameBufferInstruction
 
-namespace Renderer {
-class FrameBufferFilter {
-public:
-    float* GetVector4Parameter(void* name);
-    float* SetVector4Parameter(void* name, float* initial);
-};
-}
+#pragma strict_gs_check(on)
 
 // From src/Rendering/0x0045D5F0_Renderer_FBIAssignVector4fFromResource_FBIAssignVector4fFromResource.cpp
 // FUNCTION: 0x0045D5F0

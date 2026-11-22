@@ -1,6 +1,8 @@
-#include "../../include/AlertPool.h"
+#include <AlertPool.h>
+// The consolidated header already supplies Mutex with the pool's layout.
+#pragma include_alias(<Multithreading/Mutex.h>, <AlertPool.h>)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
-namespace Multithreading { class ScopedLock { public: int pad[2]; ScopedLock(void*, bool); ~ScopedLock(); bool Lock(int); bool Unlock(); }; }
 class Core { public: template<class T> int VectorIndexOf(T*); };
 namespace GUI {
 class StatsFloaty { public: StatsFloaty(); };

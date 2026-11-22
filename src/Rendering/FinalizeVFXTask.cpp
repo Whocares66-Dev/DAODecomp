@@ -1,11 +1,17 @@
 #include "../../include/FinalizeVFXTask.h"
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 
-class TwoDimArrayCache {
+class VisualEffectCache : public TwoDimArrayCache {
 public:
-    void ReleaseReference(unsigned int key);
+    class VisualEffectEntry : public TwoDimArrayCache::Entry {
+    public:
+        VisualEffectEntry();
+        char pad0C[0xb8];
+    };
+    virtual VisualEffectEntry* CreateEntry();
 };
 
-extern TwoDimArrayCache g_visualEffectCache;
+extern VisualEffectCache g_visualEffectCache;
 
 namespace Core {
 class VectorHolder {

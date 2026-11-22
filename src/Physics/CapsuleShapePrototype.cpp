@@ -1,17 +1,14 @@
 #include "../../include/Physics/CapsuleShapePrototype.h"
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 class Axis3 {
 public:
     float x, y, z, w;
     Axis3(float a, float b, float c) : x(a), y(b), z(c) {}
+    __forceinline operator const float*() const { return &x; }
 };
 
-__declspec(align(16)) class Quaternion {
-public:
-    float x, y, z, w;
-    Quaternion() {}
-    Quaternion* FromAxisAngle(const Axis3& axis, float angle);
-};
+class __declspec(align(16)) AlignedQuaternion : public Quaternion {};
 
 void* __cdecl operator_new(unsigned int size);
 
@@ -19,7 +16,7 @@ void* __cdecl operator_new(unsigned int size);
 // FUNCTION: 0x0052D380
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
     : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
-                     *Quaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation))
+                     *AlignedQuaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation))
 {
     field_0xE0 = radius;
     field_0xE4 = height;
@@ -29,7 +26,7 @@ Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height
 // FUNCTION: 0x005AF440
 Physics::CapsuleShapePrototype::CapsuleShapePrototype()
     : ShapePrototype(3, Vec4f(0.0f, 0.0f, 1.5f, 1.0f),
-                     *Quaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation))
+                     *AlignedQuaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation))
 {
     field_0xE0 = 1.0f;
     field_0xE4 = 1.0f;

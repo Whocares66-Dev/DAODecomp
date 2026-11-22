@@ -1,8 +1,4 @@
-class MovementAnimController {
-public:
-    virtual void Release(int flags);
-};
-
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
 class MovementController {
 public:
     char pad0[0x70];
@@ -15,7 +11,7 @@ public:
 void MovementController::ReleaseAnimController()
 {
     if (animationController != 0) {
-        animationController->Release(1);
+        delete animationController;
         animationController = 0;
     }
     visible = false;

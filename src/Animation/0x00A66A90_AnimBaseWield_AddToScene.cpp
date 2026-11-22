@@ -1,11 +1,6 @@
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 class AnimModel;
 
-namespace Graphics {
-class ISceneInstance {
-public:
-    void AddObject(void* object, int flag);
-};
-}
 
 class AnimModelLods {
 public:
@@ -41,7 +36,7 @@ void AnimBaseWield::AddToScene(void* scene)
                 AnimModel* model = 0;
                 AnimModelLods* currentLods = *p;
                 if (currentLods) model = currentLods->currentModel;
-                ((Graphics::ISceneInstance*)scene)->AddObject(model, 1);
+                ((Graphics::ISceneInstance*)scene)->AddObject(reinterpret_cast<Graphics::IBaseObject*>(model), true);
             }
             ++p;
             --n;

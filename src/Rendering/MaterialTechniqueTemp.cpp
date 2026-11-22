@@ -1,22 +1,11 @@
 #include "../../include/Graphics/MaterialTechniqueTemp.h"
-int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
-namespace Graphics {
-class MaterialPassTemp {
-public:
-    virtual ~MaterialPassTemp();
-    virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10();
-    virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void* vf20();
-};
-class MaterialPass {
-public:
-    char pad0[0x34]; MaterialTechnique* unk34;
-    void* SetVertexShaderName(const std::wstring& name);
-};
-class MaterialTechnique : public MaterialPass {
-public:
-    char pad1[8]; MaterialTechnique(); void AddPass(void* pass); void Validate();
-};
+namespace PassHeader {
+#include "Graphics/MaterialPassTemp.h"
 }
+namespace TechniqueHeader {
+#include "Graphics/MaterialTechnique.h"
+}
+int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 // From src/Rendering/0x00508FD0_Graphics_MaterialTechniqueTemp_ReadAttributes.cpp
 // FUNCTION: 0x00508FD0
 void Graphics::MaterialTechniqueTemp::ReadAttributes(const wchar_t** attributes)
@@ -39,7 +28,7 @@ Graphics::MaterialTechniqueTemp::~MaterialTechniqueTemp()
     unsigned int n = passes.size();
     for (unsigned int i = 0; i < n; ++i) {
         Graphics::MaterialPassTemp* p = passes.at(i);
-        delete p;
+        delete reinterpret_cast<PassHeader::Graphics::MaterialPassTemp*>(p);
     }
 }
 
@@ -47,16 +36,16 @@ Graphics::MaterialTechniqueTemp::~MaterialTechniqueTemp()
 // FUNCTION: 0x0050BC10
 void Graphics::MaterialTechniqueTemp::Build()
 {
-    unk34 = new MaterialTechnique();
-    unk34->SetVertexShaderName(name);
+    unk34 = reinterpret_cast<MaterialTechnique*>(new TechniqueHeader::Graphics::MaterialTechnique());
+    reinterpret_cast<PassHeader::Graphics::MaterialPass*>(unk34)->SetVertexShaderName(reinterpret_cast<const PassHeader::std::wstring&>(name));
     unsigned int count = passes.size();
     for (unsigned int i = 0; i < count; ++i) {
         MaterialPassTemp* e = passes.at(i);
-        unk34->AddPass(e->vf20());
-        delete e;
+        reinterpret_cast<TechniqueHeader::Graphics::MaterialTechnique*>(unk34)->AddPass((*reinterpret_cast<TechniqueHeader::Graphics::MaterialPass* (__thiscall **)(void*)>(*reinterpret_cast<char**>(e) + 0x20))(e));
+        delete reinterpret_cast<PassHeader::Graphics::MaterialPassTemp*>(e);
     }
     passes.VectorClear(0);
-    unk34->Validate();
+    reinterpret_cast<TechniqueHeader::Graphics::MaterialTechnique*>(unk34)->Validate();
 }
 
 // From src/Rendering/0x0050C100_Graphics_MaterialTechniqueTemp_MaterialTechniqueTemp.cpp

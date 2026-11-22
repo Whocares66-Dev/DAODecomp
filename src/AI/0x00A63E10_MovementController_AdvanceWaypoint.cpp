@@ -1,24 +1,4 @@
-struct WaypointList {
-    int unk0;
-    int first;
-    int last;
-};
-
-class MovementPathPlan {
-public:
-    char pad0[0x70];
-    WaypointList waypoints;
-};
-
-class MovementPath {
-public:
-    int state;
-    char pad0[0x14 - 4];
-    MovementPathPlan* primaryPath;
-    int NextWaypoint();
-    void SetNextWaypoint(int index);
-};
-
+#include "MovementPath.h"  // verified class header (tools/adopt.py)
 class MovementController {
 public:
     char pad0[0x10];
@@ -29,13 +9,13 @@ public:
 // FUNCTION: 0x00A63E10
 bool MovementController::AdvanceWaypoint()
 {
-    WaypointList* w = &path->primaryPath->waypoints;
-    int first = w->first;
+    Pathfinding::Vector3List* w = &path->path->waypoints;
+    int first = (int)w->first;
     int count;
     if (first == 0) {
         count = first;
     } else {
-        count = (w->last - first) / 12;
+        count = ((int)w->last - first) / 12;
     }
     bool result = true;
     if (count <= 0) {
@@ -45,8 +25,9 @@ bool MovementController::AdvanceWaypoint()
     } else {
         result = false;
     }
-    if (path->state == 1) {
-        path->state = 2;
+    if (path->inTheWayState == 1) {
+        path->inTheWayState = 2;
     }
     return result;
 }
+

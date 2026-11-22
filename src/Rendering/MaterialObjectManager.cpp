@@ -1,4 +1,34 @@
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#define _Tree ECStdTree
+#define _Tree_const_iterator ECStdTreeIterator
+#define wstring ECWString
+#include "ECBase/ECString.h"
+#undef wstring
+#undef _Tree
+#undef _Tree_const_iterator
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include "../../include/Graphics/MaterialObjectManager.h"
+#undef _Tree
+#undef _Tree_const_iterator
+#define std BuilderStd
+#define ECBase BuilderECBase
+#define Stub BuilderStub
+#define MaterialObject BuilderMaterialObject
+#include "Graphics/MaterialObjectBuilderXML2.h"
+#undef MaterialObject
+#undef Stub
+#undef ECBase
+#undef std
+#define std ResourceStd
+#define ECBase ResourceECBase
+#define Stub ResourceStub
+#include "Resources.h"
+#undef Stub
+#undef ECBase
+#undef std
+#include "ResourceHandle.h"
 
 void __cdecl _invalid_parameter_noinfo();
 typedef std::_Tree<int, RefHandle> MaterialTree;
@@ -7,11 +37,8 @@ struct ReloadState : public std::_Tree_const_iterator<int> { bool flag; };
 struct MaterialIterator { std::_Tree_const_iterator<std::wstring, RefHandle> it; bool flag; };
 extern int DAT_00c3092c;
 extern int DAT_00AF046C;
-namespace ECBase { class ECString { public: bool EqualsNoCase(const wchar_t*); bool operator!=(ECString*); bool EqualsNoCase(ECString*); }; }
 class Resource;
-class Resources { public: Resource* resource; int Size(); void* Data(); ~Resources(); Resources& operator=(const Resources&); static Resources Find(void*, unsigned); };
 class Stub { public: Stub* GetDword_0x0(); ECBase::ECString* GetAddress_0x1C(); void AssignWString_0x1C(const std::wstring*); };
-class ResourceHandle { public: void operator=(void*); };
 
 class XMLParserBase { public: virtual void dummy(); virtual void Parse(); };
 
@@ -25,10 +52,6 @@ void DestroyXMLParser(XMLParserBase*);
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager { public: virtual ~D3DGraphicsDriverManager(); virtual void AcquireGraphicsDriver(); virtual void ReleaseDriver(); virtual bool Initialize(); virtual void Shutdown(); virtual void vf14(); virtual void DestroyDriver(); virtual void* GetCurrentDriver(); static D3DGraphicsDriverManager* Get(); };
-}
-
-namespace Graphics {
-class MaterialObjectBuilderXML2 { public: virtual ~MaterialObjectBuilderXML2(); virtual void StartElement(const wchar_t*, const wchar_t**); virtual void EndElement(const wchar_t*); virtual void CharacterData(const wchar_t*, int); virtual void* TakeMaterialObject(); MaterialObjectBuilderXML2(XMLParserBase*, void*); char pad4[0xec]; };
 }
 
 namespace std {
@@ -186,7 +209,7 @@ Multithreading::SynchSafePointer<int> __stdcall Graphics::MaterialObjectManager:
     if (res.resource) {
         XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         MaterialObjectBuilderXML2* builder = new MaterialObjectBuilderXML2(
-            parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
+            (XmlSource*)parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         parser->Parse();
         obj.Assign(builder->TakeMaterialObject());
         delete builder;
@@ -240,7 +263,7 @@ void Graphics::MaterialObjectManager::Register(void* object)
     lock.Lock(-1);
     void* name = ((Stub*)((Stub*)object)->GetDword_0x0())->GetAddress_0x1C();
     ResourceHandle* h = (ResourceHandle*)((std::map<int, RefHandle>*)&IMemoryFootprint_data)->operator[](name);
-    h->operator=(object);
+    h->operator=(*(const ResourceHandle*)object);
     void* p = ((std::map<int, RefHandle>*)&IMemoryFootprint_data)->operator[](name);
     ((Multithreading::SynchSafePointer<int>*)p)->MakeWeak();
 }

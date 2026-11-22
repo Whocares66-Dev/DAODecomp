@@ -1,16 +1,12 @@
 // Candidate for 0x00813D10 Animation::ModelAnimationTree::GetClipNames. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 namespace Animation {
-class AnimationTree {
-public:
-	void* GetClipNames(void* outVector);
-};
-
 class ModelAnimationTree {
 public:
 	int pad0[2];
-	void* GetClipNames(void* out);
+	bool GetClipNames(std::vector<unsigned int>* out);
 };
 }
 
@@ -20,7 +16,7 @@ public:
 };
 
 // FUNCTION: 0x00813D10
-void* Animation::ModelAnimationTree::GetClipNames(void* out)
+bool Animation::ModelAnimationTree::GetClipNames(std::vector<unsigned int>* out)
 {
 	Stub* s = reinterpret_cast<Stub*>(reinterpret_cast<char*>(this) + 8);
 	return s->GetDword_0x0()->GetClipNames(out);

@@ -1,5 +1,20 @@
 #include "../../include/Animation/AnimationTree.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#define StructReader ListStructReader
+#define ImageView ListImageView
+#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
+#undef StructReader
+#undef ImageView
+#define TemplateView StructTemplateView
+#define ImageView StructImageView
+#define ListReader StructListReader
+#define std StructReaderStd
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef std
+#undef TemplateView
+#undef ImageView
+#undef ListReader
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -22,16 +37,6 @@ namespace Gff4 {
 
 }
 
-namespace Gff4 {
-struct ListReader { unsigned* data; unsigned image, imageSize, type; };
-class StructReader {
-public:
-    unsigned int unk0, unk4, unk8; void* dataPtr;
-    void* GetTemplateView(void* out);
-    void* ReadStringPtr(void* field, void* defaultValue);
-    void* ReadList(void* out, void* field);
-};
-}
 
 struct Qword { unsigned int a,b; };
 
@@ -87,8 +92,8 @@ __declspec(noinline) void* Gff4::StructReader::ReadList(void* field, void* value
         int idx = *(int*)((char*)dataPtr + *(int*)((char*)valueRef + 8));
         if (idx != -1) {
             unsigned int count = *(unsigned short*)((char*)valueRef + 4);
-            unsigned int* img = (unsigned int*)unk0;
-            unsigned int size = unk4;
+            unsigned int* img = (unsigned int*)image;
+            unsigned int size = imageSize;
             *(int*)field = (int)img + idx + *(int*)((char*)img + 0x18);
             *(unsigned int*)((char*)field + 0xc) = count;
             *(unsigned int**)((char*)field + 4) = img;
@@ -115,13 +120,6 @@ public:
 };
 }
 
-namespace Animation {
-class WeightTween {
-public:
-    void SetImmediate(float value);
-    int pad0[10];
-};
-}
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -156,6 +154,7 @@ public:
     struct Entry {
         ResourceHandle handle;
         WeightTween tween;
+        char tweenPadding[16];
         short pad30;
         bool active;
         char pad33;
@@ -289,8 +288,8 @@ void Animation::AnimationTree::Load(void* gff)
 
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(&tv))->FindFieldById(0xfb5);
     reader->ReadList(&list, field);
-    unk18 = (Node*)((char*)list.data + 4);
-    unsigned int count = list.data != 0 ? *(unsigned int*)list.data : 0;
+    unk18 = (Node*)((char*)list.first + 4);
+    unsigned int count = list.first != 0 ? *(unsigned int*)list.first : 0;
     unk1C = count;
     }
 

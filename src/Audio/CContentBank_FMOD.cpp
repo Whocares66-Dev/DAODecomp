@@ -1,4 +1,11 @@
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
 #include "../../include/EclipsePrivate/CContentBank_FMOD.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define std NativeStd
+#include "ECBase/ECString.h"
+#undef std
 struct FmodEvent; struct Event; struct Handle;
 namespace FMOD { struct EventGroup; }
 struct HandleVtbl {
@@ -13,7 +20,7 @@ struct HandleVtbl {
 struct Handle { HandleVtbl* vtbl; };
 struct FmodEventVtbl { void* slot0; int (__stdcall *SetMode)(FmodEvent*, unsigned, int); };
 struct FmodEvent { FmodEventVtbl* vtbl; };
-namespace ECBase { class ECString { public: static void __cdecl Format(void*, unsigned short*, ...); }; }
+
 struct FmodEventSystem;
 struct FmodEventSystemVtbl { void* slots[9]; int (__stdcall *GetEvent)(FmodEventSystem*, const char*, int, void*); };
 struct FmodEventSystem { FmodEventSystemVtbl* vtbl; };

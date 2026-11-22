@@ -1,24 +1,17 @@
 #include "../../include/SoundProjectMap.h"
 
+// SoundProjectMap.h reserves std::wstring as the map key's class tag.
+// Give the standard typedef a separate spelling while loading ECString.
+#define wstring SoundProjectWideString
+#include "ECBase/ECString.h"
+#undef wstring
+
 namespace std {
-class wstring {
+class wstring : public basic_string<wchar_t> {
 public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-    ~wstring();
+    wstring& operator=(const basic_string<wchar_t>&);
 };
 }
-
-namespace ECBase {
-class ECString {
-public:
-    char pad0[0x14];
-    int unk14;
-    bool operator==(const wchar_t* text);
-};
-}
-
-void __cdecl _invalid_parameter_noinfo();
 
 class SoundProject;
 
@@ -102,7 +95,7 @@ unsigned char SoundProjectMap::LoadProject(void* name, unsigned char precache)
 {
     Iter it;
     ECBase::ECString* n = (ECBase::ECString*)name;
-    if (n->unk14 == 0) {
+    if (n->size() == 0) {
         return 0;
     }
     if (n->operator==(L"music")) {
@@ -125,7 +118,7 @@ unsigned char SoundProjectMap::LoadProject(void* name, unsigned char precache)
     if (p == 0) {
         return 0;
     }
-    p->name.operator=(*(std::wstring*)name);
+    p->name = *n;
     if (!p->vf04()) {
         delete p;
         return 0;
@@ -139,4 +132,6 @@ unsigned char SoundProjectMap::LoadProject(void* name, unsigned char precache)
     }
     return 1;
 }
+
+
 

@@ -1,74 +1,40 @@
 #include "../../include/Graphics/MaterialParamTemp.h"
-
-class String {
-public:
-    int WideToLongSigned();   // called with the argument in ecx, no stack args
-
-};
-
-
-
-namespace Graphics {
-class MaterialArtParameter {
-public:
-    virtual ~MaterialArtParameter();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void SetStage(unsigned short s);
-    virtual void SetSamplerName(const std::wstring& v);
-    virtual void SetDefault(const std::wstring& v);
-    virtual void NoOp_4(const std::wstring& v);
-    virtual void NoOp_4_1C(const std::wstring& v);
-    virtual void Validate();
-    void SetName(const std::wstring& name);
-    int pad04[3];
-    int field10;
-};
-}
-
-namespace Graphics {
-class MaterialArtTexture : public MaterialArtParameter {
-public:
-    int pad[(0x34 - 0x14) / 4];
-    MaterialArtTexture();
-};
-}
-
-namespace Graphics {
-class MaterialArtFloat : public MaterialArtParameter {
-public:
-    int pad[(0x1c - 0x14) / 4];
-    MaterialArtFloat();
-};
-}
-
-namespace Graphics {
-class MaterialArtVector4f : public MaterialArtParameter {
-public:
-    int pad[(0x28 - 0x14) / 4];
-    MaterialArtVector4f();
-};
-}
-
-namespace Graphics {
-class MaterialArtMatrix4x4f : public MaterialArtParameter {
-public:
-    int pad[(0x60 - 0x14) / 4];
-    MaterialArtMatrix4x4f();
-};
-}
-
-int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
-
-namespace Graphics {
-class MaterialPassTemp {
-public:
-    void SetPixelShader(const std::wstring& value);
-    void SetVertexShader(const std::wstring& value);
-};
-}
-
-
+#include "Graphics/MaterialArtParameter.h"
+#define MaterialArtParameter TextureParameter
+#define IMemoryFootprint TextureFootprint
+#define wstring TextureWstring
+#include "Graphics/MaterialArtTexture.h"
+#undef wstring
+#undef IMemoryFootprint
+#undef MaterialArtParameter
+#define MaterialArtParameter VectorParameter
+#define IMemoryFootprint VectorFootprint
+#include "Graphics/MaterialArtVector4f.h"
+#undef IMemoryFootprint
+#undef MaterialArtParameter
+#define MaterialArtParameter FloatParameter
+#define IMemoryFootprint FloatFootprint
+#include "Graphics/MaterialArtFloat.h"
+#undef IMemoryFootprint
+#undef MaterialArtParameter
+#define MaterialArtParameter MatrixParameter
+#define IMemoryFootprint MatrixFootprint
+#include "Graphics/MaterialArtMatrix4x4f.h"
+#undef IMemoryFootprint
+#undef MaterialArtParameter
+#define MaterialArtParameter PassParameter
+#define MaterialBuilderTemp PassBuilder
+#define wstring PassWstring
+#define vector PassVector
+#define ECString PassString
+#include "Graphics/MaterialPassTemp.h"
+#undef ECString
+#undef vector
+#undef wstring
+#undef MaterialBuilderTemp
+#undef MaterialArtParameter
+class String { public: int WideToLongSigned(); };
+int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 
 // From src/Rendering/0x00509340_Graphics_MaterialParamTemp_SetStage.cpp
 // FUNCTION: 0x00509340
@@ -117,24 +83,24 @@ void* Graphics::MaterialParamTemp::CreateArt()
 {
     Graphics::MaterialArtParameter* result = 0;
     if (name08.EqualsNoCase(L"Texture")) {
-        result = new Graphics::MaterialArtTexture();
+        result = reinterpret_cast<Graphics::MaterialArtParameter*>(new Graphics::MaterialArtTexture());
     } else if (name08.EqualsNoCase(L"Float")) {
-        result = new Graphics::MaterialArtFloat();
+        result = reinterpret_cast<Graphics::MaterialArtParameter*>(new Graphics::MaterialArtFloat());
     } else if (name08.EqualsNoCase(L"Vector4f") || name08.EqualsNoCase(L"Vector4fArray")) {
-        result = new Graphics::MaterialArtVector4f();
-        result->field10 = size;
+        result = reinterpret_cast<Graphics::MaterialArtParameter*>(new Graphics::MaterialArtVector4f());
+        reinterpret_cast<Graphics::MaterialArtVector4f*>(result)->unk10 = size;
     } else if (name08.EqualsNoCase(L"Matrix4x4f")) {
-        result = new Graphics::MaterialArtMatrix4x4f();
+        result = reinterpret_cast<Graphics::MaterialArtParameter*>(new Graphics::MaterialArtMatrix4x4f());
     } else {
         return 0;
     }
     if (result != 0) {
-        result->SetSamplerName(name9C);
+        result->SetSamplerName(&name9C);
         result->SetStage(stage);
-        result->SetName(name24);
-        result->SetDefault(name40);
-        result->NoOp_4(name60);
-        result->NoOp_4_1C(name7C);
+        result->SetName(&name24);
+        result->SetDefault(&name40);
+        result->SetMin(&name60);
+        result->SetMax(&name7C);
         result->Validate();
     }
     return result;
@@ -158,13 +124,13 @@ void Graphics::MaterialParamTemp::ReadAttributes(wchar_t** attributes)
         return;
     do {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0) {
-            ((MaterialPassTemp*)this)->SetVertexShader(std::wstring(attributes[i + 1]));
+            ((MaterialPassTemp*)this)->MaterialPassTemp::SetVertexShader(reinterpret_cast<const std::PassWstring&>(std::wstring(attributes[i + 1])));
         }
         else if (_wcsicmp(attributes[i], L"Type") == 0) {
             SetName(std::wstring(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"Default") == 0) {
-            ((MaterialPassTemp*)this)->SetPixelShader(std::wstring(attributes[i + 1]));
+            ((MaterialPassTemp*)this)->MaterialPassTemp::SetPixelShader(reinterpret_cast<const std::PassWstring&>(std::wstring(attributes[i + 1])));
         }
         else if (_wcsicmp(attributes[i], L"Stage") == 0) {
             SetStage(std::wstring(attributes[i + 1]));

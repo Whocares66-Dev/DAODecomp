@@ -1,11 +1,6 @@
 // Candidate for 0x00A630E0 MovementController::IsMoving. Check: python tools/daocheck.py <this file>
 
-class MovementAnimController {
-public:
-    char pad0[0x70];
-    unsigned char unk70;
-};
-
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
 class MovementController {
 public:
     char pad0[0x70];
@@ -25,7 +20,7 @@ unsigned char MovementController::IsMoving()
     MovementAnimController* a = animationController;
     unsigned char al = stateNotIdle;
     if (a != 0 && visible) {
-        al |= a->unk70;
+        al |= a->data.active;
     }
     return al;
 }

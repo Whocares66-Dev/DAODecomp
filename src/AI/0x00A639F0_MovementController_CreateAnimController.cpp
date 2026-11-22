@@ -1,15 +1,5 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-class MovementAnimController;
-
-class MovementAnimController {
-public:
-    char pad0[0x180];
-    MovementAnimController(int a);
-    void LoadAppearance(int a, int b);
-    void SetState(int state);
-    void SetCombat(bool combat);
-};
-
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
 class MovementController {
 public:
     char pad0[0x70];
@@ -32,7 +22,7 @@ extern CRules* g_rules;
 void MovementController::CreateAnimController(int a1, int a2, int a3)
 {
     if (animationController == 0) {
-        animationController = new MovementAnimController(a2);
+        animationController = new MovementAnimController((AnimBase*)a2);
     }
     if (g_rules->FindRow(2, appearanceType) != -1) {
         animationController->LoadAppearance(appearanceType, a3);

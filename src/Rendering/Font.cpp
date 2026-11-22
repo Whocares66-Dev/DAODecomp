@@ -1,12 +1,19 @@
 #include "../../include/GraphicsStructures/Font.h"
+#define wstring MaterialManagerWString
+#include "Graphics/MaterialObjectManager.h"
+#undef wstring
+#define wstring FontBuilderWString
+#include "GraphicsStructures/FontBuilderXML2.h"
+#undef wstring
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
+#define wstring ResourceWString
+#include "Resources.h"
+#undef wstring
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#undef DrawText
 
-namespace Graphics {
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    MaterialObjectRef* CreateInstance(void* materialName);
-};
-}
 
 namespace Graphics {
 void* GetSubmitDriver();
@@ -28,23 +35,7 @@ namespace XMLParser2 {
 void* __cdecl CreateXMLParser(void* buffer, unsigned int length);
 }
 
-class Resources {
-public:
-    void* resource;
-    static Resources Find(std::wstring* name, int flags);
-    int Size();
-    void* Data();
-    ~Resources();
-};
 
-namespace GraphicsStructures {
-class FontBuilderXML2 {
-public:
-    FontBuilderXML2(void* parserFactory, void* sink);
-    ~FontBuilderXML2();
-    int pad[0x830 / 4];
-};
-}
 
 extern wchar_t* DAT_00C3190C;
 
@@ -58,7 +49,7 @@ void GraphicsStructures::Font::CreateMaterialInstance(void* materialName)
         reinterpret_cast<Graphics::MaterialObjectRef*>(material)->Slot0(1);
     }
     Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
-    Graphics::MaterialObjectRef* inst = mgr->CreateInstance(materialName);
+    Graphics::MaterialObjectRef* inst = (Graphics::MaterialObjectRef*)mgr->CreateInstance(materialName);
     material = inst;
     if (inst != 0) {
         inst->SelectSemantic(&s_defaultSemanticName);
@@ -140,6 +131,16 @@ struct DefinitionNameStorage {
         return (std::wstring*)storage;
     }
 };
+// Retain the original protected stack buffer while using the verified builder.
+struct FontBuilderStorage {
+    int storage[sizeof(GraphicsStructures::FontBuilderXML2) / sizeof(int)];
+    __forceinline FontBuilderStorage(void* parser, void* sink) {
+        ((GraphicsStructures::FontBuilderXML2*)storage)->GraphicsStructures::FontBuilderXML2::FontBuilderXML2(parser, sink);
+    }
+    __forceinline ~FontBuilderStorage() {
+        ((GraphicsStructures::FontBuilderXML2*)storage)->GraphicsStructures::FontBuilderXML2::~FontBuilderXML2();
+    }
+};
 // From src/Rendering/0x0053C5B0_GraphicsStructures_Font_LoadDefinition.cpp
 // FUNCTION: 0x0053C5B0
 void GraphicsStructures::Font::LoadDefinition()
@@ -149,7 +150,7 @@ void GraphicsStructures::Font::LoadDefinition()
     Resources res = Resources::Find(&name, DAT_00af046c);
     if (res.resource != 0) {
         XMLParserBase* parser = (XMLParserBase*)XMLParser2::CreateXMLParser(res.Data(), res.Size());
-        FontBuilderXML2 builder(parser, this);
+        FontBuilderStorage builder(parser, this);
         parser->Parse();
         XMLParser2::DestroyXMLParser(parser);
     }

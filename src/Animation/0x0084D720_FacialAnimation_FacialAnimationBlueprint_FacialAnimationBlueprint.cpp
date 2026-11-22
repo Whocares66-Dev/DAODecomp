@@ -1,5 +1,8 @@
 // Candidate for 0x0084D720 FacialAnimation::FacialAnimationBlueprint::~FacialAnimationBlueprint.
 
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 namespace std {
 class wstring;
 template<class A, class B> struct pair;
@@ -12,14 +15,6 @@ public:
 };
 }
 
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint();
-    virtual int GetBoneIndex(void* name);
-};
-}
 
 struct SubStandIn {
     int unk0;
@@ -65,7 +60,7 @@ public:
 class FacialAnimationBlueprint : public Graphics::IMemoryFootprint, public IFacialAnimationBlueprint {
 public:
     virtual ~FacialAnimationBlueprint();
-    virtual void GetMemoryFootprint();
+    virtual void GetMemoryFootprint(int*, int*);
     virtual int GetBoneIndex(void* name);
     virtual void vf0C();
     void* actor;

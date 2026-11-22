@@ -1,4 +1,23 @@
 #include "../../include/ProjectileInitTask.h"
+#include "TwoDimArrayCache.h"
+
+// The published headers carry incompatible auxiliary skeletons. Keep their
+// unused dependencies distinct while adopting the two owner declarations.
+#define pair ProjectileManagerPair
+#define list ProjectileManagerList
+#define ListQueue ProjectileManagerListQueue
+#define Attribute ProjectileManagerAttribute
+#define Task ProjectileManagerTask
+#define TwoDimArrayCache ProjectileManagerCache
+#define g_projectileCache g_projectileManagerCache
+#include "CProjectileManager.h"
+#undef g_projectileCache
+#undef TwoDimArrayCache
+#undef Task
+#undef Attribute
+#undef ListQueue
+#undef list
+#undef pair
 
 namespace Core {
 template <class T>
@@ -8,27 +27,11 @@ public:
 };
 }
 
-class TwoDimArrayCache {
+class ProjectileCache : public TwoDimArrayCache {
 public:
-    void ReleaseReference(unsigned int key);
+    virtual Entry* CreateEntry();
 };
-
-class CProjectileManager {
-public:
-    char pad0[0x2c];
-    Core::VectorHolder<void*> loading;
-    void StartProjectile(void* projectile, void* area);
-};
-
-class CClientExoApp {
-public:
-    char pad0[0x104];
-    CProjectileManager* projectileManager;
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-extern TwoDimArrayCache g_projectileCache;
+extern ProjectileCache g_projectileCache;
 
 ProjectileInitTask::ProjectileInitTask(ProjectileObj* projectile, void* area) : Multithreading::Task(1)
 {
@@ -40,11 +43,11 @@ ProjectileInitTask::ProjectileInitTask(ProjectileObj* projectile, void* area) : 
 // FUNCTION: 0x00679BE0
 int ProjectileInitTask::Execute(float arg)
 {
-    CProjectileManager* mgr = g_clientExoApp->projectileManager;
+    CProjectileManager* mgr = *reinterpret_cast<CProjectileManager**>(reinterpret_cast<char*>(g_clientExoApp) + 0x104);
     ProjectileObj* p = this->projectile;
     if (mgr != 0) {
         void* v = p->attr.Get();
-        mgr->loading.VectorRemoveValue(&v);
+        reinterpret_cast<Core::VectorHolder<void*>*>(&mgr->loading)->VectorRemoveValue(&v);
         g_projectileCache.ReleaseReference(this->projectile->key);
         mgr->StartProjectile(this->projectile, this->area);
     } else {

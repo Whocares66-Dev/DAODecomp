@@ -1,4 +1,29 @@
+namespace Physics { class __declspec(novtable) IPhysicsCloth; }
+#define NxStream PhysXSDKStream
 #include "../../include/Physics/PhysicsCloth.h"
+#undef NxStream
+
+#define IMemoryFootprint StreamMemoryFootprint
+#include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+// Supply the static member declaration from 0x008377B0_Math_Vector4f_Copy.cpp
+// alongside the explicit Vector4f constructor in the shared header.
+#define explicit static Vector4f* Copy(Vector4f* dst, const Vector4f* src); explicit
+#include "Math/Sphere.h"
+#undef explicit
+
+inline NxStream::~NxStream() {}
+
+struct GroupMaskVector : Math::Vector4f {
+    explicit GroupMaskVector(unsigned bits) : Math::Vector4f(0) {
+        unsigned* words = reinterpret_cast<unsigned*>(&x);
+        words[0] = bits;
+        words[1] = 0;
+        words[2] = 0;
+        words[3] = 0;
+    }
+};
+
 
 namespace ECMemory {
 void operator_delete(void* p);
@@ -23,20 +48,6 @@ struct MeshFootprint {
 };
 }
 
-
-namespace Physics {
-class MemoryStream;
-class MemoryReadStream : public NxStream {
-public:
-    virtual ~MemoryReadStream() {}
-    virtual NxU8 readByte() const; virtual NxU16 readWord() const; virtual NxU32 readDword() const; virtual NxF32 readFloat() const; virtual NxF64 readDouble() const; virtual void readBuffer(void*, NxU32) const;
-    virtual NxStream& storeByte(NxU8); virtual NxStream& storeWord(NxU16); virtual NxStream& storeDword(NxU32); virtual NxStream& storeFloat(NxF32); virtual NxStream& storeDouble(NxF64); virtual NxStream& storeBuffer(const void*, NxU32);
-    int unk4;
-    int unk8;
-    int unkC;
-};
-class MemoryStream { public: MemoryReadStream MakeReadStream(); };
-}
 
 struct DescOwner {
     char pad0[0xe8];
@@ -166,11 +177,6 @@ struct Vec3 { float x,y,z; Vec3(const float* p):x(p[0]),y(p[1]),z(p[2]) {} };
 
 namespace Physics {
 NxVec3 ToNxVec3(const Vec3&);
-}
-
-namespace Math {
-class Sphere { public: void Set(const __m128*, const float*); };
-struct Vector4f { float x,y,z,w; Vector4f() {} Vector4f(unsigned a,unsigned b,unsigned c,unsigned d) { ((unsigned*)this)[0]=a; ((unsigned*)this)[1]=b; ((unsigned*)this)[2]=c; ((unsigned*)this)[3]=d; } static Vector4f* Copy(Vector4f* __restrict dst, const Vector4f* __restrict src); };
 }
 
 namespace Math {
@@ -410,7 +416,7 @@ bool Physics::PhysicsCloth::CreateNxCloth() {
  desc.externalAcceleration=ToNxVec3(Vec3(&description->accelerationX));
  desc.wakeUpCounter=description->wakeUpCounter;
  desc.sleepLinearVelocity=description->sleepLinearVelocity;
- desc.groupsMask=*(NxGroupsMask*)Math::Vector4f::Copy(&Math::Vector4f(),&Math::Vector4f(description->unk6C,0,0,0));
+ desc.groupsMask = *reinterpret_cast<NxGroupsMask*>(Math::Vector4f::Copy(&Math::Vector4f(0), &GroupMaskVector(description->unk6C)));
  desc.flags=(description->flags & ~0x208)|4;
  desc.meshData=CopyNamedDesc(meshData);
  desc.collisionGroup=(NxCollisionGroup)collisionGroup;

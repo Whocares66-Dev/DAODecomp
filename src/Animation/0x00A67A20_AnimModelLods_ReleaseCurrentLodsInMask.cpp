@@ -1,11 +1,7 @@
-class AnimModelLod {
-public:
-    char pad0[0x18];
-    unsigned int flags;
-    bool IsFlag1() const { return ((flags >> 1) & 1) != 0; }
-    bool IsFlag2() const { return ((flags >> 2) & 1) != 0; }
-    ~AnimModelLod();
-};
+#include "AnimModelLod.h"  // verified class header (tools/adopt.py)
+
+__forceinline bool IsFlag1(const AnimModelLod* lod) { return ((lod->flags >> 1) & 1) != 0; }
+__forceinline bool IsFlag2(const AnimModelLod* lod) { return ((lod->flags >> 2) & 1) != 0; }
 
 class ECMemory {
 public:
@@ -24,14 +20,14 @@ void AnimModelLods::ReleaseCurrentLodsInMask(unsigned int levelMask)
 {
     AnimModelLod** p = lodSlots;
     for (int i = 0; i < 4; ++i) {
-        if ((levelMask & (1u << i)) != 0 && *p != 0 && (*p)->IsFlag1()) {
+        if ((levelMask & (1u << i)) != 0 && *p != 0 && IsFlag1(*p)) {
             goto found;
         }
         ++p;
     }
     return;
 found:
-    if (!(*p)->IsFlag2()) {
+    if (!IsFlag2(*p)) {
         AnimModelLod* m = *p;
         if (m != 0) {
             m->~AnimModelLod();

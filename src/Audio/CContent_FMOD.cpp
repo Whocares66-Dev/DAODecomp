@@ -1,14 +1,15 @@
 #include "../../include/EclipsePrivate/CContent_FMOD.h"
+// The consolidated FMOD header owns legacy classes with the STL typedef names.
+// Give the typedefs local spellings while retaining their basic_string types.
+#define string FmodTUStandardString
+#define wstring FmodTUStandardWString
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef string
 
 int __stdcall FMODEventCallback(void* event, int type, void* param1, void* param2, void* userData);
 
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(unsigned short* text);
-int Find(const wchar_t* s, int start);
-};
-}
+
 
 
 
@@ -417,7 +418,7 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
         if (unkA8->getParentGroup(&group) == 0 && group->vf00(0, &name) == 0) {
             std::wstring wname(name);
             ECBase::ECString& s = (ECBase::ECString&)wname;
-            if (s == (unsigned short*)L"gui" || s == (unsigned short*)L"music" || s == (unsigned short*)L"master") {
+            if (s == L"gui" || s == L"music" || s == L"master") {
                 unkCC = 1;
             }
         }

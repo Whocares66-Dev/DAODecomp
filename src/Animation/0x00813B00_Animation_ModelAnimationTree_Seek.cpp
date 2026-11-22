@@ -1,3 +1,4 @@
+#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class Sink {
 public:
@@ -27,15 +28,7 @@ public:
 };
 }
 
-struct NodeRec { int pad[2]; unsigned int flags; int pad2[4]; };
-namespace Animation {
-class AnimationTree {
-public:
-	int pad0[6];
-	NodeRec* records;
-	void* GetNodeName(unsigned int index);
-};
-}
+
 
 namespace Stub {
 class NodeHolder {
@@ -131,7 +124,7 @@ using namespace Animation;
 bool ModelAnimationTree::Seek(void* name, float seconds, bool fireEvents)
 {
 	int idx = FindNode(name);
-	NodeRec* records = unk8.GetDword_0x0()->records;
+	Node* records = unk8.GetDword_0x0()->unk18;
 	if (idx != -1) {
 		Entry* e;
 		if ((unsigned int)idx < entries.size()) {
@@ -144,7 +137,7 @@ bool ModelAnimationTree::Seek(void* name, float seconds, bool fireEvents)
 			e->unk30 = e->playhead;
 			e->SetTime(&seconds);
 			if (fireEvents && e->alive && e->weight > 0.0f) {
-				e->FireEvents(model->sink.GetSinkHandle(), unk8.GetDword_0x0()->GetNodeName(idx), records[idx].flags, 0.10000000149011612);
+				e->FireEvents(model->sink.GetSinkHandle(), unk8.GetDword_0x0()->GetNodeName(idx), (unsigned int)records[idx].pad[2], 0.10000000149011612);
 				e->SetPreviousTime(&seconds);
 			}
 			return true;

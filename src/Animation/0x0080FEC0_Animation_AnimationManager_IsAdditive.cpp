@@ -1,16 +1,14 @@
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
-class SynchSafePointer {
+class SynchSafePointer : public ResourceHandle {
 public:
-    void* target;
-    int unk4;
     void Release();
     ~SynchSafePointer() { Release(); }
 };
 }
 
-class ResourceHandle : public Multithreading::SynchSafePointer {
+class Stub {
 public:
-    void operator=(Multithreading::SynchSafePointer& other);
     void* GetDword_0x0();
 };
 
@@ -38,7 +36,7 @@ public:
     virtual void SetTimeScale(double scale);
     virtual void* GetTree(void* out, void* name);
     virtual void* GetAnimation(void* out, void* name);
-    virtual ResourceHandle FindAnimation(void* name);
+    virtual Multithreading::SynchSafePointer FindAnimation(void* name);
     virtual void* FindTree(void* out, void* name);
     virtual void* CreateTreeFromXml(void* out, void* xml, unsigned int size);
     virtual void ListTreeClips(void* treeName, void* nodeNames, void* clipNames);
@@ -61,12 +59,12 @@ public:
 // FUNCTION: 0x0080FEC0
 unsigned char Animation::AnimationManager::IsAdditive(void* clipName)
 {
-    ResourceHandle local = this->FindAnimation(clipName);
+    Multithreading::SynchSafePointer local = this->FindAnimation(clipName);
     if (local.target == 0) {
         local = this->LoadAnimation(clipName);
     }
     if (local.target != 0) {
-        Animation::ModelAnimation* m = (Animation::ModelAnimation*)local.GetDword_0x0();
+        Animation::ModelAnimation* m = (Animation::ModelAnimation*)((Stub*)&local)->GetDword_0x0();
         m->Load();
         return m->unk2d;
     }

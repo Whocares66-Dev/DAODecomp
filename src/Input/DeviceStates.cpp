@@ -1,17 +1,20 @@
+// Both reconstructed headers declare their own vector template. DeviceStates
+// uses the version with checked indexing and positional insertion.
+#include <windows.h>
+#define vector RawInputVector
+#include "ECInput/RawInputWin32.h"
+#undef vector
+
+// Isolate the old interface declaration while keeping the verified interface
+// as the type used by DeviceStates and its rawInputs member.
+namespace Input { namespace DeviceStatesHeaderInterfaces = ::ECInput; }
+#define ECInput DeviceStatesHeaderInterfaces
 #include "../../include/Input/DeviceStates.h"
+#undef ECInput
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 struct Elem16;
-
-namespace ECInput {
-class RawInputWin32 {
-public:
-    RawInputWin32();
-    virtual ~RawInputWin32() {}
-    int pad[99];
-};
-}
 
 __forceinline void Add(std::vector<ECInput::IRawInput*>& v, ECInput::RawInputWin32* p, unsigned i) { v.insert(&p, i); }
 
@@ -92,7 +95,7 @@ Input::DeviceStates::~DeviceStates()
     while (i < rawInputs.size()) {
         ECInput::IRawInput* p = rawInputs[i];
         if (p)
-            p->vf00(1);
+            delete p;
         rawInputs[i] = 0;
         ++i;
     }

@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 class SoundEventInstance;
 
 class ECMemory {
@@ -54,14 +55,6 @@ public:
 };
 } }
 
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int*, int);
-};
-}
-
 namespace FacialAnimation {
 class FacialAnimationBlueprint;
 class IFaceAnimatable;
@@ -69,7 +62,7 @@ class IFaceAnimatable;
 class FacialAnimationPlayer : public Graphics::IMemoryFootprint {
 public:
     virtual ~FacialAnimationPlayer();
-    virtual void GetMemoryFootprint(int*, int);
+    virtual void GetMemoryFootprint(int*, int*);
     virtual bool SetAnimatable(void*, bool);
     virtual bool BindBone(void*, void*, int);
     virtual bool SetPoseStore(void*);

@@ -1,5 +1,9 @@
 #include "../../include/GraphicsStructures/ConstructCrustObjectTask.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+// Preserve the opaque string declarations in the consolidated task header.
+#define wstring vc8_wstring
+#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
 namespace Multithreading {
 
@@ -12,14 +16,7 @@ public:
 };
 }
 
-namespace Multithreading {
-class SynchSafeDeleteQueue {
-public:
-    char pad0[0x10];
-    Mutex mutex;
-    static SynchSafeDeleteQueue* Get() throw();
-};
-}
+
 
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int id);
@@ -72,11 +69,11 @@ int GraphicsStructures::ConstructCrustObjectTask::Execute(float timeout)
 {
     ScopedPoolId pool(this->unk6C);
     Multithreading::SynchSafeDeleteQueue* q0 = Multithreading::SynchSafeDeleteQueue::Get();
-    q0->mutex.Lock(-1);
+    q0->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
     this->unk18 = mgr->Build(&this->first, &this->second, this->unk58, this->unk68, this->unk6C, this->unk5C, this->unk60, this->unk64);
     Multithreading::SynchSafeDeleteQueue* q1 = Multithreading::SynchSafeDeleteQueue::Get();
-    q1->mutex.Unlock();
+    q1->drainMutex.Unlock();
     if (this->unk1C != 0) this->unk1C->Set();
     return 3;
 }

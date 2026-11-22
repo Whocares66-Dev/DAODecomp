@@ -1,4 +1,5 @@
 #include "../../include/GuiMovieSet.h"
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 
 struct GuiMovieIter {
     void* cont;
@@ -35,9 +36,20 @@ void __cdecl operator_delete(void* p);
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<class T> class _Tree { public: void _Erase(void*); struct const_iterator { GuiMovieSet* owner; int* node; unsigned char valid; void _Inc(); }; };
-}
+#include <set>
+
+struct GuiMovieTreeAccess : std::set<GuiMovie*>::_Mybase {
+    using std::set<GuiMovie*>::_Mybase::_Erase;
+    typedef _Nodeptr NodePointer;
+};
+
+template<>
+void std::set<GuiMovie*>::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
+
+struct GuiMovieAdvanceIterator {
+    DAO_WStringMultimapTree::const_iterator position;
+    unsigned char valid;
+};
 
 namespace std {
 template<class T> class _Tree_const_iterator {
@@ -126,7 +138,7 @@ void GuiMovieSet::DeleteAll() {
         GuiMovie* m = *it;
         if (m) { m->~GuiMovie(); operator_delete(m); }
     }
-    ((std::_Tree<int>*)this)->_Erase(head->parent);
+    ((GuiMovieTreeAccess*)this)->_Erase((GuiMovieTreeAccess::NodePointer)head->parent);
     head->parent = head;
     unk8 = 0;
     head->left = head;
@@ -160,17 +172,18 @@ void GuiMovieSet::Insert(void* record)
 // FUNCTION: 0x00528380
 void* GuiMovieSet::Advance(void* iterator)
 {
- std::_Tree<int>::const_iterator* it = (std::_Tree<int>::const_iterator*)iterator;
- if (it->valid != 0) {
+ GuiMovieAdvanceIterator* state = (GuiMovieAdvanceIterator*)iterator;
+ DAO_WStringMultimapTree::const_iterator* it = &state->position;
+ if (state->valid != 0) {
   it->_Inc();
   int* h = (int*)head;
-  if (it->owner == 0 || it->owner != this) _invalid_parameter_noinfo();
-  if (it->node == h) {
-   it->valid = 0;
+  if (it->_Mycont == 0 || it->_Mycont != (std::_Container_base*)this) _invalid_parameter_noinfo();
+  if ((void*)it->_Mynode() == h) {
+   state->valid = 0;
   } else {
-   if (it->owner == 0) _invalid_parameter_noinfo();
-   if (it->node == (int*)it->owner->head) _invalid_parameter_noinfo();
-   return (char*)it->node + 0xc;
+   if (it->_Mycont == 0) _invalid_parameter_noinfo();
+   if (it->_Mynode() == (void*)((GuiMovieSet*)it->_Mycont)->head) _invalid_parameter_noinfo();
+   return (char*)it->_Mynode() + 0xc;
   }
  }
  return unkC;
@@ -202,3 +215,4 @@ GuiMovieSet::~GuiMovieSet()
     head = 0;
     unk8 = 0;
 }
+

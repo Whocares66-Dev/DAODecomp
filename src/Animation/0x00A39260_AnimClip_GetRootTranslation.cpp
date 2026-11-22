@@ -1,27 +1,18 @@
 #include <xmmintrin.h>
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-namespace Gff4 {
-struct StructReader {
-    unsigned int* image;
-    unsigned int imageSize;
-    __declspec(noinline) bool HasGff4Header();
-};
-}
 
 // body of 0x00A38EA0 (matched in its own file); kept here so the call clobbers are known
-__declspec(noinline) bool Gff4::StructReader::HasGff4Header()
+__declspec(noinline) int Gff4::StructReader::HasGff4Header()
 {
-    unsigned int* p = image;
+    unsigned int* p = (unsigned int*)image;
     if (p != 0 && imageSize > 0x1c && p[0] == 0x20464647 && p[1] == 0x302e3456) {
         return true;
     }
     return false;
 }
 
-class Quaternion {
-public:
-    static float* RotateVector(float* out, const Quaternion* q, const float* v);
-};
 
 class AnimClip {
 public:
@@ -29,22 +20,19 @@ public:
     bool GetRootTranslation(int timeMs, const __m128* base, const Quaternion* q, float scale, __m128* out);
 };
 
-__declspec(align(16)) struct Vec4 {
-    float x, y, z, w;
-};
 
 // FUNCTION: 0x00A39260
 bool AnimClip::GetRootTranslation(int timeMs, const __m128* base, const Quaternion* q, float scale, __m128* out)
 {
     bool result = false;
-    if (((Gff4::StructReader*)this)->HasGff4Header()) {
+    if ((unsigned char)((Gff4::StructReader*)this)->HasGff4Header()) {
         Vec4 zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
         result = GetGobTranslation(timeMs, (float*)&zero);
         Vec4 rot;
-        float* r = Quaternion::RotateVector((float*)&rot, q, (float*)&zero);
+        float* r = (float*)Quaternion::RotateVector((Vector3*)&rot, q, (const Vector3*)&zero);
         Vec4 scaled;
         scaled.x = r[0] * scale;
         scaled.y = r[1] * scale;

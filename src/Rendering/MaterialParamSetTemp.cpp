@@ -1,15 +1,28 @@
+#define vector ECStringVector
+#define wstring ECStringWideText
+#include "ECBase/ECString.h"
+#undef wstring
+#undef vector
+
+// Each recovered header carries its own partial declarations of the builder
+// and string types. Keep those layout-specific declarations local to its model.
 #include "../../include/Graphics/MaterialParamSetTemp.h"
 
-extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
+#define std MaterialParamStorage
+#define ECBase MaterialParamStrings
+#define MaterialBuilderTemp MaterialParamBuilderBase
+#include "Graphics/MaterialParamTemp.h"
+#undef MaterialBuilderTemp
+#undef ECBase
+#undef std
 
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
-
-void __cdecl _invalid_parameter_noinfo();
+#define std MaterialInternalParamStorage
+#define ECBase MaterialInternalParamStrings
+#define MaterialBuilderTemp MaterialInternalParamBuilderBase
+#include "Graphics/MaterialInternalParamTemp.h"
+#undef MaterialBuilderTemp
+#undef ECBase
+#undef std
 
 namespace std {
 template<class T> inline unsigned int vector<T>::size() const {
@@ -89,19 +102,9 @@ template<class T> inline bool vector_iterator<T>::operator!=(const vector_iterat
 }
 }
 
-namespace Graphics {
-class MaterialInternalParamTemp {
-public:
-    unsigned int CreateParam();
-};
-}
 
-namespace Graphics {
-class MaterialParamTemp {
-public:
-    void* CreateArt();
-};
-}
+
+
 
 class Core {
 public:
@@ -128,7 +131,7 @@ void Graphics::MaterialParamSetTemp::CreateInternalParams(void* out)
 {
     std::vector<unsigned int>* dst = (std::vector<unsigned int>*)out;
     for (std::vector_iterator<unsigned int> it = params.begin(); it != params.end(); ++it) {
-        unsigned int v = ((MaterialInternalParamTemp*)*it)->CreateParam();
+        unsigned int v = (unsigned int)((MaterialInternalParamTemp*)*it)->CreateParam();
         dst->push_back(v);
     }
 }

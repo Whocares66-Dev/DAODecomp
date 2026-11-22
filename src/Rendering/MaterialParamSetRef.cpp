@@ -1,13 +1,8 @@
+// Keep the STL typedef distinct from the legacy class declared by the consolidated header.
+#define wstring WideBasicString
+#include "ECBase/ECString.h"
+#undef wstring
 #include "../../include/Graphics/MaterialParamSetRef.h"
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
-
-int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
 // From src/Rendering/0x0050A190_Graphics_MaterialParamSetRef_MaterialParamSetRef.cpp
 namespace Graphics {

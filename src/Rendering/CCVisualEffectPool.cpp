@@ -1,18 +1,9 @@
-#include "../../include/CCVisualEffectPool.h"
+#include <CCVisualEffectPool.h>
+// The pool header already supplies the complete Mutex declaration for this unit.
+#pragma include_alias(<Multithreading/Mutex.h>, <CCVisualEffectPool.h>)
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Multithreading {
-class ScopedLock {
-public:
-    int pad[2];
-    ScopedLock(Mutex* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-ScopedLock(void* mutex, bool lockNow);
-bool Unlock();
-};
-}
 
 void __cdecl operator_delete(void* p);
 

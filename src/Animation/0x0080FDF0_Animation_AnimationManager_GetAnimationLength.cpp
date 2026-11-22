@@ -1,24 +1,18 @@
 #include <windows.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
-class SynchSafePointer {
+template<class T> class SynchSafePointer : public ResourceHandle {
 public:
-    int a;
-    int b;
     void Release();
     ~SynchSafePointer() { Release(); }
+    __forceinline SynchSafePointer& operator=(const SynchSafePointer& other) {
+        ResourceHandle::operator=(other);
+        return *this;
+    }
 };
 }
-
-class ResourceHandle {
-public:
-    void* target;
-    int unk4;
-    void operator=(const Multithreading::SynchSafePointer& p);
-    void operator=(const ResourceHandle& p);
-    ~ResourceHandle() { ((Multithreading::SynchSafePointer*)this)->Release(); }
-};
 
 namespace Stub {
 class Folded {
@@ -57,7 +51,7 @@ public:
     virtual void SetTimeScale(double scale);
     virtual void* GetTree(void* out, void* name);
     virtual void* GetAnimation(void* out, void* name);
-    virtual ResourceHandle FindAnimation(void* name);
+    virtual Multithreading::SynchSafePointer<int> FindAnimation(void* name);
     virtual void* FindTree(void* out, void* name);
     virtual void* CreateTreeFromXml(void* out, void* xml, unsigned int size);
     virtual void ListTreeClips(void* treeName, void* nodeNames, void* clipNames);
@@ -73,7 +67,7 @@ public:
     virtual void PurgeReleased();
     virtual void RegisterAnimation(void* clipHandle, void* name);
     virtual void RegisterTree(void* handle, void* name);
-    virtual Multithreading::SynchSafePointer LoadAnimation(void* name);
+    virtual Multithreading::SynchSafePointer<int> LoadAnimation(void* name);
 };
 }
 
@@ -81,7 +75,7 @@ public:
 float Animation::AnimationManager::GetAnimationLength(void* name)
 {
     float result = -1.0f;
-    ResourceHandle h = FindAnimation(name);
+    Multithreading::SynchSafePointer<int> h = FindAnimation(name);
     if (h.target == 0) {
         h = LoadAnimation(name);
     }
