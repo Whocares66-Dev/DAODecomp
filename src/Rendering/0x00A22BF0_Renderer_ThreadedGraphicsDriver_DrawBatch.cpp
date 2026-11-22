@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class GraphicsDriver {
@@ -17,15 +18,6 @@ public:
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
-
-class GraphicsCommandRing {
-public:
-    int pad0[0x600000 / 4];
-    void* writeCursor;
-    int pad1[(0x60000c - 0x600004) / 4];
-    int freeBytes;
-    long pendingCommands;
-};
 
 class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
 public:
@@ -106,7 +98,7 @@ void Renderer::ThreadedGraphicsDriver::DrawBatch(void* batchp, int p2, int p3, i
             r = commandRing;
             *(int*)r->writeCursor = p3;
             r->writeCursor = (char*)r->writeCursor + 4;
-            InterlockedIncrement(&commandRing->pendingCommands);
+            InterlockedIncrement((volatile LONG*)&commandRing->pendingCommands);
             return;
         }
         r->freeBytes = r->freeBytes + -0x20;
@@ -140,7 +132,7 @@ void Renderer::ThreadedGraphicsDriver::DrawBatch(void* batchp, int p2, int p3, i
         r = commandRing;
         *(int*)r->writeCursor = p3;
         r->writeCursor = (char*)r->writeCursor + 4;
-        InterlockedIncrement(&commandRing->pendingCommands);
+        InterlockedIncrement((volatile LONG*)&commandRing->pendingCommands);
         return;
     }
     r->freeBytes = r->freeBytes + -0x18;
@@ -166,5 +158,5 @@ void Renderer::ThreadedGraphicsDriver::DrawBatch(void* batchp, int p2, int p3, i
     r = commandRing;
     *(int*)r->writeCursor = p3;
     r->writeCursor = (char*)r->writeCursor + 4;
-    InterlockedIncrement(&commandRing->pendingCommands);
+    InterlockedIncrement((volatile LONG*)&commandRing->pendingCommands);
 }

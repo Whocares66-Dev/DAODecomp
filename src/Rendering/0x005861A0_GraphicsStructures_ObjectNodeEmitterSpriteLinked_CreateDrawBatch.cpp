@@ -1,22 +1,4 @@
-namespace Math {
-struct Vector4f {
-    float v[4];
-};
-}
-
-namespace std {
-template<class T>
-class vector {
-public:
-    vector(unsigned int count);
-    void push_back(const T& value);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-private:
-    int pad[4];
-};
-}
-
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
 
 class D3DDevice {
@@ -70,41 +52,10 @@ public:
 
 namespace GraphicsStructures {
 
-class ObjectNodeBase0 {
-public:
-    virtual ~ObjectNodeBase0() {}
-    virtual void Notify0();
-};
-
-class IfaceAt4 {
-public:
-    virtual void Notify4();
-};
-
-class IfaceAt8 {
-public:
-    virtual void Notify8();
-};
-
-class IfaceAtC {
-public:
-    virtual void NotifyC();
-};
-
-class ObjectNode : public ObjectNodeBase0, public IfaceAt4, public IfaceAt8, public IfaceAtC {
-public:
-    virtual ~ObjectNode();
-    void ReleaseDrawBatch();
-};
-
 class ObjectNodeEmitterSprite : public ObjectNode {
 public:
     virtual ~ObjectNodeEmitterSprite();
     int GetVertexStride();
-private:
-    int pad0[(0x16c - 0x10) / 4];
-public:
-    int unk16c;
 };
 
 class SpriteParticle;
@@ -131,15 +82,15 @@ bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void*
 {
     ReleaseDrawBatch();
     int stride = GetVertexStride();
-    Math::Vector4f elem;
-    *(void**)&elem.v[0] = g_particleStandardVertexPool->vb24;
-    *(int*)&elem.v[1] = 0;
-    *(int*)&elem.v[2] = 0;
-    *(int*)&elem.v[3] = stride;
+    float elem[4];
+    *(void**)&elem[0] = g_particleStandardVertexPool->vb24;
+    *(int*)&elem[1] = 0;
+    *(int*)&elem[2] = 0;
+    *(int*)&elem[3] = stride;
     std::vector<Math::Vector4f> batch(0);
-    batch.push_back(elem);
+    batch.push_back(*(const Math::Vector4f*)elem);
     D3DDriver::D3DDevice* device = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
-    unk16c = device->CreateBatch(g_particleStandardVertexPool->vb28, &batch, declaration);
+    drawBatch = (Graphics::Batch*)device->CreateBatch(g_particleStandardVertexPool->vb28, &batch, declaration);
     return true;
 }
 

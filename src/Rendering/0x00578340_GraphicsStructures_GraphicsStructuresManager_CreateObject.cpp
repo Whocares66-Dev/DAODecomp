@@ -1,3 +1,12 @@
+#include "GraphicsStructures/ConstructObjectTask.h"  // verified class header (tools/adopt.py)
+// Isolate the independent STL and task declarations in the queue header.
+#define wstring ThreadManagerWString
+#define vector ThreadManagerVector
+#define Task ThreadManagerTask
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef Task
+#undef vector
+#undef wstring
 extern unsigned int g_graphicsThreadId;
 
 namespace ECMemory {
@@ -11,36 +20,9 @@ int __cdecl ReturnMaxInt();
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
 
-class Task {
-public:
-    int pad0[1];
-};
-
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
-};
-
-class Event {
-public:
-    Event(unsigned char manualReset, unsigned char initialState);
-    ~Event();
-    bool Reset();
-    bool Wait(unsigned int timeoutMs);
-};
 }
 
 namespace GraphicsStructures {
-class ConstructObjectTask {
-public:
-    ConstructObjectTask();
-    virtual ~ConstructObjectTask();
-    void Reset(void* event, void* params, int word, int pool);
-    int pad0[5];
-    void* result18;
-};
-
 class GraphicsStructuresManager {
 public:
     virtual ~GraphicsStructuresManager();
@@ -59,9 +41,9 @@ void* GraphicsStructures::GraphicsStructuresManager::CreateObject(void* objectPa
         static ConstructObjectTask s_task;
         s_doneEvent.Reset();
         s_task.Reset(&s_doneEvent, objectParams, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
-        Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task*)&s_task, 0);
+        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadManagerTask*)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return s_task.result18;
+        return (void*)s_task.unk18;
     }
     char* o = (char*)objectParams;
     return this->CreateObjectDirect(objectParams, o + 0x1c, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(),

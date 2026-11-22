@@ -1,22 +1,7 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) { v = x; }
-    TypeWord(const TypeWord& o) { v = o.v; }
-    ~TypeWord() {}
-};
-
-struct Field {
-    unsigned int unk0;
-    TypeWord typeWord;   // +4
-    unsigned int offset; // +8
-};
-
-struct TemplateView {
-    int pad0[4];
-    Field* FindFieldById(unsigned int fieldId);
-};
 
 class File {
 public:
@@ -44,9 +29,9 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void* value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field* field = view.FindFieldById(fieldId);
+    Gff4::Field* field = (Gff4::Field*)view.FindFieldById(fieldId);
     if (field != 0) {
-        unsigned int t = field->typeWord.v;
+        unsigned int t = field->typeWord;
         bool neg = ((t >> 31) & 1) != 0;
         if (neg) return;
         bool f29 = ((t >> 29) & 1) != 0;
@@ -54,6 +39,6 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void* value)
         bool f30 = ((t >> 30) & 1) != 0;
         if (f30) return;
         if ((t & 0xffff) != 0) return;
-        block->WriteByte(field->offset + unk4, (unsigned char*)value);
+        block->WriteByte(field->unk08 + unk4, (unsigned char*)value);
     }
 }

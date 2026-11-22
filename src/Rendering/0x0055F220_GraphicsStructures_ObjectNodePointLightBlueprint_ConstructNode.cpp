@@ -1,21 +1,8 @@
-namespace GraphicsStructures {
-
-class ObjectNodePointLight {
-public:
-    ObjectNodePointLight(void* owner, void* blueprint);
-    static void* operator new(unsigned int, void* p) { return p; }
-    static void operator delete(void*, void*) {}
-};
-
-class ObjectNodePointLightBlueprint {
-public:
-    static void* ConstructNode(void* memory, void* owner, void* blueprint);
-};
-
-}
+#include "GraphicsStructures/ObjectNodePointLight.h"  // verified class header (tools/adopt.py)
+#include <new>
 
 // FUNCTION: 0x0055F220
-void* __cdecl GraphicsStructures::ObjectNodePointLightBlueprint::ConstructNode(void* memory, void* owner, void* blueprint)
+void* __cdecl ObjectNodePointLightBlueprint_ConstructNode(void* memory, void* owner, void* blueprint)
 {
-    return new (memory) ObjectNodePointLight(owner, blueprint);
+    return new (memory) GraphicsStructures::ObjectNodePointLight(owner, blueprint);
 }

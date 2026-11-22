@@ -4,18 +4,11 @@ public:
 
 class CBWCBlowFish : public CBWCBase {
 public:
-    class Block {
-    public:
-        unsigned int a;
-        unsigned int b;
-        Block(unsigned int a, unsigned int b);
-        Block(const Block& o);
-        ~Block() {}
-    };
+    class Block;
     class State {
     public:
         int data[0x1050 / 4];
-        State(Block b = Block(0, 0));
+        State(Block b);
     };
     CBWCBlowFish();
     virtual bool SetKey(void* key, unsigned int keyLength, unsigned char* status);
@@ -31,7 +24,20 @@ public:
     State state;
 };
 
+// Block.h represents the enclosing class as a namespace. Qualify its
+// definition here so Block retains its nested-class identity.
+typedef CBWCBlowFish BlowFishOwner;
+#define namespace extern "C++"
+#define CBWCBlowFish
+#define class class BlowFishOwner::
+#define public public: Block(const Block&); ~Block() {} public
+#include "CBWCBlowFish/Block.h"
+#undef public
+#undef class
+#undef CBWCBlowFish
+#undef namespace
+
 // FUNCTION: 0x004EF110
-CBWCBlowFish::CBWCBlowFish()
+CBWCBlowFish::CBWCBlowFish() : state(Block(0, 0))
 {
 }

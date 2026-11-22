@@ -1,14 +1,21 @@
+// The independently consolidated headers have overlapping auxiliary declarations.
+#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetPhysicsScene(int unused);
-};
-}
+#undef Vector4f
+#define Vec4 SceneVec4
+#define PhysicsScene ScenePhysicsScene
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#undef PhysicsScene
+#undef Vec4
+#define wstring ParticleWstring
+#define Matrix4x4f ParticleMatrix4x4f
+// Supply the emitter operation omitted by the particle header, without changing its layout.
+#define gravity gravity; void Birth(PhysicsSpriteParticle*, float*, float*, unsigned char)
+namespace GraphicsStructures { class PhysicsSpriteParticle; }
+#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
+#undef gravity
+#undef Matrix4x4f
+#undef wstring
 
 namespace GraphicsStructures {
 
@@ -84,29 +91,12 @@ public:
     virtual float vf56();
 };
 
-class ObjectNodeEmitter {
-public:
-    void Birth(PhysicsSpriteParticle* particle, float* position, float* direction, unsigned char useGivenDirection);
-};
-
 template<class T>
 class Array {
 public:
     void* operator[](unsigned int index);
 private:
     char pad0[0x20];
-};
-
-class PhysicsSpriteParticle {
-public:
-    void CreatePhysicsActor(void* scene, void* emitter);
-private:
-    char pad0[0x20];
-public:
-    float unk20;
-    float unk24;
-    float unk28;
-    float unk2c;
 };
 
 struct Quat4 {
@@ -119,15 +109,10 @@ public:
     void SpawnParticle(float* position, float* direction, void* unused, unsigned char useGivenDirection);
     unsigned int NextRingIndex(unsigned int index);
 private:
-    char pad0[0x60];
-    Math::Matrix4x4f unk60;
-    char pad00[0x154 - 0xa0];
-    EmitterSceneOwner* unk154;
-    char pad1[0x310 - 0x158];
-    PhysicsFlags* unk310;
-    char pad2[0x344 - 0x314];
-    float unk344;
-    char pad3[0x35c - 0x348];
+    __forceinline Math::Matrix4x4f& Matrix60() { return *(Math::Matrix4x4f*)(pad0 + 0x60); }
+    __forceinline EmitterSceneOwner* Owner154() { return *(EmitterSceneOwner**)(pad0 + 0x154); }
+    __forceinline PhysicsFlags* Flags310() { return (PhysicsFlags*)emitterBlueprint; }
+    __forceinline float& Rate344() { return *(float*)(pad314 + 0x344 - 0x314); }
     float unk35c;
     float unk360;
     char pad4[0x368 - 0x364];
@@ -152,7 +137,7 @@ void GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::SpawnParticle(float* 
 {
     unsigned int idx = unk524;
     unsigned int next = ((ObjectNodeEmitterSpriteLinked<SpriteParticle>*)this)->NextRingIndex(idx);
-    unsigned int count = unk310->unk2b0;
+    unsigned int count = Flags310()->unk2b0;
     if (count > 0) {
         unk528 = (unk528 + 1) % count;
     }
@@ -161,20 +146,20 @@ void GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::SpawnParticle(float* 
         ObjectNodeEmitterSpriteLinked<T>* __restrict self = this;
         unsigned int s1 = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
         int r1 = (int)((s1 >> 16) & 0x7fff);
-        p->unk24 = 1.0f / unk344;
-        p->unk20 = 0.0f;
-        p->unk2c = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * self->unk360 + self->unk35c;
+        ((float*)p->pad20)[1] = 1.0f / Rate344();
+        ((float*)p->pad20)[0] = 0.0f;
+        ((float*)p->pad20)[3] = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * self->unk360 + self->unk35c;
         ParticleRandomSeedRibbon = s1 * 0x343fd + 0x269ec3;
-        p->unk28 = (float)((float)(int)((ParticleRandomSeedRibbon >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * self->unk368 + 1.0;
+        ((float*)p->pad20)[2] = (float)((float)(int)((ParticleRandomSeedRibbon >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * self->unk368 + 1.0;
         Birth(p, position, direction, false);
         Quat4 q;
         q.x = 0.0f;
         q.y = 0.0f;
         q.z = 0.0f;
         q.w = 1.0f;
-        unk60.ToQuaternion(&q.x, (float)unk154->vf56());
-        if ((unk310->unk130 & 1) != 0) {
-            p->CreatePhysicsActor(unk154->vf41()->GetPhysicsScene(0), this);
+        Matrix60().ToQuaternion(&q.x, (float)Owner154()->vf56());
+        if ((Flags310()->unk130 & 1) != 0) {
+            p->CreatePhysicsActor((Physics::PhysicsScene*)Owner154()->vf41()->GetPhysicsScene(0), this);
         }
         unk524 = next;
     }

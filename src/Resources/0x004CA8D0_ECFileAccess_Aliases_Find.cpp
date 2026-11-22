@@ -1,12 +1,4 @@
-namespace ECBase {
-    class ECString {
-    public:
-        int pad0[5];
-        unsigned int length;
-        int pad1;
-        bool operator==(const void* other);
-    };
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 namespace ECFileAccess {
     struct AliasNode {
@@ -27,9 +19,9 @@ extern ECBase::ECString g_emptyString;
 // FUNCTION: 0x004CA8D0
 const void* ECFileAccess::Aliases::Find(const void* name)
 {
-    if (((const ECBase::ECString*)name)->length > 0) {
+    if (((const ECBase::ECString*)name)->size() > 0) {
         for (AliasNode* node = head; node != 0; node = node->next) {
-            if (node->key == name) {
+            if (node->key == *(const ECBase::ECString*)name) {
                 return &node->value;
             }
         }

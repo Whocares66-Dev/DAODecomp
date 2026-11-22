@@ -1,4 +1,8 @@
-namespace Graphics { class MaterialSemantic { public: void NotifyPasses(void*); }; }
+// Keep the verified header string representation separate from the VC8 STL string.
+#define wstring MaterialSemanticWString
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
+#undef wstring
+
 #include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 #include "Graphics/TextureParameterMap.h"  // verified class header (tools/adopt.py)
 namespace Renderer { class Obj { public: virtual void v0(); virtual void v1(); virtual void v2(void*); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(void*); }; }

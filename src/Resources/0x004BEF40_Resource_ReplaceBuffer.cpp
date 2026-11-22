@@ -1,3 +1,10 @@
+// ResourceSource.h carries a partial Resource declaration for its map helpers.
+// Keep that helper distinct from the full buffer layout implemented here.
+#define Resource ResourceSourceResource
+#include "ECResMan/ResourceSource.h"
+#undef Resource
+#undef Yield
+
 namespace Multithreading {
 void Yield();
 }
@@ -11,11 +18,6 @@ public:
 
 ResMan* __cdecl Manager();
 
-class ResourceSource {
-public:
-    bool Lock(bool block);
-    bool Unlock();
-};
 }
 
 namespace ECMemory {

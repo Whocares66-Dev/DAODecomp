@@ -1,3 +1,4 @@
+#include "GraphicsStructures/AgeMapKey.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -5,15 +6,6 @@ public:
 };
 }
 
-namespace GraphicsStructures {
-struct AgeMapKey {
-    float f0;
-    float f4;
-    int pad8[4];
-    float f18;
-    float f1C;
-};
-}
 using GraphicsStructures::AgeMapKey;
 
 namespace std {
@@ -60,9 +52,9 @@ __forceinline AgeMapKey* ElemAtFirst(std::vector<AgeMapKey>* v)
 void __stdcall GraphicsStructures::PrepareAgeMap(void* ageMap)
 {
     std::vector<AgeMapKey>* v = (std::vector<AgeMapKey>*)ageMap;
-    ElemAtFirst(v)->f4 = 0.0f;
-    ElemAtFirst(v)->f18 *= 0.5;
-    ElemAtFirst(v)->f1C *= 0.5;
+    ElemAtFirst(v)->inverseGapFromPrevious = 0.0f;
+    ElemAtFirst(v)->scaleX *= 0.5;
+    ElemAtFirst(v)->scaleY *= 0.5;
     unsigned int i = 1;
     if (v->size() > i) {
         unsigned int off = 0x20;
@@ -70,9 +62,9 @@ void __stdcall GraphicsStructures::PrepareAgeMap(void* ageMap)
             AgeMapKey* a = ElemAtOff(v, i, off);
             AgeMapKey* b = ElemAtOff(v, i - 1, off - 0x20);
             AgeMapKey* c = ElemAtOff(v, i, off);
-            c->f4 = (float)(1.0 / (a->f0 - b->f0));
-            ElemAtOff(v, i, off)->f18 *= 0.5;
-            ElemAtOff(v, i, off)->f1C *= 0.5;
+            c->inverseGapFromPrevious = (float)(1.0 / (a->percentLifeElapsed - b->percentLifeElapsed));
+            ElemAtOff(v, i, off)->scaleX *= 0.5;
+            ElemAtOff(v, i, off)->scaleY *= 0.5;
             ++i;
             off += 0x20;
         } while (i < v->size());

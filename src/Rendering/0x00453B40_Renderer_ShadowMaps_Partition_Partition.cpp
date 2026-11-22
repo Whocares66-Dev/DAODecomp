@@ -1,6 +1,10 @@
 
 #include <xmmintrin.h>
+// AABB declares an unused Vector3 helper that conflicts with Plane's vector.
+#define Vector3 AABBVector3
 #include "Math/AABB.h"  // verified class header (tools/adopt.py)
+#undef Vector3
+#include "Math/Plane.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> class vector {
@@ -22,18 +26,6 @@ struct __declspec(align(16)) Matrix4x4f {
     __m128 row3;
     static void* GetIdentity();
     Matrix4x4f() { __m128* m = (__m128*)GetIdentity(); row0=m[0]; row1=m[1]; row2=m[2]; row3=m[3]; }
-};
-
-// Plane's shared header also declares an incompatible Math::Vector3.
-// Keep the plane layout here while using the verified AABB declarations.
-struct N3 { float v[3]; N3(float z = 1) { v[0]=0; v[1]=0; v[2]=z; } };
-class Plane {
-public:
-    virtual ~Plane();
-    Plane();
-    char pad0[12];
-    N3 n;
-    float distance;
 };
 
 struct ZeroVector4f : Vector4f {

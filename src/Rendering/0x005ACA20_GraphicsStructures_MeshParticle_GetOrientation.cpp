@@ -1,26 +1,9 @@
-namespace Math {
-struct Vector4f {
-    float x, y, z;
-    float w;
-    Vector4f() : x(0.0f), y(0.0f), z(0.0f) {}
-    __forceinline float Dot(const Vector4f& o) const { return y * o.y + x * o.x + z * o.z; }
-};
+#include "Quaternion.h"
+
+__forceinline float Dot(const Math::Vector4f& a, const Math::Vector4f& b)
+{
+    return a.y * b.y + a.x * b.x + a.z * b.z;
 }
-
-struct Quaternion {
-    float x, y, z, w;
-    Quaternion* FromAxisAngle(const float* axis, float angle);
-    static Quaternion* FromTo(Quaternion* out, const float* from, const float* to);
-    static Quaternion* Multiply(Quaternion* out, const Quaternion& a, const Quaternion& b);
-};
-
-struct Vector3 {
-    float x, y, z;
-    struct UnitZ {
-        static Vector3 s_vector;
-        static unsigned s_guard;
-    };
-};
 
 namespace GraphicsStructures {
 class MeshParticle {
@@ -46,27 +29,24 @@ public:
 // FUNCTION: 0x005ACA20
 void GraphicsStructures::MeshParticle::GetOrientation(float* outQuat, const float* dir)
 {
-    float len2 = velocity.Dot(velocity);
-    Quaternion local_20;
+    float len2 = Dot(velocity, velocity);
+    Quaternion q;
     Quaternion local_10;
+    typedef Quaternion* (__cdecl *FromToWithResult)(Quaternion*, const Vector3*, const Vector3*);
     Quaternion* pq;
     if (len2 > 0.0f) {
-        pq = Quaternion::FromTo(&local_20, dir, &velocity.x);
+        pq = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)(&q, (const Vector3*)dir, (const Vector3*)&velocity.x);
     } else {
-        if ((Vector3::UnitZ::s_guard & 1) == 0) {
-            Vector3::UnitZ::s_guard = Vector3::UnitZ::s_guard | 1;
-            Vector3::UnitZ::s_vector.x = 0.0f;
-            Vector3::UnitZ::s_vector.y = 0.0f;
-            Vector3::UnitZ::s_vector.z = 1.0f;
-        }
-        pq = Quaternion::FromTo(&local_20, (const float*)&Vector3::UnitZ::s_vector, dir);
+        pq = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)(&q, Vector3::UnitZ(), (const Vector3*)dir);
     }
     outQuat[0] = pq->x;
     outQuat[1] = pq->y;
     outQuat[2] = pq->z;
     outQuat[3] = pq->w;
-    Quaternion* b = local_20.FromAxisAngle(&spinAxis.x, spinAngle);
-    Quaternion* m = Quaternion::Multiply(&local_10, *(Quaternion*)outQuat, *b);
+    Quaternion* b = q.FromAxisAngle(&spinAxis.x, spinAngle);
+    // MSVC x86 returns this class through a caller-provided result buffer.
+    typedef Quaternion* (__cdecl *MultiplyWithResult)(Quaternion*, const Quaternion&, const Quaternion&);
+    Quaternion* m = reinterpret_cast<MultiplyWithResult>(&Quaternion::Multiply)(&local_10, *(Quaternion*)outQuat, *b);
     outQuat[0] = m->x;
     outQuat[1] = m->y;
     outQuat[2] = m->z;

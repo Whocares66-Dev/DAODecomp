@@ -1,12 +1,13 @@
 // Candidate for 0x007E9D80 CCVisualEffect::GetDurationSoundPitch. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class TwoDimArrayCache {
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+class VisualEffectCache : public TwoDimArrayCache {
 public:
-    void * GetEntry(unsigned int key);
+    virtual TwoDimArrayCache::Entry* CreateEntry();
 };
 
-extern TwoDimArrayCache g_visualEffectCache;
+extern VisualEffectCache g_visualEffectCache;
 
 class CCVisualEffect {
 public:

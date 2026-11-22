@@ -1,28 +1,17 @@
 // Candidate for 0x005733C0 GraphicsStructures::GraphicsStructuresManager::CreateCrustObject
 
+#include "GraphicsStructures/ConstructCrustObjectTask.h"  // verified class header (tools/adopt.py)
+// Keep the task header's declarations; the manager header supplies separate opaque views.
+#define wstring ThreadManager_wstring
+#define Task ThreadManagerTask
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef Task
+#undef wstring
 extern unsigned int g_graphicsThreadId;
 
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
 
-class Event {
-public:
-    Event(unsigned char manualReset, unsigned char initialState);
-    ~Event();
-    bool Reset();
-    bool Wait(unsigned int timeoutMs);
-};
-
-class Task {
-public:
-    virtual ~Task();
-};
-
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
-};
 }
 
 namespace ECMemory {
@@ -34,14 +23,10 @@ int ReturnMaxInt();
 }
 
 namespace GraphicsStructures {
-class ConstructCrustObjectTask {
+// The field-setting routine is external to the consolidated task declaration.
+class CrustTaskFields : public ConstructCrustObjectTask {
 public:
-    ConstructCrustObjectTask();
-    virtual ~ConstructCrustObjectTask();
     void SetFields_0x1C_0x58_0x5C_0x60_0x64_0x68_0x6C(void* doneEvent, void* name, void* name2, int a3, int maxInt, int pool, int a4, int a5, int a6);
-    int pad4[5];
-    void* field18;
-    int pad1C[21];
 };
 }
 
@@ -71,10 +56,10 @@ void * GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(void* na
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructCrustObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.SetFields_0x1C_0x58_0x5C_0x60_0x64_0x68_0x6C(&s_doneEvent, name, name2, a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
-        Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task*)&s_task, 0);
+        ((CrustTaskFields&)s_task).SetFields_0x1C_0x58_0x5C_0x60_0x64_0x68_0x6C(&s_doneEvent, name, name2, a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadManagerTask*)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return s_task.field18;
+        return (void*)s_task.unk18;
     }
     return this->CreateCrustObjectDirect(name, name2, (void*)a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
 }

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -15,12 +16,8 @@ struct NodeRef {
     void* child;   // +0x44
 };
 
-class ResourceHandle {
-public:
-    NodeRef* GetNode();
-private:
-    char pad[8];
-};
+// Node lookup receives the handle in ECX.
+extern NodeRef* __fastcall GetNode(ResourceHandle* handle);
 
 extern unsigned char g_primitiveMaterialNoD;
 extern unsigned char g_primitiveMaterialW;
@@ -43,9 +40,9 @@ void __cdecl GraphicsStructures::SetPrimitiveMaterialFlags(int wireframe, int fl
     g_primitiveMaterialW = (unsigned char)wireframe;
     g_primitiveMaterialNoD = (unsigned char)flagB;
     std::wstring name(GetPrimitiveMaterial(wireframe, flagB, 0));
-    SetNodeTreeMaterialName(g_primitiveBoxMesh.GetNode()->child, &name);
-    SetNodeTreeMaterialName(g_primitiveConeMesh.GetNode()->child, &name);
-    SetNodeTreeMaterialName(g_primitiveCylinderMesh.GetNode()->child, &name);
-    SetNodeTreeMaterialName(g_primitiveCapsuleMesh.GetNode()->child, &name);
-    SetNodeTreeMaterialName(g_primitiveSphereMesh.GetNode()->child, &name);
+    SetNodeTreeMaterialName(GetNode(&g_primitiveBoxMesh)->child, &name);
+    SetNodeTreeMaterialName(GetNode(&g_primitiveConeMesh)->child, &name);
+    SetNodeTreeMaterialName(GetNode(&g_primitiveCylinderMesh)->child, &name);
+    SetNodeTreeMaterialName(GetNode(&g_primitiveCapsuleMesh)->child, &name);
+    SetNodeTreeMaterialName(GetNode(&g_primitiveSphereMesh)->child, &name);
 }

@@ -1,9 +1,31 @@
+#define _SECURE_SCL 0
 #include <windows.h>
-#include "Gff4/TemplateView.h"
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 struct Vector4f { float x, y, z, w; };
 typedef struct { float x, y, z; } Vector3f;
+}
+
+namespace std {
+template<> vector<Math::Vector3f>::iterator vector<Math::Vector3f>::begin();
+template<> vector<Math::Vector3f>::iterator vector<Math::Vector3f>::end();
+}
+
+// The shipped vector accessors return raw pointers; adapt their return ABI
+// while retaining the standard container declaration.
+typedef std::vector<Math::Vector3f> SpawnPoints;
+__forceinline Math::Vector3f* SpawnPointsBegin(SpawnPoints& points)
+{
+    typedef SpawnPoints::iterator (SpawnPoints::*IteratorMethod)();
+    typedef Math::Vector3f* (SpawnPoints::*PointerMethod)();
+    return (points.*reinterpret_cast<PointerMethod>(static_cast<IteratorMethod>(&SpawnPoints::begin)))();
+}
+__forceinline Math::Vector3f* SpawnPointsEnd(SpawnPoints& points)
+{
+    typedef SpawnPoints::iterator (SpawnPoints::*IteratorMethod)();
+    typedef Math::Vector3f* (SpawnPoints::*PointerMethod)();
+    return (points.*reinterpret_cast<PointerMethod>(static_cast<IteratorMethod>(&SpawnPoints::end)))();
 }
 
 namespace ECBase {
@@ -16,29 +38,21 @@ public:
 };
 }
 
-// FlatRef.h cannot be used here: it conflicts with TemplateView.h and its
-// FlatFile declaration omits the two array append methods.
+// The verified FlatRef.h does not declare the separately defined array append operations.
+// This extension adds no data; the address names identify their existing bodies.
 namespace Gff4 {
-class FlatRef {
+class SpawnVolumeFile : public FlatFile {
 public:
-    TemplateView GetTemplateView();
-    void SetByteField(void* field, const unsigned char* value);
-    void SetDwordField(void* field, const unsigned int* value);
-    void SetOffsetField(void* field, unsigned int value);
-};
-class FlatFile {
-public:
-    int AppendUShortArray(unsigned int count, const void* src);
-    int AppendVector4Array(unsigned int count, const void* src);
+    int FUN_0059D4A0(unsigned int count, const void* src); // FlatFile::AppendUShortArray
+    int FUN_0059D500(unsigned int count, const void* src); // FlatFile::AppendVector4Array
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    T* begin();
-    T* end();
-};
+__forceinline void* FindSpawnField(Gff4::FlatRef* ref, unsigned int id)
+{
+    // GetTemplateView writes the four-word view into caller-provided storage.
+    struct { void* file; void* base; void* record; void* fields; } view;
+    return ((Gff4::TemplateView*)ref->GetTemplateView(&view))->FindFieldById(id);
 }
 
 extern char DAT_00c32398;
@@ -60,9 +74,9 @@ typedef struct {
     std::vector<Math::Vector3f> pts40;
 } StreamData;
 
-__forceinline unsigned AppendVectors(Gff4::FlatFile* file, Array<Math::Vector4f>& arr)
+__forceinline unsigned AppendVectors(Gff4::SpawnVolumeFile* file, Array<Math::Vector4f>& arr)
 {
-    return file->AppendVector4Array(arr.first, arr.At(0));
+    return file->FUN_0059D500(arr.first, arr.At(0));
 }
 
 // FUNCTION: 0x0059D560
@@ -75,13 +89,13 @@ void __stdcall StoreSpawnVolumeData(void* streamData, Gff4::FlatRef* dstRef)
         if (stream->unkC == 0 &&
             (stream->unk14 == 0 || stream->unk10 - (stream->unk10 / 3) * 3 == 0)) {
             b = 1;
-            dstRef->SetByteField(dstRef->GetTemplateView().FindFieldById(0x1818), &b);
+            dstRef->SetByteField(FindSpawnField(dstRef, 0x1818), &b);
             d = stream->unkC;
-            dstRef->SetDwordField(dstRef->GetTemplateView().FindFieldById(0x1819), &d);
+            dstRef->SetDwordField(FindSpawnField(dstRef, 0x1819), &d);
             d = stream->unk10;
-            dstRef->SetDwordField(dstRef->GetTemplateView().FindFieldById(0x181d), &d);
+            dstRef->SetDwordField(FindSpawnField(dstRef, 0x181d), &d);
             d = stream->unk14;
-            dstRef->SetDwordField(dstRef->GetTemplateView().FindFieldById(0x181e), &d);
+            dstRef->SetDwordField(FindSpawnField(dstRef, 0x181e), &d);
 
             unsigned short* src;
             if (stream->begin24 != 0 && ((stream->end28 - stream->begin24) >> 1) != 0) {
@@ -92,31 +106,31 @@ void __stdcall StoreSpawnVolumeData(void* streamData, Gff4::FlatRef* dstRef)
                 src = (unsigned short*)&DAT_00c32398;
             }
             unsigned int count = stream->unk10;
-            Gff4::FlatFile* file = *(Gff4::FlatFile**)dstRef;
-            unsigned int off = file->AppendUShortArray(count, src);
-            dstRef->SetOffsetField(dstRef->GetTemplateView().FindFieldById(8), off);
+            Gff4::SpawnVolumeFile* file = *(Gff4::SpawnVolumeFile**)dstRef;
+            unsigned int off = file->FUN_0059D4A0(count, src);
+            dstRef->SetOffsetField(FindSpawnField(dstRef, 8), off);
             return;
         }
     } else if (stream->type == 2 &&
                (stream->unk8 == 2 || stream->unk10 - (stream->unk10 / 3) * 3 == 0)) {
         b = 0;
-        dstRef->SetByteField(dstRef->GetTemplateView().FindFieldById(0x1818), &b);
+        dstRef->SetByteField(FindSpawnField(dstRef, 0x1818), &b);
         d = stream->unk4;
-        dstRef->SetDwordField(dstRef->GetTemplateView().FindFieldById(0x1817), &d);
+        dstRef->SetDwordField(FindSpawnField(dstRef, 0x1817), &d);
         d = stream->unk8;
-        dstRef->SetDwordField(dstRef->GetTemplateView().FindFieldById(0x1819), &d);
+        dstRef->SetDwordField(FindSpawnField(dstRef, 0x1819), &d);
         d = stream->unk10;
-        dstRef->SetDwordField(dstRef->GetTemplateView().FindFieldById(0x181d), &d);
+        dstRef->SetDwordField(FindSpawnField(dstRef, 0x181d), &d);
         b = stream->unk18;
-        dstRef->SetByteField(dstRef->GetTemplateView().FindFieldById(0x181c), &b);
+        dstRef->SetByteField(FindSpawnField(dstRef, 0x181c), &b);
         b = stream->unk19;
-        dstRef->SetByteField(dstRef->GetTemplateView().FindFieldById(0x181b), &b);
+        dstRef->SetByteField(FindSpawnField(dstRef, 0x181b), &b);
         d = stream->unk1C;
-        dstRef->SetDwordField(dstRef->GetTemplateView().FindFieldById(0x181f), &d);
+        dstRef->SetDwordField(FindSpawnField(dstRef, 0x181f), &d);
 
         Array<Math::Vector4f> arr(0);
-        Math::Vector3f* p = stream->pts40.begin();
-        if (p != stream->pts40.end()) {
+        Math::Vector3f* p = SpawnPointsBegin(stream->pts40);
+        if (p != SpawnPointsEnd(stream->pts40)) {
             do {
                 __declspec(align(16)) Math::Vector4f v;
                 v.x = p->x;
@@ -124,10 +138,10 @@ void __stdcall StoreSpawnVolumeData(void* streamData, Gff4::FlatRef* dstRef)
                 v.z = p->z;
                 arr.PushBack(&v);
                 ++p;
-            } while (p != stream->pts40.end());
+            } while (p != SpawnPointsEnd(stream->pts40));
         }
-        unsigned int off = AppendVectors(*(Gff4::FlatFile**)dstRef, arr);
-        dstRef->SetOffsetField(dstRef->GetTemplateView().FindFieldById(0x10), off);
+        unsigned int off = AppendVectors(*(Gff4::SpawnVolumeFile**)dstRef, arr);
+        dstRef->SetOffsetField(FindSpawnField(dstRef, 0x10), off);
     }
 }
 }

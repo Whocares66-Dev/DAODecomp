@@ -1,18 +1,15 @@
+#include "GraphicsStructures/ConstructMergeObjectTask.h"  // verified class header (tools/adopt.py)
+// Keep this header's independent shared-type declarations separate.
+#define wstring ThreadManagerWString
+#define ECDynArray ThreadManagerDynArray
+#define Task ThreadManagerTask
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#undef Task
+#undef ECDynArray
+#undef wstring
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
-class Task;
-class Event {
-public:
-    Event(unsigned char manualReset, unsigned char initialState);
-    ~Event();
-    bool Reset();
-    bool Wait(unsigned int timeoutMs);
-};
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
-};
+
 }
 
 namespace ECMemory {
@@ -26,16 +23,6 @@ int ReturnMaxInt();
 extern unsigned int g_graphicsThreadId;
 
 namespace GraphicsStructures {
-class ConstructMergeObjectTask {
-public:
-    ConstructMergeObjectTask();
-    virtual ~ConstructMergeObjectTask();
-    void Reset(void* event, void* partNames, void* name, int limit, int pool, int w0, int w1, int w2);
-    int unk04[5];
-    void* field18;
-    int unk1C[14];
-};
-
 namespace Graphics {
 class IGraphicsStructuresManager {
 public:
@@ -67,10 +54,10 @@ void * GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void* a,
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, a, b, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
-        Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task*)&s_task, 0);
+        s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString>*)a, *(const std::wstring*)b, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
+        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadManagerTask*)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return s_task.field18;
+        return (void*)s_task.unk18;
     }
     return this->CreateMergeObjectDirect(a, b, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
 }

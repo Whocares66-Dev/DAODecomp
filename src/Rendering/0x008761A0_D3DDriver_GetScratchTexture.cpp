@@ -1,4 +1,5 @@
 #include <d3d9.h>
+#include "D3DDriver/ScratchTextureKey.h"  // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
 extern int DAT_00c3a1a4;
@@ -10,17 +11,10 @@ template<class K, class V> struct map {
 };
 }
 
-class D3DDriver {
-public:
-    struct ScratchTextureKey {
-        int width;
-        int height;
-        int format;
-    };
-
-    static std::map<ScratchTextureKey, IDirect3DTexture9*> g_scratchTextureCache;
-    static IDirect3DTexture9* GetScratchTexture(int width, int height, int format, IDirect3DDevice9* device);
-};
+namespace D3DDriver {
+extern std::map<ScratchTextureKey, IDirect3DTexture9*> g_scratchTextureCache;
+IDirect3DTexture9* GetScratchTexture(int width, int height, int format, IDirect3DDevice9* device);
+}
 
 // FUNCTION: 0x008761A0
 IDirect3DTexture9* D3DDriver::GetScratchTexture(int width, int height, int format, IDirect3DDevice9* device)

@@ -1,7 +1,27 @@
 #include <intrin.h>
-#include "Graphics/IMemoryFootprint.h"
+// The node header exposes only the owner and blueprint members used by nodes.
+#define Object NodeOwnerView
+#define ObjectNodeBlueprint NodeBlueprintView
+#include "GraphicsStructures/ObjectNode.h"
+#undef ObjectNodeBlueprint
+#undef Object
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+// The light header carries partial views of the node and its interfaces.
+#define Graphics LightGraphics
+#define Physics LightPhysics
+#define FacialAnimation LightFacialAnimation
+#define Math LightMath
+#define Object LightOwnerView
+#define ObjectNode LightNodeView
+#define ObjectNodePointLightBlueprint LightBlueprintView
+#include "GraphicsStructures/ObjectNodePointLight.h"
+#undef ObjectNodePointLightBlueprint
+#undef ObjectNode
+#undef Object
+#undef Math
+#undef FacialAnimation
+#undef Physics
+#undef Graphics
 
 namespace Animation {
 template<class T> class RandomWaveController {
@@ -27,67 +47,16 @@ template<class T, class N, class BP> struct Constructed {
     }
 };
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void* proxy;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : static_cast<unsigned>(last - first); }
-    __forceinline T& checked(unsigned i) {
-        if (i >= size()) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (!first || i >= size()) return s_default;
-        return checked(i);
-    }
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void push_back(const T& v);
-};
-}
-
 struct ControllerSlot { void* ptr; };
 
 namespace GraphicsStructures {
 
-class ObjectNode {
+class Object : public NodeOwnerView {
 public:
-    void AddChild(ObjectNode* child);
-};
-
-class ObjectNodePointLight : public ObjectNode {
-public:
-    char pad0[0x178];
-    unsigned char flag178;
-    char pad179[7];
-    int unk180[3];
-    int affectDomain;
-    int mmhId;
-    char pad194;
-    unsigned char canBeOccluded;
-    unsigned char useVariationTint;
-    unsigned char version;
-    char pad198[0x1b0 - 0x198];
-    float radius;
-    char pad1b4[0x1bc - 0x1b4];
-    float flickerMultiplier;
-    void SetColor(const float* colour);
-};
-
-class Object {
-public:
-    char pad0[0x1ac];
-    std::vector<unsigned int> unk1AC;
     void AddLightNode(void* lightInterface);
+    std::vector<unsigned int>& Controllers() {
+        return *reinterpret_cast<std::vector<unsigned int>*>(reinterpret_cast<char*>(this) + 0x1ac);
+    }
 };
 
 class ObjectNodeBlueprint : public Graphics::IMemoryFootprint {
@@ -154,18 +123,18 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodePointLightBlueprin
     void* aux = context;
     node->useVariationTint = tint;
     InitNode(owner, aux, node, arg6.ptr);
-    node->flag178 = 1;
+    reinterpret_cast<ObjectNode*>(node)->instantiated = 1;
 
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i) {
         ObjectNode* child = children[i]->Instantiate(cursor, context, owner, crustTarget, objectBlueprint, arg6);
-        if (child) node->AddChild(child);
+        if (child) reinterpret_cast<ObjectNode*>(node)->AddChild(child);
     }
     if (field_0x148 > 0.0f) {
         typedef Constructed<Animation::RandomWaveController<float>, ObjectNodePointLight, ObjectNodePointLightBlueprint> Allocation;
         reinterpret_cast<Allocation*>(&arg6)->Constructed::Constructed(node, this);
-        owner->unk1AC.push_back(reinterpret_cast<const unsigned int&>(arg6));
+        owner->Controllers().push_back(reinterpret_cast<const unsigned int&>(arg6));
     }
-    owner->AddLightNode(&node->unk180);
-    return node;
+    owner->AddLightNode(static_cast<ILight*>(node));
+    return reinterpret_cast<ObjectNode*>(node);
 }

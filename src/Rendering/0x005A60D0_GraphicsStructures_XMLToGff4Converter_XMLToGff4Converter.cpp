@@ -1,31 +1,16 @@
 // Candidate for 0x005A60D0 GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter.
 
+#include "XML_Document_Node.h"
+#include "Gff4/FlatRef.h"
+
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-template <class T>
-struct vector {
-    T* first;
-    T* last;
-    T* end;
-    vector(unsigned int count = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+template<> vector<void*>::vector(unsigned int);
+template<> vector<unsigned int>::vector(unsigned int);
 }
 
-namespace Gff4 {
-class FlatRef { public: int a, b, c; FlatRef() : a(0) {} };
-class File {
-public:
-    File(unsigned int platform, unsigned int fileType);
-    ~File();
-    int pad[0x2b];
+struct NullRef : Gff4::FlatRef {
+    NullRef() { file = 0; }
 };
-}
 
 template <class T>
 class WStringMap {
@@ -53,15 +38,6 @@ public:
 };
 }
 
-class XML_Document_Node {
-public:
-    XML_Document_Node();
-    unsigned int pad0[0x10];
-    int* v40;
-    int* v44;
-    int pad48[8];
-};
-
 void __cdecl operator_delete(void* p) throw();
 void* __cdecl operator_new(unsigned int size);
 void __cdecl _invalid_parameter_noinfo();
@@ -83,6 +59,17 @@ struct RawBuf {
     }
 };
 
+struct File : Gff4::File {
+    File(unsigned int fileType, unsigned int version);
+    ~File();
+    // Storage for the full file object embedded in the converter.
+    unsigned int storage[0x2b];
+};
+
+// The public File view omits the construction and destruction entry points.
+#pragma comment(linker, "/alternatename:??0File@GraphicsStructures@@QAE@II@Z=??0File@Gff4@@QAE@II@Z")
+#pragma comment(linker, "/alternatename:??1File@GraphicsStructures@@QAE@XZ=??1File@Gff4@@QAE@XZ")
+
 class XMLToGff4Converter {
 public:
     XMLToGff4Converter(const char* xml, int size);
@@ -102,22 +89,20 @@ public:
     int unkA0;
     bool fA4;
     std::vector<void*> v0a8;
-    int unkB4;
     int unkB8;
     float unkBc;
     std::vector<unsigned int> v0c0;
-    int unkCc;
     int unkD0;
     WStringMap<Gff4::FlatRef> wmap;
-    Gff4::File f108;
-    Gff4::File f1b4;
+    File f108;
+    File f1b4;
 };
 }
 
 // FUNCTION: 0x005A60D0
 GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char* xml, int size)
     : root(0), f9c(false), f9d(false), unkA0(0), fA4(false),
-      v0a8(0), unkB8(0), unkBc(0.0f), v0c0(0), unkD0(0), wmap(Gff4::FlatRef()),
+      v0a8(0), unkB8(0), unkBc(0.0f), v0c0(0), unkD0(0), wmap(NullRef()),
       f108(0x20484d4d, 0x312e3056), f1b4(0x20594850, 0x312e3056)
 {
     XMLParser2::ExpatParser parser;
@@ -127,10 +112,7 @@ GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char* xml, int 
     if (ok) {
         int* p = new int(0);
         root = p;
-        if (node->v40 == 0 || (unsigned)(node->v44 - node->v40) <= 0) {
-            _invalid_parameter_noinfo();
-        }
-        int value = *node->v40;
+        int value = (int)node->children[0];
         *(int*)root = value;
     }
 }

@@ -1,32 +1,5 @@
+#include "D3DDriver/D3DTextureCubeMap.h"  // verified class header (tools/adopt.py)
 class IDirect3DSurface9;
-
-class IDirect3DCubeTexture9 {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual long __stdcall GetCubeMapSurface(int face, unsigned int level, IDirect3DSurface9** out);
-};
-
-class CubeSurfaceHolder {
-public:
-    virtual IDirect3DCubeTexture9* Get();
-};
 
 class IDirect3DDevice9 {
 public:
@@ -64,21 +37,6 @@ public:
 
 namespace D3DDriver {
 
-class D3DTextureCubeMap {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual int vf1C();
-    int pad0[8];
-    CubeSurfaceHolder holder;   // +0x24
-    void CreateDeviceTexture(IDirect3DDevice9* device, int, int);
-};
-
 class D3DRenderTarget {
 public:
     int pad0[5];
@@ -99,8 +57,10 @@ public:
 // FUNCTION: 0x00876D40
 void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9* device)
 {
-    int w = texture->vf1C();
-    int h = texture->vf1C();
+    // The verified header leaves this slot's return type unresolved.
+    typedef int (__thiscall *GetDimensionFn)(D3DTextureCubeMap*);
+    int w = ((GetDimensionFn)(*(void***)texture)[7])(texture);
+    int h = ((GetDimensionFn)(*(void***)texture)[7])(texture);
     unsigned int t = flags >> 1;
     bool a = (t & 1) != 0;
     bool b = (flags & 1) != 0;
@@ -108,8 +68,12 @@ void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9* device)
         device->CreateDepthStencilSurface(w, h, depthFormat, 0, 0, 1, &depthSurface, 0);
     }
     texture->CreateDeviceTexture(device, w, h);
-    IDirect3DCubeTexture9* cube = texture->holder.Get();
+    // Dispatch through the mix-in subobject at +0x24, whose base is private.
+    IDirect3DCubeTexture9* cube = (IDirect3DCubeTexture9*)
+        ((D3DTextureMixIn*)((char*)texture + 0x24))->GetTechnique();
     IDirect3DSurface9* s = 0;
-    cube->GetCubeMapSurface(face, level, &s);
+    // The shared COM declaration contains only the IUnknown slots.
+    typedef long (__stdcall *GetCubeMapSurfaceFn)(IDirect3DCubeTexture9*, int, unsigned, IDirect3DSurface9**);
+    ((GetCubeMapSurfaceFn)(*(void***)cube)[18])(cube, face, level, &s);
     colorSurface = s;
 }

@@ -1,10 +1,13 @@
+#include "CCVisualEffectPool.h"
 namespace std {
 template<class A, class B> struct pair { A first; B second; };
 }
 
 namespace ECBase {
-template<class T>
-class ECDynArray {
+// This element specialization also exposes the out-of-line clear operation.
+template<> struct ECDynArray<std::pair<unsigned int, CCVisualEffect*> > : Core::Core {
+    typedef std::pair<unsigned int, CCVisualEffect*> value_type;
+    int unk0; value_type* first; value_type* last; value_type* end;
 public:
     void Clear(bool release);
 };
@@ -16,13 +19,6 @@ public:
     template<class T> void GetVectorRange(void** begin, void** end);
 };
 }
-
-class CCVisualEffect;
-
-class CCVisualEffectPool {
-public:
-    void Release(void* effectSlot);
-};
 
 class VfxManager {
 public:

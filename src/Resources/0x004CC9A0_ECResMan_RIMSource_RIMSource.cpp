@@ -1,5 +1,11 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#define std FileAccessStd
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#undef std
+#define Multithreading ReadRequestThreading
+#include "ECResMan/ReadRequest.h"  // verified class header (tools/adopt.py)
+#undef Multithreading
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace std {
 
 }
@@ -32,47 +38,19 @@ public:
     virtual ~Unknown();
 };
 
-class ReadRequest {
-public:
-    int pad0[2];
-    Multithreading::Mutex mutex;
-};
-
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate) = 0;
-    virtual void* Find(void* name);
-    virtual bool Empty(bool a, bool b) = 0;
-    virtual bool Add(void* name, unsigned int size) = 0;
-    virtual bool ListNames(void* names, void* type, unsigned char loaded, unsigned int unread);
-    virtual bool Decrypt(void* bytes, unsigned int size);
-    virtual void Close();
-    virtual bool GetSortRank() = 0;
-
-    std::wstring name;
-    int pad0[(0x60 - 0x20) / 4];
-    int priority;
-    int pad3;
-    bool closed;
-    bool open;
-    unsigned char flag6a;
-    unsigned char pad6b;
-    int pad1[(0xb8 - 0x6c) / 4];
-};
-
 class ErfSource : public ResourceSource {
 public:
     virtual ~ErfSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
     virtual bool Empty(bool a, bool b);
     virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     virtual void vf24();
     virtual void vf28();
 
+    char sourcePadding[0xb8 - sizeof(ResourceSource)];
     ECFileAccess::FileAccess* file;
     int pad2[(0xd0 - 0xbc) / 4];
 };
@@ -80,11 +58,11 @@ public:
 class RIMSource : public ErfSource, public Multithreading::Task {
 public:
     virtual ~RIMSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
     virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     virtual int Execute(float dt);
 
     void SetManagerState(int status);
@@ -128,7 +106,7 @@ ECResMan::RIMSource::~RIMSource()
     if (unk110 == 1) {
         ECResMan::ReadRequest* req = (ECResMan::ReadRequest*)unk8;
         if (req != 0) {
-            req->mutex.~Mutex();
+            ((Multithreading::Mutex*)&req->mutex)->~Mutex();
             ::operator delete(req);
             unk8 = 0;
         }

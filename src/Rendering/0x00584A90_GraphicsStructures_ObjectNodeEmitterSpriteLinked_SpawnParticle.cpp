@@ -1,32 +1,27 @@
+// Keep independent support declarations from the verified headers distinct.
+#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void* GetPhysicsScene(int unused);
-};
-}
+#undef Vector4f
+#define Object SceneObject
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#undef Object
+#define wstring ParticleWstring
+#define Vec4 ParticleVec4
+#define Matrix4x4f ParticleMatrix4x4f
+#define PhysicsScene ParticlePhysicsScene
+#define ObjectNodeEmitter ParticleObjectNodeEmitter
+#define ObjectNodeEmitterBlueprint ParticleObjectNodeEmitterBlueprint
+#include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
+#undef ObjectNodeEmitterBlueprint
+#undef ObjectNodeEmitter
+#undef PhysicsScene
+#undef Matrix4x4f
+#undef Vec4
+#undef wstring
 
 namespace GraphicsStructures {
 
 extern unsigned int ParticleRandomSeedRibbon;
-
-class SpriteParticle {
-public:
-    char pad0[0x20];
-    float unk20;
-    float unk24;
-    float unk28;
-    float unk2c;
-};
-
-class PhysicsSpriteParticle {
-public:
-    void CreatePhysicsActor(void* physicsScene, void* emitter);
-};
 
 template<class T>
 class Array {
@@ -151,12 +146,12 @@ template<class T> void GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::Spa
         SpriteParticle* p = particles[cur];
         unsigned int seed = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
         int a = (seed >> 16) & 0x7fff;
-        p->unk24 = 1.0f / unk344;
-        p->unk20 = 0.0f;
+        ((float*)p->pad20)[1] = 1.0f / unk344;
+        ((float*)p->pad20)[0] = 0.0f;
         seed = seed * 0x343fd + 0x269ec3;
         ParticleRandomSeedRibbon = seed;
-        p->unk2c = (float)(a * 6.103701889514923e-05 - 1.0) * unk360 + unk35c;
-        p->unk28 = (float)((float)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * unk368 + 1.0f;
+        ((float*)p->pad20)[3] = (float)(a * 6.103701889514923e-05 - 1.0) * unk360 + unk35c;
+        ((float*)p->pad20)[2] = (float)((float)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * unk368 + 1.0f;
         Birth(p, position, direction, false);
         float local_10[4];
         local_10[0] = 0.0f;
@@ -165,8 +160,8 @@ template<class T> void GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::Spa
         local_10[3] = 1.0f;
         unk60.ToQuaternion(local_10, unk154->GetScale());
         if (unk310->flags130 & 1) {
-            void* emitter = this;
-            ((PhysicsSpriteParticle*)p)->CreatePhysicsActor(unk154->vf29()->GetPhysicsScene(0), emitter);
+            ParticleObjectNodeEmitter* emitter = reinterpret_cast<ParticleObjectNodeEmitter*>(this);
+            ((PhysicsSpriteParticle*)p)->CreatePhysicsActor(reinterpret_cast<Physics::ParticlePhysicsScene*>(unk154->vf29()->GetPhysicsScene(0)), emitter);
         }
         unk524 = ring;
     }

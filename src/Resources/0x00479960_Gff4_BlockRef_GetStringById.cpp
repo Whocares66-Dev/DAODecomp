@@ -1,3 +1,6 @@
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -8,24 +11,12 @@ struct wstring {
 
 namespace Gff4 {
 
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) { v = x; }
-    TypeWord(const TypeWord& o) { v = o.v; }
-    ~TypeWord() {}
+struct ScopedTypeWord : TypeWord {
+    ScopedTypeWord(unsigned int x) : TypeWord(x) {}
+    ~ScopedTypeWord() {}
 };
 
-struct Field {
-    unsigned int unk0;
-    TypeWord typeWord;   // +4
-    unsigned int offset; // +8
-    __forceinline unsigned int GetOffset() const { return offset; }
-};
-
-struct TemplateView {
-    int pad0[4];
-    Field* FindFieldById(unsigned int fieldId);
-};
+__forceinline unsigned int GetOffset(const Field* field) { return field->unk08; }
 
 class File {
 public:
@@ -54,9 +45,9 @@ void* Gff4::BlockRef::GetStringById(void* out, unsigned int id, void* defaultVal
     volatile int tmp = 0;
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field* field = view.FindFieldById(id);
+    Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(id));
     if (field != 0) {
-        block->ReadStringChecked(out, unk4 + field->GetOffset(), field->typeWord);
+        block->ReadStringChecked(out, unk4 + GetOffset(field), Gff4::ScopedTypeWord(field->typeWord));
         return out;
     }
     ((std::wstring*)out)->std::wstring::wstring(*(const std::wstring*)defaultValue);

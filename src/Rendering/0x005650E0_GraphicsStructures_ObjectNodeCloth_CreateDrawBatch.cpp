@@ -1,27 +1,6 @@
 // Candidate for 0x005650E0 GraphicsStructures::ObjectNodeCloth::CreateDrawBatch.
 
-namespace Math {
-struct Vector4f {
-    void* a;
-    int b;
-    int c;
-    int d;
-};
-}
-
-namespace std {
-template<class T>
-class vector {
-public:
-    vector(unsigned int count);
-    void push_back(const T& value);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-private:
-    int pad[4];
-};
-}
-
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 struct MeshBuffers {
     int pad0[2];
     int unk8;
@@ -78,11 +57,6 @@ public:
 
 namespace GraphicsStructures {
 
-class ObjectNode {
-public:
-    void ReleaseDrawBatch();
-};
-
 class ObjectNodeCloth {
 public:
     bool CreateDrawBatch(MeshBuffers* meshData);
@@ -104,13 +78,13 @@ bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(MeshBuffers* meshData)
     reinterpret_cast<ObjectNode*>(this)->ReleaseDrawBatch();
     if (meshData != 0 && vertexBuffer != 0 && indexBuffer != 0) {
         void* vb = vertexBuffer;
-        Math::Vector4f elem;
-        elem.a = vb;
-        elem.b = 0;
-        elem.c = 0;
-        elem.d = meshData->unk8;
+        struct { void* buffer; int offset; int unused; int stride; } elem;
+        elem.buffer = vb;
+        elem.offset = 0;
+        elem.unused = 0;
+        elem.stride = meshData->unk8;
         std::vector<Math::Vector4f> batch(0);
-        batch.push_back(elem);
+        batch.push_back(reinterpret_cast<const Math::Vector4f&>(elem));
         D3DDriver::D3DDevice* device = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
         unk16c = device->CreateDrawBuffer(indexBuffer, &batch, 0, 0, 0, 0, 0,
                                           vertexDeclaration, meshData->unk10, 0, 1);

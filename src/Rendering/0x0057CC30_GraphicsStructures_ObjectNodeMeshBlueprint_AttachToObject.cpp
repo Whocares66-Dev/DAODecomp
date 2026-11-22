@@ -1,10 +1,4 @@
-namespace Renderer {
-class LightStatePool {
-public:
-    int AcquireConstructed();
-};
-}
-
+#include "Renderer/LightStatePool.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class GraphicsStructuresManager {
 public:
@@ -23,8 +17,8 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::AttachToObject(void* owner, vo
     if (*(int*)((char*)owner + 0x30c) == 0) {
         void* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
         Renderer::LightStatePool* pool = (Renderer::LightStatePool*)mgr;
-        int r = pool->AcquireConstructed();
-        *(int*)((char*)node + 0x1bc) = r;
+        Renderer::LightState* r = pool->AcquireConstructed();
+        *(Renderer::LightState**)((char*)node + 0x1bc) = r;
         return;
     }
     *(int*)((char*)node + 0x1bc) = *(int*)((char*)owner + 0x30c);

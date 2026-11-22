@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -10,16 +11,6 @@ public:
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
-
-class GraphicsCommandRing {
-public:
-    int pad0[0x600000 / 4];
-    unsigned int* writeCursor;   // 0x600000
-    int unk04;
-    int unk08;
-    int freeBytes;               // 0x60000c
-    volatile LONG pendingCommands; // 0x600010
-};
 
 class ThreadedGraphicsDriver {
 public:
@@ -41,10 +32,10 @@ void Renderer::ThreadedGraphicsDriver::SetPixelShader(void* shader)
         ring->freeBytes = ring->freeBytes - 8;
     }
     ring = commandRing;
-    *ring->writeCursor = 0xc;
-    ring->writeCursor++;
+    *(unsigned int*)ring->writeCursor = 0xc;
+    ring->writeCursor = (unsigned int*)ring->writeCursor + 1;
     ring = commandRing;
-    *ring->writeCursor = (unsigned int)shader;
-    ring->writeCursor++;
-    InterlockedIncrement(&commandRing->pendingCommands);
+    *(unsigned int*)ring->writeCursor = (unsigned int)shader;
+    ring->writeCursor = (unsigned int*)ring->writeCursor + 1;
+    InterlockedIncrement((volatile LONG*)&commandRing->pendingCommands);
 }

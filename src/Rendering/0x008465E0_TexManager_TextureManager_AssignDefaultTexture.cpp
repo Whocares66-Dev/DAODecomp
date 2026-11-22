@@ -1,3 +1,5 @@
+#include "ResourceHandle.h"
+
 namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
@@ -7,12 +9,6 @@ public:
     ~SynchSafePointer() { Release(); }
 };
 }
-
-class ResourceHandle {
-public:
-    void* ptr;
-    void operator=(const Multithreading::SynchSafePointer<int>& p);
-};
 
 class Stub {
 public:
@@ -44,8 +40,8 @@ public:
 // FUNCTION: 0x008465E0
 void TexManager::TextureManager::AssignDefaultTexture(void* texture)
 {
-    if (handle.ptr == 0) {
-        handle = Load(&name, 1, 0);
+    if (handle.target == 0) {
+        handle = (const ResourceHandle&)Load(&name, 1, 0);
         ((Multithreading::SynchSafePointer<int>*)&handle)->MakeWeak();
     }
     void* x = ((Stub*)&handle)->GetDword_0x0();

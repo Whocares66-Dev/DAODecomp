@@ -1,13 +1,7 @@
-namespace Gff4 {
-class File {
-public:
-    unsigned int AppendData(unsigned int size, unsigned int alignment, const void* data, bool hasCount, int count);
-};
-class FlatRef {
-public:
-    void SetStringElement(unsigned int index, void* text);
-};
-}
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
+
+// FlatRef.h declares Gff4::File without its AppendData member.
+#pragma comment(linker, "/alternatename:?FUN_00A2B800@GraphicsStructures@@QAEIIIPBX_NH@Z=?AppendData@File@Gff4@@QAEIIIPBX_NH@Z")
 
 class Sub40 {
 public:
@@ -16,6 +10,7 @@ public:
 
 class GraphicsStructures {
 public:
+    unsigned int FUN_00A2B800(unsigned int size, unsigned int alignment, const void* data, bool hasCount, int count);
     int CreateStringList(unsigned int count, void* strings);
 };
 
@@ -30,7 +25,7 @@ int GraphicsStructures::CreateStringList(unsigned int count, void* strings)
     unsigned int index = 0;
     if (count == 0)
         return -1;
-    int result = (int)((Gff4::File*)this)->AppendData(4, 4, 0, true, count);
+    int result = (int)FUN_00A2B800(4, 4, 0, true, count);
     int local_c[3];
     FlatPair p;
     p.a = (void*)result;

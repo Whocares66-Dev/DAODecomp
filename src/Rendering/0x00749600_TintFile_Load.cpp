@@ -1,15 +1,19 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace std {
-    class wstring {
-    public:
-        char raw[0x1c];
-        ~wstring();
-    };
-}
+// The Windows SDK and compiler intrinsics use different pointer types.
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "Resources.h"  // verified class header (tools/adopt.py)
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+// Isolate the older auxiliary declarations embedded in StructReader.h.
+#define wstring StructReaderWString
+#define ImageView StructReaderImageView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef wstring
 
-namespace Math {
-
-}
+inline Resources::~Resources() { Release(); }
 
 class TintBlock : public std::wstring {
 public:
@@ -30,31 +34,7 @@ public:
     static void* __cdecl GetZeroVector4(void);
 };
 
-namespace Gff4 {
-    class StructReader {
-    public:
-        int pad[4];
-        void* ReadFloatVector4ById(void* out, unsigned int id, void* defaultValue);
-    };
-    class ImageView {
-    public:
-        void* data;
-        unsigned int size;
-        void* GetRootStructReader(void* out);
-    };
-}
-
 extern int DAT_00AF046C;
-
-class Resources {
-public:
-    void* resource;
-    static Resources __cdecl Find(std::wstring* name, int type);
-    void* Data();
-    unsigned int Size();
-    void Release();
-    ~Resources() { Release(); }
-};
 
 struct Vec4Temp {
     float x, y, z, w;
@@ -71,16 +51,17 @@ public:
 // FUNCTION: 0x00749600
 bool TintFile::Load(TintBlock* block, std::wstring* name)
 {
-    if (*(int*)(name->raw + 0x14) != 0) {
+    if (name->size != 0) {
         Resources res = Resources::Find(name, DAT_00AF046C);
         if (res.resource != 0) {
-            Gff4::ImageView view;
+            unsigned __int64 viewStorage;
+            Gff4::ImageView& view = reinterpret_cast<Gff4::ImageView&>(viewStorage);
             unsigned int size = res.Size();
-            view.data = res.Data();
-            view.size = size;
-            if (view.data != 0 && size > 0x1c &&
-                *(int*)view.data == 0x20464647 &&
-                ((int*)view.data)[1] == 0x302e3456) {
+            view.unk0 = (unsigned int)res.Data();
+            view.unk4 = size;
+            if (view.unk0 != 0 && size > 0x1c &&
+                *(int*)view.unk0 == 0x20464647 &&
+                ((int*)view.unk0)[1] == 0x302e3456) {
                 struct Locals { Gff4::StructReader reader; Vec4Temp one; Vec4Aligned out; } locals;
                 view.GetRootStructReader(&locals.reader);
 

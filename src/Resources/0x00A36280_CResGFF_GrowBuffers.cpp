@@ -1,10 +1,11 @@
 #include <string.h>
+#include "Elem16.h"  // verified class header (tools/adopt.py)
 
 void* operator_new(unsigned int size);
 void operator delete(void* p);
 
 struct Elem12 { int a, b, c; };
-struct Elem16 { int a, b, c, d; };
+
 
 class CResGFF {
 public:
@@ -89,7 +90,7 @@ void CResGFF::GrowBuffers()
     if (unk28 != 0) {
         memcpy(dst00, unk28, unk1C[5] * 12);
     }
-    int* dst01 = (int*)new Elem16[unk34];
+    int* dst01 = (int*)new char[unk34][16];
     if (unk30 != 0) {
         memcpy(dst01, unk30, unk1C[7] * 16);
     }

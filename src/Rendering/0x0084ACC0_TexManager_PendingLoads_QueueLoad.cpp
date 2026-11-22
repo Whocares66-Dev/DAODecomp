@@ -1,109 +1,81 @@
 #include <windows.h>
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-
+#include <new>
+// The SDK and VC8 intrinsics disagree on these two unused declarations.
+#define _interlockedbittestandset adopt_interlockedbittestandset
+#define _interlockedbittestandreset adopt_interlockedbittestandreset
+#include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Multithreading/Mutex.h"
+#include "Graphics/IMemoryFootprint.h"
+// Keep the headers' private dependency sketches distinct.
+#define std ListStd
+#define SynchSafePointerListBase ListBaseDependency
+#include "Multithreading/SynchSafePointerList.h"
+#undef SynchSafePointerListBase
+#undef std
 class String;
-namespace std {
-class wstring {
-public:
-    char pad0[28];
-    wstring() {}
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wchar_t* s);
-    wstring& operator=(const String& s);
-    unsigned find(wchar_t c, unsigned pos) const;
-    void append(const wchar_t* s);
-};
-}
+// Supply operations used here but omitted from the resource header's string sketch.
+#define capacity capacity; wstring& operator=(const String&); unsigned find(wchar_t, unsigned) const
+#include "Resources.h"
+#undef capacity
+extern "C" void __cdecl _invalid_parameter_noinfo();
+#define std ThreadStd
+#define ECBase ThreadECBase
+#include "Multithreading/ThreadManager.h"
+#undef ECBase
+#undef std
+#define std PoolStd
+#define ECBase PoolECBase
+#define Mutex PoolMutex
+#include "TexManager/TextureLoadTaskPool.h"
+#undef Mutex
+#undef ECBase
+#undef std
+#define std BaseStd
+#define ECBase BaseECBase
+#define Mutex BaseMutex
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef Mutex
+#undef ECBase
+#undef std
+#define Mutex TextureMutex
+#define SynchSafePointerListBase TextureListBase
+#define SynchSafePointerList TextureList
+#define IMemoryFootprint TextureMemoryFootprint
+#include "Graphics/Texture.h"
+#undef IMemoryFootprint
+#undef SynchSafePointerList
+#undef SynchSafePointerListBase
+#undef Mutex
+#include "ResourceHandle.h"
 
-class String {
-public:
-    std::wstring ToLowerAscii();
-};
-
-namespace Graphics { class Texture; }
-
-namespace Multithreading {
-template<class T> class SynchSafePointer {
+class String { public: std::wstring ToLowerAscii(); };
+namespace QueueABI {
+// Owning handles add lifetime operations to the header's handle payload.
+template<class T> class SynchSafePointer : public ::ResourceHandle {
 public:
     SynchSafePointer(T* object);
     SynchSafePointer(const SynchSafePointer& other);
     ~SynchSafePointer() { Release(); }
     void Release();
-    T* target;
-    bool weak;
 };
-class ThreadManager {
+class ResourceHandle : public SynchSafePointer<Graphics::Texture> {
 public:
-    static ThreadManager* Get();
-    bool QueueTask(class Task* waiter, class Task* task);
-};
-}
-
-namespace Multithreading {
-
-
-class SynchSafePointerListBase {
-public:
-    SynchSafePointerListBase();
-    virtual ~SynchSafePointerListBase();
-    virtual bool IsUnreferenced();
-    int strongCount;
-    int pad[2];
-};
-
-template <class T>
-class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
-    SynchSafePointerList();
-    ~SynchSafePointerList();
-};
-}
-
-namespace Graphics {
-class NativeTexture;
-// Memory footprint interface.
-
-
-class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMemoryFootprint, public virtual Multithreading::SynchSafePointerListBase {
-public:
-    Texture();
-    void SetNativeTexture(NativeTexture* value);
-    virtual ~Texture();
-    virtual void GetMemoryFootprint(int* first, int* second);
-    virtual void CollectResourceFootprint(int arg);
-
-    bool ownsNative;
-    Graphics::NativeTexture* nativeTexture;
-    void* overrideTexture;
-    Multithreading::Mutex mutex14;
-    int unk34[10];
-};
-}
-
-
-class Resources {
-public:
-    Resources& operator=(const Resources& other);
-    void* unk0;
-};
-
-class ResourceHandle : public Multithreading::SynchSafePointer<Graphics::Texture> {
-public:
-    ResourceHandle(Graphics::Texture* p) : Multithreading::SynchSafePointer<Graphics::Texture>(p) {}
-    ResourceHandle(const ResourceHandle& p) : Multithreading::SynchSafePointer<Graphics::Texture>(p) {}
+    ResourceHandle(Graphics::Texture* p) : SynchSafePointer<Graphics::Texture>(p) {}
+    ResourceHandle(const ResourceHandle& p) : SynchSafePointer<Graphics::Texture>(p) {}
     ResourceHandle& operator=(const ResourceHandle& other);
 };
-
-namespace Multithreading {
-class Task { public: int unk0[6]; };
+class Texture : public Graphics::Texture {
+public: void SetNativeTexture(Graphics::NativeTexture* value);
+};
 }
-
-class TextureLoadTask : public Multithreading::Task {
+// The queue task contains eight bytes of task bookkeeping beyond Task's header.
+class QueuedTextureLoad : public Multithreading::Task {
 public:
+    int bookkeeping[2];
     std::wstring name;
-    ResourceHandle handle;
+    QueueABI::ResourceHandle handle;
     int flag;
     int unk40;
     Resources res;
@@ -128,43 +100,41 @@ public:
     Graphics::NativeTexture* submitResource;
 };
 
-class TextureLoadTaskPool {
-public:
-    void* AllocateTask();
-};
+
 
 class PendingLoads : public StringMap {
 public:
     void WaitAndClear();
     TextureLoadTaskPool pool;
-    ResourceHandle QueueLoad(String* name, int flag, const Resources& resource);
+    QueueABI::ResourceHandle QueueLoad(String* name, int flag, const Resources& resource);
 };
 }
 
 // FUNCTION: 0x0084ACC0
-ResourceHandle TexManager::PendingLoads::QueueLoad(String* name, int flag, const Resources& resource)
+QueueABI::ResourceHandle TexManager::PendingLoads::QueueLoad(String* name, int flag, const Resources& resource)
 {
     Graphics::Texture* tex = 0;
     std::wstring lowered = name->ToLowerAscii();
     tex = new Graphics::Texture();
     if (tex == 0) {
-        return ResourceHandle(0);
+        return QueueABI::ResourceHandle(0);
     }
     TexManager::TextureManager* tm = TexManager::TextureManager::Get();
-    tex->SetNativeTexture(tm->submitResource);
+    ((QueueABI::Texture*)tex)->SetNativeTexture(tm->submitResource);
     tex->ownsNative = false;
-    ResourceHandle texture(tex);
+    QueueABI::ResourceHandle texture(tex);
     if (this->count >= 0x400) WaitAndClear();
-    TextureLoadTask* task = (TextureLoadTask*)pool.AllocateTask();
+    QueuedTextureLoad* task = (QueuedTextureLoad*)pool.AllocateTask();
     if (task != 0) {
         task->name = *name;
         if (task->name.find(L'.', 0) == -1) task->name.append(L".dds");
         task->handle = texture;
         task->flag = flag;
         task->res = resource;
-        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask(task, 0);
         (*this)[lowered] = task;
     }
     return texture;
 }
+
 

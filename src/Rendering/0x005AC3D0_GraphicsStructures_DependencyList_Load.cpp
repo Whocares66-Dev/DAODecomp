@@ -1,5 +1,29 @@
-
 #include <intrin.h>
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "Resources.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Gff4/ImageView.h"
+#include "Gff4/TemplateView.h"
+
+// These headers also publish older, incompatible views of neighboring types.
+#define StructReader ListStructReader
+#define ImageView ListImageView
+#include "Gff4/ListReader.h"
+#undef ImageView
+#undef StructReader
+#define wstring ReaderWString
+#define TemplateView ReaderTemplateView
+#define ImageView ReaderImageView
+#define ListReader ReaderListReader
+#include "Gff4/StructReader.h"
+#undef ListReader
+#undef ImageView
+#undef TemplateView
+#undef wstring
+
+inline Resources::~Resources() { Release(); }
 
 extern const unsigned int DAT_00AF046C;
 class Resource;
@@ -14,75 +38,29 @@ private:
 };
 }
 
-namespace Gff4 {
-struct FieldDesc {
-    int unk0;
-    unsigned short shortVal;
-    unsigned short unk6;
-    int offset;
+struct ListScratch : Gff4::ListReader {
+    ListScratch() { unk0 = 0; unk4 = 0; unk8 = 0; unkC = -1; }
+    ListScratch(void* img, unsigned int size, unsigned int elem, char* data) {
+        unk0 = (unsigned int)data; unk4 = (unsigned int)img; unk8 = size; unkC = elem;
+    }
 };
 
-class TemplateView {
-public:
-    int unk[4];
-    FieldDesc* FindFieldById(unsigned int fieldId);
-};
-
-class ListReader;
-class StructReader {
-public:
-    TemplateView GetTemplateView();
-    const wchar_t* ReadStringPtr(FieldDesc* field, const wchar_t* const& defaultValue);
-    void MakeListReader(DependencyEntry& result, FieldDesc* field);
-    __forceinline ListReader ReadList(FieldDesc* field);
-    void* image;
-    unsigned int imageSize;
-    int unk8;
-    char* dataPtr;
-};
-
-class ListReader {
-public:
-    StructReader GetStructElement(unsigned int index);
-    ListReader() : dataPtr(0), image(0), imageSize(0), elemSize(-1) {}
-    ListReader(void* img, unsigned int size, unsigned int elem, char* data) : dataPtr(data), image(img), imageSize(size), elemSize(elem) {}
-    char* dataPtr;
-    void* image;
-    unsigned int imageSize;
-    unsigned int elemSize;
-};
-
-__forceinline ListReader StructReader::ReadList(FieldDesc* field) {
+static __forceinline ListScratch ReadList(Gff4::StructReader& reader, Gff4::Field* field) {
     if (field) {
         int offset = field->offset;
-        char* ptr = dataPtr;
+        char* ptr = reader.dataPtr;
         int off = *(int*)(ptr + offset);
         if (off != -1) {
-            unsigned int elem = field->shortVal;
-            char* data = (char*)image + *(int*)((char*)image + 0x18) + off;
-            return ListReader(image, imageSize, elem, data);
+            unsigned int elem = field->type;
+            char* data = (char*)reader.image + *(int*)((char*)reader.image + 0x18) + off;
+            return ListScratch(reader.image, reader.imageSize, elem, data);
         }
     }
-    return ListReader();
+    return ListScratch();
 }
 
-class ImageView {
-public:
-    void GetRootStructReader(StructReader& out);
-    void* data;
-    int size;
-};
-}
-
-class Resources {
-public:
-    Resource* resource;
-    ~Resources() { Release(); }
-    static Resources Find(const void* name, unsigned int type);
-    int Size();
-    void* Data();
-    void Release();
-};
+// MSVC's aggregate return passes the same output pointer as the header interface.
+typedef Gff4::TemplateView (Gff4::StructReader::*TemplateViewByValue)();
 
 namespace std { template<class T> class vector { public: void push_back(const T& value); }; }
 
@@ -107,29 +85,31 @@ public:
 // FUNCTION: 0x005AC3D0
 bool GraphicsStructures::DependencyList::Load(const void* name)
 {
-    Resources resource = Resources::Find(name, DAT_00AF046C);
+    Resources resource = Resources::Find(const_cast<void*>(name), DAT_00AF046C);
     unsigned int i = 0;
     if (resource.resource == 0) return false;
     {
-        Gff4::ImageView img;
+        unsigned __int64 imageStorage;
+        Gff4::ImageView& img = (Gff4::ImageView&)imageStorage;
         int size = resource.Size();
-        img.data = resource.Data();
-        img.size = size;
+        img.unk0 = (unsigned int)resource.Data();
+        img.unk4 = size;
         Gff4::StructReader root;
-        img.GetRootStructReader(root);
-        Gff4::FieldDesc* f = root.GetTemplateView().FindFieldById(0x61a8);
-        Gff4::ListReader list = root.ReadList(f);
-        unsigned int count = list.dataPtr ? *(unsigned int*)list.dataPtr : 0;
+        img.GetRootStructReader(&root);
+        Gff4::Field* f = (Gff4::Field*)(root.*reinterpret_cast<TemplateViewByValue>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x61a8);
+        ListScratch list = ReadList(root, f);
+        unsigned int count = list.first ? *(unsigned int*)list.first : 0;
         _ReadWriteBarrier();
         if (count > 0) {
             const wchar_t* defaultKey = 0;
             do {
-                Gff4::StructReader elem = list.GetStructElement(i);
-                Gff4::FieldDesc* f2 = elem.GetTemplateView().FindFieldById(0x61a9);
-                const wchar_t* key = elem.ReadStringPtr(f2, defaultKey);
-                Gff4::FieldDesc* f3 = elem.GetTemplateView().FindFieldById(0x61aa);
+                Gff4::ListStructReader elemStorage = list.GetStructElement(i);
+                Gff4::StructReader& elem = (Gff4::StructReader&)elemStorage;
+                Gff4::Field* f2 = (Gff4::Field*)(elem.*reinterpret_cast<TemplateViewByValue>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x61a9);
+                const wchar_t* key = (const wchar_t*)elem.ReadStringPtr(f2, &defaultKey);
+                Gff4::Field* f3 = (Gff4::Field*)(elem.*reinterpret_cast<TemplateViewByValue>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x61aa);
                 DependencyEntry pair;
-                elem.MakeListReader(pair, f3);
+                elem.MakeListReader(&pair, f3);
                 DependencyEntry* __restrict e = &dependencies[key];
                 i = i + 1;
                 DependencyEntry::Set(e, pair.data, pair.offset);

@@ -1,17 +1,9 @@
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    void* handle;
-    unsigned int Tell();
-    unsigned long Seek(unsigned char origin, long distance, long distanceHigh);
-    unsigned int Write(void* buffer, unsigned int elementSize, unsigned int count);
-};
-
 class PNGFileAccess : public FileAccess {
 public:
     void WriteDescriptionAndEndChunks();
-    int pad0[(0x448 - 8) / 4];
+    int pad0[(0x448 - 0x48) / 4];
     unsigned char descriptionWritten;
 };
 }

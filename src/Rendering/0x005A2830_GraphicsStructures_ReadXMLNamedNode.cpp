@@ -1,25 +1,7 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "XML_Document_Node.h"
+#include "Gff4/FlatRef.h"
 
-extern const wchar_t g_emptyString[];
-
-namespace Gff4 {
-class FlatRef {
-public:
-    void SetStringField(unsigned int fieldId, void* text);
-};
-}
-
-class XML_Document_Node {
-public:
-    void* GetAttribute(std::wstring* name, const wchar_t* defaultValue);
-};
+extern ECBase::ECString g_emptyString;
 
 namespace GraphicsStructures {
 class GraphicsStructures {
@@ -33,7 +15,7 @@ void GraphicsStructures::GraphicsStructures::ReadXMLNamedNode(void* node, void* 
 {
     std::wstring name(L"Name");
     XML_Document_Node* n = (XML_Document_Node*)node;
-    void* text = n->GetAttribute(&name, g_emptyString);
+    void* text = &n->GetAttribute((const ECBase::ECString&)name, g_emptyString);
     Gff4::FlatRef* ref = (Gff4::FlatRef*)out;
     ref->SetStringField(6000, text);
 }

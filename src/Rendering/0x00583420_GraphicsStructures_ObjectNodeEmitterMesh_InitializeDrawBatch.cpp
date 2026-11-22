@@ -1,3 +1,20 @@
+// Keep the headers' partial stage and group declarations separate.
+#define SubmissionStage SubmissionGroupStage
+#include "Renderer/SubmissionGroup.h"
+#undef SubmissionStage
+namespace std {
+template<class T, class Traits, class Alloc> class QueueProgramString;
+}
+#define basic_string QueueProgramString
+#define ECDynArray QueueProgramDynArray
+#define SubmissionStage QueueProgramStage
+#define SubmissionGroup QueueProgramGroup
+#include "Renderer/SubmissionQueueProgram.h"
+#undef SubmissionGroup
+#undef SubmissionStage
+#undef ECDynArray
+#undef basic_string
+
 class Stub {
 public:
     void* GetAddress_0x150();
@@ -27,21 +44,6 @@ class SubmissionStage {
 public:
     void AddOperation(void* op);
     void AddAffinityDirective(void* directive);
-};
-
-class SubmissionGroup {
-public:
-    SubmissionStage* AddClass();
-};
-
-class SubmissionQueueProgram {
-public:
-    virtual void Vf0();
-    virtual void AddAll(void* q);
-    void Reset();
-    SubmissionGroup* AddGroup();
-private:
-    char pad0[0x58];
 };
 
 void* CreateAffinityDirective(int a, void* b);
@@ -80,8 +82,8 @@ bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     else
         p3 = (char*)n + 4;
     void* op = Renderer::ISubmissionOperation::Create(4, p3, p2, 0);
-    Renderer::SubmissionGroup* g = queue.AddGroup();
-    Renderer::SubmissionStage* st = g->AddClass();
+    Renderer::SubmissionGroup* g = reinterpret_cast<Renderer::SubmissionGroup*>(queue.AddGroup());
+    Renderer::SubmissionStage* st = reinterpret_cast<Renderer::SubmissionStage*>(g->AddClass());
     st->AddOperation(op);
     void* d = Renderer::CreateAffinityDirective(0, 0);
     st->AddAffinityDirective(d);

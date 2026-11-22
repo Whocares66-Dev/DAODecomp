@@ -1,48 +1,32 @@
+// The shared emitter view omits its renderable base and virtual overrides.
+#define ObjectNodeEmitter ObjectNodeEmitterHeaderView
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+#undef ObjectNodeEmitter
+
+namespace Graphics {
+class IRenderableNode {
+public:
+    virtual ~IRenderableNode();
+};
+}
+
 namespace GraphicsStructures {
 
 class SpriteParticle;
 
-class ObjectNodeBase0 {
+class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode {
 public:
-    virtual ~ObjectNodeBase0() {}
-    virtual void Notify0();
+    virtual void* GetExportValue(int, unsigned char*);
+    virtual void CollectResourceFootprint(void*);
 };
 
-class IfaceAt4 {
-public:
-    virtual void Notify4();
-};
-
-class IfaceAt8 {
-public:
-    virtual void Notify8();
-};
-
-class IfaceAtC {
-public:
-    virtual void NotifyC();
-};
-
-class ObjectNode : public ObjectNodeBase0, public IfaceAt4, public IfaceAt8, public IfaceAtC {
-public:
-    virtual ~ObjectNode();
-    void ReleaseDrawBatch();
-};
-
-class ObjectNodeEmitterSprite : public ObjectNode {
+class ObjectNodeEmitterSprite : public ObjectNodeEmitter {
 public:
     virtual ~ObjectNodeEmitterSprite();
-private:
-    int pad0[(0x180 - 0x10) / 4];
-};
-
-class IfaceAt180 {
-public:
-    virtual void Notify180();
 };
 
 template<class T>
-class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitterSprite, public IfaceAt180 {
+class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitterSprite {
 public:
     virtual ~ObjectNodeEmitterSpriteLinked();
 };

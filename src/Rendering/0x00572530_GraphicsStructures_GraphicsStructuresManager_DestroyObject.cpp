@@ -1,3 +1,7 @@
+// Isolate the incidental Object view; this file calls its static ReleaseContents helper.
+#define Object SceneObjectHeaderView
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#undef Object
 namespace Graphics {
 class IObjectIface {
 public:
@@ -13,11 +17,6 @@ public:
     virtual void vf90(); virtual void vf94(); virtual void vf98(); virtual void vf9C();
     virtual unsigned int vfA0();
     virtual unsigned int vfA4();
-};
-
-class ISceneInstance {
-public:
-    void SetObjectDetached(void* object, int detached);
 };
 
 class GraphicsDevice {
@@ -53,7 +52,7 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(void* objectIf
             if (batched == 0) {
                 batched = (int)g_graphics->vf24();
             }
-            ((Graphics::ISceneInstance*)batched)->SetObjectDetached(objectIface, 1);
+            ((Graphics::ISceneInstance*)batched)->SetObjectDetached((Graphics::IBaseObject*)objectIface, 1);
             Object::ReleaseContents(obj);
         }
         return true;

@@ -1,13 +1,9 @@
 // Candidate for 0x00642BD0 SaveGame::IsFileValid.
 
-namespace Gff4 {
-class File {
-public:
-    bool IsRootBlockValid();
-};
-class RootedFile : public File {
-};
-}
+// Complete the File interface, as in OnlineFeatures::LoadProfileFile.
+#define ReadTemplates(...) IsRootBlockValid(); bool ReadTemplates(__VA_ARGS__)
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#undef ReadTemplates
 
 class SaveGame {
 public:

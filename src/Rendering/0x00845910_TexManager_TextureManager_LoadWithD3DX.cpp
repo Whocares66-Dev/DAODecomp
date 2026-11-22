@@ -1,13 +1,6 @@
 #include <windows.h>
-
-namespace Graphics {
-class Texture {
-public:
-    int pad0[0x6c / 4];
-    Texture(int a);
-    void ReleaseNative();
-};
-}
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace Stub {
 class Folded {
@@ -23,11 +16,6 @@ public:
     void* Assign(void* target);
 };
 }
-
-class ResourceHandle {
-public:
-    void operator=(void* other);
-};
 
 namespace Multithreading {
 template<class T> class SynchSafePointer {
@@ -90,7 +78,7 @@ Multithreading::SynchSafePointer<void> __stdcall TexManager::TextureManager::Loa
     if (existing == 0) {
         int r = dev->vfC0(data, size);
         if (r != 0) {
-            Graphics::Texture* tex = new Graphics::Texture(one);
+            Graphics::Texture* tex = new Graphics::Texture();
             ((Stub::Folded*)tex)->SetDword_0xC(r);
             ((General::SafePointer*)&local)->Assign(tex);
         } else {
@@ -100,7 +88,7 @@ Multithreading::SynchSafePointer<void> __stdcall TexManager::TextureManager::Loa
         ((Graphics::Texture*)((Stub::Folded*)existing)->GetDword_0x0())->ReleaseNative();
         int r = dev->vfC0(data, size);
         ((Stub::Folded*)((Stub::Folded*)existing)->GetDword_0x0())->SetDword_0xC(r);
-        ((ResourceHandle*)&local)->operator=(existing);
+        ((ResourceHandle*)&local)->operator=(*(const ResourceHandle*)existing);
     }
     return local;
 }

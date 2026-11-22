@@ -1,17 +1,11 @@
 #include <windows.h>
+#include "GraphicsStructures/ParticleVertexPool.h"  // verified class header (tools/adopt.py)
 
 void* operator_new(unsigned int size);
 
-class GraphicsStructures {
-public:
-    class ParticleVertexPool {
-    public:
-        int pad[18];
-        ParticleVertexPool(unsigned int vertexSize, unsigned int count, unsigned int flags);
-    };
-
-    static void __cdecl CreateParticleVertexPools(void);
-};
+namespace GraphicsStructures {
+    void __cdecl CreateParticleVertexPools(void);
+}
 
 extern GraphicsStructures::ParticleVertexPool* g_particleStandardVertexPool;
 extern GraphicsStructures::ParticleVertexPool* g_particleTangentVertexPool;

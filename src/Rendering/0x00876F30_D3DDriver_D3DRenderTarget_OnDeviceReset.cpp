@@ -1,19 +1,7 @@
 #include <d3d9.h>
+#include "D3DDriver/D3DViewport.h"  // verified class header (tools/adopt.py)
 
 namespace D3DDriver {
-
-class D3DViewport {
-public:
-    virtual ~D3DViewport();
-    virtual void Set(int x, int y, int w, int h, float minZ, float maxZ);
-    virtual void vf08();
-    virtual int vf0C();
-    virtual int vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual float GetY();
-    virtual float GetMax();
-};
 
 class D3DRenderTarget {
 public:
@@ -44,7 +32,7 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9* device)
                 Field<unsigned int>(-4) = desc.Height;
                 D3DDriver::D3DViewport* vp = Field<D3DDriver::D3DViewport*>(-0x10);
                 if (vp != 0) {
-                    vp->Set(vp->vf0C(), vp->vf10(), desc.Width, desc.Height, vp->GetY(), vp->GetMax());
+                    vp->Set(((int (__thiscall*)(D3DViewport*))(*(void***)vp)[3])(vp), ((int (__thiscall*)(D3DViewport*))(*(void***)vp)[4])(vp), desc.Width, desc.Height, vp->GetY(), vp->GetMax());
                 }
             }
             unsigned char b1 = (unsigned char)((Field<unsigned int>(-0xc) >> 1) & 1);

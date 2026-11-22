@@ -1,68 +1,32 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
+
+// Resources.h still carries legacy dependency declarations; keep them local
+// to that header so the verified ECString and standard library remain canonical.
+#define wstring ResourcesHeaderWString
+#define ECString ResourcesHeaderECString
+#include "Resources.h"
+#undef ECString
+#undef wstring
 
 namespace std {
-template<class T> struct char_traits;
-template<class T> class allocator;
-
-class wstring {
-public:
-    char pad[0x1c];
-    wstring() {}
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-};
-
-class ios_base {
-public:
-    int unk0;
-    ~ios_base();
-};
-
-template<class C, class T>
-class basic_istream {
-public:
-    basic_istream& operator>>(float& v);
-};
-
-template<class C, class T, class A>
-class basic_stringstream : public ios_base {
-public:
-
-    int pad[(0x88 - 4) / 4];
-    basic_stringstream();
-    ~basic_stringstream() {}
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    char pad[0x1c];
-    __forceinline ECString(const char* s, unsigned int n) { Assign(s, n); }
-    ~ECString();
-    void Assign(const char* s, unsigned int n);
-};
+// Use the externally compiled stream operations, without instantiating them here.
+template<> basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_stringstream(ios_base::openmode);
+template<> basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::~basic_stringstream();
+template<> basic_istream<wchar_t, char_traits<wchar_t> >&
+basic_istream<wchar_t, char_traits<wchar_t> >::operator>>(float&);
 }
 
 extern int DAT_00AF046C;
 
-class Resources {
-public:
-    void* resource;
-
-    static Resources Find(void* name, int type);
-    void* Data();
-    int Size();
-    ~Resources();
-};
-
-namespace WideStringStream {
 class WideStringStream {
 public:
+    WideStringStream();
+    ~WideStringStream();
     void* ResetWideStringStream(std::wstring s);
+private:
+    std::wstringstream stream;
 };
-}
 
 namespace GraphicsStructures {
 class ObjectNodeLightProbeBlueprint {
@@ -75,6 +39,15 @@ public:
 };
 }
 
+struct ProbeTextPlacement { char* address; };
+inline void* operator new(size_t, ProbeTextPlacement where) { return where.address; }
+class ProbeFileText {
+    __declspec(align(4)) char storage[sizeof(ECBase::ECString)];
+public:
+    __forceinline ProbeFileText(const char* data, unsigned size) { ProbeTextPlacement where = {storage}; new (where) ECBase::ECString(data, size); }
+    ECBase::ECString& text() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    ~ProbeFileText() { text().~ECString(); }
+};
 // FUNCTION: 0x0055FCB0
 bool GraphicsStructures::ObjectNodeLightProbeBlueprint::LoadIrradianceFile(void* fileName)
 {
@@ -82,30 +55,28 @@ bool GraphicsStructures::ObjectNodeLightProbeBlueprint::LoadIrradianceFile(void*
     if (res.resource != 0) {
         void* data = res.Data();
         int size = res.Size();
-        ECBase::ECString str((const char*)data, size);
-        std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > ss;
-        ((WideStringStream::WideStringStream*)&ss)->ResetWideStringStream(std::wstring((std::wstring&)str));
+        ProbeFileText str((const char*)data, size);
+        WideStringStream ss;
+        ss.ResetWideStringStream(str.text());
         float* p = irradianceRed;
         int n = 16;
         do {
-            ((std::basic_istream<wchar_t, std::char_traits<wchar_t> >&)ss) >> *p;
+            (*reinterpret_cast<std::wistream*>(&ss)) >> *p;
             ++p;
         } while (--n != 0);
         p = irradianceGreen;
         n = 16;
         do {
-            ((std::basic_istream<wchar_t, std::char_traits<wchar_t> >&)ss) >> *p;
+            (*reinterpret_cast<std::wistream*>(&ss)) >> *p;
             ++p;
         } while (--n != 0);
         p = irradianceBlue;
         n = 16;
         do {
-            ((std::basic_istream<wchar_t, std::char_traits<wchar_t> >&)ss) >> *p;
+            (*reinterpret_cast<std::wistream*>(&ss)) >> *p;
             ++p;
         } while (--n != 0);
         return true;
     }
     return false;
 }
-
-

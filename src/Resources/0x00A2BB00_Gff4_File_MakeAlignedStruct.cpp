@@ -1,26 +1,14 @@
 #include <string.h>
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace Gff4 {
-struct Field {
-    unsigned id;
-    TypeWord typeWord;
-    unsigned offset;
-
-    Field(unsigned fieldId, unsigned type, unsigned fieldOffset) : typeWord(0) {
-        memset(this, 0, sizeof(*this));
-        id = fieldId;
-        typeWord.value = type;
-        offset = fieldOffset;
-    }
-};
-}
-
 namespace std {
-template<class T> class vector {
+template<> class vector<Gff4::Field, allocator<Gff4::Field> > {
+    typedef Gff4::Field T;
 public:
     vector(unsigned int n);
     void push_back(const T& value);
@@ -74,11 +62,11 @@ void _Sort(Iterator, Iterator, Distance, Compare);
 }
 
 namespace Gff4 {
-struct Template {
+// MakeAlignedStruct uses the aligned definition passed by FlatFile::AddAlignedTemplate.
+struct AlignedDef {
     unsigned label, fieldCount, unk8, structSize;
     std::vector<Field> items;
-
-    Template() : items((memset(&label, 0, sizeof(TemplateRecord)), 0)) {}
+    AlignedDef() : items((memset(&label, 0, sizeof(TemplateRecord)), 0)) {}
 };
 
 class File {
@@ -89,12 +77,19 @@ public:
     };
     unsigned GetTypeAlignment(TypeWord);
     unsigned GetTypeSize(TypeWord);
-    Template MakeAlignedStruct(Template value);
+    AlignedDef MakeAlignedStruct(AlignedDef value);
 };
 }
 
+__forceinline void InitializeField(Gff4::Field& field, unsigned id, unsigned type, unsigned offset) {
+    memset(&field, 0, sizeof(field));
+    field.unk0 = id;
+    field.typeWord = type;
+    field.unk08 = offset;
+}
+
 // FUNCTION: 0x00A2BB00
-Gff4::Template Gff4::File::MakeAlignedStruct(Template value)
+Gff4::AlignedDef Gff4::File::MakeAlignedStruct(AlignedDef value)
 {
     Field* last = value.items.finish();
     Field* first = value.items.begin();
@@ -105,17 +100,17 @@ Gff4::Template Gff4::File::MakeAlignedStruct(Template value)
     if (value.fieldCount > 0) {
         do {
             Field& field = value.items[i];
-            unsigned alignment = GetTypeAlignment(field.typeWord);
+            unsigned alignment = GetTypeAlignment(*(TypeWord*)&field.typeWord);
             total += (alignment - total % alignment) % alignment;
-            field.offset = total;
-            total += GetTypeSize(field.typeWord);
+            field.unk08 = total;
+            total += GetTypeSize(*(TypeWord*)&field.typeWord);
             ++i;
         } while (i < value.fieldCount);
     }
 
     if (value.fieldCount) {
         Field& firstField = value.items.size() ? value.items.front() : std::vector<Field>::s_default;
-        unsigned alignment = GetTypeAlignment(firstField.typeWord);
+        unsigned alignment = GetTypeAlignment(*(TypeWord*)&firstField.typeWord);
         total += (alignment - total % alignment) % alignment;
     }
 
@@ -126,13 +121,14 @@ Gff4::Template Gff4::File::MakeAlignedStruct(Template value)
     view.record = (TemplateRecord*)&value;
     view.fields = data;
 
-    Template result;
+    AlignedDef result;
     std::vector<Field>& fields = result.items;
     result.label = view.GetLabel();
     result.structSize = total;
     for (unsigned i = 0; i < (unsigned)view.GetFieldCount(); ++i) {
         Field* source = (Field*)view.GetFieldByIndex(i);
-        Field field(source->id, source->typeWord.value, source->offset);
+        Field field;
+        InitializeField(field, source->unk0, source->typeWord, source->unk08);
         fields.push_back(field);
         result.fieldCount = fields.size();
     }

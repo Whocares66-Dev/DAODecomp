@@ -1,15 +1,9 @@
 // Candidate for 0x0059D3B0 WStringMap<Gff4::FlatRef>::WStringMap. Check: python tools/daocheck.py <this file>
 
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-private:
-    int pad[7];
-};
-
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
 template<class K, class V> struct map {
     V& operator[](const K&);
 };
@@ -17,14 +11,6 @@ template<class K, class V> struct map {
 template<class T> class _Tree {
 public:
     static void* _Buyheadnode();
-};
-}
-
-namespace Gff4 {
-struct FlatRef {
-    unsigned a;
-    unsigned b;
-    unsigned c;
 };
 }
 
@@ -65,7 +51,7 @@ public:
 // FUNCTION: 0x0059D3B0
 template<class T>
 WStringMap<T>::WStringMap(T v) {
-    defaultValue.a = 0;
+    defaultValue.file = 0;
     defaultValue = v;
 }
 

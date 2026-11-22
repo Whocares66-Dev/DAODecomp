@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 
 class Vector3 {
 public:
@@ -8,11 +9,6 @@ public:
 
 struct Vec4 {
     float x, y, z, w;
-};
-
-class TwoDimArrayCache {
-public:
-    void* GetEntry(unsigned int key);
 };
 
 class ModelObject {
@@ -84,7 +80,11 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-extern TwoDimArrayCache g_visualEffectCache;
+class VisualEffectCache : public TwoDimArrayCache {
+public:
+    virtual Entry* CreateEntry();
+};
+extern VisualEffectCache g_visualEffectCache;
 
 class VfxManager {
 public:

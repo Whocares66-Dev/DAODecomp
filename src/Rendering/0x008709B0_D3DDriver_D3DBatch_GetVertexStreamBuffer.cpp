@@ -1,4 +1,5 @@
 #include <d3d9.h>
+#include "D3DDriver/D3DVertexStreamDriver.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -29,18 +30,6 @@ struct vector {
 }
 
 namespace D3DDriver {
-class D3DVertexStreamDriver {
-public:
-    virtual ~D3DVertexStreamDriver();
-    virtual void GetMemoryFootprint(unsigned*, unsigned*);
-    virtual void* Lock(unsigned, unsigned, unsigned);
-    virtual void Unlock();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual IDirect3DVertexBuffer9* GetNativeVertexBuffer();
-};
-
 class D3DBatch {
     char pad0[0x1c];
     std::vector<D3DVertexStreamDriver*> vertexStreams;
@@ -51,8 +40,14 @@ public:
 };
 }
 
+__forceinline IDirect3DVertexBuffer9* GetNativeVertexBuffer(D3DDriver::D3DVertexStreamDriver* stream)
+{
+    typedef IDirect3DVertexBuffer9* (__thiscall *Getter)(D3DDriver::D3DVertexStreamDriver*);
+    return reinterpret_cast<Getter>((*reinterpret_cast<void***>(stream))[7])(stream);
+}
+
 // FUNCTION: 0x008709B0
 IDirect3DVertexBuffer9* D3DDriver::D3DBatch::GetVertexStreamBuffer(unsigned index)
 {
-    return vertexStreams[index]->GetNativeVertexBuffer();
+    return GetNativeVertexBuffer(vertexStreams[index]);
 }

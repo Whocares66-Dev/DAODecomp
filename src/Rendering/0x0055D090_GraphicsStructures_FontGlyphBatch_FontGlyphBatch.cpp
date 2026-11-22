@@ -1,3 +1,4 @@
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -48,17 +49,6 @@ public:
 };
 
 namespace GraphicsStructures {
-class VertexElement {
-public:
-    int stream;
-    int offset;
-    int type;
-    int method;
-    int usage;
-    int usageIndex;
-    VertexElement();
-};
-
 class FontGlyphBatch {
 public:
     std::wstring name;
@@ -117,22 +107,22 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const std::wstring* name, voi
     VertexElement elems[4];
     elems[3].stream = -1;
     elems[0].stream = 0;
-    elems[0].offset = 0;
-    elems[0].type = 3;
-    elems[0].method = 9;
-    elems[0].usage = 0;
+    elems[0].unk4 = 0;
+    elems[0].unk8 = 3;
+    elems[0].usage = 9;
     elems[0].usageIndex = 0;
+    elems[0].unk14 = 0;
     elems[1].stream = 0;
-    elems[1].offset = 0x10;
-    elems[1].type = 4;
-    elems[1].method = 0xa;
-    elems[1].usage = 0;
+    elems[1].unk4 = 0x10;
+    elems[1].unk8 = 4;
+    elems[1].usage = 0xa;
     elems[1].usageIndex = 0;
+    elems[1].unk14 = 0;
     elems[2].stream = 0;
-    elems[2].offset = 0x14;
-    elems[2].type = 1;
-    elems[2].method = 5;
-    elems[2].usage = 0;
+    elems[2].unk4 = 0x14;
+    elems[2].unk8 = 1;
+    elems[2].usage = 5;
     elems[2].usageIndex = 0;
+    elems[2].unk14 = 0;
     unk28 = unk844->unk26(&vec, 0x6000, 0, 0, 0, elems, 0);
 }

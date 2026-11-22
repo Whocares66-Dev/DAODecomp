@@ -1,22 +1,16 @@
+#include <windows.h>
+#include "Multithreading/Mutex.h"
+// Isolate the legacy STL and Task declarations supplied by this header.
+#define std ThreadManagerStd
+#define Task ThreadManagerTask
+#define _invalid_parameter_noinfo ThreadManager_invalid_parameter_noinfo
+#include "Multithreading/ThreadManager.h"
+#undef _invalid_parameter_noinfo
+#undef Task
+#undef std
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
+#include "ECResMan/DeleteSourceTask.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
-
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(float unused);
-    virtual void RemoveFromQueue();
-    virtual int GetStageCount();
-    int pad0[5];
-};
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
-};
-}
 
 class Core {
 public:
@@ -34,31 +28,6 @@ private:
 }
 
 namespace ECResMan {
-class ResourceSource {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual int vf20();
-    void RemoveReference();
-    int GetReferenceCount();
-private:
-    int pad0[0xa];
-public:
-    int unk2C;
-};
-
-class DeleteSourceTask : public Multithreading::Task {
-public:
-    DeleteSourceTask(void* source);
-    void* unk18;
-};
-
 class ResMan {
 public:
     bool Lock(char tryOnly);
@@ -88,18 +57,18 @@ template<class T> __declspec(noinline) void Core::ListRemoveValue(T* value) {
 bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource* source) {
     bool result = false;
     if (Lock(0) == true) {
-        if (source->vf20() != 2) {
+        if (source->GetSortRank() != 2) {
             Manager()->NotifySourceListeners(0, source);
         }
         source->RemoveReference();
         if (source->GetReferenceCount() == 0) {
-            source->vf1C();
-            if (source->unk2C == 0) {
+            source->Close();
+            if (source->map.size() == 0) {
                 ((Core*)&list)->ListRemoveValue((unsigned int*)&source);
                 UnindexSourceByType(source);
                 Multithreading::Task* task = new DeleteSourceTask(source);
                 if (task != 0) {
-                    Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+                    ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadManagerTask*)task, 0);
                 }
             }
         }

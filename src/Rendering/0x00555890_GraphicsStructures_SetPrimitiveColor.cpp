@@ -2,12 +2,11 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include <new>
+#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(const void* src) throw();
-};
+inline void* operator new(size_t, Math::VectorUA4f* destination) throw()
+{
+    return destination;
 }
 
 extern Math::VectorUA4f g_primitiveColor;

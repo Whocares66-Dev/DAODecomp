@@ -1,4 +1,22 @@
-#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
+// Isolate ObjectNode's legacy dependencies from the complete Physics declarations.
+#define std ObjectNodeStd
+#define ECBase ObjectNodeECBase
+#define Quaternion ObjectNodeQuaternion
+#define IMemoryFootprint ObjectNodeMemoryFootprint
+#define PhysicsObject ObjectNodePhysicsObject
+#define Object ObjectNodeOwner
+#define Vector ObjectNodeVector
+#include "GraphicsStructures/ObjectNode.h"
+#undef Vector
+#undef Object
+#undef PhysicsObject
+#undef IMemoryFootprint
+#undef Quaternion
+#undef ECBase
+#undef std
+// ObjectNode.h supplies the scalar placement-new definition.
+#define __PLACEMENT_NEW_INLINE
+#include "Physics/PhysicsObject.h"
 namespace ECMemory {
 void operator_delete(void* p);
 }
@@ -65,11 +83,6 @@ namespace Physics {
 }
 
 namespace GraphicsStructures {
-
-class ObjectNode {
-public:
-    virtual ~ObjectNode();
-};
 
 class CrustHookMap {
 public:

@@ -1,11 +1,13 @@
 #include <string.h>
 #include "Gff4/TemplateView.h"
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-template<class T>
-class vector {
+template<>
+class vector<unsigned char, allocator<unsigned char> > {
+    typedef unsigned char T;
 public:
     void* _Myfirstiter;
     T* _Myfirst;
@@ -38,10 +40,6 @@ public:
 } // namespace std
 
 namespace Gff4 {
-
-struct Template {
-    int pad[8];
-};
 
 void __cdecl SwapImageEndian(void* image, unsigned int size);
 

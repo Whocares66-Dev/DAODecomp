@@ -1,11 +1,5 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
 extern std::wstring g_emptyString;
 
@@ -13,24 +7,6 @@ class String {
 public:
     int WideToLongSigned();
     float WideToFloat();
-};
-
-namespace Gff4 {
-
-
-class FlatRef {
-public:
-    void* GetFieldPtr(void* field);
-    void SetStringField(unsigned int fieldId, void* text);
-    void SetFloatField(void* field, const float* v);
-    void SetByteField(void* fieldRef, const unsigned char* value);
-    void* GetTemplateView(void* out);
-};
-}
-
-class XML_Document_Node {
-public:
-    void* GetAttribute(const void* name, void* defaultValue);
 };
 
 class GraphicsStructures {
@@ -50,30 +26,30 @@ void GraphicsStructures::ReadXMLNodeWeapontrail(XML_Document_Node* node, Gff4::F
 {
     {
         std::wstring name(L"Name");
-        ((Gff4::FlatRef*)out)->SetStringField(6000, ((XML_Document_Node*)node)->GetAttribute(&name, &g_emptyString));
+        ((Gff4::FlatRef*)out)->SetStringField(6000, &((XML_Document_Node*)node)->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString));
     }
     {
         std::wstring name(L"MaterialObject");
-        ((Gff4::FlatRef*)out)->SetStringField(6001, ((XML_Document_Node*)node)->GetAttribute(&name, &g_emptyString));
+        ((Gff4::FlatRef*)out)->SetStringField(6001, &((XML_Document_Node*)node)->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString));
     }
     {
         std::wstring name(L"SegmentLength");
         union { float v; bool b; } value;
-        value.v = ((String*)((XML_Document_Node*)node)->GetAttribute(&name, &g_emptyString))->WideToFloat();
+        value.v = ((String*)&((XML_Document_Node*)node)->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
         int tv[4];
         ((Gff4::FlatRef*)out)->SetFloatField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x1894), &value.v);
     }
     {
         std::wstring name(L"Duration");
         union { float v; bool b; } value;
-        value.v = ((String*)((XML_Document_Node*)node)->GetAttribute(&name, &g_emptyString))->WideToFloat();
+        value.v = ((String*)&((XML_Document_Node*)node)->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
         int tv[4];
         ((Gff4::FlatRef*)out)->SetFloatField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x1895), &value.v);
     }
     {
         union { float v; bool b; } value;
         std::wstring name(L"UseVariationTint");
-        value.b = ((String*)((XML_Document_Node*)node)->GetAttribute(&name, &g_emptyString))->WideToLongSigned() != 0;
+        value.b = ((String*)&((XML_Document_Node*)node)->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToLongSigned() != 0;
         int tv[4];
         ((Gff4::FlatRef*)out)->SetByteField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x18c4), (const unsigned char*)&value.b);
     }

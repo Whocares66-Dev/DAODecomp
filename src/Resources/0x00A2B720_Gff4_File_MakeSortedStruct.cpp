@@ -1,8 +1,9 @@
 #include <new>
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {  struct Template {}; }
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+
 namespace std {
-template<class T> struct vector {
+template<class T> struct vector<T, allocator<T> > {
     void* proxy; Gff4::Field* first; Gff4::Field* last; void* end;
     vector(const vector&);
     void _Tidy() throw();

@@ -1,3 +1,7 @@
+#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Renderer/LightStatePool.h"  // verified class header (tools/adopt.py)
+#undef GetObject
+
 namespace std {
 class wstring {
 public:
@@ -6,30 +10,6 @@ public:
     int pad[7];
 };
 
-template<class T> class vector {
-public:
-    vector(int unused = 0);
-    ~vector();
-    int pad[4];
-};
-}
-
-namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive = true, int unused = 0);
-    ~Mutex();
-    int pad[8];
-};
-}
-
-namespace Renderer {
-class LightStatePool {
-public:
-    LightStatePool(unsigned int count);
-    ~LightStatePool();
-    int pad[8];
-};
 }
 
 namespace GraphicsStructures {

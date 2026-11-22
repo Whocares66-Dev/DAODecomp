@@ -1,35 +1,28 @@
+#include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 #define wstring NativeWstring
 #include "Gff4/FlatRef.h"
 #undef wstring
 #include <xmmintrin.h>
+#include <new>
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    char pad[28];
-};
-}
-
-struct AttributeName {
+#pragma pack(push, 1)
+struct StringTemporary {
     std::wstring text;
-    __forceinline AttributeName(const wchar_t* name) : text(name) {}
+    char marker[0];
+    __forceinline StringTemporary() : text() {}
+    __forceinline StringTemporary(const wchar_t* name) : text(name) {}
+    __forceinline void operator=(const std::wstring& other) { text = other; }
     __forceinline operator const std::wstring&() const { return text; }
+    __forceinline operator const ECBase::ECString&() const { return (const ECBase::ECString&)text; }
 };
+#pragma pack(pop)
+typedef StringTemporary AttributeName;
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class String {
 public:
     int WideToLong();
-};
-
-class XML_Document_Node {
-public:
-    void* GetAttribute(const std::wstring& name, const std::wstring& defaultValue);
 };
 
 struct TemplateViewTemporary {
@@ -56,25 +49,25 @@ void GraphicsStructures::ReadXMLClothAttachment(void* xmlNode, void* ref)
     XML_Document_Node* node = (XML_Document_Node*)xmlNode;
     Gff4::FlatRef* flat = (Gff4::FlatRef*)ref;
     int type;
-    type = ParseClothAttachmentType(node->GetAttribute(AttributeName(L"Type"), g_emptyString));
+    type = ParseClothAttachmentType(&node->GetAttribute(AttributeName(L"Type"), g_emptyString));
     unsigned int typeValue = type;
     flat->SetDwordField(FindField(flat, 0x1851), &typeValue);
-    SetByte(flat, 0x1853, ((String*)node->GetAttribute(AttributeName(L"TwoWayAttachment"), g_emptyString))->WideToLong() != 0);
-    SetByte(flat, 0x1854, ((String*)node->GetAttribute(AttributeName(L"TearableAttachment"), g_emptyString))->WideToLong() != 0);
+    SetByte(flat, 0x1853, ((String*)&node->GetAttribute(AttributeName(L"TwoWayAttachment"), g_emptyString))->WideToLong() != 0);
+    SetByte(flat, 0x1854, ((String*)&node->GetAttribute(AttributeName(L"TearableAttachment"), g_emptyString))->WideToLong() != 0);
     if (type == 2 || type == 3) {
-        flat->SetStringField(0x1855, node->GetAttribute(AttributeName(L"ShapeName"), g_emptyString));
+        flat->SetStringField(0x1855, &node->GetAttribute(AttributeName(L"ShapeName"), g_emptyString));
         if (type == 3) {
             __declspec(align(16)) struct { float x,y,z,w; } posv;
             float* pos = (float*)&posv;
             pos[0] = 0.0;
             pos[1] = 0.0;
             pos[2] = 0.0;
-            std::wstring localPos;
-            localPos = *(std::wstring*)node->GetAttribute(AttributeName(L"LocalPos"), g_emptyString);
+            StringTemporary localPos;
+            localPos = node->GetAttribute(AttributeName(L"LocalPos"), g_emptyString);
             if (((unsigned*)&localPos)[5] != 0) {
                 ParseVector3Text(localPos, pos);
             }
-            SetDword(flat, 0x1856, ((String*)node->GetAttribute(AttributeName(L"VertexID"), g_emptyString))->WideToLong());
+            SetDword(flat, 0x1856, ((String*)&node->GetAttribute(AttributeName(L"VertexID"), g_emptyString))->WideToLong());
             flat->SetVector4Field(FindField(flat, 0x1857), pos);
         }
     }

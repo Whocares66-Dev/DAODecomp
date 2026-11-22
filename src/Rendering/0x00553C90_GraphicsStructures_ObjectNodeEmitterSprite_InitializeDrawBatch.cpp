@@ -1,11 +1,37 @@
 #include <intrin.h>
+// Keep the SDK's unused bit-test declarations separate from compiler intrinsics.
+#define _interlockedbittestandset sdk_bittestandset
+#define _interlockedbittestandreset sdk_bittestandreset
+#define wstring ManagerWString
+#include "Graphics/MaterialObjectManager.h"
+#undef wstring
+#define wstring TechniqueWString
+#define IMemoryFootprint TechniqueMemoryFootprint
+#define MaterialPass TechniqueMaterialPass
+#define vector TechniqueVector
+#include "Graphics/MaterialTechnique.h"
+#undef vector
+#undef MaterialPass
+#undef IMemoryFootprint
+#undef wstring
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#undef small
 #pragma intrinsic(_ReadWriteBarrier)
-extern "C" __declspec(noreturn) void __cdecl _invalid_parameter_noinfo();
-// The verified header lacks wstring(const wchar_t*); this local copy adds it
-// and uses equal-sized integer storage to avoid an extra /GS array cookie.
-#include "../../scratch/0x00553C90/MaterialSemantic.h"
 #include "GraphicsStructures/VertexElement.h"
 #include <string.h>
+
+namespace std {
+// Use the header's integer-backed string layout for the out-of-line constructor.
+class wstring : public TechniqueWString {
+public:
+    wstring(const wchar_t*);
+    ~wstring();
+};
+}
+namespace Graphics {
+class MaterialSemantic { public: int GetTechnique(); };
+}
 
 namespace SmartData {
 class Attribute {
@@ -33,19 +59,9 @@ public:
 }
 
 namespace Graphics {
-class MaterialTechnique {
-public:
-    virtual void v0() {} virtual void v1() {} virtual void v2() {}
-    virtual const std::vector<unsigned int>* GetStreams();
-};
-class MaterialPass {
+class MaterialPass : public TechniqueMaterialPass {
 public:
     bool HasVertexStream(int usage);
-};
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    void* CreateInstance(void* name);
 };
 }
 
@@ -87,7 +103,9 @@ template<> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
         if (ms != 0) {
             Graphics::MaterialTechnique* tech = (Graphics::MaterialTechnique*)ms->GetTechnique();
             if (tech != 0) {
-                const std::vector<unsigned int>* p = tech->GetStreams();
+                // vf0C returns the stream vector in this caller; the header declares void.
+                typedef const std::vector<unsigned int>* (__thiscall *StreamsMethod)(Graphics::MaterialTechnique*);
+                const std::vector<unsigned int>* p = reinterpret_cast<StreamsMethod>((*reinterpret_cast<void***>(tech))[3])(tech);
                 std::vector<unsigned int> streams(*p);
                 for (unsigned int i = 0; i < streams.size(); ++i) {
                     bl |= ((Graphics::MaterialPass*)streams[i])->HasVertexStream(6);

@@ -1,31 +1,25 @@
 // Candidate for 0x005B24A0 GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures.
 
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#define wstring HeaderWideString
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef wstring
+
+// Keep the out-of-line game entry points on the verified standard string layout.
 namespace std {
-class wstring {
+class wstring : public HeaderWideString {
 public:
-    wchar_t pad[14];
     wstring();
     ~wstring();
-    wstring& operator=(const void* s);
+    wstring& operator=(const wstring&);
 };
 }
-
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
-
-
-
 namespace Multithreading {
 template<class T>
 class SynchSafePointer {
 public:
     int a, b;
-    ~SynchSafePointer() { Release(); }
+    __forceinline ~SynchSafePointer() { Release(); }
     void Release();
 };
 }
@@ -61,6 +55,8 @@ public:
 };
 }
 
+#pragma strict_gs_check(on)
+#pragma inline_depth(0)
 // FUNCTION: 0x005B24A0
 bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int height, void* nameV, void* nameA, void* nameA2)
 {
@@ -77,9 +73,9 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int he
         (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30))->SetTextureParameterFromHandle(nameV, (ResourceHandle*)&hV);
         (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30))->SetTextureParameterFromHandle(nameA, (ResourceHandle*)&hA);
         (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30))->SetTextureParameterFromHandle(nameA2, (ResourceHandle*)&hA2);
-        s3c = nameV;
-        s58 = nameA;
-        s74 = nameA2;
+        s3c = *(const std::wstring*)nameV;
+        s58 = *(const std::wstring*)nameA;
+        s74 = *(const std::wstring*)nameA2;
         return true;
     }
     return false;

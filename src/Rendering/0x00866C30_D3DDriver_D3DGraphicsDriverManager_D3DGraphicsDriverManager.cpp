@@ -1,50 +1,14 @@
 // Candidate for 0x00866C30 D3DDriver::D3DGraphicsDriverManager::~D3DGraphicsDriverManager.
 
-namespace std {
-template<class T> struct vector {
-    void* first;
-    void* last;
-    void* end;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+#include "Graphics/GraphicsDriverManager.h"  // verified class header (tools/adopt.py)
+// The manager header also declares its embedded caps type. Keep the standalone layout scoped here.
+namespace StandaloneCaps {
+#include "Graphics/ExternalDeviceCaps.h"
 }
+typedef char CapsLayoutSizeCheck[
+    sizeof(Graphics::ExternalDeviceCaps) == sizeof(StandaloneCaps::Graphics::ExternalDeviceCaps) ? 1 : -1];
 
-namespace Graphics {
-
-class IExternalDeviceCaps {
-public:
-    virtual ~IExternalDeviceCaps() {}
-};
-
-class ExternalDeviceCaps : public IExternalDeviceCaps {
-public:
-    virtual ~ExternalDeviceCaps() {}
-    std::vector<void*> a;      // +0x4 (caps-relative)
-    int pad1C;                 // +0x10
-    std::vector<void*> b;      // +0x14
-    int pad28[2];              // +0x20..+0x28
-};
-
-class GraphicsDriverManager {
-public:
-    GraphicsDriverManager() {}
-    virtual ~GraphicsDriverManager() {}
-    virtual void AcquireGraphicsDriver() = 0;
-    virtual void ReleaseDriver() = 0;
-    virtual void Initialize() = 0;
-    virtual void Shutdown();
-    virtual void vf14() = 0;
-    virtual void DestroyDriver() = 0;
-    virtual void GetCurrentDriver() = 0;
-    virtual void BuildExternalDeviceCaps();
-    virtual void vf24();
-    ExternalDeviceCaps caps;   // +0x04
-    int direct3D9;             // +0x2C
-    int capabilitiesManager;   // +0x30
-};
-
-}
+inline Graphics::GraphicsDriverManager::~GraphicsDriverManager() {}
 
 namespace D3DDriver {
 
@@ -87,3 +51,4 @@ D3DGraphicsDriverManager::~D3DGraphicsDriverManager()
 }
 
 }
+

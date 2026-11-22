@@ -1,29 +1,10 @@
 #include <xmmintrin.h>
 #include <intrin.h>
-
-namespace Math {
-
-struct Matrix4x4f {
-    float m00, m01, m02, m03;
-    float m10, m11, m12, m13;
-    float m20, m21, m22, m23;
-    float m30, m31, m32, m33;
-    float* InverseRigid(float* out);
-    static void FromQuaternionTranslation(Matrix4x4f* out, const float* q, const float* t);
-};
-
-struct Vector4f {
-    float x, y, z, w;
-};
-
-}
-
-class Quaternion {
-public:
-    float x, y, z, w;
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-    static float* RotateVector(float* out, const float* q, const float* v);
-};
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+// Quaternion.h also declares Vector4f; keep its unused variant separate.
+#define Vector4f QuaternionHeaderVector4f
+#include "Quaternion.h"
+#undef Vector4f
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -85,18 +66,18 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const float* p
     Math::Vector4f local_70;
     Math::Vector4f local_60;
 
-    float* pfVar4 = Quaternion::RotateVector((float*)&local_60, parentRotation4, (const float*)&translation);
+    Vector3* pfVar4 = Quaternion::RotateVector((Vector3*)&local_60, (const Quaternion*)parentRotation4, (const Vector3*)&translation);
     __m128 rot = *(__m128*)pfVar4;
     __m128 pos = *(__m128*)parentPosition4;
     *(__m128*)&local_70 = _mm_add_ps(pos, rot);
-    Math::Matrix4x4f::FromQuaternionTranslation(&bindMatrix, (const float*)&local_80, (const float*)&local_70);
-    Math::Matrix4x4f local_50;
+    Math::Matrix4x4f::FromQuaternionTranslation((float*)&bindMatrix, (float*)&local_80, (float*)&local_70);
+    struct { Math::Vector4f row0, row1, row2, row3; } local_50;
     float* inv = bindMatrix.InverseRigid((float*)&local_50);
 
-    *(__m128*)&bindInverseMatrix.m00 = *(__m128*)&inv[0];
-    *(__m128*)&bindInverseMatrix.m10 = *(__m128*)&inv[4];
-    *(__m128*)&bindInverseMatrix.m20 = *(__m128*)&inv[8];
-    *(__m128*)&bindInverseMatrix.m30 = *(__m128*)&inv[12];
+    *(__m128*)&bindInverseMatrix.row0 = *(__m128*)&inv[0];
+    *(__m128*)&bindInverseMatrix.row1 = *(__m128*)&inv[4];
+    *(__m128*)&bindInverseMatrix.row2 = *(__m128*)&inv[8];
+    *(__m128*)&bindInverseMatrix.row3 = *(__m128*)&inv[12];
 
     unsigned n = children.size();
     for (unsigned i = 0; i < n; i++) {

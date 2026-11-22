@@ -1,7 +1,18 @@
 #include <string.h>
-namespace std { class wstring { public: int data[7]; wstring(const char*); __forceinline wstring(const char* s, int) { this->std::wstring::wstring(s); } ~wstring(); wstring& operator=(const wstring&); }; }
-namespace ECBase {
-class ECString { public: int data[7]; ECString(const char*); ~ECString(); ECString& operator=(const ECString&); void AssignUtf8(const char*); };
+#include <windows.h>
+#include <xstring>
+// Retain the original out-of-line narrow construction, assignment and cleanup.
+#pragma push_macro("size_type")
+#define size_type size_type; __declspec(noinline) basic_string(const char*); basic_string(const char*, int); __declspec(noinline) basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
+#pragma inline_depth(0)
+#pragma optimize("", off)
+#pragma push_macro("throw")
+#define throw(...) __pragma(pop_macro("throw"))
+#include "ECBase/ECString.h"
+#pragma optimize("", on)
+#pragma inline_depth(8)
+__forceinline std::basic_string<wchar_t>::basic_string(const char* s, int) {
+    this->std::basic_string<wchar_t>::basic_string(s);
 }
 namespace NXU { class TiXmlAttribute { public: int pad0[8]; TiXmlAttribute* next; }; }
 class TiXmlAttributeSet { public: NXU::TiXmlAttribute sentinel; __forceinline NXU::TiXmlAttribute* First() const { return sentinel.next == &sentinel ? 0 : sentinel.next; } };

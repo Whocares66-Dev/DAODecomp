@@ -1,39 +1,11 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 
 class SpriteParticle;
 
-class ObjectNodeBase0 {
-public:
-    virtual ~ObjectNodeBase0() {}
-    virtual void Notify0();
-};
-
-class IfaceAt4 {
-public:
-    virtual void Notify4();
-};
-
-class IfaceAt8 {
-public:
-    virtual void Notify8();
-};
-
-class IfaceAtC {
-public:
-    virtual void NotifyC();
-};
-
-class ObjectNode : public ObjectNodeBase0, public IfaceAt4, public IfaceAt8, public IfaceAtC {
-public:
-    virtual ~ObjectNode();
-    void ReleaseDrawBatch();
-};
-
 class ObjectNodeEmitterSprite : public ObjectNode {
 public:
     virtual ~ObjectNodeEmitterSprite();
-private:
-    int pad0[(0x180 - 0x10) / 4];
 };
 
 class IfaceAt180 {
@@ -65,36 +37,6 @@ public:
     virtual ~ObjectNodeEmitterSpriteLinked();
     void UpdateParticles(void* context, float dt);
     unsigned int NextRingIndex(unsigned int index);
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf1A();
-    virtual void vf1B();
-    virtual void vf1C();
-    virtual void vf1D();
-    virtual void vf1E();
-    virtual void vf1F();
     virtual void vf20();
     virtual void vf21();
     virtual void vf22();

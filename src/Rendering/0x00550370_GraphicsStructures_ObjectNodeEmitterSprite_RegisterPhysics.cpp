@@ -1,34 +1,26 @@
+#define wstring HeaderWideString
+#include "ECBase/ECString.h"
+#undef wstring
+
+// Retain the game's out-of-line string entry points on the verified layout.
 namespace std {
-class wstring {
+class wstring : public basic_string<wchar_t> {
 public:
-    wchar_t buf[8];
-    int pad[3];
     wstring();
-    wstring(const wchar_t* s);
     ~wstring();
-    wstring& operator=(const wstring& other);
+    wstring& operator=(const wstring&);
 };
 }
 
-namespace ECBase {
-class ECString {
-public:
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
-}
+// Isolate the header's legacy string declarations while using the verified name type.
+namespace Physics { namespace MaterialHeaderStrings = ::ECBase; }
+#define std MaterialHeaderStd
+#define ECBase MaterialHeaderStrings
+#include "Physics/MaterialPrototype.h"
+#undef ECBase
+#undef std
 
 namespace Physics {
-class MaterialPrototype {
-public:
-    MaterialPrototype();
-    float unk0;
-    float unk4;
-    float unk8;
-    char pad0[0x3c - 0xc];
-    std::wstring name;
-    char pad1[0x60 - 0x58];
-};
-
 class PhysicsFlags {
 public:
     char pad0[0x130];
@@ -52,6 +44,7 @@ private:
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00550370
 void GraphicsStructures::ObjectNodeEmitterSprite::RegisterPhysics(void* physicsWorld)
 {
@@ -66,7 +59,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite::RegisterPhysics(void* physicsW
         m->unk0 = unk3E4;
         m->unk4 = 0.5f;
         m->unk8 = unk3E0;
-        m->name = *(std::wstring*)((char*)this + 0x314);
+        *(std::wstring*)&m->name = *(std::wstring*)((char*)this + 0x314);
         void** vt = *(void***)physicsWorld;
         ((void (__thiscall*)(void*, void*))vt[17])(physicsWorld, m);
     }

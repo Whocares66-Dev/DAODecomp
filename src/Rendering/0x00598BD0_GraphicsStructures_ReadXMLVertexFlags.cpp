@@ -1,28 +1,13 @@
+#define std ECStringStd
+#include "ECBase/ECString.h"
+#undef std
 namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[1];
-    unsigned int size;
-    int unk;
-    wstring();
-    ~wstring();
-    void operator=(const wstring& other);
-};
+using ECStringStd::vector;
+using ECStringStd::pair;
 }
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring text;
-    std::wstring Trim(const wchar_t* chars);
-};
-}
-
-class XML_Document_Node {
-public:
-    ECBase::ECString GetText();
-};
+#define ECBase XMLNodeECBase
+#include "XML_Document_Node.h"
+#undef ECBase
 
 extern wchar_t DAT_00af029c[];
 
@@ -32,12 +17,23 @@ public:
     void ReadXMLVertexFlags(void* xmlNode, void* flatRef);
 };
 
+struct NodeText {
+    char storage[sizeof(XMLNodeECBase::ECString)];
+    __forceinline NodeText(XML_Document_Node* node, XMLNodeECBase::ECString*& result) { result = (XMLNodeECBase::ECString*)node->GetText(storage); }
+    __forceinline ~NodeText() { ((XMLNodeECBase::ECString*)storage)->~ECString(); }
+    __forceinline XMLNodeECBase::ECString& value(XMLNodeECBase::ECString*& result) { return *result; }
+};
+
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00598BD0
 void GraphicsStructures::ReadXMLVertexFlags(void* xmlNode, void* flatRef)
 {
+    XMLNodeECBase::ECString* result;
     std::wstring text;
-    text = ((XML_Document_Node*)xmlNode)->GetText().Trim(DAT_00af029c);
-    if (text.size > 0) {
+    text = NodeText((XML_Document_Node*)xmlNode, result).value(result).Trim(DAT_00af029c);
+    if (text.length > 0) {
         this->ParseIntListText(&text, (char*)this + 0x8c);
     }
 }
+
+

@@ -1,23 +1,16 @@
 // Candidate for 0x005815E0 GraphicsStructures::MeshXMLBuilder::WriteIndexFormat. Check: python tools/daocheck.py <this file>
 
+// FlatRef.h carries an older TemplateView declaration. Keep it separate from
+// the verified TemplateView used below; only the void* view overload is used.
+#define TemplateView FlatRefHeaderTemplateView
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Stub {
 struct Obj { char pad[0x34]; unsigned int dw34; };
 class Holder {
 public:
     Obj* GetDword_0x0();
-};
-}
-
-namespace Gff4 {
-class FlatRef {
-public:
-    void SetStringField(unsigned int fieldId, void* text);
-    void* GetTemplateView(void* out, unsigned int id, void* extra);
-    void SetDwordField(void* field);
-};
-class TemplateView {
-public:
-    void* FindFieldById();
 };
 }
 
@@ -40,7 +33,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
     unsigned int buf[5];
     flatRef40.SetStringField(2, &field8);
     buf[0] = holder28.GetDword_0x0()->dw34;
-    Gff4::TemplateView* this_01 = (Gff4::TemplateView*)flatRef40.GetTemplateView(&buf[1], 0x1f60, &buf[0]);
-    void* field = this_01->FindFieldById();
-    flatRef40.SetDwordField(field);
+    flatRef40.SetDwordField(
+        ((Gff4::TemplateView*)flatRef40.GetTemplateView(&buf[1]))->FindFieldById(0x1f60),
+        &buf[0]);
 }

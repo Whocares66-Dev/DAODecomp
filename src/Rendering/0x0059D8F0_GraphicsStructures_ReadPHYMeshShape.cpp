@@ -1,63 +1,29 @@
 #include <windows.h>
-// Keep the VC8 vector implementation while declaring the out-of-line string API.
+// Keep the VC8 string specialization separate from the XML string ABI.
 #define wstring VC8_wstring
-#include <vector>
+#include "ECBase/ECString.h"
 #undef wstring
-#include "Gff4/TemplateView.h"
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
-}
-namespace ECBase { class ECString { public: bool EqualsNoCase(const wchar_t*); }; }
+#include "Gff4/FlatRef.h"
+#define ECString XML_ECString
+#include "XML_Document_Node.h"
+#undef ECString
+#include "Physics/MemoryStream.h"
+inline NxStream::~NxStream() {}
 class String {
 public:
-    std::wstring text;
+    char storage[28];
+    void FUN_004C0D90(); // std::wstring default construction at this address
+    __forceinline String() { FUN_004C0D90(); }
+    __forceinline ~String() { text().~wstring(); }
+    std::wstring& text() { return *(std::wstring*)storage; }
     int WideToLong();
     float WideToFloat();
 };
 
-namespace Physics {
-class MemoryReadStream {
-public:
-    virtual ~MemoryReadStream() {}
-    const void* data;
-    int unk8;
-    unsigned int size;
+// This operation is not yet exposed by FlatRef.h.
+struct FlatFileByteArrayOperations {
+    int FUN_00580260(unsigned int count, const void* src);
 };
-class MemoryStream {
-public:
-    virtual ~MemoryStream();
-    MemoryReadStream MakeReadStream();
-};
-}
-
-class XML_Document_Node {
-public:
-    void* GetAttribute(const std::wstring* name, const wchar_t* def);
-};
-
-namespace Gff4 {
-class FlatFile {
-public:
-    int AppendByteArray(unsigned int count, const void* src);
-};
-class FlatRef {
-public:
-    FlatFile* file;
-    TemplateView GetTemplateView();
-    void SetOffsetFieldById(int fieldId, unsigned int offset);
-    void SetDwordField(void*, const unsigned int*);
-    void SetFloatField(void*, const float*);
-};
-}
 
 extern const wchar_t g_emptyString[];
 
@@ -83,18 +49,18 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
         unsigned int meshFlags;
         {
             std::wstring name(L"HeightAxis");
-            value.text = *(std::wstring*)xml->GetAttribute(&name, g_emptyString);
+            value.text() = xml->GetAttribute((const ECBase::XML_ECString&)name, (ECBase::XML_ECString&)g_emptyString);
         }
-        if (*(int*)(value.text.pad + 20) == 0) {
+        if (value.text().length == 0) {
             heightAxis = 0;
         } else {
             heightAxis = value.WideToLong();
         }
         {
             std::wstring name(L"HeightExtent");
-            value.text = *(std::wstring*)xml->GetAttribute(&name, g_emptyString);
+            value.text() = xml->GetAttribute((const ECBase::XML_ECString&)name, (ECBase::XML_ECString&)g_emptyString);
         }
-        if (*(int*)(value.text.pad + 20) == 0) {
+        if (value.text().length == 0) {
             heightExtent = 0.0f;
         } else {
             heightExtent = value.WideToFloat();
@@ -103,12 +69,21 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
         bool isSSC;
         {
             std::wstring name(L"MeshFlags");
-            isSSC = ((ECBase::ECString*)xml->GetAttribute(&name, g_emptyString))->EqualsNoCase(L"SSC");
+            isSSC = ((ECBase::ECString*)&xml->GetAttribute((const ECBase::XML_ECString&)name, (ECBase::XML_ECString&)g_emptyString))->EqualsNoCase(L"SSC");
         }
         if (isSSC) meshFlags = 1;
-        flat->SetDwordField(flat->GetTemplateView().FindFieldById(0x17ba), &meshFlags);
-        flat->SetDwordField(flat->GetTemplateView().FindFieldById(0x17bb), &heightAxis);
-        flat->SetFloatField(flat->GetTemplateView().FindFieldById(0x17bc), &heightExtent);
+        {
+            unsigned int view[4];
+            flat->SetDwordField(((Gff4::TemplateView*)flat->GetTemplateView(view))->FindFieldById(0x17ba), &meshFlags);
+        }
+        {
+            unsigned int view[4];
+            flat->SetDwordField(((Gff4::TemplateView*)flat->GetTemplateView(view))->FindFieldById(0x17bb), &heightAxis);
+        }
+        {
+            unsigned int view[4];
+            flat->SetFloatField(((Gff4::TemplateView*)flat->GetTemplateView(view))->FindFieldById(0x17bc), &heightExtent);
+        }
     }
     if (flagB && flagA) {
         Physics::MemoryStream* ms = CookPHYMeshShape(&vecA, &vecB, false, heightAxis, heightExtent);
@@ -116,7 +91,7 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
             Physics::MemoryStream* s = ms;
             Physics::MemoryReadStream buf = s->MakeReadStream();
             Gff4::FlatFile* file = flat->file;
-            int id = file->AppendByteArray(buf.size, buf.data);
+            int id = ((FlatFileByteArrayOperations*)file)->FUN_00580260(buf.unkC, (const void*)buf.unk4);
             flat->SetOffsetFieldById(0x17bd, id);
             delete s;
         }
@@ -126,3 +101,7 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
     flagA = false;
     flagB = false;
 }
+
+
+
+

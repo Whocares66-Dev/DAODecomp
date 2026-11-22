@@ -1,13 +1,5 @@
 #include <windows.h>
-
-namespace Graphics {
-class Texture {
-public:
-    int pad0[0x6c / 4];
-    Texture(int a);
-    void ReleaseNative();
-};
-}
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 
 namespace Stub {
 class Folded {
@@ -59,7 +51,7 @@ void* __stdcall TexManager::TextureManager::LoadTGA(void* out, void* data, void*
     D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     void* dev = mgr->vf1C();
     if (existing == 0) {
-        Graphics::Texture* tex = new Graphics::Texture(1);
+        Graphics::Texture* tex = new Graphics::Texture();
         void* r = CreateTextureFromTGA(data, dev);
         ((Stub::Folded*)tex)->SetDword_0xC(r);
         ((Multithreading::SynchSafePointerT<void>*)out)->Multithreading::SynchSafePointerT<void>::SynchSafePointerT(tex);

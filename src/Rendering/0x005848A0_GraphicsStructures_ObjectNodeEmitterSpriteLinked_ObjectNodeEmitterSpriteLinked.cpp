@@ -1,45 +1,34 @@
 namespace GraphicsStructures {
-
-class ObjectNodeBase0 {
-public:
-    virtual ~ObjectNodeBase0() {}
-    virtual void Notify0();
-};
-
-class IfaceAt4 {
-public:
-    virtual void Notify4();
-};
-
-class IfaceAt8 {
-public:
-    virtual void Notify8();
-};
-
-class IfaceAtC {
-public:
-    virtual void NotifyC();
-};
-
-class ObjectNode : public ObjectNodeBase0, public IfaceAt4, public IfaceAt8, public IfaceAtC {
-public:
-    virtual ~ObjectNode();
-    void ReleaseDrawBatch();
-};
-
-class ObjectNodeEmitterSprite : public ObjectNode {
-public:
-    virtual ~ObjectNodeEmitterSprite();
-private:
-    int pad0[(0x180 - 0x10) / 4];
-};
-
 class IfaceAt180 {
 public:
     virtual void Notify180();
 };
+}
 
-class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitterSprite, public IfaceAt180 {
+// The emitter's secondary interface occupies the first word of pad180.
+// Scope the additional base to the emitter declaration in the shared header.
+#pragma push_macro("ObjectNode")
+#define ObjectNode ObjectNode, public IfaceAt180
+#pragma push_macro("ObjectNode")
+#undef ObjectNode
+#define flags130 flags130; __pragma(pop_macro("ObjectNode"))
+#define pad180 pad184[(0x310 - 0x184) / 4]; typedef int OriginalPadding
+#define emitterBlueprint emitterBlueprint; virtual void* GetExportValue(int, unsigned char*); virtual void CollectResourceFootprint(void*); __pragma(pop_macro("ObjectNode"))
+
+#include "GraphicsStructures/ObjectNode.h"
+#undef emitterBlueprint
+#undef pad180
+#undef flags130
+#undef ObjectNode
+
+namespace GraphicsStructures {
+
+class ObjectNodeEmitterSprite : public ObjectNodeEmitter {
+public:
+    virtual ~ObjectNodeEmitterSprite();
+};
+
+class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitterSprite {
 public:
     virtual ~ObjectNodeEmitterSpriteLinked();
 };

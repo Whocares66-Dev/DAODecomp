@@ -1,52 +1,43 @@
 #include <string.h>
-namespace std {
-template <class T>
-struct vector {
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+#include "Gff4/TypeWord.h"
+#include <vector>
+// Restore inline construction and cleanup omitted by the recovered declaration.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
+#define Z() Z(int) {} Z()
+#include "Gff4/Template.h"
+#undef Z
+#undef Flag
+#undef end
+// Isolate independent legacy declarations in the rooted-file header.
+#define vector RootedFileVector
+#define TypeWord RootedFileTypeWord
+#include "Gff4/RootedFile.h"
+#undef TypeWord
+#undef vector
+#include "CGameObject.h"
+
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
+
+__forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
 }
-
-struct Gff4 {
-    struct Hdr {
-        unsigned int id;
-        int a, b, c;
-        Hdr() { memset(this, 0, 16); }
-    };
-    struct TypeWord {
-        unsigned int raw;
-        TypeWord(unsigned int r) : raw(r) {}
-        TypeWord(const TypeWord& o) : raw(o.raw) {}
-    };
-    struct Template {
-        Hdr h;
-        std::vector<void*> fields;
-        Template(unsigned int i) : fields(0) { h.id = i; }
-        void AddField(unsigned int id, TypeWord type);
-        void AddField(unsigned int id, unsigned int tw) { AddField(id, TypeWord(tw)); }
-    };
-    struct RootedFile {
-        int AddTemplate(Template* templateByValue);
-    };
-    static unsigned int __cdecl DefineMapLocationStruct(void* schemaBuilder);
-};
-
-struct CGameObject {
-    static void __cdecl DefineObjectIdField(void* saveTemplate, ...);
-};
+namespace Gff4 {
+unsigned int __cdecl DefineMapLocationStruct(void* schemaBuilder);
+}
 
 // FUNCTION: 0x007F81A0
 unsigned int __cdecl Gff4::DefineMapLocationStruct(void* schemaBuilder)
 {
     Template t(0x4c50414d);
-    CGameObject::DefineObjectIdField(&t, schemaBuilder);
-    t.AddField(0x419e, 0x11);
-    t.AddField(0x4193, 0xe);
-    t.AddField(0x4194, 1);
-    t.AddField(0x4199, 1);
-    t.AddField(0x4195, 1);
-    t.AddField(0x4198, 1);
+    reinterpret_cast<void (__cdecl *)(void*, void*)>(&CGameObject::DefineObjectIdField)(&t, schemaBuilder);
+    AddFieldInline(t, 0x419e, 0x11);
+    AddFieldInline(t, 0x4193, 0xe);
+    AddFieldInline(t, 0x4194, 1);
+    AddFieldInline(t, 0x4199, 1);
+    AddFieldInline(t, 0x4195, 1);
+    AddFieldInline(t, 0x4198, 1);
     return ((RootedFile*)schemaBuilder)->AddTemplate(&t);
 }

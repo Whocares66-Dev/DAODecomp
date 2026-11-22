@@ -1,5 +1,6 @@
 // Candidate for 0x008456D0 TexManager::MakeTextureHandle.
 
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 namespace General {
 	class SafePointer {
 	public:
@@ -16,15 +17,6 @@ namespace Multithreading {
 		SynchSafePointer(void* object);
 		SynchSafePointer(const SynchSafePointer& other);
 		~SynchSafePointer();
-	};
-}
-
-namespace Graphics {
-	class Texture {
-	public:
-		int pad[27];
-		Texture(int a);
-		void ReleaseNative();
 	};
 }
 
@@ -66,7 +58,7 @@ void* __stdcall TexManager::MakeTextureHandle(void* outHandle, const void* ddsDa
 		SSP local(existingHandle);
 		void* r = MakeTexture((int*)ddsData, size, (int)device, flag);
 		if (r != 0) {
-			void* target = new Graphics::Texture(1);
+			void* target = new Graphics::Texture();
 			local.Assign(target);
 			((Stub*)((Stub*)&local)->GetDword_0x0())->SetDword_0xC((int)r);
 		}

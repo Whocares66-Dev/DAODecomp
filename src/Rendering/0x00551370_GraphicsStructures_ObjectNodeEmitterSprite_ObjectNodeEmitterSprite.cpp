@@ -1,12 +1,23 @@
 // Candidate for 0x00551370 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSprite.
 
+#define ObjectNodeEmitter ObjectNodeEmitterFields
+#include "GraphicsStructures/ObjectNode.h"
+#undef ObjectNodeEmitter
+// These headers carry independent declarations for their incidental dependencies.
+#define __PLACEMENT_NEW_INLINE
+#define wstring PhysicsParticleWstring
+#define IMemoryFootprint PhysicsParticleMemoryFootprint
+#define Matrix4x4f PhysicsParticleMatrix4x4f
+#define ObjectNodeEmitterBlueprint PhysicsParticleEmitterBlueprint
+#define ObjectNodeEmitter PhysicsParticleEmitter
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
+#undef ObjectNodeEmitter
+#undef ObjectNodeEmitterBlueprint
+#undef Matrix4x4f
+#undef IMemoryFootprint
+#undef wstring
+
 namespace GraphicsStructures {
-
-class PhysicsSpriteParticle {
-public:
-    int pad0[0x30 / 4];
-};
-
 template<class T>
 class Array {
 public:
@@ -15,30 +26,23 @@ private:
     int pad0[4];
 };
 
-class ObjectNode {
-public:
-    virtual ~ObjectNode();
-    void ReleaseDrawBatch();
-};
-
-class ObjectNodeEmitter : public ObjectNode {
+class RenderablePart { public: virtual void GetPrimitiveCount(); };
+class ObjectNodeEmitter : public ObjectNode, public RenderablePart {
 public:
     virtual ~ObjectNodeEmitter();
+    virtual void* GetExportValue(int,unsigned char*);
+    virtual void CollectResourceFootprint(void*);
+private:
+    char emitterFields[0x4f0 - 0x184];
 };
 
-class IfaceA { public: virtual void Fa(); };
-class IfaceB { public: virtual void Fb(); };
-class IfaceC { public: virtual void Fc(); int pad0[0x170 / 4]; };
-class IfaceD { public: virtual void Fd(); };
-
-class ObjectNodeEmitterSprite : public ObjectNodeEmitter, public IfaceA, public IfaceB, public IfaceC, public IfaceD {
+class ObjectNodeEmitterSprite : public ObjectNodeEmitter {
 public:
     virtual ~ObjectNodeEmitterSprite();
 private:
-    int pad0[(0x500 - 0x184) / 4];
+    char pad0[0x500 - sizeof(ObjectNodeEmitter)];
     Array<PhysicsSpriteParticle> particles;
 };
-
 }
 
 // FUNCTION: 0x00551370

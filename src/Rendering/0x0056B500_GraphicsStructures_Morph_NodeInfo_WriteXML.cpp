@@ -1,15 +1,12 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-void __cdecl _invalid_parameter_noinfo();
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include "std/basic_ios.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring { int pad[5]; unsigned length; int capacity; wstring(const wstring&); ~wstring(); };
-struct ios_base { virtual ~ios_base(); int pad[9]; void clear(int, bool); };
-template<class T> struct char_traits;
-template<class T, class U> struct basic_ios : ios_base { void* unk28; void clear(int state=0, bool reraise=false) { ios_base::clear(unk28 == 0 ? state | 4 : state, reraise); } };
-template<class T, class U> class basic_ostream { public: basic_ostream& operator<<(float); basic_ostream& operator<<(unsigned); };
-typedef basic_ostream<wchar_t, char_traits<wchar_t> > wostream;
-wostream& operator<<(wostream&, const char*);
+template<> basic_string<wchar_t>::basic_string(const basic_string<wchar_t>&);
 }
+void __cdecl _invalid_parameter_noinfo();
 class WideStringStream : public virtual std::basic_ios<wchar_t,std::char_traits<wchar_t> > {
 public:
  int pad0;
@@ -26,30 +23,7 @@ template<class T> struct vector {
  int proxy; T* first; T* last; T* end;
  unsigned size() const;
 };
-template<class K, class V> struct _Tmap_traits {};
-template<class Traits> struct _Tree {
- struct _Node { _Node *left, *parent, *right; unsigned key; typename Traits::value_type value; };
- struct const_iterator {
-  const _Tree* owner; _Node* node;
-  __forceinline const_iterator() : owner(0),node(0) {}
-  __forceinline const_iterator(const _Tree* c,_Node* n) : owner(c),node(n) {}
-  __declspec(noalias) void _Inc();
-  __forceinline _Node* checked(const _Tree* container) const {
-   if (!container) _invalid_parameter_noinfo();
-   if (node == container->head) _invalid_parameter_noinfo();
-   return node;
-  }
-  bool operator!=(const const_iterator& other) const {
-   if (!owner || owner != other.owner) _invalid_parameter_noinfo();
-   return node != other.node;
-  }
- };
- int proxy; _Node* head; unsigned count;
- __forceinline _Node*& _Lmost() const { return head->left; }
- const_iterator begin() const { return const_iterator(this,_Lmost()); }
- const_iterator end() const { return const_iterator(this,head); }
-};
-template<class K, class V> struct _Tmap_traits<K,V*> { typedef V* value_type; };
+
 }
 namespace ECBase {
 template<class T> struct ECDynArray : std::vector<T> {
@@ -66,16 +40,15 @@ template<class T> struct ECDynArray : std::vector<T> {
 };
 }
 template<class K,class V> struct Map {
- struct Traits { typedef V value_type; };
- typedef std::_Tree<Traits> Tree;
+ typedef std::map<K,V> Tree;
  Tree map;
  K defaultKey; V defaultValue;
- __forceinline unsigned Size() const {return map.count;}
+ __forceinline unsigned Size() const {return map.size();}
  struct Iterator { typename Tree::const_iterator current; bool valid; };
  __forceinline void Begin(Iterator& i) const { i.current=map.begin(); i.valid=true; }
  __forceinline void Next(Iterator& i) const { if (i.valid) { i.current._Inc(); if (!(i.current != map.end())) i.valid=false; } }
- __forceinline const K& Key(const Iterator& i) const { return i.valid ? i.current.checked(i.current.owner)->key : defaultKey; }
- __forceinline const V& Value(const Iterator& i) const { return i.valid ? i.current.checked(i.current.owner)->value : defaultValue; }
+ __forceinline const K& Key(const Iterator& i) const { return i.valid ? i.current->first : defaultKey; }
+ __forceinline const V& Value(const Iterator& i) const { return i.valid ? i.current->second : defaultValue; }
 
 };
 namespace Graphics {
@@ -206,7 +179,6 @@ public:
 };
 }
 namespace GraphicsStructures {
-struct VertexElement { int stream; unsigned offset; int type,usage,usageIndex,extra; };
 unsigned __cdecl GetVertexStride(VertexElement*);
 }
 namespace GraphicsStructures { namespace Morph {
@@ -238,7 +210,7 @@ void NodeInfo::WriteXML(WideStringStream* stream, const std::wstring& name) {
 
   if (unk10 && unk1C) {
    for (GraphicsStructures::VertexElement* element = unk14; element->stream != -1; ++element) {
-    if (element->type == 3 && element->usage == 0 && element->usageIndex == 0) {
+    if (element->unk8 == 3 && element->usage == 0 && element->usageIndex == 0) {
      unsigned stride = GraphicsStructures::GetVertexStride(element);
      Graphics::GraphicsDriver* driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
      char* data = (char*)driver->LockBuffer(unk10,0,unk18*stride,2);
@@ -249,7 +221,7 @@ void NodeInfo::WriteXML(WideStringStream* stream, const std::wstring& name) {
       text(stream,"\">\n<![CDATA[");
       unsigned i=0;
       if (unk18>0) { unsigned offset=0; do {
-       const float* values=(const float*)(data+element->offset+offset);
+       const float* values=(const float*)(data+element->unk4+offset);
        for (int j=0;j<4;++j) { number(stream,values[j]); text(stream," "); }
        text(stream,"\n");
        offset+=stride;
@@ -274,12 +246,12 @@ void NodeInfo::WriteXML(WideStringStream* stream, const std::wstring& name) {
 
     {
      Map<unsigned,Multithreading::SynchSafePointer<Graphics::Texture> >::Iterator it;
-     it.current.owner=0; it.current.node=0;
+
      if (textures.Size()) {
       for (textures.Begin(it); it.valid; textures.Next(it)) {
        const std::wstring& key=Graphics::MaterialParameterNames::Get()->GetName(textures.Key(it));
        const std::wstring& resource=TexManager::TextureManager::Get()->FindNameByTexture(textures.Value(it));
-       if (resource.length) {
+       if (resource.length()) {
         text(text(text(stream,"\t<texture Name=\"")->ResetWideStringStream(key),"\" ResName=\"")->ResetWideStringStream(resource),"\" />\n");
        }
       }
@@ -287,7 +259,7 @@ void NodeInfo::WriteXML(WideStringStream* stream, const std::wstring& name) {
     }
     {
      Map<unsigned,ECBase::ECDynArray<Math::VectorUA4f> >::Iterator it;
-     it.current.owner=0; it.current.node=0;
+
      if (arrays.Size()) {
       for (arrays.Begin(it); it.valid; arrays.Next(it)) {
        const std::wstring& key=Graphics::MaterialParameterNames::Get()->GetName(arrays.Key(it));
@@ -309,7 +281,7 @@ void NodeInfo::WriteXML(WideStringStream* stream, const std::wstring& name) {
     }
     {
      Map<unsigned,Math::VectorUA4f>::Iterator it;
-     it.current.owner=0; it.current.node=0;
+
      if (vectors.Size()) {
       for (vectors.Begin(it); it.valid; vectors.Next(it)) {
        const std::wstring& key=Graphics::MaterialParameterNames::Get()->GetName(vectors.Key(it));
@@ -323,7 +295,7 @@ void NodeInfo::WriteXML(WideStringStream* stream, const std::wstring& name) {
     }
     {
      Map<unsigned,float>::Iterator it;
-     it.current.owner=0; it.current.node=0;
+
      if (floats.Size()) {
       for (floats.Begin(it); it.valid; floats.Next(it)) {
        const std::wstring& key=Graphics::MaterialParameterNames::Get()->GetName(floats.Key(it));
@@ -339,3 +311,4 @@ void NodeInfo::WriteXML(WideStringStream* stream, const std::wstring& name) {
  }
 }
 } }
+

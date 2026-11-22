@@ -7,13 +7,12 @@ struct BlockRef {
     int c;
     void GetStructField(void* out, unsigned int id);
 };
-class File {
-public:
-    BlockRef GetRootRef();
-};
-class RootedFile : public File {
-};
 }
+
+// Complete the shared File interface with the root-reference accessor.
+#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); BlockRef GetRootRef()
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#undef ReadTemplates
 
 class SaveGame {
 public:

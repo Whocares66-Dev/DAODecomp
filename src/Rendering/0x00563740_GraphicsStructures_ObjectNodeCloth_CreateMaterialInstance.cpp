@@ -1,15 +1,4 @@
-namespace Graphics {
-
-class MaterialInstance;
-
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    MaterialInstance* CreateInstance(void* materialName);
-};
-
-}
-
+#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 namespace Physics {
 
 class ClothHandle {
@@ -38,7 +27,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(void* materialN
         clothHandle->Slot0(1);
     }
     Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
-    Graphics::MaterialInstance* inst = mgr->CreateInstance(materialName);
+    void* inst = mgr->CreateInstance(materialName);
     clothHandle = reinterpret_cast<Physics::ClothHandle*>(inst);
     if (inst != 0) return true;
     return false;

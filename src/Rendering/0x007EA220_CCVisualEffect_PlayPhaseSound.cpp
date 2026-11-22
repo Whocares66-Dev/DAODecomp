@@ -1,5 +1,9 @@
 // Candidate for 0x007EA220 CCVisualEffect::PlayPhaseSound. Check: python tools/daocheck.py <this file>
 #include <xmmintrin.h>
+#define wstring NativeWideString
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#include "SoundPlayParams.h"  // verified class header (tools/adopt.py)
 
 class SoundEventInstance {
 public:
@@ -19,23 +23,10 @@ public:
     static void operator_delete(void* p);
 };
 
-namespace std {
-struct wstring {
-    char storage[28];
-    wstring();
-    ~wstring();
-};
-}
-
-class SoundPlayParams {
-public:
-    SoundPlayParams();
-    int unk0;
-    float volume;
-    float pitch;
-    int mode;
-    int unk10;
-    std::wstring text;   // +0x14
+// SoundPlayParams exposes an opaque string. Reserve the rest of its
+// 0x1c-byte engine storage when constructing parameters on the stack.
+struct PhaseSoundParams : SoundPlayParams {
+    char stringStorage[0x30 - sizeof(SoundPlayParams)];
 };
 
 class SoundManager {
@@ -51,12 +42,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class TwoDimArrayCache {
+class VisualEffectCache : public TwoDimArrayCache {
 public:
-    void* GetEntry(unsigned int key);
+    virtual Entry* CreateEntry();
 };
 
-extern TwoDimArrayCache g_visualEffectCache;
+extern VisualEffectCache g_visualEffectCache;
 
 class AnimBase {
 public:
@@ -153,7 +144,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
             if (*(int*)(e + 0x14) == 0) {
                 return;
             }
-            SoundPlayParams params;
+            PhaseSoundParams params;
             params.volume = GetImpactSoundVolume();
             params.pitch = GetImpactSoundPitch();
             params.unk0 = 3;
@@ -187,7 +178,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
             if (*(int*)(e + 0x14) == 0) {
                 return;
             }
-            SoundPlayParams params;
+            PhaseSoundParams params;
             params.volume = GetCessationSoundVolume();
             params.pitch = GetCessationSoundPitch();
             params.unk0 = 3;

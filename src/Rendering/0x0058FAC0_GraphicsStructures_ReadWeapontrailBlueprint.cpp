@@ -1,17 +1,31 @@
 #include <new>
 #include <intrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the incomplete auxiliary types in the reader header.
+#define TemplateView ReaderTemplateView
+#define wstring ReaderWString
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef TemplateView
+#include "ArrivalPoint.h" // Complete string operations and the same 0x1c-byte layout.
 #pragma intrinsic(_ReadBarrier)
 namespace std {
-struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
+
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };
 }
 struct Entry { unsigned short type; unsigned short pad; int offset; };
 namespace Gff4 {
 
-struct StructReader { int pad[4]; std::wstring ReadWStringById(unsigned, const std::wstring&); __declspec(noalias) void GetListPtrById(void*, unsigned); TemplateView GetTemplateView(); float ReadFloat(void*, float*); unsigned char ReadByte(void*, unsigned char*); };
+
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(int x,int y,int z,int w){ c=z; a=x; b=y; d=w; } void GetStructReader(StructReader*); };
 }
+// On x86 these aggregate returns use the explicit output slot exposed by
+// StructReader.h. Keep the returned temporaries' original C++ lifetimes.
+typedef std::wstring (Gff4::StructReader::*ReadStringReturn)(unsigned, const std::wstring&);
+typedef Gff4::TemplateView (Gff4::StructReader::*ReadViewReturn)();
+#define ReadString(reader, id, def) ((reader)->*reinterpret_cast<ReadStringReturn>(&Gff4::StructReader::ReadWStringById))(id, def)
+#define ReadView(reader) ((reader)->*reinterpret_cast<ReadViewReturn>(&Gff4::StructReader::GetTemplateView))()
+__declspec(noalias) __forceinline void ReadList(Gff4::StructReader* reader, void* out, unsigned id) { reader->GetListPtrById(out, id); }
 class GraphicsStructures {
 public:
  struct ObjectNodeWeapontrailBlueprint { char pad[0xc0]; std::wstring name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; float unk130, unk134; char pad138[0x1c]; std::wstring name2; bool unk170; char pad171[0xf]; ObjectNodeWeapontrailBlueprint(); };
@@ -26,18 +40,18 @@ GraphicsStructures::ObjectNodeWeapontrailBlueprint* GraphicsStructures::ReadWeap
  std::vector<unsigned>* path; { unsigned tag=28; path = &stack; path->push_back(tag); }
  ObjectNodeWeapontrailBlueprint* node = new ObjectNodeWeapontrailBlueprint;
  if (!node) return 0;
- node->name = reader->ReadWStringById(6000, std::wstring());
- node->name2 = reader->ReadWStringById(6001, std::wstring());
- { float def=0; void* f=reader->GetTemplateView().FindFieldById(0x1894); node->unk130=reader->ReadFloat(f, &def); }
- { float def=0; void* f=reader->GetTemplateView().FindFieldById(0x1895); node->unk134=reader->ReadFloat(f, &def); }
- { unsigned char b=0; void* f=reader->GetTemplateView().FindFieldById(0x18c4); node->unk170=reader->ReadByte(f, &b)!=0; }
- void* child=0; List list; reader->GetListPtrById(&list,6999);
+ node->name = ReadString(reader, 6000, std::wstring());
+ node->name2 = ReadString(reader, 6001, std::wstring());
+ { float def=0; void* f=ReadView(reader).FindFieldById(0x1894); node->unk130=reader->ReadFloat(f, &def); }
+ { float def=0; void* f=ReadView(reader).FindFieldById(0x1895); node->unk134=reader->ReadFloat(f, &def); }
+ { unsigned char b=0; void* f=ReadView(reader).FindFieldById(0x18c4); node->unk170=reader->ReadByte(f, &b)!=0; }
+ void* child=0; List list; { List output; reader->GetListPtrById(&output,6999); list=output; }
  unsigned count = list.data ? *list.data : 0;
  for(unsigned i=0;i<count;++i) {
  Entry* entry=(Entry*)(list.data+1)+i;
  int dataOffset=entry->offset; _ReadBarrier();
  Gff4::StructReader sub; Gff4::GenericRef(list.a,list.b,dataOffset,entry->type).GetStructReader(&sub);
- unsigned label=sub.GetTemplateView().GetLabel();
+ unsigned label=ReadView(&sub).GetLabel();
  switch(label) {
  case 0x72747461: goto checkChild;
  case 0x65646f6e: child=ReadBoneBlueprint(&sub); break;

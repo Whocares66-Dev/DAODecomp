@@ -1,17 +1,9 @@
 #include <d3d9.h>
+// The resetable header also declares a registration-only driver interface.
+#define D3DGraphicsDriver D3DGraphicsDriverResetableRegistration
+#include "D3DDriver/D3DResetable.h"
+#undef D3DGraphicsDriver
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace D3DDriver {
-
-class D3DResetable {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void OnDeviceLost(IDirect3DDevice9* device);
-};
-
-}
 
 namespace std {
 template<class T> class vector {
@@ -80,7 +72,7 @@ void D3DDriver::D3DGraphicsDriver::ReleaseResetables(bool unused)
 {
     unsigned int count = resetables.size();
     for (unsigned int i = 0; i < count; ++i) {
-        resetables.At(i)->OnDeviceLost(device);
+        resetables.At(i)->OnDeviceLost(reinterpret_cast<int>(device));
     }
     ApplyWindowStyle();
 }

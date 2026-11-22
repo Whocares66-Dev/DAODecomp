@@ -1,14 +1,5 @@
-namespace std {
-struct wstring {
-    char pad[28];
-    ~wstring();
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-struct ECString : std::wstring {
-    bool operator==(const ECString& other);
-};
 template<class T>
 struct ECDynArray {
     int unk0;
@@ -31,6 +22,7 @@ public:
     bool IsPackageLoaded(void* name);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005FBC10
 bool ModuleResourceManager::IsPackageLoaded(void* name)
 {

@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
+#include "Graphics/TextureInternal.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
 class GraphicsDriver {
@@ -6,12 +8,6 @@ public:
     virtual ~GraphicsDriver() {}
 };
 
-class TextureInternal {
-public:
-    void UnlockMutex();
-    char pad0[0x28];
-    int unk28;
-};
 }
 
 namespace Eclipse {
@@ -24,14 +20,6 @@ public:
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
-class GraphicsCommandRing {
-public:
-    char pad0[0x600000];
-    void* writeCursor;
-    char pad1[8];
-    int freeBytes;
-    long pendingCommands;
-};
 
 class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
 public:
@@ -48,7 +36,7 @@ void Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void* texture, int lev
     Graphics::TextureInternal* tex = (Graphics::TextureInternal*)texture;
     ((Graphics::TextureInternal*)texture)->UnlockMutex();
     GraphicsCommandRing* ring = commandRing;
-    int extra = tex->unk28;
+    int extra = *(int*)(tex->sourceStorage + 4);
     ring->freeBytes -= 0x24;
     if (ring->freeBytes <= 0) {
         g_graphics->WaitForRenderThread();
@@ -90,5 +78,5 @@ void Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void* texture, int lev
     *(int*)r->writeCursor = extra;
     ppvVar1 = &r->writeCursor;
     *ppvVar1 = (char*)*ppvVar1 + 4;
-    InterlockedIncrement(&commandRing->pendingCommands);
+    InterlockedIncrement((LONG*)&commandRing->pendingCommands);
 }

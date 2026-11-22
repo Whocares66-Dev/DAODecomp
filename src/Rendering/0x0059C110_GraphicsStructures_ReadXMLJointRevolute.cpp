@@ -1,26 +1,28 @@
 #include <xmmintrin.h>
+// Isolate the shared string header's standard library from the XML layout.
+#define std ECStringStd
+#include "ECBase/ECString.h"
+#undef std
+namespace std {
+using ECStringStd::vector;
+using ECStringStd::pair;
+}
 #include "Gff4/TemplateView.h"
+#define TemplateView FlatRefTemplateView
+#include "Gff4/FlatRef.h"
+#undef TemplateView
+#define ECString XMLNodeString
+#include "XML_Document_Node.h"
+#undef ECString
 namespace std {
 template<class C> struct char_traits;
 template<class C> class allocator;
-class wstring { public: wchar_t buf[8]; int pad; unsigned length; int capacity;
- wstring(); wstring(const wchar_t*); wstring(const wstring&); ~wstring(); void operator=(const wstring&);
-};
-}
-namespace ECBase { class ECString: public std::wstring { public: ECString(const wchar_t* s):std::wstring(s) {} }; }
-class XML_Document_Node { public: ECBase::ECString& GetAttribute(const ECBase::ECString&,ECBase::ECString&); };
-namespace Gff4 { class FlatRef { public:
- void* GetTemplateView(void*);
- void SetVector4Field(void*,const float*); void SetFloatField(void*,const float*);
- void SetDwordField(void*,const unsigned*); void SetByteField(void*,const unsigned char*);
-}; }
-namespace std {
 class ios_base { public: int pad[0x22]; ~ios_base(); };
 template<class C, class T=char_traits<C>, class A=allocator<C> > class basic_stringstream : public ios_base { public: basic_stringstream(); };
 }
 class WideStringStream { public: void* ResetWideStringStream(std::wstring s); };
-class String: public ECBase::ECString { public: String(const wchar_t* s):ECBase::ECString(s) {} int WideToLong(); float WideToFloat(); };
-extern ECBase::ECString g_emptyString;
+class String: public std::wstring { wchar_t gs[0]; public: String(const wchar_t* s):std::wstring(s) {} operator const ECBase::XMLNodeString&() const { return *(const ECBase::XMLNodeString*)this; } int WideToLong(); float WideToFloat(); };
+extern ECBase::XMLNodeString g_emptyString;
 extern float g_jointLimitInfinity;
 struct __declspec(align(16)) Vector3 {
  union { struct { float x,y,z,w; }; __m128 simd; };
@@ -37,7 +39,7 @@ class GraphicsStructures { public:
 };
 // FUNCTION: 0x0059C110
 void GraphicsStructures::ReadXMLJointRevolute(XML_Document_Node* node, Gff4::FlatRef* ref) {
- std::wstring text;
+ struct Text : std::wstring { wchar_t gs[0]; using std::wstring::operator=; } text;
  unsigned flags=0;
  { int bits=((String*)&node->GetAttribute(String(L"RevoluteFlags"),g_emptyString))->WideToLong();
  if(bits&1) flags=1; if(bits&2) flags|=2; if(bits&4) flags|=4; }

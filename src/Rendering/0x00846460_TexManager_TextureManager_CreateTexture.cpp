@@ -1,11 +1,14 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+// Texture.h carries a legacy Mutex declaration; isolate it from the verified Mutex.
+#define Mutex TextureHeaderMutex
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
+#undef Mutex
 namespace Multithreading {
 
 
 template<class T> class SynchSafePointer { public: T* target; int unk4; SynchSafePointer(void*); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer() { Release(); } void Release(); T* GetDword_0x0(); };
 }
-namespace Graphics { class Texture { public: char pad[0x6c]; Texture(int); void SetDword_0xC(void*); }; }
 class GraphicsDriver { public:
 virtual void vf1();
 virtual void vf2();
@@ -54,6 +57,13 @@ virtual void* CreateTexture2D(int,int,int,int,int,int);
 };
 namespace D3DDriver { class D3DGraphicsDriverManager { public: virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual GraphicsDriver* GetDevice(); static D3DGraphicsDriverManager* Get(); }; }
 namespace TexManager { class TextureManager { public: int pad[0xb0/4]; Multithreading::Mutex mutexB0; Multithreading::SynchSafePointer<Graphics::Texture> CreateTexture(void*,int,int,int,int,int); Multithreading::SynchSafePointer<Graphics::Texture> FindCachedTexture(void*); void AddCreatedTexture(void*,void*); }; }
+// Preserve the original out-of-line setter call while using the header field.
+class TextureNativeAccess {
+public:
+ __declspec(noinline) void SetNativeTexture(void* native) {
+  reinterpret_cast<Graphics::Texture*>(this)->nativeTexture = static_cast<Graphics::NativeTexture*>(native);
+ }
+};
 // FUNCTION: 0x00846460
 Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::CreateTexture(void* name,int width,int height,int mips,int format,int usage) {
  Multithreading::ScopedLock lock(&mutexB0,true);
@@ -61,8 +71,8 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
  Multithreading::SynchSafePointer<Graphics::Texture> found = FindCachedTexture(name);
  if (found.target) return Multithreading::SynchSafePointer<Graphics::Texture>(0);
  void* result = dev->CreateTexture2D(width,height,mips,format,usage,1);
- Multithreading::SynchSafePointer<Graphics::Texture> obj(new Graphics::Texture(1));
- obj.GetDword_0x0()->SetDword_0xC(result);
+ Multithreading::SynchSafePointer<Graphics::Texture> obj(new Graphics::Texture());
+ reinterpret_cast<TextureNativeAccess*>(obj.GetDword_0x0())->SetNativeTexture(result);
  if (obj.target) { AddCreatedTexture(name,&obj); return obj; }
  return Multithreading::SynchSafePointer<Graphics::Texture>(0);
 }

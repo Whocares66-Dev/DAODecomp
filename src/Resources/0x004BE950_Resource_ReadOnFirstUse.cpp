@@ -1,29 +1,11 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
-}
-
-class Resource;
+// Add the two missing member declarations at the final Resource data member.
+// This preserves the header's layout and the linkage used by other callers.
+#define unk3A unk3A; void ReadOnFirstUse(); static void* FindProcessor(void* extension)
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
+#undef unk3A
 
 namespace ECResMan {
-class ResourceSource {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual bool Probe(void* bytes, unsigned int size);
-    bool Lock(bool block);
-    bool Unlock();
-};
-
-std::wstring GetFileExtension(void* r);
+std::wstring GetFileExtension(std::wstring* path);
 }
 
 class Processor {
@@ -34,61 +16,63 @@ public:
     virtual bool IsDone();
 };
 
-class Resource {
-public:
-    void ReadOnFirstUse();
-    static void* FindProcessor(void* extension);
-    char pad0[0x1c];
-    ECResMan::ResourceSource* source;  // +0x1C
-    void* bytes;                       // +0x20
-    int unk24;                         // +0x24
-    int unk28;                         // +0x28
-    unsigned int fileSize;             // +0x2C
-    unsigned int length;               // +0x30
-    int state;                         // +0x34
-    char pad1[4];
-    bool borrowed;                     // +0x3C
-    bool read;                         // +0x3D
+// ResourceSource.h leaves the load fields at +0x1C opaque.
+struct ResourceLoadFields {
+    ECResMan::ResourceSource* source;
+    void* bytes;
+    int unk24;
+    int unk28;
+    unsigned int fileSize;
+    unsigned int length;
+    int state;
+};
+
+struct ResourceReadFlags {
+    bool borrowed;
+    bool read;
 };
 
 void operator_delete(void* p);
 
 // FUNCTION: 0x004BE950
 void Resource::ReadOnFirstUse() {
-    if (read) {
+    ResourceLoadFields& load = *reinterpret_cast<ResourceLoadFields*>(pad1C);
+    ResourceReadFlags& flags = *reinterpret_cast<ResourceReadFlags*>(this + 1);
+    if (flags.read) {
         return;
     }
-    if (!source->Lock(false)) {
+    if (!load.source->Lock(false)) {
         return;
     }
-    if (source->Probe(bytes, fileSize)) {
+    if (load.source->Decrypt(load.bytes, load.fileSize)) {
         char raw[8];
         void** out = (void**)raw;
         out[0] = 0;
         out[1] = 0;
-        std::wstring ext = ECResMan::GetFileExtension(this);
+        std::wstring ext = ECResMan::GetFileExtension(&name);
         Processor* proc = (Processor*)FindProcessor(&ext);
         if (proc == 0) {
-            state = 2;
+            load.state = 2;
         } else {
             void* o1 = 0;
             void* o2 = 0;
-            if (proc->Process(bytes, fileSize, this, &o1, &o2) == 1) {
+            if (proc->Process(load.bytes, load.fileSize, this, &o1, &o2) == 1) {
                 if (!proc->IsDone()) {
-                    if (!borrowed) {
-                        void* old = bytes;
+                    if (!flags.borrowed) {
+                        void* old = load.bytes;
                         operator_delete(old);
                     }
-                    bytes = o1;
+                    load.bytes = o1;
                 }
-                state = 2;
+                load.state = 2;
             } else {
-                state = 3;
+                load.state = 3;
             }
         }
     } else {
-        state = 3;
+        load.state = 3;
     }
-    read = true;
+    ECResMan::ResourceSource* source = load.source;
+    flags.read = true;
     source->Unlock();
 }

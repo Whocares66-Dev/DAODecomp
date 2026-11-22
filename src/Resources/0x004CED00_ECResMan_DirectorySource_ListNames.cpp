@@ -1,3 +1,4 @@
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -19,24 +20,19 @@ public:
 };
 ResMan* __cdecl Manager();
 
-class ResourceSource {
-public:
-    bool ListNames(void* names, void* type, unsigned int loaded, unsigned int unread);
-};
-
 class DirectorySource : public ResourceSource {
 public:
-    char pad0[0x98];
+    char pad0[0x98 - sizeof(ResourceSource)];
     DirEntry* first98;
     DirEntry* last9C;
     char pad1[0x20];
     unsigned char field0xC0;
-    bool ListNames(void* out, void* type, unsigned int loaded, unsigned int without);
+    bool ListNames(NameList* out, String* type, unsigned char loaded, unsigned int without);
 };
 }
 
 // FUNCTION: 0x004CED00
-bool ECResMan::DirectorySource::ListNames(void* out, void* type, unsigned int loaded, unsigned int without)
+bool ECResMan::DirectorySource::ListNames(NameList* out, String* type, unsigned char loaded, unsigned int without)
 {
     bool ok = true;
     if ((unsigned char)without == ok && field0xC0 == ok) {
@@ -49,7 +45,7 @@ bool ECResMan::DirectorySource::ListNames(void* out, void* type, unsigned int lo
             } else {
                 p = (*(DirEntry* volatile*)&first98) + i;
             }
-            ok &= Manager()->ListNames(out, p, type, loaded, &g_emptyString);
+            ok &= Manager()->ListNames(out, p, type, *reinterpret_cast<unsigned int*>(&loaded), &g_emptyString);
             ++i;
         }
     }

@@ -1,5 +1,11 @@
 #include <intrin.h>
 #include "GraphicsStructures/AgeMapKey.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// StructReader.h carries a minimal TemplateView declaration; keep it distinct
+// from the complete TemplateView header used by this translation unit.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 #pragma intrinsic(_ReadBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -44,25 +50,6 @@ struct ListResult {
     unsigned int imageSize;
 };
 
-class TemplateView {
-public:
-    int pad[4];
-    int GetLabel();
-    Field* FindFieldById(unsigned int fieldId);
-};
-
-class StructReader {
-public:
-    Block* block;
-    unsigned int imageSize;
-    unsigned int typeIndex;
-    void* dataPtr;
-
-    TemplateView* GetTemplateView(TemplateView* out);
-    unsigned int ReadDword(Field* field, const unsigned int& defaultValue);
-    ListResult* GetListPtrById(ListResult* out, unsigned int id);
-};
-
 class GenericRef {
 public:
     Block* block;
@@ -102,8 +89,8 @@ bool GraphicsStructures::ReadNodeAgeMaps(Gff4::StructReader* reader, void* unuse
         Gff4::TemplateView nodeView;
         Gff4::StructReader elementReader;
     };
-    Gff4::Field* field = reader->GetTemplateView(&nodeView)->FindFieldById(0x1797);
-    unsigned int keyCount = reader->ReadDword(field, value);
+    unsigned int* field = static_cast<unsigned int*>(reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(&nodeView))->FindFieldById(0x1797));
+    unsigned int keyCount = reader->ReadDword(field, &value);
     ages->resize(keyCount);
 
     Gff4::ListResult list;
@@ -133,7 +120,7 @@ bool GraphicsStructures::ReadNodeAgeMaps(Gff4::StructReader* reader, void* unuse
 
             ref.GetStructReader(&elementReader);
             Gff4::TemplateView view;
-            if (elementReader.GetTemplateView(&view)->GetLabel() == 'lema') {
+            if (reinterpret_cast<Gff4::TemplateView*>(elementReader.GetTemplateView(&view))->GetLabel() == 'lema') {
                 unsigned int size = ages->size();
                 AgeMapKey* element;
                 if (i < size)

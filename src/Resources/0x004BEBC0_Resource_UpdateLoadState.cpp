@@ -1,5 +1,13 @@
 #include <windows.h>
 #include "Multithreading/Mutex.h"
+// ReadRequest carries an older, layout-only Mutex declaration.
+#define Mutex ReadRequestMutex
+#include "ECResMan/ReadRequest.h"
+#undef Mutex
+// Add the known operation while retaining the header's opaque storage layout.
+#define pad1C pad1C[0x38 - 0x1c]; void FreeReadRequest(); typedef char ResourcePadding
+#include "ECResMan/ResourceSource.h"
+#undef pad1C
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -8,59 +16,25 @@ unsigned int GetCurrentThreadId();
 }
 
 namespace ECResMan {
-class ResourceSource {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual int GetSortRank();
-    bool Lock(bool block);
-    bool Unlock();
-    char pad0[0x68 - 4];
-    bool closed;
-};
-
 class RIMSource {
 public:
     void Pump();
-};
-
-class ReadRequest {
-public:
-    void* resource;
-    int type;
-    Multithreading::Mutex mutex;
-    int pad[7];
 };
 }
 
 extern int g_streamingThreadId;
 
-class Resource {
-public:
-    char pad0[0x1c];
-    ECResMan::ResourceSource* source;  // +0x1C
-    int unk20;                         // +0x20
-    ECResMan::ReadRequest* request;    // +0x24
-    int pad1[3];                       // +0x28
-    int state;                         // +0x34
-    void FreeReadRequest();
-    int UpdateLoadState();
-};
-
 // FUNCTION: 0x004BEBC0
 int Resource::UpdateLoadState() {
+    ECResMan::ResourceSource*& source = *(ECResMan::ResourceSource**)((char*)this + 0x1c);
+    ECResMan::ReadRequest*& request = *(ECResMan::ReadRequest**)((char*)this + 0x24);
+    int& state = *(int*)((char*)this + 0x34);
     if (state == 1) {
     ECResMan::ResourceSource* this_00 = source;
     if (this_00->Lock(false)) {
         if (request != 0) {
-            if (request->mutex.Lock(0)) {
-                switch (request->type) {
+            if (((Multithreading::Mutex*)&request->mutex)->Lock(0)) {
+                switch (request->unk4) {
                 case 3:
                     state = 2;
                     FreeReadRequest();
@@ -79,7 +53,7 @@ int Resource::UpdateLoadState() {
                     break;
                 }
                 if (request != 0) {
-                    request->mutex.Unlock();
+                    ((Multithreading::Mutex*)&request->mutex)->Unlock();
                     this_00->Unlock();
                     return state;
                 }

@@ -1,19 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int pad0[7];
-    bool operator==(void* other);
-};
-}
+#include "ECBase/ECString.h"
 
 void __cdecl ECMemory_Free(void* p);
 
@@ -41,7 +26,7 @@ bool ECFileAccess::Aliases::Remove(void* name)
         ECFileAccess::AliasNode* prev = 0;
         ECFileAccess::AliasNode* node = head;
         while (node != 0) {
-            if (node->key == name) {
+            if (node->key == *(const ECBase::ECString*)name) {
                 if (prev != 0) {
                     prev->next = node->next;
                 } else {

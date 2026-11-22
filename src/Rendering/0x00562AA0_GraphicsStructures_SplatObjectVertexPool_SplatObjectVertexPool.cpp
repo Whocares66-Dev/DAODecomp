@@ -1,5 +1,5 @@
 #include <xmemory>
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/VertexPool.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class K, class V> struct _Tmap_traits;
@@ -47,20 +47,11 @@ namespace Multithreading {
 }
 
 namespace GraphicsStructures {
-class VertexPool {
-public:
-    virtual ~VertexPool();
-    virtual void Lock() = 0;
-    virtual bool Unlock() = 0;
-    Multithreading::Mutex mutex;
-    unsigned int unk24, unk28, unk2C, unk30;
-};
-
 class SplatObjectVertexPool : public VertexPool {
 public:
     virtual ~SplatObjectVertexPool();
     virtual void Lock();
-    virtual bool Unlock();
+    virtual void Unlock();
 private:
     unsigned int unk34, unk38, unk3C, unk40, unk44, unk48;
     std::map<unsigned int, void*> unk4C;

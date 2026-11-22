@@ -1,9 +1,8 @@
 #include <string.h>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 
-class ResRef {
-public:
-    void* Set(const char* name, unsigned int length);
-};
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 class CResGFF {
 public:
@@ -28,21 +27,22 @@ ResRef* CResGFF::ReadFieldCResRef(ResRef* result, void* structRef, char* label, 
             *success = 0;
             goto copy;
         }
-        unsigned int bytesLeft;
-        unsigned char* p = (unsigned char*)GetFieldDataPtr(fieldEntry, (int*)&bytesLeft);
-        if (p == 0 || bytesLeft < 1) {
+        union { unsigned int bytesLeft; unsigned char length; } data;
+        unsigned char* p = (unsigned char*)GetFieldDataPtr(fieldEntry, (int*)&data.bytesLeft);
+        if (p == 0 || data.bytesLeft < 1) {
             *success = 0;
             goto copy;
         }
         unsigned char length = *p;
-        unsigned int left = bytesLeft;
-        *(unsigned char*)&bytesLeft = length;
+        unsigned int left = data.bytesLeft;
+        data.length = length;
         if (left < (unsigned int)length + 1) {
             *success = 0;
             goto copy;
         }
+        _ReadWriteBarrier();
         *success = 1;
-        result->Set((const char*)(p + 1), bytesLeft);
+        result->Set((const char*)(p + 1), data.length);
         return result;
     }
 copy:

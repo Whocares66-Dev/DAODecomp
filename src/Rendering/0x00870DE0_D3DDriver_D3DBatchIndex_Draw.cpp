@@ -1,15 +1,11 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace General {
-class Token {
-public:
-    virtual ~Token();
-};
-}
-
-namespace Graphics {
-
-}
-
+// Batch.h carries minimal dependency declarations; keep them local to that header.
+#define Token BatchHeaderToken
+#define IMemoryFootprint BatchHeaderMemoryFootprint
+#include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+#undef Token
+#include "General/Token.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MemoryFootprintTally;
 
@@ -24,29 +20,6 @@ public:
     virtual void slot6();
     virtual void slot7();
     virtual void* GetIndexBuffer();
-};
-}
-
-namespace Graphics {
-class Batch : public General::Token, public Graphics::IMemoryFootprint {
-public:
-    virtual void vf04();
-    virtual void SetElementCount(unsigned count);
-    virtual void vf0C();
-    virtual void SetFirstVertex(unsigned v);
-    virtual void GetParam(unsigned a);
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void SetFont(unsigned a);
-    virtual void GetVertexCount(unsigned a);
-    virtual void vf28();
-    virtual void GetResourceContext(unsigned a);
-    virtual void AddVertexStream(unsigned a);
-    virtual void vf34();
-    virtual void CollectResourceFootprint(unsigned a);
-    int unk8;
-    int pad0C[(0x18 - 0x0C) / 4];
-    bool indexed;
 };
 }
 

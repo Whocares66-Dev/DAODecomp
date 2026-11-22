@@ -1,9 +1,5 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-
-class ObjectNode {
-public:
-    void CollectResourceFootprint(void* visitor);
-};
 
 class ResourceVisitable {
 public:
@@ -32,7 +28,7 @@ void GraphicsStructures::ObjectNodeCloth::CollectResourceFootprint(void* visitor
     int* v = reinterpret_cast<int*>(visitor);
     int saved = v[0x24 / 4];
     v[0x24 / 4] = 0x10;
-    reinterpret_cast<ObjectNode*>(this)->CollectResourceFootprint(visitor);
+    reinterpret_cast<ObjectNode*>(this)->ObjectNode::CollectResourceFootprint(visitor);
     if (vertexBuffer != 0) {
         vertexBuffer->Visit(visitor);
     }

@@ -2,17 +2,23 @@
 #include <intrin.h>
 #include "Gff4/TemplateView.h"
 #include "Graphics/IMemoryFootprint.h"
+// Isolate auxiliary declarations that differ from the existing caller types.
+#define TemplateView ReaderTemplateView
+#include <xmmintrin.h>
+// Supply operations omitted from the header's minimal string declaration.
+#define throw() throw(); wstring(); wstring& operator=(const wstring&)
+// Retain the caller's no-alias contract without changing the verified signature.
+#define GetListPtrById(...) UnusedListDeclaration(__VA_ARGS__); __declspec(noalias) void* GetListPtrById(__VA_ARGS__)
+#include "Gff4/StructReader.h"
+#undef GetListPtrById
+#undef throw
+
+#undef TemplateView
+
 
 #pragma intrinsic(_ReadBarrier)
 
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
-
 template<class T> struct vector {
     void* allocator;
     T* first;
@@ -36,13 +42,6 @@ struct ListRef {
     int unk4, unk8;
 };
 
-struct StructReader {
-    int pad[4];
-    std::wstring ReadWStringById(unsigned fieldId, const std::wstring& defaultText);
-    __declspec(noalias) void GetListPtrById(ListRef* list, unsigned fieldId);
-    TemplateView GetTemplateView();
-};
-
 struct GenericRef {
     int unk0, unk4, offset, type;
     __forceinline GenericRef(int a, int b, int dataOffset, int fieldType)
@@ -50,6 +49,18 @@ struct GenericRef {
     void GetStructReader(StructReader* out);
 };
 }
+
+__forceinline void ReadList(Gff4::StructReader* reader, Gff4::ListRef* list, unsigned id) {
+    reader->GetListPtrById(list, id);
+}
+
+__forceinline unsigned ReadTemplateLabel(Gff4::StructReader* reader) {
+    Gff4::TemplateView view;
+    return ((Gff4::TemplateView*)reader->GetTemplateView(&view))->GetLabel();
+}
+
+// The verified explicit output signature has the same ABI as an aggregate return.
+typedef std::wstring (__thiscall Gff4::StructReader::*ReadWideMethod)(unsigned, const std::wstring&);
 
 class GraphicsStructures {
 public:
@@ -111,10 +122,10 @@ GraphicsStructures::ReadSnaptoPointBlueprint(Gff4::StructReader* reader)
     if (!node)
         return 0;
 
-    node->name = reader->ReadWStringById(6000, std::wstring());
+    node->name = (reader->*reinterpret_cast<ReadWideMethod>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
     ObjectNodeBlueprint* child = 0;
     Gff4::ListRef list;
-    reader->GetListPtrById(&list, 6999);
+    ReadList(reader, &list, 6999);
     unsigned count = list.data ? *list.data : 0;
     for (unsigned i = 0; i < count; ++i) {
         Gff4::ListEntry* entry = reinterpret_cast<Gff4::ListEntry*>(list.data + 1) + i;
@@ -123,7 +134,7 @@ GraphicsStructures::ReadSnaptoPointBlueprint(Gff4::StructReader* reader)
         Gff4::StructReader sub;
         Gff4::GenericRef(list.unk4, list.unk8, dataOffset, entry->type).GetStructReader(&sub);
 
-        unsigned label = sub.GetTemplateView().GetLabel();
+        unsigned label = ReadTemplateLabel(&sub);
         switch (label) {
         case 0x72747461: // attr
             goto checkChild;

@@ -1,3 +1,4 @@
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     T* first; T* last; T* end; int pad;
@@ -29,10 +30,6 @@ extern void* g_primitiveBoxVertexBuffer;
 extern void* g_primitiveBoxIndexBuffer;
 
 namespace GraphicsStructures {
-struct VertexElement {
-    int unk0; int unk4; int unk8; int unkC; int unk10; int unk14;
-    VertexElement();
-};
 struct StreamSource {
     void* vb; int offset; int pad; int stride;
 };
@@ -76,13 +73,13 @@ void* __cdecl GraphicsStructures::CreateBoxDeviceMesh(void* volatile corner0, vo
         s_corners[23] = b[2];
     }
     VertexElement* decl = new VertexElement[2];
-    decl[0].unk0 = 0;
-    decl[0].unkC = 0;
+    decl[0].stream = 0;
+    decl[0].usage = 0;
     decl[0].unk8 = 2;
     decl[0].unk14 = 0;
     decl[0].unk4 = 0;
-    decl[0].unk10 = 0;
-    decl[1].unk0 = -1;
+    decl[0].usageIndex = 0;
+    decl[1].stream = -1;
     void* vb = g_primitiveGraphicsDriver->CreateVertexStream(s_corners, 0x60, 2, 1, 0, 0);
     g_primitiveBoxVertexBuffer = vb;
     StreamSource src;

@@ -1,11 +1,24 @@
 #include <new>
 #include <intrin.h>
-#include "Gff4/TemplateView.h"
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadBarrier)
-// StructReader.h currently redeclares TemplateView and omits the wstring
-// operations used here, so retain its proven layouts with the needed signatures.
+// The two GFF4 headers expose different parts of TemplateView.
+namespace layout {
+#include "Gff4/TemplateView.h"
 namespace std {
-struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
+struct wstring {
+ int words[sizeof(::std::wstring)/sizeof(int)];
+ wstring();
+ ~wstring();
+ wstring& operator=(const wstring&);
+};
+}
+}
+typedef layout::std::wstring NameString;
+typedef layout::Gff4::TemplateView TemplateStorage;
+typedef NameString (Gff4::StructReader::*ReadName)(unsigned, const NameString&);
+typedef TemplateStorage (Gff4::StructReader::*ReadView)();
+namespace std {
 template<class T> struct vector {
  void* alloc; T* first; T* last; T* end;
  __declspec(noalias) void push_back(const T&);
@@ -13,14 +26,6 @@ template<class T> struct vector {
 };
 }
 namespace Gff4 {
-struct StructReader {
- int pad[4];
- std::wstring ReadWStringById(unsigned, const std::wstring&);
- __declspec(noalias) void GetListPtrById(void*, unsigned);
- TemplateView GetTemplateView();
- unsigned ReadDword(void*, unsigned*);
- unsigned char ReadByte(void*, unsigned char*);
-};
 struct GenericRef {
  int a,b,c,d;
  __forceinline GenericRef(int x,int y,int z,int w) { a=x; b=y; c=z; d=w; }
@@ -39,7 +44,7 @@ class GraphicsStructures {
 public:
  __declspec(align(16)) struct ObjectNodeBlueprint {
   virtual ~ObjectNodeBlueprint();
-  char pad4[0xbc]; std::wstring name; std::wstring name2;
+  char pad4[0xbc]; NameString name; NameString name2;
   std::vector<ObjectNodeBlueprint*> children;
   unsigned char soundMaterial; char pad109[0x27];
   ObjectNodeBlueprint();
@@ -75,27 +80,29 @@ GraphicsStructures::ObjectNodeBoneBlueprint* GraphicsStructures::ReadBoneBluepri
  std::vector<unsigned>* path; { unsigned tag=1; path=&stack; path->push_back(tag); }
  ObjectNodeBoneBlueprint* node = new ObjectNodeBoneBlueprint;
  if (!node) return 0;
- node->name = reader->ReadWStringById(6000, std::wstring());
- Gff4::TemplateView view;
- if (reader->GetTemplateView().FindFieldById(0x18ba)) {
+ ReadName readName = reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById);
+ ReadView readView = reinterpret_cast<ReadView>(&Gff4::StructReader::GetTemplateView);
+ node->name = (reader->*readName)(6000, NameString());
+ if ((reader->*readView)().FindFieldById(0x18ba)) {
   unsigned char zero=0;
-  void* field=reader->GetTemplateView().FindFieldById(0x18ba);
+  void* field=(reader->*readView)().FindFieldById(0x18ba);
   node->soundMaterial=reader->ReadByte(field, &zero);
  }
  {
  unsigned def=0;
- void* field=reader->GetTemplateView().FindFieldById(0x186e);
- node->bone=reader->ReadDword(field, &def);
+ void* field=(reader->*readView)().FindFieldById(0x186e);
+ node->bone=reader->ReadDword(static_cast<unsigned*>(field), &def);
  }
  ObjectNodeBlueprint* child=0;
  List list; reader->GetListPtrById(&list,6999);
- unsigned count=list.data ? *list.data : 0;
+ unsigned* data=list.data;
+ unsigned count=data ? *data : 0;
  for(unsigned i=0;i<count;++i) {
-  Entry* entry=(Entry*)(list.data+1)+i;
+  Entry* entry=(Entry*)(data+1)+i;
   int dataOffset=entry->offset; _ReadBarrier();
   Gff4::StructReader sub;
   Gff4::GenericRef(list.a,list.b,dataOffset,entry->type).GetStructReader(&sub);
-  unsigned label=sub.GetTemplateView().GetLabel();
+  unsigned label=(sub.*readView)().GetLabel();
   switch(label) {
   case 0x65646f6e: child=ReadBoneBlueprint(&sub); break;
   case 0x61746f72: ReadNodeRotation(&sub,node); break;

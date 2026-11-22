@@ -1,16 +1,7 @@
 #include <string.h>
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 
 namespace GraphicsStructures {
-
-class VertexElement {
-public:
-    VertexElement();
-    int stream;
-    int offset;
-    int type;
-    int method;
-    int pad[2];
-};
 
 class ObjectNodeCloth {
 public:
@@ -47,9 +38,9 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void* vertexEle
     if (count - 1 > 0) {
         vertexElements = (void*)1;
         for (off = 0; (unsigned int)off < count - 1; ++off) {
-            if (Elem(off)->method == 0 || Elem(off)->method == 3) {
-                int diff = D3DDriver::GetVertexElementTypeSize(Elem(off)->type) - D3DDriver::GetVertexElementTypeSize(2);
-                Elem(off)->type = 2;
+            if (Elem(off)->usage == 0 || Elem(off)->usage == 3) {
+                int diff = D3DDriver::GetVertexElementTypeSize(Elem(off)->unk8) - D3DDriver::GetVertexElementTypeSize(2);
+                Elem(off)->unk8 = 2;
                 if ((unsigned int)vertexElements < count) {
                     unsigned int rem = count - (unsigned int)vertexElements;
                     int o = off + 1;
@@ -57,7 +48,7 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void* vertexEle
 
                         VertexElement* p = Elem(o);
                         if (p->stream != -1) {
-                            p->offset -= (int)diff;
+                            p->unk4 -= (int)diff;
                         }
                         ++o;
                         --rem;

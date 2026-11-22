@@ -1,12 +1,7 @@
+#include "D3DDriver/D3DVertexShader.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
 
 class D3DGraphicsDriver;
-
-class D3DVertexShader {
-public:
-    int pad0[0x88 / 4];
-    D3DVertexShader(void* bytecode, void* device, D3DGraphicsDriver* driver);
-};
 
 class D3DGraphicsDriver {
 public:
@@ -20,7 +15,7 @@ public:
 D3DDriver::D3DVertexShader* D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromBytecode(void* bytecode)
 {
     if (device != 0) {
-        return new D3DVertexShader(bytecode, device, this);
+        return new D3DVertexShader(static_cast<const unsigned long*>(bytecode), static_cast<IDirect3DDevice9*>(device), this);
     }
     return 0;
 }

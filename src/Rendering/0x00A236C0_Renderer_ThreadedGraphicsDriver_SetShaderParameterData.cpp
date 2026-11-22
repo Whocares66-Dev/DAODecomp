@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <string.h>
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -13,16 +14,6 @@ public:
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
-
-class GraphicsCommandRing {
-public:
-    char pad0[0x600000];
-    void* writeCursor;
-    int unk600004;
-    int unk600008;
-    int freeBytes;
-    long pendingCommands;
-};
 
 class ThreadedGraphicsDriver {
 public:
@@ -59,5 +50,5 @@ void Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void* param, int i
     ring = commandRing;
     memcpy(ring->writeCursor, data, size);
     ring->writeCursor = (char*)ring->writeCursor + size;
-    InterlockedIncrement(&commandRing->pendingCommands);
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(&commandRing->pendingCommands));
 }

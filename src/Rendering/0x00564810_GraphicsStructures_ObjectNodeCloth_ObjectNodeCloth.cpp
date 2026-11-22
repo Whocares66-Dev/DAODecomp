@@ -1,53 +1,41 @@
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    int pad0[4];
-};
-}
+#include "Physics/ISimulatableNode.h"
+#include "FacialAnimation/IFaceAnimatableNode.h"
+#include "Graphics/IAnimatableNode.h"
+#include "Graphics/IMemoryFootprint.h"
+#include "Math/Sphere.h"
 
-namespace Physics {
+// PhysicsCloth carries its own unsigned footprint interface and actor vector.
+#define IMemoryFootprint ClothMemoryFootprint
+#define vector ClothActorVector
+#include "Physics/PhysicsCloth.h"
+#undef vector
+#undef IMemoryFootprint
 
-class PhysicsCloth {
-public:
-    void ClearStatic();
-    int pad0[5];
-    int unk14;
-};
+// ObjectNode embeds earlier declarations of its base interfaces and math types.
+#define ISimulatableNode ObjectNodeSimulatable
+#define IFaceAnimatableNode ObjectNodeFaceAnimatable
+#define IAnimatableNode ObjectNodeAnimatable
+#define IMemoryFootprint ObjectNodeMemoryFootprint
+#define PhysicsObject ObjectNodePhysicsObject
+#define Vector4f ObjectNodeVector4f
+#define Sphere ObjectNodeSphere
+#include "GraphicsStructures/ObjectNode.h"
+#undef Sphere
+#undef Vector4f
+#undef PhysicsObject
+#undef IMemoryFootprint
+#undef IAnimatableNode
+#undef IFaceAnimatableNode
+#undef ISimulatableNode
 
-class ISimulatableNode {
-public:
-    virtual ~ISimulatableNode();
-};
-
-}
+inline Math::Sphere::~Sphere() {}
 
 namespace Graphics {
-
-class IAnimatableNode {
-public:
-    virtual ~IAnimatableNode();
-};
-
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-};
 
 class IRenderableNode {
 public:
     virtual ~IRenderableNode();
     int pad0[0x24 / 4];
-};
-
-}
-
-namespace FacialAnimation {
-
-class IFaceAnimatableNode {
-public:
-    virtual ~IFaceAnimatableNode();
 };
 
 }
@@ -62,16 +50,6 @@ public:
 
 }
 
-namespace Math {
-
-class Sphere {
-public:
-    virtual ~Sphere() {}
-    int pad0[(0x50 - 4) / 4];
-};
-
-}
-
 namespace GraphicsStructures {
 
 class ClothWind {
@@ -81,17 +59,13 @@ public:
     int pad0[0xd0 / 4];
 };
 
-class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
-public:
-    virtual ~ObjectNode();
-    void ReleaseDrawBatch();
-private:
-    int pad0[(0x180 - 0x10) / 4];
-};
-
 class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::IRenderableNode {
 public:
     virtual ~ObjectNodeCloth();
+    virtual void UpdateWorldTransform(void*, void*, void*);
+    virtual void CreatePhysicsActors(void*);
+    virtual void CollectResourceFootprint(void*);
+    virtual void Update();
     void ReleaseRenderBuffers();
     void FreeVertexDeclaration();
 private:
@@ -104,6 +78,7 @@ private:
     std::vector<void*> uvRanges;
     int pad2[(0x450 - 0x3f0) / 4];
     Math::Sphere sphere;
+    char spherePadding[0x20];
     ClothWind wind;
     int pad3[(0x5c0 - 0x570) / 4];
 };
@@ -114,7 +89,7 @@ private:
 GraphicsStructures::ObjectNodeCloth::~ObjectNodeCloth()
 {
     if (physicsCloth != 0) {
-        physicsCloth->unk14 = 0;
+        physicsCloth->simulatableNode = 0;
     }
     ReleaseRenderBuffers();
     FreeVertexDeclaration();

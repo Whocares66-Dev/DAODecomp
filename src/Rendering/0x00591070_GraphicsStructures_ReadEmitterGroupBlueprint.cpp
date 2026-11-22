@@ -1,6 +1,12 @@
 #include <new>
 #include <intrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate auxiliary declarations that conflict with the existing view and string.
+#define TemplateView ReaderTemplateView
+#define wstring ReaderWString
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef TemplateView
 #pragma intrinsic(_ReadBarrier)
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
@@ -8,7 +14,6 @@ template<class T> struct vector { void* alloc; T* first; T* last; T* end; __decl
 }
 namespace Gff4 {
 
-struct StructReader { int pad[4]; std::wstring ReadWStringById(unsigned, const std::wstring&); __declspec(noalias) void GetListPtrById(void*, unsigned); TemplateView GetTemplateView(); };
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(int x,int y,int z,int w){ c=z; a=x; b=y; d=w; } void GetStructReader(StructReader*); };
 }
 class GraphicsStructures {
@@ -19,6 +24,10 @@ public:
  void* ReadBoneBlueprint(Gff4::StructReader*); void* ReadEmitterTargetBlueprint(Gff4::StructReader*); void* ReadMeshBlueprint(Gff4::StructReader*); void* ReadTerrainBlueprint(Gff4::StructReader*); void* ReadWeapontrailBlueprint(Gff4::StructReader*); void* ReadSnaptoPointBlueprint(Gff4::StructReader*); void* ReadLightProbeBlueprint(Gff4::StructReader*); void* ReadUsePointBlueprint(Gff4::StructReader*); void* ReadAmbientLightBlueprint(Gff4::StructReader*); void* ReadClothBlueprint(Gff4::StructReader*); void* ReadPointLightBlueprint(Gff4::StructReader*); void* ReadCrustBlueprint(Gff4::StructReader*); void* ReadEmitterBlueprint(Gff4::StructReader*);
  bool ReadNodeRotation(void*,void*); bool ReadNodeTranslation(void*,void*); bool ReadExport(void*,void*);
 };
+// These value-returning call types express the same x86 hidden-output ABI,
+// while letting the compiler manage the original temporary lifetimes.
+typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned, const std::wstring&);
+typedef Gff4::TemplateView (Gff4::StructReader::*ReadTemplateValue)();
 struct Entry { unsigned short type; unsigned short pad; int offset; };
 struct List { unsigned* data; int a,b; };
 // FUNCTION: 0x00591070
@@ -26,15 +35,15 @@ void* GraphicsStructures::ReadEmitterGroupBlueprint(Gff4::StructReader* reader) 
  std::vector<unsigned>* path; { unsigned tag=29; path = &stack; path->push_back(tag); }
  ObjectNodeEmitterGroupBlueprint* node = new ObjectNodeEmitterGroupBlueprint;
  if (!node) return 0;
- node->name = reader->ReadWStringById(6000, std::wstring());
- node->name2 = reader->ReadWStringById(6001, std::wstring());
- void* child=0; List list; reader->GetListPtrById(&list,6999);
+ node->name = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
+ node->name2 = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(6001, std::wstring());
+ void* child=0; List list; { List temporary; reader->GetListPtrById(&temporary,6999); list = temporary; }
  unsigned count = list.data ? *list.data : 0;
  for(unsigned i=0;i<count;++i) {
  Entry* entry=(Entry*)(list.data+1)+i;
  int dataOffset=entry->offset; _ReadBarrier();
  Gff4::StructReader sub; Gff4::GenericRef(list.a,list.b,dataOffset,entry->type).GetStructReader(&sub);
- unsigned label=sub.GetTemplateView().GetLabel();
+ unsigned label=(sub.*reinterpret_cast<ReadTemplateValue>(&Gff4::StructReader::GetTemplateView))().GetLabel();
  switch(label) {
  case 0x65646f6e: child=ReadBoneBlueprint(&sub); break;
  case 0x61746f72: ReadNodeRotation(&sub,node); break;

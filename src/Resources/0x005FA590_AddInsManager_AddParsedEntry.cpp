@@ -1,18 +1,18 @@
-namespace std {
-template<class T> class vector {
-public:
-    int pad[3];
-    void push_back(T* value);
-    unsigned int size();
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy dependency declarations supplied by the record header.
+#define ECString RecordECString
+#define wstring RecordWideString
+#define vector RecordVector
+#define ECDynArray RecordDynArray
+#define EclipseGame RecordEclipseGame
+#include "AddInRecord.h"  // verified class header (tools/adopt.py)
+#undef EclipseGame
+#undef ECDynArray
+#undef vector
+#undef wstring
+#undef ECString
 
 namespace ECBase {
-class ECString {
-    int pad[4];
-public:
-    bool EqualsNoCase(ECString* other);
-};
 template<class T> class ECDynArray {
 public:
     void* At(unsigned int index);
@@ -23,25 +23,33 @@ struct Offer {
     int pad[4];
 };
 
-class AddInRecord {
-public:
-    char pad0[0x1c];
-    ECBase::ECString str1c;
-    char pad1[0x15d - 0x1c - sizeof(ECBase::ECString)];
-    bool unk15D;
-    char pad2;
-    bool unk15F;
-    char pad3[0x144];
-    AddInRecord();
-    ~AddInRecord();
-};
-
 class AddInXmlEntry {
 public:
     int pad[4];
     void ToAddInRecord(AddInRecord* out);
     bool IsComplete();
 };
+
+namespace std {
+template<> class vector<Offer, allocator<Offer> > {
+public:
+    int pad[3];
+    void push_back(const Offer& value);
+    unsigned int size();
+};
+template<> class vector<AddInRecord, allocator<AddInRecord> > {
+public:
+    int pad[3];
+    void push_back(const AddInRecord& value);
+    unsigned int size();
+};
+template<> class vector<AddInXmlEntry, allocator<AddInXmlEntry> > {
+public:
+    int pad[3];
+    void push_back(const AddInXmlEntry& value);
+    unsigned int size();
+};
+}
 
 class OfferManager {
 public:
@@ -81,7 +89,7 @@ bool AddInsManager::AddParsedEntry()
     AddInRecord rec;
     ((AddInXmlEntry*)this)->ToAddInRecord(&rec);
     if (!((AddInXmlEntry*)this)->IsComplete()) {
-        records10.push_back(&rec);
+        records10.push_back(rec);
         ResetWorkingEntry();
         return false;
     }
@@ -90,13 +98,13 @@ bool AddInsManager::AddParsedEntry()
     bool flagC = false;
     FindAddInFolder(&entry30, &flagA, &flagB, &flagC);
     if (!flagA) {
-        entries20.push_back(&entry30);
-        records10.push_back(&rec);
+        entries20.push_back(entry30);
+        records10.push_back(rec);
         ResetWorkingEntry();
         return false;
     }
     if (!flagB) {
-        rec.unk15D = false;
+        rec.field15d = false;
     }
     if (EclipseGame::Get() != 0) {
         EclipseGame* game = EclipseGame::Get();
@@ -107,8 +115,8 @@ bool AddInsManager::AddParsedEntry()
                 unsigned int i = 0;
                 if (list->size() > 0) {
                     do {
-                        if (((ECBase::ECString*)((ECBase::ECDynArray<Offer>*)list)->At(i))->EqualsNoCase(&rec.str1c)) {
-                            rec.unk15F = true;
+                        if (((ECBase::ECString*)((ECBase::ECDynArray<Offer>*)list)->At(i))->EqualsNoCase((ECBase::ECString*)&rec.w1c)) {
+                            rec.b15f = true;
                         }
                         i = i + 1;
                     } while (i < list->size());
@@ -116,7 +124,7 @@ bool AddInsManager::AddParsedEntry()
             }
         }
     }
-    records0.push_back(&rec);
+    records0.push_back(rec);
     ResetWorkingEntry();
     return true;
 }

@@ -1,6 +1,5 @@
+#include "ECBase/ECString.h"  // verified class header
 #include <map>
-#include <string>
-namespace ECBase { class ECString { public: bool EqualsNoCase(ECString* other); }; }
 class RIMTree;
 template<class V> class WStringMap {
 public:

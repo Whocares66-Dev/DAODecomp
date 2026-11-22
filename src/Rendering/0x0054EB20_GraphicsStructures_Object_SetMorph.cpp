@@ -1,11 +1,14 @@
-namespace Math {
-class Matrix4x4f {
-public:
-    static Matrix4x4f* GetIdentity();
-};
-}
-
-void _invalid_parameter_noinfo();
+#include "Math/Matrix4x4f.h"
+// Isolate legacy dependency declarations supplied by the node header.
+#define Math NodeHeaderMath
+#define Object NodeHeaderObject
+#include "GraphicsStructures/ObjectNode.h"
+#undef Object
+#undef Math
+// The handle accessor is used by this source as an out-of-line call.
+#define weak weak; void* Get() const
+#include "ResourceHandle.h"
+#undef weak
 
 namespace Core {
 template<class T> class ListQueue;
@@ -29,13 +32,6 @@ public:
 };
 }
 
-class ResourceHandle {
-public:
-    ResourceHandle& operator=(const ResourceHandle& p);
-    void* target;
-    void* Get() const;
-};
-
 namespace Multithreading {
 template<class T> class SynchSafePointer : public ResourceHandle {
 public:
@@ -43,17 +39,12 @@ public:
 };
 }
 
-namespace ECBase {
-template<class T> class ECDynArray {
+template<class T> class CheckedChildren {
 public:
-    int unk0;
-    T* first;
-    T* last;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
     struct Iter {
-        const ECDynArray* c;
+        const std::vector<T>* c;
         T* ptr;
-        __forceinline Iter(T* p, const ECDynArray* owner) {
+        __forceinline Iter(T* p, const std::vector<T>* owner) {
             if (!(owner && owner->first <= p && p <= owner->last)) _invalid_parameter_noinfo();
             c = owner; ptr = p;
         }
@@ -70,57 +61,29 @@ public:
             return *ptr;
         }
     };
-    __forceinline T* begin() {
-        T* f = first;
-        if (f && size()) {
-            Iter it(f, this);
+    __forceinline static T* begin(std::vector<T>& owner) {
+        T* f = owner.first;
+        if (f && owner.size()) {
+            Iter it(f, &owner);
             return &*it;
         }
         return 0;
     }
-    __forceinline T* end() {
-        T* f = first;
+    __forceinline static T* end(std::vector<T>& owner) {
+        T* f = owner.first;
         if (f) {
-            T* l = last;
-            if (size()) {
-                Iter it(l, this);
+            T* l = owner.last;
+            if (owner.size()) {
+                Iter it(l, &owner);
                 return &*(it - 1) + 1;
             }
         }
         return 0;
     }
 };
-}
+
 
 namespace GraphicsStructures {
-class ObjectNode;
-
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void UpdateBindPose(Math::Matrix4x4f* m);
-    virtual bool ApplyMorph(void* morph, int arg, int mode);
-    int pad0[3];
-    ECBase::ECDynArray<ObjectNode*> children;
-};
-
 class Object {
 public:
     bool SetMorph(const Multithreading::SynchSafePointer<int>* morphPointer, int unused);
@@ -153,8 +116,8 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
     while (node != 0) {
         const ResourceHandle* s = (const ResourceHandle*)morphPointer;
         result = result & node->ApplyMorph((void*)s->Get(), unused, 0);
-        ECBase::ECDynArray<ObjectNode*>& children = node->children;
-        for (ObjectNode** cur = children.begin(); cur != children.end(); ++cur) {
+        std::vector<ObjectNode*>& children = node->children;
+        for (ObjectNode** cur = CheckedChildren<ObjectNode*>::begin(children); cur != CheckedChildren<ObjectNode*>::end(children); ++cur) {
             pending.push_back(cur);
         }
         node = reinterpret_cast<ObjectNode*>(pending.PopFront());

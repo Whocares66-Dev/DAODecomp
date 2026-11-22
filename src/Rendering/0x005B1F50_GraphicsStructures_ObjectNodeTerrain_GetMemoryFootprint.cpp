@@ -1,11 +1,7 @@
 // Candidate for 0x005B1F50 GraphicsStructures::ObjectNodeTerrain::GetMemoryFootprint.
 
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-
-class ObjectNode {
-public:
-    void GetMemoryFootprint(unsigned int* size, unsigned int* shared);
-};
 
 class IMemoryFootprint {
 public:
@@ -40,7 +36,7 @@ void ObjectNodeTerrain::GetMemoryFootprint(unsigned int* size, unsigned int* sha
         *s = *s + a;
         *h = *h + b;
     }
-    reinterpret_cast<ObjectNode*>(this)->GetMemoryFootprint(&a, &b);
+    reinterpret_cast<ObjectNode*>(reinterpret_cast<char*>(this) - 0xC)->ObjectNode::GetMemoryFootprint(reinterpret_cast<int*>(&a), reinterpret_cast<int*>(&b));
     *s = *s + a;
     *h = *h + b;
 }

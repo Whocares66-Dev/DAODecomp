@@ -1,16 +1,13 @@
-namespace Graphics {
-class MaterialObjectInstance {
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+namespace RenderPassSupport {
+// The verified header omits this rendering entry point; no additional state.
+class MaterialObjectInstance : public Graphics::MaterialObjectInstance {
 public:
     void RenderPasses(void* batch, void* ctx, unsigned flag, unsigned a, unsigned b);
 };
 }
 
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    void* GetDrawBatch();
-};
-
 class ObjectNodeWeaponBase {
 public:
     int pad0[0x60];
@@ -37,6 +34,6 @@ void GraphicsStructures::IRenderableNodeStandIn::RenderPasses(void* ctx, unsigne
     if (unk40 != 0 || unk42 != 0) {
         char* base = (char*)this;
         ObjectNode* node = (ObjectNode*)(base - 0x180);
-        ((Graphics::MaterialObjectInstance*)*(void**)(base - 0x30))->RenderPasses(node->GetDrawBatch(), ctx, 1, a, b);
+        ((RenderPassSupport::MaterialObjectInstance*)*(void**)(base - 0x30))->RenderPasses(node->GetDrawBatch(), ctx, 1, a, b);
     }
 }

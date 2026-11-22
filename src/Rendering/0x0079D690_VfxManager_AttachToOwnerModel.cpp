@@ -1,5 +1,6 @@
 // Candidate for 0x0079D690 VfxManager::AttachToOwnerModel
 
+#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 class Virt {
 public:
     virtual void* v00(); virtual void* v04(); virtual void* v08(); virtual void* v0C();
@@ -21,17 +22,16 @@ public:
     virtual void* v100(); virtual void* v104(); virtual void* v108(); virtual void* v10C();
 };
 
-class TwoDimArrayCache {
-public:
-    void* GetEntry(unsigned int key);
-};
-
 class CClientExoApp {
 public:
     int GetObjectById(unsigned int id);
 };
 
-extern TwoDimArrayCache g_visualEffectCache;
+class VisualEffectCache : public TwoDimArrayCache {
+public:
+    virtual Entry* CreateEntry();
+};
+extern VisualEffectCache g_visualEffectCache;
 extern CClientExoApp* g_clientExoApp;
 
 class VfxManager {

@@ -1,12 +1,9 @@
-struct IDirect3DDevice9;
-struct D3DCAPS9;
+// The capabilities header carries a minimal driver view; this file needs the fuller layout below.
+#define D3DGraphicsDriver D3DGraphicsDriverCapsView
+#include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
+#undef D3DGraphicsDriver
 
 namespace D3DDriver {
-
-class D3DGraphicsCapabilitiesDriver {
-public:
-    void Initialize(void* caps);
-};
 
 class D3DStateCache {
 public:
@@ -28,11 +25,11 @@ public:
 void D3DDriver::D3DGraphicsDriver::SetDevice(IDirect3DDevice9* dev)
 {
     if (device != 0) {
-        ((int (__stdcall*)(void*))(*(void***)device)[2])(device);
+        device->Release();
     }
     device = dev;
     int caps[0x4c];
-    ((int (__stdcall*)(void*, void*))(*(void***)dev)[0x1c / 4])(dev, caps);
-    capsDriver->Initialize(caps);
+    dev->GetDeviceCaps((D3DCAPS9*)caps);
+    capsDriver->Initialize((const D3DCAPS9*)caps);
     stateCache.SetDevice(device, (const D3DCAPS9*)caps);
 }

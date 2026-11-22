@@ -1,12 +1,12 @@
-#include "ECFileAccess/FileAccess.h"
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 
-namespace stdext {
-template<class K, class V>
-struct hash_map {
-    int pad[3];
-    unsigned int count;
-    __forceinline unsigned int size() const { return count; }
-    V& operator[](const K& key);
+namespace ECFileAccess {
+class FileAccess {
+public:
+    virtual ~FileAccess();
+    unsigned int Size();
+    unsigned long Seek(unsigned char, long, long);
+    unsigned long Read(void*, unsigned int, unsigned int);
 };
 }
 
@@ -46,42 +46,19 @@ struct RIMEntry {
     int field28;
 };
 
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate) = 0;
-    virtual void* Find(void* name);
-    virtual bool Empty(bool a, bool b) = 0;
-    virtual bool Add(void* name, unsigned int size) = 0;
-    virtual bool ListNames(void* names, void* type, unsigned char loaded, unsigned int unread);
-    virtual bool Decrypt(void* bytes, unsigned int size);
-    virtual void Close();
-    virtual bool GetSortRank() = 0;
-
-    std::wstring name;
-    stdext::hash_map<std::wstring*, RIMEntry*> entries;
-    int pad0[(0x60 - 0x30) / 4];
-    int priority;
-    int pad3;
-    bool closed;
-    bool open;
-    unsigned char flag6a;
-    unsigned char pad6b;
-    int pad1[(0xb8 - 0x6c) / 4];
-};
-
 class ErfSource : public ResourceSource {
 public:
     virtual ~ErfSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
     virtual bool Empty(bool a, bool b);
     virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     virtual void vf24();
     virtual void vf28();
 
+    char pad8C[0xb8 - sizeof(ResourceSource)];
     ECFileAccess::FileAccess* file;
     int pad2[(0xd0 - 0xbc) / 4];
 };
@@ -89,11 +66,11 @@ public:
 class RIMSource : public ErfSource, public Multithreading::Task {
 public:
     virtual ~RIMSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
     virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     virtual int Execute(float dt);
 
     bool ReadBlock();
@@ -124,7 +101,7 @@ bool ECResMan::RIMSource::ReadBlock()
     if (file == 0) {
         return false;
     }
-    stdext::hash_map<std::wstring*, RIMEntry*>* __restrict map = &entries;
+    ResourceMap* __restrict map = &this->map;
     unsigned int count = map->size();
     bool ok = true;
     std::wstring* key;
@@ -132,7 +109,7 @@ bool ECResMan::RIMSource::ReadBlock()
         unk100 = count * 0x48 + 0x20;
         if (count > 0 && wstrArr != 0) {
             key = wstrArr;
-            RIMEntry* e = (*map)[key];
+            RIMEntry* e = reinterpret_cast<RIMEntry*>((*map)[key]);
             if (e) unk100 = e->field28;
         }
     }

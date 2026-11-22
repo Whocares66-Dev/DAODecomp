@@ -1,41 +1,25 @@
+// The list header supplies its own minimal vector and base layout.
+// Keep its vector view distinct from the owning vectors used below.
+#define vector ListVector
+#include "Multithreading/SynchSafePointerList.h"
+#undef vector
+
+// Use the base header's owning vector without redeclaring the list's base or mutex.
+#define Multithreading SynchListBaseDetail
+// ObjectBlueprint's vector cleanups participate in destructor unwinding.
+#define throw()
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef throw
+#undef Multithreading
+#include "Graphics/IMemoryFootprint.h"
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace std {
 template<class T> struct list { ~list(); int pad[4]; };
 struct wstring {
     int pad[7];
     wstring(const wchar_t*);
     ~wstring();
-};
-template<class T> struct vector {
-    int pad[4];
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-}
-
-namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-    virtual ~SynchSafePointerListBase();
-    virtual bool IsUnreferenced();
-    int pad[6];
-};
-class SynchSafePointer {
-public:
-    int pad[1];
-};
-template <class T>
-class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
-    SynchSafePointerList();
-    virtual ~SynchSafePointerList();
 };
 }
 
@@ -58,7 +42,7 @@ public:
     virtual void GetMemoryFootprint(int* a, int* b);
     std::wstring name8;
     std::vector<std::wstring> meshNames;
-    std::vector<Multithreading::SynchSafePointer> meshes;
+    std::vector<Multithreading::SynchSafePointer<Mesh> > meshes;
     ObjectNodeBlueprint* rootNodeBlueprint;
     int pad48[1];
     std::wstring faceFxActorName;

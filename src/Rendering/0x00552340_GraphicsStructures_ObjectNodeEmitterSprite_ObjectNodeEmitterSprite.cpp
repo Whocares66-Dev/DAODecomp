@@ -1,9 +1,31 @@
-namespace GraphicsStructures {
+// The node and particle headers each describe a partial view of the emitter.
+#define ObjectNodeEmitter ObjectNodeEmitterNodeView
+#include "GraphicsStructures/ObjectNode.h"
+#undef ObjectNodeEmitter
 
-class PhysicsSpriteParticle {
+#define __PLACEMENT_NEW_INLINE
+#include <new>
+#undef __PLACEMENT_NEW_INLINE
+#define wstring ParticleMaterialString
+#define IMemoryFootprint ParticleMemoryFootprint
+#define Matrix4x4f ParticlePoseMatrix
+#define ObjectNodeEmitterBlueprint ParticleEmitterBlueprint
+#define ObjectNodeEmitter ObjectNodeEmitterParticleView
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
+#undef ObjectNodeEmitter
+#undef ObjectNodeEmitterBlueprint
+#undef Matrix4x4f
+#undef IMemoryFootprint
+#undef wstring
+
+namespace Graphics {
+class IRenderableNode {
 public:
-    int pad0[0x30 / 4];
+    virtual ~IRenderableNode();
 };
+}
+
+namespace GraphicsStructures {
 
 template<class T>
 class Array {
@@ -14,52 +36,22 @@ private:
     int pad0[3];
 };
 
-class ObjectNodeBase0 {
+// The emitter constructor also initializes the renderable interface at 0x180.
+class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode {
 public:
-    virtual ~ObjectNodeBase0() {}
-    virtual void Notify0();
-};
-
-class IfaceAt4 {
-public:
-    virtual void Notify4();
-};
-
-class IfaceAt8 {
-public:
-    virtual void Notify8();
-};
-
-class IfaceAtC {
-public:
-    virtual void NotifyC();
-};
-
-class IfaceAt180 {
-public:
-    virtual void Notify180();
-};
-
-class ObjectNode : public ObjectNodeBase0, public IfaceAt4, public IfaceAt8, public IfaceAtC {
-public:
-    virtual ~ObjectNode();
-    void ReleaseDrawBatch();
-private:
-    int pad0[(0x180 - 0x10) / 4];
-};
-
-class ObjectNodeEmitter : public ObjectNode, public IfaceAt180 {
-public:
-    ObjectNodeEmitter(void* owner, void* blueprint);
+    ObjectNodeEmitter(Object* owner, ObjectNodeBlueprint* blueprint);
     virtual ~ObjectNodeEmitter();
+    virtual void* GetExportValue(int, unsigned char*);
+    virtual void CollectResourceFootprint(void*);
+private:
+    char pad184[0x500 - 0x184];
 };
 
 class ObjectNodeEmitterSprite : public ObjectNodeEmitter {
 public:
-    ObjectNodeEmitterSprite(void* owner, void* blueprint);
+    ObjectNodeEmitterSprite(Object* owner, ObjectNodeBlueprint* blueprint);
     virtual ~ObjectNodeEmitterSprite();
 private:
-    int pad1[(0x500 - 0x184) / 4];
     Array<PhysicsSpriteParticle> particles;
     bool unk50C;
     int unk510;
@@ -68,7 +60,7 @@ private:
 }
 
 // FUNCTION: 0x00552340
-GraphicsStructures::ObjectNodeEmitterSprite::ObjectNodeEmitterSprite(void* owner, void* blueprint)
+GraphicsStructures::ObjectNodeEmitterSprite::ObjectNodeEmitterSprite(Object* owner, ObjectNodeBlueprint* blueprint)
     : ObjectNodeEmitter(owner, blueprint), particles(0x100)
 {
     unk50C = false;

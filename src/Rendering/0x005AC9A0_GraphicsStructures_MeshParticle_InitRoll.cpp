@@ -1,24 +1,10 @@
 #include <xmmintrin.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-struct Vector4f {
-    union {
-        __m128 v;
-        struct { float x, y, z, w; };
-    };
-    Vector4f() {}
-    Vector4f(const Vector4f& o) : v(o.v) {}
-    Vector4f& operator=(const Vector4f& o) { v = o.v; return *this; }
-};
-}
-
-struct Vector3 {
-    float x, y, z;
-};
-
-struct Quaternion {
-    float x, y, z, w;
-    static Math::Vector4f* RotateVector(Math::Vector4f* out, const Quaternion* q, const Vector3* v);
+struct AlignedRollAxis {
+    union { __m128 value; struct { float x, y, z, w; }; };
+    AlignedRollAxis() {}
+    AlignedRollAxis(const AlignedRollAxis& other) : value(other.value) {}
 };
 
 struct EmitterParams {
@@ -31,7 +17,7 @@ extern const double g_randomScale15;
 namespace GraphicsStructures {
 extern unsigned int MeshParticleRandomSeed;
 
-class MeshParticle {
+class __declspec(align(16)) MeshParticle {
 public:
     void InitRoll(void* unused, const EmitterParams* params, float base, float range, const Quaternion* emitterRotation);
 
@@ -53,11 +39,11 @@ public:
 // FUNCTION: 0x005AC9A0
 void GraphicsStructures::MeshParticle::InitRoll(void* unused, const EmitterParams* params, float base, float range, const Quaternion* emitterRotation)
 {
-    Math::Vector4f r;
-    Math::Vector4f axis = *Quaternion::RotateVector(&r, emitterRotation, &params->axis);
+    AlignedRollAxis r;
+    AlignedRollAxis axis = *reinterpret_cast<const AlignedRollAxis*>(Quaternion::RotateVector(reinterpret_cast<Vector3*>(&r), emitterRotation, &params->axis));
     MeshParticleRandomSeed = MeshParticleRandomSeed * 0x343fd + 0x269ec3;
     unsigned int uVar5 = MeshParticleRandomSeed >> 0x10;
-    spinAxis = axis;
+    _mm_store_ps(&spinAxis.x, axis.value);
     float t = (float)((double)(int)(uVar5 & 0x7fff) * g_randomScale15 - 1.0);
     spinAngle = t * range + base;
 }

@@ -1,16 +1,12 @@
 // Candidate for 0x00845D40 TexManager::TextureManager::AddCreatedTexture.
 
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class K, class V>
 struct map {
     void* operator[](void* name);
 };
 }
-
-class ResourceHandle {
-public:
-    void operator=(void* other);
-};
 
 namespace Multithreading {
 class SynchSafePointer {
@@ -35,7 +31,7 @@ void TexManager::TextureManager::AddCreatedTexture(void* name, void* texture)
 {
     if (*(int*)texture != 0) {
         ResourceHandle* handle = (ResourceHandle*)createdTextures.operator[](name);
-        handle->operator=(texture);
+        handle->operator=(*(const ResourceHandle*)texture);
         Multithreading::SynchSafePointer* weak =
             (Multithreading::SynchSafePointer*)createdTextures.operator[](name);
         weak->MakeWeak();

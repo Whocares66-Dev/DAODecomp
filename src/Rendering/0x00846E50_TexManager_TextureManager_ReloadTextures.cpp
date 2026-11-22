@@ -1,15 +1,15 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/ScopedLock.h"
-// Local declarations include methods not yet exposed by Resources.h (find and LoadRimTextures).
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring { public:
- unsigned unk0; wchar_t buffer[8]; unsigned size, capacity;
- wstring(const wstring&); ~wstring();
- unsigned find(wchar_t, unsigned) const;
- wstring& append(const wchar_t*);
-};
-}
+// Keep the SDK string typedef separate from the legacy resource string declaration.
+#define wstring VC8WString
+#include "std/_Tree/const_iterator.h"
+#undef wstring
+// Supplement the resource header's missing, independently used declarations.
+#define capacity capacity; unsigned find(wchar_t, unsigned) const
+#define ReleaseResource LoadRimTextures(); void ReleaseResource
+#include "Resources.h"
+#undef ReleaseResource
+#undef capacity
 namespace Renderer { class ScaleformRenderer { public: void RefreshTextureHandles(); }; }
 namespace Graphics {
 class Texture;
@@ -26,63 +26,6 @@ class RefHandle { public: SmartData::Attribute* ptr; unsigned char weak; SmartDa
 namespace Multithreading {
 template<class T> class SynchSafePointer { public: T* object; unsigned char weak; void Release(); ~SynchSafePointer() { Release(); } };
 }
-namespace ECResMan { class ResMan { public: void LoadRimTextures(); }; ResMan* __cdecl Manager(); }
-class Resource;
-class Resources { public: Resource* resource; static Resources Find(void*, unsigned); void Release(); ~Resources() { Release(); } };
-namespace std {
-template<class T> struct less;
-template<class T> class allocator;
-template<class K, class V> struct pair;
-template<class K, class V, class Compare, class Allocator, bool Multi>
-struct _Tmap_traits {
-    typedef K key_type;
-    typedef V mapped_type;
-};
-
-template<class Traits> class _Tree {
-public:
-    struct _Node {
-        _Node* left;
-        _Node* parent;
-        _Node* right;
-        typename Traits::key_type key;
-        typename Traits::mapped_type second;
-        unsigned char color,isNil;
-    };
-    class const_iterator {
-    public:
-        __forceinline const_iterator() : owner(0), ptr(0) {}
-        __forceinline const_iterator(const _Tree* c, _Node* p) : owner(c), ptr(p) {}
-        __declspec(noalias) void _Inc();
-        __forceinline _Node* operator->() const {
-            const _Tree* c = owner;
-            _Node* p = ptr;
-            if (!c) _invalid_parameter_noinfo();
-            if (p == c->head) _invalid_parameter_noinfo();
-            return p;
-        }
-        __forceinline bool operator==(const const_iterator& other) const {
-            const _Tree* c = owner;
-            _Node* end = other.ptr;
-            if (!c) _invalid_parameter_noinfo();
-            else if (c != other.owner) _invalid_parameter_noinfo();
-            return ptr == end;
-        }
-        const _Tree* owner;
-        _Node* ptr;
-    };
-    __forceinline _Node*& _Lmost() const { return head->left; }
-    __forceinline const_iterator begin() const { return const_iterator(this, _Lmost()); }
-    __forceinline const_iterator end() const { return const_iterator(this, head); }
-    int unk0;
-    _Node* head;
-    unsigned count;
-};
-
-template<class K, class V>
-class map : public _Tree<_Tmap_traits<K, V, less<K>, allocator<pair<const K, V> >, false> > {};
-}
-
 namespace Core {
 template<class K, class V> class Map {
 public:
@@ -108,7 +51,7 @@ public:
         }
     }
     __forceinline K const& Key(const Iterator& i) const {
-        return i.valid ? i.it->key : defaultKey;
+        return i.valid ? i.it->first : defaultKey;
     }
     std::map<K, V> entries;
     K defaultKey;
@@ -154,7 +97,7 @@ void TexManager::TextureManager::ReloadTextures(bool all)
         ECResMan::Manager()->LoadRimTextures();
     }
 
-    const unsigned count = map04.entries.count;
+    const unsigned count = map04.entries.size();
     TextureMap* map = &map04;
     TextureMap::Iterator it;
     for (map->Begin(it, count); it.valid; map04.Next(it)) {

@@ -1,15 +1,18 @@
 #include <string.h>
 #include "Math/VectorUA4f.h"
-#include "Gff4/TemplateView.h"
+#include <string>
+// StructReader's local string layout overlaps the SDK's complete string type.
+#define std StructReaderStringLayout
+#include "Gff4/StructReader.h"
+#undef std
 
 namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
+}
+
+namespace std {
 
 template<class T> class vector {
 public:
@@ -28,15 +31,6 @@ struct __declspec(align(16)) Float3 {
     float x, y, z;
 };
 
-// These readers return their values through compiler-generated output pointers.
-class StructReader {
-public:
-    TemplateView GetTemplateView();
-    unsigned ReadDword(void*, const unsigned&);
-    unsigned char ReadByte(void*, const unsigned char&);
-    std::wstring ReadWStringById(unsigned, const std::wstring&);
-    Float3 ReadFloatVector3(const void*, const Float3&);
-};
 }
 
 class GraphicsStructures {
@@ -55,14 +49,16 @@ public:
 
 __forceinline unsigned ReadUnsigned(Gff4::StructReader* r, unsigned id, const unsigned& def)
 {
-    void* f = r->GetTemplateView().FindFieldById(id);
-    return r->ReadDword(f, def);
+    int view[4];
+    void* f = r->GetTemplateView(view)->FindFieldById(id);
+    return r->ReadDword((unsigned*)f, const_cast<unsigned*>(&def));
 }
 
 __forceinline unsigned char ReadByte(Gff4::StructReader* r, unsigned id, const unsigned char& def)
 {
-    void* f = r->GetTemplateView().FindFieldById(id);
-    return r->ReadByte(f, def);
+    int view[4];
+    void* f = r->GetTemplateView(view)->FindFieldById(id);
+    return r->ReadByte(f, const_cast<unsigned char*>(&def));
 }
 
 struct __declspec(align(16)) Vector3 { float x, y, z; };
@@ -79,7 +75,8 @@ bool GraphicsStructures::ReadClothAttachment(Gff4::StructReader* reader, void* c
     att.flags |= ReadByte(reader, 0x1853, 0) != 0;
     att.flags |= ReadByte(reader, 0x1854, 0) ? 2 : 0;
     if (att.type == 2 || att.type == 3) {
-        att.name = reader->ReadWStringById(0x1855, std::wstring());
+        typedef std::wstring (Gff4::StructReader::*StringReader)(unsigned, const std::wstring&);
+        att.name = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1855, std::wstring());
         if (att.type == 3) {
             att.dword = ReadUnsigned(reader, 0x1856, 0);
             {
@@ -87,9 +84,11 @@ bool GraphicsStructures::ReadClothAttachment(Gff4::StructReader* reader, void* c
                 def.x = 0.0;
                 def.y = 0.0;
                 def.z = 0.0;
-                Gff4::Float3 v = reader->ReadFloatVector3(
-                    reader->GetTemplateView().FindFieldById(0x1857),
-                    *(Gff4::Float3*)&def);
+                Gff4::Float3 v;
+                int view[4];
+                reader->ReadFloatVector3(&v,
+                    reader->GetTemplateView(view)->FindFieldById(0x1857),
+                    (float*)&def);
                 Vector4 pos;
                 pos.x = v.x;
                 pos.y = v.y;

@@ -1,11 +1,5 @@
+#include "GraphicsStructures/SpawnVolume.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-
-class SpawnVolume {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void SampleSpawnPoint(void* outPosition, void* outNormal, bool a, bool b, bool c);
-};
 
 class ObjectNodeEmitterBlueprint {
 public:
@@ -24,5 +18,5 @@ public:
 void GraphicsStructures::ObjectNodeEmitterBlueprint::SampleSpawnVolume(void* outPosition, void* outNormal)
 {
     unsigned char bVar1 = flags131;
-    spawnVolume->SampleSpawnPoint(outPosition, outNormal, (flags130 >> 7) != 0, (bVar1 & 1) != 0, ((bVar1 >> 4) & 1) != 0);
+    reinterpret_cast<void (__thiscall *)(SpawnVolume*, void*, void*, bool, bool, bool)>((*reinterpret_cast<void***>(spawnVolume))[2])(spawnVolume, outPosition, outNormal, (flags130 >> 7) != 0, (bVar1 & 1) != 0, ((bVar1 >> 4) & 1) != 0);
 }

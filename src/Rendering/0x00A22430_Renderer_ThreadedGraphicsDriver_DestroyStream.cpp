@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
@@ -17,13 +18,6 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
 
-struct GraphicsCommandRing {
-    char pad0[0x600000];
-    char* writeCursor;   // +0x600000 (pointer)
-    int pad1[2];         // +0x600004
-    int freeBytes;       // +0x60000c
-    int pendingCommands; // +0x600010
-};
 
 class ThreadedGraphicsDriver {
 public:
@@ -68,10 +62,10 @@ void ThreadedGraphicsDriver::DestroyStream(void* stream)
     }
     r = commandRing;
     *(int*)r->writeCursor = 0x1b;
-    r->writeCursor = r->writeCursor + 4;
+    r->writeCursor = (char*)r->writeCursor + 4;
     r = commandRing;
     *(void**)r->writeCursor = stream;
-    r->writeCursor = r->writeCursor + 4;
+    r->writeCursor = (char*)r->writeCursor + 4;
     InterlockedIncrement((LONG*)&commandRing->pendingCommands);
 }
 

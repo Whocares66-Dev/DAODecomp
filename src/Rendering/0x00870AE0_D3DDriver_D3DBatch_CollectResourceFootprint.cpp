@@ -1,15 +1,6 @@
+#include "D3DDriver/D3DVertexStreamDriver.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace Graphics { class MemoryFootprintTally; }
-class D3DDriver {
-public:
-    class D3DVertexStreamDriver {
-    public:
-        virtual void unk0(); virtual void unk1(); virtual void unk2();
-        virtual void unk3(); virtual void unk4();
-        virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally* tally);
-    };
-    class D3DBatch;
-};
+namespace D3DDriver { class D3DBatch; }
 namespace std {
     template<class T> class vector {
     public:

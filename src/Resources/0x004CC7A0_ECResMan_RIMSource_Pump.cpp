@@ -1,3 +1,4 @@
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 struct Task {
     virtual ~Task();
@@ -7,17 +8,8 @@ struct Task {
 }
 
 namespace ECResMan {
-struct ResourceSource {
-    int pad0[0x68 / 4];
-    bool closed;
-    bool open;
-    char pad2[2];
-    bool Lock(bool block);
-    bool Unlock();
-};
-
 struct RIMSource : ResourceSource {
-    int pad1[(0xd0 - 0x6c) / 4];
+    int pad1[(0xd0 - sizeof(ResourceSource)) / 4];
     Multithreading::Task taskBase;
     static float s_infinity;
     int GetLoadPhase();

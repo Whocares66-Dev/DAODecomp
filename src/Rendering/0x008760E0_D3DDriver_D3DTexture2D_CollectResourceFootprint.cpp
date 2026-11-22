@@ -1,26 +1,12 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MemoryFootprintTally.h"  // verified class header (tools/adopt.py)
+#include "General/Token.h"  // verified class header (tools/adopt.py)
 struct IDirect3DTexture9;
-
-namespace Graphics {
-class MemoryFootprintTally {
-public:
-    void Add(IDirect3DTexture9* texture, int bytes);
-};
-
-
-}
-
-namespace General {
-class Token {
-public:
-    virtual ~Token();
-};
-}
 
 namespace D3DDriver {
 class D3DTexture2D : public General::Token, public Graphics::IMemoryFootprint {
 public:
-    int pad0[0x11];
+    int pad0[0x10];
     IDirect3DTexture9* deviceTexture;
     void CollectResourceFootprint(Graphics::MemoryFootprintTally* tally);
 };
@@ -31,6 +17,6 @@ void D3DDriver::D3DTexture2D::CollectResourceFootprint(Graphics::MemoryFootprint
 {
     int bytes;
     int unused;
-    GetMemoryFootprint(&unused, &bytes);
-    tally->Add(deviceTexture, bytes);
+    reinterpret_cast<Graphics::IMemoryFootprint*>(reinterpret_cast<char*>(this) + 4)->GetMemoryFootprint(&unused, &bytes);
+    tally->Add(reinterpret_cast<unsigned int>(deviceTexture), bytes);
 }

@@ -1,9 +1,5 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
-
 template<class T>
 class ECList {
 public:
@@ -16,12 +12,8 @@ private:
 
 namespace std {
 struct _Tree_iterator_stub { int node; int pad; };
-template<class A, class B>
-struct pair {
-    pair();
-    A first;
-    B second;
-};
+template<> pair<_Tree_iterator_stub, bool>::pair();
+
 }
 
 namespace ECResMan {
@@ -45,7 +37,7 @@ bool ECResMan::ResMan::ReleaseSource(void* param_1) {
         void* source = *list.ListFrontOrDefault(&it);
         if (it.second) {
             while (true) {
-                bool eq = ((ECBase::ECString*)((char*)source + 4))->operator==(param_1);
+                bool eq = ((ECBase::ECString*)((char*)source + 4))->operator==(*(const ECBase::ECString*)param_1);
                 if (eq && *((char*)source + 0x68) == 0) {
                     ReleaseSourceRef(source);
                     released = true;
@@ -59,3 +51,6 @@ bool ECResMan::ResMan::ReleaseSource(void* param_1) {
     }
     return released;
 }
+
+
+

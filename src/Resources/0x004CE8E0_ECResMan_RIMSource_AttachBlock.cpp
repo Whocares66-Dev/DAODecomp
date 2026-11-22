@@ -1,42 +1,20 @@
-namespace std {
-struct wstring {
-    int pad[7];
-};
-}
+// ResourceSource.h reserves the block metadata in Resource::pad1C.
+// Supply the separately compiled Resource member declaration for this TU.
+#define unk3A unk3A; void AttachMemory(void* data, unsigned int size)
+#include "ECResMan/ResourceSource.h"
+#undef unk3A
 
 namespace stdext {
-template<class K, class V>
-struct hash_map {
-    int pad[3];
-    unsigned int count;
-    V* operator[](K* key);
-    unsigned int erase(K* key);
-};
+template<> Resource*& hash_map<std::wstring*, Resource*>::operator[](std::wstring* const&);
+template<> unsigned int hash_map<std::wstring*, Resource*>::erase(std::wstring* const&);
 }
 
-class Resource {
-public:
-    int pad0[0x28 / 4];
-    int offset;
-    int pad1[(0x30 - 0x2c) / 4];
-    unsigned int length;
-    void AttachMemory(void* data, unsigned int size);
-};
-
 namespace ECResMan {
-struct ResourceSource {
-    int pad0[8];
-    stdext::hash_map<int, Resource*> blockMap;
-
-    bool Lock(bool block);
-    bool Unlock();
-};
-
 struct RIMSource : ResourceSource {
-    int pad1[(0xe8 - 0x30) / 4];
+    int pad1[(0xe8 - sizeof(ResourceSource)) / 4];
     int unkE8;
     int unkEC;
-    int unkF0;
+    char* unkF0;
     int pad2[(0x100 - 0xf4) / 4];
     int unk100;
     bool AttachBlock();
@@ -46,27 +24,26 @@ struct RIMSource : ResourceSource {
 // FUNCTION: 0x004CE8E0
 bool ECResMan::RIMSource::AttachBlock()
 {
-    stdext::hash_map<int, Resource*>& map = blockMap;
-    unsigned int count = map.count;
+    ResourceMap::Base& blocks = map;
+    unsigned int count = blocks.size();
     if (!Lock(false)) {
         return true;
     }
     if (count > 0) {
         int offset = 0;
         do {
-            int key = unkF0 + offset;
-            Resource* block = *map[&key];
+            std::wstring* key = reinterpret_cast<std::wstring*>(unkF0 + offset);
+            Resource* block = blocks[key];
             if (block != 0) {
-                block->AttachMemory((void*)((unkE8 - unk100) + block->offset), block->length);
+                block->AttachMemory((void*)((unkE8 - unk100) + *(int*)((char*)block + 0x28)), *(unsigned int*)((char*)block + 0x30));
             } else {
-                key = unkF0 + offset;
-                map.erase(&key);
+                key = reinterpret_cast<std::wstring*>(unkF0 + offset);
+                blocks.erase(key);
             }
-            offset += 0x1c;
+            offset += sizeof(std::wstring);
             count = count - 1;
         } while (count != 0);
     }
     Unlock();
     return true;
 }
-

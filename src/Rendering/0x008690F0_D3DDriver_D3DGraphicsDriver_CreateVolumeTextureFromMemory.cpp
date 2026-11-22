@@ -2,6 +2,7 @@
 #include <new>
 
 #include <d3d9.h>
+#include "D3DDriver/D3DTextureVolume.h"  // verified class header (tools/adopt.py)
 
 extern "C" HRESULT WINAPI D3DXCreateVolumeTextureFromFileInMemoryEx(
     IDirect3DDevice9* dev, LPCVOID data, UINT dataSize, UINT w, UINT h, UINT d, UINT mips,
@@ -9,16 +10,11 @@ extern "C" HRESULT WINAPI D3DXCreateVolumeTextureFromFileInMemoryEx(
     void* srcInfo, PALETTEENTRY* palette, IDirect3DVolumeTexture9** texture);
 
 
+namespace Stub { void SetDword_0x10(); }
+
 namespace D3DDriver {
 
 class D3DGraphicsDriver;
-class D3DTextureVolume {
-public:
-    int unk0[0x54 / 4];
-    void SetFormat(int v);
-    D3DTextureVolume(IDirect3DVolumeTexture9* texture, unsigned width, unsigned height, unsigned depth, unsigned mips, unsigned int d3dFormat, unsigned elemSize, D3DGraphicsDriver* driver);
-};
-
 class D3DGraphicsDriver {
 public:
     static D3DFORMAT s_formatToD3D[42];
@@ -92,7 +88,9 @@ D3DDriver::D3DTextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTextureFr
         0, 0, &tex);
     unsigned elemSize = s_formatElementSize[formatIndex];
     int fmt = formatIndex;
-    D3DTextureVolume* obj = new D3DTextureVolume(tex, width, height, depth, mips, d3dFmt, elemSize, this);
-    obj->SetFormat(fmt);
+    D3DTextureVolume* obj = new D3DTextureVolume(tex, width, height, depth, mips, d3dFmt, elemSize, reinterpret_cast<::D3DGraphicsDriver*>(this));
+    // The folded setter uses thiscall and writes the format index at +0x10.
+    typedef void (__thiscall *SetFormatFn)(Graphics::TextureInternal*, int);
+    reinterpret_cast<SetFormatFn>(&Stub::SetDword_0x10)(obj, fmt);
     return obj;
 }

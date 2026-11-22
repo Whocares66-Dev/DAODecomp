@@ -1,11 +1,5 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-
-class ObjectNode {
-public:
-    void CreatePhysicsActors(void* physicsScene);
-    int pad0[0x174 / 4];
-    void* blueprint;
-};
 
 class ObjectNodeCloth : public ObjectNode {
 public:
@@ -15,7 +9,7 @@ private:
     bool CreateRenderBuffers(void* meshData);
     bool CreateDrawBatch(void* meshData);
     void ReleaseMeshData(void* meshData);
-    int pad1[(0x3d4 - 0x178) / 4];
+    int pad1[(0x3d4 - 0x180) / 4];
     void* physicsCloth;
 };
 

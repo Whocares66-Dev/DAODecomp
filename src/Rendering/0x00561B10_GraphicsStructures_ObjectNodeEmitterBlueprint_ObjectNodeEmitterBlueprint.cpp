@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include "GraphicsStructures/EmitterFlipbook.h"
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -21,14 +22,6 @@ public:
 }
 
 namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f() {}
-    ~Vector4f() {}
-    Vector4f(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
-    static Vector4f& One() { static Vector4f s(1.0f, 1.0f, 1.0f, 1.0f); return s; }
-};
 class Vector3f {
 public:
     float x, y, z;
@@ -38,11 +31,16 @@ public:
     static Vector3f& UnitZ();
     static Vector3f& UnitX();
 };
-class Matrix4x4f {
-public:
-    __m128 row[4];
-    static void* GetIdentity();
+}
+
+// Preserve the lazily constructed unit vector using the verified vector layout.
+struct EmitterUnitVector : Math::Vector4f {
+    __forceinline EmitterUnitVector() { x=1.0f; y=1.0f; z=1.0f; w=1.0f; }
+    __forceinline ~EmitterUnitVector() {}
 };
+__forceinline Math::Vector4f& EmitterVectorOne() {
+    static EmitterUnitVector s;
+    return s;
 }
 
 namespace Vector3 {
@@ -78,8 +76,8 @@ public:
     ObjectNodeBlueprint();
     virtual ~ObjectNodeBlueprint();
     char pad0[0x2C];
-    Math::Matrix4x4f bindMatrix;
-    Math::Matrix4x4f bindInverseMatrix;
+    __declspec(align(16)) Math::Matrix4x4f bindMatrix;
+    __declspec(align(16)) Math::Matrix4x4f bindInverseMatrix;
     char pad1[0x70];
 };
 
@@ -129,18 +127,18 @@ public:
 
 // FUNCTION: 0x00561B10
 GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
-    : field16C(0), field170(0), f178(0), f17C(0), f180(0), f184((field174=0xff,0)), f188(0), f18C(0), f190(0), f194(0), f198(0), f19C(0), f1A0(0), f1A4(0), f1A8(0), f1AC(0), f1B0(0), f1B4(0), f1B8(0), f1C0(0), f1C4(0), f1C8(0), f1CC(0), f1D0(0), dynA1D4(0), vec1E4(Math::Vector4f::One()), f1F4(1), f1F8(1), spawnVolume(0), physicsBindRules(0), f280(0), f284(-1), f2A4(0), f2A8(0), f2B0(0), b2B4(0), f2B8(0), b2BC(0), meshParticleModel(0), vec2D0(Math::Vector3f::UnitZ()), vec2E0(Math::Vector3f::UnitX())
+    : field16C(0), field170(0), f178(0), f17C(0), f180(0), f184((field174=0xff,0)), f188(0), f18C(0), f190(0), f194(0), f198(0), f19C(0), f1A0(0), f1A4(0), f1A8(0), f1AC(0), f1B0(0), f1B4(0), f1B8(0), f1C0(0), f1C4(0), f1C8(0), f1CC(0), f1D0(0), dynA1D4(0), vec1E4(EmitterVectorOne()), f1F4(1), f1F8(1), spawnVolume(0), physicsBindRules(0), f280(0), f284(-1), f2A4(0), f2A8(0), f2B0(0), b2B4(0), f2B8(0), b2BC(0), meshParticleModel(0), vec2D0(Math::Vector3f::UnitZ()), vec2E0(Math::Vector3f::UnitX())
 {
     Math::Matrix4x4f* id = (Math::Matrix4x4f*)Math::Matrix4x4f::GetIdentity();
-    this->bindMatrix.row[0] = id->row[0];
-    this->bindMatrix.row[1] = id->row[1];
-    this->bindMatrix.row[2] = id->row[2];
-    this->bindMatrix.row[3] = id->row[3];
+    *(__m128*)&this->bindMatrix.row0 = *(__m128*)&id->row0;
+    *(__m128*)&this->bindMatrix.row1 = *(__m128*)&id->row1;
+    *(__m128*)&this->bindMatrix.row2 = *(__m128*)&id->row2;
+    *(__m128*)&this->bindMatrix.row3 = *(__m128*)&id->row3;
     id = (Math::Matrix4x4f*)Math::Matrix4x4f::GetIdentity();
-    this->bindInverseMatrix.row[0] = id->row[0];
-    this->bindInverseMatrix.row[1] = id->row[1];
-    this->bindInverseMatrix.row[2] = id->row[2];
-    this->bindInverseMatrix.row[3] = id->row[3];
+    *(__m128*)&this->bindInverseMatrix.row0 = *(__m128*)&id->row0;
+    *(__m128*)&this->bindInverseMatrix.row1 = *(__m128*)&id->row1;
+    *(__m128*)&this->bindInverseMatrix.row2 = *(__m128*)&id->row2;
+    *(__m128*)&this->bindInverseMatrix.row3 = *(__m128*)&id->row3;
     memset(&this->flags130, 0, 3);
 }
 

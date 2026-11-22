@@ -2,11 +2,15 @@
 #include <string.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-#include "Graphics/LockedRect.h"  // verified class header (tools/adopt.py)
+#include "Graphics/Texture2D.h"  // verified class header (tools/adopt.py)
+// Isolate helper declarations repeated by the standalone Texture header.
+#define Mutex TextureHeaderMutex
+#define IMemoryFootprint TextureHeaderMemoryFootprint
+#include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+#undef Mutex
 namespace Graphics { class Texture2D; }
 namespace SmartData { class Attribute { public: Graphics::Texture2D* Get(); }; }
-namespace Graphics { class Texture {};  }
-namespace Graphics { class Texture2D { public: virtual void vf0();virtual void vf1();virtual void vf2();virtual void vf3();virtual void vf4();virtual void vf5();virtual void vf6();virtual void vf7();virtual void vf8();virtual void vf9();virtual void vf10();virtual void vf11();virtual void vf12();virtual void vf13();virtual void vf14();virtual void vf15();virtual void vf16();virtual void vf17();virtual void vf18();virtual void vf19();virtual void vf20();virtual void LockLevel(int,RECT*,LockedRect*,int); virtual void UnlockLevel(int); int unk4[4]; void* renderTarget; }; }
 namespace Multithreading {
 
 
@@ -80,13 +84,13 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
   RECT rc; rc.left = 0; rc.top = 0; rc.bottom = height; rc.right = width;
   Graphics::LockedRect lr;
   Graphics::Texture2D* surf = tmp.GetDword_0x0()->Get();
-  surf->LockLevel(0,&rc,&lr,0);
+  surf->LockLevel(0,(int*)&rc,&lr,0);
   memset(lr.bits,0,lr.pitch*height);
   surf->UnlockLevel(0);
  }
  int mode = flagA ? 1 : (clear ? 2 : 0);
  void* val = dev->CreateTextureRenderTarget(tmp.GetDword_0x0()->Get(),mode,0x1c);
- tmp.GetDword_0x0()->Get()->renderTarget = val;
+ tmp.GetDword_0x0()->Get()->nativeTexture = val;
  return tmp;
 }
 

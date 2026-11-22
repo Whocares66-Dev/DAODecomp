@@ -1,32 +1,8 @@
 #include <windows.h>
 #include <ddraw.h>
-#include "Graphics/ExternalDeviceCaps.h"  // verified class header (tools/adopt.py)
+#include "Graphics/GraphicsDriverManager.h"  // verified class header (tools/adopt.py)
 
 extern int DAT_00B47EB4;
-
-namespace Graphics {
-
-
-
-class GraphicsDriverManager {
-public:
-    GraphicsDriverManager() {}
-    virtual ~GraphicsDriverManager();
-    virtual void AcquireGraphicsDriver() = 0;
-    virtual void ReleaseDriver() = 0;
-    virtual bool Initialize() = 0;
-    virtual void Shutdown();
-    virtual void vf14() = 0;
-    virtual void DestroyDriver() = 0;
-    virtual void GetCurrentDriver() = 0;
-    virtual void BuildExternalDeviceCaps();
-    virtual void vf24();
-    ExternalDeviceCaps caps;   // +0x04
-    int direct3D9;             // +0x2C
-    int capabilitiesManager;   // +0x30
-};
-
-}
 
 namespace D3DDriver {
 
@@ -44,7 +20,7 @@ public:
     virtual ~D3DGraphicsDriverManager();
     virtual void AcquireGraphicsDriver();
     virtual void ReleaseDriver();
-    virtual bool Initialize();
+    virtual void Initialize();
     virtual void Shutdown();
     virtual void vf14();
     virtual void DestroyDriver();

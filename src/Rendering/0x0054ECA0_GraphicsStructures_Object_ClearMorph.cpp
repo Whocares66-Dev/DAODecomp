@@ -1,8 +1,10 @@
-#include <vector>
-#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+// ObjectNode.h contains a partial Object declaration. Add the missing nonvirtual member.
+#define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); bool ClearMorph()
+#include "GraphicsStructures/ObjectNode.h"
+#undef ReleaseNodePhysicsActor
 namespace General { class SafePointer { public: SafePointer& Assign(void*); void* target; int pad; }; }
-namespace Math {  }
-namespace GraphicsStructures { class Morph; class ObjectNode; }
+
+namespace GraphicsStructures { class Morph; }
 namespace Multithreading {
 template<class T> class SynchSafePointer : public General::SafePointer {
 public:
@@ -14,51 +16,79 @@ public:
 }
 namespace std { template<class T> class list { public: ~list() throw(); void push_back(const T&); int pad[3]; }; }
 namespace Core { template<class T> class ListQueue : public std::list<T> { public: ListQueue(T); T PopFront(); T defaultValue; }; }
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
- T* Begin() { if (!empty()) return &front(); return 0; }
- T* End() { if (!empty()) return &back() + 1; return 0; }
+template<class T> struct ChildRange {
+    struct Iter {
+        const std::vector<T>* c;
+        T* ptr;
+        __forceinline Iter(T* p, const std::vector<T>* owner) {
+            if (!(owner && owner->first <= p && p <= owner->last)) _invalid_parameter_noinfo();
+            c = owner; ptr = p;
+        }
+        __forceinline Iter operator-(int n) const {
+            Iter tmp = *this;
+            if (!tmp.c) _invalid_parameter_noinfo();
+            if (!(tmp.ptr - n <= tmp.c->last && tmp.ptr - n >= tmp.c->first)) _invalid_parameter_noinfo();
+            tmp.ptr -= n;
+            return tmp;
+        }
+        __forceinline T& operator*() const {
+            if (!c) _invalid_parameter_noinfo();
+            if (!(ptr < c->last)) _invalid_parameter_noinfo();
+            return *ptr;
+        }
+    };
+    static __forceinline T* begin(std::vector<T>& children) {
+        T* f = children.first;
+        if (f && children.size()) {
+            Iter it(f, &children);
+            return &*it;
+        }
+        return 0;
+    }
+    static __forceinline T* end(std::vector<T>& children) {
+        T* f = children.first;
+        if (f) {
+            T* l = children.last;
+            if (children.size()) {
+                Iter it(l, &children);
+                return &*(it - 1) + 1;
+            }
+        }
+        return 0;
+    }
 };
-}
 namespace GraphicsStructures {
-class ObjectNode {
-public:
- virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
- virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
- virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
- virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
- virtual void vf40(); virtual void vf44();
- virtual void UpdateBindPose(void*);
- virtual bool ApplyMorph(Morph*, int, int);
- int pad0[3];
- ECBase::ECDynArray<ObjectNode*> children;
-};
-class Object {
-public: bool ClearMorph();
- int pad0[0x50/4]; ObjectNode* rootNode;
- int pad1[(0xe4-0x54)/4]; bool placeChanged; bool transformsPending;
- short pad2[(0x274-0xe6)/2]; Multithreading::SynchSafePointer<Morph> morphRef;
+struct ObjectMorphFields {
+ int pad0[0x50 / 4];
+ ObjectNode* rootNode;
+ int pad54[(0xe4 - 0x54) / 4];
+ bool placeChanged;
+ bool transformsPending;
+ short padE6[(0x274 - 0xe6) / 2];
+ Multithreading::SynchSafePointer<Morph> morphRef;
 };
 }
 // FUNCTION: 0x0054ECA0
 bool GraphicsStructures::Object::ClearMorph() {
+ ObjectMorphFields& fields = *reinterpret_cast<ObjectMorphFields*>(this);
  bool ok = true;
- Multithreading::SynchSafePointer<Morph> sp(&morphRef);
+ Multithreading::SynchSafePointer<Morph> sp(&fields.morphRef);
  if (!sp.target) return true;
- morphRef.Assign(0);
- transformsPending = true;
- placeChanged = true;
+ fields.morphRef.Assign(0);
+ fields.transformsPending = true;
+ fields.placeChanged = true;
  Core::ListQueue<ObjectNode*> pending(0);
- ObjectNode* node = rootNode;
+ ObjectNode* node = fields.rootNode;
  while(node) {
   ok &= node->ApplyMorph(sp.Get(),0,2);
-  for(ObjectNode** it = node->children.Begin(); it != node->children.End(); ++it)
+  for(ObjectNode** it = ChildRange<ObjectNode*>::begin(node->children); it != ChildRange<ObjectNode*>::end(node->children); ++it)
    pending.push_back(*it);
   node = pending.PopFront();
  }
- rootNode->UpdateBindPose(Math::Matrix4x4f::GetIdentity());
+ fields.rootNode->UpdateBindPose(const_cast<Math::Matrix4x4f*>(&Math::Matrix4x4f::GetIdentity()));
  return ok;
 }
+
+
 
 

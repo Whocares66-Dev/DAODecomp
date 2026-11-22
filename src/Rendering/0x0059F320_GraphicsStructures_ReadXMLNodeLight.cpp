@@ -1,14 +1,6 @@
 #include <windows.h>
-#include <Gff4/TemplateView.h>
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* text);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "XML_Document_Node.h"
+#include "Gff4/FlatRef.h"
 
 // Preserve the attribute-name temporary through the complete field-write expression.
 __forceinline const std::wstring& AttributeName(const std::wstring& name)
@@ -16,7 +8,7 @@ __forceinline const std::wstring& AttributeName(const std::wstring& name)
     return name;
 }
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class String {
 public:
@@ -26,46 +18,29 @@ public:
     int length;
 };
 
-class XML_Document_Node {
-public:
-    std::wstring& GetAttribute(const std::wstring& name, std::wstring& defaultValue);
-};
+// GetTemplateView writes the four-word view used by the field setters.
+__forceinline void WriteDword(Gff4::FlatRef* out, unsigned id, const unsigned int* value)
+{
+    unsigned int key[4];
+    out->SetDwordField(((Gff4::TemplateView*)out->GetTemplateView(key))->FindFieldById(id), value);
+}
 
-namespace Gff4 {
-class FlatRef {
-public:
-    void SetStringField(unsigned int fieldId, const std::wstring* text);
-    TemplateView* GetTemplateView(TemplateView* out);
-    void SetDwordField(void* field, const unsigned int* v);
-    void SetFloatField(void* field, const float* v);
-    void SetDword4Field(void* field, const unsigned int* src);
-    void SetByteField(void* fieldRef, const unsigned char* value);
+__forceinline void WriteFloat(Gff4::FlatRef* out, unsigned id, const float* value)
+{
+    unsigned int key[4];
+    out->SetFloatField(((Gff4::TemplateView*)out->GetTemplateView(key))->FindFieldById(id), value);
+}
 
-    __forceinline void WriteDword(unsigned id, const unsigned int* value)
-    {
-        TemplateView key;
-        SetDwordField(GetTemplateView(&key)->FindFieldById(id), value);
-    }
+__forceinline void WriteDword4(Gff4::FlatRef* out, unsigned id, const float* value)
+{
+    unsigned int key[4];
+    out->SetDword4Field(((Gff4::TemplateView*)out->GetTemplateView(key))->FindFieldById(id), reinterpret_cast<const unsigned int*>(value));
+}
 
-    __forceinline void WriteFloat(unsigned id, const float* value)
-    {
-        TemplateView key;
-        SetFloatField(GetTemplateView(&key)->FindFieldById(id), value);
-    }
-
-    __forceinline void WriteDword4(unsigned id, const float* value)
-    {
-        TemplateView key;
-        SetDword4Field(GetTemplateView(&key)->FindFieldById(id), reinterpret_cast<const unsigned int*>(value));
-    }
-
-    __forceinline void WriteByte(unsigned id, const unsigned char* value)
-    {
-        TemplateView key;
-        SetByteField(GetTemplateView(&key)->FindFieldById(id), value);
-    }
-
-};
+__forceinline void WriteByte(Gff4::FlatRef* out, unsigned id, const unsigned char* value)
+{
+    unsigned int key[4];
+    out->SetByteField(((Gff4::TemplateView*)out->GetTemplateView(key))->FindFieldById(id), value);
 }
 
 class GraphicsStructures {
@@ -85,7 +60,7 @@ void GraphicsStructures::ReadXMLNodeLight(XML_Document_Node* node, Gff4::FlatRef
         colour[2] = 0.0;
         {
             std::wstring name(L"Color");
-            this->ParseVector3Text(node->GetAttribute(name, g_emptyString), colour);
+            this->ParseVector3Text(node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString), colour);
         }
         float v[4];
         v[0] = colour[0];
@@ -94,69 +69,69 @@ void GraphicsStructures::ReadXMLNodeLight(XML_Document_Node* node, Gff4::FlatRef
         v[3] = 1.0f;
         {
             std::wstring name(L"Name");
-            out->SetStringField(6000, &node->GetAttribute(name, g_emptyString));
+            out->SetStringField(6000, &node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString));
         }
         String* idStr;
         {
             std::wstring name(L"ID");
-            idStr = (String*)&node->GetAttribute(name, g_emptyString);
+            idStr = (String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString);
         }
         {
             if (idStr->length != 0) {
                 unsigned int id = idStr->WideToLongSigned();
-                out->WriteDword(0x1774, &id);
+                WriteDword(out, 0x1774, &id);
             }
         }
-        out->WriteDword4(0x1777, v);
+        WriteDword4(out, 0x1777, v);
     }
     {
         std::wstring name(L"Radius");
-        float f = ((String*)&node->GetAttribute(name, g_emptyString))->WideToFloat();
-        out->WriteFloat(0x1778, &f);
+        float f = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToFloat();
+        WriteFloat(out, 0x1778, &f);
     }
     {
         std::wstring name(L"IntensityVariation");
-        float f = ((String*)&node->GetAttribute(name, g_emptyString))->WideToFloat();
-        out->WriteFloat(0x1869, &f);
+        float f = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToFloat();
+        WriteFloat(out, 0x1869, &f);
     }
     {
         std::wstring name(L"IntensityPeriod");
-        float f = ((String*)&node->GetAttribute(name, g_emptyString))->WideToFloat();
-        out->WriteFloat(0x186a, &f);
+        float f = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToFloat();
+        WriteFloat(out, 0x186a, &f);
     }
     {
         std::wstring name(L"IntensityPeriodDelta");
-        float f = ((String*)&node->GetAttribute(name, g_emptyString))->WideToFloat();
-        out->WriteFloat(0x186b, &f);
+        float f = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToFloat();
+        WriteFloat(out, 0x186b, &f);
     }
-    out->WriteByte(0x1779,
-        &(b = flag ? true : ((String*)&node->GetAttribute(AttributeName(L"IsStatic"), g_emptyString))->WideToLongSigned() != 0));
+    WriteByte(out, 0x1779,
+        &(b = flag ? true : ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(AttributeName(L"IsStatic")), g_emptyString))->WideToLongSigned() != 0));
     {
         std::wstring name(L"AffectsDomain");
-        out->WriteByte(0x1898,
-            &(b = (unsigned char)((String*)&node->GetAttribute(name, g_emptyString))->WideToLongSigned()));
+        WriteByte(out, 0x1898,
+            &(b = (unsigned char)((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToLongSigned()));
     }
     {
         std::wstring name(L"UseVariationTint");
-        out->WriteByte(0x18c4,
-            &(b = ((String*)&node->GetAttribute(name, g_emptyString))->WideToLongSigned() != 0));
+        WriteByte(out, 0x18c4,
+            &(b = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToLongSigned() != 0));
     }
     {
         std::wstring name(L"Version");
-        out->WriteByte(0x18c9,
-            &(b = (unsigned char)((String*)&node->GetAttribute(name, g_emptyString))->WideToLongSigned()));
+        WriteByte(out, 0x18c9,
+            &(b = (unsigned char)((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToLongSigned()));
     }
     String* occ;
     {
         std::wstring name(L"CanBeOccluded");
-        occ = (String*)&node->GetAttribute(name, g_emptyString);
+        occ = (String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString);
     }
     if (occ->length == 0) {
         b = 0;
-        out->WriteByte(0x18c3, &b);
+        WriteByte(out, 0x18c3, &b);
     } else {
         b = occ->WideToLongSigned() != 0;
-        out->WriteByte(0x18c3, &b);
+        WriteByte(out, 0x18c3, &b);
     }
 }
 

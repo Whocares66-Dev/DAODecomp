@@ -1,33 +1,30 @@
-namespace Graphics {
-class MaterialObjectInstance {
-public:
-    void RenderPasses(void* batch);
-};
-}
+namespace Graphics { class MaterialParameterBlock; }
+
+// ObjectNode.h omits the nonvirtual method defined in 0x004F4AC0.
+// Add its declaration immediately after the material instance destructor.
+#define MaterialObjectInstance() MaterialObjectInstance(); \
+    bool RenderPasses(void*, void*, void*, MaterialParameterBlock*, unsigned)
+#include "GraphicsStructures/ObjectNode.h"
+#undef MaterialObjectInstance
 
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    void* GetDrawBatch(int a, unsigned count, int b, int c);
-};
-
 class ObjectNodeCloth {
 public:
-    void RenderPasses(int a, int b, int c);
+    void RenderPasses(void* context, Graphics::MaterialParameterBlock* pass, unsigned index);
     void UploadSimulationResults();
 };
 }
 
 // FUNCTION: 0x00564760
-void GraphicsStructures::ObjectNodeCloth::RenderPasses(int a, int b, int c)
+void GraphicsStructures::ObjectNodeCloth::RenderPasses(void* context, Graphics::MaterialParameterBlock* pass, unsigned index)
 {
-    char* base = (char*)this;
-    if (*(base + 0x2c4) != 0) {
-        ((ObjectNodeCloth*)(base - 0x180))->UploadSimulationResults();
+    char* base = reinterpret_cast<char*>(this);
+    if (base[0x2c4] != 0) {
+        reinterpret_cast<ObjectNodeCloth*>(base - 0x180)->UploadSimulationResults();
     }
-    if (*(base + 0x2c5) != 0) {
-        ObjectNode* self = (ObjectNode*)(base - 0x180);
-        void* batch = self->GetDrawBatch(a, *(unsigned*)(base - 0x28), b, c);
-        ((Graphics::MaterialObjectInstance*)*(void**)(base - 0x30))->RenderPasses(batch);
+    if (base[0x2c5] != 0) {
+        ObjectNode* node = reinterpret_cast<ObjectNode*>(base - 0x180);
+        (*reinterpret_cast<Graphics::MaterialObjectInstance**>(base - 0x30))->RenderPasses(node->GetDrawBatch(), context,
+            *reinterpret_cast<void**>(base - 0x28), pass, index);
     }
 }

@@ -1,6 +1,5 @@
-#include <windows.h>
 #include <xmmintrin.h>
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<class T> struct vector {
@@ -9,26 +8,17 @@ template<class T> struct vector {
     T* last;
     void push_back(const T* v);
 };
-class wstring {
-public:
-    int unk0;
-    wchar_t text[8];
-    unsigned size, capacity;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+ }
 
-namespace Gff4 {
-
-class StructReader {
-public:
-    TemplateView* GetTemplateView(void* out);
-    std::wstring ReadWStringById(unsigned int fieldId, const std::wstring& defaultText);
-    void* ReadMatrix4(void* out, void* field, void* defaultValue);
+// The return slot in ECX supplies the storage for the empty string constructor.
+std::wstring __fastcall FUN_004c0d90();
+struct ReadText {
+    char storage[sizeof(std::wstring)];
+    __forceinline ReadText(Gff4::StructReader* reader, unsigned id, const std::wstring& def) {
+        reader->ReadWStringById(this, id, (void*)&def);
+    }
+    __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(this)->~wstring(); }
 };
-}
 
 namespace GraphicsStructures {
 
@@ -80,12 +70,13 @@ bool GraphicsStructures::GraphicsStructures::ReadLightProbeIrradianceNode(Gff4::
         ((__m128*)&blueprint->c)[2] = ((__m128*)&m)[2];
         ((__m128*)&blueprint->c)[3] = ((__m128*)&m)[3];
     } else {
-        std::wstring path = structReader->ReadWStringById(0x186d, std::wstring());
-        blueprint->LoadIrradianceFile(path);
+        ReadText path(structReader, 0x186d, FUN_004c0d90());
+        blueprint->LoadIrradianceFile(*reinterpret_cast<std::wstring*>(&path));
     }
     if ((v->first == 0 ? 0 : v->last - v->first) != 0) {
         v->last = v->last - 1;
     }
     return true;
 }
+
 

@@ -1,31 +1,20 @@
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCVisualEffect;
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(((int)last - (int)first) >> 2);
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     ECDynArray(unsigned n) : std::vector<T>(n) {}
+    __forceinline unsigned size() const {
+        return first == 0 ? 0 : (unsigned)(((int)last - (int)first) >> 2);
+    }
+    __forceinline T& CheckedElement(unsigned i) {
+        if (!(i < size())) _invalid_parameter_noinfo();
+        return first[i];
+    }
     __forceinline T& operator[](unsigned i) {
         if (first && i < size())
-            return std::vector<T>::operator[](i);
+            return CheckedElement(i);
         return s_default;
     }
     T* At(unsigned int);
@@ -89,39 +78,11 @@ public:
     int pad0[6];
     AnimModelLods* modelLods;
 };
-class SEffectsHolder {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
 class CCVisualEffect {
 public:
     int pad0[0x70/4];
-    SEffectsHolder effectsHolder;
-    int pad74[(0x440-0x74)/4];
+    unsigned char effectsHolder[sizeof(SEffectsHolder)];
+    int pad78[(0x440-0x70-sizeof(SEffectsHolder))/4];
     unsigned char crustBound;
     char pad441[11];
     unsigned int unk44C;
@@ -137,14 +98,14 @@ namespace Core {
 template<class T> bool __fastcall VectorContains(const std::vector<T>& values, StackReference<T> key);
 }
 
-struct Stub {
+struct VisualEffectParams {
     unsigned int value;
     int param;
     float scale;
     int zero;
     void FreeBuffer_0xC();
-    Stub() : value(0), param(-1), scale(1.0f), zero(0) {}
-    ~Stub() { FreeBuffer_0xC(); }
+    VisualEffectParams() : value(0), param(-1), scale(1.0f), zero(0) {}
+    ~VisualEffectParams() { FreeBuffer_0xC(); }
 };
 
 
@@ -173,13 +134,13 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object* fromObject
             Core::VectorContains(*idFilter, MakeStackReference((unsigned int&)param)))) {
             CCVisualEffect* e = list[idx];
             if (e->crustBound == 1) {
-                AnimBase* anim = list[idx]->effectsHolder.GetAnimation();
+                AnimBase* anim = (AnimBase*)((SEffectsHolder*)list[idx]->effectsHolder)->GetAnimation();
                 if (anim != 0) {
                     Graphics::IBaseObject* model = anim->modelLods->currentModel;
                     if (model != 0) {
                         GraphicsStructures::CrustHookMap* crust = model->GetCrustMap();
                         if (crust != 0 && crust->followedObject == fromObject) {
-                            Stub stub;
+                            VisualEffectParams stub;
                             CCVisualEffect* effect = *list.At(idx);
                             stub.value = effect->unk44C;
                             stub.param = savedParam;

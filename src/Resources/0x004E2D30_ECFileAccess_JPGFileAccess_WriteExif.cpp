@@ -1,19 +1,6 @@
 #include <windows.h>
 #include <string.h>
-
-namespace std {
-struct wstring {
-    wstring();
-    ~wstring();
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } storage;
-    unsigned int size;
-    unsigned int capacity;
-};
-}
+#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 
 extern unsigned char DAT_00af0460;
 extern unsigned int DAT_00af10c0;
@@ -32,20 +19,9 @@ struct ExifTail24 {
 };
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    HANDLE handle;
-    unsigned int Size();
-    unsigned long Seek(unsigned char origin, __int64 distance);
-    DWORD Read(void* buf, unsigned int size, unsigned int count);
-    unsigned int Write(void* buffer, unsigned int elementSize, unsigned int count);
-};
-
 class JPGFileAccess : public FileAccess {
 public:
     virtual ~JPGFileAccess();
-    char pad0[0x48 - 0x08];
     unsigned char isDragonAgeImage;
     static unsigned int s_exifTemplate;
     bool WriteExif(void* arg);
@@ -53,6 +29,9 @@ public:
     void PatchExifTemplate(int arg);
 };
 }
+
+// Default wstring constructor, with the destination passed in ECX.
+std::wstring __fastcall FUN_004c0d90();
 
 void* operator_new(unsigned int size);
 void operator_delete(void* p);
@@ -64,14 +43,14 @@ bool ECFileAccess::JPGFileAccess::WriteExif(void* arg)
     if (handle == (HANDLE)-1) {
         return false;
     }
-    std::wstring info;
+    std::wstring info = FUN_004c0d90();
     SerializeScreenshotInfo(a, &info);
     unsigned int sz = info.size * 2;
     PatchExifTemplate(sz);
     unsigned int fileSize = Size();
     unsigned int writeLen = fileSize;
     unsigned char* buffer;
-    Seek(DAT_00af0460, 0);
+    Seek(DAT_00af0460, 0, 0);
     unsigned char flag = isDragonAgeImage;
     if (flag == 0) {
         buffer = (unsigned char*)operator_new(fileSize + sz + 0x5e);
@@ -82,7 +61,8 @@ bool ECFileAccess::JPGFileAccess::WriteExif(void* arg)
         unsigned short len = (unsigned short)((unsigned short)(hdr[4] << 8) + hdr[5]);
         fileSize = fileSize - len;
         buffer = (unsigned char*)operator_new(fileSize + sz + 0x60);
-        Seek(DAT_00af0460, (int)len);
+        __int64 distance = (int)len;
+        Seek(DAT_00af0460, (long)distance, (long)((unsigned __int64)distance >> 32));
         Read(buffer + sz + 0x60, fileSize, 1);
         writeLen = fileSize + 2;
     }
@@ -95,9 +75,9 @@ bool ECFileAccess::JPGFileAccess::WriteExif(void* arg)
     *(unsigned int*)(buffer + 0x42) = DAT_00af10d0;
     memcpy(buffer + 0x46, &DAT_00bf4ab2, 0x1a);
 
-    const void* src = info.storage.ptr; if (info.capacity < 8) src = &info.storage;
+    const void* src = info.ptr; if (info.capacity < 8) src = &info.buf;
     memcpy(buffer + 0x60, src, sz);
-    Seek(DAT_00af0460, 0);
+    Seek(DAT_00af0460, 0, 0);
     Write(buffer, writeLen + 0x5e + sz, 1);
     operator_delete(buffer);
     return true;

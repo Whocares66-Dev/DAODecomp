@@ -3,17 +3,20 @@
 #include "Gff4/TemplateView.h"
 
 #include "Physics/MemoryStream.h"
+// Isolate auxiliary declarations from the independently verified reader header.
+#define TemplateView ReaderTemplateView
+#define wstring ReaderWString
+// Retain the caller's noalias contract without changing the shared header.
+#define GetListPtrById(...) GetListPtrByIdDeclaration(); __declspec(noalias) void* GetListPtrById(__VA_ARGS__)
+#include "Gff4/StructReader.h"
+#undef GetListPtrById
+#undef wstring
+#undef TemplateView
+#include "StdWString.h"
 
 #pragma intrinsic(_ReadBarrier)
 
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
-
 template<class T> struct vector {
     void* allocator;
     T* first;
@@ -37,26 +40,6 @@ struct ListRef {
     int unk4, unk8;
 };
 
-struct StructReader {
-    int pad[4];
-    std::wstring ReadWStringById(unsigned fieldId, const std::wstring& defaultText);
-    __declspec(noalias) void GetListPtrById(ListRef* list, unsigned fieldId);
-    TemplateView* GetTemplateView(TemplateView*);
-    __forceinline void* FieldById(unsigned id) {
-        TemplateView view;
-        return GetTemplateView(&view)->FindFieldById(id);
-    }
-    __forceinline int Label() {
-        TemplateView view;
-        return GetTemplateView(&view)->GetLabel();
-    }
-    float ReadFloat(void*, float*);
-    unsigned char ReadByte(void*, unsigned char*);
-    unsigned ReadDword(unsigned*, unsigned*);
-    void* ReadFloatVector3(void*, const void*, const float*);
-    void* MakeListReader(void*, void*);
-};
-
 struct GenericRef {
     int unk0, unk4, offset, type;
     __forceinline GenericRef(int a, int b, int dataOffset, int fieldType)
@@ -65,13 +48,24 @@ struct GenericRef {
 };
 }
 
+__forceinline void* FieldById(Gff4::StructReader* reader, unsigned id) {
+    Gff4::TemplateView view;
+    return ((Gff4::TemplateView*)reader->GetTemplateView(&view))->FindFieldById(id);
+}
+__forceinline int Label(Gff4::StructReader* reader) {
+    Gff4::TemplateView view;
+    return ((Gff4::TemplateView*)reader->GetTemplateView(&view))->GetLabel();
+}
+// The explicit output buffer is the ABI's hidden string return parameter.
+typedef std::wstring (Gff4::StructReader::*StringReader)(unsigned, const std::wstring&);
+
 class GraphicsStructures {
 public:
     class ObjectNode;
     struct ObjectNodeBlueprint : Graphics::IMemoryFootprint {
         ObjectNodeBlueprint();
         virtual ~ObjectNodeBlueprint();
-        virtual void GetMemoryFootprint(int*, int*);
+        virtual void GetMemoryFootprint(unsigned*, unsigned*);
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*) = 0;
         virtual unsigned GetNodeSize() = 0;
         char pad4[0xbc];
@@ -84,7 +78,7 @@ public:
     struct ObjectNodeSnaptoPointBlueprint : ObjectNodeBlueprint {
         ObjectNodeSnaptoPointBlueprint() {}
         virtual ~ObjectNodeSnaptoPointBlueprint();
-        virtual void GetMemoryFootprint(int*, int*);
+        virtual void GetMemoryFootprint(unsigned*, unsigned*);
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*);
         virtual unsigned GetNodeSize();
     };
@@ -158,70 +152,70 @@ GraphicsStructures::ReadClothBlueprint(Gff4::StructReader* reader)
     ClothDescription* cloth = new ClothDescription;
     if (!cloth) { delete node; return 0; }
     node->unk188 = cloth;
-    node->name = reader->ReadWStringById(6000, std::wstring());
-    node->unk130 = reader->ReadWStringById(0x1774, std::wstring());
-    node->unk14C = reader->ReadWStringById(0x1771, std::wstring());
-    node->unk168 = reader->ReadWStringById(0x1772, std::wstring());
+    node->name = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
+    node->unk130 = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1774, std::wstring());
+    node->unk14C = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1771, std::wstring());
+    node->unk168 = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1772, std::wstring());
     unsigned char zeroByte;
     unsigned char& b = zeroByte; b = 0;
 
-    { void* field = reader->FieldById(0x1820); node->unk184 = reader->ReadByte(field, &b) != 0; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1833); zero = reader->ReadFloat(field, &zero); cloth->values[0] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1834); zero = reader->ReadFloat(field, &zero); cloth->values[1] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1835); zero = reader->ReadFloat(field, &zero); cloth->values[2] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1836); zero = reader->ReadFloat(field, &zero); cloth->values[3] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1837); zero = reader->ReadFloat(field, &zero); cloth->values[4] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1838); zero = reader->ReadFloat(field, &zero); cloth->values[5] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1839); zero = reader->ReadFloat(field, &zero); cloth->values[6] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x183a); zero = reader->ReadFloat(field, &zero); cloth->values[7] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x183b); zero = reader->ReadFloat(field, &zero); cloth->values[8] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x183c); zero = reader->ReadFloat(field, &zero); cloth->values[9] = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x183d); zero = reader->ReadFloat(field, &zero); cloth->values[10] = zero; }
-    { unsigned zero = 0; cloth->unk4C = reader->ReadDword((unsigned*)reader->FieldById(0x183e), &zero); }
-    { struct __declspec(align(16)) { float x,y,z; } zero = {0.0,0.0,0.0}; ClothDescription::Vec v; reader->ReadFloatVector3(&v, reader->FieldById(0x183f), &zero.x); *(__m128*)&cloth->vector = *(__m128*)&v; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1840); zero = reader->ReadFloat(field, &zero); cloth->unk60 = zero; }
-    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = reader->FieldById(0x1841); zero = reader->ReadFloat(field, &zero); cloth->unk64 = zero; }
-    { zeroByte = 0; void* field = reader->FieldById(0x1843); SetClothFlag(cloth->unk70, 0x1, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x1844); SetClothFlag(cloth->unk70, 0x2, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x1845); SetClothFlag(cloth->unk70, 0x4, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x1846); SetClothFlag(cloth->unk70, 0x8, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x1847); SetClothFlag(cloth->unk70, 0x10, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x1848); SetClothFlag(cloth->unk70, 0x20, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x1849); SetClothFlag(cloth->unk70, 0x40, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x184a); SetClothFlag(cloth->unk70, 0x80, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x184b); SetClothFlag(cloth->unk70, 0x100, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x184c); SetClothFlag(cloth->unk70, 0x200, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x184d); SetClothFlag(cloth->unk70, 0x800, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x184e); SetClothFlag(cloth->unk70, 0x1000, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x184f); SetClothFlag(cloth->unk70, 0x2000, reader->ReadByte(field, &zeroByte) != 0); }
-    { zeroByte = 0; void* field = reader->FieldById(0x1850); SetClothFlag(cloth->unk70, 0x4000, reader->ReadByte(field, &zeroByte) != 0); }
+    { void* field = FieldById(reader, 0x1820); node->unk184 = reader->ReadByte(field, &b) != 0; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1833); zero = reader->ReadFloat(field, &zero); cloth->values[0] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1834); zero = reader->ReadFloat(field, &zero); cloth->values[1] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1835); zero = reader->ReadFloat(field, &zero); cloth->values[2] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1836); zero = reader->ReadFloat(field, &zero); cloth->values[3] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1837); zero = reader->ReadFloat(field, &zero); cloth->values[4] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1838); zero = reader->ReadFloat(field, &zero); cloth->values[5] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1839); zero = reader->ReadFloat(field, &zero); cloth->values[6] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x183a); zero = reader->ReadFloat(field, &zero); cloth->values[7] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x183b); zero = reader->ReadFloat(field, &zero); cloth->values[8] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x183c); zero = reader->ReadFloat(field, &zero); cloth->values[9] = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x183d); zero = reader->ReadFloat(field, &zero); cloth->values[10] = zero; }
+    { unsigned zero = 0; cloth->unk4C = reader->ReadDword((unsigned*)FieldById(reader, 0x183e), &zero); }
+    { struct __declspec(align(16)) { float x,y,z; } zero = {0.0,0.0,0.0}; ClothDescription::Vec v; reader->ReadFloatVector3(&v, FieldById(reader, 0x183f), &zero.x); *(__m128*)&cloth->vector = *(__m128*)&v; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1840); zero = reader->ReadFloat(field, &zero); cloth->unk60 = zero; }
+    { struct { float value; int pad4; } storage; float& zero=storage.value; zero=0.0f; void* field = FieldById(reader, 0x1841); zero = reader->ReadFloat(field, &zero); cloth->unk64 = zero; }
+    { zeroByte = 0; void* field = FieldById(reader, 0x1843); SetClothFlag(cloth->unk70, 0x1, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x1844); SetClothFlag(cloth->unk70, 0x2, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x1845); SetClothFlag(cloth->unk70, 0x4, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x1846); SetClothFlag(cloth->unk70, 0x8, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x1847); SetClothFlag(cloth->unk70, 0x10, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x1848); SetClothFlag(cloth->unk70, 0x20, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x1849); SetClothFlag(cloth->unk70, 0x40, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x184a); SetClothFlag(cloth->unk70, 0x80, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x184b); SetClothFlag(cloth->unk70, 0x100, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x184c); SetClothFlag(cloth->unk70, 0x200, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x184d); SetClothFlag(cloth->unk70, 0x800, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x184e); SetClothFlag(cloth->unk70, 0x1000, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x184f); SetClothFlag(cloth->unk70, 0x2000, reader->ReadByte(field, &zeroByte) != 0); }
+    { zeroByte = 0; void* field = FieldById(reader, 0x1850); SetClothFlag(cloth->unk70, 0x4000, reader->ReadByte(field, &zeroByte) != 0); }
     unsigned flags = 0;
     zeroByte = 0;
-    { void* field = reader->FieldById(0x17af); flags = reader->ReadByte(field, &zeroByte) ? ~0u : 0; }
+    { void* field = FieldById(reader, 0x17af); flags = reader->ReadByte(field, &zeroByte) ? ~0u : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x17b0); reader->ReadByte(field, &zeroByte); }
+    { void* field = FieldById(reader, 0x17b0); reader->ReadByte(field, &zeroByte); }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x17b1); flags |= reader->ReadByte(field, &zeroByte) ? 0x1 : 0; }
+    { void* field = FieldById(reader, 0x17b1); flags |= reader->ReadByte(field, &zeroByte) ? 0x1 : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x17b2); flags |= reader->ReadByte(field, &zeroByte) ? 0x2 : 0; }
+    { void* field = FieldById(reader, 0x17b2); flags |= reader->ReadByte(field, &zeroByte) ? 0x2 : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x17b3); flags |= reader->ReadByte(field, &zeroByte) ? 0x4 : 0; }
+    { void* field = FieldById(reader, 0x17b3); flags |= reader->ReadByte(field, &zeroByte) ? 0x4 : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x17b4); flags |= reader->ReadByte(field, &zeroByte) ? 0x8 : 0; }
+    { void* field = FieldById(reader, 0x17b4); flags |= reader->ReadByte(field, &zeroByte) ? 0x8 : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x17b5); flags |= reader->ReadByte(field, &zeroByte) ? 0x20 : 0; }
+    { void* field = FieldById(reader, 0x17b5); flags |= reader->ReadByte(field, &zeroByte) ? 0x20 : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x17b6); flags |= reader->ReadByte(field, &zeroByte) ? 0x1000000 : 0; }
+    { void* field = FieldById(reader, 0x17b6); flags |= reader->ReadByte(field, &zeroByte) ? 0x1000000 : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x18a1); flags |= reader->ReadByte(field, &zeroByte) ? 0x2000000 : 0; }
+    { void* field = FieldById(reader, 0x18a1); flags |= reader->ReadByte(field, &zeroByte) ? 0x2000000 : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x1885); flags |= reader->ReadByte(field, &zeroByte) ? 0x100 : 0; }
+    { void* field = FieldById(reader, 0x1885); flags |= reader->ReadByte(field, &zeroByte) ? 0x100 : 0; }
     zeroByte = 0;
-    { void* field = reader->FieldById(0x1897); flags |= reader->ReadByte(field, &zeroByte) ? 0x10000 : 0; }
+    { void* field = FieldById(reader, 0x1897); flags |= reader->ReadByte(field, &zeroByte) ? 0x10000 : 0; }
     if (flags) flags |= 0x80000000;
     cloth->unk6C = flags;
     cloth->unkE8 = new Physics::MemoryStream;
-    { int list[2]; reader->MakeListReader(list, reader->FieldById(0x1858)); Physics::MemoryStream* stream=cloth->unkE8; stream->storeBuffer(list[0] + list[1] + 4, list[0] && list[1] != -1 ? *(int*)(list[0] + list[1]) : 0); }
+    { int list[2]; reader->MakeListReader(list, FieldById(reader, 0x1858)); Physics::MemoryStream* stream=cloth->unkE8; stream->storeBuffer(list[0] + list[1] + 4, list[0] && list[1] != -1 ? *(int*)(list[0] + list[1]) : 0); }
     ObjectNodeBlueprint* child = 0;
     Gff4::ListRef list;
     reader->GetListPtrById(&list, 6999);
@@ -233,7 +227,7 @@ GraphicsStructures::ReadClothBlueprint(Gff4::StructReader* reader)
         Gff4::StructReader sub;
         Gff4::GenericRef(list.unk4, list.unk8, dataOffset, entry->type).GetStructReader(&sub);
 
-        unsigned label = sub.Label();
+        unsigned label = Label(&sub);
         switch (label) {
         case 0x6c746163: ReadClothAttachmentList(&sub, node); break;
         case 0x7267736d: ReadClothMeshGroup(&sub, node); break;

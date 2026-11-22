@@ -1,5 +1,6 @@
 #include <string.h>
 #include <intrin.h>
+#include "Physics/PhysicsCloth.h"  // verified class header (tools/adopt.py)
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {
@@ -18,16 +19,6 @@ public:
     int pad1C[2];
     int* indexCount;
 };
-
-namespace Physics {
-
-class PhysicsCloth {
-public:
-    int pad0[2];
-    ClothSimSource* source;
-};
-
-}
 
 namespace GraphicsStructures {
 
@@ -90,26 +81,26 @@ return vb->Lock();
 // FUNCTION: 0x00564300
 void GraphicsStructures::ObjectNodeCloth::UploadSimulationResults()
 {
-    if ((unsigned int)*physicsCloth->source->indexCount > 0) {
+    if ((unsigned int)*((ClothSimSource*)physicsCloth->meshData)->indexCount > 0) {
         CopyParentVertexData();
         D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         void* device = ((ThisFn0)(*(void***)mgr)[7])(mgr);
 
-        ClothSimSource* src = physicsCloth->source;
+        ClothSimSource* src = ((ClothSimSource*)physicsCloth->meshData);
         unsigned int vsize = *src->vertexCount * vertexStride;
         GraphicsBuffer* vb = vertexBuffer;
         _ReadWriteBarrier();
         void* p = LockBufferForUpload(vb, vsize);
-        memcpy(p, physicsCloth->source->vertices, *physicsCloth->source->vertexCount * vertexStride);
+        memcpy(p, ((ClothSimSource*)physicsCloth->meshData)->vertices, *((ClothSimSource*)physicsCloth->meshData)->vertexCount * vertexStride);
         p = ((DeviceLockFn)(*(void***)device)[0x158 / 4])(device, vertexBuffer, 0, 0, 1);
-        memcpy(p, physicsCloth->source->vertices, *physicsCloth->source->vertexCount * vertexStride);
+        memcpy(p, ((ClothSimSource*)physicsCloth->meshData)->vertices, *((ClothSimSource*)physicsCloth->meshData)->vertexCount * vertexStride);
         ((DeviceUnlockFn)(*(void***)device)[0x15c / 4])(device, vertexBuffer);
 
-        unsigned int isize = *physicsCloth->source->indexCount * 4;
+        unsigned int isize = *((ClothSimSource*)physicsCloth->meshData)->indexCount * 4;
         p = LockIndex(indexBuffer, isize);
-        memcpy(p, physicsCloth->source->indices, *physicsCloth->source->indexCount * 4);
+        memcpy(p, ((ClothSimSource*)physicsCloth->meshData)->indices, *((ClothSimSource*)physicsCloth->meshData)->indexCount * 4);
         p = ((DeviceLockFn)(*(void***)device)[0x158 / 4])(device, indexBuffer, 0, 0, 1);
-        memcpy(p, physicsCloth->source->indices, *physicsCloth->source->indexCount * 4);
+        memcpy(p, ((ClothSimSource*)physicsCloth->meshData)->indices, *((ClothSimSource*)physicsCloth->meshData)->indexCount * 4);
         ((DeviceUnlockFn)(*(void***)device)[0x15c / 4])(device, indexBuffer);
 
         unk445 = true;

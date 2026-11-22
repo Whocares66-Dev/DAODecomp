@@ -1,40 +1,26 @@
 #include <windows.h>
+#include <string>
+#include <map>
 
 namespace std {
-template<class K, class V>
-struct map {
-    void _Erase(void* node);
-    int unk0;
-    void* head;
-    unsigned int size;
-};
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+template<> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::~basic_string();
 }
 
+// Both reconstructed headers provide their own layout for the library types.
+#define std FileAccessTypes
+#include "ECFileAccess/FileAccess.h"
+#undef std
+#define std ImageTextTypes
+#include "ECFileAccess/ImageTextInfo.h"
+#undef std
+
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    HANDLE handle;
-};
-
-class ImageTextInfo : public std::map<std::wstring, std::wstring> {
-public:
-    ~ImageTextInfo();
-};
-
 class JPGFileAccess : public FileAccess {
 public:
     virtual ~JPGFileAccess();
-    char pad0[0x48 - 0x08];
     unsigned char isDragonAgeImage;
     char pad1[0x4C - 0x49];
     ImageTextInfo imageText;
-    char pad2[0x90 - 0x58];
     std::wstring name;
 };
 }
@@ -42,13 +28,6 @@ public:
 // FUNCTION: 0x00495990
 ECFileAccess::JPGFileAccess::~JPGFileAccess()
 {
-    std::map<std::wstring, std::wstring>* m = &imageText;
-    m->_Erase((void*)((int*)m->head)[1]);
-    void* h = m->head;
-    ((int*)h)[1] = (int)h;
-    h = m->head;
-    m->size = 0;
-    *(void**)h = h;
-    h = m->head;
-    ((int*)h)[2] = (int)h;
+    typedef std::map<std::wstring, std::wstring> TextMap;
+    reinterpret_cast<TextMap&>(imageText.entries).clear();
 }

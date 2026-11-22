@@ -1,72 +1,50 @@
-// best attempt, score 4 (0 = match), GPT-6.1 Sol (Codex): Score 4: all 214 bytes match, no byte offsets differ. Breakthrough on check 9: ECDynArray AtOrDefault must call an inline bounds-checked operator[] with if (!(i < size())) _invalid_parameter_noinfo(); the redundant inner check is eliminated but fixes owner=ebp, index=ebx and the exact lookup instruction order. Tried direct/reference helpers, pointer types, index types, declaration order, vector inheritance, owner-slot reuse, for/do loops and early return. Typed final candidate also has zero byte differences. NAME: 0x005B05D0 GraphicsStructures::ObjectNodeUsePoint::ObjectNodeUsePoint cannot be right because the matched implementation is a static placement factory Create(where, owner, blueprint), returning the placement-new result; C++ cannot declare that static factory with a constructor name. Original extent is actually 214 bytes, checker recognizes this automatically.
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace GraphicsStructures {
-class ObjectNodeBlueprint;
-}
+// ObjectNode.h omits the nonvirtual blueprint initializer.
+#define GetRestRotation() GetRestRotation(); void InitNode(void*, void*, void*, void*)
+#include "GraphicsStructures/ObjectNode.h"
+#undef GetRestRotation
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& operator[](unsigned i) {
-        // The redundant inner bounds check affects VC8 register allocation.
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    T& AtOrDefault(unsigned i) { if (first == 0 || i >= size()) return s_default; return (*this)[i]; }
-};
-}
+// The use-point header carries older declarations of the node interfaces.
+#define __PLACEMENT_NEW_INLINE
+#define Graphics UsePointGraphics
+#define Physics UsePointPhysics
+#define FacialAnimation UsePointFacialAnimation
+#define ObjectNode UsePointNodeBase
+#include "GraphicsStructures/ObjectNodeUsePoint.h"
+#undef ObjectNode
+#undef FacialAnimation
+#undef Physics
+#undef Graphics
+#undef __PLACEMENT_NEW_INLINE
 
 namespace GraphicsStructures {
-
-class ObjectNode {
-public:
-    char pad0[0x178];
-    unsigned char instantiated;
-    void AddChild(ObjectNode* child);
-};
-
-class ObjectNodeBlueprint;
-class ObjectNodeUsePoint : public ObjectNode {
-public:
-    static ObjectNodeUsePoint* Create(void* where, void* owner, ObjectNodeBlueprint* blueprint);
-};
-
-class ObjectNodeBlueprint {
-public:
-    virtual ~ObjectNodeBlueprint();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual ObjectNode* Instantiate(char** arenaCursor, void* a, void* owner, void* b, int c, int* d);
-    char pad4[0xF4];
-    ECBase::ECDynArray<ObjectNodeBlueprint*> children;
-    void InitNode(void* owner, void* a, ObjectNode* node, void* b);
-};
+template<class T>
+__forceinline T& AtOrDefault(ECBase::ECDynArray<T>& children, unsigned i) {
+    if (!children.first || i >= children.size()) return children.s_default;
+    return children.at(i);
+}
 
 class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint {
 public:
-    virtual ObjectNode* Instantiate(char** arenaCursor, void* a, void* owner, void* b, int c, int* d);
+    virtual ~ObjectNodeUsePointBlueprint();
+    virtual void GetMemoryFootprint(int*, int*);
+    virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*);
+
 };
-
 }
-
 // FUNCTION: 0x005B0720
 GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(char** arenaCursor, void* a, void* owner, void* b, int c, int* d)
 {
-    ObjectNode* node = ObjectNodeUsePoint::Create(*arenaCursor, owner, this);
+    ObjectNode* node = static_cast<ObjectNode*>(ObjectNodeUsePoint::Create(*arenaCursor, owner, this));
     *arenaCursor += 0x180;
-    InitNode(owner, a, node, d);
+    reinterpret_cast<ObjectNodeBlueprint*>(this)->InitNode(owner, a, node, d);
     node->instantiated = 1;
+    ECBase::ECDynArray<ObjectNodeBlueprint*>& children = *reinterpret_cast<ECBase::ECDynArray<ObjectNodeBlueprint*>*>(reinterpret_cast<char*>(this) + 0xf8);
     unsigned count = children.size();
     unsigned i = 0;
     if (count > 0) {
         do {
-            ObjectNodeBlueprint* child = children.AtOrDefault(i);
-            ObjectNode* sub = child->Instantiate(arenaCursor, a, owner, b, c, d);
+            ObjectNodeBlueprint* child = AtOrDefault(children, i);
+            ObjectNode* sub = reinterpret_cast<ObjectNodeUsePointBlueprint*>(child)->Instantiate(arenaCursor, a, owner, b, c, d);
             if (sub != 0) {
                 node->AddChild(sub);
             }

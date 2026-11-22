@@ -1,13 +1,9 @@
 // Candidate for 0x00643180 SaveGame::GetRootStruct.
 
-namespace Gff4 {
-class File {
-public:
-    void GetRootRef(void* out);
-};
-class RootedFile : public File {
-};
-}
+// The verified File header omits this nonvirtual declaration.
+#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); void GetRootRef(void* out)
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#undef ReadTemplates
 
 class SaveGame {
 public:

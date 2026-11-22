@@ -1,17 +1,8 @@
 #include <string.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
-
-struct Field {
-    unsigned int unk0;
-    unsigned int typeWord;   // +4
-    unsigned int offset;     // +8
-};
-
-struct TemplateView {
-    int pad0[4];
-    Field* FindFieldById(unsigned int fieldId);
-};
 
 class File {
 public:
@@ -38,12 +29,12 @@ void* Gff4::BlockRef::GetStructFieldRef(void* outBlockRef, unsigned int fieldId)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field* field = view.FindFieldById(fieldId);
+    Gff4::Field* field = (Gff4::Field*)view.FindFieldById(fieldId);
     if (field) {
         unsigned char neg = (unsigned char)((field->typeWord >> 31) & 1);
         if (neg) {
             unsigned int tw = field->typeWord & 0x7fffffff;
-            unsigned int pos = field->offset + unk4;
+            unsigned int pos = field->unk08 + unk4;
             Gff4::BlockRef* r = (Gff4::BlockRef*)outBlockRef;
             r->block = block;
             r->unk4 = pos;

@@ -1,32 +1,22 @@
 #include "Multithreading/Mutex.h"
 
-namespace std {
-class wstring {
-public:
-    ~wstring();
-    char pad[0x1c];
-};
-}
+// ReadRequest's header carries an older, layout-only mutex declaration.
+// Isolate that declaration; operations use the full mutex interface above.
+#define Mutex ReadRequestMutex
+#include "ECResMan/ReadRequest.h"
+#undef Mutex
+
+// ResourceSource carries a partial Resource view, not the complete layout used
+// by this Resource implementation.
+#define Resource ResourceSourceResource
+#include "ECResMan/ResourceSource.h"
+#undef Resource
 
 namespace ECMemory {
 void __cdecl Free(void* p);
 }
 
 namespace ECResMan {
-class ResourceSource {
-public:
-    bool Lock(bool block);
-    bool Unlock();
-};
-
-class ReadRequest {
-public:
-    void* resource;               // +0
-    int unk4;                     // +4
-    Multithreading::Mutex mutex;  // +8
-    int pad[7];
-};
-
 std::wstring GetFileExtension(std::wstring* path);
 }
 
@@ -65,13 +55,13 @@ bool Resource::FreeWhenUnused() {
     if (source->Lock(false)) {
         if (unk38 == 0 && !borrowed) {
             if (request != 0) {
-                request->mutex.Lock(-1);
+                reinterpret_cast<Multithreading::Mutex&>(request->mutex).Lock(-1);
                 int st = request->unk4;
                 if (st == 1 || st == 2) {
                     ECResMan::ReadRequest* r = request;
                     r->unk4 = 4;
                     r = request;
-                    r->mutex.Unlock();
+                    reinterpret_cast<Multithreading::Mutex&>(r->mutex).Unlock();
                     request = 0;
                     (void)st;
                 } else {

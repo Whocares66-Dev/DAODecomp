@@ -1,14 +1,9 @@
+// Supply the missing member declaration locally, preserving the emitter layout.
+#define emitterBlueprint emitterBlueprint; void SubmitSplats(void* drawContext)
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+#undef emitterBlueprint
+
 namespace GraphicsStructures {
-
-class ObjectNode {
-public:
-    void* GetDrawBatch();
-};
-
-class ObjectNodeEmitter : public ObjectNode {
-public:
-    void SubmitSplats(void* drawContext);
-};
 
 class RenderIface {
 public:

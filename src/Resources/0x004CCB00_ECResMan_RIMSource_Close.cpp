@@ -1,11 +1,4 @@
-namespace std {
-struct wstring {
-    char bytes[0x1c];
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
-
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 class Task {
 public:
@@ -19,44 +12,19 @@ public:
 }
 
 namespace ECResMan {
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate) = 0;
-    virtual void* Find(void* name);
-    virtual bool Empty(bool a, bool b) = 0;
-    virtual bool Add(void* name, unsigned int size) = 0;
-    virtual bool ListNames(void* names, void* type, unsigned char loaded, unsigned int unread);
-    virtual bool Decrypt(void* bytes, unsigned int size);
-    virtual void Close();
-    virtual bool GetSortRank() = 0;
-
-    bool Lock(bool block);
-    bool Unlock();
-
-    std::wstring name;
-    int pad0[(0x60 - 0x20) / 4];
-    int priority;
-    int pad3;
-    bool closed;
-    bool open;
-    unsigned char flag6a;
-    unsigned char pad6b;
-    int pad1[(0xb8 - 0x6c) / 4];
-};
-
 class ErfSource : public ResourceSource {
 public:
     virtual ~ErfSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
-    virtual void Empty();
-    virtual void Add();
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool Empty(bool a, bool b);
+    virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     virtual void vf24();
     virtual void vf28();
 
+    char pad8C[0xb8 - 0x8c];
     void* file;
     int pad2[(0xd0 - 0xbc) / 4];
 };
@@ -64,11 +32,11 @@ public:
 class RIMSource : public ErfSource, public Multithreading::Task {
 public:
     virtual ~RIMSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
     virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     virtual int Execute(float dt);
 
     void SetManagerState(int status);
@@ -107,7 +75,7 @@ void ECResMan::RIMSource::Close()
         if ((unk10C & 0x10) == 0) {
             std::wstring local(name);
             GpuRimName(&local);
-            if (*(int*)&local.bytes[0x14] != 0) {
+            if (local.size() != 0) {
                 Manager()->ReleaseRim(&local);
             }
         }

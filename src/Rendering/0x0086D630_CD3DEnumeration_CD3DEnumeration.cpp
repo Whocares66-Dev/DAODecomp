@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DDisplaySettings.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     T* first; T* last; T* end;
@@ -7,14 +8,6 @@ template<class T> struct vector {
     ~vector() { _Tidy(false); }
 };
 }
-
-class D3DDriver {
-public:
-    class D3DDisplaySettings {
-    public:
-        void SetFlags(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-    };
-};
 
 class CD3DEnumeration {
 public:

@@ -1,21 +1,7 @@
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-
-struct TypeWord {
-    unsigned int v;
-    TypeWord(unsigned int x) { v = x; }
-    TypeWord(const TypeWord& o) { v = o.v; }
-};
-
-struct Field {
-    unsigned int unk0;
-    TypeWord typeWord;   // +4
-    volatile unsigned int offset; // +8
-};
-
-struct TemplateView {
-    int pad0[4];
-    Field* FindFieldById(unsigned int fieldId);
-};
 
 class File {
 public:
@@ -45,10 +31,10 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, unsigned long long* de
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field* f = view.FindFieldById(fieldId);
+    Gff4::Field* f = static_cast<Gff4::Field*>(view.FindFieldById(fieldId));
     if (f != 0) {
-        unsigned int t = f->typeWord.v;
-        return block->ReadUInt64Checked(AddOffset(unk4, f->offset), TypeWord(t));
+        unsigned int t = f->typeWord;
+        return block->ReadUInt64Checked(AddOffset(unk4, static_cast<volatile Gff4::Field*>(f)->unk08), TypeWord(t));
     }
     return *defaultValue;
 }

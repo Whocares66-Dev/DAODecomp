@@ -1,6 +1,6 @@
 // Candidate for 0x00748860 TintFile::GetFileNameFromGdaRow.
 
-#include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
     class wstring {
     public:
@@ -11,20 +11,6 @@ namespace std {
 }
 
 
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-struct RulesData {
-    int unk0;
-    GdaStore* gdaStore;
-};
-
-struct CRules {
-    RulesData CRules_data;
-};
 
 extern CRules* g_rules;
 
@@ -38,7 +24,7 @@ std::wstring __cdecl TintFile::GetFileNameFromGdaRow(int row, int table)
 {
     std::wstring result;
     CRules* rules = g_rules;
-    GdaStore* store = rules->CRules_data.gdaStore;
+    GdaStore* store = rules->gdaStore;
     C2DASource* src = store->FindTable(table);
     if (src != 0) {
         src->GetStringByRowId(row, 0xaba37ea1, &result);

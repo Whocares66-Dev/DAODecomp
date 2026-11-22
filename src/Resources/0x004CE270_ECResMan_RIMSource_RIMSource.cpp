@@ -1,11 +1,8 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wchar_t* s);
-};
-}
+// Declare the separately compiled pointer assignment alongside the header string operations.
+#define substr &operator=(const wchar_t*); basic_string substr
+#include "ECResMan/ResourceSource.h"
+#undef substr
+
 
 namespace Multithreading {
 class Task {
@@ -21,29 +18,6 @@ public:
 }
 
 namespace ECResMan {
-class ResourceSource {
-public:
-    ResourceSource();
-    virtual ~ResourceSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
-    virtual void* Find(void* name);
-    virtual bool Empty(bool a, bool b);
-    virtual bool Add(void* name, unsigned int size);
-    virtual bool ListNames(void* names, void* type, unsigned char loaded, unsigned int unread);
-    virtual bool Decrypt(void* bytes, unsigned int size);
-    virtual void Close();
-    virtual bool GetSortRank();
-
-    std::wstring name;
-    int pad0[(0x60 - 0x20) / 4];
-    int priority;
-    int pad3;
-    bool closed;
-    bool open;
-    unsigned char flag6a;
-    unsigned char pad6b;
-    int pad1[(0xb8 - 0x6c) / 4];
-};
 
 class ErfSource : public ResourceSource {
 public:
@@ -53,6 +27,7 @@ public:
     virtual void vf24();
     virtual void vf28();
 
+    unsigned char sourceTail[0xb8 - sizeof(ResourceSource)];
     void* file;
     int pad2[(0xd0 - 0xbc) / 4];
 };
@@ -61,11 +36,11 @@ class RIMSource : public ErfSource, public Multithreading::Task {
 public:
     RIMSource(void* path, int priority, unsigned char flag);
     virtual ~RIMSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
     virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     virtual int Execute(float dt);
 
     int unkE8[8];
@@ -106,3 +81,9 @@ ECResMan::RIMSource::RIMSource(void* path, int prio, unsigned char flg)
     file = 0;
     open = true;
 }
+
+
+
+
+
+

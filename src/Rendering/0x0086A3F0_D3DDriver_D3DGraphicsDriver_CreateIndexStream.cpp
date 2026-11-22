@@ -1,12 +1,8 @@
 #include <d3d9.h>
 #include <string.h>
+#include "D3DDriver/D3DIndexStreamDriver.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
 class D3DGraphicsDriver;
-class D3DIndexStreamDriver {
-public:
-    int pad0[0x4c / 4];
-    D3DIndexStreamDriver(IDirect3DIndexBuffer9*, unsigned int, unsigned int, unsigned int, const void*, D3DGraphicsDriver*);
-};
 class D3DGraphicsDriver {
 public:
     int pad0[0x100 / 4];

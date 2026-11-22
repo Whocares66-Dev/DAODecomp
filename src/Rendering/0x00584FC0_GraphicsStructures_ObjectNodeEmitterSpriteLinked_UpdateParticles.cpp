@@ -1,39 +1,29 @@
+// ObjectNode supplies placement new; suppress the duplicate CRT definition.
+#define _NEW_
+#include "GraphicsStructures/ObjectNode.h"
+// These independently verified headers carry differing peripheral declarations.
+#define wstring ParticleWideString
+#define IMemoryFootprint ParticleMemoryFootprint
+#define Matrix4x4f ParticleMatrix4x4f
+#define ObjectNodeEmitterBlueprint ParticleEmitterBlueprint
+#define ObjectNodeEmitter ParticleEmitter
+// Add the known nonvirtual particle operation without changing its storage.
+#define flag75 flag75; void UpdateOrientation(void*, void*, float)
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
+#undef flag75
+#undef ObjectNodeEmitter
+#undef ObjectNodeEmitterBlueprint
+#undef Matrix4x4f
+#undef IMemoryFootprint
+#undef wstring
+#undef _NEW_
 namespace GraphicsStructures {
-
-class SpriteParticle;
-
-class ObjectNodeBase0 {
-public:
-    virtual ~ObjectNodeBase0() {}
-    virtual void Notify0();
-};
-
-class IfaceAt4 {
-public:
-    virtual void Notify4();
-};
-
-class IfaceAt8 {
-public:
-    virtual void Notify8();
-};
-
-class IfaceAtC {
-public:
-    virtual void NotifyC();
-};
-
-class ObjectNode : public ObjectNodeBase0, public IfaceAt4, public IfaceAt8, public IfaceAtC {
-public:
-    virtual ~ObjectNode();
-    void ReleaseDrawBatch();
-};
 
 class ObjectNodeEmitterSprite : public ObjectNode {
 public:
     virtual ~ObjectNodeEmitterSprite();
 private:
-    int pad0[(0x180 - 0x10) / 4];
+
 };
 
 class IfaceAt180 {
@@ -48,58 +38,12 @@ private:
     int pad[8];
 };
 
-class SpriteParticle {
-public:
-    void Update(void* emitter, void* params, float dt);
-    void UpdateOrientation(void* a, void* params, float dt);
-private:
-    char pad0[0x20];
-public:
-    float age;
-    float inverseLife;
-};
-
-class PhysicsSpriteParticle : public SpriteParticle {
-public:
-    void UpdateFromPhysics(void*, void*, float);
-};
-
 template<class T>
 class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitterSprite, public IfaceAt180 {
 public:
     virtual ~ObjectNodeEmitterSpriteLinked();
     void UpdateParticles(void* context, float dt);
     unsigned int NextRingIndex(unsigned int index);
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf1A();
-    virtual void vf1B();
-    virtual void vf1C();
-    virtual void vf1D();
-    virtual void vf1E();
-    virtual void vf1F();
     virtual void vf20();
     virtual void vf21();
     virtual void vf22();
@@ -135,12 +79,12 @@ void GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::UpdateParticles(void*
         do {
             PhysicsSpriteParticle* p = particles[idx];
             float zero = 0.0f;
-            if (p->age >= zero) {
-                p->age = dt + p->age;
+            if (reinterpret_cast<float*>(p->pad20)[0] >= zero) {
+                reinterpret_cast<float*>(p->pad20)[0] = dt + reinterpret_cast<float*>(p->pad20)[0];
             }
-            bool dead = p->age < zero;
+            bool dead = reinterpret_cast<float*>(p->pad20)[0] < zero;
             if (!dead) {
-                dead = 1.0f <= p->inverseLife * p->age;
+                dead = 1.0f <= reinterpret_cast<float*>(p->pad20)[1] * reinterpret_cast<float*>(p->pad20)[0];
             }
             if (dead) {
                 unsigned int index = unk520;

@@ -1,11 +1,6 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-}
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Multithreading {
 

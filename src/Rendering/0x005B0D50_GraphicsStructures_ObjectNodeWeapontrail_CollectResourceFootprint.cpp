@@ -1,3 +1,4 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 
 class VisObj {
@@ -19,16 +20,9 @@ public:
     virtual void Visit14(void* visitor);
 };
 
-class ObjectNode {
-public:
-    void CollectResourceFootprint(void* visitor);
-};
-
 class ObjectNodeWeapontrail : public ObjectNode {
 public:
-    int pad0[91];
-    VisObj* field16c;
-    int pad1[17];
+    int pad180[(0x1b4-0x180)/4];
     VisObj* field1b4;
     VisObj* field1b8;
     void CollectResourceFootprint(void* visitor);
@@ -46,7 +40,7 @@ void GraphicsStructures::ObjectNodeWeapontrail::CollectResourceFootprint(void* v
     if (field1b8 != 0) {
         field1b8->Visit5(visitor);
     }
-    if (field16c != 0) {
-        field16c->Visit14(visitor);
+    if (drawBatch != 0) {
+        reinterpret_cast<VisObj*>(drawBatch)->Visit14(visitor);
     }
 }

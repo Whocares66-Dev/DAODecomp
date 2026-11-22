@@ -1,11 +1,6 @@
+#include <new>
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-
-class ObjectNodeAmbientLight {
-public:
-    ObjectNodeAmbientLight(void* owner, void* blueprint);
-    static void* operator new(unsigned int, void* p) { return p; }
-    static void operator delete(void*, void*) {}
-};
 
 class ObjectNodeAmbientLightBlueprint {
 public:

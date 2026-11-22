@@ -1,5 +1,6 @@
 // Candidate for 0x0079D9F0 VfxManager::FinishPlacement
 
+#include "CCVisualEffectPool.h"  // verified class header (tools/adopt.py)
 class Virt {
 public:
     virtual void* v00(); virtual void* v04(); virtual void* v08(); virtual void* v0C();
@@ -33,35 +34,44 @@ public:
     virtual void v1C0(void* p);
 };
 
-class CCVisualEffect {
-public:
-    void AdvancePhase();
-    void SetPosition(const void* pos);
-};
+// Bind the effect methods omitted from the pool header to their MSVC symbols.
+#pragma warning(push)
+#pragma warning(disable: 4483)
+extern "C" int __cdecl __identifier("?AdvancePhase@CCVisualEffect@@QAEHXZ")(CCVisualEffect*);
+extern "C" void __cdecl __identifier("?SetPosition@CCVisualEffect@@QAEXPBX@Z")(CCVisualEffect*, const void*);
+typedef int (__thiscall *AdvancePhaseMethod)(CCVisualEffect*);
+typedef void (__thiscall *SetPositionMethod)(CCVisualEffect*, const void*);
 
-class CCVisualEffectPool {
-public:
-    char pad0[0x44];
-    void Release(void* effectSlot);
-};
+inline int AdvancePhase(CCVisualEffect* effect)
+{
+    return reinterpret_cast<AdvancePhaseMethod>(&__identifier("?AdvancePhase@CCVisualEffect@@QAEHXZ"))(effect);
+}
+
+inline void SetPosition(CCVisualEffect* effect, const void* pos)
+{
+    reinterpret_cast<SetPositionMethod>(&__identifier("?SetPosition@CCVisualEffect@@QAEXPBX@Z"))(effect, pos);
+}
+#pragma warning(pop)
 
 class CClientExoApp {
 public:
     unsigned int GetAreaById(unsigned int id);
 };
 
-class Core {
+namespace Core {
+class VectorHolder : public std::vector<unsigned int> {
 public:
     bool VectorContains(unsigned int* value);
     template<class T> void VectorRemoveValue(T value);
 };
+}
 
 extern CClientExoApp* g_clientExoApp;
 
 class VfxManager {
 public:
     CCVisualEffectPool pool;
-    Core list44;
+    Core::VectorHolder list44;
     bool AddEffectToScene(void* effect, void* ownerInterface);
     bool SyncEffectToOwner(void* effect);
     bool AttachToOwnerModel(void* effect, unsigned int ownerId, void* ownerModel);
@@ -84,11 +94,11 @@ void VfxManager::FinishPlacement(void** effectHolder, unsigned int ownerId, bool
             }
             if (!loaded) goto remove;
             if (*(int*)((char*)*effectHolder + 0x448) != 1) {
-                ((CCVisualEffect*)*effectHolder)->AdvancePhase();
+                AdvancePhase(static_cast<CCVisualEffect*>(*effectHolder));
             }
             *(int*)((char*)*effectHolder + 0x448) = 3;
             if (area != 0) {
-                ((CCVisualEffect*)*effectHolder)->SetPosition((char*)*effectHolder + 0x120);
+                SetPosition(static_cast<CCVisualEffect*>(*effectHolder), (char*)*effectHolder + 0x120);
                 ((Virt*)*effectHolder)->v1C0((char*)*effectHolder + 0x130);
             }
         }

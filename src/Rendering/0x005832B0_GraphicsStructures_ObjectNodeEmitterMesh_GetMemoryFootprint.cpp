@@ -1,9 +1,5 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    void GetMemoryFootprint(int* a, int* b);
-};
-
 class MeshParticle {
 };
 
@@ -23,7 +19,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     *pa = 0;
     *pb = 0;
     *pa = *pa + 0x570;
-    reinterpret_cast<ObjectNode*>(this)->GetMemoryFootprint((int*)&a, (int*)&b);
+    reinterpret_cast<ObjectNode*>(reinterpret_cast<char*>(this) - 0xC)->ObjectNode::GetMemoryFootprint((int*)&a, (int*)&b);
     *pa = *pa + (unsigned int)a;
     *pb = *pb + (unsigned int)b;
 }

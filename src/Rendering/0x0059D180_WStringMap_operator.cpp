@@ -2,6 +2,7 @@
 // The body is VC8's std::map::operator[] written out (the original has it inlined, probably by LTCG,
 // with the wstring copy ctor/dtor left out of line: declared as explicit specializations so they are called).
 #include <string>
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 template<> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_string(const basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >& right);
@@ -83,14 +84,6 @@ public:
 }
 
 
-namespace Gff4 {
-struct FlatRef {
-    FlatRef() : a(0) {}
-    unsigned a;
-    unsigned b;
-    unsigned c;
-};
-}
 
 template<class T>
 class WStringMap : public std::map<std::wstring, T> {
@@ -102,12 +95,22 @@ public:
     T defaultValue;
 };
 
+template<class T>
+inline T MapDefaultValue() { return T(); }
+
+template<>
+inline Gff4::FlatRef MapDefaultValue<Gff4::FlatRef>() {
+    Gff4::FlatRef value;
+    value.file = 0;
+    return value;
+}
+
 // FUNCTION: 0x0059D180
 template<class T>
 T* WStringMap<T>::operator[](const std::wstring& key) {
     typename _Base::iterator where(this->lower_bound(key), this);
     if (where == this->end() || this->comp(key, this->_Key(where._Mynode())))
-        where = this->insert(where, typename _Base::value_type(key, T()));
+        where = this->insert(where, typename _Base::value_type(key, MapDefaultValue<T>()));
     return &where->second;
 }
 

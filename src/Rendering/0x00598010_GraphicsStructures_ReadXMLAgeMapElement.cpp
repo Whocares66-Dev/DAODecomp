@@ -1,34 +1,15 @@
+#include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+// Isolate the legacy TemplateView declaration supplied by FlatRef.h.
+#define TemplateView FlatRefTemplateView
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 extern std::wstring g_emptyString;
 
 class String {
 public:
     float WideToFloat();
-};
-
-namespace Gff4 {
-
-
-class FlatRef {
-public:
-    TemplateView* GetTemplateView(void* out);
-    void SetFloatField(void* field, const float* v);
-    void SetDword4Field(void* field, const unsigned int* v);
-};
-}
-
-class XML_Document_Node {
-public:
-    std::wstring* GetAttribute(std::wstring* name, std::wstring* defaultValue);
 };
 
 class GraphicsStructures {
@@ -53,14 +34,14 @@ void GraphicsStructures::ReadXMLAgeMapElement(XML_Document_Node* xmlNode, Gff4::
     color[2] = 0.0;
     {
         std::wstring name(L"Color");
-        ParseVector3Text(xmlNode->GetAttribute(&name, &g_emptyString), color);
+        ParseVector3Text(&xmlNode->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString), color);
     }
     {
         std::wstring name(L"Alpha");
         rgba.v[0] = color[0];
         rgba.v[1] = color[1];
         rgba.v[2] = color[2];
-        rgba.v[3] = ((String*)xmlNode->GetAttribute(&name, &g_emptyString))->WideToFloat();
+        rgba.v[3] = ((String*)&xmlNode->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
         copy[0] = rgba.v[0];
         copy[1] = rgba.v[1];
         copy[2] = rgba.v[2];
@@ -69,23 +50,23 @@ void GraphicsStructures::ReadXMLAgeMapElement(XML_Document_Node* xmlNode, Gff4::
     {
         std::wstring name(L"PercentLifeElapsed");
         int tmp[4];
-        rgba.v[3] = ((String*)xmlNode->GetAttribute(&name, &g_emptyString))->WideToFloat();
-        flatRef->SetFloatField(flatRef->GetTemplateView(tmp)->FindFieldById(0x1798), &rgba.v[3]);
+        rgba.v[3] = ((String*)&xmlNode->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
+        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x1798), &rgba.v[3]);
     }
     {
         std::wstring name(L"XScale");
         int tmp[4];
-        rgba.v[3] = ((String*)xmlNode->GetAttribute(&name, &g_emptyString))->WideToFloat();
-        flatRef->SetFloatField(flatRef->GetTemplateView(tmp)->FindFieldById(0x1799), &rgba.v[3]);
+        rgba.v[3] = ((String*)&xmlNode->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
+        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x1799), &rgba.v[3]);
     }
     {
         std::wstring name(L"YScale");
         int tmp[4];
-        rgba.v[3] = ((String*)xmlNode->GetAttribute(&name, &g_emptyString))->WideToFloat();
-        flatRef->SetFloatField(flatRef->GetTemplateView(tmp)->FindFieldById(0x179a), &rgba.v[3]);
+        rgba.v[3] = ((String*)&xmlNode->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
+        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x179a), &rgba.v[3]);
     }
     {
         int tmp[4];
-        flatRef->SetDword4Field(flatRef->GetTemplateView(tmp)->FindFieldById(0x179b), (unsigned int*)copy);
+        flatRef->SetDword4Field(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x179b), (unsigned int*)copy);
     }
 }

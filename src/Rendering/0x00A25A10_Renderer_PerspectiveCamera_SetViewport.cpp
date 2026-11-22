@@ -1,19 +1,10 @@
 // Candidate for 0x00A25A10 Renderer::PerspectiveCamera::SetViewport.
 
+#include "Renderer/ICameraInternal.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class ICameraInternal {
-public:
-    void SetViewport(int x, int y, int width, int height);
-};
-
 class PerspectiveCamera : public ICameraInternal {
 public:
-    int pad0[12];
-    bool projectionDirty;
-    unsigned char unk31;
-    unsigned char unk32;
-    unsigned char unk33;
-    int pad1[(0x144 - 0x34) / 4];
+    float fieldOfView;
     float aspectRatio;
     void SetViewport(int x, int y, int width, int height);
 };

@@ -1,30 +1,20 @@
-#include <intrin.h>
+// Declare only the barrier intrinsic to avoid the SDK/intrin.h overload conflict.
+extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 #include "Graphics/IMemoryFootprint.h"
-#include "Multithreading/SynchSafePointerListBase.h"
+#include "ECBase/ECString.h"
+// The holder header carries a minimal vector declaration; keep it distinct
+// from the standard library vector brought in by ECString.
+#define vector HolderVector
+#include "Multithreading/SynchSafePointerList.h"
+#undef vector
 namespace Multithreading {
 // Folded helper: the sole argument is the holder-list base in ecx.
 unsigned __fastcall GetVectorByteSize_0x8(const SynchSafePointerListBase* holders);
-template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
-    virtual ~SynchSafePointerList();
-};
-}
-namespace std {
-class wstring {
-public:
-    int pad0[5];
-    unsigned _Mysize;
-    unsigned _Myres;
-    __forceinline unsigned size() const { return _Mysize; }
-};
 }
 namespace ECBase {
-class ECString {
-public:
-    std::wstring text;
-};
+template<class T> class ECDynArray;
 template<> class ECDynArray<ECString> {
     typedef ECString T;
 public:
@@ -72,14 +62,14 @@ void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int* total, int* ot
     *bytes = 0;
     *other = 0;
     *bytes += Multithreading::GetVectorByteSize_0x8(this) + 0x160;
-    *bytes += name8.size() * sizeof(wchar_t);
+    *bytes += name8._Mysize * sizeof(wchar_t);
     for (unsigned i = 0; ; ++i) {
         ECBase::ECString* first = meshNames.first;
         unsigned n = first ? meshNames.last - first : 0;
         if (i >= n) break;
-        *bytes += meshNames[i].text.size() * sizeof(wchar_t);
+        *bytes += meshNames[i].size() * sizeof(wchar_t);
     }
-    *bytes += faceFxActorName.size() * sizeof(wchar_t);
+    *bytes += faceFxActorName._Mysize * sizeof(wchar_t);
     int rootBytes, rootOther;
     rootNodeBlueprint->GetMemoryFootprint(&rootBytes, &rootOther);
     *bytes += rootBytes;

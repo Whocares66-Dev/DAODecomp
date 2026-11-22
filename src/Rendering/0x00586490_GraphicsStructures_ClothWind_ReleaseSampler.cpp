@@ -1,5 +1,6 @@
 // Candidate for 0x00586490 GraphicsStructures::ClothWind::ReleaseSampler.
 
+#include "Graphics.h"  // verified class header (tools/adopt.py)
 class WindSamplerOwner {
 public:
     virtual void vf00();
@@ -13,20 +14,6 @@ class GraphicsDevice {
 public:
     char pad0[0x80];
     WindSamplerOwner* samplerOwner;
-};
-
-class Graphics {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual GraphicsDevice* GetDevice();
 };
 
 extern Graphics* g_graphics;
@@ -44,7 +31,7 @@ public:
 void GraphicsStructures::ClothWind::ReleaseSampler()
 {
     if (worldWindSampler != 0) {
-        GraphicsDevice* dev = g_graphics->GetDevice();
+        GraphicsDevice* dev = reinterpret_cast<GraphicsDevice* (__thiscall*)(Graphics*)>((*reinterpret_cast<void***>(g_graphics))[9])(g_graphics);
         if (dev != 0) {
             WindSamplerOwner* owner = dev->samplerOwner;
             if (owner != 0) {

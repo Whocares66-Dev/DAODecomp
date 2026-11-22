@@ -1,5 +1,5 @@
-#include "Multithreading/SynchSafePointerListBase.h"
 #include "Graphics/IMemoryFootprint.h"
+#include "Multithreading/SynchSafePointerList.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
@@ -194,18 +194,8 @@ public:
 };
 
 
-namespace Multithreading {
-template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
-    virtual ~SynchSafePointerList();
-};
-template<class T> struct SynchSafePointer {
-    T* target;
-    bool weak;
-};
-}
-
 namespace ECBase {
+template<class T> class ECDynArray;
 template<> class ECDynArray<std::wstring> : public std::vector<std::wstring> {
 public:
     void Clear(bool release);
@@ -230,6 +220,7 @@ public:
     int manager;
     ECBase::ECDynArray<std::wstring> v90, vA0;
     StringMap<std::pair<Multithreading::SynchSafePointer<void>, StringMap<void*> > > mapB0;
+    int unk140; // Retain the proven virtual-base offset with the header pointer type.
 };
 
 // FUNCTION: 0x0056EC40

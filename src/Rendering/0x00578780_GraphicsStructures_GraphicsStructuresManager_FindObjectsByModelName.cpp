@@ -1,28 +1,12 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    void push_back(const T&);
-    __forceinline unsigned size() const { return first == 0 ? 0 : last-first; }
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString { public: bool EqualsNoCase(ECString*); };
-template<class T> class ECDynArray : public std::vector<T> {
+template<class T> class ECDynArray : public std::vector<T, std::allocator<T> > {
 public:
     static T s_default;
     void Clear(bool);
-    __forceinline T& operator[](unsigned i) { if (i < this->size()) return std::vector<T>::operator[](i); return s_default; }
+    __forceinline T& operator[](unsigned i) { if (i < this->size()) return std::vector<T, std::allocator<T> >::operator[](i); return s_default; }
 };
 }
 namespace Multithreading {

@@ -1,4 +1,4 @@
-#include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
+#include "XMLParser2/XMLBuilderBase.h"  // verified class header (tools/adopt.py)
 namespace General {
 struct SafePointer {
     int pad[2];
@@ -42,23 +42,10 @@ struct File {
 };
 }
 
-namespace XMLParser2 {
-
-
-class XMLBuilderBase : public XMLParser2::IBuilder {
-public:
-    XMLBuilderBase(void* parser);
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-};
-}
-
 namespace GraphicsStructures {
 class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase {
 public:
     MeshBuilderXML2(void* parser, void* device);
-    int pad4;
     Multithreading::SynchSafePointer<int> unk8;
     void* unk10;
     bool unk14;
@@ -76,7 +63,7 @@ public:
     virtual Multithreading::SynchSafePointer<int> TakeResult();
     virtual ~MeshBuilderXML2();
     virtual void StartElement(void* name, void* attributes);
-    virtual void EndElement(void* name);
+    virtual void EndElement(unsigned short* name);
     virtual void Characters(void* text, int length);
     void DefineMeshTemplates();
 };

@@ -1,22 +1,15 @@
 // Candidate for 0x00871050 D3DDriver::D3DBatch::D3DBatch.
 
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace General {
-class Token {
-public:
-    virtual ~Token();
-};
-}
+#include "General/Token.h"  // verified class header (tools/adopt.py)
 
-namespace Graphics {
-
-
-class Batch : public General::Token, public Graphics::IMemoryFootprint {
-public:
-    Batch(int a, bool b);
-    char pad0[0x14];
-};
-}
+// Batch.h supplies its own base layouts. In particular its Token is only
+// a vptr, unlike the standalone General::Token which contains TokenInner.
+#define Token BatchTokenBase
+#define IMemoryFootprint BatchMemoryFootprintBase
+#include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+#undef Token
 
 namespace std {
 template<class T> class vector {
@@ -32,6 +25,9 @@ class D3DBatch : public Graphics::Batch {
 public:
     D3DBatch(int a1, unsigned a2, unsigned a3, unsigned a4, void* a5, bool a6);
     virtual ~D3DBatch();
+    virtual void SetElementCount(unsigned count);
+    virtual void SetFirstVertex(unsigned v);
+    virtual void AddVertexStream(void* stream, unsigned number, unsigned offset, unsigned stride, bool clear);
     virtual void GetMemoryFootprint(int* a, int* b);
     void* vertexDeclaration;
     std::vector<unsigned> vertexStreams;

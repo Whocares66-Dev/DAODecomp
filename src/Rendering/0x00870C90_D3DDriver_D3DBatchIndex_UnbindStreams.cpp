@@ -1,3 +1,9 @@
+#include <d3d9.h>
+
+// The shared cache declaration omits SetIndices; supplement its method declarations.
+#define SetStreamSourceFreq SetIndices(void* index_buffer, bool force); void SetStreamSourceFreq
+#include "D3DDriver/D3DVertexStreamDriver.h"  // verified class header (tools/adopt.py)
+#undef SetStreamSourceFreq
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -17,17 +23,9 @@ public:
     __forceinline T& At(unsigned n) { if (n < this->size()) return (*this)[n]; return s_default; }
 };
 }
-#include <intrin.h>
 namespace D3DDriver {
-class D3DStateCache {
-public:
-    void SetIndices(void* index_buffer, bool force);
-};
-
-class D3DVertexStreamDriver {
-public:
-    void ResetFrequency(D3DStateCache* cache, int stream);
-};
+// Retain the caller's legacy ECX argument; ResetFrequency itself ignores it.
+typedef void (__thiscall *ResetFrequencyCall)(D3DVertexStreamDriver*, D3DStateCache*, int);
 
 struct StreamBinding {
     D3DVertexStreamDriver* driver;
@@ -48,11 +46,11 @@ public:
 void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache* volatile cache, StreamBinding* binding, int unused)
 {
     if (binding != 0) {
-        binding->driver->ResetFrequency(cache, binding->stream);
+        reinterpret_cast<ResetFrequencyCall>(&D3DVertexStreamDriver::ResetFrequency)(binding->driver, cache, binding->stream);
     } else {
     unsigned count = streams.size();
     for (unsigned i = 0; i < count; ++i) {
-        streams.At(i)->ResetFrequency(cache, ids.At(i));
+        reinterpret_cast<ResetFrequencyCall>(&D3DVertexStreamDriver::ResetFrequency)(streams.At(i), cache, ids.At(i));
     }
     }
     cache->SetIndices(0, false);

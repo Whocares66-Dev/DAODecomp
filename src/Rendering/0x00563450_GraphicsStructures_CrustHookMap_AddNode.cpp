@@ -1,3 +1,4 @@
+#include "GraphicsStructures/ObjectNodeCrust.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     int proxy;
@@ -12,11 +13,6 @@ template<class T> struct vector {
 void* __cdecl operator_new(unsigned int size);
 
 namespace GraphicsStructures {
-class ObjectNodeCrust {
-public:
-    unsigned int GetHookID();
-};
-
 class CrustHookMap {
 public:
     struct Pair {

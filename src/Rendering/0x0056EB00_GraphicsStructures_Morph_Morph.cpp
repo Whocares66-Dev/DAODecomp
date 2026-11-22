@@ -1,3 +1,17 @@
+// Isolate the overlapping support declarations supplied by the list headers.
+#include "Multithreading/ScopedLock.h"
+// Morph's constructor places the next virtual base 0x38 bytes after this
+// base. Retain the four trailing bookkeeping words absent from the header.
+#define mutex mutex[4]; int unk28
+#define vector PointerListVector
+#include "Multithreading/SynchSafePointerList.h"
+#undef vector
+#undef mutex
+#define Mutex HolderMutex
+#define SynchSafePointerListBase HolderListBase
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef SynchSafePointerListBase
+#undef Mutex
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
@@ -5,12 +19,6 @@ public:
     wstring();
     ~wstring();
     int pad[7];
-};
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    ~vector();
-    int pad[4];
 };
 template<class A, class B> struct pair {
     pair();
@@ -22,25 +30,6 @@ template<class A, class B> struct pair {
 
 namespace Graphics {
 
-}
-
-namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-    SynchSafePointerListBase();
-    virtual ~SynchSafePointerListBase();
-    virtual bool IsUnreferenced();
-    int unk4[3];
-    unsigned strongCount;
-    int mutexPad[4];
-    int unk28[5];
-};
-
-template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
-    SynchSafePointerList();
-    ~SynchSafePointerList();
-};
 }
 
 template<class T> class StringMap {

@@ -1,20 +1,10 @@
-namespace D3DDriver {
-class D3DUmbraRenderer {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void FlushLines();
-};
+// The renderer header carries a partial driver declaration for its state-cache
+// calls. Keep that view separate from the driver layout used by this function.
+#define D3DGraphicsDriver D3DGraphicsDriver_UmbraStateCacheView
+#include "D3DDriver/D3DUmbraRenderer.h"
+#undef D3DGraphicsDriver
 
+namespace D3DDriver {
 class D3DGraphicsDriver {
 public:
     int pad0[0x736c / 4];

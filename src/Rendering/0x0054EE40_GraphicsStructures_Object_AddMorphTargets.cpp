@@ -1,64 +1,94 @@
-#include <new>
-#include <vector>
-#include "Math/Matrix4x4f.h"
-#include <stdlib.h>
+#define __PLACEMENT_NEW_INLINE
+void* operator new(unsigned, void*) throw();
+#include <windows.h>
+#include <xstring>
+// This specialization also has an out-of-line copy assignment operator.
+#pragma push_macro("insert")
+#define insert(...) operator=(const basic_string&); basic_string& insert(__VA_ARGS__) __pragma(pop_macro("insert"))
+#include "ECBase/ECString.h"
+#define _interlockedbittestandset _vc8_interlockedbittestandset
+#define _interlockedbittestandreset _vc8_interlockedbittestandreset
 #include <intrin.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include <xmmintrin.h>
+
+#define std HolderStorage
+#define ECBase HolderArrays
+#define Mutex HolderMutex
+#include "Multithreading/SynchSafePointerListBase.h"
+#undef Mutex
+#undef ECBase
+#undef std
+#define std PointerListStorage
+#define Core PointerListCore
+#define SynchSafePointerListBase PointerListBaseLayout
+#include "Multithreading/SynchSafePointerList.h"
+#undef SynchSafePointerListBase
+#undef Core
+#undef std
+
+#define std NodeStorage
+#define ECString NodeStringLayout
+#define Object NodeOwnerLayout
+#define __PLACEMENT_NEW_INLINE
+#include "GraphicsStructures/ObjectNode.h"
+
+#undef Object
+#undef ECString
+#undef std
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 // Keep the two parameter reads after their morph accessor calls.
 // The vector accessors below use the VC8 checked front/back operations.
-namespace std { template<> wstring& wstring::operator=(const wstring&); }
-namespace ECBase { class ECString { public: bool operator==(const ECString&); ECString& operator=(const ECString&); char data[28]; }; }
-namespace GraphicsStructures { class Morph; class ObjectNode; }
-namespace General { class SafePointer { public: void* target; int pad; SafePointer& Assign(void*); }; }
-namespace Multithreading { template<class T> class SynchSafePointer : public General::SafePointer { public: __declspec(noinline) T* Get() { return static_cast<T*>(target); } }; }
-namespace Multithreading {
-class SynchSafePointerListBase {
-public:
- SynchSafePointerListBase();
- virtual ~SynchSafePointerListBase();
- virtual bool IsUnreferenced();
- int unk4[3];
- unsigned strongCount;
- int mutexPad[4];
- int unk28[5];
-};
-template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
- SynchSafePointerList();
- ~SynchSafePointerList();
-};
-}
 namespace D3DDriver { class D3DGraphicsDriverManager { public: virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* GetDriver(); static D3DGraphicsDriverManager* Get(); }; }
 
 namespace std { template<class T> class list { public: int data[3]; ~list() throw(); void clear(); void push_back(T const&); }; }
 namespace Core { template<class T> class ListQueue : public std::list<T> { public: ListQueue(T); T PopFront(); T defaultValue; }; }
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+namespace Multithreading {
+template<> class SynchSafePointer<GraphicsStructures::Morph> : public General::SafePointer {
 public:
- void* operator=(void*);
- __forceinline T* Begin() { if (!empty()) return &front(); return 0; }
- __forceinline T* End() { if (!empty()) return &back()+1; return 0; }
+ GraphicsStructures::Morph* target;
+ int pad;
+ __declspec(noinline) GraphicsStructures::Morph* Get() { return target; }
 };
 }
 namespace GraphicsStructures {
+class MorphBlueprintMethods {
+public:
+ virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
+ virtual void f4(); virtual void f5(); virtual void f6();
+ virtual void ApplyMorph(General::SafePointer*,void*,bool);
+};
+template<class T> __forceinline T* Begin(NodeStorage::vector<T>& storage) {
+ std::vector<T>& v = reinterpret_cast<std::vector<T>&>(storage);
+ if (!v.empty()) return &v.front(); return 0;
+}
+template<class T> __forceinline T* End(NodeStorage::vector<T>& storage) {
+ std::vector<T>& v = reinterpret_cast<std::vector<T>&>(storage);
+ if (!v.empty()) return &v.back()+1; return 0;
+}
+}
+namespace ECBase {
+template<> class ECDynArray<ECString> : public std::vector<ECString> {
+public:
+ ECDynArray& operator=(const ECDynArray&);
+};
+}
+namespace GraphicsStructures {
+typedef ECBase::ECDynArray<ECBase::ECString> MorphParameterArray;
 class Morph : public virtual Multithreading::SynchSafePointerList<Morph> {
 public:
  virtual ~Morph();
  virtual void GetMemoryFootprint(int*, int*);
  std::wstring name;
  int pad24[(0x90-0x24)/4];
- ECBase::ECDynArray<ECBase::ECString> unk90, unkA0;
- int padB0[(0x144-0xb0)/4];
+ MorphParameterArray unk90, unkA0;
+ int padB0[(0x154-0xb0)/4];
  Morph(void*);
  void AddTargets(const void*);
  void ApplyMaterialParameters(const void*);
-};
-class ObjectNode;
-class ObjectNodeBlueprint { public: virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void ApplyMorph(General::SafePointer*,void*,bool); };
-class ObjectNode { public:
-virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c(); virtual void f20(); virtual void f24(); virtual ECBase::ECString* GetName(); virtual void f2c(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3c(); virtual void f40(); virtual void f44(); virtual void UpdateBindPose(void*); virtual void ApplyMorph(Morph*,int,int);
-char pad[12]; ECBase::ECDynArray<ObjectNode*> children; char pad1[0x174-0x20]; ObjectNodeBlueprint* blueprint;
 };
 class Object { public:
 virtual void vf0();
@@ -136,23 +166,23 @@ bool Object::AddMorphTargets(const std::wstring* name, void* preset) {
  morph->name = *name;
  morph = self->morphRef.Get();
  _ReadWriteBarrier();
- morph->unk90 = preset;
+ morph->unk90 = *static_cast<const MorphParameterArray*>(preset);
  morph = self->morphRef.Get();
- morph->unkA0 = (char*)preset+0x10;
+ morph->unkA0 = static_cast<const MorphParameterArray*>(preset)[1];
  self->morphRef.Get()->ApplyMaterialParameters(preset);
  self->transformsPending=true; self->placeChanged=true;
  Core::ListQueue<ObjectNode*> queue(0);
  ObjectNode* node=self->rootNode; ObjectNode* head=0;
  while(node) {
-  node->blueprint->ApplyMorph(&self->morphRef,(char*)preset+0x20,false);
+  reinterpret_cast<MorphBlueprintMethods*>(node->blueprint)->ApplyMorph(&self->morphRef,(char*)preset+0x20,false);
   node->ApplyMorph(self->morphRef.Get(),0,existing);
-  if (*node->GetName() == *((Object*)((char*)this-8))->GetHeadBaseNodeName()) head=node;
-  else { for (ObjectNode** i=node->children.Begin(); i!=node->children.End(); ++i) queue.push_back(*i); }
+  if (*reinterpret_cast<ECBase::ECString*>(node->GetName()) == *((Object*)((char*)this-8))->GetHeadBaseNodeName()) head=node;
+  else { for (ObjectNode** i=Begin(node->children); i!=End(node->children); ++i) queue.push_back(*i); }
   node=queue.PopFront();
  }
- if(head) { queue.clear(); for(ObjectNode** i=head->children.Begin();i!=head->children.End();++i) queue.push_back(*i);
-  while((node=queue.PopFront())!=0) { node->blueprint->ApplyMorph(&self->morphRef,(char*)preset+0x20,true); node->ApplyMorph(self->morphRef.Get(),0,existing); for(ObjectNode** i=node->children.Begin();i!=node->children.End();++i) queue.push_back(*i); }
-  self->rootNode->UpdateBindPose(Math::Matrix4x4f::GetIdentity());
+ if(head) { queue.clear(); for(ObjectNode** i=Begin(head->children);i!=End(head->children);++i) queue.push_back(*i);
+  while((node=queue.PopFront())!=0) { reinterpret_cast<MorphBlueprintMethods*>(node->blueprint)->ApplyMorph(&self->morphRef,(char*)preset+0x20,true); node->ApplyMorph(self->morphRef.Get(),0,existing); for(ObjectNode** i=Begin(node->children);i!=End(node->children);++i) queue.push_back(*i); }
+  self->rootNode->UpdateBindPose(const_cast<Math::Matrix4x4f*>(&Math::Matrix4x4f::GetIdentity()));
  }
  return true;
 }

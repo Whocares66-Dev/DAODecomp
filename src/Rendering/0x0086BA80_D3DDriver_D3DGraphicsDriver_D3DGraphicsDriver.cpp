@@ -2,6 +2,10 @@
 #include <string.h>
 #include <new>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+// Keep the capabilities header's minimal owner view separate from the full driver layout below.
+#define D3DGraphicsDriver D3DGraphicsDriverHeaderView
+#include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"  // verified class header (tools/adopt.py)
+#undef D3DGraphicsDriver
 
 void* operator_new(unsigned int size);
 
@@ -25,12 +29,6 @@ namespace Graphics { class GraphicsDriver { public: virtual ~GraphicsDriver(); }
 namespace D3DDriver {
 class D3DGraphicsDriver;
 class D3DGraphicsDriverManager;
-
-class D3DGraphicsCapabilitiesDriver {
-public:
-    D3DGraphicsCapabilitiesDriver(D3DGraphicsDriver* driver);
-    char pad[0x15c];
-};
 
 class D3DStateCache {
 public:
@@ -102,7 +100,7 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int* params, bool windo
     windowStyle = GetWindowLongW(hwnd, -16);
     RECT bounds; bounds.left = 0; bounds.top = 0; bounds.bottom = params[5]; bounds.right = params[4];
     fullscreenRect = bounds;
-    capsDriver = new D3DGraphicsCapabilitiesDriver(this);
+    capsDriver = new D3DGraphicsCapabilitiesDriver(reinterpret_cast<D3DGraphicsDriverHeaderView*>(this));
     ClearStateValueTables();
     InitStateValueTables();
 }

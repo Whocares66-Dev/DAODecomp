@@ -1,19 +1,13 @@
 // Candidate for 0x00875700 D3DDriver::ClearScratchTextureCache.
 #include <d3d9.h>
 #include <map>
+#include "D3DDriver/ScratchTextureKey.h"  // verified class header (tools/adopt.py)
 
-class D3DDriver {
-public:
-    struct ScratchTextureKey {
-        unsigned a;
-        unsigned b;
-        unsigned c;
-        bool operator<(const ScratchTextureKey& o) const;
-    };
+namespace D3DDriver {
     typedef std::map<ScratchTextureKey, IDirect3DTexture9*> ScratchMap;
-    static ScratchMap g_scratchTextureCache;
-    static void ClearScratchTextureCache();
-};
+    extern ScratchMap g_scratchTextureCache;
+    void ClearScratchTextureCache();
+}
 
 template<class It>
 struct ForEachState {

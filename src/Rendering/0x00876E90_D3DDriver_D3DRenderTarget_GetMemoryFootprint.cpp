@@ -1,60 +1,23 @@
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DResetable.h"  // verified class header (tools/adopt.py)
-namespace General {
-class Token {
-public:
-    virtual ~Token();
-    virtual int vf04();
-    virtual int vf08();
-};
-}
+#include "General/Token.h"
+#include "D3DDriver/D3DResetable.h"
 
-namespace Graphics {
-
-
-class RenderTarget : public General::Token, public Graphics::IMemoryFootprint {
-public:
-    virtual ~RenderTarget();
-    virtual int vf04();
-    virtual int vf08();
-    virtual void BindAsRenderTarget() = 0;
-    virtual void MarkUnbound() = 0;
-    virtual void SaveToFile() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C();
-    virtual void vf20();
-    int pad0[2];
-    void* viewport;
-    unsigned int flags;
-    int width;
-    int height;
-    int pad1[3];
-    unsigned int depthFormat;
-    int pad2;
-    void* texture;
-    int pad3;
-    void* colorSurface;
-    void* depthSurface;
-    int backBufferIndex;
-    int pad4[2];
-    char pad5;
-    bool depthSurfaceNotOwned;
-};
-}
-
+// RenderTarget.h declares a smaller Token base specific to this layout.
+#define Token RenderTargetToken
+#include "Graphics/RenderTarget.h"
+#undef Token
 namespace D3DDriver {
 
 
 class D3DRenderTarget : public Graphics::RenderTarget, public D3DDriver::D3DResetable {
 public:
     virtual ~D3DRenderTarget();
-    virtual void BindAsRenderTarget();
+    virtual void BindAsRenderTarget(int index, bool colour, bool depth);
     virtual void MarkUnbound();
     virtual void SaveToFile();
     virtual void vf18();
     virtual void GetMemoryFootprint(int* a, int* b);
     virtual void OnDeviceReset();
-    virtual void OnDeviceLost();
+    virtual void OnDeviceLost(int unused);
 };
 }
 

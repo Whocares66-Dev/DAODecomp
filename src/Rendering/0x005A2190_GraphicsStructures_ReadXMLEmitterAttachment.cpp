@@ -1,13 +1,15 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* text);
-    ~wstring();
+#define wstring HeaderWideString
+#include "ECBase/ECString.h"
+#undef wstring
+#define ECString XMLNodeString
+#include "XML_Document_Node.h"
+#undef ECString
+#include "Gff4/TemplateView.h"
+#define TemplateView FlatRefTemplateView
+#include "Gff4/FlatRef.h"
+#undef TemplateView
 
-private:
-    int pad[7];
-};
-}
+extern ECBase::ECString g_emptyString;
 
 class String : public std::wstring {
 public:
@@ -15,55 +17,27 @@ public:
     int WideToLong();
 };
 
-namespace ECBase {
-class ECString : public String {
-public:
-    __forceinline ECString(const wchar_t* text) : String(text) {}
+struct TemplateViewTemporary {
+    Gff4::TemplateView view;
+    __forceinline TemplateViewTemporary() {}
 };
+
+__forceinline void SetDwordField(Gff4::FlatRef* ref, unsigned fieldId, unsigned value,
+    const TemplateViewTemporary& temp = TemplateViewTemporary())
+{
+    ref->SetDwordField(((Gff4::TemplateView*)ref->GetTemplateView((void*)&temp))->FindFieldById(fieldId), &value);
 }
 
-extern ECBase::ECString g_emptyString;
-
-class XML_Document_Node {
-public:
-    ECBase::ECString& GetAttribute(const ECBase::ECString& name, ECBase::ECString& defaultValue);
-};
-
-namespace Gff4 {
-struct FieldInfo;
-
-class TemplateView {
-public:
-    FieldInfo* FindFieldById(unsigned int fieldId);
-
-private:
-    int unk0[4];
-};
-
-class FlatRef {
-public:
-    TemplateView GetTemplateView();
-    void* GetFieldPtr(FieldInfo* field);
-    void SetDwordField(FieldInfo* field, const unsigned int* value);
-    void SetByteField(FieldInfo* field, const unsigned char* value);
-    void SetStringField(unsigned int fieldId, const ECBase::ECString& text);
-
-    __forceinline void SetDwordField(unsigned int fieldId, unsigned int value)
-    {
-        SetDwordField(GetTemplateView().FindFieldById(fieldId), &value);
-    }
-
-    __forceinline void SetByteField(unsigned int fieldId, unsigned char value)
-    {
-        SetByteField(GetTemplateView().FindFieldById(fieldId), &value);
-    }
-};
-
-void FlatRef::SetByteField(FieldInfo* field, const unsigned char* value)
+void Gff4::FlatRef::SetByteField(void* field, const unsigned char* value)
 {
     if (field)
         *static_cast<unsigned char*>(GetFieldPtr(field)) = *value;
 }
+
+__forceinline void SetByteField(Gff4::FlatRef* ref, unsigned fieldId, unsigned char value,
+    const TemplateViewTemporary& temp = TemplateViewTemporary())
+{
+    ref->SetByteField(((Gff4::TemplateView*)ref->GetTemplateView((void*)&temp))->FindFieldById(fieldId), &value);
 }
 
 class GraphicsStructures {
@@ -75,8 +49,8 @@ public:
 // FUNCTION: 0x005A2190
 void GraphicsStructures::ReadXMLEmitterAttachment(XML_Document_Node* node, Gff4::FlatRef* out)
 {
-    out->SetDwordField(0x1866, ParseEmitterAttachmentType(node->GetAttribute(L"Type", g_emptyString)));
-    out->SetStringField(0x1867, node->GetAttribute(L"Name", g_emptyString));
-    out->SetByteField(0x18c6, node->GetAttribute(L"SpawnOnSurface", g_emptyString).WideToLong() != 0);
-    out->SetByteField(0x18c7, node->GetAttribute(L"UseNormalForVelocity", g_emptyString).WideToLong() != 0);
+    SetDwordField(out, 0x1866, ParseEmitterAttachmentType((const ECBase::ECString&)node->GetAttribute((const ECBase::XMLNodeString&)String(L"Type"), (ECBase::XMLNodeString&)g_emptyString)));
+    out->SetStringField(0x1867, &node->GetAttribute((const ECBase::XMLNodeString&)String(L"Name"), (ECBase::XMLNodeString&)g_emptyString));
+    SetByteField(out, 0x18c6, ((String*)&node->GetAttribute((const ECBase::XMLNodeString&)String(L"SpawnOnSurface"), (ECBase::XMLNodeString&)g_emptyString))->WideToLong() != 0);
+    SetByteField(out, 0x18c7, ((String*)&node->GetAttribute((const ECBase::XMLNodeString&)String(L"UseNormalForVelocity"), (ECBase::XMLNodeString&)g_emptyString))->WideToLong() != 0);
 }

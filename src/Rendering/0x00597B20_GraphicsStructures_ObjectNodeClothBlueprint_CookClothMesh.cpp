@@ -1,16 +1,13 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int stand_in[7];
-};
-}
-
-namespace Graphics {
-
-}
+// The physics headers each supply their own footprint interface.
+#define Graphics ClothPrototypeGraphics
+#include "Physics/ClothMeshPrototype.h"  // verified class header (tools/adopt.py)
+#undef Graphics
+#define Graphics MemoryStreamGraphics
+#include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
+#undef Graphics
+#include <string>
+#include <new>
 
 struct MeshChunk {
     int pad0[8];
@@ -37,32 +34,6 @@ unsigned int GetVertexStride(void* elements);
 void __cdecl _invalid_parameter_noinfo();
 
 namespace Physics {
-class ClothMeshPrototype {
-public:
-    ClothMeshPrototype(float t) : unk04(0), count08(0), stride0c(0), unk10(0), unk14(0), unk18(0), flags1c(0), unk20(0), unk24(0), points28(0), indices2c(0), unk30(0), tolerance34(t) {}
-    virtual ~ClothMeshPrototype() {}
-    int unk04;
-    int count08;
-    int stride0c;
-    int unk10;
-    int unk14;
-    int unk18;
-    int flags1c;
-    int unk20;
-    int unk24;
-    char* points28;
-    char* indices2c;
-    int unk30;
-    float tolerance34;
-};
-
-class MemoryStream {
-public:
-    MemoryStream();
-    virtual ~MemoryStream();
-    int unk04;
-};
-
 class PhysicsManager {
 public:
     static PhysicsManager* Get();
@@ -121,54 +92,90 @@ public:
 };
 }
 
+// Field view of the prototype header's opaque payload, starting after its vptr.
+struct ClothMeshPayload {
+    int unk04, count08, stride0c, unk10, unk14, unk18, flags1c, unk20, unk24;
+    char* points28;
+    char* indices2c;
+    int unk30;
+    float tolerance34;
+};
+
+// Use scalar storage so the opaque header padding does not introduce a GS buffer.
+struct ClothMeshStorage {
+    int vptr;
+    ClothMeshPayload data;
+    ClothMeshStorage(float tol) {
+        new (this) Physics::ClothMeshPrototype;
+    data.unk04 = 0;
+    data.count08 = 0;
+    data.stride0c = 0;
+    data.unk10 = 0;
+    data.unk14 = 0;
+    data.unk18 = 0;
+    data.flags1c = 0;
+    data.unk20 = 0;
+    data.unk24 = 0;
+    data.points28 = 0;
+    data.indices2c = 0;
+    data.unk30 = 0;
+    data.tolerance34 = tol;
+    }
+    ~ClothMeshStorage() {
+        reinterpret_cast<Physics::ClothMeshPrototype*>(this)->Physics::ClothMeshPrototype::~ClothMeshPrototype();
+    }
+    Physics::ClothMeshPrototype* get() { return reinterpret_cast<Physics::ClothMeshPrototype*>(this); }
+};
+
 // FUNCTION: 0x00597B20
 void* GraphicsStructures::ObjectNodeClothBlueprint::CookClothMesh(void* meshData, void* points, void* indices)
 {
     float tol = 0.0001f;
-    Physics::ClothMeshPrototype proto(tol);
-    proto.unk04 = this->meshChunk->unk4c;
+    ClothMeshStorage proto(tol);
+    ClothMeshPayload& data = proto.data;
+    data.unk04 = this->meshChunk->unk4c;
     void* elements = this->meshChunk->vertexData;
-    proto.stride0c = GraphicsStructures::GetVertexStride(elements);
-    proto.unk14 = this->meshChunk->unk38;
-    proto.count08 = this->meshChunk->unk2c / 3;
-    proto.unk10 = (this->meshChunk->unk34 != 0) ? 4 : 2;
-    proto.unk18 = this->meshChunk->unk3c;
+    data.stride0c = GraphicsStructures::GetVertexStride(elements);
+    data.unk14 = this->meshChunk->unk38;
+    data.count08 = this->meshChunk->unk2c / 3;
+    data.unk10 = (this->meshChunk->unk34 != 0) ? 4 : 2;
+    data.unk18 = this->meshChunk->unk3c;
 
     Range* pts = (Range*)points;
     int n;
     if (pts->first == 0 || (n = (pts->last - pts->first) >> 2) == 0) {
-        proto.points28 = 0;
+        data.points28 = 0;
     } else {
-        proto.unk20 = 4;
+        data.unk20 = 4;
         if (!((unsigned)n > 0u)) {
             _invalid_parameter_noinfo();
         }
-        proto.points28 = pts->first;
+        data.points28 = pts->first;
     }
 
     Range* ind = (Range*)indices;
     int m;
     if (ind->first == 0 || (m = (ind->last - ind->first) >> 2) == 0) {
-        proto.indices2c = 0;
+        data.indices2c = 0;
     } else {
-        proto.unk24 = 4;
+        data.unk24 = 4;
         if (!((unsigned)m > 0u)) {
             _invalid_parameter_noinfo();
         }
-        proto.indices2c = ind->first;
+        data.indices2c = ind->first;
     }
-    proto.unk30 = 0;
+    data.unk30 = 0;
     int k;
     if (ind->first == 0 || (k = (ind->last - ind->first) >> 2) == 0) {
-        proto.flags1c = proto.flags1c & 0xfffffeff;
+        data.flags1c = data.flags1c & 0xfffffeff;
     } else {
-        proto.flags1c = proto.flags1c | 0x100;
+        data.flags1c = data.flags1c | 0x100;
     }
 
     Physics::MemoryStream* stream = new Physics::MemoryStream();
     if (stream == 0) return 0;
     {
-        bool ok = Physics::PhysicsManager::Get()->CookClothMesh(&proto, stream);
+        bool ok = Physics::PhysicsManager::Get()->CookClothMesh(proto.get(), stream);
         if (!ok) {
             delete stream;
             stream = 0;

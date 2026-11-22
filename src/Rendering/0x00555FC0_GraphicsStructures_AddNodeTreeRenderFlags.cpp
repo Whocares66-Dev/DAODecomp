@@ -1,4 +1,4 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class IRenderableNode {
 public:
@@ -8,37 +8,7 @@ public:
 };
 }
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    T* first;
-    T* last;
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : last - first; }
-    __forceinline T& Checked(unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T& operator[](unsigned int i) { if (i < size()) return Checked(i); return s_default; }
-};
-}
-
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual Graphics::IRenderableNode* vf2C();
-    int pad4[4];
-    ECBase::ECDynArray<ObjectNode*> children;
-};
-
 void __cdecl AddNodeTreeRenderFlags(ObjectNode* node, unsigned int flags);
 }
 
@@ -47,7 +17,7 @@ namespace GraphicsStructures {
 void __cdecl AddNodeTreeRenderFlags(ObjectNode* node, unsigned int flags)
 {
     if (node != 0) {
-        Graphics::IRenderableNode* r = node->vf2C();
+        Graphics::IRenderableNode* r = (*reinterpret_cast<Graphics::IRenderableNode* (__thiscall***)(Graphics::IAnimatableNode*)>(node))[11](node);
         if (r != 0) {
             unsigned int old = r->flags;
             r->flags = old | flags;

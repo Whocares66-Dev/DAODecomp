@@ -1,35 +1,14 @@
 #include <intrin.h>
-#include "Graphics/IMemoryFootprint.h"
 #include "CreaturePropertyAttribute.h"
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int stand_in[7];
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
-
+// Include the two nonvirtual entry points needed by this TU alongside the
+// shared declarations. Neither addition changes the data layout or vtable.
+#define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); void AddRenderableNode(unsigned int)
+#define GetRestRotation() GetRestRotation(); void InitNode(void*, void*, void*, void*)
+#include "GraphicsStructures/ObjectNode.h"
+#undef GetRestRotation
+#undef ReleaseNodePhysicsActor
 namespace GraphicsStructures {
-class ObjectNodeBlueprint;
 class ObjectNodeCloth;
-
-class ObjectNode {
-public:
-    void AddChild(ObjectNode* child);
-};
-
-class Object {
-public:
-    void AddRenderableNode(unsigned int nodeInterface);
-};
 
 class ClothWind {
 public:
@@ -94,26 +73,18 @@ public:
     virtual ~ClothSimObject();
 };
 
-class ObjectNodeBlueprint : public Graphics::IMemoryFootprint {
+// The shared blueprint declaration describes the data prefix but not its dispatch table.
+class BlueprintDispatch : public Graphics::IMemoryFootprint {
 public:
-    ObjectNodeBlueprint();
-    virtual ~ObjectNodeBlueprint();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void* Instantiate(void** cursor, void* a2, void* owner, void* a4, void* a5, void* a6);
-    virtual unsigned int GetNodeSize();
-    void InitNode(void* owner, void* a, void* node, void* b);
-    int pad[(0xfc - 4) / 4];
-    ObjectNodeBlueprint** childFirst;
-    ObjectNodeBlueprint** childLast;
-    int pad2[(0x130 - 0x104) / 4];
+    virtual void* Instantiate(void**, void*, void*, void*, void*, void*) = 0;
 };
 
 class ObjectNodeClothBlueprint : public GraphicsStructures::ObjectNodeBlueprint {
 public:
-    ObjectNodeClothBlueprint();
-    virtual ~ObjectNodeClothBlueprint();
-    virtual void* Instantiate(void** cursor, void* a2, void* owner, void* a4, void* a5, void* a6);
-    virtual unsigned int GetNodeSize();
+    void* Instantiate(void** cursor, void* a2, void* owner, void* a4, void* a5, void* a6);
+    __forceinline ECBase::ECDynArray<ObjectNodeBlueprint*>& Children() {
+        return *reinterpret_cast<ECBase::ECDynArray<ObjectNodeBlueprint*>*>(&pad30[(0xf8 - 0x30) / 4]);
+    }
     std::wstring w130;
     std::wstring w14C;
     std::wstring w168;
@@ -163,20 +134,20 @@ void* GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(void** cursor, v
         node->CreateMaterialInstance(&this->w14C);
         this->InitNode(owner, a2, node, (void*)this->i190);
         unsigned int i = 0;
-        ObjectNodeBlueprint** first = this->childFirst;
+        ObjectNodeBlueprint** first = Children().first;
         _ReadWriteBarrier();
         if (first == (ObjectNodeBlueprint**)i) {
             a6 = 0;
         } else {
-            a6 = (void*)(this->childLast - first);
+            a6 = (void*)(Children().last - first);
         }
         _ReadWriteBarrier();
         if (i < (unsigned int)a6) {
             do {
                 ObjectNodeBlueprint** pp;
-                ObjectNodeBlueprint** f = this->childFirst;
-                unsigned n = f ? (unsigned)(this->childLast-f) : 0; if (i < n) { _ReadWriteBarrier(); pp=f+i; } else pp=&ECBase::ECDynArray<ObjectNodeBlueprint*>::s_default;
-                ObjectNode* child = (ObjectNode*)(*pp)->Instantiate(cursor, a2, owner, a4, a5, (void*)this->i190);
+                ObjectNodeBlueprint** f = Children().first;
+                unsigned n = f ? (unsigned)(Children().last-f) : 0; if (i < n) { _ReadWriteBarrier(); pp=f+i; } else pp=&ECBase::ECDynArray<ObjectNodeBlueprint*>::s_default;
+                ObjectNode* child = (ObjectNode*)reinterpret_cast<BlueprintDispatch*>(*pp)->Instantiate(cursor, a2, owner, a4, a5, (void*)this->i190);
                 if (child != 0) {
                     ((ObjectNode*)(void*)node)->AddChild(child);
                 }

@@ -1,12 +1,22 @@
+// The SDK and intrin.h use different pointer types for these intrinsics.
+#define _interlockedbittestandset morph_intrin_bittestandset
+#define _interlockedbittestandreset morph_intrin_bittestandreset
 #include <intrin.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 #pragma intrinsic(_ReadWriteBarrier)
-#include "Multithreading/SynchSafePointerListBase.h"
+#include "ECBase/ECString.h"
+#include <list>
 #include "Graphics/IMemoryFootprint.h"
+// The pointer-list header retains its own four-word vector layout.
+#define vector MorphPointerListVector
+#include "Multithreading/SynchSafePointerList.h"
+#undef vector
 void __cdecl _invalid_parameter_noinfo();
 class Stub { public: int unk0[2]; void** first; void** last; __declspec(noinline) int GetVectorByteSize_0x8(); };
 int Stub::GetVectorByteSize_0x8() { if (first == 0) return 0; return (last-first)*4; }
 namespace ECBase {
-class ECString {public: int pad[5]; int len; int pad2;};
+template<class T> class ECDynArray;
 template<> class ECDynArray<ECString> { public:
  static ECString s_default;
  int unk0; ECString* volatile first; ECString* last; ECString* end;
@@ -19,28 +29,6 @@ template<> class ECDynArray<ECString> { public:
  }
 };
 }
-namespace std {
-template<class A, class B> struct pair { A first; B second; pair() : first(), second() {} };
-struct _Container_base {};
-struct _Iterator_base { const _Container_base* owner; _Iterator_base() : owner(0) {} };
-template<class T> class list : public _Container_base {
-public:
- struct _Node { _Node* next; _Node* prev; T value; };
- struct iterator : _Iterator_base {
-  _Node* node;
-  iterator() : node(0) {}
-  iterator(_Node* n, const list* p) : node(n) { if (!p) _invalid_parameter_noinfo(); owner=p; }
-  __forceinline T& operator*() const { if (!owner) _invalid_parameter_noinfo(); if (node == ((const list*)owner)->head) _invalid_parameter_noinfo(); return node->value; }
-  __forceinline T* operator->() const { return &**this; }
-  __forceinline iterator& operator++() { if (!owner) _invalid_parameter_noinfo(); if (node == ((const list*)owner)->head) _invalid_parameter_noinfo(); node=node->next; return *this; }
-  __forceinline bool operator!=(const iterator& other) const { if (!(owner && owner == other.owner)) _invalid_parameter_noinfo(); return node != other.node; }
- };
- int unk0; _Node* head; unsigned size_;
- __forceinline iterator begin() { return iterator(head->next, this); }
- __forceinline iterator end() { return iterator(head, this); }
- __forceinline bool empty() const { return size_ == 0; }
-};
-}
 template<class V> class StringMap {
 public:
  typedef std::list<std::pair<const ECBase::ECString,V> > List;
@@ -51,7 +39,6 @@ public:
  __forceinline const ECBase::ECString& GetKey(const Position& pos) { if (pos.second) return pos.first->first; return defaultName; }
  __forceinline void Next(Position& pos) { if (pos.second) { ++pos.first; if (!(pos.first != nodes.end())) pos.second=false; } }
 };
-namespace Multithreading { template<class T> class SynchSafePointerList : public virtual SynchSafePointerListBase {}; }
 namespace GraphicsStructures {
 class Morph : public virtual Multithreading::SynchSafePointerList<Morph> { public:
  class NodeInfo : public Graphics::IMemoryFootprint { public: virtual ~NodeInfo(); virtual void GetMemoryFootprint(int*,int*); int pad[8]; };
@@ -69,13 +56,13 @@ void GraphicsStructures::Morph::GetMemoryFootprint(int* a,int* volatile b) {
  StringMap<NodeInfo>::Position pos=info.FirstPosition();
  while (pos.second) {
   info.GetValueOrDefault(pos).GetMemoryFootprint((int*)&a,&localB);
-  *pa += (int)a + info.GetKey(pos).len*2;
+  *pa += (int)a + info.GetKey(pos).size()*2;
   *(int*&)b += localB;
   info.Next(pos);
  }
 
  unsigned cnt=v90.size();
- for (unsigned i=0; i<cnt; ++i) *pa += v90[i].len*2;
+ for (unsigned i=0; i<cnt; ++i) *pa += v90[i].size()*2;
  cnt=vA0.size();
- for (unsigned i=0; i<cnt; ++i) *pa += vA0[i].len*2;
+ for (unsigned i=0; i<cnt; ++i) *pa += vA0[i].size()*2;
 }

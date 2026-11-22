@@ -1,23 +1,7 @@
 // Candidate for 0x00870F00 D3DDriver::D3DBatchIndex::GetMemoryFootprint. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-#include "General/Token.h"  // verified class header (tools/adopt.py)
-namespace General {
-
-}
-
-namespace Graphics {
-
-}
-
-namespace Graphics {
-class Batch : public General::Token, public Graphics::IMemoryFootprint {
-public:
-    virtual ~Batch();
-    int unk8;
-};
-}
+#include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
 
 namespace D3DDriver {
 class D3DBatch : public Graphics::Batch {

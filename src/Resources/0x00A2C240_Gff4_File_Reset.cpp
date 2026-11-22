@@ -1,24 +1,24 @@
-namespace Gff4 { struct Template; }
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> class vector {
+template<> class vector<Gff4::Template, allocator<Gff4::Template> > {
 public:
-    T* first;
-    T* last;
-    T* end;
+    Gff4::Template* first;
+    Gff4::Template* last;
+    Gff4::Template* end;
     vector(const vector&);
     vector& operator=(const vector&);
-    void _Tidy(bool wipe);
-    static T s_default;
-    int pad;
-};
-template<> class vector<void*> {
-public:
-    int pad;
-    void** first;
-    void** last;
-    void** end;
     void _Tidy() throw();
     ~vector() { _Tidy(); }
+    static Gff4::Template s_default;
+    int pad;
+};
+template<> class vector<unsigned char, allocator<unsigned char> > {
+public:
+    unsigned char* first;
+    unsigned char* last;
+    unsigned char* end;
+    void _Tidy(bool wipe);
+    int pad;
 };
 }
 
@@ -60,14 +60,6 @@ struct TemplateArg {
 
 struct AlignedDef {
     unsigned int v[4];
-    std::vector<void*> fields;
-};
-
-struct Template {
-    unsigned int templateId;
-    unsigned int fieldCount;
-    unsigned int unk8;
-    unsigned int unkC;
     std::vector<Template> fields;
 };
 
@@ -114,7 +106,7 @@ __forceinline void Gff4::File::Assign(const AlignedDef& sorted) {
     unsigned int count;
     if (pTVar4 == 0 || (count = (unsigned int)(((char*)templatesLast - (char*)pTVar4) >> 5)) == 0) pTVar4 = &std::vector<Template>::s_default;
     else { if (!(count > 0)) _invalid_parameter_noinfo(); pTVar4 = templatesFirst; }
-    *pTVar4 = (const Template&)sorted;
+    *(AlignedDef*)pTVar4 = sorted;
 }
 // FUNCTION: 0x00A2C240
 int Gff4::File::Reset(void* templateView)
@@ -148,6 +140,6 @@ int Gff4::File::Reset(void* templateView)
         }
         pTVar4 = templatesFirst;
     }
-    AppendData(pTVar4->unkC, align, 0, false, 0);
+    AppendData(pTVar4->unkC.v, align, 0, false, 0);
     return 0;
 }

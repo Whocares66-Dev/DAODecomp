@@ -1,12 +1,4 @@
-namespace GraphicsStructures {
-
-class ObjectNode {
-public:
-    void CollectResourceFootprint(void* visitor);
-};
-
-}
-
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 
 class Obj {
@@ -35,9 +27,7 @@ struct VisitorLayout {
 
 class ObjectNodeTerrain : public ObjectNode {
 public:
-    char pad0[0x179];
-    unsigned char flag179;
-    char pad1[0x1ac - 0x17a];
+    char pad180[0x1ac - 0x180];
     Renderer::Stub stub1ac;
     void CollectResourceFootprint(void* visitor);
 };
@@ -49,7 +39,7 @@ void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(void* visit
 {
     VisitorLayout* v = (VisitorLayout*)visitor;
     unsigned int saved = v->flags;
-    if (flag179 != 0) {
+    if (baked != 0) {
         v->flags = saved | 1;
     }
     ObjectNode::CollectResourceFootprint(visitor);

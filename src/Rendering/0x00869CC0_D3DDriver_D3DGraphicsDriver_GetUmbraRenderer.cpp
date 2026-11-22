@@ -1,32 +1,22 @@
 // Candidate for 0x00869CC0 D3DDriver::D3DGraphicsDriver::GetUmbraRenderer.
 
+#include "D3DDriver/D3DUmbraRenderer.h"
+
 void* __cdecl operator_new(unsigned int size);
 void __cdecl operator_delete(void* p);
 
 namespace D3DDriver {
 
-class D3DUmbraRenderer {
-public:
-    int pad0[0x70 / 4];
-    D3DUmbraRenderer(void* device, void* driver);
-};
-
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    void* device;                               // +0x100
-    int pad1[(0x736c - 0x104) / 4];
-    D3DUmbraRenderer* umbraRenderer;            // +0x736C
-    D3DUmbraRenderer* GetUmbraRenderer();
-};
-
+// The shared driver declaration does not yet expose this method or these fields.
+// Its this pointer arrives in ECX, as does the argument to this fastcall entry.
+// FUNCTION: 0x00869CC0
+D3DUmbraRenderer* __fastcall GetUmbraRenderer(D3DGraphicsDriver* driver)
+{
+    if (*reinterpret_cast<D3DUmbraRenderer**>(reinterpret_cast<char*>(driver) + 0x736c) == 0) {
+        *reinterpret_cast<D3DUmbraRenderer**>(reinterpret_cast<char*>(driver) + 0x736c) =
+            new D3DUmbraRenderer(*reinterpret_cast<void**>(reinterpret_cast<char*>(driver) + 0x100), driver);
+    }
+    return *reinterpret_cast<D3DUmbraRenderer**>(reinterpret_cast<char*>(driver) + 0x736c);
 }
 
-// FUNCTION: 0x00869CC0
-D3DDriver::D3DUmbraRenderer* D3DDriver::D3DGraphicsDriver::GetUmbraRenderer()
-{
-    if (umbraRenderer == 0) {
-        umbraRenderer = new D3DUmbraRenderer(device, this);
-    }
-    return umbraRenderer;
 }

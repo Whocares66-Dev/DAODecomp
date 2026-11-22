@@ -1,5 +1,11 @@
 #include <new>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate auxiliary declarations from the independently verified reader header.
+#define TemplateView ReaderTemplateView
+#define wstring ReaderWString
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef TemplateView
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };
@@ -7,8 +13,22 @@ template<class T> struct vector { void* alloc; T* first; T* last; T* end; __decl
 struct Entry { unsigned short type; unsigned short pad; int offset; };
 namespace Gff4 {
 
-struct StructReader { int pad[4]; std::wstring ReadWStringById(unsigned, const std::wstring&); __declspec(noalias) void GetListPtrById(void*, unsigned); TemplateView GetTemplateView(); };
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(const int& x,const int& y,const Entry* entry){ c=entry->offset; a=x; b=y; d=entry->type; } void GetStructReader(StructReader*); };
+}
+// Model the return temporaries whose storage is explicit in StructReader.h.
+struct StringTemporary {
+ int data[7];
+ __forceinline StringTemporary(Gff4::StructReader* reader, const std::wstring& fallback, std::wstring*& result) {
+  result = (std::wstring*)reader->ReadWStringById(data, 6000, (void*)&fallback);
+ }
+ __forceinline ~StringTemporary() { ((std::wstring*)data)->~wstring(); }
+};
+struct ViewTemporary {
+ Gff4::TemplateView view;
+ __forceinline ViewTemporary() {}
+};
+__forceinline Gff4::TemplateView& ReadView(Gff4::StructReader* reader, const ViewTemporary& out = ViewTemporary()) {
+ return *(Gff4::TemplateView*)reader->GetTemplateView((void*)&out);
 }
 class GraphicsStructures {
 public:
@@ -24,13 +44,15 @@ GraphicsStructures::ObjectNodeLightProbeBlueprint* GraphicsStructures::ReadLight
  std::vector<unsigned>* path; { unsigned tag=5; path = &stack; path->push_back(tag); }
  ObjectNodeLightProbeBlueprint* node = new ObjectNodeLightProbeBlueprint;
  if (!node) return 0;
- node->name = reader->ReadWStringById(6000, std::wstring());
+ std::wstring* nameResult;
+ node->name = (StringTemporary(reader, std::wstring(), nameResult), *nameResult);
  void* child=0; List list; reader->GetListPtrById(&list,6999);
- unsigned count = list.data ? *list.data : 0;
+ unsigned* data = list.data;
+ unsigned count = data ? *data : 0;
  for(unsigned i=0;i<count;++i) {
- Entry* entry=(Entry*)(list.data+1)+i;
+ Entry* entry=(Entry*)(data+1)+i;
  Gff4::StructReader sub; Gff4::GenericRef(list.a,list.b,entry).GetStructReader(&sub);
- unsigned label=sub.GetTemplateView().GetLabel();
+ unsigned label=ReadView(&sub).GetLabel();
  switch(label) {
  case 0x6c66726e: ReadLightProbeEnvMapNode(&sub,node); break;
  case 0x7272696e: ReadLightProbeIrradianceNode(&sub,node); break;

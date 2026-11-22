@@ -1,62 +1,21 @@
-#include "ECResMan/ReadRequest.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wchar_t* s);
-};
-}
+#include <windows.h>
+#include "Multithreading/Mutex.h"
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 
+// Isolate the legacy standard-library declarations in this header.
+namespace ThreadDeclarations {
+namespace Multithreading { using ::Multithreading::Mutex; }
+#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+}
 namespace Multithreading {
-class Task {
-public:
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(float unused);
-    virtual void* RemoveFromQueue(void* owner);
-    virtual int GetStageCount();
-    int unk4;
-    void* unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-};
-
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, void* task);
-};
+using ThreadDeclarations::Multithreading::Task;
+using ThreadDeclarations::Multithreading::ThreadManager;
 }
-
+namespace RequestDeclarations {
+#include "ECResMan/ReadRequest.h"  // verified class header (tools/adopt.py)
+}
 namespace ECResMan {
-
-
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
-    virtual void* Find(void* name);
-    virtual bool Empty(bool a, bool b);
-    virtual bool Add(void* name, unsigned int size);
-    virtual bool ListNames(void* names, void* type, unsigned char loaded, unsigned int unread);
-    virtual bool Decrypt(void* bytes, unsigned int size);
-    virtual void Close();
-    virtual bool GetSortRank();
-
-    void AddReference();
-
-    std::wstring name;
-    int pad0[(0x60 - 0x20) / 4];
-    int priority;
-    int pad3;
-    bool closed;
-    bool open;
-    unsigned char flag6a;
-    unsigned char pad6b;
-    int pad1[(0xb8 - 0x6c) / 4];
-};
+using RequestDeclarations::ECResMan::ReadRequest;
 
 class ErfSource : public ResourceSource {
 public:
@@ -65,6 +24,7 @@ public:
     virtual void vf24();
     virtual void vf28();
 
+    char sourcePadding[0x2c];
     void* file;
     int pad2[(0xd0 - 0xbc) / 4];
 };
@@ -72,15 +32,16 @@ public:
 class RIMSource : public ErfSource, public Multithreading::Task {
 public:
     virtual ~RIMSource();
-    virtual bool RequestRead(void* resource, unsigned int a, unsigned int b, bool immediate);
+    virtual bool RequestRead(Resource* resource, unsigned int a, unsigned int b, bool immediate);
     virtual bool Add(void* name, unsigned int size);
     virtual bool Decrypt(void* bytes, unsigned int size);
     virtual void Close();
-    virtual bool GetSortRank();
+    virtual int GetSortRank();
     virtual int Execute(float dt);
 
     bool StartLoad(bool noPendingUser, void* continuationTask, void* continuationStatus);
 
+    int taskPadding[2];
     int unkE8[8];
     unsigned int unpackedSize;
     unsigned short unk10C;
@@ -98,7 +59,7 @@ bool ECResMan::RIMSource::StartLoad(bool noPendingUser, void* continuationTask, 
 {
     AddReference();
     unk10E = 1;
-    unkC = 3;
+    index = 3;
     if (!noPendingUser) {
         int n = unk4;
         unk4 = n + 1;
@@ -106,9 +67,9 @@ bool ECResMan::RIMSource::StartLoad(bool noPendingUser, void* continuationTask, 
     unkE8[3] = (int)continuationTask;
     unkE8[4] = (int)continuationStatus;
     if (unk8 == 0) {
-        unk8 = new ReadRequest(0);
+        unk8 = (Multithreading::Task*)new ReadRequest(0);
         unk110 = 1;
     }
     Multithreading::Task* waiter = this;
-    return Multithreading::ThreadManager::Get()->QueueTask(waiter, unk8);
+    return ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask(waiter, unk8);
 }

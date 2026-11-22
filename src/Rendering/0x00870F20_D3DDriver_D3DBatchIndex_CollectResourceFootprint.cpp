@@ -1,26 +1,17 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace General {
-class Token {
-public:
-    virtual ~Token();
-};
-}
+#include "General/Token.h"  // verified class header (tools/adopt.py)
+
+// Batch.h still carries embedded declarations of these shared bases.
+// Isolate those legacy declarations from the verified standalone headers.
+#define Token BatchHeaderToken
+#define IMemoryFootprint BatchHeaderIMemoryFootprint
+#include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
+#undef IMemoryFootprint
+#undef Token
 
 namespace Graphics {
 class MemoryFootprintTally;
 
-
-}
-
-namespace Graphics {
-class Batch : public General::Token, public Graphics::IMemoryFootprint {
-public:
-    virtual ~Batch();
-    int unk8;
-};
-}
-
-namespace Graphics {
 class IndexStream {
 public:
     virtual ~IndexStream();
@@ -46,7 +37,7 @@ class D3DBatchIndex : public D3DDriver::D3DBatch {
 public:
     virtual ~D3DBatchIndex();
     virtual void GetMemoryFootprint(int* a, int* b);
-    int pad0C[(0x6C - 0x0C) / 4];
+    int pad1C[(0x6C - sizeof(D3DBatch)) / 4];
     Graphics::IndexStream* indexStream;   // 0x6C
     int unk70;
     int unk74;

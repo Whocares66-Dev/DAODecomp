@@ -1,4 +1,5 @@
 #include <Multithreading/ScopedLock.h>
+#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace TexManager { class Texture { public: char pad0[0x1c]; char freeFlag; }; struct PoolEntry { Texture* texture; int unk4; }; struct TextureShape { int pad[5]; }; }
 namespace std {
@@ -9,60 +10,8 @@ template<class T> class vector { public: int unk0; T* first; T* last; T* end; st
     }
     __forceinline T& operator[](unsigned i) { if (i < size()) return at(i); return s_default; } };
 }
-namespace std {
-template<class T> struct less;
-template<class T> class allocator;
-template<class K, class V> struct pair;
-template<class K, class V, class Compare, class Allocator, bool Multi>
-struct _Tmap_traits {
-    typedef K key_type;
-    typedef V mapped_type;
-};
-
-template<class Traits> class _Tree {
-public:
-    struct _Node {
-        _Node* left;
-        _Node* parent;
-        _Node* right;
-        typename Traits::key_type key;
-        typename Traits::mapped_type second;
-        unsigned char color,isNil;
-    };
-    class const_iterator {
-    public:
-        __forceinline const_iterator() : owner(0), ptr(0) {}
-        __forceinline const_iterator(const _Tree* c, _Node* p) : owner(c), ptr(p) {}
-        __declspec(noalias) void _Inc();
-        __forceinline _Node* operator->() const {
-            const _Tree* c = owner;
-            _Node* p = ptr;
-            if (!c) _invalid_parameter_noinfo();
-            if (p == c->head) _invalid_parameter_noinfo();
-            return p;
-        }
-        __forceinline bool operator==(const const_iterator& other) const {
-            const _Tree* c = owner;
-            _Node* end = other.ptr;
-            if (!c) _invalid_parameter_noinfo();
-            else if (c != other.owner) _invalid_parameter_noinfo();
-            return ptr == end;
-        }
-        const _Tree* owner;
-        _Node* ptr;
-    };
-    __forceinline _Node*& _Lmost() const { return head->left; }
-    __forceinline const_iterator begin() const { return const_iterator(this, _Lmost()); }
-    __forceinline const_iterator end() const { return const_iterator(this, head); }
-    int unk0;
-    _Node* head;
-    unsigned count;
-    void _Erase(_Node*);
-};
-
-template<class K, class V>
-class map : public _Tree<_Tmap_traits<K, V, less<K>, allocator<pair<const K, V> >, false> > {};
-}
+typedef std::map<TexManager::TextureShape, std::vector<TexManager::PoolEntry> >::_Mybase TexturePoolTree;
+template<> void TexturePoolTree::_Erase(_Nodeptr);
 
 namespace Core {
 template<class K, class V> class Map {
@@ -80,7 +29,7 @@ public:
         }
     }
     __forceinline V& Value(const Iterator& i) {
-        return i.valid ? i.it->second : defaultValue;
+        return i.valid ? const_cast<V&>(i.it->second) : defaultValue;
     }
     __forceinline void Next(Iterator& i) const {
         if (i.valid) {
@@ -89,7 +38,7 @@ public:
         }
     }
     __forceinline K const& Key(const Iterator& i) const {
-        return i.valid ? i.it->key : defaultKey;
+        return i.valid ? i.it->first : defaultKey;
     }
     std::map<K, V> entries;
     K defaultKey;
@@ -160,7 +109,7 @@ void TexManager::TexturePool::DestroyAll() {
     lock.Lock(-1);
     Table* map = &shapes;
     Table::Iterator it;
-    for (map->Begin(it, map->entries.count); it.valid; shapes.Next(it)) {
+    for (map->Begin(it, map->entries.size()); it.valid; shapes.Next(it)) {
         std::vector<PoolEntry>& vec = shapes.Value(it);
         for (unsigned i=0; i<vec.Size(); ++i) {
             vec[i].texture->freeFlag = 0;
@@ -170,10 +119,6 @@ void TexManager::TexturePool::DestroyAll() {
             vec[i].texture = 0;
         }
     }
-    map->entries._Erase(map->entries.head->parent);
-    map->entries.head->parent = map->entries.head;
-    map->entries.count = 0;
-    map->entries.head->left = map->entries.head;
-    map->entries.head->right = map->entries.head;
+    map->entries.clear();
     freeCount=0;
 }

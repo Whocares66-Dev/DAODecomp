@@ -1,12 +1,7 @@
+#include "D3DDriver/D3DRenderFX.h"  // verified class header (tools/adopt.py)
 struct IDirect3DDevice9;
 
 namespace D3DDriver {
-
-class D3DRenderFX {
-public:
-    int pad0[2];  // 8 bytes
-    D3DRenderFX(const void* data, IDirect3DDevice9* device, unsigned int size);
-};
 
 class D3DGraphicsDriver {
 public:

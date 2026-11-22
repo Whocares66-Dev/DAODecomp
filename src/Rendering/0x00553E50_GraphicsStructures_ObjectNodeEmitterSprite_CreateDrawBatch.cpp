@@ -1,25 +1,5 @@
-namespace Math {
-struct Vector4f {
-    void* a;
-    int b;
-    int c;
-    int d;
-};
-}
-
-namespace std {
-template<class T>
-class vector {
-public:
-    vector(unsigned int count);
-    void push_back(const T& value);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-private:
-    int pad[4];
-};
-}
-
+#include "GraphicsStructures/ParticleVertexPool.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
 
 class D3DDevice {
@@ -69,19 +49,6 @@ public:
 
 namespace GraphicsStructures {
 
-class ObjectNode {
-public:
-    void ReleaseDrawBatch();
-};
-
-struct ParticleVertexPool {
-    char pad0[0x24];
-    void* vertexBuffer;
-    void* indexBuffer;
-};
-
-
-
 class SpriteParticle;
 template<class T> class ObjectNodeEmitterSprite {
 public:
@@ -106,21 +73,21 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     void* ib;
     if (unk510 == 0) {
         ParticleVertexPool* pool = g_particleStandardVertexPool;
-        vb = pool->vertexBuffer;
-        ib = pool->indexBuffer;
+        vb = reinterpret_cast<void*>(pool->unk24);
+        ib = reinterpret_cast<void*>(pool->unk28);
     } else {
         ParticleVertexPool* pool = g_particleTangentVertexPool;
-        vb = pool->vertexBuffer;
-        ib = pool->indexBuffer;
+        vb = reinterpret_cast<void*>(pool->unk24);
+        ib = reinterpret_cast<void*>(pool->unk28);
     }
-    Math::Vector4f elem;
+    struct { void* buffer; int offset; int unused; int stride; } elem;
     int stride = GetVertexStride();
-    elem.a = vb;
-    elem.b = 0;
-    elem.c = 0;
-    elem.d = stride;
+    elem.buffer = vb;
+    elem.offset = 0;
+    elem.unused = 0;
+    elem.stride = stride;
     std::vector<Math::Vector4f> batch(0);
-    batch.push_back(elem);
+    batch.push_back(reinterpret_cast<const Math::Vector4f&>(elem));
     D3DDriver::D3DDevice* device = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
     unk16c = device->CreateDrawBuffer(ib, &batch, 0x600, 0, 0, 0, 0, vertexDeclaration, 0x400, 0, 1);
     return true;

@@ -1,41 +1,17 @@
-#include <xmmintrin.h>
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8]; int pad0;
-    int length;
-    int pad1;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    const wstring& operator=(const wstring& other);
-};
-}
+#include "XML_Document_Node.h"
+#include "Gff4/FlatRef.h"
 
-extern wchar_t g_emptyString[];
+extern ECBase::ECString g_emptyString;
 
 class String : public std::wstring {
+    // Preserve VC8 buffer classification and /GS stack placement without adding storage.
+    wchar_t gsBuffer[0];
 public:
+    String() {}
+    using std::wstring::operator=;
     String(const wchar_t* s) : std::wstring(s) {}
     int WideToLong(); float WideToFloat();
 };
-
-class XML_Document_Node {
-public:
-    std::wstring* GetAttribute(const std::wstring& name, const wchar_t* defaultValue);
-};
-
-#include "Gff4/TemplateView.h"
-// FlatRef.h includes <vector>, which conflicts with the std::wstring stand-in.
-namespace Gff4 {
-class FlatRef {
-public:
-    void* GetTemplateView(void* out);
-    void SetFloatField(void* field, const float* v);
-    void SetVector4Field(void* field, const float* v);
-    void SetDwordField(void* field, const unsigned int* v);
-};
-}
 
 __declspec(align(16)) struct Vector4 {
     union { struct { float x, y, z, w; }; __m128 simd; };
@@ -65,8 +41,8 @@ void GraphicsStructures::ReadXMLJointDistance(XML_Document_Node* xmlNode, Gff4::
     unsigned int flags;
     float minD;
     Vector4 vec;
-    std::wstring text;
-    text = *((XML_Document_Node*)xmlNode)->GetAttribute(String(L"Spring"), g_emptyString);
+    String text;
+    text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"Spring"), g_emptyString);
     vec.x = 0.0f;
     vec.y = 0.0f;
     vec.z = 0.0f;
@@ -75,19 +51,19 @@ void GraphicsStructures::ReadXMLJointDistance(XML_Document_Node* xmlNode, Gff4::
     } else {
         ParseVector3Text(text, &vec.x);
     }
-    text = *((XML_Document_Node*)xmlNode)->GetAttribute(String(L"MinDistance"), g_emptyString);
+    text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"MinDistance"), g_emptyString);
     if (text.length == 0) {
         minD = 0.0f;
     } else {
         minD = ((String*)&text)->WideToFloat();
     }
-    text = *((XML_Document_Node*)xmlNode)->GetAttribute(String(L"MaxDistance"), g_emptyString);
+    text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"MaxDistance"), g_emptyString);
     if (text.length == 0) {
         maxD = 0.0f;
     } else {
         maxD = ((String*)&text)->WideToFloat();
     }
-    text = *((XML_Document_Node*)xmlNode)->GetAttribute(String(L"DistanceFlags"), g_emptyString);
+    text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"DistanceFlags"), g_emptyString);
     if (text.length == 0) {
         flags = 0;
     } else {

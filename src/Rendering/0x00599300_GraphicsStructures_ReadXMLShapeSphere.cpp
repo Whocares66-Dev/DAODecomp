@@ -1,33 +1,15 @@
+#include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+// FlatRef also carries a legacy TemplateView declaration.
+#define TemplateView FlatRefTemplateView
+#include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 extern std::wstring g_emptyString;
-
-namespace Gff4 {
-
-
-class FlatRef {
-public:
-    TemplateView* GetTemplateView(void* out);
-    void SetFloatField(void* field, const float* v);
-};
-}
 
 class String {
 public:
     float WideToFloat();
-};
-
-class XML_Document_Node {
-public:
-    void* GetAttribute(const void* name, void* defaultValue);
 };
 
 namespace Math {
@@ -44,7 +26,7 @@ public:
 __forceinline void SetFloat(Gff4::FlatRef* ref, unsigned id, float v)
 {
     int view[4];
-    ref->SetFloatField(ref->GetTemplateView(view)->FindFieldById(id), &v);
+    ref->SetFloatField(((Gff4::TemplateView*)ref->GetTemplateView(view))->FindFieldById(id), &v);
 }
 
 // FUNCTION: 0x00599300
@@ -53,12 +35,12 @@ void GraphicsStructures::ReadXMLShapeSphere(void* xmlNode, void* flatRef)
     XML_Document_Node* node = (XML_Document_Node*)xmlNode;
     {
         std::wstring name(L"Radius");
-        String* sb = (String*)node->GetAttribute(&name, &g_emptyString);
+        String* sb = (String*)&node->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString);
         SetFloat((Gff4::FlatRef*)flatRef, 0x17b8, sb->WideToFloat());
     }
     {
         std::wstring name(L"Radius");
-        String* sb = (String*)node->GetAttribute(&name, &g_emptyString);
+        String* sb = (String*)&node->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString);
         volume = Math::SphereVolume(sb->WideToFloat());
     }
 }

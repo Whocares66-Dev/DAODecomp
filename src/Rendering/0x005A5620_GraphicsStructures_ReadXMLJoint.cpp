@@ -1,23 +1,50 @@
 #include <xmmintrin.h>
-#include "Gff4/TemplateView.h"
-namespace std { class wstring { public: wchar_t buf[8]; int pad; unsigned length; int capacity; wstring(); wstring(const wchar_t*); ~wstring(); void operator=(const wstring&); }; }
-namespace ECBase { class ECString: public std::wstring { public: ECString(const wchar_t* s):std::wstring(s) {} }; }
-class XML_Document_Node { public: ECBase::ECString& GetAttribute(const ECBase::ECString&, ECBase::ECString&); };
-class String : public ECBase::ECString { public: String(const wchar_t* s):ECBase::ECString(s) {} int WideToLong(); float WideToFloat(); };
+// The XML header supplies the binary interface for wide strings.
+#define wstring wstring_real
+#define ECString ECStringStorage
+#include "ECBase/ECString.h"
+#undef ECString
+#undef wstring
+// Supply the two out-of-line file methods missing from FlatRef.h. Only File
+// has a two-argument GetTemplateView declaration in this header.
+#define VIEW_1
+#define VIEW_2 ; unsigned AllocStruct(unsigned, const void*)
+#define VIEW_3
+#define SELECT_VIEW(a,b,c,selected,...) selected
+#define EXPAND_VIEW(args) SELECT_VIEW args
+#define GetTemplateView(...) GetTemplateView(__VA_ARGS__) EXPAND_VIEW((__VA_ARGS__,VIEW_3,VIEW_2,VIEW_1))
+#define AddString(arg) AddString(arg); void* GetRefAtOffset(void*, unsigned)
+#include "Gff4/FlatRef.h"
+#undef AddString
+#undef GetTemplateView
+#undef EXPAND_VIEW
+#undef SELECT_VIEW
+#undef VIEW_3
+#undef VIEW_2
+#undef VIEW_1
+#include "XML_Document_Node.h"
+class String : public std::wstring { public: String(const wchar_t* s):std::wstring(s) {} operator const ECBase::ECString&() const { return reinterpret_cast<const ECBase::ECString&>(*this); } int WideToLong(); float WideToFloat(); };
 extern ECBase::ECString g_emptyString;
 extern float g_jointLimitInfinity;
-namespace Gff4 {
-class File { public: unsigned AllocStruct(unsigned,const void*); };
-class FlatFile : public File { public: void* GetRefAtOffset(void*,unsigned); };
-class FlatRef { public: FlatFile* file; int a,b; void* GetTemplateView(void*); void SetVector4Field(void*,const float*); void SetFloatField(void*,const float*); void SetDwordField(void*,const unsigned*); void SetByteField(void*,const unsigned char*); __forceinline void SetByteFieldById(unsigned id,const unsigned char& value) { int view[4]; SetByteField(((TemplateView*)GetTemplateView(view))->FindFieldById(id),&value); } void SetStringField(unsigned,void*); void SetStructRefFieldById(unsigned,void*); };
+static __forceinline void SetByteFieldById(Gff4::FlatRef* ref, unsigned id, const unsigned char& value) {
+ int view[4];
+ ref->SetByteField(((Gff4::TemplateView*)ref->GetTemplateView(view))->FindFieldById(id), &value);
 }
 struct __declspec(align(16)) Vector3 { union { struct { float x,y,z,w; }; __m128 simd; }; Vector3() {} Vector3(float a,float b,float c):x(a),y(b),z(c) {} static const Vector3& UnitX() { static Vector3 s_vector(1.0f,0.0f,0.0f); return s_vector; } static const Vector3& UnitZ() { static Vector3 s_vector(0.0f,0.0f,1.0f); return s_vector; } static const Vector3& Zero() { static Vector3 s_vector(0.0f,0.0f,0.0f); return s_vector; } };
 class GraphicsStructures { public: char pad[0x314]; unsigned unk314[10]; void ReadXMLJoint(XML_Document_Node*,Gff4::FlatRef*); void ParseVector3Text(const std::wstring&,float*); int ParseJointType(void*); void ReadXMLJointD6(XML_Document_Node*,Gff4::FlatRef*); void ReadXMLJointDistance(XML_Document_Node*,Gff4::FlatRef*); void ReadXMLJointPulley(XML_Document_Node*,Gff4::FlatRef*); void ReadXMLJointRevolute(XML_Document_Node*,Gff4::FlatRef*); void ReadXMLJointSpherical(XML_Document_Node*,Gff4::FlatRef*); };
+struct ConstructText {}; inline void* operator new(size_t, void* buffer, ConstructText) { return buffer; }
+class JointText {
+ __declspec(align(4)) wchar_t buffer[sizeof(std::wstring)/sizeof(wchar_t)];
+public:
+ __forceinline JointText() { ::new(buffer, ConstructText()) std::wstring; }
+ __forceinline ~JointText() { value().~wstring(); }
+ __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(buffer); }
+};
 // FUNCTION: 0x005A5620
 void GraphicsStructures::ReadXMLJoint(XML_Document_Node* node,Gff4::FlatRef* ref) {
  struct { unsigned char pad0,pad1,pad2,enabled; XML_Document_Node* node; float torque,force; unsigned type,value; } values;
  values.node=node; float& force=values.force; float& torque=values.torque; unsigned& type=values.type;
- std::wstring text;
+ JointText storage; std::wstring& text=storage.value();
  struct { Vector3 n1,a1,n2,a2,p2,p1; } vectors;
  Vector3& n1=vectors.n1; Vector3& a1=vectors.a1; Vector3& n2=vectors.n2; Vector3& a2=vectors.a2; Vector3& p2=vectors.p2; Vector3& p1=vectors.p1;
  text=node->GetAttribute(String(L"LocalNormal1"),g_emptyString);
@@ -53,7 +80,7 @@ void GraphicsStructures::ReadXMLJoint(XML_Document_Node* node,Gff4::FlatRef* ref
  ref->SetFloatField(((Gff4::TemplateView*)ref->GetTemplateView(view))->FindFieldById(0x17c7),&force);
  ref->SetFloatField(((Gff4::TemplateView*)ref->GetTemplateView(view))->FindFieldById(0x17c8),&torque);
  }
- ref->SetByteFieldById(0x17c9,(values.enabled = ((String*)&node->GetAttribute(String(L"CollisionEnabled"),g_emptyString))->WideToLong()!=0));
+ SetByteFieldById(ref,0x17c9,(values.enabled = ((String*)&node->GetAttribute(String(L"CollisionEnabled"),g_emptyString))->WideToLong()!=0));
  Gff4::FlatFile* file=ref->file;
  switch(type) {
  case 0: { Gff4::FlatRef child; file->GetRefAtOffset(&child,file->AllocStruct(unk314[0],0)); ref->SetStructRefFieldById(0x17c0,&child); break; }

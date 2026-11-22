@@ -1,19 +1,13 @@
-void __cdecl operator delete(void* p);
+#include "D3DDriver/D3DPixelShader.h"  // verified class header (tools/adopt.py)
 
 namespace D3DDriver {
 
 class D3DGraphicsDriver;
 
-class D3DPixelShader {
-public:
-    int pad0[0xa4 / 4];
-    D3DPixelShader(void* bytecode, void* device, D3DGraphicsDriver* driver);
-};
-
 class D3DGraphicsDriver {
 public:
     int pad0[0x100 / 4];
-    void* device;  // +0x100
+    IDirect3DDevice9* device;  // +0x100
     D3DPixelShader* CreatePixelShaderFromBytecode(void* bytecode);
 };
 }

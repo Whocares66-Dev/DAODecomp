@@ -1,18 +1,9 @@
 #include <windows.h>
+#include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 
 namespace GraphicsStructures {
 
 struct __declspec(align(16)) Vec3 { float x, y, z, w; };
-
-struct VertexElement {
-    VertexElement();
-    int stream;
-    int offset;
-    int type;
-    int method;
-    int usage;
-    int usageIndex;
-};
 
 }
 
@@ -87,11 +78,11 @@ void* __cdecl GraphicsStructures::CreateSphereDeviceMesh(const Vec3* centre, flo
     void* vbData = verts;
     elems[1].stream = -1;
     elems[0].stream = 0;
-    elems[0].method = 0;
-    elems[0].type = 2;
-    elems[0].usageIndex = 0;
-    elems[0].offset = 0;
     elems[0].usage = 0;
+    elems[0].unk8 = 2;
+    elems[0].unk14 = 0;
+    elems[0].unk4 = 0;
+    elems[0].usageIndex = 0;
     void* vb = g_primitiveGraphicsDriver->CreateVertexStream(vbData, vbCount * 12, 2, 1, 0, 0);
     g_primitiveSphereVertexBuffer = vb;
     SphereBufferRef ref;

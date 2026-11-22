@@ -1,6 +1,15 @@
 #include <new>
 #include <intrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the reader header's auxiliary declarations from this caller's types.
+#define TemplateView ReaderTemplateView
+#define wstring ReaderWString
+// Retain the caller's noalias contract on the verified declaration.
+#define GetListPtrById(...) UnannotatedGetListPtrById(__VA_ARGS__); __declspec(noalias) void* GetListPtrById(__VA_ARGS__)
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef GetListPtrById
+#undef wstring
+#undef TemplateView
 #pragma intrinsic(_ReadBarrier)
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
@@ -8,9 +17,11 @@ template<class T> struct vector { void* alloc; T* first; T* last; T* end; __decl
 }
 namespace Gff4 {
 
-struct StructReader { int pad[4]; std::wstring ReadWStringById(unsigned, const std::wstring&); __declspec(noalias) void GetListPtrById(void*, unsigned); TemplateView GetTemplateView(); };
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(int x,int y,int z,int w){ a=x; b=y; c=z; d=w; } void GetStructReader(StructReader*); };
 }
+// The reader's explicit output parameter is the ABI's hidden return buffer.
+typedef std::wstring (Gff4::StructReader::*ReadStringResult)(unsigned, const std::wstring&);
+typedef Gff4::TemplateView (Gff4::StructReader::*ReadTemplateResult)();
 class ObjectNode;
 namespace Multithreading { template<class T> struct SynchSafePointer { T* target; unsigned char weak; void CopyFrom(const SynchSafePointer&); __forceinline SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); } }; }
 class GraphicsStructures {
@@ -29,14 +40,14 @@ GraphicsStructures::ObjectNodeEmitterTargetBlueprint* GraphicsStructures::ReadEm
  std::vector<unsigned>* path; { unsigned tag=26; path = &stack; path->push_back(tag); }
  ObjectNodeEmitterTargetBlueprint* node = new ObjectNodeEmitterTargetBlueprint;
  if (!node) return 0;
- node->name = reader->ReadWStringById(6000, std::wstring());
+ node->name = (reader->*reinterpret_cast<ReadStringResult>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
  ObjectNodeBlueprint* child=0; List list; reader->GetListPtrById(&list,6999);
  unsigned count = list.data ? *list.data : 0;
  for(unsigned i=0;i<count;++i) {
  Entry* entry=(Entry*)(list.data+1)+i;
  int dataOffset=entry->offset; _ReadBarrier();
  Gff4::StructReader sub; Gff4::GenericRef(list.a,list.b,dataOffset,entry->type).GetStructReader(&sub);
- unsigned label=sub.GetTemplateView().GetLabel();
+ unsigned label=(sub.*reinterpret_cast<ReadTemplateResult>(&Gff4::StructReader::GetTemplateView))().GetLabel();
  switch(label) {
  case 0x72747461: goto checkChild;
  case 0x65646f6e: child=ReadBoneBlueprint(&sub); break;

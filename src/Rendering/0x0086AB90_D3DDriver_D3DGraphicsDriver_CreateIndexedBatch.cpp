@@ -1,53 +1,4 @@
-// D3DVertexDeclaration layout from the packet, using the real Direct3D SDK.
-
-namespace D3DDriver {
-class D3DStateCache {
-public:
-    void SetVertexDeclaration(void* declaration, bool force);
-};
-}
-
-// Use the Direct3D SDK interfaces in place of the verified header's SDK stand-ins.
-#include <d3d9.h>
 #include <GraphicsStructures/VertexElement.h>
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    IMemoryFootprint() {}
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
-};
-}
-namespace D3DDriver {
-class D3DResetable {
-public:
-    D3DResetable(void* driver);
-    virtual ~D3DResetable();
-    virtual void ReleaseForReset();
-    virtual void OnDeviceReset(IDirect3DDevice9*) = 0;
-    virtual void OnDeviceLost(int) = 0;
-    virtual void IsLost();
-    void* driver;
-    bool lost;
-    bool registered;
-};
-class D3DGraphicsDriver;
-class D3DVertexDeclaration : private D3DResetable, public Graphics::IMemoryFootprint {
-public:
-    struct CreateDeviceDeclaration { static const unsigned int s_elementTypeToD3D[18]; static const unsigned int s_elementUsageToD3D[14]; };
-    D3DVertexDeclaration(GraphicsStructures::VertexElement*, IDirect3DDevice9*, D3DGraphicsDriver*);
-    virtual ~D3DVertexDeclaration();
-    virtual void OnDeviceReset(IDirect3DDevice9*);
-    virtual void OnDeviceLost(int);
-    virtual void CreateDeviceDeclaration(int*, IDirect3DDevice9*);
-    virtual void Bind(D3DStateCache*);
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
-    IDirect3DVertexDeclaration9* d3dDeclaration;
-    void* elements;
-};
-}
-
 
 namespace Renderer {
 class Obj;
@@ -88,19 +39,39 @@ __forceinline Renderer::VertexStream& StreamAt(VertexStreams& streams, unsigned 
     return index < streams.size() ? streams[index] : DAT_00c2c088;
 }
 
-namespace Graphics {
-class VertexStreamMask {
-public:
-    unsigned usage;
-    unsigned texcoordSets;
-    unsigned char colourSets;
-    VertexStreamMask();
-    void SetUsage(unsigned int v);
-    void SetTexCoords(unsigned int v);
-    void SetColors(unsigned char value);
-    ~VertexStreamMask();
-};
-}
+namespace D3DDriver { class D3DBatchIndex; }
+
+// The reset registration header describes the driver's vtable. Supply the
+// additional members used here in the same class, after its final placeholder.
+#define vf106() vf106(); \
+    static unsigned int s_primitiveTypeToD3D[6]; \
+    int pad4[(0x100 - 4) / 4]; \
+    IDirect3DDevice9* device; \
+    D3DBatchIndex* CreateIndexedBatch(Renderer::Obj* indexBuffer, VertexStreams* streams, unsigned indexCount, \
+        unsigned primitiveType, int p5, int p6, int p7, GraphicsStructures::VertexElement* elements, \
+        int vertexCount, int unused, bool alternateType);
+#include "D3DDriver/D3DResetable.h"
+#undef vf106
+
+#include "Graphics/IMemoryFootprint.h"
+
+// These out-of-line mask operations are called by the original batch builder.
+#define SetColors(value) SetColors(value); VertexStreamMask(); ~VertexStreamMask(); void SetUsage(unsigned int); void SetTexCoords(unsigned int)
+#include "Graphics/VertexStreamMask.h"
+#undef SetColors
+
+// The declaration header embeds its older base layouts and D3D interfaces.
+#define D3DResetable VertexDeclarationResetable
+#define IMemoryFootprint VertexDeclarationMemoryFootprint
+#define D3DVERTEXELEMENT9 DeclarationVertexElement9
+#define IDirect3DDevice9 DeclarationDevice9
+#define IDirect3DVertexDeclaration9 DeclarationInterface9
+#include "D3DDriver/D3DVertexDeclaration.h"
+#undef IDirect3DVertexDeclaration9
+#undef IDirect3DDevice9
+#undef D3DVERTEXELEMENT9
+#undef IMemoryFootprint
+#undef D3DResetable
 
 namespace D3DDriver {
 
@@ -126,15 +97,6 @@ public:
     D3DBatchIndex(int p1, int p2, int p3, int p4, int p5, int p6, int p7, D3DVertexDeclaration* declaration);
 };
 
-class D3DGraphicsDriver {
-public:
-    static unsigned int s_primitiveTypeToD3D[6];
-    int pad0[0x100 / 4];
-    IDirect3DDevice9* device;  // +0x100
-    D3DBatchIndex* CreateIndexedBatch(Renderer::Obj* indexBuffer, VertexStreams* streams, unsigned indexCount,
-        unsigned primitiveType, int p5, int p6, int p7, GraphicsStructures::VertexElement* elements,
-        int vertexCount, int unused, bool alternateType);
-};
 }
 
 // FUNCTION: 0x0086AB90
@@ -153,7 +115,7 @@ D3DDriver::D3DBatchIndex* D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(Rende
     mask.SetColors(color);
     unsigned int prim = s_primitiveTypeToD3D[primitiveType];
     unsigned int primCount = GetPrimitiveCount(indexCount, prim);
-    D3DVertexDeclaration* decl = new D3DVertexDeclaration(elements, device, this);
+    D3DVertexDeclaration* decl = new D3DVertexDeclaration(reinterpret_cast<int*>(elements), reinterpret_cast<DeclarationDevice9*>(device), this);
     int batchType = alternateType ? 0x17 : 2;
     batch = new D3DBatchIndex(batchType, primCount, prim, p5, vertexCount, p6, p7, decl);
     batch->streamMask = mask;

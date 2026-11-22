@@ -1,21 +1,6 @@
 // Candidate for 0x00A371F0 CResGFF::ReadFieldCExoString. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    void Assign(const char* s, unsigned int len);
-};
-}
-
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class CResGFF {
 public:
     virtual ~CResGFF();
@@ -55,22 +40,22 @@ void* CResGFF::ReadFieldCExoString(void* result, void* structRef, char* label, i
             unsigned int len = *puVar2;
             if ((unsigned int)structRef < len + 4) {
                 *success = 0;
-                ((std::wstring*)result)->std::wstring::wstring(*(std::wstring*)defaultValue);
+                ((std::wstring*)result)->std::basic_string<wchar_t>::basic_string(*(std::wstring*)defaultValue);
                 return result;
             }
             *success = 1;
-            ((ECBase::ECString*)result)->Assign((char*)(puVar2 + 1), len);
+            ((ECBase::ECString*)result)->ECBase::ECString::ECString((char*)(puVar2 + 1), len);
             return result;
         }
         *success = 0;
-        ((std::wstring*)result)->std::wstring::wstring(*(std::wstring*)defaultValue);
+        ((std::wstring*)result)->std::basic_string<wchar_t>::basic_string(*(std::wstring*)defaultValue);
         return result;
     }
     *success = 0;
-    ((std::wstring*)result)->std::wstring::wstring(*(std::wstring*)defaultValue);
+    ((std::wstring*)result)->std::basic_string<wchar_t>::basic_string(*(std::wstring*)defaultValue);
     return result;
     }
     *success = 0;
-    ((std::wstring*)result)->std::wstring::wstring(*(std::wstring*)defaultValue);
+    ((std::wstring*)result)->std::basic_string<wchar_t>::basic_string(*(std::wstring*)defaultValue);
     return result;
 }

@@ -1,3 +1,12 @@
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
+// Dependency.h supplies independent partial declarations for these names.
+#define Object DependencyObjectHeaderView
+#define wstring DependencyWideString
+#define IMemoryFootprint DependencyMemoryFootprint
+#include "GraphicsStructures/Dependency.h"
+#undef IMemoryFootprint
+#undef wstring
+#undef Object
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Math {
 struct Vector4f {
@@ -23,42 +32,6 @@ public:
     virtual void RegisterPhysics(void* scene);
 };
 
-class Dependency {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10();
-    virtual bool ReturnFalse();
-    virtual bool ReturnFalse_18();
-    char pad0[0x28];
-    Dependency* partner;
-};
-
-}
-namespace Physics {
-class PhysicsObject {
-public:
-    virtual ~PhysicsObject();
-    virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10();
-    virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20();
-    virtual void vf24();
-    virtual void CreateJoints();
-    virtual void CreateLinkedObjects();
-    virtual void AttachCloths();
-    virtual void vf34();
-    virtual void SetDword_0x2c(int v);
-    virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48();
-    virtual void vf4C();
-    virtual unsigned int GetGroupsMask();
-    virtual void vf54();
-    virtual void SetGroupsMask(unsigned int mask);
-};
-
-class PhysicsScene {
-public:
-    virtual void vf00();
-    virtual void* vf04(void* position, void* node);
-};
-
 }
 namespace Graphics {
 class IBaseObject {
@@ -81,25 +54,23 @@ public:
 };
 }
 
+// This pointer-vector specialization retains the object's three-pointer storage.
 namespace std {
-template<class T> struct vector {
+template<> class vector<GraphicsStructures::ObjectNodeEmitter*> {
+public:
+    typedef GraphicsStructures::ObjectNodeEmitter* T;
     static T s_default;
-    T* first;
-    T* last;
-    T* end;
+    T* first; T* last; T* end;
     unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
     __forceinline T& operator[](unsigned int i) { if(i < size()) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; } return s_default; }
 };
 }
-
-namespace ECBase {
-template<class T> struct ECDynArray {
-    static T s_default;
-    T* first;
-    T* last;
-    T* end;
+// Preserve this partial object's offsets while using the header's default element.
+namespace ObjectStorage {
+template<class T> struct PointerArray {
+    T* first; T* last; T* end;
     unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline T& operator[](unsigned int i) { if(i < size()) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; } return s_default; }
+    __forceinline T& operator[](unsigned int i) { if(i < size()) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; } return ECBase::ECDynArray<T>::s_default; }
 };
 }
 
@@ -119,7 +90,7 @@ private:
     char pad3[0x1B0 - 0x104];
     Physics::PhysicsObject* physicsObject;
     char pad4[0x25C - 0x1B4];
-    ECBase::ECDynArray<Dependency*> dependents;
+    ObjectStorage::PointerArray<Dependency*> dependents;
 };
 }
 
@@ -145,13 +116,21 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void* physicsScene)
     pos.y = place.y * inv;
     pos.z = inv * place.z;
 
-    Physics::PhysicsObject* newObj = (Physics::PhysicsObject*)((Physics::PhysicsScene*)physicsScene)->vf04(&pos, node);
+    // The header's vf04 has no recovered signature. This call-site view
+    // supplies its two arguments and pointer result while retaining virtual dispatch.
+    struct SceneCreationCall {
+        virtual void slot0() = 0;
+        virtual Physics::PhysicsObject* Invoke(void*, void*) = 0;
+    };
+    Physics::PhysicsScene* scene = (Physics::PhysicsScene*)physicsScene;
+    Physics::PhysicsObject* newObj = reinterpret_cast<SceneCreationCall*>(scene)->Invoke(&pos, node);
     Physics::PhysicsObject* old = physicsObject;
     if (old != 0) {
         delete old;
     }
     physicsObject = newObj;
-    newObj->SetDword_0x2c(1);
+    typedef void (__thiscall *SetObjectState)(Physics::PhysicsObject*, int);
+    ((SetObjectState)(*(void***)newObj)[14])(newObj, 1);
     ((Object*)((char*)this - 0xC))->CreateNodePhysicsActors();
     physicsObject->CreateJoints();
     physicsObject->CreateLinkedObjects();
@@ -162,7 +141,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void* physicsScene)
     } else {
         groupsMask = physicsObject->GetGroupsMask();
     }
-    physicsObject->SetDword_0x2c(2);
+    ((SetObjectState)(*(void***)physicsObject)[14])(physicsObject, 2);
 
     for (unsigned int i = 0; i < emitters.size(); ++i) {
         ObjectNodeEmitter** pe;
@@ -174,9 +153,10 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void* physicsScene)
         Dependency** pd;
         pd = &dependents[i];
         Dependency* d = *pd;
-        if (d->ReturnFalse()) {
-            if (d->ReturnFalse_18()) {
-                void* p = d->partner != 0 ? (void*)((char*)d->partner + 8) : 0;
+        typedef bool (__thiscall *DependencyPredicate)(Dependency*);
+        if (((DependencyPredicate)(*(void***)d)[5])(d)) {
+            if (((DependencyPredicate)(*(void***)d)[6])(d)) {
+                void* p = d->owner != 0 ? (void*)((char*)d->owner + 8) : 0;
                 ((Graphics::IBaseObject*)((char*)this - 4))->BindEmittersToPhysics(p);
             }
         }

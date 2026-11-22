@@ -1,5 +1,6 @@
 // Candidate for 0x0058C0F0 GraphicsStructures::ObjectNodeWeapontrailBlueprint::~ObjectNodeWeapontrailBlueprint.
 
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -8,20 +9,12 @@ public:
 };
 }
 
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b) = 0;
-};
-}
-
 namespace GraphicsStructures {
 
 class ObjectNodeBlueprint : public Graphics::IMemoryFootprint {
 public:
     virtual ~ObjectNodeBlueprint();
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b);
+    virtual void GetMemoryFootprint(int* a, int* b);
     virtual void Instantiate(void* a);
     virtual void GetNodeSize(void* a);
     virtual int GetTreeSize(int arg);
@@ -67,7 +60,7 @@ public:
 class ObjectNodeWeapontrailBlueprint : public ObjectNodeBlueprint {
 public:
     virtual ~ObjectNodeWeapontrailBlueprint();
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* shared);
+    virtual void GetMemoryFootprint(int* size, int* shared);
     virtual void Instantiate(void* a);
     virtual void GetNodeSize(void* a);
     virtual unsigned char GetUseVariationTint();
