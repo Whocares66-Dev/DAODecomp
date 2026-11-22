@@ -1,8 +1,9 @@
 // best attempt, score 8 (0 = match), GPT-6.1 Terra (Codex): Score 8, zero byte differences across all 320 bytes; checker incorrectly treats compiler-generated EH handler and funcinfo names containing FUN_00A0F0A0 as references to the function address, rejecting addresses 0x00AC9380 and 0x00BE4A78. Tried loop layouts, entry constructor, local order, and equivalent expressions; byte match achieved, reference checks remain erroneous.
 #include <string.h>
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 namespace OC3Ent { namespace Face {
 void __cdecl FxFree(void*, unsigned);
-struct FxString { char* data; unsigned capacity, length; FxString(const char*, unsigned); ~FxString() { FxFree(data, capacity); } };
+
 } }
 struct FaceText { char* data; unsigned capacity, length; FaceText& FUN_00A08C90(const FaceText&); FaceText(const FaceText& src) { FUN_00A08C90(src); } ~FaceText() { OC3Ent::Face::FxFree(data, capacity); } };
 struct Entry { FaceText text; unsigned short value; Entry(const FaceText& t, const unsigned short* v) : text(t), value(*v) {} };

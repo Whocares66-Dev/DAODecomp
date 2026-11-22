@@ -10,10 +10,13 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 extern int DAT_00c313c4;
 namespace std {
 template<class T> class vector { public:
+ explicit vector(unsigned int count);
+ void _Tidy() throw();
+ ~vector() { _Tidy(); }
  void VectorReserveIfLarger(unsigned int); void push_back(const T&); void resize(unsigned int);
  unsigned int size() const { return _Myfirst == 0 ? 0 : _Mylast - _Myfirst; }
  __forceinline T& operator[](unsigned int i) { T* p; if (i < size()) { if (i >= size()) _invalid_parameter_noinfo(); p = &_Myfirst[i]; _ReadWriteBarrier(); } else { p = (T*)&DAT_00c313c4; } return *p; }
- int unk0; T* _Myfirst; T* _Mylast;
+ int unk0; T* _Myfirst; T* _Mylast; T* _Myend;
 };
 }
 namespace Multithreading {

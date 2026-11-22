@@ -1,8 +1,9 @@
 // best attempt, score 8 (0 = match), GPT-6.1 Sol (Codex): Best score 13: one SIB byte differs at +0x57 (original [edx+esi], compiled [esi+edx]); infinite loop with insertion in the end-test branch fixed all later body differences (44 to 13). Reversed indexing, integer and signed pointer arithmetic, restrict, unsigned byte cast, signed index, forceinline helpers in both parameter orders, and split hash arithmetic left the SIB unchanged. Nonvolatile text changes loop code. Unsigned return worsened score to 48; break-if layout to 179. One common-result trial failed compilation. Suspect compiler operand ordering. TOOL: checker says original size 73 although full listing covers 320 bytes across split ranges, and reports unnamed EH handler at 0x00AC9380 and funcinfo at 0x00BE4A78 as name errors.
 #include <string.h>
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 namespace OC3Ent { namespace Face {
 void __cdecl FxFree(void*, unsigned);
-struct FxString { char* data; unsigned capacity, length; FxString(const char*, unsigned); ~FxString() { FxFree(data, capacity); } };
+
 } }
 struct FaceText { char* data; unsigned capacity, length; FaceText& FUN_00A08C90(const FaceText&); FaceText(const FaceText& x) { FUN_00A08C90(x); } ~FaceText() { OC3Ent::Face::FxFree(data, capacity); } };
 struct Entry { FaceText text; unsigned value; Entry(const FaceText& x, unsigned* v) : text(x), value(*v) {} };

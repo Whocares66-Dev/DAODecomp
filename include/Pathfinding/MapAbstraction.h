@@ -1,0 +1,79 @@
+#pragma once
+#include <string.h>
+#include "Gff4/StructReader.h"
+void __cdecl _invalid_parameter_noinfo();
+struct Word { unsigned int x; };
+struct SuperPair { short hi; short lo; };
+namespace Input { struct Binding { unsigned int index; int entrance; unsigned char place; }; }
+namespace std {
+template<class T> class vector {
+public:
+    void* proxy;
+    T* first;
+    T* last;
+    T* end;
+    vector() : first(0), last(0), end(0) {}
+    void _Tidy() throw();
+    ~vector() { _Tidy(); }
+    vector& operator=(const vector&);
+    void resize(unsigned int, T);
+    void resize(unsigned int n) { resize(n, T()); }
+    void resize(unsigned int, Word);
+    void push_back(const T&);
+    void push_back(const Input::Binding*);
+    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last-first); }
+    bool empty() const { return size() == 0; }
+    void pop_back() { if (first != 0 && size() != 0) --last; }
+    T& operator[](unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
+};
+}
+namespace Pathfinding {
+struct Grid { int pad[8]; union { int width; int columns; }; union { int height; int rows; }; };
+struct Block { unsigned short offset; unsigned char entranceCount; unsigned char unk3; };
+struct FloodBits { int bitCount; std::vector<unsigned int> words; FloodBits() : bitCount(0) {} };
+class MapAbstraction {
+public:
+    int HasSecondLevel();
+    void Free();
+    int BlockOfCell(int column, int row);
+    int SuperBlockCells();
+    int EntranceCount(int block);
+    int ParentBlock(int block);
+    unsigned int GetMaskWordCount();
+    unsigned int BlockOffset(unsigned int index);
+    void EntranceCell(int block, int entrance, int* outColumn, int* outRow);
+    int ParentEntrance(int block, int k);
+    void SuperEntranceCell(int block, int entrance, int* outColumn, int* outRow);
+    void FindChildEntrance(int superBlock, int superEntrance, int* outBlock, int* outEntrance);
+    int EdgesEnd(int block, int offset);
+    int EdgesBegin(unsigned int index, unsigned int count);
+    void RestoreEntrancePlaces();
+    void RestoreSuperEntrancePlaces();
+    MapAbstraction(Grid* grid, int sectorSize, const std::vector<void*>& sectors, const std::vector<unsigned char>& memory);
+    MapAbstraction(const Grid* g, int bs, const Block* b, unsigned int n, const unsigned char* m, unsigned int mn);
+    void OverrideEntrancePlace(int block, int entrance, int column, int row);
+    void ToSub(int column, int row, int* outColumn, int* outRow) {
+        *outColumn = (int)(column * 16.0 / (float)(unk0 + unk0)),
+        *outRow = (int)((float)row * 16.0 / (float)(unk0 + unk0));
+    }
+    void ToSub2(int* v) { *v = (int)((*v * 16.0) / (float)(this->blockSize << 1)); }
+    void OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row);
+    MapAbstraction(Grid* grid, int sectorSize, void* const* blocks, unsigned int blockCount, const unsigned char* memory, unsigned int memorySize);
+    static MapAbstraction* Load(Gff4::StructReader* sr, Grid* param2);
+    unsigned int EdgesEnd(unsigned int index, unsigned int count);
+    void Neighbours(int block, int k, std::vector<unsigned int>* volatile out);
+    void SuperNeighbours(int block, int entrance, std::vector<SuperPair>* out);
+    int FloodFindRegion(int column, int row, int block);
+    int RegionOfCell(int column, int row);
+    union { int blockSize; int unk0; };
+    int blockColumns;
+    int blockRows;
+    union { int wrapIndex; int unkC; };
+    std::vector<Block> blocks;
+    std::vector<unsigned char> memory;
+    const Grid* grid;
+    FloodBits floodVisited;
+    std::vector<Input::Binding> savedPlaces;
+    std::vector<Input::Binding> savedSuperPlaces;
+};
+}

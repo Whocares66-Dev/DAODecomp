@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 
 struct IDirect3DDevice9;
 
@@ -31,10 +32,7 @@ public:
     virtual bool FindBestCreationParameters(DisplayParams* in, DisplayParams* out, int* t, HWND hwnd, void* drv, int one);
 };
 
-class D3DStateCache {
-public:
-    void Reset(void* owner);
-};
+
 
 class D3DGraphicsDriver {
 public:

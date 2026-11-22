@@ -1,9 +1,7 @@
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
 
-class D3DStateCache {
-public:
-    void SetSamplerState(int sampler, int type, int value, bool force);
-};
+
 
 class D3DGraphicsDriver {
 public:

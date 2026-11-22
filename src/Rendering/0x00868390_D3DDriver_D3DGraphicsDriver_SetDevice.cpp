@@ -1,14 +1,12 @@
 // The capabilities header carries a minimal driver view; this file needs the fuller layout below.
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 #define D3DGraphicsDriver D3DGraphicsDriverCapsView
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #undef D3DGraphicsDriver
 
 namespace D3DDriver {
 
-class D3DStateCache {
-public:
-    void SetDevice(IDirect3DDevice9* dev, const D3DCAPS9* caps);
-};
+
 
 class D3DGraphicsDriver {
 public:

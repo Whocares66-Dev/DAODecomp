@@ -1,6 +1,7 @@
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 namespace OC3Ent { namespace Face {
 class FxName { public: FxName(const char*); ~FxName(); int unk0; };
-class FxString { public: FxString(const char*, unsigned); ~FxString(); int unk0, unk4, unk8; };
+
 class FxNamedObject { public: FxNamedObject(); virtual ~FxNamedObject(); int unk4; };
 class FxObject { public: ~FxObject(); int unk0, unk4, unk8, unkC; };
 class FxLinkFn : public FxNamedObject { public: FxLinkFn(); FxObject unk8; int unk18, unk1C; unsigned char unk20; };

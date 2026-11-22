@@ -1,4 +1,5 @@
 // Keep the headers' partial stage and group declarations separate.
+#include "Renderer/ISubmissionOperation.h"  // verified class header (tools/adopt.py)
 #define SubmissionStage SubmissionGroupStage
 #include "Renderer/SubmissionGroup.h"
 #undef SubmissionStage
@@ -35,10 +36,7 @@ public:
 }
 
 namespace Renderer {
-class ISubmissionOperation {
-public:
-    static void* Create(int a, void* b, void* c, void* d);
-};
+
 
 class SubmissionStage {
 public:

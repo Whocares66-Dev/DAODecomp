@@ -1,6 +1,7 @@
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 namespace OC3Ent { namespace Face {
 class FxName { public: FxName(const char*); ~FxName(); int unk0; };
-class FxString { public: FxString(const char*, unsigned int); ~FxString(); int unk0[3]; };
+
 struct FxNameValue { FxName name; float value; };
 struct FxConstData {
     int p, capacity, count;

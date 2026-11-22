@@ -1,7 +1,6 @@
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-struct D3DStateCache {
-    void Flush(int unused);
-};
+
 
 struct D3DDeviceStateCache : D3DStateCache {
     void DrawPrimitiveUP(unsigned int primitiveType, unsigned int primitiveCount, void* vertexData, unsigned int stride);

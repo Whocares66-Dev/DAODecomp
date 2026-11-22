@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 
 namespace OC3Ent { namespace Face {
 
@@ -17,12 +18,7 @@ public:
     unsigned refs;
 };
 
-class FxString {
-public:
-    char* data;
-    unsigned capacity;
-    unsigned length;
-};
+
 
 class FxRefString : public FxRefObject {
 public:

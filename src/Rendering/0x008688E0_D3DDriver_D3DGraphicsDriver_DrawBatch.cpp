@@ -1,9 +1,7 @@
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
 
-class D3DStateCache {
-public:
-    int unk0;
-};
+
 
 class D3DBatch {
 public:

@@ -1,9 +1,6 @@
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-class D3DStateCache {
-public:
-    int unk0;
-    void SetPixelShader(void* pixelShader, bool force);
-};
+
 
 class D3DPixelShaderObject {
 public:

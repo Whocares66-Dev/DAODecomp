@@ -1,8 +1,9 @@
 // best attempt, score 8 (0 = match), sol, from a run that did not finish (no-result: rate limited: codex usage limit: {"type":"turn.failed","error":{"message":"You’ve hit your usage limit. Visit https://ch)
 #include <string.h>
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 namespace OC3Ent { namespace Face {
 void __cdecl FxFree(void*, unsigned);
-struct FxString { char* data; unsigned capacity, length; FxString(const char*, unsigned); ~FxString() { FxFree(data, capacity); } };
+
 }}
 struct FaceText { char* data; unsigned capacity, length; FaceText& FUN_00A08C90(const FaceText&); FaceText(const OC3Ent::Face::FxString& s) { FUN_00A08C90(*(const FaceText*)&s); } ~FaceText() { OC3Ent::Face::FxFree(data, capacity); } };
 struct Entry { FaceText text; unsigned value; Entry(const OC3Ent::Face::FxString& s, unsigned* v) : text(s), value(*v) {} };

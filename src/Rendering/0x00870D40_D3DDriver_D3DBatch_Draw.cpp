@@ -1,5 +1,6 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "General/Token.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 // Batch.h carries private dependency stand-ins; isolate them from the real headers.
 #define Token BatchHeaderToken
 #define IMemoryFootprint BatchHeaderMemoryFootprint
@@ -8,10 +9,7 @@
 #undef Token
 
 namespace D3DDriver {
-class D3DStateCache {
-public:
-    void DrawPrimitive(int primitiveType, unsigned startVertex, unsigned primitiveCount);
-};
+
 
 class VertexDeclaration {
 public:
