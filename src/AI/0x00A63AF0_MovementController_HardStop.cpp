@@ -1,9 +1,7 @@
 // Candidate for 0x00A63AF0 MovementController::HardStop.
 
-class MovementAnimController {
-public:
-    void HardStop();
-};
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
+
 
 class MovementController {
 public:

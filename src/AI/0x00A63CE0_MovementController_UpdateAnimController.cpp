@@ -1,7 +1,5 @@
-class MovementAnimController {
-public:
-    void Update(unsigned int value);
-};
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
+
 
 class MovementController {
 public:

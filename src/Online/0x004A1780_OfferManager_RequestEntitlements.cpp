@@ -1,16 +1,9 @@
+#include "HttpManager.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
+
 }
 
-class HttpManager {
-public:
-    void QueueRequest(void* request);
-};
+
 
 namespace Online {
 class XMLAttributesPair {

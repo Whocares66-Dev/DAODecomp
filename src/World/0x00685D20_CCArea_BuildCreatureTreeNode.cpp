@@ -1,16 +1,10 @@
 #include <windows.h>
 #include "KDCreatureBranch.h"  // verified class header (tools/adopt.py)
+#include "KDCreatureList.h"  // verified class header (tools/adopt.py)
 
 class KDCreatureBranch;
 
-class KDCreatureList {
-public:
-    void* head;
-    void* node;
-    unsigned int count;
-    static void SplitAtMiddle(KDCreatureList* list, int flag, KDCreatureList* left, KDCreatureList* right);
-    static void PartitionAt(KDCreatureList* list, int flag, float split, int count, KDCreatureList* lo, KDCreatureList* hi);
-};
+
 
 
 

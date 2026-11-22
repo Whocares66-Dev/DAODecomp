@@ -1,5 +1,6 @@
 // Candidate for 0x007276E0 GUI::GUICrafting::OnShow.
 #include <windows.h>
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
@@ -73,31 +74,11 @@ public:
 
 std::wstring FUN_004C35F0(const wchar_t* text, void* name);
 
-class C2DASource {
-public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual void vslot6();
-    virtual void vslot7();
-    virtual void GetStringByRowId(int rowId, unsigned int columnHash, std::wstring* out);
-    virtual void vslot9();
-    virtual void GetIntByRowId(int rowId, unsigned int columnHash, int* out);
-};
 
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
 
-class CRules {
-public:
-    int pad0;
-    GdaStore* gdaStore;
-};
+
+
+
 extern CRules* g_rules;
 
 class Stub {

@@ -1,14 +1,8 @@
 // Candidate for 0x00697C90 CCObject::UpdateMovement. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-struct AnimationRequest {
-    unsigned int animId;    // +0x00
-    int durationMs;         // +0x04
-    float speed;            // +0x08
-    int unk0C;              // +0x0C
-    int state;              // +0x10
-    int counter;   // +0x14
-};
+#include "AnimationRequest.h"  // verified class header (tools/adopt.py)
+
 
 class AnimBase {
 public:

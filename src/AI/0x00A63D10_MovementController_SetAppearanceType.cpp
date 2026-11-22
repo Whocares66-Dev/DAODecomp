@@ -1,7 +1,5 @@
-class MovementAnimController {
-public:
-    void LoadAppearance(unsigned short appearanceType, int gender);
-};
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
+
 
 class MovementController {
 public:

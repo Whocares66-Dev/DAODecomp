@@ -1,3 +1,4 @@
+#include "HttpManager.h"  // verified class header (tools/adopt.py)
 namespace Online {
 class XMLAttributesPair {
 public:
@@ -10,10 +11,7 @@ public:
 };
 }
 
-class HttpManager {
-public:
-    void QueueRequest(void* request);
-};
+
 
 class ContentManager {
 public:

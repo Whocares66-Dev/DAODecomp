@@ -1,6 +1,7 @@
 // Candidate for 0x00A63020 MovementController::~MovementController. Check: python tools/daocheck.py <this file>
 
 #include "MovementParameters.h"  // verified class header (tools/adopt.py)
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void __cdecl operator_delete(void* p);
 }
@@ -10,10 +11,7 @@ public:
     void Free();
 };
 
-class MovementAnimController {
-public:
-    virtual ~MovementAnimController();
-};
+
 
 
 

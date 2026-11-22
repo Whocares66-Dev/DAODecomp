@@ -1,12 +1,10 @@
 // Candidate for 0x00563570 GraphicsStructures::ObjectNodeCloth::EnableSimulation. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Physics/PhysicsCloth.h"  // verified class header (tools/adopt.py)
 namespace Physics {
 
-class PhysicsCloth {
-public:
-    void ClearStatic();
-};
+
 
 }
 

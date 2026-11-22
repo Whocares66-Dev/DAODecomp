@@ -1,6 +1,7 @@
 #include "CGameObject.h"
 #include <xmmintrin.h>
 #include <new>
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring { int p[7]; public: wstring(); ~wstring(); wstring& operator=(const wstring&); };
 template<class A,class B> struct pair { A a; B b; };
@@ -16,7 +17,7 @@ namespace ECBase { class ECString { int p[7]; public: void Assign(const wchar_t*
 __declspec(align(16)) struct align16 { float x,y,z,w; };
 class ArrivalPoint { public: CResRef ref; ECBase::ECString s1,s2; align16 a,b; ArrivalPoint(); ~ArrivalPoint(); };
 class LocString { int p[10]; public: LocString(); ~LocString(); };
-class ResRef { int p[17]; public: ResRef(); };
+
 template<class T> class WStringMap { int p[11]; public: WStringMap(T); ~WStringMap(); };
 namespace Gff4 { class StructReader {}; class BlockRef { public: void* a; int offset; int unk; __declspec(noalias) unsigned GetRawDword(int, const unsigned&); }; }
 class ScriptVariableTable { int p[53]; public: ScriptVariableTable(); ~ScriptVariableTable(); };

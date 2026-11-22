@@ -1,3 +1,4 @@
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
 void operator_delete(void* p);
 }
@@ -60,10 +61,7 @@ public:
 }
 
 namespace Physics {
-class PhysicsObject {
-public:
-    virtual ~PhysicsObject();
-};
+
 }
 
 namespace GraphicsStructures {

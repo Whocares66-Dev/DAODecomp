@@ -1,7 +1,5 @@
-class MovementAnimController {
-public:
-    void SetCombat(bool combat);
-};
+#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
+
 
 class MovementController {
 public:
