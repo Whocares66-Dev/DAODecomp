@@ -1,5 +1,6 @@
 // Candidate for 0x0049B5B0 OfferManager::HandleWalletResponse. Check: python tools/daocheck.py <this file>
 
+#include "TiXmlString.h"  // verified class header (tools/adopt.py)
 namespace std {
 class string {
 public:
@@ -47,16 +48,7 @@ public:
     const char* GetText();
 };
 
-class TiXmlString {
-public:
-    static char nullrep_[12];
-    char* rep_;
-    __forceinline ~TiXmlString() throw() {
-        if (rep_ != nullrep_) {
-            ::operator delete(rep_);
-        }
-    }
-};
+__forceinline TiXmlString::~TiXmlString() { if (rep_ != nullrep_) { ::operator delete(rep_); } }
 
 class TiXmlDocument : public TiXmlNode {
 public:

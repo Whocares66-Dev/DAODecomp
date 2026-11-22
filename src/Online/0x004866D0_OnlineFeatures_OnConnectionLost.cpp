@@ -1,14 +1,6 @@
 // Candidate for 0x004866D0 OnlineFeatures::OnConnectionLost.
 
-struct OnlineRec40A;
-
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy(unsigned char built);
-};
-}
-
+#include "HttpManager.h"  // verified class header (tools/adopt.py)
 class OnlineSub {
 public:
     virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
@@ -56,13 +48,6 @@ public:
     char pad0[0x20];
     void* unk20;
     void Disconnect();
-};
-
-class HttpManager {
-public:
-    char pad0[0x54];
-    std::vector<OnlineRec40A> recs;
-    void Abort();
 };
 
 class ECLog {
@@ -129,7 +114,7 @@ void OnlineFeatures::OnConnectionLost(int code)
         contentManager->SetWalletBalance(-2);
     }
     if (httpManager != 0) {
-        httpManager->recs._Tidy(0);
+        httpManager->queue._Tidy(0);
         httpManager->Abort();
     }
     if (lockerManager != 0) {

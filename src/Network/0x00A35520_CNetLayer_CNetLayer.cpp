@@ -1,15 +1,9 @@
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #include <string.h>
+#include "INetLayer.h"  // verified class header (tools/adopt.py)
+#include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
-}
 namespace Core {
 template<class T> class ListQueue {
 public:
@@ -26,17 +20,6 @@ public:
     int pad[0x950 / 4];
 };
 
-class CNetLayerPlayerInfo {
-public:
-    CNetLayerPlayerInfo();
-    ~CNetLayerPlayerInfo();
-    int pad[0x100 / 4];
-};
-
-class INetLayer {
-public:
-    virtual ~INetLayer();
-};
 
 // keeps its own CNetLayer: DIFFERS 0x00a35520 CNetLayer::CNetLayer  (264 bytes, original 281)
 class CNetLayer : public INetLayer {

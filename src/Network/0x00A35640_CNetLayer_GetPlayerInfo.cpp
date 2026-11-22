@@ -1,10 +1,9 @@
 // Candidate for 0x00A35640 CNetLayer::GetPlayerInfo. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-struct CNetLayerPlayerInfo {
-    int pad[0x40];
-};
+#include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 
+#define DAOH_NOUNION
 #define DAOH_HAS_CNetLayerPlayerInfo
 #include <CNetLayer.h>
 
@@ -15,3 +14,4 @@ void* CNetLayer::GetPlayerInfo(unsigned int index)
         return this->players + index;
     return 0;
 }
+

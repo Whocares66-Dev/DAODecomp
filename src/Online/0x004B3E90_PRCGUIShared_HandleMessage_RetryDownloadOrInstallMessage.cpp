@@ -1,10 +1,7 @@
 // Candidate for 0x004B3E90 PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage.
 
+#include "RetryDownloadOrInstallMessage.h"  // verified class header (tools/adopt.py)
 struct PRCDownloadingContent;
-struct RetryDownloadOrInstallMessage {
-    int pad0;
-    int index;
-};
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -66,9 +63,9 @@ bool PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage(const RetryDownlo
             ECBase::ECDynArray<PRCDownloadingContent*>* list =
                 (ECBase::ECDynArray<PRCDownloadingContent*>*)((Stub*)((char*)cm + 0xa4))->GetAddress_0xC();
             int count = list->begin == 0 ? 0 : (((int)list->end - (int)list->begin) >> 2);
-            if (message.index >= 0 && message.index < count) {
-                int a = ((SmartData::Attribute*)((char*)*(void**)list->At(message.index) + 0xd0))->Get();
-                int b = ((SmartData::Attribute*)((char*)*(void**)list->At(message.index) + 0x108))->Get();
+            if ((int)message.unk4 >= 0 && (int)message.unk4 < count) {
+                int a = ((SmartData::Attribute*)((char*)*(void**)list->At((int)message.unk4) + 0xd0))->Get();
+                int b = ((SmartData::Attribute*)((char*)*(void**)list->At((int)message.unk4) + 0x108))->Get();
                 if (a != -1) {
                     OnlineFeatures* of2 = EclipseGame::Get()->GetOnlineFeatures();
                     DADM* dadm = (DADM*)&of2->unk6d2c;

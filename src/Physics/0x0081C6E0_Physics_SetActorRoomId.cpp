@@ -1,16 +1,9 @@
+#include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
 namespace Physics {
-
-class ActorUserRecord {
-public:
-    ActorUserRecord();
-    int unk0;
-    int unk4;
-    int roomId;
-};
 
 class ActorBase {
 public:
@@ -56,11 +49,11 @@ void __cdecl Physics::Physics::SetActorRoomId(void* actor, int roomId) {
                 if (roomId != 0) {
                     void* mem = operator_new(0x10);
                     ::Physics::ActorUserRecord* r = (mem != 0) ? new (mem) ::Physics::ActorUserRecord() : 0;
-                    r->roomId = roomId;
+                    r->unk8 = roomId;
                     a->userRec = r;
                 }
             } else {
-                a->userRec->roomId = roomId;
+                a->userRec->unk8 = roomId;
             }
         }
     }

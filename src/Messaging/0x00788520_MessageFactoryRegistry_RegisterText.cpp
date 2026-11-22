@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "DisplayContextMenuMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -16,18 +17,13 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class DisplayContextMenuMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
+    DisplayContextMenuMessage* (*create)();
     std::wstring name;
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(DisplayContextMenuMessage* (*c)(), const std::wstring& n) : create(c), name(n) {
         flag = 0;
     }
     ~MessageFactoryEntry();

@@ -1,19 +1,9 @@
 // Candidate for 0x004AF720 ContentManager::ContentManager(const ContentManager&).
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef RegisterClass
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 namespace Messages {
-class Prim {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual ~Prim();
-    char pad0[4];
-};
-class MessageObserver {
-public:
-    virtual void OnNotify(void* message);
-    char pad0[0x14 - 4];
-};
 class Base20 {
 public:
     virtual ~Base20();
@@ -25,7 +15,6 @@ namespace ECBase {
 template<class T> class ECDynArray {};
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
-class ECString {};
 }
 class PRCInstalledContent;
 class PRCDownloadingContent;
@@ -67,27 +56,18 @@ public:
     char pad0[0x10];
 };
 
-class SmartObject : public Messages::Prim, public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Base20 {
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Base20 {
 public:
     SmartObject(const void* unused);
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    vector(const vector& other);
-    ~vector();
-    char pad0[0x10];
 };
 }
 
 class ContentManager : public SmartData::SmartObject {
 public:
     ContentManager(const ContentManager& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void RegisterClass();
+    virtual void* RegisterClass();
     virtual ~ContentManager();
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x58;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x68;

@@ -1,16 +1,8 @@
-#include <windows.h>
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 
 extern int DAT_00B58E00;
 unsigned long FUN_0041E870();
 
-class CNetLayerInternal {
-public:
-    int pad0[0xcbc / 4];
-    int field_cbc;
-    int pad1[2];
-    unsigned short field_cc8;
-    int IsSocketOpen(int kind);
-};
 
 #include <CNetLayer.h>
 

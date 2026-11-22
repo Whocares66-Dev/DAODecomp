@@ -1,11 +1,4 @@
-struct AddInItem { char data[0x1d0]; };
-
-namespace std {
-template <class T>
-struct vector {
-    void push_back(T* v);
-};
-}
+#include "AddInItem.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template <class T>
@@ -40,7 +33,7 @@ void OfferManager::SnapshotAddInItems()
             v = &ECBase::ECDynArray<AddInItem>::s_default;
         else
             v = ((AddInItem*)(*(char* volatile*)&src.begin)) + i;
-        list->push_back(v);
+        list->push_back(*v);
 
     }
 }

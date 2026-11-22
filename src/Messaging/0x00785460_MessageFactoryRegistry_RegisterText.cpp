@@ -1,31 +1,23 @@
-namespace std {
-class wstring {
-public:
-    int unk0;
-    void* p4;
-    int unk8[3];
-    int len14;
-    unsigned int cap18;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
+#include "ToggleFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 unsigned int Crc32Wide(void* data, int length);
 
-class ToggleFullScreenGUIMessage {
+// The registry stores length and capacity after the string storage.
+class RegistryName : public std::wstring {
 public:
-    static void Create();
+    int length;
+    unsigned int capacity;
+    std::wstring& FUN_004c2ab0(const std::wstring& other);
 };
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
-    void (*create)();
+    void* (*create)();
     std::wstring name;
+    int length;
+    unsigned int capacity;
     int flag;
-    MessageFactoryEntry(void (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
         flag = 0;
     }
     ~MessageFactoryEntry();
@@ -48,13 +40,14 @@ public:
 // FUNCTION: 0x00785460
 template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& name)
 {
-    int len = name.len14;
-    const void* data = (name.cap18 >= 8) ? (const void*)name.p4 : (const void*)&name.p4;
+    const RegistryName& stored = reinterpret_cast<const RegistryName&>(name);
+    int len = stored.length;
+    const void* data = (stored.capacity >= 8) ? (const void*)name.raw[1] : (const void*)&name.raw[1];
     unsigned int key = Crc32Wide((void*)data, len);
     Messages::MessageFactoryEntry entry(T::Create, name);
     Messages::MessageFactoryEntry& slot = entries[key];
     slot.create = entry.create;
-    slot.name = entry.name;
+    reinterpret_cast<RegistryName&>(slot.name).FUN_004c2ab0(entry.name);
     slot.flag = entry.flag;
 }
 

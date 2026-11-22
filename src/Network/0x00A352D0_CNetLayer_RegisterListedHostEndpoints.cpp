@@ -1,29 +1,22 @@
-#include <windows.h>
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 
 void operator_delete(void* p);
-namespace std {
-struct string {
-    int pad0; union { char inl[16]; void* ptr; } u; unsigned size, capacity;
-    ~string() { if (capacity >= 16) operator_delete(u.ptr); capacity = 15; size = 0; u.inl[0] = 0; }
-    const char* c_str() const { return capacity >= 16 ? (const char*)u.ptr : u.inl; }
-};
-struct wstring {
-    int pad0;
-    union { char inl[16]; void* ptr; } u;
-    int size;
-    int capacity;
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    string FUN_004C3AE0();
-};
+
+inline std::string::~string()
+{
+    if (const_cast<unsigned&>(cap18) >= 16)
+        operator_delete(*(void**)const_cast<char*>(buf));
+    const_cast<unsigned&>(cap18) = 15;
+    size14 = 0;
+    const_cast<char*>(buf)[0] = 0;
 }
 
-class CNetLayerInternal {
-public:
-    int ParseAddressString(char* text, int* outKind, unsigned int* outAddress, void* unused, unsigned int* outPort);
-};
+__forceinline const char* StringData(const std::string& text)
+{
+    return const_cast<const unsigned&>(text.cap18) >= 16
+        ? *(const char* const*)const_cast<const char*>(text.buf)
+        : const_cast<const char*>(text.buf);
+}
 
 void* operator_new(unsigned int size);
 void operator_delete(void* p);
@@ -92,6 +85,7 @@ public:
     std::wstring* buddyHosts;
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00A352D0
 int CNetLayer::RegisterListedHostEndpoints(int listKind)
 {
@@ -139,7 +133,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
             while (state.count > 0) {
                 unsigned int* outAddress = (unsigned int*)operator_new(0x10);
                 void* unused = operator_new(0x10);
-                bool failed = internal->ParseAddressString((char*)state.list->FUN_004C3AE0().c_str(), &parsed.outKind, outAddress, unused, &parsed.outPort) == 0;
+                bool failed = internal->ParseAddressString((char*)StringData(state.list->FUN_004C3AE0()), &parsed.outKind, outAddress, unused, &parsed.outPort) == 0;
                 if (!failed) {
                     FindOrAddEndpoint(parsed.outKind, outAddress, (int)unused, parsed.outPort);
                     operator_delete(outAddress);

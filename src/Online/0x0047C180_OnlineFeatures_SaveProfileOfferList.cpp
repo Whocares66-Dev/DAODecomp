@@ -1,16 +1,4 @@
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-
-}
-
-struct AddInItem {
-    char pad0[0x38];
-    ECBase::ECString name;
-    char pad54[0x1a4 - 0x54];
-    unsigned char flag1a4;
-    char pad1a5[0x1d0 - 0x1a5];
-};
-
+#include "AddInItem.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -35,7 +23,7 @@ public:
     BlockRef GetStructListField(unsigned int id);
     BlockRef GetStructListElement(unsigned int index);
     void ResizeList(unsigned int count);
-    void SetStringById(unsigned int id, const ECBase::ECString& text);
+    void SetStringById(unsigned int id, const std::wstring& text);
     void SetUInt8(unsigned int id, const unsigned char& value);
 };
 }
@@ -69,8 +57,8 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef* root)
     for (int index = 0; index < count; ++index) {
         Gff4::BlockRef entry = list.GetStructListElement(index);
         if (entry.block) {
-            entry.SetStringById(0x65f6, offers->At(index).name);
-            unsigned char seen = offers->At(index).flag1a4;
+            entry.SetStringById(0x65f6, offers->At(index).w38);
+            unsigned char seen = offers->At(index).unk1a4;
             entry.SetUInt8(0x65f7, seen);
         }
     }

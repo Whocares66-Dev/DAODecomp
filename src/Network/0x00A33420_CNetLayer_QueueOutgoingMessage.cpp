@@ -3,6 +3,7 @@
 // window pointer swap stack slots (+0x10/+0x14), and the split block is laid out out-of-line.
 
 #include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
+#include "INetLayer.h"  // verified class header (tools/adopt.py)
 extern "C" void* __cdecl memset(void* dst, int value, unsigned int count);
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -27,25 +28,6 @@ public:
     void StartSendTimer();
 };
 
-class INetLayer {
-public:
-    virtual ~INetLayer();
-    virtual int Initialize(void* owner) = 0;
-    virtual void vf08() = 0;
-    virtual int Shutdown() = 0;
-    virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port) = 0;
-    virtual int CloseUdpSockets(int kind) = 0;
-    virtual int StartSession(void* sessionName, unsigned int maxPlayers) = 0;
-    virtual int HasPlayerPassword() = 0;
-    virtual void* GetPlayerPassword() = 0;
-    virtual int SetPlayerPassword(void* password) = 0;
-    virtual void* GetGameMasterPassword() = 0;
-    virtual int SetGameMasterPassword(void* password) = 0;
-    virtual int EndSession() = 0;
-    virtual int HasUsedConnection() = 0;
-    virtual CNetLayerPlayerInfo* GetPlayerInfo(unsigned int index) = 0;
-};
-
 class CNetLayer : public INetLayer {
 public:
     virtual ~CNetLayer();
@@ -62,7 +44,7 @@ public:
     virtual int SetGameMasterPassword(void* password);
     virtual int EndSession();
     virtual int HasUsedConnection();
-    virtual CNetLayerPlayerInfo* GetPlayerInfo(unsigned int index);
+    virtual void* GetPlayerInfo(unsigned int index);
 
     int QueueFrame(int connection, int channel, void* frame, unsigned int length, int flags);
     int QueueOutgoingMessage(int target, void* data, unsigned int size, unsigned int flags);
@@ -84,7 +66,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void* data, unsigned int size, u
         if (uVar7 == (unsigned int)target ||
             (uVar7 != 0xfffffffe &&
              ((puVar6[-1] == 1 && target == -1) ||
-              (target == -9 && GetPlayerInfo(uVar7)->unk28 == 1))))
+              (target == -9 && ((CNetLayerPlayerInfo*)GetPlayerInfo(uVar7))->unk28 == 1))))
         {
             int channel;
             unsigned char* frame;

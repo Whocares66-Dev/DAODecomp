@@ -1,5 +1,11 @@
 #include <string.h>
 #include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
+#include "INetLayer.h"  // verified class header (tools/adopt.py)
+// The headers carry independent ABI string stand-ins. Keep the session-info
+// declaration local to that header; its strings are not operated on here.
+#define wstring SessionInfoWString
+#include "CNetLayerSessionInfo.h"  // verified class header (tools/adopt.py)
+#undef wstring
 
 namespace std {
 
@@ -22,15 +28,7 @@ public:
 
 
 
-class CNetLayerSessionInfo {
-public:
-    ~CNetLayerSessionInfo();
-};
-
-class INetLayer {
-public:
-    virtual ~INetLayer() {}
-};
+inline INetLayer::~INetLayer() {}
 
 // keeps its own CNetLayer: DIFFERS 0x00a35760 CNetLayer::~CNetLayer  (242 bytes, original 256)
 class CNetLayer : public INetLayer {

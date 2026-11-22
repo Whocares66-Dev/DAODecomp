@@ -1,30 +1,15 @@
-namespace std {
-class wstring {
-public:
-    int pad0;
-    int buf[4];
-    int len;
-    unsigned int cap;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
+#include "AddInDetailsMessage.h"  // verified class header (tools/adopt.py)
 unsigned int Crc32Wide(void* data, int length);
 
-class AddInDetailsMessage {
-public:
-    static void* Create();
-};
 
 namespace Messages {
 class MessageFactoryEntry {
 public:
     void* (*create)();
     std::wstring name;
+    int unk1C;
     int unk20;
-    MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
+    __forceinline MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
         unk20 = 0;
     }
     ~MessageFactoryEntry();
@@ -46,11 +31,12 @@ public:
 
 // FUNCTION: 0x007240C0
 template<> void MessageFactoryRegistry::RegisterText<AddInDetailsMessage>(const std::wstring& name) {
-    int length = name.len;
-    unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
+    int length = name.pad[5];
+    unsigned int key = Crc32Wide(((const unsigned int*)name.pad)[6] >= 8 ? (void*)name.pad[1] : (void*)&name.pad[1], length);
     Messages::MessageFactoryEntry entry(AddInDetailsMessage::Create, name);
     Messages::MessageFactoryEntry* slot = entries[&key];
     slot->create = entry.create;
-    slot->name = entry.name;
+    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    (slot->name.*assign)(entry.name);
     slot->unk20 = entry.unk20;
 }

@@ -1,8 +1,8 @@
+// Isolate the session header's ABI string declaration from the internal header's variant.
+#define wstring SessionListWString
 #include "CNetLayerSessionListEntry.h"  // verified class header (tools/adopt.py)
-class CNetLayerInternal {
-public:
-    int GetEndpointPort(unsigned int endpointId);
-};
+#undef wstring
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 
 struct CNetLayerData {
     int pad0[2];

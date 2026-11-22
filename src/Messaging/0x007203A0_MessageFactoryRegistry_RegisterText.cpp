@@ -1,33 +1,24 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int unk0;
-    union {
-        int buf[4];
-        void* ptr;
-    } storage;
-    unsigned size;
-    unsigned capacity;
-};
-}
+#include "ShowItemExamineMessage.h"  // verified class header (tools/adopt.py)
 
 unsigned int Crc32Wide(void* data, int length);
 
-class ShowItemExamineMessage {
-public:
-    static void* Create();
-};
+// The verified declaration omits the game's out-of-line copy assignment.
+#pragma comment(linker, "/alternatename:?FUN_004C2AB0@FactoryText@Messages@@QAEAAVwstring@std@@ABV34@@Z=??4wstring@std@@QAEAAV01@ABV01@@Z")
 
 namespace Messages {
+class FactoryText : public std::wstring {
+public:
+    FactoryText(const std::wstring& text) : std::wstring(text) {}
+    std::wstring& FUN_004C2AB0(const std::wstring&);
+    unsigned storageCapacity;
+};
+
 class MessageFactoryEntry {
 public:
     MessageFactoryEntry(void* c, const std::wstring& t) : create(c), text(t), flags(0) {}
     ~MessageFactoryEntry();
     void* create;
-    std::wstring text;
+    FactoryText text;
     unsigned flags;
 };
 }
@@ -48,13 +39,14 @@ public:
 // FUNCTION: 0x007203A0
 template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& name)
 {
-    int len = name.size;
-    void* data = (name.capacity >= 8) ? name.storage.ptr : (void*)&name.storage;
+    const Messages::FactoryText& value = static_cast<const Messages::FactoryText&>(name);
+    int len = value.capacity;
+    void* data = (value.storageCapacity >= 8) ? (void*)value.buf[1] : (void*)&value.buf[1];
     unsigned key = Crc32Wide(data, len);
     Messages::MessageFactoryEntry e(T::Create, name);
     Messages::MessageFactoryEntry* dst = entries[&key];
     dst->create = e.create;
-    dst->text = e.text;
+    dst->text.FUN_004C2AB0(e.text);
     dst->flags = e.flags;
 }
 

@@ -1,10 +1,9 @@
-class CNetLayerIdQueue {
-public:
-    int pad0[2];
-    unsigned int size;
-    int pad1;
-    void FUN_00A42A10(unsigned short* id);
+#include "CNetLayerIdQueue.h"  // verified class header (tools/adopt.py)
+namespace std {
+template<> struct list<unsigned short> {
+    void push_back(const unsigned short& id);
 };
+}
 
 class CNetLayerWindow {
 public:
@@ -28,7 +27,8 @@ int CNetLayerWindow::QueueFramePrimary(unsigned short frameBufferId)
         SendQueuedFrame(frameBufferId);
         return 1;
     }
-    primaryQueue.FUN_00A42A10(&frameBufferId);
+    ((std::list<unsigned short>*)&primaryQueue)->push_back(frameBufferId);
     SendPendingFrames();
     return 1;
 }
+

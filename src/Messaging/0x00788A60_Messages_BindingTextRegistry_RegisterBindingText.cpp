@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "InventoryClosedMessage.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -24,19 +25,14 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-class InventoryClosedMessage {
-public:
-    static void Create();
-};
-
 namespace Messages {
 
 class MessageFactoryEntry {
 public:
-    void (*unk0)();
+    Messages::Message* (*unk0)();
     std::wstring name;
     int unk1C;
-    MessageFactoryEntry(void (*f)(), const std::wstring& n) : unk0(f), name(n) {
+    MessageFactoryEntry(Messages::Message* (*f)(), const std::wstring& n) : unk0(f), name(n) {
         unk1C = 0;
     }
     ~MessageFactoryEntry();

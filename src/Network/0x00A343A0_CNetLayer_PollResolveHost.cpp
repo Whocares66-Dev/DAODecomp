@@ -1,13 +1,7 @@
-#include <windows.h>
+#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 
 extern int DAT_00B58E2C;
 unsigned int FUN_0041E870();
-
-class CNetLayerInternal {
-public:
-    int PollResolveHost();
-    void GetResolvedAddress(unsigned int* outAddress);
-};
 
 #include <CNetLayer.h>
 
