@@ -60,22 +60,53 @@ The user, 2026-11-20: "any naming inconsistencies should be reported to addr-lib
 
 ## Running agents
 
-The pipeline, as run since 2026-11-19 (API credit spent; subscriptions only):
+Start the first lock-aware driver from the repository root with the desired command-line defaults. For example,
 
-    python tools/drive.py --tiers "luna|flash,terra|hydrogen,sol|neon,astra" --start-layer 1 --haiku-max 0 --cpu-high 95 --cpu-low 85
-        --backend-parallel "claude=32" --cap-start 16 --cap-max 64 --forever --min 8 --ramp-start 48
+```powershell
+python -u tools/drive.py --tiers "luna|flash,terra|hydrogen,sol|neon,astra" --start-layer 1 --haiku-max 0 --cpu-high 95 --cpu-low 85 --backend-parallel "claude=32" --cap-start 16 --cap-max 64 --forever --min 8 --ramp-start 48
+```
+
+**Live configuration.** Edit `build/control.json` (or the file selected by `--control`). The driver polls about every two seconds. Keys use CLI spelling without the leading dashes. Underscores also work. Omitted keys return to their launch defaults. An invalid entry keeps its previous value, and a malformed document keeps the previous configuration. The driver logs effective changes and distinct validation errors. Preserve the other overrides when editing the document.
+
+```json
+{
+  "tiers": "luna|flash,terra|hydrogen|terra@vm,sol|neon,astra",
+  "backend-parallel": {"vm": 8, "codex": 32},
+  "kind-budgets": {"continue": 30},
+  "layer-efforts": {"2": "high"}
+}
+```
+
+| Area | Live keys and behavior |
+| --- | --- |
+| Routing | `tiers`, `start-layer`, `haiku-max`, `sonnet-max`, `min`, `max-size`, `retry-penalty`, `requeued-only`, `requeue-skip-haiku`, `refill-seconds`. Commas separate layers and pipes separate peers. A running agent keeps its dispatch settings. A queued layer beyond the new end moves to the last layer. |
+| Capacity | `parallel`, `max-parallel`, `backend-parallel`, `cap-start`, `cap-max`, `caps`, `max`, `available`, `cpu-high`, `cpu-low`, `ramp-start`, `ramp-step`, `ramp-seconds`, `limit-hours`, `rate-pause`, `subscription-rate-pause`. Backend names are `claude`, `codex`, `agy`, `gemini-api`, `openai` and `vm`. `caps` sets a current cap, `max` sets its growth ceiling, and a changed `available` list resets the listed cooldowns. Removing a peer or reducing a cap affects future dispatches. |
+| Agent settings | `effort`, `kind-efforts`, `layer-efforts`, `kind-budgets`, `layer-budgets`, `deep-retry`, `deep-retries`, `deep-layer`, `deep-effort`, `deep-budget`, `subscription-timeout`, `subscription-parallel`, `subscription-fallback`, `api-key-env`, `keys`, `per-key`. Budgets count checker runs. Kind maps accept `decompile`, `retry`, `continue`, `rename`, `fix-names`, `escalate` and `deep`. Layer map keys are zero-based numbers written as strings. Explicit requeue metadata wins, followed by kind and layer overrides. A tier member's effort suffix takes precedence over the global effort. Only the environment variable **name** belongs in control. |
+| Completion and maintenance | `continue-score`, `continue-checks`, `agent-errors`, `systemic`, `systemic-minutes`, `defer`, `breaker-window`, `breaker-rate`, `breaker-pause`, `commit-every`, `push`, `sync-minutes`. Requeues retain their hint and work metadata. Triage records live in `build/triage/`. Use `python tools/triage.py` to review them. The commit guard still handles commits and pushes. |
+| Run limits | `count`, `hours`, `budget-usd`, `forever`, `idle-seconds`, `dry-run`, `pause`, `stop`, `handoff`. Pause holds new launches. Stop drains the active agents and exits. Handoff leaves them running for the successor. |
+
+**Replacing the driver after a code change.** From the repository root run `python -u tools/drive.py --takeover`. It requests the old owner's handoff, takes the exclusive role lock, inherits the saved CLI defaults (explicit arguments override them), and adopts the jobs under `build/jobs/active/`. Use the following PowerShell command for an unattended replacement. Separate output files preserve the previous driver's log.
+
+```powershell
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+Start-Process -FilePath (Get-Command python).Source -ArgumentList '-u tools/drive.py --takeover' -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -RedirectStandardOutput "build/out/driver-$stamp.log" -RedirectStandardError "build/out/driver-$stamp.err"
+```
+
+For a handoff with a gap between drivers, add `"handoff": true` to the control object. The replacement consumes the existing handoff once. Remove the key to arm a later manual handoff. Completed results wait on disk during the gap. Jobs that already filed an attempt can be recovered even if their wrapper exited before publishing its result. A dead worker with no filed attempt goes back on the queue.
+
+**First migration.** The driver that predates the role lock has no per-job records and cannot answer a takeover. At its next planned changeover, drain it once using its existing stop control, remove that stop setting, and start the updated driver with the intended CLI defaults. Subsequent driver replacements use `--takeover`.
+
+Each new agent loads the current `tools/apiworker.py`, project instructions and checker tools. Run one API agent by hand with `python tools/apiworker.py 0x...`. Per-model measurements are in `docs/agent_results.md`.
+
+
+### Coordinator notes (kept from before the live-settings rewrite)
 
 - **Start it detached** (PowerShell `Start-Process python -WindowStyle Hidden -RedirectStandardOutput build\out\pipeline.log ...`, the same for `consolidate_drive.py cycle`): started from a session's shell, it dies with that terminal (2026-11-21 16:04, a frozen terminal restarted; 38 agents lost). Drain and restart with `scratch/restart_pipeline.ps1`, itself started detached.
 - **Layers of peers.** Each step of `--tiers` is a set of interchangeable models on different subscriptions (Claude via `claude -p`, ChatGPT via `codex exec`, Gemini via `agy`). A job runs on whichever member's subscription has quota and room; a give-up moves it to the next layer. New work starts at `--start-layer`; the cheap layer 0 takes only what is sent there.
 - **Work metadata.** Every queued function carries `kind` (decompile, retry, continue, rename, escalate), `layer`, `effort`, `budget` (daocheck runs) and `why`: from `drive.py classify()` (complexity and history) or from the requeue (`triage.py requeue <addr> --kind rename --effort low --budget 5 --layer 0 --hint ...`; the sync's and the pipeline's own requeues set them too). The effort reaches every CLI (`claude --effort`, codex `model_reasoning_effort`, agy's model variant).
-- **One scaler for every subscription.** Caps start at `--cap-start` and grow by `--ramp-step` while work waits, up to `--backend-parallel`/`--cap-max`. A rate limit sets the cap back one step as a learned ceiling (`build/out/caps.json`); a spent quota sets the subscription aside until the reset its own message names, then it rejoins by itself. `build/control.json` overrides live: `{"caps": {"codex": 48}}`, `{"available": ["agy"]}`, `{"parallel": N}`, `{"pause": true}`, `{"stop": true}`.
-
-Its head says everything; the points a coordinator needs:
-
 - **Triage is the coordinator's job.** What the pipeline cannot settle (a give-up at the top tier, an agent that errs or stops without a result twice, a refusal) waits in `build/triage/`. `python tools/triage.py` lists it by reason; read the reports, then fix the cause where it is general (`AGENTS.md`, `docs/compiler_tips.md`, a tool, a name for addr-lib-agent) and `triage.py requeue <addr> --tier ... --hint "..."`, or `drop` what is not a function. Byte-identical attempts blocked by a checker fix: `python tools/recheck.py`.
-- **Steer it live** with `build/control.json`: `{"parallel": N}`, `{"pause": true}`, `{"stop": true}`. Edits to `AGENTS.md`, `docs/`, `tools/apiworker.py` and the check tools reach the next agent without a restart.
 - **The circuit breaker** pauses new agents for 10 minutes when most recent runs fail: look at `build/driver.jsonl`'s reports for the shared cause.
 - **Keys**: `ANTHROPIC_API_KEY`, `_2`, `_3` ... from the gitignored `.env`, in turn; each account caps concurrent requests, hence `--per-key`. A key out of credit leaves the rotation.
 - **Commits** are made and pushed by the pipeline every 50 matches through the user's guard (`tools/gitsync.py`); never rewrite history.
-
-`tools/apiworker.py` is one agent (a Messages API loop with tools pinned to its function); `python tools/apiworker.py 0x...` runs one by hand. Measured costs and rates: `docs/agent_results.md`.
+- **Cloud VM:** runs its own pipeline on batches (`tools/cloud/batch.py send|collect|status|run`, alarms in `build/vm/alarms.log`, docs/cloud.md). This machine runs Codex (subscription); the VM runs Codex and up to 5 API agents.
+- **Phases after the queue:** `work: classes` until a pass verifies nothing new, then `work: adopt`, then the close set-asides (docs/consolidation_todo.md).
