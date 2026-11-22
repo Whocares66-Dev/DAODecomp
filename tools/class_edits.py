@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 
 import source_jobs as jobs
 from drive_jobs import read
@@ -224,41 +225,104 @@ LITERAL = re.compile(rb'(["<])([^">]+)[">]')
 
 # Restored 2026-11-22 14:40: the compiler-traced include map (include_map.refresh) rescanned thousands of units under
 # the filing lock on every class filing and froze the driver for 15+ minutes.
-def include_graph(repo, updates, new_function):
-    """Resolve includes in the post-merge tree, including relative paths and cycles."""
-    files = {p.relative_to(repo).as_posix(): p for root in ('include', 'src')
-             for p in (repo/root).rglob('*') if p.is_file()}
-    files.update({p: repo/p for p in updates})
-    names = {os.path.normcase(os.path.normpath(k)): k for k in files}
-    by_name = {}
-    for rel in files:
-        by_name.setdefault(os.path.normcase(Path(rel).name), []).append(rel)
-    parents = {}
-    dynamic = set()
-    for rel, path in files.items():
-        if path.suffix.lower() not in ('.cpp', '.h', '.hpp', '.inl', '.inc', '.ipp') and rel.startswith('src/'):
+_GRAPH_LOCK = threading.Lock()
+_FILE_CACHE = {}   # rel -> (mtime_ns, size, include tokens, annotations)
+_EDGE_CACHE = {}   # rel -> (tokens, names signature, targets, dynamic)
+SOURCE_EXTS = ('.cpp', '.h', '.hpp', '.inl', '.inc', '.ipp')
+
+
+def _walk(root):
+    stack = [str(root)]
+    while stack:
+        try:
+            it = os.scandir(stack.pop())
+        except FileNotFoundError:
             continue
-        content = updates[rel] if rel in updates else path.read_bytes()
-        if new_function and rel != new_function[0] and rel.startswith('src/') and new_function[1] in jobs.annotations(content):
-            raise ValueError('function already filed in '+rel)
-        for token in INCLUDE.findall(content.replace(b'\\\r\n', b'').replace(b'\\\n', b'')):
-            m = LITERAL.match(token)
-            if not m:
-                dynamic.add(rel)
+        with it:
+            for e in it:
+                if e.is_dir(follow_symlinks=False):
+                    stack.append(e.path)
+                elif e.is_file(follow_symlinks=False):
+                    yield e
+
+
+def _tokens(content):
+    return tuple(INCLUDE.findall(content.replace(b'\\\r\n', b'').replace(b'\\\n', b'')))
+
+
+def _targets(rel, tokens, names, by_name):
+    hits, dynamic = set(), False
+    for token in tokens:
+        m = LITERAL.match(token)
+        if not m:
+            dynamic = True
+            continue
+        name = os.fsdecode(m[2]).replace('\\', '/')
+        dirs = [Path(rel).parent, Path('include')] if m[1] == b'"' else [Path('include')]
+        for directory in dirs:
+            hit = names.get(os.path.normcase(os.path.normpath(directory/name)))
+            if hit:
+                hits.add(hit)
+                break
+        else:
+            # MSVC also searches directories of enclosing quoted includes. When
+            # that depends on the includer, conservatively check all local candidates.
+            hits.update(by_name.get(os.path.normcase(Path(name).name), ()))
+    return frozenset(hits), dynamic
+
+
+def include_graph(repo, updates, new_function):
+    """Resolve includes in the post-merge tree, including relative paths and cycles.
+
+    Each file's include lines and annotations are cached by modification time and size, and its resolved targets by
+    its include lines and the set of file names, so a filing re-reads only changed files (2026-11-22 15:45: every
+    filing re-read all ~28,000 files, and 8 parallel filings spent the VM collect in this function)."""
+    with _GRAPH_LOCK:
+        stats = {}
+        for root in ('include', 'src'):
+            for e in _walk(repo/root):
+                rel = Path(e.path).relative_to(repo).as_posix()
+                st = e.stat()
+                stats[rel] = (st.st_mtime_ns, st.st_size)
+        for rel in [r for r in _FILE_CACHE if r not in stats]:
+            del _FILE_CACHE[rel]
+        all_rels = set(stats) | set(updates)
+        names = {os.path.normcase(os.path.normpath(k)): k for k in all_rels}
+        by_name = {}
+        for rel in all_rels:
+            by_name.setdefault(os.path.normcase(Path(rel).name), []).append(rel)
+        names_sig = hash(frozenset(all_rels))
+        parents = {}
+        dynamic = set()
+        for rel in all_rels:
+            if Path(rel).suffix.lower() not in SOURCE_EXTS and rel.startswith('src/'):
                 continue
-            name = os.fsdecode(m[2]).replace('\\', '/')
-            dirs = [Path(rel).parent, Path('include')] if m[1] == b'"' else [Path('include')]
-            for directory in dirs:
-                hit = names.get(os.path.normcase(os.path.normpath(directory/name)))
-                if hit:
-                    parents.setdefault(hit, set()).add(rel)
-                    break
+            if rel in updates:
+                content = updates[rel]
+                tokens = _tokens(content)
+                annots = frozenset(jobs.annotations(content)) if rel.startswith('src/') else frozenset()
             else:
-                # MSVC also searches directories of enclosing quoted includes. When
-                # that depends on the includer, conservatively check all local candidates.
-                for hit in by_name.get(os.path.normcase(Path(name).name), ()):
-                    parents.setdefault(hit, set()).add(rel)
-    return parents, dynamic
+                cached = _FILE_CACHE.get(rel)
+                if not cached or cached[:2] != stats[rel]:
+                    content = (repo/rel).read_bytes()
+                    cached = (*stats[rel], _tokens(content),
+                              frozenset(jobs.annotations(content)) if rel.startswith('src/') else frozenset())
+                    _FILE_CACHE[rel] = cached
+                tokens, annots = cached[2], cached[3]
+            if new_function and rel != new_function[0] and rel.startswith('src/') and new_function[1] in annots:
+                raise ValueError('function already filed in '+rel)
+            edge = _EDGE_CACHE.get(rel)
+            if rel in updates or not edge or edge[0] != tokens or edge[1] != names_sig:
+                targets, dyn = _targets(rel, tokens, names, by_name)
+                if rel not in updates:
+                    _EDGE_CACHE[rel] = (tokens, names_sig, targets, dyn)
+            else:
+                targets, dyn = edge[2], edge[3]
+            if dyn:
+                dynamic.add(rel)
+            for hit in targets:
+                parents.setdefault(hit, set()).add(rel)
+        return parents, dynamic
 
 
 def dependents(repo, changes, merged, new_function=None):
