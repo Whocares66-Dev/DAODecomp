@@ -1,7 +1,5 @@
-class CSAreaList {
-public:
-    virtual ~CSAreaList() {}
-};
+#include "CSAreaList.h"  // verified class header (tools/adopt.py)
+
 
 class CCModule {
 public:

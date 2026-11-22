@@ -1,29 +1,10 @@
 // best attempt, score 4 (0 = match), GPT-6.2 Astra (Codex): NAME: 0x0066E3A0 CommandPool::ReleaseCommand cannot be right because +0x26 saves the script dispatcher receiver in EBX and +0xEB restores it to ECX for this call. ExecuteCommand at 0x0064DD60 dispatches with its 0x10-byte VM command object as this, whereas CommandPool is 0x44 bytes. The release routine fetches the actual pool from globals and tail-calls CommandPool::Release. Score 4, all 265 bytes identical, only the callee owner at relocation +0xEE differs. One address-taken Command* and a noalias declaration on the release call reproduced EBX and all stack slots. Restrict alone spilled the command. The documented static stdcall drops the ECX setup (score 243). Review ScriptCommand::ReleaseCommand as a caller-side name or folded alias.
+#include "Command.h"  // verified class header (tools/adopt.py)
 class CVirtualMachineScript;
 
-class CDataArrays {
-public:
-    CDataArrays();
-    virtual ~CDataArrays();
-    virtual bool Equals(const void*);
-    virtual bool NotEquals(unsigned int);
-    void* integers;
-    void* floats;
-    void* flags;
-    void* objects;
-    void* strings;
-    void* vectors;
-    void* quaternions;
-};
 
-class Command {
-public:
-    void SetType(unsigned char type);
-    unsigned short sequence;
-    unsigned char type;
-    unsigned char unk3;
-    CDataArrays* data;
-};
+
+
 
 class CommandPool {
 public:

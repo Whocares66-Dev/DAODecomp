@@ -1,6 +1,7 @@
 // Candidate for 0x00618A00 LodManager::~LodManager.
 
 #include "ILodRecycler.h"  // verified class header (tools/adopt.py)
+#include "LodBand.h"  // verified class header (tools/adopt.py)
 
 // Matches the empty base destructor in Rendering/ILodRecycler.cpp.
 inline ILodRecycler::~ILodRecycler() {}
@@ -12,11 +13,7 @@ template<class T> struct vector {
 };
 }
 
-class LodBand {
-public:
-    float data[15];
-    ~LodBand();
-};
+
 
 class LodManager : public ILodRecycler {
 public:

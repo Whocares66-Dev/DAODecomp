@@ -1,0 +1,138 @@
+#pragma once
+#include <windows.h>
+#define wstring HeaderWideString
+#include <xstring>
+#pragma push_macro("replace")
+#define replace(...) replace(__VA_ARGS__); unsigned rfind(wchar_t); basic_string& operator=(const basic_string&)
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#define vector HeaderVector
+#include "ECBase/ECString.h"
+#undef vector
+#undef wstring
+#undef DAO_EXTERNAL_WSTRING_OPERATIONS
+#pragma pop_macro("replace")
+#include "ResRef.h"
+
+namespace std {
+class wstring {
+public:
+    int unk0;
+    union { wchar_t buffer[8]; wchar_t* heap; };
+    unsigned _Mysize, _Myres;
+    wstring(); wstring(const wchar_t*); wstring(const char*); wstring(const wstring&);
+    ~wstring();
+    wstring& operator=(const wstring&);
+    unsigned rfind(wchar_t);
+    wstring substr(unsigned,unsigned) const;
+};
+}
+namespace ECBase { template<class T> class ECDynArray; }
+namespace std {
+template<class T> class vector {
+public:
+    int _Alval;
+    T* _Myfirst; T* _Mylast; T* _Myend;
+    vector(unsigned);
+    ~vector() { _Tidy(); }
+    void _Tidy() throw();
+    void resize(unsigned);
+    void push_back(const T&);
+    __forceinline unsigned size() const { return _Myfirst == 0 ? 0 : unsigned(_Mylast-_Myfirst); }
+    __forceinline T* First() { return _Myfirst; }
+    __forceinline T& CheckedAt(unsigned i) { if(i>=size()) _invalid_parameter_noinfo(); return _Myfirst[i]; }
+    __forceinline T& operator[](unsigned i) { if(i<size()) return CheckedAt(i); return ECBase::ECDynArray<T>::s_default; }
+    __forceinline T* At(unsigned i) { return reinterpret_cast<ECBase::ECDynArray<T>*>(this)->At(i); }
+    __forceinline T* AtInline(unsigned i) { return &(*this)[i]; }
+};
+template<> class vector<wstring> {
+public:
+    int unk0; wstring* first; wstring* last; wstring* end;
+    vector(unsigned); ~vector();
+    __forceinline unsigned size() const { return first == 0 ? 0 : unsigned(last-first); }
+    __forceinline wstring& operator[](unsigned i) { if(i>=size()) _invalid_parameter_noinfo(); return first[i]; }
+    void push_back(const wstring&);
+};
+template<> class vector<HeaderWideString> {
+public:
+    int unk0; HeaderWideString* first; HeaderWideString* last; HeaderWideString* end;
+    vector(unsigned); ~vector();
+    __forceinline unsigned size() const { return first == 0 ? 0 : unsigned(last-first); }
+    __forceinline HeaderWideString& operator[](unsigned i) { if(i>=size()) _invalid_parameter_noinfo(); return first[i]; }
+    void push_back(const HeaderWideString&);
+};
+}
+class CCArea;
+#pragma pack(push, 1)
+class CResRef {
+public:
+    char data[65];
+    CResRef(const CResRef&);
+    __forceinline CResRef(const char* s) { FromCString(s); }
+    CResRef CopyLowered(const ResRef&);
+    void* FromCString(const char*);
+    CResRef SetFromWString(const std::wstring&);
+};
+#pragma pack(pop)
+class CResGFF {
+public:
+    virtual ~CResGFF();
+    int unk4[0x58/4];
+    void* unk5C;
+    int unk60, unk64;
+    ResRef name;
+    char padA9[0xb];
+    int GetRootStruct(unsigned*);
+    int GetList(void*, unsigned*, char*);
+    unsigned GetListCount(void*);
+    int GetListElement(unsigned*, void*, unsigned);
+    unsigned ReadFieldDWORD(void*, char*, int*, unsigned);
+    ResRef ReadFieldCResRef(void*, char*, int*, const CResRef&);
+};
+class CResLST : public CResGFF {
+public:
+    CResLST(const CResRef&);
+};
+namespace ECBase {
+template<class T> class ECDynArray : public std::vector<T> {
+public:
+    __forceinline explicit ECDynArray(unsigned count) : std::vector<T>(count) {}
+    __forceinline ~ECDynArray() {}
+    static T s_default;
+    __forceinline T* First() { return this->_Myfirst; }
+    __forceinline T& operator[](unsigned i) {
+        if (i < this->size()) return std::vector<T>::CheckedAt(i);
+        return s_default;
+    }
+    T* At(unsigned);
+    __forceinline T* AtInline(unsigned i) { return &(*this)[i]; }
+};
+}
+class CSAreaList : public CResLST {
+public:
+    CSAreaList(CResRef name);
+    virtual ~CSAreaList(); // vtable slot 0
+    struct Entry {
+        unsigned id;
+        ResRef ref;
+        __forceinline Entry() : id(-1) {}
+    };
+    void RunPRCScripts();
+    int WriteNextAreaToSave();
+    void RestoreStateOnAreas();
+    int UpdateStep();
+    CCArea* GetAreaById(unsigned);
+    void* GetAreaByIndex(int);
+    unsigned FindArea(ECBase::ECString*);
+    int FindAreaIndexById(unsigned);
+    int LoadAreas();
+    void PrepareSaveStructs();
+    int CollectPRCScripts();
+    int ReadAreas(void*);
+    __forceinline ResRef GetResRef() const { return name; }
+    std::vector<Entry> entries; // B4
+    int updateCursor; // C4
+    int buildCursor; // C8
+    std::vector<std::wstring> prcScripts; // CC
+    unsigned char prcScriptsRan; // DC
+};
+typedef char CSAreaList_size[sizeof(CSAreaList)==0xe0?1:-1];

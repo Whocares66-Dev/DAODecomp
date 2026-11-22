@@ -1,6 +1,7 @@
 #include <wchar.h>
 #include <new>
 #include "XMLParser2/IBuilder.h"
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 template<class T> class SynchSafePointer {
@@ -58,11 +59,7 @@ public:
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int*, int*) = 0;
-};
+
 
 class Material : public Multithreading::SynchSafePointerList<Material>, public IMemoryFootprint {
 public:

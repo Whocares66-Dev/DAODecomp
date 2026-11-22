@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import class_size
+import class_generated
 import daocheck
 import daodb
 import hierarchy
@@ -483,12 +484,17 @@ def size_probe(src, selected, pe, work, classes=None, rows=()):
                   reason=", ".join(f"{k}: {v['reason']}" for k, v in entries.items())), unindexed
 
 
-def verify(source, cls=None, classes=None):
+def verify(source, cls=None, classes=None, *, pe=None, caller_refs=None):
     src = Path(source).resolve()
-    annotations = [int(a, 16) for a, _ in daocheck.ANNOT.findall(src.read_text(encoding="utf-8"))]
+    entries = daocheck.ANNOT.findall(src.read_text(encoding="utf-8"))
+    annotations = [int(a, 16) for a, _ in entries]
+    # A named compiler helper can be emitted by an inherited vftable in this unit.
+    # Its address can belong to the base (or a folded twin) in the executable.
+    supplemental = {int(a, 16) for a, selector in entries
+                    if selector.startswith("[thunk]:") or class_generated.generated_name(selector)}
     if not annotations:
         raise ValueError("source contains no FUNCTION annotations")
-    owners = {hierarchy.owner(a) for a in annotations}
+    owners = {hierarchy.owner(a) for a in (set(annotations) - supplemental or annotations)}
     if cls is None:
         if len(owners) == 1:
             cls = next(iter(owners))
@@ -503,7 +509,7 @@ def verify(source, cls=None, classes=None):
     if not owners <= selected.keys():
         raise ValueError(f"annotations outside the requested class {cls}: {owners - selected.keys()}")
     report = dict(class_name=cls, verified=False)
-    for k in ("vftables", "rtti", "size"):
+    for k in ("vftables", "rtti", "size", "generated"):
         report[k] = result("unverified", reason="no compiled object")
     temp = daodb.check_work(ROOT / "build/consolidate")
     temp.mkdir(parents=True, exist_ok=True)
@@ -525,9 +531,9 @@ def verify(source, cls=None, classes=None):
         ok = ok and len({r["symbol"] for r in rows}) == len(rows)
         owner_errors = []
         for row in rows:
-            owner = split_owner(row["name"])[0]
+            owner = split_owner(row["name"].removeprefix("[thunk]:"))[0]
             expected = hierarchy.owner(int(row["address"], 16))
-            if daodb.strip_templates(owner) != daodb.strip_templates(expected):
+            if int(row["address"], 16) not in supplemental and daodb.strip_templates(owner) != daodb.strip_templates(expected):
                 owner_errors.append(f"{row['address']}: {row['symbol']} belongs to {owner}, expected {expected}")
         ok = ok and not owner_errors
         reason = ("all annotated functions match" if ok else "no compiled object" if not compiled
@@ -538,9 +544,25 @@ def verify(source, cls=None, classes=None):
         if not start or start.start():
             report["diagnostic"] = log if not start else run.stdout[:start.start()].strip()
         if compiled:
-            obj, pe = Coff(work / "unit.obj"), Pe(daodb.EXE)
+            obj = Coff(work / "unit.obj")
+            pe = pe or Pe(daodb.EXE)
+            procs = daocheck.listing_procs(work / "unit.asm", src)
             report["size"], unindexed = size_probe(src, selected, pe, work, classes, rows)
             report["vftables"], report["rtti"] = tables(obj, pe, classes, selected, rows, unindexed)
+            # Supplemental annotations must not serve as independent proof of themselves.
+            roots = [r for r in rows if int(r["address"], 16) not in supplemental]
+            generated = class_generated.inspect(obj, pe, selected, roots, procs, report["vftables"], report["rtti"], caller_refs)
+            report["generated"] = generated
+            proven = {(int(r["address"], 16), r["symbol"]) for r in generated["results"] if r["status"] == "pass"}
+            for row in rows:
+                address = int(row["address"], 16)
+                if address in supplemental and (address, row["symbol"]) not in proven:
+                    # Preserve same-owner named annotations already verified by daocheck.
+                    expected = hierarchy.owner(address)
+                    owner = split_owner(row["name"].removeprefix("[thunk]:"))[0]
+                    if expected not in selected or daodb.strip_templates(owner) != daodb.strip_templates(expected):
+                        owner_errors.append(f"{row['address']}: no independent generated-function witness in {cls}")
+                        report["functions"].update(status="fail", reason="generated annotation ownership failed")
     report["verified"] = (report["compile"]["status"] == report["functions"]["status"] == "pass" and
                           all(report[k]["status"] in ("pass", "unverified") for k in ("vftables", "rtti", "size")))
     return report
@@ -560,7 +582,12 @@ def main():
         print(json.dumps(report, indent=2))
     else:
         for k, v in report.items():
-            if k != "functions":
+            if k == "generated":
+                print("generated", v["status"], v.get("counts", {}))
+                for row in v.get("results", []):
+                    print(" ", row.get("address", "?"), row.get("symbol", row["kind"]), row["status"],
+                          row.get("reason") or ", ".join(row.get("errors", [])))
+            elif k != "functions":
                 print(k, v)
             else:
                 print(f"functions {v['status']} ({v['matched']}/{v['total']}): {v['reason']}")

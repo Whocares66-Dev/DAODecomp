@@ -1,10 +1,8 @@
 // Candidate for 0x005FE460 CCModule::RestoreStateOnAreas. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CSAreaList {
-public:
-    void RestoreStateOnAreas();
-};
+#include "CSAreaList.h"  // verified class header (tools/adopt.py)
+
 
 class CCModule {
 public:

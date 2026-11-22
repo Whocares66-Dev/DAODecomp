@@ -1,6 +1,7 @@
 // Candidate for 0x00618CC0 LodManager::LodManager.
 
 #include "ILodRecycler.h"  // verified class header (tools/adopt.py)
+#include "LodBand.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> struct vector {
     int pad[4];
@@ -9,10 +10,7 @@ template<class T> struct vector {
     void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
-template<class A, class B> struct pair {
-    A first;
-    B second;
-};
+
 }
 
 namespace ECBase {
@@ -24,14 +22,7 @@ template<class T> struct ECDynArray {
 };
 }
 
-class LodBand {
-public:
-    float pad0[6];
-    int unk18;
-    float rest[8];
-    LodBand();
-    ~LodBand();
-};
+
 
 
 

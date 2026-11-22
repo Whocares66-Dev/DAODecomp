@@ -1,4 +1,5 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -87,11 +88,7 @@ bool Send(void* msg, void* obj);
 }
 
 namespace SmartData {
-class TokenStringNotifier : public Messages::Observer {
-public:
-    virtual void OnNotify(void* message);
-    int pad[14];
-};
+
 }
 
 namespace GUI {

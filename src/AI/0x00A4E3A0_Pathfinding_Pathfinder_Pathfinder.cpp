@@ -1,11 +1,7 @@
+#include "Pathfinding/AbstractSearch.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 
-class AbstractSearch {
-public:
-    AbstractSearch();
-    ~AbstractSearch();
-    char pad0[0x64];
-};
+
 
 class FineSearch {
 public:

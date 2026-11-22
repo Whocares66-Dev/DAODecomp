@@ -1,4 +1,5 @@
 #include "Messages/Observer.h"
+#include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
 // IAttribute/MessageObserver header adoption conflicts are documented in
 // header-issue.txt; retain the packet declarations that reproduce this table.
 namespace ECBase {
@@ -48,12 +49,7 @@ public:
     ~Attribute();
 };
 
-class TokenStringNotifier {
-public:
-    int pad[0x4c / 4];
-    TokenStringNotifier(void*, void*, void*);
-    ~TokenStringNotifier();
-};
+
 }
 
 namespace Messages {

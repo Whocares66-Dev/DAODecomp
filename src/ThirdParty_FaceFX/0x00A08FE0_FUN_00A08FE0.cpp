@@ -1,9 +1,6 @@
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 namespace OC3Ent { namespace Face {
-struct FxString {
-    char* data;
-    unsigned capacity;
-    unsigned length;
-};
+
 struct FxRefObject {
     virtual ~FxRefObject();
     unsigned refCount;

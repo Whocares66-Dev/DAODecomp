@@ -1,10 +1,8 @@
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
+#include "CSAreaList.h"  // verified class header (tools/adopt.py)
 
 
-class CSAreaList {
-public:
-    int UpdateStep();
-};
+
 
 class CCModule {
 public:
