@@ -1,15 +1,5 @@
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-namespace Renderer {
-class LightManagerDefault {
-public:
-    void ApplyQuality();
-};
-}
-
-namespace Graphics {
-
-}
-
+#include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
 namespace Eclipse {
 class IGraphicsInternal {
 public:

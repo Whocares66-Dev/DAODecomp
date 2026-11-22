@@ -1,4 +1,5 @@
 #pragma once
+#include "IGameRenderOperation.h"
 
 namespace GUI {
 class GUIMap {
@@ -9,12 +10,7 @@ public:
 };
 }
 
-class IGameRenderOperation {
-public:
-    virtual ~IGameRenderOperation();
-    virtual void Execute() = 0;
-    virtual void Restore() = 0;
-};
+
 
 class MinimapRenderOperation : public IGameRenderOperation {
 public:

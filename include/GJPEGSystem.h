@@ -1,9 +1,7 @@
 #pragma once
+#include "GRefCountBaseImpl.h"
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-};
+
 
 template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 

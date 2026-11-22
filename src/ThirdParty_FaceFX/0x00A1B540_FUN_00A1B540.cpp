@@ -1,26 +1,5 @@
+#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 namespace OC3Ent { namespace Face {
-void* __cdecl FxAlloc(unsigned size);
-void __cdecl FxFree(void* memory, unsigned size);
-
-struct FxString {
-    char* data;
-    unsigned capacity;
-    unsigned length;
-
-    __forceinline const char* c_str() {
-        if (!data) {
-            char* buffer = static_cast<char*>(FxAlloc(16));
-            char* oldBuffer = data;
-            data = buffer;
-            unsigned oldCapacity = capacity;
-            static_cast<volatile unsigned&>(capacity) = 16;
-            static_cast<volatile unsigned&>(length) = 0;
-            FxFree(oldBuffer, oldCapacity);
-        }
-        data[length] = '\0';
-        return data;
-    }
-};
 
 class FxName {
 public:

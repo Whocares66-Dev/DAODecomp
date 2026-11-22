@@ -1,8 +1,10 @@
 #pragma once
+#include "GFxLogBase.h"
+#include "GRefCountBaseImpl.h"
 #include <new>
-class GRefCountBaseImpl { public: GRefCountBaseImpl(); bool SetRefCountMode(unsigned int); virtual ~GRefCountBaseImpl() throw(); int pad[3]; };
+
 template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
-class GFxFileConstants {}; class GFxLogConstants {};
+class GFxFileConstants {}; 
 struct HashObject { int pad[4]; int value; };
 struct HashNode { int next; int key; HashObject* object; };
 struct HashEntries { int unk0; int mask; HashNode nodes[1]; };
@@ -15,7 +17,7 @@ struct HashTable { union { HashEntries* entries; TableData* data; }; HashTable()
 class GLock { public: GLock(unsigned int) throw(); ~GLock(); void Lock(); void Unlock(); char pad[24]; };
 struct LockStorage { char bytes[24]; __forceinline LockStorage(unsigned n) { new (this) GLock(n); } };
 class GFxSharedState : public GFxFileConstants { public: virtual void* GetState(); virtual ~GFxSharedState() throw() {} void FUN_00915610(unsigned, void*); HashObject* FUN_00915680(int); void FUN_00915710(State**, const int*, unsigned); virtual void FUN_0090C2C0(unsigned k, void* v) { FUN_00915610(k,v); } virtual HashObject* FUN_0090C2E0(int k) { return FUN_00915680(k); } virtual void FUN_0090C300(State** o, const int* k, unsigned n) { FUN_00915710(o,k,n); } };
-template<class T> class GFxLogBase : public GFxLogConstants { public: virtual ~GFxLogBase() throw() {} virtual bool vf04() { return true; } };
+
 class StateInterface { public: virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void Get(State**, const int*, unsigned); };
 struct Parent { char pad[16]; StateInterface iface; };
 class GFxSharedStateImpl : public GRefCountBase<GFxSharedStateImpl>, public GFxSharedState, public GFxLogBase<GFxSharedStateImpl> {

@@ -135,9 +135,11 @@ public:
 };
 }
 namespace Graphics {
+struct DeviceStatePair { int first, second; };
 class MaterialShader;
 class MaterialState {
 public:
+    DeviceStatePair* FindDeviceState(int state);
     int pad0[0x12];
     void* driver;
     int unk4C;

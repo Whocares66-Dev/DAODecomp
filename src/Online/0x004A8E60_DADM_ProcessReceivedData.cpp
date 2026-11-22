@@ -1,56 +1,37 @@
-void operator_delete(void* p);
+#include "DADM/PacketBuffer.h"
 
-class DADM {
-public:
-    class PacketBuffer {
-    public:
-        int unk0;
-        int cursor;
-        int unk8;
-        int consumed;
-        unsigned int Size() const { return (unsigned int)(unk8 - cursor + unk0); }
-        unsigned int ReadDword();
-        void Free();
-        ~PacketBuffer();
-    };
-    bool ProcessPacket();
-    void ProcessReceivedData();
-    char pad0[0x14c];
-    unsigned int unk14C;
-    bool unk150;
-    PacketBuffer* unk154;
-};
+void operator_delete(void* p);
 
 // FUNCTION: 0x004A8E60
 void DADM::ProcessReceivedData()
 {
-    while (unk154 != 0) {
-        if (unk14C == 0 && unk154->Size() >= 4) {
-            unk14C = unk154->ReadDword();
+    while (packet != 0) {
+        if (unk14c == 0 && packet->Size() >= 4) {
+            unk14c = packet->ReadDword();
             unk150 = true;
         } else if (!unk150) {
             return;
         }
-        if (unk154->Size() < unk14C) return;
-        if (unk14C == unk154->Size()) {
+        if (packet->Size() < unk14c) return;
+        if (unk14c == packet->Size()) {
             ProcessPacket();
-            unk154->Free();
-            PacketBuffer* q = unk154;
+            packet->Free();
+            PacketBuffer* q = packet;
             if (q != 0) {
                 q->~PacketBuffer();
                 operator_delete(q);
             }
-            unk154 = 0;
+            packet = 0;
         } else {
-            if (unk14C >= unk154->Size()) return;
+            if (unk14c >= packet->Size()) return;
             if (!ProcessPacket()) {
-                unsigned int n = unk14C;
-                PacketBuffer* b = unk154;
+                unsigned int n = unk14c;
+                PacketBuffer* b = packet;
                 b->cursor += n;
                 b->consumed += n;
             }
         }
         unk150 = false;
-        unk14C = 0;
+        unk14c = 0;
     }
 }

@@ -1,10 +1,11 @@
 #pragma once
+#include "ECInput/IRawInput.h"
 #include <string.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 struct Elem16;
 struct Quad { int a,b,c,d; };
 namespace ECInput {
-class IRawInput { public: virtual void vf00(int); virtual void Poll(void*); virtual void GetInputState(unsigned int*, void*); };
+
 }
 namespace std {
 template<class T> class list { public: int unk0; void* unk4; int unk8; Quad q; list(int) {} static void* _Buyheadnode(); ~list() throw(); };

@@ -4,10 +4,6 @@
 #include <math.h>
 #include "AtmosphereConstants.h"
 #include "Math/VectorUA4f.h"
-#ifndef DAO_LIGHT_SCENE_DECLARED
-#pragma push_macro("union")
-#define union __pragma(pop_macro("union")) void* NormalizedW(float* source); static float* __cdecl NormalizedXYZ(float* out, float* v); static void* __cdecl SubHomogeneous(void* out, void* a, void* b); Vector4f& operator=(const Vector4f&); union
-#endif
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
 // Isolate the older vector declaration used by this verified dependency.

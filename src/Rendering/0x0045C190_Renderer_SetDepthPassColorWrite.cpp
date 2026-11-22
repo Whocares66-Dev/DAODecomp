@@ -1,44 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace Graphics {
-class MaterialState;
-}
-
-namespace Multithreading {
-__declspec(align(8)) class SynchSafePointer {
-public:
-    void* target;
-    void Release();
-    Graphics::MaterialState* GetDword_0x0(int a);
-    ~SynchSafePointer() { Release(); }
-};
-}
-
-namespace Graphics {
-class DeviceState {
-public:
-    int unk0;
-    int colorWriteMask;
-};
-
-class MaterialState {
-public:
-    DeviceState* FindDeviceState();
-};
-
-class MaterialStateManager {
-public:
-    static MaterialStateManager* Get();
-    Multithreading::SynchSafePointer FindOrLoad(std::wstring* name);
-};
-}
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#include "Graphics/MaterialStateManager.h"
 
 extern unsigned char g_depthPassColorWrite;
 
@@ -59,11 +20,11 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
         };
         std::wstring* name = s_stateNames;
         for (int i = 3; i != 0; name++, --i) {
-            Multithreading::SynchSafePointer local = Graphics::MaterialStateManager::Get()->FindOrLoad(name);
-            if (local.target != 0) {
-                Graphics::DeviceState* d = local.GetDword_0x0(0x20)->FindDeviceState();
+            Multithreading::SynchSafePointer<Graphics::MaterialState> local = Graphics::MaterialStateManager::Get()->FindOrLoad((ECBase::ECString*)name);
+            if (local.raw != 0) {
+                Graphics::DeviceStatePair* d = local.GetDword_0x0()->FindDeviceState(0x20);
                 if (d != 0) {
-                    d->colorWriteMask = g_depthPassColorWrite ? 0xf : 0;
+                    d->second = g_depthPassColorWrite ? 0xf : 0;
                 }
             }
         }

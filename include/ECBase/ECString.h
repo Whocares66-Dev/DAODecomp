@@ -53,7 +53,7 @@ public:
 #elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
     explicit basic_string(const char*);
 #endif
-#if defined(DAO_GFF_WSTRING_OPERATIONS)
+#if defined(DAO_GFF_WSTRING_OPERATIONS) || defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
     basic_string(const wchar_t*);
 #else
     __forceinline basic_string(const wchar_t* s) {

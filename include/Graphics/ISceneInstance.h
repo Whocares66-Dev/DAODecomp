@@ -8,7 +8,17 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 struct Vector3 { float x,y,z; static void Normalized(Vector3* __restrict out, const Vector3* v); struct Zero { static unsigned s_guard; static Vector3 s_vector; }; };
 struct Vec4 { float x,y,z,w; };
 class Quaternion { public: float x,y,z,w; static Quaternion* Multiply(Quaternion*,const Quaternion*,const Quaternion*); static Vector3* RotateVector(Vector3*,const Quaternion*,const Vector3*); };
-namespace Math { struct Vector4f { union { __m128 v; struct {float x,y,z,w;}; }; }; }
+namespace Math { struct Vector4f {
+ void* NormalizedW(float* source);
+ static float* __cdecl NormalizedXYZ(float* out, float* v);
+ static void* __cdecl SubHomogeneous(void* out, void* a, void* b);
+ // VC8 forbids a user-declared assignment operator on union members.
+ // Expose the out-of-line operator only to sources that call it.
+#ifdef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
+ Vector4f& operator=(const Vector4f&);
+#endif
+ union { __m128 v; struct {float x,y,z,w;}; };
+}; }
 namespace std {
 class wstring { public: int data[7]; ~wstring(); wstring operator+(const wchar_t*) const; };
 template<class T> struct allocator {};

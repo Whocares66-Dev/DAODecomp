@@ -1,4 +1,6 @@
+#define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "../../include/Renderer/LightManagerDefault.h"
+#undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 
 extern int g_graphicsDetailLevel;
 
