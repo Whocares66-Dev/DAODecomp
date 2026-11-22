@@ -1,6 +1,7 @@
 """Readers for an i386 COFF object (what cl /c writes) and a PE32 image (the game's exe).
 
-Adapted from the FNV decompilation's tools/compare.py (CC0 1.0, see LICENSE.fnv-tools-cc0).
+Adapted from the FNV decompilation's tools/compare.py (originally CC0 1.0).
+This adaptation is licensed under GPL-3.0-only; see the repository LICENSE.
 """
 import struct
 from pathlib import Path
