@@ -1,29 +1,19 @@
+#include "ECBase/ECString.h"
+
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-template<class T> struct vector {
-    int pad[4];
-    void* operator=(void* other);
-};
+template<> vector<ECBase::ECString>& vector<ECBase::ECString>::operator=(const vector<ECBase::ECString>&);
 }
 
 namespace ECBase {
-struct ECString {
-    int pad[7];
-};
-
-template<class T> class ECDynArray : public std::vector<std::wstring> {
+template<class T> class ECDynArray : public std::vector<T> {
 public:
-    void* operator=(void* other);
+    ECDynArray& operator=(const ECDynArray& other);
 };
 }
 
 // FUNCTION: 0x004AC490
-void* ECBase::ECDynArray<ECBase::ECString>::operator=(void* other)
+ECBase::ECDynArray<ECBase::ECString>& ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray& other)
 {
-    std::vector<std::wstring>::operator=(other);
-    return this;
+    std::vector<ECString>::operator=(other);
+    return *this;
 }

@@ -1,9 +1,6 @@
 // Candidate for 0x005B64C0 SoundManager::SetListenerOrientationFromQuat.
 
-struct Quaternion {
-    static void RotateVector(float* out, float* quat, float* v);
-};
-
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 class SoundManager {
 public:
     char pad0[0x2C];
@@ -29,12 +26,12 @@ void SoundManager::SetListenerOrientationFromQuat(float* quat)
     w.v[0] = 0.0f;
     w.v[1] = 1.0f;
     w.v[2] = 0.0f;
-    Quaternion::RotateVector(w.up, quat, w.v);
+    Quaternion::RotateVector(reinterpret_cast<Vector3*>(w.up), reinterpret_cast<const Quaternion*>(quat), reinterpret_cast<const Vector3*>(w.v));
 
     w.v[0] = 0.0f;
     w.v[1] = 0.0f;
     w.v[2] = -1.0f;
-    Quaternion::RotateVector(w.fwd, quat, w.v);
+    Quaternion::RotateVector(reinterpret_cast<Vector3*>(w.fwd), reinterpret_cast<const Quaternion*>(quat), reinterpret_cast<const Vector3*>(w.v));
 
     SetListenerOrientation(w.up, w.fwd);
 }

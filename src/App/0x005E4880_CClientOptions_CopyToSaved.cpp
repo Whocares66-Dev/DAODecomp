@@ -1,71 +1,28 @@
 // Copies the six live option groups to the saved options and optionally rebuilds video choices.
 
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/MemberIterator.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
-class IAttribute {
+class AttributeMemberAccess : public IAttribute {
 public:
-    virtual IAttribute* FindMember(unsigned int id);
-    virtual ~IAttribute();
-    virtual bool HasMember(unsigned int id);
-    virtual void AddMember(unsigned int id, IAttribute* value);
-    virtual void RemoveMember(unsigned int id);
-    virtual bool SetMemberName(void* name, unsigned int id);
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int id);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* out);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual void* GetTypeTag();
-    virtual bool SetFromAttribute(IAttribute* value);
     IAttribute* GetMember(unsigned int id);
 };
-
-}
-namespace Messages {
-class MessageObserver {
-public:
-    virtual void* GetClassInfo();
-    int pad4[6];
-};
-}
-namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public IAttribute {};
-
-
-class MemberIterator {
-public:
-    void* owner;
-    void* current;
-    MemberIterator(void* owner);
-    virtual ~MemberIterator();
-    void MoveNext();
-    bool IsValid();
-    IAttribute* GetValue();
-    void* GetName();
-};
-
 }
 
 extern SmartData::SmartObject* DAT_00c32a30;
-namespace std {
-void __cdecl _Xout_of_range(const char*);
-template<class T> class vector {
-public:
-    int unk0; T* first; T* last; T* end;
-    __forceinline unsigned size() const { return first ? (unsigned)(last-first) : 0; }
-    __forceinline T& at(unsigned i) {
-        if(i>=size()) _Xout_of_range("invalid vector<T> subscript");
-        return *(first+i);
-    }
-};
-}
+namespace std { void __cdecl _Xout_of_range(const char*); }
 namespace Core {
 template<class T> class Vector : public std::vector<T> {
 public:
+    __forceinline unsigned size() const { return _Myfirst ? (unsigned)(_Mylast-_Myfirst) : 0; }
+    __forceinline T& at(unsigned i) {
+        if(i>=size()) std::_Xout_of_range("invalid vector<T> subscript");
+        return *(_Myfirst+i);
+    }
     __forceinline T* At(unsigned i) {
-        if(first && size()>i) return &at(i);
+        if(_Myfirst && size()>i) return &at(i);
         return &DAT_00c32a30;
     }
 };
@@ -93,7 +50,7 @@ void CClientOptions::CopyToSaved(bool rebuildVideoModes)
                 void* name = it.GetName();
                 SmartData::IAttribute* dst = reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(*s2)+0x1c);
                 unsigned int r = dst->GetMemberId(name);
-                SmartData::IAttribute* obj = dst->GetMember(r);
+                SmartData::IAttribute* obj = static_cast<SmartData::AttributeMemberAccess*>(dst)->GetMember(r);
                 obj->SetFromAttribute(it.GetValue());
                 it.MoveNext();
             } while (it.IsValid());

@@ -1,26 +1,12 @@
-#include <windows.h>
+#define STDWSTRING_GS_BUFFER
+#include "StdWString.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    wchar_t bx[8];
-    int pad0;
-    int size;
-    int pad1;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-namespace Gff4 {
-
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
-}
+// Isolate the reader header's partial companion declarations.
+#define TemplateView StructReaderTemplateView
+#define wstring StructReaderWString
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef wstring
+#undef TemplateView
 
 class CVirtualMachine {
 public:

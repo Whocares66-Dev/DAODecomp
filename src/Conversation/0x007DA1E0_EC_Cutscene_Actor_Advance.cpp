@@ -1,32 +1,26 @@
-#include <xmmintrin.h>
+namespace Graphics { class IBaseObject; }
+namespace EC { namespace Cutscene { class Actor; } }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first; T* last; T* end;
-    void push_back(const T& v);
-    __forceinline unsigned Count() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < Count())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-}
+// Supplement the partial declarations with the out-of-line methods used here.
+#define SnapToWalkmesh(arg) SnapToWalkmesh(arg); void Advance(float, float, bool); \
+    void UpdateBetweenCategories(int, int, float); Graphics::IBaseObject* GetModelHandle()
+#define stageOrientation stageOrientation; EC::Cutscene::Actor* FindActorById(int)
+#define resize(arg) resize(arg); void push_back(const T&)
 
-namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x, y, z, w;
-    static void* UnitW();
-};
-}
+// Action.h carries private math declarations for its stage transform.
+#define Vec4 CutsceneStageVector
+#define Quaternion CutsceneRotationHelper
+#include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
+#undef Quaternion
+#undef Vec4
+#undef resize
+#undef stageOrientation
+#undef SnapToWalkmesh
 
-class Quaternion {
-public:
-    float x, y, z, w;
-};
+#define Cross(out, a, b) Cross(out, a, b); static void* UnitW()
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+
+#undef Cross
 
 namespace Graphics { class IBaseObject { public:
     virtual void vf00();
@@ -86,54 +80,13 @@ namespace Graphics { class IBaseObject { public:
     virtual void vfD8();
     virtual bool vfDC(IBaseObject* object);
 }; }
-namespace EC { namespace Cutscene { class Actor; } }
-class CutscenePlayer {
-public:
-    EC::Cutscene::Actor* FindActorById(int id);
-};
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned i) {
-        if (i < this->Count()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
-
-namespace EC {
-namespace Cutscene {
-class Actor {
-public:
-    class Action {
-    public:
-        virtual ~Action();
-        virtual void Update(float dt, float tLocal);
-        virtual void Reset();
-        virtual void Stop();
-        virtual void SetPaused(bool paused);
-        virtual void CollectDependencies(void* actorList);
-        virtual bool vf18();
-        virtual void WantsSubsteps();
-        virtual void OnBind();
-
-        float start;
-        float stop;
-        unsigned char type;
-        unsigned char category;
-        Actor* actor;
-        bool firstFrame;
-        void* curves[4];
-    };
-
+struct ActorAdvanceFields {
     char pad_000[0x1c];
     int actorId;                              // 0x1c
     char pad_020[0x120 - 0x20];
     unsigned char field120;                   // 0x120
     char pad_121[0x130 - 0x121];
-    Math::Vector4f clipTravelPosition;        // 0x130
+    __declspec(align(16)) Math::Vector4f clipTravelPosition;        // 0x130
     Quaternion clipTravelOrientation;         // 0x140
     CutscenePlayer* player;                   // 0x150
     Graphics::IBaseObject* model;                              // 0x154
@@ -149,78 +102,95 @@ public:
     int crustTarget;                          // 0x508
     bool crustApplied;                        // 0x50c
     char pad_50d[0x518 - 0x50d];
-    ECBase::ECDynArray<Action*> actions;      // 0x518
-
-    void Advance(float dt, float t, bool flag);
-    void UpdateBetweenCategories(int fromCategory, int toCategory, float time);
-    Graphics::IBaseObject* GetModelHandle();
-
-
+    ECBase::ECDynArray<EC::Cutscene::Actor::Action*> actions;      // 0x518
 };
-}
+
+// Action.h declares slot 0x18 as void. Advance consumes its byte result.
+struct ActionAdvancePredicate {
+    virtual void slot00();
+    virtual void slot04();
+    virtual void slot08();
+    virtual void slot0C();
+    virtual void slot10();
+    virtual void slot14();
+    virtual bool SkipsAdvance();
+};
+
+typedef EC::Cutscene::Actor::Action CutsceneAction;
+
+static __forceinline CutsceneAction*& ActionAt(ECBase::ECDynArray<CutsceneAction*>& actions, unsigned int index)
+{
+    if (index < actions.size()) {
+        if (!(index < actions.size()))
+            _invalid_parameter_noinfo();
+        return actions._Myfirst[index];
+    }
+    return actions.s_default;
 }
 
 // FUNCTION: 0x007DA1E0
 void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
 {
-    animationWeightSum = 0.0f;
-    field120 = 0;
-    Math::Vector4f zero;
+    ActorAdvanceFields& fields = *reinterpret_cast<ActorAdvanceFields*>(this);
+    fields.animationWeightSum = 0.0f;
+    fields.field120 = 0;
+    __declspec(align(16)) Math::Vector4f zero;
     *(volatile float*)&zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    *(__m128*)&clipTravelPosition = *(__m128*)&zero;
+    *(__m128*)&fields.clipTravelPosition = *(__m128*)&zero;
     float* pf = (float*)Math::Vector4f::UnitW();
-    clipTravelOrientation.x = pf[0];
+    fields.clipTravelOrientation.x = pf[0];
     int curCat = -1;
-    clipTravelOrientation.y = pf[1];
-    clipTravelOrientation.z = pf[2];
-    *(volatile float*)&clipTravelOrientation.w = pf[3];
-    int tgt = *(volatile int*)&crustTarget;
-    realignWanted = false;
-    realignSkipsToleranceTest = false;
-    realignForced = false;
-    if (tgt != -1 && !crustApplied) {
+    fields.clipTravelOrientation.y = pf[1];
+    fields.clipTravelOrientation.z = pf[2];
+    *(volatile float*)&fields.clipTravelOrientation.w = pf[3];
+    int tgt = *(volatile int*)&fields.crustTarget;
+    fields.realignWanted = false;
+    fields.realignSkipsToleranceTest = false;
+    fields.realignForced = false;
+    if (tgt != -1 && !fields.crustApplied) {
         Actor* actor = (Actor*)player->FindActorById(tgt);
         if (actor != 0) {
             Graphics::IBaseObject* selfH = GetModelHandle();
             Graphics::IBaseObject* actH = actor->GetModelHandle();
             if (selfH != 0 && actH != 0) {
                 bool r = actH->vfDC(selfH);
-                crustApplied = r;
+                fields.crustApplied = r;
                 if (r) {
                     actH->vfD4(selfH);
-                    actor->crustActorIds.push_back(actorId);
+                    reinterpret_cast<ActorAdvanceFields*>(actor)->crustActorIds.push_back(fields.actorId);
                 }
             }
         }
     }
-    if (crustApplied) {
+    if (fields.crustApplied) {
         Graphics::IBaseObject* h = GetModelHandle();
         if (h != 0)
             h->vf9C(true);
     }
     unsigned idx = 0;
     for (;;) {
-        Action** p = actions.first;
-        if (idx >= actions.Count()) {
+        Action** p = fields.actions._Myfirst;
+        if (idx >= fields.actions.size()) {
             UpdateBetweenCategories(curCat, 0x7fffffff, t);
             return;
         }
-        Action* cur = actions[idx];
+        Action* cur = ActionAt(fields.actions, idx);
         int toCat = cur->category;
         UpdateBetweenCategories(curCat, toCat, t);
         curCat = toCat;
-        if (actions[idx]->start <= t + 0.0001) {
-            if (actions[idx]->stop >= t - 0.0001) {
+        if (ActionAt(fields.actions, idx)->start <= t + 0.0001) {
+            if (ActionAt(fields.actions, idx)->stop >= t - 0.0001) {
                 if (!flag) {
-                    if (actions[idx]->vf18())
+                    // Advance tests the low return byte from virtual slot 0x18.
+                    if (reinterpret_cast<ActionAdvancePredicate*>(ActionAt(fields.actions, idx))->SkipsAdvance())
                         goto next;
                 }
-                Action* a = actions[idx];
-                float tLocal = t - actions[idx]->start;
+                Action* a = ActionAt(fields.actions, idx);
+                float tLocal = t - ActionAt(fields.actions, idx)->start;
                 a->Update(dt, tLocal);
-                actions[idx]->firstFrame = false;
+                ActionAt(fields.actions, idx)->firstFrame = false;
             }
         }
     next:

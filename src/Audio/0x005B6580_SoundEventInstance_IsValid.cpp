@@ -1,16 +1,6 @@
 // Candidate for 0x005B6580 SoundEventInstance::IsValid.
 
-namespace EclipsePrivate {
-class CContent {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual bool ReturnFalse();
-};
-}
+#include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 
 class SoundEventInstance {
 public:
@@ -23,6 +13,6 @@ public:
 bool SoundEventInstance::IsValid()
 {
     if (content != 0)
-        return content->ReturnFalse();
+        return content->IsValid();
     return false;
 }

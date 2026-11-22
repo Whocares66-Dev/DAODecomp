@@ -1,86 +1,31 @@
-// Resource kinds are read into locals inside the null checks to preserve immediate comparisons.
+// The resource headers retain separate, incompatible base declarations.
 #include "Renderer/FBFloat32Resource.h"
-// FrameBufferEffects.h conflicts with the FrameBufferResource definition above; its needed declarations follow.
-
-
-void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-
-template<class T>
-class vector {
-public:
-    int unk;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-
-    explicit vector(unsigned int n);
-    bool empty() const;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    __forceinline T& front() {
-        T* p;
-        unsigned int n;
-        if (first == 0 || (n = (unsigned int)(last - first)) == 0) {
-            p = &s_default;
-        } else {
-            if (!(0 < n)) {
-                _invalid_parameter_noinfo();
-            }
-            p = first;
-        }
-        return *p;
-    }
-};
-}
-
+#include <windows.h>
+// Supply declarations omitted by this consolidated header without changing layout.
+#undef FindResource
+typedef Renderer::FrameBufferResource ScreenFadeResource;
+#define Refresh() Refresh(); ScreenFadeResource* FindResource(const std::wstring& name)
+#define Clear(arg) Clear(arg); void RemoveAt(unsigned int index); void DeleteAll(bool deleteElements)
+#define push_back(arg) push_back(arg); bool empty() const; __forceinline T& front() { T* p; unsigned int n; if (first == 0 || (n = (unsigned int)(last - first)) == 0) { p = &s_default; } else { if (!(0 < n)) { _invalid_parameter_noinfo(); } p = first; } return *p; }
+#define FrameBufferResource EffectsRenderTargetResource
+#include "Renderer/FrameBufferEffects.h"
+#undef Refresh
+#undef Clear
+#undef push_back
+#undef FrameBufferResource
+// Keep the engine string declaration used by FrameBufferEffects. Only the
+// vector resource header needs the native string type for its unused constructor.
+#define wstring NativeWideString
+#include <string>
+#define FrameBufferResource VectorFrameBufferResource
+#include "Renderer/FBVector4fResource.h"
+#undef FrameBufferResource
+#undef wstring
+#define FrameBufferResource EclipseFrameBufferResource
+#include "Renderer/FBEclipseResource.h"
+#undef FrameBufferResource
 #include "Math/VectorUA4f.h"
-
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    void RemoveAt(unsigned int index);
-    void DeleteAll(bool deleteElements);
-};
-}
-
-namespace Renderer {
-class FBVector4fResource : public FrameBufferResource {
-public:
-    Math::VectorUA4f value;
-};
-class FBEclipseResource : public FrameBufferResource {
-public:
-    int engineValue;
-    float value;
-    int pad34[2];
-    unsigned char held;
-};
-
-class FrameBufferEffect {
-public:
-    FrameBufferResource* FindResource(const std::wstring& name);
-    void SetEnabled(bool enabled);
-};
-
-class FrameBufferEffects {
-public:
-    void Add(void* effect, unsigned char sort);
-};
-
-int __cdecl LoadFrameBufferEffects(const std::wstring* fileName, void* effectsOut);
-}
-
-extern Renderer::FrameBufferEffects g_screenFrameBufferEffects;
+#undef FindResource
 
 class ScreenFade {
 public:
@@ -128,7 +73,7 @@ void ScreenFade::CreateEffects()
         if (p != 0) {
             int resourceKind = p->kind;
             if (resourceKind == 4)
-                ((Renderer::FBVector4fResource*)p)->value.Math::VectorUA4f::VectorUA4f(&startColour);
+                ((Math::VectorUA4f*)((Renderer::FBVector4fResource*)p)->vecRaw)->Math::VectorUA4f::VectorUA4f(&startColour);
         }
         {
             std::wstring name(L"EndColour");
@@ -137,7 +82,7 @@ void ScreenFade::CreateEffects()
         if (p != 0) {
             int resourceKind = p->kind;
             if (resourceKind == 4)
-                ((Renderer::FBVector4fResource*)p)->value.Math::VectorUA4f::VectorUA4f(&endColour);
+                ((Math::VectorUA4f*)((Renderer::FBVector4fResource*)p)->vecRaw)->Math::VectorUA4f::VectorUA4f(&endColour);
         }
         Renderer::FrameBufferResource* f;
         {

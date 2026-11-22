@@ -1,6 +1,13 @@
 // Candidate for 0x005BAC80 SoundEventInstance::Start.
 
 #include <string.h>
+// Isolate the legacy string declaration owned by CContent.
+#define wstring ContentWideString
+#include "EclipsePrivate/CContent.h"
+#undef wstring
+#define wstring NativeWideString
+#include "ECBase/ECString.h"
+#undef wstring
 namespace std {
 class wstring {
 public:
@@ -19,10 +26,6 @@ template<class K, class V> struct map {
 }
 
 namespace ECBase {
-class ECString {
-public:
-    int Find(const short* s, int start);
-};
 template<class T> class ECDynArray {
 public:
     void FindOrAppend(T* item);
@@ -33,17 +36,6 @@ class MusicController {
 public:
     bool PlayTrack(void* trackInfo);
 };
-
-namespace EclipsePrivate {
-class CContent {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual bool ReturnFalse();
-    virtual bool ReturnFalse_4(void* arg);
-    virtual bool ReturnFalse_4_10(int arg);
-};
-}
 
 template<class T> class WStringMap {
 public:
@@ -99,6 +91,14 @@ public:
 
 __forceinline Blob& Settings(SoundManager* mgr) { return mgr->settings; }
 
+// Play's header signature is incomplete; retain its established calling convention.
+__forceinline bool PlayContent(EclipsePrivate::CContent* c, volatile int& flag)
+{
+    typedef bool (__thiscall *PlayFunction)(EclipsePrivate::CContent*, int);
+    void** methods = *(void** volatile*)c;
+    return ((PlayFunction)methods[3])(c, flag);
+}
+
 // FUNCTION: 0x005BAC80
 bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
 {
@@ -113,13 +113,13 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
             }
         }
         struct { char outbuf[12]; std::wstring name; } category;
-        if (content->ReturnFalse()) {
+        if (content->EnsureEventLoaded()) {
             ApplyEventProperties();
             GetCategoryName(&category.name);
             if (cutsceneScale) {
                 int m = SoundManager::Get()->field5c;
                 if (m == 4 || m == 5) {
-                    int idx = ((ECBase::ECString*)&category.name)->Find((const short*)L"VO", 0);
+                    int idx = ((ECBase::ECString*)&category.name)->Find(L"VO", 0);
                     if (idx < 0 && distanceScale == 1.0f) {
                         if (category.name.FUN_004C0E80(L"CRambient_ss")) {
                             if (category.name.FUN_004C0E80(L"dog_main")) {
@@ -138,7 +138,7 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
             }
             SoundManager::Get()->TestOcclusion(this, true);
             EclipsePrivate::CContent* c = content;
-            if (c->ReturnFalse_4((void*)startArg)) {
+            if (PlayContent(c, startArg)) {
                 notWanted = 0;
                 SoundEventInstance* self = this;
                 ((ECBase::ECDynArray<SoundEventInstance*>*)((char*)SoundManager::Get() + 0xa8))->FindOrAppend(&self);
@@ -152,7 +152,7 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
                         P[1] += 1;
                     }
                 }
-                if (content->ReturnFalse_4_10(1)) {
+                if (content->IsPlaying(true)) {
                     timeAudible = 0.0f;
                     GetLengthMs(this, 0);
                 }

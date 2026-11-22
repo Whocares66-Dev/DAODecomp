@@ -1,5 +1,31 @@
 // Candidate for 0x005D9340 CClientExoApp::~CClientExoApp.
 
+// MessageObserver.h includes its own receiver and observer declarations.
+namespace ReceiverHeader {
+#include "Messages/MessageReceiver.h"
+}
+#include "Messages/MessageObserver.h"
+
+// These specializations are supplied out of line in the executable.
+namespace std {
+template<> basic_string<wchar_t>::~basic_string();
+template<> vector<wstring>::~vector();
+template<> void vector<void*>::_Tidy() throw();
+}
+
+// Keep Observer.h's single-parameter vector separate from the MSVC STL.
+#define std ObserverContainers
+#define Observer StandaloneObserver
+#include "Messages/Observer.h"
+#undef Observer
+#undef std
+
+// The STL included by MessageObserver.h already provides std::wstring.
+#define STDWSTRING_H
+#include "CKeyboardLCD.h"
+#undef GetClassInfo
+#undef RegisterClass
+
 namespace SmartData {
 struct NoMemberLookup {};
 struct InternalStorage {};
@@ -9,7 +35,6 @@ struct NamedMemberLookup {};
 }
 
 namespace ECBase {
-template<class T> class ECDynArray { public: void DeleteAll(bool freeStorage); };
 class ECString;
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -38,62 +63,12 @@ public:
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    ~vector();
-};
-template<> class vector<void*> {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class CKeyboardLCD {
-public:
-    ~CKeyboardLCD();
-    int pad[0xc];
-};
-
 class SaveGame {
 public:
     ~SaveGame();
 };
 
 void __cdecl operator_delete(void* p);
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
 
 namespace SmartData {
 class IAttribute;
@@ -116,7 +91,7 @@ public:
 
 class CClientExoApp : public SmartData::SmartObject {
 public:
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -151,7 +126,7 @@ public:
 // FUNCTION: 0x005D9340
 CClientExoApp::~CClientExoApp()
 {
-    ((ECBase::ECDynArray<void*>*)attr58.GetAddress_0xC())->DeleteAll(false);
+    ((ECBase::ECDynArray<void*>*)attr58.GetAddress_0xC())->Clear(false);
     attr58.vf9();
     SaveGame* sg = saveGame;
     if (sg != 0) {

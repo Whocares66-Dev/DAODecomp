@@ -1,14 +1,8 @@
-namespace Gff4 {
-class TemplateView {
-public:
-    void * FindFieldById();
-};
-class StructReader {
-public:
-    void * GetTemplateView(void* out, unsigned int fieldId);
-    int ReadDword(void* field, int* value);
-};
-}
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declaration bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 namespace std {
 template<class T>
@@ -33,14 +27,15 @@ public:
 // FUNCTION: 0x007F05B0
 bool Conversation::WasLineUsedThisConversation(int line)
 {
-    int value = 0;
+    unsigned int value = 0;
     int local20[4];
     int local10[4];
     Gff4::StructReader* reader = reinterpret_cast<Conversation*>(&dlgData)->GetLine(local20, line);
-    void* view = reader->GetTemplateView(local10, 0x2fae);
-    void* field = ((Gff4::TemplateView*)view)->FindFieldById();
-    if (reader->ReadDword(field, &value) == 1) {
+    void* field = reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(local10))->FindFieldById(0x2fae);
+    if (reader->ReadDword(static_cast<unsigned int*>(field), &value) == 1) {
         return usedLines.VectorContains((unsigned int*)&line);
     }
     return false;
 }
+
+

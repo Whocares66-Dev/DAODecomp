@@ -1,43 +1,22 @@
 #include <xmmintrin.h>
-
-namespace Gff4 {
-struct StructReader {
-    unsigned int* image;
-    unsigned int imageSize;
-    __declspec(noinline) bool HasGff4Header();
-};
-}
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 // helper (its own file matches 0x00A38EA0)
-__declspec(noinline) bool Gff4::StructReader::HasGff4Header()
+__declspec(noinline) int Gff4::StructReader::HasGff4Header()
 {
-    unsigned int* p = image;
+    unsigned int* p = (unsigned int*)image;
     if (p != 0 && imageSize > 0x1c && p[0] == 0x20464647 && p[1] == 0x302e3456) {
         return true;
     }
     return false;
 }
 
-__declspec(align(16)) struct Vec4 {
-    float x, y, z, w;
-};
-
-class Quaternion {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Quaternion() {}
-    ~Quaternion() {}
-    Quaternion(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
-    Quaternion& operator=(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-    Vec4 GetYAxis();
-    static float Yaw(Quaternion* q);
-    static float Pitch(Quaternion* q);
-    static float Roll(Quaternion q);
-    static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
+// Roll receives a four-float copy on the x86 argument stack.
+struct RotationArgument : Quaternion {
+    RotationArgument(const Quaternion& value) { Quaternion::operator=(value); }
+    RotationArgument(const RotationArgument& value) { Quaternion::operator=(value); }
+    ~RotationArgument() {}
 };
 
 class AnimClip {
@@ -49,8 +28,12 @@ public:
 // FUNCTION: 0x00A39300
 bool AnimClip::GetRootRotation(int timeMs, const Quaternion* base, float scale, __m128* out)
 {
+    typedef Vector3* (Quaternion::*AxisWriter)(Vector3*);
+    typedef AxisVector3 (Quaternion::*AxisGetter)();
+    const AxisGetter getYAxis = reinterpret_cast<AxisGetter>(
+        static_cast<AxisWriter>(&Quaternion::GetYAxis));
     bool result = false;
-    if (((Gff4::StructReader*)this)->HasGff4Header()) {
+    if ((unsigned char)((Gff4::StructReader*)this)->HasGff4Header()) {
         Quaternion q;
         q.x = 0.0f;
         q.y = 0.0f;
@@ -60,10 +43,11 @@ bool AnimClip::GetRootRotation(int timeMs, const Quaternion* base, float scale, 
         if (scale != 1.0f) {
             float yaw = Quaternion::Yaw(&q) * scale;
             float pitch = Quaternion::Pitch(&q) * scale;
-            float roll = Quaternion::Roll(Quaternion(q)) * scale;
+            typedef float (__cdecl *RollFunction)(RotationArgument);
+            float roll = reinterpret_cast<RollFunction>(&Quaternion::Roll)(RotationArgument(q)) * scale;
             q = Quaternion::FromYawPitchRoll(yaw, pitch, roll);
         }
-        *out = *(__m128*)&Quaternion::Multiply(q, *base).GetYAxis();
+        *out = *(__m128*)&(Quaternion::Multiply(q, *base).*getYAxis)();
     }
     return result;
 }

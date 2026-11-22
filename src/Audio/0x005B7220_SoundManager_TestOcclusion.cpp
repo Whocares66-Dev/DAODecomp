@@ -2,6 +2,7 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include <xmmintrin.h>
 #include <stdlib.h>
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
 struct Vec3 {
     float x, y, z;
@@ -11,14 +12,6 @@ __declspec(align(16)) struct Vector3 {
     float x, y, z, w;
     static float Magnitude(const Vector3& v);
 };
-
-namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    char pad0[0x10];
-    Vec3 pos;
-};
-}
 
 class SoundEventInstance {
 public:
@@ -97,7 +90,7 @@ void SoundManager::TestOcclusion(SoundEventInstance* instance, bool atStart)
             return;
         }
         EclipsePrivate::CContentRenderer* r = renderer;
-        Vec3* p = &r->pos;
+        Math::Vector4f* p = &r->listenerPosition;
         a.x = p->x;
         a.y = p->y;
         a.z = p->z;

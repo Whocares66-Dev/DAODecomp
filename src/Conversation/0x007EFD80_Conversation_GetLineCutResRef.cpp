@@ -1,6 +1,9 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declaration bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 namespace Gff4 {
-class StructReader;
 
 struct RawRef { void* a; unsigned int b, c; unsigned short d; };
 class GenericRef {
@@ -11,14 +14,6 @@ public:
     unsigned int w2;
     unsigned int w3;
     void GetStructReader(StructReader* out);
-};
-class StructReader {
-public:
-    int pad0[3];
-    void* dataPtr;
-    void* GetValueRefById(void* out, unsigned int fieldId);
-    void* GetTemplateView(void* out);
-    void* ReadStringPtr(void* field, void* defaultValue);
 };
 }
 

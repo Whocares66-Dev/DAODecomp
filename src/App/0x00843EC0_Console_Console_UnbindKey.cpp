@@ -1,18 +1,8 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class K, class V>
 struct map {
     void* operator[](const K* key);
-};
-struct wstring {
-    int unk0;
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    void Assign(void* value);
 };
 }
 
@@ -34,6 +24,6 @@ bool Console::Console::UnbindKey(unsigned short key)
     if (node[5] == 0) {
         return false;
     }
-    ((ECBase::ECString*)unk80[&key])->Assign(&DAT_00ADEF14);
+    ((ECBase::ECString*)unk80[&key])->Assign((const wchar_t*)&DAT_00ADEF14);
     return true;
 }

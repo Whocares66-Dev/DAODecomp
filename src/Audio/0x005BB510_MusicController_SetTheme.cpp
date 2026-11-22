@@ -1,19 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-    void operator=(void* s);
-};
-}
+#include "ECBase/ECString.h"
 
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
-}
 
 class MusicThemeWrapper {
 public:
@@ -51,16 +37,17 @@ bool MusicController::SetTheme(void* name, bool oneShot)
     if (theme == 0) {
         theme = new MusicThemeWrapper();
     } else {
-        if (((ECBase::ECString*)name)->operator==(&themeName)) {
+        if (((ECBase::ECString*)name)->operator==(*(ECBase::ECString*)&themeName)) {
             return true;
         }
     }
     if (theme->SetTheme(name, 5)) {
         SetVolume(volume);
-        themeName.operator=(name);
+        std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+        (themeName.*assign)(*(std::wstring*)name);
         oneShotTheme = oneShot;
         if (!oneShot) {
-            returnTheme.operator=(name);
+            (returnTheme.*assign)(*(std::wstring*)name);
         }
     }
     lastMode = -1;

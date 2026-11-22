@@ -1,20 +1,6 @@
 // Candidate for 0x005B6DA0 MusicThemeWrapper::Stop.
 
-namespace EclipsePrivate {
-class CMusicThemeContent {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void StopAllEvents(int flag);
-};
-}
+#include "EclipsePrivate/CMusicThemeContent.h"
 
 class MusicThemeWrapper {
 public:
@@ -26,6 +12,6 @@ public:
 void MusicThemeWrapper::Stop(int arg)
 {
     if (content != 0) {
-        content->StopAllEvents(arg);
+        content->Stop(arg);
     }
 }

@@ -1,26 +1,12 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    void* append(const wchar_t* ptr);
-    char FUN_004C0E80(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
-namespace ECBase {
-class ECString {
+class String : public ECBase::ECString {
 public:
-    std::wstring Right(int count);
-};
-}
-
-class String {
-public:
-    std::wstring ToLowerAscii();
+    ECBase::ECString ToLowerAscii();
+    char FUN_004C0E80(const wchar_t* text);
+    ECBase::ECString* FUN_004C36C0(const wchar_t* text);
 };
 
 namespace Eclipse {
@@ -44,15 +30,16 @@ public:
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00415490
 void Eclipse::PlatformWin32::SetCursorByName(String* name)
 {
     if (cursorInside && !cursorHeld) {
-        std::wstring local_2c = name->ToLowerAscii();
+        ECBase::ECString local_2c = name->ToLowerAscii();
         char hasCur;
-        hasCur = ((ECBase::ECString*)&local_2c)->Right(4).FUN_004C0E80(L".cur");
+        hasCur = static_cast<String&>(local_2c.Right(4)).FUN_004C0E80(L".cur");
         if (hasCur) {
-            local_2c.append(L".cur");
+            static_cast<String&>(local_2c).FUN_004C36C0(L".cur");
         }
         void** p = (void**)cursors.FUN_006003E0(&local_2c);
         HCURSOR hCursor = (HCURSOR)*p;

@@ -1,10 +1,7 @@
 // Candidate for 0x005E61A0 CClientOptions::HandleMessage_RestoreDefaultsMessage. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-struct RestoreDefaultsMessage {
-    int unk0;
-    unsigned int tab;  // +4
-};
+#include "RestoreDefaultsMessage.h"  // verified class header (tools/adopt.py)
 
 class CClientOptions {
 public:
@@ -15,6 +12,6 @@ public:
 // FUNCTION: 0x005E61A0
 bool CClientOptions::HandleMessage_RestoreDefaultsMessage(RestoreDefaultsMessage* msg)
 {
-    RestoreTabDefaults(msg->tab);
+    RestoreTabDefaults(msg->unk4);
     return true;
 }

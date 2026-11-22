@@ -1,29 +1,24 @@
-namespace std {
-class wstring {
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Adapter for the out-of-line string lifetime routines used by this caller.
+// The owned value retains the verified standard string size and alignment.
+class StringTemporary {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+    void FUN_004C2480(const wchar_t* text);
+    void FUN_004C4140(const char* text);
+    void FUN_004C0DB0();
 public:
-    int unk0;
-    union { wchar_t* ptr; wchar_t buf[8]; };
-    unsigned int size;
-    unsigned int cap;
-    wstring() {}
-    wstring(const wchar_t* s);
-    wstring(const char* s);
-    ~wstring();
+    __forceinline StringTemporary(const wchar_t* text) { FUN_004C2480(text); }
+    __forceinline StringTemporary(const char* text) { FUN_004C4140(text); }
+    __forceinline ~StringTemporary() { FUN_004C0DB0(); }
+    __forceinline void* data() { return ((std::wstring*)this)->_Myptr(); }
+    __forceinline unsigned size() { return ((std::wstring*)this)->_Mysize; }
 };
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator!=(ECString* other);
-};
-}
 
 class EclipseGame {
 public:
     static EclipseGame* Get();
-    ECBase::ECString GetVOLanguageOverride();
-    ECBase::ECString GetLocaleOverride();
+    StringTemporary GetVOLanguageOverride();
+    StringTemporary GetLocaleOverride();
 };
 
 unsigned int Crc32Wide(void* data, int length);
@@ -97,35 +92,35 @@ void __cdecl CClientOptions::CreateGlobals(void)
 {
     g_ClientOptions = new CClientOptions();
     {
-        std::wstring name(L"ClientOptions");
+        StringTemporary name(L"ClientOptions");
         CClientOptions* obj = g_ClientOptions;
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int h = Crc32Wide(name.cap >= 8 ? name.ptr : name.buf, name.size);
+        unsigned int h = Crc32Wide(name.data(), name.size());
         tm->SetObject(h, obj);
-        tm->inner4.Register(&name, h);
+        tm->inner4.Register((std::wstring*)&name, h);
     }
     {
-        std::wstring name(L"DebugOptions");
+        StringTemporary name(L"DebugOptions");
         void* sub = (char*)g_ClientOptions + 0x57c;
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int h = Crc32Wide(name.cap >= 8 ? name.ptr : name.buf, name.size);
+        unsigned int h = Crc32Wide(name.data(), name.size());
         tm->SetObject(h, sub);
-        tm->inner4.Register(&name, h);
+        tm->inner4.Register((std::wstring*)&name, h);
     }
     g_ClientOptionsSaved = new CClientOptions();
     g_ClientOptionsDefaults = new CClientOptions();
     g_ClientOptions->LoadFromDragonAgeIni();
     bool b;
     {
-        std::wstring s("");
-        b = EclipseGame::Get()->GetVOLanguageOverride().operator!=((ECBase::ECString*)&s);
+        StringTemporary s("");
+        b = ((ECBase::ECString*)&EclipseGame::Get()->GetVOLanguageOverride())->operator!=((ECBase::ECString*)&s);
     }
     if (b) {
         g_ClientOptions->block140.SetOverride(&EclipseGame::Get()->GetVOLanguageOverride());
     }
     {
-        std::wstring s("");
-        b = EclipseGame::Get()->GetLocaleOverride().operator!=((ECBase::ECString*)&s);
+        StringTemporary s("");
+        b = ((ECBase::ECString*)&EclipseGame::Get()->GetLocaleOverride())->operator!=((ECBase::ECString*)&s);
     }
     if (b) {
         g_ClientOptions->block118.SetOverride(&EclipseGame::Get()->GetLocaleOverride());

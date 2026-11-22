@@ -1,14 +1,12 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declarations bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#define ImageView StructReaderImageView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef TemplateView
 namespace Gff4 {
-class StructReader {
-public:
-    void* image;
-    unsigned int imageSize;
-    int unk8;
-    void* dataPtr;
-    void* GetTemplateView(void* out);
-};
 class GenericRef {
 public:
     void* image;
@@ -39,7 +37,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int* lines)
             Gff4::StructReader root;
             int tmp[4];
             reinterpret_cast<Gff4::ImageView*>(reinterpret_cast<char*>(this) + 0x20)->GetRootStructReader(&root);
-            void* field = ((Gff4::TemplateView*)root.GetTemplateView(tmp))->FindFieldById(0x2ee2);
+            void* field = reinterpret_cast<Gff4::TemplateView*>(root.GetTemplateView(tmp))->FindFieldById(0x2ee2);
             int entry;
             int off = 0;
             void* refImage;
@@ -63,7 +61,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int* lines)
             ref.imageSize = refSize;
             ref.a = a;
             ref.GetStructReader(&local30);
-            Gff4::TemplateView* view = (Gff4::TemplateView*)local30.GetTemplateView(tmp2);
+            Gff4::TemplateView* view = reinterpret_cast<Gff4::TemplateView*>(local30.GetTemplateView(tmp2));
             if (view->GetLabel() == 0x594c5052 && IsLineAvailable(line)) {
                 return (int)line;
             }

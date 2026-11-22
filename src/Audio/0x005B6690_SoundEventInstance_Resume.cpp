@@ -1,18 +1,4 @@
-namespace EclipsePrivate {
-class CContent {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual bool ReturnFalse(void* arg);
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual bool ReturnFalse_24();
-};
-}
+#include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 
 class SoundEventInstance {
 public:
@@ -28,7 +14,7 @@ bool SoundEventInstance::Resume()
 {
     if (content != 0) {
         notWanted = 0;
-        return content->ReturnFalse_24();
+        return content->Resume();
     }
     return false;
 }

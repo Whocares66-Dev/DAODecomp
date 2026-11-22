@@ -1,17 +1,4 @@
-namespace EclipsePrivate {
-class CMusicThemeContent {
-public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual bool ReturnFalse();
-};
-}
+#include "EclipsePrivate/CMusicThemeContent.h"  // verified class header (tools/adopt.py)
 
 class MusicThemeWrapper {
 public:
@@ -23,6 +10,6 @@ public:
 bool MusicThemeWrapper::GetReturnToMainOnEnd()
 {
     if (content != 0)
-        return content->ReturnFalse();
+        return content->GetReturnToMainOnEnd();
     return false;
 }

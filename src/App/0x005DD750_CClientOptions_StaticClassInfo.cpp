@@ -1,23 +1,17 @@
 // Candidate for 0x005DD750 CClientOptions::StaticClassInfo.
 
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// MessageObserver.h supplies a separate receiver declaration with pointer returns.
+// Retain the legacy guard symbol without changing object layout or virtual slots.
+#define GetClassInfo() GetClassInfo(); struct GetClassInfo { static unsigned int s_guard; }; static void DeclareClassInfoGuard()
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#undef MessageReceiver
+#undef GetClassInfo
 struct ClassInfo {
     int id;
-    ClassInfo* parent;
+    void* parent;
 };
-
-namespace Messages {
-class MessageReceiver {
-public:
-    static ClassInfo s_classInfo;
-};
-class MessageObserver {
-public:
-    static ClassInfo s_classInfo;
-    struct GetClassInfo {
-        static unsigned int s_guard;
-    };
-};
-}
 
 namespace SmartData {
 class SmartObject {

@@ -1,67 +1,42 @@
-#include <windows.h>
-#include "AnimWeightRequests.h"
+#include <xmmintrin.h>
+#include <intrin.h>
+#include "Graphics/ISceneInstance.h"
 #include "Graphics/IMemoryFootprint.h"
 
+// These recovered headers carry distinct partial container and owner definitions.
+namespace AnimationDeclarations {
+#include "AnimWeightRequests.h"
+}
+using AnimationDeclarations::AnimBase;
+using AnimationDeclarations::AnimWeightRequests;
+namespace ActionDeclarations {
+#include "EC/Cutscene/Actor/Action.h"
+}
+namespace ClipDeclarations {
+#include "EC/Cutscene/Actor/ClipRecord.h"
+}
+namespace EffectDeclarations {
+#include "SEffectsHolder.h"
+}
+using EffectDeclarations::SEffectsHolder;
 
-namespace ECBase { template<class T> class ECDynArray; }
-namespace std {
-class wstring {
+namespace AnimationDeclarations { namespace std { template<> class vector<unsigned int> {
 public:
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    int pad[7];
-};
-
-template<> class vector<unsigned int> {
-public:
-    vector();
-    vector(const vector& other);
+    vector(const vector&);
+    unsigned size() const;
     void _Tidy() throw();
     ~vector() { _Tidy(); }
-    unsigned int size() const;
-    unsigned int& At(unsigned int i) const;
     int proxy;
-    unsigned int* first;
-    unsigned int* last;
-    unsigned int* end;
+    unsigned* _Myfirst;
+    unsigned* _Mylast;
+    unsigned* _Myend;
 };
-
-template<> class vector<wstring> {
-public:
-    ~vector();
-    int proxy;
-    wstring* first;
-    wstring* last;
-    wstring* end;
-};
-}
-
+} }
+template<> std::vector<std::wstring>::~vector();
 namespace ECBase {
-struct unk_ptr { void* p; };
-template<class T> class ECDynArray : public std::vector<T> {
+template<> class ECDynArray<ActionDeclarations::EC::Cutscene::Actor::Action*> : public std::vector<ActionDeclarations::EC::Cutscene::Actor::Action*> {
 public:
-    static T s_default;
     void DeleteAllVirtual(unsigned char freeStorage);
-
-
-};
-}
-
-__forceinline unsigned int& std::vector<unsigned int>::At(unsigned int i) const {
-    unsigned int* p = first;
-    if (p) {
-        unsigned int count = (unsigned int)(last-p);
-        p += i;
-        if (i < count) return *p;
-    }
-    return *(unsigned int*)&ECBase::ECDynArray<int>::s_default;
-}
-
-namespace Graphics {
-class ISceneInstance {
-public:
-    void RemoveObject(void* param_1, bool flag);
 };
 }
 
@@ -86,7 +61,7 @@ public:
 
 } }
 
-namespace Graphics { class IBaseObject : public IMemoryFootprint { public: virtual ~IBaseObject(); }; }
+
 
 class PartLookAtController {
 public:
@@ -119,35 +94,6 @@ public:
     char pad1[0x140 - 0x20];
     char blendtree[0x1d8 - 0x140];
     Actor* cameraActor;
-};
-
-class SEffectsHolder {
-public:
-    virtual ~SEffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual AnimBase* GetAnimation();
 };
 
 class CCCreature {
@@ -220,7 +166,7 @@ public:
     virtual void vf104();
     virtual void ResetVisualState();
     int pad4[(0x70-4)/4];
-    SEffectsHolder effects;
+    __forceinline SEffectsHolder& Effects() { return *reinterpret_cast<SEffectsHolder*>(pad4 + sizeof(pad4)/sizeof(int)); }
 };
 
 class CClientExoApp {
@@ -240,16 +186,8 @@ namespace EC {
 namespace Cutscene {
 class Actor {
 public:
-    class Action { public: virtual ~Action(); };
-    class ClipRecord {
-    public:
-        ~ClipRecord();
-        std::wstring name;
-        std::wstring desc;
-        int pad[3];
-    };
-    
-    
+    typedef ActionDeclarations::EC::Cutscene::Actor::Action Action;
+    typedef ClipDeclarations::EC::Cutscene::Actor::ClipRecord ClipRecord;
     ~Actor();
     __forceinline int GetActorId() const { return actorId; }
 
@@ -290,7 +228,7 @@ public:
     std::wstring transitionClip;
     char pad4CC[0x4F4 - 0x4CC];
     BindRecord* bindRecord;
-    std::vector<unsigned int> crustActorIds;
+    AnimationDeclarations::std::vector<unsigned int> crustActorIds;
     int crustTarget;
     bool crustApplied;
     char pad50D[0x518 - 0x50D];
@@ -304,14 +242,25 @@ public:
 
 template<> std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
 
+// Preserve the original unchecked array access and its shared default value.
+__forceinline unsigned int& CrustAt(const AnimationDeclarations::std::vector<unsigned int>& values, unsigned int i) {
+    unsigned int* p = values._Myfirst;
+    if (p) {
+        unsigned int count = (unsigned int)(values._Mylast - p);
+        p += i;
+        if (i < count) return *p;
+    }
+    return *(unsigned int*)&ECBase::ECDynArray<int>::s_default;
+}
+
 // FUNCTION: 0x007E04E0
 EC::Cutscene::Actor::~Actor()
 {
-    std::vector<unsigned int> crust(crustActorIds);
+    AnimationDeclarations::std::vector<unsigned int> crust(crustActorIds);
     unsigned int i = 0;
     if (crust.size() > 0) {
         do {
-            DetachCrust(GetActorId(), crust.At(i));
+            DetachCrust(GetActorId(), CrustAt(crust, i));
             i = i + 1;
         } while (i < crust.size());
     }
@@ -346,13 +295,13 @@ EC::Cutscene::Actor::~Actor()
                 piVar4 = 0;
             }
             else {
-                AnimBase* piVar5 = piVar4->effects.GetAnimation();
+                AnimBase* piVar5 = reinterpret_cast<AnimBase*>(piVar4->Effects().GetAnimation());
                 CutscenePlayer* owner = player;
                 VFnIP fn = (*(VFnIP*)((char*)*(void**)piVar5 + 0x94));
                 fn(piVar5, owner->blendtree, 5);
             }
             if (appearanceType == 1000) {
-                AnimBase* animation = piVar4->effects.GetAnimation();
+                AnimBase* animation = reinterpret_cast<AnimBase*>(piVar4->Effects().GetAnimation());
                 AnimWeightRequests* req = (AnimWeightRequests*)((char*)animation + 0x208);
                 req->SetRequest(1, 1, 0.0f, -1.0f);
             }

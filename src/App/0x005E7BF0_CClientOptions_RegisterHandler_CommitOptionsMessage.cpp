@@ -1,70 +1,40 @@
-// Candidate for 0x005E7BF0 CClientOptions::RegisterHandler_CommitOptionsMessage.
+#include "CommitOptionsMessage.h"
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+// The registry header also declares an unrelated global Messages facade.
+#define Messages RegistryMessages
+#include "MessageRegistry.h"
+#undef Messages
 
-class CommitOptionsMessage;
+// Supply the registration declarations and the executable's name for this overload.
+#pragma push_macro("HandleMessage")
+#define HandleMessage(args) HandleMessage(args); \
+    bool HandleMessage_CommitOptionsMessage(args); \
+    static void* StaticClassInfo(); \
+    void RegisterHandler_CommitOptionsMessage(); \
+    __pragma(pop_macro("HandleMessage"))
+#pragma push_macro("HandleMessage")
+#undef HandleMessage
+#define CClientOptions CClientOptions; __pragma(pop_macro("HandleMessage")) class CClientOptions
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CClientOptions
 
-class MiBase1 {
-public:
-    int unk0;
-};
-class MiBase2 {
-public:
-    int unk0;
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class CClientOptions : public MiBase1, public MiBase2 {
-public:
-    static void* StaticClassInfo();
-    bool HandleMessage_CommitOptionsMessage(const CommitOptionsMessage& msg);
-    void RegisterHandler_CommitOptionsMessage();
-};
+typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage, &CClientOptions::HandleMessage> CommitHandler;
+typedef bool (CClientOptions::*CommitMethod)(const CommitOptionsMessage&);
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-namespace Private {
-template<class C, class M>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (C::*f)(const M&)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (C::*fn)(const M&);
-};
+template<>
+inline CommitHandler::MemberFunctionMessageHandler()
+{
+    CommitMethod fn = &CClientOptions::HandleMessage_CommitOptionsMessage;
+    // The VC8 member pointer fills handlerFn and the adjacent this adjustment.
+    *reinterpret_cast<CommitMethod*>(&handlerFn) = fn;
 }
-}
-
-class CommitOptionsMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, ClassInfo* b, void* c);
-};
 
 // FUNCTION: 0x005E7BF0
 void CClientOptions::RegisterHandler_CommitOptionsMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage>(
-            &CClientOptions::HandleMessage_CommitOptionsMessage);
+    CommitHandler* h = new CommitHandler;
     if ((CommitOptionsMessage::GetType::s_guard & 1) == 0) {
         CommitOptionsMessage::GetType::s_guard = CommitOptionsMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -73,5 +43,5 @@ void CClientOptions::RegisterHandler_CommitOptionsMessage()
         }
         CommitOptionsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(CClientOptions::StaticClassInfo(), &CommitOptionsMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)CClientOptions::StaticClassInfo(), (unsigned int*)&CommitOptionsMessage::s_classInfo, (unsigned int)h);
 }

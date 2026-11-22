@@ -1,14 +1,10 @@
 // Applies changed client settings to live game objects, rendering, audio and online services.
 // The function continues past the 877-byte Ghidra extent: its complete body is 8547 bytes.
-// IAttribute does not use hash_map in its declarations; keep its incidental STL include
-// from replacing the small container and string declarations used here.
+#include "ECBase/ECString.h"
 #define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring { public: int data[7]; wstring() {} wstring(const char*); ~wstring(); };
-template<class T> class vector {
-public:
+namespace ECBase {
+template<class T> class vector { public:
  int unk0; T* first; T* last; T* end;
  explicit vector(unsigned);
  void _Tidy() throw();
@@ -18,24 +14,26 @@ public:
  __forceinline T& checked(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
  __forceinline T& operator[](unsigned i) { return i < size() ? checked(i) : s_default; }
 };
-}
-namespace Core { template<class T> class Vector : public std::vector<T> { public:
- __forceinline Vector(unsigned n):std::vector<T>(n) {}
- __forceinline unsigned size() const { return first==0 ? 0 : std::vector<T>::size(); }
- __forceinline T* At(unsigned i) { if (i<size()) return &checked(i); return &std::vector<T>::s_default; }
-}; }
-namespace ECBase {
-// Adapt the verified output-buffer signature while retaining the returned string pointer.
-// The temporary owns the buffer, and its lifetime extends through the full condition.
-class ECString { public: int data[7]; ECString() {} ECString(const char* s) { ((std::wstring*)this)->std::wstring::wstring(s); }
- ~ECString() { ((std::wstring*)this)->~wstring(); }
- __forceinline ECString(SmartData::IAttribute* a, ECString*& result) { result=(ECString*)a->GetText(this); }
- bool operator!=(ECString*);
- __forceinline bool CompareText(const ECString&, ECString* const& self, ECString* const& other) { return *self != other; } };
 template<class T> class ECHashParams;
 template<class K,class V,class H> class ECHashMap;
 template<class T> class ECDynArray : public std::vector<T> { public: T* At(unsigned); };
 }
+namespace Core { template<class T> class Vector : public ECBase::vector<T> { public:
+ __forceinline Vector(unsigned n):ECBase::vector<T>(n) {}
+ __forceinline unsigned size() const { return first==0 ? 0 : ECBase::vector<T>::size(); }
+ __forceinline T* At(unsigned i) { if (i<size()) return &checked(i); return &ECBase::vector<T>::s_default; }
+}; }
+// Raw output storage avoids constructing a string before GetText constructs it.
+class OptionText {
+ int data[7];
+ void __thiscall FUN_004C4140(const char*);
+public:
+ __forceinline OptionText(const char* s) { FUN_004C4140(s); }
+ __forceinline OptionText(SmartData::IAttribute* a, ECBase::ECString*& result) { result=(ECBase::ECString*)a->GetText(this); }
+ __forceinline ~OptionText() { ((ECBase::ECString*)this)->~ECString(); }
+ __forceinline operator const ECBase::ECString&() const { return *(const ECBase::ECString*)this; }
+ __forceinline bool CompareText(const OptionText&, ECBase::ECString* const& self, ECBase::ECString* const& other) { return *self != other; }
+};
 namespace SmartData {
 class NamedMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class Lookup,class Storage,class Notify> class Attribute : public IAttribute { public: IAttribute* GetMember(unsigned); };
@@ -248,7 +246,7 @@ __forceinline void FindOptions(Core::Vector<SmartData::SmartObject*>* groups,uns
  attr=FindOption(groups,tab,name);
 }
 // Keep all four string temporaries alive until the surrounding full expression ends.
-#define CHANGED(tab,key) (FindOptions(groups,tab,ECBase::ECString(key),ECBase::ECString(key),oldAttr,attr),ECBase::ECString(attr,newText).CompareText(ECBase::ECString(oldAttr,oldText),newText,oldText))
+#define CHANGED(tab,key) (FindOptions(groups,tab,OptionText(key),OptionText(key),oldAttr,attr),OptionText(attr,newText).CompareText(OptionText(oldAttr,oldText),newText,oldText))
 __forceinline SmartData::IAttribute* FindOptionThis(CClientOptions* o,unsigned tab, const ECBase::ECString& name) {
  SmartData::ObjectAttribute* a=(SmartData::ObjectAttribute*)((char*)*o->tabs.At(tab)+0x1c);
  return a->GetMember(a->GetMemberId((void*)&name));
@@ -257,13 +255,13 @@ __forceinline void FindOptionsThis(CClientOptions* o,unsigned tab,const ECBase::
  oldAttr=FindOptionThis(g_ClientOptionsSaved,tab,savedName);
  attr=FindOptionThis(o,tab,name);
 }
-#define CHANGED_THIS(tab,key) (FindOptionsThis(this,tab,ECBase::ECString(key),ECBase::ECString(key),oldAttr,attr),ECBase::ECString(attr,newText).CompareText(ECBase::ECString(oldAttr,oldText),newText,oldText))
+#define CHANGED_THIS(tab,key) (FindOptionsThis(this,tab,OptionText(key),OptionText(key),oldAttr,attr),OptionText(attr,newText).CompareText(OptionText(oldAttr,oldText),newText,oldText))
 __forceinline void InitOptions(CClientOptions* o,unsigned tab,const ECBase::ECString& name,const ECBase::ECString& savedName,SmartData::IAttribute*& oldAttr,SmartData::IAttribute*& attr,Core::Vector<SmartData::SmartObject*>*& groups) {
  oldAttr=FindOption(&g_ClientOptionsSaved->tabs,tab,savedName);
  groups=&o->tabs;
  attr=FindOption(groups,tab,name);
 }
-#define CHANGED_INIT(tab,key) (InitOptions(this,tab,ECBase::ECString(key),ECBase::ECString(key),oldAttr,attr,groups),ECBase::ECString(attr,newText).CompareText(ECBase::ECString(oldAttr,oldText),newText,oldText))
+#define CHANGED_INIT(tab,key) (InitOptions(this,tab,OptionText(key),OptionText(key),oldAttr,attr,groups),OptionText(attr,newText).CompareText(OptionText(oldAttr,oldText),newText,oldText))
 __forceinline SmartData::IAttribute* FindOptionExternal(Core::Vector<SmartData::SmartObject*>* groups,unsigned tab, const ECBase::ECString& name) {
  SmartData::ObjectAttribute* a=(SmartData::ObjectAttribute*)((char*)*((ECBase::ECDynArray<SmartData::SmartObject*>*)groups)->At(tab)+0x1c);
  return a->GetMember(a->GetMemberId((void*)&name));
@@ -276,7 +274,7 @@ __forceinline void FindOptionsExternal(Core::Vector<SmartData::SmartObject*>* gr
  oldAttr=FindSavedOptionExternal(g_ClientOptionsSaved,tab,savedName);
  attr=FindOptionExternal(groups,tab,name);
 }
-#define CHANGED_EXT(tab,key) (FindOptionsExternal(groups,tab,ECBase::ECString(key),ECBase::ECString(key),oldAttr,attr),ECBase::ECString(attr,newText).CompareText(ECBase::ECString(oldAttr,oldText),newText,oldText))
+#define CHANGED_EXT(tab,key) (FindOptionsExternal(groups,tab,OptionText(key),OptionText(key),oldAttr,attr),OptionText(attr,newText).CompareText(OptionText(oldAttr,oldText),newText,oldText))
 // FUNCTION: 0x005E1370
 void CClientOptions::ApplyChangedOptions() {
  SmartData::IAttribute* oldAttr; SmartData::IAttribute* attr;
@@ -284,7 +282,7 @@ void CClientOptions::ApplyChangedOptions() {
 
  if(WorldDatabase::Get()) {
   Core::Vector<unsigned> ids(0);
-  WorldDatabase::Get()->GetObjectIds(&ids);
+  WorldDatabase::Get()->GetObjectIds((std::vector<unsigned>*)&ids);
   if(CHANGED_THIS(0,"ShowGore")) {
    for(unsigned i=0;i<ids.size();++i) {
     CCCreature* c=g_clientExoApp->GetCreatureById(ids[i]);

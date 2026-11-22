@@ -1,73 +1,37 @@
+// ECString includes the STL vector alongside the cutscene header's recovered vector.
+#define vector StlVector
+#include "ECBase/ECString.h"
+#undef vector
 #include <xmmintrin.h>
 
-class CutscenePlayer;
+namespace EC { namespace Cutscene { class Actor; } }
 
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
+// Complete the member declarations missing from the shared cutscene header.
+#define stageOrientation stageOrientation; EC::Cutscene::Actor* FindActorJumpedToPlaceAt(const ECBase::ECString&, float)
+#define SnapToWalkmesh(...) SnapToWalkmesh(__VA_ARGS__); float GetHeight(); class ActionJumpToCamera
+#include "EC/Cutscene/Actor/Action.h"
+#undef SnapToWalkmesh
+#undef stageOrientation
+
+template<> unsigned int std::vector<ECBase::ECString>::size() const;
+
+static __forceinline ECBase::ECString& PlaceAt(ECBase::ECDynArray<ECBase::ECString>& places, unsigned i)
+{
+    ECBase::ECString* volatile& first = places._Myfirst;
+    ECBase::ECString* begin = first;
+    unsigned count = begin ? (unsigned)(places._Mylast - begin) : 0;
+    if (i < count) return first[i];
+    return places.s_default;
 }
 
-namespace std {
-template<class T> class vector {
+class EC::Cutscene::Actor::ActionJumpToCamera : public EC::Cutscene::Actor::Action {
 public:
-    unsigned int size() const;
-    int pad0;
-    T* volatile first;
-    T* last;
-};
-}
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned i) const {
-        T* begin = first;
-        unsigned count = begin ? (unsigned)(last - begin) : 0;
-        if (i < count) return first[i];
-        return s_default;
-    }
-};
-}
-
-namespace EC {
-namespace Cutscene {
-class Actor {
-public:
-    float GetHeight();
-    class Action {
-    public:
-        virtual ~Action();
-        float start;
-        char pad8[8];
-        Actor* actor;
-        char pad14[0x28 - 0x14];
-        float GetGroundDelta(void* placePosition);
-    };
-    class ActionJumpToCamera : public Action {
-    public:
-        void ApplyLookAtHeight(ECBase::ECString& primaryPlace, ECBase::ECDynArray<ECBase::ECString>& secondaryPlaces, int* lookingAtType);
-        char pad28[0x50 - 0x28];
-        float field_0x50;
-        float field_0x54;
-        float field_0x58;
-        float field_0x5C;
-    };
-    char pad0[0x150];
-    CutscenePlayer* player;
-};
-}
-}
-
-class CutscenePlayer {
-public:
-    EC::Cutscene::Actor* FindActorJumpedToPlaceAt(const ECBase::ECString& tag, float time);
-};
-
-struct Vec4 {
-    float x, y, z, w;
+    void ApplyLookAtHeight(ECBase::ECString& primaryPlace, ECBase::ECDynArray<ECBase::ECString>& secondaryPlaces, int* lookingAtType);
+    char pad28[0x50 - 0x28];
+    float field_0x50;
+    float field_0x54;
+    float field_0x58;
+    float field_0x5C;
 };
 
 // FUNCTION: 0x007DE060
@@ -85,9 +49,9 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString
     }
     for (unsigned i = 0; i < secondaryPlaces.size(); ++i) {
         ActionJumpToCamera* action = this;
-        Actor* found = action->actor->player->FindActorJumpedToPlaceAt(secondaryPlaces[i], action->start);
+        Actor* found = action->actor->player->FindActorJumpedToPlaceAt(PlaceAt(secondaryPlaces, i), action->start);
         if (found != 0) {
-            total = action->GetGroundDelta(&secondaryPlaces[i]) + total;
+            total = action->GetGroundDelta(&PlaceAt(secondaryPlaces, i)) + total;
             if (*lookingAtType == 1) {
                 total = (float)((double)found->GetHeight() - 1.75 + total);
             }
@@ -98,10 +62,10 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString
     if (count > 0) {
         avg = total / (float)(unsigned int)count;
     }
+    __m128 current = *(__m128*)&field_0x50;
     __declspec(align(16)) Vec4 delta;
     delta.x = 0.0f;
     delta.y = 0.0f;
     delta.z = avg;
-    ActionJumpToCamera* action = this;
-    *(__m128*)&action->field_0x50 = _mm_add_ps(*(__m128*)&action->field_0x50, *(__m128*)&delta);
+    *(__m128*)&field_0x50 = _mm_add_ps(current, *(__m128*)&delta);
 }

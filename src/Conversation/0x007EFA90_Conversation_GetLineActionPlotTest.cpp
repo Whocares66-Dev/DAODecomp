@@ -1,15 +1,8 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-class StructReader {
-public:
-    int pad0[3];
-    void * dataPtr;
-    void * GetTemplateView(void* out);
-    void GetStructField(void* out, void* field);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
-}
+// Isolate the legacy companion declaration bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 class Conversation {
 public:
@@ -27,14 +20,13 @@ struct PlotTemps {
 // FUNCTION: 0x007EFA90
 unsigned char Conversation::GetLineActionPlotTest(unsigned int line)
 {
-    Gff4::StructReader local30;
     PlotTemps t;
     Gff4::StructReader* reader = GetLine(t.local20, line);
-    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(t.local10))->FindFieldById(0x2fb1);
-    reader->GetStructField(&local30, field);
+    Gff4::Field* field = (Gff4::Field*)((Gff4::TemplateView*)reader->GetTemplateView(t.local10))->FindFieldById(0x2fb1);
+    Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0) {
         unsigned char flag = 1;
-        field = ((Gff4::TemplateView*)local30.GetTemplateView(t.local10))->FindFieldById(0x300e);
+        field = (Gff4::Field*)((Gff4::TemplateView*)local30.GetTemplateView(t.local10))->FindFieldById(0x300e);
         return local30.ReadByte(field, &flag);
     }
     return 1;

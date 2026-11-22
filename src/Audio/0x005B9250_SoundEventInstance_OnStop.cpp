@@ -1,11 +1,13 @@
 // Candidate for 0x005B9250 SoundEventInstance::OnStop.
 
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "SoundDuck.h"  // verified class header (tools/adopt.py)
 namespace std {
 
 
-template<class T> class vector {
+template<> class vector<SoundDuck*, allocator<SoundDuck*> > {
 public:
+    typedef SoundDuck* T;
     static T s_default;
     int alloc;
     T* first;
@@ -21,11 +23,6 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
-
 template<class T> class ECDynArray {
 public:
     static T s_default;

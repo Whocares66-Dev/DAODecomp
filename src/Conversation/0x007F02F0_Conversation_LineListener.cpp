@@ -1,24 +1,14 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
-
-namespace Gff4 {
-class StructReader {
-public:
-    void * GetTemplateView(void* out, unsigned int fieldId);
-    void * ReadStringPtr(void* field, void* defaultValue);
-    int pad[4];
-};
-class TemplateView {
-public:
-    void * FindFieldById();
-};
-}
+#include <intrin.h>
+#include <stddef.h>
+#include <xmmintrin.h>
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declarations bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+// Supply the pointer constructor alongside the header's copy constructor.
+#define throw() throw(); wstring(const wchar_t* s)
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef throw
+#undef TemplateView
 
 extern unsigned short DAT_00adef14;
 
@@ -41,8 +31,7 @@ unsigned int Conversation::LineListener(unsigned int index)
     int local48[4];
     int local38[4];
     Gff4::StructReader* reader = reinterpret_cast<Conversation*>(&dlgData)->GetLine(local48, index);
-    void* view = reader->GetTemplateView(local38, 0x2fab);
-    void* field = ((Gff4::TemplateView*)view)->FindFieldById();
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local38))->FindFieldById(0x2fab);
     void* s = reader->ReadStringPtr(field, &defaultValue);
     unsigned int r;
     {

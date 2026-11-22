@@ -1,18 +1,14 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#pragma strict_gs_check(on)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class SoundEventInstance;
 
 namespace std {
-class wstring {
+template<>
+class vector<SoundEventInstance*, allocator<SoundEventInstance*> > {
 public:
-    char pad[0x1c];
-    wstring();
-    ~wstring();
-};
-
-template<class T>
-class vector {
-public:
+    typedef SoundEventInstance* T;
     int pad0;
     T* first;
     T* last;
@@ -36,13 +32,6 @@ public:
 };
 }
 
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(void* other);
-};
-}
-
 class SoundEventInstance {
 public:
     bool GetEventPath(std::wstring* outName);
@@ -57,6 +46,7 @@ public:
     void StopByPath(void* path);
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x005BA100
 void SoundManager::StopByPath(void* path)
 {
@@ -64,7 +54,7 @@ void SoundManager::StopByPath(void* path)
     for (unsigned int i = 0; i < count; ++i) {
         std::wstring name;
         (*liveInstances.GetOrDefault(i))->GetEventPath(&name);
-        if (((ECBase::ECString*)&name)->operator==(path)) {
+        if (((ECBase::ECString*)&name)->operator==(*(const ECBase::ECString*)path)) {
             (*liveInstances.GetOrDefault(i))->Stop(0);
         }
     }

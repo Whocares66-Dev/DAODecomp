@@ -1,12 +1,13 @@
 #include <xmmintrin.h>
 #include <intrin.h>
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) Quad { float x, y, z, w; };
 
-struct Quaternion {
-    float x, y, z, w;
-    static Quaternion* Multiply(Quaternion* out, const Quaternion& a, const Quaternion& b);
-};
+__forceinline void* operator new(unsigned int, void* p)
+{
+    return p;
+}
 
 namespace AnimClip {
 float* __cdecl SampleVectorKeys(float* out, void* keys, unsigned int count, float time);
@@ -65,13 +66,11 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
         Quad tmp;
         float* p = actor->GetStageLocalPosition((float*)&tmp);
         Quad pos;
-        {
-            *(__m128*)&pos = _mm_add_ps(*(__m128*)p, *(__m128*)&vec);
-            actor->SetStagePlace((const float*)&pos, 0);
-        }
-        actor->SetStageLocalOrientation((float*)Quaternion::Multiply((Quaternion*)&pos,
+        *(__m128*)&pos = _mm_add_ps(*(__m128*)p, *(__m128*)&vec);
+        actor->SetStagePlace((const float*)&pos, 0);
+        actor->SetStageLocalOrientation((float*)new (&pos) Quaternion(Quaternion::Multiply(
             *(Quaternion*)actor->GetStageLocalOrientation((float*)&tmp),
-            *(Quaternion*)&rot), 0);
+            *(Quaternion*)&rot)), 0);
         _mm_store_ps((float*)&gad, _mm_load_ps((float*)&vec));
         unkA0 = rot.x;
         unkA4 = rot.y;

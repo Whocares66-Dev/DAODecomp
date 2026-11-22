@@ -1,13 +1,4 @@
-namespace EclipsePrivate {
-class CMusicThemeContent {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3(float dt, int mode);
-    virtual void NoOp();
-};
-}
+#include "EclipsePrivate/CMusicThemeContent.h"  // verified class header (tools/adopt.py)
 
 class MusicThemeWrapper {
 public:
@@ -20,6 +11,6 @@ void MusicThemeWrapper::Update(float dt, int mode)
 {
     if (this->content != 0)
     {
-        this->content->Slot3(dt, mode);
+        this->content->Update(dt, mode);
     }
 }

@@ -1,21 +1,17 @@
-class SoundProjectMap {
-public:
-    bool LoadProject(void* name, bool precache);
-};
-
+#include "SoundProjectMap.h"  // verified class header (tools/adopt.py)
 class SoundManager {
 public:
     char pad0[0x94];
     SoundProjectMap* projects;
 
-    bool LoadProject(void* name, bool precache);
+    unsigned char LoadProject(void* name, unsigned char precache);
 };
 
 // FUNCTION: 0x005BA220
-bool SoundManager::LoadProject(void* name, bool precache)
+unsigned char SoundManager::LoadProject(void* name, unsigned char precache)
 {
     SoundProjectMap* p = projects;
-    bool result = false;
+    unsigned char result = false;
     if (p) {
         result = p->LoadProject(name, precache);
     }

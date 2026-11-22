@@ -1,39 +1,7 @@
 // Candidate for 0x005B9330 SoundEventInstance::Stop.
 
-namespace EclipsePrivate {
-class CContent {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual bool StopEvent(unsigned char immediate);
-};
-}
-
+#include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int unk10;
-    int unk14;
-    int unk18;
-    wstring();
-    ~wstring();
-};
-
 template<class K, class V>
 struct map {
     void* find(void* outResult, void* key);
@@ -72,11 +40,13 @@ public:
 
     void OnStop();
     bool GetCategoryName(void* outWstring);
-    bool Stop(unsigned char immediate);
+    bool Stop(bool immediate);
 };
 
+#pragma strict_gs_check(on)
+
 // FUNCTION: 0x005B9330
-bool SoundEventInstance::Stop(unsigned char immediate)
+bool SoundEventInstance::Stop(bool immediate)
 {
     if (content != 0) {
         if (ownedByManager != 0) {
@@ -84,12 +54,14 @@ bool SoundEventInstance::Stop(unsigned char immediate)
             timeAudible = 9999.0f;
         }
         OnStop();
-        std::wstring category;
-        GetCategoryName(&category);
-        if (category.unk14 != 0) {
+        struct {
             SoundEntry tmp;
+            std::wstring category;
+        } locals;
+        GetCategoryName(&locals.category);
+        if (locals.category.pad0[5] != 0) {
             SoundEntry e;
-            SoundEntry* found = (SoundEntry*)SoundManager::Get()->nameMap.find(&tmp, &category);
+            SoundEntry* found = (SoundEntry*)SoundManager::Get()->nameMap.find(&locals.tmp, &locals.category);
             void* ka = found->a;
             void* kb = found->b;
             unsigned char kc = found->c;
@@ -103,7 +75,7 @@ bool SoundEventInstance::Stop(unsigned char immediate)
             }
         }
         notWanted = 1;
-        return content->StopEvent(immediate);
+        return content->Stop(immediate);
     }
     return false;
 }

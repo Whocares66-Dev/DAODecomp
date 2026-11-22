@@ -1,5 +1,10 @@
+#define _interlockedbittestandset dao_windows_bittestandset
+#define _interlockedbittestandreset dao_windows_bittestandreset
 #include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include "ObjectTimer.h"
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 struct wstring {
@@ -41,17 +46,6 @@ class MovementPath;
 extern CClientExoApp* g_clientExoApp;
 
 
-
-class SEffectsHolder {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
-    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual AnimBase* GetAnimation();   // slot 24 (+0x60)
-};
 
 class AnimBase {
 public:
@@ -139,7 +133,7 @@ public:
     virtual CCPlaceable* ReturnZero_24();  // slot 9 (+0x24)
     SmartData::Attribute attr4;
     char pad0[0x70 - 8];
-    SEffectsHolder anim70;
+    int anim70;  // SEffectsHolder subobject starts at +0x70.
     char pad1[0x120 - 0x74];
     Math::Vector4f position;
     Math::Vector3 orientation;
@@ -186,7 +180,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject* param_1)
     CCCreature* creature = param_1->ReturnZero_10();
     CCPlaceable* placeable = param_1->ReturnZero_24();
     if (creature == 0 && placeable == 0) return;
-    AnimBase* anim = param_1->anim70.GetAnimation();
+    AnimBase* anim = (AnimBase*)((SEffectsHolder*)&param_1->anim70)->GetAnimation();
     if (anim != 0) {
         if (creature != 0) {
             creature->RebuildAppearanceFromEquipment();
@@ -221,7 +215,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject* param_1)
                     anim->SetCurrentAnimation(1, 1.0f, 2.5f, 0.0f, &b, &a, true);
                 }
                 anim->ReapplyCurrentAnimation();
-                AnimBase* ab = creature->anim70.GetAnimation();
+                AnimBase* ab = (AnimBase*)((SEffectsHolder*)&creature->anim70)->GetAnimation();
                 ab->vf80();
                 ModelPart* mp = creature->GetModelObject()->vf4C();
                 mp->vf0C();
@@ -246,7 +240,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject* param_1)
         creature->UpdateLightSubsetIndex();
     }
     if (placeable != 0) {
-        AnimBase* ab = placeable->anim70.GetAnimation();
+        AnimBase* ab = (AnimBase*)((SEffectsHolder*)&placeable->anim70)->GetAnimation();
         ab->vf68();
         placeable->timer2b8->Update();
         placeable->SnapToCurrentState();

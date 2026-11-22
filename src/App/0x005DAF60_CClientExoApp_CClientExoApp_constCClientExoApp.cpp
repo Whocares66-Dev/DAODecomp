@@ -1,4 +1,39 @@
-#include "Messages/Observable.h"
+#include <vector>
+namespace std { template<> vector<unsigned int>::vector(const vector<unsigned int>&); }
+#include "Messages/MessageReceiver.h"
+// The observer header has a distinct receiver declaration.
+#define MessageReceiver MessageObserverReceiver
+#include "Messages/MessageObserver.h"
+#undef MessageReceiver
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const basic_string<wchar_t>&);
+template<> basic_string<wchar_t>::~basic_string();
+}
+// Use the standard string supplied by <vector>'s dependencies.
+#define STDWSTRING_H
+#include "CKeyboardLCD.h"
+#undef RegisterClass
+
+namespace Messages {
+class IObservable {
+public:
+    virtual ~IObservable() {}
+    virtual void AddObserver(void* observer) = 0;
+    virtual void RemoveObserver(void* observer) = 0;
+    virtual void NotifyObservers(void* arg) = 0;
+};
+}
+namespace Core { struct Vector; }
+namespace Messages {
+class Observable : public IObservable {
+public:
+    virtual ~Observable();
+    virtual void AddObserver(void* observer);
+    virtual void RemoveObserver(void* observer);
+    virtual void NotifyObservers(void* arg);
+    Core::Vector* observers;
+};
+}
 
 namespace SmartData {
 struct NoMemberLookup {};
@@ -42,33 +77,6 @@ public:
 };
 }
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& s);
-    ~wstring();
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad;
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-    int observed[4];
-};
-}
-
 namespace SmartData {
 class IAttribute;
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -84,23 +92,12 @@ public:
 };
 }
 
-class CKeyboardLCD {
-public:
-    CKeyboardLCD(const CKeyboardLCD& o)
-        : a120(o.a120), a124(o.a124), a128(o.a128), a12c(o.a12c), f130(o.f130),
-          a134(o.a134), a138(o.a138), a13c(o.a13c), a140(o.a140), a144(o.a144), a148(o.a148) {}
-    virtual ~CKeyboardLCD();
-    int a120, a124, a128, a12c;
-    float f130;
-    int a134, a138, a13c, a140, a144, a148;
-};
-
 struct Fade { int v[8]; };
 
 class CClientExoApp : public SmartData::SmartObject {
 public:
     CClientExoApp(const CClientExoApp& o);
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();

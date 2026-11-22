@@ -1,28 +1,14 @@
+#include "ECBase/ECString.h"
 #include <map>
-#include <string>
-#include <vector>
+// Keep the ConsoleFunc header's standalone string declaration separate from VC8 STL.
+#define std ConsoleFuncStd
+#include "Console/ConsoleFunc.h"
+#undef std
 
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     void Clear(bool freeMemory);
-};
-class ECString {
-public:
-    int unk0;
-    int pad4[4];
-    unsigned unk14;
-    bool PrefixEqualsNoCase(ECString* prefix, unsigned n);
-};
-}
-
-namespace Console {
-class ConsoleFunc {
-public:
-    virtual void* ExecuteNoArguments() = 0;
-    virtual void* Execute(void* args) = 0;
-    virtual ~ConsoleFunc();
-    virtual ECBase::ECString* vf0C();
 };
 }
 
@@ -64,7 +50,7 @@ __forceinline ::Console::ConsoleFunc*& Iter::get(Console::Console* c)
 // FUNCTION: 0x00843A00
 void Console::Console::FindMatchingFunctions(ECBase::ECString* prefix)
 {
-    unsigned n = prefix->unk14;
+    unsigned n = prefix->size();
     unkDC.Clear(false);
     ::Console::ConsoleFunc* f = 0;
     Iter w;
@@ -75,7 +61,8 @@ void Console::Console::FindMatchingFunctions(ECBase::ECString* prefix)
         for (;;) {
             f = w.get(this);
             if (f) {
-                ECBase::ECString* s = f->vf0C();
+                const ConsoleFuncStd::wstring& name = f->vf0C();
+                ECBase::ECString* s = (ECBase::ECString*)&name;
                 if (s->PrefixEqualsNoCase(prefix, n) == true) {
                     unkDC.push_back(f);
                 }

@@ -1,15 +1,11 @@
-class PooledList {
-public:
-    int PopFront();
-};
-
+#include "PooledList.h"  // verified class header (tools/adopt.py)
 class AIEventList {
 public:
     PooledList* p;
-    int PopFront();
+    void* PopFront();
 };
 // FUNCTION: 0x0064A620
-int AIEventList::PopFront()
+void* AIEventList::PopFront()
 {
     return p->PopFront();
 }

@@ -1,23 +1,27 @@
 #include <windows.h>
+#define STDWSTRING_GS_BUFFER
+#include "StdWString.h"
+#define wstring VCWString
+#include "ECBase/ECString.h"
+#undef wstring
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+// Keep the independent verified headers' legacy STL declarations separate.
+namespace TlkStd { using namespace std; }
+#define std TlkStd
+#define ECString TlkECString
+#define Stub TlkStub
+#include "CTlkTable.h"
+#undef Stub
+#undef ECString
+#undef std
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString(const wchar_t* s) : std::wstring(s) {}
-    ECString(const std::wstring& s) : std::wstring(s) {}
-    void ReplaceAll(const ECString& from, const ECString& to);
-};
-}
+#define std ProjectileStd
+#define CClientExoApp ProjectileClientExoApp
+#define _invalid_parameter_noinfo ProjectileInvalidParameter
+#include "CProjectileManager.h"
+#undef _invalid_parameter_noinfo
+#undef CClientExoApp
+#undef std
 
 namespace ECResMan {
 class ResMan {
@@ -44,17 +48,8 @@ public:
     std::wstring loadedModuleName;
 };
 
-class CTlkTable {
-public:
-    bool LoadTables(const ECBase::ECString* name);
-};
 extern CTlkTable* g_tlkTable;
 
-class CProjectileManager {
-public:
-    char pad0[0x3c];
-    CProjectileManager();
-};
 
 class GroupHostility {
 public:
@@ -78,6 +73,14 @@ public:
 
 void* operator_new(unsigned int size);
 
+// Retain the legacy out-of-line string lifetime while exposing the verified view.
+template<class T> struct HeaderStringValue {
+    T value;
+    __forceinline HeaderStringValue(const wchar_t* text) : value(text) {}
+    __forceinline HeaderStringValue(const T& text) : value(text) {}
+    __forceinline ECBase::ECString* view() const { return (ECBase::ECString*)&value; }
+};
+
 // FUNCTION: 0x005D5080
 int CClientExoApp::LoadModuleResources(int a1)
 {
@@ -92,16 +95,16 @@ int CClientExoApp::LoadModuleResources(int a1)
     if (this->groupHostility == 0) {
         this->groupHostility = new GroupHostility();
     }
-    ModuleResourceManager* manager = this->moduleResourceManager; ECBase::ECString moduleName(manager->loadedModuleName);
+    ModuleResourceManager* manager = this->moduleResourceManager; HeaderStringValue<std::wstring> moduleName(manager->loadedModuleName);
     {
-        moduleName.ReplaceAll(ECBase::ECString(L" "), ECBase::ECString(L""));
+        moduleName.view()->ReplaceAll(HeaderStringValue<std::wstring>(L" ").view(), HeaderStringValue<std::wstring>(L"").view());
     }
-    g_tlkTable->LoadTables(&moduleName);
+    g_tlkTable->LoadTables((void*)&moduleName);
     {
-        ECResMan::Manager()->LoadRim(ECBase::ECString(L"moduleglobal.rim"), false, 0, 0, m1, m1, m1);
+        ECResMan::Manager()->LoadRim(*HeaderStringValue<std::wstring>(L"moduleglobal.rim").view(), false, 0, 0, m1, m1, m1);
     }
     {
-        ECResMan::Manager()->LoadRim(ECBase::ECString(L"extradesignerscripts.rim"), false, 0, 0, m1, m1, m1);
+        ECResMan::Manager()->LoadRim(*HeaderStringValue<std::wstring>(L"extradesignerscripts.rim").view(), false, 0, 0, m1, m1, m1);
     }
     return 1;
 }

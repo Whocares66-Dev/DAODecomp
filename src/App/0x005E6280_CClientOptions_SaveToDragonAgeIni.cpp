@@ -1,18 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-
-class ListWithDefault {
-public:
-    char pad[0x50];
-    ~ListWithDefault();
-};
-
+#include "ListWithDefault.h"  // verified class header (tools/adopt.py)
 class IniFile {
 public:
     IniFile();
@@ -79,6 +65,8 @@ public:
     Stub field_57C;
 };
 
+// Preserve the stack protection used by the original opaque list buffer.
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005E6280
 void CClientOptions::SaveToDragonAgeIni()
 {

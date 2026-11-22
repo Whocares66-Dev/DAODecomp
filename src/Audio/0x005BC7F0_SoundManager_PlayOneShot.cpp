@@ -1,17 +1,7 @@
+#include "SoundPlayParams.h"  // verified class header (tools/adopt.py)
 struct SoundName {
     char pad0[0x14];
     int length;
-};
-
-struct SoundPlayParams {
-    int flags;
-    float volume;
-    float pitch;
-    char pad0[0xd - 0xc];
-    unsigned char occludable;
-    char pad1[2];
-    float paramValue;
-    int name;
 };
 
 class SoundEventInstance {
@@ -54,18 +44,18 @@ bool SoundManager::PlayOneShot(SoundName* path, void* pos, bool loadProject, Sou
             }
             bool cutscene = false;
             if (params != 0) {
-                if (params->flags & 1) {
+                if (params->unk0 & 1) {
                     inst->SetVolume(params->volume);
                 }
-                if (params->flags & 2) {
+                if (params->unk0 & 2) {
                     inst->SetPitchOffset(params->pitch);
                 }
-                cutscene = (params->flags & 4) > 0;
-                if (params->flags & 8) {
+                cutscene = (params->unk0 & 4) > 0;
+                if (params->unk0 & 8) {
                     inst->occludable = params->occludable;
                 }
-                if (params->flags & 0x10) {
-                    inst->SetParameter(&params->name, params->paramValue, 0);
+                if (params->unk0 & 0x10) {
+                    inst->SetParameter(&params->text, params->paramValue, 0);
                 }
             }
             if (inst->Start(0, cutscene)) {

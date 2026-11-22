@@ -1,23 +1,6 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 class Core { public: template<class T> bool VectorContains(T* value); };
-
-namespace Gff4 {
-
-class StructReader {
-public:
-    void * GetTemplateView(void* out);
-    int ReadDword(void* field, unsigned int* out);
-    int pad[4];
-};
-}
 
 class CCParty {
 public:
@@ -53,7 +36,7 @@ bool Conversation::WasLineSeenInGame(int line)
     int line_00 = line;
     Gff4::StructReader* reader = dlg->GetLine(buf1, line_00);
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(buf2))->FindFieldById(0x2fae);
-    int r = reader->ReadDword(field, &seen);
+    unsigned int r = reader->ReadDword(static_cast<unsigned int*>(field), &seen);
     if (r == 2) {
         CCParty* party = g_clientExoApp->GetParty();
         if (party != 0) {

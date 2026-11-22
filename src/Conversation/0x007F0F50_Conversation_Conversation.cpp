@@ -1,10 +1,11 @@
+class CCCreature;
+// Extend the header's partial application declaration with the method used here.
+#define GetGameMode() GetGameMode(); CCCreature* GetCreatureById(unsigned int id)
+#include "Resources.h"  // verified class header (tools/adopt.py)
+#undef GetGameMode
+
+inline Resources::~Resources() { Release(); }
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
 template<class T>
 struct vector {
     int unk0;
@@ -16,13 +17,6 @@ struct vector {
     __forceinline unsigned int size() const { T* p = (T* volatile&)first; return p == 0 ? 0 : (unsigned int)(last - p); }
 };
 }
-
-class Resources {
-public:
-    void Release();
-    ~Resources() { Release(); }
-    int value;
-};
 
 namespace Math {
 struct Vector4f {
@@ -54,11 +48,6 @@ public:
     void ResumeLookAt();
 };
 
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
 
 
 

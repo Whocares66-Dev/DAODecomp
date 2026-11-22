@@ -1,3 +1,4 @@
+#include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     ~wstring();
@@ -6,24 +7,8 @@ struct wstring {
 
 namespace EC {
 namespace Cutscene {
-namespace Actor {
 
-class Action {
-public:
-    virtual ~Action();
-    virtual void Update(float dt, float tLocal);
-    virtual void Reset();
-    virtual void Stop();
-    virtual void SetPaused();
-    virtual void CollectDependencies(void* actorList);
-    virtual void vf18();
-    virtual void WantsSubsteps();
-    virtual void OnBind();
-private:
-    char pad0[0x28 - 0x04];
-};
-
-class ActionLinkToActor : public Action {
+class ActionLinkToActor : public Actor::Action {
 public:
     virtual ~ActionLinkToActor();
     virtual void Update(float dt, float tLocal);
@@ -41,6 +26,5 @@ ActionLinkToActor::~ActionLinkToActor()
     Unlink();
 }
 
-}
 }
 }

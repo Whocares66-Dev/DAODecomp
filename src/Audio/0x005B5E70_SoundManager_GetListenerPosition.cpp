@@ -1,14 +1,7 @@
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 struct Vec3 {
     float x, y, z;
 };
-
-namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    char pad0[0x10];
-    Vec3 pos;
-};
-}
 
 class SoundManager {
 public:
@@ -23,9 +16,9 @@ Vec3* SoundManager::GetListenerPosition(Vec3* out)
 {
     EclipsePrivate::CContentRenderer* r = renderer;
     if (r) {
-        out->x = r->pos.x;
-        out->y = r->pos.y;
-        out->z = r->pos.z;
+        out->x = r->listenerPosition.x;
+        out->y = r->listenerPosition.y;
+        out->z = r->listenerPosition.z;
     } else {
         out->x = 0.0f;
         out->y = 0.0f;

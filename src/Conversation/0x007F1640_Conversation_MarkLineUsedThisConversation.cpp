@@ -1,12 +1,8 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-class StructReader {
-public:
-    void * GetTemplateView(void* out);
-    int ReadDword(void* field, unsigned int* out);
-};
-}
+// Isolate the legacy companion declaration bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 
 namespace std {
 template<class T>
@@ -34,8 +30,9 @@ void Conversation::MarkLineUsedThisConversation(int line)
     int local10[4];
     Gff4::StructReader* reader = reinterpret_cast<Conversation*>(&dlgData)->GetLine(local20, line);
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local10))->FindFieldById(0x2fae);
-    int r = reader->ReadDword(field, &local24);
+    unsigned int r = reader->ReadDword(static_cast<unsigned int*>(field), &local24);
     if (r == 1) {
         usedLines.push_back(reinterpret_cast<const unsigned int&>(line));
     }
 }
+

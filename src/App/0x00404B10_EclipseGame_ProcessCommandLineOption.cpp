@@ -1,56 +1,50 @@
-// Candidate for 0x00404B10 EclipseGame::ProcessCommandLineOption. Check: python tools/daocheck.py <this file>
+// Candidate for 0x00404B10 EclipseGame::ProcessCommandLineOption.
+#define _interlockedbittestandset _windows_interlockedbittestandset
+#define _interlockedbittestandreset _windows_interlockedbittestandreset
 #include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef CreateDirectory
 
-namespace std {
-class wstring {
-public:
-    int pad0;
-    union { wchar_t buf[8]; wchar_t* ptr; } bx;   // +0x4: inline buffer or pointer
-    unsigned size;                                 // +0x14
-    unsigned res;                                  // +0x18
-    wstring();
-    wstring(const char* s);
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    wstring operator+(const wstring& right);
-    void append(const wchar_t* s);
-};
+using ECBase::ECString;
+__forceinline unsigned char CommandOptionEqual(ECString* key, const wchar_t* text) {
+    bool equal = key->EqualsNoCase(text);
+    return reinterpret_cast<unsigned char&>(equal);
 }
 
-namespace ECBase {
-class ECString {
-public:
-    unsigned char EqualsNoCase(const wchar_t* s);
-    int Find(const wchar_t* s, int start);
+// Out-of-line game string operations not yet declared in ECString.h.
+struct StringOperations {
+    std::wstring& FUN_004C2AB0(const std::wstring&);
+    ECString* FUN_004C36C0(const wchar_t*);
+    ECString* FUN_004C2480(const wchar_t*);
+    ECString* FUN_004C4140(const char*);
+    ECString FUN_004C3360(const ECString&) const;
 };
-}
+inline void Assign(std::wstring* to, const std::wstring& from) { reinterpret_cast<StringOperations*>(to)->FUN_004C2AB0(from); }
+inline ECString Concat(const ECString* left, const ECString& right) { return reinterpret_cast<const StringOperations*>(left)->FUN_004C3360(right); }
 
-class String {
-public:
-    int WideToLong();
+// Own the temporary initialized by either of the game's literal constructors.
+struct LiteralString {
+    unsigned data[sizeof(ECString) / sizeof(unsigned)];
+    LiteralString(const char* s) { reinterpret_cast<StringOperations*>(data)->FUN_004C4140(s); }
+    LiteralString(const wchar_t* s) { reinterpret_cast<StringOperations*>(data)->FUN_004C2480(s); }
+    ECString& get() { return *reinterpret_cast<ECString*>(data); }
+    ~LiteralString() { get().~ECString(); }
 };
 
+class String { public: int WideToLong(); };
 namespace ECFileAccess {
 class Aliases {
 public:
-    std::wstring* Find(const std::wstring& name);
+    ECString* Find(const ECString& name);
     static Aliases* Get();
 };
 bool __cdecl CreateDirectory(void* path, bool recursive);
 }
-
-namespace Renderer {
-void __cdecl SetFlag_0xC1E8B7(unsigned char value);
-}
-
-class OnlineFeatures {
-public:
-    void SetPrcRebootFlag(unsigned char connecting);
-};
-
+namespace Renderer { void __cdecl SetFlag_0xC1E8B7(unsigned char value); }
+class OnlineFeatures { public: void SetPrcRebootFlag(unsigned char connecting); };
 namespace Console {
 class Console {
 public:
@@ -62,7 +56,6 @@ public:
     static Console* Get();
 };
 }
-
 namespace FacialAnimation {
 class FacialAnimationManager {
 public:
@@ -74,89 +67,70 @@ public:
     static FacialAnimationManager* Get();
 };
 }
-
-class Graphics {
-public:
-    struct Vtbl {
-        void* slots[37];
-        void (__thiscall* SetScreenshotSequence)(Graphics* self, std::wstring* path);
-    };
-    Vtbl* vftablePtr;
+struct GraphicsScreenshotVTable {
+    void* slots[37];
+    void (__thiscall* SetScreenshotSequence)(Graphics* self, std::wstring* path);
 };
-
-class CClientExoApp {
-public:
-    char pad0[0x204];
-    int unk204;
-};
-
+class CClientExoApp { public: char pad0[0x204]; int unk204; };
 extern CClientExoApp* g_clientExoApp;
 extern Graphics* g_graphics;
 extern unsigned char g_captureMovie;
 extern float g_shadowRangeOverrideSq;
-
-namespace SpeedTree {
-extern float s_lodNearDistanceSq;
-extern float s_lodFarDistanceSq;
-}
+namespace SpeedTree { extern float s_lodNearDistanceSq, s_lodFarDistanceSq; }
 
 class EclipseGame {
 public:
     char pad0[0xd4];
-    std::wstring strD4;                 // +0xd4
-    std::wstring strF0;                 // +0xf0
+    std::wstring strD4;
+    std::wstring strF0;
     char pad1[0x144 - 0x10c];
-    std::wstring str144;                // +0x144
-    std::wstring str160;                // +0x160
+    std::wstring str144;
+    std::wstring str160;
     char pad2[0x199 - 0x17c];
-    unsigned char f199;                 // +0x199
+    unsigned char f199;
     char pad3[0x19c - 0x19a];
-    int unk19C;                         // +0x19c
+    int unk19C;
     char pad4[0x1e8 - 0x1a0];
-    int f1E8;                           // +0x1e8
+    int f1E8;
     char pad5[0x1f4 - 0x1ec];
-    unsigned char field1F4;             // +0x1f4
+    unsigned char field1F4;
     char pad6[0x209 - 0x1f5];
-    unsigned char f209;                 // +0x209
-    unsigned char f20a;                 // +0x20a
+    unsigned char f209;
+    unsigned char f20a;
     char pad7[0x210 - 0x20b];
-    int unk210;                         // +0x210
-    int unk214;                         // +0x214
+    int unk210;
+    int unk214;
     char pad8[0x250 - 0x218];
-    unsigned char f250;                 // +0x250
-    unsigned char f251;                 // +0x251
+    unsigned char f250;
+    unsigned char f251;
     char pad9[0x254 - 0x252];
-    float unk254;                       // +0x254
-    unsigned char f258;                 // +0x258
-    unsigned char f259;                 // +0x259
+    float unk254;
+    unsigned char f258;
+    unsigned char f259;
     char pad10[0x270 - 0x25a];
-    unsigned char f270;                 // +0x270
-
+    unsigned char f270;
     OnlineFeatures* GetOnlineFeatures();
-    void ProcessCommandLineOption(ECBase::ECString* key, std::wstring* value, bool applyDirs);
+    void ProcessCommandLineOption(ECString* key, std::wstring* value, bool applyDirs);
 };
 
-
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00404B10
-void EclipseGame::ProcessCommandLineOption(ECBase::ECString* key, std::wstring* value, bool applyDirs)
+void EclipseGame::ProcessCommandLineOption(ECString* key, std::wstring* value, bool applyDirs)
 {
-    if (key->EqualsNoCase(L"cwd") == 1) {
-        if (applyDirs) {
-            const wchar_t* dir = value->res >= 8 ? value->bx.ptr : value->bx.buf;
-            SetCurrentDirectoryW(dir);
-        }
-    } else if (key->EqualsNoCase(L"writedir") == 1) {
-        if (applyDirs) strD4 = *value;
-    } else if (key->EqualsNoCase(L"autologin") == 1) {
-        strF0 = *value;
+    if (CommandOptionEqual(key, L"cwd") == 1) {
+        if (applyDirs) SetCurrentDirectoryW(value->_Myres >= 8 ? value->heap : value->buffer);
+    } else if (CommandOptionEqual(key, L"writedir") == 1) {
+        if (applyDirs) Assign(&strD4, *value);
+    } else if (CommandOptionEqual(key, L"autologin") == 1) {
+        Assign(&strF0, *value);
         f1E8 = 0;
-    } else if (key->EqualsNoCase(L"width") == 1) {
+    } else if (CommandOptionEqual(key, L"width") == 1) {
         unk210 = ((String*)value)->WideToLong();
-    } else if (key->EqualsNoCase(L"height") == 1) {
+    } else if (CommandOptionEqual(key, L"height") == 1) {
         unk214 = ((String*)value)->WideToLong();
-    } else if (key->EqualsNoCase(L"singlecore") == 1) {
+    } else if (CommandOptionEqual(key, L"singlecore") == 1) {
         field1F4 = 1;
-    } else if (key->EqualsNoCase(L"autoload") == 1) {
+    } else if (CommandOptionEqual(key, L"autoload") == 1) {
         f1E8 = 0;
         g_clientExoApp->unk204 = 0;
         unk19C = 1;
@@ -166,13 +140,15 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString* key, std::wstring* 
             unk19C = 3;
             GetOnlineFeatures()->SetPrcRebootFlag(1);
         }
-    } else if (key->EqualsNoCase(L"capturemovie") == 1) {
+    } else if (CommandOptionEqual(key, L"capturemovie") == 1) {
         f259 = 1;
-        std::wstring path;
-        path = (*ECFileAccess::Aliases::Get()->Find(L"LOGS") + *value) + "\\";
+        ECString path;
+        reinterpret_cast<StringOperations*>(&path)->FUN_004C2AB0(
+            reinterpret_cast<StringOperations*>(&reinterpret_cast<StringOperations*>(
+                ECFileAccess::Aliases::Get()->Find(LiteralString(L"LOGS").get()))->FUN_004C3360(*static_cast<ECString*>(value)))->FUN_004C3360(LiteralString("\\").get()));
         ECFileAccess::CreateDirectory(&path, true);
         Renderer::SetFlag_0xC1E8B7(1);
-        g_graphics->vftablePtr->SetScreenshotSequence(g_graphics, &path);
+        ((GraphicsScreenshotVTable*)g_graphics->unk0)->SetScreenshotSequence(g_graphics, &path);
         f250 = 1;
         Console::Console* con = Console::Console::Get();
         con->vftablePtr->vf28(con, true);
@@ -186,19 +162,17 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString* key, std::wstring* 
         SpeedTree::s_lodNearDistanceSq = 4.611686018427388e18f;
         SpeedTree::s_lodFarDistanceSq = 4.611686018427388e18f;
         f209 = 1;
-    } else if (key->EqualsNoCase(L"greenscreen") == 1) {
+    } else if (CommandOptionEqual(key, L"greenscreen") == 1) {
         f199 = 1;
-    } else if (key->EqualsNoCase(L"runcutscene") == 1) {
-        std::wstring copy(*value);
-        if (((ECBase::ECString*)&copy)->Find(L".cut", 0) == -1) {
-            copy.append(L".cut");
-        }
-        str144 = copy;
+    } else if (CommandOptionEqual(key, L"runcutscene") == 1) {
+        ECString copy(*static_cast<ECString*>(value));
+        if (copy.Find(L".cut", 0) == -1) reinterpret_cast<StringOperations*>(&copy)->FUN_004C36C0(L".cut");
+        Assign(&str144, copy);
         f251 = 1;
-    } else if (key->EqualsNoCase(L"cutscenestage") == 1) {
-        std::wstring copy(*value);
-        str160 = copy;
-    } else if (key->EqualsNoCase(L"enabledeveloperconsole") == 1) {
+    } else if (CommandOptionEqual(key, L"cutscenestage") == 1) {
+        ECString copy(*static_cast<ECString*>(value));
+        Assign(&str160, copy);
+    } else if (CommandOptionEqual(key, L"enabledeveloperconsole") == 1) {
         f270 = 1;
     }
 }

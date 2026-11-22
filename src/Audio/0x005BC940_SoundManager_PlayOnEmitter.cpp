@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <new>
+#include "SoundPlayParams.h"  // verified class header (tools/adopt.py)
 
 
 
@@ -33,15 +34,6 @@ struct SoundName {
     int count;
 };
 
-struct SoundPlayParams {
-    unsigned int flags;
-    float volume;
-    float pitch;
-    char pad0[0xd - 0xc];
-    unsigned char occludable;
-    char pad1[2];
-    float param;
-};
 
 class SoundManager {
 public:
@@ -63,18 +55,18 @@ bool SoundManager::PlayOnEmitter(void* path, void* emitter, void* params)
         SoundPlayParams* p = (SoundPlayParams*)params;
         bool cutsceneScale = false;
         if (p != 0) {
-            if (p->flags & 1) {
+            if (p->unk0 & 1) {
                 inst->SetVolume(p->volume);
             }
-            if (p->flags & 2) {
+            if (p->unk0 & 2) {
                 inst->SetPitchOffset(p->pitch);
             }
-            cutsceneScale = (int)(p->flags & 4) > 0;
-            if (p->flags & 8) {
+            cutsceneScale = (int)(p->unk0 & 4) > 0;
+            if (p->unk0 & 8) {
                 ((unsigned char*)inst)[0xbd] = p->occludable;
             }
-            if (p->flags & 0x10) {
-                inst->SetParameter((char*)p + 0x14, p->param, 0);
+            if (p->unk0 & 0x10) {
+                inst->SetParameter(&p->text, p->paramValue, 0);
             }
         }
         if (inst->Start(0, cutsceneScale)) {

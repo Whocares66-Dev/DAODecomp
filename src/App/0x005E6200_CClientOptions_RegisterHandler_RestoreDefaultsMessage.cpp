@@ -1,78 +1,50 @@
 // Candidate for 0x005E6200 CClientOptions::RegisterHandler_RestoreDefaultsMessage.
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include "RestoreDefaultsMessage.h"
+// The registry header also declares a legacy, unrelated Send facade.
+#define Messages RegistrySendFacade
+#include "MessageRegistry.h"
+#undef Messages
 
-class RestoreDefaultsMessage;
-class CClientOptions;
+// The template header supplies only the receiver overload set. Extend it
+// with the registration API and the executable's name for this overload.
+#define CClientOptions CClientOptionsHandlerOverloads
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef CClientOptions
 
-namespace Messages {
-class Message {
-public:
-    static ClassInfo s_classInfo;
-};
-class GameMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-namespace Private {
-template<class C, class M>
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (C::*f)(const M&)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (C::*fn)(const M&);
-};
-}
-}
-
-class RestoreDefaultsMessage {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
-};
-
-class MessageRegistry {
-public:
-    void Register(void* a, ClassInfo* b, void* c);
-};
-
-class MiBase1 {
-public:
-    int unk0;
-};
-class MiBase2 {
-public:
-    int unk0;
-};
-
-class CClientOptions : public MiBase1, public MiBase2 {
+class CClientOptions : public CClientOptionsHandlerOverloads {
 public:
     static void* StaticClassInfo();
-    bool HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage& msg);
+    bool HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage&);
     void RegisterHandler_RestoreDefaultsMessage();
 };
+
+typedef bool (CClientOptions::*RestoreDefaultsMethod)(const RestoreDefaultsMessage&);
+typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreDefaultsMessage,
+    &CClientOptions::HandleMessage_RestoreDefaultsMessage> RestoreDefaultsHandler;
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+template<>
+inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
+{
+    // The receiver method occupies handlerFn and its adjacent this adjustment.
+    RestoreDefaultsMethod method = &CClientOptions::HandleMessage_RestoreDefaultsMessage;
+    *reinterpret_cast<RestoreDefaultsMethod*>(&handlerFn) = method;
+}
 
 // FUNCTION: 0x005E6200
 void CClientOptions::RegisterHandler_RestoreDefaultsMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreDefaultsMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreDefaultsMessage>(
-            &CClientOptions::HandleMessage_RestoreDefaultsMessage);
+    RestoreDefaultsHandler* h = new RestoreDefaultsHandler;
     if ((RestoreDefaultsMessage::GetType::s_guard & 1) == 0) {
-        RestoreDefaultsMessage::GetType::s_guard = RestoreDefaultsMessage::GetType::s_guard | 1;
+        RestoreDefaultsMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         RestoreDefaultsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(CClientOptions::StaticClassInfo(), &RestoreDefaultsMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry*>(this)->Register(static_cast<unsigned int*>(StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&RestoreDefaultsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

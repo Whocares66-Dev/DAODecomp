@@ -1,22 +1,4 @@
-namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual bool vf12(void* name, float* gain, float* volume, float* pitch);
-};
-}
-
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 class SoundManager {
 public:
     char pad0[0x90];
@@ -29,7 +11,9 @@ public:
 bool SoundManager::SetCategory(void* name, float* gain, float* volume, float* pitch)
 {
     if (renderer) {
-        return renderer->vf12(name, gain, volume, pitch);
+        // SetCategory's header signature is still unknown; preserve its slot 12 ABI.
+        typedef bool (__thiscall *SetCategoryFn)(EclipsePrivate::CContentRenderer*, void*, float*, float*, float*);
+        return reinterpret_cast<SetCategoryFn>((*reinterpret_cast<void***>(renderer))[12])(renderer, name, gain, volume, pitch);
     }
     return false;
 }

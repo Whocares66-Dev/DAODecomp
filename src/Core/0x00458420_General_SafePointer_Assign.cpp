@@ -1,16 +1,9 @@
-namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-    void Remove(unsigned int id, unsigned char flag);
-    void AddHolder(unsigned int id, bool flag);
-};
-}
-
+#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace General {
 class SafePointer {
 public:
     void* target;
-    unsigned char weak;
+    bool weak;
     SafePointer& Assign(void* object);
 };
 }

@@ -1,19 +1,11 @@
 // Candidate for 0x005DE180 CClientOptions::HandleMessage_SetClientOptionMessage.
 
-namespace std {
-class wstring {
-public:
-    wchar_t* ptr;
-    unsigned int size;
-    unsigned int capacity;
-    wchar_t buf[8];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int find(wchar_t c, unsigned int pos) const;
-    wstring substr(unsigned int pos, unsigned int count) const;
-};
-}
+// Supply the string operations used here while retaining the verified header's
+// storage declaration and the std::wstring member-function identities.
+#define unk find(wchar_t c, unsigned int pos) const; \
+    wstring substr(unsigned int pos, unsigned int count) const; int unk
+#include "SetClientOptionMessage.h"
+#undef unk
 
 class IAttribute {
 public:
@@ -35,16 +27,13 @@ public:
     IAttribute* CallVirtualSlot0(unsigned int id);
 };
 
-struct SetClientOptionMessage {
-    int unk0;
-    std::wstring name;  // +4
-};
-
 class CClientOptions {
 public:
     void ApplyAudioOptions();
     bool HandleMessage_SetClientOptionMessage(SetClientOptionMessage* msg);
 };
+
+#pragma strict_gs_check(on)
 
 // FUNCTION: 0x005DE180
 bool CClientOptions::HandleMessage_SetClientOptionMessage(SetClientOptionMessage* msg)

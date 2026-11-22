@@ -1,31 +1,11 @@
-namespace Graphics { class ISceneInstance; }
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+// Isolate the incompatible one-parameter STL stand-in in this header.
+#define std EffectsStd
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#undef std
+
 // Candidate for 0x007D4220 EC::Cutscene::Actor::SetVisible.
 
-namespace Graphics {
-class IBaseObject {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10();
-    virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24();
-    virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38();
-    virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C(); virtual void vf60();
-    virtual void vf64(); virtual void vf68(); virtual void vf6C(); virtual void vf70(); virtual void vf74();
-    virtual void vf78(); virtual void vf7C(); virtual void vf80(); virtual void vf84(); virtual void vf88();
-    virtual void vf8C(); virtual void vf90(); virtual void vf94(); virtual void vf98();
-    virtual void vf9C(bool on);
-    virtual void vfA0(bool on);
-    virtual unsigned int GetFlags();
-    virtual void vfA8(); virtual void vfAC(); virtual void vfB0(); virtual void vfB4(); virtual void vfB8();
-    virtual void vfBC(); virtual void vfC0(); virtual void vfC4(); virtual void vfC8(); virtual void vfCC();
-    virtual void vfD0(); virtual void vfD4(); virtual void vfD8(); virtual void vfDC(); virtual void vfE0();
-    virtual void vfE4(); virtual void vfE8(); virtual void vfEC(); virtual void vfF0(); virtual void vfF4();
-    virtual void vfF8(); virtual void vfFC(); virtual void vf100(); virtual void vf104(); virtual void vf108();
-    virtual void vf10C(); virtual void vf110(); virtual void vf114(); virtual void vf118(); virtual void vf11C();
-    virtual void vf120(); virtual void vf124(); virtual void vf128(); virtual void vf12C();
-    virtual void vf130(bool on);
-};
-
-}
 class AnimBase {
 public:
     virtual void vf00();
@@ -33,44 +13,14 @@ public:
     virtual void RemoveFromScene();
 };
 
-class SEffectsHolder {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10();
-    virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24();
-    virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38();
-    virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
-    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
-    virtual AnimBase* GetAnimation();
-};
-
 class CCCreature {
 public:
     char pad0[0x70];
-    SEffectsHolder effects;
+    __forceinline SEffectsHolder* GetEffects() { return reinterpret_cast<SEffectsHolder*>(pad0 + 0x70); }
     void SetEffectsActive(bool run);
 };
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-class ECList { public: int Contains(void* value); };
-template<class T> class ECDynArray {
-public:
-    int unk0; T* first; T* last; T* end;
-    static T s_default;
-    __forceinline unsigned Count() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T& Checked(unsigned i) const { if (!(i < Count())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T* At(unsigned i) const { if (i < Count()) return &Checked(i); return &s_default; }
-};
-template<class T> T ECDynArray<T>::s_default;
-}
-namespace Graphics {
-class ISceneInstance {
-public:
-    ECBase::ECList* GetObjects();
-    void AddObject(IBaseObject* p, bool flag);
-    void RemoveObject(IBaseObject* p, bool flag);
-};
-}
+namespace ECBase { template<class T> T ECDynArray<T>::s_default; }
 
 namespace EC {
 namespace Cutscene {
@@ -114,9 +64,9 @@ void EC::Cutscene::Actor::SetVisible(bool visible)
         return;
     {
         unsigned i = 0;
-        for (; i < player->actors.Count(); ++i) {
-            if (*player->actors.At(i) == 0) continue;
-            Actor* other = *player->actors.At(i);
+        for (; i < player->actors.size(); ++i) {
+            if (player->actors.At(i) == 0) continue;
+            Actor* other = player->actors.At(i);
             int target = other->GetCrustTarget();
             if (target != -1 && target == actorId) {
                 unsigned char on = m->GetFlags() & 1;
@@ -124,10 +74,12 @@ void EC::Cutscene::Actor::SetVisible(bool visible)
                 if (isOn == visible)
                     return;
                 if (visible)
-                    m->vf9C(true);
+                    m->SetFlagBits(1);
                 else
-                    m->vfA0(true);
-                m->vf130(true);
+                    m->ClearFlagBits(1);
+                // The verified header leaves this slot without its observed bool argument.
+                typedef void (__thiscall *VisibilitySlot)(Graphics::IBaseObject*, bool);
+                (*reinterpret_cast<VisibilitySlot**>(m))[0x130 / sizeof(void*)](m, true);
                 return;
             }
         }
@@ -136,14 +88,16 @@ void EC::Cutscene::Actor::SetVisible(bool visible)
             m = GetModelHandle();
             if (m != 0) {
                 int local = (int)m - 8;
-                int contained = scene->GetObjects()->Contains(&local);
+                typedef ECBase::ECList<GraphicsStructures::Object*> ObjectList;
+                typedef int (ObjectList::*ContainsByte)(void*);
+                int contained = (scene->GetObjects()->*reinterpret_cast<ContainsByte>(&ObjectList::Contains))(&local);
                 if ((unsigned char)contained == 1 && visible == true) return;
                 if ((unsigned char)contained == 0 && visible == false) return;
                 {
                     CCCreature* c = GetMappedCreature();
                     AnimBase* e;
                     if (c != 0)
-                        e = c->effects.GetAnimation();
+                        e = reinterpret_cast<AnimBase*>(c->GetEffects()->GetAnimation());
                     else
                         e = GetEntity();
                     if (e != 0) {

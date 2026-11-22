@@ -1,14 +1,10 @@
-#define STDWSTRING_GS_BUFFER
+#pragma inline_depth(1)
+#pragma strict_gs_check(on)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+
+#define STDWSTRING_H
 #include <PopupData.h>
 
-namespace ECBase {
-class ECString {
-public:
-    ECString& operator=(const ECString&);
-    ECString* Assign(const wchar_t* s);
-    int pad[7];
-};
-}
 class SaveGame {
 public:
     SaveGame();
@@ -39,23 +35,35 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
+// Limit string lifetime inlining to its wrapper while retaining the verified type.
+struct ScopedString : std::wstring {
+    __forceinline ScopedString() {} 
+    __forceinline ~ScopedString() try {} catch (...) { throw; } 
+};
+
+__forceinline void AssignCampaignResource(std::wstring& name, SaveGame* save) {
+    std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+    (name.*copy)(save->GetCampaignResource());
+}
+
 // FUNCTION: 0x005DA7B0
 bool CClientExoApp::LoadGameFromFile(std::wstring* path)
 {
+    std::wstring& (std::wstring::*copyString)(const std::wstring&) = &std::wstring::operator=;
     std::wstring* savedPath = path;
-    std::wstring localName;
+    ScopedString localName;
     SaveGame* newSave = new SaveGame;
     if (newSave->Read(savedPath) == 1) {
-        localName = newSave->GetCampaignResource();
+        AssignCampaignResource(localName, newSave);
     }
-    if (localName.size != 0) {
+    if (localName._Mysize != 0) {
         SaveGame* oldSave = saveGame;
         saveGame = newSave;
         if (LoadModule(localName, 1) == 0) {
             SaveGame* cur = saveGame;
             delete cur;
             saveGame = oldSave;
-            ((std::wstring*)&str218)->operator=(*savedPath);
+            (((std::wstring*)&str218)->*copyString)(*savedPath);
             str234.Assign(L"");
             field250 = 0;
             field254 = 0;
@@ -79,3 +87,15 @@ bool CClientExoApp::LoadGameFromFile(std::wstring* path)
     field254 = 0;
     return false;
 }
+
+
+
+
+
+
+
+
+
+
+
+

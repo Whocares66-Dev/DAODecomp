@@ -1,26 +1,49 @@
-// Candidate for 0x005D5290 CClientExoApp::UnloadModuleResources. Check: python tools/daocheck.py <this file>
-
+// Candidate for 0x005D5290 CClientExoApp::UnloadModuleResources.
+#define _interlockedbittestandset windows_interlockedbittestandset
+#define _interlockedbittestandreset windows_interlockedbittestandreset
 #include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include <intrin.h>
+#include <new>
+#define wstring VCWString
+#include "ECBase/ECString.h"
+#undef wstring
+#include "StdWString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-};
-}
+// These published headers contain independent compatibility declarations.
+namespace TlkStd { using namespace std; }
+#define std TlkStd
+#define ECBase TlkBase
+#define Messages TlkMessages
+#include "CTlkTable.h"
+#undef Messages
+#undef ECBase
+#undef std
 
-namespace ECBase {
-class ECString {
-    wchar_t buf[14];
-public:
-    __forceinline ECString(const std::wstring& s);
-    __forceinline ~ECString();
-    void ReplaceAll(ECString* from, ECString* to);
-};
-}
+#define std RimStd
+#define ECBase RimBase
+#define Messages RimMessages
+#define RimLoadedMessage TreeRimLoadedMessage
+#define RimUnloadedMessage TreeRimUnloadedMessage
+#include "RIMTreeManager.h"
+#undef RimUnloadedMessage
+#undef RimLoadedMessage
+#undef Messages
+#undef ECBase
+#undef std
+
+#define std ProjectileStd
+#define ECBase ProjectileBase
+#define Core ProjectileCore
+#define CClientExoApp ProjectileClientExoApp
+#define _invalid_parameter_noinfo projectile_invalid_parameter_noinfo
+#include "CProjectileManager.h"
+#undef _invalid_parameter_noinfo
+#undef CClientExoApp
+#undef Core
+#undef ECBase
+#undef std
 
 namespace ECResMan {
 class ResMan {
@@ -30,33 +53,15 @@ public:
 ResMan* __cdecl Manager();
 }
 
-class CTlkTable {
-public:
-    bool UnloadFile(const ECBase::ECString& name);
-};
 extern CTlkTable* g_tlkTable;
 
-
-
-class CProjectileManager {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2(int flag);
-};
-
-class Stub {
+class AppStub {
 public:
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
     virtual void vf3(int flag);
     void NoOp();
-};
-
-struct RIMTreeManager {
-    char pad0[0x60];
-    std::wstring loadedModuleName;
 };
 
 void __cdecl operator_delete(void* p);
@@ -67,22 +72,30 @@ public:
     RIMTreeManager* moduleResourceManager;
     char pad1[0x104 - 0xc4];
     CProjectileManager* projectileManager;
-    Stub* unk108;
+    AppStub* unk108;
     char pad2[0x110 - 0x10c];
-    Stub* stub110;
+    AppStub* stub110;
 
     int UnloadModuleResources();
 };
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
+__forceinline void* operator new(unsigned int, wchar_t* p) { return p; }
 
-__forceinline ECBase::ECString::ECString(const std::wstring& s) { new (buf) std::wstring(s); }
-__forceinline ECBase::ECString::~ECString() { ((std::wstring*)buf)->~wstring(); }
+// Backing storage keeps the original stack buffer and string lifetime.
+struct ModuleNameStorage {
+    wchar_t buffer[14];
+    __forceinline ModuleNameStorage(const std::wstring& value) {
+        new (buffer) std::wstring(value);
+    }
+    __forceinline ~ModuleNameStorage() {
+        ((std::wstring*)buffer)->~wstring();
+    }
+};
 
 // FUNCTION: 0x005D5290
 int CClientExoApp::UnloadModuleResources()
 {
-    Stub* s = this->stub110;
+    AppStub* s = this->stub110;
     if (s != 0) {
         s->NoOp();
         operator_delete(s);
@@ -90,23 +103,23 @@ int CClientExoApp::UnloadModuleResources()
     }
     CProjectileManager* pm = this->projectileManager;
     if (pm != 0) {
-        pm->vf2(1);
+        delete pm;
         this->projectileManager = 0;
     }
-    Stub* u = this->unk108;
+    AppStub* u = this->unk108;
     if (u != 0) {
         u->vf3(1);
         this->unk108 = 0;
     }
     { std::wstring rim(L"moduleglobal.rim"); ECResMan::Manager()->ReleaseRim(rim); }
     { std::wstring rim(L"extradesignerscripts.rim"); ECResMan::Manager()->ReleaseRim(rim); }
-    RIMTreeManager* manager = this->moduleResourceManager; ECBase::ECString name(manager->loadedModuleName);
+    RIMTreeManager* manager = this->moduleResourceManager; ModuleNameStorage name(*(std::wstring*)((char*)manager + 0x60));
     {
         std::wstring empty(L"");
         std::wstring space(L" ");
-        name.ReplaceAll((ECBase::ECString*)&space, (ECBase::ECString*)&empty);
+        ((ECBase::ECString*)&name)->ReplaceAll((ECBase::ECString*)&space, (ECBase::ECString*)&empty);
     }
-    g_tlkTable->UnloadFile(name);
+    g_tlkTable->UnloadFile(*(TlkBase::ECString*)&name);
     return 1;
 }
 

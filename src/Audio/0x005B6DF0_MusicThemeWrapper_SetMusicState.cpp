@@ -1,17 +1,4 @@
-namespace EclipsePrivate {
-class CMusicThemeContent {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void NoOp();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual bool SetState(float state);
-};
-}
-
+#include "EclipsePrivate/CMusicThemeContent.h"  // verified class header (tools/adopt.py)
 class MusicThemeWrapper {
 public:
     EclipsePrivate::CMusicThemeContent* content;
@@ -24,7 +11,7 @@ bool MusicThemeWrapper::SetMusicState(float state)
 {
     if (content != 0)
     {
-        return content->SetState(state);
+        return content->SetMusicState(state);
     }
     return false;
 }

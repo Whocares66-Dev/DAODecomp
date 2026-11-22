@@ -1,26 +1,11 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring() throw();
-};
-}
-
-namespace Gff4 {
-class TemplateView {
-public:
-    void * FindFieldById();
-};
-class StructReader {
-public:
-    void * GetListPtrById(void* out, unsigned int id);
-    void * GetTemplateView(void* out, unsigned int fieldId);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
-
-}
-
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declarations bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#define ImageView StructReaderImageView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef TemplateView
 class Conversation {
 public:
     char pad0[0x20];
@@ -73,8 +58,7 @@ bool Conversation::Start()
             if (startLine != -1) {
                 unsigned char flag = 0;
                 Gff4::StructReader* reader = reinterpret_cast<Conversation*>(image)->GetLine(b.rootBuf, startLine);
-                void* view = reader->GetTemplateView(b.tmp, 0x2faf);
-                void* field = ((Gff4::TemplateView*)view)->FindFieldById();
+                void* field = ((Gff4::TemplateView*)reader->GetTemplateView(b.tmp))->FindFieldById(0x2faf);
                 unsigned char v = reader->ReadByte(field, &flag);
                 return v == 0;
             }
@@ -87,5 +71,7 @@ bool Conversation::Start()
     }
     return false;
 }
+
+
 
 

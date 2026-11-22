@@ -1,13 +1,6 @@
 // Candidate for 0x007F0050 ConversationLine::GetAnimation.
 
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-struct StructReader {
-    TemplateView* GetTemplateView(void* out);
-    void ReadDword(void* field, unsigned int* out);
-};
-}
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 class Conversation {
 public:
@@ -28,6 +21,6 @@ void ConversationLine::GetAnimation(unsigned int index)
     int line[4];
     int view[4];
     Gff4::StructReader* reader = (Gff4::StructReader*)conversation.GetLine(line, index);
-    void* field = reader->GetTemplateView(view)->FindFieldById(0x2fb5);
-    reader->ReadDword(field, &value);
+    Gff4::Field* field = reader->GetTemplateView(view)->FindFieldById(0x2fb5);
+    reader->ReadDword((unsigned int*)field, &value);
 }

@@ -1,19 +1,6 @@
 // Candidate for 0x005B65A0 SoundEventInstance::FreeEvent.
 
-namespace EclipsePrivate {
-class CContent {
-public:
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    virtual void vfunc3();
-    virtual void vfunc4();
-    virtual void vfunc5();
-    virtual void vfunc6();
-    virtual bool ReturnFalse_1C();
-};
-}
-
+#include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 class SoundEventInstance {
 public:
     char pad0[0x70];
@@ -25,6 +12,6 @@ public:
 unsigned char SoundEventInstance::FreeEvent()
 {
     if (content)
-        return content->ReturnFalse_1C();
+        return content->FreeEvent();
     return 0;
 }

@@ -1,31 +1,13 @@
 #include <intrin.h>
+// Supply the member declarations missing from the partial layouts in Action.h.
+#define stageOrientation stageOrientation; void ApplyHenchmanActions()
+#define SnapToWalkmesh(args) SnapToWalkmesh(args); void* AddAction(void* reader)
+#define DeleteAll(args) DeleteAll(args); void RemoveAt(unsigned int index)
+#include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
+#undef DeleteAll
+#undef SnapToWalkmesh
+#undef stageOrientation
 #pragma intrinsic(_WriteBarrier)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last-first); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first+n);
-    }
-};
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    T& operator[](unsigned int i) {
-        if (i < this->size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-    void RemoveAt(unsigned int index);
-};
-}
 class Core { public: template<class T> void VectorRemoveValue(T value); };
 namespace Gff4 {
 class Block;
@@ -39,64 +21,63 @@ public:
     unsigned int* GetStructReader(unsigned int* out);
 };
 }
-namespace EC { namespace Cutscene {
-class Actor {
-public:
-    class Action {
-    public:
-        int pad0[3];
-        unsigned char type;
-        char padD[0x28-0xd];
-        unsigned int targetActorId;
-    };
-    int pad0[0x1c/4];
-    unsigned int actorId;
-    int pad20[(0x518-0x20)/4];
-    ECBase::ECDynArray<Action*> actions;
-    void* AddAction(void* reader);
+using EC::Cutscene::Actor;
+
+struct TargetActorAction : Actor::Action {
+    unsigned int targetActorId;
 };
-}}
-class CutscenePlayer {
-public:
-    int pad0[0x1c8/4];
-    ECBase::ECDynArray<EC::Cutscene::Actor*> actors;
-    int pad1[(0x22c-0x1d8)/4];
-    EC::Cutscene::Actor* henchmanActor;
+
+struct ActorWithActions : Actor {
+    unsigned int& ActorId() { return reinterpret_cast<unsigned int&>(pad0[0x1c / 4]); }
+    char pad154[0x518 - 0x154];
+    ECBase::ECDynArray<Action*> actions;
+
+};
+
+
+
+struct HenchmanCutscenePlayer : CutscenePlayer {
+    char padC0[0x1c8 - 0xc0];
+    ECBase::ECDynArray<Actor*> actors;
+    char pad1D8[0x22c - 0x1d8];
+    ActorWithActions* henchmanActor;
     unsigned int* henchmanActions;
     Gff4::Block* henchmanActions1;
     unsigned int henchmanActions2;
-    void ApplyHenchmanActions();
+
 };
+
 // FUNCTION: 0x007DF120
 void CutscenePlayer::ApplyHenchmanActions()
 {
-    if (henchmanActor) {
-        for (int i = henchmanActor->actions.size()-1; i > 0; --i) {
-            if (henchmanActor->actions[i]->type == 4)
-                ((ECBase::ECDynArray<unsigned int>*)&henchmanActor->actions)->RemoveAt(i);
+    HenchmanCutscenePlayer* player = static_cast<HenchmanCutscenePlayer*>(this);
+    if (player->henchmanActor) {
+        for (int i = player->henchmanActor->actions.size()-1; i > 0; --i) {
+            if (player->henchmanActor->actions.std::vector<Actor::Action*>::operator[](i)->type == 4)
+                ((ECBase::ECDynArray<unsigned int>*)&player->henchmanActor->actions)->RemoveAt(i);
         }
-        for (unsigned int i = 0; i < (henchmanActions ? *henchmanActions : 0); ++i) {
-            struct { Gff4::Block* block; unsigned int offset; unsigned int a, b; } image = {henchmanActions1, henchmanActions2, 0, 0};
+        for (unsigned int i = 0; i < (player->henchmanActions ? *player->henchmanActions : 0); ++i) {
+            struct { Gff4::Block* block; unsigned int offset; unsigned int a, b; } image = {player->henchmanActions1, player->henchmanActions2, 0, 0};
             _WriteBarrier();
-            unsigned int value = henchmanActions[i*2+2];
+            unsigned int value = player->henchmanActions[i*2+2];
             Gff4::GenericRef ref;
             ref.block = image.block;
-            ref.unkC = *(unsigned short*)&henchmanActions[i*2+1];
+            ref.unkC = *(unsigned short*)&player->henchmanActions[i*2+1];
             ref.offset = image.offset;
             ref.unk8 = value;
             unsigned int reader[4];
             ref.GetStructReader(reader);
-            if (reader[3]) henchmanActor->AddAction(reader);
+            if (reader[3]) player->henchmanActor->AddAction(reader);
         }
-        for (unsigned int j = 0; j < actors.size(); ++j) {
-            EC::Cutscene::Actor* a = actors[j];
+        for (unsigned int j = 0; j < player->actors.size(); ++j) {
+            ActorWithActions* a = static_cast<ActorWithActions*>(player->actors.std::vector<Actor*>::operator[](j));
             for (int k = a->actions.size()-1; k >= 0; --k) {
-                EC::Cutscene::Actor::Action* local = a->actions[k];
-                if (local->type == 0x1c && local->targetActorId == 0xee6b2800) {
-                    if (a == henchmanActor)
+                EC::Cutscene::Actor::Action* local = a->actions.std::vector<Actor::Action*>::operator[](k);
+                if (local->type == 0x1c && static_cast<TargetActorAction*>(local)->targetActorId == 0xee6b2800) {
+                    if (a == player->henchmanActor)
                         { EC::Cutscene::Actor::Action* removed = local; ((Core*)&a->actions)->VectorRemoveValue<void*>(&removed); }
                     else
-                        local->targetActorId = henchmanActor->actorId;
+                        static_cast<TargetActorAction*>(local)->targetActorId = player->henchmanActor->ActorId();
                 }
             }
         }

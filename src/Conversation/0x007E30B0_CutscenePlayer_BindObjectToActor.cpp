@@ -1,33 +1,15 @@
 // Candidate for 0x007E30B0 CutscenePlayer::BindObjectToActor.
 
-namespace std {
-    class wstring {
-        public:
-        wstring(const wchar_t* s);
-        ~wstring();
-        int unk[5];
-        unsigned int size;
-        int unk2;
-    };
-
-    template<class T>
-    class vector {
-        public:
-        vector(unsigned int n);
-        ~vector();
-        void push_back(T* value);
-        int unk[4];
-    };
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h"  // verified class header (tools/adopt.py)
+// BindRecord.h carries private definitions of its dependencies.
+namespace BindRecordLayout {
+#include "CutscenePlayer/BindRecord.h"  // verified class header (tools/adopt.py)
 }
-
-namespace ECBase {
-    class ECString {
-        public:
-        void Assign(const wchar_t* s);
-        bool operator==(const ECString& other) const;
-        int unk[7];
-    };
-}
+// This call site consumes the pointer returned by the GetAnimatable slot.
+#define GetAnimatable() *GetAnimatable()
+#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
+#undef GetAnimatable
 
 namespace SmartData {
     class Attribute {
@@ -45,12 +27,6 @@ namespace GraphicsStructures {
 
 namespace Graphics {
     class IAnimatable;
-    class IRenderable {
-        public:
-        virtual void UpdateTransforms();
-        virtual void vf04();
-        virtual IAnimatable* GetAnimatable();
-    };
     class IBaseObject {
         public:
         virtual ~IBaseObject();
@@ -80,10 +56,11 @@ namespace Graphics {
     };
 }
 
-struct Vector3 {
-    float x,y,z;
-    __forceinline void operator=(const Vector3& v) { x=v.x; y=v.y; z=v.z; }
-};
+static __forceinline void CopyPosition(BindRecordLayout::Vec3& dest, const Vector3& src) {
+    dest.x = src.x;
+    dest.y = src.y;
+    dest.z = src.z;
+}
 
 class CCObject {
     public:
@@ -107,30 +84,31 @@ namespace EC {
     }
 }
 
-struct Quaternion {
-    float x, y, z, w;
-    __forceinline void operator=(const Quaternion& v) { x=v.x; y=v.y; z=v.z; w=v.w; }
+typedef BindRecordLayout::CutscenePlayer::BindRecord BindRecord;
+namespace std {
+    template<> void vector<BindRecord>::push_back(const BindRecord&);
+}
+
+// The record header declares only the copy constructor.
+namespace std {
+    template<> vector<ECBase::ECString>::vector(size_type count);
+}
+
+struct BindRecordStorage {
+    __declspec(align(4)) char bytes[sizeof(BindRecord)];
+    BindRecordStorage() {
+        BindRecord* record = reinterpret_cast<BindRecord*>(this);
+        record->finalOri.x = 0.0f;
+        record->finalOri.y = 0.0f;
+        record->finalOri.z = 0.0f;
+        record->finalOri.w = 1.0f;
+        typedef std::vector<ECBase::ECString> Names;
+        reinterpret_cast<Names*>(&record->animationTreeNames)->Names::vector(0);
+    }
 };
 
 class CutscenePlayer {
     public:
-    struct BindRecord {
-        BindRecord() {
-            finalOri.x = 0.0f;
-            finalOri.y = 0.0f;
-            finalOri.z = 0.0f;
-            finalOri.w = 1.0f;
-            ((std::vector<std::wstring>*)animationTreeNames)->std::vector<std::wstring>::vector(0);
-        }
-        unsigned int objectId;
-        Vector3 position;
-        Vector3 facing;
-        Vector3 finalPos;
-        Quaternion finalOri;
-        bool putBack;
-        int animationTreeNames[4];
-    };
-
     char pad0[0xec];
     std::vector<BindRecord> bindRecords;
     char pad1[0x210 - 0xfc];
@@ -155,7 +133,7 @@ namespace EC {
             char pad3[0x1bc - 0x120];
             unsigned int boundPlaceableId;
             char pad4[0x4f4 - 0x1c0];
-            CutscenePlayer::BindRecord* bindRecord;
+            BindRecord* bindRecord;
 
             void SetMappedObject(unsigned int objectId);
             void SetModel(Graphics::IBaseObject* model, bool borrowed);
@@ -181,11 +159,11 @@ bool CutscenePlayer::BindObjectToActor(volatile int actorId, CCObject* object, b
                 (int&)actorId = obj->v24();
                 if (iVar4 == 0 && (int&)actorId == 0) goto null_object;
                 {
-                    actor->bindRecord = new BindRecord;
+                    actor->bindRecord = reinterpret_cast<BindRecord*>(new BindRecordStorage);
                     if (actor->bindRecord != 0) {
                         if (iVar4 != 0) {
                             actor->SetMappedObject(((SmartData::Attribute*)(iVar4 + 4))->Get());
-                            if (henchmanTag.size != 0 && henchmanActor == 0) {
+                            if (henchmanTag.size() != 0 && henchmanActor == 0) {
                                 if (((ECBase::ECString*)(iVar4 + 0xb8))->operator==(*(ECBase::ECString*)&henchmanTag)) {
                                     henchmanActor = actor;
                                     ApplyHenchmanActions();
@@ -195,17 +173,17 @@ bool CutscenePlayer::BindObjectToActor(volatile int actorId, CCObject* object, b
                             actor->boundPlaceableId = ((SmartData::Attribute*)((int&)actorId + 4))->Get();
                             if (obj->GetModelObject() != 0) {
                                 const Graphics::IRenderable* renderable = ((const Graphics::IBaseObject*)obj->GetModelObject())->AsRenderable();
-                                ((GraphicsStructures::Object*)((Graphics::IRenderable*)renderable)->GetAnimatable())->AppendEntryNames(actor->bindRecord->animationTreeNames);
+                                static_cast<GraphicsStructures::Object*>(const_cast<Graphics::IRenderable*>(renderable)->GetAnimatable())->AppendEntryNames(&actor->bindRecord->animationTreeNames);
                                 actor->SetModel(obj->GetModelObject(), true);
                             }
                         }
                         actor->bindRecord->objectId = ((SmartData::Attribute*)((char*)obj + 4))->Get();
-                        actor->bindRecord->position = obj->position;
-                        actor->bindRecord->facing = obj->facing;
+                        CopyPosition(actor->bindRecord->position, obj->position);
+                        CopyPosition(actor->bindRecord->facing, obj->facing);
                         actor->bindRecord->putBack = putBack;
-                        actor->bindRecord->finalPos = actor->finalPos;
-                        actor->bindRecord->finalOri = actor->finalOri;
-                        bindRecords.push_back(actor->bindRecord);
+                        CopyPosition(actor->bindRecord->finalPos, actor->finalPos);
+                        reinterpret_cast<Quaternion&>(actor->bindRecord->finalOri) = actor->finalOri;
+                        bindRecords.push_back(*actor->bindRecord);
                         return true;
                     }
                     return false;

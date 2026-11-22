@@ -1,3 +1,4 @@
+#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 struct Vec3 {
     float x, y, z;
 };
@@ -7,20 +8,6 @@ public:
     static bool NotEquals(const Vector3* a, const Vector3* b);
 };
 
-namespace EclipsePrivate {
-class CContentRenderer {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void SetListenerPosition(void* p);
-    char pad0[0xC];
-    Vec3 pos;
-};
-}
 
 class SoundManager {
 public:
@@ -36,11 +23,11 @@ bool SoundManager::FlushListenerPosition()
     EclipsePrivate::CContentRenderer* r = renderer;
     if (r != 0) {
         __declspec(align(16)) Vec3 p;
-        p.x = r->pos.x;
-        p.y = r->pos.y;
-        p.z = r->pos.z;
+        p.x = r->listenerPosition.x;
+        p.y = r->listenerPosition.y;
+        p.z = r->listenerPosition.z;
         if (Vector3::NotEquals((const Vector3*)this, (const Vector3*)&p)) {
-            renderer->SetListenerPosition(this);
+            renderer->SetListenerPosition((const float*)this);
             return true;
         }
     }

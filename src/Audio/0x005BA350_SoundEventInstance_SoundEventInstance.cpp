@@ -1,14 +1,8 @@
 // Candidate for 0x005BA350 SoundEventInstance::~SoundEventInstance.
 
+#include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 struct SoundMapResult;
 namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    ~wstring();
-};
 template<class K, class V>
 class map {
 public:
@@ -45,13 +39,6 @@ class Core {
 public:
     template<class T> void VectorRemoveValue(const T& value);
 };
-
-namespace EclipsePrivate {
-class CContent {
-public:
-    virtual ~CContent();
-};
-}
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -141,10 +128,13 @@ SoundEventInstance::~SoundEventInstance()
     ducks.DeleteAllAndClear(0);
     Stop(0);
     if (useMaxPlaybacksFix != 0) {
-        std::wstring name;
+        struct {
+            std::wstring value;
+            char padding[0];
+        } name;
 
-        GetEventPath(&name);
-        SoundMapResult r = SoundManager::Get()->instancesByPath.find(name);
+        GetEventPath(&name.value);
+        SoundMapResult r = SoundManager::Get()->instancesByPath.find(name.value);
         if (r.found != 0) {
             std::vector<void*>* list = SoundManager::Get()->PlaybackList(r);
             if (list != 0) {

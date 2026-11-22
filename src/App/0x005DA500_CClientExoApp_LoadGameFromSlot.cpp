@@ -1,45 +1,10 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    char pad0[20];
-    int size;
-    int pad1;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    void Assign(const wchar_t* s);
-};
-}
-
-class LocString {
-public:
-    int pad[10];
-    void SetStringId(unsigned int id);
-};
-
-class PopupData {
-public:
-    LocString text;
-    LocString b;
-    int pad1[(0xcc - 0x54) / 4];
-    ECBase::ECString ecCC;
-    char pad2[0x13c - 0xe8];
-    bool flag13c;
-    char pad3[0x168 - 0x13d];
-    PopupData();
-    ~PopupData();
-};
+// ECString uses the VC8 basic_string specialization. PopupData uses the
+// shared out-of-line wstring declaration for the same ABI.
+#define wstring vc8_wstring
+#include "ECBase/ECString.h"
+#undef wstring
+#include "PopupData.h"
 
 namespace GUI {
 class DragonAgeGUISystem {
@@ -74,6 +39,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005DA500
 bool CClientExoApp::LoadGameFromSlot(std::wstring* path, unsigned int a2, unsigned int a3)
 {
@@ -104,10 +70,10 @@ bool CClientExoApp::LoadGameFromSlot(std::wstring* path, unsigned int a2, unsign
             delete pSave;
         }
         PopupData popup;
-        popup.text.SetStringId(0x5b697);
-        popup.flag13c = false;
-        popup.b.SetStringId(0x4f76b);
-        popup.ecCC.Assign(L"GUI.DialogBoxClosed");
+        popup.first.SetStringId(0x5b697);
+        *(unsigned char*)&popup.pad138 = false;
+        popup.locs28[0].SetStringId(0x4f76b);
+        ((ECBase::ECString&)popup.slots[0]).Assign(L"GUI.DialogBoxClosed");
         GUI::DragonAgeGUISystem* gs = g_clientExoApp->guiSystem;
         if (gs != 0) {
             gs->ShowPopup(&popup);
@@ -122,4 +88,3 @@ bool CClientExoApp::LoadGameFromSlot(std::wstring* path, unsigned int a2, unsign
     this->field254 = 0;
     return false;
 }
-

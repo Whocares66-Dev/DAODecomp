@@ -1,14 +1,12 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+// Isolate the legacy companion declarations bundled with StructReader.h.
+#define TemplateView StructReaderTemplateView
+#define ImageView StructReaderImageView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef TemplateView
 namespace Gff4 {
-class StructReader {
-public:
- void* GetTemplateView(void* out);
- void* MakeListReader(void* valueRef, void* result);
- int pad[4];
-};
-
-
 class ListRef { public: union { struct { void* base; unsigned int off; }; double alignment; }; };
 unsigned int ReadDwordAt(void* base, unsigned int offset);
 }

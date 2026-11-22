@@ -1,6 +1,7 @@
 // Candidate for 0x005DD310 CClientExoApp::ReturnToStartMenu. Check: python tools/daocheck.py <this file>
 
 #include <windows.h>
+#include "GameModePregameData.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -49,17 +50,14 @@ namespace GameModePregame {
 std::wstring __cdecl MakeCreditsFileName(const std::wstring& name);
 }
 
-class GameModePregameData {
+inline GameModeData::GameModeData() {}
+class __declspec(novtable) PregameDataInit : public GameModePregameData {
 public:
-    virtual void FreeContents();
-    int f4;
-    int f8;
-    GameModePregameData(int showCredits) {
-        f4 = showCredits ? 62 : -1;
-        f8 = 0;
+    PregameDataInit(int showCredits) {
+        unk4 = showCredits ? 62 : -1;
+        popup = 0;
     }
 };
-
 class GameModeController {
 public:
     void SetGameMode(int mode, int force, void* data);
@@ -175,7 +173,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
                 *(std::wstring*)((char*)r + 0xf8) = a;
             }
         }
-        GameModePregameData* p = new GameModePregameData(showCredits);
+        GameModePregameData* p = new PregameDataInit(showCredits);
         gameModeController->SetGameMode(8, 0, p);
     }
     if (FUN_00401F30() != 0 && g_ClientOptions != 0) {

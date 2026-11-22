@@ -1,7 +1,4 @@
-class SoundProjectMap {
-public:
-    unsigned char FUN_005B82A0(void* name, unsigned char force);
-};
+#include "SoundProjectMap.h"  // verified class header (tools/adopt.py)
 
 class SoundManager {
 public:
@@ -16,7 +13,7 @@ unsigned char SoundManager::UnloadProject(void* name, unsigned char force)
 {
     unsigned char r = 0;
     if (projects != 0) {
-        r = projects->FUN_005B82A0(name, force);
+        r = projects->LoadProject(name, force);
     }
     return r;
 }

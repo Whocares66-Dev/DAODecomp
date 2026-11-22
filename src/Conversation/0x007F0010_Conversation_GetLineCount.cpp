@@ -1,12 +1,8 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-class StructReader {
-public:
-    void * GetListPtrById(void* out, unsigned int id);
-    int pad[4];
-};
-
-}
+// StructReader.h embeds a partial ImageView declaration with the same layout.
+#define ImageView StructReaderImageView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
 
 class Conversation {
 public:

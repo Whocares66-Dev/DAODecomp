@@ -1,71 +1,33 @@
 // Copies the six live option groups to the saved options and optionally rebuilds video choices.
 
-namespace SmartData {
-class IAttribute {
-public:
-    virtual IAttribute* FindMember(unsigned int id);
-    virtual ~IAttribute();
-    virtual bool HasMember(unsigned int id);
-    virtual void AddMember(unsigned int id, IAttribute* value);
-    virtual void RemoveMember(unsigned int id);
-    virtual bool SetMemberName(void* name, unsigned int id);
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int id);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* out);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual void* GetTypeTag();
-    virtual bool SetFromAttribute(IAttribute* value);
-    IAttribute* GetMember(unsigned int id);
-};
-
-}
-namespace Messages {
-class MessageObserver {
-public:
-    virtual void* GetClassInfo();
-    int pad4[6];
-};
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/MemberIterator.h"  // verified class header (tools/adopt.py)
+namespace ECBase {
+template<class T> class ECHashParams;
+template<class K, class V, class H> class ECHashMap;
 }
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public IAttribute {};
-
-
-class MemberIterator {
-public:
-    void* owner;
-    void* current;
-    MemberIterator(void* owner);
-    virtual ~MemberIterator();
-    void MoveNext();
-    bool IsValid();
-    IAttribute* GetValue();
-    void* GetName();
-};
-
+class NamedMemberLookup; class InternalStorage; class ObserverNotification;
+template<class T, class Lookup, class Storage, class Notify>
+class Attribute : public IAttribute { public: IAttribute* GetMember(unsigned); };
+typedef Attribute<ECBase::ECHashMap<unsigned, IAttribute*, ECBase::ECHashParams<unsigned> >,
+    NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 }
 
 extern SmartData::SmartObject* DAT_00c32a30;
-namespace std {
-void __cdecl _Xout_of_range(const char*);
-template<class T> class vector {
-public:
-    int unk0; T* first; T* last; T* end;
-    __forceinline unsigned size() const { return first ? (unsigned)(last-first) : 0; }
-    __forceinline T& at(unsigned i) {
-        if(i>=size()) _Xout_of_range("invalid vector<T> subscript");
-        return *(first+i);
-    }
-};
-}
+namespace std { void __cdecl _Xout_of_range(const char*); }
 namespace Core {
 template<class T> class Vector : public std::vector<T> {
 public:
+    __forceinline unsigned size() const { return _Myfirst ? (unsigned)(_Mylast-_Myfirst) : 0; }
+    __forceinline T& Checked(unsigned i) {
+        if(i>=size()) std::_Xout_of_range("invalid vector<T> subscript");
+        return *(_Myfirst+i);
+    }
     __forceinline T* At(unsigned i) {
-        if(first && size()>i) return &at(i);
+        if(_Myfirst && size()>i) return &Checked(i);
         return &DAT_00c32a30;
     }
 };
@@ -89,10 +51,10 @@ void CClientOptions::CopyTabFrom(CClientOptions* source, unsigned group)
             SmartData::MemberIterator it(static_cast<SmartData::IAttribute*>(e));
             if(it.IsValid()) {
                 do {
-                    SmartData::IAttribute* val = it.GetValue();
+                    SmartData::IAttribute* val = static_cast<SmartData::IAttribute*>(it.GetValue());
                     SmartData::SmartObject** slot = source->tabs.At(group);
                     void* name = it.GetName();
-                    SmartData::IAttribute* sub = reinterpret_cast<SmartData::IAttribute*>(reinterpret_cast<char*>(*slot)+0x1c);
+                    SmartData::ObjectAttribute* sub = reinterpret_cast<SmartData::ObjectAttribute*>(reinterpret_cast<char*>(*slot)+0x1c);
                     unsigned id = sub->GetMemberId(name);
                     SmartData::IAttribute* attr = sub->GetMember(id);
                     val->SetFromAttribute(attr);

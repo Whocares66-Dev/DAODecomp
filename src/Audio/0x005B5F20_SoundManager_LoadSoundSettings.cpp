@@ -1,23 +1,6 @@
 // Candidate for 0x005B5F20 SoundManager::LoadSoundSettings.
 
-#include "C2DASource.h"  // verified class header (tools/adopt.py)
-class GdaStore;
-
-
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-};
-
-struct CRules_data {
-    int unk0;
-    GdaStore* gdaStore;
-};
-
-struct CRules {
-    CRules_data CRules_data;
-};
+#include "CRules.h"  // verified class header (tools/adopt.py)
 
 extern CRules* g_rules;
 
@@ -47,7 +30,7 @@ bool SoundManager::LoadSoundSettings()
 {
     CRules* r = g_rules;
     if (r) {
-        GdaStore* store = r->CRules_data.gdaStore;
+        GdaStore* store = r->gdaStore;
         if (store) {
             float fv;
             C2DASource* t = store->FindTable(0x111);

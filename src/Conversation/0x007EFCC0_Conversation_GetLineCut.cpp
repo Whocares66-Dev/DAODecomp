@@ -1,15 +1,9 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef TemplateView
 namespace Gff4 {
 
-class StructReader {
-public:
-    void * GetValueRefById(void* out, unsigned int fieldId);
-    void * GetTemplateView(void* out);
-    void * image;
-    unsigned int imageSize;
-    unsigned int typeIndex;
-    void * dataPtr;
-};
 struct RawRef {
     void * a;
     unsigned int b;

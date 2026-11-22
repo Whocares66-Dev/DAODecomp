@@ -1,19 +1,11 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-
-class StructReader {
-public:
-    int unk00;
-    int unk04;
-    int unk08;
-    void* dataPtr;
-    void* GetTemplateView(void* out);
-    void GetStructField(void* out, void* field);
-    wchar_t* ReadStringPtr(void* field, wchar_t** defaultValue);
-};
-
-}
+// StructReader.h embeds partial declarations of the two view classes.
+#define ImageView StructReaderImageView
+#define TemplateView StructReaderTemplateView
+#include "Gff4/StructReader.h"
+#undef TemplateView
+#undef ImageView
+#include "Gff4/ImageView.h"
+#include "Gff4/TemplateView.h"
 
 class ConversationFile {
 public:
@@ -24,15 +16,14 @@ public:
 const wchar_t* ConversationFile::EndPlotGuid()
 {
     Gff4::StructReader root;
-    ((Gff4::ImageView*)this)->GetRootStructReader(&root);
-    unsigned int tv[4];
-    Gff4::StructReader sub;
-    void* fd = ((Gff4::TemplateView*)root.GetTemplateView(tv))->FindFieldById(0x2ee3);
-    root.GetStructField(&sub, fd);
+    reinterpret_cast<Gff4::ImageView*>(this)->GetRootStructReader(&root);
+    Gff4::TemplateView tv;
+    Gff4::Field* fd = static_cast<Gff4::Field*>(reinterpret_cast<Gff4::TemplateView*>(root.GetTemplateView(&tv))->FindFieldById(0x2ee3));
+    Gff4::StructReader sub = root.GetStructField(fd);
     if (sub.dataPtr != 0) {
-        wchar_t* def = (wchar_t*)L"";
-        void* fd2 = ((Gff4::TemplateView*)sub.GetTemplateView(tv))->FindFieldById(0x300c);
-        return sub.ReadStringPtr(fd2, &def);
+        const wchar_t* def = L"";
+        void* fd2 = reinterpret_cast<Gff4::TemplateView*>(sub.GetTemplateView(&tv))->FindFieldById(0x300c);
+        return static_cast<const wchar_t*>(sub.ReadStringPtr(fd2, &def));
     }
     return L"";
 }

@@ -1,91 +1,11 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-class Mutex;
-
-}
-
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t* heap;
-        wchar_t local[8];
-    } storage;
-    unsigned length;
-    unsigned capacity;
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool FUN_004C0F10(const ECString& suffix, unsigned count) const;
-    ECString Left(int count);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <list>
 
 class String {
 public:
     void ToLowerAscii(std::wstring* out);
 };
-
-void __cdecl _invalid_parameter_noinfo();
-
-// The VC8 list iterator carries its owning container as well as its node.
-namespace std {
-struct _Container_base {};
-struct _Iterator_base {
-    const _Container_base* _Mycont;
-    _Iterator_base() : _Mycont(0) {}
-};
-template<class T, class D, class P, class R>
-struct _Bidit : _Iterator_base {};
-template<class K, class V>
-struct pair { K first; V second; };
-
-template<class T>
-class list : public _Container_base {
-public:
-    struct _Node { _Node* _Next; _Node* _Prev; T _Myval; };
-
-    template<bool Secure>
-    class _Const_iterator : public _Bidit<T, int, const T*, const T&> {
-    public:
-        _Node* _Ptr;
-        _Const_iterator() : _Ptr(0) {}
-        _Const_iterator(_Node* node, const list* owner) : _Ptr(node) {
-            this->_Mycont = owner;
-        }
-        bool operator==(const _Const_iterator& other) const {
-            if (!(this->_Mycont != 0 && this->_Mycont == other._Mycont))
-                _invalid_parameter_noinfo();
-            return _Ptr == other._Ptr;
-        }
-        bool operator!=(const _Const_iterator& other) const {
-            return !(*this == other);
-        }
-    };
-
-    template<bool Secure>
-    class _Iterator : public _Const_iterator<Secure> {
-    public:
-        _Iterator() {}
-        _Iterator(_Node* node, const list* owner)
-            : _Const_iterator<Secure>(node, owner) {}
-    };
-
-    typedef _Iterator<true> iterator;
-    int unk0;
-    _Node* _Myhead;
-    unsigned _Mysize;
-
-    iterator end() { return iterator(_Myhead, this); }
-    bool empty() const { return _Mysize == 0; }
-};
-}
 
 namespace stdext {
 template<class K, class V>
@@ -96,7 +16,6 @@ public:
     int unk0;
     _Mylist _List;
     int pad10[18];
-
     iterator lower_bound(const K& key);
     __forceinline iterator find(const K& key) { return lower_bound(key); }
     iterator end() { return _List.end(); }
@@ -131,22 +50,40 @@ public:
 };
 }
 
+// Keep the normalized name in aligned stack storage for the lifetime of the lock.
+struct AnimSetNameStorage {
+    __declspec(align(4)) unsigned char bytes[sizeof(ECBase::ECString)];
+};
+
+inline void* operator new(size_t, AnimSetNameStorage& storage) throw() {
+    return storage.bytes;
+}
+
+class LocalAnimSetName {
+    AnimSetNameStorage storage;
+public:
+    __forceinline LocalAnimSetName() { new (storage) ECBase::ECString; }
+    ~LocalAnimSetName() { get().~ECString(); }
+    ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage.bytes); }
+};
+
 // FUNCTION: 0x0084E070
 bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromHandle(
     ECBase::ECString* name, Resources* resource)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
-    std::wstring lower;
-    if (name->FUN_004C0F10(s_fxeExtension, s_fxeExtension.length)) {
-        int length = name->length - s_fxeExtension.length;
+    LocalAnimSetName normalized;
+    ECBase::ECString& lower = normalized.get();
+    if (name->EndsWith(&s_fxeExtension, s_fxeExtension._Mysize)) {
+        int length = name->_Mysize - s_fxeExtension._Mysize;
         ((String*)&name->Left(length))->ToLowerAscii(&lower);
     } else {
         ((String*)name)->ToLowerAscii(&lower);
     }
 
     stdext::hash_map<std::wstring, OC3Ent::Face::FxAnimSet*>* map = &unk8;
-    if (map->_List._Mysize != 0) {
+    if (!map->_List.empty()) {
         if (map->find(lower) != map->end())
             return true;
     }

@@ -1,13 +1,7 @@
 // Candidate for 0x00840B30 Console::Console::ClearInput. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    void Assign(void* value);
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 extern int DAT_00B190A4;
 
@@ -23,5 +17,5 @@ public:
 // FUNCTION: 0x00840B30
 void Console::Console::ClearInput()
 {
-    unkF8.Assign(&DAT_00B190A4);
+    unkF8.Assign(reinterpret_cast<const wchar_t*>(&DAT_00B190A4));
 }

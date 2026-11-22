@@ -1,34 +1,15 @@
-namespace ECBase {
-class ECString {
-public:
-    bool operator==(unsigned short* text);
-};
+#define throw(...)
+#pragma optimize("g",off)
+#include "ECBase/ECString.h"
+#pragma optimize("g",on)
+#undef throw
+#pragma strict_gs_check(on)
+
+__forceinline unsigned TraceSize(const std::wstring& s) { return s._Mysize; }
+__forceinline const wchar_t& TraceChar(const std::wstring& s, unsigned i) {
+    if (!(i <= s._Mysize)) _invalid_parameter_noinfo();
+    return (s._Myres >= 8 ? s.heap : s.buffer)[i];
 }
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-namespace std {
-class wstring {
-public:
-    int _Alval;
-    union {
-        wchar_t _Buf[8];
-        wchar_t* _Ptr;
-    } _Bx;
-    unsigned _Mysize;
-    unsigned _Myres;
-    ~wstring();
-    wstring substr(unsigned pos, unsigned len) const;
-    const wchar_t* _Myptr() const { return (8 <= _Myres ? _Bx._Ptr : _Bx._Buf); }
-    unsigned size() const { return _Mysize; }
-    unsigned length() const { return _Mysize; }
-    const wchar_t& operator[](unsigned off) const {
-        if (!(off <= _Mysize)) _invalid_parameter_noinfo();
-        return _Myptr()[off];
-    }
-};
-}
-
 namespace Console {
 class Console {
 public:
@@ -39,21 +20,21 @@ public:
 // FUNCTION: 0x00840FB0
 bool __stdcall Console::Console::IsNotTraceCommand(const std::wstring& text)
 {
-    unsigned n = text.size();
+    unsigned n = TraceSize(text);
     unsigned i = 0;
-    wchar_t c = text[0];
+    wchar_t c = TraceChar(text, 0);
     while (i < n) {
         if (c != L' ' && c != L'\t' && c != L'\n')
             break;
         ++i;
-        if (i <= text.length())
-            c = text[i];
+        if (i <= TraceSize(text))
+            c = TraceChar(text, i);
         else
             c = 0;
     }
     if (n >= 5) {
         std::wstring s = text.substr(0, 5);
-        if (((ECBase::ECString*)&s)->operator==((unsigned short*)L"trace"))
+        if (((ECBase::ECString*)&s)->operator==(L"trace"))
             return false;
     }
     return true;

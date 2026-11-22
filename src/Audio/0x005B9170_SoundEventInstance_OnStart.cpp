@@ -1,10 +1,11 @@
 // Candidate for 0x005B9170 SoundEventInstance::OnStart.
 
-#include "SoundDuck.h"  // verified class header (tools/adopt.py)
-namespace std {
+#include "ECBase/ECString.h"
+#include "SoundDuck.h"
+namespace {
 
 
-template<class T> class vector {
+template<class T> class SoundDuckArray {
 public:
     static T s_default;
     int alloc;
@@ -21,11 +22,6 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-};
-
 template<class T> class ECDynArray {
 public:
     static T s_default;
@@ -54,7 +50,7 @@ public:
 class SoundEventInstance {
 public:
     char pad0[0x78];
-    std::vector<SoundDuck*> ducks;
+    SoundDuckArray<SoundDuck*> ducks;
     ECBase::ECDynArray<std::wstring> pauseCategories;
 
     void OnStart();

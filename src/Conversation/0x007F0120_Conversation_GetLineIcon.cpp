@@ -1,14 +1,4 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-class StructReader {
-public:
-    void * GetTemplateView(void* out);
-    int ReadDword(void* field, int* out);
-    int pad[4];
-};
-
-}
-
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 class Conversation {
 public:
     char pad0[0x20];
@@ -20,10 +10,10 @@ public:
 // FUNCTION: 0x007F0120
 int Conversation::GetLineIcon(int lineIndex)
 {
-    int value = 0;
+    unsigned int value = 0;
     int lineBuf[4];
     int viewBuf[4];
     Gff4::StructReader* line = reinterpret_cast<Conversation*>(&dlgData)->GetLine(lineBuf, lineIndex);
     void* field = reinterpret_cast<Gff4::TemplateView*>(line->GetTemplateView(viewBuf))->FindFieldById(0x2fad);
-    return line->ReadDword(field, &value);
+    return line->ReadDword(static_cast<unsigned int*>(field), &value);
 }

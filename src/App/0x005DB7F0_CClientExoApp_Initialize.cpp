@@ -1,21 +1,44 @@
 #include <new>
-#include <StdWString.h>
 #include <time.h>
 #include <stdlib.h>
+#define vector ECStringVector
+#define wstring ECWideString
+#include "ECBase/ECString.h"
+#include <hash_map>
+#undef wstring
+#undef vector
+#include <StdWString.h>
 #include "CRules.h"
 #include "CKeyboardLCD.h"
+#define vector TimerVector
+#define ITimer WorldTimerBase
 #include "EC/WorldTimer.h"
+#undef ITimer
+#undef vector
+#define Stub AttributeStub
+#include "SmartData/IAttribute.h"
+#undef Stub
+#define CVirtualMachineCmdImplementer AlternateCommandBase
+#include "CVirtualMachineCmdImplementer.h"
+#undef CVirtualMachineCmdImplementer
+#define wstring ClientCommandString
+#include "CClientVirtualMachineCommands.h"
+#undef wstring
+#define vector ObserverVector
+#include "Messages/Observer.h"
+#undef vector
+#define ECString TlkECString
+#define ECDynArray TlkDynArray
+#define Observer TlkObserver
+#define Stub TlkStub
+#include "CTlkTable.h"
+#undef Stub
+#undef Observer
+#undef ECDynArray
+#undef ECString
+#include "Pathfinding/World.h"
 // Stand-ins below declare only the layout and operations used by Initialize.
 namespace SmartData {
-    class IAttribute {
-        public:
-        virtual void* FindMember(unsigned);
-        virtual ~IAttribute();
-        virtual int HasMember(unsigned);
-        virtual void AddMember(unsigned,void*);
-        virtual void RemoveMember(unsigned);
-        virtual unsigned char SetMemberName(const void*,unsigned);
-    };
     class SmartObject {
         public:
         int pad0[0x58/4];
@@ -26,7 +49,7 @@ namespace SmartData {
         void SetObject(unsigned, SmartObject*);
         void SetRoot(unsigned, void*);
         int unk0;
-        IAttribute inner4;
+        char inner4[4];
     };
 }
 unsigned Crc32Wide(void*,int);
@@ -35,23 +58,32 @@ namespace SmartData {
         TokenManager* manager = TokenManager::Get();
         unsigned key = Crc32Wide(name.cap >= 8 ? *(void**)name.buf : (void*)name.buf,name.size);
         manager->SetObject(key,object);
-        manager->inner4.SetMemberName(&name,key);
+        ((IAttribute*)manager->inner4)->SetMemberName((void*)&name,key);
     }
 }
-class CVirtualMachineCmdImplementer {
-    public:
-    virtual ~CVirtualMachineCmdImplementer() throw() {
-    }
-};
 class CVirtualMachineCommands : public CVirtualMachineCmdImplementer {
-    public:
+public:
     virtual ~CVirtualMachineCommands() throw();
-    int pad[3];
-};
-class CClientVirtualMachineCommands : public CVirtualMachineCmdImplementer {
-    public:
-    char pad[0x14];
-    CClientVirtualMachineCommands();
+    virtual void InitializeCommands();
+    virtual int ExecuteCommand(int,int);
+    virtual void ReportMessage(void*);
+    virtual void ReportError(void*,int);
+    virtual void* CreateGameDefinedStructure(int);
+    virtual void DestroyGameDefinedStructure(int,void*);
+    virtual int CompareGameDefinedStructure(int,void*,void*);
+    virtual void* CopyGameDefinedStructure(int,void*);
+    virtual int SaveGameDefinedStructure(int,void*,void*,void*);
+    virtual int LoadGameDefinedStructure(int,void**,void*,int);
+    virtual std::ClientCommandString GetGameDefinedStructureName(int);
+    virtual std::ClientCommandString GetGameDefinedStructureDisplayName(int);
+    virtual int DescribeGameDefinedStructure(int,int,int*,int,int);
+    virtual void DescribeObject(unsigned,int*,void**,void**);
+    virtual int ConnectDebugger();
+    virtual void DisconnectDebugger();
+    virtual int SendToDebugger(void*,int);
+    virtual int ReceiveFromDebugger(void*,void*);
+    virtual void vf64();
+    int pad;
 };
 class CVirtualMachine {
     public:
@@ -80,27 +112,7 @@ class ModuleResourceManager {
     char pad[0x94];
     ModuleResourceManager();
 };
-namespace Messages {
-    class Observer {
-        public:
-        void Observe(void*);
-    };
-}
-// The call passes the app in ecx; CreateGlobal does not consume a stack argument.
-class CClientExoApp;
-class CTlkTable {
-    public:
-    int pad0[2];
-    Messages::Observer observer;
-    static void __fastcall CreateGlobal(CClientExoApp* app);
-};
 extern CTlkTable* g_tlkTable;
-namespace Pathfinding {
-    class World {
-        public:
-        static World* CreateInstance();
-    };
-}
 class SaveLoadProxy : public SmartData::SmartObject {
     public:
     char pad58[0x184-0x58];
@@ -161,12 +173,6 @@ class ECLog {
     static void Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...);
 };
 extern CClientExoApp* g_clientExoApp;
-namespace ECBase {
-    class ECString : public std::wstring {
-        public:
-        static void __cdecl Format(void*, const wchar_t*, ...);
-    };
-}
 namespace SmartData {
     class NoMemberLookup;
     class InternalStorage;
@@ -262,14 +268,14 @@ bool CClientExoApp::Initialize() {
     {
         std::wstring name(L"Objects");
         SmartData::TokenManager* m = SmartData::TokenManager::Get();
-        unsigned h = Crc32Wide(name.c_str(), name.size);
+        unsigned h = Crc32Wide((void*)name.c_str(), name.size);
         m->SetRoot(h,&s_objectsRoot);
-        m->inner4.SetMemberName(&name,h);
+        ((SmartData::IAttribute*)m->inner4)->SetMemberName(&name,h);
     }
     g_VirtualMachine = new CVirtualMachine(L".ncc",L".nsc",L".ndc");
     clientVirtualMachineCommands = new CClientVirtualMachineCommands;
-    g_VirtualMachine->SetCommandImplementer(clientVirtualMachineCommands);
-    CTlkTable::CreateGlobal(this);
+    g_VirtualMachine->SetCommandImplementer((CVirtualMachineCmdImplementer*)clientVirtualMachineCommands);
+    ((void (__fastcall*)(CClientExoApp*))&CTlkTable::CreateGlobal)(this);
     unsigned seed = (unsigned)_time64(0);
     srand(seed);
     g_randomSeed = seed;
@@ -294,7 +300,7 @@ bool CClientExoApp::Initialize() {
     if (!moduleResourceManager) {
         if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp",0x2aa,0x16,L"Initialize - Module RIM Manager");
         moduleResourceManager = new ModuleResourceManager;
-        g_tlkTable->observer.Observe(moduleResourceManager);
+        ((Messages::Observer*)((char*)g_tlkTable + 8))->Observe(moduleResourceManager);
     }
     if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp",0x2b0,0x16,L"Initialize - Pathfinding");
     pathfindingWorld = Pathfinding::World::CreateInstance();
@@ -315,7 +321,7 @@ bool CClientExoApp::Initialize() {
         std::wstring name(L"Client");
         SmartData::RegisterObject(name,this);
     }
-    ECBase::ECString::Format(attr74.GetAddress_0xC(),L"v%d",EngineServices::GetBuildVersion()->GetDword_0x0());
+    ECBase::ECString::Format(attr74.GetAddress_0xC(),(unsigned short*)L"v%d",EngineServices::GetBuildVersion()->GetDword_0x0());
     attr74.NotifyObservers();
     start = 1.0f;
     active = false;
