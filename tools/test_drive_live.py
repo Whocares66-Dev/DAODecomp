@@ -107,7 +107,7 @@ class Sandbox(unittest.TestCase):
         jobs.atomic_json(self.build/'driver-defaults.json', {})  # disposable, already lock-aware repository
         self.tools = self.repo/'tools'
         self.tools.mkdir()
-        for name in ('drive', 'drive_jobs', 'drive_config', 'drive_vm', 'jsonlog'):
+        for name in ('drive', 'drive_jobs', 'work_id', 'drive_config', 'drive_vm', 'jsonlog'):
             shutil.copy(TOOLS/(name+'.py'), self.tools)
         cloud = self.tools/'cloud'
         cloud.mkdir()
@@ -160,7 +160,7 @@ class Sandbox(unittest.TestCase):
 
     @staticmethod
     def options():
-        return dict(hosts={"vm":"dao-worker-1","second":"dao-worker-2"}, parallel=7, count=10, hours=.5, budget_usd=5.5, forever=True, tiers='luna|terra@vm,sol',
+        return dict(work="classes", hosts={"vm":"dao-worker-1","second":"dao-worker-2"}, parallel=7, count=10, hours=.5, budget_usd=5.5, forever=True, tiers='luna|terra@vm,sol',
             haiku_max=3, sonnet_max=160, requeue_skip_haiku=True, min=16, max_size=140, effort='low',
             api_key_env='TEST_PIPELINE_KEY', keys='failover', per_key=2, commit_every=0, push=False, defer=True,
             systemic=7, breaker_window=2, breaker_rate=.1, breaker_pause=.5, dry_run=True,

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""The consolidation pipeline: complete classes into verified class files, then GPT agents for what the script
-cannot settle.
+"""Mechanical consolidation, recheck and adoption. Agent jobs run through tools/drive.py.
 
 usage: python tools/consolidate_drive.py script [--limit N]      the script pass (no model): every complete class in
                                                                   hierarchy order, consolidated where it verifies
@@ -17,7 +16,6 @@ import argparse
 import collections
 import datetime
 import json
-import re
 import subprocess
 import sys
 import time
@@ -105,70 +103,7 @@ def status():
 
 
 
-# ---------- the agent pass: GPT agents for the classes the script cannot settle ----------
-
-AGENTS_LOG = REPO / 'build' / 'consolidate' / 'agents.jsonl'
-PROMPT = '''You are consolidating one C++ class of a byte-matching decompilation of Dragon Age: Origins (C:\\project\\DAODecomp,
-VC++ 2005 SP1). The class is {cls}. Its member functions are already decompiled and each matches the original exe in
-its own file under src/, with its own stand-in declarations. They must now compile together, from one shared header,
-and still match.
-
-Your files (edit only these): {draft_cpp} and {draft_h}. They are a first draft generated from the matched files.
-Its check report is {report}: its "diagnostic" is the compiler's or checker's message, "inputs" lists the original
-function files (each one matches on its own: read them, their declarations are proven where they mattered), and
-"declaration_variants" lists the types the files declared differently.
-
-The task: make one consistent header (the class with its real members, bases and virtual functions in slot order,
-plus the types it needs), and a .cpp holding every member function exactly as in its original file (keep each
-`// FUNCTION: 0x...` annotation line). Where files disagree on a type, choose what every function's code is consistent
-with; a member a function never uses may be declared any way that keeps the offsets.
-
-Check: `python tools/classcheck.py {draft_cpp} --json`. It passes when every function matches and the vftables, RTTI and
-size agree with the exe. Budget: about 25 checks. Rules: do not edit anything outside {draft_dir}; do not edit src/,
-include/ or tools/; work only with these commands. Your run ends the moment you reply without a command: keep running
-commands until the check passes or the budget is spent, then reply with one line: `RESULT {cls} VERIFIED` or
-`RESULT {cls} GIVEUP <what still fails>`.
-'''
-
-
-def agent_targets(model='terra'):
-    """Classes for this model: never tried by it, and (for an escalation model) already failed on a cheaper one."""
-    tried, failed_cheaper = set(), set()
-    order = ['terra', 'sol', 'astra']
-    if AGENTS_LOG.exists():
-        for l in AGENTS_LOG.read_text(encoding='utf-8').splitlines():
-            try:
-                r = json.loads(l)
-            except ValueError:
-                continue
-            if r.get('verified'):
-                tried.add(r['class'])
-            elif r.get('model') == model:
-                tried.add(r['class'])
-            elif model in order and r.get('model') in order[:order.index(model)]:
-                failed_cheaper.add(r['class'])
-    sys.path.insert(0, str(REPO / 'tools'))
-    import daodb
-    h = json.loads((REPO / 'build' / 'out' / 'hierarchy.json').read_text(encoding='utf-8'))
-    layouts = set(daodb.structs())
-    out = []
-    for cls, r in done_classes().items():
-        if r['status'] != 'failed' or cls in tried:
-            continue
-        if model != 'terra' and cls not in failed_cheaper:
-            continue  # an escalation model takes only what a cheaper one could not settle
-        e = h.get(cls) or {}
-        if not (e.get('vftables') or e.get('bases') or cls in layouts):
-            continue  # a namespace of free functions, not a class
-        rep_p = REPO / 'build' / 'consolidate' / safe_dir(cls) / 'classcheck.json'
-        try:
-            rep = json.loads(rep_p.read_text(encoding='utf-8'))
-        except (OSError, ValueError):
-            continue  # refused before a draft existed (template name, outstanding work...)
-        if not rep.get('source') or not rep.get('inputs'):
-            continue
-        out.append((len(rep['inputs']), cls, rep))
-    return sorted(out)  # small classes first
+AGENTS_LOG = LOG.with_name('agents.jsonl')
 
 
 def apply_draft(cls, rep):
@@ -183,68 +118,6 @@ def apply_draft(cls, rep):
     for rel in rep['inputs']:
         (REPO / rel).unlink(missing_ok=True)
     subprocess.run(['git', 'add', rep['header'], rep['source']], cwd=REPO, capture_output=True)
-
-
-def run_agent(cls, rep, model, effort):
-    sys.path.insert(0, str(REPO / 'tools'))
-    import drive
-    import shutil
-    d = REPO / 'build' / 'consolidate' / safe_dir(cls)
-    draft_cpp = (d / rep['source']).relative_to(REPO).as_posix()
-    draft_h = (d / rep['header']).relative_to(REPO).as_posix()
-    prompt = PROMPT.format(cls=cls, draft_cpp=draft_cpp, draft_h=draft_h, draft_dir=d.relative_to(REPO).as_posix(),
-                           report=(d / 'classcheck.json').relative_to(REPO).as_posix())
-    cmd = [shutil.which('codex') or 'codex', 'exec', '-m', drive.CODEX_ALIASES.get(model, model), '-c',
-           'model_reasoning_effort=' + effort, *drive.codex_no_mcp(), '-s', 'workspace-write',
-           '--skip-git-repo-check', '--ephemeral', '--json', '-C', str(REPO), '-']
-    t0 = time.time()
-    try:
-        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding='utf-8', errors='replace',
-                           timeout=2700, cwd=REPO, creationflags=LOW)
-        out = r.stdout
-    except subprocess.TimeoutExpired:
-        out = 'timed out'
-    # the judge is the check itself, never the agent's word
-    chk = subprocess.run([sys.executable, str(REPO / 'tools' / 'classcheck.py'), str(REPO / draft_cpp), '--json'],
-                         cwd=REPO, capture_output=True, text=True, timeout=1800, creationflags=LOW)
-    try:
-        res = json.loads(chk.stdout[chk.stdout.index('{'):])
-    except ValueError:
-        res = {}
-    verified = bool(res.get('verified'))
-    if verified:
-        apply_draft(cls, rep)
-    limit = re.search(r'usage limit|try again at', out, re.I) is not None
-    fn = res.get('functions') or {}
-    return dict(**{'class': cls}, model=model, verified=verified, applied=verified, limited=limit,
-                functions='%s/%s' % (fn.get('matched'), fn.get('total')) if isinstance(fn, dict) else None,
-                seconds=round(time.time() - t0), when=datetime.datetime.now().isoformat(timespec='seconds'))
-
-
-def agent_pass(parallel, model, effort, limit):
-    import concurrent.futures as cf
-    todo = agent_targets(model)
-    if limit:
-        todo = todo[:limit]
-    print('%d classes for agents (%s, %s), %d at a time' % (len(todo), model, effort, parallel), flush=True)
-    n = collections.Counter()
-    with cf.ThreadPoolExecutor(parallel) as ex:
-        futs = {ex.submit(run_agent, cls, rep, model, effort): cls for _, cls, rep in todo}
-        for fu in cf.as_completed(futs):
-            try:
-                rec = fu.result()
-            except Exception as e:  # noqa: BLE001
-                rec = {'class': futs[fu], 'model': model, 'verified': False, 'error': repr(e)[:200]}
-            with open(AGENTS_LOG, 'a', encoding='utf-8') as f:
-                f.write(json.dumps(rec) + '\n')
-            n['verified' if rec.get('verified') else 'limited' if rec.get('limited') else 'not yet'] += 1
-            print('%-9s %-50s %s' % ('VERIFIED' if rec.get('verified') else 'failed', rec['class'][:50],
-                                     rec.get('functions')), flush=True)
-            if rec.get('limited'):
-                print('GPT usage limit reached: stopping', flush=True)
-                break
-    print(dict(n))
-
 
 
 def recheck_pass():
@@ -269,41 +142,41 @@ def recheck_pass():
             continue
         if not rep.get('source') or (rep.get('compile') or {}).get('status') != 'pass':
             continue
-        if any(not (REPO / p).exists() for p in rep.get('inputs') or []):
-            continue  # its function files changed meanwhile
-        chk = subprocess.run([sys.executable, str(REPO / 'tools' / 'classcheck.py'), str(d / rep['source']), '--json'],
-                             cwd=REPO, capture_output=True, text=True, timeout=1800, creationflags=LOW)
-        try:
-            res = json.loads(chk.stdout[chk.stdout.index('{'):])
-        except ValueError:
-            continue
-        if res.get('verified'):
-            apply_draft(cls, rep)
-            n['replaced'] += 1
-            with open(LOG, 'a', encoding='utf-8') as f:
-                f.write(json.dumps({'class': cls, 'status': 'replaced', 'verified': True, 'summary': 'recheck after classcheck v2',
-                                    'when': datetime.datetime.now().isoformat(timespec='seconds')}) + '\n')
-            print('replaced', cls, flush=True)
-        else:
-            n['still failing'] += 1
+        from source_jobs import filing_lock
+        with filing_lock(REPO):
+            if any(not (REPO / p).exists() for p in rep.get('inputs') or []):
+                continue  # its function files changed meanwhile
+            chk = subprocess.run([sys.executable, str(REPO / 'tools' / 'classcheck.py'), str(d / rep['source']), '--json'],
+                                 cwd=REPO, capture_output=True, text=True, timeout=1800, creationflags=LOW)
+            try:
+                res = json.loads(chk.stdout[chk.stdout.index('{'):])
+            except ValueError:
+                continue
+            if res.get('verified'):
+                apply_draft(cls, rep)
+                n['replaced'] += 1
+                with open(LOG, 'a', encoding='utf-8') as f:
+                    f.write(json.dumps({'class': cls, 'status': 'replaced', 'verified': True, 'summary': 'recheck after classcheck v2',
+                                        'when': datetime.datetime.now().isoformat(timespec='seconds')}) + '\n')
+                print('replaced', cls, flush=True)
+            else:
+                n['still failing'] += 1
     print(dict(n))
 
 
 
-def cycle(every, parallel, model, effort):
-    """Forever: newly complete classes go through the script pass, failed drafts are re-checked, and the rest go to
-    agents; then wait --every seconds. Each verified class's header reaches the decompilation packets at once
+def cycle(every):
+    """Forever: newly complete classes go through the script pass, failed drafts are re-checked, and mechanical adoption runs;
+    then wait --every seconds. Each verified class's header reaches the decompilation packets at once
     (tools/packet_extras.verified_headers reads the logs)."""
     while True:
         t0 = time.time()
-        print('[%s] cycle: hierarchy, script pass, recheck, agents' % time.strftime('%H:%M:%S'), flush=True)
+        print('[%s] cycle: hierarchy, script pass, recheck, adoption' % time.strftime('%H:%M:%S'), flush=True)
         try:
             subprocess.run([sys.executable, str(REPO / 'tools' / 'hierarchy.py')], cwd=REPO, capture_output=True,
                            timeout=3600, creationflags=LOW)  # refresh: classes completed since the last cycle
             script_pass()
             recheck_pass()
-            agent_pass(parallel, model, effort, None)
-            agent_pass(parallel, 'sol', 'high', None)  # once each, for what Terra could not settle
             # adoption: files using a verified class include its header instead of their stand-in (tools/adopt.py;
             # kept only where the file still matches). Each file is tried once per class (adopt.jsonl).
             subprocess.run([sys.executable, str(REPO / 'tools' / 'adopt.py'), '--all', '--min-files', '2'], cwd=REPO,
@@ -315,21 +188,18 @@ def cycle(every, parallel, model, effort):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('mode', choices=['script', 'agents', 'recheck', 'cycle', 'status'])
-    ap.add_argument('--parallel', type=int, default=4)
+    ap.add_argument('mode', choices=['script', 'adopt', 'recheck', 'cycle', 'status'])
     ap.add_argument('--every', type=int, default=3600, help='cycle: seconds between cycles')
-    ap.add_argument('--model', default='terra')
-    ap.add_argument('--effort', default='medium')
     ap.add_argument('--limit', type=int)
     a = ap.parse_args()
     if a.mode == 'script':
         script_pass(a.limit)
     elif a.mode == 'cycle':
-        cycle(a.every, a.parallel, a.model, a.effort)
+        cycle(a.every)
     elif a.mode == 'recheck':
         recheck_pass()
-    elif a.mode == 'agents':
-        agent_pass(a.parallel, a.model, a.effort, a.limit)
+    elif a.mode == 'adopt':
+        return subprocess.call([sys.executable, str(REPO/'tools/adopt.py'), '--all', '--min-files', '2'], cwd=REPO)
     else:
         status()
 

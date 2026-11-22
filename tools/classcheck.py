@@ -474,7 +474,7 @@ def verify(source, cls=None, classes=None):
     report = dict(class_name=cls, verified=False)
     for k in ("vftables", "rtti", "size"):
         report[k] = result("unverified", reason="no compiled object")
-    temp = ROOT / "build/consolidate"
+    temp = daodb.check_work(ROOT / "build/consolidate")
     temp.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=temp) as tmp:
         work = Path(tmp)
@@ -519,9 +519,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source", type=Path)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--class-name", help="check this qualified class or primary template family")
     args = ap.parse_args()
     try:
-        report = verify(args.source)
+        report = verify(args.source, args.class_name)
     except (OSError, ValueError, KeyError, struct.error) as exc:
         report = dict(verified=False, diagnostic=str(exc))
     if args.json:

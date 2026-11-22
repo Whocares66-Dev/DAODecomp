@@ -53,29 +53,39 @@ def check(repo, folder, addr, filename, code):
     return path, rows[0]
 
 
-def run(remote, addr, model, effort, budget, timeout, *, trial=False, repo=None):
+def run(remote, addr, model, effort, budget, timeout, *, trial=False, repo=None, runner="api", provider="openai", key_env=None, member=None):
     repo = repo or daodb.REPO
     start = time.perf_counter()
     row = dict(result='error', report='', score=None, checks=0, cost_usd=0, auth='vm', turns=0)
     try:
         r = remote.run(address=addr, model=model, effort=effort, budget=budget, timeout=timeout,
-                       context=None if trial else context(repo, addr))
-        if r['address'] != addr or r['model'] != model:
+                       context=None if trial else context(repo, addr), runner=runner, provider=provider, key_env=key_env)
+        if (r['address'] != addr or r['model'] != model or r.get('runner', 'api') != runner
+                or r.get('provider', 'openai') != provider):
             raise ValueError('wrong VM function or model')
         usd, worker = r['cost_usd'], r['worker_seconds']
-        if not all(isinstance(v, (int, float)) and math.isfinite(v) and v >= 0 for v in (usd, worker)):
+        numbers = [worker, usd]
+        if usd is None and runner == 'api':
+            from apiworker import MODELS, PRICES
+            if MODELS.get(model, model) not in PRICES:
+                numbers = [worker]
+        if not all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in numbers):
             raise ValueError('invalid VM accounting')
         u = r['usage']
         row.update(cost_usd=usd, worker_seconds=worker, turns=r['turns'], checks=r['checks'],
                    input_tokens=u.get('input_tokens'), output_tokens=u.get('output_tokens'),
                    cache_read=u.get('cache_read_input_tokens'), cache_write=u.get('cache_creation_input_tokens'))
         if r.get('rate_limit'):
-            row['vm_rate_limit'] = r['rate_limit'].replace('openai usage limit', 'vm usage limit', 1)
+            row['vm_rate_limit'] = r['rate_limit']
         if not r['finished']:
-            if r['result_text'].startswith('rate limited: openai usage limit'):
-                row['report'] = r['result_text'].replace('openai usage limit', 'vm usage limit', 1)
+            if r['result_text'].startswith('rate limited:'):
+                row['report'] = r['result_text']
+                reset = r.get('reset_at')
+                if isinstance(reset, (float, int)) and math.isfinite(reset):
+                    row['reset_at'] = reset
                 return row
-            raise ValueError('VM agent ended without RESULT')
+            row.update(transport_error=False, report='VM agent ended without RESULT')
+            return row
         if (type(r['checks']) != int or not 0 <= r['checks'] <= budget or r['finished'] not in ('match', 'giveup')
                 or r['result_text'] != 'RESULT %s %s %d' % (addr, r['finished'].upper(), r['checks'])
                 or not isinstance(r['notes'], str)):
@@ -93,7 +103,7 @@ def run(remote, addr, model, effort, budget, timeout, *, trial=False, repo=None)
                 path, v = other, bv
         result = 'match' if v['match'] else 'giveup'
         if not trial:
-            args = [path, '--model', 'vm:' + model, '--checks', r['checks'], '--notes=' + row['notes']]
+            args = [path, '--model', ('route:' + member) if member else 'vm:' + model, '--checks', r['checks'], '--notes=' + row['notes']]
             if result == 'giveup':
                 args.append('--giveup')
             accepted = tool(repo, 'accept', *args)
@@ -106,6 +116,7 @@ def run(remote, addr, model, effort, budget, timeout, *, trial=False, repo=None)
         # Tool subprocess exceptions can include their command line. Only report controlled diagnostics.
         from cloud.remote import RemoteError
         reason = str(exc) if isinstance(exc, (RemoteError, ValueError)) else type(exc).__name__
+        row['transport_error'] = True
         row['report'] = 'VM job error: ' + reason[:250]
     finally:
         row['seconds'] = round(time.perf_counter() - start, 3)

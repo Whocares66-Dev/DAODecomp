@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
+import work_id
 import jsonlog  # noqa: E402
 
 REPO = daodb.REPO
@@ -33,26 +34,33 @@ def items():
     from next import matched
     done = matched()
     out = []
-    for p in sorted(TRIAGE.glob('0x*.json')):
-        if int(p.stem, 16) in done:
+    for p in sorted(TRIAGE.glob('*.json')):
+        if p.stem.startswith('0x') and int(p.stem, 16) in done:
             p.unlink()
             continue
         out.append(json.loads(p.read_text(encoding='utf-8')))
     return out
 
 
+def identifier(value):
+    if ':' in value:
+        return work_id.validate(value)
+    return '0x%08X' % int(value, 16)
+
+
 def requeue(addr, tier, hint, **meta):
     """meta: work metadata for drive.py (kind: decompile|retry|continue|rename|escalate, effort, budget, layer, why)."""
-    addr = '0x%08X' % int(addr, 16)
+    addr = identifier(addr)
     when = datetime.datetime.now().isoformat(timespec='seconds')
-    if hint:
+    if hint and work_id.kind(addr) == 'function':
         jsonlog.append(REPO / 'build' / 'attempts.jsonl', json.dumps(dict(
             address=addr, name='', model='coordinator', checks=0, result='note', score=None, notes=hint, when=when)))
     rec = dict(address=addr, tier=tier, hint=hint, when=when)
     rec.update({k: v for k, v in meta.items() if v not in (None, '')})
     jsonlog.append(REPO / 'build' / 'requeue.jsonl', json.dumps(rec))
-    (TRIAGE / (addr + '.json')).unlink(missing_ok=True)
-    (REPO / 'build' / 'claims' / addr).unlink(missing_ok=True)
+    (TRIAGE / (work_id.filename(addr) + '.json')).unlink(missing_ok=True)
+    if work_id.kind(addr) == 'function':
+        (REPO / 'build' / 'claims' / addr).unlink(missing_ok=True)
     print('requeued %s%s' % (addr, ' on ' + tier if tier else ''))
 
 
@@ -74,7 +82,7 @@ def main():
         by = collections.defaultdict(list)
         for it in its:
             by[it['reason'].split(' (')[0]].append(it)
-        print('%d function(s) in triage' % len(its))
+        print('%d job(s) in triage' % len(its))
         for reason, group in sorted(by.items(), key=lambda kv: -len(kv[1])):
             print('\n%s: %d' % (reason, len(group)))
             for it in group[:15]:
@@ -84,7 +92,7 @@ def main():
                 print('  ... %d more' % (len(group) - 15))
         return 0
     if a.action == 'show':
-        it = json.loads((TRIAGE / ('0x%08X.json' % int(a.address, 16))).read_text(encoding='utf-8'))
+        it = json.loads((TRIAGE / (work_id.filename(identifier(a.address)) + '.json')).read_text(encoding='utf-8'))
         print(json.dumps({k: v for k, v in it.items() if k != 'runs'}, indent=1))
         for r in it.get('runs', []):
             print('\n--- run: %s %s $%s\n%s' % (r['tier'], r['result'], r['cost'], r['report']))
@@ -97,12 +105,12 @@ def main():
             requeue(t, a.tier, a.hint, kind=a.kind, effort=a.effort, budget=a.budget, layer=a.layer)
         return 0
     if a.action == 'drop':
-        addr = '0x%08X' % int(a.address, 16)
-        src = TRIAGE / (addr + '.json')
+        addr = identifier(a.address)
+        src = TRIAGE / (work_id.filename(addr) + '.json')
         it = json.loads(src.read_text(encoding='utf-8'))
         it['dropped'] = a.why
         (TRIAGE / 'dropped').mkdir(exist_ok=True)
-        (TRIAGE / 'dropped' / (addr + '.json')).write_text(json.dumps(it, indent=1), encoding='utf-8')
+        (TRIAGE / 'dropped' / (work_id.filename(addr) + '.json')).write_text(json.dumps(it, indent=1), encoding='utf-8')
         src.unlink()
         print('dropped %s' % addr)
         return 0

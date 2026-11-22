@@ -5,7 +5,7 @@ import re
 from typing import NamedTuple
 
 EFFORTS = {'low', 'medium', 'high', 'xhigh', 'max'}
-KINDS = {'decompile', 'retry', 'rename', 'fix-names', 'continue', 'deep', 'escalate'}
+KINDS = {'class', 'adopt', 'decompile', 'retry', 'rename', 'fix-names', 'continue', 'deep', 'escalate'}
 STARTUP = {'takeover', 'control', 'only', 'batch_worker'}
 EXTRA = dict(pause=False, stop=False, handoff=False, caps={}, max={}, available=[])
 MAPS = ('kind_efforts', 'layer_efforts', 'kind_budgets', 'layer_budgets')
@@ -139,6 +139,11 @@ def backend_caps(value):
 
 
 def validate(key, value, default):
+    if key == 'work':
+        import work_id
+        if not isinstance(value, str) or value not in work_id.WORK:
+            raise ValueError('unknown work selection')
+        return value
     if key == 'backend_parallel':
         if isinstance(value, str):
             items = value.split(',') if value else []

@@ -78,9 +78,29 @@ your candidate to scratch/<address>/candidate.cpp. Be brief in your text; spend 
 """
 
 
-def system_prompt():
+def system_prompt(task=None):
+    if getattr(task, 'plan', None):
+        return task.instructions + '\nUse check to run the assigned checker and finish to return your verdict.'
+
     return SYSTEM_HEAD + '# AGENTS.md\n\n' + (REPO / 'AGENTS.md').read_text(encoding='utf-8') + \
         '\n\n# docs/compiler_tips.md\n\n' + (REPO / 'docs' / 'compiler_tips.md').read_text(encoding='utf-8')
+
+
+def task_tools(task):
+    if not getattr(task, 'plan', None):
+        return TOOLS
+    import copy
+    tools = copy.deepcopy(TOOLS)
+    descriptions = dict(check='Run the assigned byte verifier on your scratch candidate.',
+                        finish='Return the candidate for coordinator verification.',
+                        write_file='Write an assigned scratch source or header.',
+                        edit_file='Replace one exact occurrence in an assigned scratch file.')
+    for spec in tools:
+        if spec['name'] in descriptions:
+            spec['description'] = descriptions[spec['name']]
+        if spec['name'] == 'finish':
+            spec['input_schema']['properties']['result']['enum'] = ['verified','giveup']
+    return tools
 
 
 def run_py(args, timeout=300):
@@ -90,9 +110,16 @@ def run_py(args, timeout=300):
 
 
 class Task:
-    def __init__(self, addr, model, budget, scratch_output=None):
+    def __init__(self, addr, model, budget, scratch_output=None, label=None):
+        self.label = label
         self.addr, self.model, self.budget = addr, model, budget
-        self.logical = (REPO / 'scratch' / addr).resolve()
+        self.plan = None
+        if ':' in addr:
+            import source_jobs
+            self.plan, workspace, _, self.instructions = source_jobs.assignment(REPO, addr, budget)
+            self.logical = (REPO / workspace).resolve()
+        else:
+            self.logical = (REPO / 'scratch' / addr).resolve()
         self.scratch = self.logical
         self.trial = scratch_output is not None
         if self.trial:
@@ -117,6 +144,11 @@ class Task:
         if self.trial and not q.is_relative_to(self.scratch) and not any(
                 q.is_relative_to(REPO / d) for d in self.read_dirs) and q != REPO / 'AGENTS.md':
             raise ValueError('outside the permitted scratch and reference directories')
+        if self.plan and not (q.is_relative_to(self.scratch) or any(
+                q.is_relative_to(REPO/d) for d in ('src','include','docs'))):
+            raise ValueError('outside the assigned draft and reference directories')
+        if self.plan and write and q not in {self.scratch/p for p in (self.plan['source'],self.plan['header']) if p}:
+            raise ValueError('write outside assigned files')
         if write and not q.is_relative_to(self.scratch):
             raise ValueError('you may only write under scratch/%s/' % self.addr)
         return q
@@ -147,6 +179,9 @@ class Task:
             if name == 'check':
                 self.checks += 1
                 args = [str(REPO / 'tools' / 'daocheck.py'), str(self.scratch / 'candidate.cpp')] + (['--full'] if inp.get('full') else [])
+                if self.plan:
+                    import source_jobs
+                    args = [str(REPO/'tools'/source_jobs.checker(self.plan)), *source_jobs.check_args(self.plan,self.scratch/self.plan['source'])]
                 for _ in range(10):  # a traceback from inside tools/ is the checker's fault (say, mid-edit): wait it out
                     out, _ = run_py(args)
                     if 'Traceback (most recent call last)' not in out or 'tools' not in out:
@@ -159,6 +194,10 @@ class Task:
                 left = self.budget - self.checks
                 return out[:30000] + '\n[check %d of %d%s]' % (self.checks, self.budget, '' if left else '; budget used: call finish'), False
             if name == 'finish':
+                if self.plan:
+                    self.finished = 'verified' if inp['result'] in ('verified','match') else 'giveup'
+                    self.notes = inp['notes'][:2000]
+                    return 'RESULT %s %s %d' % (self.addr, self.finished.upper(), self.checks), False
                 candidate = self.scratch / 'candidate.cpp'
                 annotations = re.findall(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)', candidate.read_text(encoding='utf-8'))
                 if [int(a, 16) for a in annotations] != [int(self.addr, 16)]:
@@ -178,7 +217,7 @@ class Task:
                 label = LABELS.get(self.model, self.model)
                 if self.model in OPENAI_MODELS.values():
                     label = 'openai:' + self.model
-                args = [str(REPO / 'tools' / 'accept.py'), str(candidate), '--model', label,
+                args = [str(REPO / 'tools' / 'accept.py'), str(candidate), '--model', self.label or label,
                         '--checks', str(self.checks), '--notes', inp['notes'][:2000]]
                 if inp['result'] == 'giveup':
                     args.append('--giveup')
@@ -194,21 +233,19 @@ class Task:
 
 
 def work(client, addr, name, size, model, budget=None, max_turns=60, effort=None, log=None, *,
-         provider='anthropic', scratch_output=None, budget_usd=None, job_context=None):
+         provider='anthropic', scratch_output=None, budget_usd=None, job_context=None, label=None):
     """Run one agent on addr (see _work); a crash comes back with its traceback, so its cause is in the log."""
     import traceback
     try:
         return _work(client, addr, name, size, model, budget, max_turns, effort, log,
-                     provider, scratch_output, budget_usd, job_context)
+                     provider, scratch_output, budget_usd, job_context, label)
     except Exception:
         raise RuntimeError(traceback.format_exc()[-900:])
 
 
-def _work(client, addr, name, size, model, budget, max_turns, effort, log, provider, scratch_output, budget_usd, job_context=None):
-    """Run one agent on addr. Returns dict(result_text, cost_usd, usage, turns, finished, checks)."""
-    model = resolve_openai(model) if provider == 'openai' else MODELS.get(model, model)
-    budget = budget or (25 if size <= 200 else 40)
-    task = Task(addr, model, budget, scratch_output)
+def prepare_packet(task, addr, job_context):
+    if task.plan:
+        return (task.scratch/'packet.md').read_text(encoding='utf-8')
     packet_args = [str(REPO / 'tools' / 'packet.py'), addr, '--out', str(task.scratch)]
     p = task.scratch / 'packet.md'
     for attempt in range(3):  # under load packet.py can fail transiently: retry, and say why if it keeps failing
@@ -235,12 +272,23 @@ def _work(client, addr, name, size, model, budget, max_turns, effort, log, provi
         packet = re.sub(r'```cpp\n(?:(?!```).)*?//\s*FUNCTION:\s*' + re.escape(addr) +
                         r'\b.*?```', '[target example withheld]', packet, flags=re.I | re.S)
         p.write_text(packet, encoding='utf-8')
+    return packet
+
+
+def _work(client, addr, name, size, model, budget, max_turns, effort, log, provider, scratch_output, budget_usd, job_context=None, label=None):
+    """Run one agent on addr. Returns dict(result_text, cost_usd, usage, turns, finished, checks)."""
+    model = resolve_openai(model) if provider == 'openai' else MODELS.get(model, model)
+    budget = budget or (25 if size <= 200 else 40)
+    task = Task(addr, model, budget, scratch_output, label)
+    packet = prepare_packet(task, addr, job_context)
     first = ('Your function is %s (%s, %d bytes). Check budget: %d. Its packet follows; the starter candidate is at '
              'scratch/%s/candidate.cpp.\n\n%s' % (addr, name, size, budget, addr, packet))
+    if task.plan:
+        first = task.instructions + '\n\n' + packet
     messages = [{'role': 'user', 'content': first}]
     if provider == 'openai':
         return openai_loop(client, task, messages, effort, max_turns, log, budget_usd)
-    system = [{'type': 'text', 'text': system_prompt(), 'cache_control': {'type': 'ephemeral'}}]
+    system = [{'type': 'text', 'text': system_prompt(task), 'cache_control': {'type': 'ephemeral'}}]
     usage = dict(input_tokens=0, output_tokens=0, cache_read_input_tokens=0, cache_creation_input_tokens=0)
     text, turns = '', 0
     kw = {}
@@ -252,7 +300,7 @@ def _work(client, addr, name, size, model, budget, max_turns, effort, log, provi
         resp = None
         for attempt in range(8):  # a rate limit or overload costs time, not the agent's progress: wait, same request
             try:
-                resp = client.messages.create(model=model, max_tokens=16000, system=system, tools=TOOLS,
+                resp = client.messages.create(model=model, max_tokens=16000, system=system, tools=task_tools(task),
                                               messages=messages, cache_control={'type': 'ephemeral'}, **kw)
                 break
             except anthropic.BadRequestError as e:
@@ -292,16 +340,18 @@ def _work(client, addr, name, size, model, budget, max_turns, effort, log, provi
             results.append({'type': 'tool_result', 'tool_use_id': b.id, 'content': r, 'is_error': err})
         messages.append({'role': 'user', 'content': results})
     p = PRICES.get(model, (0, 0, 0, 0))
-    cost = (usage['input_tokens'] * p[0] + usage['output_tokens'] * p[1] + usage['cache_read_input_tokens'] * p[2]
+    cost = None if model not in PRICES else (usage['input_tokens'] * p[0] + usage['output_tokens'] * p[1] + usage['cache_read_input_tokens'] * p[2]
             + usage['cache_creation_input_tokens'] * p[3]) / 1e6
-    return dict(result_text=text, cost_usd=cost, usage=usage, turns=turns, finished=task.finished, checks=task.checks)
+    if (task.trial or task.plan) and task.finished:
+        text = 'RESULT %s %s %d' % (addr, task.finished.upper(), task.checks)
+    return dict(result_text=text, cost_usd=cost, usage=usage, turns=turns, finished=task.finished,
+                checks=task.checks, notes=task.notes)
 
 
 def resolve_openai(name):
     model = OPENAI_MODELS.get(name, name)
-    if model not in OPENAI_MODELS.values():
-        raise ValueError('no configured OpenAI price for %s (configured IDs: %s)' %
-                         (name, ', '.join(OPENAI_MODELS.values())))
+    if not re.fullmatch(r'gpt-[A-Za-z0-9][\w.-]*', model):
+        raise ValueError('unknown OpenAI model ' + name)
     return model
 
 
@@ -331,6 +381,8 @@ def openai_charge(usage, total, model):
     total['cache_read_input_tokens'] += read
     total['cache_creation_input_tokens'] += written
     total['output_tokens'] += usage.output_tokens
+    if model not in PRICES:
+        return None
     ip, op, rp, wp = PRICES[model]
     long = usage.input_tokens > 272000
     return ((plain * ip + read * rp + written * wp) * (2 if long else 1) +
@@ -379,14 +431,16 @@ def openai_request(client, params, log):
 
 def openai_loop(client, task, messages, effort, max_turns, log, budget_usd):
     tools = [dict(type='function', name=t['name'], description=t['description'],
-                  parameters=t['input_schema'], strict=t['strict']) for t in TOOLS]
-    prefix = dict(type='input_text', text=system_prompt(), prompt_cache_breakpoint={'mode': 'explicit'})
+                  parameters=t['input_schema'], strict=t['strict']) for t in task_tools(task)]
+    prefix = dict(type='input_text', text=system_prompt(task), prompt_cache_breakpoint={'mode': 'explicit'})
     params = dict(model=task.model, tools=tools, max_output_tokens=16000, service_tier='default',
                   input=[{'role': 'developer', 'content': [prefix]}, *messages])
     if effort:
         params['reasoning'] = {'effort': effort}
     usage = dict(input_tokens=0, cache_read_input_tokens=0, cache_creation_input_tokens=0, output_tokens=0)
-    cost, turns, text = 0.0, 0, ''
+    if budget_usd is not None and task.model not in PRICES:
+        raise ValueError('a dollar budget requires a price for ' + task.model)
+    cost, turns, text = (0.0 if task.model in PRICES else None), 0, ''
     while turns < max_turns:
         if budget_usd is not None and cost >= budget_usd:
             text = 'Stopped at the trial spending limit.'
@@ -400,7 +454,9 @@ def openai_loop(client, task, messages, effort, max_turns, log, budget_usd):
             break
         turns += 1
         if resp.usage:
-            cost += openai_charge(resp.usage, usage, task.model)
+            charge = openai_charge(resp.usage, usage, task.model)
+            if charge is not None:
+                cost += charge
         if resp.status != 'completed':
             code = resp.error.code if resp.error else resp.status
             text = ('rate limited: openai usage limit: HTTP 429' if code == 'rate_limit_exceeded'
@@ -480,7 +536,8 @@ def main():
     if a.json:
         print(json.dumps(dict(r, address=addr, model=model, seconds=round(time.time() - t0, 2))))
         return 0 if r['finished'] else 1
-    print('%s %s checks=%d turns=%d $%.4f %.0fs' % (addr, r['finished'], r['checks'], r['turns'], r['cost_usd'], time.time() - t0))
+    charge = 'cost unknown' if r['cost_usd'] is None else '$%.4f' % r['cost_usd']
+    print('%s %s checks=%d turns=%d %s %.0fs' % (addr, r['finished'], r['checks'], r['turns'], charge, time.time() - t0))
     print(r['usage'])
     print(r['result_text'][:1500])
     if a.provider == 'openai' and not r['finished']:

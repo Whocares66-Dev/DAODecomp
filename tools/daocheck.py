@@ -399,7 +399,7 @@ def main():
     pe = Pe(daodb.EXE)
     # compile inside the repository (build/out/tmp), not %TEMP%: the repository is excluded from the virus scanner,
     # and the scanner reading every unit.obj/unit.asm cost an eighth of the CPU with 128 agents (2026-11-19)
-    tmp_root = daodb.REPO / 'build' / 'out' / 'tmp'
+    tmp_root = daodb.check_work(daodb.REPO / 'build' / 'out' / 'tmp')
     tmp_root.mkdir(parents=True, exist_ok=True)
     work = Path(args.keep) if args.keep else Path(tempfile.mkdtemp(prefix='daocheck', dir=str(tmp_root)))
     work.mkdir(parents=True, exist_ok=True)

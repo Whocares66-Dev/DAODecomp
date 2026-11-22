@@ -38,16 +38,30 @@ def git(repo, *args):
     return r.stdout.decode('utf-8').strip()
 
 
+def _walk(root):
+    """(path, size, mtime_ns) of every file under root, from directory listings: on Windows os.scandir returns the
+    size and times with the listing, so this costs one call per folder, not one per file (60,000 facts files)."""
+    stack = [str(root)]
+    while stack:
+        with os.scandir(stack.pop()) as it:
+            for e in it:
+                if e.is_dir(follow_symlinks=False):
+                    stack.append(e.path)
+                elif e.is_file(follow_symlinks=False):
+                    st = e.stat(follow_symlinks=False)
+                    yield Path(e.path), st.st_size, st.st_mtime_ns
+
+
 def inputs(roots, repo):
     for prefix, root in roots.items():
         if not root.is_dir():
             raise ValueError('missing input directory ' + prefix)
-        for path in root.rglob('*'):
-            if path.is_file():
-                yield prefix + '/' + path.relative_to(root).as_posix(), path
+        for path, size, mtime in _walk(root):
+            yield prefix + '/' + path.relative_to(root).as_posix(), path, size, mtime
     for pattern in PACKET_FILES:
         for path in repo.glob(pattern):
-            yield 'packet/' + path.relative_to(repo).as_posix(), path
+            st = path.stat()
+            yield 'packet/' + path.relative_to(repo).as_posix(), path, st.st_size, st.st_mtime_ns
 
 
 def digest(path):
@@ -71,9 +85,8 @@ def inventory(roots, repo, cache):
     except (OSError, ValueError):
         old = {}
     rows = {}
-    for name, path in inputs(roots, repo):
-        st = path.stat()
-        stamp = [st.st_size, st.st_mtime_ns]
+    for name, path, size, mtime in inputs(roots, repo):
+        stamp = [size, mtime]
         prev = old.get(name)
         rows[name] = prev if prev and prev[:2] == stamp else [*stamp, digest(path)]
     atomic(cache, json.dumps(rows).encode())
@@ -115,20 +128,21 @@ def snapshot():
     return dict(head=git(REPO, 'rev-parse', 'HEAD'), files=packed)
 
 
-def apply(upload, head):
+def apply(upload, head, *, resume=False, install_env=True):
     # Only our explicitly journalled working-tree overlay is removed before a fast-forward.
     # If an update is interrupted, the next sync surveys actual input files and replays the journal.
     journal = STATE / 'overlay.json'
     old = json.loads(journal.read_bytes()) if journal.exists() else []
     with zipfile.ZipFile(upload) as z:
         plan = json.loads(z.read('plan.json'))
-        if git(REPO, 'rev-parse', 'HEAD') != plan['base']:
+        current = git(REPO, 'rev-parse', 'HEAD')
+        if current != plan['base'] and not (resume and current == head):
             raise ValueError('VM head changed during sync')
         if 'master.bundle' in z.namelist():
             bundle = STATE / 'master.bundle'
             with z.open('master.bundle') as source, bundle.open('wb') as dest:
                 shutil.copyfileobj(source, dest)
-            git(REPO, 'fetch', '--no-tags', str(bundle), 'refs/dao/vm-sync')
+            git(REPO, 'fetch', '--no-tags', str(bundle), plan.get('ref', 'refs/dao/vm-sync'))
             if git(REPO, 'rev-parse', 'FETCH_HEAD') != head:
                 raise ValueError('bundle target changed')
         tracked = set(git(REPO, 'ls-files', '-z').split('\0'))
@@ -162,8 +176,27 @@ def apply(upload, head):
             if hashlib.sha256(data).hexdigest() != sha:
                 raise ValueError('input changed during transfer')
             atomic(input_path(name, ROOTS, REPO), data)
-    os.replace(STATE / '.env', REPO / '.env')
+    if install_env:
+        os.replace(STATE / '.env', REPO / '.env')
     return dict(head=head, changed=len(plan['put']), removed=len(plan['remove']))
+
+
+def key_path(name):
+    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name):
+        raise ValueError('invalid key name')
+    return Path.home() / '.dao-worker-keys' / name
+
+
+def install_credential(op, name):
+    if op == 'install_login':
+        dest = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex') / 'auth.json'
+        source = Path.home() / 'dao-codex-login.pending'
+    else:
+        dest = key_path(name)
+        source = Path.home() / 'dao-key.pending'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(source, dest)
+    return True
 
 
 def job(req):
@@ -175,7 +208,17 @@ def job(req):
     parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=parent) as tmp:
         trial = Path(tmp) / 'trial'
-        args = [sys.executable, 'tools/apiworker.py', addr, '--provider', 'openai', '--model', req['model'],
+        if req.get('runner', 'api') != 'api':
+            proc = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--cli', str(trial)],
+                                  input=json.dumps(req).encode(), cwd=REPO, capture_output=True, timeout=req['timeout'])
+            if proc.returncode:
+                raise RuntimeError('VM CLI worker failed')
+            return json.loads(proc.stdout)
+        provider = req.get('provider') or 'openai'
+        env = os.environ.copy()
+        if provider == 'anthropic':
+            env['ANTHROPIC_API_KEY'] = key_path(req.get('key_env')).read_text(encoding='utf-8')
+        args = [sys.executable, 'tools/apiworker.py', addr, '--provider', provider, '--model', req['model'],
                 '--budget', str(req['budget']), '--scratch-output', str(trial), '--json']
         if req.get('effort'):
             args += ['--effort', req['effort']]
@@ -184,11 +227,15 @@ def job(req):
             prior.write_text(req['context'], encoding='utf-8')
             args += ['--job-context', str(prior)]
         start = time.perf_counter()
-        proc = subprocess.run(args, cwd=REPO, capture_output=True, timeout=req['timeout'])
+        # stdin=DEVNULL: an agent must never inherit the dispatcher's stdin, the SSH connection carrying every
+        # job request (2026-11-21: the dispatcher's loop ended right after a job finished)
+        proc = subprocess.run(args, cwd=REPO, stdin=subprocess.DEVNULL, capture_output=True, timeout=req['timeout'],
+                              env=env)
         # Never forward arbitrary stderr, SDK exceptions, or incomplete model output to the coordinator.
         if proc.returncode not in (0, 1):
             raise RuntimeError('apiworker startup failed')
         r = json.loads(proc.stdout)
+        r.update(runner='api', provider=provider)
         limits = re.findall(rb'^rate limited: openai usage limit: HTTP 429, wait [0-9.e+-]+ s\s*$',
                             proc.stderr, re.M)
         if limits:
@@ -196,6 +243,12 @@ def job(req):
         r['worker_seconds'] = round(time.perf_counter() - start, 3)
         if not r.get('finished'):
             msg = r.get('result_text', '')
+            if provider == 'anthropic' and re.search(r'credit balance|insufficient.credit|billing', msg, re.I):
+                r['result_text'] = 'rate limited: anthropic usage limit: credit balance is too low'
+                return r
+            if provider == 'anthropic' and re.search(r'rate.limit|429', msg, re.I):
+                r['result_text'] = 'rate limited: anthropic usage limit: HTTP 429'
+                return r
             r['result_text'] = msg if re.fullmatch(
                 r'rate limited: openai usage limit: (credits are depleted|HTTP 429(, wait [\d.e+-]+ s)?)', msg) else 'apiworker ended without RESULT'
             return r
@@ -206,6 +259,65 @@ def job(req):
         if best.exists() and r['finished'] == 'giveup':
             r['best'] = best.read_text(encoding='utf-8')
         return r
+
+
+def cli_job(req, trial):
+    import apiworker
+    import drive
+    runner, addr = req['runner'], req['address']
+    if runner not in ('codex', 'agy', 'claude'):
+        raise ValueError('unknown VM runner')
+    task = apiworker.Task(addr, req['model'], req['budget'], trial)
+    context = None
+    if req.get('context') is not None:
+        context = trial / 'prior.md'
+        context.write_text(req['context'], encoding='utf-8')
+    apiworker.prepare_packet(task, addr, context)
+    workspace = trial.relative_to(REPO).as_posix()
+    candidate = workspace + '/candidate.cpp'
+    cwd = trial if runner == 'codex' else REPO
+    check = ('python "' + (REPO/'tools/daocheck.py').as_posix() + '" candidate.cpp' if runner == 'codex'
+             else 'python tools/daocheck.py ' + candidate)
+    commands = [check, check + ' --full']
+    allowed = ['Read', 'Glob', 'Grep', 'Edit(%s/**)' % workspace, 'Write(%s/**)' % workspace,
+               *['Bash(%s)' % c for c in commands]]
+    prompt = (f'Decompile {addr}. Read AGENTS.md and docs/compiler_tips.md under {REPO.as_posix()} for the coding rules. '
+              f'The prepared packet and candidate are in {trial.as_posix()}. Work only there. Do not look up the filed solution. '
+              f'Run up to {req["budget"]} checks using {commands[0]} (optionally --full). '
+              'The coordinator handles claims, packet creation and filing. Finish by writing '
+              f'{trial.as_posix()}/result.json with boolean giveup, integer checks and string notes, then '
+              f'reply RESULT {addr} MATCH|GIVEUP <checks>.')
+    cmd, stdin = drive.cli_command(runner, req['model'], req.get('effort'), req['timeout'],
+                                   REPO, workspace, prompt, commands, allowed, remote=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'))}
+    start = time.perf_counter()
+    proc = subprocess.run(cmd, cwd=cwd, env=env, input=stdin, capture_output=True, text=True,
+                          encoding='utf-8', errors='replace', timeout=req['timeout'],
+                          stdin=None if stdin is not None else subprocess.DEVNULL)
+    text, usage, turns = drive.Pipeline.parse_cli(runner, proc.stdout)
+    r = dict(address=addr, model=req['model'], runner=runner, provider=None, cost_usd=0, worker_seconds=time.perf_counter()-start,
+             usage=usage, turns=turns, finished=None, checks=0, result_text='CLI ended without RESULT')
+    line = re.search(r'^RESULT (0x[0-9A-Fa-f]{8}) (MATCH|GIVEUP) (\d+)\s*$', text, re.M)
+    if not line or proc.returncode:
+        signal = drive.cli_limit(runner, proc.stdout, proc.stderr)
+        if signal:
+            # Keep only the classification and a numeric reset time on the wire.
+            suffix = 'HTTP 429'
+            if drive.QUOTA.search(signal):
+                suffix = 'quota reached'
+                r['reset_at'] = drive.limit_until(signal, 0)
+            r['result_text'] = 'rate limited: %s usage limit: %s' % (runner, suffix)
+        return r
+    finish = json.loads((trial / 'result.json').read_bytes())
+    outcome = line[2].lower()
+    if (line[1] != addr or type(finish['giveup']) is not bool or finish['giveup'] != (outcome == 'giveup')
+            or type(finish['checks']) is not int or finish['checks'] != int(line[3])):
+        raise ValueError('inconsistent CLI result')
+    r.update(finished=outcome, checks=finish['checks'], notes=finish['notes'], result_text=line[0].strip(),
+             candidate=(trial / 'candidate.cpp').read_text(encoding='utf-8'))
+    if outcome == 'giveup' and (trial / 'best.cpp').exists():
+        r['best'] = (trial / 'best.cpp').read_text(encoding='utf-8')
+    return r
 
 
 def serve():
@@ -228,6 +340,7 @@ def serve():
                 print(json.dumps(dict(reply, id=rid)), flush=True)
             return 'error' not in reply
 
+        print('worker_host: serving (pid %d)' % os.getpid(), file=sys.stderr, flush=True)
         for line in sys.stdin:
             # over SSH the first line can carry a byte-order mark or arrive blank: skip those; log, never crash on, the rest
             line = line.lstrip('﻿').strip()
@@ -242,11 +355,20 @@ def serve():
             if op == 'job' and ready:
                 running = [f for f in running if not f.done()]
                 running.append(pool.submit(answer, rid, job, req))
+            elif op == 'cpu':
+                def cpu():
+                    import psutil
+                    times = psutil.cpu_times()
+                    return [sum(times), times.idle]
+                answer(rid, cpu)
+            elif op in ('install_login', 'install_key'):
+                answer(rid, install_credential, op, req.get('key_env'))
             elif op == 'ping':
                 answer(rid, lambda: 'pong')
             elif op in ('snapshot', 'apply'):
-                wait(running)
-                running.clear()
+                # no drain (2026-11-21): waiting for every running job before a sync left the VM idle for up to 20
+                # minutes; jobs run in their own scratch folders and the coordinator re-checks every result
+                running = [f for f in running if not f.done()]
                 ready = False
                 if op == 'snapshot':
                     answer(rid, snapshot)
@@ -260,7 +382,14 @@ def serve():
             else:
                 with output:
                     print(json.dumps(dict(id=rid, error='sync required')), flush=True)
+        print('worker_host: stdin ended, exiting (pid %d)' % os.getpid(), file=sys.stderr, flush=True)
 
 
 if __name__ == '__main__':
-    serve()
+    sys.path.insert(0, str(REPO / 'tools'))
+    if sys.argv[1:2] == ['--cli']:
+        from drive_jobs import contain_worker
+        contain_worker()
+        print(json.dumps(cli_job(json.load(sys.stdin), Path(sys.argv[2]))))
+    else:
+        serve()

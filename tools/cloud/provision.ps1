@@ -1,12 +1,36 @@
 # First-boot setup of a DAODecomp worker VM (GCP runs it as windows-startup-script-ps1 on every boot; it skips
 # what is already done). Log: C:\dao\provision.log.
+param([switch]$RunnersOnly, [ValidatePattern('^\d+\.\d+\.\d+$')][string]$CodexVersion = '0.171.0')
 $ErrorActionPreference = 'Continue'
 New-Item -ItemType Directory -Force C:\dao | Out-Null
 Start-Transcript -Append C:\dao\provision.log
 function Get-Meta($k) { Invoke-RestMethod -Headers @{'Metadata-Flavor'='Google'} "http://metadata.google.internal/computeMetadata/v1/instance/attributes/$k" }
-$bucket = Get-Meta 'dao-bucket'
 $dl = 'C:\dao\dl'; New-Item -ItemType Directory -Force $dl | Out-Null
 function Get-File($url, $out) { if (-not (Test-Path $out)) { Invoke-WebRequest $url -OutFile $out -UseBasicParsing } }
+
+function Install-Runners {
+  # Install the pinned coordinator CLI and its Windows sandbox helpers together.
+  $node = 'C:\Program Files\nodejs'
+  if (-not (Test-Path "$node\npm.cmd")) {
+    Get-File 'https://nodejs.org/dist/v22.23.2/node-v22.23.2-x64.msi' "$dl\node.msi"
+    $install = Start-Process msiexec.exe -ArgumentList "/i $dl\node.msi /qn /norestart" -Wait -PassThru
+    if ($install.ExitCode -notin 0,3010) { throw 'Node installation failed' }
+  }
+  $env:Path = "$node;C:\dao\cli;" + $env:Path
+  if (-not (Test-Path C:\dao\cli\codex.cmd) -or ((& C:\dao\cli\codex.cmd --version) -ne "codex-cli $codexVersion")) {
+    & "$node\npm.cmd" install --prefix C:\dao\cli --global "@openai/codex@$codexVersion"
+    if ($LASTEXITCODE) { throw 'Codex installation failed' }
+  }
+  if ((& C:\dao\cli\codex.cmd --version) -ne "codex-cli $CodexVersion") { throw 'Codex version mismatch' }
+  foreach ($runner in 'claude.exe','agy.exe') {
+    if (Test-Path "$dl\$runner") { Copy-Item -LiteralPath "$dl\$runner" -Destination C:\dao\cli -Force -ErrorAction Stop }
+  }
+}
+if ($RunnersOnly) {
+  try { Install-Runners } finally { Stop-Transcript }
+  exit 0
+}
+$bucket = Get-Meta 'dao-bucket'
 
 # SSH for `gcloud compute ssh --tunnel-through-iap` (with the enable-windows-ssh=TRUE metadata): Windows' OpenSSH
 # server and Google's key agent for it; the image has neither
@@ -33,6 +57,8 @@ if (-not (Test-Path C:\dao\vcredist.done)) {
 }
 $env:Path = 'C:\Program Files\Python311;C:\Program Files\Python311\Scripts;C:\Program Files\Git\cmd;' + $env:Path
 & python -m pip install --quiet capstone pefile psutil openai anthropic libclang
+
+Install-Runners
 
 # the repo is private: it comes as a git bundle from the bucket, never from GitHub (no credentials on the VM)
 $env:GIT_TERMINAL_PROMPT = '0'

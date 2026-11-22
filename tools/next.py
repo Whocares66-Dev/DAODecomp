@@ -37,7 +37,7 @@ def matched():
 def claimed():
     out = set()
     if CLAIMS.exists():
-        for p in CLAIMS.iterdir():
+        for p in CLAIMS.glob('0x*'):
             try:
                 if time.time() - p.stat().st_mtime < 3 * 3600 or p.read_text().startswith('vm-batch '):
                     out.add(int(p.name, 16))
@@ -51,6 +51,8 @@ def gave_up():
     if FAILED.exists():
         for line in FAILED.read_text(encoding='utf-8').splitlines():
             r = json.loads(line)
+            if not r['address'].startswith('0x'):
+                continue
             a = int(r['address'], 16)
             if r.get('result') == 'giveup':
                 out[a] = out.get(a, 0) + 1

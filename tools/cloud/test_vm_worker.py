@@ -50,6 +50,7 @@ class PipelineTests(unittest.TestCase):
                                                '--cap-start', '1', '--commit-every', '0'])
         self.p = drive.Pipeline(self.args)
         self.p.vm = Mock()
+        self.p.vm_cpu = Mock(return_value=[100, 80])
         self.job = (ADDR, 'Vector3::Magnitude', 50, 0)
 
     def dispatch(self):
@@ -64,7 +65,7 @@ class PipelineTests(unittest.TestCase):
         self.p.meta[int(ADDR, 16)] = dict(layer=0, budget=7, effort='high')
         row = self.dispatch()
         self.assertEqual(row['result'], 'match', row)
-        self.p.vm.run.assert_called_once_with(address=ADDR, model=MODEL, effort='high', budget=7, timeout=1200,
+        self.p.vm.run.assert_called_once_with(address=ADDR, model=MODEL, effort='high', budget=7, timeout=1200, runner='api', provider='openai', key_env=None,
                                               context='')
         self.assertEqual(next((self.repo/'src').rglob('*.cpp')).read_text(), GOOD)
         rec, = drive.read_jsonl(drive.ATTEMPTS)
@@ -115,28 +116,29 @@ class PipelineTests(unittest.TestCase):
             row = self.dispatch()
             self.assertEqual(row['result'], 'error')
             self.assertEqual(self.p.front, [self.job])
-            self.assertFalse(self.p.backend_ready('vm'))
+            self.assertFalse(self.p.backend_ready('api@vm'))
             self.assertFalse(drive.TRIAGE.exists())
             self.assertFalse(drive.ATTEMPTS.exists())
             self.p.backend_out.clear()
             self.p.front.clear()
 
     def test_scaler_and_live_control(self):
-        self.assertEqual(self.p.caps['vm'], 1)
-        self.assertEqual(self.p.choose(0), ('terra@vm','vm'))
+        self.assertEqual(self.p.caps['api@vm'], 1)
+        self.assertEqual(self.p.choose(0), ('terra@vm','api@vm'))
         self.assertEqual(self.p.choose(0), (None,None))
         self.p.cap_at = 0
         self.p.autoscale()
-        self.assertEqual(self.p.caps['vm'], 3)
-        self.p.backend_out['vm'] = time.time() + 200
+        self.assertEqual(self.p.caps['api@vm'], 3)
+        self.p.backend_out['api@vm'] = time.time() + 200
         drive.CONTROL.parent.mkdir(exist_ok=True)
         drive.CONTROL.write_text('{"caps":{"vm":0},"available":["vm"]}')
         self.p.read_control()
-        self.assertTrue(self.p.backend_ready('vm'))
+        self.assertTrue(self.p.backend_ready('api@vm'))
         self.assertEqual(self.p.choose(0), (None,None))
+        self.p.done_with('api@vm', self.p.endpoint('vm'), 'openai')  # the original reservation finishes before the machine admits another
         drive.CONTROL.write_text('{"caps":{"vm":2}}')
         self.p.read_control()
-        self.assertEqual(self.p.choose(0), ('terra@vm','vm'))
+        self.assertEqual(self.p.choose(0), ('terra@vm','api@vm'))
 
     def test_off_by_default(self):
         with patch('cloud.remote.Remote', side_effect=AssertionError):
@@ -144,11 +146,11 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn('vm', p.caps)
         self.assertFalse(p.vm_models)
 
-    def test_quota_is_vm_only(self):
+    def test_quota_is_shared_by_openai_routes(self):
         self.p.vm.run.return_value = result(finished=None, result_text='rate limited: openai usage limit: credits are depleted')
         row = self.dispatch()
         self.assertEqual(row['result'], 'error')
-        self.assertGreater(self.p.backend_out['vm'], time.time()+300)
+        self.assertGreater(self.p.account_out['openai'], time.time()+300)
         self.assertNotIn('openai', self.p.backend_out)
         self.assertEqual(self.p.front, [self.job])
 
@@ -156,7 +158,7 @@ class PipelineTests(unittest.TestCase):
         self.p.vm.run.return_value = result(rate_limit='rate limited: openai usage limit: HTTP 429, wait 1 s')
         row = self.dispatch()
         self.assertEqual(row['result'], 'match')
-        self.assertEqual(self.p.ceilings['vm'], 1)
+        self.assertEqual(self.p.ceilings['api@vm'], 1)
         self.assertNotIn('openai', self.p.ceilings)
 
     def test_blind_control_and_coordinator_history(self):
@@ -263,6 +265,113 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(list((repo/'scratch/vm-worker').iterdir()), [])
             self.assertFalse((repo/'build/claims').exists())
 
+    def test_vm_cli_commands_and_reply(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            repo = Path(tmp)
+            for runner, model in [('codex', MODEL), ('claude', 'sonnet'), ('agy', 'gemini-4-neon')]:
+                with self.subTest(runner=runner):
+                    trial = repo/'scratch'/runner
+                    def agent(cmd, **opts):
+                        self.assertEqual(opts['cwd'], trial if runner == 'codex' else repo)
+                        self.assertNotIn('OPENAI_API_KEY', opts['env'])
+                        prompt = opts['input'] or cmd[2]
+                        self.assertIn(trial.relative_to(repo).as_posix(), prompt)
+                        self.assertNotIn('accept.py', prompt)
+                        text = 'RESULT ' + ADDR + ' MATCH 3'
+                        if runner == 'codex':
+                            self.assertIn('--ignore-user-config', cmd)
+                            self.assertEqual(cmd[cmd.index('-C')+1], str(trial))
+                            self.assertIn('--ephemeral', cmd)
+                            self.assertEqual(cmd[cmd.index('-m')+1], model)
+                            out = dict(type='item.completed', item=dict(type='agent_message', text=text))
+                        elif runner == 'agy':
+                            self.assertEqual(cmd[cmd.index('--model')+1], model + '-high')
+                            self.assertIn(trial.as_posix(), cmd[cmd.index('--settings')+1])
+                            out = dict(response=text)
+                        else:
+                            self.assertIn('--strict-mcp-config', cmd)
+                            self.assertEqual(cmd[cmd.index('--model')+1], model)
+                            out = dict(result=text)
+                        (trial/'candidate.cpp').write_text(GOOD)
+                        (trial/'result.json').write_text(json.dumps(dict(checks=3, giveup=False, notes='verified')))
+                        return subprocess.CompletedProcess(cmd, 0, json.dumps(out), '')
+                    with (patch.object(host, 'REPO', repo), patch.object(apiworker, 'REPO', repo),
+                          patch.object(apiworker, 'prepare_packet') as packet, patch.object(host.subprocess, 'run', agent)):
+                        r = host.cli_job(dict(address=ADDR, runner=runner, model=model, effort='high',
+                                              timeout=90, context='prior', budget=10), trial)
+                    self.assertEqual(packet.call_args.args[2].read_text(), 'prior')
+                    self.assertEqual((r['runner'], r['candidate'], r['notes'], r['checks']), (runner, GOOD, 'verified', 3))
+            self.assertFalse((repo/'build/claims').exists())
+
+    def test_cpu_mailbox_freshness_and_named_tunnel(self):
+        from drive_vm import cpu_sample, inbox_for
+        from drive_jobs import atomic_json
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            repo = Path(tmp)
+            target = 'us-west1-a/test-instance'
+            inbox = inbox_for(repo,target)
+            inbox.mkdir(parents=True)
+            path = inbox/'cpu.json'
+            atomic_json(path, dict(at=time.time(),times=[800,500]))
+            self.assertEqual(cpu_sample(repo,target),(800,500))
+            self.assertIsNone(cpu_sample(repo,'test-instance'))
+            atomic_json(path, dict(at=time.time()-60,times=[800,500]))
+            self.assertIsNone(cpu_sample(repo,target))
+            with patch.object(daodb,'REPO',repo), patch.object(remote,'tunnel',return_value=1234) as tunnel:
+                cmd = remote.ssh_base('scp',target)
+                tunnel.assert_called_once_with(target)
+                self.assertIn('1234',cmd)
+                self.assertIn('HostKeyAlias=us-west1-a.test-instance',cmd)
+
+    def test_credentials_are_separate_scp_transfers_per_instance(self):
+        import os
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            repo = Path(tmp)
+            profile = repo/'profile'
+            profile.mkdir()
+            (profile/'auth.json').write_text('fixture-login-content')
+            (repo/'build/out/vm-worker').mkdir(parents=True)
+            r = remote.Remote('test-instance')
+            r.pipe = Mock()
+            moves = []
+            def transfer(paths, dest, instance):
+                moves.append((paths[0].read_text(), dest, instance))
+            output = io.StringIO()
+            with (patch.object(daodb, 'REPO', repo), patch.object(remote, 'scp', transfer),
+                  patch.dict(os.environ, CODEX_HOME=str(profile), TEST_KEY='credential-0'),
+                  contextlib.redirect_stdout(output), contextlib.redirect_stderr(output)):
+                for _ in range(2):
+                    r.credential(dict(runner='codex'))
+                    r.credential(dict(runner='api', provider='anthropic', key_env='TEST_KEY'))
+            self.assertEqual(moves, [('fixture-login-content','./dao-codex-login.pending','test-instance'),
+                                     ('credential-0','./dao-key.pending','test-instance')])
+            for value, _, _ in moves:
+                self.assertNotIn(value, str(r.pipe.mock_calls) + output.getvalue())
+            self.assertFalse(list((repo/'build').rglob('.env')))
+            r.close()
+
+    def test_anthropic_worker_uses_reserved_key_and_returns_notes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
+            repo = Path(tmp)
+            selected = repo/'key'
+            selected.write_text('offline')
+            def worker(argv, **opts):
+                self.assertEqual(argv[argv.index('--provider')+1], 'anthropic')
+                self.assertNotIn('offline', argv)
+                self.assertEqual(opts['env']['ANTHROPIC_API_KEY'], 'offline')
+                trial = Path(argv[argv.index('--scratch-output')+1])
+                trial.mkdir()
+                (trial/'candidate.cpp').write_text(GOOD)
+                return subprocess.CompletedProcess(argv,0,json.dumps(result(model='sonnet')).encode(),b'')
+            with (patch.object(host, 'REPO', repo), patch.object(host, 'key_path', return_value=selected) as key,
+                  patch.object(host.subprocess,'run',worker)):
+                r = host.job(dict(address=ADDR,model='sonnet',provider='anthropic',key_env='TEST_KEY_2',
+                                  timeout=90,budget=8,runner='api'))
+            key.assert_called_once_with('TEST_KEY_2')
+            self.assertEqual((r['provider'],r['candidate'],r['notes']),('anthropic',GOOD,'finish note'))
+
     def test_incremental_bundle_and_changed_inputs(self):
         # Disposable git fixtures with two revisions. No history or refs in the live repo are touched.
         with tempfile.TemporaryDirectory(dir=ROOT/'scratch') as tmp:
@@ -313,7 +422,7 @@ class SyncTests(unittest.TestCase):
             response.set_result({})
             pipe.send.return_value = response
             seen = []
-            def copy(paths, dest):
+            def copy(paths, dest, instance):
                 data = paths[0].read_bytes()
                 seen.append(dest)
                 if dest.endswith('.env'):
@@ -338,13 +447,13 @@ class SyncTests(unittest.TestCase):
             for _ in range(2):
                 r.run(timeout=1)
             self.assertEqual(sync.call_count,1)
-            r.synced -= 3600
+            r.synced -= 7300
             r.run(timeout=1)
             self.assertEqual(sync.call_count,2)
             git.return_value = 'b'
             r.run(timeout=1)  # a moved master waits for the 15-minute mark
             self.assertEqual(sync.call_count,2)
-            r.synced -= 1000
+            r.synced -= 2000
             sync.side_effect = remote.RemoteError('sync failed')
             with self.assertRaises(remote.RemoteError):
                 r.run(timeout=1)

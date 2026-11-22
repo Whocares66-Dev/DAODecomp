@@ -16,6 +16,8 @@ import zipfile
 from collections import Counter, deque
 
 import psutil
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import work_id
 import worker_host as sync
 
 
@@ -37,7 +39,7 @@ def checked(value, pattern):
 
 
 def address(value):
-    return checked(value, r'0x[0-9A-F]{8}')
+    return work_id.validate(value)
 
 
 def batch_id(value):
@@ -196,6 +198,20 @@ class Host:
             build.mkdir(exist_ok=True)
             with zipfile.ZipFile(wave/'context.zip') as z:
                 for name in z.namelist():
+                    if name.startswith('work/'):
+                        _, token, rel = name.split('/', 2)
+                        jobs = {work_id.filename(j):j for j in m['addresses'] if work_id.kind(j) != 'function'}
+                        if token not in jobs:
+                            raise ValueError('unexpected work packet')
+                        base = build/'work-packets'/token
+                        if rel == 'plan.json':
+                            sync.atomic(base/rel, z.read(name))
+                        else:
+                            dest = sync.safe_path(work/'scratch'/token, rel)
+                            if rel != 'packet.md' and dest.suffix not in ('.cpp','.h','.hpp'):
+                                raise ValueError('invalid draft path')
+                            sync.atomic(dest, z.read(name))
+                        continue
                     if name not in ('requeue.jsonl', 'attempts.jsonl', 'queue-include.txt') and not re.fullmatch(
                             r'attempts/0x[0-9A-F]{8}\.cpp', name):
                         raise ValueError('invalid queue context')
@@ -228,7 +244,7 @@ class Host:
             return set()
         build = wave/'work/build'
         matched = {r['address'] for _, r in records(build/'attempts.jsonl', ready['start']) if r['result'] == 'match'}
-        triaged = {p.stem for p in (build/'triage').glob('0x*.json')}
+        triaged = {a for a in m['addresses'] if (build/'triage'/(work_id.filename(a)+'.json')).exists()}
         active = {s['job'][0] for path in (build/'jobs/active').glob('*/job.json') if (s := load(path))}
         return (set(m['addresses']) & (matched | triaged)) - active
 
@@ -255,14 +271,29 @@ class Host:
                         rows.append((end, r))
                     else:  # e.g. a twin filed along the way: not the VM's to report (2026-11-22 01:11)
                         print('export: skipping %s, outside batch %s' % (r['address'], key), file=sys.stderr, flush=True)
-                for _, r in rows:
+                for end, r in rows:
                     addr = address(r['address'])
                     if addr not in m['addresses']:
                         # e.g. a twin filed along the way: not claimed for the VM, so never filed from here; one such
                         # row used to fail the whole export and block every result (2026-11-22 01:11)
                         print('export: skipping %s, outside batch %s' % (addr, key), file=sys.stderr, flush=True)
                         continue
+                    if work_id.kind(addr) != 'function' and r['result'] == 'giveup' and r.get('event'):
+                        state = work/'build/work-packets'/work_id.filename(addr)
+                        attempt = state/'attempts'/batch_id(r['event'])
+                        plan = load(state/'plan.json', {})
+                        for label in ('source','header'):
+                            if plan.get(label) and (path := attempt/label).is_file():
+                                z.write(path,key+'/draft/'+str(end)+'/'+label)
                     if r['result'] == 'match':
+                        if work_id.kind(addr) != 'function':
+                            token = work_id.filename(addr)
+                            state = work/'build/work-packets'/token
+                            plan = load(state/'plan.json')
+                            for label in ('source','header'):
+                                if plan[label]:
+                                    z.write(sync.safe_path(state/'result',plan[label]), key+'/match/'+token+'.'+label)
+                            continue
                         path = sync.safe_path(work, r['file'])
                         if not path.is_relative_to(work/'src') or path.suffix != '.cpp':
                             raise ValueError('invalid matched source')
@@ -270,7 +301,7 @@ class Host:
                         if name not in z.NameToInfo:
                             z.write(path, name)
                 for addr in done | {r['address'] for _, r in rows}:
-                    for kind, filename in [('attempts', addr+'.cpp'), ('triage', addr+'.json')]:
+                    for kind, filename in [('attempts', work_id.filename(addr)+'.cpp'), ('triage', work_id.filename(addr)+'.json')]:
                         p = work/'build'/kind/filename
                         if p.exists():
                             z.write(p, key+'/'+kind+'/'+filename)
@@ -384,7 +415,10 @@ class Host:
                                OPENAI_API_KEY=(self.secret/'api.env').read_text().strip().removeprefix('OPENAI_API_KEY='),
                                DAO_BATCH_DRAIN=str(self.spool/'stopped'), PYTHONIOENCODING='utf-8')
                     cap = str(min(8, os.cpu_count() or 1))
-                    cmd = [sys.executable, '-u', 'tools/drive.py', '--only', str(wave/'only.txt'), '--batch-worker',
+                    kinds = {work_id.kind(job) for job in m['addresses']}
+                    selection = (['--work','adopt'] if 'adopt' in kinds else
+                                 ['--work','both' if 'function' in kinds else 'classes'] if 'class' in kinds else [])
+                    cmd = [sys.executable, '-u', 'tools/drive.py', '--only', str(wave/'only.txt'), '--batch-worker', *selection,
                            '--tiers', 'terra|terra:api,sol|sol:api,astra', '--parallel', cap, '--max-parallel', cap,
                            '--min', '1', '--max-size', '2147483647', '--ramp-start', '2', '--ramp-step', '1', '--idle-seconds', '5', '--refill-seconds', '15',
                            '--control', str(self.repo/'build/control.json'), '--commit-every', '0', '--no-push', '--sync-minutes', '0']

@@ -15,6 +15,8 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
+import work_id
+import source_jobs
 import accept
 import daodb
 import drive
@@ -70,6 +72,8 @@ class Transport:
 
     def bootstrap(self):
         self.ps("New-Item -Force -ItemType Directory C:/dao/batch,(Join-Path $env:USERPROFILE '.dao-batch') | Out-Null")
+        self.put(HERE.parent/'work_id.py', VM_DIR+'work_id.py.new')
+        self.ps("Move-Item -Force -LiteralPath 'C:/dao/batch/work_id.py.new' -Destination 'C:/dao/batch/work_id.py'")
         for name in ('worker_host.py', 'batch_host.py', 'batch_task.ps1'):
             self.put(HERE/name, VM_DIR+name+'.new')
             self.ps("Move-Item -Force -LiteralPath 'C:/dao/batch/%s.new' -Destination 'C:/dao/batch/%s'" % (name, name))
@@ -88,7 +92,7 @@ class Transport:
         return self.command(r'powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\dao\batch\batch_task.ps1 '+action)
 
 
-def queue_order(repo):
+def queue_order(repo, policies=None):
     args = drive.parser().parse_args([])
     prior = read(repo/'build/driver-defaults.json', {})
     for k, v in prior.items():
@@ -104,11 +108,15 @@ def queue_order(repo):
     if front:
         import next as picker
         unavailable = picker.matched() | picker.claimed()
-        only = {int(x, 16) for x in Path(args.only).read_text().splitlines() if x.strip()} if args.only else None
-        front = [job[0] for job, _ in state.get('front', []) if args.min <= job[2] <= args.max_size
-                 and int(job[0], 16) not in unavailable and (only is None or int(job[0], 16) in only)
-                 and not (repo/'build/triage'/(job[0]+'.json')).exists()]
+        only = {work_id.key(x) for x in Path(args.only).read_text().splitlines() if x.strip()} if args.only else None
+        front = [job[0] for job, _ in state.get('front', []) if work_id.selected(job[0],args.work) and (work_id.kind(job[0]) != 'function' or args.min <= job[2] <= args.max_size)
+                 and work_id.key(job[0]) not in unavailable and (only is None or work_id.key(job[0]) in only)
+                 and not (repo/'build/claims'/work_id.filename(job[0])).exists() and not (repo/'build/triage'/(work_id.filename(job[0])+'.json')).exists()]
     active = {s['job'][0] for path in (repo/'build/jobs/active').glob('*/job.json') if (s := read(path))}
+    if policies is not None:
+        policies.update({k:v for k,v in p.meta.items() if isinstance(k,str)})
+        policies.update({job[0]: dict(meta,layer=job[3]) for job,meta in state.get('front',[])
+                         if work_id.kind(job[0]) != 'function'})
     return list(dict.fromkeys(addr for addr in [*front, *(job[0] for job in p.queue)]
                               if addr not in active))
 
@@ -135,13 +143,13 @@ class Coordinator:
 
     def owned(self, addr, key):
         try:
-            return (self.build/'claims'/protocol.address(addr)).read_text() == self.label(key)
+            return (self.build/'claims'/work_id.filename(addr)).read_text() == self.label(key)
         except FileNotFoundError:
             return False
 
     def release(self, addr, key):
         if self.owned(addr, key):
-            (self.build/'claims'/addr).unlink()
+            (self.build/'claims'/work_id.filename(addr)).unlink()
 
     def held(self):
         response = json.loads(self.transport.host('inventory'))
@@ -163,7 +171,8 @@ class Coordinator:
         if pending is None:
             key = uuid.uuid4().hex
             # Persist allocation intent first. Hard links publish a complete claim or nothing.
-            pending = dict(id=key, host=self.name, candidates=queue_order(self.repo), limit=limit)
+            policies = {}
+            pending = dict(id=key, host=self.name, candidates=queue_order(self.repo,policies), policies=policies, limit=limit)
             write(path, pending)
         if pending['host'] != self.name:
             raise ValueError('pending batch belongs to another VM')
@@ -175,30 +184,62 @@ class Coordinator:
         addresses = []
         for addr in pending['candidates']:
             protocol.address(addr)
-            if not self.owned(addr, key) and ((self.build/'triage'/(addr+'.json')).exists() or
-                                                  any((self.repo/'src').glob('*/'+addr+'_*.cpp'))):
+            if not self.owned(addr, key) and ((self.build/'triage'/(work_id.filename(addr)+'.json')).exists() or
+                                                  work_id.kind(addr) == 'function' and any((self.repo/'src').glob('*/'+addr+'_*.cpp'))):
                 continue
             try:
-                os.link(token, claims/addr)
+                os.link(token, claims/work_id.filename(addr))
             except FileExistsError:
                 if not self.owned(addr, key):
+                    continue
+            if work_id.kind(addr) != 'function':
+                try:
+                    source_jobs.prepare(self.repo, addr)
+                except (ValueError, FileNotFoundError) as exc:
+                    # A stale hierarchy entry or unusable draft cannot block the rest of a delivery.
+                    write(self.build/'triage'/(work_id.filename(addr)+'.json'),
+                          dict(address=addr,name=addr.split(':',1)[1],size=0,reason=str(exc),attempts=[],runs=[]))
+                    self.release(addr,key)
                     continue
             addresses.append(addr)
             if len(addresses) == pending['limit']:
                 break
-        pending = dict(id=key, host=self.name, addresses=addresses)
+        pending = dict(id=key, host=self.name, addresses=addresses,
+                       policies={a:pending['policies'][a] for a in addresses if a in pending.get('policies',{})})
         write(path, pending)
         token.unlink(missing_ok=True)
         return pending
 
-    def context(self, path, addrs):
+    def context(self, path, addrs, policies=None):
         selected = set(addrs)
         with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
             for name in ('attempts.jsonl', 'requeue.jsonl'):
                 rows = [json.dumps(r) for r in drive.read_jsonl(self.build/name) if r['address'] in selected]
+                if name == 'attempts.jsonl':
+                    # A previously adopted file can need another header in this wave.
+                    history = {}
+                    for r in source_jobs.records(self.build/'consolidate/work.jsonl'):
+                        if r['address'] in selected:
+                            if r['result'] == 'match':
+                                history.pop(r['address'], None)
+                            else:
+                                history.setdefault(r['address'], []).append(json.dumps(r))
+                    rows.extend(line for attempts in history.values() for line in attempts)
+                elif policies:
+                    for job, policy in policies.items():
+                        rows.append(json.dumps(dict(address=job, when=clock(), layer=policy['layer'],
+                                    hint=policy.get('why',''), **policy.get('explicit',{}))))
                 z.writestr(name, ''.join(r+'\n' for r in rows))
             z.writestr('queue-include.txt', '\n'.join(addrs))
             for addr in addrs:
+                if work_id.kind(addr) != 'function':
+                    state, folder = source_jobs.paths(self.repo, addr)
+                    plan = read(state/'plan.json')
+                    prefix = 'work/'+work_id.filename(addr)+'/'
+                    z.write(state/'plan.json', prefix+'plan.json')
+                    for rel in ['packet.md', *source_jobs.outputs(plan)]:
+                        z.write(folder/rel, prefix+rel)
+                    continue
                 p = self.build/'attempts'/(addr+'.cpp')
                 if p.exists():
                     z.write(p, 'attempts/'+p.name)
@@ -232,7 +273,7 @@ class Coordinator:
                 roots = dict(tables=daodb.ADDRLIB/'data', exports=daodb.ADDRLIB/'build/for-decomp',
                              facts=daodb.FACTS, vtables=daodb.VTABLES)
                 head = remote.make_update(d/'update.zip', self.repo, roots, read(d/'snapshot.json'), self.vm/'hashes.json')
-                self.context(d/'context.zip', addrs)
+                self.context(d/'context.zip', addrs, pending.get('policies'))
                 manifest = dict(pending, head=head, login_version=login.stat().st_mtime_ns,
                                 sha256={name:digest(d/name) for name in ('update.zip', 'context.zip')})
                 write(d/'delivery.json', manifest)
@@ -316,11 +357,37 @@ class Coordinator:
                 if addr not in addresses or not isinstance(end, int) or end <= cursor['offset']:
                     raise ValueError('unexpected attempt address or position')
                 event = key+'/'+str(end)
-                rejected = read(self.vm/'rejected'/key/(addr+'.json'), {})
+                token = work_id.filename(addr)
+                rejected_path = self.vm/'rejected'/key/(token+'.json')
+                rejected = read(rejected_path, {})
                 if event not in filed and event != rejected.get('vm_event'):
                     if not self.owned(addr, key):
                         raise RuntimeError('lost ownership of '+addr)
-                    if row['result'] == 'match':
+                    if work_id.kind(addr) != 'function':
+                        if row['result'] not in ('match','giveup'):
+                            raise ValueError('invalid source job result')
+                        state, _ = source_jobs.paths(self.repo, addr)
+                        plan = read(state/'plan.json')
+                        data = {plan[label]: z.read(key+'/match/'+token+'.'+label)
+                                for label in ('source','header') if plan[label] and key+'/match/'+token+'.'+label in z.NameToInfo
+                                } if row['result'] == 'match' else {}
+                        if row['result'] == 'giveup':
+                            _, folder = source_jobs.paths(self.repo,addr)
+                            for label in ('source','header'):
+                                member = key+'/draft/'+str(end)+'/'+label
+                                if plan[label] and member in z.NameToInfo:
+                                    source_jobs.put(folder/plan[label],z.read(member))
+                        outcome = dict(row, report=row.get('notes',''))
+                        source_jobs.finish(self.repo, outcome, event, returned=data)
+                        if row['result'] == 'match' and outcome['result'] != 'match':
+                            self.alarm('VM VERIFIED failed local re-check '+addr)
+                            record = dict(address=addr, name=addr.split(':',1)[1], size=0, vm_event=event,
+                                          reason=outcome['report'], attempts=[row], runs=[])
+                            for rel, content in data.items():
+                                atomic(rejected_path.parent/token/rel,content)
+                            write(rejected_path, record)
+                            write(self.build/'triage'/(token+'.json'), record)
+                    elif row['result'] == 'match':
                         candidate = temp/(addr+'.cpp')
                         candidate.write_bytes(z.read(key+'/match/'+addr+'.cpp'))
                         annotations = accept.ANNOT.findall(candidate.read_text(errors='replace'))
@@ -337,7 +404,7 @@ class Coordinator:
                                           daodb.table().get(number, {}).get('name') or 'FUN_%08X' % number,
                                           reason='VM MATCH failed local re-check', attempts=[row], runs=[],
                                           best_code=(folder/(addr+'.cpp')).relative_to(self.repo).as_posix(), **meta)
-                            write(self.build/'triage'/(addr+'.json'), record)
+                            write(self.build/'triage'/(work_id.filename(addr)+'.json'), record)
                             write(folder/(addr+'.json'), record)
                     elif row['result'] in ('giveup', 'note'):
                         record = dict(row, vm_event=event, host=self.name)
@@ -345,13 +412,15 @@ class Coordinator:
                     else:
                         raise ValueError('unknown VM attempt result')
                     count += 1
-                if row['result'] == 'match' and not (self.vm/'rejected'/key/(addr+'.json')).exists():
+                if row['result'] == 'match' and not (self.vm/'rejected'/key/(work_id.filename(addr)+'.json')).exists():
                     verified.add(addr)  # either accepted here or already present in the local attempt journal
                 cursor['offset'] = end
             for addr in terminal | {r['address'] for _,r in wave['rows']}:
-                name = key+'/attempts/'+addr+'.cpp'
+                name = key+'/attempts/'+work_id.filename(addr)+'.cpp'
                 if name in z.NameToInfo:
                     data = z.read(name)
+                    if work_id.kind(addr) != 'function':
+                        raise ValueError('unexpected function attempt for '+addr)
                     dest = self.build/'attempts'/(addr+'.cpp')
                     score = re.match(rb'// best attempt, score (\d+)', data)
                     previous = re.match(rb'// best attempt, score (\d+)', dest.read_bytes()) if dest.exists() else None
@@ -359,15 +428,15 @@ class Coordinator:
                         raise ValueError('missing best attempt score for '+addr)
                     if not previous or int(score[1]) < int(previous[1]):
                         atomic(dest, data)
-                triage = key+'/triage/'+addr+'.json'
-                if triage in z.NameToInfo and not (self.vm/'rejected'/key/(addr+'.json')).exists():
+                triage = key+'/triage/'+work_id.filename(addr)+'.json'
+                if triage in z.NameToInfo and not (self.vm/'rejected'/key/(work_id.filename(addr)+'.json')).exists():
                     record = json.loads(z.read(triage))
                     if record['address'] != addr:
                         raise ValueError('triage address mismatch')
-                    write(self.build/'triage'/(addr+'.json'), dict(record, host=self.name, vm_batch=key))
+                    write(self.build/'triage'/(work_id.filename(addr)+'.json'), dict(record, host=self.name, vm_batch=key))
             for addr in terminal - verified:
-                if (key+'/triage/'+addr+'.json' not in z.NameToInfo and
-                        not (self.vm/'rejected'/key/(addr+'.json')).exists()):
+                if (key+'/triage/'+work_id.filename(addr)+'.json' not in z.NameToInfo and
+                        not (self.vm/'rejected'/key/(work_id.filename(addr)+'.json')).exists()):
                     raise ValueError('terminal result lacks verified source or triage: '+addr)
             cursor['verified'] = sorted(verified)
             cursor['done'] = sorted(set(cursor['done']) | terminal)
@@ -386,7 +455,7 @@ class Coordinator:
             self.transport.host('cancel', pending['id'])
         held = self.held()
         count = 0
-        for p in (self.build/'claims').glob('0x*'):
+        for p in (self.build/'claims').iterdir():
             try:
                 label = p.read_text()
             except FileNotFoundError:
@@ -394,8 +463,8 @@ class Coordinator:
             prefix = 'vm-batch '+self.name+' '
             if label.startswith(prefix):
                 key = protocol.batch_id(label[len(prefix):])
-                if p.name not in held.get(key, []):
-                    self.release(p.name, key)
+                if p.name not in {work_id.filename(a) for a in held.get(key, [])}:
+                    p.unlink()
                     count += 1
         if pending and pending['id'] not in held:
             path.unlink()

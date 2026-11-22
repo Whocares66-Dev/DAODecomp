@@ -225,7 +225,11 @@ def adopt_class(cls, limit=None, dry=False):
         if not p.exists():
             continue
         try:
-            rec = adopt_file(p, header, cls, dry)
+            from source_jobs import filing_lock
+            with filing_lock(REPO):
+                if not p.exists():
+                    continue
+                rec = adopt_file(p, header, cls, dry)
         except Exception as e:  # noqa: BLE001  (the file is restored by adopt_file only on its own path)
             rec = dict(file=rel, header=header, error=repr(e)[:200], ok=False)
         rec.update({'class': cls, 'when': datetime.datetime.now().isoformat(timespec='seconds')})

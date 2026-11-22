@@ -42,6 +42,7 @@ Keys are never printed or logged.
 Logs: build/driver.jsonl (one line per agent run: address, tier, result, score, cost, tokens, seconds, report),
 build/attempts.jsonl (accept.py's record of each finished attempt).
 """
+import work_id
 import argparse
 import datetime
 import importlib
@@ -148,27 +149,28 @@ def local_commands(addr, label):
             (candidate, label, addr)]
 
 
-def cli_command(backend, model, effort, timeout, repo, workspace, prompt, commands, allowed, *, remote=False):
+def cli_command(backend, model, effort, timeout, repo, workspace, prompt, commands, allowed, *, remote=False, writable=None):
     slug = codex_model(model) or AGY_ALIASES.get(model) or model
     if backend == 'codex':
-        cwd = repo / workspace if remote else repo
-        writable = []
+        cwd = repo / workspace if remote or writable else repo
+        extra_dirs = []
         if remote:
             compile_tmp = repo / 'build/out/tmp'
             compile_tmp.mkdir(parents=True, exist_ok=True)
-            writable = ['--add-dir', str(compile_tmp)]
+            extra_dirs = ['--add-dir', str(compile_tmp)]
         cmd = [shutil.which('codex') or 'codex', 'exec', '-m', slug, '-c',
                'model_reasoning_effort=' + (effort or 'medium'),
+               *(['-c', 'project_doc_max_bytes=0'] if writable else []),
                *(['--ignore-user-config'] if remote else codex_no_mcp()),
                # DAO_CODEX_SANDBOX: the cloud VM sets danger-full-access (Codex's Windows sandbox is not set up there;
                # the VM is disposable and holds nothing sensitive); everywhere else the default stands
                '-s', os.environ.get('DAO_CODEX_SANDBOX', 'workspace-write'), '--skip-git-repo-check',
-               '--ephemeral', '--json', *writable, '-C', str(cwd), '-']
+               '--ephemeral', '--json', *extra_dirs, '-C', str(cwd), '-']
         stdin = prompt
     elif backend == 'agy':
         root = repo.as_posix()
         allow = ['command(%s)' % command for command in commands]
-        allow += ['write_file(%s/%s/%s)' % (root, workspace, name) for name in ('candidate.cpp', 'result.json')]
+        allow += ['write_file(%s/%s/%s)' % (root, workspace, name) for name in (writable or ('candidate.cpp', 'result.json'))]
         (repo / workspace).mkdir(parents=True, exist_ok=True)
         cmd = [shutil.which('agy') or 'agy', '-p', prompt, '--model', agy_model(model, effort) or slug, '--output-format',
                'json', '--settings', json.dumps({'permissions': {'allow': allow}}),
@@ -540,7 +542,7 @@ class Pipeline:
             except (OSError, ValueError):
                 pass
 
-    def choose(self, tier):
+    def choose(self, tier, job=None):
         """The member of a step to run now: its subscription not out, room under its --backend-parallel cap, the
         least loaded first (the user, 2026-11-19: Sonnet, Terra and Hydrogen are peers; so are Opus, Sol, Neon)."""
         best, free = None, []
@@ -548,6 +550,8 @@ class Pipeline:
             for m in self.groups[tier]:
                 route = self.routes[m]
                 b = route.backend
+                if job and work_id.kind(job) != "function" and route.host != "local":
+                    continue  # class artifacts travel through independent VM batches
                 if not self.available(m):
                     continue
                 if self.host_busy(route.host) >= self.host_limit(route.host):
@@ -610,7 +614,7 @@ class Pipeline:
         out = {}
         for r in read_jsonl(ATTEMPTS):
             if r.get('result') == 'giveup' and tier_of_label(r.get('model')):
-                a = int(r['address'], 16)
+                a = work_id.key(r['address'])
                 if len(self.groups) and any(len(g) > 1 for g in self.groups):
                     g = self.model_group.get(tier_of_label(r.get('model')))
                     if g is not None:
@@ -621,6 +625,52 @@ class Pipeline:
 
     # ---------- the queue ----------
     def refill(self):
+        mode = self.a.work
+        only = (dict.fromkeys(work_id.key(line.strip()) for line in Path(self.a.only).read_text().splitlines() if line.strip())
+                if self.a.only else None)
+        counts = (0, 0)
+        if 'function' in work_id.WORK[mode] and (only is None or any(isinstance(k, int) for k in only)):
+            counts = self.refill_functions()
+        else:
+            self.queue = []
+        if mode != 'functions':
+            function_jobs = self.queue
+            self.queue = []
+            import source_jobs
+            history = REPO / ('build/attempts.jsonl' if self.a.batch_worker else 'build/consolidate/work.jsonl')
+            last = {r['address']: r for r in source_jobs.records(history)}
+            forced = {r['address']: r for r in read_jsonl(REQUEUE)}
+            held = self.taken | {j[0] for j in self.front}
+            for job in source_jobs.inventory(REPO, mode, only, self.a.batch_worker):
+                key = work_id.filename(job)
+                if (job in held or only is not None and job not in only or (CLAIMS/key).exists() or
+                        any((path/(key+'.json')).exists() for path in (TRIAGE, TRIAGE/'dropped'))):
+                    continue
+                prev = last.get(job, {})
+                req = forced.get(job, {})
+                if req.get('when', '') <= prev.get('when', ''):
+                    req = {}
+                if (self.a.requeued_only and not req) or (self.a.batch_worker and prev.get('result') == 'match'):
+                    continue
+                layer = min(self.a.start_layer, len(self.groups)-1)
+                if prev.get('result') == 'giveup':
+                    layer = max(layer, prev.get('layer', 0)+1)
+                if req:
+                    layer = max(0, min(len(self.groups)-1, req.get('layer', self.model_group.get(req.get('tier'), 0))))
+                if layer >= len(self.groups):
+                    self.to_triage(job, job.split(':',1)[1], 0, self.top_reason(len(self.groups)-1), prev.get('notes',''))
+                    continue
+                self.meta[job] = dict(kind=work_id.kind(job), layer=layer, effort='medium', budget=25,
+                                      explicit={k:req[k] for k in ('effort','budget') if req.get(k)})
+                self.meta[job]['why'] = req.get('hint') or prev.get('notes','')
+                self.queue.append((job, job.split(':',1)[1], 0, layer))
+            if function_jobs:
+                from itertools import zip_longest
+                self.queue = [job for pair in zip_longest(self.queue, function_jobs) for job in pair if job]
+        self.last_refill = time.time()
+        return counts
+
+    def refill_functions(self):
         """Rebuild the queue, easiest first: by the function's own cost plus --retry-penalty for every earlier give-up,
         so a fresh easy function goes before the third try at a hard one (the user, 2026-11-19). A requeue keeps its
         tier and hint; it no longer jumps the line by itself."""
@@ -632,14 +682,14 @@ class Pipeline:
         req = read_jsonl(REQUEUE)
         forced = {}
         for r in req:  # the coordinator's latest decision per function wins
-            forced[int(r['address'], 16)] = r
+            forced[work_id.key(r['address'])] = r
         only = None
         if self.a.only:
-            only = {int(line.strip(), 16) for line in Path(self.a.only).read_text().splitlines() if line.strip()}
+            only = {int(line.strip(), 16) for line in Path(self.a.only).read_text().splitlines() if line.strip().startswith('0x')}
         rows = sorted(picker.candidates(self.a.min, self.a.max_size, only=only)) if only is not None else sorted(
             picker.candidates(self.a.min, self.a.max_size))
         first, rest = [], []
-        queued_front = {int(job[0], 16) for job in self.front}
+        queued_front = {work_id.key(job[0]) for job in self.front}
         for cost, addr, size, sub, name in rows:
             if addr in triaged or addr in self.taken or addr in queued_front:
                 continue
@@ -726,7 +776,7 @@ class Pipeline:
             last = {}
             for r in read_jsonl(ATTEMPTS):
                 if r.get('result') == 'giveup':
-                    a = int(r['address'], 16)
+                    a = work_id.key(r['address'])
                     last[a] = max(last.get(a, ''), r.get('when', ''))
             self._cutoffs, self._cutoffs_at = last, self._refill_no
         return self._cutoffs.get(addr, '')
@@ -736,20 +786,20 @@ class Pipeline:
             while self.front or self.queue:
                 job = self.front.pop(0) if self.front else self.queue.pop(0)
                 addr = job[0]
-                if any((REPO / 'src').glob('*/%s_*.cpp' % addr)):
+                if work_id.kind(addr) == 'function' and any((REPO / 'src').glob('*/%s_*.cpp' % addr)):
                     continue  # matched since the queue was built (by another agent, a recheck or a script)
                 try:
                     CLAIMS.mkdir(parents=True, exist_ok=True)
-                    with open(CLAIMS / addr, 'x') as f:
+                    with open(CLAIMS / work_id.filename(addr), 'x') as f:
                         f.write('pipeline')
                 except FileExistsError:
                     continue  # another process has it
-                self.taken.add(int(addr, 16))
+                self.taken.add(work_id.key(addr))
                 return job
         return None
 
     def release(self, addr):
-        (CLAIMS / addr).unlink(missing_ok=True)
+        (CLAIMS / work_id.filename(addr)).unlink(missing_ok=True)
 
     def examine(self, addr):
         """Why did the agent give up? Re-check its closest code and sort the answer before paying for a stronger
@@ -914,7 +964,8 @@ class Pipeline:
 
     def to_triage(self, addr, name, size, reason, report):
         TRIAGE.mkdir(parents=True, exist_ok=True)
-        hist = [r for r in read_jsonl(ATTEMPTS) if r.get('address', '').upper() == addr.upper()]
+        path = ATTEMPTS if work_id.kind(addr) == 'function' or self.a.batch_worker else REPO/'build/consolidate/work.jsonl'
+        hist = [r for r in read_jsonl(path) if r.get('address') == addr]
         runs = [r for r in read_jsonl(LOG) if r.get('address', '').upper() == addr.upper()][-6:]
         rec = dict(address=addr, name=name, size=size, reason=reason, when=now(),
                    attempts=[dict(model=h.get('model'), result=h.get('result'), score=h.get('score'),
@@ -922,8 +973,8 @@ class Pipeline:
                    runs=[dict(tier=r.get('model'), result=r.get('result'), cost=r.get('cost_usd'),
                               report=(r.get('report') or '')[:1500]) for r in runs],
                    last_report=report[:3000],
-                   best_code=('build/attempts/%s.cpp' % addr) if (REPO / 'build' / 'attempts' / (addr + '.cpp')).exists() else None)
-        atomic_json(TRIAGE / (addr + '.json'), rec)
+                   best_code=('build/attempts/%s.cpp' % addr) if work_id.kind(addr) == 'function' and (REPO / 'build' / 'attempts' / (addr + '.cpp')).exists() else None)
+        atomic_json(TRIAGE / (work_id.filename(addr) + '.json'), rec)
         print('[%s] triage %s %s: %s' % (time.strftime('%H:%M:%S'), addr, name, reason), flush=True)
 
     # ---------- keys and the agent ----------
@@ -959,15 +1010,15 @@ class Pipeline:
             return self.apiworker
 
     def run(self, addr, name, size, tier):
-        member, backend = self.choose(tier)
+        member, backend = self.choose(tier, addr)
         if member is None:  # every member of this step is out or full: back in line, try again shortly
             with self.lock:
-                self.taken.discard(int(addr, 16))
+                self.taken.discard(work_id.key(addr))
                 self.front.insert(0, (addr, name, size, tier))
             self.release(addr)
             time.sleep(20)
             return None
-        meta = self.dispatch_meta(self.meta.get(int(addr, 16), {}), member, tier, size)
+        meta = self.dispatch_meta(self.meta.get(work_id.key(addr), {}), member, tier, size)
         route = self.routes[member]
         endpoint = self.endpoint(route.host)
         key = self.pick_key() if route.provider == 'anthropic' else None
@@ -975,6 +1026,11 @@ class Pipeline:
             row = self.run_agent(addr, name, size, member, meta, key)
             if row.get('vm_rate_limit'):
                 self.hit_limit(backend, row['vm_rate_limit'], self.routes[member].account)
+            if work_id.kind(addr) != 'function' and row['result'] in ('match', 'giveup'):
+                import source_jobs
+                import uuid
+                row['layer'] = tier
+                source_jobs.finish(REPO, row, uuid.uuid4().hex, batch=self.a.batch_worker)
             jsonlog.append(LOG, json.dumps(row))
             self.after(row, tier, key)
             return row
@@ -991,6 +1047,8 @@ class Pipeline:
     def prepare_result(self, row):
         # Slow compiler/rename work belongs to the detached agent. The driver only applies its routing policy.
         addr = row['address']
+        if work_id.kind(addr) != 'function':
+            return
         if row['result'] == 'giveup' and not any(self.marked(addr, marker) for marker in ('COMPILER:', 'LTCG:')):
             verdict, detail = self.examine(addr)
             if verdict == 'name' and self.rename_in_place(addr):
@@ -1004,6 +1062,11 @@ class Pipeline:
         route = self.routes[member]
         model = route.model
         effort, budget = meta['effort'], meta['budget']
+        if work_id.kind(addr) != 'function':
+            import source_jobs
+            source_jobs.prepare(REPO, addr, delivered=self.a.batch_worker)
+            if meta.get('why'):
+                source_jobs.retry_context(REPO, addr, meta['why'])
         if route.host != 'local':
             from cloud import vmjob
             since, t0 = now(), time.time()
@@ -1053,7 +1116,7 @@ class Pipeline:
         except Exception as e:  # one agent never takes the pipeline down
             r, text, err = dict(cost_usd=0, usage={}, turns=0, checks=0), '', 'worker error: %r' % e
         secs = time.time() - t0
-        rec = self.filed_attempt(addr, since)
+        rec = (self.filed_attempt(addr, since) if work_id.kind(addr) == 'function' else source_jobs.verdict(addr, text))
         result = rec['result'] if rec else ('error' if (err or text.startswith('API error')) else
                                             'refused' if '(refused)' in text else 'no-result')
         report = text or err
@@ -1100,13 +1163,24 @@ class Pipeline:
         environment; same prompt, same tools, same bookkeeping as an API agent."""
         effort, budget = meta['effort'], meta['budget']
         label = label or (model_label(model) + (' (subscription)' if backend == 'claude' else ''))
-        prompt = CLI_PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget,
-                                   model_label=label, commands=CLI_COMMANDS[backend].format(addr=addr, label=label))
         env = {k: v for k, v in os.environ.items() if k not in self.keys and
                not k.startswith(('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'))}
-        workspace = 'scratch/' + addr
+        if work_id.kind(addr) == 'function':
+            prompt = CLI_PROMPT.format(repo=str(REPO), addr=addr, name=name, size=size, budget=budget,
+                                       model_label=label, commands=CLI_COMMANDS[backend].format(addr=addr, label=label))
+            workspace, commands, allowed, writable = 'scratch/'+addr, local_commands(addr,label), CLI_ALLOWED, None
+        else:
+            import source_jobs
+            plan, workspace, command, prompt = source_jobs.assignment(REPO, addr, budget)
+            writable = source_jobs.outputs(plan)
+            if backend == 'codex':
+                env['DAO_CHECK_WORK'] = str(REPO/workspace/'.checker')
+                prompt += '\nRepository root is '+str(REPO)+'. Resolve the listed paths and run the checker from that root.'
+            commands = [command]
+            allowed = ['Read','Glob','Grep','Bash('+command+')'] + [
+                tool+'('+workspace+'/'+p+')' for tool in ('Edit','Write') for p in writable]
         cmd, stdin = cli_command(backend, model, effort, self.a.subscription_timeout * 60, REPO, workspace,
-                                 prompt, local_commands(addr, label), CLI_ALLOWED)
+                                 prompt, commands, allowed, writable=writable)
         since, t0 = now(), time.time()
         out = err = ''
         try:
@@ -1121,10 +1195,10 @@ class Pipeline:
         text, usage, turns = self.parse_cli(backend, out)
         if backend == 'codex' and not text and '"turn.failed"' in out:
             err = (err + ' ' + out[-1500:]).strip()
-        rec = self.filed_attempt(addr, since)
+        rec = (self.filed_attempt(addr, since) if work_id.kind(addr) == 'function' else source_jobs.verdict(addr, text or ''))
         text = text or err or out[-500:]
         ran = usage.get('_checks_run')
-        if rec is None and re.search(r'RESULT %s GIVEUP' % re.escape(addr), text or '', re.I):
+        if work_id.kind(addr) == 'function' and rec is None and re.search(r'RESULT %s GIVEUP' % re.escape(addr), text or '', re.I):
             # the agent decided but did not file (2026-11-20: Luna's usual ending): file the give-up for it, so its
             # best code and notes are kept and the function escalates as any give-up does
             src = REPO / 'scratch' / addr / ('best.cpp' if (REPO / 'scratch' / addr / 'best.cpp').exists() else 'candidate.cpp')
@@ -1183,7 +1257,7 @@ class Pipeline:
                 text = it.get('text') or text
             elif ev.get('type') == 'item.completed' and it.get('type') == 'command_execution':
                 turns += 1
-                if 'daocheck.py' in (it.get('command') or ''):
+                if re.search(r'(?:dao|class)check\.py', it.get('command') or ''):
                     usage['_checks_run'] = usage.get('_checks_run', 0) + 1
             elif ev.get('type') == 'turn.completed':
                 usage = dict(ev.get('usage') or {}, _checks_run=usage.get('_checks_run', 0))
@@ -1238,7 +1312,7 @@ class Pipeline:
         if (host and host != 'local' and result in ('match', 'giveup')
                 and row.get('start_time', time.time()) >= self.host_health.get(endpoint, 0)):
             self.host_health.pop(endpoint, None)
-        if result not in ('match', 'giveup') and not remote_job and not row.get('salvaged'):
+        if work_id.kind(addr) == 'function' and result not in ('match', 'giveup') and not remote_job and not row.get('salvaged'):
             try:
                 self.salvage(row)
             except Exception as e:  # salvaging is a courtesy: never let it lose the run's record
@@ -1246,6 +1320,12 @@ class Pipeline:
         requeue = triage = None
         if result == 'match':
             pass
+        elif result == 'giveup' and work_id.kind(addr) != 'function':
+            if tier + 1 < len(self.tiers):
+                self.meta[addr].update(layer=tier+1, effort='high', why=report[-600:])
+                requeue = (addr, name, size, tier+1)
+            else:
+                triage = self.top_reason(tier)
         elif result == 'giveup' and self.marked(addr, 'COMPILER:'):
             triage = 'compiler-generated (no source of its own; check its name upstream)'
         elif result == 'giveup' and self.marked(addr, 'LTCG:'):
@@ -1262,7 +1342,7 @@ class Pipeline:
                           'template, a free function as free, the real base class, never an invented one): ' + sig)
                 # the rename tool could not do it, so it is structural (a base-class method, member vs free, a
                 # static's scope): a layer-1 model, not the cheap layer (6% there on 2026-11-19)
-                self.meta[int(addr, 16)] = dict(kind='fix-names', layer=min(1, len(self.tiers) - 1), effort='medium',
+                self.meta[work_id.key(addr)] = dict(kind='fix-names', layer=min(1, len(self.tiers) - 1), effort='medium',
                                                 budget=15, why='bytes match; names only, structural: ' + sig[:120])
                 requeue = (addr, name, size, min(1, len(self.tiers) - 1))
             elif verdict == 'name':
@@ -1275,7 +1355,7 @@ class Pipeline:
                           'one or two instructions. Start from the closest earlier attempt, spend at least %d checks, '
                           'and work through docs/compiler_tips.md "Only one register differs" one item per check. '
                           'Its notes: %s' % (last.get('score'), last.get('checks'), self.a.continue_checks, (last.get('notes') or '')[:300]))
-                self.meta[int(addr, 16)] = dict(kind='continue', layer=tier, effort='medium', budget=25,
+                self.meta[work_id.key(addr)] = dict(kind='continue', layer=tier, effort='medium', budget=25,
                                                 why='within %s points after %s checks' % (self.a.continue_score, last.get('checks')))
                 requeue = (addr, name, size, tier)
             elif verdict == 'tool':
@@ -1284,12 +1364,12 @@ class Pipeline:
                 triage = 'held: %s (the same failure in several functions: fix the cause, then requeue)' % sig
             elif tier == self.deep_layer() and not self.deep_retried(addr):
                 self.note(addr, self.deep_context(addr))
-                self.meta[int(addr, 16)] = dict(kind='deep', layer=tier, effort=self.a.deep_effort, budget=self.a.deep_budget,
+                self.meta[work_id.key(addr)] = dict(kind='deep', layer=tier, effort=self.a.deep_effort, budget=self.a.deep_budget,
                                                 why='the escalation layer again, higher effort, every earlier note')
                 requeue = (addr, name, size, tier)
             elif tier + 1 < len(self.tiers) and self.backend_of(tier + 1) != 'gemini-api@local':
                 # (escalation stops before the paid API tiers: those are only reached when a subscription ran out)
-                self.meta[int(addr, 16)] = dict(kind='escalate', layer=tier + 1, effort='high',
+                self.meta[work_id.key(addr)] = dict(kind='escalate', layer=tier + 1, effort='high',
                                                 budget=40 if size > 200 else 25, why='escalated after give-up')
                 requeue = (addr, name, size, tier + 1)
             else:
@@ -1344,7 +1424,7 @@ class Pipeline:
             self.release(addr)
         with self.lock:
             if requeue:
-                self.taken.discard(int(addr, 16))
+                self.taken.discard(work_id.key(addr))
                 self.front.append(requeue)
             self.cost += row['cost_usd'] or 0
             self.done += 1
@@ -1548,13 +1628,14 @@ class Pipeline:
             print('  %-7s %d/%d matched, $%.2f, %.0f s per run, %s per match' % (
                 m, s['match'], s['runs'], s['cost'], s['secs'] / max(1, s['runs']),
                 '$%.4f' % (s['cost'] / s['match']) if s['match'] else '-'))
-        n = len(list(TRIAGE.glob('0x*.json'))) if TRIAGE.exists() else 0
-        print('  %d function(s) wait in build/triage/ (python tools/triage.py)' % n)
+        n = len(list(TRIAGE.glob('*.json'))) if TRIAGE.exists() else 0
+        print('  %d job(s) wait in build/triage/ (python tools/triage.py)' % n)
 
 
 def parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--only', help='restrict work to a file of hexadecimal addresses, one per line')
+    ap.add_argument('--work', choices=sorted(work_id.WORK), default='functions')
+    ap.add_argument('--only', help='restrict work to listed function, class or adoption identifiers, one per line')
     ap.add_argument('--batch-worker', action='store_true', help='local runners only, disable repository maintenance')
     ap.add_argument('--parallel', type=int, default=64, help='total agent target before the machine and backend limits')
     ap.add_argument('--count', type=int, default=0, help='stop after this many agent runs (0: no limit)')

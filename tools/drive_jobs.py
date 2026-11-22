@@ -13,6 +13,7 @@ import threading
 import time
 from pathlib import Path
 
+import work_id
 import drive_config as config
 import jsonlog
 import psutil
@@ -270,6 +271,7 @@ def run_child(folder, pipeline, make_parser):
             contain_worker()
         a = make_parser().parse_args([])
         a.tiers = spec['member']
+        a.batch_worker = spec.get('batch_worker', False)
         a.subscription_timeout = spec['timeout']
         a.api_key_env = spec['key_env']
         a.hosts = spec.get('hosts', config.DEFAULT_HOSTS)
@@ -283,7 +285,8 @@ def run_child(folder, pipeline, make_parser):
         p.attempt_offset = spec['attempt_offset']
         row = p.run_agent(addr, name, size, spec['member'], spec['meta'], spec['key'])
     except Exception as exc:
-        row = error_row(spec, 'worker error: ' + type(exc).__name__)
+        detail = str(exc)[:500] if work_id.kind(addr) != 'function' and isinstance(exc, (ValueError, OSError)) else ''
+        row = error_row(spec, 'worker error: ' + type(exc).__name__ + (' - '+detail if detail else ''))
     # A worker may have filed successfully just before an exception.
     if row['result'] not in ('match', 'giveup'):
         attempt = attempt_since(folder.parents[2] / 'attempts.jsonl', spec['attempt_offset'], addr)
@@ -325,7 +328,7 @@ class Scheduler:
         self.stopping = False
         # gitsync may wait for a network push. It owns a separate lock and survives a role handoff.
         self.p.commit = self.request_commit
-        self.only = ({int(line, 16) for line in Path(pipeline.a.only).read_text().splitlines() if line.strip()}
+        self.only = ({work_id.key(line) for line in Path(pipeline.a.only).read_text().splitlines() if line.strip()}
                      if getattr(pipeline.a, 'only', None) else None)
         self.previewed = set()
         self.restore()
@@ -338,7 +341,7 @@ class Scheduler:
         if not fresh:
             state.update(exhausted=sorted(p.exhausted), caps=p.caps, ceilings=p.ceilings,
                          overrides=p.settings.overrides)
-        state.update(front=[(job, p.meta.get(int(job[0], 16), {})) for job in p.front],
+        state.update(front=[(job, p.meta.get(work_id.key(job[0]), {})) for job in p.front],
                      last_completed=self.last_completed, handoff_seen=self.handoff_seen)
         atomic_json(self.state, state)
 
@@ -370,7 +373,7 @@ class Scheduler:
                 p.caps[b] = min(cap, p.limit_of(b))
         for job, meta in state.get('front', ()):
             p.front.append(tuple(job))
-            p.meta[int(job[0], 16)] = meta
+            p.meta[work_id.key(job[0])] = meta
         self.last_completed = state.get('last_completed')
         self.handoff_seen = state.get('handoff_seen', False)
         self.control()
@@ -383,8 +386,8 @@ class Scheduler:
                 continue
             addr = spec['job'][0]
             p.front = [j for j in p.front if j[0] != addr]
-            p.meta[int(addr, 16)] = spec.get('policy', spec['meta'])
-            p.taken.add(int(addr, 16))
+            p.meta[work_id.key(addr)] = spec.get('policy', spec['meta'])
+            p.taken.add(work_id.key(addr))
             p.launched = max(p.launched, spec['sequence'])
             self.pending[folder] = spec
             b = spec['backend']
@@ -411,7 +414,7 @@ class Scheduler:
         p = self.p
         changes = p.read_control()
         self.last_config = time.monotonic()
-        if {'min', 'max_size', 'requeued_only', 'requeue_skip_haiku', 'haiku_max', 'sonnet_max',
+        if {'work', 'min', 'max_size', 'requeued_only', 'requeue_skip_haiku', 'haiku_max', 'sonnet_max',
             'retry_penalty', 'start_layer', 'deep_retry', 'deep_layer', 'deep_retries', 'dry_run'} & changes.keys():
             self.need_refill = True
             p.queue.clear()
@@ -443,10 +446,10 @@ class Scheduler:
         folder = self.active / secrets.token_hex(16)
         folder.mkdir()
         attempt_log = self.build / 'attempts.jsonl'
-        spec = dict(job=job, member=member, backend=backend, hosts=p.a.hosts, account=route.account,
-                    endpoint=p.endpoint(route.host), provider=route.provider, meta=p.dispatch_meta(p.meta.get(int(addr, 16), {}),
+        spec = dict(job=job, batch_worker=p.a.batch_worker, member=member, backend=backend, hosts=p.a.hosts, account=route.account,
+                    endpoint=p.endpoint(route.host), provider=route.provider, meta=p.dispatch_meta(p.meta.get(work_id.key(addr), {}),
                     member, tier, size), key=key, key_env=p.a.api_key_env, subscription=p.subscription,
-                    policy=p.meta.get(int(addr, 16), {}), started=time.strftime('%Y-%m-%dT%H:%M:%S'), start_time=time.time(), claim=addr,
+                    policy=p.meta.get(work_id.key(addr), {}), started=time.strftime('%Y-%m-%dT%H:%M:%S'), start_time=time.time(), claim=work_id.filename(addr),
                     timeout=p.a.subscription_timeout, sequence=p.launched + 1,
                     attempt_offset=attempt_log.stat().st_size if attempt_log.exists() else 0)
         atomic_json(folder / 'job.json', spec)
@@ -456,7 +459,7 @@ class Scheduler:
         token = folder / 'claim'
         token.write_text(folder.name, encoding='ascii')
         try:
-            os.link(token, claims / addr)
+            os.link(token, claims / spec['claim'])
         except FileExistsError:
             p.done_with(backend, spec['endpoint'], spec['provider'])
             p.free(key)
@@ -466,7 +469,7 @@ class Scheduler:
             return
         self.pending[folder] = spec
         p.launched += 1
-        p.taken.add(int(addr, 16))
+        p.taken.add(work_id.key(addr))
         try:
             proc = detach([sys.executable, str(self.repo/'tools/drive.py'), '--run-job', str(folder)], self.repo)
             self.procs[folder] = proc
@@ -500,35 +503,38 @@ class Scheduler:
             i = 0
             while i < len(queue):
                 addr, name, size, layer = queue[i]
-                if self.only is not None and int(addr, 16) not in self.only:
+                if not work_id.selected(addr, p.a.work):
+                    i += 1
+                    continue
+                if self.only is not None and work_id.key(addr) not in self.only:
                     queue.pop(i)
                     continue
                 tier = min(max(0, layer), len(p.tiers)-1)
-                if queue is p.front and (not p.a.min <= size <= p.a.max_size or int(addr, 16) in self.previewed):
+                if queue is p.front and ((work_id.kind(addr) == "function" and not p.a.min <= size <= p.a.max_size) or work_id.key(addr) in self.previewed):
                     i += 1
                     continue  # preserve explicit continuations while the size filter or preview is in effect
-                if not p.a.min <= size <= p.a.max_size or int(addr, 16) in p.taken:
+                if (work_id.kind(addr) == "function" and not p.a.min <= size <= p.a.max_size) or work_id.key(addr) in p.taken:
                     queue.pop(i)
                     continue
-                if tier in blocked:
+                if (tier, work_id.kind(addr)) in blocked:
                     i += 1
                     continue
                 job = (addr, name, size, tier)
-                if any((self.repo/'src').glob('*/%s_*.cpp' % addr)):
+                if work_id.kind(addr) == 'function' and any((self.repo/'src').glob('*/%s_*.cpp' % addr)):
                     queue.pop(i)
                     continue
                 if p.a.dry_run:
                     if queue is not p.front:
                         queue.pop(i)
                     print('[dry-run] %s %s (%s, %d bytes)' % (p.tiers[tier], addr, name, size), flush=True)
-                    self.previewed.add(int(addr, 16))
+                    self.previewed.add(work_id.key(addr))
                     p.done += 1
                     p.launched += 1
-                    p.taken.add(int(addr, 16))
+                    p.taken.add(work_id.key(addr))
                     return True
-                member, backend = p.choose(tier)
+                member, backend = p.choose(tier, addr)
                 if member is None:
-                    blocked.add(tier)
+                    blocked.add((tier, work_id.kind(addr)))
                     i += 1
                     continue
                 queue.pop(i)
@@ -552,7 +558,7 @@ class Scheduler:
         if row is None:
             print('requeuing %s: worker exited without a result' % addr, flush=True)
             p.front.append((addr, name, size, tier))
-            p.taken.discard(int(addr, 16))
+            p.taken.discard(work_id.key(addr))
         else:
             log = self.build / 'driver.jsonl'
             row['job_id'] = folder.name
@@ -560,6 +566,12 @@ class Scheduler:
             row['start_time'] = spec['start_time']
             row['account'] = spec['account']
             row['endpoint'] = spec['endpoint']
+            if work_id.kind(addr) != 'function' and row['result'] in ('match', 'giveup'):
+                import source_jobs
+                row['layer'] = tier
+                source_jobs.finish(self.repo, row, folder.name, batch=p.a.batch_worker)
+                if row['result'] == 'match':
+                    self.need_refill = True
             receipt = folder / 'filing.json'
             offset = read(receipt)
             if offset is None:
@@ -585,7 +597,12 @@ class Scheduler:
                 p.after(row, tier, spec['key'])
             finally:
                 p.filing = None
-        claim = self.build/'claims'/addr
+        if work_id.kind(addr) != 'function':
+            # Inventory can rediscover this same file when a new header becomes available.
+            p.taken.discard(work_id.key(addr))
+            p.queue[:] = [job for job in p.queue if job[0] != addr]
+            self.need_refill = True
+        claim = self.build/'claims'/spec['claim']
         if claim.exists() and claim.read_text() == folder.name:
             claim.unlink()
         p.free(spec['key'])
@@ -673,7 +690,7 @@ class Scheduler:
             try:
                 snapshot, triage = self.refilling.result()
                 if not self.need_refill:
-                    skip = p.taken | {int(j[0], 16) for j in p.front}
+                    skip = p.taken | {work_id.key(j[0]) for j in p.front}
                     for item in triage:
                         if self.role.requested():
                             return
@@ -683,10 +700,10 @@ class Scheduler:
                                 self.refilling = None
                                 self.need_refill = True
                                 return
-                        if not p.a.dry_run and int(item[0], 16) not in skip:
+                        if not p.a.dry_run and work_id.key(item[0]) not in skip:
                             p.to_triage(*item)
-                    p.queue = [j for j in snapshot.queue if int(j[0], 16) not in skip]
-                    p.meta.update({int(j[0], 16): snapshot.meta[int(j[0], 16)] for j in p.queue})
+                    p.queue = [j for j in snapshot.queue if work_id.key(j[0]) not in skip]
+                    p.meta.update({work_id.key(j[0]): snapshot.meta[work_id.key(j[0])] for j in p.queue})
             except Exception as exc:
                 print('queue scan failed: %r' % exc, flush=True)
             self.refilling = None
@@ -736,7 +753,8 @@ class Scheduler:
                     if self.dispatch():
                         self.idle = None
                         continue
-                    eligible_front = any(p.a.min <= job[2] <= p.a.max_size and int(job[0], 16) not in self.previewed
+                    eligible_front = any(work_id.selected(job[0], p.a.work) and
+                                         (work_id.kind(job[0]) != 'function' or p.a.min <= job[2] <= p.a.max_size) and work_id.key(job[0]) not in self.previewed
                                          for job in p.front)
                     if p.last_refill and not (eligible_front or p.queue or self.pending or p.a.forever or p.control.get('pause')):
                         self.idle = self.idle or time.monotonic()

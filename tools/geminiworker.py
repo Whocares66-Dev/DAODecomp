@@ -101,23 +101,14 @@ def _work(addr, name, size, model, budget, max_turns, effort):
     model = MODELS.get(model, model)
     budget = budget or (25 if size <= 200 else 40)
     key = api_key()
-    for attempt in range(3):
-        out, code = apiworker.run_py([str(REPO / 'tools' / 'packet.py'), addr])
-        p = REPO / 'scratch' / addr / 'packet.md'
-        if code == 0 and p.exists():
-            break
-        time.sleep(3)
-    else:
-        raise RuntimeError('packet.py failed (exit %s): %s' % (code, out[-600:]))
-    packet = p.read_text(encoding='utf-8', errors='replace')
     task = apiworker.Task(addr, model, budget)
-    first = ('Your function is %s (%s, %d bytes). Check budget: %d. Its packet follows; the starter candidate is at '
-             'scratch/%s/candidate.cpp.\n\n%s' % (addr, name, size, budget, addr, packet))
+    packet = apiworker.prepare_packet(task, addr, None)
+    first = (task.instructions if task.plan else 'Decompile %s (%s). Budget %d checks.' % (addr,name,budget)) + '\n' + packet
     contents = [{'role': 'user', 'parts': [{'text': first}]}]
     # effort: Gemini's thinking config (thinkingBudget / thinkingLevel) is not documented for the gemini-4 models
     # here, and a wrong field is a 400, so effort is ignored.
-    body = {'systemInstruction': {'parts': [{'text': apiworker.system_prompt()}]},
-            'tools': [{'functionDeclarations': DECLARATIONS}],
+    body = {'systemInstruction': {'parts': [{'text': apiworker.system_prompt(task)}]},
+            'tools': [{'functionDeclarations': [dict(name=t['name'],description=t['description'],parameters=_schema(t['input_schema'])) for t in apiworker.task_tools(task)]}],
             'toolConfig': {'functionCallingConfig': {'mode': 'AUTO'}},
             'generationConfig': {'maxOutputTokens': 32000}}
     usage = dict(input_tokens=0, output_tokens=0, cache_read_input_tokens=0, cache_creation_input_tokens=0)
@@ -177,6 +168,8 @@ def _work(addr, name, size, model, budget, max_turns, effort):
         contents.append({'role': 'user', 'parts': results})
     p = PRICES.get(model, (0, 0, 0))
     cost = (usage['input_tokens'] * p[0] + usage['output_tokens'] * p[1] + usage['cache_read_input_tokens'] * p[2]) / 1e6
+    if task.plan and task.finished:
+        text = 'RESULT %s %s %d' % (addr, task.finished.upper(), task.checks)
     return dict(result_text=text, cost_usd=cost, usage=usage, turns=turns, finished=task.finished, checks=task.checks)
 
 

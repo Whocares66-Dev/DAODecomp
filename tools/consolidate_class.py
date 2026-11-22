@@ -601,7 +601,9 @@ def consolidate(cls, dry):
         current = hierarchy.select(hierarchy.build(), cls)
         if current != selected:
             raise ValueError("class inventory changed during verification; rerun")
-        stage(files, artifacts, hashes)
+        from source_jobs import filing_lock
+        with filing_lock(ROOT):
+            stage(files, artifacts, hashes)
     print(f"{cls}: {report['functions']['matched']}/{report['functions']['total']} functions, "
           + ", ".join(f"{k} {report[k]['status']}" for k in ("compile", "vftables", "rtti", "size")))
     print(report_file)

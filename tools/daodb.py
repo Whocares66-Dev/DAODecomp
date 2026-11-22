@@ -24,6 +24,11 @@ REPO = Path(__file__).resolve().parent.parent
 NON_ENGINE = ('ThirdParty:', 'Compiler:', 'Linker:')
 
 
+def check_work(default):
+    # A source-job Codex CLI runs with only its draft directory writable.
+    return Path(os.environ.get('DAO_CHECK_WORK') or default)
+
+
 def _cached(name, sources, build):
     """build() once per change of its source files, kept as a pickle under build/out: every check, packet and
     accept is its own process, and parsing the 100k-row table each time was most of a check's CPU."""
@@ -38,6 +43,8 @@ def _cached(name, sources, build):
     except (OSError, EOFError, pickle.UnpicklingError, ValueError):
         pass
     value = build()
+    if os.environ.get('DAO_CHECK_WORK'):
+        return value  # private checker processes read shared caches but never publish them
     cache.parent.mkdir(parents=True, exist_ok=True)
     import uuid
     tmp = cache.with_name('%s.%d.%s.tmp' % (name, os.getpid(), uuid.uuid4().hex[:8]))
