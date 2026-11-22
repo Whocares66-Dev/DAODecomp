@@ -1,13 +1,5 @@
 #include <xmmintrin.h>
-
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
+#include "GraphicsStructures/TriggerSubObject.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template<class T>
@@ -24,12 +16,6 @@ int __cdecl SegmentIntersectsPolygon(void* verts, int count, void* a, void* b, v
 }
 
 namespace GraphicsStructures {
-class TriggerSubObject {
-public:
-    int pad0;
-    ECBase::ECDynArray<Math::Vector4f> points;
-};
-
 class Object {
 public:
     int IntersectTriggerPolygonSegment(void* start, void* endInOut, void* outHit, void* unused, void* outNormal);
@@ -43,15 +29,15 @@ private:
 int GraphicsStructures::Object::IntersectTriggerPolygonSegment(void* start, void* endInOut, void* outHit, void* unused, void* outNormal)
 {
     unsigned int index = 0;
-    if (triggerSubObject->points.count > 0) {
+    if (triggerSubObject->triangleCorners.size > 0) {
         do {
-            int hit = Geometry::SegmentIntersectsPolygon(triggerSubObject->points.At(index), 3, start, endInOut, endInOut, outNormal);
+            int hit = Geometry::SegmentIntersectsPolygon(((ECBase::ECDynArray<Math::Vector4f>*)&triggerSubObject->triangleCorners)->At(index), 3, start, endInOut, endInOut, outNormal);
             if (hit) {
                 *(__m128*)outHit = *(__m128*)endInOut;
                 return hit;
             }
             index += 3;
-        } while (index < triggerSubObject->points.count);
+        } while (index < triggerSubObject->triangleCorners.size);
     }
     return 0;
 }

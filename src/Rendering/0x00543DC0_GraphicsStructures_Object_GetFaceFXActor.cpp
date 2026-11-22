@@ -1,6 +1,7 @@
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 #include "Physics/ISimulatable.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/IFaceAnimatable.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 
 
@@ -12,17 +13,6 @@ public:
 
 namespace Physics {
 
-}
-
-namespace FacialAnimation {
-class IFaceAnimatable {
-public:
-    virtual ~IFaceAnimatable();
-    virtual void* GetFaceFXActor();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-};
 }
 
 struct Node {
@@ -41,15 +31,15 @@ public:
     virtual void GetScene();
     virtual void SetScene();
     virtual void* vfAC();
-    void* GetFaceFXActor();
+    virtual void vfunction1();
 };
 }
 
 // FUNCTION: 0x00543DC0
-void* GraphicsStructures::Object::GetFaceFXActor()
+void GraphicsStructures::Object::vfunction1()
 {
     Object* obj = this;
     Stub* s = (Stub*)obj->vfAC();
     Node* n = s->GetDword_0x0();
-    return n->faceFXActor;
+    (void)*(void* volatile*)&n->faceFXActor;
 }

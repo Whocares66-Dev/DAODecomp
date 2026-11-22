@@ -1,18 +1,9 @@
+// The shared header declares only the billboard method on SpeedTreeModel.
+// Supply the model members used here until its full declaration is shared.
+#define FillBillboardInstance(...) FillBillboardInstance(__VA_ARGS__); int pad0[0x1e8 / 4]; int instanceCount; void* CreateInstance()
+#include "GraphicsStructures/SpeedTreeInstance.h"
+#undef FillBillboardInstance
 namespace GraphicsStructures {
-
-class SpeedTreeInstance {
-public:
-    SpeedTreeInstance(void* model, int id);
-private:
-    int pad0[0x130 / 4];
-};
-
-class SpeedTreeModel {
-public:
-    int pad0[0x1e8 / 4];
-    int instanceCount;
-    void* CreateInstance();
-};
 
 // FUNCTION: 0x00532830
 void* SpeedTreeModel::CreateInstance()
@@ -23,3 +14,5 @@ void* SpeedTreeModel::CreateInstance()
 }
 
 }
+
+

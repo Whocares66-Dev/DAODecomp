@@ -1,4 +1,13 @@
 #include <intrin.h>
+// Isolate the render-context dependency's older vector declaration.
+#define Vector4f RenderContextVector4f
+#include "Renderer/RenderContext.h"
+#undef Vector4f
+#include "Graphics.h"  // verified class header (tools/adopt.py)
+// The instance header carries only a billboard-facing model declaration.
+#define SpeedTreeModel BillboardSpeedTreeModel
+#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
+#undef SpeedTreeModel
 // Candidate for 0x00534CF0 SpeedTree::DrawFadedInstances.
 
 struct Vec3 {
@@ -7,30 +16,17 @@ struct Vec3 {
     float z;
 };
 
-class Graphics {
-public:
-    bool SetMaterialOpacity(int id, float opacity);
-    char pad0[0x1c];
-    char dirty;
-};
-
+// The embedded override starts at +0xB4 in the material instance.
+#pragma pack(push, 4)
 class MaterialObjectInstance {
     char pad0[0xb4];
 public:
     Graphics stateOverride;
 };
+#pragma pack(pop)
 
 namespace GraphicsStructures {
 class SpeedTreeModel;
-
-class SpeedTreeInstance {
-public:
-    bool IsVisible();
-private:
-    char pad0[0x10];
-public:
-    SpeedTreeModel* model;
-};
 
 class SpeedTreeModel {
 public:
@@ -91,31 +87,31 @@ void __cdecl SpeedTree::DrawFadedInstances(void* renderContext)
         visible = inst->IsVisible();
 tested:
         if (visible) {
-            SpeedTreeModel* model = inst->model;
+            SpeedTreeModel* model = reinterpret_cast<SpeedTreeModel*>(inst->model);
             Graphics* mat;
             if (model->SelectKind(1)) {
                 mat = &model->branchMaterial->stateOverride;
                 mat->SetMaterialOpacity(2, -1.0f);
                 model->DrawInstance(inst, renderContext);
-                mat->dirty = 0;
+                mat->unk1C = false;
             }
             if (model->SelectKind(2)) {
                 Graphics* mat = &model->frondMaterial->stateOverride;
                 mat->SetMaterialOpacity(2, -1.0f);
                 model->DrawInstance(inst, renderContext);
-                mat->dirty = 0;
+                mat->unk1C = false;
             }
             if (model->SelectKind(4)) {
                 Graphics* mat = &model->leafCardMaterial->stateOverride;
                 mat->SetMaterialOpacity(2, -1.0f);
                 model->DrawInstance(inst, renderContext);
-                mat->dirty = 0;
+                mat->unk1C = false;
             }
             if (model->SelectKind(8)) {
                 Graphics* mat = &model->leafMeshMaterial->stateOverride;
                 mat->SetMaterialOpacity(2, -1.0f);
                 model->DrawInstance(inst, renderContext);
-                mat->dirty = 0;
+                mat->unk1C = false;
             }
         }
         ++begin;

@@ -1,52 +1,55 @@
-// Candidate for 0x0052D870 GraphicsStructures::SpeedTreeModel::CreateMaterials. Check: python tools/daocheck.py <this file>
+// Candidate for 0x0052D870 GraphicsStructures::SpeedTreeModel::CreateMaterials.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+// The standalone headers carry different declarations of unused dependencies.
+#define _interlockedbittestandset manager_bittestandset
+#define _interlockedbittestandreset manager_bittestandreset
+#define wstring ManagerWstring
+#include "Graphics/MaterialObjectManager.h"
+#undef wstring
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+
+#define Attribute OverrideAttribute
+#define MaterialPass OverrideMaterialPass
+#define MaterialTechnique OverrideMaterialTechnique
+#define MaterialSemantic OverrideMaterialSemantic
+// Match the C linkage used by the technique header below.
+extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "Graphics/MaterialStateOverride.h"
+#undef Attribute
+#undef MaterialSemantic
+#undef MaterialTechnique
+#undef MaterialPass
+
+#define wstring TechniqueWstring
+#define vector TechniqueVector
+#define IMemoryFootprint TechniqueMemoryFootprint
+#define MaterialPass TechniqueMaterialPass
+#include "Graphics/MaterialTechnique.h"
+#undef MaterialPass
+#undef IMemoryFootprint
+#undef vector
+#undef wstring
+
+#define wstring SemanticWstring
+#define IMemoryFootprint SemanticMemoryFootprint
+#include "Graphics/MaterialSemantic.h"
+#undef IMemoryFootprint
+#undef wstring
 
 namespace Graphics {
-class MaterialTechnique {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual class MaterialPass* GetPass(int index);
-};
-
 class MaterialPass {
 public:
     void* FindStateBlockEntry(int state);
 };
-
-class MaterialStateOverride {
-public:
-    void Reset(int m);
-    void AddState(int state, int value);
-};
-
-class MaterialSemantic {
-public:
-    MaterialTechnique* GetTechnique();
-};
-
-class MaterialObjectManager {
-public:
-    static MaterialObjectManager* Get();
-    void* CreateInstance(void* name);
-};
 }
 
+// This attribute is polymorphic; the override header's helper is not.
 namespace SmartData {
 class Attribute {
 public:
     virtual ~Attribute();
-    Graphics::MaterialSemantic* Get();
+    void* Get();
 };
 }
 
@@ -110,10 +113,10 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     if (!frondMaterial) {
         return false;
     }
-    if (frondMaterial->Get()) {
-        if (frondMaterial->Get()->GetTechnique()) {
-            if (frondMaterial->Get()->GetTechnique()->GetPass(0)) {
-                field_0xD4C = frondMaterial->Get()->GetTechnique()->GetPass(0)->FindStateBlockEntry(9);
+    if (((Graphics::MaterialSemantic*)frondMaterial->Get())) {
+        if (((Graphics::MaterialSemantic*)frondMaterial->Get())->GetTechnique()) {
+            if (((Graphics::MaterialTechnique*)((Graphics::MaterialSemantic*)frondMaterial->Get())->GetTechnique())->GetPass(0)) {
+                field_0xD4C = ((Graphics::MaterialPass*)((Graphics::MaterialTechnique*)((Graphics::MaterialSemantic*)frondMaterial->Get())->GetTechnique())->GetPass(0))->FindStateBlockEntry(9);
             }
         }
     }
@@ -127,10 +130,10 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     if (!leafCardMaterial) {
         return false;
     }
-    if (leafCardMaterial->Get()) {
-        if (leafCardMaterial->Get()->GetTechnique()) {
-            if (leafCardMaterial->Get()->GetTechnique()->GetPass(0)) {
-                field_0xD50 = leafCardMaterial->Get()->GetTechnique()->GetPass(0)->FindStateBlockEntry(9);
+    if (((Graphics::MaterialSemantic*)leafCardMaterial->Get())) {
+        if (((Graphics::MaterialSemantic*)leafCardMaterial->Get())->GetTechnique()) {
+            if (((Graphics::MaterialTechnique*)((Graphics::MaterialSemantic*)leafCardMaterial->Get())->GetTechnique())->GetPass(0)) {
+                field_0xD50 = ((Graphics::MaterialPass*)((Graphics::MaterialTechnique*)((Graphics::MaterialSemantic*)leafCardMaterial->Get())->GetTechnique())->GetPass(0))->FindStateBlockEntry(9);
             }
         }
     }

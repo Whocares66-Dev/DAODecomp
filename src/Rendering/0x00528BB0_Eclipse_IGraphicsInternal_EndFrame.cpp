@@ -1,31 +1,23 @@
+extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Eclipse/IGraphics.h"
 #include "IGameRenderOperation.h"
-#include "Eclipse/UpdateAndRenderLoadingGUITask.h"  // verified class header (tools/adopt.py)
+// The reconstructed headers carry different container and string declarations.
+// Use the scene containers and the complete string copy API in this unit.
+#define NOMINMAX
+#include "ECFileAccess/ImageTextInfo.h"
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"
+#define wstring SceneWString
+#include "Graphics/ISceneInstance.h"
+#undef wstring
+
+#define std ThreadManagerStd
+#define ECBase ThreadManagerECBase
+#define Task ThreadManagerTask
+#include "Multithreading/ThreadManager.h"
+#undef Task
+#undef ECBase
+#undef std
 // Candidate for 0x00528BB0 Eclipse::IGraphicsInternal::EndFrame.
-
-namespace std {
-struct wstring {
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
-
-namespace Multithreading {
-
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool RemoveTask(Task* task);
-    bool QueueTask(Task* waiter, Task* task);
-};
-}
-
-namespace Eclipse {
-
-}
 
 struct Quad { int a,b,c,d; Quad(int x=0, int y=0, int z=0, int w=0) : a(x),b(y),c(z),d(w) {} };
 namespace Renderer {
@@ -160,36 +152,7 @@ public:
 };
 }
 
-namespace Graphics {
-class ISceneInstance {
-public:
-    bool IsActive();
-    char pad0[0x11];
-    unsigned char drawOnce;
-};
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-};
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    T& operator[](unsigned i) { if (i < size()) return std::vector<T>::operator[](i); return s_default; }
-    static T s_default;
-};
-}
-
-class Core {
+class RenderOperationRange {
 public:
     std::vector<int> values;
     template<class T> void GetVectorRange(T** outBegin, T** outEnd);
@@ -211,7 +174,7 @@ public:
     unsigned char gameRenderingFlag;                  // +0x114
     bool f_115;                                       // +0x115
     char pad116[0x6];
-    Core vecRange;                 // +0x11C
+    RenderOperationRange vecRange;                 // +0x11C
     std::wstring screenshotName;                      // +0x12C
     int f148;                                         // +0x148
     int f14C;                                         // +0x14C
@@ -235,7 +198,7 @@ extern unsigned char g_finalScenePass;
 extern unsigned char* g_GUISystem;
 extern std::wstring g_emptyString;
 
-template<class T> void Core::GetVectorRange(T** outBegin, T** outEnd)
+template<class T> void RenderOperationRange::GetVectorRange(T** outBegin, T** outEnd)
 {
     if (values.size() != 0) {
         *outBegin = (T*)values.first;
@@ -276,12 +239,12 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
     ((Stub*)TexManager::TextureManager::Get())->NoOp();
 
     for (i = 0; i < offscreenScenes.size(); ++i) {
-        scene = offscreenScenes[i];
+        scene = offscreenScenes.At(i);
         if (scenesFlag) scene->drawOnce = 1;
         if (scene->IsActive()) {
             ++s_scenesRendered;
             g_finalScenePass = 0;
-            RenderScene(offscreenScenes[i]);
+            RenderScene(offscreenScenes.At(i));
         }
     }
 

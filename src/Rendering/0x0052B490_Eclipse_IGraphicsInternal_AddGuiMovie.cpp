@@ -1,3 +1,4 @@
+#include "GuiMovieSet.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 unsigned GetCurrentThreadId();
 }
@@ -9,21 +10,15 @@ struct GuiMovieVtbl {
     void (__fastcall *release)(void* self, int zero);
 };
 
-class GuiMovie {
-public:
-    char pad0[8];
-    GuiMovieVtbl* vt8;
-};
-
 class MovieRefPtr {
 public:
     GuiMovie* p;
     __forceinline MovieRefPtr(const MovieRefPtr& o) {
-        if (o.p) o.p->vt8->addRef(o.p);
+        if (o.p) (*(GuiMovieVtbl**)((char*)o.p + 8))->addRef(o.p);
         p = o.p;
     }
     __forceinline ~MovieRefPtr() {
-        if (p) p->vt8->release(p, 0);
+        if (p) (*(GuiMovieVtbl**)((char*)p + 8))->release(p, 0);
     }
 };
 
@@ -44,12 +39,6 @@ public:
     int unk10;
 };
 
-struct GuiMovieFindResult {
-    void* set;
-    void* node;
-    bool found;
-};
-
 namespace std {
 template<class T> class _Tree {
 public:
@@ -57,14 +46,18 @@ public:
 };
 }
 
-class GuiMovieSet : public std::_Tree<GuiMovieEntry> {
-public:
-    GuiMovieFindResult Find(MovieRefPtr movie);
+struct GuiMovieFindResult {
+    void* set;
+    void* node;
+    bool found;
 };
 
 __forceinline GuiMovieFindResult FindMovie(GuiMovieSet& set, const MovieRefPtr& view)
 {
-    GuiMovieFindResult r = set.Find(GuiMovieRef(view).movie);
+    typedef PairIB (GuiMovieSet::*HeaderFind)(MovieRef);
+    typedef void (GuiMovieSet::*CallerFind)(void*, MovieRefPtr);
+    GuiMovieFindResult r;
+    (set.*reinterpret_cast<CallerFind>(static_cast<HeaderFind>(&GuiMovieSet::Find)))(&r, GuiMovieRef(view).movie);
     return r;
 }
 
@@ -84,6 +77,6 @@ void Eclipse::IGraphicsInternal::AddGuiMovie(MovieRefPtr view, int layer, int re
         return;
     if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId) {
         if (!FindMovie(guiMovies, view).found)
-            guiMovies.insert(GuiMovieEntry(view, layer, rect));
+            reinterpret_cast<std::_Tree<GuiMovieEntry>&>(guiMovies).insert(GuiMovieEntry(view, layer, rect));
     }
 }

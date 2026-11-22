@@ -1,33 +1,45 @@
 #include <intrin.h>
 namespace std {
-template<class T> struct vector { void push_back(const T& value); };
+template<class T> struct vector;
+
+// ModelGroup embeds this specialization, so declare its member before the header.
+template<> struct vector<unsigned int> {
+    int pad[4];
+    vector(unsigned int n = 0);
+    ~vector() throw();
+    void push_back(const unsigned int& value);
+};
 }
+
+#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
 struct SpeedTreeInstance { int pad0[4]; void* model; };
 class SpeedTree { public: void GrowBoundsByInstance(SpeedTreeInstance* instance); };
 namespace GraphicsStructures {
-class SpeedTreeForest : public SpeedTree {
+class SpeedTreeModel;
+class SpeedTreeForestState;
+namespace SpeedTreeForest {
+// MSVC passes this aggregate on the stack and the forest pointer in ECX.
+struct ModelArgument { SpeedTreeModel* model; };
+ModelGroup* __fastcall GetModelGroup(SpeedTreeForestState* forest, ModelArgument model);
+}
+class SpeedTreeForestState : public SpeedTree {
 public:
-    struct ModelGroup { int unk0; std::vector<unsigned int> members; };
     void AddInstance(SpeedTreeInstance* __restrict instance);
-    ModelGroup* GetModelGroup(void* model);
+
 };
 }
 // FUNCTION: 0x005370A0
-void GraphicsStructures::SpeedTreeForest::AddInstance(SpeedTreeInstance* __restrict instance)
+void GraphicsStructures::SpeedTreeForestState::AddInstance(SpeedTreeInstance* __restrict instance)
 {
     const unsigned int* __restrict value = (const unsigned int*)&instance;
     void* p = instance;
     if (p) {
         GrowBoundsByInstance(static_cast<SpeedTreeInstance*>(p));
         p = static_cast<SpeedTreeInstance*>(p)->model;
-        ModelGroup* group = GetModelGroup(p);
+        SpeedTreeForest::ModelArgument model = {static_cast<SpeedTreeModel*>(p)};
+        SpeedTreeForest::ModelGroup* group = SpeedTreeForest::GetModelGroup(this, model);
 
-        group->members.push_back(*value);
+        group->instances.push_back(*value);
         _ReadWriteBarrier();
     }
 }
-
-
-
-
-

@@ -1,11 +1,59 @@
 // Candidate for 0x00527C70 Eclipse::IGraphicsInternal::StopRenderer.
 
-#include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
+#define NOMINMAX
+#define _interlockedbittestandset windows_bittestandset
+#define _interlockedbittestandreset windows_bittestandreset
+#include <windows.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include <intrin.h>
+#include <xmmintrin.h>
+#include <new>
+
+// Each recovered header supplies its own partial library declarations.
+// Scope those dependencies to the header that uses their layout.
+#define std MaterialManagerLibrary
+#include "Graphics/MaterialManager.h"
+#undef std
+
+#define std MaterialObjectLibrary
+#define Multithreading MaterialObjectThreading
+#define IMemoryFootprint MaterialObjectMemoryFootprint
+#include "Graphics/MaterialObjectManager.h"
+#undef IMemoryFootprint
+#undef Multithreading
+#undef std
+
+#define std SceneLibrary
+#define Multithreading SceneThreading
+#include "Graphics/ISceneInstance.h"
+#undef Multithreading
+#undef std
+
+#define std FrameBufferLibrary
+#define Core FrameBufferCore
+#define ECBase FrameBufferBase
+#define SynchSafePointer FrameBufferSafePointer
+#define SafePointer FrameBufferPointerBase
+#define ResourceHandle FrameBufferResourceHandle
+#define IGraphicsInternal FrameBufferGraphicsView
+#define ICameraInternal FrameBufferCameraView
+#define TextureManager FrameBufferTextureManager
+#include "Renderer/FrameBufferEffects.h"
+#undef TextureManager
+#undef ICameraInternal
+#undef IGraphicsInternal
+#undef ResourceHandle
+#undef SafePointer
+#undef SynchSafePointer
+#undef ECBase
+#undef Core
+#undef std
 namespace Renderer {
     namespace ShadowMaps { void Shutdown(); }
     void ShutdownUmbra();
     void ReleaseDriverManagerObject();
-    class FrameBufferEffects { public: static void Shutdown(); };
     class Renderer { public: static void Destroy(void* obj); };
     class ScaleformRenderer {
     public:
@@ -33,22 +81,6 @@ namespace GraphicsStructures {
     };
 }
 
-namespace Graphics {
-    class ISceneInstance { public: static void Destroy(void* scene); };
-
-    class MaterialObjectManager { public: static MaterialObjectManager* Get(); void Clear(); };
-    class MaterialObjectInstance { public: virtual void slot0(int); };
-}
-
-namespace Multithreading {
-    class SynchSafeDeleteQueue {
-    public:
-        static SynchSafeDeleteQueue* Get();
-        void DeleteUnreferenced(bool);
-        char pad0[0x50];
-        bool flag50;
-    };
-}
 
 namespace TexManager { class TextureManager { public: static void DestroyInstance(); }; }
 
@@ -123,7 +155,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
         vignetteMesh = 0;
     }
     if (vignetteMaterial != 0) {
-        vignetteMaterial->slot0(1);
+        reinterpret_cast<SlotObj*>(vignetteMaterial)->slot0(1);
         vignetteMaterial = 0;
     }
     GraphicsStructures::ShutdownPrimitives();
@@ -141,7 +173,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     Graphics::MaterialManager::Get()->ReleaseAll();
     Renderer::FrameBufferEffects::Shutdown();
     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
-    Multithreading::SynchSafeDeleteQueue::Get()->flag50 = true;
+    Multithreading::SynchSafeDeleteQueue::Get()->flag = true;
     TexManager::TextureManager::DestroyInstance();
     objBC = 0;
     fieldC0 = 0;

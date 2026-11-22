@@ -1,5 +1,18 @@
 #include <xmmintrin.h>
+#define Vector4f SphereVector4f
 #include "Math/Sphere.h"  // verified class header (tools/adopt.py)
+#undef Vector4f
+#include "Math/AABB.h"  // verified class header (tools/adopt.py)
+// Isolate the culler header's legacy collision facades.
+#define CollisionObject CullerCollisionObject
+#define AABB CullerAABB
+#include "Renderer/ICuller.h"  // verified class header (tools/adopt.py)
+#undef AABB
+#undef CollisionObject
+#define Vector4f MatrixVector4f
+#include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+
+#undef Vector4f
 
 namespace std {
 template<class T> class vector {
@@ -79,31 +92,16 @@ __forceinline Graphics::IRenderableNode::IRenderableNode() : items((data.ClearDw
     umbraBlock = 0; flags = 0x20000; unk28 = -1;
 }
 
-namespace Math {
+// Preserve the originally inlined AABB initialization.
+__forceinline Math::CollisionObject::~CollisionObject() {}
+__forceinline Math::AABB::AABB()
+    : min(Vector4f::ZeroXYZ), max(Vector4f::ZeroXYZ), center(Vector4f::ZeroXYZ) {}
 
-
-class AABB {
-public:
-    AABB() : f110(0), f114(0), f118(0), f120(0), f124(0), f128(0), f130(0), f134(0), f138(0) {}
-    virtual ~AABB() {}
-    int pad0[(0x110 - 4) / 4];
-    float f110;
-    float f114;
-    float f118;
-    int pad11c;
-    float f120;
-    float f124;
-    float f128;
-    int pad12c; float f130, f134, f138; int pad13c;
-    void UpdateCenter();
-    __forceinline void SetMin(float v) { f110 = v; f114 = v; f118 = v; UpdateCenter(); }
-    __forceinline void SetMax(float v) { f120 = v; f124 = v; f128 = v; UpdateCenter(); }
-};
-
-class Matrix4x4f {
-public:
-    static void* GetIdentity();
-};
+static __forceinline void SetMin(Math::AABB& box, float v) {
+    box.min.x = v; box.min.y = v; box.min.z = v; box.UpdateCenter();
+}
+static __forceinline void SetMax(Math::AABB& box, float v) {
+    box.max.x = v; box.max.y = v; box.max.z = v; box.UpdateCenter();
 }
 
 namespace Renderer {
@@ -114,10 +112,6 @@ public:
     int pad[0x210 / 4];
 };
 
-class ICuller {
-public:
-    static void* Create(int kind);
-};
 }
 
 __declspec(align(16)) struct Vec4f {
@@ -172,10 +166,10 @@ GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const std::wstring& n, bool
 {
     for (int i = 0; i < 6; ++i) unk5E0[i] = 0;
 
-    cameraBounds.SetMin(1000000.0f);
-    cameraBounds.SetMax(-1000000.0f);
-    cameraBounds2.SetMin(1000000.0f);
-    cameraBounds2.SetMax(-1000000.0f);
+    SetMin(cameraBounds, 1000000.0f);
+    SetMax(cameraBounds, -1000000.0f);
+    SetMin(cameraBounds2, 1000000.0f);
+    SetMax(cameraBounds2, -1000000.0f);
     name = n;
     {
         Mat4* m = (Mat4*)Math::Matrix4x4f::GetIdentity();

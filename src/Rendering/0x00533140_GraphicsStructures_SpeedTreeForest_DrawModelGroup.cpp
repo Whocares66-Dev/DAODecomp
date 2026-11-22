@@ -1,3 +1,12 @@
+// SpeedTreeInstance.h declares only the billboard operation on SpeedTreeModel.
+// Supply the remaining method declarations here until the model header owns them.
+#define FillBillboardInstance(out, instance) \
+    FillBillboardInstance(out, instance); \
+    bool IsEnabled() const; \
+    bool SelectKind(int kind); \
+    void DrawInstance(void* instanceData, void* drawArg)
+#include "GraphicsStructures/SpeedTreeInstance.h"
+#undef FillBillboardInstance
 namespace std {
 template<class T> class vector {
 public:
@@ -12,24 +21,6 @@ public:
 }
 
 namespace GraphicsStructures {
-
-class SpeedTreeModel {
-public:
-    int pad0[0x1bc / 4];
-    unsigned int flags;
-    bool IsEnabled() const;
-    bool SelectKind(int kind);
-    void DrawInstance(void* instance, void* drawArg);
-};
-
-class SpeedTreeInstance {
-public:
-    int pad0[2];
-    unsigned char unk0 : 1;
-    bool visible : 1;
-    unsigned char rest : 6;
-    bool IsVisible();
-};
 
 struct SpeedTreeModelGroup {
     SpeedTreeModel* model;
@@ -51,6 +42,7 @@ __declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
 
 __declspec(noinline) bool GraphicsStructures::SpeedTreeModel::IsEnabled() const
 {
+    const unsigned flags = *reinterpret_cast<const unsigned*>(reinterpret_cast<const char*>(this) + 0x1bc);
     unsigned char r = (unsigned char)(flags >> 0x1a);
     r = ~r;
     r = r & 1;
@@ -76,3 +68,4 @@ void __stdcall GraphicsStructures::SpeedTreeForest::DrawModelGroup(void* context
         }
     }
 }
+

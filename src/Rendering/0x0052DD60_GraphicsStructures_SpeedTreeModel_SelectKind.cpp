@@ -1,12 +1,12 @@
+// The geometry header models the enclosing class as a namespace.
+#define SpeedTreeModel SpeedTreeModelTypes
+#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
+#undef SpeedTreeModel
 namespace GraphicsStructures {
 
 class SpeedTreeModel {
 public:
-    struct KindGeometry {
-        int pad0[9];
-        int unk24;
-        char pad1[0x1c0 - 0x28];
-    };
+    typedef SpeedTreeModelTypes::KindGeometry KindGeometry;
     int pad0[0x1ec / 4];
     KindGeometry branchGeometry;
     KindGeometry frondGeometry;
@@ -56,7 +56,7 @@ bool SpeedTreeModel::SelectKind(int kind)
         currentGeometry = geo;
         selectedMaterial = mat;
 check:
-    if (!currentGeometry->unk24) { currentGeometry = 0; return false; }
+    if (!currentGeometry->indices._Count) { currentGeometry = 0; return false; }
     return true;
 
 }

@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -7,10 +8,8 @@ struct wstring {
 }
 
 namespace Graphics {
-class IMemoryFootprint {
+class IBaseObject : public IMemoryFootprint {
 public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b);
     virtual void vf08();
     virtual void GetModelName();
     virtual void SetPlace();
@@ -71,7 +70,7 @@ public:
     virtual void AttachToObjectNodeByHandle();
     virtual void AttachToObjectNode(void* self, void* node, std::wstring* name, int a, int b);
     virtual void DetachFromObjectNodeByHandle();
-    virtual void DetachFromNode(void* node);
+    virtual bool DetachFromNode(void* node);
 };
 }
 
@@ -114,7 +113,7 @@ void GraphicsStructures::Object::DetachEffectObject(void* effectObject)
         std::wstring a(L"GOB");
         node = ((GraphicsStructures::Object*)((char*)this - 8))->FindNodeByName(&a);
     }
-    ((Graphics::IMemoryFootprint*)effectObject)->DetachFromNode(node);
+    ((Graphics::IBaseObject*)effectObject)->DetachFromNode(node);
     if (unk26C != 0) {
         GraphicsStructures::Object* other = (GraphicsStructures::Object*)((char*)effectObject - 8);
         CrustHookMap* cm = other->crustMap;

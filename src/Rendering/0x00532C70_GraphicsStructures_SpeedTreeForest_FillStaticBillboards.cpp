@@ -1,24 +1,17 @@
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
-namespace GraphicsStructures {
-
-}
-
+#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
 class Core {
 public:
     template<class T> void GetVectorRange(T** begin, T** end);
 };
 
 namespace GraphicsStructures {
-class SpeedTreeForest {
+namespace SpeedTreeForest {
+class Forest {
 public:
-    struct ModelGroup {
-        char* owner;
-        Core core;
-        void** begin;
-        void** end;
-    };
-    unsigned int GetModelGroupCount();
-    ModelGroup* GetModelGroupAt(unsigned int index);
+
+
+
     void FillStaticBillboards(void* vertices, void* indices);
     char pad0[0x30];
     int unk30;
@@ -26,41 +19,52 @@ public:
 };
 }
 
-unsigned int GraphicsStructures::SpeedTreeForest::GetModelGroupCount()
+namespace SpeedTreeForest {
+/*struct GroupIndex {
+    unsigned int value;
+    GroupIndex(unsigned int index) : value(index) {}
+};
+*/
+ModelGroup* GetModelGroupAt(Forest* forest, unsigned int index);
+unsigned int __fastcall GetModelGroupCount(Forest* forest)
 {
-    int begin = this->groupBegin;
+    int begin = forest->groupBegin;
     if (begin == 0) return 0;
-    return (this->groupEnd - begin) >> 2;
+    return (forest->groupEnd - begin) >> 2;
+}
+
+}
 }
 
 // FUNCTION: 0x00532C70
-void GraphicsStructures::SpeedTreeForest::FillStaticBillboards(void* vertices, void* indices)
+void GraphicsStructures::SpeedTreeForest::Forest::FillStaticBillboards(void* vertices, void* indices)
 {
+
 
     int total = 0;
     unsigned int index = 0;
-    if (GetModelGroupCount() > 0) {
+    if (reinterpret_cast<unsigned int (__thiscall *)(Forest*)>(&GetModelGroupCount)(this) > 0) {
         do {
-            ModelGroup* g = GetModelGroupAt(index);
-            if (*(unsigned char*)(g->owner + 0xd58) == 0) {
-                int n = g->begin == 0 ? 0 : ((int)g->end - (int)g->begin) >> 2;
+            ModelGroup* g = reinterpret_cast<ModelGroup* (__thiscall *)(Forest*, unsigned int)>(&GetModelGroupAt)(this, index);
+            if (*(unsigned char*)((char*)g->model + 0xd58) == 0) {
+                int n = g->instances.pad[1] == 0 ? 0 : (g->instances.pad[2] - g->instances.pad[1]) >> 2;
                 total += n;
             }
             ++index;
-        } while (index < GetModelGroupCount());
+        } while (index < reinterpret_cast<unsigned int (__thiscall *)(Forest*)>(&GetModelGroupCount)(this));
     }
     this->unk30 = 0;
     if (total > 0) {
 
         unsigned short id = 0;
         unsigned int local8 = 0;
-        if (GetModelGroupCount() > 0) {
+        if (reinterpret_cast<unsigned int (__thiscall *)(Forest*)>(&GetModelGroupCount)(this) > 0) {
             unsigned short* puVar6 = (unsigned short*)indices;
             void* out = vertices;
             do {
-                ModelGroup* g = GetModelGroupAt(local8);
-                if (*(unsigned char*)(g->owner + 0xd58) == 0) {
-                    g->core.GetVectorRange((void**)&indices, (void**)&vertices);
+                ModelGroup* g = reinterpret_cast<ModelGroup* (__thiscall *)(Forest*, unsigned int)>(&GetModelGroupAt)(this, local8);
+                if (*(unsigned char*)((char*)g->model + 0xd58) == 0) {
+                    ((Core*)&g->instances)->GetVectorRange((void**)&indices, (void**)&vertices);
                     if ((char*)indices < (char*)vertices) {
 
                         do {
@@ -87,7 +91,7 @@ void GraphicsStructures::SpeedTreeForest::FillStaticBillboards(void* vertices, v
                     }
                 }
                 ++local8;
-            } while (local8 < GetModelGroupCount());
+            } while (local8 < reinterpret_cast<unsigned int (__thiscall *)(Forest*)>(&GetModelGroupCount)(this));
         }
     }
 }

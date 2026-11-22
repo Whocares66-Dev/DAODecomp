@@ -1,4 +1,11 @@
 #include <windows.h>
+// The header models the enclosing classes as namespaces. Give those scopes
+// distinct names here so the destructor can declare the actual classes.
+#define CSpeedTreeRT CSpeedTreeRTTypes
+#define SpeedTreeModel SpeedTreeModelTypes
+#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
+#undef SpeedTreeModel
+#undef CSpeedTreeRT
 
 extern void* DAT_00C31860;
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -54,8 +61,6 @@ virtual void DestroyStream(void*);
 GraphicsDriver* GetSubmitDriver();
 }
 
-// The generated KindGeometry header declares SpeedTreeModel and CSpeedTreeRT
-// as namespaces, which conflicts with both classes needed by this destructor.
 class CSpeedTreeRT {
 public:
     virtual ~CSpeedTreeRT();
@@ -64,12 +69,7 @@ public:
 namespace GraphicsStructures {
 class SpeedTreeModel : public CSpeedTreeRT {
 public:
-    class KindGeometry {
-    public:
-        int pad[0x1c0 / 4];
-        ~KindGeometry();
-    };
-
+    typedef SpeedTreeModelTypes::KindGeometry KindGeometry;
     virtual ~SpeedTreeModel();
 
     int pad0[(0x1c8 - 4) / 4];

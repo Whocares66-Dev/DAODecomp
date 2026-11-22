@@ -1,3 +1,4 @@
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     int pad[7];
@@ -7,10 +8,8 @@ struct wstring {
 }
 
 namespace Graphics {
-class IMemoryFootprint {
+class IBaseObject : public IMemoryFootprint {
 public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b);
     virtual void vf08();
     virtual void GetModelName();
     virtual void SetPlace();
@@ -69,7 +68,7 @@ public:
     virtual void ReleaseDependents();
     virtual void RebindDependents();
     virtual void AttachToObjectNodeByHandle();
-    virtual void AttachToObjectNode(void* self, void* node, std::wstring* name, int a, int b);
+    virtual bool AttachToObjectNode(void* self, void* node, std::wstring* name, int a, int b);
 };
 }
 
@@ -121,6 +120,6 @@ bool GraphicsStructures::Object::AttachEffectObject(void* effectObject)
         node = ((GraphicsStructures::Object*)((char*)this - 8))->FindNodeByName(&a);
     }
     std::wstring b(L"GOB");
-    ((Graphics::IMemoryFootprint*)effectObject)->AttachToObjectNode((char*)this - 8, node, &b, 0, 0);
+    ((Graphics::IBaseObject*)effectObject)->AttachToObjectNode((char*)this - 8, node, &b, 0, 0);
     return true;
 }

@@ -1,5 +1,6 @@
 // Candidate for 0x00530960 GraphicsStructures::SpeedTreeModel::CreateLeafCardLodMeshes
 
+#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"  // verified class header (tools/adopt.py)
 class CSpeedTreeRT {
 public:
     unsigned int GetNumLeafLodLevels();
@@ -39,7 +40,7 @@ public:
     virtual void vf58();
     virtual void vf5C();
     virtual void vf60();
-    virtual unsigned int DrawLeafCards(void* buffer, unsigned int count3, unsigned int zero, unsigned int offset, void* elements, unsigned int flags);
+    virtual void* DrawLeafCards(void* buffer, unsigned int count3, unsigned int zero, unsigned int offset, void* elements, unsigned int flags);
 };
 
 namespace D3DDriver {
@@ -59,23 +60,19 @@ public:
 
 namespace GraphicsStructures {
 
-class SpeedTreeModel {
+class SpeedTreeModelLayout {
 public:
-    class LodMeshArray {
-    public:
-        static unsigned int s_default;
-    };
     int pad0[0x56c / 4];
     void* leafVertexElements;
     int pad1[(0x58c - 0x570) / 4];
-    FixedArray<unsigned int> leafIndices;
+    FixedArray<void*> leafIndices;
     int pad2[(0xac4 - 0x594) / 4];
     int* lodCounts;
     void CreateLeafCardLodMeshes(void* buffer, unsigned int baseOffset);
 };
 
 // FUNCTION: 0x00530960
-void SpeedTreeModel::CreateLeafCardLodMeshes(void* buffer, unsigned int baseOffset)
+void SpeedTreeModelLayout::CreateLeafCardLodMeshes(void* buffer, unsigned int baseOffset)
 {
     unsigned int count = ((CSpeedTreeRT*)this)->GetNumLeafLodLevels();
     Renderer* renderer = D3DDriver::D3DGraphicsDriverManager::Get()->GetRenderer();
@@ -85,14 +82,14 @@ void SpeedTreeModel::CreateLeafCardLodMeshes(void* buffer, unsigned int baseOffs
     if (count > 0) {
         do {
             int n = lodCounts[i];
-            unsigned int r = 0;
+            void* r = 0;
             if (n != 0) {
                 r = renderer->DrawLeafCards(buffer, n * 3, 0, baseOffset + running, leafVertexElements, 0);
             }
             running += lodCounts[i] * 3;
-            unsigned int* p;
+            void** p;
             if (i >= leafIndices.count) {
-                p = &LodMeshArray::s_default;
+                p = &SpeedTreeModel::LodMeshArray::s_default;
             } else {
                 p = leafIndices.data + i;
             }

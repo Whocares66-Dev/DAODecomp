@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GuiMovieSet.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 unsigned long GetCurrentThreadId();
@@ -6,38 +7,25 @@ unsigned long GetCurrentThreadId();
 
 extern unsigned int g_graphicsThreadId;
 
-class GuiMovie;
-
-struct GuiMovieVtbl {
-    void (__thiscall *addRef)(void* self);
-    void (__fastcall *release)(void* self, int zero);
-};
-
-class GuiMovie {
-public:
-    char pad0[8];
-    GuiMovieVtbl* vt8;
-};
-
 class MovieRefPtr {
 public:
     GuiMovie* p;
     __forceinline MovieRefPtr(GuiMovie* x)
     {
         if (x)
-            x->vt8->addRef(x);
+            (**(void (__thiscall***)(void*))((char*)x + 8))(x);
         p = x;
     }
     __forceinline MovieRefPtr(const MovieRefPtr& o)
     {
         if (o.p)
-            o.p->vt8->addRef(o.p);
+            (**(void (__thiscall***)(void*))((char*)o.p + 8))(o.p);
         p = o.p;
     }
     __forceinline ~MovieRefPtr()
     {
         if (p)
-            p->vt8->release(p, 0);
+            ((void (__fastcall*)(void*, int))(*(void***)((char*)p + 8))[1])(p, 0);
     }
 };
 
@@ -48,11 +36,12 @@ public:
     MovieRefPtr& operator*() { return movie; }
 };
 
-class GuiMovieSet {
-public:
-    void Find(void** out, MovieRefPtr key);
-    void FUN_005293d0(void** out, void** it);
+struct GuiMovieEntry;
+namespace std {
+template<class T> struct set {
+    PairIB FUN_005293D0(PairIB*);
 };
+}
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -67,9 +56,10 @@ public:
 void Eclipse::IGraphicsInternal::RemoveGuiMovie(MovieRefPtr movie)
 {
     if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId && movie.p != 0) {
+        typedef PairIB (GuiMovieSet::*FindMovie)(MovieRef);
+        typedef void (GuiMovieSet::*FindPointer)(void*, MovieRefPtr);
         void* it[3];
-        void* out[3];
-        movieSet.Find(it, *GuiMovieRef(movie));
-        movieSet.FUN_005293d0(out, it);
+        (movieSet.*reinterpret_cast<FindPointer>(static_cast<FindMovie>(&GuiMovieSet::Find)))(it, *GuiMovieRef(movie));
+        reinterpret_cast<std::set<GuiMovieEntry>*>(&movieSet)->FUN_005293D0(reinterpret_cast<PairIB*>(it));
     }
 }

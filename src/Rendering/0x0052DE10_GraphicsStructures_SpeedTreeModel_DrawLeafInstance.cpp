@@ -1,5 +1,16 @@
 // Candidate for 0x0052DE10 GraphicsStructures::SpeedTreeModel::DrawLeafInstance.
 
+// The geometry headers use namespaces for the nested SDK and model types.
+#define CSpeedTreeRT SpeedTreeGeometryTypes
+#define SpeedTreeModel SpeedTreeModelTypes
+#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"  // verified class header (tools/adopt.py)
+#undef CSpeedTreeRT
+#undef SpeedTreeModel
+#define SpeedTreeModel SpeedTreeModelBase
+#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
+#undef SpeedTreeModel
+
 extern bool g_inUmbraDepthPass;
 
 namespace Graphics {
@@ -60,35 +71,23 @@ public:
 }
 namespace GraphicsStructures {
 
-class SpeedTreeInstance {
+using SpeedTreeModelTypes::KindGeometry;
+using SpeedTreeModelTypes::LodMeshArray;
+
+__forceinline void* LodMeshArray::GetAt(unsigned int index)
+{
+    if (index >= count)
+        return &s_default;
+    return data + index;
+}
+
+static __forceinline LodMeshArray& GetLodMeshes(KindGeometry* geometry)
+{
+    return reinterpret_cast<LodMeshArray&>(geometry->indices);
+}
+
+class SpeedTreeModel : public SpeedTreeModelBase {
 public:
-    int pad0[0x78/4];
-    int branchLod;
-    int frondLod;
-    int leafLod[2];
-    int pad1[(0xEC - 0x88)/4];
-    float kindAlpha[4];
-    void GetKindLod(int kind, int* level, float* alpha, int slot);
-};
-
-class SpeedTreeModel {
-public:
-    class LodMeshArray {
-    public:
-        void** items;
-        unsigned int count;
-        __forceinline void*& GetAt(unsigned index) {
-            if (index >= count) return s_default;
-            return items[index];
-        }
-        static void* s_default;
-    };
-
-    struct KindGeometry {
-        int pad0[8];
-        LodMeshArray lodMeshes;
-    };
-
     int pad0[0xba0 / 4];
     KindGeometry* currentGeometry;
     int selectedKind;
@@ -106,16 +105,16 @@ void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int* level, flo
     switch (kind) {
     case 1:
         *level = branchLod;
-        *alpha = kindAlpha[0] / 255.0;
+        *alpha = kindAlpha.v[0] / 255.0;
         return;
     case 2:
         *level = frondLod;
-        *alpha = kindAlpha[1] / 255.0;
+        *alpha = kindAlpha.v[1] / 255.0;
         return;
     case 4:
     case 8:
         *level = leafLod[slot];
-        *alpha = kindAlpha[slot + 2] / 255.0;
+        *alpha = kindAlpha.v[slot + 2] / 255.0;
         return;
     }
 }
@@ -131,12 +130,12 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance* instance, void* drawArg
     int level = 0;
     instance->GetKindLod(selectedKind, &level, &alpha, 0);
     KindGeometry* geom = currentGeometry;
-    unsigned int count = geom->lodMeshes.count;
+    unsigned int count = geom->indices._Count;
     if (level >= (int)count) {
         level = count - 1;
     }
     if (level > -1) {
-        void* value = geom->lodMeshes.GetAt(level);
+        void* value = *static_cast<void**>(GetLodMeshes(geom).GetAt(level));
         if (value != 0) {
             if (field_0xD50 != 0) {
                 double d = alpha * 255.0;
@@ -151,12 +150,12 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance* instance, void* drawArg
 
     instance->GetKindLod(selectedKind, &level, &alpha, 1);
     geom = currentGeometry;
-    count = geom->lodMeshes.count;
+    count = geom->indices._Count;
     if (level >= (int)count) {
         level = count - 1;
     }
     if (level > -1) {
-        void* value = geom->lodMeshes.GetAt(level);
+        void* value = *static_cast<void**>(GetLodMeshes(geom).GetAt(level));
         if (value != 0) {
             Graphics::GraphicsDriver* drv = Graphics::GetCurrentDriver();
             double d = alpha * 255.0;

@@ -1,3 +1,5 @@
+#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
 class VirtualSink { public: virtual void vf00(); virtual void vf04(); virtual void vf02(int count); };
 class Obj5F0 { public: virtual ~Obj5F0(); virtual void vf04(); virtual void vf08(VirtualSink*,void*,int); };
 namespace Graphics {
@@ -122,13 +124,6 @@ public:
 }
 
 namespace GraphicsStructures {
-class SpeedTreeInstance {
-public:
-    int pad0[0x1C];
-    float billboardFade;
-    __declspec(noinline) void WriteBillboardLod(void* vertices);
-};
-
 __declspec(noinline) void SpeedTreeInstance::WriteBillboardLod(void* vertices)
 {
     float* v = (float*)vertices;
@@ -138,16 +133,11 @@ __declspec(noinline) void SpeedTreeInstance::WriteBillboardLod(void* vertices)
     v[0x10C / 4] = billboardFade;
 }
 
-class SpeedTreeModel { public: char pad0[0xD58]; bool unkD58; };
-
+ }
 class SpeedTreeForest {
 public:
+    typedef GraphicsStructures::SpeedTreeForest::ModelGroup ModelGroup;
     unsigned int GetModelGroupCount();
-    class ModelGroup { public:
-        SpeedTreeModel* model;
-        int pad4[8];
-        Core range;
-    };
     ModelGroup* GetModelGroupAt(unsigned int index);
     void DrawBillboards(void* context, bool perFrame);
     char pad0[0x30];
@@ -159,13 +149,12 @@ public:
     char pad2[4];
     Obj5F0* unk5F0;
 };
-}
 
 extern bool g_captureMovie;
 extern bool g_inUmbraDepthPass;
 
 // FUNCTION: 0x00532A50
-void GraphicsStructures::SpeedTreeForest::DrawBillboards(void* context, bool perFrame)
+void SpeedTreeForest::DrawBillboards(void* context, bool perFrame)
 {
     if (g_captureMovie) {
         return;
@@ -180,8 +169,8 @@ void GraphicsStructures::SpeedTreeForest::DrawBillboards(void* context, bool per
     if (perFrame) {
         for (unsigned int i = 0; i < GetModelGroupCount(); ++i) {
             ModelGroup* g = GetModelGroupAt(i);
-            if (g->model->unkD58 == 0) {
-                count += (g->range.first == 0) ? 0 : (g->range.last - g->range.first);
+            if (*(unsigned char*)((char*)g->model + 0xD58) == 0) {
+                count += (((Core*)&g->thirdList)->first == 0) ? 0 : (((Core*)&g->thirdList)->last - ((Core*)&g->thirdList)->first);
             }
         }
         if (count > 0) {
@@ -192,14 +181,14 @@ void GraphicsStructures::SpeedTreeForest::DrawBillboards(void* context, bool per
                 int ib = (int)dev->LockBuffer( this->unk5E0, 0, 0, 1);
                 for (unsigned int k = 0; k < GetModelGroupCount(); ++k) {
                     ModelGroup* g = GetModelGroupAt(k);
-                    if (g->model->unkD58 == 0) {
+                    if (*(unsigned char*)((char*)g->model + 0xD58) == 0) {
                         GraphicsStructures::SpeedTreeInstance** begin;
                         GraphicsStructures::SpeedTreeInstance** end;
-                        g->range.GetVectorRange(&begin, &end);
+                        ((Core*)&g->thirdList)->GetVectorRange(&begin, &end);
 
                         GraphicsStructures::SpeedTreeInstance** pEnd = end;
                         while (begin < pEnd) {
-                            unsigned short v = *(unsigned short*)((char*)(*begin) + 0x114);
+                            unsigned short v = (*begin)->billboardId;
                             *out++ = v;
                             *out++ = v + 1;
                             *out++ = v + 2;

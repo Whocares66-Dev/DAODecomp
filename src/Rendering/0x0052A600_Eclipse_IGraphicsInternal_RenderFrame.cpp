@@ -1,28 +1,33 @@
 // Candidate for 0x0052A600 Eclipse::IGraphicsInternal::RenderFrame.
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    char pad0[0x14];
-};
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool RemoveTask(Task* task);
-    bool QueueTask(Task* waiter, Task* task);
-};
-}
+// Supply the omitted constructor declarations while retaining the header layout.
+#pragma push_macro("GetStageCount")
+#define GetStageCount() GetStageCount(); Task(int kind) __pragma(pop_macro("GetStageCount"))
+// These two slots are inherited in the executable, rather than overridden.
+#define virtual
+#pragma push_macro("virtual")
+#undef virtual
+#define RunInline HeaderRunInline
+#pragma push_macro("RunInline")
+#undef RunInline
+#define RemoveFromQueue HeaderRemoveFromQueue
+#pragma push_macro("RemoveFromQueue")
+#undef RemoveFromQueue
+#pragma push_macro("Eclipse")
+#define Eclipse Eclipse {} __pragma(pop_macro("Eclipse")) __pragma(pop_macro("virtual")) __pragma(pop_macro("RunInline")) __pragma(pop_macro("RemoveFromQueue")) namespace Eclipse
+#define unk18 unk18; UpdateAndRenderLoadingGUITask() : Multithreading::Task(2) { unk18 = false; }
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"
+#undef unk18
+#undef virtual
+#undef RunInline
+#undef RemoveFromQueue
 
-namespace Eclipse {
-class UpdateAndRenderLoadingGUITask : public Multithreading::Task {
-public:
-    UpdateAndRenderLoadingGUITask() : Multithreading::Task(2) { flag18 = false; }
-    virtual ~UpdateAndRenderLoadingGUITask();
-    bool flag18;
-};
-}
+// Keep the loading-task header's Task in the manager's queue signatures.
+#pragma push_macro("Task")
+#define Task ThreadManagerHeaderTask
+#pragma push_macro("TaskPriorityMap")
+#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
+#include "Multithreading/ThreadManager.h"
 
 namespace Renderer {
 class Renderer {
@@ -182,13 +187,13 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
         {
             WaitForRenderThread();
             loadingTask = new UpdateAndRenderLoadingGUITask();
-            Multithreading::ThreadManager::Get()->QueueTask(loadingTask, 0);
+            reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->QueueTask(loadingTask, 0);
         }
         return;
     }
     if (loadingTask != 0)
     {
-        Multithreading::ThreadManager::Get()->RemoveTask(loadingTask);
+        reinterpret_cast<Multithreading::ThreadManager*>(Multithreading::ThreadManager::Get())->RemoveTask(loadingTask);
         delete loadingTask;
         loadingTask = 0;
     }

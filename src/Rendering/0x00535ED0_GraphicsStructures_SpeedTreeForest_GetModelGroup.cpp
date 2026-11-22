@@ -1,8 +1,10 @@
+#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-template<class T>
-class vector {
+template<>
+class vector<GraphicsStructures::SpeedTreeForest::ModelGroup*> {
+    typedef GraphicsStructures::SpeedTreeForest::ModelGroup* T;
 public:
     struct iterator {
         vector* container;
@@ -60,20 +62,11 @@ class ECDynArray : public std::vector<T> {};
 
 namespace GraphicsStructures {
 class SpeedTreeModel;
-class SpeedTreeInstance;
 
-class SpeedTreeForest {
+
+class SpeedTreeForestState {
 public:
-    class ModelGroup {
-    public:
-        ModelGroup();
-        SpeedTreeModel* model;
-        ECBase::ECDynArray<SpeedTreeInstance*> instances;
-        ECBase::ECDynArray<SpeedTreeInstance*> pendingInstances;
-        std::vector<unsigned> thirdList;
-        unsigned char anyVisible;
-        char pad35[3];
-    };
+    typedef GraphicsStructures::SpeedTreeForest::ModelGroup ModelGroup;
 
     ModelGroup* GetModelGroup(SpeedTreeModel* model);
     __forceinline void RegisterGroup(ModelGroup* group, SpeedTreeModel* model, ModelGroup* const& entry) {
@@ -89,7 +82,7 @@ public:
 }
 
 // FUNCTION: 0x00535ED0
-GraphicsStructures::SpeedTreeForest::ModelGroup* GraphicsStructures::SpeedTreeForest::GetModelGroup(SpeedTreeModel* model)
+GraphicsStructures::SpeedTreeForest::ModelGroup* GraphicsStructures::SpeedTreeForestState::GetModelGroup(SpeedTreeModel* model)
 {
     if (lastGroup && lastGroup->model == model)
         return lastGroup;

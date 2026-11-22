@@ -1,60 +1,35 @@
 // Candidate for 0x00536010 SpeedTree::UpdateGroupLods.
 #include <xmmintrin.h>
 #include <math.h>
+#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
+namespace ECBase {
+template<class T> class ECDynArray : public std::vector<T> {
 public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
+    __forceinline T* First() const { return (T*)pad[1]; }
+    __forceinline T* Last() const { return (T*)pad[2]; }
     class iterator {
         T* ptr;
-        const vector* container;
+        const ECDynArray* container;
     public:
-        __forceinline iterator(T* p, const vector* c) {
-            if (!(c != 0 && c->first <= p && p <= c->last)) _invalid_parameter_noinfo();
+        __forceinline iterator(T* p, const ECDynArray* c) {
+            if (!(c != 0 && c->First() <= p && p <= c->Last())) _invalid_parameter_noinfo();
             container=c;
             ptr=p;
         }
         __forceinline T& operator*() const {
             if (container == 0) _invalid_parameter_noinfo();
-            if (!(ptr < container->last)) _invalid_parameter_noinfo();
+            if (!(ptr < container->Last())) _invalid_parameter_noinfo();
             return *ptr;
         }
     };
-    __forceinline unsigned size() const { return first == 0 ? 0 : last-first; }
-    __forceinline iterator begin() { return iterator(first, this); }
+    __forceinline unsigned size() const { return First() == 0 ? 0 : Last()-First(); }
+    __forceinline iterator begin() { return iterator(First(), this); }
     void push_back(const T&);
-};
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
     void Clear(bool freeMemory);
     __forceinline T* GetData() { return size() ? &*begin() : 0; }
-};
-}
-
-namespace GraphicsStructures {
-class SpeedTreeInstance {
-public:
-    void SetVisible(bool visible);
-    bool IsActive();
-    void SetLod(float lod);
-    int pad0[2];
-    unsigned flags;
-    char padFlags[0x20-0xc];
-    __m128 position;
-    char pad1[0x6c - 0x30];
-    unsigned char drawBillboard;
-    char pad2[0x74 - 0x6d];
-    float lod;
-    char pad3[0x118 - 0x78];
-    float nearDistanceSquared;
-    float farDistanceSquared;
 };
 }
 
@@ -66,20 +41,6 @@ void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
 bool GraphicsStructures::SpeedTreeInstance::IsActive()
 {
     return (flags & 1) != 0;
-}
-
-namespace GraphicsStructures {
-class SpeedTreeForest {
-public:
-class ModelGroup {
-public:
-    int unk0;
-    ECBase::ECDynArray<unsigned int> instances;
-    ECBase::ECDynArray<unsigned int> listA;
-    ECBase::ECDynArray<unsigned int> listB;
-    char flag34;
-};
-};
 }
 
 class SpeedTree {
@@ -106,11 +67,11 @@ struct __declspec(align(16)) V4 {
 void __stdcall SpeedTree::UpdateGroupLods(void* p)
 {
     GraphicsStructures::SpeedTreeForest::ModelGroup* batch = (GraphicsStructures::SpeedTreeForest::ModelGroup*)p;
-    unsigned int count = batch->instances.size();
-    unsigned int* data = batch->instances.GetData();
-    batch->listB.Clear(false);
-    batch->listA.Clear(false);
-    batch->flag34 = 1;
+    unsigned int count = ((ECBase::ECDynArray<unsigned int>&)batch->instances).size();
+    unsigned int* data = ((ECBase::ECDynArray<unsigned int>&)batch->instances).GetData();
+    ((ECBase::ECDynArray<unsigned int>&)batch->thirdList).Clear(false);
+    ((ECBase::ECDynArray<unsigned int>&)batch->pendingInstances).Clear(false);
+    batch->anyVisible = 1;
     float factor = SpeedTree::s_lodFactorSquared;
     char cap = g_captureMovie;
     unsigned int i = 0;
@@ -129,14 +90,14 @@ void __stdcall SpeedTree::UpdateGroupLods(void* p)
                     farD = SpeedTree::s_lodFactorSquared * SpeedTree::s_lodFarDistanceSq;
                 }
                 V4 diff;
-                *(__m128*)&diff = _mm_sub_ps(g_speedTreeCameraPosition, inst->position);
+                *(__m128*)&diff = _mm_sub_ps(g_speedTreeCameraPosition, inst->position.v);
                 float d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
                 inst->SetLod(1.0f - Clamp((d - nearD) / (farD - nearD), 0.0, 1.0));
                 if (!(fabsf(inst->lod) < 0.001f)) {
-                    batch->listA.push_back(instId);
+                    ((ECBase::ECDynArray<unsigned int>&)batch->pendingInstances).push_back(instId);
                 }
                 if (inst->drawBillboard != 0) {
-                    batch->listB.push_back(instId);
+                    ((ECBase::ECDynArray<unsigned int>&)batch->thirdList).push_back(instId);
                 }
             }
             ++i;

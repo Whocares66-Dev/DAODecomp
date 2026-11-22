@@ -1,5 +1,6 @@
 // Candidate for 0x00535A80 GraphicsStructures::SpeedTreeModel::CreateLeafMeshLodMeshes
 
+#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
 public:
@@ -67,12 +68,8 @@ public:
 
 namespace GraphicsStructures {
 
-class SpeedTreeModel {
+class SpeedTreeModelLayout {
 public:
-    class LodMeshArray {
-    public:
-        static unsigned int s_default;
-    };
     int pad0[0x72c / 4];
     void* leafMeshVertexElements;
     int pad1a;
@@ -89,7 +86,7 @@ public:
 };
 
 // FUNCTION: 0x00535A80
-void SpeedTreeModel::CreateLeafMeshLodMeshes(void* buffer, unsigned int baseOffset)
+void SpeedTreeModelLayout::CreateLeafMeshLodMeshes(void* buffer, unsigned int baseOffset)
 {
     unsigned int count = ((CSpeedTreeRT*)this)->GetNumLeafLodLevels();
     Renderer* renderer = D3DDriver::D3DGraphicsDriverManager::Get()->GetRenderer();
@@ -111,13 +108,13 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void* buffer, unsigned int baseOffs
                     mesh = renderer->vf60(mesh, buffer, n, 0, baseOffset, 0, 0, leafMeshVertexElements, leafMeshVertexCount, 0, 0);
                 }
             }
-            unsigned int* p;
+            unsigned int* dest;
             if (i >= leafMeshIndices.count) {
-                p = &LodMeshArray::s_default;
+                dest = reinterpret_cast<unsigned int*>(&SpeedTreeModel::LodMeshArray::s_default);
             } else {
-                p = leafMeshIndices.data + i;
+                dest = leafMeshIndices.data + i;
             }
-            *p = mesh;
+            *dest = mesh;
             i = i + 1;
         } while (i < count);
     }

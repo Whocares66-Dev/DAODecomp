@@ -1,50 +1,18 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <xmmintrin.h>
+// The scene header supplies its own container declarations.
+#define std SceneContainers
+#include "Graphics/ISceneInstance.h"
+#undef std
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x005284E0 Eclipse::IGraphicsInternal::SaveScreenshots.
-
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union { wchar_t* ptr; wchar_t buf[8]; } storage;
-    unsigned length;
-    unsigned capacity;
-    const wchar_t* c_str() const { return capacity >= 8 ? storage.ptr : storage.buf; }
-    wstring();
-    ~wstring();
-};
-}
 
 struct Quad {
     int a, b, c, d;
 };
 
-namespace ECBase {
-class ECString {
-public:
-    static void Format(void* dest, unsigned short* format, ...);
-};
-
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& element(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T& operator[](unsigned i) { if (i < size()) return element(i); return s_default; }
-    static T s_default;
-};
-}
-
 namespace Renderer { class Renderer; }
 namespace Graphics {
-class ISceneInstance {
-public:
-    char pad0[0x84];
-    Renderer::Renderer* renderer84;
-};
-
 class GraphicsDriver {
 public:
     virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
@@ -100,20 +68,21 @@ public:
 };
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005284E0
 void Eclipse::IGraphicsInternal::SaveScreenshots()
 {
     if (renderer != 0 && directDriver != 0) {
         renderer->SaveQueuedScreenshots();
         for (unsigned i = 0; i < offscreenScenes.size(); ++i) {
-            Graphics::ISceneInstance* scene = offscreenScenes[i];
+            Graphics::ISceneInstance* scene = offscreenScenes.At(i);
             if (scene != 0) {
-                Renderer::Renderer* r = scene->renderer84;
+                Renderer::Renderer* r = (Renderer::Renderer*)scene->offscreenTarget;
                 if (r != 0) r->SaveQueuedScreenshots();
             }
         }
-        if (screenshotSequence.length > 0) {
-            std::wstring name;
+        if (screenshotSequence.length() > 0) {
+            ECBase::ECString name;
             const wchar_t* src = screenshotSequence.c_str();
             ECBase::ECString::Format(&name, (unsigned short*)L"%ls%05i.tga", src, screenshotSequenceFrame);
             screenshotSequenceFrame = screenshotSequenceFrame + 1;

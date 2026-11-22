@@ -1,11 +1,4 @@
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
+#include "GraphicsStructures/RemoteMaterial.h"  // verified class header (tools/adopt.py)
 
 namespace GraphicsStructures {
 class Stub {
@@ -13,14 +6,6 @@ public:
     void* GetDword_0x0();
 };
 
-class RemoteMaterial {
-public:
-    Math::Vector4f value;
-    int pad10[(0x2c - 0x10) / 4];
-    float f2c;
-    int pad30;
-    float f34;
-};
 
 class Object {
 public:
@@ -44,7 +29,8 @@ void GraphicsStructures::Object::ResetRemoteMaterial()
     if (((char*)s->GetDword_0x0())[0x90] == 0) {
         return;
     }
-    Math::Vector4f v;
+    __declspec(align(16)) float initial[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+    __declspec(align(16)) Math::Vector4f v(*reinterpret_cast<Math::Vector4f*>(initial));
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
@@ -54,10 +40,11 @@ void GraphicsStructures::Object::ResetRemoteMaterial()
         v = *p;
     }
     if (m != (RemoteMaterial*)&v) {
-        m->value = v;
+        m->tint = v;
     }
     char* a = (char*)s->GetDword_0x0();
-    remoteMaterial->f2c = *(float*)(a + 0x94);
+    remoteMaterial->fresnelFalloff = *(float*)(a + 0x94);
     char* b = (char*)s->GetDword_0x0();
-    remoteMaterial->f34 = *(float*)(b + 0xcc);
+    remoteMaterial->alpha = *(float*)(b + 0xcc);
 }
+

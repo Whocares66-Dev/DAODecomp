@@ -1,3 +1,15 @@
+// AABB carries its own, smaller CollisionObject base declaration.
+#define CollisionObject CollisionObjectWithBounds
+#include "Math/CollisionObject.h"
+#undef CollisionObject
+#include "Math/AABB.h"
+// Sphere's vector has the same components but different alignment.
+#define Vector4f SphereVector4f
+#include "Math/Sphere.h"
+#undef Vector4f
+
+inline Math::CollisionObject::~CollisionObject() {}
+inline Math::Sphere::~Sphere() {}
 namespace std {
 template<class T> class vector {
 public:
@@ -10,20 +22,6 @@ public:
     wstring();
     ~wstring();
     int pad[7];
-};
-}
-
-namespace Math {
-class CollisionObject {
-public:
-    virtual ~CollisionObject() {}
-    int pad[(0x140 - 4) / 4];
-};
-class AABB : public CollisionObject { public: ~AABB() {} };
-class Sphere {
-public:
-    virtual ~Sphere() {}
-    int pad[(0x30 - 4) / 4];
 };
 }
 
@@ -91,8 +89,8 @@ public:
     int pad1[(0x110 - 0x104) / 4];
     Math::Sphere bounds;
     Renderer::LightState lightState;
-    Math::CollisionObject coll360;
-    Math::AABB cameraBounds;
+    Math::AABB cameraBounds1;
+    struct CameraBounds : Math::AABB { ~CameraBounds() {} } cameraBounds;
     void* unk5E0;
     void* unk5E4;
     void* unk5E8;

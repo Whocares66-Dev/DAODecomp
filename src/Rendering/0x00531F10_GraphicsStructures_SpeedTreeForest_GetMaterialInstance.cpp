@@ -1,3 +1,5 @@
+#include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
@@ -26,34 +28,21 @@ struct SpeedTreeUnk10 {
     void* unkD28;
 };
 
-namespace GraphicsStructures {
-class SpeedTreeInstance {
+class SpeedTree {
 public:
-    char pad0[0x10];
-    SpeedTreeUnk10* unk10;
-};
-
-class SpeedTreeForest {
-public:
-    class ModelGroup {
-    public:
-        char pad0[8];
-        ECBase::ECDynArray<SpeedTreeInstance*> instances;
-    };
     void* GetMaterialInstance();
     char pad0[0x3c];
-    ECBase::ECDynArray<ModelGroup*> groups;
+    ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup*> groups;
 };
-}
 
 // FUNCTION: 0x00531F10
-void* GraphicsStructures::SpeedTreeForest::GetMaterialInstance()
+void* SpeedTree::GetMaterialInstance()
 {
     if (this->groups.size() != 0) {
-        SpeedTreeForest::ModelGroup* g = this->groups[0];
-        if (g->instances.size() != 0) {
-            SpeedTreeInstance* inst = g->instances[0];
-            return inst->unk10->unkD28;
+        GraphicsStructures::SpeedTreeForest::ModelGroup* g = this->groups[0];
+        if (reinterpret_cast<ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance*>*>(&g->instances.pad[1])->size() != 0) {
+            GraphicsStructures::SpeedTreeInstance* inst = (*reinterpret_cast<ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance*>*>(&g->instances.pad[1]))[0];
+            return reinterpret_cast<SpeedTreeUnk10*>(inst->model)->unkD28;
         }
     }
     return 0;

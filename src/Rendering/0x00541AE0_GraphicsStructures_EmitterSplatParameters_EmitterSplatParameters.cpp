@@ -1,3 +1,4 @@
+#include "GraphicsStructures/EmitterFlipbook.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -34,12 +35,6 @@ void NoOp();
 int __cdecl atexit(void (__cdecl *func)(void));
 
 namespace GraphicsStructures {
-class EmitterFlipbook {
-public:
-    int pad[3];
-    EmitterFlipbook();
-};
-
 class EmitterSplatParameters {
 public:
     int unk00;

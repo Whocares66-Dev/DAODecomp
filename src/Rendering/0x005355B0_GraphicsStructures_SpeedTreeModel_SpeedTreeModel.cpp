@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
 
@@ -25,11 +26,13 @@ public:
 };
 }
 
-class CSpeedTreeRT {
+namespace CSpeedTreeRT {
+class TreeBase {
 public:
-    CSpeedTreeRT();
-    virtual ~CSpeedTreeRT();
+    TreeBase();
+    virtual ~TreeBase();
     int pad[0xf4 / 4];
+};
     class SLightShaderParams {
     public:
         SLightShaderParams();
@@ -37,15 +40,9 @@ public:
     };
 };
 
-namespace GraphicsStructures {
-class SpeedTreeModel : public CSpeedTreeRT {
+namespace GraphicsStructures { namespace SpeedTreeModel {
+class SpeedTreeModel : public CSpeedTreeRT::TreeBase {
 public:
-    class KindGeometry {
-    public:
-        KindGeometry();
-        ~KindGeometry();
-        int pad[0x1c0 / 4];
-    };
     SpeedTreeModel(int modelId, void* library);
     virtual ~SpeedTreeModel();
     void* library;
@@ -106,10 +103,10 @@ public:
     unsigned char d58;
     static int s_instanceCount;
 };
-}
+} }
 
 // FUNCTION: 0x005355B0
-GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, void* lib)
+GraphicsStructures::SpeedTreeModel::SpeedTreeModel::SpeedTreeModel(int modelId, void* lib)
     : library(lib), index(-1), irradiance(0), color(1.0f, 1.0f, 1.0f, 1.0f), branchMaterial(0), frondMaterial(0), leafCardMaterial(0), leafMeshMaterial(0), selectedMaterial(0), indexBuf(0)
 {
     unk1C0 = -1.0f;

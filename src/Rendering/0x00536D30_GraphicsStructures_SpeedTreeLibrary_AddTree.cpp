@@ -1,18 +1,12 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> struct vector {
+template<> class vector<unsigned int, allocator<unsigned int> > {
+public:
     int pad[4];
-    void push_back(const T& v);
+    void push_back(const unsigned int& v);
 };
 }
 
-namespace ECBase {
-class ECString {
-public:
-    int pad0[5];
-    int length;
-    bool operator==(const ECString& other);
-};
-}
 
 extern ECBase::ECString g_emptyString;
 void* operator new(unsigned int size);
@@ -53,7 +47,7 @@ public:
 // FUNCTION: 0x00536D30
 bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString& sptName, float size, float sizeVariance) {
     static unsigned int s_nextModelId;
-    int len = sptName.length;
+    int len = sptName.size();
     if (len != 0) {
         if (!(sptName == g_emptyString)) {
             if (FindModelByName(sptName) == 0 && flags) {

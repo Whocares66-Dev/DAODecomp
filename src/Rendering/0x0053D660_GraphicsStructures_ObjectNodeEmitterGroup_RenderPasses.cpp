@@ -1,26 +1,34 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"  // verified class header (tools/adopt.py)
+
+namespace GraphicsStructures { class ObjectNodeEmitter; }
 namespace std {
-template<class T> struct vector {
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    struct iterator {
-        const vector* owner;
-        T* ptr;
-        __forceinline iterator(T* p, const vector* c) : owner(c), ptr(p) {}
-        __forceinline iterator& operator+=(int n) { ptr += n; return *this; }
-        __forceinline iterator operator+(int n) const { iterator tmp = *this; return tmp += n; }
-        __forceinline T& operator*() const { return *ptr; }
-    };
-    __forceinline iterator begin() { return iterator(first,this); }
-    __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return *(begin()+i); }
-    __forceinline T& at(unsigned i) { if (i < size()) return (*this)[i]; return s_default; }
-    __forceinline T& AtOrDefault(unsigned i) { if (i < size()) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; } return s_default; }
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
+// This element specialization supplies the default element used by checked access.
+// Keep the allocator and pointer layout of the verified primary template.
+template<> struct vector<GraphicsStructures::ObjectNodeEmitter*> {
+    int alval;
+    GraphicsStructures::ObjectNodeEmitter** first;
+    GraphicsStructures::ObjectNodeEmitter** last;
+    GraphicsStructures::ObjectNodeEmitter** end;
+    static GraphicsStructures::ObjectNodeEmitter* s_default;
+    vector(unsigned n = 0);
+    void _Tidy() throw();
+    ~vector() { _Tidy(); }
+    __declspec(noinline) void push_back(GraphicsStructures::ObjectNodeEmitter* const& v) { if (last != end) *last++ = v; }
 };
 }
+
+template<class T> __forceinline unsigned VectorSize(const std::vector<T>& v) { return v.first == 0 ? 0 : (unsigned)(v.last - v.first); }
+template<class T> struct VectorIterator {
+    const std::vector<T>* owner;
+    T* ptr;
+    __forceinline VectorIterator(T* p, const std::vector<T>* c) : owner(c), ptr(p) {}
+    __forceinline VectorIterator& operator+=(int n) { ptr += n; return *this; }
+    __forceinline VectorIterator operator+(int n) const { VectorIterator tmp = *this; return tmp += n; }
+    __forceinline T& operator*() const { return *ptr; }
+};
+template<class T> __forceinline T& VectorIndex(std::vector<T>& v, unsigned i) { if (!(i < VectorSize(v))) _invalid_parameter_noinfo(); return *(VectorIterator<T>(v.first, &v)+i); }
+template<class T> __forceinline T& VectorAt(std::vector<T>& v, unsigned i) { if (i < VectorSize(v)) return VectorIndex(v,i); return std::vector<T>::s_default; }
+template<class T> __forceinline T& VectorAtOrDefault(std::vector<T>& v, unsigned i) { if (i < VectorSize(v)) { if (!(i < VectorSize(v))) _invalid_parameter_noinfo(); return v.first[i]; } return std::vector<T>::s_default; }
 
 namespace SmartData {
 class Attribute {
@@ -30,12 +38,9 @@ public:
 }
 
 namespace Graphics {
-class MaterialPass;
-class MaterialTechnique : public IMemoryFootprint {
+class MaterialSemantic {
 public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual MaterialPass* GetPass(unsigned int index);
+    int GetTechnique();
 };
 
 class IBaseObject : public IMemoryFootprint {
@@ -111,7 +116,7 @@ class ObjectNodeEmitter;
 class ObjectNodeEmitterGroup {
 public:
     void RenderPasses(void* a, void* pass, void* c);
-    char pad0[0xc4];
+    char pad0[0xc0];
     std::vector<ObjectNodeEmitter*> emitterList;
 };
 }
@@ -125,19 +130,19 @@ void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(void* a, void* pas
     else
         *(volatile unsigned*)&count = emitterList.last - emitterList.first;
     for (unsigned i = 0; i < count; ++i) {
-        ObjectNodeEmitter* e = emitterList.at(i);
+        ObjectNodeEmitter* e = VectorAt(emitterList, i);
         SmartData::Attribute* attr = ((Graphics::IRenderableNode*)((char*)e + 0x180))->GetMaterialInstance();
         if (attr != 0) {
             Graphics::MaterialTechnique* t = (Graphics::MaterialTechnique*)
                 ((Graphics::MaterialSemantic*)((SmartData::Attribute*)attr)->Get())->GetTechnique();
-            Graphics::MaterialPass* r = t->GetPass((unsigned)c);
+            Graphics::MaterialPass* r = (Graphics::MaterialPass*)t->GetPass((unsigned)c);
             if (r != 0) {
-                e = emitterList.AtOrDefault(i);
+                e = VectorAtOrDefault(emitterList, i);
                 Graphics::IBaseObject* m =
                     ((Graphics::IRenderableNode*)((char*)e + 0x180))->GetOwnerObject();
                 unsigned flags = m->GetFlags();
                 if ((flags & 0x20) != 0) {
-                    e = emitterList.AtOrDefault(i);
+                    e = VectorAtOrDefault(emitterList, i);
                     ((Graphics::IRenderableNode*)((char*)e + 0x180))->RenderPasses(a, r, c);
                 }
             }

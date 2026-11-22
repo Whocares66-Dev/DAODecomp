@@ -1,40 +1,27 @@
 #include <windows.h>
+// Use the shared wide string with the inline buffer visible to VC8 /GS.
+#define STDWSTRING_GS_BUFFER
+#include "StdWString.h"
+#undef STDWSTRING_GS_BUFFER
+
+// FileAccess.h also supplies a partial wide string for standalone users.
+// Keep its FileAccess declarations bound to the shared string above.
+namespace ECFileAccess { namespace FileAccessStd = ::std; }
+#define std FileAccessStd
+#include "ECFileAccess/FileAccess.h"
+#undef std
+// Complete the File interface used to retrieve the profile root.
+#define ReadTemplates(...) IsRootBlockValid(); void GetRootRef(void*); bool ReadTemplates(__VA_ARGS__)
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+
+#undef ReadTemplates
+
+
 
 void* operator_new(unsigned int size);
 void operator_delete(void* p);
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECFileAccess {
-class FileAccess {
-public:
-    int unk0;
-    int unk4;
-    unsigned int Size();
-    DWORD Read(void* buf, unsigned int size, unsigned int count);
-};
-}
-
 namespace Gff4 {
-class File {
-public:
-    void GetRootRef(void* out);
-    bool IsRootBlockValid();
-};
-class RootedFile {
-public:
-    char pad[0x34];
-    RootedFile();
-    ~RootedFile();
-    bool Load(const void* data, unsigned int size);
-};
 class BlockRef {
 public:
     int a;
@@ -61,13 +48,14 @@ private:
     char pad0[0x6B90];
     unsigned char unk6B90;
     char pad1[0x6F10 - 0x6B91];
-    Gff4::File* file6F10;
+    Gff4::RootedFile* file6F10;
 };
+
 
 // FUNCTION: 0x00481030
 unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess* file, int a2)
 {
-    if (file->unk4 != -1) {
+    if (file->handle != INVALID_HANDLE_VALUE) {
     Gff4::RootedFile* old = (Gff4::RootedFile*)file6F10;
     if (old != 0) {
         old->~RootedFile();
@@ -79,7 +67,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess* file, in
     void* buf = operator_new(size);
     if (file->Read(buf, 1, size) == size) {
         Gff4::RootedFile* rf = new Gff4::RootedFile();
-        file6F10 = (Gff4::File*)rf;
+        file6F10 = rf;
         if (!rf) return 0;
         if (!rf->Load(buf, size)) {
             Gff4::RootedFile* old = (Gff4::RootedFile*)file6F10;
