@@ -5,8 +5,10 @@
 
 struct Vector3 { float x, y, z; };
 
+namespace Graphics { class IRenderableNode; }
+
 namespace Renderer {
-struct CameraDistanceGreater { unsigned char unk0; };
+struct CameraDistanceGreater;
 class ISubmissionOperation {
 public:
     virtual ~ISubmissionOperation();
@@ -27,4 +29,15 @@ public:
     void SortFarthestFirst(CameraDistanceGreater& pred);
     int farthest;
 };
+struct CameraDistanceGreater {
+    unsigned char unk0;
+    bool operator()(Graphics::IRenderableNode* a, Graphics::IRenderableNode* b) const {
+        return SODistanceSort::DistanceSquaredToEye(a) > SODistanceSort::DistanceSquaredToEye(b);
+    }
+};
+}
+
+inline bool Renderer::CameraDistanceLess::operator()(Graphics::IRenderableNode* a, Graphics::IRenderableNode* b) const
+{
+    return SODistanceSort::DistanceSquaredToEye(a) < SODistanceSort::DistanceSquaredToEye(b);
 }

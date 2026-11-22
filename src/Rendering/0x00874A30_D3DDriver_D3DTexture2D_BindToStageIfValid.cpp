@@ -1,13 +1,9 @@
+#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-
-class D3DStateCache {
-public:
-    void SetTexture(int stage, void* texture);
-};
 
 class D3DTextureInner {
 public:
-    virtual void* GetDevice(bool force);
+    virtual void* GetDevice();
 };
 
 class D3DTexture2D {
@@ -25,7 +21,6 @@ public:
 void D3DDriver::D3DTexture2D::BindToStageIfValid(int stage)
 {
     if (stage >= 0) {
-        void* texture = unk2C.GetDevice(false);
-        stateCache->SetTexture(stage, texture);
+        stateCache->SetTexture(stage, unk2C.GetDevice(), false);
     }
 }

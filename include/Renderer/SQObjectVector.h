@@ -5,7 +5,10 @@ class IRenderableNode;
 }
 
 namespace Renderer {
-struct CameraDistanceLess { char dummy; };
+struct CameraDistanceLess {
+    char dummy;
+    bool operator()(Graphics::IRenderableNode* a, Graphics::IRenderableNode* b) const;
+};
 }
 
 namespace Renderer {

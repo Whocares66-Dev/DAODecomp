@@ -90,12 +90,13 @@ Quaternion* Quaternion::FromAxisAngle(const float* axis, float angle)
 
 // From src/Core/0x004CBCB0_Quaternion_Conjugate.cpp
 // FUNCTION: 0x004CBCB0
-void Quaternion::Conjugate(Quaternion* __restrict out)
+Quaternion* Quaternion::Conjugate(Quaternion* __restrict out)
 {
     out->x = -x;
     out->y = -y;
     out->z = -z;
     out->w = w;
+    return out;
 }
 
 // From src/Core/0x004CBCE0_Quaternion_GetXAxis.cpp

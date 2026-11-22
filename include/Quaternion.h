@@ -42,7 +42,7 @@ public:
     static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
     static Vec4* RotateVector4(Vec4* out, const Quaternion* q, const Vec4* v);
     Quaternion* FromAxisAngle(const float* axis, float angle);
-    void Conjugate(Quaternion* __restrict out);
+    Quaternion* Conjugate(Quaternion* __restrict out);
     void GetXAxis(float* out);
     void GetYAxis(float* out);
     void GetZAxis(float* out);

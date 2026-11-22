@@ -6,7 +6,7 @@ class CGameEffect : public CDataArrays { public:
  CGameEffect(int); void SetCreator(int);
  char pad0[0x28 - sizeof(CDataArrays)]; int durationType; char pad1[0x1c]; int invalid; char pad2[8]; CDataArrays arrays; char pad3[0x7c - 0x55];
 };
-class Stub { public: CGameEffect* GetDword_0x0(); };
+class Stub { public: bool flag; float value; bool IsFloatAt0x4_NotNegative(); CGameEffect* GetDword_0x0(); };
 class EffectList : public Stub { public: void WriteToSave(void*); void ReadFromSave(void*,void*,void*); void CollectEffectsMatchingPattern(void*,void*); };
 namespace std { template<class T> class vector { public:
  vector(unsigned int); void _Tidy() throw(); ~vector() throw() { _Tidy(); }
@@ -30,6 +30,7 @@ class EffectMatcherVector : public std::vector<void*> { public:
 };
 class EffectsHolder { public:
  virtual ~EffectsHolder(); virtual EffectList* vf04(); virtual EffectList* vf08(); virtual unsigned int GetDefaultEffectFlags();
+ unsigned int GetEffectsFlags();
  void RemoveMatchingEffects(EffectMatcherVector*, bool);
  unsigned char notify; unsigned char immediate;
 };

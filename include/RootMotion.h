@@ -8,11 +8,11 @@ struct Vector4f {
  __forceinline Vector4f(const Vector4f& o) { *(__m128*)this = *(__m128*)&o; }
 };
 struct RollVector { float x,y,z,w; RollVector(const RollVector& o) { x=o.x; y=o.y; z=o.z; w=o.w; } ~RollVector() {} };
-struct Vec3Init : Vector4f { Vec3Init() { x=0; y=0; z=0; } };
+struct Vec3Init : Vector4f { Vec3Init() { x=0.0; y=0.0; z=0.0; } };
 struct QuatInit : Vector4f { QuatInit() { x=0; y=0; z=0; w=1; } };
 struct Vector3f { float x,y,z; };
 }
-class Vector3 { public: float x,y,z; static float ToAngle(const Vector3*); static float Magnitude(const Vector3&); static Vector3* Normalized(Vector3*, const Vector3*); };
+class Vector3 { public: float x,y,z; static float ToAngle(const Vector3*); static float Elevation(const Vector3*); static float Magnitude(const Vector3&); static Vector3* Normalized(Vector3*, const Vector3*); };
 class Quaternion { public:
  float x,y,z,w;
  static float Yaw(void*);
@@ -25,7 +25,7 @@ class Quaternion { public:
  Quaternion* Conjugate(Quaternion*); float* GetYAxis(float*);
 };
 class AnimClip { public:
- bool HasGobAnim(); int GetLengthMs(); void GetGobRotation(int,Math::Vector4f*);
+ bool HasGobYaw(); bool HasGobAnim(); int GetLengthMs(); void GetGobRotation(int,Math::Vector4f*);
  bool GetRootTranslation(int,const Math::Vector4f*,const Quaternion*,float,Math::Vector4f*);
  bool GetRootRotation(int,const Math::Vector4f*,float,Math::Vector4f*);
  bool GetGobTranslation(int,void*);

@@ -1,8 +1,18 @@
 #pragma once
 
+namespace ECBase { class ECString; }
+class GFxMovieView;
+template<class T> class GPtr;
+
 struct GuiMovie {
     char pad0[0x2c];
     int layer;
+    char pad30[0x108 - 0x30];
+    GuiMovie(const ECBase::ECString&, GPtr<GFxMovieView>, int sceneId,
+             int width, int height, unsigned int flags);
+    void SetActive(bool);
+    void Rewind();
+    void SendMouseMove(int*, bool);
     ~GuiMovie();
 };
 
