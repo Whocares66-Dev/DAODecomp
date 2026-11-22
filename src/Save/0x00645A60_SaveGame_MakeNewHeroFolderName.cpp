@@ -1,14 +1,23 @@
-__forceinline void* __cdecl operator new(unsigned int, void* p) { return p; }
+#define std DirectoryStd
+#include "ECFileAccess/DirectoryEntry.h"
+#undef std
+#define std ECStringStd
+#include "ECBase/ECString.h"
+#undef std
+struct DirectoryEntryValue : ECFileAccess::DirectoryEntry { DirectoryEntryValue(); DirectoryEntryValue(const DirectoryEntryValue&); };
 namespace std {
 class wstring { public: int unk0; union { wchar_t buf[8]; wchar_t* ptr; } storage; unsigned size, capacity; wstring(); wstring(const wchar_t*); wstring(const char*); wstring(const wstring&); ~wstring(); wstring operator+(const wstring&) const; const wchar_t* c_str() const { return capacity >= 8 ? storage.ptr : storage.buf; } };
 template<class A, class B> struct pair { int first[2]; bool second; pair(); };
 template<class T> class vector {};
-template<class T> class list { public: char data[0x40]; list(T); ~list(); void clear(); T& front(std::pair<int,bool>&); };
+template<class T> class list { public: char data[0x40]; list(DirectoryEntryValue); ~list(); void clear(); T& front(std::pair<int,bool>&); };
 }
-class ECFileAccess { public: struct DirectoryEntry { std::wstring name; int unk1C; unsigned __int64 unk20; unsigned unk28; bool unk2C; DirectoryEntry() : unk20(0), unk28(0), unk2C(false) {} }; static bool FindFiles(const std::wstring&, const std::wstring&, std::vector<DirectoryEntry>&, bool); };
-namespace ECBase {
-class ECString { public: std::wstring text; bool RemoveInvalidCharacters(bool,bool,bool); void Assign(const wchar_t*); static void __cdecl Format(std::wstring*, const wchar_t*, ...); };
-}
+namespace ECFileAccess { bool FindFiles(const std::wstring&, const std::wstring&, std::vector<DirectoryEntry>&, bool); }
+struct StringPlacement {};
+__forceinline void* operator new(unsigned int, void* p, StringPlacement) { return p; }
+__forceinline DirectoryStd::wstring::wstring() { __assume(this != 0); new (this, StringPlacement()) std::wstring(); }
+__forceinline DirectoryStd::wstring::~wstring() { ((std::wstring*)this)->~wstring(); }
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false) {}
+__forceinline DirectoryEntryValue::DirectoryEntryValue() {}
 class LocString { public: std::wstring* GetText(); };
 class Stub { public: LocString* GetAddress_0xC(); };
 class CCObject { public: char pad[0xd4]; Stub nameAttribute; };
@@ -27,7 +36,7 @@ std::wstring __stdcall SaveGame::MakeNewHeroFolderName() {
  ((ECBase::ECString*)&hero)->RemoveInvalidCharacters(false,false,false);
  if (!hero.size) ((ECBase::ECString*)&hero)->Assign(L"Hero");
  std::wstring folder = PlayersFolder();
- std::list<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+ std::list<ECFileAccess::DirectoryEntry> files((DirectoryEntryValue()));
  std::wstring name(hero);
  int counter = 1;
  for (;;) {
@@ -47,8 +56,12 @@ std::wstring __stdcall SaveGame::MakeNewHeroFolderName() {
    if (!it.second) return name;
   }
   files.clear();
-  ECBase::ECString::Format(&name,L"%ls%d",hero.c_str(),counter);
+  ECBase::ECString::Format(&name,(unsigned short*)L"%ls%d",hero.c_str(),counter);
   ++counter;
   }
  }
 }
+
+
+
+

@@ -1,47 +1,43 @@
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
+#include <string.h>
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "SaveGameMessage.h"
 
-namespace Messages {
+// Isolate the registry header's legacy container and dispatch names.
+#define std RegistryContainers
+#define Messages RegistryDispatch
+#include "MessageRegistry.h"
+#undef Messages
+#undef std
 
+// Complete the receiver declaration with its bases and registration members.
+#define SaveLoadProxy SaveLoadProxy : public Messages::MessageReceiver, public Messages::Observer
+#define HandleMessage(arg) HandleMessage(arg); \
+    __if_exists(OnNotifierDestroyed) { __if_not_exists(StaticClassInfo) { \
+        bool HandleMessage_SaveGameMessage(const ::SaveGameMessage&); \
+        static void* StaticClassInfo(); \
+        void RegisterHandler_SaveGameMessage(); } }
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef HandleMessage
+#undef SaveLoadProxy
 
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-
-
-class MessageRegistry {
-public:
-    void Register(void* info, void* classInfo, void* handler);
-};
-
-namespace Messages {   }
-class SaveLoadProxy : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    static void* StaticClassInfo();
-    bool HandleMessage_SaveGameMessage(int message);
-    void RegisterHandler_SaveGameMessage();
-};
-
-namespace Messages {
-namespace Private {
-class MemberFunctionMessageHandler {
-public:
-    MemberFunctionMessageHandler(bool (SaveLoadProxy::*f)(int)) : fn(f) {}
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (SaveLoadProxy::*fn)(int);
-};
-}
-}
+void* operator_new(unsigned int size);
 
 // FUNCTION: 0x006D2080
 void SaveLoadProxy::RegisterHandler_SaveGameMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler* h =
-        new Messages::Private::MemberFunctionMessageHandler(&SaveLoadProxy::HandleMessage_SaveGameMessage);
+    typedef Messages::Private::MemberFunctionMessageHandler<
+        SaveLoadProxy, SaveGameMessage, &SaveLoadProxy::HandleMessage> Handler;
+    Handler* h = (Handler*)operator_new(sizeof(Handler));
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        bool (SaveLoadProxy::*callback)(const SaveGameMessage&) = &SaveLoadProxy::HandleMessage_SaveGameMessage;
+        memcpy(&h->handlerFn, &callback, sizeof(callback));
+    } else {
+        h = 0;
+    }
     if ((SaveGameMessage::GetType::s_guard & 1) == 0) {
         SaveGameMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -50,5 +46,6 @@ void SaveLoadProxy::RegisterHandler_SaveGameMessage()
         }
         SaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(StaticClassInfo(), &SaveGameMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SaveGameMessage::s_classInfo, (unsigned int)h);
 }

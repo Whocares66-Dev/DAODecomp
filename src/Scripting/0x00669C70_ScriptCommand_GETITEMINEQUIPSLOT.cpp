@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -10,14 +11,6 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern bool DAT_00B59409;
 extern int DAT_00B5940C;
-
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int pad;
-};
-}
 
 class EquipSlotKey {
 public:
@@ -33,8 +26,8 @@ public:
 class Item {
 public:
     int pad0;
-    SmartData::Attribute attr;
-    char pad1[0x5d0 - 8];
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
+    char pad1[0x5d0 - 4 - sizeof(SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>)];
     Stub stub;
 };
 
@@ -46,16 +39,7 @@ public:
 class ObjBody {
 public:
     char pad[0xbe0];
-    SmartData::Attribute attr;
-};
-
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0c();
-    virtual ObjBody* vf10();
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CGameObjectArray {
@@ -97,7 +81,7 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
     if (ok != DAT_00B59409)
         goto end;
     {
-        ObjBody* body = v.gameObj->vf10();
+        ObjBody* body = (ObjBody*)v.gameObj->vf10();
         if (body == 0)
             goto end;
         if (body->attr.Get() == 0)

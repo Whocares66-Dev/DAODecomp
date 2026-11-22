@@ -1,13 +1,6 @@
 #include <xmmintrin.h>
-
-class CScriptLocation {
-public:
-    CScriptLocation();
-    __m128 pos;
-    __m128 dir;
-    unsigned id;
-    int pad[3];
-};
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 
 class CDataArrays {
 public:
@@ -16,17 +9,6 @@ public:
     int type;
     __m128* GetVector(unsigned int index);
     int GetObject(unsigned int index);
-};
-
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual unsigned char* vf18();
 };
 
 class CClientExoApp {
@@ -76,7 +58,7 @@ int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)
             CGameObject* o = g_clientExoApp->GetGameObjectById(id);
             if (o == 0)
                 goto push;
-            unsigned char* d = o->vf18();
+            unsigned char* d = (unsigned char*)o->vf18();
             if (d == 0)
                 goto push;
             pos = *(__m128*)(d + 0x120);
@@ -84,9 +66,9 @@ int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)
             id = *(unsigned*)(d + 0x254);
         }
         if (id != 0) {
-            loc->id = id;
-            loc->dir = dir;
-            loc->pos = pos;
+            loc->area = id;
+            *(__m128*)&loc->orientation = dir;
+            *(__m128*)&loc->position = pos;
         }
     }
 push:

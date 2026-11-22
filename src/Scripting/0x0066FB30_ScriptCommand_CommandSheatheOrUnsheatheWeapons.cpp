@@ -1,37 +1,16 @@
 #include <windows.h>
-void* operator new(unsigned int size);
-class Command;
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
-};
-class CDataArrays {
-public:
-    CDataArrays();
-    virtual ~CDataArrays();
-    virtual bool Equals(const void*);
-    virtual bool NotEquals(unsigned int);
-    void* integers;
-    void* floats;
-    void* flags;
-    void* objects;
-    void* strings;
-    void* vectors;
-    void* quaternions;
-    void SetInteger(unsigned int index, int value);
-};
-class Command {
-public:
-    void SetType(unsigned char t);
-    unsigned short sequence;
-    unsigned char type;
-    unsigned char unk3;
-    CDataArrays* data;
-    int unk8;
-    int unkC;
-    int unk10;
-};
+// The Windows SDK defines small; the verified string layout uses that name.
+#undef small
+// Supplement the missing nonvirtual setter without changing CDataArrays layout.
+#define DefineSaveStruct(args) DefineSaveStruct(args); void SetInteger(unsigned int index, int value)
+#include "Command.h"  // verified class header (tools/adopt.py)
+#undef DefineSaveStruct
+// Isolate the pool header's auxiliary copies; use Command.h for the real command.
+#define Command CommandPoolHeaderCommand
+#define vector CommandPoolHeaderVector
+#include "CommandPool.h"  // verified class header (tools/adopt.py)
+#undef vector
+#undef Command
 class CVirtualMachine {
 public:
     int StackPushEngineStructure(int a, Command* b);
@@ -59,7 +38,7 @@ public:
 int ScriptCommand::CommandSheatheOrUnsheatheWeapons(int param_1, int argc)
 {
     AIMaster* master = g_clientExoApp->aiMaster;
-    Command* cmd = master->commandHandler->New();
+    Command* cmd = reinterpret_cast<Command*>(master->commandHandler->New());
     Command* held = cmd;
     CDataArrays* arr = new CDataArrays();
     // These identical argument-count paths preserve VC8 register allocation.
@@ -78,6 +57,8 @@ int ScriptCommand::CommandSheatheOrUnsheatheWeapons(int param_1, int argc)
     cmd->data = arr;
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return -638;
-    ((CommandPool*)this)->ReleaseCommand(&held);
+    // Preserve the original caller's ECX argument; the static callee ignores it.
+    typedef void (__thiscall *ReleaseWithContext)(void*, void*);
+    reinterpret_cast<ReleaseWithContext>(&CommandPool::ReleaseCommand)(this, &held);
     return 0;
 }

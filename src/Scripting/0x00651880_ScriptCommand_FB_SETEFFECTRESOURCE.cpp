@@ -1,30 +1,15 @@
-
-
 #include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring();
-    ~wstring();
-};
-}
-
-namespace ECBase { class ECString; }
-
-namespace Renderer {
-
-
-class FrameBufferEffect {
-public:
-    void* FindResource(void* name);
-};
-
-class FrameBufferEffects {
-public:
-    FrameBufferEffect* Find(ECBase::ECString* name);
-};
-}
+#include <windows.h>
+#undef FindResource
+// Complete omitted declarations without changing the verified class layouts.
+#define Refresh() Refresh(); void* FindResource(void* name)
+#define capacity capacity; wstring()
+// This header's render-target view is distinct from the resource base above.
+#define FrameBufferResource EffectsRenderTargetResource
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+#undef FrameBufferResource
+#undef capacity
+#undef Refresh
 
 class CVirtualMachine {
 public:
@@ -42,6 +27,7 @@ public:
     int mode;
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00651880
 int ScriptCommand::FB_SETEFFECTRESOURCE(int, int)
 {

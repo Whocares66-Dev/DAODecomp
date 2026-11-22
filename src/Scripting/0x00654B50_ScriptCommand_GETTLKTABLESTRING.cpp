@@ -1,14 +1,5 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "CTlkTable.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -17,13 +8,6 @@ public:
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
-
-class CTlkTable {
-public:
-    int pad0[7];
-    unsigned char unk1C;
-    void GetString(int id, std::wstring* out, int flag);
-};
 
 extern CTlkTable* g_tlkTable;
 extern unsigned char DAT_00AF1110;
@@ -36,7 +20,7 @@ public:
     int mode;
 };
 
-static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int id, std::wstring* out)
+static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int id, ECBase::ECString* out)
 {
     t->unk1C = flag;
     t->GetString(id, out, 0);
@@ -45,7 +29,7 @@ static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int
 // FUNCTION: 0x00654B50
 int ScriptCommand::GETTLKTABLESTRING(int, int)
 {
-    std::wstring s1;
+    ECBase::ECString s1;
     std::wstring s2;
     int flag;
     int id;

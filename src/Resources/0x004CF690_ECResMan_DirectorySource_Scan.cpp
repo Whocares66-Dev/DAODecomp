@@ -1,30 +1,75 @@
+#define _interlockedbittestandset _sdk_interlockedbittestandset
+#define _interlockedbittestandreset _sdk_interlockedbittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <intrin.h>
+#define wstring FileAccessString
+#include "ECFileAccess/FileAccess.h"
+#undef wstring
+#include "ECBase/ECString.h"
+#include <hash_map>
+
+// ResourceSource uses an independently declared VC8 wide-string specialization.
+namespace std {
+template<class T> struct ResourceTraits : char_traits<T> {};
+typedef basic_string<wchar_t, ResourceTraits<wchar_t>, allocator<wchar_t> > ResourceString;
+}
+#define char_traits ResourceTraits
+#define wstring ResourceString
+#define ECString ResourceECString
+#include "ECResMan/ResourceSource.h"
+#undef ECString
+#undef wstring
+#undef char_traits
 extern unsigned DAT_00AF044C;
 extern unsigned DAT_00AF0458;
+namespace ECBase {
+template<class T> class ECDynArray { public: static T s_default; int unk0; T* first; T* last; T* end; };
+}
+struct FileInfo;
 namespace std {
-class wstring {
+template<> class list<FileInfo> {
 public:
- wstring(); wstring(const wchar_t*); wstring(const wstring&); ~wstring();
- wstring& operator=(const wstring&); unsigned rfind(wchar_t);
- wstring operator+(const wstring&) const; wstring operator+(const wchar_t*) const;
- int unk0; wchar_t data[8]; unsigned size, capacity;
+ struct iterator { iterator(); int a,b; bool valid; };
+ list(FileInfo);
+ ~list();
+ FileInfo& front(iterator&);
+private:
+ char storage[64];
 };
-template<class T> class vector { public: void push_back(const T&); int unk0; T* first; T* last; T* end; };
-template<class T> class list { public: struct iterator { iterator(); int a,b; bool valid; }; list(T); ~list(); T& front(iterator&); char pad[64]; };
-template<class A, class B> struct pair { pair(); A first; B second; };
 }
 namespace ECBase {
-class ECString : public std::wstring { public: bool PrefixEqualsNoCase(ECString*, unsigned); bool FUN_004C0F10(const ECString&, unsigned) const; ECString(const wchar_t* s):std::wstring(s) {} ECString() {} };
-template<class T> class ECDynArray { public: static T s_default; int unk0; T* first; T* last; T* end; };
-template<class T> class ECList : public std::list<T> { public: ECList(T x):std::list<T>(x) {} T& GetNext(typename std::list<T>::iterator&); };
+template<class T> class ECList : public std::list<T> {
+public:
+ ECList(T value) : std::list<T>(value) {}
+ T& GetNext(typename std::list<T>::iterator&);
+};
 }
-struct FileInfo { ECBase::ECString name; int unk1C; int unk20, unk24, size; char directory; FileInfo():unk20(0),unk24(0),size(0),directory(0) {} FileInfo& operator=(const FileInfo& x) { name=x.name; unk20=x.unk20; unk24=x.unk24; size=x.size; directory=x.directory; return *this; } };
+namespace std {
+// Separately compiled operations on the scan's wide-string values.
+struct ScanTraits : char_traits<wchar_t> {};
+template<> class basic_string<wchar_t, ScanTraits, allocator<wchar_t> > : public ECBase::ECString {
+public:
+ unsigned rfind(wchar_t);
+ basic_string& operator=(const basic_string&);
+};
+typedef basic_string<wchar_t, ScanTraits, allocator<wchar_t> > ScanString;
+}
+struct FileInfo { std::ScanString name; char unk1C[4]; int unk20, unk24, size; char directory; char pad2D[3]; FileInfo():unk20(0),unk24(0),size(0),directory(0) {} FileInfo& operator=(const FileInfo& x) { name=x.name; unk20=x.unk20; unk24=x.unk24; size=x.size; directory=x.directory; return *this; } };
 namespace ECFileAccess {
-class FileAccess { public: virtual ~FileAccess(); FileAccess(std::wstring&, unsigned, unsigned, int); bool BeginDirectoryWatch(unsigned); void* handle; char pad[0x40]; };
 bool __cdecl FindAllFiles(void*,void*,void*);
 }
+namespace std {
+struct ResourcePath : std::ResourceString {
+ ResourcePath operator+(const std::ResourceString&) const;
+ ResourcePath operator+(const wchar_t*) const;
+};
+}
+struct Extension : std::ResourceString {
+ Extension(const wchar_t* s) : std::ResourceString(s) {}
+};
 namespace ECResMan {
-class ResourceSource { public: virtual ~ResourceSource(); virtual bool RequestRead(void*,unsigned,unsigned,bool)=0; virtual void* Find(void*); virtual bool Empty(bool,bool)=0; virtual bool Add(void*,unsigned)=0; bool Lock(bool); bool Unlock(); std::wstring name; char pad20[0x40]; unsigned priority; char pad64[5]; bool open; char pad6A[0x22]; };
 class ResMan { public: bool AddSource(ECBase::ECString*,unsigned,void*,void*,ResourceSource** volatile,void*,void*); bool RegisterRim(void*,void*,int,int); void NoOp_4(void*); };
 ResMan* __cdecl Manager();
 class DirectorySource : public ResourceSource { public: int unk8C; ECFileAccess::FileAccess* child90; std::vector<std::wstring> list94; std::wstring folder; unsigned char subfoldersFlag,watchFlag; bool Scan(ECBase::ECDynArray<ECBase::ECString>*); };
@@ -57,15 +102,15 @@ bool ECResMan::DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString>* skip)
     if (!skipped) {
      if (item.directory == 1) {
       if (subfoldersFlag == 1) {
-       std::wstring path = name + item.name + L"\\";
-       if (manager->AddSource((ECBase::ECString*)&path,1,(void*)priority,0,0,(void*)watchFlag,0)) { result = true; list94.push_back(path); }
+       std::ResourcePath path = ((const std::ResourcePath&)name) + (const std::ResourceString&)item.name + L"\\";
+       if (manager->AddSource((ECBase::ECString*)&path,1,(void*)priority,0,0,(void*)watchFlag,0)) { result = true; list94.push_back((const std::wstring&)path); }
       }
-     } else if (item.name.FUN_004C0F10(ECBase::ECString(L".erf"),4) == true) {
+     } else if (item.name.EndsWith((void*)&Extension(L".erf"),4) == true) {
       if (subfoldersFlag == 1) {
-       std::wstring path = name + item.name;
-       if (manager->AddSource((ECBase::ECString*)&path,3,(void*)priority,0,0,0,0)) { result = true; list94.push_back(path); }
+       std::ResourcePath path = ((const std::ResourcePath&)name) + (const std::ResourceString&)item.name;
+       if (manager->AddSource((ECBase::ECString*)&path,3,(void*)priority,0,0,0,0)) { result = true; list94.push_back((const std::wstring&)path); }
       }
-     } else if (item.name.FUN_004C0F10(ECBase::ECString(L".rim"),4) == true) {
+     } else if (item.name.EndsWith((void*)&Extension(L".rim"),4) == true) {
       if (subfoldersFlag == 1) { unsigned bytes = item.size;
        unsigned rank = priority;
        manager->RegisterRim(this,&item.name,rank,bytes); result = true; }
@@ -77,7 +122,7 @@ bool ECResMan::DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString>* skip)
     item = files.GetNext(it);
    }
    if (watchFlag) {
-    child90 = new ECFileAccess::FileAccess(folder,DAT_00AF044C,DAT_00AF0458,2);
+    child90 = new ECFileAccess::FileAccess((std::FileAccessString&)folder,DAT_00AF044C,DAT_00AF0458,2);
     if (child90) {
      if (child90->handle != (void*)-1) { result = true; child90->BeginDirectoryWatch(0x1000); }
      else { delete child90; child90 = 0; open = false; }

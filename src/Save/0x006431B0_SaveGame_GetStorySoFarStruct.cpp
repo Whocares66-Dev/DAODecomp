@@ -7,13 +7,12 @@ public:
     void GetStructField(void* out, unsigned int id);
 };
 typedef BlockRef Ref;
-class File {
-public:
-    Ref GetRootRef();
-};
-class RootedFile : public File {
-};
 }
+
+// Supply File's missing accessor declaration, as in GetMetaRootStruct.
+#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); Ref GetRootRef()
+#include "Gff4/RootedFile.h"
+#undef ReadTemplates
 
 class SaveGame {
 public:

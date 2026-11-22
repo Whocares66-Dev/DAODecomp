@@ -1,3 +1,8 @@
+namespace Gff4 { class BlockRef; }
+// Complete the shared File interface without changing its layout.
+#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); BlockRef GetRootRef()
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#undef ReadTemplates
 namespace Gff4 {
 struct Ref {
     int unk0;
@@ -10,13 +15,7 @@ public:
     Ref GetStructField(unsigned int id);
 };
 
-class File {
-public:
-    BlockRef GetRootRef();
-};
 
-class RootedFile : public File {
-};
 }
 
 class SaveGame {

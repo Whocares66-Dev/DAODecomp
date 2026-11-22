@@ -1,7 +1,7 @@
-#include <windows.h>
+#include "ScriptArray.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<class T> class vector {
+template<> class vector<int> {
 public:
     int pad[4];
     vector(unsigned int count);
@@ -14,14 +14,6 @@ public:
 class Stub {
 public:
     void* GetAddress_0xC();
-};
-
-class ScriptArray {
-public:
-    int tag;
-    int unk4;
-    ScriptArray(void* objectVector);
-    ~ScriptArray();
 };
 
 class CVirtualMachine {
@@ -61,7 +53,7 @@ public:
 // FUNCTION: 0x00672AC0
 int ScriptCommand::GETPARTYPOOLLIST(int, int)
 {
-    std::vector<void*> list(0);
+    std::vector<int> list(0);
     CCPlayer* pl = g_clientExoApp->player;
     if (pl != 0 && pl->party != 0) {
         void* other = pl->party->poolMembers.GetAddress_0xC();

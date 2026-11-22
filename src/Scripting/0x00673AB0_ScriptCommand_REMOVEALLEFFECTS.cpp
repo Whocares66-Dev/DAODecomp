@@ -1,14 +1,4 @@
-#include <windows.h>
-
-namespace std {
-template<class T>
-class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -25,22 +15,18 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-namespace EffectMatcher {
-    int IgnoreDeathIs(void);
-    int AbilityIsInjury(void);
-}
-
-class EffectMatcherVector : public std::vector<void*> {
+// Declarations absent from the consolidated header.
+namespace EffectPredicates {
+class EffectMatcher {
 public:
-    EffectMatcherVector(unsigned int count);
+    static bool __stdcall IgnoreDeathIs(CGameEffect*, int);
+    static int __stdcall AbilityIsInjury(void*, int);
+};
+class EffectMatcherVector {
+public:
     void PushBackMatcher(void* testFunction, int value, bool flag);
-    void PushBack(void* entry);
 };
-
-class EffectsHolder {
-public:
-    void RemoveMatchingEffects(EffectMatcherVector* matcherVector, bool includeProtected);
-};
+}
 
 class GameObject {
 public:
@@ -70,16 +56,10 @@ public:
     int mode;
 };
 
-struct MatcherEntry {
-    void* fn;
-    int value;
-    bool flag;
-};
-
 // FUNCTION: 0x00673AB0
 int ScriptCommand::REMOVEALLEFFECTS(int, int)
 {
-    MatcherEntry e;
+    EffectMatchRule e;
     int ignoreDeath;
     int injury;
     unsigned int objId;
@@ -97,10 +77,10 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
         if (holder != 0) {
             EffectMatcherVector matchers(0);
             if (ignoreDeath != 0)
-                matchers.PushBackMatcher(EffectMatcher::IgnoreDeathIs, 0, false);
+                ((EffectPredicates::EffectMatcherVector*)&matchers)->PushBackMatcher((void*)EffectPredicates::EffectMatcher::IgnoreDeathIs, 0, false);
             if (injury != 0) {
-                MatcherEntry e;
-                e.fn = EffectMatcher::AbilityIsInjury;
+                EffectMatchRule e;
+                e.fn = (void*)EffectPredicates::EffectMatcher::AbilityIsInjury;
                 e.value = 0;
                 e.flag = true;
                 matchers.PushBack(&e);

@@ -1,20 +1,9 @@
 #include <windows.h>
-
-class CCItem;
-
-class ItemMove {
-public:
-    bool success;
-    int pad[6];
-    void* item;
-    char rest[0x40];
-    ~ItemMove();
-};
-
-class ItemLocation {
-public:
-    static ItemMove RemoveItemFromItsLocation(void* item, int count);
-};
+#define STDWSTRING_GS_BUFFER
+// Complete the nonvirtual removal API omitted by the shared header.
+#define MoveItemFindingPlace(...) MoveItemFindingPlace(__VA_ARGS__); static ItemMove RemoveItemFromItsLocation(CCItem*, int)
+#include "ItemMove.h"  // verified class header (tools/adopt.py)
+#undef MoveItemFindingPlace
 
 class CVirtualMachine {
 public:
@@ -31,7 +20,7 @@ public:
 
 class CClientExoApp {
 public:
-    void* GetItemById(unsigned int id);
+    CCItem* GetItemById(unsigned int id);
 };
 
 extern CClientExoApp* g_clientExoApp;
@@ -55,12 +44,12 @@ int ScriptCommand::REMOVEITEMFROMINVENTORY(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&count) == 0)
             return -639;
     }
-    void* item = g_clientExoApp->GetItemById(objId);
+    CCItem* item = g_clientExoApp->GetItemById(objId);
     if (item != 0) {
         if (((Stub*)((char*)item + 0x5d0))->GetByte_0xC() == 0) {
             ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, count);
             if (move.success && move.item != 0) {
-                ((void (__thiscall*)(void*, int))(*(void***)move.item)[0x66])(move.item, 0);
+                move.item->ForScript_DestroyObject(0);
             }
         }
     }

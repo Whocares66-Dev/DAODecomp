@@ -1,59 +1,46 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "DeleteHeroMessage.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
 
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-class DeleteHeroMessage;
-class SaveLoadProxy;
-
-namespace Messages {
-
-
-
-
-class MessageRegistry {
-public:
-    void Register(void* info, ClassInfo* classInfo, void* handler);
-};
-
-namespace Private {
-template <class C, class M, bool (C::*F)(const M&)>
-class MemberFunctionMessageHandler {
-public:
-    virtual ~MemberFunctionMessageHandler() {}
-    bool (C::*fn)(const M&);
-    MemberFunctionMessageHandler() : fn(F) {}
-};
-}
-}
-
-
-
-namespace Messages {
-
-}
 class SaveLoadProxyBase {
 public:
     virtual ~SaveLoadProxyBase() {}
     int unk4;
 };
 
-class SaveLoadProxy : public SaveLoadProxyBase, public Messages::Observer {
+// Extend the receiver declaration supplied by the verified handler header.
+#pragma push_macro("HandleMessage")
+#define HandleMessage(args) HandleMessage(args); \
+    bool HandleMessage_DeleteHeroMessage(args); \
+    static void* StaticClassInfo(); \
+    void RegisterHandler_DeleteHeroMessage(); \
+    __pragma(pop_macro("HandleMessage"))
+#pragma push_macro("HandleMessage")
+#undef HandleMessage
+#pragma push_macro("SaveLoadProxy")
+#define SaveLoadProxy SaveLoadProxy; __pragma(pop_macro("SaveLoadProxy")) __pragma(pop_macro("HandleMessage")) class SaveLoadProxy : public SaveLoadProxyBase, public Messages::Observer
+#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+
+namespace Messages {
+class MessageRegistry {
 public:
-    bool HandleMessage_DeleteHeroMessage(const DeleteHeroMessage& message);
-    static void* StaticClassInfo();
-    void RegisterHandler_DeleteHeroMessage();
+    void Register(void* info, ClassInfo* classInfo, void* handler);
 };
+}
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage> DeleteHeroHandler;
+typedef bool (SaveLoadProxy::*DeleteHeroMethod)(const DeleteHeroMessage&);
+template<>
+inline DeleteHeroHandler::MemberFunctionMessageHandler()
+{
+    DeleteHeroMethod fn = &SaveLoadProxy::HandleMessage_DeleteHeroMessage;
+    *reinterpret_cast<DeleteHeroMethod*>(&handlerFn) = fn;
+}
 
 // FUNCTION: 0x006D1530
 void SaveLoadProxy::RegisterHandler_DeleteHeroMessage()
 {
-    Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage_DeleteHeroMessage>* h =
-        new Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage_DeleteHeroMessage>();
+    DeleteHeroHandler* h = new DeleteHeroHandler();
     if ((DeleteHeroMessage::GetType::s_guard & 1) == 0) {
         DeleteHeroMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -64,3 +51,4 @@ void SaveLoadProxy::RegisterHandler_DeleteHeroMessage()
     }
     ((Messages::MessageRegistry*)this)->Register(SaveLoadProxy::StaticClassInfo(), &DeleteHeroMessage::s_classInfo, h);
 }
+

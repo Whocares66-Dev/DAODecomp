@@ -1,17 +1,11 @@
 // Candidate for 0x0074A080 SaveGame::AddAppearancePoolFields.
 
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int word;
-    FieldType(unsigned int w) : word(w) {}
-    FieldType(const FieldType& o) : word(o.word) {}
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+
+struct FieldTypeValue : Gff4::FieldType {
+    FieldTypeValue(unsigned int v) { value = v; }
+    FieldTypeValue(const FieldTypeValue& other) { value = other.value; }
 };
-class Template {
-public:
-    void AddField(unsigned int id, FieldType type);
-};
-}
 
 class SaveGame {
 public:
@@ -23,7 +17,11 @@ public:
 void __cdecl SaveGame::AddAppearancePoolFields(Gff4::Template* tmpl, void* writer)
 {
     AddAppearanceCommonFields(tmpl, writer);
-    tmpl->AddField(0x3fc1, Gff4::FieldType(2));
-    tmpl->AddField(0x3fc7, Gff4::FieldType(2));
-    tmpl->AddField(0x3fc2, Gff4::FieldType(0));
+    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddFieldValueMethod)(unsigned int, FieldTypeValue);
+    AddFieldValueMethod addField = reinterpret_cast<AddFieldValueMethod>(
+        static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    (tmpl->*addField)(0x3fc1, FieldTypeValue(2));
+    (tmpl->*addField)(0x3fc7, FieldTypeValue(2));
+    (tmpl->*addField)(0x3fc2, FieldTypeValue(0));
 }

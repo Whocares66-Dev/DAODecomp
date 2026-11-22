@@ -1,6 +1,27 @@
+// Keep the Windows SDK and VC8 intrinsic declarations separate.
+#define _interlockedbittestandset windows_interlockedbittestandset
+#define _interlockedbittestandreset windows_interlockedbittestandreset
 #include "Resources.h"  // verified class header (tools/adopt.py)
-struct TreeNode { TreeNode* left; TreeNode* parent; TreeNode* right; int unkC, unk10, unk14; unsigned char color, isNil; };
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"
+// Isolate the legacy companion declarations in the verified headers.
+#define wstring StructReaderWString
+#define ImageView StructReaderImageView
+#define TemplateView StructReaderTemplateView
+#define ListReader StructReaderListReader
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#undef ListReader
+#undef TemplateView
+#undef ImageView
+#undef wstring
+#define StructReader ListElementStructReader
+#define ImageView ListReaderImageView
+#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
+#undef ImageView
+#undef StructReader
+struct TreeNode { TreeNode* left; TreeNode* parent; TreeNode* right; int unkC, unk10, unk14; unsigned char color, isNil; };
 namespace std {
 template<class A, class B> struct pair { A first; B second; };
 
@@ -21,32 +42,6 @@ template<class K, class V> struct map : _Tree<K> {
 
 
 
-namespace Gff4 {
-class ImageView;
-class StructReader {
-public:
-    ImageView* image;
-    unsigned imageSize, typeIndex;
-    char* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    void* ReadList(void* field, void* valueRef);
-    void* ReadStringPtr(void* field, void* defaultValue);
-    void* MakeListReader(void* valueRef, void* result);
-};
-class ListReader {
-public:
-    void* dataPtr;
-    unsigned image, imageSize, typeIndex;
-    StructReader GetStructElement(unsigned int index);
-};
-class ImageView {
-public:
-    void* data;
-    int size;
-    void* GetRootStructReader(void* out);
-};
-}
-
 extern int DAT_00AF046C;
 
 class AnimTbi {
@@ -64,33 +59,36 @@ AnimTbi::AnimTbi(const std::wstring& n)
 {
     file = Resources::Find((void*)&n, DAT_00AF046C);
     if (file.resource != 0) {
-        Gff4::ImageView iv;
+        // Only the image pointer and size are consumed by this reader.
+        unsigned int ivStorage[2];
+        Gff4::ImageView& iv = reinterpret_cast<Gff4::ImageView&>(ivStorage);
         int sz = file.Size();
         void* d = file.Data();
-        iv.data = d;
-        iv.size = sz;
+        iv.unk0 = (unsigned int)d;
+        iv.unk4 = sz;
         Gff4::ListReader list;
         // The template-view buffer is reused for the insertion result.
         Gff4::TemplateView tv;
         {
             Gff4::StructReader sr;
             Gff4::StructReader* rd = (Gff4::StructReader*)iv.GetRootStructReader(&sr);
-            void* fld = rd->GetTemplateView(&tv)->FindFieldById(0xfc2);
+            void* fld = reinterpret_cast<Gff4::TemplateView*>(rd->GetTemplateView(&tv))->FindFieldById(0xfc2);
             rd->ReadList(&list, fld);
         }
-        unsigned count = list.dataPtr ? *(unsigned*)list.dataPtr : 0;
+        unsigned count = list.base ? *(unsigned*)list.base : 0;
         unsigned i = 0;
         if (i < count) {
             void* s1 = 0;
             void* s2 = 0;
             do {
-                Gff4::StructReader el = list.GetStructElement(i);
+                Gff4::StructReader el;
+                (list.*reinterpret_cast<void (Gff4::ListReader::*)(void*, unsigned int)>(&Gff4::ListReader::GetStructElement))(&el, i);
                 Gff4::TemplateView tv1, tv2, tv3;
-                void* f1 = el.GetTemplateView(&tv1)->FindFieldById(0xfbf);
+                void* f1 = reinterpret_cast<Gff4::TemplateView*>(el.GetTemplateView(&tv1))->FindFieldById(0xfbf);
                 void* n1 = el.ReadStringPtr(f1, &s1);
-                void* f2 = el.GetTemplateView(&tv2)->FindFieldById(0xfc0);
+                void* f2 = reinterpret_cast<Gff4::TemplateView*>(el.GetTemplateView(&tv2))->FindFieldById(0xfc0);
                 void* n2 = el.ReadStringPtr(f2, &s2);
-                void* f3 = el.GetTemplateView(&tv3)->FindFieldById(0xfc1);
+                void* f3 = reinterpret_cast<Gff4::TemplateView*>(el.GetTemplateView(&tv3))->FindFieldById(0xfc1);
                 int lr[2];
                 el.MakeListReader(lr, f3);
                 if (lr[0] != 0 && lr[1] != -1 && *(int*)(lr[1] + lr[0]) == 8) {

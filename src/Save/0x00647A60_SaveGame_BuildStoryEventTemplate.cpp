@@ -1,39 +1,32 @@
 #include <string.h>
-#include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#define private public
+#define protected public
+#include "Gff4/Template.h"
+#undef protected
+#undef private
+#define vector rooted_vector
+#include "Gff4/RootedFile.h"
+#undef vector
+namespace std { template<> void vector<int*>::_Tidy() throw(); }
 
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+inline Gff4::Template::Template(unsigned int id)
+    : unkC(unkC), fields((memset(this, 0, 16), 0)) {
+    templateId = id;
 }
 
-namespace Gff4 {
-
-
-struct Hdr {
-    unsigned int id;
-    int a, b, c;
-    Hdr() { memset(this, 0, 16); }
+struct ScopedTemplate : Gff4::Template {
+    ScopedTemplate(unsigned int id) : Gff4::Template(id) {}
+    ~ScopedTemplate() { ((std::vector<int*>*)&fields)->_Tidy(); }
 };
 
-class Template {
-public:
-    Hdr h;
-    std::vector<void*> fields;
-    Template(unsigned int i) : fields(0) { h.id = i; }
-    void AddField(unsigned int id, TypeWord typeWord);
-    void AddField(unsigned int id, unsigned int tw) { AddField(id, TypeWord(tw)); }
-};
-
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
-};
+// The binary constructs each four-byte type word directly in the argument slot.
+inline void AddStoryField(Gff4::Template& tmpl, unsigned int id, unsigned int value)
+{
+    typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*WordMethod)(unsigned int, Gff4::TypeWord);
+    FieldMethod addField = &Gff4::Template::AddField;
+    (tmpl.*reinterpret_cast<WordMethod>(addField))(id, Gff4::TypeWord(value));
 }
-
 class SaveGame {
 public:
     static unsigned int __stdcall BuildStoryEventTemplate(void* file);
@@ -42,10 +35,16 @@ public:
 // FUNCTION: 0x00647A60
 unsigned int __stdcall SaveGame::BuildStoryEventTemplate(void* file)
 {
-    Gff4::Template tmpl(0x45465353);
-    tmpl.AddField(0x424b, 4U);
-    tmpl.AddField(0x424c, 4U);
-    tmpl.AddField(0x424d, 6U);
-    tmpl.AddField(0x424e, 0xeU);
+    ScopedTemplate tmpl(0x45465353);
+    AddStoryField(tmpl, 0x424b, 4);
+    AddStoryField(tmpl, 0x424c, 4);
+    AddStoryField(tmpl, 0x424d, 6);
+    AddStoryField(tmpl, 0x424e, 0xe);
     return ((Gff4::RootedFile*)file)->AddTemplate(&tmpl);
 }
+
+
+
+
+
+

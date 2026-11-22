@@ -1,19 +1,9 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+// Supply the default constructor omitted by the verified string facade.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
+#undef pad0
 
 class CGameEffect;
 
@@ -48,25 +38,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CGameObject {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual int vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual int vf18();
-    virtual int vf1C();
-    int pad[4];
-    char type;
-};
-
 class ScriptCommand {
 public:
     int SETLOCALEFFECT(int, int);
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00657800
 int ScriptCommand::SETLOCALEFFECT(int, int)
 {
@@ -82,10 +59,10 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0) {
         ScriptVariableTable* backend;
-        if (obj->type == 4) {
-            int base = obj->vf8();
+        if (obj->objectType == 4) {
+            int base = obj->vf08();
             backend = (ScriptVariableTable*)(base + 0x260);
-        } else if (obj->type == 3) {
+        } else if (obj->objectType == 3) {
             int base = obj->vf1C();
             backend = (ScriptVariableTable*)(base + 0x394);
         } else {
@@ -97,7 +74,8 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
             }
         }
         if (backend != 0) {
-            ScriptVariableKey key;
+            unsigned int keyStorage[2];
+            ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
             key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalEffect(&key, (CGameEffect*)st, 0, true);
         }

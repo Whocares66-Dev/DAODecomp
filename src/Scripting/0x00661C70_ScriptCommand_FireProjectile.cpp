@@ -1,51 +1,20 @@
 #include <windows.h>
 #include <xmmintrin.h>
-
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-    int unk0;
-};
-}
+// Supplement nonvirtual declarations absent from the partial verified header.
+#define LoadModel() LoadModel(); void* New()
+#define GetGameMode() GetGameMode(); void* GetItemById(unsigned int); void GetControlledCreatureArea()
+#include "CProjectileManager.h"
+#undef GetGameMode
+#undef LoadModel
 
 struct __declspec(align(16)) Vec4 {
     float x, y, z, w;
 };
 
-class CProjectile {
-public:
-    void* New();
-    int pad0;
-    SmartData::Attribute attr4;
-    int pad1[(0x448 - 8) / 4];
-    int state448;
-    int pad2[(0x4A4 - 0x44C) / 4];
-    int type4A4;
-    int crust4AC_pad[1];
-    int crust4AC;
-    int pad3[2];
-    unsigned char pad3b;
-    bool wide4B9;
-    short pad4[3];
-    int obj4C0;
-    int event4C4;
-    int pad5[2];
-    Vec4 src4D0;
-    Vec4 tgt4E0;
-};
-
-class CProjectileManager {
-public:
-    void AddProjectile(CProjectile* projectile, int flag);
-};
-
-class CClientExoApp {
-public:
+// The partial application header exposes no data members yet.
+struct ProjectileClientApp : CClientExoApp {
     int pad0[0x41];
     CProjectileManager* projectileManager;
-    void* GetItemById(unsigned int id);
-    void GetControlledCreatureArea();
 };
 
 class CVirtualMachine {
@@ -105,21 +74,21 @@ int ScriptCommand::FireProjectile(int cmd, int argc)
 
     int ret = -1;
     if (nType != 0) {
-        CProjectileManager* mgr = g_clientExoApp->projectileManager;
+        CProjectileManager* mgr = ((ProjectileClientApp*)g_clientExoApp)->projectileManager;
         CProjectile* p = (CProjectile*)((CProjectile*)mgr)->New();
-        ret = p->attr4.Get();
-        p->type4A4 = nType;
-        *(__m128*)&p->src4D0 = *(__m128*)&src;
-        *(__m128*)&p->tgt4E0 = *(__m128*)&tgt;
-        p->obj4C0 = obj;
-        p->crust4AC = crust;
-        p->wide4B9 = wide != 0;
-        p->event4C4 = event;
+        ret = p->objectId.Get();
+        p->projectileRow = nType;
+        *(__m128*)((char*)p + 0x4D0) = *(__m128*)&src;
+        *(__m128*)((char*)p + 0x4E0) = *(__m128*)&tgt;
+        p->field4c0 = obj;
+        *(int*)&p->pad4ac[0] = crust;
+        *(bool*)&p->pad4b9[0] = wide != 0;
+        *(int*)((char*)p + 0x4C4) = event;
         void* item = g_clientExoApp->GetItemById((unsigned int)obj);
         if (item == 0 || ((ItemFn)(*(void***)item)[40])(item) == 0)
             g_clientExoApp->GetControlledCreatureArea();
         mgr->AddProjectile(p, 0);
-        p->state448 = 2;
+        *(int*)&p->pad448[0] = 2;
     }
     return g_pVirtualMachine->StackPushObject(ret) ? 0 : -638;
 }

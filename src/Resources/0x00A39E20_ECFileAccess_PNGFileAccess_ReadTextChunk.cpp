@@ -1,28 +1,15 @@
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring(const char* text);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
+// The shared declaration omits the narrow-text constructor and copy assignment.
+// Add those overloads after the allocator field while retaining the shared layout.
+#define unk0 unk0; wstring(const char* text); wstring& operator=(const wstring& other)
+#include "ECFileAccess/FileAccess.h"
+#undef unk0
 
 namespace ECFileAccess {
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    void* handle;
-    unsigned int Tell();
-    unsigned long Seek(unsigned char origin, long distance, long distanceHigh);
-    unsigned long Read(void* buf, unsigned int size, unsigned int count);
-};
-
 class PNGFileAccess : public FileAccess {
 public:
     bool FindTextChunk(void* keyString, unsigned int* outOffset);
     bool ReadTextChunk(void* keyword, std::wstring* out);
-    int pad0[(0x448 - 8) / 4];
+    int pad0[(0x448 - sizeof(FileAccess)) / 4];
     unsigned char descriptionWritten;
 };
 }

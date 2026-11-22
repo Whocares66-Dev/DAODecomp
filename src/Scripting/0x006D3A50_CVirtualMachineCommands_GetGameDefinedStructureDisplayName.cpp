@@ -1,30 +1,13 @@
 // Candidate for 0x006D3A50 CVirtualMachineCommands::GetGameDefinedStructureDisplayName.
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
-
-class CTlkTable {
-public:
-    int pad0[7];
-    unsigned char flag1C;
-    void GetString(int id, std::wstring* out, int flag);
-    void GetText(int id, std::wstring* out);
-};
-
+#include "CTlkTable.h"  // verified class header (tools/adopt.py)
 extern CTlkTable* g_tlkTable;
 extern unsigned char DAT_00AF1110;
 
-inline void CTlkTable::GetText(int id, std::wstring* out)
+__forceinline void GetText(CTlkTable* table, int id, std::wstring* out)
 {
-    flag1C = DAT_00AF1110;
-    GetString(id, out, 0);
+    table->unk1C = DAT_00AF1110;
+    table->GetString(id, static_cast<ECBase::ECString*>(out), 0);
 }
 
 class CVirtualMachineCommands {
@@ -43,8 +26,8 @@ public:
 __forceinline std::wstring LookupText(int id)
 {
     std::wstring tmp;
-    g_tlkTable->flag1C = DAT_00AF1110;
-    g_tlkTable->GetString(id, &tmp, 0);
+    g_tlkTable->unk1C = DAT_00AF1110;
+    g_tlkTable->GetString(id, static_cast<ECBase::ECString*>(&tmp), 0);
     return tmp;
 }
 
@@ -70,7 +53,7 @@ std::wstring CVirtualMachineCommands::GetGameDefinedStructureDisplayName(int typ
         id = 0x1899;
     }
     std::wstring tmp;
-    g_tlkTable->GetText(id, &tmp);
+    GetText(g_tlkTable, id, &tmp);
     std::wstring ret(tmp);
     return ret;
 }

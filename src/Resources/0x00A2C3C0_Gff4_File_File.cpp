@@ -1,20 +1,31 @@
+// Keep the compiler string typedef separate from the recovered string layout.
+#define wstring CompilerWideString
+#include <vector>
+// Complete cleanup declarations for the recovered pointer-vector specialization.
+#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
+#define Z() Z(int) {} Z()
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#undef Z
+#undef end
+#undef wstring
 #include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
+#include <functional>
+#include <string.h>
 namespace std {
-template<class T> class vector {
+template<> class vector<Gff4::Template, allocator<Gff4::Template> > {
 public:
     vector(unsigned int n);
-    void push_back(const T& v);
+    void push_back(const Gff4::Template& v);
     void _Tidy() throw();
     ~vector() throw() { _Tidy(); }
     int pad[4];
 };
-template<class T> class allocator {
+template<> class vector<unsigned char, allocator<unsigned char> > {
 public:
-    allocator() throw() {}
-};
-template<class A1, class A2, class R> struct binary_function {
-};
-template<class T> struct less : public binary_function<T, T, bool> {
+    vector(unsigned int n);
+    void _Tidy() throw();
+    ~vector() throw() { _Tidy(); }
+    int pad[4];
 };
 }
 
@@ -38,9 +49,11 @@ public:
 
 
 namespace Gff4 {
-struct Template {
-    int a, b, c, d;
-};
+inline Template::Template(unsigned int id)
+    : unkC(0), fields((memset(&templateId, 0, 16), 0))
+{
+    if (id != 0) templateId = id;
+}
 
 typedef stdext::hash_map<unsigned int, unsigned int> UIntMap;
 
@@ -74,9 +87,8 @@ Gff4::File::File(unsigned int platform, unsigned int fileType)
     head.m1 = 0x302e3456;
     head.m3 = platform;
     head.m4 = fileType;
-    Gff4::Template value = Gff4::Template();
-    std::vector<void*> tmp(0);
-    value.d = -1;
+    Gff4::Template value(0);
+    value.unkC.v = -1;
     templates.push_back(value);
     unk3c = 1;
 }

@@ -1,18 +1,20 @@
 #include <string.h>
-namespace std { template<class T> struct vector { int pad[4]; vector(unsigned n); void _Tidy() throw(); ~vector() { _Tidy(); } }; }
+// Isolate RootedFile's minimal vector from the STL declaration.
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#undef vector
+#include <vector>
+// Restore the inline cleanup omitted from the verified specialization.
+#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
+#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} bool HeaderFlag()
+#include "Gff4/Template.h"
+#undef Flag
+#undef end
 
-namespace Gff4 {
-struct FieldType { unsigned kind; FieldType(unsigned k) { kind = k; } };
-struct Template {
-    struct Header { unsigned unk0, fieldCount, unk8, unkC; Header() { memset(this, 0, 16); } } header;
-    std::vector<void*> fields;
-    Template() : fields(0) { header.unk0 = 0; }
-    void AddField(unsigned id, FieldType type);
-};
-struct RootedFile {
-    int DefineRootTemplate(Template* t);
-    bool CommitRootBlock();
-};
+inline Gff4::Template::Template(unsigned int id)
+    : unkC((memset(&templateId, 0, 16), unkC)), fields(0)
+{
+    templateId = id;
 }
 
 // Keep the implicit FieldType conversion inside an inline forwarding helper.
@@ -25,7 +27,7 @@ struct SaveGame {
 // FUNCTION: 0x00647710
 unsigned char __stdcall SaveGame::BuildMetaTemplate(Gff4::RootedFile* file)
 {
-    Gff4::Template t;
+    Gff4::Template t(0);
     AddMetaField(t, 0x41a7, 0xe);
     AddMetaField(t, 0x41a0, 0xe);
     AddMetaField(t, 0x407f, 0xe);

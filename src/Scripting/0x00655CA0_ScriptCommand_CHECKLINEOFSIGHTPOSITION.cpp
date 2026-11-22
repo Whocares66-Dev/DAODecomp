@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) Vec3 {
     float x;
@@ -14,17 +15,6 @@ public:
 class CCObject {
 public:
     CCArea* Area();
-};
-
-class CGameObject {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual CCObject* v6();
 };
 
 class CVirtualMachine {
@@ -68,8 +58,8 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
         return -639;
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(this->unk8);
     if (obj != 0) {
-        if (obj->v6() != 0) {
-            CCObject* o = obj->v6();
+        if (obj->vf18() != 0) {
+            CCObject* o = (CCObject*)obj->vf18();
             CCArea* area = o->Area();
             if (area != 0) {
                 from.z = from.z + g_lineOfSightEyeHeight;

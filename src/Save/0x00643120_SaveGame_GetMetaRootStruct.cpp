@@ -6,13 +6,13 @@ struct Ref {
     int b;
     int c;
 };
-class File {
-public:
-    Ref GetRootRef();
-};
-class RootedFile : public File {
-};
 }
+
+// File::GetRootRef is declared by its verified implementation but is not yet
+// exposed in RootedFile.h. Add its declaration without changing the layout.
+#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); Ref GetRootRef()
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#undef ReadTemplates
 
 class SaveGame {
 public:
@@ -36,3 +36,4 @@ void SaveGame::GetMetaRootStruct(void* outHandle)
     *((int*)outHandle + 1) = 0;
     *((int*)outHandle + 2) = 0;
 }
+

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 
 class CVirtualMachine {
 public:
@@ -17,10 +18,10 @@ public:
 
 void* operator new(unsigned int size);
 void operator delete(void* p);
-class Vector3 {
-public:
-    static void FromAngle(float* out, float angle);
-};
+
+// The verified header omits the static Vector3::FromAngle declaration.
+extern "C" void __cdecl FUN_004EAE30(float* out, float angle);
+#pragma comment(linker, "/alternatename:_FUN_004EAE30=?FromAngle@Vector3@@SAXPAMM@Z")
 
 __declspec(align(16)) struct Vec4 {
     float x;
@@ -29,14 +30,6 @@ __declspec(align(16)) struct Vec4 {
     float w;
 };
 
-class CScriptLocation {
-public:
-    CScriptLocation();
-    Vec4 pos;
-    Vec4 ori;
-    unsigned int objId;
-    int pad[3];
-};
 
 extern CVirtualMachine* g_pVirtualMachine;
 
@@ -66,14 +59,15 @@ int ScriptCommand::LOCATION(int, int)
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
         return -639;
     CScriptLocation* p = new CScriptLocation;
-    p->objId = objId;
-    *(__m128*)&p->pos = *(__m128*)&pos;
-    Vector3::FromAngle(&dir.x, angle);
+    p->area = objId;
+    *(__m128*)&p->position = *(__m128*)&pos;
+    FUN_004EAE30(&dir.x, angle);
     dir.y = dir.y * -1.0;
-    *(__m128*)&p->ori = *(__m128*)&dir;
+    *(__m128*)&p->orientation = *(__m128*)&dir;
     if (g_pVirtualMachine->StackPushEngineStructure(1, p) == 0)
         return -638;
     ((Stub*)p)->NoOp();
     operator delete(p);
     return 0;
 }
+

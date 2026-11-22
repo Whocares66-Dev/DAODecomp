@@ -1,21 +1,18 @@
 #include <windows.h>
+#include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
+// The VM uses the game's out-of-line default constructor and assignment.
+class LocalString {
+    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
 public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
+    void FUN_004C0D90();
+    __forceinline LocalString() { FUN_004C0D90(); }
+    __forceinline ~LocalString() { value()->~wstring(); }
+    __forceinline std::wstring* value() { return reinterpret_cast<std::wstring*>(storage); }
+    std::wstring& FUN_004C2AB0(const std::wstring&);
 };
-}
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
-
+#pragma comment(linker, "/alternatename:?FUN_004C0D90@LocalString@@QAEXXZ=??0wstring@std@@QAE@XZ")
+#pragma comment(linker, "/alternatename:?FUN_004C2AB0@LocalString@@QAEAAVwstring@std@@ABV23@@Z=??4wstring@std@@QAEAAV01@ABV01@@Z")
 class ScriptVariableTable {
 public:
     std::wstring ForScript_GetLocalString(const void* key);
@@ -64,13 +61,13 @@ public:
 // FUNCTION: 0x00656590
 int ScriptCommand::GETLOCALSTRING(int, int)
 {
-    ScriptVariableKey key;
-    std::wstring args;
-    std::wstring result;
+    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+    LocalString args;
+    LocalString result;
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(&args) == 0)
+    if (g_pVirtualMachine->StackPopString(args.value()) == 0)
         return -639;
     GameObject* go = (GameObject*)g_clientExoApp->GetGameObjectById(obj);
     if (go != 0) {
@@ -88,12 +85,12 @@ int ScriptCommand::GETLOCALSTRING(int, int)
             sb = (ScriptVariableTable*)(base + 0x2e0);
         }
         if (sb != 0) {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &args, 1);
-            result = sb->ForScript_GetLocalString(&key);
+            reinterpret_cast<ScriptVariableKey*>(keyStorage)->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), args.value(), 1);
+            result.FUN_004C2AB0(sb->ForScript_GetLocalString(keyStorage));
         }
     }
 done:
-    if (g_pVirtualMachine->StackPushString(&result) == 0)
+    if (g_pVirtualMachine->StackPushString(result.value()) == 0)
         return -638;
     return 0;
 }

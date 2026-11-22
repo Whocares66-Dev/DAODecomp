@@ -1,28 +1,21 @@
 #include <windows.h>
+#undef small
 
-class CDataArrays {
-public:
-    int pad[8];
-    CDataArrays();
-    void SetInteger(int index, int value);
-    void SetObject(int index, void* obj);
-};
+// Supply the setters omitted from Command.h without changing its layout.
+#define GetInteger(index) GetInteger(index); \
+    void SetInteger(unsigned int, int); \
+    void SetObject(unsigned int, unsigned int)
+#define vector CommandSaveVector
+#include "Command.h"
+#undef vector
+#undef GetInteger
 
-class Command {
-public:
-    int unk0;
-    CDataArrays* data;
-    int unk8;
-    int isStatic;
-    void SetType(unsigned char t);
-};
-
-class CommandPool {
-public:
-    Command* New();
-    void ReleaseCommand(void* command);
-};
-
+// Keep the full Command in the pool API and isolate its legacy record.
+#pragma push_macro("Command")
+#define Command PoolCommandRecord
+#define SetSequence __pragma(pop_macro("Command")) SetSequence
+#include "CommandPool.h"
+#undef SetSequence
 class CAIMaster {
 public:
     char pad0[0x6c];
@@ -76,7 +69,7 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
         if (cmd != 0) {
             CDataArrays* arr = new CDataArrays();
             arr->SetInteger(0, value);
-            arr->SetObject(0, (void*)obj);
+            arr->SetObject(0, (unsigned int)obj);
             cmd->data = arr;
             cmd->SetType('&');
             cmd->isStatic = 1;
@@ -84,6 +77,11 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return -638;
-    self->ReleaseCommand(&argc);
+    // The original caller also passes its saved this in ecx to this static callee.
+    typedef void (__thiscall *ReleaseWithContext)(CommandPool*, void*);
+    reinterpret_cast<ReleaseWithContext>(&CommandPool::ReleaseCommand)(self, &argc);
     return 0;
 }
+
+
+

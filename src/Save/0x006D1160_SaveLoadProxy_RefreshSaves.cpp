@@ -1,18 +1,25 @@
+#pragma optimize("", off)
+#define __forceinline __declspec(noinline) inline
+#include "ECBase/ECString.h"
+#undef __forceinline
+#pragma optimize("", on)
+#define STDWSTRING_H // ECString.h supplies the real std::wstring
 #define LOCSTRING_GETTEXT_REF
 #include <LocString.h>
 
 
 __forceinline const wchar_t* StringData(const std::wstring& text) {
-    if (text.cap >= 8) return text.ptr;
-    return text.buf;
+    if (text._Myres >= 8) return text.heap;
+    return text.buffer;
 }
 
-namespace ECBase {
-class ECString : public std::wstring {
+// Local adapter retains the inlined derived-string construction used by this caller.
+class SaveName : public std::wstring {
 public:
-    __forceinline ECString(const wchar_t* s) : std::wstring(s) {}
-    static void __cdecl Format(ECString* dest, const wchar_t* format, ...);
+    __forceinline SaveName(const wchar_t* s) : std::wstring(s) {}
 };
+
+namespace ECBase {
 template<class T> class ECDynArray {
 public:
     int unk0;
@@ -135,12 +142,12 @@ public:
 void SaveLoadProxy::RefreshSaves()
 {
     ClearSaves();
-    if (strBC.GetRef().size != 0) {
+    if (strBC.GetRef()._Mysize != 0) {
         nextManualSlot.Set(1);
         nextAutoSlot.Set(1);
         nextQuickSlot.Set(1);
         nextPostCampaignSlot.Set(1);
-        if (strE4.GetRef().size != 0) {
+        if (strE4.GetRef()._Mysize != 0) {
             int slot = 0;
             GatherSaves(0, &slot);
             nextManualSlot.Set(slot);
@@ -157,9 +164,9 @@ void SaveLoadProxy::RefreshSaves()
             }
         }
         if (mode.Get() == 1) {
-            SaveFileInfo* info = new SaveFileInfo(-1, 0, 0, 0, ECBase::ECString(L""));
+            SaveFileInfo* info = new SaveFileInfo(-1, 0, 0, 0, (const ECBase::ECString&)SaveName(L""));
             ECBase::ECString::Format(&info->unk80.GetRef(),
-                                     StringData(LocString(0x52172).GetText()));
+                                     (unsigned short*)StringData(LocString(0x52172).GetText()));
             if (g_clientExoApp->GetParty() != 0) {
                 CClientExoApp* app = g_clientExoApp;
                 unsigned int hero = g_clientExoApp->GetParty()->GetHero();

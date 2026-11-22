@@ -1,12 +1,8 @@
 #include "Command.h"  // verified class header (tools/adopt.py)
+#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 class CScriptEvent {
 public:
     int Equals(const void* other);
-};
-
-class CScriptLocation {
-public:
-    bool Equals(const CScriptLocation* other) const;
 };
 
 
@@ -32,7 +28,7 @@ int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void* a, void
             return ((CScriptEvent*)a)->Equals(b);
         }
         if (type == 1) {
-            return ((CScriptLocation*)a)->Equals((const CScriptLocation*)b);
+            return (unsigned char)((CScriptLocation*)a)->Equals((const CScriptLocation*)b);
         }
         if (type == 2) {
             return ((Command*)a)->operator==(*(const Command*)b);

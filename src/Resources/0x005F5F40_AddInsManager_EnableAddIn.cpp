@@ -1,49 +1,5 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-class wstring {
-    int unk0;
-    wchar_t buffer[8];
-    unsigned length, capacity;
-public:
-    ~wstring();
-    wstring& append(const wchar_t*);
-};
-
-template<class T>
-class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* capacity;
-    static T s_default;
-
-    __forceinline unsigned size() const {
-        unsigned count = 0;
-        if (first) count = static_cast<unsigned>(last - first);
-        return count;
-    }
-
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-
-    __forceinline T& At(unsigned i) {
-        if (i < size()) return (*this)[i];
-        return s_default;
-    }
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator==(const ECString& other);
-    ECString Left(unsigned count) const;
-};
-}
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+template<> std::basic_string<unsigned short>& std::basic_string<unsigned short>::append(const unsigned short*);
 
 class String : public ECBase::ECString {
 public:
@@ -57,7 +13,50 @@ struct EntitlementInfo {
 };
 }
 
+namespace std {
+template<>
+class vector<Online::EntitlementInfo> : public _Vector_val<Online::EntitlementInfo, allocator<Online::EntitlementInfo> > {
+    typedef Online::EntitlementInfo value_type;
+    value_type* first;
+    value_type* last;
+    value_type* capacity;
+public:
+    static value_type s_default;
+    __forceinline unsigned size() const {
+        unsigned count = 0;
+        if (first) count = static_cast<unsigned>(last - first);
+        return count;
+    }
+    __forceinline value_type& At(unsigned i) {
+        if (i < size()) {
+            if (!(i < size())) _invalid_parameter_noinfo();
+            return first[i];
+        }
+        return s_default;
+    }
+};
+}
+
 namespace ECBase {
+template<class T>
+class ECDynArray : public std::vector<T> {
+public:
+    static T s_default;
+    unsigned GetCount();
+    __forceinline unsigned size() const {
+        unsigned count = 0;
+        if (this->_Myfirst) count = static_cast<unsigned>(this->_Mylast - this->_Myfirst);
+        return count;
+    }
+    __forceinline T& operator[](unsigned i) {
+        if (i < this->size()) {
+            if (!(i < this->size())) _invalid_parameter_noinfo();
+            return static_cast<T* volatile&>(this->_Myfirst)[i];
+        }
+        return s_default;
+    }
+};
+
 struct AddInRecord {
     char unk0[0x1c];
     String uid;
@@ -69,22 +68,6 @@ struct AddInRecord {
     bool unk177;
     char unk178[0x294 - 0x178];
     std::vector<Online::EntitlementInfo> prerequisites;
-};
-
-template<class T>
-class ECDynArray {
-public:
-    std::vector<T> values;
-    static T s_default;
-    unsigned GetCount();
-
-    __forceinline T& operator[](unsigned i) {
-        if (i < values.size()) {
-            if (!(i < values.size())) _invalid_parameter_noinfo();
-            return static_cast<T* volatile&>(values.first)[i];
-        }
-        return s_default;
-    }
 };
 }
 
@@ -119,6 +102,7 @@ public:
     void ApplyChanges();
 };
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005F5F40
 void AddInsManager::EnableAddIn(const String& name, unsigned char recurse, unsigned char noApply)
 {
@@ -144,8 +128,8 @@ void AddInsManager::EnableAddIn(const String& name, unsigned char recurse, unsig
 
     if (!noApply) ApplyChanges();
     if (EclipseGame::Get()) {
-        ECBase::ECString detail = name.Left(13);
-        detail.append(L"/1");
+        ECBase::ECString detail = const_cast<String&>(name).Left(13);
+        ((std::basic_string<unsigned short>*)&detail)->append((const unsigned short*)L"/1");
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414354, detail, 0);
     }
 }

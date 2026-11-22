@@ -1,25 +1,23 @@
 // Looks for a readable client resume path, then falls back to the first available save.
+#include <windows.h>
+#include <xstring>
+#include <xlocale>
+namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
+#include <string>
+#include <sstream>
+#include <memory>
+#include <vector>
+// Declare the standard string assignment used by this caller.
+#define replace operator=(const basic_string&); basic_string& replace
+#include "ECBase/ECString.h"
+#undef replace
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
 
 class SaveFileInfo;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-class ECString {
-public:
-    std::wstring text;
-};
 template<class T> class ECDynArray {
 public:
     struct Bounds {
@@ -101,20 +99,23 @@ public:
     bool FindResumePath(std::wstring* outPath);
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x006CC8C0
 bool SaveLoadProxy::FindResumePath(std::wstring* outPath)
 {
     bool found = false;
     if (g_ClientOptions) {
-        *outPath = g_ClientOptions->field_0x1A0.Get().text;
+        *outPath = g_ClientOptions->field_0x1A0.Get();
         found = CanOpenForRead(outPath);
     }
     if (!found) {
+        __pragma(inline_depth(255))
         SaveList& saves = list134.Get();
         if (saves.GetCount(saves.storage)) {
             int slot = saves.At(0, saves.storage.first)->unk60.Get();
             int kind = saves.At(0, saves.storage.first)->unk70.Get();
-            *outPath = SaveGame::FindSave(&strE4.Get().text, slot, kind);
+            __pragma(inline_depth(0))
+            *outPath = SaveGame::FindSave(&strE4.Get(), slot, kind);
             return CanOpenForRead(outPath);
         }
     }

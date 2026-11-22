@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CAppearance {
 public:
@@ -15,15 +16,6 @@ public:
     unsigned char GetGender();
     void SetGender(int gender);
     void SetAppearance(CAppearance* a, int b, int c, int d);
-};
-
-class CGameObject {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual CCCreature* vf4();
 };
 
 class CClientExoApp {
@@ -57,7 +49,7 @@ int ScriptCommand::SETCREATUREGENDER(int, int)
     CGameObject* obj = g_clientExoApp->GetGameObjectById(id);
     if (obj == 0)
         return 0;
-    CCCreature* creature = obj->vf4();
+    CCCreature* creature = reinterpret_cast<CCCreature*>(obj->vf10());
     if (creature == 0)
         return 0;
     if (gender == creature->GetGender())

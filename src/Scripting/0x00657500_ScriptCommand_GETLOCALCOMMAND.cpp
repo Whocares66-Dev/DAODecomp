@@ -1,19 +1,8 @@
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-class ScriptVariableKey {
-public:
-    int pad[2];
-    void* ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode);
-};
+// The verified string facade omits its default constructor.
+#define pad0 pad0; wstring()
+#include "ScriptVariableKey.h"
+#undef pad0
 
 class ScriptVariableTable {
 public:
@@ -67,8 +56,12 @@ public:
 int ScriptCommand::GETLOCALCOMMAND(int, int)
 {
     int obj;
-    ScriptVariableKey key;
-    std::wstring name;
+    struct {
+        wchar_t keyStorage[4];
+        std::wstring name;
+    } locals;
+    ScriptVariableKey& key = *(ScriptVariableKey*)locals.keyStorage;
+    std::wstring& name = locals.name;
     ScriptVariableTable* sb = 0;
     int b = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)

@@ -1,4 +1,8 @@
 #include <windows.h>
+// Keep the message header's minimal string layout separate from LocString's string interface.
+#define wstring ScreenshotHeaderWString
+#include "TakeScreenshotMessage.h"
+#undef wstring
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
@@ -10,43 +14,16 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read(void* stream);
-    virtual void* GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-};
-}
-
-class TakeScreenshotMessage : public Messages::Message {
-public:
-    TakeScreenshotMessage();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~TakeScreenshotMessage();
-    virtual void Read(void* stream);
-    virtual void* GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    bool flag4;
-    std::wstring name8;
-    std::wstring name24;
-    std::wstring name40;
-    std::wstring name5c;
+// The original local's string buffers participate in VC8 /GS stack ordering.
+// Use aligned character storage to retain that property with the minimal header strings.
+#include <new>
+struct ScreenshotMessageStorage;
+__forceinline void* operator new(size_t, ScreenshotMessageStorage* p) { return p; }
+struct ScreenshotMessageStorage {
+    __declspec(align(4)) wchar_t buffer[sizeof(TakeScreenshotMessage) / sizeof(wchar_t)];
+    __forceinline ScreenshotMessageStorage() { new (this) TakeScreenshotMessage; }
+    __forceinline ~ScreenshotMessageStorage() { get().TakeScreenshotMessage::~TakeScreenshotMessage(); }
+    __forceinline TakeScreenshotMessage& get() { return *(TakeScreenshotMessage*)buffer; }
 };
 
 class GameModeController {
@@ -132,12 +109,13 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
     }
     bool bad = !LocString(id1).EnsureResolved() || !LocString(id2).EnsureResolved();
     if (!bad) {
-        TakeScreenshotMessage msg;
+        ScreenshotMessageStorage storage;
+        TakeScreenshotMessage& msg = storage.get();
         msg.flag4 = mode != 0;
-        msg.name8 = *(std::wstring*)LocString(id1).GetText();
-        msg.name24 = *(std::wstring*)LocString(id2).GetText();
-        msg.name40 = text;
-        msg.name5c = name;
+        ((std::wstring&)msg.name8) = *(std::wstring*)LocString(id1).GetText();
+        ((std::wstring&)msg.name24) = *(std::wstring*)LocString(id2).GetText();
+        ((std::wstring&)msg.name40) = text;
+        ((std::wstring&)msg.name5c) = name;
         GameModeController* gm = g_clientExoApp->gameMode;
         gm->HandleMessage_TakeScreenshotMessage(&msg);
         if (g_ClientOptions->opt300.GetByte_0xC() && g_clientExoApp->GetParty() != 0) {

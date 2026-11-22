@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 namespace std {
 class wstring {
@@ -20,19 +21,6 @@ class CCObject;
 class CCArea;
 class CCModule;
 
-class CGameObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual CCArea* vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual int vf18();
-    virtual CCModule* vf1C();
-    int pad[4];
-    unsigned char objType;
-};
 
 class CCObject {
 public:
@@ -96,14 +84,14 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
                 s = obj->eventScriptName;
             obj->DeliverEventScript(&ev, &s);
             ev = 0;
-        } else if (o->objType == 4) {
-            CCArea* area = o->vf08();
+        } else if (o->objectType == 4) {
+            CCArea* area = (CCArea*)o->vf08();
             if (s.Size() == 0)
                 s = area->eventScriptName;
             area->RunEventScript(ev, &s);
             ev = 0;
-        } else if (o->objType == 3) {
-            CCModule* module = o->vf1C();
+        } else if (o->objectType == 3) {
+            CCModule* module = (CCModule*)o->vf1C();
             if (s.Size() == 0)
                 s = module->eventScriptName;
             module->RunEventScript(ev, &s, true);
