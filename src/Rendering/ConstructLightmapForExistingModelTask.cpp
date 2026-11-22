@@ -1,15 +1,13 @@
 #include "../../include/GraphicsStructures/ConstructLightmapForExistingModelTask.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 
 }
 
 namespace Multithreading {
-class SynchSafeDeleteQueue {
-public:
-    static SynchSafeDeleteQueue* Get();
-};
+
 }
 
 namespace Multithreading {

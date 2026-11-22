@@ -1,16 +1,8 @@
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 namespace EC { class ChunkManager; }
 namespace GraphicsStructures { class Object; class SpeedTreeForest; }
 namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n = 0);
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    int _Mypad;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+
 }
 
 extern unsigned int DAT_00C31990;
@@ -66,10 +58,7 @@ public:
 }
 
 namespace Renderer {
-class FrameBufferEffects {
-public:
-    ~FrameBufferEffects();
-};
+
 }
 
 __forceinline Math::Vector4f UnitZWNegated() {

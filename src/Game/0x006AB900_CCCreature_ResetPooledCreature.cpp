@@ -1,15 +1,10 @@
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 class CCCreatureStats;
 class CCArea;
 
 extern float DAT_00AE2E00;
 
-class CreatureProperty {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual float GetTotal();
-};
+
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class CreatureProperties {

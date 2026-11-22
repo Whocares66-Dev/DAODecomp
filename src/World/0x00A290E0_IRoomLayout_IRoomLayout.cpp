@@ -1,13 +1,6 @@
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T> class vector {
-public:
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    int _Mypad;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+
 }
 
 namespace GraphicsStructures {
@@ -68,10 +61,7 @@ public:
 }
 
 namespace Renderer {
-class FrameBufferEffects {
-public:
-    ~FrameBufferEffects();
-};
+
 }
 
 namespace ECMemory {

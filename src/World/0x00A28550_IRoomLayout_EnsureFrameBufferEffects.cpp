@@ -1,9 +1,6 @@
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class FrameBufferEffects {
-public:
-    FrameBufferEffects(unsigned int reserve);
-    int pad0[5];
-};
+
 }
 
 class IRoomLayout {

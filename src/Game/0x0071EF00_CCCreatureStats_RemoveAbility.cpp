@@ -1,3 +1,4 @@
+#include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -58,11 +59,7 @@ public:
     void ApplyAnimationTree(int kind, void* name, char flag);
 };
 
-class CRules {
-public:
-    bool GetInt(unsigned int table, unsigned int row, unsigned int column, int* out);
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void* c);
-};
+
 
 extern CRules* g_rules;
 

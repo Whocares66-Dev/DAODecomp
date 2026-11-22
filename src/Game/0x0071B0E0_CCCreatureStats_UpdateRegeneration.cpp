@@ -1,11 +1,6 @@
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class CreatureProperty {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08();
-    virtual void vf0C(); virtual void vf10(); virtual void vf14();
-    virtual void vf18(); virtual void vf1C(); virtual void vf20();
-    virtual float GetCurrent();
-};
+
 namespace ECBase {
 template<class T> class ECDynArray {
 public:

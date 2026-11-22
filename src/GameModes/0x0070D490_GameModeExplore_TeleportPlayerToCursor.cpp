@@ -1,6 +1,7 @@
 // Candidate for 0x0070D490 GameModeExplore::TeleportPlayerToCursor.
 
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "SyncAlign.h"  // verified class header (tools/adopt.py)
 struct __declspec(align(16)) Vec3f {
     float x;
     float y;
@@ -15,10 +16,7 @@ public:
 };
 
 namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
+
 }
 
 class CCArea {
@@ -27,11 +25,7 @@ public:
 
 
 
-class SyncAlign {
-public:
-    void SetRate(float rate);
-    void StopPartnerRate();
-};
+
 
 class CCObject {
 public:

@@ -1,6 +1,7 @@
 #include <math.h>
 
 #include <Graphics/GraphicsCapabilitiesDriver.h>
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class GraphicsDriver {
 public:
@@ -66,10 +67,7 @@ public:
 
 namespace Renderer {
 
-class FrameBufferEffects {
-public:
-    static unsigned char s_started;
-};
+
 
 class IPartitionUmbraCommander {
 public:

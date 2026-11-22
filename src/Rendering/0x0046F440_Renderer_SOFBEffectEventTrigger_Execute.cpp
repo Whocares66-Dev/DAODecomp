@@ -1,11 +1,10 @@
 // Candidate for 0x0046F440 Renderer::SOFBEffectEventTrigger::Execute. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
 
-struct FrameBufferEffects {
-    static void TriggerEvent(int event);
-};
+
 
 class SOFBEffectEventTrigger {
 public:

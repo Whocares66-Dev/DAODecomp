@@ -1,12 +1,7 @@
+#include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class CreatureProperty {
-public:
-    virtual void vf00() = 0;
-    virtual ~CreatureProperty();
-    virtual void* Clone(void* owner) = 0;
-    virtual float GetTotal() = 0;
-};
+
 
 namespace ECBase {
 template <class T>

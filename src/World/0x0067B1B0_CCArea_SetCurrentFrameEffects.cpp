@@ -1,9 +1,6 @@
+#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class FrameBufferEffects {
-public:
-    static void SetAreaColorCurve(void* curve);
-    static void ClearAreaColorCurve();
-};
+
 }
 
 class CCArea {

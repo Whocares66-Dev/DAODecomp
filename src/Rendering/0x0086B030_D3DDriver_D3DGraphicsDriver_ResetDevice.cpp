@@ -1,3 +1,4 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <windows.h>
@@ -14,15 +15,7 @@ public:
 }
 
 namespace Multithreading {
-class ScopedLock {
-public:
-    void* mutexPtr;
-    int state;
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    bool Unlock();
-};
+
 }
 
 namespace D3DDriver {

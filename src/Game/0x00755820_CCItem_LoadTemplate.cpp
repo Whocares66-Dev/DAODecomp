@@ -2,6 +2,7 @@
 // best attempt, score 320 (0 = match), GPT-6.1 Terra (Codex): Best score 320, first difference +0xe9; remaining differences include resource failure cleanup branch layout and success/failure cleanup at +0x169 through +0x225. Reused the type and root local to align the frame, modeled returned wstring and resource temporaries and destructors, and tried return types, conditional inversions, goto and direct returns, and delete ordering; these matched the prefix through +0xe5 but compiler still shares and orders cleanup blocks differently. Suspect source control flow or destructor semantics govern block placement.
 // Candidate for 0x00755820 CCItem::LoadTemplate.
 
+#include "ResRef.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -14,10 +15,7 @@ public:
 };
 }
 
-class ResRef {
-public:
-    void ToString(void* outString);
-};
+
 
 class ECString {
 public:
