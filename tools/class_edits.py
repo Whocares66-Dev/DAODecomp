@@ -388,8 +388,8 @@ def review(repo, job, event, primary, content, changes, bases, expected, *, plan
             return checks.run(repo, clean, spec, lambda: verify_unit(repo, clean, rel, assigned[rel], cls, adoption),
                               source=clean/rel, include_root=clean/'include')
 
-        checked = []
-        for rel, cls in units.items():
+        def check_one(rel, cls):
+            done = []
             try:
                 if cls:
                     src = clean/rel
@@ -398,7 +398,7 @@ def review(repo, job, event, primary, content, changes, bases, expected, *, plan
                                for name in jobs.INCLUDES.findall(src.read_text(encoding='utf-8-sig'))):
                         raise ValueError(rel+' must include its verified class header '+catalog[cls]['header'])
                     check_unit(rel, cls=cls)
-                    checked.append(dict(file=rel, checker='classcheck'))
+                    done.append(dict(file=rel, checker='classcheck'))
                 if rel in affected or rel == primary:
                     adoption = plan if rel == primary else None
                     if adoption and adoption.get('cls'):
@@ -406,11 +406,30 @@ def review(repo, job, event, primary, content, changes, bases, expected, *, plan
                         check_unit(rel, adoption=dict(adoption, cls=None))
                     else:
                         check_unit(rel, adoption=adoption)
-                    checked.append(dict(file=rel, checker='daocheck'))
+                    done.append(dict(file=rel, checker='daocheck'))
             except ValueError as exc:
                 if rel in affected and rel != primary and rel not in changes:
                     raise ValueError('dependent file '+rel+' failed: '+str(exc)) from exc
                 raise
+            return done
+
+        # The units compile independently: check them in parallel (2026-11-22 15:20: one filing re-checked hundreds of
+        # dependents one at a time under the filing lock; the VM collect released 19 results in 26 minutes). The first
+        # failure in unit order is reported, as before.
+        from concurrent.futures import ThreadPoolExecutor
+        order = list(units.items())
+        with ThreadPoolExecutor(max_workers=min(12, max(1, len(order)))) as pool:
+            futures = [pool.submit(check_one, rel, cls) for rel, cls in order]
+            checked = []
+            first = None
+            for f in futures:
+                try:
+                    checked.extend(f.result())
+                except ValueError as exc:
+                    if first is None:
+                        first = exc
+            if first is not None:
+                raise first
         if preview:
             return
         rows = [dict(job=job, event=event, request=request, **{'class': cls},
