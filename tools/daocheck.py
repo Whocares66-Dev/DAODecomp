@@ -18,7 +18,8 @@ How references are checked: every call, jump and data address inside your functi
 - To anything else (a function or global defined elsewhere): the address the original uses there is learned, and
   the name is checked against the address library's name for that address (last two parts of the qualified name).
   A name with an address in it (FUN_00412340, DAT_00b0c0d0, g_00b0c0d0) must be that address. One symbol must
-  learn one address. --bind writes what was learned on a MATCH into build/symbols.json.
+  learn one address. A direct call may reach that address through a verified single-jump thunk.
+  --bind writes what was learned on a MATCH into build/symbols.json.
 - Code the compiler put in another section of your object (exception-handling funclets, __ehhandler$ stubs) is
   learned the same way and its bytes compared at the learned address.
 """
@@ -134,11 +135,41 @@ class Checker:
         self.annot = {sym: addr for addr, (sym, _, _) in annotated}
         self.learned = {}                              # symbol -> address, learned this run
         self.learned_where = {}
+        self.thunk_alternative = {}                    # all uses so far called this same thunk
         self.problems = []                             # (symbol, message)
         self.aux_done = set()
         self.warnings = []
 
-    def target_of(self, sym, addend, observed, where):
+    def call_through_thunk(self, sym, observed):
+        """Return the symbol's actual entry if this call uses a one-instruction linker thunk."""
+        if 'weak_default' in sym:
+            sym = self.coff.symbols[sym['weak_default']]
+        name = sym['name']
+        known = self.annot.get(name, self.fixed.get(name, self.learned.get(name)))
+        if not sym['type'] & 0x20 or self.pe.section_of(observed) != '.text':
+            return None
+        if known == observed:
+            return None  # in particular, preserve an explicit binding to the thunk
+        try:
+            jump = self.pe.read(observed, 5)
+        except ValueError:
+            return None
+        if jump[0] != 0xe9:
+            return None
+        dest = (observed + 5 + struct.unpack_from('<i', jump, 1)[0]) & 0xffffffff
+        if self.pe.section_of(dest) != '.text' or dest == observed:
+            return None
+        if known is not None:
+            if dest != known:
+                return None
+        elif daodb.names_agree(name, dest) is not True:
+            return None  # an unknown or folded name alone cannot establish the destination
+        facts = daodb.facts(observed)
+        if facts and [(int(lo, 16), int(hi, 16)) for lo, hi in facts['ranges']] == [(observed, observed + 4)]:
+            return dest
+        return None
+
+    def target_of(self, sym, addend, observed, where, thunk=None):
         """The address your relocation means. observed: what the original holds there."""
         if 'weak_default' in sym:  # e.g. ??_E (vector deleting dtor) defaulting to ??_G when no delete[] is seen
             sym = self.coff.symbols[sym['weak_default']]
@@ -160,6 +191,16 @@ class Checker:
         # learn it
         guess = (observed - addend) & 0xffffffff
         prev = self.learned.get(name)
+        # If every previous use called one thunk, a subsequent address-taken use
+        # can pin the symbol to that thunk. A direct call or data reference pins
+        # it permanently. Two distinct thunks can share only their destination.
+        alternate = self.thunk_alternative.get(name)
+        if prev is None and thunk is not None and daodb.names_agree(name, thunk) is not False:
+            self.thunk_alternative[name] = thunk
+        elif alternate is not None and alternate != thunk:
+            del self.thunk_alternative[name]
+            if guess == alternate:
+                self.learned[name] = prev = guess
         if prev is not None and prev != guess:
             pure = 0x008E17D6 in (prev, guess)
             self.problems.append((name, '%s: your %s fills two places that hold different functions in the original '
@@ -251,12 +292,16 @@ class Checker:
         original = self.pe.read(address, size)
         patched = bytearray(compiled)
         errors, mask, relocs = [], set(), {}
+        call_sites = None
         is_code = self.coff.sections[index]['flags'] & 0x20
         here = [(o - start, i, k) for o, i, k in self.coff.sections[index]['relocs'] if start <= o < start + size]
         fields = {o + k for o, _, _ in here for k in range(4)}
         for off, symidx, kind in here:
             sym = self.coff.symbols[symidx]
             where = '%s+0x%x' % (label, off)
+            if off + 4 > size:
+                errors.append('%s: truncated relocation' % where)
+                continue
             before = [i for i in range(max(0, off - 2), off) if i not in fields]  # opcode bytes, not another reference
             if is_code and any(compiled[i] != original[i] for i in before):
                 # not aligned with the original here: nothing to resolve against; the bytes count as differing
@@ -266,7 +311,25 @@ class Checker:
                 add, = struct.unpack_from('<i', compiled, off)
                 disp, = struct.unpack_from('<i', original, off)
                 observed = (address + off + 4 + disp) & 0xffffffff
-                want = self.target_of(sym, add, observed, where)
+                dest = None
+                if is_code and add == 0 and off > 0 and compiled[off - 1] == original[off - 1] == 0xe8:
+                    dest = self.call_through_thunk(sym, observed)
+                if dest is not None:
+                    # A .text section may contain embedded data. Confirm E8
+                    # starts an instruction before allowing the per-site alias.
+                    if call_sites is None:
+                        listing = (daodb.facts(address) or {}).get('disassembly', '')
+                        call_sites = {int(m[1], 16) for m in re.finditer(r'(?im)^([0-9a-f]+):\s+call\b', listing)}
+                    if address + off - 1 not in call_sites:
+                        dest = None
+                if dest is None:
+                    want = self.target_of(sym, add, observed, where)
+                else:
+                    # Learn/check the actual function (including its aux code), but retain
+                    # the original displacement at this call site only.
+                    want = self.target_of(sym, 0, dest, where, thunk=observed)
+                    if want == dest:
+                        want = observed
                 struct.pack_into('<i', patched, off, ((want - (address + off + 4)) + 2**31) % 2**32 - 2**31)
             elif kind in (DIR32, DIR32NB):
                 add, = struct.unpack_from('<I', compiled, off)
@@ -288,6 +351,95 @@ class Checker:
             mask.update(range(off, off + 4))
         diffs = [i for i in range(size) if i not in mask and compiled[i] != original[i]]
         return dict(original=original, patched=bytes(patched), relocs=relocs, diffs=diffs, errors=errors)
+
+
+def trailing_switch_end(pe, addr, end, branches):
+    """Recognize a bounds-checked MSVC jump through the table immediately after the body."""
+    table = (end + 3) & ~3
+    switches = [b for b in branches if b['kind'] == 'switch']
+    if len(switches) != 1:
+        return None  # several dispatches can describe a larger or shared table
+    site = int(switches[0]['address'], 16)
+    if not addr <= site <= end - 7:
+        return None
+    dispatch = pe.read(site, 7)
+    # jmp [index*4 + disp32], with no base register
+    if (dispatch[:2] != b'\xff\x24' or dispatch[2] & 0xc7 != 0x85 or dispatch[2] == 0xa5 or
+            struct.unpack_from('<I', dispatch, 3)[0] != table):
+        return None
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    instructions = list(md.disasm_lite(pe.read(addr, end - addr), addr))
+    positions = {row[0]: i for i, row in enumerate(instructions)}
+    pos = positions.get(site, 0)
+    if pos < 2 or instructions[pos - 1][2] != 'ja':
+        return None
+    guard = instructions[pos - 2]
+    if guard[2] == 'mov' and '[' in guard[3].split(',')[0] and pos >= 3:
+        guard = instructions[pos - 3]  # an intervening store preserves the index and flags
+    index = ('eax', 'ecx', 'edx', 'ebx', 'esp', 'ebp', 'esi', 'edi')[(dispatch[2] >> 3) & 7]
+    bound = re.fullmatch(index + r', (0x[0-9a-f]+|[0-9]+)', guard[3])
+    if guard[2] != 'cmp' or not bound:
+        return None
+    count = int(bound[1], 0) + 1
+    try:
+        entries = pe.read(table, count * 4)
+    except ValueError:
+        return None
+    if all(target in positions for target, in struct.iter_unpack('<I', entries)):
+        return table + len(entries)
+    return None
+
+
+def comparison_extent(pe, addr):
+    """Return (first Ghidra range size, verified contiguous comparison size)."""
+    facts = daodb.facts(addr) or {}
+    ranges = [(int(lo, 16), int(hi, 16) + 1) for lo, hi in facts.get('ranges', [])]
+    end = next((hi for lo, hi in ranges if lo == addr), None)
+    if end is None:
+        return None, None
+    size = end - addr
+    # Ghidra stops at a call it considers noreturn, omitting the caller's
+    # stack adjustment before a separately recorded epilogue.
+    for lo, hi in ranges:
+        gap = lo - end
+        if (len(ranges) == 2 and gap in (3, 6) and size >= 5 and pe.read(end - 5, 1) == b'\xe8'
+                and re.search(r'(?im)^%08x:\s+call\b' % (end - 5), facts.get('disassembly', ''))):
+            if pe.read(end, 2) == (b'\x83\xc4' if gap == 3 else b'\x81\xc4'):
+                return size, hi - addr
+    if len(ranges) != 1:
+        return size, size
+    table_end = trailing_switch_end(pe, addr, end, facts.get('branches', []))
+    if table_end is not None:
+        return size, table_end - addr
+    if any(c.get('address') == '0x%08X' % end for c in facts.get('callees', [])):
+        handler_end = adjacent_finally_end(pe, addr, end)
+        if handler_end is not None:
+            return size, handler_end - addr
+    return size, size
+
+
+def adjacent_finally_end(pe, addr, end):
+    """Bound an adjacent callee using the linked SEH4 scope table and its own function record."""
+    # VC8 prologue: push frame size; push scope table; call _SEH_prolog4.
+    head = pe.read(addr, min(end - addr, 12))
+    if len(head) != 12 or head[0] != 0x6a or head[2] != 0x68 or head[7] != 0xe8:
+        return None
+    prolog = addr + 12 + struct.unpack_from('<i', head, 8)[0]
+    if daodb.table().get(prolog, {}).get('name') != '_SEH_prolog4':
+        return None
+    scope, = struct.unpack_from('<I', head, 3)
+    try:
+        record = pe.read(scope + 16, 12)
+    except ValueError:
+        return None
+    # First __finally record: enclosing scope -2, null filter, handler pointer.
+    if record != struct.pack('<iII', -2, 0, end):
+        return None
+    pieces = (daodb.facts(end) or {}).get('ranges', [])
+    if len(pieces) == 1 and int(pieces[0][0], 16) == end:
+        return int(pieces[0][1], 16) + 1
+    return None
 
 
 def disasm(code, address, relocs=None):
@@ -426,6 +578,7 @@ def main():
     for e in errors:
         print('NOT FOUND ' + e)
     coff = Coff(obj)
+    extents = {addr: comparison_extent(pe, addr) for addr, _ in annotated}
     for k, (addr, p) in enumerate(annotated):
         if isinstance(p, tuple) and p and p[0] == 'overloads':
             p = p[1]
@@ -437,7 +590,7 @@ def main():
                     return -1
                 sec = coff.sections[d['section']]['data']
                 body = sec[d['value']:]
-                orig = pe.read(addr, min(len(body), daodb.extent(addr) or len(body)))
+                orig = pe.read(addr, min(len(body), extents[addr][1] or len(body)))
                 return sum(x == y for x, y in zip(body, orig)) - abs(len(body) - len(orig))
             best = max(p, key=closeness)
             annotated[k] = (addr, best)
@@ -455,14 +608,14 @@ def main():
         nxt = [x['value'] for x in coff.section_symbols(s['section']) if x['value'] > s['value'] and x['type'] & 0x20]
         if nxt:
             compiled = compiled[:min(nxt) - s['value']]
-        size = daodb.extent(addr)
-        rep = ck.compare(s['section'], addr, compiled, sym)
+        first_size, size = extents[addr]
+        rep = ck.compare(s['section'], addr, compiled, sym, start=s['value'])
         mine = [p for p in ck.problems]
         ck.problems.clear()
         if size is not None and size != len(compiled):
             end = addr + len(compiled)
             ends_clean = pe.read(end, 1)[0] in (0xcc, 0x90) or end in daodb.table()
-            if len(compiled) > size and not rep['diffs'] and ends_clean:
+            if first_size == size and len(compiled) > size and not rep['diffs'] and ends_clean:
                 # every byte matches over a longer span than Ghidra's extent, and the original ends there too:
                 # Ghidra cut the function short (it does at calls it takes for no-return), not the candidate
                 if not args.json:
