@@ -1,5 +1,6 @@
 // Candidate for 0x007D1AF0 Stage::GetCameraCount.
 
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 struct FieldDesc {
     unsigned int id;
@@ -12,11 +13,7 @@ struct TemplateView {
     FieldDesc* FindFieldById(unsigned int fieldId);
 };
 
-struct ImageView {
-    char pad0[0x18];
-    int dataBase;
-    void* GetRootStructReader(void* out);
-};
+
 
 struct ListReader {
     unsigned int* dataPtr;

@@ -1,8 +1,6 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    void* GetDrawBatch();
-};
+
 
 // Draw batch: slot 9 (+0x24) is called as the vertex count query.
 class DrawBatch {

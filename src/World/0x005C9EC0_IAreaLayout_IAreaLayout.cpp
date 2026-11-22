@@ -1,10 +1,6 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
+
 }
 
 namespace Core {
@@ -16,12 +12,7 @@ public:
 };
 }
 
-class Resources {
-public:
-    int pad;
-    void Release();
-    ~Resources() { Release(); }
-};
+
 
 class RoomBoundsMap {
 public:

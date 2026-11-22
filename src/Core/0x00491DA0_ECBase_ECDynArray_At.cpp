@@ -1,6 +1,5 @@
-struct LockerUploadRequest {
-    int pad[0x1a];
-};
+#include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
+
 
 extern LockerUploadRequest g_defaultLockerUploadRequest;
 

@@ -1,4 +1,5 @@
-namespace Input { class StateAnswer { public: void SetBool(bool value); void SetInt(int value); }; }
+#include "Input/StateAnswer.h"  // verified class header (tools/adopt.py)
+namespace Input {  }
 class InputWord { public: unsigned int GetCode(); unsigned int GetModifiers(); };
 class Stub { public: char GetByte_0xC(); };
 struct CClientOptions { char pad[0x350]; Stub opt; };

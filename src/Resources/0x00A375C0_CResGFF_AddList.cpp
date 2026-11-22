@@ -1,9 +1,7 @@
 #include <string.h>
+#include "Resources.h"  // verified class header (tools/adopt.py)
 
-class Resources {
-public:
-    void Release();
-};
+
 
 class CResGFF {
 public:

@@ -1,7 +1,6 @@
+#include "Input/StateAnswer.h"  // verified class header (tools/adopt.py)
 namespace Input {
-struct StateAnswer {
-    void SetBool(bool value);
-};
+
 }
 
 class InputWord {

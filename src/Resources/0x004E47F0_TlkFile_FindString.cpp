@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
 struct Field {
@@ -33,12 +34,7 @@ public:
     StructReader* GetStructElement(StructReader* out, unsigned int index);
 };
 
-class ImageView {
-public:
-    void* data;
-    unsigned int size;
-    StructReader* GetRootStructReader(StructReader* out);
-};
+
 }
 
 class TlkFile {

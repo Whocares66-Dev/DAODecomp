@@ -1,9 +1,7 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace ECBase { class ECString; }
 class Resource;
-class Resources {
-public:
-    Resource* resource;
-};
+
 
 namespace std {
 template<class K, class V> struct pair {

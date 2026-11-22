@@ -1,22 +1,11 @@
 // Candidate for 0x006B90E0 CCCreature::HasPoisonEffect.
 
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<class T>
-struct vector {
-    int unk00;
-    T* first;
-    T* last;
-    T* end;
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
+
 }
 
-class EffectsHolder {
-public:
-    void CollectMatchingEffects(void* outEffects, int type, int creator, int field44, int effectId, int durationType);
-};
+
 
 class CCCreature {
 public:

@@ -1,6 +1,7 @@
 // Candidate for 0x007D1900 Stage::GetCameraAt.
 
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
 
@@ -20,9 +21,7 @@ struct ListReader {
     void* GetStructElement(void* out, unsigned int index);
 };
 
-struct ImageView {
-    void* GetRootStructReader(void* out);
-};
+
 }
 
 class Stage {

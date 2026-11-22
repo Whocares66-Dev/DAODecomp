@@ -1,13 +1,9 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 struct TreeNode { TreeNode* left; TreeNode* parent; TreeNode* right; int unkC, unk10, unk14; unsigned char color, isNil; };
 #include "Gff4/TemplateView.h"
 namespace std {
 template<class A, class B> struct pair { A first; B second; };
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    wstring(const wstring& s) throw();
-    ~wstring();
-};
+
 template<class T> struct _Tree {
     TreeNode* _Buynode();
     int unk0;
@@ -23,17 +19,7 @@ template<class K, class V> struct map : _Tree<K> {
 };
 }
 
-class Resources {
-public:
-    void* resource;
-    Resources();
-    ~Resources() { Release(); }
-    static Resources Find(void* name, unsigned int type);
-    Resources& operator=(const Resources& other);
-    void Release();
-    int Size();
-    void* Data();
-};
+
 
 namespace Gff4 {
 class ImageView;

@@ -1,13 +1,6 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 extern int DAT_00AF046C;
-class Resources {
-public:
-    void* resource;
-    static Resources __cdecl Find(void* id, unsigned int type);
-    int Size();
-    void* Data();
-    ~Resources() { Release(); }
-    void Release();
-};
+
 class GraphicsStructures {
 public:
     class ModelHierarchyReader {

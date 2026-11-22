@@ -1,9 +1,7 @@
 // Candidate for 0x006964D0 CCObject::ReplayEffectAnimation.
 
-class EffectsHolder {
-public:
-    unsigned int GetTopEffectAnimation();
-};
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+
 
 class GdaTables {
 public:

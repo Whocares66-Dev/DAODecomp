@@ -1,15 +1,8 @@
 // Candidate for 0x0075F640 PlotManager::HasFlag.
+#include "Resources.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
-class Resources {
-public:
-    void* resource;
-    Resources(const Resources& other);
-    ~Resources() { Release(); }
-    int Size();
-    void* Data();
-    void Release();
-};
+
 
 namespace ECBase {
 template <class T>

@@ -1,5 +1,6 @@
 // Candidate for 0x0075C1B0 Plots::GetPlotStruct.
 
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace Gff4
 {
     struct FieldDesc
@@ -25,11 +26,7 @@ namespace Gff4
         TemplateView* GetTemplateView(void* out);
     };
 
-    class ImageView
-    {
-    public:
-        void* GetRootStructReader(void* out);
-    };
+
 
     class ListReader
     {

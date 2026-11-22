@@ -1,6 +1,7 @@
 // Candidate for 0x007EF190 ConversationFile::EndPlotFlag.
 
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
 class StructReader {
@@ -13,10 +14,7 @@ public:
     void GetStructField(void* out, void* field);
     int ReadDword(void* field, unsigned int* out);
 };
-class ImageView {
-public:
-    void* GetRootStructReader(void* out);
-};
+
 }
 
 class ConversationFile {

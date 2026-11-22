@@ -1,3 +1,4 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 struct Field { unsigned int unk0; unsigned short type, unk6; unsigned int offset; };
 
@@ -35,11 +36,7 @@ public:
 
 }
 
-class Resources {
-public:
-    int Size();
-    void* Data();
-};
+
 
 namespace Renderer {
 

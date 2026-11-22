@@ -1,33 +1,13 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int alval;
-    union {
-        wchar_t _Buf[8];
-        wchar_t* _Ptr;
-    } _Bx;
-    unsigned int _Mysize;
-    unsigned int _Myres;
-    wstring();
-    ~wstring();
-};
+
 }
 
-class Resources {
-public:
-    int unk0;
-    Resources(const Resources& other);
-    int Size();
-    void* Data();
-    void Release();
-    ~Resources() { Release(); }
-};
+
 
 void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 
 template<class T> class ECDynArray {
 public:

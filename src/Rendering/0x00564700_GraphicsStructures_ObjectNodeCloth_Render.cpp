@@ -1,17 +1,10 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
-class MaterialObjectInstance {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8(void* drawBatch, void* context, int value);
-};
+
 }
 
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    void* GetDrawBatch();
-};
+
 
 class ObjectNodeCloth {
 public:

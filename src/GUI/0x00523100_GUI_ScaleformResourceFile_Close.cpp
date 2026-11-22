@@ -1,10 +1,7 @@
 // Candidate for 0x00523100 GUI::ScaleformResourceFile::Close. Check: python tools/daocheck.py <this file>
 
-class Resources {
-public:
-    void Release();
-    int unk0;
-};
+#include "Resources.h"  // verified class header (tools/adopt.py)
+
 
 namespace GUI {
 class ScaleformResourceFile {

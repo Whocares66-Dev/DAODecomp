@@ -1,9 +1,6 @@
 #include <algorithm>
-class Resources {
-public:
-    void* resource;
-    Resources& operator=(const Resources& other);
-};
+#include "Resources.h"  // verified class header (tools/adopt.py)
+
 struct Elem12 {
     int first;
     Resources resources;

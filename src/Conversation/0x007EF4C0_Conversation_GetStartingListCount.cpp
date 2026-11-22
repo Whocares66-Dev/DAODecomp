@@ -1,3 +1,4 @@
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class StructReader {
 public:
@@ -9,10 +10,7 @@ class TemplateView {
 public:
     void * FindFieldById();
 };
-class ImageView {
-public:
-    void GetRootStructReader(StructReader* out);
-};
+
 }
 
 class Conversation {

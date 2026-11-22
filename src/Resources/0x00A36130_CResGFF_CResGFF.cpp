@@ -1,9 +1,7 @@
 // Candidate for 0x00A36130 CResGFF::~CResGFF.
 
-class Resources {
-public:
-    void Release();
-};
+#include "Resources.h"  // verified class header (tools/adopt.py)
+
 
 class CResGFF {
 public:

@@ -1,12 +1,5 @@
-class Resources {
-public:
-    unsigned char flag;
-    int Size();
-    void* Data();
-    void Release();
-    Resources(const Resources& other);
-    ~Resources() { Release(); }
-};
+#include "Resources.h"  // verified class header (tools/adopt.py)
+
 
 class AnimClip {
 public:

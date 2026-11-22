@@ -1,5 +1,6 @@
 #include <wchar.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
 
@@ -20,9 +21,7 @@ struct ListReader {
     void GetStructElement(void* out, unsigned int index);
 };
 
-struct ImageView {
-    void GetRootStructReader(void* out);
-};
+
 }
 
 extern int DAT_00ADEF14;

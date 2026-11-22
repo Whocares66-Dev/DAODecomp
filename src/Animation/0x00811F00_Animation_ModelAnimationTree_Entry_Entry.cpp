@@ -1,3 +1,4 @@
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 namespace Stub {
 class Guard {
 public:
@@ -17,11 +18,7 @@ public:
 }
 
 namespace Animation {
-class WeightTween {
-public:
-	WeightTween();
-	int pad0[4];
-};
+
 
 class ModelAnimationTree {
 public:

@@ -1,10 +1,8 @@
 // Candidate for 0x00689900 CResGFF::CResGFF.
 #include <string.h>
+#include "Resources.h"  // verified class header (tools/adopt.py)
 
-class Resources {
-public:
-    Resources(const Resources& other);
-};
+
 
 class CResGFF {
 public:

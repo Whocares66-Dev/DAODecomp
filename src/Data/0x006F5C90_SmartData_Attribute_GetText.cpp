@@ -1,5 +1,6 @@
 #include <sstream>
 #include "Messages/IObservable.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<> basic_string<wchar_t>::basic_string();
 }
@@ -30,22 +31,7 @@ void Convert::Uint16ToString(unsigned short* value, ECBase::ECString* outString)
 }
 
 namespace SmartData {
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void vf08();
-    virtual void AddMember();
-    virtual void RemoveMember();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void GetMemberName();
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(const ECBase::ECString&);
-    virtual ECBase::ECString& GetTextInto(ECBase::ECString&);
-    virtual ECBase::ECString GetText() const;
-};
+
 
 template<class T> class NoMemberLookup {};
 template<class T> class InternalStorage {

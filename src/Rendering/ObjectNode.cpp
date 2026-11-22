@@ -1,0 +1,842 @@
+#include "../../include/GraphicsStructures/ObjectNode.h"
+class OwnerSub {
+public:
+    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
+    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
+    virtual void vf08(); virtual void vf09(); virtual void vf0A(); virtual void vf0B();
+    virtual void vf0C(); virtual void vf0D(); virtual void vf0E(); virtual void vf0F();
+    virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13();
+    virtual void vf14(); virtual void vf15(); virtual void vf16(); virtual void vf17();
+    virtual void vf18(); virtual void vf19(); virtual void vf1A(); virtual void vf1B();
+    virtual void vf1C(); virtual void vf1D(); virtual void vf1E(); virtual void vf1F();
+    virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23();
+    virtual void vf24(); virtual void vf25(); virtual void vf26(); virtual void vf27();
+    virtual void vf28();
+    virtual unsigned char GetFlags();
+};
+
+class PhysicsActor {
+public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf4C(void* other);
+};
+
+class PhysicsScene { public: virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void* CreateActor(void*); virtual void* CreateActor(void*,void*,bool); };
+namespace GraphicsStructures {
+class VSlots {
+public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C(void* visitor);
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38(void* visitor);
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C();
+    virtual void vf60();
+    virtual void vf64();
+    virtual void vf68();
+    virtual void vf6C();
+    virtual void vf70(void* visitor);
+};
+}
+
+namespace GraphicsStructures {
+class Visitor {
+public:
+    int pad0[9];
+    unsigned flags;  // +0x24
+};
+}
+
+extern std::wstring g_emptyString;
+void* __cdecl operator_new(unsigned);
+struct StringMap { void* FindOrDefault(void*); };
+struct MorphTmp { float x,y,z,w; };
+__forceinline void CopyMatrix(Math::Matrix4x4f* d,const Math::Matrix4x4f* s) {
+_mm_store_ps(&d->m00,_mm_load_ps(&s->m00)); _mm_store_ps(&d->m10,_mm_load_ps(&s->m10)); _mm_store_ps(&d->m20,_mm_load_ps(&s->m20)); _mm_store_ps(&d->m30,_mm_load_ps(&s->m30));
+}
+
+// FUNCTION: 0x0053CBB0
+bool GraphicsStructures::ObjectNode::IsWorldPlacementBaked()
+{
+    return baked;
+}
+
+// FUNCTION: 0x0053CBC0
+int* GraphicsStructures::ObjectNode::GetModelSpaceMatrix()
+{
+    return (int*)&modelSpaceMatrix;
+}
+
+// FUNCTION: 0x0053CBD0
+int* GraphicsStructures::ObjectNode::GetLocalTranslation()
+{
+    return (int*)&localTranslationSum;
+}
+
+// FUNCTION: 0x0053CBE0
+void* GraphicsStructures::ObjectNode::GetSimulatableNode()
+{
+    if (this != 0) {
+        return static_cast<Physics::ISimulatableNode*>(this);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0053CBF0
+int GraphicsStructures::ObjectNode::GetPhysicsActor()
+{
+    return (int)physicsActor;
+}
+
+// FUNCTION: 0x0053CC00
+void* GraphicsStructures::ObjectNode::GetOwnerSimulatable()
+{
+    if (owner != 0) {
+        return (char*)(char*)owner + 0xc;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0053CC20
+void GraphicsStructures::ObjectNode::ClearPhysicsActor()
+{
+    physicsActor = 0;
+}
+
+// FUNCTION: 0x00550090
+void GraphicsStructures::ObjectNode::ReleaseDrawBatch()
+{
+    if (drawBatch != 0) {
+        Graphics::GraphicsDriver* driver = Graphics::GetSubmitDriver();
+        driver->DestroyBatch(drawBatch);
+        drawBatch = 0;
+    }
+}
+
+// FUNCTION: 0x0055D760
+ECBase::ECString* GraphicsStructures::ObjectNode::GetName()
+{
+    return blueprint->GetAddress_0xC0();
+}
+
+// FUNCTION: 0x0055DAE0
+void GraphicsStructures::ObjectNode::GetWorldRotation(float* quat4)
+{
+    worldMatrix.ToQuaternion(quat4, owner->GetScale());
+}
+
+// FUNCTION: 0x0055DB10
+void GraphicsStructures::ObjectNode::UpdateAndGetWorldRotation(float* quat4)
+{
+    owner->part.Update(0);
+    worldMatrix.ToQuaternion(quat4, owner->GetScale());
+}
+
+// FUNCTION: 0x0055DB50
+void GraphicsStructures::ObjectNode::EnsureTransformsUpdated()
+{
+    typedef void (__thiscall *SlotFn)(void*, int);
+    int* o = (int*)owner;
+    void* p = (void*)o[1];
+    SlotFn f = *(SlotFn*)p;
+    f(&o[1], 0);
+}
+
+// FUNCTION: 0x0055DB70
+void GraphicsStructures::ObjectNode::MarkPhysicsMoved()
+{
+    owner->unkEC = true;
+    owner->unkED = true;
+    dirty = true;
+}
+
+// FUNCTION: 0x0055DBA0
+void GraphicsStructures::ObjectNode::SetPhysicsActor(void* actor)
+{
+    if (physicsActor != 0) {
+        owner->ReleaseNodePhysicsActor(physicsActor);
+        physicsActor = (Physics::PhysicsObject*)actor;
+        return;
+    }
+    physicsActor = (Physics::PhysicsObject*)actor;
+}
+
+// FUNCTION: 0x0055DBE0
+void* GraphicsStructures::ObjectNode::GetExportValue(int tag, unsigned char* outOwnerValue)
+{
+    void* result = 0;
+    unsigned char flag = 0;
+    switch (tag) {
+    case 0:
+        result = &this->localRotation;
+        break;
+    case 1:
+        result = &this->unk120;
+        break;
+    case 0x1b:
+        result = &this->localScale;
+        break;
+    case 4:
+        result = (char*)owner + 0x120;
+        flag = 1;
+        break;
+    case 5:
+        result = (char*)owner + 0x100;
+        flag = 1;
+        break;
+    case 0x1a:
+        result = (char*)owner + 0x5c;
+        flag = 1;
+        break;
+    case 2:
+        result = (char*)owner + 0x140;
+        flag = 1;
+        break;
+    case 3:
+        result = (char*)owner + 0x150;
+        flag = 1;
+        break;
+    }
+    if (outOwnerValue != 0) {
+        *outOwnerValue = flag;
+    }
+    return result;
+}
+
+// FUNCTION: 0x0055DCB0
+void* GraphicsStructures::ObjectNode::SetVector4ArrayParameter(void* name, void* values)
+{
+    if (materialInstance == 0) {
+        return 0;
+    }
+    materialInstance->SetVector4ArrayParameter(name, values, false);
+    return materialInstance->GetVector4ArrayParameter(name);
+}
+
+// FUNCTION: 0x0055DCF0
+void* GraphicsStructures::ObjectNode::GetDrawBatch()
+{
+    if (drawBatch != 0) {
+        return drawBatch;
+    }
+    return blueprint->drawBatch;
+}
+
+// FUNCTION: 0x0055DD70
+void GraphicsStructures::ObjectNode::GetBindMatrices(float* bind16, float* inverseBind16)
+{
+    __m128* src = (__m128*)blueprint->GetAddress_0x40();
+    __m128* dst = (__m128*)bind16;
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    src = (__m128*)blueprint->GetAddress_0x80();
+    dst = (__m128*)inverseBind16;
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+}
+
+// FUNCTION: 0x0055DDE0
+void GraphicsStructures::ObjectNode::GetWorldTranslationXYZ(float* xyz)
+{
+    worldMatrix.GetTranslationDivW(xyz);
+}
+
+// FUNCTION: 0x0055DDF0
+void GraphicsStructures::ObjectNode::GetWorldTranslation(float* pos4)
+{
+    pos4[0] = worldMatrix.m03;
+    pos4[1] = worldMatrix.m13;
+    pos4[2] = worldMatrix.m23;
+    pos4[3] = worldMatrix.m33;
+}
+
+// FUNCTION: 0x0055DE20
+void GraphicsStructures::ObjectNode::UpdateAndGetWorldTranslation(float* pos4)
+{
+    owner->part.Update(0);
+    pos4[0] = worldMatrix.m03;
+    pos4[1] = worldMatrix.m13;
+    pos4[2] = worldMatrix.m23;
+    pos4[3] = worldMatrix.m33;
+}
+
+// FUNCTION: 0x0055DE60
+void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const void *other)
+{
+    if (other != 0) {
+        const char *s = (const char *)other;
+        char *d = (char *)this;
+        *(float *)(d + 0xe0) = *(const float *)(s + 0xe0);
+        *(float *)(d + 0xe4) = *(const float *)(s + 0xe4);
+        *(float *)(d + 0xe8) = *(const float *)(s + 0xe8);
+        *(float *)(d + 0xec) = *(const float *)(s + 0xec);
+        *(float *)(d + 0xf0) = *(const float *)(s + 0xf0);
+        *(float *)(d + 0xf4) = *(const float *)(s + 0xf4);
+        *(float *)(d + 0xf8) = *(const float *)(s + 0xf8);
+        *(float *)(d + 0xfc) = *(const float *)(s + 0xfc);
+        *(__m128 *)(d + 0x100) = *(const __m128 *)(s + 0x100);
+        *(__m128 *)(d + 0x110) = *(const __m128 *)(s + 0x110);
+        *(__m128 *)(d + 0x120) = *(const __m128 *)(s + 0x120);
+        *(__m128 *)(d + 0x130) = *(const __m128 *)(s + 0x130);
+        *(__m128 *)(d + 0x140) = *(const __m128 *)(s + 0x140);
+        *(__m128 *)(d + 0x20) = *(const __m128 *)(s + 0x20);
+        *(__m128 *)(d + 0x30) = *(const __m128 *)(s + 0x30);
+        *(__m128 *)(d + 0x40) = *(const __m128 *)(s + 0x40);
+        *(__m128 *)(d + 0x50) = *(const __m128 *)(s + 0x50);
+        *(__m128 *)(d + 0x60) = *(const __m128 *)(s + 0x60);
+        *(__m128 *)(d + 0x70) = *(const __m128 *)(s + 0x70);
+        *(__m128 *)(d + 0x80) = *(const __m128 *)(s + 0x80);
+        *(__m128 *)(d + 0x90) = *(const __m128 *)(s + 0x90);
+        *(__m128 *)(d + 0xa0) = *(const __m128 *)(s + 0xa0);
+        *(__m128 *)(d + 0xb0) = *(const __m128 *)(s + 0xb0);
+        *(__m128 *)(d + 0xc0) = *(const __m128 *)(s + 0xc0);
+        *(__m128 *)(d + 0xd0) = *(const __m128 *)(s + 0xd0);
+    }
+}
+
+// FUNCTION: 0x0055DFB0
+void GraphicsStructures::ObjectNode::GetWorldMatrix(float* matrix16)
+{
+    owner->EnsureTransformsUpdated();
+    __m128* src = (__m128*)((char*)this + 0x60);
+    __m128* out = (__m128*)matrix16;
+    out[0] = src[0];
+    out[1] = src[1];
+    out[2] = src[2];
+    out[3] = src[3];
+}
+
+// FUNCTION: 0x0055E000
+void GraphicsStructures::ObjectNode::SetFaceFXTransform(const float* rotation4, const float* translation4, int unused)
+{
+    faceRotation.x = rotation4[0];
+    faceRotation.y = rotation4[1];
+    faceRotation.z = rotation4[2];
+    faceRotation.w = rotation4[3];
+    *(__m128*)&unk130 = *(const __m128*)translation4;
+}
+
+// FUNCTION: 0x0055E040
+void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(void** umbraObjectRef)
+{
+    if (umbraObjectRef != 0 && boundSphere != 0) {
+        Umbra::Object* obj = (Umbra::Object*)*umbraObjectRef;
+        if (obj != 0) {
+            obj->set(7, false);
+            BoundSphere* s = boundSphere;
+            float scale = s->radius;
+            if (scale > 0.0f) {
+                float sv[4];
+                sv[0] = scale;
+                sv[1] = scale;
+                sv[2] = scale;
+                Mat16 local90;
+                Math::Matrix4x4f::FromScale(local90.m, sv);
+                local90.m[12] = s->tx;
+                local90.m[13] = s->ty;
+                local90.m[14] = s->tz;
+                Mat16 local50 = local90;
+                obj->setObjectToCellMatrix(local50.m);
+                return;
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x0055E100
+void* GraphicsStructures::ObjectNode::GetChild(unsigned int index)
+{
+    return children[index];
+}
+
+// FUNCTION: 0x0055E140
+int GraphicsStructures::ObjectNode::GetChildCount()
+{
+    int begin = (int)children.first;
+    if (begin == 0) {
+        return 0;
+    }
+    return ((int)children.last - begin) >> 2;
+}
+
+// FUNCTION: 0x0055E160
+void GraphicsStructures::ObjectNode::ResetToRestPose()
+{
+    *(__m128*)&unk120 = *(const __m128*)&Vector3::Zero();
+    *(__m128*)&unk130 = *(const __m128*)&Vector3::Zero();
+    struct { int a, b, c, d; } storage;
+    Math::Vector4f* local = new (&storage) Math::Vector4f(true);
+    faceRotation.x = local->x;
+    faceRotation.y = local->y;
+    faceRotation.z = local->z;
+    faceRotation.w = local->w;
+    float* q = blueprint->GetRestRotation();
+    localRotation.x = q[0];
+    localRotation.y = q[1];
+    localRotation.z = q[2];
+    localRotation.w = q[3];
+    unsigned count = children.size();
+    for (unsigned i=0; i<count; ++i) children[i]->ResetToRestPose();
+}
+
+// FUNCTION: 0x0055E280
+GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNode::FindNodeByName(const ECBase::ECString* name)
+{
+    if (name->unk14 == 0) {
+        return 0;
+    }
+    if (GetName()->EqualsNoCase((ECBase::ECString*)name)) {
+        return this;
+    }
+    unsigned count;
+    if (children.first == 0) {
+        count = 0;
+    } else {
+        count = children.last - children.first;
+    }
+    unsigned i = 0;
+    if (count > 0) {
+        do {
+            ObjectNode* r = children[i]->FindNodeByName(name);
+            if (r != 0) {
+                return r;
+            }
+            ++i;
+        } while (i < count);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0055E310
+void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
+{
+    int count = children.Size();
+    for (int i = 0; i < count; ++i) {
+        ObjectNode **slot = ((unsigned)i < (unsigned)children.Size()) ? ((ObjectNode **)children.first + i) : &ECBase::ECDynArray<ObjectNode *>::s_default;
+        (*slot)->CreatePhysicsActors(physicsScene);
+    }
+    if (blueprint->physicsDescription != 0) {
+        unsigned char flags = ((OwnerSub *)((char *)owner + 8))->GetFlags();
+        PhysicsScene *scene = (PhysicsScene *)physicsScene;
+        bool flag = (flags & 0x40) > 0;
+        void *actor = scene->CreateActor(blueprint->physicsDescription, GetName(), flag);
+        SetPhysicsActor(actor);
+    }
+}
+
+// FUNCTION: 0x0055E3D0
+void GraphicsStructures::ObjectNode::AttachPhysicsActors(void* physicsScene)
+{
+    int count = children.first == 0 ? 0 : children.last - children.first;
+    for (int i = 0; i < count; ++i) {
+        ObjectNode** elem;
+        if ((unsigned)i < (unsigned)children.size()) {
+            elem = children.first + i;
+        } else {
+            elem = &ECBase::ECDynArray<ObjectNode*>::s_default;
+        }
+        (*elem)->AttachPhysicsActors(physicsScene);
+    }
+    PhysicsDescription* description = blueprint->physicsDescription;
+    if (description) {
+        void* actor = ((PhysicsScene*)physicsScene)->CreateActor(description->GetAddress_0x64());
+        if (actor != 0) {
+            SetPhysicsActor(actor);
+            ((PhysicsActor*)actor)->vf4C(static_cast<Physics::ISimulatableNode*>(this));
+        }
+    }
+}
+
+
+// FUNCTION: 0x0055E470
+void GraphicsStructures::ObjectNode::DetachPhysicsActors(void* arg)
+{
+    int count = children.Count();
+    for (int i = 0; i < count; ++i) {
+        ObjectNode** p;
+        if ((unsigned)i < (unsigned)children.Count()) {
+            p = (ObjectNode**)(children.first + i);
+        } else {
+            p = &ECBase::ECDynArray<ObjectNode*>::s_default;
+        }
+        (*p)->DetachPhysicsActors(arg);
+    }
+    if (physicsActor != 0) {
+        physicsActor->vf29();
+    }
+}
+
+
+
+
+// FUNCTION: 0x0055E4E0
+void GraphicsStructures::ObjectNode::CollectResourceFootprint(void* visitor)
+{
+    Visitor* v = (Visitor*)visitor;
+    unsigned saved = v->flags;
+    if (baked != 0) {
+        v->flags = saved | 1;
+    }
+    if (drawBatch != 0) {
+        ((VSlots*)drawBatch)->vf38(visitor);
+    }
+    if (blueprint != 0 && blueprint->drawBatch != 0) {
+        ((VSlots*)blueprint->drawBatch)->vf38(visitor);
+    }
+    if (materialInstance != 0) {
+        ((VSlots*)materialInstance)->vf0C(visitor);
+    }
+    v->flags = saved;
+    for (unsigned i = 0; i < children.Size(); ++i) {
+        ((VSlots*)children[i])->vf70(visitor);
+    }
+}
+
+// FUNCTION: 0x0055E5B0
+void GraphicsStructures::ObjectNode::GetMemoryFootprint(int* a, int* b)
+{
+    int ca, cb;
+    *a = 0;
+    *b = 0;
+    {
+        int count = (int)children.size();
+        for (int i = 0; i < count; ++i) {
+            children[i]->GetMemoryFootprint(&ca, &cb);
+            *a += ca;
+            *b += cb;
+        }
+    }
+    if (materialInstance != 0) {
+        materialInstance->GetMemoryFootprint(&ca, &cb);
+        *a += ca;
+        *b += cb;
+    }
+    if (physicsActor != 0) {
+        physicsActor->GetMemoryFootprint(&ca, &cb);
+        *a += ca;
+        *b += cb;
+    }
+    if (drawBatch != 0) {
+        drawBatch->GetMemoryFootprint(&ca, &cb);
+        *a += ca;
+        *b += cb;
+    }
+}
+
+// FUNCTION: 0x0055E6C0
+void GraphicsStructures::ObjectNode::SetOwner(Object* o)
+{
+    owner = o;
+    unsigned count = children.size();
+    unsigned i = 0;
+    if (i < count) { do { children[i]->SetOwner(o); ++i; } while (i < count); }
+}
+
+// FUNCTION: 0x0055E730
+void GraphicsStructures::ObjectNode::BakeWorldPlacement()
+{
+    ObjectNode* __restrict self = this;
+    float inv;
+    Math::Vector4f p;
+    Math::Vector4f c;
+    p.x = 0.0f;
+    p.y = 0.0f;
+    p.z = 0.0f;
+    p.w = 1.0f;
+    self->GetWorldTranslation((float*)&p);
+
+    inv = (p.w != 0.0f) ? 1.0f / p.w : 1.0f;
+    c.x = inv * p.x;
+    c.y = (volatile float&)p.y * inv;
+    c.z = inv * p.z;
+    c.w = 0.0f;
+
+    if (self->boundSphere != 0) {
+        delete self->boundSphere;
+        self->boundSphere = 0;
+    }
+
+    Math::Sphere* mem = (Math::Sphere*)operator_new(0x30);
+    if (mem != 0) {
+        mem->Math::Sphere::Sphere(c);
+    } else {
+        mem = 0;
+    }
+    self->boundSphere = mem;
+
+    int count = self->children.size();
+    for (int i = 0; i < count; ++i) {
+        ObjectNode** slot = ((unsigned)i < (unsigned)self->children.size()) ? ((ObjectNode**)(int)self->children.first + i) : &ECBase::ECDynArray<ObjectNode*>::s_default;
+        (*slot)->BakeWorldPlacement();
+    }
+
+    self->baked = 1;
+    self->owner->name = g_emptyString;
+}
+
+// FUNCTION: 0x0055E8E0
+void* GraphicsStructures::ObjectNode::FindSimulatableNodeByName(const ECBase::ECString* name)
+{
+    void* node = FindNodeByName(name);
+    if (node != 0) {
+        return (char*)node + 4;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0055E900
+void GraphicsStructures::ObjectNode::SetRoom(void* room)
+{
+    int id = -1;
+    if (room != 0) {
+        id = *(int*)((char*)room + 0x14);
+    }
+    roomId = id;
+    ObjectNode** begin;
+    ObjectNode** end;
+    ((Core::Vec*)&children)->GetVectorRange(&begin, &end);
+    ObjectNode** p = begin;
+    ObjectNode** e = end;
+    for (; p != e; ++p) {
+        (*p)->SetRoom(room);
+    }
+}
+
+// FUNCTION: 0x0055E950
+void GraphicsStructures::ObjectNode::UpdateBindPose(void* parentMatrix)
+{
+    Math::Matrix4x4f local90;
+    Math::Matrix4x4f local50;
+    Math::Matrix4x4f::FromQuaternionTranslation(&local90, &localRotation, &restTranslation);
+    Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f*)parentMatrix, &local90);
+    void* begin;
+    void* end;
+    ((Core::VectorBase*)&children)->GetVectorRange(&begin, &end);
+    ObjectNode** p = (ObjectNode**)begin;
+    ObjectNode** e = (ObjectNode**)end;
+    while (p != e) {
+        (*p)->UpdateBindPose(&local50);
+        ++p;
+    }
+}
+
+// FUNCTION: 0x0055E9D0
+void GraphicsStructures::ObjectNode::UpdateWorldTransform(void* a1, void* a2, void* a3)
+{
+    Math::Matrix4x4f* pm;
+    float inv = 1.0f;
+    int status;
+    Math::Matrix4x4f local, scaleM, tmpA, rotM;
+
+    if (physicsActor != 0) {
+        typedef int (__thiscall *GetStatus)(void*);
+        status = ((GetStatus)(*(void***)physicsActor)[13])(physicsActor);
+        if (status == 0) {
+            if (dirty != 0) {
+            dirty = 0;
+            typedef Math::Matrix4x4f* (__thiscall *GetMatrix)(void*, Math::Matrix4x4f*);
+            pm = ((GetMatrix)(*(void***)physicsActor)[2])(physicsActor, &scaleM);
+            worldMatrix = *pm;
+            pm = Math::Matrix4x4f::Multiply(&scaleM, (Math::Matrix4x4f*)a3, &worldMatrix);
+            CopyMatrix(&modelSpaceMatrix, pm);
+            }
+            goto copyA2;
+        }
+    } else {
+        status = -1;
+    }
+
+    typedef float (__thiscall *GetScale)(void*);
+    inv = 1.0f / ((GetScale)(*(void***)owner)[56])(owner);
+    _mm_store_ps(&localTranslationSum.x,
+                 _mm_add_ps(_mm_add_ps(_mm_load_ps(&unk120.x), _mm_load_ps(&restTranslation.x)),
+                            _mm_load_ps(&unk130.x)));
+    Math::Matrix4x4f::FromQuaternionTranslation(&rotM, &Quaternion::Multiply(*(Quaternion*)&faceRotation, *(Quaternion*)&localRotation), &localTranslationSum);
+    Math::Matrix4x4f::FromScale(&scaleM, &localScale);
+    pm = Math::Matrix4x4f::Multiply(&tmpA, (Math::Matrix4x4f*)a1, &rotM);
+    CopyMatrix(&local, pm);
+    pm = Math::Matrix4x4f::Multiply(&tmpA, &local, &scaleM);
+    worldMatrix = *pm;
+    pm = Math::Matrix4x4f::Multiply(&tmpA, (Math::Matrix4x4f*)a3, &worldMatrix);
+
+storeModel:
+    CopyMatrix(&modelSpaceMatrix, pm);
+
+copyA2:
+    CopyMatrix(&unk20, (Math::Matrix4x4f*)a2);
+    if (status == 1) {
+        float* m = &local.m00;
+        m[0] *= inv;
+        m[1] *= inv;
+        m[2] *= inv;
+        m[4] *= inv;
+        m[5] *= inv;
+        m[6] *= inv;
+        m[8] *= inv;
+        m[9] *= inv;
+        m[10] *= inv;
+        typedef void (__thiscall *SetMatrix)(void*, float*);
+        ((SetMatrix)(*(void***)physicsActor)[3])(physicsActor, m);
+    }
+    {
+        ObjectNode** begin;
+        ObjectNode** end;
+        ((Core::Vector*)&children)->GetVectorRange(&begin, &end);
+        if (begin != end) {
+            void** it = (void**)begin;
+            do {
+                ((ObjectNode*)*it)->UpdateWorldTransform(&worldMatrix, a2, a3);
+                it = it + 1;
+            } while (it != (void**)end);
+        }
+    }
+}
+
+// FUNCTION: 0x0055EC80
+bool GraphicsStructures::ObjectNode::ApplyMorph(void* morph, int arg2, int mode)
+{
+    ObjectNodeBlueprint* volatile* vbp = (ObjectNodeBlueprint* volatile*)&blueprint;
+    *(__m128*)&restTranslation = (*vbp)->translation;
+    ObjectNodeBlueprint* bq = *vbp;
+    localRotation.x = bq->localRot[0];
+    localRotation.y = bq->localRot[1];
+    localRotation.z = bq->localRot[2];
+    localRotation.w = bq->localRot[3];
+
+    void* p = bq->GetAddress_0xC0();
+    p = ((StringMap*)((char*)morph + 0x24))->FindOrDefault(p);
+
+    int m = mode;
+    if (m < 0) {
+        return true;
+    }
+    if (m > 1) {
+        return true;
+    }
+    __declspec(align(16)) MorphTmp tmp;
+    ((Vector3*)&tmp)->CopyXYZ((char*)p + 4);
+    *(__m128*)&restTranslation = _mm_add_ps(*(__m128*)&restTranslation, *(__m128*)&tmp);
+    return true;
+}
+
+// FUNCTION: 0x0055ED20
+GraphicsStructures::ObjectNode::ObjectNode(Object* owner, ObjectNodeBlueprint* blueprint)
+    : children(0),
+      localRotation(0.0f, 0.0f, 0.0f, 1.0f),
+      faceRotation(0.0f, 0.0f, 0.0f, 1.0f),
+      restTranslation(0.0f, 0.0f, 0.0f),
+      localScale(0.0f, 0.0f, 0.0f),
+      unk120(Vector3::Zero()), unk130(Vector3::Zero()),
+      materialInstance(0), owner(owner), unk158(1), physicsActor(0), dirty(0),
+      boundSphere(0), roomId(-1), drawBatch(0), parent(0), blueprint(blueprint), baked(0)
+{
+    const Math::Matrix4x4f& id = Math::Matrix4x4f::GetIdentity();
+    worldMatrix.row[0] = id.row[0];
+    worldMatrix.row[1] = id.row[1];
+    worldMatrix.row[2] = id.row[2];
+    worldMatrix.row[3] = id.row[3];
+}
+
+
+// FUNCTION: 0x0055EF20
+GraphicsStructures::ObjectNode::~ObjectNode()
+{
+    if (materialInstance != 0) {
+        delete materialInstance;
+    }
+    materialInstance = 0;
+    Graphics::GraphicsDriver* driver = Graphics::GetSubmitDriver();
+    if (drawBatch != 0) {
+        driver->DestroyBatch(drawBatch);
+        drawBatch = 0;
+    }
+    unsigned count = children.size();
+    ObjectNode** first = children.data();
+    for (unsigned i = 0; i < count; ++i) {
+        first[i]->~ObjectNode();
+    }
+    ((ECBase::ECDynArray<ObjectNode*>*)&children)->Clear(false);
+    if (boundSphere != 0) {
+        delete boundSphere;
+        boundSphere = 0;
+    }
+}
+
+// FUNCTION: 0x0055F060
+void GraphicsStructures::ObjectNode::AddChild(ObjectNode* child)
+{
+    children.push_back(child);
+    child->parent = this;
+}
+
+// FUNCTION: 0x0055F080
+Vector4Array* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(const std::wstring& name)
+{
+    if (!materialInstance)
+        return 0;
+
+    if (!materialInstance->GetVector4ArrayParameter(name)) {
+        Vector4Array values(0);
+        values.push_back(Math::Vector4f::Zero());
+        materialInstance->SetVector4ArrayParameter(name, values, false);
+    }
+    return materialInstance->GetVector4ArrayParameter(name);
+}
+
+
+
+template<> __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode*>::push_back(GraphicsStructures::ObjectNode* const& v) { if (last != capacity) *last++ = v; else { GraphicsStructures::ObjectNode* copy = v; _Insert_n(last,1,copy); } }
+
+// FUNCTION: 0x0055F140
+void GraphicsStructures::ObjectNode::CollectAttachmentEmitters(std::vector<ObjectNode*>* outNodes)
+{
+    for (unsigned i=0; i<children.Size(); ++i) {
+        ObjectNode* node = children[i];
+        int kind = node->GetKind();
+        if ((kind == 6 || kind == 7 || kind == 0x13 || kind == 0x14) &&
+            (static_cast<ObjectNodeEmitter*>(node)->emitterBlueprint->flags130 & 2) != 0) {
+            outNodes->push_back(node);
+        }
+        node->CollectAttachmentEmitters(outNodes);
+    }
+}

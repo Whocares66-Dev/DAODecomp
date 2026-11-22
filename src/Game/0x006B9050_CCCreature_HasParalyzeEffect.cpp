@@ -1,26 +1,11 @@
 // Candidate for 0x006B9050 CCCreature::HasParalyzeEffect.
 
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-struct vector {
-    int unk00;
-    T* first;
-    T* last;
-    T* end;
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-};
+
 }
 
-class EffectsHolder {
-public:
-    virtual ~EffectsHolder();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int GetDefaultEffectFlags();
-    void CollectMatchingEffects(void* outEffects, int type, int creator, int field44, int effectId, int durationType);
-};
+
 
 class CCCreature {
 public:

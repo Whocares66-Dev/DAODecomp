@@ -1,4 +1,5 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class StructReader {
 public:
@@ -7,10 +8,7 @@ public:
     int pad[4];
 };
 
-class ImageView {
-public:
-    void GetRootStructReader(StructReader* out);
-};
+
 }
 
 extern unsigned short DAT_00adef14;

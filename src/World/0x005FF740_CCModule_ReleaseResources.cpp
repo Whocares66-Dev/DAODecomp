@@ -1,10 +1,7 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 class Resource;
-class Resources {
-public:
-    Resource* resource;
-    void Release();
-};
+
 
 namespace ECBase {
 template<class T> class ECDynArray {

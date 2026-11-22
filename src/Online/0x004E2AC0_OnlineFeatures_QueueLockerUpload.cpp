@@ -1,12 +1,7 @@
 // Candidate for 0x004E2AC0 OnlineFeatures::QueueLockerUpload.
 
-class LockerUploadRequest {
-public:
-    LockerUploadRequest(const LockerUploadRequest& other);
-    ~LockerUploadRequest();
-private:
-    int pad0[26];
-};
+#include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
+
 
 class LockerManager {
 public:

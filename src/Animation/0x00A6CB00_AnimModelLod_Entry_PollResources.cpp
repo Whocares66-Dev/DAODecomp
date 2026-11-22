@@ -1,8 +1,5 @@
-class Resources {
-public:
-    int State();
-    int unk0;
-};
+#include "Resources.h"  // verified class header (tools/adopt.py)
+
 void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
 template <class T> class ECDynArray {

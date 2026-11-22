@@ -1,4 +1,5 @@
 #include <Multithreading/ScopedLock.h>
+#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures { class Morph; }
 namespace Multithreading {
 template<class T> class SynchSafePointer { public:
@@ -6,7 +7,7 @@ template<class T> class SynchSafePointer { public:
  void Release(); void MakeWeak(); void CommitReference(); T* GetDword_0x0();
  T* target; int unk4;
 }; }
-class ResourceHandle { public: ResourceHandle& operator=(const ResourceHandle&); };
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std { template<class T> class vector { public: int unk0; T* first; T* last; T* end; void push_back(const T&); }; }
 namespace ECBase { class ECString { public: bool EqualsNoCase(ECString*); };

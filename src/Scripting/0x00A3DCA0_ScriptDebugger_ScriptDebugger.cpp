@@ -1,28 +1,15 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace std {
-    class wstring {
-    public:
-        char pad[28];
-        wstring();
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
+
 }
 
 namespace ECBase {
-    class ECString {
-    public:
-        void Assign(const wchar_t* s);
-    };
+
 }
 
 class ScriptOwner;
 
-class Resources {
-public:
-    char pad[0x20];
-    Resources();
-    ~Resources();
-};
+
 
 class ScriptDebugger {
 public:

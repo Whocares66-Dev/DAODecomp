@@ -1,5 +1,6 @@
 // best attempt, score 4 (0 = match), Claude Haiku 5.5: NAME: 0x0082BEE0 library name Physics::PhysicsNxActorVariableSet<NxMat34>::PhysicsNxActorVariableSet<NxMat34> cannot be right because the callee is called as mov ecx,&s_nxMat34VariableSetPool; call (pool is this, returns the acquired set pointer in eax, is a VariableSetPool member, not a ctor); the matched file 0x0082BEE0 names it Physics_PhysicsNxActorVariableSet_NxMat34_Create. All bytes match (0 bytes differ, score 4 = only the name reference). The matching shape: this in ebp, `__declspec(align(4)) unsigned char mute = muteActorPoseErrors;` after Acquire (the align(4) puts the spill byte at +0x14 as the original's; plain bool/unsigned char lands at +0x17), rep-copy of 9 floats, fld/fstp for d[9..11], tmp=v, vf04 + Release(&tmp) else push_back(&actor). Checks: 5.
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "NxMat34.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
@@ -16,10 +17,7 @@ struct NxMatrix33 {
     float m[9];
 };
 
-struct NxMat34 {
-    NxMatrix33 M;
-    float t[3];
-};
+
 
 namespace Physics {
 template<class T> class PhysicsNxActorVariableSet {

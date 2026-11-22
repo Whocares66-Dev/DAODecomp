@@ -1,11 +1,8 @@
 #include <algorithm>
+#include "Resources.h"  // verified class header (tools/adopt.py)
 
 // Stand-in for the 12-byte element: an int, a Resources at +4, a byte at +8.
-class Resources {
-public:
-    Resources& operator=(const Resources& other);
-    int unk0;
-};
+
 
 struct Elem12 {
     int a;

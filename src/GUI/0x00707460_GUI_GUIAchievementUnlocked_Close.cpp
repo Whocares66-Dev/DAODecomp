@@ -1,10 +1,7 @@
 // Candidate for 0x00707460 GUI::GUIAchievementUnlocked::Close.
 
-class Resources {
-public:
-    void Release();
-    int unk0;
-};
+#include "Resources.h"  // verified class header (tools/adopt.py)
+
 
 namespace GUI {
 class GUIScene {

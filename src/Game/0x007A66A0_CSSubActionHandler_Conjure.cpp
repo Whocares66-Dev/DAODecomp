@@ -1,5 +1,6 @@
 // Candidate for 0x007A66A0 CSSubActionHandler::Conjure.
 
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCCreature;
 
 class CDataArrays {
@@ -10,10 +11,7 @@ public:
     void SetFlag(unsigned int index, int value);
 };
 
-class EffectsHolder {
-public:
-    unsigned int GetEffectsFlags();
-};
+
 
 class SEffectsHolder {
 public:

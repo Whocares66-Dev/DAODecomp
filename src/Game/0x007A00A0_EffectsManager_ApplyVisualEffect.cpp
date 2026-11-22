@@ -1,3 +1,4 @@
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class CDataArrays {
 public:
     int GetInteger(unsigned int index);
@@ -34,10 +35,7 @@ public:
     void* removeHandlers;
 };
 
-class EffectsHolder {
-public:
-    static unsigned char ShouldStartEffectVisual(void* effect, void* target);
-};
+
 
 // FUNCTION: 0x007A00A0
 int EffectsManager::ApplyVisualEffect(void* holder, void* effect)

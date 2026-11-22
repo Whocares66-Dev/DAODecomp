@@ -1,6 +1,7 @@
+#include "NxMat34.h"  // verified class header (tools/adopt.py)
 extern unsigned char g_physicsReportErrors;
 
-struct NxMat34 { float m[12]; };
+
 
 namespace Physics {
 

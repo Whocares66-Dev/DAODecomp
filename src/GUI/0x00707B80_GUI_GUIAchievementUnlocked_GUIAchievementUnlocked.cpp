@@ -1,10 +1,8 @@
 // Candidate for 0x00707B80 GUI::GUIAchievementUnlocked::~GUIAchievementUnlocked.
 
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    int pad[10];
-};
+
 }
 
 namespace SmartData {
@@ -20,11 +18,7 @@ public:
 };
 }
 
-class Resources {
-public:
-    ~Resources();
-    int unk0;
-};
+
 
 namespace GUI {
 class GUIScene {

@@ -1,14 +1,12 @@
 // Candidate for 0x005C02D0 FMODFileCloseCallback.
 
+#include "Resources.h"  // verified class header (tools/adopt.py)
 class FMODStream {
 public:
     virtual void Dispose(int freeMemory);
 };
 
-class Resources {
-public:
-    void Release();
-};
+
 
 class FMODFileHandle {
 public:

@@ -1,6 +1,7 @@
 #include <float.h>
 #include <math.h>
 #include <xmmintrin.h>
+#include "AreaEntry.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 class ECString {
@@ -15,9 +16,7 @@ public:
     void* CopyXYZ(void* src);
 };
 
-struct AreaEntry {
-    int pad[20];
-};
+
 
 namespace std {
 template<class T>

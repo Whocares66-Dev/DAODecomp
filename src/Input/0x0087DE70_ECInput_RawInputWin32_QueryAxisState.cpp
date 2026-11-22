@@ -1,5 +1,6 @@
 // Candidate for 0x0087DE70 ECInput::RawInputWin32::QueryAxisState.
 
+#include "Input/StateAnswer.h"  // verified class header (tools/adopt.py)
 class Stub {
 public:
     void* CopyDword(const unsigned int* src);
@@ -13,10 +14,7 @@ public:
 };
 
 namespace Input {
-class StateAnswer {
-public:
-    void SetInt(int value);
-};
+
 }
 
 namespace ECInput {

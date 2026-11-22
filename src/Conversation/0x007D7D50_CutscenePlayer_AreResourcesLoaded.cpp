@@ -1,11 +1,7 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 class Resource;
 
-class Resources {
-public:
-    int State();
-    static bool WaitLoaded(Resources* self);
-    Resource* resource;
-};
+
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {

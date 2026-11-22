@@ -1,21 +1,12 @@
 #include <windows.h>
 #include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
+#include "Resources.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+
 }
 
-class Resources {
-public:
-    void Release();
-    ~Resources() { Release(); }
-    int pad;
-};
+
 
 class ECObj {
 public:

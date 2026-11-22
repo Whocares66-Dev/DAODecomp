@@ -1,4 +1,5 @@
-struct NxMat34 { float m[12]; };
+#include "NxMat34.h"  // verified class header (tools/adopt.py)
+
 
 extern bool g_physicsReportErrors;
 

@@ -1,5 +1,6 @@
 #include <vector>
-struct Elem16 { int d[4]; bool operator==(const Elem16& o) const { return d[0] == o.d[0]; } bool operator<(const Elem16& o) const { return d[0] < o.d[0]; } };
+#include "Elem16.h"  // verified class header (tools/adopt.py)
+
 namespace ECBase {
 template<class T> class ECDynArray {
 public:

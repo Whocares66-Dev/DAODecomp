@@ -1,6 +1,7 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include "Gff4/TemplateView.h"
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class StructReader {
 public:
@@ -26,10 +27,7 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    void Assign(const wchar_t* s);
-};
+
 }
 
 namespace EC {
@@ -44,15 +42,7 @@ public:
 }
 }
 
-class Resources {
-public:
-    static Resources Find(void* name, unsigned int type);
-    int Size();
-    void* Data();
-    void Release();
-    void* resource;
-    ~Resources() { Release(); }
-};
+
 
 extern int DAT_00AF046C;
 extern wchar_t DAT_00ADEF14[];

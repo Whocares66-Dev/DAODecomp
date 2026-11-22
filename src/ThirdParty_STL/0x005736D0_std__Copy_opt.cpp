@@ -1,10 +1,7 @@
 #include <algorithm>
+#include "Resources.h"  // verified class header (tools/adopt.py)
 
-class Resources {
-public:
-    int unk0;
-    Resources& operator=(const Resources&);
-};
+
 
 namespace Multithreading {
 template<class T> struct SynchSafePointer;

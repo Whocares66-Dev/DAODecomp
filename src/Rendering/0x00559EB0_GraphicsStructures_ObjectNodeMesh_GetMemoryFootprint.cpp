@@ -1,8 +1,6 @@
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual void GetMemoryFootprint(int *a, int *b);
-};
+
 }
 
 namespace GraphicsStructures {

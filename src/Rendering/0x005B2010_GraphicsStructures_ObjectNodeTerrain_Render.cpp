@@ -1,9 +1,7 @@
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    void* GetDrawBatch();
-};
+
 }
 
 

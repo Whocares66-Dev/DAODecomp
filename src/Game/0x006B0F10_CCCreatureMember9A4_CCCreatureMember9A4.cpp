@@ -1,3 +1,4 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
     void operator_delete(void* p);
 }
@@ -11,18 +12,10 @@ template <class T> struct list {
     int pad[2];
     void clear();
 };
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
+
 }
 
-class Resources {
-public:
-    ~Resources();
-    void Release();
-    int pad[7];
-};
+
 
 class CCCreatureMember9A4Base {
 public:

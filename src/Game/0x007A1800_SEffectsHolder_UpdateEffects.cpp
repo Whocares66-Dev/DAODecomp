@@ -1,3 +1,4 @@
+#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class EffectsManager;
 
 class AIMaster {
@@ -30,10 +31,7 @@ __declspec(noinline) void* EffectsManager::Get()
     return 0;
 }
 
-class EffectsHolder {
-public:
-    virtual ~EffectsHolder();
-};
+
 
 class SEffectsHolder : public EffectsHolder {
 public:

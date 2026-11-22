@@ -1,3 +1,4 @@
+#include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 class TrackTree;
 class TrackEntry;
 
@@ -23,16 +24,7 @@ public:
 	static AnimationManager* Get();
 };
 
-class WeightTween {
-public:
-	float Update(float dt);
-	int unk0;
-	float weight;
-	float unk8;
-	float unkC;
-	float unk10;
-	float unk14;
-};
+
 
 class IModelAnimationTree {};
 

@@ -1,5 +1,6 @@
+#include "Resources.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring { int pad[7]; public: ~wstring(); };
+
 template<class T> class _Tree {
 public:
  struct Node { Node *left, *parent, *right; };
@@ -12,7 +13,7 @@ public:
 };
 }
 struct Elem12 { int a,b,c; };
-class Resources { public: void Release(); __forceinline ~Resources() { Release(); } };
+
 class Object {
  int unk0;
  std::wstring text;
