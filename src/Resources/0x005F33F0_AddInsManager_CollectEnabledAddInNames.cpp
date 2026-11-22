@@ -1,30 +1,31 @@
 #include <intrin.h>
-namespace ECBase {
-class ECString {
+#define _interlockedbittestandset windows_bittestandset
+#define _interlockedbittestandreset windows_bittestandreset
+#include "ECBase/ECString.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+// Preserve the caller's out-of-line string lifetime routines.
+class StringTemporary {
+    int allocator;
+    wchar_t buffer[8];
+    unsigned length, capacity;
+    void FUN_004C4140(const char* text);
 public:
-    bool operator==(const ECString&);
-    void ReplaceAll(ECString* from, ECString* to);
+    __forceinline StringTemporary(const char* text, int) { FUN_004C4140(text); }
+    __forceinline ~StringTemporary() { ((ECBase::ECString*)this)->~ECString(); }
+    __forceinline bool operator==(const StringTemporary& other) {
+        return ((ECBase::ECString*)this)->operator==((const ECBase::ECString&)other);
+    }
+    __forceinline void ReplaceAll(StringTemporary* from, StringTemporary* to) {
+        ((ECBase::ECString*)this)->ReplaceAll((ECBase::ECString*)from, (ECBase::ECString*)to);
+    }
+    __forceinline unsigned size() const { return ((const std::wstring*)this)->size(); }
+    __forceinline const std::wstring& text() const { return *(const std::wstring*)this; }
 };
-}
-namespace std {
-class wstring : public ECBase::ECString {
-public:
-    wchar_t* ptr;
-    wchar_t buf[8];
-    unsigned len, cap;
-    wstring(const char* text);
-    __forceinline wstring(const char* text, int) { this->std::wstring::wstring(text); }
-    ~wstring();
-};
-template<class T> class vector {
-public:
-    void push_back(const T& value);
-};
-}
 class String {
     int pad[7];
 public:
-    std::wstring ToLowerAscii();
+    StringTemporary ToLowerAscii();
 };
 namespace ECBase {
 struct AddInRecord {
@@ -67,14 +68,14 @@ public:
 // FUNCTION: 0x005F33F0
 void AddInsManager::CollectEnabledAddInNames(String* filter_name, unsigned char decorate, std::vector<std::wstring>* out_vector)
 {
-    std::wstring lower = filter_name->ToLowerAscii();
+    StringTemporary lower = filter_name->ToLowerAscii();
     for (unsigned i=0; i<records0.GetCount(); ++i) {
         if (records0.FirstAt(i).flag15d && records0[i].state150 == 1 && records0[i].module0.ToLowerAscii() == lower) {
-            std::wstring uid = records0[i].uid.ToLowerAscii();
+            StringTemporary uid = records0[i].uid.ToLowerAscii();
             if (decorate) {
-                uid.ReplaceAll(&std::wstring(" ",0), &std::wstring("",0));
+                uid.ReplaceAll(&StringTemporary(" ",0), &StringTemporary("",0));
             }
-            if (uid.len != 0) out_vector->push_back(uid);
+            if (uid.size() != 0) out_vector->push_back(uid.text());
         }
     }
 }

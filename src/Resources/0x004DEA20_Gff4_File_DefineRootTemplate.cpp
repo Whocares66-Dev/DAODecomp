@@ -1,27 +1,14 @@
-namespace Gff4 {
-struct Template {
-    int pad[1];
-};
-}
-
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-struct vector {
-    vector(const vector& other) throw();
-    void _Tidy() throw();
-    int pad[4];
-};
-
-template <>
-struct vector<void*> {
+template<> class vector<Gff4::Template, allocator<Gff4::Template> > {
+public:
     vector() {}
+    vector(const vector& other) throw();
     void _Tidy() throw();
     ~vector() { _Tidy(); }
     int pad[4];
 };
-}
-
-namespace Gff4 {
+}namespace Gff4 {
 
 struct TemplateArg {
     unsigned int v[4];
@@ -43,6 +30,6 @@ int Gff4::File::DefineRootTemplate(TemplateArg* templateByValue)
 {
     int out[4];
     void* t = BuildTemplate(out, *templateByValue);
-    std::vector<void*> local_1c;
+    std::vector<Template> local_1c;
     return SetRootTemplate(t);
 }

@@ -1,3 +1,4 @@
+#include "CBWCBlowFish/Block.h"  // verified class header (tools/adopt.py)
 extern "C" void* __cdecl memset(void* dst, int value, unsigned size);
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned size);
 
@@ -5,16 +6,9 @@ class CBWCBase {
 public:
 };
 
+namespace CBWCBlowFish {
 class CBWCBlowFish : public CBWCBase {
 public:
-    class Block {
-    public:
-        unsigned int a;
-        unsigned int b;
-        Block(unsigned int a, unsigned int b);
-        Block(const Block& o);
-        ~Block() {}
-    };
     class State {
     public:
         unsigned int unk0[4];
@@ -36,7 +30,7 @@ public:
     State state;
 
     __forceinline void ExpandKey() {
-        CBWCBlowFish::Block blk(0, 0);
+        Block blk(0, 0);
         unsigned int* q = state.p;
         unsigned int k = 0;
         do {
@@ -98,3 +92,5 @@ int CBWCBlowFish::SetKey(void* key, unsigned int keyLength, unsigned char* statu
     *st = 2;
     return false;
 }
+
+} // namespace CBWCBlowFish

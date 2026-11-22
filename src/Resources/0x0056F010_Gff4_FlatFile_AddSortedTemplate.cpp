@@ -1,6 +1,7 @@
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 namespace std {
 template <class T>
-struct vector {
+struct vector<T, allocator<T> > {
     vector() {}
     vector(const vector& other) throw();
     void _Tidy() throw();
@@ -16,9 +17,7 @@ struct vector {
 
 namespace Gff4 {
 
-struct Template {
-    int pad[8];
-};
+
 
 struct AlignedDef {
     unsigned int a;
@@ -50,7 +49,7 @@ int Gff4::FlatFile::AddSortedTemplate(const unsigned int* def)
 {
     OutBuf out;
     void* value = ((Gff4::File*)this)->MakeSortedStruct(&out, *(const AlignedDef*)def);
-    std::vector<void*> local;
+    std::vector<Template> local;
     std::vector<Template>* vec = (std::vector<Template>*)((char*)this + 0x1c);
     int idx = vec->FUN_004DBA20(value);
     if (idx == -1) {
@@ -63,3 +62,5 @@ int Gff4::FlatFile::AddSortedTemplate(const unsigned int* def)
     }
     return idx;
 }
+
+

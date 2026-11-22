@@ -1,18 +1,17 @@
 #include <new>
 #include <intrin.h>
-#include "Gff4/TemplateView.h"
 #include "Graphics/IMemoryFootprint.h"
+// Supply the nonvirtual operations missing from StructReader.h's partial declarations.
+#define other other) throw(); wstring& operator=(const wstring&); wstring(
+namespace Gff4 { struct TemplateRecord; }
+#define FindFieldById(id) FindFieldById(id); int GetLabel(); int unk0, unk4; TemplateRecord* record; void* fields
+#include "Gff4/StructReader.h"
+#undef FindFieldById
+#undef other
 
 #pragma intrinsic(_ReadBarrier)
 
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
-
 template<class T> struct vector {
     void* allocator;
     T* first;
@@ -34,13 +33,6 @@ struct ListEntry {
 struct ListRef {
     unsigned* data;
     int unk4, unk8;
-};
-
-struct StructReader {
-    int pad[4];
-    std::wstring ReadWStringById(unsigned fieldId, const std::wstring& defaultText);
-    __declspec(noalias) void GetListPtrById(ListRef* list, unsigned fieldId);
-    TemplateView GetTemplateView();
 };
 
 struct GenericRef {
@@ -111,10 +103,16 @@ GraphicsStructures::ReadUsePointBlueprint(Gff4::StructReader* reader)
     if (!node)
         return 0;
 
-    node->name = reader->ReadWStringById(6000, std::wstring());
+    typedef std::wstring (Gff4::StructReader::*ReadName)(unsigned, const std::wstring&);
+    ReadName readName = reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById);
+    node->name = (reader->*readName)(6000, std::wstring());
     ObjectNodeBlueprint* child = 0;
     Gff4::ListRef list;
-    reader->GetListPtrById(&list, 6999);
+    {
+        Gff4::ListRef out;
+        reader->GetListPtrById(&out, 6999);
+        list = out;
+    }
     unsigned count = list.data ? *list.data : 0;
     for (unsigned i = 0; i < count; ++i) {
         Gff4::ListEntry* entry = reinterpret_cast<Gff4::ListEntry*>(list.data + 1) + i;
@@ -123,7 +121,9 @@ GraphicsStructures::ReadUsePointBlueprint(Gff4::StructReader* reader)
         Gff4::StructReader sub;
         Gff4::GenericRef(list.unk4, list.unk8, dataOffset, entry->type).GetStructReader(&sub);
 
-        unsigned label = sub.GetTemplateView().GetLabel();
+        typedef Gff4::TemplateView (Gff4::StructReader::*ReadView)();
+        ReadView readView = reinterpret_cast<ReadView>(&Gff4::StructReader::GetTemplateView);
+        unsigned label = (sub.*readView)().GetLabel();
         switch (label) {
         case 0x72747461: // attr
             goto checkChild;

@@ -1,24 +1,8 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-};
-template<class T>
-struct vector {
-    int pad[4];
-    ~vector();
-};
-}
+#include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
 
-class RIMTree;
+template<> std::vector<std::wstring>::~vector();
 
-class RIMTreeManager {
-public:
-    ~RIMTreeManager();
-    char pad0[0x60];
-};
-
-class ModuleResourceManager : public RIMTreeManager {
+class __declspec(novtable) ModuleResourceManager : public RIMTreeManager {
 public:
     std::wstring loadedModuleName;
     RIMTree* currentTree;
@@ -32,3 +16,5 @@ public:
 ModuleResourceManager::~ModuleResourceManager()
 {
 }
+
+

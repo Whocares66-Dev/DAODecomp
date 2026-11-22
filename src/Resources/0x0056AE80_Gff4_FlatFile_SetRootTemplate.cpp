@@ -1,8 +1,9 @@
-namespace std {
-template<class T> struct vector { vector() {} vector(const vector&); void _Tidy() throw(); ~vector() { _Tidy(); } void* first; void* last; void* end; int pad; };
-}
+#include <vector>
+// Restore the recovered specialization's copy and cleanup operations.
+#define end end; vector() {} vector(const vector&); void _Tidy() throw(); ~vector() { _Tidy(); }
+#include "Gff4/Template.h"
+#undef end
 namespace Gff4 {
-struct Template { int a,b,c,d; std::vector<Template> fields; };
 class File { public: void* MakeAlignedStruct(void* out, Template args); int Reset(void* view); };
 class FlatFile { public: unsigned int SetRootTemplate(void* tmpl); };
 }

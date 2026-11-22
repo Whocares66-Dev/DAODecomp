@@ -1,13 +1,9 @@
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-};
-
 struct AddInRecord {
     char pad0[0x1c];
     ECString name;
-    char pad1[0x2a4 - 0x1c - 1];
+    char pad1[0x2a4 - 0x1c - sizeof(ECString)];
 };
 
 template<class T>

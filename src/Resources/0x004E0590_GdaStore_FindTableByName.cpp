@@ -1,4 +1,6 @@
+#pragma inline_depth(0)
 #include <windows.h>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class C2DASource;
 class String;
@@ -6,12 +8,6 @@ class String;
 extern wchar_t DAT_00ADEE0C[];
 
 namespace std {
-class wstring {
-public:
-    int pad0[7];
-    ~wstring();
-};
-
 template<class K, class V>
 struct map {
     int pad0;
@@ -19,14 +15,6 @@ struct map {
     int pad1;
     int* find(void* out, void* key);
     void** FUN_004DFE40(void* key);
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ::String Trim(wchar_t* chars);
-    unsigned int Crc32();
 };
 }
 
@@ -50,7 +38,7 @@ public:
 void* GdaStore::FindTableByName(void* name)
 {
     if (*(int*)((char*)name + 0x14) != 0) {
-        name = (void*)((ECBase::ECString*)name)->Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
+        name = (void*)((ECBase::ECString&)((String&)((ECBase::ECString*)name)->Trim(DAT_00ADEE0C)).ToLowerAscii()).Crc32();
         std::map<unsigned int, int>* m = &this->nameMap;
         void* head = m->head;
         int iter[2];

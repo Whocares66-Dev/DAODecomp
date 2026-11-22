@@ -1,14 +1,10 @@
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
 struct TemplateViewField {
     unsigned int unk0;
     unsigned int typeWord;   // +4
     unsigned int offset;     // +8
-};
-
-struct TemplateView {
-    int pad0[4];
-    TemplateViewField* FindFieldById(unsigned int fieldId);
 };
 
 class File {
@@ -37,7 +33,7 @@ void Gff4::BlockRef::SetWideString(int fieldId, void* text)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::TemplateViewField* field = view.FindFieldById(fieldId);
+    Gff4::TemplateViewField* field = static_cast<Gff4::TemplateViewField*>(view.FindFieldById(fieldId));
     if (field != 0) {
         unsigned int t = field->typeWord;
         bool neg = ((t >> 31) & 1) != 0;

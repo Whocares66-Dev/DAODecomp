@@ -1,19 +1,13 @@
+#include "CBWCBlowFish/Block.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 class CBWCBase {
 public:
 };
 
+namespace CBWCBlowFish {
 class CBWCBlowFish : public CBWCBase {
 public:
-    class Block {
-    public:
-        unsigned int a;
-        unsigned int b;
-        Block(unsigned int a, unsigned int b);
-        Block(const Block& o);
-        ~Block() {}
-    };
     class State {
     public:
         int data[0x1050 / 4];
@@ -34,6 +28,7 @@ public:
     unsigned int DecryptBlock(void* block);
     State state;
 };
+}
 
 // stand-in body for 0x004E2060 (byte extract, ret 4), defined first so the
 // compiler knows which registers it clobbers
@@ -43,7 +38,7 @@ __declspec(noinline) unsigned char __stdcall FUN_004E2060(unsigned int v)
 }
 
 // stand-in body for CBWCBlowFish::F (0x004F1F00), matched elsewhere
-__declspec(noinline) unsigned int CBWCBlowFish::F(unsigned int word)
+__declspec(noinline) unsigned int CBWCBlowFish::CBWCBlowFish::F(unsigned int word)
 {
     int esi;
     unsigned char b;
@@ -59,7 +54,7 @@ __declspec(noinline) unsigned int CBWCBlowFish::F(unsigned int word)
 }
 
 // FUNCTION: 0x004F2030
-unsigned int CBWCBlowFish::DecryptBlock(void* block)
+unsigned int CBWCBlowFish::CBWCBlowFish::DecryptBlock(void* block)
 {
     unsigned int* b = (unsigned int*)block;
     unsigned int L = (unsigned int)state.data[21] ^ b[0];

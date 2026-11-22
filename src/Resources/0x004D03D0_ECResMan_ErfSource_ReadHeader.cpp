@@ -1,41 +1,32 @@
 #include <windows.h>
 #include <wchar.h>
 #include <string.h>
+#define wstring BaseWString
+#include "ECBase/ECString.h"
+#include <hash_map>
+#undef wstring
+#include "CBWCXor.h"
+
+#include "ECFileAccess/FileAccess.h"
+
+#include <hash_map>
+#include "Multithreading/Mutex.h"
+namespace std {
+    template<class C, class T, class A> class ResourceBasicString;
+    typedef ResourceBasicString<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > ResourceWString;
+}
+#define basic_string ResourceBasicString
+#define wstring ResourceWString
+#define ECString ResourceECString
+#include "ECResMan/ResourceSource.h"
+#undef ECString
+#undef wstring
+#undef basic_string
+
+// ToLowerAscii constructs the result in its caller's return slot.
+typedef std::ResourceWString (String::*LowerByValue)();
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring substr(unsigned int pos, unsigned int count) const;
-    int FUN_004C10F0(const wchar_t* s, unsigned int pos);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    ~ECString() { reinterpret_cast<std::wstring*>(this)->~wstring(); }
-    bool operator==(const unsigned short* text);
-};
-}
-
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
-
-void operator_delete(void* p);
-void* operator_new(unsigned int size);
-
-class CBWCXor {
-public:
-    CBWCXor();
-    char pad[0x108];
-};
 
 class CBWCBlowFish {
 public:
@@ -43,25 +34,7 @@ public:
     char pad[0x105c];
 };
 
-namespace ECFileAccess {
-class FileAccess {
-public:
-    DWORD Read(void* buf, unsigned int size, unsigned int count);
-};
-}
-
 namespace ECResMan {
-
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    std::wstring name;          // +0x4
-    char pad0[0x69 - 0x20];
-    bool open;                  // +0x69
-    char pad1[0x8c - 0x6a];
-    bool Lock(bool block);
-    bool Unlock();
-};
 
 class ErfSource : public ResourceSource {
 public:
@@ -99,7 +72,8 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                         if (dot > 0) {
                             int prev = name.FUN_004C10F0(L".", dot - 1);
                             if (prev > 0) {
-                                if (((String&)name.substr(prev, dot - prev)).ToLowerAscii().operator==(reinterpret_cast<const unsigned short*>(L".gpu")))
+                                LowerByValue lower = reinterpret_cast<LowerByValue>(&String::ToLowerAscii);
+                                if (((ECBase::ECString&)(((String&)reinterpret_cast<const std::wstring&>(name).substr(prev, dot - prev)).*lower)()).operator==(L".gpu"))
                                     *(unsigned short*)ec |= 0x10;
                             }
                         }
@@ -112,7 +86,8 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                         if (dot > 0) {
                             int prev = name.FUN_004C10F0(L".", dot - 1);
                             if (prev > 0) {
-                                if (((String&)name.substr(prev, dot - prev)).ToLowerAscii().operator==(reinterpret_cast<const unsigned short*>(L".gpu")))
+                                LowerByValue lower = reinterpret_cast<LowerByValue>(&String::ToLowerAscii);
+                                if (((ECBase::ECString&)(((String&)reinterpret_cast<const std::wstring&>(name).substr(prev, dot - prev)).*lower)()).operator==(L".gpu"))
                                     *(unsigned short*)ec |= 0x10;
                             }
                         }

@@ -1,16 +1,13 @@
 #include "ECResMan/ResourceSource.h"
+#include "ECMemory/PoolScope.h"  // verified class header (tools/adopt.py)
 
 void operator_delete(void*);
 inline void __cdecl operator delete[](void* p) { operator_delete(p); }
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int);
 void __cdecl PopPoolId(unsigned int) throw();
-class PoolScope {
-public:
-    unsigned int poolId;
-    PoolScope(const unsigned int& id) : poolId(id) { PushPoolId(poolId); }
-    ~PoolScope() throw() { PopPoolId(poolId); }
-};
+inline PoolScope::~PoolScope() { PopPoolId(poolId); }
+__forceinline int BeginPool(PoolScope& scope, const unsigned int& id) { scope.poolId = id; PushPoolId(scope.poolId); return scope.poolId; }
 }
 namespace Multithreading {
 class TaskData {
@@ -71,7 +68,7 @@ int ECResMan::RIMSource::Execute(float dt)
     Multithreading::Task* t = (Multithreading::Task*)((char*)this + 0xd0);
     volatile unsigned int status;
     {
-    ECMemory::PoolScope scope(t->unk10);
+    ECMemory::PoolScope scope = { ECMemory::BeginPool(scope, t->unk10) };
     status = 0;
     RIMSource* s = this;
     RIMSource_data* data = (RIMSource_data*)(t + 1);

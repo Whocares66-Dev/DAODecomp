@@ -1,45 +1,32 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
+// ObjectNode.h contains partial layouts for its owner and blueprint.
+#define Object ObjectNodeOwnerLayout
+#define ObjectNodeBlueprint ObjectNodeBlueprintLayout
+#include "GraphicsStructures/ObjectNode.h"
+#undef ObjectNodeBlueprint
+#undef Object
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void* proxy;
-    T* first;
-    T* last;
-    static T s_default;
-
-    unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-    T& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    T& AtOrDefault(unsigned i) {
-        if (first == 0 || i >= size()) return s_default;
-        return (*this)[i];
-    }
-};
-}
+// Isolate the bone header's private versions of the base classes.
+#define Graphics BoneGraphics
+#define Physics BonePhysics
+#define FacialAnimation BoneFacialAnimation
+#define Math BoneMath
+#define Core BoneCore
+namespace GraphicsStructures { class Object; class ObjectNodeBoneBlueprint; }
+#define ObjectNode ObjectNodeBoneBase
+// VC8 passes this on the stack for the variadic constructor at 0x005B0920.
+// Declare that overload alongside the shared bone layout.
+#define unk1C0 unk1C0; ObjectNodeBone(Object*, ObjectNodeBoneBlueprint*, ...) throw()
+#include "GraphicsStructures/ObjectNodeBone.h"
+#undef unk1C0
+#undef ObjectNode
+#undef Core
+#undef Math
+#undef FacialAnimation
+#undef Physics
+#undef Graphics
 
 namespace GraphicsStructures {
-class Object;
-class ObjectNodeBoneBlueprint;
-
-class ObjectNode {
-public:
-    int pad0[0x178 / 4];
-    unsigned char instantiated;
-    void AddChild(ObjectNode* child);
-};
-
-class ObjectNodeBone : public ObjectNode {
-public:
-    // A variadic constructor passes this on the stack under VC8's cdecl ABI.
-    ObjectNodeBone(Object* owner, ObjectNodeBoneBlueprint* blueprint, ...) throw();
-};
-
-class Object {
+class Object : public ObjectNodeOwnerLayout {
 public:
     void RegisterBoneNode(int index, ObjectNode* node);
 };
@@ -55,9 +42,15 @@ public:
     void InitNode(void* owner, void* a, void* node, void* b);
 };
 
+template<class T> inline T& AtOrDefault(ECBase::ECDynArray<T>& items, unsigned i)
+{
+    if (!items.first || i >= items.size()) return items.s_default;
+    return items.at(i);
+}
+
 class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint {
 public:
-    int pad104[(0x130 - 0x104) / 4];
+    int pad108[(0x130 - 0x108) / 4];
     int unk130;
     ObjectNode* Instantiate(int* arenaCursor, unsigned a, Object* owner,
                             void* b, int c, int* d);
@@ -70,8 +63,8 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeBoneBlueprint::Ins
 {
     Object* own = owner;
     int* cursor = arenaCursor;
-    // VC8's explicit constructor expression denotes the constructed object.
-    ObjectNode* node = &((ObjectNodeBone*)*cursor)->ObjectNodeBone::ObjectNodeBone(own, this);
+    
+    ObjectNode* node = reinterpret_cast<ObjectNode*>(&((ObjectNodeBone*)*cursor)->ObjectNodeBone::ObjectNodeBone(own, this));
     *cursor += 0x200;
     InitNode(own, (void*)a, node, d);
     node->instantiated = 1;
@@ -80,7 +73,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeBoneBlueprint::Ins
 
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i) {
-        ObjectNode* child = children.AtOrDefault(i)->Instantiate(cursor, a, own, b, c, d);
+        ObjectNode* child = AtOrDefault(children, i)->Instantiate(cursor, a, own, b, c, d);
         if (child) node->AddChild(child);
     }
     return node;

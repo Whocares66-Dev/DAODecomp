@@ -1,13 +1,8 @@
+#include "CBWCBlowFish/Block.h"  // verified class header (tools/adopt.py)
+namespace CBWCBlowFish {
+
 class CBWCBlowFish {
 public:
-    class Block {
-    public:
-        unsigned int a;
-        unsigned int b;
-        Block(unsigned int a, unsigned int b);
-        Block(const Block& o);
-        ~Block() {}
-    };
     class State {
     public:
         int data[0x1050 / 4];
@@ -62,3 +57,5 @@ void CBWCBlowFish::EncryptBlock(void* block)
     b[0] = (unsigned int)state.data[22] ^ esi;
     b[1] = edi;
 }
+
+} // namespace CBWCBlowFish

@@ -1,7 +1,8 @@
 #include <string.h>
+#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 namespace std {
-template <class T>
-struct vector {
+template <>
+struct vector<void*> {
     int pad[4];
     vector(unsigned int n);
     void _Tidy() throw();
@@ -9,10 +10,7 @@ struct vector {
 };
 }
 
-struct Gff4 {
-    struct RootedFile {
-        int AddTemplate(void* templateByValue);
-    };
+namespace Gff4 {
     struct Hdr {
         unsigned tag;
         int a, b, c;
@@ -22,14 +20,15 @@ struct Gff4 {
         std::vector<void*> v;
         Tmpl(unsigned t) : v(0) { tag = t; }
     };
-    int DefineSaveprofileAchievementStruct(RootedFile* file);
-    void DefineSaveprofileAchievementStructFields(void* builder, void* file);
-};
+    int __fastcall DefineSaveprofileAchievementStruct(void* context, void*, RootedFile* file);
+    void __stdcall DefineSaveprofileAchievementStructFields(void* builder, void* file);
+}
 
 // FUNCTION: 0x00489160
-int Gff4::DefineSaveprofileAchievementStruct(RootedFile* file)
+int __fastcall Gff4::DefineSaveprofileAchievementStruct(void* context, void*, RootedFile* file)
 {
     Tmpl t(0x56484341);
-    DefineSaveprofileAchievementStructFields(&t, file);
+    typedef void (__thiscall *DefineFields)(void*, void*, void*);
+    ((DefineFields)DefineSaveprofileAchievementStructFields)(context, &t, file);
     return file->AddTemplate(&t);
 }

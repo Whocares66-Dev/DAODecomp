@@ -1,15 +1,16 @@
 // Candidate for 0x0058F690 GraphicsStructures::ReadExport
 
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
+// StructReader supplies abbreviated auxiliary types. Use the full shared
+// declarations for the template view and string values returned here.
+#include "StdWString.h"
+#define TemplateView ReaderTemplateView
+#define wstring ReaderWString
+#include "Gff4/StructReader.h"
+#undef wstring
+#undef TemplateView
 
+namespace std {
 template<class T>
 class vector {
 public:
@@ -29,18 +30,10 @@ namespace InputMapper {
 struct Entry;
 }
 
-namespace Gff4 {
-
-
-class StructReader {
-public:
-    TemplateView GetTemplateView();
-    unsigned int ReadDword(void* field, const unsigned int& out);
-    unsigned int ReadDwordById(unsigned int fieldId, const unsigned int& out);
-    std::wstring ReadWStringById(unsigned int fieldId, const std::wstring& defaultText);
-};
-}
-
+// Value-return forms of the reader calls used by this VC2005 caller.
+typedef Gff4::TemplateView (Gff4::StructReader::*TemplateValueReader)();
+typedef std::wstring (Gff4::StructReader::*StringValueReader)(unsigned int, const std::wstring&);
+typedef unsigned int (Gff4::StructReader::*DwordValueReader)(unsigned int, unsigned int*);
 class Stub {
 public:
     void* GetDword_0x0();
@@ -67,8 +60,8 @@ struct ExportOwner {
 };
 
 __forceinline unsigned int ReadExportDword(Gff4::StructReader* reader, unsigned int id, const unsigned int& zero) {
-    void* field = reader->GetTemplateView().FindFieldById(id);
-    return reader->ReadDword(field, zero);
+    void* field = (reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(id);
+    return reader->ReadDword(static_cast<unsigned int*>(field), const_cast<unsigned int*>(&zero));
 }
 
 // FUNCTION: 0x0058F690
@@ -84,9 +77,9 @@ bool GraphicsStructures::ReadExport(Gff4::StructReader* structReader, void* node
             ((std::vector<ModelExport>*)nb)->resize(count + 1);
             ModelExport* __restrict e = ((std::vector<ModelExport>*)nb)->back();
             e->type = type;
-            e->name = reader->ReadWStringById(0x17a4, std::wstring());
-            e->colour = reader->ReadDwordById(0x17a5, zero = 0);
-            e->field = reader->ReadDwordById(0x1882, zero = 0);
+            e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(0x17a4, std::wstring());
+            e->colour = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(0x17a5, &(zero = 0));
+            e->field = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(0x1882, &(zero = 0));
         } else {
             Stub* stub = (Stub*)((char*)this + 0x24);
             unsigned int count;
@@ -97,7 +90,7 @@ bool GraphicsStructures::ReadExport(Gff4::StructReader* structReader, void* node
             ((ExportOwner*)stub->GetDword_0x0())->vec.resize(count + 1);
             ModelExport* __restrict e = ((ExportOwner*)stub->GetDword_0x0())->vec.back();
             e->type = type;
-            e->name = reader->ReadWStringById(0x17a4, std::wstring());
+            e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(0x17a4, std::wstring());
             e->colour = ReadExportDword(reader, 0x17a5, zero = 0);
             e->field = ReadExportDword(reader, 0x1882, zero = 0);
         }

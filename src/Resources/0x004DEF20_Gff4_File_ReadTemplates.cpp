@@ -1,48 +1,43 @@
 #include <string.h>
 #include <intrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace Input {
-struct Binding { int a; int b; int c; };
-}
-
 namespace std {
-template<class T> class vector {
+template<> class vector<Input::Binding, allocator<Input::Binding> > {
 public:
     int unk0;
-    T* first;
-    T* last;
-    T* end;
-
+    Input::Binding* first;
+    Input::Binding* last;
+    Input::Binding* end;
+    vector(unsigned int n = 0);
+    void push_back(const Input::Binding* value);
+    void _Tidy() throw();
+    ~vector() throw() { _Tidy(); }
+};
+template<> class vector<Gff4::Template, allocator<Gff4::Template> > {
+public:
+    int unk0;
+    Gff4::Template* first;
+    Gff4::Template* last;
+    Gff4::Template* end;
     vector(unsigned int n = 0);
     void _Reserve(unsigned int count);
-    void push_back(const T* value);
+    void push_back(const Gff4::Template* value);
     void _Tidy() throw();
     ~vector() throw() { _Tidy(); }
 };
 }
 
 namespace Gff4 {
-struct Header {
-    int v[7];
-};
-
-struct Template {
-    struct { int label, numFields, unk8, structSize; } head;
+struct Header { int v[7]; };
+struct InputTemplate {
+    struct { unsigned int templateId; int fieldCount; int unk8; int unkC; } head;
     std::vector<Input::Binding> fields;
-    Template() : head(), fields(0) {}
+    InputTemplate() : head(), fields(0) {}
 };
-
-
-
-class ImageView {
-public:
-    const void* data;
-    unsigned int size;
-    void* GetTemplateView(void* out, unsigned int index);
-};
-
 class File {
 public:
     char pad0[0x1c];
@@ -54,11 +49,12 @@ public:
 // FUNCTION: 0x004DEF20
 bool Gff4::File::ReadTemplates(const void* data, unsigned int size)
 {
-    ImageView view;
-    view.data = data;
-    view.size = size;
-    memcpy(this, view.data, sizeof(Header));
-    unsigned int count = ((const unsigned int*)view.data)[5];
+    unsigned int viewData[2];
+    ImageView& view = reinterpret_cast<ImageView&>(viewData);
+    view.unk0 = (unsigned int)data;
+    view.unk4 = size;
+    memcpy(this, (const void*)view.unk0, sizeof(Header));
+    unsigned int count = ((const unsigned int*)view.unk0)[5];
     templates._Reserve(count);
     unsigned int index = 0;
     if (count > 0) {
@@ -66,20 +62,20 @@ bool Gff4::File::ReadTemplates(const void* data, unsigned int size)
             TemplateView tv;
             view.GetTemplateView(&tv, index);
             unsigned int fi = 0;
-            { Template t;
-            t.head.label = tv.GetLabel();
-            t.head.structSize = tv.GetStructSize();
+            { InputTemplate t;
+            t.head.templateId = tv.GetLabel();
+            t.head.unkC = tv.GetStructSize();
             unsigned int fieldCount = (unsigned int)tv.GetFieldCount();
             if (fieldCount > 0) {
                 do {
                     void* value = tv.GetFieldByIndex((int)fi);
                     t.fields.push_back((const Input::Binding*)value);
                     unsigned int n = t.fields.first == 0 ? 0 : t.fields.last - t.fields.first;
-                    t.head.numFields = n;
+                    t.head.fieldCount = n;
                     ++fi;
                 } while (fi < fieldCount);
             }
-            templates.push_back(&t);
+            templates.push_back(reinterpret_cast<const Template*>(&t));
 
             }
             ++index;

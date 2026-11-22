@@ -1,13 +1,5 @@
-#include <intrin.h>
-namespace std { class wstring { public: int pad[7]; ~wstring(); }; }
-namespace ECBase { class ECString : public std::wstring { public: bool operator==(const ECString&); }; }
+#include "ECBase/ECString.h"
 class String { public: int pad[7]; ECBase::ECString ToLowerAscii(); };
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector { public: int unk0; T* first; T* last;
-__forceinline unsigned size() const { return first == 0 ? 0U : (unsigned)(last-first); }
-__forceinline T& operator[](unsigned i) { if (!(i<size())) _invalid_parameter_noinfo(); return first[i]; }
-}; }
 namespace ECBase {
 class AddInRecord { public: int pad0[7]; String name; char pad1[0x15e-0x38]; bool unk15e; char pad2; bool unk160; char pad3[0x2a4-0x161]; };
 template<class T> class ECDynArray { public: std::vector<T> values; unsigned GetCount(); static T s_default;

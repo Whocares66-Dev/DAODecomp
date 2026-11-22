@@ -1,19 +1,17 @@
 #include <string.h>
 
+// The Block header uses the cipher's class name as a namespace.
+namespace BlowFishTypes {
+#include "CBWCBlowFish/Block.h"
+}
+
 class CBWCBase {
 public:
 };
 
 class CBWCBlowFish : public CBWCBase {
 public:
-    class Block {
-    public:
-        unsigned int a;
-        unsigned int b;
-        Block(unsigned int a, unsigned int b);
-        Block(const Block& o);
-        ~Block() {}
-    };
+    typedef BlowFishTypes::CBWCBlowFish::Block Block;
     class State {
     public:
         int data[0x1050 / 4];

@@ -1,6 +1,6 @@
-#include <intrin.h>
-namespace std { class wstring { int pad[7]; public: ~wstring(); }; }
-namespace ECBase { class ECString: public std::wstring { public: bool operator==(const ECString& other); }; }
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 class String { public: ECBase::ECString ToLowerAscii(); };
 namespace ECBase {
 struct AddInRecord { char pad0[0x1c]; String uid; char pad1[0x15d-0x1d]; bool enabled; char pad2[0x2a4-0x15e]; };

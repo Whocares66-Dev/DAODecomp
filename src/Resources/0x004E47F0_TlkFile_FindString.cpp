@@ -1,41 +1,22 @@
 #include <intrin.h>
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#define StructReader ListElementReader
+#define ImageView ListImageView
+#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
+#undef StructReader
+#undef ImageView
+#define Field ReaderField
+#define TemplateView ReaderTemplateView
+#define ImageView ReaderImageView
+#define ListReader ReaderList
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-namespace Gff4 {
-struct Field {
-    unsigned id;
-    unsigned short type, flags;
-    unsigned offset;
-};
-
-class TemplateView {
-public:
-    int pad[4];
-    Field* FindFieldById(unsigned int fieldId);
-};
-
-class StructReader {
-public:
-    void* image;
-    int imageSize;
-    int typeIndex;
-    char* dataPtr;
-    TemplateView* GetTemplateView(TemplateView* out);
-    unsigned int ReadDword(Field* field, const unsigned int& fallback);
-    const wchar_t* ReadStringPtr(Field* field, const wchar_t* const& fallback);
-};
-
-class ListReader {
-public:
-    char* dataPtr;
-    void* image;
-    int imageSize;
-    unsigned int typeIndex;
-    StructReader* GetStructElement(StructReader* out, unsigned int index);
-};
-
-
-}
+#undef Field
+#undef TemplateView
+#undef ImageView
+#undef ListReader
 
 class TlkFile {
 public:
@@ -53,20 +34,20 @@ const wchar_t* TlkFile::FindString(unsigned int key)
     Gff4::Field* listField;
     {
         Gff4::TemplateView rootTemplate;
-        listField = root.GetTemplateView(&rootTemplate)->FindFieldById(0x4a39);
+        listField = static_cast<Gff4::Field*>(reinterpret_cast<Gff4::TemplateView*>(root.GetTemplateView(&rootTemplate))->FindFieldById(0x4a39));
     }
     if (listField != 0) {
-        int fieldOffset = listField->offset;
+        int fieldOffset = listField->unk08;
         int listOffset = *reinterpret_cast<const int*>(root.dataPtr + fieldOffset);
         if (listOffset != -1) {
-            unsigned int elementType = listField->type;
-            char* data = (char*)root.image + *(int*)((char*)root.image + 0x18);
-            list.image = root.image;
-            list.dataPtr = data + listOffset;
-            list.imageSize = root.imageSize;
-            list.typeIndex = elementType;
-            if (list.dataPtr != 0) {
-                unsigned int count = *reinterpret_cast<const unsigned int*>(list.dataPtr);
+            unsigned int elementType = static_cast<unsigned short>(listField->typeWord);
+            char* data = (char*)root.image + root.image->dataBase;
+            list.unk4 = reinterpret_cast<unsigned int>(root.image);
+            list.base = data + listOffset;
+            list.unk8 = root.imageSize;
+            list.unkC = elementType;
+            if (list.base != 0) {
+                unsigned int count = *reinterpret_cast<const unsigned int*>(list.base);
                 _ReadWriteBarrier();
                 unsigned int hash = key * 0x8000 + ~key;
                 hash = ((hash >> 12) ^ hash) * 5;
@@ -83,18 +64,18 @@ const wchar_t* TlkFile::FindString(unsigned int key)
                     do {
                         {
                             Gff4::StructReader element;
-                            Gff4::StructReader* entry = list.GetStructElement(&element, slot);
+                            Gff4::StructReader* entry = (list.*reinterpret_cast<Gff4::StructReader* (Gff4::ListReader::*)(Gff4::StructReader*, unsigned int)>(&Gff4::ListReader::GetStructElement))(&element, slot);
                             Gff4::TemplateView entryTemplate;
-                            Gff4::Field* keyField = entry->GetTemplateView(&entryTemplate)->FindFieldById(0x4a3a);
-                            entryKey = entry->ReadDword(keyField, fallback.stringRef);
+                            Gff4::Field* keyField = static_cast<Gff4::Field*>(reinterpret_cast<Gff4::TemplateView*>(entry->GetTemplateView(&entryTemplate))->FindFieldById(0x4a3a));
+                            entryKey = entry->ReadDword(reinterpret_cast<unsigned int*>(keyField), &fallback.stringRef);
                         }
                         if (entryKey == key) {
                             fallback.stringPtr = 0;
                             Gff4::TemplateView stringTemplate;
                             Gff4::StructReader element;
-                            Gff4::StructReader* entry = list.GetStructElement(&element, slot);
-                            Gff4::Field* stringField = entry->GetTemplateView(&stringTemplate)->FindFieldById(0x4a3b);
-                            return entry->ReadStringPtr(stringField, fallback.stringPtr);
+                            Gff4::StructReader* entry = (list.*reinterpret_cast<Gff4::StructReader* (Gff4::ListReader::*)(Gff4::StructReader*, unsigned int)>(&Gff4::ListReader::GetStructElement))(&element, slot);
+                            Gff4::Field* stringField = static_cast<Gff4::Field*>(reinterpret_cast<Gff4::TemplateView*>(entry->GetTemplateView(&stringTemplate))->FindFieldById(0x4a3b));
+                            return static_cast<const wchar_t*>(entry->ReadStringPtr(stringField, &fallback.stringPtr));
                         }
                         if (entryKey == 0xffffffff) break;
                         slot = (slot + 1) % count;
