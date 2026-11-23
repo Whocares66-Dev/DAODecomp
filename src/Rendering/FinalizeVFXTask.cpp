@@ -4,6 +4,7 @@
 
 // Keep the entry header's namespace-based declarations separate from the
 // class-based cache declarations and the standard library already included.
+#include "WStringArray.h"
 #include "TwoDimArrayCache/Entry.h"
 namespace VisualEffectEntryDeclarations {
 #include "VisualEffectCache/VisualEffectEntry.h"  // verified class header (tools/adopt.py)

@@ -2,25 +2,7 @@
 
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-
-};
-}
-
-
-class WStringArray {
-public:
-    WStringArray(unsigned int count = 0);
-    ~WStringArray();
-    void Resize(unsigned int count);
-    std::wstring* items;
-    unsigned int count;
-};
+#include "../WStringArray.h"
 
 namespace ECBase {
 template<class T> class ECDynArray {

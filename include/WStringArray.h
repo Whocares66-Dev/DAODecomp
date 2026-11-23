@@ -5,8 +5,9 @@
 class WStringArray {
 public:
     std::wstring* items;
-    int count;
-    WStringArray(unsigned int count);
+    unsigned int count;
+    WStringArray(unsigned int count = 0);
+    ~WStringArray() { Clear(); }
     void Clear();
     void Resize(unsigned int count);
 };

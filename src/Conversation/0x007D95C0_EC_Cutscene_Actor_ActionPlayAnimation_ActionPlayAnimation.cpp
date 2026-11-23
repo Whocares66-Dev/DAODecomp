@@ -1,7 +1,4 @@
-// Preserve automatic member cleanup with the shared array declaration.
-#define Resize(count) Resize(count); ~WStringArray() { Clear(); }
-#include "WStringArray.h"  // verified class header (tools/adopt.py)
-#undef Resize
+#include "WStringArray.h"
 
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
 
