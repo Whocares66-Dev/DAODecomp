@@ -3,7 +3,7 @@
 #include <wchar.h>
 #include <xutility>
 #include "XMLParser3000/XMLNodeBuilder.h"
-namespace GraphicsStructures { class XMLBuilder { public: XMLBuilder() { unk4=4; } __declspec(nothrow) virtual ~XMLBuilder() {} virtual void ReadAttributes(const wchar_t**)=0; virtual void Finish()=0; int unk4; }; }
+#include "GraphicsStructures/XMLBuilder.h"
 #ifdef _XSTRING_
 namespace stdext { template<class K, class V> class hash_map; }
 #else

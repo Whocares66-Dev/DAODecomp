@@ -13,11 +13,9 @@
 #undef wstring
 namespace MeshChunkHeaderStd { using std::vector; }
 #define std MeshChunkHeaderStd
-#define XMLBuilder MeshChunkXMLBuilderBase
 #define StreamDataXMLBuilder MeshChunkStreamDataDeclaration
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #undef StreamDataXMLBuilder
-#undef XMLBuilder
 #undef std
 
 // Complete the partial file API without replacing the verified FlatRef.

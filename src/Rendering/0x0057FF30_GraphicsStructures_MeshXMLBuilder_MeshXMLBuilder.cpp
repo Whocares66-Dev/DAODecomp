@@ -5,7 +5,6 @@
 namespace std { class wstring { public: int pad[7]; ~wstring(); }; }
 namespace Multithreading { template<class T> class SynchSafePointer { public: void Release(); ~SynchSafePointer() { Release(); } }; }
 namespace GraphicsStructures {
-inline XMLBuilder::~XMLBuilder() {}
 
 __forceinline bool Different(std::vector<XMLBuilder*>::iterator a, std::vector<XMLBuilder*>::iterator b, unsigned p) { if (p == 0 || a._Mycont != b._Mycont) _invalid_parameter_noinfo(); return a._Myptr == b._Myptr; }
 class MeshXMLBuilder : public XMLBuilder { public:
