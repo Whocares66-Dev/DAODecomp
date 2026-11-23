@@ -3,49 +3,9 @@
 #include <windows.h>
 
 #include "GRenderer.h"
+#include "GImageInfoBaseImpl.h"
+
 struct Handler;
-class GTexture : public GRefCountBaseImpl {
-public:
-    class ChangeHandler {
-    public:
-        ChangeHandler() throw() {}
-        virtual ~ChangeHandler() throw();
-        virtual void vf04(int, int);
-        virtual bool vf08(GRenderer*);
-    };
-
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24(ChangeHandler*);
-    virtual void f10(ChangeHandler*);
-};
-
-// The change-handler interface occupies the secondary vptr at +0x10.
-class GImageInfoBase : public GRefCountBase<GImageInfoBase>,
-                       public GTexture::ChangeHandler {
-public:
-    virtual ~GImageInfoBase() throw();
-    virtual int vfunction2() = 0;
-    virtual int vfunction3() = 0;
-    virtual GTexture* FUN_0090D460(GRenderer*);
-    virtual void vf10();
-};
-
-class GImageInfoBaseImpl : public GImageInfoBase {
-public:
-    GImageInfoBaseImpl(void*);
-    GImageInfoBaseImpl() : texture(0) {}
-    virtual ~GImageInfoBaseImpl() throw();
-    virtual void vf04(int, int);
-    GTexture* texture; // +0x14
-};
-
 class GImageInfo : public GImageInfoBaseImpl {
 public:
     GImageInfo(GImage*, bool) throw();
