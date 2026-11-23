@@ -536,13 +536,7 @@ virtual void vfF4();
 virtual bool IsGameRenderingEnabled();
 }; }
 struct UserPointer { Graphics::IRenderableNode* node; Graphics::IBaseObject* object; };
-namespace Umbra { class Commander { public:
- class OcclusionQuery { public: int getIndex(); bool getWaitForResult(); void setResult(bool,int); };
- class Instance { public: UserPointer* getUserPointer(); };
- class Viewer { public: void getProjectionMatrix(Matrix4x4*,int); void getCellToCameraMatrix(Matrix4x4*); };
- Commander(); virtual ~Commander(); int unk4;
- OcclusionQuery* getOcclusionQuery(); Instance* getInstance(); Viewer* getViewer(); const char* getTextMessage(); void getLine3D(Vector3*,Vector3*,Vector4*);
-}; }
+#include "Umbra/Commander.h"
 namespace Renderer {
 extern bool g_umbraSkippedForMultiGpu;
 class EclipseUmbraScene { public: int pad0[10]; Graphics::ICamera* camera; };
