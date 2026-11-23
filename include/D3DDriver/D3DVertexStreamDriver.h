@@ -1,8 +1,9 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
 #include <string.h>
-namespace General { class Token { public: virtual ~Token() {} }; }
+
 namespace Graphics {
 class MemoryFootprintTally {
 public:
@@ -78,13 +79,4 @@ public:
     int frequencyMode, unk4C;
 };
 }
-
-
-
-
-
-
-
-
-
 

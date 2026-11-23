@@ -1,7 +1,8 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <string.h>
-namespace General { class Token { public: virtual ~Token(); }; }
+
 namespace Graphics {
 
 class LockedRect { public: LockedRect(); int pitch; void* bits; };

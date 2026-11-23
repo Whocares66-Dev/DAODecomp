@@ -1,11 +1,7 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
-namespace General {
-class Token {
-public:
-    virtual ~Token() {}
-};
-}
+
 namespace Graphics {
 
 class __declspec(dllexport) RenderTarget : public General::Token, public IMemoryFootprint {
@@ -17,7 +13,6 @@ public:
     virtual void MarkUnbound() = 0;
     virtual void SaveToFile() = 0;
     virtual void vf18() = 0;
-
 
     int pad0[2];
     void* viewport;

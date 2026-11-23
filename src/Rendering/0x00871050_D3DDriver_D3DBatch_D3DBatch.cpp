@@ -3,11 +3,7 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "General/Token.h"  // verified class header (tools/adopt.py)
 
-// Batch.h supplies its own base layouts. In particular its Token is only
-// a vptr, unlike the standalone General::Token which contains TokenInner.
-#define Token BatchTokenBase
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef Token
 
 namespace std {
 template<class T> class vector {

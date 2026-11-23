@@ -1,12 +1,6 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
-
-namespace General {
-class Token {
-public:
-    virtual ~Token() {}
-};
-}
 
 namespace Graphics {
 class RenderStream : public General::Token, public Graphics::IMemoryFootprint {

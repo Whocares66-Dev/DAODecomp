@@ -1,16 +1,12 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
 #include <string.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Graphics { class MemoryFootprintTally; }
-namespace General {
-class Token {
-public:
-    virtual ~Token() {}
-};
-}
+
 namespace Graphics {
 class MemoryFootprintTally { public: void Add(IDirect3DIndexBuffer9*, unsigned int); };
 struct IMemoryFootprintData {
@@ -40,7 +36,6 @@ public:
     virtual void vf18();
     virtual void vf1c();
     virtual void vf20();
-
 
 };
 

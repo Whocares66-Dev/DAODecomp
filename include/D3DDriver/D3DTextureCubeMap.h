@@ -1,16 +1,10 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 struct IDirect3DDevice9;
 struct D3DGraphicsDriver;
 namespace Graphics {
 class MemoryFootprintTally;
-}
-
-namespace General {
-class Token {
-public:
-    virtual ~Token();
-};
 }
 
 namespace Graphics {
@@ -126,5 +120,4 @@ public:
     int pool;
 };
 }
-
 

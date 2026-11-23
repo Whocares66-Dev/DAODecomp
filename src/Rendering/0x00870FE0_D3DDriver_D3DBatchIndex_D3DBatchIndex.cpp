@@ -9,9 +9,7 @@ namespace Graphics { class MemoryFootprintTally; }
 // private to that header so its verified base layout is preserved.
 // Give the unidentified resource-footprint slot its known name and signature.
 #define _purecall(...) CollectResourceFootprint(Graphics::MemoryFootprintTally*)
-#define Token BatchHeaderToken
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef Token
 #undef _purecall
 
 namespace D3DDriver {
