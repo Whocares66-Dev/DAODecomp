@@ -16,7 +16,7 @@ extern CClientExoApp* g_clientExoApp;
 
 // From src/World/0x005D3F20_EC_IndoorStreamPolicy_IndoorStreamPolicy.cpp
 // FUNCTION: 0x005D3F20
-EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance)
+EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance) : ILayoutPolicy(4)
 {
     nearSq = nearDistance * nearDistance;
     nearDistance = farDistance - 4.0;

@@ -29,7 +29,7 @@ float __stdcall CCameraFixedPolicy::DistanceXY(const float* pos, CCameraFixedPol
 
 // From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB860
-void CCameraFixedPolicy::Decide(int param1, const float* param2, CCameraFixedPolicy* param3, int* out)
+void CCameraFixedPolicy::Decide(Layout* param1, int param2, Chunk* param3, int* out)
 {
     unsigned count = thresholds.size();
     const unk_8byte* p = VecData(thresholds);
@@ -44,7 +44,7 @@ void CCameraFixedPolicy::Decide(int param1, const float* param2, CCameraFixedPol
     if (param2 != 0) {
         *(__m128*)&q = *(const __m128*)((const char*)param2 + 0x10);
     }
-    float dist = (reinterpret_cast<float (__thiscall *)(CCameraFixedPolicy*, const float*, CCameraFixedPolicy*)>(&CCameraFixedPolicy::DistanceXY))((CCameraFixedPolicy*)param1, q.v, param3);
+    float dist = (reinterpret_cast<float (__thiscall *)(CCameraFixedPolicy*, const float*, CCameraFixedPolicy*)>(&CCameraFixedPolicy::DistanceXY))((CCameraFixedPolicy*)param1, q.v, (CCameraFixedPolicy*)param3);
     unsigned idx = 0;
     while (idx < count) {
         if (dist <= p[idx].distance) {
@@ -63,7 +63,7 @@ void CCameraFixedPolicy::Decide(int param1, const float* param2, CCameraFixedPol
 // From src/Camera/0x005CB9B0_CCameraFixedPolicy_CCameraFixedPolicy.cpp
 #pragma inline_depth(0)
 // FUNCTION: 0x005CB9B0
-CCameraFixedPolicy::CCameraFixedPolicy() : thresholds(0) {
+CCameraFixedPolicy::CCameraFixedPolicy() : ILayoutPolicy(2), thresholds(0) {
 }
 
 #pragma inline_depth()
