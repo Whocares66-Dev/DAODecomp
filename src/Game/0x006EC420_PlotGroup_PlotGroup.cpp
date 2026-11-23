@@ -1,54 +1,16 @@
+#define DAO_GFF_WSTRING_OPERATIONS
+
 // Candidate for 0x006EC420 PlotGroup::PlotGroup.
 
-#include "Messages/IObservable.h"
-namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int token) = 0;
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value) = 0;
-    virtual void RemoveMember(unsigned int key) = 0;
-    virtual unsigned char SetMemberName(void* name, unsigned int key) = 0;
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key) = 0;
-    virtual void vf20() = 0;
-    virtual void NotifyObservers() = 0;
-    virtual void SetFromText(void* text) = 0;
-    virtual void* GetTextInto(void* outText) = 0;
-    virtual void* GetText(void* out) = 0;
-    virtual double GetNumber() = 0;
-    virtual int* GetTypeTag() = 0;
-    virtual bool SetFromAttribute(void* other) = 0;
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
-
-
-};
-}
-
-
-
-
-unsigned int Crc32Wide(void* data, int length);
-
-namespace Messages {
-class Observable : public IObservable {
-public:
-    void AddObserver(void*);
-    void RemoveObserver(void*);
-    void NotifyObservers(void*);
-};
-}
-
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef GetClassInfo
+#undef RegisterClass
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
-class ECString {
-public:
-    int pad[10];
-};
 template<class K, class V, class P> class ECHashMap {};
 template<class K> class ECHashParams {};
 }
@@ -97,64 +59,27 @@ template<class L, class S, class O>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, L, S, O> : public IAttribute, public Messages::Observable {
 public:
     void* FindMember(unsigned int);
+    virtual int IAttribute::HasMember(unsigned int id);
+    virtual unsigned int IAttribute::GetMemberId(void* name);
     void AddMember(unsigned int key, void* value);
     void RemoveMember(unsigned int);
     unsigned char SetMemberName(void* name, unsigned int key);
     void* GetMemberName(unsigned int);
     void vf20(); void NotifyObservers(); void SetFromText(void*); void* GetTextInto(void*); void* GetText(void*); double GetNumber(); int* GetTypeTag(); bool SetFromAttribute(void*);
     void* CreateMemberIterator();
-    char pad0[0x34];
+    char pad0[0x30];
 };
 }
 
-
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad;
-    union { wchar_t* ptr; int inl[4]; } storage;
-    unsigned int size;
-    unsigned int capacity;
-    void* Data() { void* p = storage.ptr; if (capacity < 8) p = &storage; return p; }
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-    virtual void OnNotify(void*);
-};
-}
 
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver,
                     public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -181,31 +106,31 @@ PlotGroup::PlotGroup(void* resRefIn, void* nameIn)
     {
         std::wstring s(L"ResRef");
         unsigned int& key = *(unsigned int*)&resRefIn;
-        key = Crc32Wide(s.Data(), s.size);
+        key = Crc32Wide(s._Myptr(), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &resRef);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
     {
         std::wstring s(L"Name");
-        unsigned int key = Crc32Wide(s.Data(), s.size);
+        unsigned int key = Crc32Wide(s._Myptr(), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &name);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
     {
         std::wstring s(L"ExpandedInCurrentQuests");
-        unsigned int key = Crc32Wide(s.Data(), s.size);
+        unsigned int key = Crc32Wide(s._Myptr(), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &expandedInCurrentQuests);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
     {
         std::wstring s(L"ExpandedInCompletedQuests");
-        unsigned int key = Crc32Wide(s.Data(), s.size);
+        unsigned int key = Crc32Wide(s._Myptr(), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &expandedInCompletedQuests);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
     {
         std::wstring s(L"Priority");
-        unsigned int key = Crc32Wide(s.Data(), s.size);
+        unsigned int key = Crc32Wide(s._Myptr(), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &priority);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
