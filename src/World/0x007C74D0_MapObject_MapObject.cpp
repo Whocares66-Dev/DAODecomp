@@ -1,5 +1,14 @@
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 // Candidate for 0x007C74D0 MapObject::~MapObject.
 
+#define DAO_CONSOLE_WSTRING_OPERATIONS
+#define DAO_GUI_WSTRING_OPERATIONS
+// MapTrail's minimal STL declarations use the same namespace as its STL callers.
+#define std MapTrailHeaderStd
+#include "MapTrail.h"  // verified class header (tools/adopt.py)
+#undef std
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
@@ -9,14 +18,14 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 struct unk_ptr;
-template<class T> struct ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-template <class T>
-class ECDynArray {
-public:
+template<> struct ECDynArray<unk_ptr> {
+    int unk0; unk_ptr* first; unk_ptr* last; int unk1;
     void DeleteAllVirtual(unsigned char freeStorage);
     void DestroyAll(char freeStorage);
 };
+template<class T> struct ECHashParams {};
+template<class K, class V, class P> class ECHashMap {};
+
 }
 
 class Base38 {
@@ -26,7 +35,6 @@ public:
 };
 
 namespace SmartData {
-struct IAttribute { virtual void FindMember(); };
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
@@ -37,7 +45,17 @@ struct ObserverNotification {};
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Base38 {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual void* CreateMemberIterator();
 };
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
@@ -52,22 +70,11 @@ public:
 
 class MapLocation;
 class MapTravelPoint;
-class MapTrail {
-public:
-    ~MapTrail();
-    char data[0x4C];
-};
-
 namespace std {
 template<> __declspec(noinline) void vector<MapTrail>::_Tidy();
 template<> __forceinline vector<MapTrail>::~vector() { _Tidy(); }
 }
 
-
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
 
 class CCModule {
 public:
