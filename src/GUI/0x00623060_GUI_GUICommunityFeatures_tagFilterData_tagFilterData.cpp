@@ -16,16 +16,7 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 #include <sstream>
 #include <memory>
 #include <vector>
-// Retain out-of-line lifetime operations and the standard copy assignment slot.
-#define __forceinline template<class Unused> inline
-#define s_emptyChars s_emptyChars[]; unsigned GetLength() const { return textref().length(); } static wchar_t s_emptyCharsDeclaration
-#define throw(...) ; void AdoptedUnusedDestructorBody()
-#define size_type size_type; basic_string(const wchar_t*); basic_string& operator=(const basic_string&); typedef unsigned AdoptedStringSize
 #include "ECBase/ECString.h"
-#undef s_emptyChars
-#undef size_type
-#undef throw
-#undef __forceinline
 #undef GetClassInfo
 #undef RegisterClass
 
@@ -47,7 +38,7 @@ class ObserverNotification : public Messages::Observable {};
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public N {
 public:
-    Attribute(const std::wstring& value);
+    Attribute(const ECBase::ECString& value);
     virtual void* FindMember(unsigned int);
     virtual ~Attribute();
     virtual void AddMember(unsigned int, void*);
@@ -98,30 +89,30 @@ public:
                              SmartData::InternalStorage, SmartData::ObserverNotification> sFilterName;
         ShotFilter filter;
 
-        tagFilterData(std::wstring name, ShotFilter value);
+        tagFilterData(ECBase::ECString name, ShotFilter value);
         virtual ~tagFilterData();
     };
 };
 }
 
 template<class A>
-__forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, std::wstring key);
+__forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, ECBase::ECString key);
 
 
 #pragma strict_gs_check(on)
 // FUNCTION: 0x00623060
-GUI::GUICommunityFeatures::tagFilterData::tagFilterData(std::wstring name, ShotFilter value)
-    : sFilterName(std::wstring())
+GUI::GUICommunityFeatures::tagFilterData::tagFilterData(ECBase::ECString name, ShotFilter value)
+    : sFilterName(ECBase::ECString())
 {
     RegisterMember(static_cast<SmartData::IAttribute*>(this), &sFilterName, L"sFilterName");
-    sFilterName.Get()->std::wstring::operator=(name);
+    *sFilterName.Get() = name;
     filter = value;
 }
 
 template<class A>
-__forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, std::wstring key)
+__forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, ECBase::ECString key)
 {
-    unsigned int id = Crc32Wide((void*)(key._Myres >= 8 ? key.heap : key.buffer), key._Mysize);
+    unsigned int id = Crc32Wide((void*)key.c_str(), key.size());
     attributes->AddMember(id, member);
     attributes->SetMemberName(&key, id);
 }
