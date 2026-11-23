@@ -2,7 +2,7 @@
 #include <vector>
 #include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src = 0)
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src)
 {
     if (src) {
         Math::CollisionOutputParameter* s = (Math::CollisionOutputParameter*)src;

@@ -70,7 +70,7 @@ public:
 
 inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src = 0)
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src)
 {
     if (src) {
         Math::CollisionOutputParameter* s = (Math::CollisionOutputParameter*)src;
@@ -114,7 +114,7 @@ unsigned char CCArea::LineOfSight(void* from, void* to, Vector4* out, int ignore
     if (scene != 0) {
         PhysicsScene* ps = static_cast<PhysicsScene*>(scene->GetPhysicsScene(0));
         if (ps != 0) {
-            Math::CollisionOutputParameter co;
+            Math::CollisionOutputParameter co(0);
             if (ps->vf10(&co, from, to, flags, 0)) {
                 bool ok = true;
                 if (co.i20 & 4) {

@@ -18,7 +18,7 @@ inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
 
 
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src = 0)
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src)
 {
     if (src) {
         Math::CollisionOutputParameter* s = (Math::CollisionOutputParameter*)src;
