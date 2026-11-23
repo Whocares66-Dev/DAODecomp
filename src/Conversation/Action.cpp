@@ -1,14 +1,12 @@
 #include "../../include/EC/Cutscene/Actor/Action.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
 
-namespace Gff4 {
-class ListReader {
+namespace {
+class CurveListReader : public Gff4::ListReader {
 public:
-    unsigned int* count;
-    int pad[3];
-    void* GetStructElement(void* out, unsigned int index);
-    unsigned int GetCount() { return count ? *count : 0; }
-    ~ListReader() {}
+    ~CurveListReader() {}
+    unsigned int Count() const { return first ? *first : 0; }
 };
 }
 
@@ -37,13 +35,12 @@ EC::Cutscene::Actor::Action::~Action()
 void EC::Cutscene::Actor::Action::LoadCurves(void* gffStruct)
 {
     Gff4::StructReader* reader = (Gff4::StructReader*)gffStruct;
-    Gff4::ListReader list;
+    CurveListReader list;
     struct { int a, b, c, d; } view;
-    struct { int a, b, c, d; } elemBuf;
     reader->ReadList(&list, ((Gff4::TemplateView*)reader->GetTemplateView(&view))->FindFieldById(0x14b7));
-    curves.resize(list.GetCount());
-    for (unsigned int i = 0; i < list.GetCount(); ++i) {
-        CurveAt(i) = new Curve(list.GetStructElement(&elemBuf, i));
+    curves.resize(list.Count());
+    for (unsigned int i = 0; i < list.Count(); ++i) {
+        CurveAt(i) = new Curve(&list.GetStructElement(i));
     }
 }
 
