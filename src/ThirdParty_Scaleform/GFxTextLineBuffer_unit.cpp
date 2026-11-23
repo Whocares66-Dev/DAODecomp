@@ -1191,3 +1191,5 @@ void GFx_RecalculateRectToFit16Bit(GRenderer::Matrix& matrixArg, const GRectF& s
     destRectArg->SetWidth(widthVar);
     destRectArg->SetHeight(heightVar);
 }
+
+// FUNCTION: 0x00990970 GFxTextLineBuffer::Line::GetHeight

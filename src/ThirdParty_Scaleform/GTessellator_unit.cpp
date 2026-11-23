@@ -1746,8 +1746,8 @@ void GTessellator::SortMonotonesByStyle()
     GAlg::QuickSort(Monotones, styleLess);
 }
 
-inline GTessellator::CoordType
 // FUNCTION: 0x009E40D0
+inline GTessellator::CoordType
 GTessellator::triangleCrossProduct(unsigned v1Arg,
 unsigned v2Arg,
 unsigned v3Arg) const
@@ -1874,8 +1874,8 @@ bool GTessellator::shapeCoherent(unsigned vArg)
     return true;
 }
 
-inline GTessellator::CoordType
 // FUNCTION: 0x009E3870
+inline GTessellator::CoordType
 GTessellator::distanceSquare(const VertexType& v1Arg, const VertexType& v2Arg)
 {
     GCoordType dxVar = v2Arg.x - v1Arg.x;
@@ -2181,6 +2181,7 @@ void GTessellator::createCoherentNucleus(unsigned v1Arg, unsigned v2Arg, unsigne
     }
 }
 
+// FUNCTION: 0x009E9240
 void GTessellator::addTriangle(unsigned v1Arg, unsigned v2Arg, unsigned v3Arg)
 {
     TriangleType t2Var;
