@@ -27,6 +27,7 @@ public:
 template<> class map<unsigned, LodEntry> : public _Tree<_Tmap_traits<unsigned, LodEntry, less<unsigned>, allocator<pair<const unsigned, LodEntry> >, false> > {
 public:
     LodEntry* at(unsigned* key);
+    template<class K> __declspec(noinline) LodEntry* at(const K& key);
 };
 }
 typedef std::map<unsigned, LodEntry> LodMap;

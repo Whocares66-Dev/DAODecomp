@@ -220,7 +220,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
         device->SetTransform(D3DTS_WORLD, (D3DMATRIX*)&m);
         ((IDirect3DDevice9*)device)->SetFVF(2);
         for (unsigned int i = 0; i < debugLines.size(); ++i) {
-            DebugLine* line = &debugLines[i];
+            D3DDriver::DebugLine* line = &debugLines[i];
             LinePair v;
             v.a = line->from3;
             v.b = line->to3;

@@ -46,7 +46,7 @@ void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int* bytes, i
     *bytes += sizeof(*this);
     StringMap<int>::Position pos = boneIndices.FirstPosition();
     while (pos.second) {
-        *bytes += boneIndices.GetKey(pos).length() * sizeof(wchar_t) + sizeof(int);
+        *bytes += boneIndices.GetKey(pos).size * sizeof(wchar_t) + sizeof(int);
         boneIndices.Next(pos);
     }
 }

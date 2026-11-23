@@ -1,5 +1,7 @@
 #pragma once
 
+// Existing partial-view callers rename these declarations with macros.
+#if defined(Object) || defined(vf88) || defined(std) || defined(wstring) || defined(IMemoryFootprint)
 namespace std {
 struct wstring {
     int pad[7];
@@ -55,6 +57,13 @@ public:
     virtual void vf84(void* a);
     virtual void vf88(void* a);
 };
+#else
+#include <string>
+#include "Graphics/IMemoryFootprint.h"
+namespace GraphicsStructures {
+class ObjectNode;
+class Object;
+#endif
 class Dependency : public Graphics::IMemoryFootprint {
 public:
     Object* target;

@@ -15,5 +15,5 @@ Graphics::MaterialBuilderTemp::MaterialBuilderTemp(unsigned int kind)
 // FUNCTION: 0x0050C500
 void Graphics::MaterialBuilderTemp::SetName(const std::wstring& name)
 {
-    this->name = name;
+    *(std::wstring*)((char*)this + 8) = name;
 }

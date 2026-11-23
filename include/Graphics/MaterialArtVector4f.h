@@ -1,7 +1,10 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 
 namespace std {
-template<class T> struct vector {
+template<class T> class allocator;
+template<class T, class A> class vector;
+template<> struct vector<void*, allocator<void*> > {
     vector(unsigned int count);
     int pad[4];
     void Clear(bool release);
@@ -12,11 +15,6 @@ template<class T> struct vector {
 }
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b) = 0;
-};
 class MaterialArtParameter : public IMemoryFootprint {
 public:
     MaterialArtParameter();
@@ -32,7 +30,7 @@ class MaterialArtVector4f : public MaterialArtParameter {
 public:
     MaterialArtVector4f();
     virtual ~MaterialArtVector4f();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     virtual int GetType();
     virtual void SetDefault(void* text);
     virtual bool Validate();
@@ -40,7 +38,7 @@ public:
     unsigned char flag4;
     char pad5[11];
     unsigned int unk10;
-    std::vector<void*> items;
+    std::vector<void*, std::allocator<void*> > items;
     unsigned char flag24;
 };
 }

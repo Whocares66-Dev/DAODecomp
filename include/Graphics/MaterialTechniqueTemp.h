@@ -2,7 +2,19 @@
 #include <windows.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
+
+#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
+#if !defined(wstring) && !defined(std) && !defined(ECBase)
+#define DAO_DECL_WSTRING
+#endif
 struct wstring { int pad[7]; wstring(); wstring(const wchar_t*); ~wstring(); };
+#endif
+
+
+#if !defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)
+#if !defined(vector) && !defined(std) && !defined(ECBase)
+#define DAO_DECL_VECTOR
+#endif
 template<class T> struct vector {
     int proxy; T* first; T* last; T* end;
     vector(unsigned int n);
@@ -10,8 +22,15 @@ template<class T> struct vector {
     void _Tidy() throw();
     void push_back(const T& v);
 };
+#endif
+
 }
 namespace ECBase {
+
+#if !defined(DAO_DECL_ECDYNARRAY) || defined(ECDynArray) || defined(std) || defined(ECBase)
+#if !defined(ECDynArray) && !defined(std) && !defined(ECBase)
+#define DAO_DECL_ECDYNARRAY
+#endif
 template<class T> struct ECDynArray : std::vector<unsigned int> {
     ECDynArray(unsigned int n) : std::vector<unsigned int>(n) {}
     static T s_default;
@@ -20,19 +39,33 @@ template<class T> struct ECDynArray : std::vector<unsigned int> {
     __forceinline T& at(unsigned int i) { if (i < size()) return (*this)[i]; return s_default; }
     __forceinline T& operator[](unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return *((T*)first + i); }
 };
+#endif
+
 }
 namespace Graphics {
 class MaterialPassTemp;
 class MaterialTechnique;
+
+#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
+#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
+#define DAO_DECL_MATERIALBUILDERTEMP
+#endif
 class MaterialBuilderTemp {
 public:
     MaterialBuilderTemp(unsigned int kind);
     virtual ~MaterialBuilderTemp() {}
     virtual void Build();
     virtual void ReadAttributes(const wchar_t** attributes);
-    virtual void vf0C();
+    virtual unsigned GetKind();
     unsigned int kind;
 };
+#endif
+
+
+#if !defined(DAO_DECL_MATERIALTECHNIQUETEMP) || defined(MaterialTechniqueTemp) || defined(std) || defined(ECBase)
+#if !defined(MaterialTechniqueTemp) && !defined(std) && !defined(ECBase)
+#define DAO_DECL_MATERIALTECHNIQUETEMP
+#endif
 class MaterialTechniqueTemp : public MaterialBuilderTemp {
 public:
     MaterialTechniqueTemp();
@@ -47,4 +80,6 @@ public:
     ECBase::ECDynArray<MaterialPassTemp*> passes;
     MaterialTechnique* unk34;
 };
+#endif
+
 }

@@ -1,16 +1,7 @@
 #pragma once
-#include <windows.h>
+#include "Resources.h"
 void __cdecl _invalid_parameter_noinfo();
 namespace std {
-class wstring {
-public:
-    char pad[20];
-    unsigned size, res;
-    wstring(const wchar_t*);
-    wstring(const wstring&);
-    ~wstring();
-    __forceinline unsigned length() const { return size; }
-};
 template<class A, class B> struct pair {
     __forceinline pair() : first(), second() {}
     A first;
@@ -96,8 +87,10 @@ public:
     FxWString ToWide();
 };
 class FxName { public: FxString& GetAsString(); };
+class FxAnimSet;
 class FxActor {
 public:
+    void MountAnimSet(FxAnimSet* set, int flag);
     char pad[16];
     char* entries;
     int unk14;
@@ -131,6 +124,7 @@ template<class K, class V> class hash_map : public _Hash<std::pair<const K, V> >
 public:
     typedef typename _Hash<std::pair<const K, V> >::iterator iterator;
     void find_pair(void* out, void* key);
+    unsigned char insert(void* key, void** value);
     iterator lower_bound(const K& key);
     __forceinline iterator find(const K& key) { return lower_bound(key); }
 };

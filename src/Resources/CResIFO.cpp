@@ -1,3 +1,4 @@
+#include "Resources.h"
 #include "../../include/CResIFO.h"
 
 // From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp

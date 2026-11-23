@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "FacialAnimation/FacialAnimationBlueprint.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -13,10 +14,6 @@ public:
     virtual void vf04();
     virtual void vf08(int flags);
 };
-class FxActor {
-public:
-    void MountAnimSet(FxAnimSet* set, int flag);
-};
 char FxLoadFromMemory(FxAnimSet* set, void* data, int size, int zero, float tolerance);
 }
 }
@@ -24,19 +21,6 @@ char FxLoadFromMemory(FxAnimSet* set, void* data, int size, int zero, float tole
 namespace FacialAnimation {
 OC3Ent::Face::FxAnimSet* __cdecl CreateFxAnimSet();
 
-class FacialAnimationBlueprint {
-public:
-    int unk0;
-    OC3Ent::Face::FxActor* actor;
-};
-}
-
-namespace stdext {
-template<class K, class V> class hash_map {
-public:
-    char pad[0x58];
-    unsigned char insert(void* key, void** value);
-};
 }
 
 namespace ECBase {
@@ -91,6 +75,7 @@ class FacialAnimationManager {
 public:
     char pad0[8];
     stdext::hash_map<std::wstring, void*> unk8;
+    char pad30[0x30];
     ECBase::ECList unk60;
     bool LoadAnimSetFromResource(void* name, Resources* res);
     __forceinline void MountOn(FacialAnimationBlueprint*& bp, OC3Ent::Face::FxAnimSet* set)

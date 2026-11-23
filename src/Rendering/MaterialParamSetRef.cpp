@@ -23,7 +23,7 @@ MaterialParamSetRef::~MaterialParamSetRef()
 // From src/Rendering/0x0050A250_Graphics_MaterialParamSetRef_ReadAttributes.cpp
 namespace Graphics {
 // FUNCTION: 0x0050A250
-void MaterialParamSetRef::ReadAttributes(wchar_t** attributes)
+void MaterialParamSetRef::ReadAttributes(const wchar_t** attributes)
 {
     int i = 0;
     if (attributes[0] != 0) {

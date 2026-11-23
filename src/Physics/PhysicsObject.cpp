@@ -1,4 +1,5 @@
 #include "../../include/Physics/PhysicsObject.h"
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" int __cdecl isdigit(int);
 void* operator_new(unsigned);
 class CClientExoApp { public: int GetCreatureById(unsigned); int GetPlaceableById(unsigned); };

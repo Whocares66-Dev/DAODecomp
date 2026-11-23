@@ -1,6 +1,7 @@
 #include "CGameObject.h"
 #include "ResRef.h"
 #include <xmmintrin.h>
+#include "CResIFO.h"  // verified class header (tools/adopt.py)
 // The SDK typedef and the recovered game string share the spelling wstring.
 // Keep the tree specialization bound to the SDK basic_string.
 #define wstring SDKWideString
@@ -29,24 +30,6 @@ public:
     void* FromCString(const char*);
     CResRef CopyLowered(const ResRef&);
 };
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    int GetRootStruct(unsigned*);
-    int GetList(void*, unsigned*, char*);
-    int GetListCount(void*);
-    int GetListElement(unsigned*, void*, unsigned);
-    int GetStruct(int*, unsigned*, char*);
-    unsigned char ReadFieldBYTE(unsigned*, char*, int*, unsigned char);
-    unsigned ReadFieldDWORD(void*, char*, int*, unsigned);
-    int ReadFieldINT(unsigned*, char*, int*, int);
-    float ReadFieldFLOAT(unsigned*, char*, int*, float);
-    ResRef ReadFieldCResRef(void*, char*, int*, const CResRef&);
-    std::wstring ReadFieldCExoString(unsigned*, char*, int*, const std::wstring&);
-    void ReadFieldVOID(unsigned*, void*, int, char*, int*, void*);
-};
-class CResIFO : public CResGFF {
-};
 class EventListener {
 public:
     int eventId;
@@ -67,7 +50,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 class CCModule : public CGameObject, public CResIFO {
 public:
-    char pad1[0xd0-0x1c];
+    char pad1[0xd0-0x18-0xb4];
     CResRef areaListRef;
     char pad2[0x114-0xd0-65];
     std::wstring areaName;

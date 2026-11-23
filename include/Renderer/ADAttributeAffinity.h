@@ -1,14 +1,8 @@
 #pragma once
+#include "Renderer/IAffinityDirective.h"
 
 namespace Renderer {
-class IAffinityDirective {
-public:
-    virtual ~IAffinityDirective();
-    virtual bool Matches(void* node) = 0;
-    virtual void vf08() = 0;
-    virtual void Merge(void* other);
-    virtual int GetKind();
-};
+
 
 class ADAttributeAffinity : public IAffinityDirective {
 public:

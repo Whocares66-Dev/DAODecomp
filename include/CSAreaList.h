@@ -30,14 +30,17 @@ public:
 }
 namespace ECBase { template<class T> class ECDynArray; }
 namespace std {
+
 template<class T> class vector {
 public:
-    int _Alval;
+    int unk0;
     T* _Myfirst; T* _Mylast; T* _Myend;
+
     vector(unsigned);
     ~vector() { _Tidy(); }
     void _Tidy() throw();
     void resize(unsigned);
+    void resize(unsigned, T);
     void push_back(const T&);
     __forceinline unsigned size() const { return _Myfirst == 0 ? 0 : unsigned(_Mylast-_Myfirst); }
     __forceinline T* First() { return _Myfirst; }
@@ -163,3 +166,7 @@ public:
     unsigned char prcScriptsRan; // DC
 };
 typedef char CSAreaList_size[sizeof(CSAreaList)==0xe0?1:-1];
+
+
+
+

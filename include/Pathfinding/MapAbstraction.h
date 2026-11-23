@@ -83,8 +83,16 @@ struct Grid {
     int pad[8];
     union { int width; int columns; };
     union { int height; int rows; };
-    char pad28[0x2c];
+    char pad28[0x14];
+    unsigned char* cells;
+    short* heights;
+    unsigned char* soundData;
+    unsigned char* lightSubsets8;
+    unsigned short* lightSubsets16;
+    int lightSubsetShift;
     MapAbstraction* abstraction;  // +0x54
+    bool ownsArrays;
+    ~Grid();
     void SetAbstraction(void* mapAbstraction);
 };
 struct Block { unsigned short offset; unsigned char entranceCount; unsigned char unk3; };

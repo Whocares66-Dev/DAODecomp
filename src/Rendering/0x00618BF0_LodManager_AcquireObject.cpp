@@ -1,11 +1,7 @@
-namespace std {
-template<class K, class V> struct map {
-    V* at(const K& key);
-};
-template<class K, class V> __declspec(noinline) V* map<K, V>::at(const K& key)
+#include "LodBand.h"  // verified class header (tools/adopt.py)
+__declspec(noinline) bool LodEntry::IsIdSet() const
 {
-    return (V*)((char*)this + (int)key);
-}
+    return id != ~0u;
 }
 
 class Stub {
@@ -27,25 +23,11 @@ __declspec(noinline) bool Stub::IsIdSet_0x00()
     return *(unsigned int*)this != 0;
 }
 
-struct LodEntry : Stub {
-    unsigned int id;
-    int count;
-    float dist;
-};
-
 struct LodBuf : Stub {
     unsigned int id;
     int count;
     int pad0;
     float dist;
-};
-
-class LodBand {
-public:
-    char pad0[0x1c];
-    std::map<unsigned int, LodEntry> entries;
-    void Add(const void* entry);
-    void RemoveObject(unsigned int id, unsigned char notify);
 };
 
 class GameObj {
@@ -81,8 +63,8 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
         LodBand* band = (LodBand*)((char*)this + 0x5c + (level * 16 - level) * 4);
         GameObj* obj = g_clientExoApp->GetObjectById(id_00);
         if (obj != 0 && obj->state < 2) {
-            LodEntry* e = band->entries.at(id);
-            if (!e->IsIdSet_0x00()) {
+            LodEntry* e = reinterpret_cast<LodMap*>(&band->tree)->at(id);
+            if (!e->IsIdSet()) {
                 LodBuf buf;
                 buf.Reset_Id_0x00_Floats_0x08_0x0C();
                 buf.dist = obj->radius;
@@ -101,3 +83,9 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
     }
     return result;
 }
+
+template<class K> __declspec(noinline) LodEntry* std::map<unsigned, LodEntry>::at(const K& key)
+{
+    return (LodEntry*)((char*)this + (int)key);
+}
+

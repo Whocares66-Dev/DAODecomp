@@ -72,10 +72,10 @@ void Graphics::MaterialTemp::SetName(const std::wstring& n)
 
 // From src/Rendering/0x0050CFC0_Graphics_MaterialTemp_MaterialTemp.cpp
 // FUNCTION: 0x0050CFC0
-Graphics::MaterialTemp::MaterialTemp(Multithreading::SynchSafePointer<int> material)
+Graphics::MaterialTemp::MaterialTemp(Multithreading::SynchSafePointer<Material> material)
     : MaterialBuilderTemp(1), semantics(0), name(), handle(0)
 {
-    ((ResourceHandle*)&handle)->operator=(material);
+    ((ResourceHandle*)&handle)->operator=((const Multithreading::SynchSafePointer<int>&)material);
 }
 
 // From src/Rendering/0x0050D070_Graphics_MaterialTemp_GetMaterial.cpp

@@ -27,7 +27,64 @@
 #define wstring PassWstring
 #define vector PassVector
 #define ECString PassString
+#pragma push_macro("DAO_DECL_WSTRING")
+#undef DAO_DECL_WSTRING
+#pragma push_macro("DAO_DECL_VECTOR")
+#undef DAO_DECL_VECTOR
+#pragma push_macro("DAO_DECL_TREENODE")
+#undef DAO_DECL_TREENODE
+#pragma push_macro("DAO_DECL__TREE")
+#undef DAO_DECL__TREE
+#pragma push_macro("DAO_DECL_ECSTRING")
+#undef DAO_DECL_ECSTRING
+#pragma push_macro("DAO_DECL_ECDYNARRAY")
+#undef DAO_DECL_ECDYNARRAY
+#pragma push_macro("DAO_DECL_MATERIALBUILDERTEMP")
+#undef DAO_DECL_MATERIALBUILDERTEMP
+#pragma push_macro("DAO_DECL_MATERIALARTPARAMETER")
+#undef DAO_DECL_MATERIALARTPARAMETER
+#pragma push_macro("DAO_DECL_MATERIALPARAM")
+#undef DAO_DECL_MATERIALPARAM
+#pragma push_macro("DAO_DECL_MATERIALPASS")
+#undef DAO_DECL_MATERIALPASS
+#pragma push_macro("DAO_DECL_MATERIALEFFECTPASS")
+#undef DAO_DECL_MATERIALEFFECTPASS
+#pragma push_macro("DAO_DECL_TREEITER")
+#undef DAO_DECL_TREEITER
+#pragma push_macro("DAO_DECL_TREEPOSITION")
+#undef DAO_DECL_TREEPOSITION
+#pragma push_macro("DAO_DECL_FINDRESULT")
+#undef DAO_DECL_FINDRESULT
+#pragma push_macro("DAO_DECL_INS")
+#undef DAO_DECL_INS
+#pragma push_macro("DAO_DECL_PARAMPAIR")
+#undef DAO_DECL_PARAMPAIR
+#pragma push_macro("DAO_DECL_INSERTRESULT")
+#undef DAO_DECL_INSERTRESULT
+#pragma push_macro("DAO_DECL_MAP")
+#undef DAO_DECL_MAP
+#pragma push_macro("DAO_DECL_MATERIALPASSTEMP")
+#undef DAO_DECL_MATERIALPASSTEMP
 #include "Graphics/MaterialPassTemp.h"
+#pragma pop_macro("DAO_DECL_MATERIALPASSTEMP")
+#pragma pop_macro("DAO_DECL_MAP")
+#pragma pop_macro("DAO_DECL_INSERTRESULT")
+#pragma pop_macro("DAO_DECL_PARAMPAIR")
+#pragma pop_macro("DAO_DECL_INS")
+#pragma pop_macro("DAO_DECL_FINDRESULT")
+#pragma pop_macro("DAO_DECL_TREEPOSITION")
+#pragma pop_macro("DAO_DECL_TREEITER")
+#pragma pop_macro("DAO_DECL_MATERIALEFFECTPASS")
+#pragma pop_macro("DAO_DECL_MATERIALPASS")
+#pragma pop_macro("DAO_DECL_MATERIALPARAM")
+#pragma pop_macro("DAO_DECL_MATERIALARTPARAMETER")
+#pragma pop_macro("DAO_DECL_MATERIALBUILDERTEMP")
+#pragma pop_macro("DAO_DECL_ECDYNARRAY")
+#pragma pop_macro("DAO_DECL_ECSTRING")
+#pragma pop_macro("DAO_DECL__TREE")
+#pragma pop_macro("DAO_DECL_TREENODE")
+#pragma pop_macro("DAO_DECL_VECTOR")
+#pragma pop_macro("DAO_DECL_WSTRING")
 #undef ECString
 #undef vector
 #undef wstring
@@ -108,16 +165,15 @@ void* Graphics::MaterialParamTemp::CreateArt()
 
 // From src/Rendering/0x00509580_Graphics_MaterialParamTemp_Build.cpp
 // FUNCTION: 0x00509580
-void* Graphics::MaterialParamTemp::Build()
+void Graphics::MaterialParamTemp::Build()
 {
     void* art = CreateArt();
     unkD4 = (int)art;
-    return art;
 }
 
 // From src/Rendering/0x0050A4A0_Graphics_MaterialParamTemp_ReadAttributes.cpp
 // FUNCTION: 0x0050A4A0
-void Graphics::MaterialParamTemp::ReadAttributes(wchar_t** attributes)
+void Graphics::MaterialParamTemp::ReadAttributes(const wchar_t** attributes)
 {
     int i = 0;
     if (attributes[0] == 0)

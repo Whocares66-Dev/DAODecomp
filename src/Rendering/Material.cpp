@@ -8,14 +8,19 @@ namespace MaterialStorage { typedef std::wstring wstring; }
 #define MATERIAL_STRING_0 MaterialString
 #define MATERIAL_STRING_1 MaterialString
 #define MATERIAL_STRING_2 MaterialString
-#define MATERIAL_STRING_3 wstring
-#define MATERIAL_STRING_4 wstring
+#define MATERIAL_STRING_3 MaterialString
+#define MATERIAL_STRING_4 MaterialString
+#define MATERIAL_STRING_5 MaterialString
+#define MATERIAL_STRING_6 wstring
+#define MATERIAL_STRING_7 wstring
 #define MATERIAL_JOIN_IMPL(a, b) a##b
 #define MATERIAL_JOIN(a, b) MATERIAL_JOIN_IMPL(a, b)
 #define wstring MATERIAL_JOIN(MATERIAL_STRING_, __COUNTER__)
 #include "../../include/Graphics/Material.h"
 #undef wstring
 #undef std
+// The verified empty destructor is inline at this call site in the executable.
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 

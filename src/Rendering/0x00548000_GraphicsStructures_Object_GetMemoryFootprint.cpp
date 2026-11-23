@@ -1,3 +1,6 @@
+#include "GraphicsStructures/Dependency.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/TriggerSubObject.h"  // verified class header (tools/adopt.py)
+#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadBarrier();
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_ReadBarrier, _WriteBarrier)
@@ -22,17 +25,7 @@ public:
 }
 
 namespace GraphicsStructures {
-class Dependency {
-public:
-    virtual ~Dependency();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
-};
 
-class TriggerSubObject {
-public:
-    virtual ~TriggerSubObject();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
-};
 
 __forceinline void GetExportFootprint(ExportValue& value, unsigned* system, unsigned* other)
 {
@@ -40,49 +33,64 @@ __forceinline void GetExportFootprint(ExportValue& value, unsigned* system, unsi
         reinterpret_cast<Graphics::MaterialArtVector4f*>(&value);
     switch (value.valueType) {
     case 0:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int*)system, (int*)other);
         _ReadBarrier();
         break;
     case 1:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int*)system, (int*)other);
         _WriteBarrier();
         break;
     case 2:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int*)system, (int*)other);
         _ReadWriteBarrier();
         break;
     case 3:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int*)system, (int*)other);
         break;
     }
 }
 }
 
 namespace Physics {
-class PhysicsObject {
-public:
-    virtual ~PhysicsObject();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
-};
 }
 
 namespace ECBase {
-template<class T> class ECDynArray {
+template<> class ECDynArray<Animation::ModelAnimationTree*> {
 public:
-    T* first;
-    T* last;
+    Animation::ModelAnimationTree** first;
+    Animation::ModelAnimationTree** last;
     int pad[2];
     __forceinline unsigned Size() const { if (first == 0) return 0; return unsigned(last-first); }
-    __forceinline T& at(unsigned i) { if (!(i < Size())) _invalid_parameter_noinfo(); return *(first+i); }
-    __forceinline T& operator[](unsigned i) { if (i < Size()) return at(i); return s_default; }
-    static T s_default;
+    __forceinline Animation::ModelAnimationTree*& at(unsigned i) { if (!(i < Size())) _invalid_parameter_noinfo(); return *(first+i); }
+    __forceinline Animation::ModelAnimationTree*& operator[](unsigned i) { if (i < Size()) return at(i); return s_default; }
+    static Animation::ModelAnimationTree* s_default;
+};
+template<> class ECDynArray<GraphicsStructures::ExportValue> {
+public:
+    GraphicsStructures::ExportValue* first;
+    GraphicsStructures::ExportValue* last;
+    int pad[2];
+    __forceinline unsigned Size() const { if (first == 0) return 0; return unsigned(last-first); }
+    __forceinline GraphicsStructures::ExportValue& at(unsigned i) { if (!(i < Size())) _invalid_parameter_noinfo(); return *(first+i); }
+    __forceinline GraphicsStructures::ExportValue& operator[](unsigned i) { if (i < Size()) return at(i); return s_default; }
+    static GraphicsStructures::ExportValue s_default;
+};
+template<> class ECDynArray<GraphicsStructures::Dependency*> {
+public:
+    GraphicsStructures::Dependency** first;
+    GraphicsStructures::Dependency** last;
+    int pad[2];
+    __forceinline unsigned Size() const { if (first == 0) return 0; return unsigned(last-first); }
+    __forceinline GraphicsStructures::Dependency*& at(unsigned i) { if (!(i < Size())) _invalid_parameter_noinfo(); return *(first+i); }
+    __forceinline GraphicsStructures::Dependency*& operator[](unsigned i) { if (i < Size()) return at(i); return s_default; }
+    static GraphicsStructures::Dependency* s_default;
 };
 }
 
 namespace GraphicsStructures {
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IMemoryFootprint {
 public:
-    virtual void GetMemoryFootprint(unsigned int* system, unsigned int* other);
+    virtual void GetMemoryFootprint(int* system, int* other);
 private:
     char pad0[0x20 + 8 - 12];
     int unk20;
@@ -108,11 +116,11 @@ public:
 }
 
 // FUNCTION:0x00548000
-void GraphicsStructures::Object::GetMemoryFootprint(unsigned int* system, unsigned int* other)
+void GraphicsStructures::Object::GetMemoryFootprint(int* system, int* other)
 {
     unsigned i;
-    unsigned int* po = other;
-    unsigned int* ps = system;
+    unsigned int* po = (unsigned*)other;
+    unsigned int* ps = (unsigned*)system;
     unsigned count;
     unsigned sys, oth;
     *ps = 0;
@@ -121,7 +129,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(unsigned int* system, unsign
     *ps += unk20 * 2;
     *ps += textureVariantSize * 2;
     if (rootNode != 0) {
-        ((Graphics::IMemoryFootprint*)((char*)rootNode + 0xc))->GetMemoryFootprint(&sys, &oth);
+        ((Graphics::IMemoryFootprint*)((char*)rootNode + 0xc))->GetMemoryFootprint((int*)&sys, (int*)&oth);
         *ps += sys;
         *po += oth;
     }
@@ -135,7 +143,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(unsigned int* system, unsign
         }
     }
     if (physicsObject != 0) {
-        physicsObject->GetMemoryFootprint(&sys, &oth);
+        physicsObject->GetMemoryFootprint((int*)&sys, (int*)&oth);
         *ps += sys;
         *po += oth;
     }
@@ -158,13 +166,13 @@ void GraphicsStructures::Object::GetMemoryFootprint(unsigned int* system, unsign
         count = dependencies.Size();
         _ReadWriteBarrier();
         for (i = 0; i < count; ++i) {
-            dependencies[i]->GetMemoryFootprint(&sys, &oth);
+            dependencies[i]->GetMemoryFootprint((int*)&sys, (int*)&oth);
             *ps += sys;
             *po += oth;
         }
     }
     if (triggerSubObject != 0) {
-        triggerSubObject->GetMemoryFootprint(&sys, &oth);
+        triggerSubObject->GetMemoryFootprint((int*)&sys, (int*)&oth);
         *ps += sys;
         *po += oth;
     }

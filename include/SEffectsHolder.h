@@ -9,6 +9,7 @@ class CGameEffect : public CDataArrays { public:
 class Stub { public: bool flag; float value; bool IsFloatAt0x4_NotNegative(); CGameEffect* GetDword_0x0(); };
 class EffectList : public Stub { public: void WriteToSave(void*); void ReadFromSave(void*,void*,void*); void CollectEffectsMatchingPattern(void*,void*); };
 namespace std { template<class T> class vector { public:
+ vector() {}
  vector(unsigned int); void _Tidy() throw(); ~vector() throw() { _Tidy(); }
  int unk00; T* first; T* last; T* end;
 }; }

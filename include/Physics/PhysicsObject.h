@@ -26,9 +26,13 @@ public:
  void Normalize();
  static Quaternion Multiply(const Quaternion&,const Quaternion&);
 };
+#if defined(IMemoryFootprint)
 namespace Graphics {
 class IMemoryFootprint { public: virtual ~IMemoryFootprint() {} virtual void GetMemoryFootprint(int*,int*) = 0; };
 }
+#else
+#include "Graphics/IMemoryFootprint.h"
+#endif
 namespace ECBase {
 class ECString {
 public:

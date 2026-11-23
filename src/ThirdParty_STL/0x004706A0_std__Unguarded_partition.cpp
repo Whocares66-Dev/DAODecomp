@@ -1,9 +1,9 @@
 #include <algorithm>
+#include "Renderer/SOMaterialSort.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class IRenderableNode; }
 namespace Renderer {
-class SOMaterialSort { public: bool Less(Graphics::IRenderableNode*, Graphics::IRenderableNode*) const; };
-struct MaterialSortLess : SOMaterialSort {
- bool operator()(Graphics::IRenderableNode* const& a, Graphics::IRenderableNode* const& b) const { return Less(a,b); }
+struct MaterialSortLess {
+ bool operator()(Graphics::IRenderableNode* const& a, Graphics::IRenderableNode* const& b) const { return reinterpret_cast<const SOMaterialSort*>(this)->Less(a,b); }
 };
 }
 // FUNCTION: 0x004706A0 std::_Unguarded_partition<Graphics::IRenderableNode **,Renderer::MaterialSortLess>

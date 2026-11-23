@@ -11,7 +11,19 @@
 #define std MaterialParamStorage
 #define ECBase MaterialParamStrings
 #define MaterialBuilderTemp MaterialParamBuilderBase
+#pragma push_macro("DAO_DECL_WSTRING")
+#undef DAO_DECL_WSTRING
+#pragma push_macro("DAO_DECL_ECSTRING")
+#undef DAO_DECL_ECSTRING
+#pragma push_macro("DAO_DECL_MATERIALBUILDERTEMP")
+#undef DAO_DECL_MATERIALBUILDERTEMP
+#pragma push_macro("DAO_DECL_MATERIALPARAMTEMP")
+#undef DAO_DECL_MATERIALPARAMTEMP
 #include "Graphics/MaterialParamTemp.h"
+#pragma pop_macro("DAO_DECL_MATERIALPARAMTEMP")
+#pragma pop_macro("DAO_DECL_MATERIALBUILDERTEMP")
+#pragma pop_macro("DAO_DECL_ECSTRING")
+#pragma pop_macro("DAO_DECL_WSTRING")
 #undef MaterialBuilderTemp
 #undef ECBase
 #undef std
@@ -19,7 +31,37 @@
 #define std MaterialInternalParamStorage
 #define ECBase MaterialInternalParamStrings
 #define MaterialBuilderTemp MaterialInternalParamBuilderBase
+#pragma push_macro("DAO_DECL_STRING")
+#undef DAO_DECL_STRING
+#pragma push_macro("DAO_DECL_WSTRING")
+#undef DAO_DECL_WSTRING
+#pragma push_macro("DAO_DECL_ECSTRING")
+#undef DAO_DECL_ECSTRING
+#pragma push_macro("DAO_DECL_MATERIALPARAM")
+#undef DAO_DECL_MATERIALPARAM
+#pragma push_macro("DAO_DECL_MATERIALPARAMREF")
+#undef DAO_DECL_MATERIALPARAMREF
+#pragma push_macro("DAO_DECL_MATERIALPARAMVECTOR4ARRAY")
+#undef DAO_DECL_MATERIALPARAMVECTOR4ARRAY
+#pragma push_macro("DAO_DECL_TEMPLATESHADERPARAM")
+#undef DAO_DECL_TEMPLATESHADERPARAM
+#pragma push_macro("DAO_DECL_MATERIALBUILDERTEMP")
+#undef DAO_DECL_MATERIALBUILDERTEMP
+#pragma push_macro("DAO_DECL_MATERIALPASSTEMP")
+#undef DAO_DECL_MATERIALPASSTEMP
+#pragma push_macro("DAO_DECL_MATERIALINTERNALPARAMTEMP")
+#undef DAO_DECL_MATERIALINTERNALPARAMTEMP
 #include "Graphics/MaterialInternalParamTemp.h"
+#pragma pop_macro("DAO_DECL_MATERIALINTERNALPARAMTEMP")
+#pragma pop_macro("DAO_DECL_MATERIALPASSTEMP")
+#pragma pop_macro("DAO_DECL_MATERIALBUILDERTEMP")
+#pragma pop_macro("DAO_DECL_TEMPLATESHADERPARAM")
+#pragma pop_macro("DAO_DECL_MATERIALPARAMVECTOR4ARRAY")
+#pragma pop_macro("DAO_DECL_MATERIALPARAMREF")
+#pragma pop_macro("DAO_DECL_MATERIALPARAM")
+#pragma pop_macro("DAO_DECL_ECSTRING")
+#pragma pop_macro("DAO_DECL_WSTRING")
+#pragma pop_macro("DAO_DECL_STRING")
 #undef MaterialBuilderTemp
 #undef ECBase
 #undef std
@@ -114,7 +156,7 @@ public:
 
 // From src/Rendering/0x0050A140_Graphics_MaterialParamSetTemp_ReadAttributes.cpp
 // FUNCTION: 0x0050A140
-void Graphics::MaterialParamSetTemp::ReadAttributes(wchar_t** attributes)
+void Graphics::MaterialParamSetTemp::ReadAttributes(const wchar_t** attributes)
 {
     int i = 0;
     while (attributes[i] != 0) {

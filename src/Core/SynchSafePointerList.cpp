@@ -1,3 +1,4 @@
+#include "Multithreading/ScopedLock.h"
 #include "../../include/Multithreading/SynchSafePointerList.h"
 
 // From src/Core/0x004FA600_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp

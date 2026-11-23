@@ -1,4 +1,5 @@
 #include "../../include/Graphics/MaterialArtVector4f.h"
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
@@ -50,7 +51,7 @@ int Graphics::MaterialArtVector4f::GetType()
 
 // From src/Rendering/0x0050F210_Graphics_MaterialArtVector4f_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050F210
-void Graphics::MaterialArtVector4f::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+void Graphics::MaterialArtVector4f::GetMemoryFootprint(int* own, int* children)
 {
     *own = 0;
     *children = 0;
