@@ -1,30 +1,19 @@
 #include <windows.h>
+#include "Math/AABB.h"
+inline Math::CollisionObject::~CollisionObject() {}
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
+#include <string>
+#include <vector>
+// Preserve the executable's out-of-line STL calls.
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> void std::vector<void*>::_Tidy() throw();
 
 namespace Math {
 class Sphere {
 public:
     virtual ~Sphere() {}
     int pad[(0xa4 / 4) - 1];
-};
-class CollisionObject {
-public:
-    virtual ~CollisionObject() {}
-    int pad[(0x164 / 4) - 1];
 };
 }
 
@@ -77,7 +66,9 @@ public:
 class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode {
 public:
     virtual ~ObjectNodeEmitter();
-    Math::CollisionObject collision;
+    // The bounds occupy +0x1B0..+0x2F0; text starts at +0x314.
+    Math::AABB collision;
+    int collisionTail[0x24/4];
     std::wstring text;
     int pad1[(0x420 - 0x330) / 4];
     Math::Sphere sphere;

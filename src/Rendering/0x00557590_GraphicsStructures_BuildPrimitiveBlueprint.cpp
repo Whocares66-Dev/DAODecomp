@@ -4,10 +4,7 @@
 #include "dao_vc8_intrin.h"
 #include "ECBase/ECString.h"
 #undef wstring
-// MeshChunk's opaque legacy string has the same representation as wstring.
-#define wstring MeshChunkWideString
 #include "GraphicsStructures/MeshChunk.h"
-#undef wstring
 #include <xutility>
 namespace std {
 template<> class vector<unsigned int> {
