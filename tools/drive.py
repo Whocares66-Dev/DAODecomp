@@ -149,21 +149,15 @@ def local_commands(addr, label):
             (candidate, label, addr)]
 
 
-def cli_command(backend, model, effort, timeout, repo, workspace, prompt, commands, allowed, *, remote=False, writable=None):
+def cli_command(backend, model, effort, timeout, repo, workspace, prompt, commands, allowed, *, writable=None):
     slug = codex_model(model) or AGY_ALIASES.get(model) or model
     if backend == 'codex':
         # the repo root, never a per-job folder: Codex sets its Windows sandbox up once per new working folder, and
         # class jobs each started one, all hanging at once (2026-11-22 01:57-03:00); the job folder is inside the repo
-        cwd = repo / workspace if remote else repo
-        extra_dirs = []
-        if remote:
-            compile_tmp = repo / 'build/out/tmp'
-            compile_tmp.mkdir(parents=True, exist_ok=True)
-            extra_dirs = ['--add-dir', str(compile_tmp)]
         cmd = [shutil.which('codex') or 'codex', 'exec', '-m', slug, '-c',
                'model_reasoning_effort=' + (effort or 'medium'),
                *(['-c', 'project_doc_max_bytes=0'] if writable else []),
-               *(['--ignore-user-config'] if remote else codex_no_mcp()),
+               *codex_no_mcp(),
                # DAO_CODEX_SANDBOX: the cloud VM sets danger-full-access (Codex's Windows sandbox is not set up there;
                # the VM is disposable and holds nothing sensitive); everywhere else the default stands
                '-s', os.environ.get('DAO_CODEX_SANDBOX', 'workspace-write'), '--skip-git-repo-check',
@@ -171,7 +165,7 @@ def cli_command(backend, model, effort, timeout, repo, workspace, prompt, comman
                # size made every session start crawl (agents' TEMP points inside the project instead)
                '-c', 'sandbox_workspace_write.exclude_tmpdir_env_var=true',
                '-c', 'sandbox_workspace_write.exclude_slash_tmp=true',
-               '--ephemeral', '--json', *extra_dirs, '-C', str(cwd), '-']
+               '--ephemeral', '--json', '-C', str(repo), '-']
         stdin = prompt
     elif backend == 'agy':
         root = repo.as_posix()
@@ -298,7 +292,6 @@ def read_jsonl(path):
     return out
 
 
-
 def local_when(row):
     """A row's time as local ISO text, comparable across machines. VM rows (vm_event/host) carry naive UTC times; other
     naive times are local; aware times are converted (2026-11-22 19:55: requeues of VM-run jobs were compared as text
@@ -321,11 +314,11 @@ class Pipeline:
     def __init__(self, a):
         self.a = a
         self.settings = config.Settings(a)
+        # drive_jobs still serializes this field in its job manifest.
+        a.hosts = {}
         self.exhausted, self.clients, self.busy = set(), {}, {}
         self.configure_keys()
-        self.remotes = {}
         self.configure_tiers()
-        self._cpu_cache = {}
         self.host_health = {}
         self.cpu_states = {}
         self.account_out = {}
@@ -389,27 +382,19 @@ class Pipeline:
         self.tiers = self.a.tiers.split(',')
         self.groups = [t.split('|') for t in self.tiers]
         self.routes = {m: config.resolve(m, self.subscription) for group in self.groups for m in group}
-        if self.a.batch_worker and any(r.host != 'local' for r in self.routes.values()):
-            raise ValueError('batch workers require local runners')
         self.models = [self.routes[g[0]].model for g in self.groups]
-        self.model_group, self.vm_models = {}, {}
+        self.model_group = {}
         for i, group in enumerate(self.groups):
             for m in group:
                 r = self.routes[m]
-                if r.host != 'local':
-                    self.vm_models[r.name] = r.slug
                 for k in (r.name, r.slug + ':' + r.backend, r.model + ':' + r.backend):
                     self.model_group.setdefault(k, i)
-                if r.host == 'local':
-                    self.model_group.setdefault(r.slug + ('@api' if r.provider == 'openai' else ''), i)
-                    if r.provider == 'openai':
-                        self.model_group.setdefault(r.model + '@api', i)
-                    elif (r.runner == 'codex' and codex_model(r.model) or r.runner == 'agy' and agy_model(r.model)
-                          or r.runner == 'claude' and (r.model in ('haiku', 'sonnet', 'opus') or r.model.startswith('claude-'))):
-                        self.model_group.setdefault(r.model, i)
-                elif r.backend == 'api@vm':
-                    for model in (r.slug, r.model):
-                        self.model_group.setdefault(model + '@vm', i)
+                self.model_group.setdefault(r.slug + ('@api' if r.provider == 'openai' else ''), i)
+                if r.provider == 'openai':
+                    self.model_group.setdefault(r.model + '@api', i)
+                elif (r.runner == 'codex' and codex_model(r.model) or r.runner == 'agy' and agy_model(r.model)
+                      or r.runner == 'claude' and (r.model in ('haiku', 'sonnet', 'opus') or r.model.startswith('claude-'))):
+                    self.model_group.setdefault(r.model, i)
         self.active_backends = {r.backend for r in self.routes.values()}
 
     def canonical_caps(self, values):
@@ -440,21 +425,6 @@ class Pipeline:
                 return busy < mapping[name]
         return True
 
-    def remote_for(self, host):
-        endpoint = self.endpoint(host)
-        if endpoint not in self.remotes:
-            from cloud.remote import Remote
-            self.remotes[endpoint] = Remote(self.a.hosts[host])
-        return self.remotes[endpoint]
-
-    @property
-    def vm(self):
-        return self.remote_for('vm')
-
-    @vm.setter
-    def vm(self, remote):
-        self.remotes[self.endpoint('vm')] = remote
-
     def dispatch_meta(self, meta, member, tier, size):
         meta = dict(meta)
         kind = meta.get('kind', 'decompile')
@@ -483,7 +453,7 @@ class Pipeline:
                 return False
         if not self.provider_room(route, room) or self.account_out.get(route.account, 0) > time.time():
             return False
-        if route.provider == 'anthropic' and (self.keys or ':' in route.name or route.host != 'local'):
+        if route.provider == 'anthropic' and (self.keys or ':' in route.name):
             if not any(not room or self.busy.get(k, 0) < self.a.per_key for k in self.live_keys()):
                 return False
         return self.backend_ready(route.backend)
@@ -525,9 +495,6 @@ class Pipeline:
             self.cap_at = now
             for b, cap in list(self.caps.items()):
                 lim = self.limit_of(b)
-                host = b.split('@')[1]
-                if host != 'local' and (self.host_health.get(self.endpoint(host)) or (cap > 0 and not self.vm_cpu(host))):
-                    continue
                 if self.wanted.pop(b, False) and cap < lim and any(self.available(m) for m, r in self.routes.items() if r.backend == b):
                     self.caps[b] = min(lim, cap + self.a.ramp_step)
                     print('[%s] %s: up to %d agents' % (time.strftime('%H:%M:%S'), b, self.caps[b]), flush=True)
@@ -575,8 +542,6 @@ class Pipeline:
             for m in self.groups[tier]:
                 route = self.routes[m]
                 b = route.backend
-                if job and work_id.kind(job) != "function" and route.host != "local":
-                    continue  # class artifacts travel through independent VM batches
                 if not self.available(m):
                     continue
                 if self.host_busy(route.host) >= self.host_limit(route.host):
@@ -602,9 +567,7 @@ class Pipeline:
         return (best[1], best[2]) if best else (None, None)
 
     def endpoint(self, host):
-        if host == 'local':
-            return host
-        return '/'.join(config.vm_target(self.a.hosts[host]))
+        return host
 
     def reserve(self, backend, endpoint, provider):
         for slots, key in ((self.backend_busy, backend), (self.machine_busy, endpoint),
@@ -658,7 +621,11 @@ class Pipeline:
             counts = self.refill_functions()
         else:
             self.queue = []
-        if mode != 'functions':
+        repairs = []
+        if not self.a.batch_worker and (REPO/'build/batch-verification/repairs').is_dir():
+            from batch_verify import open_repairs, repair_request
+            repairs = open_repairs(REPO)
+        if mode != 'functions' or repairs:
             function_jobs = self.queue
             self.queue = []
             import source_jobs
@@ -666,14 +633,20 @@ class Pipeline:
             last = {r['address']: r for r in source_jobs.records(history)}
             forced = {r['address']: r for r in read_jsonl(REQUEUE)}
             held = self.taken | {j[0] for j in self.front}
-            for job in source_jobs.inventory(REPO, mode, only, self.a.batch_worker):
+            inventory = source_jobs.inventory(REPO, mode, only, self.a.batch_worker) if mode != 'functions' else []
+            for job in dict.fromkeys([*repairs, *inventory]):
                 key = work_id.filename(job)
                 if (job in held or only is not None and job not in only or (CLAIMS/key).exists() or
-                        any((path/(key+'.json')).exists() for path in (TRIAGE, TRIAGE/'dropped'))):
+                        job not in repairs and self.held(job)):
                     continue
                 prev = last.get(job, {})
                 req = forced.get(job, {})
-                if local_when(req) <= local_when(prev):
+                if job in repairs:
+                    repair = repair_request(REPO, job)
+                    if not repair:
+                        continue
+                    req = dict(kind='retry', layer=1, hint=repair['hint'])
+                elif local_when(req) <= local_when(prev):
                     req = {}
                 if (self.a.requeued_only and not req) or (self.a.batch_worker and prev.get('result') == 'match'):
                     continue
@@ -806,13 +779,25 @@ class Pipeline:
             self._cutoffs, self._cutoffs_at = last, self._refill_no
         return self._cutoffs.get(addr, '')
 
+    @staticmethod
+    def held(addr):
+        """A triage record (held, or settled at the top tier) or a drop: the job must not start by any path."""
+        key = work_id.filename(addr) + '.json'
+        return (TRIAGE / key).exists() or (TRIAGE / 'dropped' / key).exists()
+
+    def startable(self, addr):
+        """The one check every launch path makes before starting a job."""
+        if work_id.kind(addr) == 'function' and any((REPO / 'src').glob('*/%s_*.cpp' % addr)):
+            return False  # matched since the queue was built (by another agent, a recheck or a script)
+        return not self.held(addr)
+
     def next_job(self):
         with self.lock:
             while self.front or self.queue:
                 job = self.front.pop(0) if self.front else self.queue.pop(0)
                 addr = job[0]
-                if work_id.kind(addr) == 'function' and any((REPO / 'src').glob('*/%s_*.cpp' % addr)):
-                    continue  # matched since the queue was built (by another agent, a recheck or a script)
+                if not self.startable(addr):
+                    continue
                 try:
                     CLAIMS.mkdir(parents=True, exist_ok=True)
                     with open(CLAIMS / work_id.filename(addr), 'x') as f:
@@ -1068,8 +1053,6 @@ class Pipeline:
                     raise
                 row = dict(address=addr, name=name, size=size, model=member, result='error', report=str(exc),
                            when=now(), checks=0, seconds=0, cost_usd=0, auth=backend, backend=backend, score=None)
-            if row.get('vm_rate_limit'):
-                self.hit_limit(backend, row['vm_rate_limit'], self.routes[member].account)
             if work_id.kind(addr) != 'function':
                 import source_jobs
                 row['layer'] = tier
@@ -1112,16 +1095,6 @@ class Pipeline:
                 source_jobs.retry_context(REPO, addr, meta['why'])
             if event:
                 atomic_json(source_jobs.paths(REPO, addr)[0]/'active-attempt.json', event)
-        if route.host != 'local':
-            from cloud import vmjob
-            since, t0 = now(), time.time()
-            remote = self.remote_for(route.host)
-            row = vmjob.run(remote, addr, route.slug, effort, budget,
-                            max(1, int(self.a.subscription_timeout * 60)), runner=route.runner,
-                            provider=route.provider, key_env=key, member=(route.slug + ':' + route.backend if ':' in route.name or route.backend != 'api@vm' else None))
-            row.update(address=addr, name=name, size=size, model=route.name, when=since, effort=effort,
-                       start_time=t0, kind=meta.get('kind'), backend=route.backend, endpoint=self.endpoint(route.host), account=route.account)
-            return row
         label = 'route:' + route.slug + ':' + route.backend if ':' in route.name else None
         if route.runner in ('codex', 'claude', 'agy'):
             row = self.run_cli(addr, name, size, model, meta, route.runner, label)
@@ -1363,14 +1336,7 @@ class Pipeline:
         report = row['report'] or ''
         backend = row.get('backend') or config.backend(row.get('auth', ''))
         account = row.get('account') or ('openai' if backend.startswith('api@') else backend.partition('@')[0])
-        host = backend.partition('@')[2]
-        endpoint = row.get('endpoint') or (self.endpoint(host) if host in self.a.hosts else host)
-        remote_job = row.get('auth') == 'vm'
-        vm_error = remote_job and result == 'error' and row.get('transport_error', True)
-        if (host and host != 'local' and result in ('match', 'giveup')
-                and row.get('start_time', time.time()) >= self.host_health.get(endpoint, 0)):
-            self.host_health.pop(endpoint, None)
-        if work_id.kind(addr) == 'function' and result not in ('match', 'giveup') and not remote_job and not row.get('salvaged'):
+        if work_id.kind(addr) == 'function' and result not in ('match', 'giveup') and row.get('auth') != 'vm' and not row.get('salvaged'):
             try:
                 self.salvage(row)
             except Exception as e:  # salvaging is a courtesy: never let it lose the run's record
@@ -1378,6 +1344,8 @@ class Pipeline:
         requeue = triage = None
         if result == 'match':
             pass
+        elif work_id.kind(addr) != 'function' and row.get('batch_repair_failed'):
+            triage = 'batch verification: fix-up failed'
         elif result == 'giveup' and work_id.kind(addr) != 'function':
             if tier + 1 < len(self.tiers):
                 self.meta[addr].update(layer=tier+1, effort='high', why=report[-600:])
@@ -1432,24 +1400,6 @@ class Pipeline:
                 requeue = (addr, name, size, tier + 1)
             else:
                 triage = self.top_reason(tier)
-        elif vm_error:
-            # Lost SSH, a stale RESULT or a dead VM says nothing about this function.
-            with self.lock:
-                if report.startswith('rate limited:'):
-                    if key and CREDIT.search(report):
-                        self.exhausted.add(key)
-                        if not self.keys.keys() - self.exhausted:
-                            self.all_keys_spent()
-                    else:
-                        self.hit_limit(backend, report, 'key:' + key if key else account, row.get('reset_at'))
-                else:
-                    self.host_health[endpoint] = time.time()
-                    state = self.cpu_states.setdefault(endpoint, {})
-                    state['limit'] = min(state.get('limit', self.a.max_parallel), max(1, self.machine_busy.get(endpoint, 0) - 1))
-                    for b in self.active_backends:
-                        if self.endpoint(b.split('@')[1]) == endpoint:
-                            self.backend_out[b] = time.time() + 60
-            requeue = (addr, name, size, tier)
         elif CREDIT.search(report) and key is not None:
             with self.lock:
                 if key in self.keys and key not in self.exhausted:
@@ -1477,8 +1427,9 @@ class Pipeline:
             else:
                 requeue = (addr, name, size, tier)
         if triage:
-            self.to_triage(addr, name, size, triage, report)
-        if not self.filing and (not remote_job or result not in ('match', 'giveup')):
+            if not row.get('batch_repair_failed'):
+                self.to_triage(addr, name, size, triage, report)
+        if not self.filing and (row.get('auth') != 'vm' or result not in ('match', 'giveup')):
             self.release(addr)
         with self.lock:
             if requeue:
@@ -1497,7 +1448,7 @@ class Pipeline:
             # infrastructure (2026-11-20: Luna's unfiled endings tripped it twice); salvage keeps their code
             finished = (re.search(r'RESULT 0x[0-9A-Fa-f]{8} (?:GIVEUP|MATCH)', report)
                         or re.search(r'stream disconnected|network error|Transport error', report))
-            if not vm_error and result != 'giveup' and not finished and not RATE_LIMITED.search(report) and not CREDIT.search(report):
+            if result != 'giveup' and not finished and not RATE_LIMITED.search(report) and not CREDIT.search(report):
                 self.recent = (self.recent + [result == 'match'])[-self.a.breaker_window:]
                 if len(self.recent) >= self.a.breaker_window and self.recent.count(False) / len(self.recent) > self.a.breaker_rate \
                         and time.time() > self.paused_until:
@@ -1548,9 +1499,9 @@ class Pipeline:
             self.commit_held = False
         if {'api_key_env', 'subscription_fallback'} & changes.keys():
             self.configure_keys()
-        if {'tiers', 'hosts', 'api_key_env', 'subscription_fallback'} & changes.keys():
+        if {'tiers', 'api_key_env', 'subscription_fallback'} & changes.keys():
             self.configure_tiers()
-        if {'tiers', 'hosts', 'api_key_env', 'subscription_fallback', 'cap_start', 'cap_max', 'backend_parallel', 'max', 'caps'} & changes.keys():
+        if {'tiers', 'api_key_env', 'subscription_fallback', 'cap_start', 'cap_max', 'backend_parallel', 'max', 'caps'} & changes.keys():
             self.cap_max = {**self.canonical_caps(self.settings.current['backend_parallel']),
                             **self.canonical_caps(self.control.get('caps', {})),
                             **self.canonical_caps(self.control.get('max', {}))}
@@ -1588,8 +1539,6 @@ class Pipeline:
 
     def should_stop(self):
         a = self.a
-        if a.batch_worker and os.environ.get('DAO_BATCH_DRAIN') and Path(os.environ['DAO_BATCH_DRAIN']).exists():
-            return True
         return (self.stop.is_set() or (a.count and self.launched >= a.count)
                 or (a.hours and time.time() - self.started > a.hours * 3600)
                 or (a.budget_usd and self.cost >= a.budget_usd))
@@ -1611,36 +1560,21 @@ class Pipeline:
     def host_busy(self, host):
         return self.machine_busy.get(self.endpoint(host), 0)
 
-    def vm_cpu(self, host):
-        from drive_vm import cpu_sample
-        instance = self.a.hosts[host]
-        now = time.monotonic()
-        at, sample = self._cpu_cache.get(instance, (-1, None))
-        if at < 0 or now - at >= min(2, self.a.ramp_seconds):
-            sample = cpu_sample(REPO, instance)
-            self._cpu_cache[instance] = now, sample
-        return sample
-
     def host_limit(self, host):
         now = time.time()
         endpoint = self.endpoint(host)
         state = self.cpu_states.setdefault(endpoint, {})
-        lim = min(state.get('limit', self.a.max_parallel if host == 'local' else max(1, self.a.cap_start)),
+        lim = min(state.get('limit', self.a.max_parallel),
                   self.a.max_parallel)
         if now - state.get('at', 0) < self.a.ramp_seconds:
             return lim
         state['at'] = now
-        if host == 'local':
-            try:
-                import psutil
-                times = psutil.cpu_times()
-                sample = (sum(times), times.idle)
-            except (ImportError, OSError):
-                return lim
-        else:
-            sample = self.vm_cpu(host)
-            if not sample:
-                return lim
+        try:
+            import psutil
+            times = psutil.cpu_times()
+            sample = (sum(times), times.idle)
+        except (ImportError, OSError):
+            return lim
         prev = state.get('sample')
         state['sample'] = sample
         if not prev or sample[0] <= prev[0]:
@@ -1654,7 +1588,7 @@ class Pipeline:
             lim = max(self.a.ramp_step, min(lim, running) - self.a.ramp_step)
         elif self.a.cpu_low <= ema < self.a.cpu_high:
             lim = min(lim, max(self.a.ramp_step, running))
-        elif state['cool'] and (state['cool'] >= 3 or ema < 50) and not self.host_health.get(endpoint):
+        elif state['cool'] and (state['cool'] >= 3 or ema < 50):
             lim = min(self.a.max_parallel, lim + self.a.ramp_step)
             state['cool'] = 0
         if lim != state.get('limit'):
@@ -1700,10 +1634,9 @@ def parser():
     ap.add_argument('--hours', type=float, default=0.0)
     ap.add_argument('--budget-usd', type=float, default=0.0, help='stop once agents report this much spent (0: no limit)')
     ap.add_argument('--forever', action='store_true', help='when the queue is empty, wait for requeues instead of exiting')
-    ap.add_argument('--hosts', type=json.loads, default=config.DEFAULT_HOSTS, help='JSON object mapping host names to VM instances')
     ap.add_argument('--tiers', default='haiku,haiku:high,sonnet,sonnet:high,opus,opus:high',
-                    help='comma-separated layers of pipe-separated model[:runner][@host] members, optionally '
-                         'followed by :effort. Runners: codex, claude, agy, api. See --hosts.')
+                    help='comma-separated layers of pipe-separated model[:runner] members, optionally '
+                         'followed by :effort. Runners: codex, claude, agy, api.')
     ap.add_argument('--haiku-max', type=int, default=130, help='complexity up to which a function starts on haiku '
                     '(default 130: about 100 bytes, where Haiku matched 60-87%% of fresh functions; measured 2026-11-20)')
     ap.add_argument('--sonnet-max', type=int, default=10**9, help='complexity up to which it starts on sonnet')
@@ -1779,7 +1712,7 @@ def main():
                 previous = read(role.build / 'driver-defaults.json', {})
                 defaults = argparse.Namespace(**{k: v for k, v in previous.items() if k in vars(a)})
                 a = ap.parse_args(namespace=defaults)
-            print('Tier defaults: terra = terra:codex@local, terra@api = terra:api@local, terra@vm = terra:api@vm', flush=True)
+            print('Tier defaults: terra = terra:codex@local, terra@api = terra:api@local', flush=True)
             p = Pipeline(a)
             atomic_json(role.build / 'driver-defaults.json', {k: v for k, v in vars(a).items() if k != 'takeover'})
             Scheduler(p, role).serve()
