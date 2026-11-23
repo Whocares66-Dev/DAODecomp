@@ -23,7 +23,7 @@ public:
         return &s_default;
     }
     __forceinline T* GetOrDefault(unsigned int n) {
-        if (n < size()) return &ElementAt(n);
+        if (this->_Myfirst != 0 && n < this->size()) return &ElementAt(n);  // the null test is in the exe (0x0060FDA0)
         return &s_default;
     }
     __forceinline const T* GetData() const {
@@ -34,6 +34,7 @@ public:
     bool Contains(const T& value);
     void DeleteAll(bool deleteElements);
     void Remove(const T& value);
+    void InsertAt(const T& value, unsigned int index);  // 0x006CE860 (void*): insert before index, or push_back past the end
     // engine methods the exe has out of line (from the generated header's exe evidence)
     unsigned int GetSize();
     unsigned int GetCount();

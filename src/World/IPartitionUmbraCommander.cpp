@@ -244,7 +244,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         return;
     }
     case 0x60: {
-        char* src = cmd->getTextMessage();
+        const char* src = cmd->getTextMessage();
         wchar_t buf[254];
         mbstowcs(buf, src, 0xff);
         return;

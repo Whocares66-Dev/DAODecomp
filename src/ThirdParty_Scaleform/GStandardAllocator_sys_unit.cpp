@@ -463,6 +463,7 @@ void GStandardAllocator::FreeImpl(void *memArg, bool alignedArg)
     }
 }
 
+// FUNCTION: 0x0041B010
 void* GStandardAllocator::Realloc(void *memArg, UPInt sizeArg)
 {
 
@@ -566,6 +567,7 @@ void* GStandardAllocator::Realloc(void *memArg, UPInt sizeArg)
     return newMemVar;
 }
 
+// FUNCTION: 0x0041B150
 void* GStandardAllocator::Alloc(UPInt sizeArg)
 {
     void* retVar = AllocImpl(sizeArg, 0, 0);
@@ -576,6 +578,7 @@ void GStandardAllocator::Free(void *memArg)
 {
     FreeImpl(memArg, 0);
 }
+// FUNCTION: 0x0041B180
 void* GStandardAllocator::AllocAligned(UPInt sizeArg, UPInt alignArg, UPInt extraArg)
 {
     if (alignArg == 0)
