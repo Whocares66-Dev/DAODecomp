@@ -77,11 +77,7 @@ public:
     int unk10, unk14;
 };
 
-class GFxLoadStates : public GRefCountBase<GFxLoadStates> {
-public:
-    int pad10[17];
-    GFxLoadStates(GRefCountBaseImpl*, void*, void*) throw();
-};
+class GFxLoadStates;
 
 class GFxLoadXMLTask : public GFxTask {
 public:
@@ -93,10 +89,10 @@ struct TaskState : GRefCountBaseImpl {
     virtual bool Submit(GFxTask*);
 };
 
-class GFxSharedState {
+class QueueSharedState {
 public:
     virtual void* vf00();
-    virtual ~GFxSharedState();
+    virtual ~QueueSharedState();
     virtual void vf08();
     virtual TaskState* vf0C(int);
     __declspec(nothrow) __forceinline TaskState* GetTaskManager() throw() { return vf0C(0x16); }
@@ -107,7 +103,7 @@ struct GFxMovieDefImpl {
     GRefCountBaseImpl* unk14;
 };
 
-class GFxMovie : public GRefCountBase<GFxMovie>, public GFxSharedState {};
+class GFxMovie : public GRefCountBase<GFxMovie>, public QueueSharedState {};
 class GFxMovieView : public GFxMovie {};
 class GFxActionPriority {};
 class GFxMovieRoot : public GFxMovieView, public GFxActionPriority {

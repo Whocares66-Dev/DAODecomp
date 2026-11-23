@@ -1,3 +1,4 @@
+#include "../../include/GFxLoadStates.h"
 #include "GRefCountAlloc.h"
 #include "../../include/GFxLoadQueueEntryMT_LoadVars.h"
 
@@ -18,7 +19,7 @@ GFxLoadQueueEntryMT_LoadVars::GFxLoadQueueEntryMT_LoadVars(LoadRequest* entry, G
     GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GRefCountAlloc(sizeof(GFxLoadStates), GMemory::Alloc));
     if (loadStates) {
         GRefCountBaseImpl* loader = root->unk28->unk14;
-        loadStates = new (loadStates) GFxLoadStates(loader, root->vf00(), 0);
+        loadStates = new (loadStates) GFxLoadStates((GFxLoaderImpl*)loader, (GFxSharedState*)root->vf00(), 0);
     } else {
         loadStates = 0;
     }
