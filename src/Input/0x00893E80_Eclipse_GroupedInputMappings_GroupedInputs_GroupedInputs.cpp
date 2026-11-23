@@ -3,15 +3,7 @@
 #include "Messages/Observer.h"
 #include <windows.h>
 #include <vector>
-#include <xstring>
-// The executable calls the wide string literal constructor out of line.
-#define __forceinline __declspec(noinline)
-#define throw(spec)
-#pragma optimize("", off)
 #include "ECBase/ECString.h"
-#pragma optimize("", on)
-#undef throw
-#undef __forceinline
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -24,10 +16,17 @@
 #undef GetMemberId
 #undef HasMember
 
-namespace std {
-template<> void vector<void*>::_Tidy() throw();
-template<> __forceinline vector<void*>::~vector() { _Tidy(); }
-}
+// Integer storage preserves the original temporary's non-GS stack slot.
+// The contained object still uses the real ECString constructor and destructor.
+class MemberName {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+public:
+    __forceinline ECBase::ECString& value() {
+        return *reinterpret_cast<ECBase::ECString*>(storage);
+    }
+    __forceinline MemberName(const wchar_t* text) { value().ECString::ECString(text); }
+    __forceinline ~MemberName() { value().~ECString(); }
+};
 
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[1]; };
@@ -102,36 +101,37 @@ public:
     std::vector<void*> firstKeyMappings;
     std::vector<void*> secondKeyMappings;
     char p110[0xc];
-    std::wstring name;
+    ECBase::ECString name;
     char p138[4];
 };
 }
 }
 
-#pragma inline_depth(0)
+// Inline vector destruction once, leaving its _Tidy call out of line.
+#pragma inline_depth(1)
 // FUNCTION: 0x00893E80
 Eclipse::GroupedInputMappings::GroupedInputs::~GroupedInputs()
 {
     SmartData::IAttribute* attr = this;
     {
-        std::wstring desc(L"Description");
-        attr->RemoveMember(attr->GetMemberId(&desc));
+        MemberName desc(L"Description");
+        attr->RemoveMember(attr->GetMemberId(&desc.value()));
     }
     {
-        std::wstring desc(L"PrimaryMappedKey");
-        attr->RemoveMember(attr->GetMemberId(&desc));
+        MemberName desc(L"PrimaryMappedKey");
+        attr->RemoveMember(attr->GetMemberId(&desc.value()));
     }
     {
-        std::wstring desc(L"SecondaryMappedKey");
-        attr->RemoveMember(attr->GetMemberId(&desc));
+        MemberName desc(L"SecondaryMappedKey");
+        attr->RemoveMember(attr->GetMemberId(&desc.value()));
     }
     {
-        std::wstring desc(L"RemappingPrimary");
-        attr->RemoveMember(attr->GetMemberId(&desc));
+        MemberName desc(L"RemappingPrimary");
+        attr->RemoveMember(attr->GetMemberId(&desc.value()));
     }
     {
-        std::wstring desc(L"RemappingSecondary");
-        attr->RemoveMember(attr->GetMemberId(&desc));
+        MemberName desc(L"RemappingSecondary");
+        attr->RemoveMember(attr->GetMemberId(&desc.value()));
     }
 }
 
