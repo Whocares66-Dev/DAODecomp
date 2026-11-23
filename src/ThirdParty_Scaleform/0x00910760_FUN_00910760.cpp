@@ -5,12 +5,8 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include <intrin.h>
-// The loader header declares its own version of the logging base.
 #include "GFxLoaderTask.h"
-namespace LoaderHeader {
 #include "GFxLoadProcess.h"
-}
-using LoaderHeader::GFxLoadProcess;
 #include "GFxStream.h"
 struct ResourceId { unsigned value; ResourceId(unsigned v):value(v) {} ResourceId(const ResourceId& r):value(r.value) {} };
 struct GFxImageResourceCreator;

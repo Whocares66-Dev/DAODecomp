@@ -1,8 +1,10 @@
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
 
+template<> void std::vector<void*>::_Tidy() throw();
+
 namespace EC {
 namespace Cutscene {
-class ActionShake : public Actor::Action {
+class Actor::ActionShake : public Actor::Action {
 public:
     virtual ~ActionShake();
     virtual void Update(float dt, float tLocal);
@@ -13,7 +15,7 @@ public:
 }
 
 // FUNCTION: 0x007D9270
-EC::Cutscene::ActionShake::~ActionShake()
+EC::Cutscene::Actor::ActionShake::~ActionShake()
 {
     ((ECBase::ECDynArray<void*>*)&shakeList)->DeleteAll(false);
 }

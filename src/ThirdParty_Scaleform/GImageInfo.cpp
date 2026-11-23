@@ -47,7 +47,7 @@ int GImageInfo::vfunction3() {
 // FUNCTION: 0x0090D060
 bool GImageInfo::vf08(GRenderer* unused)
 {
-    void ***p = (void***)texture;
+    void ***p = (void***)tex.p;
     if (p && image) {
         typedef bool (__thiscall *Callback)(void *, void *, int, int);
         if (((Callback)(*p)[2])(p, (char*)image + 16, width, height))
@@ -95,43 +95,43 @@ void GImageInfo::SetTexture(void* texture, int width, int height)
 // From src/ThirdParty_Scaleform/0x0090D460_FUN_0090D460.cpp
 // FUNCTION: 0x0090D460
 GTexture* GImageInfo::FUN_0090D460(GRenderer* renderer) {
-    GTexture* result = texture;
+    GTexture* result = tex.p;
     if (result) return result;
     {
         if (!image) return result;
         GTexture* resource = renderer->CreateTexture();
-        GTexture* old = texture;
+        GTexture* old = tex.p;
         delete ReleaseObject(old);
-        texture = resource;
+        tex.p = resource;
         if (resource) {
             GTexture::ChangeHandler* handler = this;
-            if (handler->vf08(renderer)) texture->vf24(handler);
+            if (handler->vf08(renderer)) tex.p->vf24(handler);
             else {
-                GTexture* old = texture;
+                GTexture* old = tex.p;
                 delete ReleaseObject(old);
-                texture = 0;
+                tex.p = 0;
             }
         }
-        if (texture && unk24) {
+        if (tex.p && unk24) {
             if (image) ((GImage::RefCountOps*)image->unk8)->release(image, 0);
             image = 0;
         }
     }
-    return texture;
+    return tex.p;
 }
 
 // From src/ThirdParty_Scaleform/0x0090D540_FUN_0090D540.cpp
 // FUNCTION: 0x0090D540
 void GImageInfo::vf04(int a, int b) {
     GImageInfoBaseImpl::vf04(a, b);
-    if (texture && b == 1 && !image) {
+    if (tex.p && b == 1 && !image) {
         GTexture::ChangeHandler* base = (GTexture::ChangeHandler*)((char*)this + 16);
         
         GTexture::ChangeHandler* handler = static_cast<GImageInfo*>(base) ? base : 0;
-        texture->f10(handler);
-        GTexture* old = texture;
+        tex.p->f10(handler);
+        GTexture* old = tex.p;
         delete ReleaseTexture(old);
-        texture = 0;
+        tex.p = 0;
     }
 }
 

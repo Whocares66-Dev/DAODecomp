@@ -1,8 +1,13 @@
-#include "../../include/EclipsePrivate/CContentBank.h"
+#include "EclipsePrivate/CContentBank.h"
 
-struct ECMemory {
-    static void __cdecl Free(void* p);
-};
+typedef EclipsePrivate::ContentBankMap<std::vector<void*>*>::_Mybase OwnedVectorTree;
+typedef EclipsePrivate::ContentBankMap<int>::_Mybase IntTree;
+
+template<> OwnedVectorTree::_Nodeptr OwnedVectorTree::_Buynode();
+template<> IntTree::_Nodeptr IntTree::_Buynode();
+template<> OwnedVectorTree::iterator OwnedVectorTree::erase(iterator, iterator);
+template<> IntTree::iterator IntTree::erase(iterator, iterator);
+template<> void IntTree::_Erase(_Nodeptr);
 
 namespace Core {
 template<class T> void __fastcall ClearMapOfOwnedVectors(T* map);
@@ -21,8 +26,5 @@ EclipsePrivate::CContentBank::~CContentBank()
 {
     unk20--;
     Core::ClearMapOfOwnedVectors(&tree1);
-    tree2._Erase(tree2.head->parent);
+    tree2.clear();
 }
-
-
-

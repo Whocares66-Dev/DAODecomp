@@ -25,7 +25,7 @@ NXU::TiXmlString::TiXmlString(const char* str) {
 void NXU::TiXmlElement::SetAttribute(const char* name, const char* value) {
  TiXmlString n(name); TiXmlString v(value);
  TiXmlAttribute* a = attributeSet.Find(n);
- if (a) reinterpret_cast<TiXmlString*>(a->pad1)->assign(value, strlen(value));
+ if (a) a->value.assign(value, strlen(value));
  else {
   a = new TiXmlAttribute(name, value);
   if (a) reinterpret_cast<::TiXmlAttributeSet*>(&attributeSet)->Add(reinterpret_cast<::TiXmlAttribute*>(a));

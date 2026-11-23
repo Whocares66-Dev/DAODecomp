@@ -1,4 +1,6 @@
 #pragma once
+
+#include "EC/Cutscene/Actor/Action.h"
 #include "Gff4/StructReader.h"
 
 namespace EC { namespace Cutscene {
@@ -18,38 +20,15 @@ public:
     char pad0[0x70];
     VisibilityProvider visibility;
 };
-class Actor {
+} }
+
+namespace EC { namespace Cutscene {
+class Actor::ActionChangeVisibility : public Actor::Action {
 public:
-    Creature* GetMappedCreature();
-    void SetVisible(bool visible);
-    class Action {
-    public:
-        Action(void* reader, void* actor);
-        virtual ~Action();
-        virtual void Update(float dt, float tLocal);
-        virtual void Reset();
-        virtual void vf3();
-        virtual void SetPaused();
-        virtual void CollectDependencies(void* actorList);
-        virtual void vf18();
-        virtual void WantsSubsteps();
-        virtual void OnBind();
-        float start;
-        float stop;
-        unsigned char type;
-        unsigned char category;
-        unsigned short pad0E;
-        Actor* actor;
-        bool firstFrame;
-        int curves0, curves1, curves2, curves3;
-    };
-    class ActionChangeVisibility : public Action {
-    public:
-        ActionChangeVisibility(void* gffStruct, void* actor);
-        virtual ~ActionChangeVisibility();
-        virtual void Update(float dt, float tLocal);
-        virtual void Reset();
-        bool visible;
-    };
+    ActionChangeVisibility(void* gffStruct, void* actor);
+    virtual ~ActionChangeVisibility();
+    virtual void Update(float dt, float tLocal);
+    virtual void Reset();
+    bool visible;
 };
 } }

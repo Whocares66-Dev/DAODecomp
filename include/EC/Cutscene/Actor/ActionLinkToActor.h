@@ -12,16 +12,12 @@
 #undef Equals
 namespace EC { namespace Cutscene { class Actor; } }
 typedef Quaternion LinkQuaternion;
-#define SnapToWalkmesh(arg) SnapToWalkmesh(arg); class ModelHandle; class HookItem; class ActionLinkToActor; void* GetModelHandle(); float* GetStageLocalPosition(float*); float* GetStageLocalOrientation(float*); void SetModelPlace(Math::Vector4f*, unsigned char); void SetOrientation(const LinkQuaternion&, bool)
-#define stageOrientation stageOrientation; EC::Cutscene::Actor* FindActorById(int)
-#define resize(arg) resize(arg); void* begin(void*)
+#define SnapToWalkmesh(arg) SnapToWalkmesh(arg); class ModelHandle; class HookItem; void* GetModelHandle(); float* GetStageLocalOrientation(float*); void SetModelPlace(Math::Vector4f*, unsigned char); void SetOrientation(const LinkQuaternion&, bool)
 #define Vec4 CutsceneStageVector
 #define Quaternion CutsceneRotationHelper
 #include "EC/Cutscene/Actor/Action.h"
 #undef Quaternion
 #undef Vec4
-#undef resize
-#undef stageOrientation
 #undef SnapToWalkmesh
 
 

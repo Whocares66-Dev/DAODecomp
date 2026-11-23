@@ -35,7 +35,6 @@ struct VertexStream {
 
 
 
-namespace std { class wstring; }
 template<class T> struct StringMap {
     T* FindOrDefault(const std::wstring& key);
 };

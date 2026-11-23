@@ -1,5 +1,5 @@
 #pragma once
-#include "RimLoadedMessage.h"
+#include "RimUnloadedMessage.h"
 #define wstring VCWString
 #define vector VCVector
 #include <vector>
@@ -61,7 +61,6 @@ class MessageHandler { public: virtual ~MessageHandler() {} virtual bool Handle(
 template<class C,class M,bool (C::*F)(const M&)> class MemberFunctionMessageHandler : public MessageHandler { public: virtual bool Handle(void*,void*); void (C::*fn)(void*); MemberFunctionMessageHandler(void (C::*f)(void*)):fn(f){} };
 }
 }
-class RimUnloadedMessage { public: static Messages::ClassNode s_classInfo; struct GetType { static int s_guard; }; };
 class CTlkTable : public Messages::MessageObserver {
 public:
  struct TlkEntry { TlkFile* file; Resources res; union { bool female; unsigned char flag; }; };

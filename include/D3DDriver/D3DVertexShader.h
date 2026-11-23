@@ -1,4 +1,5 @@
 #pragma once
+#include "D3DDriver/D3DResetable.h"
 #include "General/Token.h"
 #include <windows.h>
 #include <wchar.h>
@@ -58,7 +59,7 @@ class VertexShader : public Shader { public:
  virtual void GetMemoryFootprint(void*)=0; virtual void vf2C()=0; int unk4;
 }; }
 namespace D3DDriver {
-class D3DResetable { public: virtual ~D3DResetable(); virtual void ReleaseForReset(int); virtual void OnDeviceReset(IDirect3DDevice9*)=0; virtual void OnDeviceLost(int)=0; virtual void IsLost(); D3DResetable(D3DGraphicsDriver*); D3DGraphicsDriver* driver; bool lost; bool registered; char pad0A[2]; };
+
 class D3DStateCache { public: int SetVertexShaderConstantF(unsigned int,const void*,unsigned int,int); int SetVertexShaderConstantI(unsigned int,const void*,unsigned int,int); int SetVertexShaderConstantB(unsigned int,const void*,unsigned int,int); };
 class ShaderParameter { public: int pad0[7]; int kind; union { unsigned int startRegister; unsigned int unk20; }; union { unsigned int count; unsigned int unk24; }; void* PackData(unsigned int,unsigned int,unsigned int*); void* PackData(int,int,unsigned int*); };
 class ShaderString { public:

@@ -1,9 +1,5 @@
 #include "../../include/Eclipse/ShutdownTask.h"
-// ThreadManager.h has a partial Task declaration; retain the complete base
-// from ShutdownTask.h for construction, destruction, and its virtual layout.
-#define Task ThreadManagerTaskDeclaration
 #include "Multithreading/ThreadManager.h"
-#undef Task
 
 namespace D3DDriver {
 class D3DDevice {

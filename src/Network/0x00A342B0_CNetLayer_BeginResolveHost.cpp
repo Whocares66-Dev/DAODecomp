@@ -1,9 +1,6 @@
 #include <winsock2.h>
 
-// Isolate the network headers' legacy string declarations from the STL typedefs.
-#define std NetHeaderStd
 #include <CNetLayerInternal.h>
-#undef std
 #include <ECBase/ECString.h>
 #define DAOH_NOUNION
 #define DAOH_HAS_std_wstring
@@ -23,9 +20,9 @@ int CNetLayer::BeginResolveHost(void* host, int seconds)
     resolveDeadlineTick = FUN_0041E870() + seconds * 1000;
     unsigned int pos = ((std::basic_string<unsigned short>*)host)->find(0x3a, 0);
     if (pos != 0xffffffff) {
-        internal->BeginResolveHost((const NetHeaderStd::wstring&)((ECBase::ECString*)host)->Left(pos));
+        internal->BeginResolveHost((const NetworkStrings::wstring&)((ECBase::ECString*)host)->Left(pos));
     } else {
-        internal->BeginResolveHost(*(NetHeaderStd::wstring*)host);
+        internal->BeginResolveHost(*(NetworkStrings::wstring*)host);
     }
     return 1;
 }

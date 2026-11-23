@@ -88,7 +88,7 @@ D3DDriver::D3DTextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTextureFr
         0, 0, &tex);
     unsigned elemSize = s_formatElementSize[formatIndex];
     int fmt = formatIndex;
-    D3DTextureVolume* obj = new D3DTextureVolume(tex, width, height, depth, mips, d3dFmt, elemSize, reinterpret_cast<::D3DGraphicsDriver*>(this));
+    D3DTextureVolume* obj = new D3DTextureVolume(tex, width, height, depth, mips, d3dFmt, elemSize, reinterpret_cast<D3DDriver::D3DGraphicsDriver*>(this));
     // The folded setter uses thiscall and writes the format index at +0x10.
     typedef void (__thiscall *SetFormatFn)(Graphics::TextureInternal*, int);
     reinterpret_cast<SetFormatFn>(&Stub::SetDword_0x10)(obj, fmt);

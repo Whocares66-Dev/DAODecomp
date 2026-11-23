@@ -25,9 +25,10 @@ public:
     virtual void LockLevel(int level, int* rect, Graphics::LockedRect* lr, int unused);
     virtual void UnlockLevel(int level);
     virtual void _purecall();
-    virtual void ReleaseForReset();
-    virtual void OnDeviceReset();
+    virtual void ReleaseForReset(int unused);
+    virtual void OnDeviceReset(IDirect3DDevice9*);
     virtual void OnDeviceLost(int unused);
+    int unk44, unk48;
     IDirect3DTexture9* deviceTexture;
 };
 }

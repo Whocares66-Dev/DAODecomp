@@ -1,6 +1,6 @@
 #pragma once
-#include "General/Token.h"
-#include "Graphics/IMemoryFootprint.h"
+#include "D3DDriver/D3DResetable.h"
+#include "Graphics/RenderStream.h"
 #include <d3d9.h>
 #include <string.h>
 
@@ -10,17 +10,6 @@ public:
     void Add(IDirect3DVertexBuffer9*, unsigned int);
 };
 
-class RenderStream : public General::Token, public IMemoryFootprint { public:
-    struct Triple {
-        int a, b, c;
-        bool flag;
-        Triple() { flag = true; c = 0; b = 0; a = 0; }
-    };
-    int unk4;
-    Triple t;
-    virtual ~RenderStream(); };
-__forceinline RenderStream::~RenderStream() {}
-class __declspec(novtable) RenderStream;
 class VertexRenderStream : public RenderStream { public: virtual ~VertexRenderStream() = 0; };
 
 inline VertexRenderStream::~VertexRenderStream() {}
@@ -46,17 +35,7 @@ public:
     unsigned int size1C;
 };
 inline D3DVertexStream::~D3DVertexStream() {}
-class D3DResetable {
-public:
-    D3DResetable(D3DGraphicsDriver*);
-    virtual ~D3DResetable();
-    virtual void ReleaseForReset(int);
-    virtual void OnDeviceReset(IDirect3DDevice9*);
-    virtual void OnDeviceLost(int);
-    virtual void IsLost();
-    D3DGraphicsDriver* driver;
-    bool lost, registered;
-};
+
 class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable {
 public:
     D3DVertexStreamDriver(IDirect3DVertexBuffer9*, unsigned int, unsigned int, void*, int, bool, bool, D3DGraphicsDriver*);

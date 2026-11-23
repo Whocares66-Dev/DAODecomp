@@ -53,7 +53,7 @@ void RIMTreeManager::SendRimLoaded(void* rimName)
 // FUNCTION: 0x00A58480
 void RIMTreeManager::SendRimUnloaded(const std::wstring& rimName)
 {
-    RimUnloadedMessage msg(rimName);
+    RimUnloadedMessage msg(reinterpret_cast<const VC8WideString&>(rimName));
     this->NotifyObservers(&msg);
 }
 

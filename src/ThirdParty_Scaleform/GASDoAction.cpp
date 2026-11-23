@@ -18,7 +18,7 @@ void GASDoAction::NoOp_4(void* p) {
             p->unk8 = 0x9fe1234a;
             ActionData* data = unk4;
             char* ctx = gas->f5c();
-            p = new (p) GASActionBuffer(ctx + 0x78, data);
+            p = new (p) GASActionBuffer((GASStringContext*)(ctx + 0x78), (GASActionBufferData*)data);
         } else p = 0;
         gas->FUN_00967090(p, 4);
         if (p) ((RefVtable*)p->unk8)->release(p, 0);
@@ -35,7 +35,7 @@ void GASDoAction::vf08(void* context, int arg) {
             p->unk8 = 0x9fe1234a;
             BufferData* data = unk4;
             void* root = ((void* (__thiscall *)(void*))(*(void***)context)[23])(context);
-            p = new (p) GASActionBuffer((char*)root + 0x78, data);
+            p = new (p) GASActionBuffer((GASStringContext*)((char*)root + 0x78), (GASActionBufferData*)data);
         } else p = 0;
         ((Context*)context)->FUN_00967090(p, arg);
         if (p) ((void (__fastcall *)(GASActionBuffer*, int))((void**)(p->unk8))[1])(p, 0);

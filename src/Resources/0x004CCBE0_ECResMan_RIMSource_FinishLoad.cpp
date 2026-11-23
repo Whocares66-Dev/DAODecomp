@@ -1,4 +1,8 @@
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Task.h"
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+
 namespace ECResMan {
 class ResMan {
 public:
@@ -38,7 +42,7 @@ bool ECResMan::RIMSource::FinishLoad()
     if ((unk10C & 0x10) == 0) {
         std::wstring local(name);
         GpuRimName(&local);
-        if (local.pad[5] != 0) {
+        if (local.size() != 0) {
             if (Manager()->IsRimRegistered(&local) == 1) {
                 int iVar4 = unk118;
                 int a = (int)objF4;

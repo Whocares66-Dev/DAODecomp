@@ -1,8 +1,6 @@
 #include "Physics/ISimulatable.h"  // verified class header (tools/adopt.py)
 void operator delete(void*);
 
-__forceinline Physics::ISimulatable::~ISimulatable() {}
-
 // FUNCTION: 0x0041CBB0
 Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
     this->ISimulatable::~ISimulatable();

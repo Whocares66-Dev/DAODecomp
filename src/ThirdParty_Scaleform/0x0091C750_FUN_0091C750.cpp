@@ -1,10 +1,7 @@
 #include "GRefCountBase.h"
 #include "GFxResource.h"
 #include <new>
-// The placement header declares its own GRenderer to expose Cxform.
-namespace Rendering {
 #include "GRenderer.h"
-}
 #include "GFxPlaceObject2.h"  // verified class header (tools/adopt.py)
 
 extern "C" void _ReadWriteBarrier();

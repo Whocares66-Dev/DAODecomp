@@ -102,13 +102,13 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void* event, void* 
 {
     unkAC = a;
     unkB0 = b;
-    unk20.name = *(std::wstring*)name;
-    unk20.name2 = *(std::wstring*)name2;
+    unk20.name = *(ConstructObjectTaskTypes::wstring*)name;
+    unk20.name2 = *(ConstructObjectTaskTypes::wstring*)name2;
     unk20.unk38 = c;
     unk20.name3 = name3;
     unk20.variant = variant;
-    unk20.word = *(std::wstring*)word;
-    unk20.pool = *(std::wstring*)pool;
+    unk20.word = *(ConstructObjectTaskTypes::wstring*)word;
+    unk20.pool = *(ConstructObjectTaskTypes::wstring*)pool;
     unk20.meshes._Tidy(0);
 }
 

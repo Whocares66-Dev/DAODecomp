@@ -1,17 +1,9 @@
-// ECString includes the STL vector alongside the cutscene header's recovered vector.
-#define vector StlVector
 #include "ECBase/ECString.h"
-#undef vector
 #include <xmmintrin.h>
 
 namespace EC { namespace Cutscene { class Actor; } }
 
-// Complete the member declarations missing from the shared cutscene header.
-#define stageOrientation stageOrientation; EC::Cutscene::Actor* FindActorJumpedToPlaceAt(const ECBase::ECString&, float)
-#define SnapToWalkmesh(...) SnapToWalkmesh(__VA_ARGS__); float GetHeight(); class ActionJumpToCamera
 #include "EC/Cutscene/Actor/Action.h"
-#undef SnapToWalkmesh
-#undef stageOrientation
 
 template<> unsigned int std::vector<ECBase::ECString>::size() const;
 

@@ -3,68 +3,7 @@
 #include <wchar.h>
 #include <xutility>
 #include "XMLParser3000/XMLNodeBuilder.h"
-namespace GraphicsStructures { class XMLBuilder { public: XMLBuilder() { unk4=4; } __declspec(nothrow) virtual ~XMLBuilder() {} virtual void ReadAttributes(const wchar_t**)=0; virtual void Finish()=0; int unk4; }; }
-#ifdef _XSTRING_
-namespace stdext { template<class K, class V> class hash_map; }
-#else
-namespace std {
-// VC8 <string>: error C2011: 'std::_Iterator_base' : 'struct' type redefinition. Keep the matched layout.
-class wstring {
-public:
- int alloc; wchar_t buf[8]; unsigned len,cap;
- int find(const wchar_t*, unsigned int);
- wstring(); wstring(const wchar_t*); wstring(const char*); ~wstring();
- wstring& operator=(const wstring&);
- bool FUN_004C0E80(const wchar_t*);
- __forceinline bool has_text() { return FUN_004C0E80(L""); }
- __forceinline const wchar_t* c_str() const { if(cap>=8) return *(wchar_t* const*)buf; return buf; }
- __forceinline bool empty() const { return len==0; }
-};
-}
-
-
-namespace std {
-// VC8 <list>: error C2371: 'std::wstring' : redefinition; different basic types. Keep the matched layout.
-template<class T> class list {
-public:
- template<bool Checked> class _Const_iterator : public _Iterator_base {
- public:
-  void* node;
-  _Const_iterator() : node(0) {}
-  _Const_iterator(void* p, const void* c) : node(p) { if(!c) _invalid_parameter_noinfo(); _Mycont=static_cast<const _Container_base*>(c); }
-  __forceinline bool operator==(const _Const_iterator& b) const { if(_Mycont==0 || _Mycont!=b._Mycont) _invalid_parameter_noinfo(); return node==b.node; }
-  __forceinline bool operator!=(const _Const_iterator& b) const { return !(*this==b); }
- };
- template<bool Checked> class _Iterator : public _Const_iterator<Checked> {
- public:
-  _Iterator() {}
-  _Iterator(void* p, const void* c) : _Const_iterator<Checked>(p,c) {}
- };
- typedef _Iterator<true> iterator;
- int allocator; void* head; unsigned count;
- __forceinline iterator end() { return iterator(head,this); }
-};
-}
-
-namespace stdext {
-template<class K,class V> class hash_map {
-public:
- int unk0; std::list<V> _List;
- typedef typename std::list<V>::iterator iterator;
- V& operator[](const K&);
- iterator lower_bound(const K&);
- __forceinline iterator end() { return _List.end(); }
- __forceinline bool Found(const K& k) {
-  iterator e=end(); iterator i=lower_bound(k);
-  return i!=e;
- }
- __forceinline bool contains(const K& k) {
-  return _List.count!=0 && Found(k);
- }
-};
-}
-
-#endif
+#include "GraphicsStructures/XMLBuilder.h"
 
 namespace GraphicsStructures {
 class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLParser3000::XMLNodeBuilder {
@@ -83,7 +22,7 @@ public:
     virtual void vf2C(int value);  /* new slot 11, not yet matched */
     virtual int vf30();  // new slot 12, matched, 0x004F6A80
     virtual void vf34(int value);  /* new slot 13, not yet matched */
-    virtual void vf38();  /* new slot 14, not yet matched */
+    virtual int vf38();  /* new slot 14, not yet matched */
     virtual int vf3C();  /* new slot 15, not yet matched */
     virtual void vf40(int value);  /* new slot 16, not yet matched */
     virtual void SetIndexType(int indexType);  // new slot 17, matched, 0x00587250
@@ -113,8 +52,8 @@ public:
     static bool s_fullPrecisionPositions;
     static void SetFullPrecisionPositions(bool enabled);
     static void ClearFullPrecisionPositions();
+    StreamDataXMLBuilder(void*);
     StreamDataXMLBuilder();
-    StreamDataXMLBuilder(stdext::hash_map<std::wstring,std::wstring>&);
     bool unk18, unk19; char unk1A, unk1B;
     int unk1C;  // +0x1C own, 2 files
     int unk20;  // +0x20 own, 2 files

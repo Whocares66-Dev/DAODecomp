@@ -38,8 +38,8 @@ void* CNetLayer::GetHostAddressPortString()
     if (active == 0) return &g_emptyString;
     unsigned int endpointId = w->endpointId;
     if (endpointId == DAT_00B58DF4) return &g_emptyString;
-    static std::wstring s_text;
-    s_text = *(std::wstring*)internal->GetEndpointAddressString(endpointId);
+    static NetworkStrings::wstring s_text;
+    s_text = *(NetworkStrings::wstring*)internal->GetEndpointAddressString(endpointId);
     int port = internal->GetEndpointPort(endpointId);
     void* arg = DAT_00C4BE6C;
     if (DAT_00C4BE80 < 8) arg = &DAT_00C4BE6C;

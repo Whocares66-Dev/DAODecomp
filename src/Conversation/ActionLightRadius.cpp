@@ -10,6 +10,6 @@ void EC::Cutscene::Actor::ActionLightRadius::Update(float dt, float tLocal)
 // From src/Conversation/0x007DACC0_EC_Cutscene_Actor_ActionLightRadius_ActionLightRadius.cpp
 // FUNCTION: 0x007DACC0
 EC::Cutscene::Actor::ActionLightRadius::ActionLightRadius(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action(gffStruct, actor)
+    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
 }

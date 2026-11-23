@@ -2,7 +2,7 @@
 
 void operator_delete(void* p);
 
-inline std::string::~string()
+inline NetworkStrings::string::~string()
 {
     if (const_cast<unsigned&>(cap18) >= 16)
         operator_delete(*(void**)const_cast<char*>(buf));
@@ -11,7 +11,7 @@ inline std::string::~string()
     const_cast<char*>(buf)[0] = 0;
 }
 
-__forceinline const char* StringData(const std::string& text)
+__forceinline const char* StringData(const NetworkStrings::string& text)
 {
     return const_cast<const unsigned&>(text.cap18) >= 16
         ? *(const char* const*)const_cast<const char*>(text.buf)
@@ -76,29 +76,29 @@ public:
     int pad431bc[(0x43224 - 0x431bc) / 4];
     unsigned short favoriteHostCount;
     unsigned short pad43226;
-    std::wstring* favoriteHosts;
+    NetworkStrings::wstring* favoriteHosts;
     unsigned short historyHostCount;
     unsigned short pad4322e;
-    std::wstring* historyHosts;
+    NetworkStrings::wstring* historyHosts;
     unsigned short buddyHostCount;
     unsigned short pad43236;
-    std::wstring* buddyHosts;
+    NetworkStrings::wstring* buddyHosts;
 };
 
 #pragma strict_gs_check(on)
 // FUNCTION: 0x00A352D0
 int CNetLayer::RegisterListedHostEndpoints(int listKind)
 {
-    struct { int result; std::wstring* list; unsigned count; } state;
+    struct { int result; NetworkStrings::wstring* list; unsigned count; } state;
     state.result = 0;
-    struct { unsigned outPort; int outKind; std::wstring name; } parsed;
+    struct { unsigned outPort; int outKind; NetworkStrings::wstring name; } parsed;
 
     unsigned count;
-    std::wstring* list;
+    NetworkStrings::wstring* list;
     if ((char)listKind == 1) {
         if (!(historyHostCount > 0)) goto done;
         {
-            std::wstring temp("History");
+            NetworkStrings::wstring temp("History");
             parsed.name = temp;
         }
         state.result = 1;
@@ -108,7 +108,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
     else if ((char)listKind == 2) {
         if (!(favoriteHostCount > 0)) goto done;
         {
-            std::wstring temp("Favorite");
+            NetworkStrings::wstring temp("Favorite");
             parsed.name = temp;
         }
         state.result = 1;
@@ -118,7 +118,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
     else {
         if ((char)listKind != 3 || !(buddyHostCount > 0)) goto done;
         {
-            std::wstring temp("Buddy");
+            NetworkStrings::wstring temp("Buddy");
             parsed.name = temp;
         }
         state.result = 1;
@@ -139,7 +139,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
                     operator_delete(outAddress);
                     operator_delete(unused);
                 }
-                state.list = (std::wstring*)((char*)state.list + 0x1c);
+                state.list = (NetworkStrings::wstring*)((char*)state.list + 0x1c);
                 --state.count;
             }
         }

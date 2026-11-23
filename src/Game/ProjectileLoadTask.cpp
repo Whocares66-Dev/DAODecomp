@@ -9,12 +9,7 @@
 #include "ProjectileInitTask.h"
 #undef SmartData
 
-#pragma push_macro("Task")
-#define Task ThreadManagerHeaderTask
-#pragma push_macro("TaskPriorityMap")
-#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
 #include "Multithreading/ThreadManager.h"
-#undef TaskPriorityMap
 
 inline ProjectileInitTask::ProjectileInitTask(ProjectileObj* projectile, void* area)
     : Multithreading::Task(1), projectile(projectile), area(area)

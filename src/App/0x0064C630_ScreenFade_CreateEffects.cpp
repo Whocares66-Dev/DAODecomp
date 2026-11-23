@@ -1,29 +1,19 @@
-// The resource headers retain separate, incompatible base declarations.
+#define wstring LibraryWideString
+#include <xstring>
+#undef wstring
 #include "Renderer/FBFloat32Resource.h"
 #include <windows.h>
 // Supply declarations omitted by this consolidated header without changing layout.
 #undef FindResource
-typedef Renderer::FrameBufferResource ScreenFadeResource;
-#define Refresh() Refresh(); ScreenFadeResource* FindResource(const std::wstring& name)
+#define Refresh() Refresh(); FrameBufferResource* FindResource(const std::wstring& name)
 #define Clear(arg) Clear(arg); void RemoveAt(unsigned int index); void DeleteAll(bool deleteElements)
 #define push_back(arg) push_back(arg); bool empty() const; __forceinline T& front() { T* p; unsigned int n; if (first == 0 || (n = (unsigned int)(last - first)) == 0) { p = &s_default; } else { if (!(0 < n)) { _invalid_parameter_noinfo(); } p = first; } return *p; }
-#define FrameBufferResource EffectsRenderTargetResource
 #include "Renderer/FrameBufferEffects.h"
 #undef Refresh
 #undef Clear
 #undef push_back
-#undef FrameBufferResource
-// Keep the engine string declaration used by FrameBufferEffects. Only the
-// vector resource header needs the native string type for its unused constructor.
-#define wstring NativeWideString
-#include <string>
-#define FrameBufferResource VectorFrameBufferResource
 #include "Renderer/FBVector4fResource.h"
-#undef FrameBufferResource
-#undef wstring
-#define FrameBufferResource EclipseFrameBufferResource
 #include "Renderer/FBEclipseResource.h"
-#undef FrameBufferResource
 #include "Math/VectorUA4f.h"
 #undef FindResource
 

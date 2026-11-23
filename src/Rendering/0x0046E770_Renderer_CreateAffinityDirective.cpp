@@ -4,11 +4,8 @@
 #include "Renderer/ADClassAffinity.h"
 #undef IAffinityDirective
 
-#define IAffinityDirective IAffinityDirective_ADNodeInvisibleShadowCasterAffinity
-#define ADNodeShadowCasterAffinity ADInvisibleShadowCasterBase
+#include "Renderer/ADNodeShadowCasterAffinity.h"
 #include "Renderer/ADNodeInvisibleShadowCasterAffinity.h"
-#undef ADNodeShadowCasterAffinity
-#undef IAffinityDirective
 
 #define IAffinityDirective IAffinityDirective_ADIncludesSemanticAffinity
 #include "Renderer/ADIncludesSemanticAffinity.h"
@@ -34,12 +31,7 @@
 #include "Renderer/ADMultiPassAffinity.h"
 #undef IAffinityDirective
 
-#define IAffinityDirective IAffinityDirective_ADNodeShadowCasterAffinity
-#include "Renderer/ADNodeShadowCasterAffinity.h"
-#undef IAffinityDirective
-
 namespace Renderer {
-inline IAffinityDirective_ADNodeShadowCasterAffinity::~IAffinityDirective_ADNodeShadowCasterAffinity() {}
 inline IAffinityDirective_ADMultiPassAffinity::~IAffinityDirective_ADMultiPassAffinity() {}
 inline IAffinityDirective_ADAttributeAffinity::~IAffinityDirective_ADAttributeAffinity() {}
 inline IAffinityDirective_ADSemanticNameAffinity::~IAffinityDirective_ADSemanticNameAffinity() {}

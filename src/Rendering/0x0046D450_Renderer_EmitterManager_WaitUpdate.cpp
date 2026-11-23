@@ -15,7 +15,7 @@ public:
 void UnlockParticleVertexPools();
 }
 
-namespace std {
+namespace Renderer {
 template<class T>
 struct vector {
     T* first;
@@ -38,18 +38,18 @@ namespace Renderer {
 class EmitterManager {
 public:
     static int s_updateEnabled;
-    void WaitUpdate();
+    void WaitForUpdate();
 private:
     int pad0[3];
     Multithreading::TaskGroup taskGroup;
     int pad1[5];
-    std::vector<GraphicsStructures::ObjectNodeEmitter*> splatEmitters;
+    vector<GraphicsStructures::ObjectNodeEmitter*> splatEmitters;
     bool lockSplatBuffers;
 };
 }
 
 // FUNCTION: 0x0046D450
-void Renderer::EmitterManager::WaitUpdate()
+void Renderer::EmitterManager::WaitForUpdate()
 {
     if (s_updateEnabled != 0) {
         taskGroup.Wait();

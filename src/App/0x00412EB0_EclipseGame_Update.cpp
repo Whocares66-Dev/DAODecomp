@@ -1,11 +1,7 @@
 // Candidate for 0x00412EB0 EclipseGame::Update
 
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
-// Isolate the manager header's legacy STL stand-ins from the real STL
-// already included by SynchSafeDeleteQueue.h. No STL members are used here.
-#define std ThreadManagerLegacyStd
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef std
+#include "Multithreading/ThreadManager.h"
 class OnlineFeatures {
 public:
     char pad0[0xed];

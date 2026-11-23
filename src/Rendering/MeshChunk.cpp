@@ -1,4 +1,7 @@
 #include "../../include/GraphicsStructures/MeshChunk.h"
+// Keep the executable's out-of-line wide-string lifetime operations.
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
 inline Math::Sphere::~Sphere() {}
 // From src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp
 // FUNCTION: 0x0057E3E0
@@ -66,7 +69,7 @@ void GraphicsStructures::MeshChunk::GetMemoryFootprint(int* size, int* extra)
     *size = 0;
     *extra = 0;
     *size += 0x1e0;
-    *size += name.pad[5] * 2;
+    *size += name.size() * 2;
     *size += CountVertexElements(vertexElements) * 0x18;
 }
 

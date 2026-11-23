@@ -73,10 +73,10 @@ D3DDriver::D3DGraphicsCapabilitiesDriver::~D3DGraphicsCapabilitiesDriver() {}
 
 // From src/Rendering/0x0086E070_D3DDriver_D3DGraphicsCapabilitiesDriver_OnDeviceReset.cpp
 // FUNCTION: 0x0086E070
-void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceReset(int* target)
+void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceReset(IDirect3DDevice9* target)
 {
     if (*(unsigned char*)((char*)this + 0x158) != 0) {
-        typedef void (__stdcall *Fn)(int*, void*);
+        typedef void (__stdcall *Fn)(IDirect3DDevice9*, void*);
         ((Fn)((void**)*(void**)target)[7])(target, (void*)((char*)this + 0x28));
     }
 }

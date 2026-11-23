@@ -1,16 +1,8 @@
+#include "VC8StringOperations.h"
 #include "../../include/Renderer/FBEclipseResource.h"
 #include <math.h>
 
-// Graphics.h imports a second framebuffer base declaration through this
-// header. Keep that unused resource family local to its own namespace.
-namespace Float32Header {
-#include "Renderer/FBFloat32Resource.h"
-}
 #include "Graphics.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-struct wstring;
-}
 
 namespace std {
 template<class K, class V> struct map {
@@ -24,14 +16,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 namespace Renderer {
 extern std::map<std::wstring, int> s_sharedTargets;
-}
-
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
 }
 
 struct Vec3i {
@@ -71,7 +55,7 @@ int __cdecl Renderer::FBEclipseResource::IsRegistered(void* key)
 
 // From src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
 // FUNCTION: 0x0045D080
-Renderer::FBEclipseResource::FBEclipseResource(void* name)
+Renderer::FBEclipseResource::FBEclipseResource(const std::wstring& name)
     : Renderer::FrameBufferResource(name, 5)
 {
     this->value = 0.0f;
@@ -82,7 +66,7 @@ Renderer::FBEclipseResource::FBEclipseResource(void* name)
 
 // From src/Rendering/0x0045DF70_Renderer_FBEclipseResource_SetAttribute.cpp
 // FUNCTION: 0x0045DF70
-void Renderer::FBEclipseResource::SetAttribute(wchar_t* name, wchar_t* value)
+void Renderer::FBEclipseResource::SetAttribute(const wchar_t* name, const wchar_t* value)
 {
     if (_wcsicmp(name, L"value") == 0)
     {

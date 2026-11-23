@@ -59,7 +59,7 @@ void EC::Cutscene::Actor::ActionSetGore::Reset()
 // From src/Conversation/0x007DCA60_EC_Cutscene_Actor_ActionSetGore_ActionSetGore.cpp
 // FUNCTION: 0x007DCA60
 EC::Cutscene::Actor::ActionSetGore::ActionSetGore(void* gffStruct, void* actor)
-    : Action(gffStruct, actor)
+    : Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
     TemplateBuf buf;
     float dflt = 0.0f;

@@ -1,15 +1,7 @@
 #include "ECBase/ECString.h"
 
 namespace EC { namespace Cutscene { class Actor; } }
-// Keep the Action header's legacy vector separate from the VC8 STL.
-#define vector CutsceneActionVector
-// Complete the partial owner layouts after their verified members.
-#define stageOrientation stageOrientation; char padC0[0x1c8 - 0xc0]; ECBase::ECDynArray<EC::Cutscene::Actor*> actors; EC::Cutscene::Actor* FindActorJumpedToPlaceAt(const ECBase::ECString& tag, float time)
-#define player player; char pad154[0x518 - 0x154]; ECBase::ECDynArray<Action*> actions
 #include "EC/Cutscene/Actor/Action.h"
-#undef player
-#undef stageOrientation
-#undef vector
 
 template<class T>
 __forceinline unsigned ArraySize(const ECBase::ECDynArray<T>& array)

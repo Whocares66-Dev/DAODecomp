@@ -1,6 +1,20 @@
 #include "../../include/RimUnloadedMessage.h"
 #include "VC8StringOperations.h"
 
+__forceinline RimUnloadedMessage::NameStorage::NameStorage() {
+    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string();
+}
+__forceinline RimUnloadedMessage::NameStorage::NameStorage(const NameStorage& other) {
+    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string(
+        *reinterpret_cast<const VC8WideString*>(other.storage));
+}
+__forceinline RimUnloadedMessage::NameStorage::NameStorage(const VC8WideString& name) {
+    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string(name);
+}
+__forceinline RimUnloadedMessage::NameStorage::~NameStorage() {
+    reinterpret_cast<VC8WideString*>(storage)->~basic_string();
+}
+
 // From src/Messaging/0x004E4270_RimUnloadedMessage_GetType.cpp
 // FUNCTION: 0x004E4270
 void * RimUnloadedMessage::GetType()
@@ -72,7 +86,7 @@ void * RimUnloadedMessage::GetName()
 
 // From src/Messaging/0x00A58390_RimUnloadedMessage_RimUnloadedMessage_FromName.cpp
 // FUNCTION: 0x00A58390
-RimUnloadedMessage::RimUnloadedMessage(const std::wstring& n)
+RimUnloadedMessage::RimUnloadedMessage(const VC8WideString& n)
     : name(n)
 {
 }

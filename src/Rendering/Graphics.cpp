@@ -11,6 +11,7 @@
 #define Vector4f RenderContextVector4f
 #include "../../include/Renderer/RenderContext.h"
 #undef Vector4f
+#include "Renderer/FBFloat32Resource.h"
 #include "../../include/Graphics.h"
 
 class Graphics::MaterialParam {
@@ -34,11 +35,9 @@ class Graphics::MaterialParam {
 #define ECBase FrameBufferECBase
 #define Graphics FrameBufferGraphics
 #define Core FrameBufferCore
-#define FrameBufferResource EffectFrameBufferResource
 #define g_graphics g_effectGraphics
 #include "Renderer/FrameBufferEffects.h"
 #undef g_graphics
-#undef FrameBufferResource
 #undef Core
 #undef Graphics
 #undef ECBase

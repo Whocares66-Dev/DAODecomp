@@ -1,21 +1,7 @@
-#define Decide() Decide(void*, void*, void*, int*)
 #include "../../include/ILayoutPolicy.h"
-#undef Decide
-
-// Only the redundant base declaration belongs in the compatibility namespace.
-// Restore the consolidated base name before the derived class is declared.
-namespace FixedHeader {
-#define CFixedPolicy ILayoutPolicy; } class CFixedPolicy
-#include "CFixedPolicy.h"
-#undef CFixedPolicy
-
-#define ILayoutPolicy CameraLayoutPolicyBase
-#include "CCameraFixedPolicy.h"
-#undef ILayoutPolicy
-
-#define ILayoutPolicy IndoorLayoutPolicyBase
-#include "EC/IndoorStreamPolicy.h"
-#undef ILayoutPolicy
+#include "../../include/CFixedPolicy.h"
+#include "../../include/CCameraFixedPolicy.h"
+#include "../../include/EC/IndoorStreamPolicy.h"
 
 static __forceinline CFixedPolicy* CreateFixedPolicy(int value)
 {

@@ -32,17 +32,17 @@ void VisualEffectCache::VisualEffectEntry::Load()
         t->GetStringByRowId(key, 0x1109e419, &blendTreeName);
         t->GetStringByRowId(key, 0xf2692253, &tint);
         unsigned int k = key;
-        if (t->GetStringByRowId(k, 0x14169941, &impactSound) && impactSound.pad[5] != 0) {
+        if (t->GetStringByRowId(k, 0x14169941, &impactSound) && !impactSound.empty()) {
             t->GetFloatByRowId(key, 0x4f23f2a0, &impactSoundVolume);
             t->GetFloatByRowId(key, 0xf068b861, &impactSoundPitch);
         }
         unsigned int k2 = key;
-        if (t->GetStringByRowId(k2, 0x17fb7406, &durationSound) && durationSound.pad[5] != 0) {
+        if (t->GetStringByRowId(k2, 0x17fb7406, &durationSound) && !durationSound.empty()) {
             t->GetFloatByRowId(key, 0x1ce8f87b, &durationSoundVolume);
             t->GetFloatByRowId(key, 0x6e4ae829, &durationSoundPitch);
         }
         unsigned int k3 = key;
-        if (t->GetStringByRowId(k3, 0x896c1d4f, &cessationSound) && cessationSound.pad[5] != 0) {
+        if (t->GetStringByRowId(k3, 0x896c1d4f, &cessationSound) && !cessationSound.empty()) {
             t->GetFloatByRowId(key, 0xbb9bd79b, &cessationSoundVolume);
             t->GetFloatByRowId(key, 0x66974335, &cessationSoundPitch);
         }

@@ -41,7 +41,7 @@ void EC::Cutscene::Actor::ActionSetFog::Update(float dt, float tLocal)
 // From src/Conversation/0x007DCAF0_EC_Cutscene_Actor_ActionSetFog_ActionSetFog.cpp
 // FUNCTION: 0x007DCAF0
 EC::Cutscene::Actor::ActionSetFog::ActionSetFog(void* gffStruct, void* actor)
-    : Action(gffStruct, actor)
+    : Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
     __declspec(align(16)) struct Local { Gff4::TemplateRef vec; Gff4::TemplateRef ref; } local;
     __declspec(align(16)) struct Vec3F { float x, y, z, w; } def;

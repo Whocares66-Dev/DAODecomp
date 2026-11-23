@@ -1,8 +1,9 @@
 #pragma once
+#include "D3DDriver/D3DResetable.h"
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
-struct D3DGraphicsDriver;
+namespace D3DDriver { class D3DGraphicsDriver; }
 
 namespace Graphics {
 class MemoryFootprintTally { public: void Add(IDirect3DVolumeTexture9*, int); };
@@ -44,12 +45,7 @@ public:
  ~D3DTextureMixIn() {}
  D3DGraphicsDriver* driver; int* unk2c;
 };
-class D3DResetable {
-public:
- D3DResetable(D3DGraphicsDriver*); ~D3DResetable();
- virtual void vf00() = 0; virtual void ReleaseForReset(int) = 0; virtual void OnDeviceReset(int*) = 0; virtual void OnDeviceLost(int) = 0; virtual void IsLost();
- D3DGraphicsDriver* driver; bool lost; bool registered;
-};
+
 class ComReleaser {
 public:
  IDirect3DVolumeTexture9* p;
@@ -64,8 +60,8 @@ public:
  virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally*); virtual bool HasDeviceTexture();
  virtual void Lock(int, void*, void*, unsigned); virtual void Unlock(int);
  virtual void GetMemoryFootprint(int*, int*);
- virtual void GetTechnique(); virtual void vf04() {} virtual void vf00() {}
- virtual void ReleaseForReset(int) {} virtual void OnDeviceReset(int*) {} virtual void OnDeviceLost(int);
+ virtual void GetTechnique(); virtual void vf04() {}
+ virtual void ReleaseForReset(int unused) {} virtual void OnDeviceReset(IDirect3DDevice9*) {} virtual void OnDeviceLost(int);
  int width, height, depth; IDirect3DVolumeTexture9* d3dTexture; int format, bytesPerPixel;
 };
 }

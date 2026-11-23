@@ -1,4 +1,16 @@
 #include "../../include/EclipsePrivate/CMusicThemeContent_FMOD.h"
+#include <map>
+
+// These VC8 instantiations are called out of line in the executable.
+extern template __declspec(noinline) std::basic_string<wchar_t>::basic_string();
+extern template __declspec(noinline) std::basic_string<wchar_t>::basic_string(const std::wstring&);
+extern template __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
+extern template __declspec(noinline) std::wstring& std::wstring::operator=(const std::wstring&);
+extern template __declspec(noinline) std::wstring& std::wstring::append(const std::wstring&);
+extern template __declspec(noinline) std::wstring& std::wstring::append(const wchar_t*);
+extern template __declspec(noinline) std::vector<void*>::vector(std::vector<void*>::size_type);
+extern template __declspec(noinline) void std::vector<void*>::push_back(void* const&);
+extern template __declspec(noinline) __declspec(nothrow) void std::vector<void*>::_Tidy();
 
 extern unsigned short DAT_00adef14;
 extern unsigned short DAT_00afed2c;
@@ -13,11 +25,14 @@ namespace ECResMan {
 ResMan* Manager();
 }
 
-__forceinline void Normalize(std::wstring& copy, const ECBase::ECString& bs, const ECBase::ECString& slash) { ((ECBase::ECString*)&copy)->ReplaceAll((ECBase::ECString*)&bs, (ECBase::ECString*)&slash); }
+__forceinline void Normalize(ECBase::ECString& path, const ECBase::ECString& from, const ECBase::ECString& to) {
+    path.ReplaceAll(const_cast<ECBase::ECString*>(&from), const_cast<ECBase::ECString*>(&to));
+}
+
 bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int ms);
 extern int* g_fmodEventSystem;
 extern "C" __declspec(noinline) void _invalid_parameter_noinfo();
-extern std::map<std::wstring, int> g_audioCategoryTable;
+
 struct CategoryData {
     char pad0[0x20];
     float volume;
@@ -46,6 +61,10 @@ struct CategoryIterator {
 };
 
 struct FindResult { CategoryIterator it; unsigned char found; };
+struct CategoryTable : std::map<std::wstring, CategoryData*> {
+    FindResult find(const ECBase::ECString& key);
+};
+extern CategoryTable g_audioCategoryTable;
 
 extern std::wstring g_emptyString;
 
@@ -93,11 +112,11 @@ typedef char StdOffset0_unk15D[offsetof(StdLayoutClass0, unk15D) == 0x15D ? 1 : 
 // FUNCTION: 0x005BFDF0
 bool EclipsePrivate::CMusicThemeContent_FMOD::SetTrack(std::wstring* name, bool p2, bool p3)
 {
-    if (((ECBase::ECString*)&unkD8)->operator==(&DAT_00adef14) && ((ECBase::ECString*)&unkA0)->operator==((void*)name) && unk128 == 8)
+    if (unkD8.operator==(&DAT_00adef14) && unkA0.operator==((void*)name) && unk128 == 8)
         return true;
     if (p3 || ((ECBase::ECString*)name)->operator==(&DAT_00afed2c))
         unk15C = 0;
-    ((std::wstring*)&unkD8)->operator=(*name);
+    unkD8 = *name;
     unk15D = p2;
     return true;
 }
@@ -275,63 +294,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::HasTrackEnded()
     return true;
 }
 
-// From src/Audio/0x005C0D50_EclipsePrivate_CMusicThemeContent_FMOD_HasProjectFileChanged.cpp
-#pragma strict_gs_check(push, on)
-// FUNCTION: 0x005C0D50
-bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
-{
-    if (unk4C._Mysize == 0)
-        return false;
-    std::wstring tmp = ((std::wstring*)((char*)this + 0x4c))->operator+(L".fev");
-    std::wstring name(tmp);
-    ECResMan::Manager()->ResolveFilePath(&name);
-    bool changed = ((ECBase::ECString*)&name)->operator!=((ECBase::ECString*)((char*)this + 4));
-    return changed;
-}
-
-#pragma strict_gs_check(pop)
-
-// From src/Audio/0x005C0E20_EclipsePrivate_CMusicThemeContent_FMOD_SetTheme.cpp
-#pragma strict_gs_check(push, on)
-// FUNCTION: 0x005C0E20
-bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const std::wstring& name, int delay)
-{
-    std::wstring copy(name);
-    Normalize(copy, ECBase::ECString(L"\\"), ECBase::ECString(L"/"));
-    if (((ECBase::ECString*)&unkF4)->operator==(*(ECBase::ECString*)&copy))
-        return true;
-    if (((ECBase::ECString*)&unkBC)->operator==(*(ECBase::ECString*)&copy) && unk128 != 1)
-        return true;
-    int idx = ((ECBase::ECString*)&copy)->Find(L"/", 0);
-    if (idx < 0)
-        return false;
-    unk4C = ((ECBase::ECString*)&copy)->Left(idx);
-    unk68 = copy.substr(idx + 1, 0xffffffff);
-    ((ECBase::ECString*)&unkD8)->Assign(L"");
-    unkF4 = copy;
-    if (delay > 0) {
-        unk120 = delay;
-        unk128 = 9;
-    } else {
-        StopAllEvents(0);
-        unk128 = 2;
-        unk120 = 0;
-    }
-    return true;
-}
-
-#pragma strict_gs_check(pop)
-
-// From src/Audio/0x005C1010_EclipsePrivate_CMusicThemeContent_FMOD_Stop.cpp
-// FUNCTION: 0x005C1010
-void EclipsePrivate::CMusicThemeContent_FMOD::Stop(int unused)
-{
-    StopAllEvents(0);
-    unk128 = 1;
-    ((ECBase::ECString*)&unkD8)->Assign((const char*)&DAT_00adef14);
-    unk120 = 0;
-}
-
+// VC8 reproduces the string temporary offsets with GetDebugText before the strict /GS methods.
 // From src/Audio/0x005C13A0_EclipsePrivate_CMusicThemeContent_FMOD_GetDebugText.cpp
 // FUNCTION: 0x005C13A0
 void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(std::wstring* out)
@@ -339,19 +302,17 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(std::wstring* out)
     ECBase::ECString s;
     ECBase::ECString::Format(&s, L"Music theme= '%s', track= '%s' ", unkBC.c_str(), unkA0.c_str());
     out->append(s);
-    if (unkD8._Mysize != 0) {
+    if (!unkD8.empty()) {
         ECBase::ECString::Format(&s, L"sw to track= '%s'", unkD8.c_str());
         out->append(s);
     }
-    if (unkF4._Mysize != 0) {
+    if (!unkF4.empty()) {
         ECBase::ECString::Format(&s, L"sw to theme= '%s'", unkF4.c_str());
         out->append(s);
     }
     float musicState = -2.0f;
     out->append(L"(int = ");
-    {
-        out->append(*(std::wstring*)&ECBase::ECString::FromLong(unk128, 0));
-    }
+    out->append(ECBase::ECString::FromLong(unk128, 0));
     out->append(L")");
     if (unk44 != 0) {
         FMOD::EventParameter* p1;
@@ -403,6 +364,61 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(std::wstring* out)
     out->append(s);
 }
 
+// From src/Audio/0x005C0D50_EclipsePrivate_CMusicThemeContent_FMOD_HasProjectFileChanged.cpp
+#pragma strict_gs_check(push, on)
+// FUNCTION: 0x005C0D50
+bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
+{
+    if (unk4C.empty())
+        return false;
+    ECBase::ECString tmp = unk4C + L".fev";
+    ECBase::ECString name(tmp);
+    ECResMan::Manager()->ResolveFilePath(&name);
+    return name != &unk04;
+}
+
+#pragma strict_gs_check(pop)
+
+// From src/Audio/0x005C0E20_EclipsePrivate_CMusicThemeContent_FMOD_SetTheme.cpp
+#pragma strict_gs_check(push, on)
+// FUNCTION: 0x005C0E20
+bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const std::wstring& name, int delay)
+{
+    ECBase::ECString copy(name);
+    Normalize(copy, L"\\", L"/");
+    if (unkF4 == copy)
+        return true;
+    if (unkBC == copy && unk128 != 1)
+        return true;
+    int idx = copy.Find(L"/", 0);
+    if (idx < 0)
+        return false;
+    unk4C = copy.Left(idx);
+    unk68 = copy.substr(idx + 1, 0xffffffff);
+    unkD8.Assign(L"");
+    unkF4 = copy;
+    if (delay > 0) {
+        unk120 = delay;
+        unk128 = 9;
+    } else {
+        StopAllEvents(0);
+        unk128 = 2;
+        unk120 = 0;
+    }
+    return true;
+}
+
+#pragma strict_gs_check(pop)
+
+// From src/Audio/0x005C1010_EclipsePrivate_CMusicThemeContent_FMOD_Stop.cpp
+// FUNCTION: 0x005C1010
+void EclipsePrivate::CMusicThemeContent_FMOD::Stop(int unused)
+{
+    StopAllEvents(0);
+    unk128 = 1;
+    unkD8.Assign((const char*)&DAT_00adef14);
+    unk120 = 0;
+}
 
 // From src/Audio/0x005C38F0_EclipsePrivate_CMusicThemeContent_FMOD_CMusicThemeContent_FMOD.cpp
 // FUNCTION: 0x005C38F0
@@ -412,10 +428,10 @@ EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
     unk24 = 0;
     int* sys = g_fmodEventSystem;
     if (sys != 0) {
-        NameBuf name = unk4C.FUN_004C3AE0();
-        wchar_t* p = name.cap >= 0x10 ? name.u.ptr : name.u.buf;
+        std::string name = unk4C.FUN_004C3AE0();
+        const char* p = name.c_str();
         int* ev;
-        int r = ((int (__stdcall*)(int*, wchar_t*, int**))((*(int**)sys)[11]))(sys, p, &ev);
+        int r = ((int (__stdcall*)(int*, const char*, int**))((*(int**)sys)[11]))(sys, p, &ev);
         if (r == 0)
             ((void (__stdcall*)(int*))(*(int**)ev)[0])(ev);
     }
@@ -441,13 +457,9 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(std::wstring* 
 void EclipsePrivate::CMusicThemeContent_FMOD::UpdateVolumeAndPitch(float param_1)
 {
     unk110 = 1.0f;
-    FindResult res;
-    {
-        std::wstring key(L"music");
-        g_audioCategoryTable.find(&res, &key);
-    }
+    FindResult res = g_audioCategoryTable.find(L"music");
     if (res.found) {
-CategoryHead* head = (CategoryHead* volatile&)res.it.head;
+        CategoryHead* head = (CategoryHead* volatile&)res.it.head;
         if (!head) _invalid_parameter_noinfo();
         CategoryNode* iter = (CategoryNode* volatile&)res.it.iter;
         if (iter == head->end) _invalid_parameter_noinfo();

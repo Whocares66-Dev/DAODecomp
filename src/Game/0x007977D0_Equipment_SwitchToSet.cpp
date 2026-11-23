@@ -8,9 +8,7 @@
     static ItemMove TryAddItem(CCItem* item, ItemLocation* dest, const ItemLocationKey& key)
 #include <ItemMove.h>
 #undef MoveItemFindingPlace
-#define handle handle; ItemLocationKey GetLocation()
 #include <ItemIteratorHandle.h>
-#undef handle
 #include <ItemIteratorImpl.h>
 
 class ContainerLocation : public ItemContainer {

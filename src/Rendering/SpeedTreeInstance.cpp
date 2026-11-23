@@ -236,7 +236,7 @@ GraphicsStructures::SpeedTreeInstance::~SpeedTreeInstance()
 
 // From src/Rendering/0x0052E150_GraphicsStructures_SpeedTreeInstance_FindSimulatableNodeByName.cpp
 // FUNCTION: 0x0052E150
-void* GraphicsStructures::SpeedTreeInstance::FindSimulatableNodeByName(void* unused)
+Physics::ISimulatableNode* GraphicsStructures::SpeedTreeInstance::FindSimulatableNodeByName(const ECBase::ECString* name)
 {
     return simulatableNode;
 }

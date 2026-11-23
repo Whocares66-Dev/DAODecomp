@@ -41,7 +41,7 @@ __forceinline Renderer::VertexStream& StreamAt(VertexStreams& streams, unsigned 
 
 namespace D3DDriver { class D3DBatchIndex; }
 
-// The reset registration header describes the driver's vtable. Supply the
+// The registration header describes the driver's vtable. Supply the
 // additional members used here in the same class, after its final placeholder.
 #define vf106() vf106(); \
     static unsigned int s_primitiveTypeToD3D[6]; \
@@ -50,6 +50,7 @@ namespace D3DDriver { class D3DBatchIndex; }
     D3DBatchIndex* CreateIndexedBatch(Renderer::Obj* indexBuffer, VertexStreams* streams, unsigned indexCount, \
         unsigned primitiveType, int p5, int p6, int p7, GraphicsStructures::VertexElement* elements, \
         int vertexCount, int unused, bool alternateType);
+#include "D3DDriver/D3DResetableRegistration.h"
 #include "D3DDriver/D3DResetable.h"
 #undef vf106
 
@@ -60,16 +61,7 @@ namespace D3DDriver { class D3DBatchIndex; }
 #include "Graphics/VertexStreamMask.h"
 #undef SetColors
 
-// The declaration header embeds its older base layouts and D3D interfaces.
-#define D3DResetable VertexDeclarationResetable
-#define D3DVERTEXELEMENT9 DeclarationVertexElement9
-#define IDirect3DDevice9 DeclarationDevice9
-#define IDirect3DVertexDeclaration9 DeclarationInterface9
 #include "D3DDriver/D3DVertexDeclaration.h"
-#undef IDirect3DVertexDeclaration9
-#undef IDirect3DDevice9
-#undef D3DVERTEXELEMENT9
-#undef D3DResetable
 
 namespace D3DDriver {
 
@@ -113,7 +105,7 @@ D3DDriver::D3DBatchIndex* D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(Rende
     mask.SetColors(color);
     unsigned int prim = s_primitiveTypeToD3D[primitiveType];
     unsigned int primCount = GetPrimitiveCount(indexCount, prim);
-    D3DVertexDeclaration* decl = new D3DVertexDeclaration(reinterpret_cast<int*>(elements), reinterpret_cast<DeclarationDevice9*>(device), this);
+    D3DVertexDeclaration* decl = new D3DVertexDeclaration(reinterpret_cast<int*>(elements), device, this);
     int batchType = alternateType ? 0x17 : 2;
     batch = new D3DBatchIndex(batchType, primCount, prim, p5, vertexCount, p6, p7, decl);
     batch->streamMask = mask;

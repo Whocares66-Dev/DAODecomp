@@ -23,96 +23,7 @@
 #include "Physics/PhysicsObject.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "GraphicsStructures/TriggerSubObject.h"
-#define slot01 vfunction1
-#define slot02 GetAnimationTask
-#define slot03 UpdateAnimationNow
-#define slot04 FindNodeByName
-#define slot05 FindAnimationTree
-#define slot06 AddAnimationTree
-#define slot07 RemoveAnimationTree
-#define slot08 PlayAnimationNode
-#define slot09 StopAnimationNode
-#define slot10 SetAnimationNodeSpeed
-#define slot11 SetAnimationScale
-#define slot12 SetAnimationScaleVector
-#define slot13 GetAnimationScaleVector
-#define slot14 SeekAnimationNode
-#define slot15 GetAnimationNodeTime
-#define slot16 PlayAnimationNodes
-#define slot17 StopAnimationNodes
-#define slot18 SetAnimationNodeWeight
-#define slot19 SetAnimationNodeWeightEased
-#define slot20 SetAnimationNodeWeightCurve
-#define slot21 GetAnimationNodeWeight
-#define slot22 SetAnimationNodeNotifyTime
-#define slot23 GetAnimationNodeClipName
-#define slot24 RemoveAllAnimationTrees
-#define slot25 UpdatePhase
-#define slot26 GetCurrentScene
-#define slot27 GetClipLength
-#define slot28 IsAnimationNodeAdditive
-#define slot29 IsAnimationNodeOverride
-#define slot30 IsAnimationNodeLooping
-#define slot31 vf7C
-#define slot32 HasAnimationNode
-#define slot33 AddDependent
-#define slot34 RemoveDependent
-#define slot35 SetApplyAnimationTrees
-#define slot36 SetAnimationSpeed
-#define slot37 IsVisible
-#define slot38 TakeNewOrSwappedFlag
-#define slot39 ResetHeadBaseNodeToRest
-#define slot40 CountPlayingAnimationEntries
-#include "Graphics/IAnimatable.h"
-#undef slot01
-#undef slot02
-#undef slot03
-#undef slot04
-#undef slot05
-#undef slot06
-#undef slot07
-#undef slot08
-#undef slot09
-#undef slot10
-#undef slot11
-#undef slot12
-#undef slot13
-#undef slot14
-#undef slot15
-#undef slot16
-#undef slot17
-#undef slot18
-#undef slot19
-#undef slot20
-#undef slot21
-#undef slot22
-#undef slot23
-#undef slot24
-#undef slot25
-#undef slot26
-#undef slot27
-#undef slot28
-#undef slot29
-#undef slot30
-#undef slot31
-#undef slot32
-#undef slot33
-#undef slot34
-#undef slot35
-#undef slot36
-#undef slot37
-#undef slot38
-#undef slot39
-#undef slot40
-#include "Graphics/IRenderable.h"
-#include "Physics/ISimulatable.h"
-#define vfunction1 GetFaceFXActor
-#define vfunction3 SetFacialAnimationPlayer
-#define vfunction4 MarkDirtyIfShown
-#include "FacialAnimation/IFaceAnimatable.h"
-#undef vfunction1
-#undef vfunction3
-#undef vfunction4
+#include "ObjectInterfaces.h"
 namespace SceneContainers { using ::std::pair; }
 #define std SceneContainers
 #define ECBase SceneBase
@@ -213,7 +124,7 @@ public:
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject, public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
     virtual ~Object();
-    virtual void UpdateTransforms(); virtual void vf04(); virtual void GetAnimatable(); virtual void GetPlace();
+    virtual void UpdateTransforms(); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
     virtual void GetOrientation(); virtual void GetBounds(); virtual void GetWorldBoundingBoxCorners(); virtual void GetWorldBoundingSphere();
     virtual void vfunction1();
     virtual void GetAnimationTask();
@@ -261,17 +172,17 @@ public:
     virtual void vfunction2();
     virtual void SetFacialAnimationPlayer();
     virtual void MarkDirtyIfShown();
-    virtual void SetSimulatableUserData();
-    virtual void GetSimulatableUserData();
-    virtual void AttachToPhysicsScene();
-    virtual void DetachFromPhysicsScene();
-    virtual void FindSimulatableNodeByName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void AddGroupsMaskBits();
+    virtual void SetSimulatableUserData(void* value);
+    virtual void* GetSimulatableUserData();
+    virtual bool AttachToPhysicsScene(void* scene);
+    virtual bool DetachFromPhysicsScene(void* scene);
+    virtual Physics::ISimulatableNode* FindSimulatableNodeByName(const ECBase::ECString* name);
+    virtual void vf1C(unsigned int value);
+    virtual unsigned int vf20();
+    virtual void AddGroupsMaskBits(unsigned int bits);
     virtual unsigned GetColumnCount();
-    virtual void SetGroupsMask();
-    virtual void GetPhysicsDescriptionNames();
+    virtual void SetGroupsMask(unsigned int mask);
+    virtual unsigned int GetPhysicsDescriptionNames(void* outNames);
     virtual void GetMemoryFootprint(int*, int*);
     void ReleaseDependencies();
     void ReleaseDependents();
@@ -333,7 +244,6 @@ inline Graphics::IAnimatable::~IAnimatable() {}
 inline Graphics::IRenderable::~IRenderable() {}
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 inline FacialAnimation::IFaceAnimatable::~IFaceAnimatable() {}
-inline Physics::ISimulatable::~ISimulatable() {}
 
 // FUNCTION: 0x0054F230
 GraphicsStructures::Object::~Object()

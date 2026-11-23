@@ -1,8 +1,5 @@
 #include "../../include/Eclipse/UpdateTask.h"
-// The manager header also declares a shorter Task used by its queue API.
-#define Task ThreadManagerQueueTask
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef Task
+#include "Multithreading/ThreadManager.h"
 
 namespace Eclipse {
 class EclipseGame {

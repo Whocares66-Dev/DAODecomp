@@ -20,7 +20,7 @@ void D3DDriver::D3DPixelShader::OnDeviceLost(int unused)
 
 // From src/Rendering/0x00871400_D3DDriver_D3DPixelShader_OnDeviceReset.cpp
 // FUNCTION: 0x00871400
-void D3DDriver::D3DPixelShader::OnDeviceReset(int* device)
+void D3DDriver::D3DPixelShader::OnDeviceReset(IDirect3DDevice9* device)
 {
     if (*(bool*)((char*)this + 0x10) && *(void**)((char*)this + 0x90)) {
         *(void**)((char*)this + 0x20) = device;

@@ -7,18 +7,7 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-// Isolate the Action header's legacy companion types.
-#define vector ActionVector
-#define TemplateView ActionTemplateView
-#define StructReader ActionStructReader
-#define ListReader ActionListReader
-#define SnapToWalkmesh(position) SnapToWalkmesh(position); class ActionJumpToCamera
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
-#undef SnapToWalkmesh
-#undef ListReader
-#undef StructReader
-#undef TemplateView
-#undef vector
 
 extern int DAT_00adef14;
 extern float DAT_00adef18;
@@ -51,7 +40,7 @@ public:
 
 // FUNCTION: 0x007DC450
 EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(void* reader, void* actor)
-    : EC::Cutscene::Actor::Action((Gff4::ActionStructReader*)reader, (EC::Cutscene::Actor*)actor)
+    : EC::Cutscene::Actor::Action((Gff4::StructReader*)reader, (EC::Cutscene::Actor*)actor)
 {
     f50 = 0.0f;
     f54 = 0.0f;

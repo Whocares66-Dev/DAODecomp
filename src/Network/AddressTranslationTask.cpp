@@ -35,7 +35,7 @@ int AddressTranslationTask::Execute(float unused)
 
 // From src/Network/0x00A415C0_AddressTranslationTask_AddressTranslationTask.cpp
 // FUNCTION: 0x00A415C0
-AddressTranslationTask::AddressTranslationTask(NetHolder* owner, const std::string& hostName)
+AddressTranslationTask::AddressTranslationTask(NetHolder* owner, const NetworkStrings::string& hostName)
     : Multithreading::Task(4)
 {
     holder18 = owner;

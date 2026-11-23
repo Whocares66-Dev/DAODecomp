@@ -17,6 +17,8 @@ public:
     virtual void GetSuccessors(unsigned int node, void* outNodes);
     virtual float Cost(unsigned int from, unsigned int to, unsigned int goal);
     virtual bool IsDoorCell(unsigned int node);
+    void* field_0x8;
+    Grid* field_0xC;
     Pathfinder* pathfinder;
 };
 }

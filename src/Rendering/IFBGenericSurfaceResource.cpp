@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 #include "../../include/Renderer/IFBGenericSurfaceResource.h"
 
 namespace D3DDriver {
@@ -88,7 +89,7 @@ void Renderer::IFBGenericSurfaceResource::ReadBackBufferSize()
 
 // From src/Rendering/0x0045DA20_Renderer_IFBGenericSurfaceResource_ParseSize.cpp
 // FUNCTION: 0x0045DA20
-int Renderer::IFBGenericSurfaceResource::ParseSize(wchar_t* text, float* scale)
+int Renderer::IFBGenericSurfaceResource::ParseSize(const wchar_t* text, float* scale)
 {
     static wchar_t s_buffer[128];
     static const wchar_t* s_sizeSeparators;
@@ -116,14 +117,14 @@ int Renderer::IFBGenericSurfaceResource::ParseSize(wchar_t* text, float* scale)
     if (len > wcslen(tok)) {
         wcschr(text, L'+');
         wcschr(text, L'-');
-        wchar_t* star = wcschr(text, L'*');
+        const wchar_t* star = wcschr(text, L'*');
         if (star != 0) {
             int v = _wtoi(text + (star - text) + 1);
             float f = (float)(unsigned)v;
             *scale = f;
             return v * result;
         }
-        wchar_t* slash = wcschr(text, L'/');
+        const wchar_t* slash = wcschr(text, L'/');
         if (slash != 0) {
             int v = _wtoi(text + (slash - text) + 1);
             if (v != 0) {
@@ -140,7 +141,7 @@ int Renderer::IFBGenericSurfaceResource::ParseSize(wchar_t* text, float* scale)
 
 // From src/Rendering/0x0045DBF0_Renderer_IFBGenericSurfaceResource_SetAttribute.cpp
 // FUNCTION: 0x0045DBF0
-void Renderer::IFBGenericSurfaceResource::SetAttribute(wchar_t* name, wchar_t* value)
+void Renderer::IFBGenericSurfaceResource::SetAttribute(const wchar_t* name, const wchar_t* value)
 {
     if (_wcsicmp(name, L"width") == 0) {
         unk2C = ParseSize(value, &unk34);

@@ -80,7 +80,7 @@ void D3DDriver::D3DVertexDeclaration::GetMemoryFootprint(int* bytes, int* other)
 // From src/Rendering/0x00879F30_D3DDriver_D3DVertexDeclaration_D3DVertexDeclaration.cpp
 // FUNCTION: 0x00879F30
 D3DDriver::D3DVertexDeclaration::D3DVertexDeclaration(int* param_1, IDirect3DDevice9* param_2, void* param_3)
-    : D3DResetable(param_3), Graphics::IMemoryFootprint()
+    : D3DResetable(static_cast<D3DGraphicsDriver*>(param_3)), Graphics::IMemoryFootprint()
 {
     CreateDeviceDeclaration(param_1, param_2);
 }

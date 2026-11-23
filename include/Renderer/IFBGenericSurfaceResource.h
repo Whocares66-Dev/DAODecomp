@@ -1,31 +1,16 @@
 #pragma once
+#include "Renderer/FrameBufferResource.h"
 #include <wchar.h>
 #pragma intrinsic(wcslen)
-#include "VC8StringOperations.h"
 struct Triple { int a; int b; int c; };
 namespace Renderer {
-class FrameBufferResource {
-public:
-    FrameBufferResource(const std::wstring& name, int kind);
-    virtual void SetAttribute(wchar_t* name, wchar_t* value) = 0;
-    virtual void IsValid() = 0;
-    virtual void OnEvent();
-    virtual ~FrameBufferResource();
-    virtual void BlendFrom();
-    int kind;
-    int exposeMode;
-    std::wstring name;
-    bool dirty;
-    bool exposed;
-    bool animatable;
-};
 class IFBGenericSurfaceResource : public FrameBufferResource {
 public:
-    IFBGenericSurfaceResource(const std::wstring& name, int kind);
-    virtual void SetAttribute(wchar_t* name, wchar_t* value);
+    IFBGenericSurfaceResource(const std::basic_string<wchar_t>& name, int kind);
+    virtual void SetAttribute(const wchar_t* name, const wchar_t* value);
     virtual void SetFormat(int format);
     void ReadBackBufferSize();
-    int ParseSize(wchar_t* text, float* scale);
+    int ParseSize(const wchar_t* text, float* scale);
     int unk2C;
     int unk30;
     float unk34;

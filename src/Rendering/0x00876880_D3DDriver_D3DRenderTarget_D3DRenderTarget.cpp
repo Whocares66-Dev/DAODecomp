@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DResetable.h"
 #include "General/Token.h"
 #include <windows.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
@@ -29,6 +30,7 @@ public:
     virtual void __stdcall vfC0(void* out);
 };
 
+namespace D3DDriver {
 class D3DGraphicsDriver {
 public:
     int pad0[0x100 / 4 - 1];
@@ -50,6 +52,7 @@ public:
     virtual void vf38();
     virtual void* vf3C();
 };
+}
 
 class D3DTexture2D {
 public:
@@ -80,19 +83,7 @@ public:
 }
 
 namespace D3DDriver {
-class D3DResetable {
-public:
-    D3DResetable(D3DGraphicsDriver* driver);
-    ~D3DResetable();
-    virtual void vf00() = 0;
-    virtual void ReleaseForReset(int arg);
-    virtual void OnDeviceReset(int* target) = 0;
-    virtual void OnDeviceLost(int unused) = 0;
-    virtual void IsLost();
-    D3DGraphicsDriver* driver;
-    bool lost;
-    bool registered;
-};
+
 
 class D3DRenderTarget : public Graphics::RenderTarget, public D3DResetable {
 public:
@@ -104,8 +95,7 @@ public:
     virtual void SaveToFile();
     virtual void vf18();
     virtual void GetMemoryFootprint(int*, int*);
-    virtual void vf00();
-    virtual void OnDeviceReset(int*);
+    virtual void OnDeviceReset(IDirect3DDevice9*);
     virtual void OnDeviceLost(int);
     int level;
     unsigned int depthFormat;

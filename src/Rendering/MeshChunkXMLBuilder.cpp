@@ -1,4 +1,5 @@
 #include "../../include/GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "../../include/GraphicsStructures/StreamDataXMLBuilder.h"
 // The consolidated builder header reserves std::wstring for its ABI layout.
 #define wstring internal_wstring
 #include "ECBase/ECString.h"
@@ -295,7 +296,8 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
 // From src/Rendering/0x005800F0_GraphicsStructures_MeshChunkXMLBuilder_MeshChunkXMLBuilder.cpp
 // FUNCTION: 0x005800F0
 GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(void* meshChunk_, Gff4::FlatRef flatRef_, int a4, int a5, S3 s3_)
-    : meshChunk((ChunkElement*)meshChunk_)
+    : XMLBuilder(2)
+    , meshChunk((ChunkElement*)meshChunk_)
     , a5Field(a5)
     , s3(s3_)
     , flatRef(flatRef_)

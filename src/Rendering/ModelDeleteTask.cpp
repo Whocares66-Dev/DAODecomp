@@ -1,13 +1,6 @@
 #include "../../include/ModelDeleteTask.h"
 
-// Keep the complete Task base for both ModelDeleteTask and QueueTask's arguments.
-// Restore its name at the first declaration after the manager's partial Task.
-#pragma push_macro("Task")
-#define Task ThreadManagerHeaderTask
-#pragma push_macro("TaskPriorityMap")
-#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef TaskPriorityMap
+#include "Multithreading/ThreadManager.h"
 
 namespace Multithreading {
 unsigned int GetCurrentThreadId();

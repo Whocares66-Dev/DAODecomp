@@ -1,6 +1,6 @@
 #pragma once
 #include <GASExecuteTag.h>
-class GRenderer { public: class Cxform { public: int data[8]; Cxform() throw(); }; };
+#include "GRenderer.h"
 class GMatrix2D { public: int data[6]; void SetIdentity() throw(); };
 namespace GMemory { void __stdcall Free(void*); }
 struct Ref { char pad[8]; struct VTable { void* unk0; void (__fastcall *release)(Ref*, int); } *vt; };

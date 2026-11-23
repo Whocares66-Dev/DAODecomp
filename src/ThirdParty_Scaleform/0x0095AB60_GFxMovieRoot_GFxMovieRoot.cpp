@@ -64,11 +64,8 @@ struct GFxSharedStateImpl : GRefCountBaseImpl, GFxSharedState {
     GFxSharedStateImpl(int*) throw();
 };
 class GFxMovieRoot;
-class GASObjectInterface {
-public:
-    struct MemberVisitor {
-        MemberVisitor(GFxMovieRoot*);
-    };
+struct MovieRootVisitor {
+    MovieRootVisitor* FUN_0093BF20(GFxMovieRoot*);
 };
 class GFxMovieDefImpl;
 class GFxCharacter;
@@ -169,7 +166,7 @@ public:
     unsigned char unk9CC;
     unsigned char pad9CD[3];
     GFxKeyboardState* volatile unk9D0;
-    GASObjectInterface::MemberVisitor* volatile unk9D4;
+    MovieRootVisitor* volatile unk9D4;
     int unk9D8;
     volatile unsigned char unk9DC;
     unsigned char pad9DD[15];
@@ -370,13 +367,13 @@ GFxMovieRoot::GFxMovieRoot() throw() : list(0), count(0), unk20(0), unk28(0), un
     p = GMemory::Alloc(0x29c);
     if (p) {
         static_cast<AllocationHeader*>(p)->Initialize();
-        p = new (p) GASObjectInterface::MemberVisitor(this);
+        p = ((MovieRootVisitor*)p)->FUN_0093BF20(this);
     } else p = 0;
     release((void*)unk9D4);
-    unk9D4 = (GASObjectInterface::MemberVisitor*)p;
+    unk9D4 = (MovieRootVisitor*)p;
     p = GMemory::Alloc(0x1c);
     if (p) {
-        GASObjectInterface::MemberVisitor* ctx = unk9D4;
+        MovieRootVisitor* ctx = unk9D4;
         int* q = (int*)p;
         q[0] = 0;
         q[1] = 0;

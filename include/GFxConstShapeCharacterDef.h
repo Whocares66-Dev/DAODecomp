@@ -5,14 +5,9 @@
 #include <stddef.h>
 #include <new>
 
-class GRenderer {
-public:
-    int pad[2];
-    struct VTable {
-        void* add;
-        void (__fastcall *release)(GRenderer*, int);
-    } *vt;
-};
+#include "GRenderer.h"
+
+struct GRendererRefOps { void* add; void (__fastcall *release)(GRenderer*, int); };
 
 class GFxRenderConfig : public GFxState {
 public:
@@ -20,7 +15,7 @@ public:
     int pad[5];
     GFxRenderConfig(void*, int, int) throw();
     ~GFxRenderConfig() throw() {
-        if (renderer) renderer->vt->release(renderer, 0);
+        if (renderer) ((GRendererRefOps*)renderer->referenceOps)->release(renderer, 0);
     }
 };
 

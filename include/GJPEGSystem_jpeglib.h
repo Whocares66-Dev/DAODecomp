@@ -1,5 +1,6 @@
 #pragma once
 #include "GFile.h"
+#include "GJPEGSystem.h"
 #include <new>
 namespace GMemory { void* __stdcall Alloc(unsigned int); }
 
@@ -16,17 +17,6 @@ public:
     __forceinline void* operator new(unsigned int size) { return GMemory::Alloc(size); }
     GJPEGOutputImpl_jpeglib(int, int, int, int) throw();
     GJPEGOutputImpl_jpeglib(void*) throw();
-};
-class GJPEGSystem : public GRefCountBase<GJPEGSystem> {
-public:
-    virtual ~GJPEGSystem();
-    virtual GJPEGInputImpl_jpeglib* FUN_0090AD00(GFile*) = 0;
-    virtual GJPEGInputImpl_jpeglib* vfunction3(int, int) = 0;
-    virtual GJPEGInputImpl_jpeglib* FUN_0090AD40(GFile*) = 0;
-
-    virtual GJPEGOutputImpl_jpeglib* FUN_0090B090(void*) = 0;
-    virtual GJPEGOutputImpl_jpeglib* FUN_0090B040(GFile*, int, int, int) = 0;
-
 };
 class GJPEGSystem_jpeglib : public GJPEGSystem {
 public:

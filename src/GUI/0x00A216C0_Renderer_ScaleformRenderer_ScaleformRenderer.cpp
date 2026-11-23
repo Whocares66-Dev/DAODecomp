@@ -78,8 +78,8 @@ public:
         int pad[6];
     };
     virtual ~ScaleformRenderer();
-    virtual void GetRenderCaps();
-    virtual void CreateTexture();
+    virtual void GetRenderCaps(RenderCaps*);
+    virtual GTexture* CreateTexture();
     virtual void BeginFrame();
     virtual void BeginDisplay(unsigned int, void*, float, float, float, float);
     virtual void EndDisplay();

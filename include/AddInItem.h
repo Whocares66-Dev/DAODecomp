@@ -1,6 +1,7 @@
 #pragma once
 #include <string.h>
 #include <stdlib.h>
+#include "NXU/TiXmlAttributeSet.h"
 namespace std {
 struct wstring { int pad; wchar_t buf[8]; unsigned size, cap; wstring(); wstring(const char*); wstring(const wchar_t*); wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); int find(wchar_t, unsigned); wstring* Assign(const wchar_t*); };
 template<class A, class B> struct pair { A first; B second; };
@@ -10,7 +11,6 @@ namespace ECBase { struct ECString : std::wstring { ECString() {} ECString(const
 namespace Online { class EntitlementInfo { public: std::wstring w00; int unk1c,unk20; std::wstring w24; EntitlementInfo(); ~EntitlementInfo(); }; }
 struct PrereqItem : Online::EntitlementInfo {};
 struct PRCItem { std::wstring name; int id; };
-namespace NXU { class TiXmlAttribute { public: int pad0[5]; char* nameStr; char* valueStr; TiXmlAttribute* Next(); }; class TiXmlAttributeSet { public: int sentinel[8]; TiXmlAttribute* first; __forceinline TiXmlAttribute* First() { return first == (TiXmlAttribute*)sentinel ? 0 : first; } }; }
 class TiXmlElement;
 class TiXmlNode { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual TiXmlElement* ToElement(); TiXmlNode* FirstChild(const char*); TiXmlElement* FirstChildElement(const char*); void* NextSiblingElement(const char*); };
 class TiXmlElement : public TiXmlNode { public: int pad[10]; NXU::TiXmlAttributeSet attributeSet; const char* GetText(); const char* Attribute(const char*); __forceinline NXU::TiXmlAttribute* FirstAttribute() { return attributeSet.First(); } };

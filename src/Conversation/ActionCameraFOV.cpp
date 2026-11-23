@@ -10,6 +10,6 @@ void EC::Cutscene::Actor::ActionCameraFOV::Update(float dt, float tLocal)
 // From src/Conversation/0x007DACA0_EC_Cutscene_Actor_ActionCameraFOV_ActionCameraFOV.cpp
 // FUNCTION: 0x007DACA0
 EC::Cutscene::Actor::ActionCameraFOV::ActionCameraFOV(void* gffStruct, void* actor)
-    : Action(gffStruct, actor)
+    : Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
 }

@@ -1,12 +1,5 @@
 #include "GraphicsStructures/ConstructMergeObjectTask.h"  // verified class header (tools/adopt.py)
-// Keep this header's independent shared-type declarations separate.
-#define wstring ThreadManagerWString
-#define ECDynArray ThreadManagerDynArray
-#define Task ThreadManagerTask
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef Task
-#undef ECDynArray
-#undef wstring
+#include "Multithreading/ThreadManager.h"
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
 
@@ -55,7 +48,7 @@ void * GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void* a,
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
         s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString>*)a, *(const std::wstring*)b, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
-        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadManagerTask*)&s_task, 0);
+        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return (void*)s_task.unk18;
     }

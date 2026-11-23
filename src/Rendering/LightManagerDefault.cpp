@@ -617,7 +617,7 @@ Renderer::LightManagerDefault::LightManagerDefault(void* scene)
 
 // From src/Rendering/0x00464E30_Renderer_LightManagerDefault_OnObjectAdded.cpp
 // FUNCTION: 0x00464E30
-void Renderer::LightManagerDefault::OnObjectAdded(void* object)
+void Renderer::LightManagerDefault::AddObject(void* object)
 {
     char* base = object ? (char*)object - 8 : 0;
     void* iface = base + 8;
@@ -658,7 +658,7 @@ void Renderer::LightManagerDefault::OnObjectAdded(void* object)
 
 // From src/Rendering/0x00465190_Renderer_LightManagerDefault_OnObjectRemoved.cpp
 // FUNCTION: 0x00465190
-void Renderer::LightManagerDefault::OnObjectRemoved(void* object)
+void Renderer::LightManagerDefault::RemoveObject(void* object)
 {
     char* base = object ? (char*)object - 8 : 0;
     void* iface = base + 8;

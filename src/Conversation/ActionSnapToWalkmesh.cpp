@@ -22,7 +22,7 @@ static __forceinline void Place(EC::Cutscene::Actor* a, const Vec4& v, int flag)
 // From src/Conversation/0x007DCD30_EC_Cutscene_Actor_ActionSnapToWalkmesh_ActionSnapToWalkmesh.cpp
 // FUNCTION: 0x007DCD30
 EC::Cutscene::Actor::ActionSnapToWalkmesh::ActionSnapToWalkmesh(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action(gffStruct, actor)
+    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
 }
 

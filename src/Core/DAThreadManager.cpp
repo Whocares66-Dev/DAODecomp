@@ -1,4 +1,9 @@
 #include "../../include/Eclipse/DAThreadManager.h"
+#include "Multithreading/Thread.h"
+
+namespace ECBase {
+template<class T> class ECDynArray { public: T* Back(); };
+}
 
 struct ECLog {
     static void Log(ECLog* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
@@ -72,11 +77,11 @@ void DAThreadManager::Initialize(bool singleThreaded)
     CreateThread(L"DragonAge::Update", false, 1, 0);
     --cores;
     CreateThread(L"DragonAge::Render", false, 2, 0);
-    Multithreading::Thread* render = *threads.Back();
-    g_renderThreadId = render->id;
+    Multithreading::Thread* render = *((ECBase::ECDynArray<Multithreading::Thread*>*)&threads)->Back();
+    g_renderThreadId = render->unk8;
     CreateThread(L"DragonAge::Streaming", false, 5, 0);
-    Multithreading::Thread* streaming = *threads.Back();
-    g_streamingThreadId = streaming->id;
+    Multithreading::Thread* streaming = *((ECBase::ECDynArray<Multithreading::Thread*>*)&threads)->Back();
+    g_streamingThreadId = streaming->unk8;
     CreateThread(L"DragonAge::FileIO", false, 3, 0);
     CreateThread(L"DragonAge::Network", false, 4, 0);
     CreateThread(L"DragonAge::StackDump", false, 6, 0);
@@ -90,12 +95,12 @@ void DAThreadManager::Initialize(bool singleThreaded)
     if (!Stub::ReturnFalse() && EngineServices::Get())
         ECLog::Log(EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0xad, 0x1f, L"%d core(s) detected, %d worker thread(s) created.", total, workers);
     if (workers == 0) {
-        unk24 = 0;
+        queueByKind[0] = 0;
         unk68 = false;
-        unk40 = unk30;
+        queueByKind[7] = queueByKind[3];
         return;
     }
     unk68 = true;
-    unk40 = unk30;
+    queueByKind[7] = queueByKind[3];
 }
 }

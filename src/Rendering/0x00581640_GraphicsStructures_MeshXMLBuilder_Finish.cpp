@@ -5,12 +5,10 @@
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#define wstring MeshChunkWideString
-#include "GraphicsStructures/MeshChunk.h"
-#undef wstring
 namespace std { typedef basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > ECStringWideString; }
 #define wstring ECStringWideString
 #include "ECBase/ECString.h"
+#include "GraphicsStructures/MeshChunk.h"
 #undef wstring
 void* __cdecl operator_new(unsigned int);
 namespace GraphicsStructures { class MeshChunkXMLBuilder; }

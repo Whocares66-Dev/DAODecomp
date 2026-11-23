@@ -4,6 +4,7 @@
 #include <vector>
 #undef wstring
 #include "Gff4/TemplateView.h"
+#include "GraphicsStructures/XMLBuilder.h"
 
 namespace std {
 struct wstring {
@@ -39,20 +40,7 @@ struct StreamList {
 };
 struct S3 { int a,b,c; };
 namespace GraphicsStructures {
-class XMLBuilder {
-public:
-    XMLBuilder() : field4(2) {}
-    virtual ~XMLBuilder() {}
-    virtual void ReadAttributes(const wchar_t**) = 0;
-    virtual void Finish() = 0;
-    int field4;
-};
-class StreamDataXMLBuilder {
-public:
-    int pad0[25];
-    StreamDataXMLBuilder(void*);
-    ~StreamDataXMLBuilder();
-};
+class StreamDataXMLBuilder;
 enum DeclType { DECLTYPE_FORCE_DWORD=0x7fffffff };
 enum DeclUsage { DECLUSAGE_FORCE_DWORD=0x7fffffff };
 struct VertexDeclarator {

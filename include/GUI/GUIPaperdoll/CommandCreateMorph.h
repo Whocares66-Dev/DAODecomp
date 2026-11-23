@@ -1,22 +1,14 @@
 // Candidate for 0x007C11D0 GUI::GUIPaperdoll::CommandCreateMorph::Execute.
 
 #pragma once
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Event.h"
 #include "Multithreading/Mutex.h"
 
 namespace Multithreading {
-class Event {
-public:
-    bool Reset();
-    void Wait(unsigned int timeoutMs);
-};
 class Task {
 public:
     virtual ~Task();
-};
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
 };
 }
 

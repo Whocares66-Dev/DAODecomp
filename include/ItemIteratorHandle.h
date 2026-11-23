@@ -1,5 +1,10 @@
 #pragma once
 
+#include "ItemIteratorImpl.h"
+
+struct ItemLocation;
+struct ItemLocationKey;
+
 class ItemIterator;
 
 class ItemContainer {
@@ -39,6 +44,10 @@ class ItemIteratorHandle {
 public:
     ItemIteratorHandle(ItemContainer* container);
     ~ItemIteratorHandle();
-    ItemIterator* handle;  // +0x0 own, 5 files; also: void* handle (own, 3 files), ItemIterator* iterator (used, 2 files), ItemIterator* cursor (used, 1 files)
+    ItemIterator* handle;
+    operator ItemIteratorImpl*() const { return reinterpret_cast<ItemIteratorImpl*>(handle); }
+    unsigned char IsValid() const { if (handle != 0) return (unsigned char)reinterpret_cast<ItemIteratorImpl*>(handle)->IsValid(); return 0; }
+    ItemLocation* CurrentLocation(ItemLocation* out) const;
+    ItemLocationKey GetLocation();
 };
 

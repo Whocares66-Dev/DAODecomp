@@ -34,7 +34,7 @@ void GASDoInitAction::NoOp_4(void* p) {
     ASContext* ctx = (ASContext*)p;
  if (unk4 && unk4->unk14 >= 1 && *unk4->unk10) {
    GASActionBuffer* p = (GASActionBuffer*)GMemory::Alloc(0x28);
-   if (p) { p->unk4 = 0x56471e89; p->unk8 = 0x9fe1234a; ActionData* d = unk4; char* t = ctx->GetTarget(); p = ::new((void*)p) GASActionBuffer((int*)(t + 0x78), d); } else p = 0;
+   if (p) { p->unk4 = 0x56471e89; p->unk8 = 0x9fe1234a; ActionData* d = unk4; char* t = ctx->GetTarget(); p = ::new((void*)p) GASActionBuffer((GASStringContext*)(t + 0x78), (GASActionBufferData*)d); } else p = 0;
    ctx->FUN_00967090(p, 2);
    if (p) ((void (__fastcall *)(void*, int))(*(void***)((char*)p + 8))[1])(p, 0);
  }

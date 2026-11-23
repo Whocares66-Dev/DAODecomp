@@ -20,9 +20,7 @@
 
 #define Quaternion TreeQuaternion
 #define Vector4f TreeVector4f
-#define ISimulatable TreeISimulatable
 #include "GraphicsStructures/SpeedTreeInstance.h"
-#undef ISimulatable
 #undef Vector4f
 #undef Quaternion
 extern bool g_captureMovie;

@@ -1,22 +1,14 @@
 #pragma once
 #include <ItemIteratorImpl.h>
-#include <xutility>
-namespace SmartData { class Attribute { public: int pad0[3]; int unkC; int Get(); }; }
-class CCItem { public: int unk0; SmartData::Attribute field_0x4; };
-namespace std {
-template<class T> struct vector {
-    vector(void* other);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int proxy; T* first; T* last; T* end;
-};
-}
+#include <vector>
+template<> std::vector<unsigned int>::vector(const std::vector<unsigned int>&);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 namespace ECBase {
 template<class T> struct ECDynArray : std::vector<unsigned int> {
-    ECDynArray(void* other) : std::vector<unsigned int>(other) {}
+    ECDynArray(void* other) : std::vector<unsigned int>(*static_cast<std::vector<unsigned int>*>(other)) {}
     static T s_default;
-    __forceinline unsigned int size() const { return first == 0 ? 0 : static_cast<unsigned int>(last - first); }
-    __forceinline T& at(unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return ((T*)first)[i]; }
+    __forceinline unsigned int size() const { return _Myfirst == 0 ? 0 : static_cast<unsigned int>(_Mylast - _Myfirst); }
+    __forceinline T& at(unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return ((T*)_Myfirst)[i]; }
     __forceinline T& operator[](unsigned int i) { if (i < size()) return at(i); return s_default; }
 };
 }
@@ -30,7 +22,7 @@ public:
     virtual CCItem* Current();
     virtual int CurrentId();
     virtual ItemLocation CurrentLocation();
-private:
+protected:
     ECBase::ECDynArray<CCItem*> items;
     union { unsigned int index; int unk14; };
 };

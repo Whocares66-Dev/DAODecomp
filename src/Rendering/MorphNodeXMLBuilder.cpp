@@ -1,4 +1,5 @@
 #include "../../include/GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "../../include/GraphicsStructures/StreamDataXMLBuilder.h"
 
 namespace std {
 template<> vector<void*>::vector(size_type);
@@ -30,7 +31,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t* nam
         StreamDataXMLBuilder* sb = child ? (StreamDataXMLBuilder*)((char*)child - 8) : 0;
         bool flag = sb->unk59;
         unsigned int obj = (unsigned int)sb;
-        if (!flag && sb->vf18()) {
+        if (!flag && sb->HasSemantic()) {
             reinterpret_cast<std::vector<unsigned int>&>(list).push_back(obj);
             *done = false;
         } else {
@@ -114,7 +115,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t* unused)
                 int dst = 0;
                 do {
                     int offset = s->vf38() * k;
-                    memcpy((char*)data + nodeInfo.elements[j].unk4 + dst, (char*)s->vf58() + offset, s->vf38());
+                    memcpy((char*)data + nodeInfo.elements[j].unk4 + dst, (char*)s->GetColumnCount() + offset, s->vf38());
                     ++k;
                     dst += total;
                 } while (k < s->vf30());

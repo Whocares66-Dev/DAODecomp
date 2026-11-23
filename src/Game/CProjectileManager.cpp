@@ -1,8 +1,9 @@
+#include "Multithreading/ThreadManager.h"
 #include "../../include/CProjectileManager.h"
 
 // The two list walks call the default pair constructor out of line.
-template<> std::pair<std::_Tree_iterator_stub, unsigned char>::pair();
-template<> std::pair<std::_Tree_iterator<unsigned int>, bool>::pair();
+template<> std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char>::pair();
+template<> std::pair<ProjectileContainers::_Tree_iterator<unsigned int>, bool>::pair();
 
 
 __forceinline unsigned int& FixedArrayAt(FixedArray<unsigned int>* a, unsigned int idx)
@@ -22,7 +23,7 @@ __forceinline unsigned int* FixedSlot(FixedArray<unsigned int>* a, unsigned int 
 }
 
 
-template<class T> __forceinline std::_Vector_iterator<T>::_Vector_iterator(T* p, std::vector<T>* owner)
+template<class T> __forceinline ProjectileContainers::_Vector_iterator<T>::_Vector_iterator(T* p, ProjectileContainers::vector<T>* owner)
 {
     if (!(owner && owner->begin <= p && p <= owner->end)) _invalid_parameter_noinfo();
     container = owner;
@@ -30,14 +31,14 @@ template<class T> __forceinline std::_Vector_iterator<T>::_Vector_iterator(T* p,
 }
 
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+template<class T> class ECDynArray : public ProjectileContainers::vector<T> {
 public:
-    ECDynArray(unsigned int n) : std::vector<T>(n) {}
+    ECDynArray(unsigned int n) : ProjectileContainers::vector<T>(n) {}
     void ReserveIfAboveSize(unsigned int n);
     static T s_default;
     T& operator[](unsigned int i) {
         if (i >= this->size()) return s_default;
-        return std::vector<T>::operator[](i);
+        return ProjectileContainers::vector<T>::operator[](i);
     }
 };
 }
@@ -110,7 +111,7 @@ void CProjectileManager::InitTargetHookTables()
 // FUNCTION: 0x006799A0
 void CProjectileManager::RemoveAllProjectiles()
 {
-    std::pair<std::_Tree_iterator_stub, unsigned char> r;
+    std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char> r;
     ECBase::ECList<unsigned int>* list = &active;
     unsigned int* p = list->ListFrontOrDefault(&r);
     unsigned int id = *p;
@@ -126,7 +127,7 @@ void CProjectileManager::RemoveAllProjectiles()
 // FUNCTION: 0x00679A00
 void CProjectileManager::RemoveProjectilesStuckInTarget(unsigned int targetId)
 {
-    std::pair<std::_Tree_iterator_stub, unsigned char> r;
+    std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char> r;
     ECBase::ECList<unsigned int>* list = &active;
     unsigned int* p = list->ListFrontOrDefault(&r);
     unsigned int id = *p;
@@ -206,7 +207,7 @@ void CProjectileManager::Update(float dt)
     ECBase::ECDynArray<unsigned int> doomed(0);
     ECBase::ECList<unsigned int>* list = &active;
     doomed.ReserveIfAboveSize(list->GetDword_0x8());
-    std::pair<std::_Tree_iterator<unsigned int>, bool> r;
+    std::pair<ProjectileContainers::_Tree_iterator<unsigned int>, bool> r;
     unsigned int* p = list->ListFrontOrDefault(&r);
     unsigned int cur;
     unsigned int id = ReadCurrent(p, cur);
@@ -225,7 +226,7 @@ void CProjectileManager::Update(float dt)
                 doomed.end = Fill(doomed.end, 1, id);
             } else {
                 unsigned int* where = doomed.end;
-                doomed.insert(std::_Vector_iterator<unsigned int>(where, &doomed), cur);
+                doomed.insert(ProjectileContainers::_Vector_iterator<unsigned int>(where, &doomed), cur);
             }
         }
         p = list->GetNext_0xC(&r);

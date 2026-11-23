@@ -1,3 +1,4 @@
+#include "../../include/GFxLoadStates.h"
 #include "../../include/GFxMovieImageLoadTask.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -28,11 +29,11 @@ GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBase
 void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
 {
     Image* image = 0;
-    Image* decoded = OpenImage(file, fileType, loadStates->log, loadStates->jpeg, loadStates->png);
+    Image* decoded = OpenImage(file, fileType, (Log*)loadStates->unk14.p, (JPEG*)loadStates->unk2C.p, (PNG*)loadStates->unk34.p);
     if (decoded) {
         ImageRequest info;
         const GFxLoaderTaskDetail::GPtr<GFxLoadStates>& states = loadStates;
-        GRefCountBaseImpl* value = states->unk28;
+        GRefCountBaseImpl* value = states->unk28.p;
         info.type = 1;
         info.decoded = decoded;
         info.unk8 = 0;
@@ -43,8 +44,8 @@ void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
         info.png = 0;
         info.unk14 = value;
         info.flag = false;
-        info.flag = states->unk44 || states->unk20;
-        image = loadStates.Get()->unk10->creator->load(&info);
+        info.flag = *(bool*)&states->unk44 || states->unk20.p;
+        image = ((GFxImageCreator*)loadStates.Get()->unk10.p->unk18)->load(&info);
         if (image) {
             void* storage = GMemory::Alloc(sizeof(GFxImageResource));
             GFxResource* resource = storage ? new (storage) GFxImageResource(image, 1) : 0;

@@ -1,7 +1,7 @@
 #pragma once
 #include <stdlib.h>
 #include <xutility>
-namespace std {
+namespace ProjectileContainers {
 struct _Tree_iterator_stub { int unk0, unk4; };
 template<class T> struct _Tree_iterator { int unk0, unk4; };
 template<class T> class list { public: int unk0, unk4, unk8, unkC; ~list() throw(); __declspec(noalias) void push_back(const T&); };
@@ -23,11 +23,11 @@ template<class T> class FixedArray : public Core::PointerArray { public:
  static unsigned int s_default; FixedArray(unsigned int); ~FixedArray() {} void Resize(unsigned int);
 };
 namespace ECBase {
-template<class T> class ECList : public std::list<T> { public:
- T* GetNext_0xC(std::pair<std::_Tree_iterator_stub, unsigned char>*);
- T* ListFrontOrDefault(std::pair<std::_Tree_iterator_stub, unsigned char>*);
- T* GetNext_0xC(std::pair<std::_Tree_iterator<unsigned int>, bool>*);
- T* ListFrontOrDefault(std::pair<std::_Tree_iterator<unsigned int>, bool>*);
+template<class T> class ECList : public ProjectileContainers::list<T> { public:
+ T* GetNext_0xC(std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char>*);
+ T* ListFrontOrDefault(std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char>*);
+ T* GetNext_0xC(std::pair<ProjectileContainers::_Tree_iterator<unsigned int>, bool>*);
+ T* ListFrontOrDefault(std::pair<ProjectileContainers::_Tree_iterator<unsigned int>, bool>*);
  unsigned int GetDword_0x8(); bool Contains(void*);
 };
 }
@@ -160,7 +160,7 @@ class CProjectile { public:
 };
 class CClientExoApp { public: CProjectile* GetProjectileById(unsigned int); int GetGameMode(); };
 extern CClientExoApp* g_clientExoApp;
-namespace Multithreading { class Task { public: Task(int); virtual ~Task(); virtual int RunInline(); virtual int Execute(float)=0; virtual void RemoveFromQueue(); virtual int GetStageCount(); int unk04[5]; }; unsigned int GetCurrentThreadId(); class ThreadManager { public: static ThreadManager* Get(); bool QueueTask(Task*,Task*); }; }
+namespace Multithreading { class Task { public: Task(int); virtual ~Task(); virtual int RunInline(); virtual int Execute(float)=0; virtual void RemoveFromQueue(); virtual int GetStageCount(); int unk04[5]; }; unsigned int GetCurrentThreadId(); class ThreadManager; }
 class ProjectileLoadTask : public Multithreading::Task { public: ProjectileLoadTask(CProjectile*, CCArea*); virtual int Execute(float); CProjectile* projectile; CCArea* area; };
 class TwoDimArrayCache { public: void* AddReference(unsigned int); };
 extern TwoDimArrayCache g_projectileCache;
@@ -168,6 +168,6 @@ extern unsigned int g_graphicsThreadId;
 class CProjectileManager { public:
  CProjectileManager(); virtual void RemoveProjectile(unsigned int); virtual void RemoveAllProjectiles(); virtual ~CProjectileManager(); virtual void Update(float);
  FixedArray<unsigned int> hitHooks, missHooks, result4Hooks;
- Core::ListQueue<unsigned int> active; std::vector<unsigned int> loading;
+ Core::ListQueue<unsigned int> active; ProjectileContainers::vector<unsigned int> loading;
  unsigned int PickTargetHook(int); void InitTargetHookTables(); void RemoveProjectilesStuckInTarget(unsigned int); void StartProjectile(void*,void*); void AddProjectile(CProjectile*,CCArea*);
 };

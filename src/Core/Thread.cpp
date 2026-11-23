@@ -1,10 +1,11 @@
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Task.h"
 #include "../../include/Multithreading/Thread.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-#define Thread ThreadManagerThreadDeclaration
-#define wstring ThreadManagerWstringDeclaration
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef Thread
+
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+struct ThreadName { std::string FUN_004C3AE0(); };
 
 // From src/Core/0x004E6180_Multithreading_Thread_ThreadProc.cpp
 // FUNCTION: 0x004E6180
@@ -76,7 +77,7 @@ int Multithreading::Thread::Run()
 {
     ThreadManager* mgr = (ThreadManager*)ThreadManager::Get();
     {
-        reinterpret_cast<void (__thiscall *)(ThreadManager*, unsigned int, const char*)>(&ThreadManager::SetThreadName)(mgr, 0xffffffff, name.FUN_004C3AE0().c_str());
+        reinterpret_cast<void (__thiscall *)(ThreadManager*, unsigned int, const char*)>(&ThreadManager::SetThreadName)(mgr, 0xffffffff, reinterpret_cast<ThreadName*>(&name)->FUN_004C3AE0().c_str());
     }
     for (;;) {
         Task* waiter = (Task*)mgr->GetNextTask(unk4C);

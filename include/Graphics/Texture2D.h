@@ -1,11 +1,11 @@
 #pragma once
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
+#include "Graphics/LockedRect.h"
 #include <string.h>
 
 namespace Graphics {
 
-class LockedRect { public: LockedRect(); int pitch; void* bits; };
 class Texture2D;
 class TextureInternal : public General::Token, public IMemoryFootprint {
 public:

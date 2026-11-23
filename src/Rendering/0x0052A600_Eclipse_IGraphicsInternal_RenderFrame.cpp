@@ -22,11 +22,6 @@
 #undef RunInline
 #undef RemoveFromQueue
 
-// Keep the loading-task header's Task in the manager's queue signatures.
-#pragma push_macro("Task")
-#define Task ThreadManagerHeaderTask
-#pragma push_macro("TaskPriorityMap")
-#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
 #include "Multithreading/ThreadManager.h"
 
 namespace Renderer {

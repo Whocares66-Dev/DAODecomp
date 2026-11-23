@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 #include "../../include/Renderer/FBVector4fResource.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
@@ -22,7 +23,7 @@ Renderer::FBVector4fResource::FBVector4fResource(const std::wstring& name)
 
 // From src/Rendering/0x0045EE20_Renderer_FBVector4fResource_SetAttribute.cpp
 // FUNCTION: 0x0045EE20
-void Renderer::FBVector4fResource::SetAttribute(wchar_t* name, wchar_t* value)
+void Renderer::FBVector4fResource::SetAttribute(const wchar_t* name, const wchar_t* value)
 {
     if (_wcsicmp(name, L"value") == 0) {
         int r = swscanf(value, L"%f %f %f %f", &vecRaw[0], &vecRaw[1], &vecRaw[2], &vecRaw[3]);

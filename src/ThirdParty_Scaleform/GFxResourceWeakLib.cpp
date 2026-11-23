@@ -108,7 +108,7 @@ __forceinline LookupEntry* Find(TableHolder* h, Key* p) {
 
 // From src/ThirdParty_Scaleform/0x0090BD30_FUN_0090BD30.cpp
 // FUNCTION: 0x0090BD30
-GFxResourceWeakLib::GFxResourceWeakLib(int param) : GFxResourceLibBase(), lock(0) {
+GFxResourceWeakLib::GFxResourceWeakLib(int param) throw() : GFxResourceLibBase(), lock(0) {
     unk28 = 0;
     SetRefCountModeNoThrow(this, 1);
     unk10 = param;

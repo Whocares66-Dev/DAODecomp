@@ -6,12 +6,6 @@ struct Table;
 void __fastcall FUN_0090B3D0(Table** self);
 void __fastcall FUN_0090C070(void* self);
 struct GFxResourceWeakLib;
-typedef void (__fastcall *WeakRelease)(GFxResourceWeakLib*, int);
-struct GFxResourceWeakLib {
-    int unk0, unk4;
-    WeakRelease* unk8;
-    GFxResourceWeakLib(int) throw();
-};
 struct ResourceTable {
     Table* table;
     ResourceTable& operator=(int value) { table = (Table*)value; return *this; }

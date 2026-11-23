@@ -7,10 +7,7 @@ struct Log;
 struct JPEG;
 struct PNG;
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-};
+namespace GMemory { void* __stdcall Alloc(unsigned size); }
 
 struct File {
     virtual void f0();
@@ -51,24 +48,6 @@ struct ImageRequest {
 struct GFxImageCreator {
     virtual void f0();
     virtual Image* load(ImageRequest*);
-};
-
-struct GFxLoadStates {
-    char pad0[0x10];
-    struct {
-        char pad0[0x18];
-        GFxImageCreator* creator;
-    } *unk10;
-    Log* log;
-    int unk18, unk1C;
-    GRefCountBaseImpl* unk20;
-    int unk24;
-    GRefCountBaseImpl* unk28;
-    JPEG* jpeg;
-    int unk30;
-    PNG* png;
-    int unk38, unk3C, unk40;
-    bool unk44;
 };
 
 struct GFxMovieDataDef { struct LoadTaskData {

@@ -16,7 +16,7 @@ struct Item { int pad[47]; };
 struct Slot { NameRegistryString name; int pad[3]; };
 class NameRegistry {
 public:
- class EntryBC { public: int pad0[0x2f]; ~EntryBC(); };
+ class EntryBC;
  class Entry44 { public: int pad0[0x11]; ~Entry44(); };
  class Entry40 { public: int pad0[0x10]; ~Entry40(); };
  class Node { public: int pad0[0x20]; ~Node(); };
@@ -51,4 +51,5 @@ public:
  NameRegistryString arr18[0x20]; int padA17c; NameRegistryString w19; std::vector<NameRegistryString> vs1a;
 };
 
+#include "NameRegistry/EntryBC.h"
 #include "NameRegistry/Bucket.h"

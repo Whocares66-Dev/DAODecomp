@@ -66,8 +66,8 @@ AnimModelLod::~AnimModelLod()
 		if (!Multithreading::ThreadManager::Get()->RemoveTask(unk10)) {
 			if (!unk14.Wait(0))
 				unk14.Wait(0xffffffff);
-			if (unk10->inner != 0)
-				delete unk10->inner;
+			if (((GraphicsStructures::ConstructTask*)unk10)->inner != 0)
+				delete ((GraphicsStructures::ConstructTask*)unk10)->inner;
 		}
 	}
 	if (unk10 != 0)

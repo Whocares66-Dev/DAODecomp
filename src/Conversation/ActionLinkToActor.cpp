@@ -26,11 +26,9 @@ public:
     void** FindSlot(unsigned int hookId);
 };
 }
-namespace std {
-template <class T> struct _Vector_const_iterator {
-    void** operator*();
-};
-}
+typedef std::vector<void*> HookList;
+template<> HookList::const_iterator HookList::begin() const;
+template<> HookList::const_reference HookList::const_iterator::operator*() const;
 namespace EC { namespace Cutscene {
 class Actor::HookItem {
 public:
@@ -145,11 +143,8 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 if (map != 0) {
                     void** slot = map->FindSlot(field4C);
                     if (*slot != 0) {
-                        int it;
-                        std::vector<int>* v = (std::vector<int>*)*slot;
-                        void* b = v->begin(&it);
-                        void** e = ((std::_Vector_const_iterator<int>*)b)->operator*();
-                        HookItem* h = (HookItem*)*e;
+                        const HookList* hooks = static_cast<const HookList*>(*slot);
+                        HookItem* h = static_cast<HookItem*>(*hooks->begin());
                         name.operator=(*h->GetName());
                     }
                 }

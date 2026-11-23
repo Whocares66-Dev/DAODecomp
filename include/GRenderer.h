@@ -1,10 +1,27 @@
 #pragma once
 #include "GRefCountBase.h"
 
+struct RenderCaps;
+class GTexture;
+class Color;
+
 class GRenderer : public GRefCountBase<GRenderer> {
 public:
-    virtual void GetRenderCaps() = 0;
-    virtual void CreateTexture() = 0;
+    class Cxform {
+    public:
+        float data[8];
+        Cxform() throw();
+        Color Transform(unsigned int color);
+    };
+    class EventHandler {
+    public:
+        virtual ~EventHandler() {}
+        virtual void vf04(GRenderer* renderer, int event) {}
+        EventHandler* DeletingDestructor(unsigned char flags);
+    };
+
+    virtual void GetRenderCaps(RenderCaps*) = 0;
+    virtual GTexture* CreateTexture() = 0;
     virtual void BeginFrame();
     virtual void vf10();
     virtual void BeginDisplay(unsigned int, void*, float, float, float, float) = 0;

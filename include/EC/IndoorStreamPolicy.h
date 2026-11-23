@@ -9,13 +9,7 @@ __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
 };
 
-class ILayoutPolicy {
-public:
-    ILayoutPolicy() { baseUnk4 = 4; }
-    virtual ~ILayoutPolicy() {}
-    virtual void Decide(Layout* a, int b, Chunk* c, int* out) = 0;
-    int baseUnk4;
-};
+#include "../ILayoutPolicy.h"
 
 class IFoo {
 public:

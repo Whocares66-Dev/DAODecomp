@@ -17,9 +17,6 @@ typedef std::wstring BlurString;
 #define FrameBufferFilter AssignFrameBufferFilter
 #include "Renderer/FBIAssignFloat32.h"
 #undef FrameBufferFilter
-#define std ResourceStd
-#include "Renderer/FBRenderTargetResource.h"
-#undef std
 // The native library string used by ECString is separate from legacy std::wstring.
 #define wstring NativeWideString
 #define vector NativeVector
@@ -28,6 +25,7 @@ typedef std::wstring BlurString;
 #undef _Vector_iterator
 #undef vector
 #undef wstring
+#include "Renderer/FBRenderTargetResource.h"
 
 #pragma auto_inline(on)
 namespace Renderer {

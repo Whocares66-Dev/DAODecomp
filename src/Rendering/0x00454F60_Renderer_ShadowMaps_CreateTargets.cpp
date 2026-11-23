@@ -1,7 +1,7 @@
 #include "Renderer/FBIBindTarget.h"
-#define std ECStringStd
+#define DAO_CONTENT_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"
-#undef std
+#undef DAO_CONTENT_WSTRING_OPERATIONS
 
 // Keep the independently verified headers' auxiliary declarations separate.
 #define std FilterStd
@@ -91,6 +91,7 @@ public:
 
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x00454F60
 void Renderer::ShadowMaps::CreateTargets()
 {
@@ -105,8 +106,7 @@ void Renderer::ShadowMaps::CreateTargets()
         s_effect->AddStage(stage);
         for (unsigned int i = 0; i < (unsigned int)s_partitionCount; ++i) {
             ECBase::ECString::Format(&local, (unsigned short*)L"ShadowTexture%d", i);
-            const wchar_t* name = *(const wchar_t**)reinterpret_cast<ECStringStd::wstring&>(local).buffer;
-            if (reinterpret_cast<ECStringStd::wstring&>(local)._Myres < 8) name = reinterpret_cast<ECStringStd::wstring&>(local).buffer;
+            const wchar_t* name = local.c_str();
             FBRenderTargetResource* res = CreateFrameBufferResource(name, 0);
             SetShadowWidth(res, s_partitionDescriptions[i].mapSize);
             SetShadowHeight(res, s_partitionDescriptions[i].mapSize);

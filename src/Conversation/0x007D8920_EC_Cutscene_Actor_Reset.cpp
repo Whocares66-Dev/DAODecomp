@@ -1,125 +1,47 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+#include "EC/Cutscene/Actor/Action.h"
 
-template<class T>
-class vector {
-public:
-    void _Tidy(char built);
-    __forceinline unsigned Size() const { T* p = first; return p == 0 ? 0 : ((char*)last - (char*)p) / (int)sizeof(T); }
-    __forceinline T& At(unsigned i) { if (i < Size()) return first[i]; return T::s_empty; }
-    int unk0;
-    T* volatile first;
-    T* last;
-    T* end;
-};
-}
-
+namespace EC { namespace Cutscene {
 class LookAt {
 public:
     void StartPartClips();
     void ResetToNeutralNoRestart();
 };
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class U> class vector<U*> {
+class Actor::ClipRecord {
 public:
-    int unk0; U** first; U** last; U** end;
-    __forceinline unsigned Count() const { unsigned n = 0; if (first) n = last - first; return n; }
-    __forceinline U*& operator[](unsigned i) {
-        if (!(i < Count())) _invalid_parameter_noinfo();
-        return first[i];
-    }
+    std::wstring name, desc;
+    float f38, f3C;
+    int unk40;
+    static ClipRecord s_empty;
 };
+
+class Actor::BlendGadRecord {};
+typedef ECBase::ECDynArray<Actor::ClipRecord> ClipArray;
+
+static __forceinline unsigned ClipCount(const ClipArray& clips) {
+    Actor::ClipRecord* first = const_cast<Actor::ClipRecord* volatile&>(clips._Myfirst);
+    return first == 0 ? 0 : (reinterpret_cast<char*>(clips._Mylast) - reinterpret_cast<char*>(first)) / (int)sizeof(Actor::ClipRecord);
 }
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned i) {
-        if (i < this->Count()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
+
+static __forceinline Actor::ClipRecord& ClipAt(ClipArray& clips, unsigned i) {
+    if (i < ClipCount(clips))
+        return static_cast<Actor::ClipRecord* volatile&>(clips._Myfirst)[i];
+    return Actor::ClipRecord::s_empty;
 }
-namespace EC { namespace Cutscene {
-class Actor {
-public:
-    void Reset();
-    LookAt* GetLookAt();
-    void* FindConversationParticipant();
-    void RemoveAnimation(std::wstring* treeName, std::wstring* clipName);
-    void ResetModelAnimation();
 
-    class Action {
-    public:
-        virtual ~Action();
-        virtual void Update(float dt, float tLocal);
-        virtual void Reset();
-        virtual void Stop();
-        virtual void SetPaused(bool paused);
-        virtual void CollectDependencies(void* actorList);
-        virtual void vf18();
-        virtual void WantsSubsteps();
-        virtual void OnBind();
-
-        float start;
-        float stop;
-        unsigned char type;
-        unsigned char category;
-        Actor* actor;
-        bool firstFrame;
-        void* curves[4];
-    };
-
-    class ClipRecord {
-    public:
-        std::wstring name;
-        std::wstring desc;
-        float f38, f3C;
-        int unk40;
-        static ClipRecord s_empty;
-    };
-
-    class BlendGadRecord;
-    char pad0[0x164];
-    float unk164;
-    char pad1[0x450 - 0x168];
-    bool usesPose;
-    char pad2[0x45C - 0x451];
-    std::wstring treeName;
-    std::wstring poseClip;
-    std::wstring previousPoseClip;
-    std::wstring transitionClip;
-    char pad3[0x4DC - 0x4CC];
-    bool posePlaying;
-    bool transitionPlaying;
-    bool previousPosePlaying;
-    char pad4[0x518 - 0x4DF];
-    ECBase::ECDynArray<Action*> actions;
-    std::vector<ClipRecord> clipRecords;
-    std::vector<BlendGadRecord> blendList;
-    std::vector<BlendGadRecord> extendedList;
-};
 }
 }
 
 // FUNCTION: 0x007D8920
 void EC::Cutscene::Actor::Reset()
 {
-    unk164 = 0.0f;
+    field_0x164 = 0.0f;
     unsigned i = 0;
-    std::vector<ClipRecord>& records = clipRecords;
-    for (; i < records.Size(); ++i) {
-        RemoveAnimation(&records.At(i).name, &records.At(i).desc);
+    ClipArray& records = clipRecords;
+    for (; i < ClipCount(records); ++i) {
+        RemoveAnimation(&ClipAt(records, i).name, &ClipAt(records, i).desc);
     }
-    records._Tidy('\0');
+    clipRecords._Tidy('\0');
     if (usesPose) {
         RemoveAnimation(&treeName, &poseClip);
         RemoveAnimation(&treeName, &transitionClip);
@@ -130,7 +52,7 @@ void EC::Cutscene::Actor::Reset()
     }
     blendList._Tidy('\0');
     extendedList._Tidy('\0');
-    for (unsigned k = 0; k < actions.Count(); ++k) {
+    for (unsigned k = 0; k < actions.size(); ++k) {
         actions[k]->Reset();
         actions[k]->firstFrame = true;
     }
@@ -142,5 +64,3 @@ void EC::Cutscene::Actor::Reset()
     }
     ResetModelAnimation();
 }
-
-

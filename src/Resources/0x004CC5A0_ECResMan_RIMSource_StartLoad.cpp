@@ -2,15 +2,8 @@
 #include "Multithreading/Mutex.h"
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 
-// Isolate the legacy standard-library declarations in this header.
-namespace ThreadDeclarations {
-namespace Multithreading { using ::Multithreading::Mutex; }
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-}
-namespace Multithreading {
-using ThreadDeclarations::Multithreading::Task;
-using ThreadDeclarations::Multithreading::ThreadManager;
-}
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Task.h"
 namespace RequestDeclarations {
 #include "ECResMan/ReadRequest.h"  // verified class header (tools/adopt.py)
 }
@@ -41,7 +34,6 @@ public:
 
     bool StartLoad(bool noPendingUser, void* continuationTask, void* continuationStatus);
 
-    int taskPadding[2];
     int unkE8[8];
     unsigned int unpackedSize;
     unsigned short unk10C;

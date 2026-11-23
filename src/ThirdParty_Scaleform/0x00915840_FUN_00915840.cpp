@@ -1,5 +1,6 @@
 #define DAO_GFX_STATE_INLINE_CONSTRUCTOR
 #include "GFxState.h"
+#include "GFxLogBase.h"
 #include <new>
 #include "GRefCountBaseImpl.h"
 struct GMemory { static void* __stdcall Alloc(unsigned);
@@ -16,9 +17,6 @@ class GFxSharedState { public:
     __forceinline void SetState(unsigned n, GFxState* p) { FUN_0090C2C0(n,p); }
     int pad;
     };
-template<class T> class GFxLogBase { public:
-    virtual ~GFxLogBase() throw() {} virtual bool vf04() { return true;
-    } };
 class GLock { public:
     GLock(unsigned) throw();
     char pad[24];

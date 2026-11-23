@@ -1,5 +1,6 @@
+// The filter declares the VC8 string specialization used by the resource's name member.
+#include "Renderer/FrameBufferFilter.h"
 #include "../../include/Renderer/FBIAssignFloat32FromResource.h"
-#include "Renderer/FrameBufferFilter.h"  // verified class header (tools/adopt.py)
 
 #pragma strict_gs_check(on)
 

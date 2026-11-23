@@ -1,10 +1,5 @@
 #include "EC/Cutscene/Actor/Action.h"
-namespace std {
-class wstring {
-public:
-    ~wstring();
-};
-}
+template<> std::wstring::~basic_string();
 
 namespace EC {
 namespace Cutscene {
@@ -22,5 +17,3 @@ public:
 EC::Cutscene::ActionJumpToCamera::~ActionJumpToCamera()
 {
 }
-
-

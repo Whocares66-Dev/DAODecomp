@@ -11,14 +11,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Graphics/IMemoryFootprint.h"
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
+#include <string>
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace GraphicsStructures {
 template<class Index> struct MeshChunk_data {

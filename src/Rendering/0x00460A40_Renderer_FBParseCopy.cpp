@@ -5,7 +5,6 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <wchar.h>
 #include <new>
-#include "Renderer/FBBackbufferResource.h"
 // The filter's partial dependency declarations are independent of the full headers.
 // Give opaque four-byte words their original wide-buffer classification for /GS.
 struct __declspec(align(4)) FilterStorageWord { wchar_t chars[2]; };
@@ -29,6 +28,7 @@ struct __declspec(align(4)) FilterStorageWord { wchar_t chars[2]; };
 #undef _Vector_iterator
 #undef vector
 #undef wstring
+#include "Renderer/FBBackbufferResource.h"
 void* __cdecl operator_new(unsigned int);
 namespace Graphics { class Driver { public: virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3(); virtual void slot4(); virtual void slot5(); virtual void GetDisplaySettings(void*); }; Driver* __cdecl GetCurrentDriver(); }
 class RenderTargetObj;

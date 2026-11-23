@@ -1,9 +1,9 @@
-// The consolidated action header retains its original std::wstring ABI.
-// Give the verified header's basic_string typedef a distinct local spelling.
-#define wstring VerifiedWString
+#define DAO_GFF_WSTRING_OPERATIONS
+#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
 #include "Gff4/StructReader.h"
-#undef wstring
+#undef DAO_GFF_WSTRING_OPERATIONS
+#undef DAO_WSTRING_CONCAT_OPERATIONS
 #include "../../include/EC/Cutscene/Actor/ActionAnimateFace.h"
 
 namespace FacialAnimation { class FacialAnimationManager { public: virtual ~FacialAnimationManager(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(); virtual void Slot4(); virtual void Slot5(); virtual void Slot6(); virtual void Slot7(); virtual bool LoadAnimSet(void*); virtual void Slot9(void*); static FacialAnimationManager* Get(); }; }
@@ -19,7 +19,7 @@ struct FaceFormattedString {
     FaceFormattedString(unsigned long value, ECBase::ECString*& result) {
         result = &((FaceStringOperations*)storage)->FUN_004C2840(value, 0);
     }
-    ~FaceFormattedString() { ((std::wstring*)storage)->~wstring(); }
+    ~FaceFormattedString() { ((std::wstring*)storage)->~basic_string(); }
 };
 
 #include <stddef.h>
@@ -54,8 +54,8 @@ void EC::Cutscene::Actor::ActionAnimateFace::SetPaused(bool paused)
 // From src/Conversation/0x007CE9A0_EC_Cutscene_Actor_ActionAnimateFace_Update.cpp
 #define blk28 wsA
 #define blk44 wsB
-#define field_0x3C wsA.pad[5]
-#define field_0x58 wsB.pad[5]
+#define field_0x3C wsA.size()
+#define field_0x58 wsB.size()
 // FUNCTION: 0x007CE9A0
 void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
 {

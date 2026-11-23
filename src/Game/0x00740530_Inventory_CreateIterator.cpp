@@ -1,15 +1,8 @@
 #include "ListItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
-namespace std {
-template<class T>
-struct vector {
-    int pad0[4];
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+template<> std::vector<void*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 
 class ItemLocation {
 public:

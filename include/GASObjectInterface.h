@@ -16,10 +16,7 @@ struct GASValue {
 struct GASEnvironment { char* unk0; };
 class GASObjectInterface {
 public:
-    struct MemberVisitor {
-        virtual ~MemberVisitor();
-        virtual void Visit(TextRef*, GASValue*, int) = 0;
-    };
+    struct MemberVisitor;
 
     GASObjectInterface();
     virtual ~GASObjectInterface();

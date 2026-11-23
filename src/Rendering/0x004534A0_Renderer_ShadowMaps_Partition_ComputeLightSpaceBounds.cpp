@@ -1,15 +1,11 @@
-// The math headers carry overlapping declarations. Keep the AABB base and
-// vector layouts, and use the collision matrix overload that returns its output.
 #include <new>
-#define CollisionObject ExtendedCollisionObject
-#include "Math/CollisionObject.h"
-#undef CollisionObject
-#define Vector4f MatrixRow4f
-#define Matrix4x4f GeneralMatrix4x4f
-#include "Math/Matrix4x4f.h"
-#undef Matrix4x4f
-#undef Vector4f
 #include "Math/AABB.h"
+namespace Math {
+struct __declspec(align(16)) Matrix4x4f {
+    __m128 r0, r1, r2, r3;
+    static float* __cdecl MultiplyVector4(float* out, float* matrix, float* v);
+};
+}
 namespace Renderer { namespace ShadowMaps {
 extern Math::Matrix4x4f s_lightViewMatrix;
 class Partition { public: void ComputeLightSpaceBounds(); int pad0[0xD0/4]; Math::Vector4f sliceCorners[8]; int pad1[8]; Math::AABB sliceBounds, sliceWorldBounds; };

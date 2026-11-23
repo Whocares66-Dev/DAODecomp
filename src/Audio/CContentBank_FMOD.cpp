@@ -1,17 +1,51 @@
-#define _interlockedbittestandset _intrin_bittestandset
-#define _interlockedbittestandreset _intrin_bittestandreset
-#include "../../include/EclipsePrivate/CContentBank_FMOD.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#define std NativeStd
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
+#include "EclipsePrivate/CContentBank_FMOD.h"
+#define DAO_ECSTRING_NATIVE_STL
 #include "ECBase/ECString.h"
-#undef std
-struct FmodEvent; struct Event; struct Handle;
+#undef DAO_ECSTRING_NATIVE_STL
+
+// VC8 LTCG passes the input string in ecx and the result buffer on the stack.
+template<> std::wstring std::operator+(const std::wstring&, const wchar_t*);
+// VC8 fastcall passes this one-word aggregate on the stack.
+struct StringResultBuffer { void* address; };
+extern "C" std::string* __fastcall FUN_004C3AE0(const std::wstring& source, StringResultBuffer result);
+
+namespace {
+// A VC8 single-inheritance member pointer carries the entry address. This
+// gives the returned-by-value string the same call ABI as the linked code.
+template<class Method, class Function>
+inline Method stringMethod(Function entry) {
+    union { Function address; Method method; } op;
+    op.address = entry;
+    return op.method;
+}
+
+// Named conversion results are constructed directly in their final storage.
+class NarrowString {
+public:
+    explicit NarrowString(const std::wstring& source) {
+        StringResultBuffer result = { storage };
+        FUN_004C3AE0(source, result);
+    }
+    ~NarrowString() { get().~basic_string(); }
+    const char* c_str() const { return get().c_str(); }
+
+private:
+    NarrowString(const NarrowString&);
+    NarrowString& operator=(const NarrowString&);
+
+    const std::string& get() const { return *reinterpret_cast<const std::string*>(storage); }
+    __declspec(align(4)) char storage[sizeof(std::string)];
+};
+}
+
+struct FmodEvent; struct Event;
 namespace FMOD { struct EventGroup; }
 struct HandleVtbl {
  void (__stdcall *Release)(Handle*);
  void* slot1;
- union { int (__stdcall* slot2)(Handle*, void*, int, Event**); int (__stdcall *getGroup)(Handle*, const char*, bool, FMOD::EventGroup**); };
+ union { int (__stdcall* slot2)(Handle*, const char*, int, Event**); int (__stdcall *getGroup)(Handle*, const char*, bool, FMOD::EventGroup**); };
  int (__stdcall *GetEventAt)(Handle*, int, int, FmodEvent**);
  int (__stdcall *GetEventCount)(Handle*, int*);
  void* slots5to11[7];
@@ -27,9 +61,6 @@ struct FmodEventSystem { FmodEventSystemVtbl* vtbl; };
 extern FmodEventSystem* g_fmodEventSystem;
 struct EventVtbl { void* slot0; int (__stdcall* slot1)(Event*, void*, int); };
 struct Event { EventVtbl* vtbl; };
-void __cdecl operator_delete(void*) throw();
-struct PrecacheStr { int unk0; union { void* p; int sso[4]; } d; int size; unsigned int res; __forceinline ~PrecacheStr() { if (res >= 0x10) operator_delete(d.p); } };
-struct SoundKey { PrecacheStr FUN_004C3AE0(); };
 namespace FMOD { struct EventGroupVtbl { void* slots[11]; int (__stdcall *getProperty)(EventGroup*, const char*, void*); }; struct EventGroup { EventGroupVtbl* vtbl; }; }
 
 // From src/Audio/0x005BF950_EclipsePrivate_CContentBank_FMOD_Unload.cpp
@@ -82,12 +113,12 @@ bool EclipsePrivate::CContentBank_FMOD::Precache(bool param_1)
                 continue;
             }
             std::wstring msg;
-            ECBase::ECString::Format(&msg, (unsigned short*)L" Failed to precache fmod project %s", nameRes >= 8 ? *(unsigned short**)nameData : (unsigned short*)nameData);
+            ECBase::ECString::Format(&msg, (unsigned short*)L" Failed to precache fmod project %s", name.c_str());
             return false;
         }
         {
             std::wstring msg;
-            ECBase::ECString::Format(&msg, (unsigned short*)L" Failed to precache fmod project %s", nameRes >= 8 ? *(unsigned short**)nameData : (unsigned short*)nameData);
+            ECBase::ECString::Format(&msg, (unsigned short*)L" Failed to precache fmod project %s", name.c_str());
             return false;
         }
     }
@@ -105,9 +136,15 @@ bool EclipsePrivate::CContentBank_FMOD::Load()
     }
     int hr;
     {
-    std::wstring path;
-    path = CContentBank_data.operator+(L".fev");
-    hr = fm->vtbl->GetEvent(fm, path.FUN_004C3AE0().c_str(), 0, &handle);
+        typedef std::wstring (__cdecl *ConcatEntry)(const std::wstring&, const wchar_t*);
+        typedef std::wstring (std::wstring::*Concat)(const wchar_t*) const;
+        typedef std::string (std::wstring::*Narrow)() const;
+        const Concat append = stringMethod<Concat, ConcatEntry>(&std::operator+);
+        const Narrow narrow = stringMethod<Narrow>(&FUN_004C3AE0);
+
+        std::wstring path;
+        path = (name.*append)(L".fev");
+        hr = fm->vtbl->GetEvent(fm, (path.*narrow)().c_str(), 0, &handle);
     }
     if (hr != 0) { _ReadWriteBarrier(); return false; }
     return true;
@@ -120,13 +157,9 @@ bool EclipsePrivate::CContentBank_FMOD::PrecacheGroup(void* param_1, bool param_
     if (handle == 0) {
         return false;
     }
-    PrecacheStr buf = ((SoundKey*)param_1)->FUN_004C3AE0();
-    void* name = buf.d.p;
-    if (buf.res < 0x10) {
-        name = (void*)&buf.d;
-    }
+    NarrowString buf(*static_cast<const std::wstring*>(param_1));
     Event* ev;
-    int r = handle->vtbl->slot2(handle, name, 0, &ev);
+    int r = handle->vtbl->slot2(handle, buf.c_str(), 0, &ev);
     if (r == 0) {
         int rr;
         if (param_2) rr = ev->vtbl->slot1(ev, (void*)2, 0);
@@ -135,8 +168,7 @@ bool EclipsePrivate::CContentBank_FMOD::PrecacheGroup(void* param_1, bool param_
             return true;
         }
         std::wstring tmp;
-        void* namePtr = nameRes >= 8 ? *(void**)nameData : (void*)nameData;
-        ECBase::ECString::Format((void*)&tmp, (unsigned short*)L" Failed to precache event group from fmod project %s", namePtr);
+        ECBase::ECString::Format(&tmp, (unsigned short*)L" Failed to precache event group from fmod project %s", name.c_str());
     }
     return false;
 }
@@ -146,11 +178,11 @@ bool EclipsePrivate::CContentBank_FMOD::PrecacheGroup(void* param_1, bool param_
 bool EclipsePrivate::CContentBank_FMOD::GetGroupProperty(std::wstring* groupName, std::wstring* propertyName, int* outValue)
 {
     if (handle) {
-        std::string narrowGroup = groupName->FUN_004C3AE0();
+        NarrowString narrowGroup(*groupName);
         FMOD::EventGroup* group;
         int result = handle->vtbl->getGroup(handle, narrowGroup.c_str(), false, &group);
         if (result == 0) {
-            std::string narrowProperty = propertyName->FUN_004C3AE0();
+            NarrowString narrowProperty(*propertyName);
             int value;
             result = group->vtbl->getProperty(group, narrowProperty.c_str(), &value);
             if (result == 0) {

@@ -1,12 +1,6 @@
 #include "../../include/Eclipse/InitializeTask.h"
 
-// Both headers repeat Task. Keep the base from InitializeTask.h in the
-// queue signatures and in UpdateTask's inheritance list.
-#pragma push_macro("Task")
-#define Task ThreadManagerHeaderTask
-#pragma push_macro("TaskPriorityMap")
-#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
-#include <Multithreading/ThreadManager.h>
+#include "Multithreading/ThreadManager.h"
 
 #pragma push_macro("Task")
 #define Task UpdateTaskHeaderTask

@@ -1,8 +1,9 @@
+#include "VC8StringOperations.h"
 #include "../../include/Renderer/FBRenderTargetResource.h"
+#include "Renderer/FBEclipseResource.h"
 #include "Graphics/RenderTarget.h"
 #include <windows.h>
-// These headers independently define IMemoryFootprint. Scope the alternate
-// declaration to the unused Texture base; RenderTarget retains its RTTI name.
+#include <sstream>
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 
 namespace Math {
@@ -22,6 +23,23 @@ public:
 namespace Graphics {
 void* GetSubmitDriver();
 }
+
+template<> std::wstring std::operator+(const std::wstring&, const wchar_t*);
+std::wstring FUN_004C3580(const std::wstring&, unsigned);
+
+// LTCG passes the left operand in ECX and the return buffer on the stack.
+// A VC8 single-inheritance member pointer expresses that convention.
+template<class T>
+struct LinkedStringOperation {
+    typedef std::wstring (__cdecl *Function)(const std::wstring&, T);
+    typedef std::wstring (std::wstring::*Member)(T) const;
+
+    static __forceinline Member Bind(Function operation) {
+        union { Function function; Member member; } entry;
+        entry.function = operation;
+        return entry.member;
+    }
+};
 
 namespace Renderer {
 void* __cdecl GetSharedTarget(void* name);
@@ -69,38 +87,15 @@ void RemoveAutoClearTarget(void* target);
 
 int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
-namespace std {
-class ios_base {
+template<> std::wistream& std::wistream::operator>>(float&);
+template<> std::basic_stringstream<wchar_t>::~basic_stringstream();
+// The executable wraps construction with the default input/output mode.
+class WideStringStream {
 public:
-    ~ios_base();
-    bool FUN_004D29D0();
+    WideStringStream();
+    bool FUN_004D29D0() const;
+    std::wstringstream stream;
 };
-}
-
-namespace std {
-// VC8 <string>: FBRenderTargetResource::pad_0000 is at +0x94, expected +0x0. Keep the matched layout.
-template<class C> struct char_traits {};
-}
-
-namespace std {
-template<class C> struct allocator {};
-}
-
-namespace std {
-template<class C, class T> class basic_istream {
-public:
-    void operator>>(float& v);
-};
-}
-
-namespace std {
-template<class C, class T, class A> class basic_stringstream {
-public:
-    basic_stringstream();
-    ~basic_stringstream();
-    int pad[0x88 / 4];
-};
-}
 
 namespace Core {
 class Core {
@@ -308,7 +303,7 @@ void Renderer::FBRenderTargetResource::ReleaseTexture()
 bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t* name)
 {
     std::wstring s(name);
-    if (FBEclipseResource::IsRegistered(&s)) {
+    if (static_cast<unsigned char>(FBEclipseResource::IsRegistered(&s))) {
         Stub* st = (Stub*)GetSharedTarget(&s);
         IAttrValue* a = (IAttrValue*)((SmartData::Attribute*)st->GetDword_0x0())->Get();
         unk2C = a->v4();
@@ -400,15 +395,15 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t* name, const w
         }
         else if (_wcsicmp(name, L"autoclear") == 0) {
             unk4C |= 0x80;
-            std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > ss;
+            WideStringStream ss;
             ((Core::Core*)&ss)->WideIostreamClearAndWrite(value);
             float* p = (float*)&vec60;
-            if (!((std::ios_base*)&ss)->FUN_004D29D0()) {
+            if (!ss.FUN_004D29D0()) {
                 do {
                     if (p > (float*)((char*)this + 0x6C)) break;
-                    ((std::basic_istream<wchar_t, std::char_traits<wchar_t> >*)&ss)->operator>>(*p);
+                    ss.stream >> *p;
                     p = p + 1;
-                } while (!((std::ios_base*)&ss)->FUN_004D29D0());
+                } while (!ss.FUN_004D29D0());
             }
         }
     }
@@ -462,9 +457,11 @@ bool Renderer::FBRenderTargetResource::Create()
         unsigned char fA = (unsigned char)((flags >> 2) & 1);
         unsigned cnt = s_anonymousCount;
         s_anonymousCount = cnt + 1;
-        {
-        AssignTarget(tm, (GetName() + L"_FBE").FUN_004C3580(cnt), fB, fA);
-        }
+        typedef LinkedStringOperation<const wchar_t*> AppendText;
+        typedef LinkedStringOperation<unsigned> AppendNumber;
+        AppendText::Member appendText = AppendText::Bind(&std::operator+);
+        AppendNumber::Member appendNumber = AppendNumber::Bind(&FUN_004C3580);
+        AssignTarget(tm, (((GetName().*appendText)(L"_FBE")).*appendNumber)(cnt), fB, fA);
         if (((ResourceHandle*)&sync58)->target != 0) {
             AttrObj* o = ((SmartData::Attribute*)((Stub*)&sync58)->GetDword_0x0())->Get();
             if (o != 0) {

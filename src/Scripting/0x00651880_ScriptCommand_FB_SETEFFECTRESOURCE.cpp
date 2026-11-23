@@ -1,13 +1,13 @@
+#define wstring LibraryWideString
+#include <xstring>
+#undef wstring
 #include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 #include <windows.h>
 #undef FindResource
 // Complete omitted declarations without changing the verified class layouts.
 #define Refresh() Refresh(); void* FindResource(void* name)
 #define capacity capacity; wstring()
-// This header's render-target view is distinct from the resource base above.
-#define FrameBufferResource EffectsRenderTargetResource
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
-#undef FrameBufferResource
 #undef capacity
 #undef Refresh
 

@@ -63,7 +63,7 @@ public:
     char pad0[0x678 - 0x18];
     InventoryAttribute inventory;
     char pad1[0x6a0 - 0x688];
-    std::list<unsigned int>* GetProjectileQueue();
+    ProjectileContainers::list<unsigned int>* GetProjectileQueue();
 };
 class CCPlaceable : public CCObject {
 public:
@@ -101,7 +101,7 @@ while (IteratorValid(it)) { CCItem* item = (CCItem*)IteratorCurrent(it);
             *(unsigned int*)(projectile->pad4ac + 4) = baseItem;
             *(unsigned int*)projectile->pad4ac = iVar7;
             unsigned int projectileId = (unsigned int)((IdAttribute*)&projectile->objectId)->Get();
-            std::list<unsigned int>* q = GetProjectileQueue();
+            ProjectileContainers::list<unsigned int>* q = GetProjectileQueue();
             q->push_back(projectileId);
             CProjectileManager* mgr = GetProjectileManager(g_clientExoApp);
             CCArea* area = GetArea();

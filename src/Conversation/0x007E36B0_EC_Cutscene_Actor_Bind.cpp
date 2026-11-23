@@ -17,9 +17,18 @@ namespace SceneContainers { using std::pair; }
 #define std EffectContainers
 #include "SEffectsHolder.h"
 #undef std
-namespace ActionDeclarations {
+// Bind uses the shared action and its vtable alongside its full actor layout.
+#define Actor ActionOwner
+#define Vec4 ActionVec4
+#define Quaternion ActionQuaternion
+#define CutscenePlayer ActionPlayer
+#define ECBase ActionContainers
 #include "EC/Cutscene/Actor/Action.h"
-}
+#undef ECBase
+#undef CutscenePlayer
+#undef Quaternion
+#undef Vec4
+#undef Actor
 #define Actor ClipRecordTypes
 #define std ClipContainers
 #include "EC/Cutscene/Actor/ClipRecord.h"
@@ -189,7 +198,7 @@ public:
 namespace EC { namespace Cutscene {
 class Actor {
 public:
-    typedef ActionDeclarations::EC::Cutscene::Actor::Action Action;
+    typedef ActionOwner::Action Action;
     typedef ClipRecordTypes::ClipRecord ClipRecord;
     char pad0[0x1c]; int actorId; int room; bool master;
     ECBase::ECString modelResRef; ECBase::ECString mappingTag;

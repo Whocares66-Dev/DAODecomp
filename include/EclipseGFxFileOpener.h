@@ -1,5 +1,5 @@
 #pragma once
-#include "GFxState.h"
+#include "GFxFileOpener.h"
 
 namespace GMemory {
 void* __stdcall Alloc(unsigned int size);
@@ -21,18 +21,7 @@ public:
 };
 }
 
-class GFxFileOpenerBase : public GFxState {};
-struct GFxFile;
-struct GFxLog;
-
-class GFxFileOpener : public GFxFileOpenerBase {
-public:
-    virtual void* OpenFile(int file);
-    virtual __int64 vfunction3(const char* path);
-    virtual GFxFile* OpenFileChecked(const char* name, GFxLog* log);
-};
-
 class EclipseGFxFileOpener : public GFxFileOpener {
 public:
-    virtual void* OpenFile(int file);
+    virtual GSysFile* vfunction2(const char* file);
 };

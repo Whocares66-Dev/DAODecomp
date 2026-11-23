@@ -1,8 +1,12 @@
 #include "../../include/GFxResourceLib.h"
+#include "../../include/GFxResourceWeakLib.h"
+
+typedef void (__fastcall *WeakRelease)(GFxResourceWeakLib*, int);
+struct WeakStorage { int unk0, unk4; WeakRelease* unk8; };
 
 static __forceinline GFxResourceWeakLib* InitWeakStorage(GFxResourceWeakLib* weak) {
-    weak->unk4 = 0x56471e89;
-    weak->unk8 = (WeakRelease*)0x9fe1234a;
+    ((WeakStorage*)weak)->unk4 = 0x56471e89;
+    ((WeakStorage*)weak)->unk8 = (WeakRelease*)0x9fe1234a;
     return weak;
 }
 
@@ -18,6 +22,6 @@ GFxResourceLib::GFxResourceLib() throw() {
 GFxResourceLib::~GFxResourceLib() throw() {
     if (unk10) {
         FUN_0090C070(unk10);
-        unk10->unk8[1](unk10, 0);
+        ((WeakStorage*)unk10)->unk8[1](unk10, 0);
     }
 }

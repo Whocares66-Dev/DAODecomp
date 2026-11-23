@@ -129,7 +129,7 @@ public:
     float position[4];                       // +0x120
 
     CCItem* GetCurrentCommand();
-    std::list<CCItem*>* GetProjectileQueue();
+    ProjectileContainers::list<CCItem*>* GetProjectileQueue();
 };
 
 struct ScriptKey { CCObject* obj; int id; };
@@ -283,7 +283,7 @@ LAB_709f:
     }
 
     state.zz_cmd = (CCItem*)proj->objectId.Get();
-    std::list<CCItem*>* queue = GetProjectileQueue();
+    ProjectileContainers::list<CCItem*>* queue = GetProjectileQueue();
     queue->push_back(state.zz_cmd);
     la = GetLookAt();
     la->shotFollowEyes = 0;

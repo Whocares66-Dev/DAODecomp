@@ -2,20 +2,9 @@
 
 #include <windows.h>
 #undef Yield
+#include "Multithreading/ThreadManager.h"
 #include <string.h>
-namespace Renderer {
-class GraphicsCommandRing {
-public:
-    void SkipBytes(unsigned int byteCount);
-    char pad0[0x600000];
-    void* writeCursor;              // +0x600000
-    void* readCursor;               // +0x600004
-    int unk600008;
-    int freeBytes;                  // +0x60000C
-    volatile int pendingCommands;  // +0x600010
-    int unk600014;
-};
-}
+#include "Renderer/GraphicsCommandRing.h"
 
 // Texture declarations retain the mutex methods used by command playback.
 #include "Graphics/LockedRect.h"
@@ -198,11 +187,6 @@ public:
 };
 }
 namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool IsShuttingDown();
-};
 void Yield();
 class Task {
 public:

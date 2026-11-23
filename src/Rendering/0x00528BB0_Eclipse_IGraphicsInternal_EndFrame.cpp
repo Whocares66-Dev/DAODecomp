@@ -10,13 +10,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Graphics/ISceneInstance.h"
 #undef wstring
 
-#define std ThreadManagerStd
-#define ECBase ThreadManagerECBase
-#define Task ThreadManagerTask
-#include "Multithreading/ThreadManager.h"
-#undef Task
-#undef ECBase
-#undef std
 // Candidate for 0x00528BB0 Eclipse::IGraphicsInternal::EndFrame.
 
 struct Quad { int a,b,c,d; Quad(int x=0, int y=0, int z=0, int w=0) : a(x),b(y),c(z),d(w) {} };

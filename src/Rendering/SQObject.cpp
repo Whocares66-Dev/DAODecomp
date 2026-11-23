@@ -7,22 +7,22 @@ void __cdecl _invalid_parameter_noinfo();
 void Renderer::SQObject::GetClasses(unsigned int* count, void*** data)
 {
     unsigned int n;
-    if (first == 0)
+    if ((*(void***)((char*)this + 0x14)) == 0)
         n = 0;
     else
-        n = ((int)last - (int)first) >> 2;
+        n = ((int)(*(void***)((char*)this + 0x18)) - (int)(*(void***)((char*)this + 0x14))) >> 2;
     *count = n;
     if (n > 0) {
-        void** p = first;
+        void** p = (*(void***)((char*)this + 0x14));
         int d = 0;
         if (p != 0)
-            d = ((int)last - (int)p) >> 2;
+            d = ((int)(*(void***)((char*)this + 0x18)) - (int)p) >> 2;
         if (p == 0 || d == 0) {
             p = 0;
         } else {
-            if (p > last)
+            if (p > (*(void***)((char*)this + 0x18)))
                 _invalid_parameter_noinfo();
-            if (p >= last)
+            if (p >= (*(void***)((char*)this + 0x18)))
                 _invalid_parameter_noinfo();
         }
         *data = p;

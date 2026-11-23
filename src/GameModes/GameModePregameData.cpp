@@ -1,4 +1,5 @@
 #include "../../include/GameModePregameData.h"
+#include "../../include/PopupData.h"
 
 class ECMemory {
 public:

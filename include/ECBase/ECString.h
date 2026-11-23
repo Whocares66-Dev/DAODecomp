@@ -5,6 +5,9 @@
 #pragma intrinsic(wcslen)
 #include <windows.h>
 #include <stdarg.h>
+#ifdef DAO_ECSTRING_NATIVE_STL
+#include "VC8StringOperations.h"
+#else
 #include <xstring>
 namespace std {
 template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >
@@ -60,6 +63,7 @@ public:
     basic_string(const char*);
     basic_string& operator=(const basic_string&);
     basic_string operator+(const wchar_t*) const;
+    size_type find(wchar_t, size_type) const;
 #elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
     explicit basic_string(const char*);
 #endif
@@ -157,6 +161,8 @@ public:
     void push_back(const wstring&);
 };
 }
+
+#endif
 
 // Verified nonmember dependencies of the matched class functions.
 bool __cdecl WideEqualNoCase(const wchar_t*, const wchar_t*, unsigned);

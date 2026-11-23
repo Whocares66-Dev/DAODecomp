@@ -1,4 +1,5 @@
 #pragma once
+#include "Renderer/ClearColor.h"
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"
 #include "D3DDriver/D3DViewport.h"
@@ -227,19 +228,15 @@ public:
     void SetEnabled(bool enabled);
     void BlendFrom(void* other, float t);
 };
-struct ClearColor { float r,g,b,a; };
-class FrameBufferResource {
-public:
-    int pad0[0x54/4]; Graphics::RenderTarget* target54;
-    int pad58[(0x70-0x58)/4]; int unk70;
-    ClearColor GetClearColor() const;
-};
+class FrameBufferResource;
 class ICameraInternal { public: void ApplyViewport(); };
 class FBRenderTargetResource {
 public:
     virtual void vf00(); virtual bool Create(); virtual void vf08();
     virtual void vf0C(int flags); virtual void vf10(); virtual void SetFormat(int format);
-    int pad4[10]; int field2C, field30; int pad34[0x11];
+    int pad4[10]; int field2C, field30;
+    int pad34[8]; Graphics::RenderTarget* target54;
+    int pad58[6]; int unk70; int pad74;
     FBRenderTargetResource(const std::wstring& name);
     void SetTextureParam8(float value); void SetTextureParamC(float value);
 };

@@ -8,19 +8,7 @@
 #undef _interlockedbittestandreset
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-// Isolate legacy companion declarations that overlap the verified headers.
-#define vector ActionVector
-#define TemplateView ActionTemplateView
-#define StructReader ActionStructReader
-#define ListReader ActionListReader
-// Supply the nested derived-class declaration missing from Actor's header.
-#define SnapToWalkmesh(position) SnapToWalkmesh(position); class ActionJumpToPlace
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
-#undef SnapToWalkmesh
-#undef ListReader
-#undef StructReader
-#undef TemplateView
-#undef vector
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 extern int DAT_00adef14;
 
@@ -46,7 +34,7 @@ public:
 
 // FUNCTION: 0x007DC580
 EC::Cutscene::Actor::ActionJumpToPlace::ActionJumpToPlace(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action((Gff4::ActionStructReader*)gffStruct, (EC::Cutscene::Actor*)actor)
+    : EC::Cutscene::Actor::Action((Gff4::StructReader*)gffStruct, (EC::Cutscene::Actor*)actor)
 {
     int buf[4];
     Gff4::StructReader* sr = (Gff4::StructReader*)gffStruct;

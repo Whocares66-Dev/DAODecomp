@@ -1,7 +1,5 @@
 #include "../../include/UpdateSplashScreenTask.h"
-#define Task ThreadManagerTask
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef Task
+#include "Multithreading/ThreadManager.h"
 
 
 extern unsigned char g_splashScreenActive;

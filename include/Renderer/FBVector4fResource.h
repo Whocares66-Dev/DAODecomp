@@ -1,26 +1,11 @@
 #pragma once
-#include <string>
+#include "Renderer/FrameBufferResource.h"
 namespace Renderer {
-class FrameBufferResource {
-public:
-    FrameBufferResource(const std::wstring& n, int k);
-    virtual void SetAttribute(wchar_t* name, wchar_t* value) = 0;
-    virtual bool IsValid();
-    virtual void OnEvent();
-    virtual ~FrameBufferResource();
-    virtual void BlendFrom();
-    int kind;
-    int exposeMode;
-    std::wstring name;
-    unsigned char dirty;
-    unsigned char exposed;
-    unsigned char animatable;
-    unsigned char pad2b;
-};
 class FBVector4fResource : public FrameBufferResource {
 public:
-    FBVector4fResource(const std::wstring& name);
-    virtual void SetAttribute(wchar_t* name, wchar_t* value);
+    FBVector4fResource(const std::basic_string<wchar_t>& name);
+    virtual void SetAttribute(const wchar_t* name, const wchar_t* value);
+    virtual bool Create() { return dirty; }
     int vecRaw[4];
 };
 }

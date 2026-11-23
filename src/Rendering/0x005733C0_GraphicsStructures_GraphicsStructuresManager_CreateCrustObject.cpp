@@ -1,12 +1,7 @@
 // Candidate for 0x005733C0 GraphicsStructures::GraphicsStructuresManager::CreateCrustObject
 
 #include "GraphicsStructures/ConstructCrustObjectTask.h"  // verified class header (tools/adopt.py)
-// Keep the task header's declarations; the manager header supplies separate opaque views.
-#define wstring ThreadManager_wstring
-#define Task ThreadManagerTask
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef Task
-#undef wstring
+#include "Multithreading/ThreadManager.h"
 extern unsigned int g_graphicsThreadId;
 
 namespace Multithreading {
@@ -57,7 +52,7 @@ void * GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(void* na
         static ConstructCrustObjectTask s_task;
         s_doneEvent.Reset();
         ((CrustTaskFields&)s_task).SetFields_0x1C_0x58_0x5C_0x60_0x64_0x68_0x6C(&s_doneEvent, name, name2, a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
-        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadManagerTask*)&s_task, 0);
+        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return (void*)s_task.unk18;
     }

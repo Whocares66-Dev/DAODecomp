@@ -1,80 +1,32 @@
 #pragma once
 
+#include "CMusicThemeContent.h"
+#include <vector>
 #include <windows.h>
-void __cdecl operator_delete(void* p) throw();
-struct NameBuf;
-namespace std {
-struct wstring {
-    int _Alval;
-    union { unsigned int _Buf[4]; wchar_t* _Ptr; } _Bx;
-    unsigned int _Mysize, _Myres;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-    wstring& append(const wstring& s);
-    wstring& append(const wchar_t* s);
-    wstring substr(unsigned pos, unsigned n);
-    wstring operator+(const wchar_t* rhs) const;
-    wstring operator+(wchar_t c) const;
-    wstring operator+(const wstring& o) const;
-    const wchar_t* c_str() const { return _Myres >= 8 ? _Bx._Ptr : (const wchar_t*)_Bx._Buf; }
-    bool empty() const { return _Mysize == 0; }
-    NameBuf FUN_004C3AE0();
-};
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void push_back(const T& value);
-};
-template<class K, class V> struct map {
-    void* find(void* outResult, void* key);
-};
-}
+
 namespace ECBase {
-class ECString {
+class ECString : public std::wstring {
 public:
-    __forceinline ECString() { ((std::wstring*)this)->std::wstring::wstring(); }
-    __forceinline operator std::wstring&() { return *(std::wstring*)this; }
-    int _Alval;
-    wchar_t _Buf[8];
-    unsigned int _Mysize, _Myres;
+    using std::wstring::operator=;
+    ECString() {}
+    ECString(const wchar_t* text);
+    explicit ECString(const std::wstring& text) : std::wstring(text) {}
+    ECString substr(unsigned offset, unsigned count) const;
+    ECString operator+(const wchar_t*) const;
+    ECString operator+(wchar_t) const;
+    ECString operator+(const std::wstring&) const;
+    std::string FUN_004C3AE0() const;
     bool operator==(void* other);
     bool operator==(unsigned short* text);
     bool operator==(const ECString& other);
     bool operator!=(const ECString* other);
     void ReplaceAll(ECString* from, ECString* to);
-    int Find(const wchar_t* s, int pos);
-    std::wstring Left(int n);
+    int Find(const wchar_t* s, unsigned pos);
+    ECString Left(unsigned n);
     void Assign(const char* s);
     void Assign(const wchar_t* s);
-    __forceinline ECString(const wchar_t* s) { ((std::wstring*)this)->std::wstring::wstring(s); }
-    __forceinline ECString(const std::wstring& s) { ((std::wstring*)this)->std::wstring::wstring(s); }
-    ~ECString() { ((std::wstring*)this)->~wstring(); }
     static ECString __thiscall FromLong(long value, const wchar_t* format);
     static void Format(void* dest, const wchar_t* format, ...);
-};
-}
-namespace EclipsePrivate {
-class CMusicThemeContent {
-public:
-    virtual ~CMusicThemeContent() {}
-    virtual bool SetTheme(const std::wstring& name, int delay);
-    virtual bool SetTrack(std::wstring* name, bool p2, bool p3);
-    virtual void Update(float dt, int mode);
-    virtual void Restart();
-    virtual void SetPaused(int paused);
-    virtual void SetVolume(float volume);
-    virtual bool SetMusicState(float value);
-    virtual bool GetReturnToMainOnEnd();
-    virtual void Stop(int unused);
-    virtual bool IsPlaying(bool needChannels);
-    virtual bool HasTrackEnded();
-    virtual void GetDebugText(std::wstring* out);
-    virtual bool GetCurrentTrackName(std::wstring* out);
 };
 }
 
@@ -116,22 +68,6 @@ class EventParameter;
 namespace FMOD {
 class ChannelGroup;
 }
-
-struct NameBuf;
-
-struct NameBuf {
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } u;
-    unsigned int size;
-    unsigned int cap;
-    ~NameBuf() {
-        if (cap >= 0x10)
-            operator_delete(u.ptr);
-    }
-};
 
 namespace FMOD {
 class Sound;
@@ -195,7 +131,7 @@ public:
     CMusicThemeContent_FMOD();
     void UpdateVolumeAndPitch(float param_1);
     bool CollectSyncPoints(FMOD::ChannelGroup* group);
-    std::wstring unk04;  // +0x4 own, 4 files
+    ECBase::ECString unk04;  // +0x4 own, 4 files
     int unk20;  // +0x20 own, 4 files
     int unk24;  // +0x24 own, 4 files
     int unk28;  // +0x28 own, 4 files
@@ -207,13 +143,13 @@ public:
     FMOD::Event* unk40;
     FMOD::Event* unk44;  // +0x44 own, 3 files; also: int unk44 (own, 3 files), void* unk44 (own, 2 files)
     FMOD::Event* unk48;  // +0x48 own, 3 files; also: int unk48 (own, 3 files), void* unk48 (own, 1 files)
-    std::wstring unk4C;  // +0x4C own, 6 files; overlapped by weaker: int unk60 +0x60
+    ECBase::ECString unk4C;  // +0x4C own, 6 files; overlapped by weaker: int unk60 +0x60
     std::wstring unk68;  // +0x68 own, 6 files
     std::wstring unk84;  // +0x84 own, 4 files
-    std::wstring unkA0;  // +0xA0 own, 6 files; also: ECBase::ECString unkA0 (own, 1 files)
-    std::wstring unkBC;  // +0xBC own, 5 files
-    std::wstring unkD8;  // +0xD8 own, 6 files; also: ECBase::ECString unkD8 (own, 2 files)
-    std::wstring unkF4;  // +0xF4 own, 6 files
+    ECBase::ECString unkA0;  // +0xA0 own, 6 files; also: ECBase::ECString unkA0 (own, 1 files)
+    ECBase::ECString unkBC;  // +0xBC own, 5 files
+    ECBase::ECString unkD8;  // +0xD8 own, 6 files; also: ECBase::ECString unkD8 (own, 2 files)
+    ECBase::ECString unkF4;  // +0xF4 own, 6 files
     float unk110;  // +0x110 own, 4 files
     float unk114;  // +0x114 own, 4 files
     float unk118;  // +0x118 own, 4 files

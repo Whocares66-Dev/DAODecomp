@@ -1,20 +1,15 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
-#include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wstring& s);
-    ~wstring();
-};
-}
+#include "Graphics/IMemoryFootprint.h"
+#include "ObjectInterfaces.h"
+#include <string>
+
+// The executable calls these VC8 library instantiations out of line.
+extern template std::basic_string<wchar_t>::basic_string();
+extern template std::basic_string<wchar_t>::basic_string(const std::wstring&);
+extern template std::basic_string<wchar_t>::~basic_string();
 
 void* __cdecl operator_new(unsigned int size);
-
-namespace Math {
-
-}
 
 namespace Multithreading {
 struct SynchSafePointer {
@@ -26,7 +21,6 @@ struct SynchSafePointer {
 
 struct Elem8 {};
 namespace Animation { struct BlendNode {}; struct ClipContribution {}; }
-namespace GraphicsStructures {  }
 namespace ECBase {
 template<class T> struct ECDynArray { int pad[4]; ECDynArray(unsigned n); ~ECDynArray(); };
 }
@@ -60,12 +54,108 @@ public:
 }
 
 namespace Graphics {
-class IAnimatable { public: virtual ~IAnimatable(); };
+class ISceneInstance;
+class MaterialObjectInstance;
 
-class IBaseObject { public: virtual ~IBaseObject(); };
+// The constructor emits this 95-slot base table as well as the five Object tables.
+class IBaseObject : public IMemoryFootprint {
+public:
+    virtual ~IBaseObject();
+    virtual void* vf08() = 0;
+    virtual const void* GetModelName() = 0;
+    virtual void SetPlace(const void* place) = 0;
+    virtual void SetPlaceXYZ(const float* xyz) = 0;
+    virtual void SetPlaceTeleport(const void* place) = 0;
+    virtual void SetOrientation(const void* orientation) = 0;
+    virtual void SetTextureVariant(const void* variantName) = 0;
+    virtual bool GetTexturedMeshNames(wchar_t* out, unsigned int capacity) = 0;
+    virtual void SetLightmapOnMeshNodes(void* textures, const void* offsetScale, const wchar_t* meshName) = 0;
+    virtual void ApplyLightmapRecords(void* records) = 0;
+    virtual void vfunction12(int value) = 0;
+    virtual void GetPlace() = 0;
+    virtual void GetOrientation() = 0;
+    virtual void* vf3C() = 0;
+    virtual void vf40(int value) = 0;
+    virtual bool IsInScene(void* scene) = 0;
+    virtual const Graphics::IAnimatable* AsAnimatable() const = 0;
+    virtual Graphics::IAnimatable* AsAnimatable() = 0;
+    virtual const Physics::ISimulatable* AsSimulatable() const = 0;
+    virtual Physics::ISimulatable* AsSimulatable() = 0;
+    virtual const Graphics::IRenderable* AsRenderable() const = 0;
+    virtual Graphics::IRenderable* AsRenderable() = 0;
+    virtual void* AsFaceAnimatable() = 0;
+    virtual void* GetSingleMeshInterface() = 0;
+    virtual unsigned int GetNodesOfKind(int kind, void* outNodes) = 0;
+    virtual void* GetCrustMap() = 0;
+    virtual void* FindRenderableNodeByName(const void* name) = 0;
+    virtual bool HasNodeOfKind(int kind) = 0;
+    virtual void* FindCrustHookNodeByName(int hookId, const void* name) = 0;
+    virtual void* FindCrustHookNode(int hookId) = 0;
+    virtual unsigned char vf80() = 0;
+    virtual unsigned char vf84() = 0;
+    virtual bool HasTriggerSubObject() = 0;
+    virtual void SetKinematic() = 0;
+    virtual void SetDynamic() = 0;
+    virtual void SetRoom(void* room) = 0;
+    virtual void SetRoomId(int roomId) = 0;
+    virtual void SetFlagBits(unsigned int mask) = 0;
+    virtual void ClearFlagBits(unsigned int mask) = 0;
+    virtual unsigned int GetFlags() = 0;
+    virtual void SetRootNodeScale(const void* scale) = 0;
+    virtual void SetUniformScale(float scale) = 0;
+    virtual void GetWorldBoundingBoxCorners() = 0;
+    virtual void* vfB4() = 0;
+    virtual void* GetBoundsBoxInterface() = 0;
+    virtual void GetWorldBoundingSphere() = 0;
+    virtual void* CreateCopy(void* arg) = 0;
+    virtual bool SetMorph(void* morphPointer, int unused) = 0;
+    virtual bool ApplyMorphByName(const void* morphName, int morphArg) = 0;
+    virtual bool ClearMorph() = 0;
+    virtual bool AddMorphTargets(const void* name, const void* preset) = 0;
+    virtual void BindEmittersToPhysics(void* scene) = 0;
+    virtual void UnbindEmittersFromPhysics(void* effectInterface) = 0;
+    virtual bool AttachEffectObject(void* effectObject) = 0;
+    virtual void DetachEffectObject(void* effectObject) = 0;
+    virtual void ReleaseDependents() = 0;
+    virtual void RebindDependents() = 0;
+    virtual bool AttachToObjectNodeByHandle(unsigned int handle, const void* nodeName) = 0;
+    virtual bool AttachToObjectNode(void* targetObject, void* targetNode, const void* nodeName, const void* offsetTranslation, const void* offsetRotation) = 0;
+    virtual bool DetachFromObjectNodeByHandle(unsigned int handle, const void* nodeName) = 0;
+    virtual bool DetachFromNode(void* node) = 0;
+    virtual void BakeStatic() = 0;
+    virtual void TriggerEmitterBurst(void* name) = 0;
+    virtual bool AttachEmitterTargetToObjectNode(void* ownNodeName, int targetObjectId, void* targetNodeName) = 0;
+    virtual bool AttachEmitterTargetToObjectNode(const void* emitterNodeName, void* targetObject, void* targetNode) = 0;
+    virtual void SetTintColor(void* tint) = 0;
+    virtual void SetTintAlpha(const float* alpha) = 0;
+    virtual void SetVariationTint(const void* tint) = 0;
+    virtual void vf118(void* unused) = 0;
+    virtual unsigned int GetSnapToPointCount() = 0;
+    virtual void GetSnapToPointPosition(float* out, unsigned int index) = 0;
+    virtual void GetSnapToPointRotation(float* out, unsigned int index) = 0;
+    virtual unsigned int GetUsePointCount() = 0;
+    virtual void* GetUsePointNode(unsigned int index) = 0;
+    virtual void SetTransformsDirty(bool dirty) = 0;
+    virtual void SetClothSimulationEnabled(bool enabled) = 0;
+    virtual void SetUserParametersOnNodes(void* parameters) = 0;
+    virtual void OnObjectAttached(void* childInterface) = 0;
+    virtual void RemoveRemoteMaterial(void* material) = 0;
+    virtual bool HasRemoteMaterial() = 0;
+    virtual void SetEnvModelCutAwayOverride(bool enabled) = 0;
+    virtual void CollectUserParamNames(void* outNames) = 0;
+    virtual void ClearEmittersOnNextUpdate() = 0;
+    virtual void PresimulateEmitters() = 0;
+    virtual void ReloadEmitterParameters() = 0;
+    virtual void ResetRemoteMaterial() = 0;
+    virtual void SetVfxMeshColorOnNodes(const void* color) = 0;
+    virtual void CollectResourceFootprint(void* visitor) = 0;
+    virtual unsigned int GetRenderableNodeCount() = 0;
+    virtual int SumNodeBatchPrimitiveCounts() = 0;
+    virtual int SumNodeBatchVertexCounts() = 0;
+    virtual void SetRoomIds(int roomId1, int roomId2) = 0;
+    virtual void GetRoomIds(int* roomId1, int* roomId2) = 0;
+};
 }
-namespace Physics { class ISimulatable { public: virtual ~ISimulatable(); }; }
-namespace FacialAnimation { class IFaceAnimatable { public: virtual ~IFaceAnimatable(); }; }
 
 struct Hdr {
     unsigned int a, b, c;
@@ -168,16 +258,188 @@ struct Block6 {
 };
 
 namespace GraphicsStructures {
-class Object;
-}
-namespace GraphicsStructures {
+class ObjectNode;
+
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject, public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
     Object(const std::wstring& name, unsigned int a, unsigned int b, unsigned int c, bool flag);
     virtual ~Object();
-    virtual void UpdateTransforms(); virtual void vf04(); virtual void GetAnimatable(); virtual void GetPlace();
+    virtual void UpdateTransforms(); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
     virtual void GetOrientation(); virtual void GetBounds(); virtual void GetWorldBoundingBoxCorners();
     virtual void GetWorldBoundingSphere();
+
+    virtual void SetSimulatableUserData(void* value);
+    virtual void* GetSimulatableUserData();
+    virtual bool AttachToPhysicsScene(void* scene);
+    virtual bool DetachFromPhysicsScene(void* scene);
+    virtual Physics::ISimulatableNode* FindSimulatableNodeByName(const ECBase::ECString* name);
+    virtual void vf1C(unsigned int value);
+    virtual unsigned int vf20();
+    virtual void AddGroupsMaskBits(unsigned int bits);
+    virtual unsigned GetColumnCount();
+    virtual void SetGroupsMask(unsigned int mask);
+    virtual unsigned int GetPhysicsDescriptionNames(void* outNames);
+
+    virtual void vfunction1();
+    virtual void GetAnimationTask();
+    virtual void UpdateAnimationNow();
+    virtual void FindNodeByName();
+    virtual void FindAnimationTree();
+    virtual void AddAnimationTree();
+    virtual void RemoveAnimationTree();
+    virtual void PlayAnimationNode();
+    virtual void StopAnimationNode();
+    virtual void SetAnimationNodeSpeed();
+    virtual void SetAnimationScale();
+    virtual void SetAnimationScaleVector();
+    virtual void GetAnimationScaleVector();
+    virtual void SeekAnimationNode();
+    virtual void GetAnimationNodeTime();
+    virtual void PlayAnimationNodes();
+    virtual void StopAnimationNodes();
+    virtual void SetAnimationNodeWeight();
+    virtual void SetAnimationNodeWeightEased();
+    virtual void SetAnimationNodeWeightCurve();
+    virtual void GetAnimationNodeWeight();
+    virtual void SetAnimationNodeNotifyTime();
+    virtual void GetAnimationNodeClipName();
+    virtual void RemoveAllAnimationTrees();
+    virtual void UpdatePhase();
+    virtual void GetCurrentScene();
+    virtual void GetClipLength();
+    virtual void IsAnimationNodeAdditive();
+    virtual void IsAnimationNodeOverride();
+    virtual void IsAnimationNodeLooping();
+    virtual void vf7C();
+    virtual void HasAnimationNode();
+    virtual void AddDependent();
+    virtual void RemoveDependent();
+    virtual void SetApplyAnimationTrees();
+    virtual void SetAnimationSpeed();
+    virtual void IsVisible();
+    virtual void TakeNewOrSwappedFlag();
+    virtual void ResetHeadBaseNodeToRest();
+    virtual void CountPlayingAnimationEntries();
+    virtual Graphics::ISceneInstance* GetScene();
+    virtual void SetScene(Graphics::ISceneInstance* scene);
+    virtual void* vfAC();
+    virtual void FindMaterialInstanceFromRoot(void* argument);
+    virtual void* FindMaterialInstancesByName(void* outInstances, const void* name);
+    virtual void ShowBoundsBox(bool show, void* scene);
+    virtual void* GetBoundingShapeObjects();
+    virtual void UpdateControllers(double dt);
+    virtual void BuildClipLists(int unused1, int unused2);
+    virtual void UpdateTreeWeights();
+    virtual void UpdateAnimationControllers();
+    virtual void UpdateBoundsBoxAndExports(double unused);
+    virtual void SetByte_0xEF(const unsigned char* value);
+    virtual void* GetModelNameCopy(void* outName);
+    virtual unsigned char GetByte_0xEF();
+    virtual float vfE0();
+    virtual void* GetMorphSafePointer();
+    virtual void CacheSoundMaterial();
+    virtual const void* GetHeadBaseNodeName();
+    virtual const void* GetNeckNodeName();
+    virtual const void* GetMouthBaseNodeName();
+    virtual bool IntersectTriggerSegment(void* start, void* endInOut, int* outVertexIndex, void* outHit, float tolerance);
+    virtual Graphics::MaterialObjectInstance* FindMaterialInstanceByNodeName(ObjectNode* node, const ECBase::ECString& name);
+
+    virtual void GetMemoryFootprint(int*, int*);
+    virtual void* vf08();
+    virtual const void* GetModelName();
+    virtual void SetPlace(const void* place);
+    virtual void SetPlaceXYZ(const float* xyz);
+    virtual void SetPlaceTeleport(const void* place);
+    virtual void SetOrientation(const void* orientation);
+    virtual void SetTextureVariant(const void* variantName);
+    virtual bool GetTexturedMeshNames(wchar_t* out, unsigned int capacity);
+    virtual void SetLightmapOnMeshNodes(void* textures, const void* offsetScale, const wchar_t* meshName);
+    virtual void ApplyLightmapRecords(void* records);
+    virtual void vfunction12(int value);
+    virtual void* vf3C();
+    virtual void vf40(int value);
+    virtual bool IsInScene(void* scene);
+    virtual const Graphics::IAnimatable* AsAnimatable() const;
+    virtual Graphics::IAnimatable* AsAnimatable();
+    virtual const Physics::ISimulatable* AsSimulatable() const;
+    virtual Physics::ISimulatable* AsSimulatable();
+    virtual const Graphics::IRenderable* AsRenderable() const;
+    virtual Graphics::IRenderable* AsRenderable();
+    virtual void* AsFaceAnimatable();
+    virtual void* GetSingleMeshInterface();
+    virtual unsigned int GetNodesOfKind(int kind, void* outNodes);
+    virtual void* GetCrustMap();
+    virtual void* FindRenderableNodeByName(const void* name);
+    virtual bool HasNodeOfKind(int kind);
+    virtual void* FindCrustHookNodeByName(int hookId, const void* name);
+    virtual void* FindCrustHookNode(int hookId);
+    virtual unsigned char vf80();
+    virtual unsigned char vf84();
+    virtual bool HasTriggerSubObject();
+    virtual void SetKinematic();
+    virtual void SetDynamic();
+    virtual void SetRoom(void* room);
+    virtual void SetRoomId(int roomId);
+    virtual void SetFlagBits(unsigned int mask);
+    virtual void ClearFlagBits(unsigned int mask);
+    virtual unsigned int GetFlags();
+    virtual void SetRootNodeScale(const void* scale);
+    virtual void SetUniformScale(float scale);
+    virtual void* vfB4();
+    virtual void* GetBoundsBoxInterface();
+    virtual void* CreateCopy(void* arg);
+    virtual bool SetMorph(void* morphPointer, int unused);
+    virtual bool ApplyMorphByName(const void* morphName, int morphArg);
+    virtual bool ClearMorph();
+    virtual bool AddMorphTargets(const void* name, const void* preset);
+    virtual void BindEmittersToPhysics(void* scene);
+    virtual void UnbindEmittersFromPhysics(void* effectInterface);
+    virtual bool AttachEffectObject(void* effectObject);
+    virtual void DetachEffectObject(void* effectObject);
+    virtual void ReleaseDependents();
+    virtual void RebindDependents();
+    virtual bool AttachToObjectNodeByHandle(unsigned int handle, const void* nodeName);
+    virtual bool AttachToObjectNode(void* targetObject, void* targetNode, const void* nodeName, const void* offsetTranslation, const void* offsetRotation);
+    virtual bool DetachFromObjectNodeByHandle(unsigned int handle, const void* nodeName);
+    virtual bool DetachFromNode(void* node);
+    virtual void BakeStatic();
+    virtual void TriggerEmitterBurst(void* name);
+    virtual bool AttachEmitterTargetToObjectNode(void* ownNodeName, int targetObjectId, void* targetNodeName);
+    virtual bool AttachEmitterTargetToObjectNode(const void* emitterNodeName, void* targetObject, void* targetNode);
+    virtual void SetTintColor(void* tint);
+    virtual void SetTintAlpha(const float* alpha);
+    virtual void SetVariationTint(const void* tint);
+    virtual void vf118(void* unused);
+    virtual unsigned int GetSnapToPointCount();
+    virtual void GetSnapToPointPosition(float* out, unsigned int index);
+    virtual void GetSnapToPointRotation(float* out, unsigned int index);
+    virtual unsigned int GetUsePointCount();
+    virtual void* GetUsePointNode(unsigned int index);
+    virtual void SetTransformsDirty(bool dirty);
+    virtual void SetClothSimulationEnabled(bool enabled);
+    virtual void SetUserParametersOnNodes(void* parameters);
+    virtual void OnObjectAttached(void* childInterface);
+    virtual void RemoveRemoteMaterial(void* material);
+    virtual bool HasRemoteMaterial();
+    virtual void SetEnvModelCutAwayOverride(bool enabled);
+    virtual void CollectUserParamNames(void* outNames);
+    virtual void ClearEmittersOnNextUpdate();
+    virtual void PresimulateEmitters();
+    virtual void ReloadEmitterParameters();
+    virtual void ResetRemoteMaterial();
+    virtual void SetVfxMeshColorOnNodes(const void* color);
+    virtual void CollectResourceFootprint(void* visitor);
+    virtual unsigned int GetRenderableNodeCount();
+    virtual int SumNodeBatchPrimitiveCounts();
+    virtual int SumNodeBatchVertexCounts();
+    virtual void SetRoomIds(int roomId1, int roomId2);
+    virtual void GetRoomIds(int* roomId1, int* roomId2);
+
+    virtual void GetFaceFXActor();
+    virtual void vfunction2();
+    virtual void SetFacialAnimationPlayer();
+    virtual void MarkDirtyIfShown();
+
     std::wstring modelName;
     Hdr hdr;
     Multithreading::SynchSafePointer blueprintRef;
@@ -209,6 +471,12 @@ public:
 };
 }
 
+// VC8 emits these secondary-base thunks with the constructor.
+// FUNCTION: 0x0054F8C0 [thunk]:GraphicsStructures::Object::GetPlace`adjustor{4}'
+// FUNCTION: 0x0054F8D0 [thunk]:GraphicsStructures::Object::GetOrientation`adjustor{4}'
+// FUNCTION: 0x0054F900 [thunk]:GraphicsStructures::Object::GetAnimatable`adjustor{8}'
+// FUNCTION: 0x0054F930 [thunk]:GraphicsStructures::Object::GetWorldBoundingBoxCorners`adjustor{4}'
+// FUNCTION: 0x0054F960 [thunk]:GraphicsStructures::Object::GetWorldBoundingSphere`adjustor{4}'
 // FUNCTION: 0x0054F990
 GraphicsStructures::Object::Object(const std::wstring& name, unsigned int a, unsigned int b, unsigned int c, bool flag)
     : modelName(name), hdr(a, b, c), blueprintRef(0), parts(0), renderableNodes(0), lightNodes(0), boneNodes(0), attachedObjects(0),

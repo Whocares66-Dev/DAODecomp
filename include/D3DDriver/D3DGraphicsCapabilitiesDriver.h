@@ -1,20 +1,11 @@
 #pragma once
+#include "D3DDriver/D3DResetable.h"
 #include <d3d9.h>
 #include <Graphics/GraphicsCapabilitiesDriver.h>
 namespace D3DDriver { class D3DGraphicsDriver; }
 namespace D3DDriver {
 class D3DGraphicsDriver { public: char pad[0x100]; IDirect3DDevice9* device; };
-class D3DResetable {
-public:
-    D3DResetable(D3DGraphicsDriver* driver);
-    virtual ~D3DResetable();
-    virtual void ReleaseForReset();
-    virtual void OnDeviceReset(int* target) = 0;
-    virtual void OnDeviceLost(int unused) = 0;
-    virtual void IsLost();
-    D3DGraphicsDriver* driver;
-    bool lost, registered;
-};
+
 class D3DGraphicsCapabilitiesDriver : public Graphics::GraphicsCapabilitiesDriver, private D3DResetable {
 public:
     D3DGraphicsCapabilitiesDriver(D3DGraphicsDriver* driver);
@@ -24,7 +15,7 @@ public:
     virtual bool SupportsShaderModel(unsigned int version);
     virtual void vf10();
     virtual void vf14();
-    virtual void OnDeviceReset(int* target);
+    virtual void OnDeviceReset(IDirect3DDevice9* target);
     virtual void OnDeviceLost(int unused);
     union {
         D3DCAPS9 caps;
