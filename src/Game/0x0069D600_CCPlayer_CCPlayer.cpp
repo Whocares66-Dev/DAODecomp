@@ -1,14 +1,21 @@
-#define wstring ObserverSDKWString
-#include <vector>
-#undef wstring
-// Candidate for 0x0069D600 CCPlayer::CCPlayer.
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+// This vftable uses the named base implementations. Consume the header's
+// pure initializers as static constants, retaining the actual virtual methods.
+#define HasMember(args) HasMember(args); static const int HasMemberPureMarker
+#define GetMemberId(args) GetMemberId(args); static const int GetMemberIdPureMarker
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include <string>
+#include "Messages/Observer.h"
 
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+// Preserve the recovered VC8 string storage without an inline character array.
 namespace std {
-class wstring {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
 public:
-    wstring(const wchar_t* s);
-    ~wstring();
+    basic_string(const wchar_t* text);
+    ~basic_string();
     int head;
     void* ptr;
     int b[3];
@@ -30,41 +37,29 @@ struct NamedMemberLookup;
 struct InternalStorage;
 struct ObserverNotification;
 
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual void Slot1();
-    virtual void HasMember();
-};
-
 template<class T, class Lookup, class Storage, class Notify>
 class Attribute : public IAttribute {
 public:
     Attribute(const T& v) throw();
     ~Attribute();
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember();
+    virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
-};
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual int GetMemberCount();
+    virtual void* CreateMemberIterator();
+    virtual void vf48();
+    virtual void* GetOwner();
+    virtual void RefreshData();
 };
 }
 
@@ -79,9 +74,9 @@ namespace SmartData {
 class SmartObject : public Messages::MessageObserver, public NamedAttr, public Attr20 {
 public:
     SmartObject();
-    virtual void GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
