@@ -20,7 +20,7 @@ struct ResourceData;
 class GFxResourceLibBase : public GRefCountBase<GFxResourceLibBase> { public: virtual void FUN_0090C100(Resource*) = 0; virtual void FUN_0090BFB0(GFxResource*) = 0; virtual void FUN_0090C030(GFxResource*) = 0; };
 class GFxResourceWeakLib : public GFxResourceLibBase {
 public:
- GFxResourceWeakLib(int);
+ GFxResourceWeakLib(int) throw();
  virtual ~GFxResourceWeakLib() throw();
  virtual void FUN_0090BFB0(GFxResource*);
  virtual void FUN_0090C030(GFxResource*);
