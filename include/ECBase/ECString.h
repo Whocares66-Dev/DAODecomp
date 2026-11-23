@@ -22,6 +22,11 @@ public:
     using BaseString::find;
     using BaseString::replace;
     using BaseString::rfind;
+    using BaseString::append;
+    // Out of line in the exe: 0x004C36A0 = append(right, 0, npos); 0x004C36C0 maps a null text to s_emptyChars, then
+    // append(text, length). Callers such as Online::HttpRequest::BuildHeaders (0x004B1CB0) call them.
+    ECString& append(const ECString& other);
+    ECString& append(const wchar_t* text);
     size_type find(const ECString& value, size_type offset) const;
     BaseString& replace(size_type offset, size_type count, const ECString& value);
     unsigned rfind(const wchar_t* text);
