@@ -269,6 +269,7 @@ GRenderer::SubmitMaskMode maskModeArg)
     return true;
 }
 
+// FUNCTION: 0x009AF390
 UInt GFxTextLineBuffer::CalcLineSize
 (UInt glyphCountArg, UInt formatDataElementsCountArg, GFxTextLineBuffer::LineType lineTypeArg)
 {
@@ -285,6 +286,7 @@ UInt GFxTextLineBuffer::CalcLineSize
     return szVar;
 }
 
+// FUNCTION: 0x009B0710
 GFxTextLineBuffer::Line* GFxTextLineBuffer::InsertNewLine
 (UInt lineIdxArg, UInt glyphCountArg, UInt formatDataElementsCountArg, GFxTextLineBuffer::LineType lineTypeArg)
 {
