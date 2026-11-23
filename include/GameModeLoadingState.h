@@ -1,6 +1,6 @@
 #pragma once
 
-#ifndef DAO_ADOPT_AREA_LOAD_TYPES
+#if !defined(DAO_ADOPT_AREA_LOAD_TYPES) && !defined(DAO_LIST_SWAP_TYPES)
 namespace std {
 struct wstring {
     int pad[7];
@@ -13,6 +13,9 @@ wstring();
 
 class GameModeLoadingState {
 public:
+    void SetListSwapStep(int);
+    __forceinline int GetFailCode() const { return failCode; }
+    __forceinline int GetListSwapStep() const { return listSwapStep; }
     void SetAreaStep(int);
     void Begin();
     ~GameModeLoadingState();

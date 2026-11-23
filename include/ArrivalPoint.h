@@ -5,6 +5,7 @@
 // CSAreaList callers may still use this spelling after ResRef.h was included.
 typedef ResRef AreaListResRef;
 #include <xmmintrin.h>
+#ifndef DAO_LIST_SWAP_TYPES
 namespace std {
 struct wstring {
     int pad[7];
@@ -19,10 +20,19 @@ public:
     void CopyLowered(void* out, void* src);
 };
 
+#endif
 namespace Math {
+#ifdef DAO_LIST_SWAP_TYPES
+struct Vector4f { float x, y, z, w; __forceinline Vector4f& operator=(const Vector4f& other) { *(__m128*)this = *(const __m128*)&other; return *this; } };
+#else
 struct Vector4f { union { struct { float x, y, z, w; }; __m128 value; }; __forceinline Vector4f& operator=(const Vector4f& other) { value = other.value; return *this; } };
+#endif
 }
-class ArrivalPoint : public CResRef {
+class ArrivalPoint
+#ifndef DAO_LIST_SWAP_TYPES
+ : public CResRef
+#endif
+{
 public:
     ResRef areaResRef;
 #pragma pop_macro("ResRef")

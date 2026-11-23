@@ -1,48 +1,18 @@
 #include <Eclipse/IGraphics.h>
+#define DAO_LIST_SWAP_TYPES
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#define DAO_ADOPT_STORE_TYPES
+#define vector HeaderVector
+#include "ECBase/ECString.h"
+#undef vector
+#define DAO_AREA_EXTERNAL_WSTRING
+#include "CSAreaList.h"
+#include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
+#include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
+#include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
 
 extern "C" unsigned long __stdcall GetTickCount();
-namespace std {
-    class wstring {
-        public:
-            int pad;
-        union {
-            wchar_t buf[8];
-            wchar_t* ptr;
-        } storage;
-        unsigned size, capacity;
-        wstring();
-        wstring(const wchar_t*);
-        wstring(const wstring&);
-        ~wstring();
-        wstring& operator = (const wstring&);
-        unsigned find(wchar_t, unsigned) const;
-    };
-    template<class T> class vector {
-        public:
-            unsigned size();
-    };
-}
-namespace ECBase {
-    class ECString : public std::wstring {
-        public:
-        ECString() {}
-        ECString(const wchar_t* s) : std::wstring(s) {}
-        ECString(const ECString& s) : std::wstring(s) {}
-        ECString Left(unsigned);
-        ECString FUN_004C3510(long);
-        ECString& operator = (const ECString& s) {
-            std::wstring::operator = (s);
-            return *this;
-        }
-        ECString* Assign(const wchar_t*);
-        static void __cdecl Format(void*, const wchar_t*, ...);
-    };
-    template<class T> class ECDynArray : public std::vector<T> {
-        public:
-            T* VectorAt(unsigned);
-        unsigned GetCount();
-    };
-}
 class EclipseGame;
 // Separate entry point that jumps to EclipseGame::Get.
 EclipseGame* FUN_00402CA0();
@@ -129,23 +99,8 @@ class CCArea {
     ECBase::ECDynArray<unsigned> objectIds;
     __forceinline ECBase::ECDynArray<unsigned>& GetObjectIds() { return objectIds; }
 };
-class CSAreaList {
-    public:
-        struct Entry {
-    };
-    ECBase::ECDynArray<Entry> entries;
-    void PrepareSaveStructs();
-    int WriteNextAreaToSave();
-    int ReadAreas(int);
-    int LoadAreas();
-    CCArea* GetAreaByIndex(int);
-};
-class ArrivalPoint {
-    public:
-        int pad0[0x44/4];
-    ECBase::ECString areaTag;
-    int pad60[0x40/4];
-};
+
+
 class CCModule {
     public:
         char p[0x2cc];
@@ -193,12 +148,7 @@ class GameModeController {
     CameraControllerExplore* cameraController;
 };
 class RIMTree;
-class RIMTreeManager {
-    public:
-        int pad0[2];
-    RIMTree* rootTree;
-    bool Update(float);
-};
+
 class ModuleResourceManager : public RIMTreeManager {
     public:
         bool SetCurrentTree(const std::wstring&);
@@ -224,16 +174,8 @@ class SoundManager {
         static SoundManager* Get();
     void SyncProjects();
 };
-class GameModeLoadingState {
-    public:
-        void SetListSwapStep(int);
-    void SetAreaStep(int);
-    int failCode;
-    char p[0x68];
-    int listSwapStep;
-    __forceinline int GetFailCode() const { return failCode; }
-    __forceinline int GetListSwapStep() const { return listSwapStep; }
-};
+
+#pragma pack(push, 4)
 class GameModeLoading {
     public:
     virtual void vf0();
@@ -268,6 +210,7 @@ class GameModeLoading {
     bool IsAnyObjectLoading();
     void PlaceParty();
 };
+#pragma pack(pop)
 // FUNCTION: 0x006C8800
 void GameModeLoading::UpdateAreaListSwap() {
     GameModeLoadingState* loadingState = state;
@@ -286,7 +229,7 @@ void GameModeLoading::UpdateAreaListSwap() {
             float fps = frames/((float)elapsed/1000.0);
             if (EclipseGame::Get()) {
                 std::wstring text;
-                ECBase::ECString::Format(&text, L"%f", fps);
+                ECBase::ECString::Format(&text, (unsigned short*)L"%f", fps);
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'HFMR', &text, 0);
             }
             if (EclipseGame::Get()) {
@@ -336,7 +279,7 @@ void GameModeLoading::UpdateAreaListSwap() {
         loadingState->SetListSwapStep(6);
         break;
         case 6: g_clientExoApp->GetModule()->CreateAreaList(&arrivalPoint);
-        if (!g_clientExoApp->GetModule()->GetAreaList()->ReadAreas(1)) {
+        if (!g_clientExoApp->GetModule()->GetAreaList()->ReadAreas((void*)1)) {
             g_clientExoApp->GetModule()->DropAreaList();
             FailLoad(0x12);
         } else {
@@ -346,7 +289,7 @@ void GameModeLoading::UpdateAreaListSwap() {
         case 7: {
             ModuleResourceManager* m = g_clientExoApp->moduleResourceManager;
             if (m->rootTree) {
-                m->SetCurrentTree(ECBase::ECString(arrivalPoint.areaTag.capacity >= 8 ? arrivalPoint.areaTag.storage.ptr : arrivalPoint.areaTag.storage.buf));
+                m->SetCurrentTree(ECBase::ECString(arrivalPoint.areaTag.c_str()));
                 loadingState->SetListSwapStep(8);
             } else goto resetStep;
             break;
@@ -378,10 +321,10 @@ void GameModeLoading::UpdateAreaListSwap() {
         } break;
         case 12: {
             CSAreaList* list = g_clientExoApp->GetModule()->GetAreaList();
-            int count = list->entries.GetCount();
+            int count = list->GetEntryCount();
             int i = 0;
             for (; i < count; ++i) {
-                CCArea* a = list->GetAreaByIndex(i);
+                CCArea* a = (CCArea*)list->GetAreaByIndex(i);
                 if (a) a->loadingFromSave = 0;
             } loadingState->SetListSwapStep(13);
             break;
@@ -390,7 +333,7 @@ void GameModeLoading::UpdateAreaListSwap() {
         loadingState->SetListSwapStep(14);
         break;
         case 14: g_clientExoApp->SetPaused(false, false);
-        arrivalPoint.areaTag.Assign(L"");
+        ((ECBase::ECString*)&arrivalPoint.areaTag)->Assign(L"");
         loadingState->SetAreaStep(1);
         SetLoadKind(6);
         if (!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16, L"Area List Swap - End");

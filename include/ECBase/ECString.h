@@ -53,7 +53,7 @@ public:
         _Eos(newsize);
     }
     basic_string(const basic_string&);
-#if defined(DAO_CONSOLE_WSTRING_OPERATIONS) || defined(DAO_TOKEN_WSTRING_OPERATIONS)
+#if defined(DAO_LIST_SWAP_TYPES) || defined(DAO_CONSOLE_WSTRING_OPERATIONS) || defined(DAO_TOKEN_WSTRING_OPERATIONS)
     basic_string& operator=(const basic_string&);
 #endif
 #if defined(DAO_WSTRING_CONCAT_OPERATIONS)
@@ -101,6 +101,9 @@ public:
     basic_string substr(unsigned, unsigned);
     void FUN_004C1ED0(unsigned);
     void append(const basic_string&);
+#endif
+#ifdef DAO_LIST_SWAP_TYPES
+    unsigned find(wchar_t, unsigned) const;
 #endif
     unsigned find(const basic_string&, unsigned) const;
     basic_string& replace(unsigned, unsigned, const basic_string&);
@@ -229,6 +232,7 @@ public:
     ~ECString();
 #endif
 #endif
+    ECString FUN_004C3510(long);
     ECString Left(unsigned n);
 #ifdef DAO_ADOPT_STORE_TYPES
     __forceinline explicit ECString(const wchar_t* text) : std::wstring(text) {}

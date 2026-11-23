@@ -90,6 +90,7 @@ public:
     void push_back(const wstring&);
 };
 #ifndef DAO_AREA_USE_STL_VECTOR
+#ifndef DAO_LIST_SWAP_TYPES
 template<> class vector<HeaderWideString> {
 public:
     int unk0; HeaderWideString* first; HeaderWideString* last; HeaderWideString* end;
@@ -98,6 +99,7 @@ public:
     __forceinline HeaderWideString& operator[](unsigned i) { if(i>=size()) _invalid_parameter_noinfo(); return first[i]; }
     void push_back(const HeaderWideString&);
 };
+#endif
 #endif
 }
 class CCArea;
@@ -124,6 +126,7 @@ public:
         if (i < this->size()) return std::vector<T>::CheckedAt(i);
         return s_default;
     }
+    T* VectorAt(unsigned);
     T* At(unsigned);
     __forceinline T* AtInline(unsigned i) { return &(*this)[i]; }
 };
@@ -152,6 +155,7 @@ public:
             return *this;
         }
     };
+    unsigned GetEntryCount();
     void RunPRCScripts();
     int WriteNextAreaToSave();
     void RestoreStateOnAreas();
