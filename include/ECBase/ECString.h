@@ -33,6 +33,10 @@ public:
     bool operator==(const ECString& other);
     bool operator==(const wchar_t* text);
     bool operator!=(ECString* other);
+    // 0x004C3360 and 0x004C3420: __thiscall with the left operand in ecx and the result buffer pushed (callers such as
+    // 0x0062A3B0); the address library lists them as free std::operator+ (reported for reconciliation, 2026-11-23).
+    ECString operator+(const ECString& other) const;
+    ECString operator+(const wchar_t* text) const;
     int FUN_004C0E80(const wchar_t* value);
     int FUN_004C0BF0(unsigned a, unsigned b, void* c, unsigned d, unsigned e);
     bool EndsWith(void* suffix, unsigned n);
