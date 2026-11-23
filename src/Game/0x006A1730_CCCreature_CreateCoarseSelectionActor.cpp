@@ -2,26 +2,17 @@
 #include "Physics/ISimulatable.h"
 
 // PhysicsObject describes only the fields it reads in a body prototype.
-#define wstring PhysicsObjectWideString
 #define RigidBodyPrototype PhysicsObjectBodyView
 #include "Physics/PhysicsObject.h"
 #undef RigidBodyPrototype
-#undef wstring
 
-// Keep the prototype header's container and footprint declarations local
-// to its layout. Its Zero namespace holds the backing data for Vector3::Zero().
-#define vector PrototypeVector
-namespace PrototypeGraphics { using ::Graphics::IMemoryFootprint; }
-#define Graphics PrototypeGraphics
+// Keep the two recovered ECDynArray layouts separate. Vector3Storage holds
+// the backing data for Vector3::Zero().
 #define ECBase PrototypeECBase
-#define ShapePrototype BodyShapePrototype
 #define Vector3 Vector3Storage
 #include "Physics/RigidBodyPrototype.h"
 #undef Vector3
-#undef ShapePrototype
 #undef ECBase
-#undef Graphics
-#undef vector
 
 #define std EffectsContainers
 #include "SEffectsHolder.h"
@@ -154,7 +145,7 @@ void CCCreature::CreateCoarseSelectionActor()
                     Physics::PhysicsObject* physicsObject = object->physicsObject;
                     if (physicsObject != 0)
                     {
-                        bool found = physicsObject->FindActorByLooseName(reinterpret_cast<const ECBase::ECString&>(static_cast<const std::wstring&>(std::wstring(s_actorName)))) != 0;
+                        bool found = physicsObject->FindActorByLooseName(reinterpret_cast<const ECBase::ECString&>(static_cast<const RigidBodyStorage::wstring&>(RigidBodyStorage::wstring(s_actorName)))) != 0;
                         if (!found)
                         {
                             float radius = appearance->radius;
@@ -164,13 +155,13 @@ void CCCreature::CreateCoarseSelectionActor()
                             _mm_store_ps((float*)rb + 16, _mm_add_ps(position, *(__m128*)&offset));
                             if (rb != 0)
                             {
-                                { std::wstring name(s_actorName); rb->SetName(name); }
-                                { std::wstring name(L"CoarseSelectionActor"); rb->SetName(name); }
+                                { RigidBodyStorage::wstring name(s_actorName); rb->SetName(name); }
+                                { RigidBodyStorage::wstring name(L"CoarseSelectionActor"); rb->SetName(name); }
                                 rb->tail.i60 = 3;
                                 rb->tail.i50 = 1;
                                 rb->tail.b54 = 0;
                                 Physics::PhysicsActor* actor;
-                                { std::wstring empty(L""); actor = physicsObject->CreateActor(reinterpret_cast<Physics::PhysicsObjectBodyView*>(rb), reinterpret_cast<int>(&empty), false); }
+                                { RigidBodyStorage::wstring empty(L""); actor = physicsObject->CreateActor(reinterpret_cast<Physics::PhysicsObjectBodyView*>(rb), reinterpret_cast<int>(&empty), false); }
                                 delete rb;
                                 if (actor != 0)
                                 {

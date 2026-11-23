@@ -5,19 +5,16 @@
 class NxShapeDesc;
 #include <map>
 #include "Physics/ShapePrototype.h"
-namespace Physics { typedef ShapePrototype FullShapePrototype; }
-#define ShapePrototype ObjectShapePrototype
 #define SetGlobalOrientation(q) SetGlobalOrientation(q); \
-    bool CreateShapeDesc(PhysicsActor*, const FullShapePrototype*); \
-    bool MakeBoxShapeDesc(PhysicsActor*, const FullShapePrototype*); \
-    bool MakeCapsuleShapeDesc(PhysicsActor*, const FullShapePrototype*); \
-    bool MakeSphereShapeDesc(PhysicsActor*, const FullShapePrototype*); \
-    void MakeTriangleMeshShapeDesc(PhysicsActor*, const FullShapePrototype*); \
-    void MakeConvexShapeDesc(PhysicsActor*, const FullShapePrototype*); \
+    bool CreateShapeDesc(PhysicsActor*, const ShapePrototype*); \
+    bool MakeBoxShapeDesc(PhysicsActor*, const ShapePrototype*); \
+    bool MakeCapsuleShapeDesc(PhysicsActor*, const ShapePrototype*); \
+    bool MakeSphereShapeDesc(PhysicsActor*, const ShapePrototype*); \
+    void MakeTriangleMeshShapeDesc(PhysicsActor*, const ShapePrototype*); \
+    void MakeConvexShapeDesc(PhysicsActor*, const ShapePrototype*); \
     NxShapeDesc** LastShapeDesc()
 #include "Physics/PhysicsObject.h"
 #undef SetGlobalOrientation
-#undef ShapePrototype
 #include <NxPhysics.h>
 extern template class std::map<std::wstring, unsigned int>;
 namespace Physics {
@@ -56,7 +53,7 @@ bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapeProtot
     reinterpret_cast<Multithreading::Mutex*>(scene->pad4)->Lock(-1);
     PhysicsManager::Get()->Lock(1);
     bool ok = true;
-    switch (proto->unk4) {
+    switch (proto->kind) {
     case 2:
         ok = MakeBoxShapeDesc(out, proto);
         break;
@@ -84,19 +81,19 @@ bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapeProtot
         NxShapeDesc* sd = *out->LastShapeDesc();
         sd->materialIndex = (unsigned short)materialIndex;
     }
-    if (proto->unkD0 != 0) {
+    if (proto->collisionMask != 0) {
         NxShapeDesc* sd = *out->LastShapeDesc();
         const NxGroupsMask& oldMask = sd->groupsMask;
         NxGroupsMask mask;
         memcpy(&mask, &oldMask, sizeof(mask));
-        mask.bits0 |= proto->unkD0;
+        mask.bits0 |= proto->collisionMask;
         mask.bits1 = 0;
         mask.bits2 = 0;
         mask.bits3 = 0;
         sd = *out->LastShapeDesc();
         sd->groupsMask = mask;
     }
-    unsigned int group = proto->unkD4;
+    unsigned int group = proto->collisionGroup;
     NxShapeDesc* sd = *out->LastShapeDesc();
     sd->group = (unsigned short)group;
     PhysicsManager::Get()->Unlock();

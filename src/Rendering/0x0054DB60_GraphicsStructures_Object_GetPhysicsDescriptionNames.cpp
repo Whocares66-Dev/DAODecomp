@@ -14,11 +14,7 @@
 #undef ECBase
 
 // The shape header supplies the name field used below.
-#define ShapePrototype NamedShapePrototype
-#define Matrix4x4f ShapeMatrix4x4f
 #include "Physics/ShapePrototype.h"
-#undef Matrix4x4f
-#undef ShapePrototype
 
 template<> unsigned std::vector<unsigned>::size() const;
 template<class T> class iterator {
@@ -51,7 +47,7 @@ template<class T> __forceinline T& entryAt(ObjectNodeStorage::Array<T>* entries,
         T*& p = entries->first;
         return p[i];
     }
-    return std::vector<T>::s_default;
+    return PhysicsObjectStorage::vector<T>::s_default;
 }
 // FUNCTION: 0x0054DB60
 unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(void* outNames)
@@ -67,7 +63,7 @@ unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(void* outNam
         for (unsigned int i = 0; i < reinterpret_cast<const std::vector<unsigned>*>(shapes)->size(); ++i) {
             ObjectNodeStorage::Array<Physics::ShapePrototype*>* entries = reinterpret_cast<ObjectNodeStorage::Array<Physics::ShapePrototype*>*>(shapes);
             Physics::ShapePrototype* shape = entryAt(entries, i);
-            out->push_back(reinterpret_cast<const Physics::NamedShapePrototype*>(shape)->name8);
+            out->push_back(shape->name8);
         }
         cur = cur + 1;
     }

@@ -84,12 +84,12 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
     int shapeType = 1;
     Physics::RigidBodyPrototype body;
     Physics::SphereShapePrototype* sphere = new Physics::SphereShapePrototype(0.1f);
-    sphere->unkD0 = 0x40;
+    sphere->collisionMask = 0x40;
     if (emitter->GetBlueprint().splats == 1) {
         actorType = 6;
         shapeType = 6;
     }
-    sphere->unkD4 = shapeType;
+    sphere->collisionGroup = shapeType;
     sphere->name74 = emitter->GetPhysicsMaterial();
     sphere->b71 = true;
     body.AddShape(sphere);

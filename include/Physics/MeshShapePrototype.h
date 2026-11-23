@@ -1,9 +1,8 @@
 #pragma once
-#include "Graphics/IMemoryFootprint.h"
+#include "Physics/ShapePrototype.h"
 #include <string.h>
 
 namespace Physics {
-struct Vec4;
 class MeshShapeData {
 public:
     virtual void ScalarDelete(unsigned char flags);
@@ -15,15 +14,6 @@ public:
     virtual void Slot6();
     virtual void Slot7();
     virtual MeshShapeData* Clone();
-};
-class ShapePrototype : public Graphics::IMemoryFootprint {
-public:
-    virtual ~ShapePrototype();
-    virtual void GetMemoryFootprint(int*, int*);
-    virtual ShapePrototype* Clone();
-    ShapePrototype(int kind, const Vec4& a, const Vec4& b);
-    void CopyCommonFieldsTo(void* dest);
-    char pad0[0xe0 - 4];
 };
 class MeshShapePrototype : public ShapePrototype {
 public:

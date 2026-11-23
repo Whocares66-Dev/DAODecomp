@@ -1,16 +1,13 @@
+#define DAO_ECSTRING_NATIVE_STL
 #include "ECBase/ECString.h"
+#undef DAO_ECSTRING_NATIVE_STL
 #include <xmmintrin.h>
 #include <ResourceHandle.h>
 
 // Isolate the physics header's older duplicate declarations.
-namespace std {
-template<class Char, class Traits, class Alloc> class PHYBuilderBasicString;
-}
-#define basic_string PHYBuilderBasicString
 #define ECString PHYBuilderECString
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #undef ECString
-#undef basic_string
 
 namespace GraphicsStructures {
 class PHYJoint {

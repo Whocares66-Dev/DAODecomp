@@ -1,18 +1,5 @@
-// Each recovered header carries its own partial declarations of shared types.
-// Keep the complete ShapePrototype declaration for SetPose.
-#include "Physics/ShapePrototype.h"
-
-#define ShapePrototype BoxShapeBase
-#define Vec4f BoxVec4f
 #include "Physics/BoxShapePrototype.h"
-#undef Vec4f
-#undef ShapePrototype
-
-#define ShapePrototype RigidBodyShapeBase
-#define wstring RigidBodyWideString
 #include "Physics/RigidBodyPrototype.h"
-#undef wstring
-#undef ShapePrototype
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -33,12 +20,12 @@ void* __cdecl Physics::Physics::MakeBoxBodyPrototype(void* shapeArg, float* posi
 {
     RigidBodyPrototype* body = 0;
     BoxShapePrototype* shape = new BoxShapePrototype((float*)shapeArg);
-    __declspec(align(16)) Vec4 pose;
+    __declspec(align(16)) Math::Vec4a pose;
     pose.x = position[0];
     pose.y = position[1];
     pose.z = position[2];
     pose.w = 1.0f;
-    reinterpret_cast<ShapePrototype*>(shape)->SetPose(*(const IntVec4*)&pose, *(const Vec4*)rotation);
+    shape->SetPose(*(const IntVec4*)&pose, *(const Math::Vec4a*)rotation);
     body = new RigidBodyPrototype();
     ((Eclipse::IGraphicsInternal*)body)->RegisterObject((unsigned int)shape);
     return body;

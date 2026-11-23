@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "VC8StringOperations.h"
+template<> std::wstring::size_type std::wstring::find(const wchar_t*, std::wstring::size_type) const;
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"  // verified class header (tools/adopt.py)
 #define DAO_ADOPT_AREA_LOAD_TYPES
@@ -14,9 +16,11 @@ extern wchar_t g_emptyString[];
 extern wchar_t g_xmlExtension[];
 extern int DAT_00AF046C;
 
-class String {
+// The concatenation at 0x004C3360 receives the left string in ECX.
+class String : public std::wstring {
 public:
-    std::wstring ToLowerAscii();
+    String ToLowerAscii();
+    String operator+(const wchar_t*) const;
 };
 
 class XMLParserBase {
@@ -104,9 +108,9 @@ Multithreading::SynchSafePointer GraphicsStructures::GraphicsStructuresManager::
 {
     static const wchar_t s_mshExtension[] = L".msh";
     GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(name);
-    std::wstring lower = ((String*)name)->ToLowerAscii();
+    String lower = ((String*)name)->ToLowerAscii();
     const wchar_t* right = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
-    std::wstring t1 = lower + right;
+    String t1 = lower + right;
     Multithreading::SynchSafePointer result(0);
     Resources res = Resources::Find(&(t1 + g_xmlExtension), DAT_00AF046C);
     if (res.resource != 0) {

@@ -1,12 +1,5 @@
 #include "../../include/Physics/MeshShapePrototype.h"
 
-namespace Physics {
-__declspec(align(16)) struct Vec4 {
-    float x, y, z, w;
-    Vec4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
-};
-}
-
 namespace ECMemory {
 void operator_delete(void* p);
 }
@@ -50,7 +43,7 @@ void Physics::MeshShapePrototype::GetMemoryFootprint(int* sizeOut, int* extraOut
 // From src/Physics/0x0081B560_Physics_MeshShapePrototype_MeshShapePrototype.cpp
 // FUNCTION: 0x0081B560
 Physics::MeshShapePrototype::MeshShapePrototype()
-    : ShapePrototype(5, Vec4(0.0f, 0.0f, 0.0f, 1.0f), Vec4(0.0f, 0.0f, 0.0f, 1.0f))
+    : ShapePrototype(5, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
 {
     unkE0 = 0;
     unk104 = 0.0f;

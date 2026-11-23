@@ -1,8 +1,4 @@
-#include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
-// Isolate the alternate base declarations supplied by the mesh header.
-#define ShapePrototype MeshShapePrototypeBase
-#include "Physics/MeshShapePrototype.h"  // verified class header (tools/adopt.py)
-#undef ShapePrototype
+#include "Physics/MeshShapePrototype.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -11,11 +7,10 @@
 #undef NxMat34
 #include <NxPhysics.h>
 #include "Multithreading/Mutex.h"
+#include <vector>
 struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
-namespace std {
-
-template<class T> class vector { public: void push_back(const T&); };
-}
+template<> void std::vector<NxConvexMesh*>::push_back(NxConvexMesh* const&);
+template<> void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const&);
 namespace Physics {
 class PhysicsManager { public: static PhysicsManager* Get(); virtual void Slot0(); virtual void Slot1(); virtual void Lock(int); virtual void Unlock(); NxConvexMesh* CreateConvexMesh(MeshShapeData*); };
 NxMat34* __cdecl ToNxMat34(void*, const float*);

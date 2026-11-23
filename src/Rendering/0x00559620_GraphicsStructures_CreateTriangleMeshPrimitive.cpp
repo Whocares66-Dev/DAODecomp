@@ -5,10 +5,8 @@ namespace
 #include <../src/Rendering/0x008699F0_D3DDriver_D3DGraphicsDriver_PackColor.cpp>
 }
 #include "ResourceHandle.h"
-#define DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/RigidBodyPrototype.h"
-#undef DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
 #include "Physics/MemoryStream.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Graphics
@@ -63,7 +61,7 @@ template <class T> T *Multithreading::SynchSafePointer<T>::Get()
 {
     return static_cast<T *>(target);
 }
-namespace std
+namespace RigidBodyStorage
 {
 template <> struct vector<Multithreading::SynchSafePointer<Graphics::MaterialState>>
 {
@@ -78,8 +76,8 @@ template <> struct vector<Multithreading::SynchSafePointer<Graphics::MaterialSta
         _Tidy();
     }
 };
-} // namespace std
-template <class T> __forceinline T *PrimitiveData(std::vector<T> *v)
+} // namespace RigidBodyStorage
+template <class T> __forceinline T *PrimitiveData(RigidBodyStorage::vector<T> *v)
 {
     if ((v->first == 0 ? 0u : unsigned(v->last - v->first)) > 0)
     {
@@ -110,8 +108,8 @@ class ObjectBlueprint
     char pad[0x44];
     ObjectNodeMeshBlueprint *node;
     void *Instantiate(
-        const std::wstring &, int, int, int,
-        const std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState>> &);
+        const RigidBodyStorage::wstring &, int, int, int,
+        const RigidBodyStorage::vector<Multithreading::SynchSafePointer<Graphics::MaterialState>> &);
 };
 extern int s_primitiveTopologies[];
 extern float s_primitivePointSize;
@@ -125,7 +123,7 @@ void __cdecl SetPointSize(void *, float);
 void __cdecl SetPrimitiveMaterial(void *, bool, bool);
 void *__cdecl CreateTriangleMeshPrimitive(int, std::vector<float> *, std::vector<unsigned> *, bool);
 } // namespace GraphicsStructures
-template <> __forceinline unsigned &std::vector<unsigned>::operator[](unsigned i)
+template <> __forceinline unsigned &RigidBodyStorage::vector<unsigned>::operator[](unsigned i)
 {
     if (i < (first == 0 ? 0u : unsigned(last - first)))
         return at(i);
@@ -135,17 +133,19 @@ extern bool g_primitiveMaterialText, g_primitiveMaterialW, g_primitiveMaterialNo
 extern float g_primitiveColor[4];
 // FUNCTION: 0x00559620
 void *__cdecl GraphicsStructures::CreateTriangleMeshPrimitive(int primitiveType,
-                                                              std::vector<float> *points,
-                                                              std::vector<unsigned> *colours,
+                                                              std::vector<float> *pointVector,
+                                                              std::vector<unsigned> *colourVector,
                                                               bool physics)
 {
+    RigidBodyStorage::vector<float>* points = reinterpret_cast<RigidBodyStorage::vector<float>*>(pointVector);
+    RigidBodyStorage::vector<unsigned>* colours = reinterpret_cast<RigidBodyStorage::vector<unsigned>*>(colourVector);
     unsigned count = (points->first == 0 ? 0u : unsigned(points->last - points->first)) / 3;
     unsigned indexCount = 0;
     unsigned short *indices = 0;
-    std::vector<unsigned> *values;
+    RigidBodyStorage::vector<unsigned> *values;
     if (!colours)
     {
-        values = new std::vector<unsigned>(0);
+        values = new RigidBodyStorage::vector<unsigned>(0);
         values->resize(count);
         for (unsigned i = 0; i < count; ++i)
         {
@@ -212,7 +212,7 @@ void *__cdecl GraphicsStructures::CreateTriangleMeshPrimitive(int primitiveType,
         delete values;
     void *inst = blueprint.Get()->Instantiate(
         "Primitive", -1, -1, 0,
-        std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState>>(0));
+        RigidBodyStorage::vector<Multithreading::SynchSafePointer<Graphics::MaterialState>>(0));
     SetColor(inst ? (char *)inst + 8 : 0, g_primitiveColor);
     SetScreenSpace(inst ? (char *)inst + 8 : 0, g_primitiveMaterialText);
     SetPointSize(inst ? (char *)inst + 8 : 0, s_primitivePointSize);

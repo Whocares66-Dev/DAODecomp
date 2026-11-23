@@ -3,19 +3,6 @@
 #include <vector>
 #include <string>
 #include <ResourceHandle.h>
-namespace std {
-template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
-public:
-    basic_string(const wchar_t*);
-    ~basic_string();
-    basic_string& operator=(const basic_string&);
-    int find(const wchar_t*, unsigned int);
-    basic_string operator+(const wchar_t*) const;
-    unsigned unk0; wchar_t buffer[8]; unsigned size, capacity;
-};
-}
-// Reconciled declarations: existing physics headers redefine each other's
-// shared classes; the PHYBuilder header still uses untyped slot placeholders.
 namespace Multithreading {
 class SynchSafePointer {
 public:
@@ -43,7 +30,8 @@ public:
     }
 };
 }
-namespace std {
+namespace PHYBuilderStorage {
+template<class T> class vector;
 // The constructor, resize and push_back declarations are independently proven.
 template<> class vector<unsigned int> {
 public:
@@ -71,8 +59,6 @@ public: ObjectNodeMeshBlueprint(); int pad108[0xc8/4];
 class ObjectBlueprint { public: ObjectBlueprint(int); int pad[0x58]; };
 struct VolumeHolder { int pad[0x40]; float volume; };
 }
-struct __declspec(align(16)) Vec4 { float x,y,z,w; };
-namespace GraphicsStructures { struct __declspec(align(16)) Vec4f { float x,y,z,w; }; }
 namespace Physics {
 class RigidBodyPrototype {
 public:
@@ -80,20 +66,7 @@ public:
     int pad[0x50/4]; int unk50,unk54; float density,volume;
     unsigned unk60; int pad64[(0x80-0x64)/4];
 };
-class ShapePrototype {
-public:
-    int unk0;
-    void SetPose(int,int);
-    int unk4; std::wstring name; int pad24[3]; Vec4 v30;
-    int pad40[0x30/4]; bool flag70,flag71; short pad72;
-    std::wstring materialName; int pad90[0x40/4];
-    unsigned collisionMask,collisionGroup; float volume; bool allowEmitterSpawn;
-};
-class BoxShapePrototype { public: BoxShapePrototype(); int pad[0xf0/4]; };
-class CapsuleShapePrototype { public: CapsuleShapePrototype(); int pad[0xf0/4]; };
-class SphereShapePrototype { public: SphereShapePrototype(); int pad[0xf0/4]; };
-class MeshShapePrototype { public: MeshShapePrototype(); void SetMesh(void*); void SetMesh(const void*); int pad[0x110/4]; };
-class ConvexShapePrototype { public: ConvexShapePrototype(); int pad[0x110/4]; };
+class ShapePrototype;
 class CylindricalJointPrototype { public: CylindricalJointPrototype(); int pad[0xa0/4]; };
 class D6JointPrototype { public: D6JointPrototype(); int pad[0x1d0/4]; };
 class DistanceJointPrototype { public: DistanceJointPrototype(); int pad[0xc0/4]; };
@@ -106,17 +79,6 @@ class RevoluteJointPrototype { public: RevoluteJointPrototype(); int pad[0xe0/4]
 class SphericalJointPrototype { public: SphericalJointPrototype(); int pad[0x110/4]; };
 
 }
-class ShapeData {
-public:
-    int unk0;
-    int unk4; std::wstring name; int pad24[3]; Vec4 v30;
-    int pad40[0x30/4]; bool flag70,flag71; short pad72;
-    std::wstring materialName; int pad90[0x50/4];
-    union { float radius; float field0xe0; };
-    union { float height; float unkE4; };
-    int padE8[7]; float unk104; int unk108; bool unk10C;
-};
-typedef ShapeData PHYShapeTarget;
 struct PHYBlueprintJointData { int pad[0x50/4]; __m128 localAnchorA,localAnchorB; };
 struct PHYToBlueprintBuilderData { int pad[0x170/4]; __m128 d6Position; };
 struct PHYD6Drive { int pad[0x1a0/4]; __m128 angularVelocity; };
@@ -308,7 +270,7 @@ public:
     PHYToBlueprintBuilder();
     void SetBlueprint(Multithreading::SynchSafePointer bp);
     Multithreading::SynchSafePointer data; // +4, 8 bytes
-    std::vector<unsigned int> list; // +C, 16 bytes
+    PHYBuilderStorage::vector<unsigned int> list; // +C, 16 bytes
     Physics::RigidBodyPrototype* unk1C;
     Physics::ShapePrototype* shape;
     int unk24;
