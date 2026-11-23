@@ -2,7 +2,7 @@
 
 // From src/ThirdParty_Scaleform/0x00972970_FUN_00972970.cpp
 // FUNCTION: 0x00972970
-void GFxFontCacheManagerImpl::RenEventHandler::FUN_00972970(void* object, int event)
+void GFxFontCacheManagerImpl::RenEventHandler::vf04(GRenderer* object, int event)
 {
     unk4->FUN_00972910();
     if (event == 1 && unk4->unk0 && unk4->unk0 == object) {
