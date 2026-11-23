@@ -3,7 +3,7 @@
 #include <new>
 #include <wchar.h>
 #pragma intrinsic(_ReadWriteBarrier)
-void __cdecl _invalid_parameter_noinfo();
+extern "C" void __cdecl _invalid_parameter_noinfo();
 void __cdecl operator delete(void*);
 class CEzLcd;
 class CLCDBase { public: virtual ~CLCDBase(); virtual long Initialize(); virtual void Shutdown(); };
@@ -21,26 +21,7 @@ class CLCDOutput : public CLCDManager { public:
 class LogitechLCDState { public: void Reset(); };
 struct Pair { int a,b; };
 struct Settings { const wchar_t* name; int a,b,c,d,e,f,g,h,i; };
-namespace std {
-template<class T> class vector { public:
- int unk0; T *first,*last,*endstorage;
- vector() : first(0), last(0), endstorage(0) {}
- class iterator { public: vector* owner; T* ptr;
- __forceinline iterator(vector* v,T* p) { if (!(v != 0 && v->first <= p && p <= v->last)) _invalid_parameter_noinfo(); owner=v; ptr=p; }
- __forceinline iterator(vector* v,T* p,int):owner(v),ptr(p) {}
- __forceinline bool operator!=(const iterator& r) const { if(owner!=r.owner) _invalid_parameter_noinfo(); return ptr!=r.ptr; }
- __forceinline T& operator*() const { if(ptr>=owner->last) _invalid_parameter_noinfo(); return *ptr; }
- __forceinline iterator& operator++() { if(ptr>=owner->last) _invalid_parameter_noinfo(); ++ptr; return *this; }
- __forceinline iterator& operator+=(int n) { if(!owner) _invalid_parameter_noinfo(); if(ptr+n>owner->last || ptr+n<owner->first) _invalid_parameter_noinfo(); ptr+=n; return *this; }
- __forceinline iterator operator+(int n) const { iterator tmp=*this; return tmp+=n; }
- };
- __forceinline iterator begin() { return iterator(this,first); }
- __forceinline iterator end() { T* limit=last; if(first>limit) _invalid_parameter_noinfo(); return iterator(this,limit,0); }
- void push_back(const T&);
- int size() const { if(first==0) return 0; return last-first; }
- __forceinline void _Tidy() { _ReadWriteBarrier(); if(first) operator delete(first); first=0; last=0; endstorage=0; }
- ~vector() { _Tidy(); _ReadWriteBarrier(); }
-}; }
+#include <vector>
 class CEzLcd { public:
  virtual void vfunction1(unsigned); virtual void vfunction2(unsigned);
  int unk4,unk8; wchar_t name[260]; CLCDOutput lcdOutput; CEzLcdPage* page; std::vector<CEzLcdPage*> pages;

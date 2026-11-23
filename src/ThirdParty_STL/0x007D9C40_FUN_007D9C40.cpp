@@ -1,9 +1,7 @@
 #pragma inline_depth(255)
-#define wstring VC8_wstring
 #include <map>
 #include <string>
 #include <vector>
-#undef wstring
 #include "GUI/PrintToLogWindowMessage.h"  // verified class header (tools/adopt.py)
 namespace std { template<> basic_string<wchar_t>::~basic_string(); }
 namespace std { template<> vector<basic_string<wchar_t> >::~vector(); }

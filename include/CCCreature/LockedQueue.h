@@ -1,13 +1,6 @@
 #pragma once
 
-namespace std {
-template <class T>
-struct vector {
-    int pad[4];
-    vector(unsigned int count);
-    ~vector();
-};
-}
+#include <vector>
 
 namespace Multithreading {
 class Mutex {

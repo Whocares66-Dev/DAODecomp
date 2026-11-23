@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 #include "../../include/Graphics/MaterialLogicTestTemp.h"
 
 __declspec(noinline) Graphics::MaterialBuilderTemp::MaterialBuilderTemp(unsigned int kind)

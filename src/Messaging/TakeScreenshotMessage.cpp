@@ -1,4 +1,5 @@
 #include "../../include/TakeScreenshotMessage.h"
+#include "VC8StringOperations.h"
 
 extern unsigned int DAT_00C1D264;
 

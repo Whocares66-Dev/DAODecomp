@@ -1,14 +1,6 @@
 #pragma once
 #include <windows.h>
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "VC8StringFwd.h"
 namespace Renderer {
 struct EclipseSource {
     int pad0[10];
@@ -30,8 +22,8 @@ public:
 };
 class FrameBufferFilter {
 public:
-    float* GetFloatParameter(std::wstring* name);
-    float* SetFloatParameter(std::wstring* name, float initial);
+    float* GetFloatParameter(VC8WideString* name);
+    float* SetFloatParameter(VC8WideString* name, float initial);
 };
 class FBIAssignEclipseParameter : public FrameBufferInstruction {
 public:

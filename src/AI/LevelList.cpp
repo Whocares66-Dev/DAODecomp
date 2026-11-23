@@ -10,6 +10,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+template<> std::vector<unsigned int>::vector(size_type);
+
 // From src/AI/0x0064AC10_AIMaster_LevelList_NextObject.cpp
 // FUNCTION: 0x0064AC10 AIMaster::LevelList::NextObject
 CCObject* AIMaster::LevelList::NextObject()

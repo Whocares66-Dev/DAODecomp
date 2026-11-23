@@ -1,12 +1,6 @@
 #pragma once
 #include <Multithreading/Mutex.h>
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
+#include "VC8StringOperations.h"
 namespace Resources {
 class Resources {
 public:

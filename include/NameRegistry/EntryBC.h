@@ -1,14 +1,6 @@
 #pragma once
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "VC8StringOperations.h"
 
 namespace NameRegistry {
 class EntryBC {

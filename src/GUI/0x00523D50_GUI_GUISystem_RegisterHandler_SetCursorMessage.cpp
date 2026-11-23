@@ -1,3 +1,5 @@
+#include "VC8StringOperations.h"
+#include <vector>
 #include "Messages/Private/MessageHandler.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

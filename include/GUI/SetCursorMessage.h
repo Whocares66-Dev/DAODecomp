@@ -5,14 +5,7 @@ struct ClassInfoNode {
     const void* parent;
 };
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#include "VC8StringOperations.h"
 
 namespace Messages {
 class Message {
@@ -40,7 +33,6 @@ public:
 
     virtual void Read_UInt(void* stream);
     std::wstring text;
-    int unk1C[6];
     static void* CreateDefault();
     static ClassInfoNode s_classInfo;
 };

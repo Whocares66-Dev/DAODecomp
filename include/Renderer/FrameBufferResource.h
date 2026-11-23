@@ -1,12 +1,5 @@
 #pragma once
-namespace std {
-struct wstring {
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    char data[0x1c];
-};
-}
+#include "VC8StringOperations.h"
 namespace Renderer {
 struct ClearColor { int r, g, b, a; };
 class FrameBufferResource {

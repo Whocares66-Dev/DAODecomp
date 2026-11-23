@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 #include "GUI/PrintToLogWindowMessage.h"
 
 namespace std {

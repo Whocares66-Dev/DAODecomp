@@ -1,15 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t*);
-    wstring(const wstring&);
-    ~wstring();
-    wchar_t* buf;
-    unsigned int len, res;
-};
-}
+#include "VC8StringOperations.h"
 namespace Messages {
 struct ClassInfo { int id; ClassInfo* parent; };
 class Message {
@@ -54,6 +44,5 @@ public:
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     std::wstring scriptText;
-    int unk10[4];
 };
 }

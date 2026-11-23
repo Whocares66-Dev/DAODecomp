@@ -1,4 +1,5 @@
 #include "../../include/GUI/GoToGuiWithFollowerMessage.h"
+#include "VC8StringOperations.h"
 
 // FUNCTION: 0x00605B30
 GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage()

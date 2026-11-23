@@ -11,7 +11,7 @@ NameRegistry::Bucket::~Bucket()
     NameRegistry::Bucket* self = this;
     std::wstring* p = self->text4;
     if (p != 0) {
-        p->~wstring();
+        p->~basic_string();
         ECMemory::operator_delete(p);
         self->text4 = 0;
     }

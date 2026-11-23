@@ -1,14 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring&);
-    wstring(const wchar_t*);
-    ~wstring();
-    void operator=(const wstring&);
-};
-}
+#include "VC8StringOperations.h"
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
@@ -33,7 +24,6 @@ public:
 class SetSoundSetMessage : public Messages::GameMessage {
 public:
     std::wstring name;
-    int unk18[6];
     SetSoundSetMessage();
     SetSoundSetMessage(const SetSoundSetMessage& other);
     virtual void* GetName();

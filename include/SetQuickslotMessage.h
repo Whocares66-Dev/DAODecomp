@@ -1,14 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring&);
-    wstring(const wchar_t*);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "VC8StringOperations.h"
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {

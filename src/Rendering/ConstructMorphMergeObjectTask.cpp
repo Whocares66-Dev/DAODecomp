@@ -1,10 +1,5 @@
-// Keep the consolidated header's string declaration alongside the STL vector.
-#define wstring MsvcWideString
 #include <string>
-#undef wstring
-#define vector MorphTaskLegacyVector
 #include "../../include/GraphicsStructures/ConstructMorphMergeObjectTask.h"
-#undef vector
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 

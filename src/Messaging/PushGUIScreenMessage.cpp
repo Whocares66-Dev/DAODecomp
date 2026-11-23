@@ -1,4 +1,5 @@
 #include "../../include/PushGUIScreenMessage.h"
+#include "VC8StringOperations.h"
 
 __forceinline void* Messages::GameMessage::GetType()
 {

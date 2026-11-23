@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
-namespace std { template<> vector<void*>::vector(unsigned int); }
+
 class AnimModel;
 namespace Multithreading {
 class Task { public: virtual ~Task(); char pad0[0x14]; union { Task* inner; AnimModel* unk18; }; };

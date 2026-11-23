@@ -1,11 +1,6 @@
 #pragma once
 
-namespace std {
-class wstring {
-public:
-    ~wstring();
-};
-}
+#include "VC8StringOperations.h"
 
 namespace NameRegistry {
 class Bucket {

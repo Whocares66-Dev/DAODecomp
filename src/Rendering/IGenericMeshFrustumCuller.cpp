@@ -1,4 +1,5 @@
 #include "../../include/Renderer/IGenericMeshFrustumCuller.h"
+#include "VC8VectorAccess.h"
 
 void __cdecl _invalid_parameter_noinfo();
 __forceinline float Dot(const Renderer::Vec4f& a, const Renderer::Vec4f& b) { return a.z*b.z + (a.x*b.x + a.y*b.y); }
@@ -180,15 +181,15 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(IRenderable* const renderable
 // FUNCTION: 0x00A25150
 void Renderer::IGenericMeshFrustumCuller::FilterNodes(std::vector<unsigned int>* inputList, std::vector<unsigned int>* outputList)
 {
-    unsigned int* first = inputList->_Myfirst;
+    unsigned int* first = VC8VectorFirst(*inputList);
     if (first != 0) {
-        int n = inputList->_Mylast - first;
+        int n = VC8VectorLast(*inputList) - first;
         if ((unsigned)n > 0) {
             unsigned int* p;
             if (n != 0) {
-                if (first > inputList->_Mylast)
+                if (first > VC8VectorLast(*inputList))
                     _invalid_parameter_noinfo();
-                if (first >= inputList->_Mylast)
+                if (first >= VC8VectorLast(*inputList))
                     _invalid_parameter_noinfo();
                 p = first;
             } else {
@@ -207,17 +208,17 @@ void Renderer::IGenericMeshFrustumCuller::FilterNodes(std::vector<unsigned int>*
 void Renderer::IGenericMeshFrustumCuller::FilterObjects(std::vector<unsigned int>* inputList, std::vector<unsigned int>* outputList)
 {
     std::vector<unsigned int>* in = inputList;
-    unsigned int* p = in->_Myfirst;
+    unsigned int* p = VC8VectorFirst(*in);
     unsigned int count;
     if (p == 0)
         count = 0;
     else
-        count = ((int)in->_Mylast - (int)p) >> 2;
+        count = ((int)VC8VectorLast(*in) - (int)p) >> 2;
     if (p != 0) {
-        if ((unsigned)(in->_Mylast - p) > 0) {
-            if (p > in->_Mylast)
+        if ((unsigned)(VC8VectorLast(*in) - p) > 0) {
+            if (p > VC8VectorLast(*in))
                 _invalid_parameter_noinfo();
-            if (p >= in->_Mylast)
+            if (p >= VC8VectorLast(*in))
                 _invalid_parameter_noinfo();
         } else {
             p = 0;

@@ -1,14 +1,6 @@
 #pragma once
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    char storage[28];
-
-};
-}
+#include "VC8StringOperations.h"
 
 namespace EC {
 class RoomBounds {

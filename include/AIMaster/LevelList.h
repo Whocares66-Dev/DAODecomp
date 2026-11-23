@@ -1,19 +1,6 @@
 #pragma once
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> struct vector {
-    vector(unsigned int count);
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned size() const { return first == 0 ? 0 : last - first; }
-    __forceinline T& operator[](unsigned pos) {
-        if (pos >= size()) _invalid_parameter_noinfo();
-        return first[pos];
-    }
-};
-}
+#include <vector>
 namespace ECBase {
 template<class T> struct ECDynArray : public std::vector<T> {
     __forceinline ECDynArray(unsigned int count) : std::vector<T>(count) {}

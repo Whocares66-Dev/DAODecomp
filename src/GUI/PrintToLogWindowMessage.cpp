@@ -1,4 +1,5 @@
 #include "../../include/GUI/PrintToLogWindowMessage.h"
+#include "VC8StringOperations.h"
 
 extern unsigned int DAT_00C313B8;
 

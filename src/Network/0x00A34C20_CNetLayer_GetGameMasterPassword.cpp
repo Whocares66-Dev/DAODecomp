@@ -1,10 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int raw[7];
-    ~wstring();
-};
-}
+#include "VC8StringOperations.h"
+
 
 extern std::wstring g_emptyString;
 

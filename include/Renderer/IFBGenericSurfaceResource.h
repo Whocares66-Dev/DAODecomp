@@ -1,14 +1,7 @@
 #pragma once
 #include <wchar.h>
 #pragma intrinsic(wcslen)
-namespace std {
-struct wstring {
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    char data[0x1c];
-};
-}
+#include "VC8StringOperations.h"
 struct Triple { int a; int b; int c; };
 namespace Renderer {
 class FrameBufferResource {

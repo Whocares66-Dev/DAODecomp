@@ -1,15 +1,6 @@
 #pragma once
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int unk0[7];
-};
-}
+#include "VC8StringOperations.h"
 
 namespace Multithreading {
 class Task {

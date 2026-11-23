@@ -11,14 +11,7 @@ struct Vector4f {
 #define DAOH_HAS_Math_Vector4f
 #include <GameModeExplore.h>
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-
-};
-}
+#include "VC8StringOperations.h"
 
 namespace SmartData {
 struct NoMemberLookup;

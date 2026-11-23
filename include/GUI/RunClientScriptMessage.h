@@ -1,12 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#include "VC8StringOperations.h"
 namespace Messages {
 struct ClassInfo { int id; ClassInfo* parent; };
 class Message {
@@ -50,6 +43,5 @@ public:
     static void* CreateDefault();
     static Messages::ClassInfo s_classInfo;
     std::wstring name;
-    char pad[24];
 };
 }

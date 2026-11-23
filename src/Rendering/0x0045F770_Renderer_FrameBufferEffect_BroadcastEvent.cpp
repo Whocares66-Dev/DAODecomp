@@ -1,7 +1,5 @@
 // The two layout headers supply distinct VC8 string stand-ins.
-#define wstring FrameBufferResourceWString
 #include "Renderer/FrameBufferResource.h"  // verified class header (tools/adopt.py)
-#undef wstring
 #define wstring NamedMapWString
 #define _Tree NamedMapTree
 #include "NamedWStringMap.h"  // verified class header (tools/adopt.py)

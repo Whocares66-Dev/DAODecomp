@@ -7,27 +7,14 @@
 
 
 
-void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    void* allocator;
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned int Count() const { if (!first) return 0; return (unsigned int)(last-first); }
-    __forceinline T& operator[](unsigned int i) {
-        if (!(i < Count())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-}
+extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <vector>
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     static T s_default;
     __forceinline T& operator[](unsigned int i) {
-        if (i < this->Count()) return std::vector<T>::operator[](i);
+        if (i < this->size()) return std::vector<T>::operator[](i);
         return s_default;
     }
 };

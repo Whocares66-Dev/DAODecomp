@@ -1,38 +1,8 @@
 #pragma once
 #include "EC/RoomBounds.h"
 void __cdecl operator_delete(void* p);
-namespace std {
-template<class K, class V> struct _Tree {
-    int unk0;
-    void* head;
-    int size;
-    void* _Buynode();
-    void _Init() {
-        head = _Buynode();
-        ((char*)head)[0x45] = 1;
-        ((void**)head)[1] = head;
-        ((void**)head)[0] = head;
-        ((void**)head)[2] = head;
-        size = 0;
-    }
-    _Tree() { _Init(); }
-};
-template<class K, class V> struct map : public _Tree<K, V> {
-    struct TreeIter {
-        void* tree;
-        void* node;
-        TreeIter(void* t, void* n) : tree(t), node(n) {}
-    };
-    TreeIter FUN_005C95C0(TreeIter first, TreeIter last);
-    map() : _Tree<K, V>() {}
-    ~map() {
-        FUN_005C95C0(TreeIter(this, *(void**)this->head), TreeIter(this, this->head));
-        operator_delete(this->head);
-        this->head = 0;
-        this->size = 0;
-    }
-};
-}
+#include <map>
+#include "VC8StringOperations.h"
 namespace EC {
 
 inline RoomBounds::RoomBounds()

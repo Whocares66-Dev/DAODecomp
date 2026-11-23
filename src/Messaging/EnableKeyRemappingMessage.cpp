@@ -1,4 +1,5 @@
 #include "../../include/EnableKeyRemappingMessage.h"
+#include "VC8StringOperations.h"
 
 
 

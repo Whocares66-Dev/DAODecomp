@@ -1,12 +1,6 @@
 #pragma once
 #include <windows.h>
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#include "VC8StringOperations.h"
 namespace Messages {
 struct ClassInfo { int id; ClassInfo* parent; };
 class Message {

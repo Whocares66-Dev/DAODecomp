@@ -1,14 +1,7 @@
 #pragma once
 #include "XMLParser3000/XMLNodeBuilder.h"
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-wstring& operator=(const wstring& other);
-};
-}
+#include "VC8StringOperations.h"
 
 namespace stdext { template<class K, class V> struct hash_map { V& operator[](const K& key); }; }
 

@@ -1,16 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    wstring(const wchar_t* s);
-    ~wstring();
-    int buf[4];
-    unsigned int size;
-    unsigned int capacity;
-};
-}
+#include "VC8StringOperations.h"
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
@@ -40,7 +29,6 @@ public:
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     std::wstring name;
-    int unk1C;
     bool flag20;
     bool flag21;
 };

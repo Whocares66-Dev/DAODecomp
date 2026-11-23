@@ -1,9 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-}
+#include "VC8StringOperations.h"
+
 
 extern std::wstring g_emptyString;
 

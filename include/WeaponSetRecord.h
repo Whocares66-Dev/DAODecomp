@@ -1,13 +1,6 @@
 #pragma once
 
-namespace std {
-struct wstring {
-    char pad0[0x1c];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "VC8StringOperations.h"
 
 class WeaponSetRecord {
 public:

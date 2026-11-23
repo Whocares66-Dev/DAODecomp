@@ -1,12 +1,6 @@
 #pragma once
 
-namespace std {
-struct wstring {
-    wstring(const wstring& other);
-    ~wstring();
-    char pad[0x1c];
-};
-}
+#include "VC8StringOperations.h"
 
 namespace Math {
 struct VectorUA4f {

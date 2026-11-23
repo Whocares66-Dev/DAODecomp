@@ -1,14 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& source);
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include <xstring>
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {

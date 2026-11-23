@@ -1,22 +1,7 @@
 #pragma once
 
 namespace ECMemory { void operator_delete(void* p); }
-namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    vector() { first = 0; last = 0; end = 0; }
-    void resize(unsigned int count, T value);
-    __forceinline void _Tidy() throw() {
-        if (first) ECMemory::operator_delete(first);
-        first = 0; last = 0; end = 0;
-    }
-    __forceinline void Tidy() { _Tidy(); }
-    ~vector() throw() { _Tidy(); }
-};
-}
+#include <vector>
 
 namespace Pathfinding {
 class PathBase {

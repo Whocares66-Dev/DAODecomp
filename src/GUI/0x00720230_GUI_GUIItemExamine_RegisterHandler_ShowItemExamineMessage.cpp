@@ -1,6 +1,4 @@
-#define wstring ObserverSDKWString
 #include <vector>
-#undef wstring
 #include "Messages/Observer.h"
 #include "MessageRegistry.h"
 #include "ShowItemExamineMessage.h"

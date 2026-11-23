@@ -1,13 +1,6 @@
 #pragma once
 
-namespace std {
-struct wstring {
-    int unk0; int unk4; int unk8; int unkC; int unk10; int unk14; int unk18;
-    wstring();
-    ~wstring();
-
-};
-}
+#include <xstring>
 
 namespace AppearanceCache {
 struct Byte0 { unsigned char v; Byte0() : v(0) {} };

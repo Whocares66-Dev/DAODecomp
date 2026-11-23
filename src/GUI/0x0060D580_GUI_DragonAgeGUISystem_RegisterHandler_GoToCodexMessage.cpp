@@ -1,9 +1,9 @@
+#include "VC8StringOperations.h"
+#include <vector>
 #include "Messages/MessageReceiver.h"
 
 // The observer headers carry independent reconstructions of the same base types.
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
 #include "GUI/GoToCodexMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #define GUISystem GUISystemCallbacks

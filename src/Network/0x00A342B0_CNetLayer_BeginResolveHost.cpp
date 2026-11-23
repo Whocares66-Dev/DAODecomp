@@ -3,11 +3,11 @@
 // Isolate the network headers' legacy string declarations from the STL typedefs.
 #define std NetHeaderStd
 #include <CNetLayerInternal.h>
+#undef std
+#include <ECBase/ECString.h>
 #define DAOH_NOUNION
 #define DAOH_HAS_std_wstring
 #include <CNetLayer.h>
-#undef std
-#include <ECBase/ECString.h>
 
 unsigned int FUN_0041E870();
 

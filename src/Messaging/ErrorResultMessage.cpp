@@ -1,4 +1,5 @@
 #include "../../include/ErrorResultMessage.h"
+#include "VC8StringOperations.h"
 
 // From src/Messaging/0x006191A0_ErrorResultMessage_ErrorResultMessage.cpp
 // FUNCTION: 0x006191A0

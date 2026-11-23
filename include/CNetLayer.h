@@ -3,7 +3,10 @@
 #ifndef CNETLAYER_H
 #define CNETLAYER_H
 class CClientExoApp; class CNetLayerBufferPool; class CNetLayerInternal; class CNetLayerSessionInfo; class CNetLayerSessionListEntry; class SessionListEntry; class Stub;
-namespace std { class wstring; }
+#include "VC8StringFwd.h"
+#ifdef DAOH_HAS_std_wstring
+#include <xstring>
+#endif
 class CNetLayer {
 public:
     virtual void vf0();
@@ -35,7 +38,7 @@ public:
     virtual int HasSessionListEntries();
     virtual int StopSessionListing();
     virtual void ClearSessionList();
-    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, std::wstring* password, int seconds, int a7, int a8);
+    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, VC8WideString* password, int seconds, int a7, int a8);
     virtual int UpdateSessionEntryPing(unsigned int index);
     virtual int RecordSessionEntryPing(unsigned int index);
     virtual int GetLocalAddressCount(int kind);
@@ -47,7 +50,7 @@ public:
     virtual unsigned int GetMaxPlayers();
     virtual void SetMaxPlayers(unsigned int maxPlayers);
     virtual void* GetSessionName();
-    virtual std::wstring& SetSessionName(const std::wstring& name);
+    virtual VC8WideString& SetSessionName(const VC8WideString& name);
     virtual int GetLocalPort();
     virtual int GetSessionEntryPort(unsigned int index);
     virtual int FindOrAddEndpoint(int kind, void* address, int flags, unsigned int port);
@@ -145,59 +148,23 @@ public:
     unsigned int crc32Table[256];  // +0x42954
     char pad_42D54[0x3C0];
     int sessionOpen;  // +0x43114
-#if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
-    std::wstring sessionName;  // +0x43118
-#ifdef DAOH_NOUNION_PAD
-    char padw_43118[0x1C - sizeof(std::wstring)];
-#else
-    typedef char chk_43118_sessionName[sizeof(std::wstring) == 0x1C ? 1 : -1];
-#endif
-#else
-    union {  // +0x43118
 #ifdef DAOH_HAS_std_wstring
-        std::wstring sessionName;
-#endif
-        char slot_43118[0x1C];
-    };
-#ifdef DAOH_HAS_std_wstring
-    typedef char chk_43118_sessionName[sizeof(std::wstring) <= 0x1C ? 1 : -1];
-#endif
-#endif
-#if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
-    std::wstring playerPassword;  // +0x43134
-#ifdef DAOH_NOUNION_PAD
-    char padw_43134[0x1C - sizeof(std::wstring)];
+    VC8WideString sessionName;  // +0x43118
+    typedef char chk_43118_sessionName[sizeof(VC8WideString) == 0x1C ? 1 : -1];
 #else
-    typedef char chk_43134_playerPassword[sizeof(std::wstring) == 0x1C ? 1 : -1];
+    char slot_43118[0x1C];
 #endif
+#ifdef DAOH_HAS_std_wstring
+    VC8WideString playerPassword;  // +0x43134
+    typedef char chk_43134_playerPassword[sizeof(VC8WideString) == 0x1C ? 1 : -1];
 #else
-    union {  // +0x43134
+    char slot_43134[0x1C];
+#endif
 #ifdef DAOH_HAS_std_wstring
-        std::wstring playerPassword;
-#endif
-        char slot_43134[0x1C];
-    };
-#ifdef DAOH_HAS_std_wstring
-    typedef char chk_43134_playerPassword[sizeof(std::wstring) <= 0x1C ? 1 : -1];
-#endif
-#endif
-#if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
-    std::wstring gameMasterPassword;  // +0x43150
-#ifdef DAOH_NOUNION_PAD
-    char padw_43150[0x1C - sizeof(std::wstring)];
+    VC8WideString gameMasterPassword;  // +0x43150
+    typedef char chk_43150_gameMasterPassword[sizeof(VC8WideString) == 0x1C ? 1 : -1];
 #else
-    typedef char chk_43150_gameMasterPassword[sizeof(std::wstring) == 0x1C ? 1 : -1];
-#endif
-#else
-    union {  // +0x43150
-#ifdef DAOH_HAS_std_wstring
-        std::wstring gameMasterPassword;
-#endif
-        char slot_43150[0x1C];
-    };
-#ifdef DAOH_HAS_std_wstring
-    typedef char chk_43150_gameMasterPassword[sizeof(std::wstring) <= 0x1C ? 1 : -1];
-#endif
+    char slot_43150[0x1C];
 #endif
     unsigned int maxPlayers;  // +0x4316C
     int sessionListingActive;  // +0x43170
@@ -216,29 +183,11 @@ public:
     int sessionPageFlags[4];  // +0x431A4
     int hostConnected;  // +0x431B4
     int joinInProgress;  // +0x431B8
-#if defined(DAOH_NOUNION) && defined(DAOH_HAS_std_wstring)
-    std::wstring wstr431bc;  // +0x431BC
-#ifdef DAOH_NOUNION_PAD
-    char padw_431BC[0x1C - sizeof(std::wstring)];
+#ifdef DAOH_HAS_std_wstring
+    VC8WideString wstr431bc;  // +0x431BC
+    typedef char chk_431BC_wstr431bc[sizeof(VC8WideString) == 0x1C ? 1 : -1];
 #else
-    typedef char chk_431BC_wstr431bc[sizeof(std::wstring) == 0x1C ? 1 : -1];
-#endif
-#else
-    union {  // +0x431BC
-#ifdef DAOH_HAS_std_wstring
-        std::wstring wstr431bc;
-#endif
-#ifdef DAOH_HAS_std_wstring
-        std::wstring joinPassword;
-#endif
-        char slot_431BC[0x1C];
-    };
-#ifdef DAOH_HAS_std_wstring
-    typedef char chk_431BC_wstr431bc[sizeof(std::wstring) <= 0x1C ? 1 : -1];
-#endif
-#ifdef DAOH_HAS_std_wstring
-    typedef char chk_431BC_joinPassword[sizeof(std::wstring) <= 0x1C ? 1 : -1];
-#endif
+    char slot_431BC[0x1C];
 #endif
     union {  // +0x431D8
         int unk431d8;

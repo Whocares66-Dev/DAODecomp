@@ -1,4 +1,5 @@
 #include "../../include/GUIDialogResultMessage.h"
+#include "VC8StringOperations.h"
 
 // From src/Messaging/0x005D4880_GUIDialogResultMessage_GUIDialogResultMessage.cpp
 // FUNCTION: 0x005D4880

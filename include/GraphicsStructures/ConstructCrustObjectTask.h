@@ -1,13 +1,6 @@
 #pragma once
 
-namespace std {
-class wstring {
-public:
-    int unk0[7];
-    wstring();
-    ~wstring();
-};
-}
+#include "VC8StringOperations.h"
 
 namespace Multithreading {
 class Event;

@@ -1,4 +1,5 @@
 #include "../../include/RimUnloadedMessage.h"
+#include "VC8StringOperations.h"
 
 // From src/Messaging/0x004E4270_RimUnloadedMessage_GetType.cpp
 // FUNCTION: 0x004E4270

@@ -1,12 +1,9 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wchar_t* s);
-};
-}
+
 
 #define DAOH_HAS_std_wstring
 #include <CNetLayer.h>
+
+template<> std::wstring& std::basic_string<wchar_t>::operator=(const wchar_t*);
 
 // FUNCTION: 0x00A33A00
 int CNetLayer::SetPlayerPassword(const wchar_t* password)

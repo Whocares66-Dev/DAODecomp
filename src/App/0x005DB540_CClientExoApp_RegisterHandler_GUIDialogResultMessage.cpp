@@ -23,7 +23,6 @@ public:
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 typedef Messages::Private::MemberFunctionMessageHandler<::CClientExoApp, GUIDialogResultMessage, &::CClientExoApp::HandleMessage> DialogHandler;
 inline DialogHandler* ConstructHandler(void* storage, bool (Registration::CClientExoApp::*fn)(const GUIDialogResultMessage&))

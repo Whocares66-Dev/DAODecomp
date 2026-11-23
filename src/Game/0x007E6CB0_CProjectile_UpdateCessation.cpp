@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 // Updates projectile fade and marks it for removal when cessation finishes.
 
 // These independently verified headers contain incompatible auxiliary declarations.

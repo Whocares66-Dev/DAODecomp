@@ -4,7 +4,7 @@
 #define GAMEMODEEXPLORE_H
 class AimRecord; class CameraRig; class FocusCameraOnObjectMessage; class GameMode; class Hit; class MessageObserver; class Observer; class SelectPreviousHostileTargetMessage; class SetQuickslotMessage; class UseObjectMessage; class Vector4f;
 namespace Messages { class ClassInfo; class MessageReceiver; }
-namespace std { class wstring; }
+#include "VC8StringFwd.h"
 namespace world { class Hit; }
 class GameModeExplore {
 public:
@@ -162,7 +162,7 @@ public:
     static void __stdcall SetHoverObject(int param_1);
     static void* StaticClassInfo();
     void BeginDragSelect();
-    void BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, std::wstring a6);
+    void BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, VC8WideString a6);
     void BeginTargeting(int ability, int caster, int item);
     void CastCursorRay();
     void CheckTargeting();

@@ -1,4 +1,5 @@
 #include "../../include/AreaTransitionMessage.h"
+#include "VC8StringOperations.h"
 
 // From src/Messaging/0x00717D60_AreaTransitionMessage_AreaTransitionMessage.cpp
 // FUNCTION: 0x00717D60

@@ -36,20 +36,7 @@ public:
 #endif
 
 
-namespace std {
-
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
-#if !defined(wstring) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_WSTRING
-#endif
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-#endif
-
-}
+#include "VC8StringFwd.h"
 
 namespace Graphics {
 
@@ -65,8 +52,8 @@ public:
     MaterialLogicTestTemp() throw();
     void SetShaderModel(const void* value);
     void SetDetail(String* value);
-    void SetShaderModel(const std::wstring& value);
-    void SetDetail(const std::wstring& value) throw();
+    void SetShaderModel(const VC8WideString& value);
+    void SetDetail(const VC8WideString& value) throw();
     int unk8;  // +0x8 own, 4 files
 };
 #endif

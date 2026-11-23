@@ -1,13 +1,5 @@
 #pragma once
-namespace std {
-template<class T>
-struct vector {
-    int unk0[4];
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <vector>
 namespace Pathfinding {
 class PathFollower {
 public:

@@ -2,20 +2,9 @@
 
 #include <stddef.h>
 
-namespace std {
-template<class T> struct vector {
-    ~vector();
-};
-}
+#include <vector>
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-wstring(const wstring& o);
-};
-}
+#include "VC8StringOperations.h"
 
 namespace Multithreading {
 class Event {

@@ -18,7 +18,7 @@ public:
     virtual unsigned int vfA0(); virtual unsigned int vfA4();
 };
 class IRenderable;
-namespace std { template<class T> class vector { public: int _Myproxy; T* _Myfirst; T* _Mylast; T* _Myend; void push_back(const T&); }; }
+#include <vector>
 namespace Math {
 class CollisionObject { public:
     CollisionObject() : x(0), y(0) {}

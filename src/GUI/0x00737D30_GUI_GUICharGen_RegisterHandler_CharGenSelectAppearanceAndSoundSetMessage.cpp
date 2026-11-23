@@ -1,3 +1,5 @@
+#include "VC8StringOperations.h"
+#include <vector>
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CharGenSelectAppearanceAndSoundSetMessage.h"

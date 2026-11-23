@@ -1,9 +1,7 @@
 #pragma once
 #include "Resources.h"
 
-namespace std {
 
-}
 
 
 

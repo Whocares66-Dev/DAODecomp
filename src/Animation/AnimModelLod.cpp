@@ -7,6 +7,8 @@ void _invalid_parameter_noinfo();
 typedef AnimModelLod::Entry Entry;
 #define first _Myfirst
 #define last _Mylast
+template<> std::vector<void*>::vector(size_type);
+
 // From src/Animation/0x00A6CB70_AnimModelLod_Poll.cpp
 // FUNCTION: 0x00A6CB70
 bool AnimModelLod::Poll(AnimModel** outResult)
