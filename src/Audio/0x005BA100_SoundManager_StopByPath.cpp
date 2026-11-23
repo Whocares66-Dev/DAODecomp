@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #pragma strict_gs_check(on)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

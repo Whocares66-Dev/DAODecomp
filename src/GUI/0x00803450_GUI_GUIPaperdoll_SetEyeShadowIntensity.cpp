@@ -11,14 +11,14 @@ template<class T> class ECDynArray { public: int unk0; T* first; T* last; static
 namespace GUI {
 class GUIPaperdoll { public:
  char pad0[0x1e4]; char* field_0x1E4; char pad1[0x34]; float unk21C;
- void SetMorphMaterialFloat(void*,void*,int,float); void QueueMorphUpdate(); void SetEyeShadowIntensity(float);
+ void SetMorphMaterialFloat(const ECBase::ECString&, const ECBase::ECString&,int,float); void QueueMorphUpdate(); void SetEyeShadowIntensity(float);
 }; }
 // FUNCTION: 0x00803450
 void GUI::GUIPaperdoll::SetEyeShadowIntensity(float value) {
  ECBase::ECDynArray<ECBase::ECString>* arr = (ECBase::ECDynArray<ECBase::ECString>*)(field_0x1E4 + 0x10);
  unk21C = value;
- if ((*arr)[4]._Mysize) {
-  { std::wstring a(L"mml_vTintMaskColours"); std::wstring b(L"FaceM1"); SetMorphMaterialFloat(&b,&a,1,unk21C); }
+ if ((*arr)[4].size()) {
+  { SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours",1,unk21C); }
   QueueMorphUpdate();
  }
 }

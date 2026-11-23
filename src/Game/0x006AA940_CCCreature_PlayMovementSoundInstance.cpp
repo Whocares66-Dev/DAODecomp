@@ -10,7 +10,7 @@ public:
     char pad0[0xBD];
     unsigned char occludable;     // 0xBD
     bool Stop(unsigned char immediate);
-    bool GetEventPath(std::wstring* outName);
+    bool GetEventPath(ECBase::ECString* outName);
     bool Resolve(void* name, bool loadProject, bool precache, int mode);
     bool SetParameter(void* name, float value, int arg);
     bool Start(int startArg, bool cutsceneScale);
@@ -36,10 +36,17 @@ struct EventPath {
     __forceinline ~EventPath() { value().~ECString(); }
 };
 
+// Keep this stack storage separate from the GS-buffer path storage above:
+// VC8 then places the parameter below the path, as in the original function.
+struct MovementParameterStorage { int words[sizeof(ECBase::ECString) / sizeof(int)]; };
+__forceinline void* operator new(size_t, MovementParameterStorage& storage) throw() { return &storage; }
 struct MovementParameter {
-    std::wstring value;
-    __forceinline explicit MovementParameter(const wchar_t* s) : value(s) {}
-    __declspec(noinline) ~MovementParameter() {}
+    MovementParameterStorage storage;
+    ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(&storage); }
+    __forceinline explicit MovementParameter(const wchar_t* s) {
+        new (storage) ECBase::ECString(s);
+    }
+    __forceinline ~MovementParameter() { value().~ECString(); }
 };
 #pragma strict_gs_check(on)
 // FUNCTION: 0x006AA940
@@ -58,7 +65,7 @@ bool CCCreature::PlayMovementSoundInstance(SoundEventInstance* inst, void* name,
     {
         {
             MovementParameter walk(L"walk/run");
-            inst->SetParameter((void*)&walk.value, unk954, 0);
+            inst->SetParameter((void*)&walk.value(), unk954, 0);
         }
         if (inst->Start(0, true))
         {

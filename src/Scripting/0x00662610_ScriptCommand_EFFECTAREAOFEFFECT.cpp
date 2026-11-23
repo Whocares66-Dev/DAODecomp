@@ -14,17 +14,17 @@ __forceinline void* operator new(unsigned int, unsigned int* storage) throw() { 
 // Preserve the original stack-buffer classification using the verified string layout.
 class EffectResourceString {
 public:
-    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
-    __forceinline EffectResourceString() { new (storage) std::wstring; }
-    __forceinline EffectResourceString(const wchar_t* s) { new (storage) std::wstring(s); }
-    __forceinline ~EffectResourceString() { ((std::wstring*)storage)->std::wstring::~basic_string(); }
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+    __forceinline EffectResourceString() { new (storage) ECBase::ECString; }
+    __forceinline EffectResourceString(const wchar_t* s) { new (storage) ECBase::ECString(s); }
+    __forceinline ~EffectResourceString() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
 };
 
 class EffectResourceArgument {
 public:
-    unsigned int storage[sizeof(std::wstring) / sizeof(unsigned int)];
-    __forceinline EffectResourceArgument(const wchar_t* s) { new (storage) std::wstring(s); }
-    __forceinline ~EffectResourceArgument() { ((std::wstring*)storage)->std::wstring::~basic_string(); }
+    unsigned int storage[sizeof(ECBase::ECString) / sizeof(unsigned int)];
+    __forceinline EffectResourceArgument(const wchar_t* s) { new (storage) ECBase::ECString(s); }
+    __forceinline ~EffectResourceArgument() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
 };
 
 class String {
@@ -36,7 +36,7 @@ class CDataArrays {
 public:
     int pad[0xa];
     void SetInteger(unsigned int index, int value);
-    void SetString(unsigned int index, const std::wstring* value);
+    void SetString(unsigned int index, const ECBase::ECString* value);
 };
 
 class CGameEffect {
@@ -51,7 +51,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPopResource(std::wstring* value);
+    int StackPopResource(ECBase::ECString* value);
     int StackPushEngineStructure(int a, int b);
 };
 
@@ -82,7 +82,7 @@ int ScriptCommand::EFFECTAREAOFEFFECT(int, int argc)
     EffectResourceString res;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopResource((std::wstring*)&res) == 0)
+    if (g_pVirtualMachine->StackPopResource((ECBase::ECString*)&res) == 0)
         return -639;
     if (argc > 2) {
         if (g_pVirtualMachine->StackPopInteger(&extra) == 0)
@@ -92,7 +92,7 @@ int ScriptCommand::EFFECTAREAOFEFFECT(int, int argc)
     EffectResourceString lower = ((String*)&res)->ToLowerAscii();
     ((ECBase::ECString*)&lower)->ReplaceFirst((ECBase::ECString*)&EffectResourceArgument(L".ncs"), (ECBase::ECString*)&EffectResourceArgument(L""), 0);
     ((CDataArrays*)effect)->SetInteger(0, id);
-    ((CDataArrays*)effect)->SetString(0, (std::wstring*)&lower);
+    ((CDataArrays*)effect)->SetString(0, (ECBase::ECString*)&lower);
     if (g_clientExoApp->GetGameObjectById(this->unk8) != 0)
         effect->SetCreator(this->unk8);
     if (extra > 0)

@@ -7,11 +7,7 @@
 #include <windows.h>
 #include <stdarg.h>
 #include <xstring>
-#pragma optimize("", off)
-#define throw()
 #include "ECBase/ECString.h"
-#undef throw
-#pragma optimize("", on)
 
 #undef GetClassInfo
 #undef RegisterClass
@@ -53,7 +49,7 @@ public:
 template<class L, class S, class N>
 class Attribute<ECBase::ECString, L, S, N> {
 public:
-    Attribute(const std::wstring& value);
+    Attribute(const ECBase::ECString& value);
     ~Attribute();
     char pad[0x28];
 };
@@ -109,8 +105,8 @@ public:
 #pragma inline_depth(0)
 // FUNCTION: 0x00624510
 GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo(OnlineFeatures::Achievement* record)
-    : m58(0), m68(0), m78(std::wstring()), mA0(std::wstring()),
-      mC8(std::wstring()), mF0(std::wstring()), m118(std::wstring()), m140(std::wstring()),
+    : m58(0), m68(0), m78(ECBase::ECString()), mA0(ECBase::ECString()),
+      mC8(ECBase::ECString()), mF0(ECBase::ECString()), m118(ECBase::ECString()), m140(ECBase::ECString()),
       m168(false), m178(false), m188(false), m198(false)
 {
     Init(record);

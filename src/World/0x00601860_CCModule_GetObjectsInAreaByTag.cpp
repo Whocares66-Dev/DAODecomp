@@ -1,5 +1,6 @@
 #include "CGameObject.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -29,8 +30,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCModule {
 public:
     struct TagIndexEntry {
-        std::wstring name;
-        int pad[(0x84 - 0x1c) / 4];
+        wchar_t name[0x42];
         unsigned int id84;
     };
     char pad0[0x19c];
@@ -40,18 +40,17 @@ public:
 };
 
 #pragma strict_gs_check(on)
-#pragma inline_depth(0)
+#pragma inline_depth(2)
 // FUNCTION: 0x00601860
 void CCModule::GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out)
 {
     ECBase::ECString* savedTag = tag;
     std::vector<unsigned int>* savedOut = out;
     ECBase::ECString s = savedTag->Left(0x40);
-    const wchar_t* str = s.heap;
-    if (s._Myres < 8) str = s.buffer;
+    const wchar_t* str = s.c_str();
     unsigned i = FindTagIndex(str);
     int off = i * 0x88;
-    while (i < tagIndex.Size() && ((ECBase::ECString&)std::wstring((i < tagIndex.Size() ?
+    while (i < tagIndex.Size() && (ECBase::ECString((i < tagIndex.Size() ?
             (TagIndexEntry*)((char*)tagIndex.first + off) : &ECBase::ECDynArray<TagIndexEntry>::s_default)->name)) == *tag) {
         TagIndexEntry* e = (i < tagIndex.Size()) ?
             (TagIndexEntry*)((char*)tagIndex.first + off) : &ECBase::ECDynArray<TagIndexEntry>::s_default;

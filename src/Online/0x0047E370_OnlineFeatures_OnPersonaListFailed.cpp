@@ -1,17 +1,8 @@
 #include <stdlib.h>
-#include <xstring>
-// Complete game-specific string declarations missing from the verified header.
-#define replace(...) append(const basic_string&); basic_string& operator=(const basic_string&); std::string FUN_004C3AE0(); basic_string& replace(__VA_ARGS__)
-#define Left(...) Left(__VA_ARGS__); static std::wstring __thiscall FromLong(long, const wchar_t*)
-#define __forceinline __declspec(noinline)
-#pragma optimize("", off)
-#define throw(...)
+// Local declarations for engine conversions absent from the shared header.
+#define Left(...) Left(__VA_ARGS__); static ECString __thiscall FromLong(long, const wchar_t*); std::string FUN_004C3AE0(); ECString& append(const ECString&)
 #include "ECBase/ECString.h"
-#undef throw
-#undef __forceinline
-#pragma optimize("", on)
 #undef Left
-#undef replace
 namespace GUI { class GUILogin { public: void ShowErrorResult(int,int,int); }; }
 class FeslBuffer { public: FeslBuffer(const char*, char, int, int); ~FeslBuffer(); char pad[0x4c]; };
 class FeslServices { public:
@@ -20,14 +11,14 @@ class FeslServices { public:
 class CClientExoApp { public: char pad0[0x158]; FeslServices* guiSystem; };
 extern CClientExoApp* g_clientExoApp;
 FeslServices* FUN_0041E260();
-class OnlineFeatures { public: std::wstring GetFeslErrorText(int,int,void*); virtual void OnPersonaListFailed(int); };
+class OnlineFeatures { public: ECBase::ECString GetFeslErrorText(int,int,void*); virtual void OnPersonaListFailed(int); };
 // FUNCTION: 0x0047E370
 void OnlineFeatures::OnPersonaListFailed(int errorCode) {
- std::wstring errorText = GetFeslErrorText(errorCode,0,0);
+ ECBase::ECString errorText = GetFeslErrorText(errorCode,0,0);
  if (errorCode == 0x15) {
-  std::wstring dragon(L"DragonAge_");
+  ECBase::ECString dragon(L"DragonAge_");
   dragon.append(ECBase::ECString::FromLong(rand(),0));
-  if (dragon._Mysize > 0x3f) dragon = ((ECBase::ECString*)&dragon)->Left(0x3f);
+  if (dragon.size() > 0x3f) dragon = dragon.Left(0x3f);
   FeslBuffer text(dragon.FUN_004C3AE0().c_str(),1,0,0);
   FUN_0041E260()->vf54(&text);
  } else if (g_clientExoApp != 0) {

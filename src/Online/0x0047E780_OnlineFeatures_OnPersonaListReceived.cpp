@@ -1,24 +1,12 @@
 #include <xstring>
-// Declare the string operations used by this caller but absent from the shared header.
-#define replace(a,b,c) replace(a,b,c); basic_string& append(const basic_string&); basic_string& operator=(const basic_string&)
-#define AssignInt(a,b) AssignInt(a,b); std::wstring& FromLong(long, const wchar_t*)
-#pragma push_macro("throw")
-// Keep the wide destructor as an out-of-line call, as in the original caller.
-#define throw(...) ; void unusedDestructorBody() __pragma(pop_macro("throw"))
-#pragma auto_inline(off)
-#define __forceinline __declspec(noinline)
+// FromLong returns a pool string through the ECX result pointer.
+#define AssignInt(a,b) AssignInt(a,b); static ECString __thiscall FromLong(long, const wchar_t*)
 #include "ECBase/ECString.h"
-#undef __forceinline
-#pragma auto_inline(on)
 #undef AssignInt
-#undef replace
-__forceinline ECBase::ECString::~ECString() {}
+// Keep the one-argument VC8 wrapper out of line, as in the executable.
+template<> __declspec(noinline) ECBase::PoolString& ECBase::PoolString::append(const ECBase::PoolString&);
+
 int __cdecl rand();
-struct RandomText {
- char storage[sizeof(ECBase::ECString)];
- __forceinline RandomText(int (*get)(), std::wstring*& result) { result = &((ECBase::ECString*)this)->FromLong(get(), 0); }
- __forceinline ~RandomText() { ((std::wstring*)this)->~basic_string(); }
-};
 struct FeslBuffer {
  char data[0x3f]; char unk3F; int unk40,unk44; char unk48;
  void* FUN_00432360(const char*,char,int,int);
@@ -94,11 +82,11 @@ void OnlineFeatures::OnPersonaListReceived(PersonaList* personaList) {
  if (personaList->vf00() > 0) {
   FUN_0041E260()->vf58(personaList->vf04(0));
  } else {
-  std::wstring name(L"DragonAge_");
-  std::wstring* result;
-  name.append((RandomText(rand,result),*result));
-  if (name.size() > 0x3f) name=((ECBase::ECString*)&name)->Left(0x3f);
-  FeslBuffer buffer(((ECBase::ECString*)&name)->ToUtf8().c_str());
+  ECBase::ECString name(L"DragonAge_");
+  name.append(ECBase::ECString::FromLong(rand(),0));
+  if (name.size() > 0x3f) name=name.Left(0x3f);
+  FeslBuffer buffer(name.ToUtf8().c_str());
   FUN_0041E260()->vf54(&buffer);
  }
 }
+

@@ -1,6 +1,7 @@
 // Keep the verified string implementation separate from the XML header's auxiliary string.
 #define std ECStringStd
 #include "ECBase/ECString.h"
+#include <vector>
 #undef std
 namespace std { using ECStringStd::vector; using ECStringStd::pair; }
 #include "Gff4/TemplateView.h"

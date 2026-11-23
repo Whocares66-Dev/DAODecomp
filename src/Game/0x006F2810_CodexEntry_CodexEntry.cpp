@@ -7,6 +7,8 @@
 #undef throw
 #pragma optimize("", on)
 #undef __forceinline
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::~basic_string();
 #undef GetClassInfo
 #undef RegisterClass
 #include "SmartData/IAttribute.h"
@@ -40,7 +42,8 @@ typedef SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalSt
 typedef SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> BoolAttr;
 typedef SmartData::Attribute<ECBase::ECDynArray<NameAttr>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> DescAttr;
 class CodexEntry : public SmartData::SmartObject { public: CodexEntry(ECBase::ECString*,TlkString*); virtual ~CodexEntry(); ResRefAttr resRef; char pad0[0x27]; NameAttr name; char pad1[0x33]; IndexAttr index; char pad2[0xf]; BoolAttr locked; char pad3[0xf]; BoolAttr updated; char pad4[0xf]; DescAttr descriptions; };
-#define ADD(n, field) { std::wstring s(L##n); unsigned int id = Crc32Wide(s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer, s._Mysize); ((SmartData::IAttribute*)this)->AddMember(id, &field); ((SmartData::IAttribute*)this)->SetMemberName(&s, id); }
+struct LocalWide { int storage[7]; LocalWide(const wchar_t* p) { ((std::wstring*)storage)->std::basic_string<wchar_t>::basic_string(p); } ~LocalWide() { ((std::wstring*)storage)->std::basic_string<wchar_t>::~basic_string(); } std::wstring& get() { return *(std::wstring*)storage; } };
+#define ADD(n, field) { LocalWide local(L##n); std::wstring& s = local.get(); unsigned int id = Crc32Wide((void*)s.c_str(), s.size()); ((SmartData::IAttribute*)this)->AddMember(id, &field); ((SmartData::IAttribute*)this)->SetMemberName(&s, id); }
 // FUNCTION: 0x006F2810
 CodexEntry::CodexEntry(ECBase::ECString* rr, TlkString* nm) : resRef(rr), name(nm), index(0), locked(true), updated(false), descriptions(ECBase::ECDynArray<NameAttr>(0)) {
  ADD("ResRef",resRef) ADD("Name",name) ADD("Locked",locked) ADD("Updated",updated) ADD("Index",index) ADD("Descriptions",descriptions)

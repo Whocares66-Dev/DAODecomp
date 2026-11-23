@@ -4,7 +4,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class String { public: void IntToWide(int); void FloatToWide(float); };
 class Stub { public: void ZeroDwords_0_4_8(); };
-class CVirtualMachine { public: int StackPopValue(ScriptStackValue*); int StackPushString(std::wstring*); };
+class CVirtualMachine { public: int StackPopValue(ScriptStackValue*); int StackPushString(ECBase::ECString*); };
 extern CVirtualMachine* g_pVirtualMachine;
 class GameObjectInfo { public: char pad[0xbc]; union { wchar_t data[8]; wchar_t* ptr; }; int size; unsigned capacity; };
 class GameObject { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual GameObjectInfo* vf18(); };

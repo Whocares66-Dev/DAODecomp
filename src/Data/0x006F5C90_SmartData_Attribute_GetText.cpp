@@ -3,6 +3,7 @@
 #undef vector
 #pragma strict_gs_check(push, on)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <sstream>
 #pragma strict_gs_check(pop)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 

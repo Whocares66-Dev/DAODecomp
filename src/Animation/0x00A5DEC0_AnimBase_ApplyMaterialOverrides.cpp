@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 #include "Math/VectorUA4f.h"
 
 class TintBlock {
@@ -68,7 +69,7 @@ public:
     virtual void vf64();
     virtual void vf68();
     virtual void vf6C();
-    virtual MeshNode* FindMesh(const std::wstring& name);
+    virtual MeshNode* FindMesh(const ECBase::ECString& name);
 };
 
 class AnimModelLods {
@@ -133,7 +134,7 @@ public:
 bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock>* overrides)
 {
     // The startup initializer constructs ArmorM1, RobeM1 and ClothesM1 in this storage.
-    __declspec(align(4)) static unsigned char s_chestNodeNames[3][sizeof(std::wstring)];
+    __declspec(align(4)) static unsigned char s_chestNodeNames[3][sizeof(ECBase::ECString)];
     if (modelLods->currentModel != 0) {
         std::vector<TintBlock>* vec = overrides;
         unsigned int i = 0;
@@ -143,7 +144,7 @@ bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock>* overrides)
                 TintBlock* block = vec->at(i, offset);
                 bool chest = block->name == L"<chest>";
                 if (chest) {
-                    const std::wstring* name = reinterpret_cast<const std::wstring*>(s_chestNodeNames);
+                    const ECBase::ECString* name = reinterpret_cast<const ECBase::ECString*>(s_chestNodeNames);
                     for (unsigned nameOffset = 0; nameOffset < sizeof(s_chestNodeNames);
                          nameOffset += sizeof(*name), ++name) {
                         MeshNode* node = modelLods->currentModel->FindMesh(*name);

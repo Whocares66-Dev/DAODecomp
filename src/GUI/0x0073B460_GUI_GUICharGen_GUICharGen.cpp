@@ -18,15 +18,32 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include <windows.h>
 #include <xstring>
-#pragma optimize("", off)
+// Preserve the original EH state around the allocator construction.
 #define throw(...)
-#define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
-#undef __forceinline
-#pragma optimize("", on)
 #undef GetClassInfo
 #undef RegisterClass
+// Same default construction as Core/ECString.cpp; inline it into the storage
+// owner's out-of-line constructor to retain the folded constructor call.
+__forceinline ECBase::ECString::ECString() {}
+
+// Keep stack storage opaque to VC8 /GS while giving the real string its lifetime.
+class CharGenString {
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+public:
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __declspec(noinline) CharGenString();
+    __forceinline CharGenString(const wchar_t* value) { get().ECBase::ECString::ECString(value); }
+    __forceinline ~CharGenString() { get().ECBase::ECString::~ECString(); }
+};
+
+// Emit the default constructor out of line so its returned this pointer is
+// passed directly to Attribute, as in the original constructor.
+__declspec(noinline) CharGenString::CharGenString() {
+    get().ECBase::ECString::ECString();
+}
+
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -135,7 +152,7 @@ public:
 
 class GUICharGenBase : public GUIScene {
 public:
-    GUICharGenBase(const std::wstring&, int);
+    GUICharGenBase(const ECBase::ECString&, int);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
@@ -172,13 +189,13 @@ public:
 
 
 unsigned int Crc32Wide(void*, int);
-class LocString { public: LocString(unsigned int); int pad[2]; std::wstring text; int flags; };
+class LocString { public: LocString(unsigned int); int pad[2]; CharGenString text; int flags; };
 namespace GUI { class AppearanceSliderGroup { public: AppearanceSliderGroup(const LocString&); char pad[0x9c]; }; }
 namespace SmartData { class TokenManager { public: int pad; Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> names; static TokenManager* Get(); void SetObject(unsigned int, SmartObject*); }; }
 // Exact folded getter body lets VC8 common repeated calls across the
 // allocations. A declaration alone prevents this optimization.
 __declspec(noinline) void* Stub::GetAddress_0xC() { return (char*)this + 0xc; }
-class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const std::wstring&); };
+class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const ECBase::ECString&); };
 class CharGenResetCreatureMessage;
 class CharGenSelectGenderMessage;
 class CharGenSelectRaceMessage;
@@ -203,59 +220,59 @@ template<class T>
 __forceinline void Add(std::vector<T>& items, T value) { items.push_back(value); }
 
 struct CharGenSceneName {
-    std::wstring text;
+    CharGenString text;
     CharGenSceneName() : text(L"CharGen") {}
 };
 
 // FUNCTION: 0x0073B460
 GUI::GUICharGen::GUICharGen()
- : GUICharGenBase(CharGenSceneName().text, 0), attrC8(false), attrD8(false), attrE8((void*)&std::wstring()), paperdoll110(0), unk114(-1), attr118((void*)&std::vector<AppearanceSliderGroup*>(0)), attr134((void*)&std::vector<AppearanceSlider<float>*>(0)), unk150(0)
+ : GUICharGenBase(CharGenSceneName().text.get(), 0), attrC8(false), attrD8(false), attrE8((void*)&CharGenString()), paperdoll110(0), unk114(-1), attr118((void*)&std::vector<AppearanceSliderGroup*>(0)), attr134((void*)&std::vector<AppearanceSlider<float>*>(0)), unk150(0)
 {
     {
-        std::wstring s(L"GUICharGen");
+        CharGenString s(L"GUICharGen");
         SmartData::TokenManager* manager = SmartData::TokenManager::Get();
-        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
-        unsigned key = Crc32Wide(data,s._Mysize);
+        void* data = (void*)s.get().c_str();
+        unsigned key = Crc32Wide(data,s.get().size());
         manager->SetObject(key,this);
-        manager->names.SetMemberName(&s,key);
+        manager->names.SetMemberName(&s.get(),key);
     }
     typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> Hash;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* first = &attrC8;
     Hash* base = this;
     {
-        std::wstring s(L"ImportEnabled");
-        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
-        unsigned key = Crc32Wide(data,s._Mysize);
+        CharGenString s(L"ImportEnabled");
+        void* data = (void*)s.get().c_str();
+        unsigned key = Crc32Wide(data,s.get().size());
         base->AddMember(key,first);
-        base->SetMemberName(&s,key);
+        base->SetMemberName(&s.get(),key);
     }
     {
-        std::wstring s(L"CharCreatorRunning");
-        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
-        unsigned key = Crc32Wide(data,s._Mysize);
+        CharGenString s(L"CharCreatorRunning");
+        void* data = (void*)s.get().c_str();
+        unsigned key = Crc32Wide(data,s.get().size());
         base->AddMember(key,&attrD8);
-        base->SetMemberName(&s,key);
+        base->SetMemberName(&s.get(),key);
     }
     {
-        std::wstring s(L"AppearanceSliderGroups");
-        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
-        unsigned key = Crc32Wide(data,s._Mysize);
+        CharGenString s(L"AppearanceSliderGroups");
+        void* data = (void*)s.get().c_str();
+        unsigned key = Crc32Wide(data,s.get().size());
         base->AddMember(key,&attr118);
-        base->SetMemberName(&s,key);
+        base->SetMemberName(&s.get(),key);
     }
     {
-        std::wstring s(L"AppearanceSliders");
-        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
-        unsigned key = Crc32Wide(data,s._Mysize);
+        CharGenString s(L"AppearanceSliders");
+        void* data = (void*)s.get().c_str();
+        unsigned key = Crc32Wide(data,s.get().size());
         base->AddMember(key,&attr134);
-        base->SetMemberName(&s,key);
+        base->SetMemberName(&s.get(),key);
     }
     {
-        std::wstring s(L"TempCharName");
-        void* data = s._Myres >= 8 ? (void*)s.heap : (void*)s.buffer;
-        unsigned key = Crc32Wide(data,s._Mysize);
+        CharGenString s(L"TempCharName");
+        void* data = (void*)s.get().c_str();
+        unsigned key = Crc32Wide(data,s.get().size());
         base->AddMember(key,&attrE8);
-        base->SetMemberName(&s,key);
+        base->SetMemberName(&s.get(),key);
     }
     { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7a3))); }
     { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7a4))); }
@@ -268,52 +285,52 @@ GUI::GUICharGen::GUICharGen()
     { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7de))); }
     { Add(*(std::vector<GUI::AppearanceSliderGroup*>*)((Stub*)&attr118)->GetAddress_0xC(), new GUI::AppearanceSliderGroup(LocString(0x5b7e6))); }
     {
-        std::wstring s(L"CharGenResetCreatureMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenResetCreatureMessage>(s);
+        CharGenString s(L"CharGenResetCreatureMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenResetCreatureMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenSelectGenderMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectGenderMessage>(s);
+        CharGenString s(L"CharGenSelectGenderMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectGenderMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenSelectRaceMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectRaceMessage>(s);
+        CharGenString s(L"CharGenSelectRaceMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectRaceMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenSelectClassMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectClassMessage>(s);
+        CharGenString s(L"CharGenSelectClassMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectClassMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenSelectSpecializationMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectSpecializationMessage>(s);
+        CharGenString s(L"CharGenSelectSpecializationMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectSpecializationMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenSelectBackgroundMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectBackgroundMessage>(s);
+        CharGenString s(L"CharGenSelectBackgroundMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectBackgroundMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenStartAppearanceSceneMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenStartAppearanceSceneMessage>(s);
+        CharGenString s(L"CharGenStartAppearanceSceneMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenStartAppearanceSceneMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenSelectAppearanceAndSoundSetMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectAppearanceAndSoundSetMessage>(s);
+        CharGenString s(L"CharGenSelectAppearanceAndSoundSetMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectAppearanceAndSoundSetMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenSelectNameMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectNameMessage>(s);
+        CharGenString s(L"CharGenSelectNameMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenSelectNameMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenUpdateBeardMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenUpdateBeardMessage>(s);
+        CharGenString s(L"CharGenUpdateBeardMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenUpdateBeardMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenUploadInfoMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenUploadInfoMessage>(s);
+        CharGenString s(L"CharGenUploadInfoMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenUploadInfoMessage>(s.get());
     }
     {
-        std::wstring s(L"CharGenSaveInfoMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenSaveInfoMessage>(s);
+        CharGenString s(L"CharGenSaveInfoMessage");
+        MessageFactoryRegistry::Get()->RegisterText<CharGenSaveInfoMessage>(s.get());
     }
 }
 

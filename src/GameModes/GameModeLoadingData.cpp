@@ -1,19 +1,53 @@
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
-#undef DAO_WSTRING_CONCAT_OPERATIONS
-#include "../../include/GameModeLoadingData.h"
+#include "GameModeData.h"
+
+// The loading-data constructors and ArrivalPoint constructor both call
+// ECString::ECString (0x004C0D90) for their string members.
+class ArrivalPoint {
+public:
+    int areaResRef[0x44 / 4];
+    ECBase::ECString areaTag;
+    ECBase::ECString waypointTag;
+    int flags7C;
+    int pad80[4];
+    int pad90[4];
+    ArrivalPoint();
+    ~ArrivalPoint();
+    void* operator=(void* src);
+};
+
+class GameModeLoadingData : public GameModeData {
+public:
+    virtual ~GameModeLoadingData();
+    virtual int vf14();
+    void InitDefaults();
+    GameModeLoadingData(int kind, unsigned char flag, void* name);
+    GameModeLoadingData(int kind, void* request);
+    GameModeLoadingData(int kind, int a, int b, void* name, void* desc);
+    union {
+        int baseData[2];
+        struct { int kind4; unsigned char flag8; char pad9[3]; };
+    };
+    ECBase::ECString moduleName;
+    int pad28[2];
+    ArrivalPoint arrivalPoint;
+    int saveSlot;
+    int saveKind;
+    ECBase::ECString copyToPath;
+    ECBase::ECString saveName;
+};
 
 // From src/GameModes/0x006C5110_GameModeLoadingData_InitDefaults.cpp
 // FUNCTION: 0x006C5110
 void GameModeLoadingData::InitDefaults()
 {
     flag8 = false;
-    reinterpret_cast<ECBase::ECString&>(moduleName).Assign(L"");
-    reinterpret_cast<ECBase::ECString&>(arrivalPoint.areaTag).Assign(L"");
+    moduleName.Assign(L"");
+    arrivalPoint.areaTag.Assign(L"");
     saveSlot = 0;
     saveKind = 0;
-    reinterpret_cast<ECBase::ECString&>(copyToPath).Assign(L"");
-    reinterpret_cast<ECBase::ECString&>(saveName).Assign(L"");
+    copyToPath.Assign(L"");
+    saveName.Assign(L"");
 }
 
 // From src/GameModes/0x006C5510_GameModeLoadingData_GameModeLoadingData_load.cpp
@@ -23,7 +57,7 @@ GameModeLoadingData::GameModeLoadingData(int kind, unsigned char flag, void* nam
     InitDefaults();
     kind4 = kind;
     flag8 = flag;
-    moduleName = *(std::wstring*)name;
+    moduleName = *(ECBase::ECString*)name;
 }
 
 // From src/GameModes/0x006C5640_GameModeLoadingData_GameModeLoadingData_transition.cpp
@@ -44,8 +78,8 @@ GameModeLoadingData::GameModeLoadingData(int kind, int a, int b, void* name, voi
     kind4 = kind;
     saveSlot = a;
     saveKind = b;
-    copyToPath = *(std::wstring*)name;
-    saveName = *(std::wstring*)desc;
+    copyToPath = *(ECBase::ECString*)name;
+    saveName = *(ECBase::ECString*)desc;
 }
 
 // Preserve the original destructor's omitted derived vftable store.  The

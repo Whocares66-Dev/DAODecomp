@@ -1,21 +1,8 @@
-#define throw(...)
 #include "Messages/Observable.h"
-// These two inherited implementations are concrete in the original vtable.
-#define HasMember(arg) HasMember(arg); static const int unusedHasMember
-#define GetMemberId(arg) GetMemberId(arg); static const unsigned int unusedGetMemberId
+#define DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP
 #include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
-#pragma auto_inline(off)
-#define __forceinline __declspec(noinline)
-// Supply the specialization's missing copy-assignment declaration at its typedef.
-// Restore the token immediately so subsequent standard headers are unaffected.
-#pragma push_macro("size_type")
-#define size_type size_type; basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
+#undef DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP
 #include "ECBase/ECString.h"
-#undef throw
-#undef __forceinline
-#pragma auto_inline(on)
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -40,7 +27,7 @@ public:
 };
 template<> class Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> : public IAttribute {
 public:
- Attribute(void*);
+ Attribute(const ECBase::ECString&);
  ~Attribute() throw();
  virtual void* FindMember(unsigned int);
  virtual void AddMember(unsigned int,void*);
@@ -48,7 +35,7 @@ public:
  virtual unsigned char SetMemberName(void*,unsigned int);
  virtual void* GetMemberName(unsigned int);
  virtual void vf20(); virtual void NotifyObservers(); virtual void SetFromText(void*); virtual void* GetTextInto(void*); virtual void* GetText(void*); virtual double GetNumber(); virtual int* GetTypeTag(); virtual bool SetFromAttribute(void*);
- virtual void SetValue(int);
+ virtual void SetValue(const ECBase::ECString&);
  int pad[3];
 };
 template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
@@ -90,32 +77,44 @@ public:
  AttrInt a0d0; AttrStr a0e0; int p0e0[6]; AttrInt a108, a118;
  AttrStr a128; int p128[6]; AttrStr a150; int p150[6]; AttrStr a178; int p178[6]; AttrStr a1a0; int p1a0[6]; AttrStr a1c8; int p1c8[6]; AttrStr a1f0; int p1f0[6]; AttrStr a218; int p218[6]; AttrInt a240,a250; char unk260;
 };
-#pragma inline_depth(0)
+
+// A by-value name gives VC8 the original temporary lifetime and stack frame.
+static __forceinline void RegisterMember(SmartData::SmartAttribute* attributes, ECBase::ECString name,
+                                        SmartData::IAttribute* member)
+{
+    unsigned key = Crc32Wide((void*)name.c_str(), name.size());
+    attributes->AddMember(key, member);
+    attributes->SetMemberName(&name, key);
+}
+
 // FUNCTION: 0x004A9DE0
 PRCDownloadingContent::PRCDownloadingContent(ECBase::ECString* contentId, int status, int percent, int requestId)
- : a0d0(0), a0e0(&std::wstring()), a108(0), a118(0), a128(&std::wstring()), a150(&std::wstring()), a178(&std::wstring()), a1a0(&std::wstring()), a1c8(&std::wstring()), a1f0(&std::wstring()), a218(&std::wstring()), a240(0), a250(0)
+ : a0d0(0), a0e0(ECBase::ECString()), a108(0), a118(0),
+   a128(ECBase::ECString()), a150(ECBase::ECString()), a178(ECBase::ECString()),
+   a1a0(ECBase::ECString()), a1c8(ECBase::ECString()), a1f0(ECBase::ECString()),
+   a218(ECBase::ECString()), a240(0), a250(0)
 {
- SmartData::SmartAttribute* nm = this; unsigned key;
- { std::wstring name(L"Name"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a0e0); nm->SetMemberName(&name,key); }
- { std::wstring name(L"Status"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a108); nm->SetMemberName(&name,key); }
- { std::wstring name(L"DownloadPercent"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a118); nm->SetMemberName(&name,key); }
- { std::wstring name(L"DADMRequestId"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a0d0); nm->SetMemberName(&name,key); }
- { std::wstring name(L"Image"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a128); nm->SetMemberName(&name,key); }
- { std::wstring name(L"Title"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a150); nm->SetMemberName(&name,key); }
- { std::wstring name(L"Rating"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a178); nm->SetMemberName(&name,key); }
- { std::wstring name(L"Publisher"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a1a0); nm->SetMemberName(&name,key); }
- { std::wstring name(L"ReleaseDate"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a1c8); nm->SetMemberName(&name,key); }
- { std::wstring name(L"Description"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a1f0); nm->SetMemberName(&name,key); }
- { std::wstring name(L"FileSize"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a218); nm->SetMemberName(&name,key); }
- { std::wstring name(L"DownloadFailCount"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a240); nm->SetMemberName(&name,key); }
- { std::wstring name(L"InstallFailCount"); key = Crc32Wide((void*)(name._Myres >= 8 ? *(const wchar_t* const*)name.buffer : name.buffer),name._Mysize); nm->AddMember(key,&a250); nm->SetMemberName(&name,key); }
+ SmartData::SmartAttribute* nm = this;
+ RegisterMember(nm, L"Name", &a0e0);
+ RegisterMember(nm, L"Status", &a108);
+ RegisterMember(nm, L"DownloadPercent", &a118);
+ RegisterMember(nm, L"DADMRequestId", &a0d0);
+ RegisterMember(nm, L"Image", &a128);
+ RegisterMember(nm, L"Title", &a150);
+ RegisterMember(nm, L"Rating", &a178);
+ RegisterMember(nm, L"Publisher", &a1a0);
+ RegisterMember(nm, L"ReleaseDate", &a1c8);
+ RegisterMember(nm, L"Description", &a1f0);
+ RegisterMember(nm, L"FileSize", &a218);
+ RegisterMember(nm, L"DownloadFailCount", &a240);
+ RegisterMember(nm, L"InstallFailCount", &a250);
  a240.SetValue(0); a250.SetValue(0);
- *(std::wstring*)((Stub*)&a0e0)->GetAddress_0xC() = *(std::wstring*)contentId; a0e0.NotifyObservers();
+ *(ECBase::ECString*)((Stub*)&a0e0)->GetAddress_0xC() = *contentId; a0e0.NotifyObservers();
  *(int*)((Stub*)&a108)->GetAddress_0xC() = status; a108.NotifyObservers();
  *(int*)((Stub*)&a118)->GetAddress_0xC() = percent; a118.NotifyObservers();
  a0d0.SetValue(requestId);
  ((ECBase::ECString*)((Stub*)&a128)->GetAddress_0xC())->Assign(L"Default_Missing"); a128.NotifyObservers();
- a150.SetValue((int)contentId);
+ a150.SetValue(*contentId);
  ((ECBase::ECString*)((Stub*)&a178)->GetAddress_0xC())->Assign(L"Rating Here"); a178.NotifyObservers();
  ((ECBase::ECString*)((Stub*)&a1a0)->GetAddress_0xC())->Assign(L"Publisher Here"); a1a0.NotifyObservers();
  ((ECBase::ECString*)((Stub*)&a1c8)->GetAddress_0xC())->Assign(L"ReleaseDate Here"); a1c8.NotifyObservers();
@@ -123,5 +122,3 @@ PRCDownloadingContent::PRCDownloadingContent(ECBase::ECString* contentId, int st
  ((ECBase::ECString*)((Stub*)&a218)->GetAddress_0xC())->Assign(L"File Size Here"); a218.NotifyObservers();
  unk260 = 0;
 }
-
-

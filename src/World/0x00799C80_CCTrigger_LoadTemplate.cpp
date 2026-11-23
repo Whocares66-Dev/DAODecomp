@@ -1,7 +1,13 @@
 #define DAO_ADOPT_AREA_LOAD_TYPES
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "CExoGFF.h"  // verified class header (tools/adopt.py)
+
+// Expose the existing empty constructor so the checker can verify its folded call.
+__declspec(noinline) inline ECBase::ECString::ECString() {}
+// By-value construction preserves the temporary and its cleanup at the assignment.
+static __forceinline void AssignTemplateName(ECBase::ECString& destination, ECBase::ECString name) {
+    destination = name;
+}
 
 class CCTrigger {
 public:
@@ -30,7 +36,7 @@ public:
     virtual void vf58();
     virtual int ReadFields(CResGFF* gff, unsigned int* structHandle, unsigned int flags);
     int pad0[(0x1cc - 4) / 4];
-    std::wstring unk1CC;
+    ECBase::ECString unk1CC;
     int LoadTemplate(void* templateStruct, bool flag, int unused);
 };
 
@@ -42,14 +48,14 @@ int CCTrigger::LoadTemplate(void* templateStruct, bool flag, int unused)
     if (gff->field5c == 0)
     {
         delete gff;
-        std::wstring msg;
-        std::wstring name;
+        ECBase::ECString msg;
+        ECBase::ECString name;
         ((ResRef*)templateStruct)->ToString(&name);
         ECBase::ECString::Format(&msg, (unsigned short*)L"Trigger template %s doesn't exist.\n", name.c_str());
         return 0;
     }
     gff->GetRootStruct(&root);
-    unk1CC = ((ResRef*)templateStruct)->ToCString();
+    AssignTemplateName(unk1CC, ECBase::ECString(((ResRef*)templateStruct)->ToCString()));
     this->ReadFields(gff, &root, flag ? 9u : 1u);
     delete gff;
     return 1;

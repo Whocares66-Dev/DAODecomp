@@ -1,9 +1,18 @@
 // Candidate for 0x007EB3A0 Store::LoadTemplate.
 
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
 #include "CExoGFF.h"  // verified class header (tools/adopt.py)
+
+namespace {
+
+// Keep the converted string at a stack address for the copy assignment.
+struct ResourceName {
+    explicit ResourceName(const char* text) : value(text) {}
+    ECBase::ECString value;
+};
+
+}
 
 class Store {
 public:
@@ -33,7 +42,7 @@ public:
     virtual int ReadFields(void* gff, void* structRef, unsigned int flags);
     int LoadTemplate(void* resref, bool skipItems, int unused);
     int pad0[0x1cc / 4 - 1];
-    std::wstring unk1CC;
+    ECBase::ECString unk1CC;
 };
 
 // FUNCTION: 0x007EB3A0
@@ -43,7 +52,7 @@ int Store::LoadTemplate(void* resref, bool skipItems, int unused)
     if (gff->field5c == 0) {
         delete gff;
         {
-            std::wstring s;
+            ECBase::ECString s;
             ((ResRef*)resref)->ToString(&s);
         }
         return 0;
@@ -51,7 +60,7 @@ int Store::LoadTemplate(void* resref, bool skipItems, int unused)
     unsigned int root;
     gff->GetRootStruct(&root);
     const char* text = ((ResRef*)resref)->ToCString();
-    unk1CC = text;
+    unk1CC = ResourceName(text).value;
     this->ReadFields(gff, &root, skipItems ? 9u : 1u);
     delete gff;
     return 1;

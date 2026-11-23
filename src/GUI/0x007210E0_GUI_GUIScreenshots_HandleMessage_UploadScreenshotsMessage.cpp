@@ -1,18 +1,18 @@
 #define wstring ECStringWString
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef wstring
-#include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-#define STDWSTRING_H
-// Out-of-line string ABI used by this caller; inherit the verified string layout.
-namespace StringCalls {
-class basic_string : public std::ECStringWString {
+#include "StdWString.h"
+class LockerUploadRequest {
 public:
-    basic_string(const wchar_t*);
-    ~basic_string();
-    basic_string& operator=(const std::ECStringWString&);
+    LockerUploadRequest();
+    LockerUploadRequest(const LockerUploadRequest&);
+    ~LockerUploadRequest();
+    int unk0, unk4;
+    std::wstring name8, name24, name40;
+    int unk5C, unk60;
+    unsigned char unk64, unk65, unk66;
 };
-}
+extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "PopupData.h"
 
 namespace SmartData {
@@ -69,14 +69,14 @@ bool GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage(const UploadScr
     for (; i < a->size(); ++i) {
         BoolArray* f = listC.GetAddress_0xC();
         if (f->At(i)->GetByte_0xC() == 1) {
-            ((StringCalls::basic_string&)req.name8) = *(std::ECStringWString*)a->At(i)->GetAddress_0xC();
+            req.name8 = *(std::wstring*)a->At(i)->GetAddress_0xC();
             req.unk5C = 0xce9;
             req.unk60 = 0;
             StrArray* b = listB.GetAddress_0xC();
-            ((StringCalls::basic_string&)req.name40) = *(std::ECStringWString*)b->At(i)->GetAddress_0xC();
+            req.name40 = *(std::wstring*)b->At(i)->GetAddress_0xC();
             {
-                StringCalls::basic_string name(L"SCREENSHOTS");
-                ((StringCalls::basic_string&)req.name24) = *(const std::ECStringWString*)((ECFileAccess::Aliases*)ECFileAccess::Aliases::Get())->Find(&name);
+                std::wstring name(L"SCREENSHOTS");
+                req.name24 = *(const std::wstring*)((ECFileAccess::Aliases*)ECFileAccess::Aliases::Get())->Find(&name);
             }
             if (EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req) < 0) {
                 PopupDataLocal popup;

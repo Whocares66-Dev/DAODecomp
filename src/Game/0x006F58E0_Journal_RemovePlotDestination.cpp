@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 #include <new>
 // PlotDestinationMap.h supplies its own layout-only STL and string types.
 // Keep them separate from the library types used by ECString.h.
@@ -19,7 +20,7 @@ struct PlotFindResult {
 
 struct TagNode {
     char pad0[0x28];
-    std::vector<std::wstring> list;
+    std::vector<ECBase::ECString> list;
 };
 
 struct PlotListOperations {
@@ -71,11 +72,9 @@ void Journal::RemovePlotDestination(void* tag, void* plotGuid)
             _invalid_parameter_noinfo();
         }
 
-        std::vector<std::wstring>* list = &n->list;
+        std::vector<ECBase::ECString>* list = &n->list;
         ((PlotListOperations*)list)->Vector_RemoveValue(plotGuid);
-        char* first = (char*)list->pad[1];
-        char* last = (char*)list->pad[2];
-        if (first == 0 || (last - first) / (int)sizeof(std::wstring) == 0) {
+        if (list->size() == 0) {
             ((PlotMapOperations*)map)->FUN_006F36E0(&r, r.head, n);
             int count = 0;
             unsigned int id = g_clientExoApp->GetModule()->ForScript_GetObjectByTag(key, count);

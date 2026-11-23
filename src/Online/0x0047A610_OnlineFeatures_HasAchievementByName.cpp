@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 
 struct Achievement {
     ECBase::ECString name;

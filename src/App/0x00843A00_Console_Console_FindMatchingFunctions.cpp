@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 #include <map>
 // Keep the ConsoleFunc header's standalone string declaration separate from VC8 STL.
 #define std ConsoleFuncStd

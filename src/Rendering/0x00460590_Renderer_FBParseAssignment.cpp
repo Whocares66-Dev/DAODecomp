@@ -52,8 +52,7 @@ bool __cdecl BindTargetToFilter(void*,void*,wchar_t*);
 
 static __forceinline const wchar_t* StringData(const std::wstring& text) {
     const std::NativeWideString& layout = reinterpret_cast<const std::NativeWideString&>(text);
-    const wchar_t* chars = layout.heap;
-    if (layout._Myres < 8) chars = layout.buffer;
+    const wchar_t* chars = layout.c_str();
     return chars;
 }
 #pragma strict_gs_check(on)
@@ -100,7 +99,7 @@ bool __cdecl FBParseAssignment(wchar_t* lhs, FrameBufferFilter* filter, FrameBuf
     unsigned pos = static_cast<const std::wstring&>(name).find(L'.',0);
     if (!pos) return false;
     std::wstring base = static_cast<const std::wstring&>(name).substr(0u,pos);
-    std::wstring field = static_cast<const std::wstring&>(name).substr(pos+1,reinterpret_cast<const std::NativeWideString&>(name)._Mysize-pos-1);
+    std::wstring field = static_cast<const std::wstring&>(name).substr(pos+1,reinterpret_cast<const std::NativeWideString&>(name).size()-pos-1);
     resource = effect->FindResource(&base);
     if (!resource || (resource->kind != 0 && resource->kind != 1)) return false;
     FBFloat32Resource* target = 0;

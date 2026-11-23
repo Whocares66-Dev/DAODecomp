@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <sstream>
 
 class String {
 public:

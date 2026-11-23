@@ -1,6 +1,4 @@
-#define DAO_GFF_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"
-#undef DAO_GFF_WSTRING_OPERATIONS
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageReceiver.h"
@@ -20,7 +18,7 @@ namespace SmartData {
 class NoMemberLookup {}; class ObjectIDMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
 template<class T,class L,class S,class N> class Attribute {
 public:
- Attribute(const T&); Attribute(const std::wstring&); ~Attribute();
+ Attribute(const T&); ~Attribute();
  virtual void* FindMember(unsigned); virtual void vf1(); virtual void vf2(); virtual void AddMember(unsigned,void*); virtual void vf4(); virtual unsigned char SetMemberName(void*,unsigned);
  int pad[3];
 };
@@ -43,7 +41,11 @@ public:
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
 public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
- __forceinline void AddNamedAttribute(unsigned key, void* attribute, void* name) { AddMember(key,attribute); SetMemberName(name,key); }
+ __forceinline void AddNamedAttribute(ECBase::ECString name, void* attribute) {
+     unsigned key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
+     AddMember(key, attribute);
+     SetMemberName(&name, key);
+ }
 };
 }
 
@@ -61,12 +63,21 @@ public:
  UIntAttr a58; IdAttr a68; StringAttr a78; int pad2[6]; StringAttr aA0; int pad3[6]; StringAttr aC8; int pad4[6]; BoolAttr aF0; StringAttr a100; int pad6[6]; StringAttr a128; int pad7[6]; BoolAttr a150; IntAttr a160; BoolAttr a170;
  Alert(); virtual ~Alert();
 };
-#define ADD(n, a) { std::wstring name(L##n); unsigned key = Crc32Wide(name._Myptr(), name.size()); AddNamedAttribute(key, &a, &name); }
 // FUNCTION: 0x00627DD0
-Alert::Alert() : a58(0u), a68((unsigned)-1), a78(std::wstring()), aA0(std::wstring()), aC8(std::wstring()), aF0(false), a100(std::wstring()), a128(std::wstring()), a150(true), a160(0), a170(false)
+Alert::Alert()
+    : a58(0u), a68((unsigned)-1), a78(ECBase::ECString()), aA0(ECBase::ECString()),
+      aC8(ECBase::ECString()), aF0(false), a100(ECBase::ECString()), a128(ECBase::ECString()),
+      a150(true), a160(0), a170(false)
 {
- ADD("Type",a58); ADD("ObjectID",a68); ADD("Portrait",a78); ADD("QuestResRef",aA0); ADD("QuestName",aC8); ADD("QuestCompleted",aF0); ADD("CustomText",a100); ADD("CustomIcon",a128); ADD("New",a150); ADD("IntegerArg",a160); ADD("WasUber",a170);
+    AddNamedAttribute(L"Type", &a58);
+    AddNamedAttribute(L"ObjectID", &a68);
+    AddNamedAttribute(L"Portrait", &a78);
+    AddNamedAttribute(L"QuestResRef", &aA0);
+    AddNamedAttribute(L"QuestName", &aC8);
+    AddNamedAttribute(L"QuestCompleted", &aF0);
+    AddNamedAttribute(L"CustomText", &a100);
+    AddNamedAttribute(L"CustomIcon", &a128);
+    AddNamedAttribute(L"New", &a150);
+    AddNamedAttribute(L"IntegerArg", &a160);
+    AddNamedAttribute(L"WasUber", &a170);
 }
-
-
-

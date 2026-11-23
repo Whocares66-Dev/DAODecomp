@@ -1,6 +1,7 @@
 // Candidate for 0x005B9250 SoundEventInstance::OnStop.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #include "SoundDuck.h"  // verified class header (tools/adopt.py)
 namespace std {
 

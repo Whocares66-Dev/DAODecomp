@@ -1,8 +1,6 @@
 // Candidate for 0x00759190 CCItem::ApplyProperty.
 #include "CRules.h"
-#pragma auto_inline(off)
 #include "ECBase/ECString.h"
-#pragma auto_inline(on)
 // The effects header's minimal vector declaration is independent of the STL vector.
 #define vector EffectsHeaderVector
 #define _interlockedbittestandset effects_interlockedbittestandset
@@ -39,9 +37,9 @@ public:
 struct PropertyString;
 __forceinline void* operator new(size_t, PropertyString* destination) { return destination; }
 struct PropertyString {
-    __declspec(align(4)) wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
-    __forceinline PropertyString() { ::new(this) std::wstring; }
-    __declspec(noinline) ~PropertyString() { typedef std::wstring W; ((W*)storage)->~W(); }
+    __declspec(align(4)) wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+    __forceinline PropertyString() { ::new(this) ECBase::ECString; }
+    __declspec(noinline) ~PropertyString() { typedef ECBase::ECString W; ((W*)storage)->~W(); }
 };
 class String {
 public:

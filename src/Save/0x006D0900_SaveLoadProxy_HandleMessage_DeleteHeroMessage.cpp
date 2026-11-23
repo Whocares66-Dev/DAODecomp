@@ -1,9 +1,7 @@
 #include "DeleteHeroMessage.h"  // verified class header (tools/adopt.py)
-#define __forceinline inline
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
-#undef __forceinline
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <windows.h>
 namespace ECBase {
@@ -50,10 +48,13 @@ public:
     bool HandleMessage_DeleteHeroMessage(const DeleteHeroMessage&);
     void RefreshHeroes(bool);
 };
-__forceinline const wchar_t* WideText(const std::wstring& text) {
-    return text._Myres >= 8 ? *(const wchar_t* const*)text.buffer : text.buffer;
+__forceinline const wchar_t* WideText(const ECBase::ECString& text) {
+    return text.c_str();
 }
-#pragma inline_depth(0)
+// Keep the standard-allocator string lifetime calls out of line while c_str() inlines.
+template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
+template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 #pragma strict_gs_check(on)
 // FUNCTION: 0x006D0900
 bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(const DeleteHeroMessage& message)

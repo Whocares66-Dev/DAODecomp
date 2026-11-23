@@ -1,6 +1,7 @@
 // Candidate for 0x00518190 GUI::ScaleformManager::LoadIconAtlases.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 // The atlas header owns legacy STL stand-ins; isolate those from ECString's VC8 STL.
 #define std ScaleformAtlasStd
 #include "GUI/ScaleformAtlas.h"  // verified class header (tools/adopt.py)

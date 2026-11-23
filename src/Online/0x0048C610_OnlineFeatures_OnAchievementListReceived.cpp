@@ -1,6 +1,7 @@
 // Candidate for 0x0048C610 OnlineFeatures::OnAchievementListReceived. Check: python tools/daocheck.py <this file>
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 // The game's null-terminated narrow constructor is distinct from the counted
 // constructor declared in ECString.h.
 class AchievementString {

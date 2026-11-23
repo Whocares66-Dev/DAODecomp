@@ -30,7 +30,7 @@ extern CClientExoApp* g_clientExoApp;
 
 class CCObject : public CGameObject {
 public:
-    void SetTag(const std::wstring& tagWstring);
+    void SetTag(const ECBase::ECString& tagWstring);
 };
 
 class CCAreaOfEffectObject : public CCObject {
@@ -81,9 +81,9 @@ void CCAreaOfEffectObject::SetAreaEffectId(int areaEffectId)
     std::wstring* tagTextPtr = &this->tagText;
     g_clientExoApp->GetModule()->SetNamedSlot(tagTextPtr, b);
     AreaEffectText text;
-    const wchar_t* p = (tagTextPtr->_Myres >= 8) ? *(wchar_t**)tagTextPtr->buffer : tagTextPtr->buffer;
+    const wchar_t* p = tagTextPtr->c_str();
     ECBase::ECString::Format(&text, (unsigned short*)L"(%u)%ls", attr->Get(), p);
-    const wchar_t* q = (text.value()._Myres >= 8) ? *(wchar_t**)text.value().buffer : text.value().buffer;
+    const wchar_t* q = text.value().c_str();
     typedef void (__thiscall *SetText)(CGameObject*, const wchar_t*);
     ((SetText)(*(void***)this)[0x70 / 4])(this, q);
     this->vf64();

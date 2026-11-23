@@ -124,7 +124,7 @@ public:
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
-    std::wstring name;
+    ECBase::ECString name;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
     int layer;
     unsigned int behaviourMask;
@@ -159,7 +159,7 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<GUICommunityFeatures::tagFilterData*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr154;
     int field170;
     int field174;
-    std::wstring field178;
+    ECBase::ECString field178;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr194;
     std::vector<unsigned int> field1bc;
 };

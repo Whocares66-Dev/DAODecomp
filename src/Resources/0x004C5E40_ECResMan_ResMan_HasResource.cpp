@@ -1,55 +1,21 @@
 #include "Multithreading/Mutex.h"
-#include <windows.h>
-#include <xstring>
-#include <xlocale>
-namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
-#include <string>
-#include <sstream>
-#include <memory>
-#include <vector>
-#include <hash_map>
-#include <list>
-// Keep the headers' independent legacy string implementations distinct.
-namespace std {
-template<class C, class T = char_traits<C>, class A = allocator<C> > class ec_basic_string;
-typedef ec_basic_string<wchar_t> ec_wstring;
-template<class C, class T, class A> class ec_string_iterator {
-public:
-    ec_string_iterator(C*, const void*);
-};
-template<class C, class T, class A> class ec_string_const_iterator {
-public:
-    ec_string_const_iterator(const C*, const void*);
-};
-}
-#define basic_string ec_basic_string
-#define wstring ec_wstring
-#define _String_iterator ec_string_iterator
-#define _String_const_iterator ec_string_const_iterator
 #include "ECBase/ECString.h"
-#undef _String_const_iterator
-#undef _String_iterator
-#undef wstring
-#undef basic_string
-#define ECString ResourceSourceString
-#include "ECResMan/ResourceSource.h"
-#undef ECString
+#include <hash_map>
+#include <utility>
 
 struct Iter {
     void* node;
     void* head;
 };
-namespace std {
-template<> pair<Iter, bool>::pair();
-}
+template<> std::pair<Iter, bool>::pair();
 
 namespace stdext {
-template<> class hash_map<std::wstring, int> : public hash_map<std::wstring, long> {
+template<> class hash_map<ECBase::ECString, int> : public hash_map<ECBase::ECString, long> {
 public:
-    void find_pair(void* out, const std::ec_wstring& key);
+    void find_pair(void* out, const ECBase::ECString& key);
 };
 }
-typedef stdext::hash_map<std::wstring, int> TypeMap;
+typedef stdext::hash_map<ECBase::ECString, int> TypeMap;
 
 namespace ECBase {
 class ECList;
@@ -61,6 +27,23 @@ class ECList {
 public:
     std::pair<Iter, bool>* ListFrontOrDefault(std::pair<Iter, bool>* out);
     std::pair<Iter, bool>* GetNext_0xC(std::pair<Iter, bool>* it);
+};
+}
+
+class String : public ECBase::ECString {
+public:
+    ECBase::ECString* ToLowerAscii(ECBase::ECString*);
+};
+
+namespace ECResMan {
+class Resource;
+class ResourceSource {
+public:
+    virtual ~ResourceSource();
+    virtual bool RequestRead(Resource*, unsigned, unsigned, bool) = 0;
+    virtual void* Find(ECBase::ECString*);
+    int pad04[(0x68 - 4) / 4];
+    bool closed;
 };
 }
 
@@ -83,10 +66,10 @@ private:
 bool ECResMan::ResMan::HasResource(void* name) {
     bool found = false;
     struct Locals { std::pair<Iter, bool> it; struct FindResult { Iter first; bool second; } f; } locals;
-    { std::wstring lower;
+    { ECBase::ECString lower;
     ((String*)name)->ToLowerAscii(&lower);
     if (Lock(0) == true) {
-        typeMap.find_pair(&locals.f, ((ECBase::ECString*)&lower)->Right(3));
+        typeMap.find_pair(&locals.f, lower.Right(3));
         if (locals.f.second) {
             void* entry = ((volatile Iter*)&locals.f.first)->node;
             if (entry == 0) {

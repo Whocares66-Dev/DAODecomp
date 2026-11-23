@@ -5,6 +5,7 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "ECBase/ECString.h"
+#include <vector>
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 

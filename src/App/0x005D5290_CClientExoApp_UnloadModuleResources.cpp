@@ -8,6 +8,7 @@
 #include <new>
 #define wstring VCWString
 #include "ECBase/ECString.h"
+#include <vector>
 #undef wstring
 #include "StdWString.h"
 

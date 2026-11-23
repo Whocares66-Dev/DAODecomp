@@ -2,10 +2,10 @@
 #pragma inline_depth(1)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Use the verified string storage with the original out-of-line lifetime calls.
-struct ProfileString_FUN_004C0DB0 : std::wstring {
-    ProfileString_FUN_004C0DB0(const std::wstring& value) : std::wstring(value) {}
+struct ProfileString_FUN_004C0DB0 : ECBase::ECString {
+    ProfileString_FUN_004C0DB0(const ECBase::ECString& value) : ECBase::ECString(value) {}
     ~ProfileString_FUN_004C0DB0();
-    std::wstring& FUN_004C2AB0(const std::wstring& value);
+    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString& value);
 };
 namespace Gff4 {
 class File {

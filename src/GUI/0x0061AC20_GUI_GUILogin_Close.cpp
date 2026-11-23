@@ -9,7 +9,7 @@
 
 
 
-typedef std::wstring LoginString;
+typedef ECBase::ECString LoginString;
 
 
 class Stub {
@@ -36,7 +36,7 @@ public:
     virtual void unk18();
     virtual void unk19();
     virtual void unk20();
-    virtual void Slot21(std::wstring* s);
+    virtual void Slot21(ECBase::ECString* s);
     int pad[9];
 };
 
@@ -90,17 +90,17 @@ private:
     DownloadMessageStorage storage;
 };
 
-__forceinline void AssignLoginName(std::wstring& dest, const std::wstring& src) {
-    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+__forceinline void AssignLoginName(ECBase::ECString& dest, const ECBase::ECString& src) {
+    ECBase::ECString& (ECBase::ECString::*assign)(const ECBase::ECString&) = &ECBase::ECString::operator=;
     (dest.*assign)(src);
 }
-struct LoginEmptyStorage { int bytes[sizeof(std::wstring) / sizeof(int)]; };
+struct LoginEmptyStorage { int bytes[sizeof(ECBase::ECString) / sizeof(int)]; };
 __forceinline void* operator new(unsigned int, LoginEmptyStorage& storage) { return storage.bytes; }
 class LoginEmptyString {
 public:
-    __forceinline LoginEmptyString() { new (storage) std::wstring(L""); }
+    __forceinline LoginEmptyString() { new (storage) ECBase::ECString(L""); }
     __forceinline ~LoginEmptyString() { reinterpret_cast<ECBase::ECString&>(get()).ECBase::ECString::~ECString(); }
-    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage.bytes); }
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage.bytes); }
 private:
     LoginEmptyStorage storage;
 };

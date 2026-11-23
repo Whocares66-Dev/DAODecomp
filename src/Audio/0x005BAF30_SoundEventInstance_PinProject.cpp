@@ -11,14 +11,14 @@ public:
 class SoundEventInstance {
 public:
     char pad0[0x38];
-    std::wstring projectName;
-    std::wstring reverbPreset;
+    ECBase::ECString projectName;
+    ECBase::ECString reverbPreset;
     char pad1[0xbc - 0x70];
     unsigned char holdsProject;
     char pad2;
     unsigned char ownedByManager;
 
-    bool GetEventPath(std::wstring* outName);
+    bool GetEventPath(ECBase::ECString* outName);
     void PinProject(bool pin);
 };
 
@@ -33,8 +33,8 @@ void SoundEventInstance::PinProject(bool pin)
             int n = path.FUN_004C1090(DAT_00aebf7c, 0);
             if (n >= 0)
                 {
-                typedef std::wstring& (std::wstring::*CopyAssignment)(const std::wstring&);
-                const CopyAssignment copy = &std::wstring::operator=;
+                typedef ECBase::ECString& (ECBase::ECString::*CopyAssignment)(const ECBase::ECString&);
+                const CopyAssignment copy = &ECBase::ECString::operator=;
                 (projectName.*copy)(path.Left(n));
             }
             holdsProject = SoundManager::Get()->LoadProject(&projectName, false);

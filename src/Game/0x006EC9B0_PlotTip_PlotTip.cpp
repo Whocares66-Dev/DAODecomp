@@ -1,8 +1,8 @@
 // Candidate for 0x006EC9B0 PlotTip::PlotTip.
-#pragma push_macro("__forceinline")
-#define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"
-#pragma pop_macro("__forceinline")
+// Declarations only: keep the original out-of-line string lifetime calls.
+template<> __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string(const wchar_t*);
+template<> __declspec(noinline) std::wstring::~basic_string();
 #include "SmartData/IAttribute.h"
 #undef GetClassInfo
 #undef RegisterClass
@@ -109,14 +109,21 @@ public:
 };
 
 __forceinline void* PlotTipStringData(const std::wstring& s) {
-    if (s._Myres >= 8) return (void*)s.heap;
-    return (void*)s.buffer;
+    return (void*)s.c_str();
 }
-struct PlotMemberName : public std::wstring {
-    __forceinline PlotMemberName(const wchar_t* text) : std::wstring(text) {}
-    ~PlotMemberName();
+// Opaque, DWORD-aligned storage for the real string. VC8 otherwise adds a
+// buffer /GS cookie to this caller; the original has only the EH cookie.
+// The explicit VC8 constructor call also avoids placement-new EH temporaries.
+struct PlotMemberName {
+    typedef std::wstring String;
+    unsigned int storage[sizeof(std::wstring) / sizeof(unsigned int)];
+    __forceinline PlotMemberName(const wchar_t* text) {
+        get().std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string(text);
+    }
+    __forceinline ~PlotMemberName() { get().String::~String(); }
+    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage); }
 };
-#pragma inline_depth(0)
+#pragma inline_depth(255)
 // FUNCTION: 0x006EC9B0
 // (HashAttr is SmartData::HashAttr)
 PlotTip::PlotTip(void* tip, unsigned int objectId, bool active)
@@ -125,24 +132,24 @@ PlotTip::PlotTip(void* tip, unsigned int objectId, bool active)
     unsigned int h;
     SmartData::HashAttr* m;
     {
-        std::wstring s(L"Object");
-        h = Crc32Wide(PlotTipStringData(s), s._Mysize);
+        PlotMemberName s(L"Object");
+        h = Crc32Wide(PlotTipStringData(s.get()), s.get().size());
         m = this;
         m->AddMember(h, &object);
-        m->SetMemberName(&s, h);
+        m->SetMemberName(&s.get(), h);
     }
     {
-        std::wstring s(L"Tooltip");
-        h = Crc32Wide(PlotTipStringData(s), s._Mysize);
+        PlotMemberName s(L"Tooltip");
+        h = Crc32Wide(PlotTipStringData(s.get()), s.get().size());
         m = this;
         m->AddMember(h, &tooltip);
-        m->SetMemberName(&s, h);
+        m->SetMemberName(&s.get(), h);
     }
     {
         PlotMemberName s(L"ActiveQuest");
-        h = Crc32Wide(PlotTipStringData(s), s._Mysize);
+        h = Crc32Wide(PlotTipStringData(s.get()), s.get().size());
         m = this;
         m->AddMember(h, &activeQuest);
-        m->SetMemberName(&s, h);
+        m->SetMemberName(&s.get(), h);
     }
 }

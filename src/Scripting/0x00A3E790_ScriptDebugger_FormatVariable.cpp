@@ -5,27 +5,23 @@
 #include <xstring>
 
 // VC8 emitted unwind-state updates around the two temporary string destructors.
-#pragma push_macro("throw")
-#define throw() __pragma(pop_macro("throw"))
-#pragma optimize("", off)
 #include "ECBase/ECString.h"
-#pragma optimize("", on)
-static __forceinline const wchar_t* WideChars(const std::wstring& text)
+static __forceinline const wchar_t* WideChars(const ECBase::ECString& text)
 {
-    return text._Myres >= 8 ? text.heap : text.buffer;
+    return text.c_str();
 }
 
 #pragma strict_gs_check(on)
 class ScriptDebugger {
 public:
-    std::wstring FormatVariable(int slot, const std::wstring& name, const std::wstring& type);
-    std::wstring FormatValue(int slot, const std::wstring& type);
-    std::wstring GetTypeName(const std::wstring& type);
+    ECBase::ECString FormatVariable(int slot, const ECBase::ECString& name, const ECBase::ECString& type);
+    ECBase::ECString FormatValue(int slot, const ECBase::ECString& type);
+    ECBase::ECString GetTypeName(const ECBase::ECString& type);
 };
 // FUNCTION: 0x00A3E790
-std::wstring ScriptDebugger::FormatVariable(int slot, const std::wstring& name, const std::wstring& type)
+ECBase::ECString ScriptDebugger::FormatVariable(int slot, const ECBase::ECString& name, const ECBase::ECString& type)
 {
-    std::wstring result;
+    ECBase::ECString result;
     ECBase::ECString::Format(&result, (unsigned short*)L"%s %s = %s", WideChars(GetTypeName(type)), WideChars(name), WideChars(FormatValue(slot, type)));
     return result;
 }

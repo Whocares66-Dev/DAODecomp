@@ -1,5 +1,6 @@
 #define std ECStringStd
 #include "ECBase/ECString.h"
+#include <vector>
 #undef std
 namespace std {
 using ECStringStd::vector;

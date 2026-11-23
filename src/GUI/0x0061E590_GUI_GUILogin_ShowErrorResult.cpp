@@ -1,12 +1,6 @@
 #pragma strict_gs_check(on)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template<> __declspec(noinline) basic_string<unsigned short>& basic_string<unsigned short>::operator=(const basic_string<unsigned short>&);
-}
-__forceinline void AssignErrorText(ECBase::ECString& dest, const std::wstring& source) {
- reinterpret_cast<std::basic_string<unsigned short>&>(dest) = reinterpret_cast<const std::basic_string<unsigned short>&>(source);
-}
 #define STDWSTRING_H
 #define LOCSTRING_DTOR
 #include <PopupData.h>
@@ -55,13 +49,13 @@ void GUI::GUILogin::ShowErrorResult(int result,int a,const wchar_t* b) {
   show=true;
   goto display;
  case 21:
-  AssignErrorText(errText, EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(21,a,b));
-  popup.first.AssignText(errText);
+  errText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(21,a,b);
+  popup.first.AssignText(reinterpret_cast<const std::wstring&>(errText));
   if (flag308) { EclipseGame::Get()->GetOnlineFeatures()->CancelLogin(); flag309=false; }
   goto display;
  default:
-  AssignErrorText(errText, EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(result,a,b));
-  popup.first.AssignText(errText);
+  errText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(result,a,b);
+  popup.first.AssignText(reinterpret_cast<const std::wstring&>(errText));
   show=true;
  display:
   *(unsigned char*)&popup.pad138=0;

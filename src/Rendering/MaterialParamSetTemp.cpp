@@ -11,7 +11,7 @@
 #define std MaterialParamStorage
 #define ECBase MaterialParamStrings
 #pragma push_macro("DAO_DECL_WSTRING")
-#undef DAO_DECL_WSTRING
+
 #pragma push_macro("DAO_DECL_ECSTRING")
 #undef DAO_DECL_ECSTRING
 #pragma push_macro("DAO_DECL_MATERIALBUILDERTEMP")
@@ -31,7 +31,7 @@
 #pragma push_macro("DAO_DECL_STRING")
 #undef DAO_DECL_STRING
 #pragma push_macro("DAO_DECL_WSTRING")
-#undef DAO_DECL_WSTRING
+
 #pragma push_macro("DAO_DECL_ECSTRING")
 #undef DAO_DECL_ECSTRING
 #pragma push_macro("DAO_DECL_MATERIALPARAM")

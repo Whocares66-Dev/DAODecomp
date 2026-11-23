@@ -13,7 +13,7 @@ class StringTemporary {
 public:
     __forceinline StringTemporary() { FUN_004C0D90(); }
     __forceinline void operator=(const StringTemporary& value) { FUN_004C2AB0(value); }
-    __forceinline unsigned size() const { return ((const std::wstring*)this)->_Mysize; }
+    __forceinline unsigned size() const { return ((const std::wstring*)this)->size(); }
     __forceinline StringTemporary(const char* text) { FUN_004C4140(text); }
     __forceinline ~StringTemporary() { FUN_004C0DB0(); }
     __forceinline operator const ECBase::ECString&() const { return *(const ECBase::ECString*)this; }

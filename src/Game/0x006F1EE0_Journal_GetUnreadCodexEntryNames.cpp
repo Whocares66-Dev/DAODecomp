@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace ECBase {
 
 template<class T> class ECDynArray : public std::vector<T> {
@@ -54,11 +55,11 @@ class Journal {
 public:
     char pad0[0xbc];
     SmartData::Attribute<ECBase::ECDynArray<CodexGroup*>, SmartData::IndexedPointerMemberLookup> codexGroups;
-    void GetUnreadCodexEntryNames(std::vector<std::wstring>& outNames);
+    void GetUnreadCodexEntryNames(std::vector<ECBase::ECString>& outNames);
 };
 
 // FUNCTION: 0x006F1EE0
-void Journal::GetUnreadCodexEntryNames(std::vector<std::wstring>& outNames)
+void Journal::GetUnreadCodexEntryNames(std::vector<ECBase::ECString>& outNames)
 {
     ECBase::ECDynArray<CodexGroup*>& groups = codexGroups.Get();
     for (unsigned int i = 0; i < groups.size(); ++i) {

@@ -1,6 +1,11 @@
 // Keep ECString's VC8 string alias distinct from the request header's ABI declaration.
 #define wstring NativeWString
+#include "ECMemory/StringAllocator.h"
+#include <string>
+// This unit calls the engine's out-of-line pool-string destructor.
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::~basic_string();
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #undef wstring
 #include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -46,7 +51,7 @@ class OnlineFeatures {
 public:
     char pad0[0xdd]; bool flagDD; unsigned char flagDE;
     char pad1[0x6d18-0xdf]; LockerManager* lockerManager;
-    void SendOnlineTelemetry(unsigned a, unsigned b, const std::wstring* s, int c);
+    void SendOnlineTelemetry(unsigned a, unsigned b, const ECBase::PoolString* s, int c);
     int QueueLockerUpload(LockerUploadRequest req);
 };
 class EclipseGame {
@@ -86,6 +91,25 @@ __forceinline void ShowUploadPopup(unsigned id) {
     GUI::DragonAgeGUISystem* sys = g_clientExoApp->guiSystem;
     if (sys) sys->ShowPopup(&popup);
 }
+
+// Same empty derived destructor as Core/ECString.cpp; expose its base cleanup here.
+__forceinline ECBase::ECString::~ECString() {}
+
+// Keep the real string in aligned storage so VC8 retains the original local order.
+// Its copy constructor constructs Left's return value directly in this storage.
+class TelemetryTag {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+public:
+    __forceinline TelemetryTag(ECBase::ECString& source) {
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(source.Left(15));
+    }
+    __forceinline ~TelemetryTag() {
+        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
+    }
+    __forceinline const ECBase::PoolString* Get() const {
+        return static_cast<const ECBase::PoolString*>((const ECBase::ECString*)storage);
+    }
+};
 
 #pragma strict_gs_check(on)
 // FUNCTION: 0x006233B0
@@ -129,8 +153,8 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(v
                 req.name40 = *info->attrA8.Get();
                 req.unk64 = true;
                 if (EclipseGame::Get()) {
-                    ECBase::ECString tag = ((ECBase::ECString&)req.name8).Left(15);
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x50534352,(const std::wstring*)&tag,0);
+                    TelemetryTag tag((ECBase::ECString&)req.name8);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x50534352,tag.Get(),0);
                     EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);
                 }
             }

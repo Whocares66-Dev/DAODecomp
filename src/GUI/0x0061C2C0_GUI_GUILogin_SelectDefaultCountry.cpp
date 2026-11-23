@@ -3,6 +3,7 @@
 #pragma optimize("", off)
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #undef throw
 #pragma optimize("", on)
 
@@ -28,7 +29,7 @@ template<class T> __forceinline int Count(T* first, T* last) { return first == 0
 
 class String {
 public:
-    std::wstring ToUpperAscii();
+    ECBase::ECString ToUpperAscii();
 };
 
 class Stub {
@@ -96,8 +97,8 @@ public:
 
 #pragma strict_gs_check(on)
 __forceinline void GUI::GUILogin::SelectFrom(std::vector<GUIISOEntry*> list) {
-    std::wstring copy(*(const std::wstring*)g_ClientOptions->opt118.GetAddress_0xC());
-    std::wstring sub = ((String*)&copy)->ToUpperAscii().substr(0, 2);
+    ECBase::ECString copy(*(const ECBase::ECString*)g_ClientOptions->opt118.GetAddress_0xC());
+    ECBase::ECString sub = ((String*)&copy)->ToUpperAscii().CheckedSubstring(0, 2);
     int n = (list.first == 0 ? 0 : (int)(list.last - list.first));
     for (unsigned i = 0; (int)i < n; ++i) {
         GUIISOEntry** p;

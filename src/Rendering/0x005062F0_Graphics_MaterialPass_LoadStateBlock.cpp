@@ -1,3 +1,4 @@
+#include <vector>
 #include "Graphics/MaterialStateManager.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {

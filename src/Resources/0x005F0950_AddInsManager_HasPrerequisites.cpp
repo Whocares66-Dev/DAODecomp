@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 // The record header carries its own legacy STL declarations.
 namespace RecordLayout {
 #include "AddInRecord.h"

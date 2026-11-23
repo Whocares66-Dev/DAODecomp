@@ -6,11 +6,8 @@
 #include <windows.h>
 #include <stdarg.h>
 #include <xstring>
-#pragma push_macro("throw")
 // Preserve the game's opaque, out-of-line wide-string destructor and EH states.
-#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
 #include "ECBase/ECString.h"
-#undef throw
 
 // Windows API aliases must not rename the messaging virtual overrides.
 #undef GetClassInfo
@@ -81,7 +78,7 @@ public:
     virtual ~HeroInfo();
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m60;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m70;
-    std::wstring m98;
+    ECBase::ECString m98;
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> mB4;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> mE8;
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> mF8;

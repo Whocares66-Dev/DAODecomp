@@ -1,6 +1,39 @@
 #include "ECBase/ECString.h"
-#include "../../include/AnimModelLod.h"
-extern std::wstring g_emptyString;
+// Keep the pool-string declarations local: AnimModelLod.h is shared and still
+// declares this class with the legacy standard-allocator string signatures.
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Event.h"
+#include "GraphicsStructures/ConstructObjectTask.h"
+#include <vector>
+#include <string>
+
+class AnimModel;
+namespace Multithreading {
+template<class T> class SynchSafePointer { public: void CopyFrom(const SynchSafePointer&); SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); } ~SynchSafePointer() { Release(); } void Release(); int pad0[2]; };
+}
+namespace ECBase {
+template<class T> class ECDynArray : public std::vector<T> { public: static T s_default; T& At(unsigned i) { if (i < size()) return operator[](i); return s_default; } };
+}
+namespace GraphicsStructures {
+class ConstructMergeObjectTask : public Multithreading::Task { public: ConstructMergeObjectTask(void*, void*, ECBase::ECString*, int, unsigned int, int, int, int); int pad[(0x54 - 0x18)/4]; };
+class ConstructMorphMergeObjectTask : public Multithreading::Task { public: ConstructMorphMergeObjectTask(void*, void*, Multithreading::SynchSafePointer<int>, unsigned char, void*, int, int, int, int, int); int pad[(0x60 - 0x18)/4]; };
+}
+class AnimModelLod : public std::vector<void*> {
+public:
+ class Entry { public: Entry(const ECBase::ECString&); ~Entry(); bool PollResources(); int pad[0x54/4]; };
+ __forceinline void** At(unsigned i) { if (_Myfirst && i < size()) return &operator[](i); return &s_defaultEntry; }
+ __forceinline void Add(void* value) { push_back(value); }
+ __forceinline bool TryPollResult(AnimModel*& result) { if (unk1D == true) { if (!unk10) return false; result = (AnimModel*)((GraphicsStructures::ConstructTask*)unk10)->unk18; delete unk10; unk10 = 0; } else { result = 0; } return true; }
+ bool Poll(AnimModel**); void DestroyEntries(bool); ~AnimModelLod();
+ AnimModelLod(const ECBase::ECString&, int, int, int, int);
+ AnimModelLod(ECBase::ECDynArray<ECBase::ECString>*, Multithreading::SynchSafePointer<int>, int, int, int, int, int);
+ static void* s_defaultEntry;
+ Multithreading::Task* unk10; Multithreading::Event unk14; unsigned int flags; bool unk1C; bool unk1D;
+};
+
+
+
+extern ECBase::ECString g_emptyString;
 namespace ECMemory { unsigned int GetCurrentPoolId(); }
 namespace Stub { int ReturnMaxInt(); }
 void _invalid_parameter_noinfo();
@@ -79,7 +112,7 @@ AnimModelLod::~AnimModelLod()
 #pragma inline_depth(255)
 // From src/Animation/0x00A6DA00_AnimModelLod_AnimModelLod.cpp
 // FUNCTION: 0x00A6DA00
-AnimModelLod::AnimModelLod(const std::wstring& name, int a, int b, int c, int d)
+AnimModelLod::AnimModelLod(const ECBase::ECString& name, int a, int b, int c, int d)
 	: std::vector<void*>(1), unk14(1, 1)
 {
 	flags = 0;
@@ -112,7 +145,7 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString>* models, Multith
         Add(new Entry(models->At(i)));
     }
 	if (morph.pad0[0] == 0) {
-		unk10 = new GraphicsStructures::ConstructMergeObjectTask(&unk14, models, (std::wstring*)p8,
+		unk10 = new GraphicsStructures::ConstructMergeObjectTask(&unk14, models, (ECBase::ECString*)p8,
 			Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), p5, p6, p7);
 	} else {
 		unk10 = new GraphicsStructures::ConstructMorphMergeObjectTask(&unk14, models, morph, (unsigned char)p4, (void*)p8,

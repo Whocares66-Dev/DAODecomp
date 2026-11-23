@@ -5,8 +5,8 @@
 // Out-of-line standard-library entry points absent from the specialized header.
 void FUN_004c1000();
 void FUN_004c2ab0();
-typedef unsigned (__thiscall *StringFindChar)(const std::wstring*, wchar_t, unsigned);
-typedef std::wstring& (__thiscall *StringAssign)(std::wstring*, const std::wstring&);
+typedef unsigned (__thiscall *StringFindChar)(const ECBase::ECString*, wchar_t, unsigned);
+typedef ECBase::ECString& (__thiscall *StringAssign)(ECBase::ECString*, const ECBase::ECString&);
 class GameObject {
 public:
     virtual void vf00();
@@ -24,7 +24,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* value);
-    int StackPopResource(std::wstring* value);
+    int StackPopResource(ECBase::ECString* value);
 };
 
 class CClientExoApp {
@@ -55,15 +55,15 @@ __forceinline int SetEventScript(const ObjectId& id)
     if (obj != 0) {
         if (obj->vf18() != 0) {
             char* p = obj->vf18();
-            ((StringAssign)FUN_004c2ab0)((std::wstring*)(p + 0x26c), script);
+            ((StringAssign)FUN_004c2ab0)((ECBase::ECString*)(p + 0x26c), script);
             p[0x288] = 1;
         } else {
             if (obj->kind == 4) {
                 char* p = obj->vf08();
-                ((StringAssign)FUN_004c2ab0)((std::wstring*)(p + 0x38c), script);
+                ((StringAssign)FUN_004c2ab0)((ECBase::ECString*)(p + 0x38c), script);
             } else if (obj->kind == 3) {
                 char* p = obj->vf1C();
-                ((StringAssign)FUN_004c2ab0)((std::wstring*)(p + 0x1f8), script);
+                ((StringAssign)FUN_004c2ab0)((ECBase::ECString*)(p + 0x1f8), script);
             }
         }
     }

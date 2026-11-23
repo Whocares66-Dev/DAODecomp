@@ -3,6 +3,7 @@
 #define WIN32
 #endif
 #include "ECBase/ECString.h"
+#include <vector>
 
 // Isolate the legacy string declarations embedded in MaterialPrototype.h.
 // Resolve its name member to the verified ECString within namespace Physics.

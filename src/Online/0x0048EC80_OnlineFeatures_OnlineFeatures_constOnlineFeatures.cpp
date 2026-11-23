@@ -1,6 +1,7 @@
 // Candidate for 0x0048EC80 OnlineFeatures::OnlineFeatures(const OnlineFeatures&).
 
 #include "ECBase/ECString.h"
+#include <vector>
 #undef RegisterClass
 namespace std {
 template<> vector<unsigned int>::vector(const vector<unsigned int>&);
@@ -136,15 +137,15 @@ private:
     Blob140 blob140;
     std::vector<unsigned int> vec6B80;
     unsigned char unk6B90;
-    std::wstring str6B94;
-    std::wstring str6BB0;
-    std::wstring str6BCC;
-    std::wstring str6BE8;
-    std::wstring str6C04;
-    std::wstring str6C20;
-    std::wstring str6C3C;
-    std::wstring str6C58;
-    std::wstring str6C74;
+    ECBase::ECString str6B94;
+    ECBase::ECString str6BB0;
+    ECBase::ECString str6BCC;
+    ECBase::ECString str6BE8;
+    ECBase::ECString str6C04;
+    ECBase::ECString str6C20;
+    ECBase::ECString str6C3C;
+    ECBase::ECString str6C58;
+    ECBase::ECString str6C74;
     std::vector<unsigned int> vec6C90;
     Blob6CA0 blob6CA0;
     unsigned int unk6CE0;

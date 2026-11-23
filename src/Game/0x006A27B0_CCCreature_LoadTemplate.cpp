@@ -1,7 +1,6 @@
 // Candidate for 0x006A27B0 CCCreature::LoadTemplate. Check: python tools/daocheck.py <this file>
 
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
 #include "CExoGFF.h"  // verified class header (tools/adopt.py)
 
@@ -132,7 +131,7 @@ public:
     virtual int LoadTemplate(void* resref, bool flag, void* tag);
 
     int pad0[(0x1cc - 4) / 4];
-    std::wstring unk1CC;
+    ECBase::ECString unk1CC;
 };
 
 // FUNCTION: 0x006A27B0
@@ -143,7 +142,7 @@ int CCCreature::LoadTemplate(void* resref, bool flag, void* tag)
     {
         delete gff;
         {
-            std::wstring s(((ResRef*)resref)->ToCString());
+            ECBase::ECString s(((ResRef*)resref)->ToCString());
         }
         return 0;
     }
@@ -151,7 +150,10 @@ int CCCreature::LoadTemplate(void* resref, bool flag, void* tag)
     gff->GetRootStruct(&root);
     this->ReadFields(gff, &root, flag ? 9u : 1u);
     const char* text = ((ResRef*)resref)->ToCString();
-    unk1CC = text;
+    {
+        ECBase::ECString converted(text);
+        unk1CC = converted;
+    }
     if (tag != 0 && ((TagRec*)tag)->field14 != 0)
     {
         this->SetTag(tag);

@@ -1,4 +1,8 @@
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
+// The original keeps these string lifetime operations out of line; size() stays inline.
+template __declspec(noinline) std::basic_string<wchar_t>::basic_string(const std::wstring&);
+template __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
+
 namespace Multithreading {
 class Task {
 public:

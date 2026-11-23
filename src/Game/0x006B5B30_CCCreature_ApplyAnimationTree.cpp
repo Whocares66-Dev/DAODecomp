@@ -2,6 +2,7 @@
 #pragma push_macro("__forceinline")
 #define __forceinline __declspec(noinline) inline
 #include "ECBase/ECString.h"
+#include <vector>
 #pragma pop_macro("__forceinline")
 #pragma optimize("", on)
 
@@ -12,17 +13,17 @@ class AnimationTreeName : public ECBase::ECString {
 public:
     __forceinline AnimationTreeName() {}
     __forceinline AnimationTreeName(const ECBase::ECString& source) : ECBase::ECString(source) {}
-    bool FUN_004C0F10(const std::wstring& suffix, int n);
+    bool FUN_004C0F10(const ECBase::ECString& suffix, int n);
 };
 
-class RootTreeName : public std::wstring {
+class RootTreeName : public ECBase::ECString {
 public:
     // Out-of-line game string copy-assignment entry point.
     ECBase::ECString& FUN_004C2AB0(const ECBase::ECString&);
 };
 
 namespace ECResMan {
-class TypeList : public std::vector<std::wstring> {
+class TypeList : public std::vector<ECBase::ECString> {
 public:
     unsigned int AddUnique(void* type);
 };
@@ -156,7 +157,7 @@ void CCCreature::ApplyAnimationTree(int kind, void* name, char flag)
         {
             clipId = GetPlayingAnimation();
             RootTreeName localStorage;
-            std::wstring& local_2c = localStorage;
+            ECBase::ECString& local_2c = localStorage;
             void* root = animBase->GetClipRootTreeName(clipId);
             if (root != 0)
             {
@@ -168,7 +169,7 @@ void CCCreature::ApplyAnimationTree(int kind, void* name, char flag)
             bool cVar1 = stackStorage.FUN_004C0F10(L".anb", 4);
             if (cVar1)
             {
-                wStack_48.resize(wStack_48._Mysize - 4);
+                wStack_48.resize(wStack_48.size() - 4);
             }
             bool bVar2 = *(ECBase::ECString*)&local_2c == *(ECBase::ECString*)&wStack_48;
             if (bVar2)

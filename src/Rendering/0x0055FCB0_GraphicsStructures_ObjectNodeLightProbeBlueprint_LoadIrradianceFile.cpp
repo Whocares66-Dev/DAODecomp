@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <sstream>
 #include "ECBase/ECString.h"
 
 // Resources.h still carries legacy dependency declarations; keep them local
@@ -23,7 +24,7 @@ class WideStringStream {
 public:
     WideStringStream();
     ~WideStringStream();
-    void* ResetWideStringStream(std::wstring s);
+    void* ResetWideStringStream(ECBase::ECString s);
 private:
     std::wstringstream stream;
 };

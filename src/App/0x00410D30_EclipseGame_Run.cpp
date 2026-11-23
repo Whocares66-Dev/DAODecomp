@@ -1,7 +1,5 @@
 #include "Eclipse/InitializeTask.h"
-#define DAO_GFF_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"
-#undef DAO_GFF_WSTRING_OPERATIONS
 #include "Multithreading/ThreadManager.h"
 // Retain the canonical Task already supplied by InitializeTask.h.  The
 // shutdown header predates shared base-header guards, so guard its base class
@@ -29,7 +27,7 @@ inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1) {}
 class ECLog {
 public:
     void CloseLogFile();
-    void SetLogFile(void* name, unsigned char mode, unsigned int codePage);
+    void SetLogFile(const ECBase::ECString* name, unsigned char mode, unsigned int codePage);
 };
 
 class EngineServices {
@@ -70,6 +68,24 @@ public:
     int Run(void* commandLine);
 };
 
+// The inline adapter preserves each temporary address; the helpers keep its
+// lifetime across the logging calls without introducing named string buffers.
+class LogString : public ECBase::ECString {
+public:
+    __forceinline LogString(const wchar_t* s) : ECBase::ECString(s) {}
+};
+
+__forceinline void SetLogDirectory(const ECBase::ECString& logs)
+{
+    const void* p = ECFileAccess::Aliases::Get()->Find(&logs);
+    ((Stub*)EngineServices::GetLog())->AssignWString_0x1C(p);
+}
+
+__forceinline void SetGameLogFile(const ECBase::ECString& dragon)
+{
+    EngineServices::GetLog()->SetLogFile(&dragon, 4, 65000);
+}
+
 // FUNCTION: 0x00410D30
 int EclipseGame::Run(void* commandLine)
 {
@@ -77,13 +93,10 @@ int EclipseGame::Run(void* commandLine)
     CClientOptions::CreateGlobals();
     SetUpFileAliases();
     if (EngineServices::Get() != 0) {
-        std::wstring logs(L"LOGS");
-        const void* p = ECFileAccess::Aliases::Get()->Find(&logs);
-        ((Stub*)EngineServices::GetLog())->AssignWString_0x1C(p);
+        SetLogDirectory(LogString(L"LOGS"));
     }
     if (EngineServices::Get() != 0) {
-        std::wstring dragon(L"DragonAge");
-        EngineServices::GetLog()->SetLogFile(&dragon, 4, 65000);
+        SetGameLogFile(LogString(L"DragonAge"));
     }
     ProcessCommandLine(commandLine, false);
     ProcessCommandIni();

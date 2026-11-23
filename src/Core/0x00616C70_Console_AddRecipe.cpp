@@ -55,10 +55,7 @@ unsigned short* __cdecl AddRecipe(unsigned short* args)
             ECBase::ECString::Format(&s_result, (unsigned short*)L"Added recipe %d", recipe);
         }
     }
-    unsigned short* r = (unsigned short*)s_result.heap;
-    if (s_result._Myres < 8) {
-        r = (unsigned short*)s_result.buffer;
-    }
+    unsigned short* r = (unsigned short*)s_result.c_str();
     return r;
 }
 

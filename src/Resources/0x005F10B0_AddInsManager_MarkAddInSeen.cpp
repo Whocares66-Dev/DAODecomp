@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 class String { public: int pad[7]; ECBase::ECString ToLowerAscii(); };
 namespace ECBase {
 class AddInRecord { public: int pad0[7]; String name; char pad1[0x15e-0x38]; bool unk15e; char pad2; bool unk160; char pad3[0x2a4-0x161]; };

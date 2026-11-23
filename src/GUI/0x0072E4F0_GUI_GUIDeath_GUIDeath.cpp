@@ -10,29 +10,28 @@
 #include <string.h>
 #include <wchar.h>
 #include <stdarg.h>
-#include <xstring>
-// Preserve the external destructor and its caller unwind states.
-#pragma push_macro("throw")
-#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
-#pragma auto_inline(off)
-#define __forceinline __declspec(noinline) inline
 #include "ECBase/ECString.h"
-#undef __forceinline
-#pragma auto_inline(on)
 #undef GetClassInfo
 #undef RegisterClass
 
-// The scene takes ECString references; these temporaries use its wide base layout.
-class SceneString : public std::wstring {
+// VC8 treats a local real string as a /GS buffer and adds a second cookie.
+// Keep its original EH-only frame with int-aligned storage, while constructing
+// and destroying a real ECString and using only its public string interface.
+class LocalECString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    LocalECString(const LocalECString&);
+    LocalECString& operator=(const LocalECString&);
 public:
-    SceneString(const wchar_t* text) : std::wstring(text) {}
+    LocalECString(const wchar_t* text) {
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
+    }
+    ~LocalECString() { get().~ECString(); }
+    ECBase::ECString& get() { return *(ECBase::ECString*)storage; }
+    const ECBase::ECString& get() const { return *(const ECBase::ECString*)storage; }
+    operator const ECBase::ECString&() const { return get(); }
+    const wchar_t* c_str() const { return get().c_str(); }
+    unsigned size() const { return get().size(); }
 };
-
-__forceinline wchar_t* StringData(std::wstring& text) {
-    wchar_t* p = text.heap;
-    if (text._Myres < 8) p = text.buffer;
-    return p;
-}
 
 class LocString {
 public:
@@ -42,7 +41,7 @@ public:
     unsigned char unk2;
     unsigned char unk3;
     unsigned int stringId;
-    std::wstring text;
+    LocalECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -131,17 +130,17 @@ public:
 
 // FUNCTION: 0x0072E4F0
 GUI::GUIDeath::GUIDeath()
-    : GUIScene((const ECBase::ECString&)SceneString(L"DeathScreen"), (const ECBase::ECString&)SceneString(L"DeathScreen"), 5, 0, 0),
+    : GUIScene(LocalECString(L"DeathScreen"), LocalECString(L"DeathScreen"), 5, 0, 0),
       GUIDeath_data(LocString())
 {
-    { std::wstring hint(L"GUIDeath");
+    { LocalECString hint(L"GUIDeath");
     SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    unsigned int key = Crc32Wide(StringData(hint), hint._Mysize);
+    unsigned int key = Crc32Wide((void*)hint.c_str(), hint.size());
     tm->SetObject(key, this);
-    tm->sub.SetMemberName(&hint, key);
+    tm->sub.SetMemberName(&hint.get(), key);
     }
-    { std::wstring hint2(L"DeathHint");
-    unsigned int key2 = Crc32Wide(StringData(hint2), hint2._Mysize);
+    { LocalECString hint2(L"DeathHint");
+    unsigned int key2 = Crc32Wide((void*)hint2.c_str(), hint2.size());
     ((DeathMemberMap*)this)->AddMember(key2, &GUIDeath_data);
-    ((DeathMemberMap*)this)->SetMemberName(&hint2, key2); }
+    ((DeathMemberMap*)this)->SetMemberName(&hint2.get(), key2); }
 }

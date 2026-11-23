@@ -1,6 +1,7 @@
 #include <Multithreading/ScopedLock.h>
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace GraphicsStructures { class Morph; }
 namespace Multithreading {
 template<class T> class SynchSafePointer { public:

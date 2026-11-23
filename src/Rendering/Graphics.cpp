@@ -7,6 +7,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include "ECBase/ECString.h"
+#include <vector>
 #include "Math/Matrix4x4f.h"
 #define Vector4f RenderContextVector4f
 #include "../../include/Renderer/RenderContext.h"

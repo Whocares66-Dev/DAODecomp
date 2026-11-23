@@ -61,10 +61,10 @@ struct ECDynArray {
 
 template<class V>
 struct WStringMap {
-    typedef std::map<std::wstring, V> MapType;
+    typedef std::map<ECBase::PoolString, V> MapType;
     typedef typename MapType::iterator Iterator;
     MapType map;
-    std::wstring name;
+    ECBase::PoolString name;
     V defaultValue;
 
     __forceinline V& Find(const ECBase::ECString& key, Iterator& last, Iterator& found) {

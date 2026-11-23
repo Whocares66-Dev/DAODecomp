@@ -1,8 +1,8 @@
 // Isolate auxiliary declarations supplied by the independently verified headers.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
-#define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"
+#include <vector>
 #undef __forceinline
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
@@ -48,11 +48,11 @@ __forceinline void* operator new(size_t, char* p) throw() { return p; }
 class EffectString {
     char storage[sizeof(ECBase::ECString)];
 public:
-    __forceinline EffectString(const wchar_t* s) { new (storage) std::wstring(s); }
+    __forceinline EffectString(const wchar_t* s) { new (storage) ECBase::ECString(s); }
     __forceinline EffectString() { new (storage) ECBase::ECString; }
     ~EffectString() { ((ECBase::ECString*)storage)->~ECString(); }
     __forceinline ECBase::ECString& text() { return *(ECBase::ECString*)storage; }
-    __forceinline unsigned size() { return ((std::wstring*)storage)->_Mysize; }
+    __forceinline unsigned size() { return ((ECBase::ECString*)storage)->size(); }
 };
 
 namespace Renderer {
@@ -61,7 +61,7 @@ namespace Renderer {
         int pad0[2];
         ECBase::ECString name;
         __forceinline ECBase::ECString& GetName() { return name; }
-        FBFloat32Resource* FindResource(std::wstring* name);
+        FBFloat32Resource* FindResource(ECBase::ECString* name);
     };
 
     int __cdecl LoadFrameBufferEffects(void* fileName, void* effectsOut);

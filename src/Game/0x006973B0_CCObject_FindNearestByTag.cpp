@@ -7,11 +7,9 @@
 #include <windows.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-// Supply the narrow constructor overload and tag filter used by this caller.
+// Declare the tag filter used by this caller.
 #include <xstring>
-#pragma push_macro("size_type")
-#define size_type size_type; basic_string(const char*) __pragma(pop_macro("size_type"))
-#define AssignInt(a, b) AssignInt(a, b); ECString FUN_004C3BC0(); ECString(const char* text) : std::wstring(text) {}
+#define AssignInt(a, b) AssignInt(a, b); ECString FUN_004C3BC0()
 #include "ECBase/ECString.h"
 #undef AssignInt
 // Isolate the effects header's one-parameter vector from the VC8 STL.
@@ -36,6 +34,12 @@ __forceinline bool InArea(CCObject* obj, CCArea* area) {
  int objectArea = obj->areaId;
  return objectArea == area->unk4.Get();
 }
+// Keep the comparison temporary's inline construction wrapper: VC8 then
+// reloads its address after the out-of-line narrow ECString constructor.
+class TagComparisonString : public ECBase::ECString {
+public:
+ __forceinline explicit TagComparisonString(const char* text) : ECBase::ECString(text) {}
+};
 // FUNCTION: 0x006973B0
 int CCObject::FindNearestByTag(ECBase::ECString* tag, unsigned char includeInactive, float maxDistance, unsigned char* found)
 {
@@ -44,7 +48,7 @@ int CCObject::FindNearestByTag(ECBase::ECString* tag, unsigned char includeInact
  int haveBest = maxDistance != 0.0f;
  float bestDist = maxDistance;
  CCArea* area = Area();
- if (!area || *tag == ECBase::ECString("")) return -1;
+ if (!area || *tag == TagComparisonString("")) return -1;
  __declspec(align(16)) Math::Vector4f origin; *(__m128*)&origin = *(__m128*)&position;
  if (found) *found = 0;
  unsigned int id;

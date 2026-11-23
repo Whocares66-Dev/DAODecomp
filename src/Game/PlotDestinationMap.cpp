@@ -1,3 +1,4 @@
+#include <vector>
 #include "../../include/PlotDestinationMap.h"
 
 // From src/Game/0x006F6090_PlotDestinationMap_Insert.cpp
@@ -11,7 +12,7 @@ bool PlotDestinationMap::Insert(void* tag, void* plots)
 
 // From src/Game/0x006F6210_PlotDestinationMap_PlotDestinationMap.cpp
 // FUNCTION: 0x006F6210
-PlotDestinationMap::PlotDestinationMap(std::vector<std::wstring> v0)
+PlotDestinationMap::PlotDestinationMap(std::vector<ECBase::ECString> v0)
     : defaultValue(0)
 {
     ((ECBase::ECDynArray<ECBase::ECString>&)defaultValue).operator=(&v0);

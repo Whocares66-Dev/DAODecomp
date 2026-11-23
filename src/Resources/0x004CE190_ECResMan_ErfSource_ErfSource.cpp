@@ -1,7 +1,31 @@
-#include "ECResMan/ResourceSource.h"
-namespace std {
-template<> vector<int>::vector(size_type);
-template<> vector<int>::~vector();
+#include "ECBase/ECString.h"
+#include <vector>
+
+template<> std::vector<int>::vector(size_type);
+template<> std::vector<int>::~vector();
+
+class Resource;
+class String;
+namespace ECResMan {
+class NameList;
+
+// This constructor takes the engine pool string, including its literal temporary.
+class ResourceSource {
+public:
+    ResourceSource(const ECBase::ECString&, int, unsigned char);
+    virtual ~ResourceSource();
+    virtual bool RequestRead(Resource*, unsigned int, unsigned int, bool) = 0;
+    virtual void* Find(void*);
+    virtual bool Empty(bool, bool) = 0;
+    virtual bool Add(void*, unsigned int) = 0;
+    virtual bool ListNames(NameList*, String*, unsigned char, unsigned int);
+    virtual bool Decrypt(void*, unsigned int);
+    virtual void Close();
+    virtual int GetSortRank() = 0;
+
+    ECBase::ECString name;
+    int unk20[27];
+};
 }
 
 namespace ECResMan {

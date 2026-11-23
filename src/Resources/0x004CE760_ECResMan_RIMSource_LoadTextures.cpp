@@ -1,10 +1,7 @@
-// The shared header omits two out-of-line member declarations used here.
-// Add them at existing declarations without changing either class layout.
-#define EndsWith(suffix, count) operator==(const ECString&); bool EndsWith(suffix, count)
+// The shared resource header omits this out-of-line member declaration.
 #define unk3A unk3A; void* GetBuffer()
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 #undef unk3A
-#undef EndsWith
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -19,7 +16,7 @@ public:
 extern ECBase::ECString g_ddsExtension;
 
 namespace ECResMan {
-std::wstring GetFileExtension(std::wstring* path);
+ECBase::ECString GetFileExtension(std::wstring* path);
 
 class ErfSource : public ResourceSource {
 public:
@@ -76,7 +73,7 @@ void ECResMan::RIMSource::LoadTextures()
             while (it.second) {
                 std::wstring* path = map.GetKey(it);
                 _ReadWriteBarrier();
-                if (reinterpret_cast<ECBase::ECString&>(GetFileExtension(path)) == g_ddsExtension) {
+                if (GetFileExtension(path) == g_ddsExtension) {
                     Resource* r = static_cast<Core&>(map).InsertedValue<Resource*>(it);
                     if (r) {
                         void* buf = r->GetBuffer();

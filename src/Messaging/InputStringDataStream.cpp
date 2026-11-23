@@ -1,3 +1,5 @@
+#include <xlocale>
+namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
 #include "ECBase/ECString.h"
 namespace std { template<> istreambuf_iterator<wchar_t> num_get<wchar_t>::do_get(istreambuf_iterator<wchar_t>, istreambuf_iterator<wchar_t>, ios_base&, ios_base::iostate&, bool&) const; }
 #include "../../include/Messages/InputStringDataStream.h"
@@ -83,7 +85,7 @@ void InputStringDataStream::ReadFloat4(void* out) {
 namespace Messages {
 // FUNCTION: 0x004EA4D0
 void InputStringDataStream::SetText(const std::wstring* text) {
-    InputStringDataStream_data.str(text->c_str());
+    InputStringDataStream_data.str(std::wstring(text->c_str()));
 }
 }
 

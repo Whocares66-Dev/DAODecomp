@@ -8,6 +8,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #define __forceinline __declspec(noinline)
 #pragma inline_depth(0)
 #include "ECBase/ECString.h"
+#include <vector>
 #pragma inline_depth(255)
 #undef __forceinline
 #undef throw

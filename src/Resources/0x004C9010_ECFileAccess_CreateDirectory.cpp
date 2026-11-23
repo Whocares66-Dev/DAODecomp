@@ -1,27 +1,20 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
-#pragma inline_depth(0)
 
 namespace ECFileAccess {
-bool __cdecl CreateDirectory(const std::wstring& path, bool recursive);
+bool __cdecl CreateDirectory(const ECBase::ECString& path, bool recursive);
 }
 
 // FUNCTION: 0x004C9010
-bool __cdecl ECFileAccess::CreateDirectory(const std::wstring& pathRef, bool recursive)
+bool __cdecl ECFileAccess::CreateDirectory(const ECBase::ECString& pathRef, bool recursive)
 {
-    void* path = (void*)&pathRef;
-    ECBase::ECString* s = (ECBase::ECString*)path;
+    ECBase::ECString* s = const_cast<ECBase::ECString*>(&pathRef);
     if (s->operator==(L".\\")) {
         return false;
     }
     bool bl = true;
     if (!recursive) {
-        const wchar_t* p;
-        if (s->_Myres >= 8) {
-            p = s->heap;
-        } else {
-            p = (const wchar_t*)s->buffer;
-        }
+        const wchar_t* p = s->c_str();
         BOOL ok = CreateDirectoryW(p, 0);
         if (ok == 0 && GetLastError() != 0xb7) {
             bl = false;
@@ -36,7 +29,7 @@ bool __cdecl ECFileAccess::CreateDirectory(const std::wstring& pathRef, bool rec
             }
             while (idx != -1) {
                 idx = s->Find(L"\\", idx + 1);
-                bl = CreateDirectory(((std::wstring*)path)->substr(0, idx), false);
+                bl = CreateDirectory(s->CheckedSubstring(0, idx), false);
             }
         }
     }

@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <sstream>
 
 namespace std {
     template<> basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_stringstream(ios_base::openmode);

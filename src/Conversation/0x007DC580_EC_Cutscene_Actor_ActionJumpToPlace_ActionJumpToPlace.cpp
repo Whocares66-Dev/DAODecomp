@@ -18,8 +18,8 @@ public:
     virtual ~ActionJumpToPlace();
     virtual void Update(float dt, float tLocal);
     virtual void OnBind();
-    std::wstring name28;
-    std::wstring name44;
+    ECBase::ECString name28;
+    ECBase::ECString name44;
     unsigned char f60;
     char pad61[0xf];
     float f70;

@@ -1,20 +1,9 @@
 #include <windows.h>
-#include <xstring>
-#pragma push_macro("size_type")
-#define size_type size_type; __declspec(noinline) basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
-#pragma inline_depth(0)
-#pragma optimize("", off)
-#pragma auto_inline(off)
-#define __forceinline __declspec(noinline)
-#define throw(...)
-#define AssignInt(a, b) AssignInt(a, b); static std::wstring __thiscall FromLong(long, const wchar_t*)
+
+// FromLong receives its ECString return buffer in ecx.
+#define AssignInt(a, b) AssignInt(a, b); static ECString __thiscall FromLong(long, const wchar_t*)
 #include "ECBase/ECString.h"
 #undef AssignInt
-#undef __forceinline
-#undef throw
-#pragma optimize("", on)
-#pragma auto_inline(on)
-#pragma inline_depth(8)
 
 extern "C" void _WriteBarrier();
 extern "C" void _ReadWriteBarrier();
@@ -31,9 +20,9 @@ public:
 namespace ECBase {
 struct AddInRecord {
     char pad0[0x1c];
-    std::wstring name;
+    ECString name;
     char pad38[0xc4];
-    std::wstring version;
+    ECString version;
     char pad118[0x44];
     char enabled;
     char unk15D;
@@ -78,8 +67,9 @@ public:
 class OnlineFeatures {
 public:
     char pad0[0x6be8];
-    std::wstring token;
-    std::wstring GetSku();
+    ECBase::ECString token;
+    __forceinline bool HasToken() const { return !token.empty(); }
+    ECBase::ECString GetSku();
 };
 
 class EclipseGame {
@@ -91,7 +81,7 @@ public:
 
 class Stub {
 public:
-    std::wstring& GetAddress_0xC();
+    ECBase::ECString& GetAddress_0xC();
     long GetDword_0x0();
     char pad0[0x28];
 };
@@ -113,9 +103,30 @@ class HttpRequest {
 public:
     unsigned char enabled;
     unsigned type;
-    stdext::hash_map<std::wstring, std::wstring> map1;
-    stdext::hash_map<std::wstring, std::wstring> map2;
+    stdext::hash_map<ECBase::ECString, ECBase::ECString> map1;
+    stdext::hash_map<ECBase::ECString, ECBase::ECString> map2;
     void AddDefaultParameters();
+};
+}
+
+namespace {
+// Word-aligned storage lets VC8 reuse the original stack slots for request
+// keys and values. ECString owns the characters throughout each lifetime.
+class ParameterText {
+public:
+    __forceinline explicit ParameterText(const wchar_t* value) {
+        text()->ECString::ECString(value);
+    }
+    __forceinline ~ParameterText() { text()->~ECString(); }
+    __forceinline operator const ECBase::ECString&() { return *text(); }
+
+private:
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+    __forceinline ECBase::ECString* text() {
+        return reinterpret_cast<ECBase::ECString*>(storage);
+    }
+    ParameterText(const ParameterText&);
+    ParameterText& operator=(const ParameterText&);
 };
 }
 
@@ -124,47 +135,47 @@ void Online::HttpRequest::AddDefaultParameters() {
     static const wchar_t* s_addinNameFormat = L"addinName%d";
     static const wchar_t* s_addinVersionFormat = L"addinVersion%d";
 
-    stdext::hash_map<std::wstring, std::wstring>* params = 0;
+    stdext::hash_map<ECBase::ECString, ECBase::ECString>* params = 0;
     EclipseGame* game = EclipseGame::Get();
     {
-        std::wstring value(L"DAO");
-        std::wstring key(L"User-Agent");
+        ParameterText value(L"DAO");
+        ParameterText key(L"User-Agent");
         map2[key] = value;
     }
     {
-        std::wstring value(L"header");
-        std::wstring key(L"Accept");
+        ParameterText value(L"header");
+        ParameterText key(L"Accept");
         map2[key] = value;
     }
     {
-        std::wstring value(L"application/x-www-form-urlencoded; charset=\"utf-8\"");
-        std::wstring key(L"Content-Type");
+        ParameterText value(L"application/x-www-form-urlencoded; charset=\"utf-8\"");
+        ParameterText key(L"Content-Type");
         map2[key] = value;
     }
     {
-        std::wstring value(L"no-cache");
-        std::wstring key(L"Cache-Control");
+        ParameterText value(L"no-cache");
+        ParameterText key(L"Cache-Control");
         map2[key] = value;
     }
     {
-        std::wstring value(L"dragonage_na");
-        std::wstring key(L"contentId");
+        ParameterText value(L"dragonage_na");
+        ParameterText key(L"contentId");
         params = &map1;
         (*params)[key] = value;
     }
-    if (game && game->GetOnlineFeatures()->GetSku()._Mysize) {
-        std::wstring key(L"SKU");
+    if (game && !game->GetOnlineFeatures()->GetSku().empty()) {
+        ParameterText key(L"SKU");
         (*params)[key] = game->GetOnlineFeatures()->GetSku();
     }
 
     CClientOptions* options = g_ClientOptions;
     if (options) {
         {
-            std::wstring key(L"locale");
+            ParameterText key(L"locale");
             (*params)[key] = options->locale.GetAddress_0xC();
         }
         {
-            std::wstring key(L"VOLanguage");
+            ParameterText key(L"VOLanguage");
             (*params)[key] = options->voice.GetAddress_0xC();
         }
     }
@@ -172,14 +183,14 @@ void Online::HttpRequest::AddDefaultParameters() {
     Stub* version = EngineServices::GetBuildVersion();
     if (version) {
         {
-            std::wstring key(L"version");
+            ParameterText key(L"version");
             (*params)[key] = ECBase::ECString::FromLong(version->GetDword_0x0(), 0);
         }
     }
 
     if (game) {
-        if (game->GetOnlineFeatures()->token._Mysize) {
-            std::wstring key(L"token");
+        if (game->GetOnlineFeatures()->HasToken()) {
+            ParameterText key(L"token");
             (*params)[key] = game->GetOnlineFeatures()->token;
         }
         ECBase::ECDynArray<ECBase::AddInRecord>* records = game->GetAddInManager();
@@ -188,12 +199,12 @@ void Online::HttpRequest::AddDefaultParameters() {
             if (records->FirstAt(i).enabled && (*records)[i].active) {
                 wsprintfW(buffer, s_addinNameFormat, i);
                 {
-                    std::wstring key(buffer);
+                    ParameterText key(buffer);
                     (*params)[key] = (*records)[i].name;
                 }
                 wsprintfW(buffer, s_addinVersionFormat, i);
                 {
-                    std::wstring key(buffer);
+                    ParameterText key(buffer);
                     (*params)[key] = (*records)[i].version;
                 }
             }

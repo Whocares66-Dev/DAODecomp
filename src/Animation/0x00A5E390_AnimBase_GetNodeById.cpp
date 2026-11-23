@@ -53,13 +53,13 @@ void __cdecl _invalid_parameter_noinfo();
 
 template<class T>
 struct WStringMap {
-    typedef std::map<std::wstring, T> MapType;
+    typedef std::map<ECBase::ECString, T> MapType;
     typedef typename MapType::iterator Iterator;
 
     MapType map;
     T defaultValue;
 
-    __forceinline T& Get(const std::wstring& key, Iterator& current, Iterator& last) {
+    __forceinline T& Get(const ECBase::ECString& key, Iterator& current, Iterator& last) {
         Iterator* found = map.find(&current, key);
         MapType* container = found->container;
         typename MapType::node* node = found->ptr;

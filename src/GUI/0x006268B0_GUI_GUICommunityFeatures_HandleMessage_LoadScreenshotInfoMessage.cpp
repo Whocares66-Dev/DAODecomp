@@ -1,24 +1,30 @@
-#pragma inline_depth(0)
-#define __forceinline __declspec(noinline)
-#define throw(...)
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef throw
-#undef __forceinline
-#pragma inline_depth(1)
+#include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class K, class V> struct map;
-}
-namespace std {
-template<> struct map<wstring, wstring> {
-    int pad[3];
-    ECBase::ECString& operator[](const wstring& key);
+#include <map>
+extern template class std::map<ECBase::ECString, ECBase::ECString>;
+// VC8 moves locals containing character arrays into the GS buffer area.
+// Use aligned scoped storage to retain the original local ordering while
+// constructing and destroying an actual ECString through its public API.
+class ScreenshotString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    ScreenshotString(const ScreenshotString&);
+    ScreenshotString& operator=(const ScreenshotString&);
+public:
+    __forceinline ScreenshotString(const wchar_t* text) {
+        // VC8 supports an explicit constructor call on existing storage.
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
+    }
+    __forceinline ~ScreenshotString() {
+        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
+    }
+    __forceinline ECBase::ECString& get() {
+        return *(ECBase::ECString*)storage;
+    }
 };
-}
 struct LocString {
     int id;
     int unk4;
-    std::wstring text;
+    ScreenshotString text;
     int tail;
     LocString(unsigned int stringId);
     __forceinline ~LocString() {}
@@ -36,7 +42,7 @@ struct JPGFileAccess {
     int pad[16];
     bool ok;
     char pad2[3];
-    std::map<std::wstring, std::wstring> map;
+    std::map<ECBase::ECString, ECBase::ECString> map;
     int pad3[21];
     JPGFileAccess(void* path, void* b, void* c, void* d);
     ~JPGFileAccess();
@@ -151,53 +157,53 @@ bool GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage(void* me
                 ECFileAccess::JPGFileAccess f(info->path.GetAddress_0xC(), (void*)DAT_00AF0448, (void*)DAT_00AF0458, (void*)2);
                 if (f.handle != (void*)-1 && f.ok) {
                     {
-                        std::wstring key(L"Hero");
-                        ECBase::ECString& v = f.map[key];
+                        ScreenshotString key(L"Hero");
+                        ECBase::ECString& v = f.map[key.get()];
                         info->af8.Set(v);
                     }
                     {
-                        std::wstring key(L"HeroClassID");
-                        ECBase::ECString& v = f.map[key];
+                        ScreenshotString key(L"HeroClassID");
+                        ECBase::ECString& v = f.map[key.get()];
                         info->a120.Set(v);
                     }
                     {
-                        std::wstring key(L"Date");
-                        ECBase::ECString& v = f.map[key];
+                        ScreenshotString key(L"Date");
+                        ECBase::ECString& v = f.map[key.get()];
                         info->ad0.Set(v);
                     }
                     {
-                        std::wstring key(L"Status");
-                        SetStatus(info->a1a8, f.map[key], LocString(0x5c000));
+                        ScreenshotString key(L"Status");
+                        SetStatus(info->a1a8, f.map[key.get()], LocString(0x5c000));
                     }
                     {
-                        std::wstring key(L"Title");
-                        ECBase::ECString& v = f.map[key];
+                        ScreenshotString key(L"Title");
+                        ECBase::ECString& v = f.map[key.get()];
                         info->a80.Set(v);
                     }
                     {
-                        std::wstring key(L"Description");
-                        ECBase::ECString& v = f.map[key];
+                        ScreenshotString key(L"Description");
+                        ECBase::ECString& v = f.map[key.get()];
                         info->aa8.Set(v);
                     }
                     {
-                        std::wstring key(L"Type");
-                        ECBase::ECString& v = f.map[key];
+                        ScreenshotString key(L"Type");
+                        ECBase::ECString& v = f.map[key.get()];
                         info->a170.Set(v);
                     }
                     {
-                        std::wstring key(L"Status");
-                        ECBase::ECString& v = f.map[key];
+                        ScreenshotString key(L"Status");
+                        ECBase::ECString& v = f.map[key.get()];
                         info->a148.Set(v);
                     }
                     {
-                        std::wstring key(L"Aspect");
-                        ECBase::ECString& v = f.map[key];
+                        ScreenshotString key(L"Aspect");
+                        ECBase::ECString& v = f.map[key.get()];
                         info->a198.Set(((String*)&v)->WideToFloat());
                     }
                     info->loaded = true;
                 } else {
-                    std::wstring empty(L"");
-                    info->path.Set(*(ECBase::ECString*)&empty);
+                    ScreenshotString empty(L"");
+                    info->path.Set(empty.get());
                 }
             }
         }

@@ -1,10 +1,11 @@
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
 
-extern ECBase::ECString g_emptyString;
+using ECBase::ECString;
+
+extern ECString g_emptyString;
 class CCModule {
 public:
-    std::wstring ForScript_GetName();
+    ECString ForScript_GetName();
 };
 
 class CClientExoApp {
@@ -13,20 +14,30 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
+static inline const wchar_t& characterOrTerminator(const ECString& text, ECString::size_type index)
+{
+    if (index <= text.size())
+        return text[index];
+    return text[text.size()];
+}
+
 class CreatureAbilities {
 public:
     char pad0[0x104];
-    ECBase::ECString moduleList;
-    std::wstring GetModuleListWithCurrent();
+    ECString moduleList;
+    ECString GetModuleListWithCurrent();
 };
 
 // FUNCTION: 0x0062A3B0
-std::wstring CreatureAbilities::GetModuleListWithCurrent()
+ECString CreatureAbilities::GetModuleListWithCurrent()
 {
-    std::wstring name = g_clientExoApp->GetModule()->ForScript_GetName();
-    if (moduleList.find(name, 0) == ~0u) {
-        if (moduleList != &g_emptyString && moduleList[moduleList.size() - 1] != L';') {
-            moduleList = moduleList + ";";
+    ECString name = g_clientExoApp->GetModule()->ForScript_GetName();
+    if (moduleList.find(name, 0) == ECString::npos) {
+        if (moduleList != &g_emptyString && characterOrTerminator(moduleList, moduleList.size() - 1) != L';') {
+            struct ModuleListSeparator : ECString {
+                __forceinline ModuleListSeparator() : ECString(";") {}
+            };
+            moduleList = moduleList + ModuleListSeparator();
         }
         return moduleList + name + L";";
     }

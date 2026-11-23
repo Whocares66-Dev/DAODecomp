@@ -1,9 +1,7 @@
-
-// best attempt, score 68 (0 = match), Claude Haiku (subscription): score 68: 68 bytes differ, all in the two inlined String destructors (the if (cap>0xf) operator delete; cap=0xf; size=0; buf[0]=0 blocks at +0x256 and +0x310). Original: cmp [esp+0x34],0x10 / jb, then mov [esp+0x34],0xf as an immediate. Ours: VC8 keeps 0xf in esi (mov esi,0xf; cmp; jbe; mov [esp+0x34],esi). Writing capacity >= 0x10 gives the original compare, but then the 0 that the original keeps in ebp (xor ebp,ebp at +0x5a) is pushed as immediate 0 instead and the score goes to 778. Everything else matches: prologue, frame 0x154 (needs SoundEventInstance 0xc8 bytes, content at +0x70), LoadEvent/GetProperty/Find/Left/substr/operator= order, the string temporaries at 0x1c/0x38/0x54/0x70, the g_voiceCategoryNames loop, the byte loop with strcmp. What helped: the Left result passed through a __forceinline AsString(const wstring&) cast so the temporaries get the original slots (805 to 412); the string data pointer hoisted before the byte loop (412 to 100). Tried without gain: unsigned capacity, swapped ternaries in c_str/data, pointer-then-override data(), a zero local, uninitialised pb, pb declared before cur (that one helped: 401 to 372). Untested idea: a source shape that makes VC8 hold 0 in ebp without also CSE-ing 0xf into esi.
+// Wide values use the engine allocator, including the checked substring result.
 #include <windows.h>
 #include <string.h>
 #include <new>
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -17,7 +15,7 @@ public:
     int size;
     unsigned int capacity;
     String FUN_004C3AE0() const;
-    std::wstring ToLowerAscii() const;
+    ECBase::ECString ToLowerAscii() const;
     const char* data() const { return capacity >= 0x10 ? storage.ptr : storage.buf; }
     ~String() {
         if (capacity >= 16) ::operator delete(storage.ptr);
@@ -27,9 +25,9 @@ public:
     }
 };
 
-__forceinline String* AsString(const std::wstring& s) { return (String*)&s; }
+__forceinline String* AsString(const ECBase::ECString& s) { return (String*)&s; }
 
-extern std::wstring g_allLinesListName;
+extern ECBase::ECString g_allLinesListName;
 extern const wchar_t* g_voiceCategoryNames[4];
 
 class SoundContent {
@@ -61,16 +59,16 @@ bool SoundManager::EventExists(void* name)
     if (inst.content->LoadEvent(name, zero, zero != 0)) {
         return true;
     }
-    std::wstring folder;
-    std::wstring sub;
+    ECBase::ECString folder;
+    ECBase::ECString sub;
     int slash = ((ECBase::ECString*)name)->FUN_004C10F0(L"/", 0xffffffff);
     if (slash >= zero) {
         int next = slash + 1;
         folder = AsString(((ECBase::ECString*)name)->Left(next))->ToLowerAscii();
-        sub = ((const std::wstring*)name)->substr((unsigned)next, 0xffffffff);
+        sub = ((const ECBase::ECString*)name)->CheckedSubstring((unsigned)next, 0xffffffff);
     }
     if (((ECBase::ECString*)&folder)->Find(L"/vo/", 0) > 0) {
-        std::wstring cat;
+        ECBase::ECString cat;
         unsigned char* pb;
         const wchar_t* const* cur = g_voiceCategoryNames;
         do {

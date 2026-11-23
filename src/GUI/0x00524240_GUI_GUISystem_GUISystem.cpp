@@ -2,6 +2,7 @@
 #define DAO_GUI_WSTRING_OPERATIONS
 #include "GraphicsStructures/SelectionBox.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace std {
 template<> class vector<unsigned int> {
 public:
@@ -37,7 +38,7 @@ public:
 };
 template<> class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
 public:
-    Attribute(const std::wstring& value);
+    Attribute(const ECBase::ECString& value);
     ~Attribute();
     int data[10];
 };
@@ -111,52 +112,69 @@ public:
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attrE0;
     Rect rect;
     bool viewportFlag;
-    std::wstring name104;
+    ECBase::ECString name104;
     ScaleformManager* scaleformManager;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr124;
     virtual ~GUISystem();
 };
 }
 
+// Own a real ECString in 4-byte-aligned storage. Keeping the storage as ints
+// preserves VC8's original EH-only cookie and temporary-constructor code.
+class LocalECString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    LocalECString(const LocalECString&);
+    LocalECString& operator=(const LocalECString&);
+public:
+    __forceinline LocalECString(const wchar_t* text) {
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
+    }
+    __forceinline ~LocalECString() { value().~ECString(); }
+    __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)storage; }
+    __forceinline operator const ECBase::ECString&() { return value(); }
+    __forceinline const wchar_t* c_str() { return value().c_str(); }
+    __forceinline unsigned size() { return value().size(); }
+};
+
 // FUNCTION: 0x00524240
-GUI::GUISystem::GUISystem() : cachedSceneIds(0), guiVisible(true), field80(0), attr84(ECBase::ECString(L"Default")), attrAC(0), attrBC(0), attrCC(false), unkDC(0), attrE0(false), rect(GUIManager::Get()->GetScreenRect()), viewportFlag(false), name104(L"standard"), scaleformManager(0), attr124(false)
+GUI::GUISystem::GUISystem() : cachedSceneIds(0), guiVisible(true), field80(0), attr84(LocalECString(L"Default")), attrAC(0), attrBC(0), attrCC(false), unkDC(0), attrE0(false), rect(GUIManager::Get()->GetScreenRect()), viewportFlag(false), name104(L"standard"), scaleformManager(0), attr124(false)
 {
     g_GUISystem = this;
     unkDC = new GraphicsStructures::SelectionBox(0xff, 0xcc, 0, 0xff);
     {
-        std::wstring s(L"DebugDirtyTokenObservers");
+        LocalECString s(L"DebugDirtyTokenObservers");
         unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attr124);
-        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
+        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s.value(), crc);
     }
     {
-        std::wstring s(L"DebugMoviesUnderMouse");
+        LocalECString s(L"DebugMoviesUnderMouse");
         unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attrE0);
-        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
+        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s.value(), crc);
     }
     {
-        std::wstring s(L"TestString");
+        LocalECString s(L"TestString");
         unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attr84);
-        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
+        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s.value(), crc);
     }
     {
-        std::wstring s(L"TestInt");
+        LocalECString s(L"TestInt");
         unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attrAC);
-        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
+        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s.value(), crc);
     }
     {
-        std::wstring s(L"TestInt2");
+        LocalECString s(L"TestInt2");
         unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attrBC);
-        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
+        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s.value(), crc);
     }
     {
-        std::wstring s(L"TestBool");
+        LocalECString s(L"TestBool");
         unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attrCC);
-        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
+        ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s.value(), crc);
     }
 }

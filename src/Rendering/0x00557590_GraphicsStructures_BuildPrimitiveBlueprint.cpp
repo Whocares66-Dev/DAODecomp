@@ -1,30 +1,45 @@
-#define DAO_TOKEN_WSTRING_OPERATIONS
-#define DAO_EXTERNAL_WSTRING_OPERATIONS
 #include <math.h>
 #include "dao_vc8_intrin.h"
+#include "ECMemory/StringAllocator.h"
+#include <string>
+#include <vector>
+#include <xmmintrin.h>
+
+// The material constructor and name assignment call the pool-string implementations.
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > PrimitiveString;
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(const wchar_t*);
+template<> PrimitiveString::~basic_string();
+template<> PrimitiveString& PrimitiveString::operator=(const PrimitiveString&);
 #include "ECBase/ECString.h"
-#undef wstring
-#include "GraphicsStructures/MeshChunk.h"
-#include <xutility>
-namespace std {
-template<> class vector<unsigned int> {
-public:
- int unk0; unsigned* m_begin; unsigned* m_end; unsigned* m_limit;
- struct iterator { vector* container; unsigned* ptr; };
- iterator insert(iterator, const unsigned&);
- __forceinline unsigned size() const { if(m_begin == 0) return 0; return (unsigned)(m_end-m_begin); }
- __forceinline unsigned capacity() const { if(m_begin == 0) return 0; return (unsigned)(m_limit-m_begin); }
- __forceinline void push_back(const unsigned& x, unsigned value) {
-  if(size() < capacity()) { unsigned* end=m_end; *end=value; m_end=end+1; }
-  else { iterator where={this,m_end}; if(!(m_begin<=m_end)) _invalid_parameter_noinfo(); insert(where,x); }
- }
-};
+
+template<> void std::vector<ECBase::PoolString>::push_back(const ECBase::PoolString&);
+template<> std::vector<unsigned>::iterator std::vector<unsigned>::insert(iterator, const unsigned&);
+
+// Mesh and MeshChunk call ECString operations on fields their shared headers spell std::wstring.
+namespace MeshMemberTypes {
+    typedef ECBase::ECString wstring;
+    template<class T> class vector : public std::vector<T> {
+    public:
+        // The in-place append uses the live pointer value. Insert takes its address.
+        __forceinline void AppendChunk(const T& address, T value) {
+            if (size() < capacity())
+                _Mylast = _Ufill(_Mylast, 1, value);
+            else
+                insert(end(), address);
+        }
+    };
 }
+#define std MeshMemberTypes
+#include "GraphicsStructures/MeshChunk.h"
+#undef std
+#include <xutility>
 // The verified headers retain independent dependency snapshots.
 #define vector HolderVector
 #define ECDynArray HolderArray
 #define Mutex HolderMutex
+#define std HolderTypes
 #include "Multithreading/SynchSafePointerListBase.h"
+#undef std
 #undef Mutex
 #undef ECDynArray
 #undef vector
@@ -39,8 +54,9 @@ public:
 
 #define SynchSafePointerListBase MeshPointerListBase
 #define SynchSafePointerList MeshPointerList
-// Supply the out-of-line assignment used by this translation unit.
+#define std MeshMemberTypes
 #include "GraphicsStructures/Mesh.h"
+#undef std
 #undef SynchSafePointerList
 #undef SynchSafePointerListBase
 #include "GraphicsStructures/VertexElement.h"
@@ -53,19 +69,20 @@ extern Graphics::GraphicsDriver* g_primitiveGraphicsDriver;
 extern bool g_primitiveMaterialNoD, g_primitiveMaterialW;
 namespace Multithreading { template<class T> class SynchSafePointer { public: T* p; bool weak; SynchSafePointer(T*); void Release(); ~SynchSafePointer(){Release();} T* Get(); }; }
 template<class T> T* Multithreading::SynchSafePointer<T>::Get() { return p; }
-namespace std { template<> class vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> > { public: int x[4]; void push_back(const Multithreading::SynchSafePointer<GraphicsStructures::Mesh>&); }; }
+template<> void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(const Multithreading::SynchSafePointer<GraphicsStructures::Mesh>&);
 namespace GraphicsStructures {
-class ObjectNodeMeshBlueprint { public: ObjectNodeMeshBlueprint(); char pad0[0xc0]; std::wstring name, name2; char padf8[0x14c-0xf8]; MeshChunk* chunk; int unk150, unk154; std::wstring material; char pad174[0x1d0-0x174]; };
-class ObjectBlueprint { public: ObjectBlueprint(int); int unk0,unk4; std::wstring name; std::vector<std::wstring> names; std::vector<Multithreading::SynchSafePointer<Mesh> > meshes; ObjectNodeMeshBlueprint* node; Graphics::GraphicsDriver* driver; char pad4c[0x20]; int unk6c; char pad70[0x160-0x70]; };
+class ObjectNodeMeshBlueprint { public: ObjectNodeMeshBlueprint(); char pad0[0xc0]; ECBase::PoolString name, name2; char padf8[0x14c-0xf8]; MeshChunk* chunk; int unk150, unk154; ECBase::PoolString material; char pad174[0x1d0-0x174]; };
+class ObjectBlueprint { public: ObjectBlueprint(int); int unk0,unk4; ECBase::PoolString name; std::vector<ECBase::PoolString> names; std::vector<Multithreading::SynchSafePointer<Mesh> > meshes; ObjectNodeMeshBlueprint* node; Graphics::GraphicsDriver* driver; char pad4c[0x20]; int unk6c; char pad70[0x160-0x70]; };
 const wchar_t* __cdecl GetPrimitiveMaterial(bool,bool,bool);
 struct Vec3 {float x,y,z;}; struct Vertex {float x,y,z,w;};
-__forceinline MeshChunk* InitializePrimitiveChunk(MeshChunk* input, Multithreading::SynchSafePointer<Mesh>& mesh, int primitiveCount, int indexCount, int type, int count) {
- MeshChunk* chunk=input;
- ((std::wstring&)chunk->name)=mesh.Get()->name; chunk->vertexSize=16; chunk->unk28=primitiveCount; chunk->indexCount=indexCount; chunk->unk30=type; chunk->indexFormat=0; chunk->unk40=0; chunk->unk44=0; chunk->unk50=0; _ReadWriteBarrier(); chunk->vertexCount=count;
+__forceinline MeshChunk* InitializePrimitiveChunk(MeshChunk* chunk, Multithreading::SynchSafePointer<Mesh>& mesh, int primitiveCount, int indexCount, int type, int count) {
+ const unsigned chunkAddress = reinterpret_cast<unsigned>(chunk);
+ chunk->name.textref() = mesh.Get()->name;
+ chunk->vertexSize=16; chunk->unk28=primitiveCount; chunk->indexCount=indexCount; chunk->unk30=type; chunk->indexFormat=0; chunk->unk40=0; chunk->unk44=0; chunk->unk50=0; _ReadWriteBarrier(); chunk->vertexCount=count;
  chunk->vertexElements=new VertexElement[3];
  chunk->vertexElements[0].stream=0; chunk->vertexElements[0].unk4=0; chunk->vertexElements[0].unk8=2; chunk->vertexElements[0].usage=0; chunk->vertexElements[0].usageIndex=0; chunk->vertexElements[0].unk14=0;
  chunk->vertexElements[1].stream=0; chunk->vertexElements[1].unk4=12; chunk->vertexElements[1].unk8=4; chunk->vertexElements[1].usage=10; chunk->vertexElements[1].usageIndex=0; chunk->vertexElements[1].unk14=0; chunk->vertexElements[2].stream=-1;
- ((std::vector<unsigned>&)mesh.Get()->chunks).push_back((const unsigned&)input,(unsigned)chunk);
+ mesh.Get()->chunks.AppendChunk(chunkAddress, reinterpret_cast<unsigned>(chunk));
  return chunk;
 }
 // FUNCTION: 0x00557590
@@ -80,16 +97,17 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
  mesh.Get()->deviceBuffer0=g_primitiveGraphicsDriver->CreateVertexStream(vertices,count*16,2,1,0,0);
  if(indices && indexCount>0) mesh.Get()->deviceBuffer1=g_primitiveGraphicsDriver->CreateIndexStream(indices,indexCount*2,2,mesh.Get()->unk34); else mesh.Get()->deviceBuffer1=0;
  delete[] (float*)vertices;
- ((ECBase::ECString*)&mesh.Get()->name)->Assign(L"Primitive");
+ mesh.Get()->name.Assign(L"Primitive");
  mesh.Get()->unk24=1; mesh.Get()->ownsDeviceBuffers=(int)g_primitiveGraphicsDriver; mesh.Get()->unk48[0]=count*16;
  MeshChunk* chunk=InitializePrimitiveChunk(new MeshChunk,mesh,primitiveCount,indexCount,type,count);
  Multithreading::SynchSafePointer<ObjectBlueprint> result(new ObjectBlueprint(1));
  ObjectNodeMeshBlueprint* node=new ObjectNodeMeshBlueprint;
  node->name=mesh.Get()->name; node->name2=mesh.Get()->name; node->unk150=count; node->chunk=chunk;
- node->material=std::wstring(GetPrimitiveMaterial(g_primitiveMaterialW,g_primitiveMaterialNoD,false));
- result.Get()->name=mesh.Get()->name; std::wstring* meshName=&mesh.Get()->name;
- std::vector<std::wstring>* names=&result.Get()->names;
- names->push_back((std::wstring&)*meshName);
+ node->material = ECBase::PoolString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
+ result.Get()->name = mesh.Get()->name;
+ const ECBase::PoolString& meshName = mesh.Get()->name;
+ std::vector<ECBase::PoolString>& names = result.Get()->names;
+ names.push_back(meshName);
  std::vector<Multithreading::SynchSafePointer<Mesh> >* meshes=&result.Get()->meshes;
  meshes->push_back(mesh); result.Get()->node=node; result.Get()->driver=g_primitiveGraphicsDriver; result.Get()->unk6c=1;
  return result;

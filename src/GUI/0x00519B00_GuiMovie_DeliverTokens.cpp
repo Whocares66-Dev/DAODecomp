@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();

@@ -7,7 +7,7 @@ class CVirtualMachine {
 public:
     int StackPopFloat(float* value);
     int StackPopInteger(int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_VirtualMachine;
@@ -64,8 +64,7 @@ int ClientScriptCommand::FLOATTOSTRING(int commandId, int argumentCount)
         ECBase::ECString::Format(&fmt, (unsigned short*)L"%%%2d.%02df", width, precision);
     else
         ECBase::ECString::Format(&fmt, (unsigned short*)L"%%%1d.%02df", width, precision);
-    const wchar_t* format = fmt.heap;
-    if (fmt._Myres < 8) format = fmt.buffer;
+    const wchar_t* format = fmt.c_str();
     ECBase::ECString::Format(&out, (unsigned short*)format, value);
     if (g_VirtualMachine->StackPushString(&out) == 0)
         return -0x27e;

@@ -1,12 +1,12 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // The named lookup is defined alongside GdaStore::FindTable in Resources.
-#define LoadEnvironmentTables() LoadEnvironmentTables(); C2DASource* FindTableByName(std::wstring* name)
+#define LoadEnvironmentTables() LoadEnvironmentTables(); C2DASource* FindTableByName(ECBase::ECString* name)
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #undef LoadEnvironmentTables
 extern wchar_t DAT_00adee0c[];
 class ScriptString {
-    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
     void FUN_004C0D90();
     void FUN_004C0DB0();
 public:
@@ -18,7 +18,7 @@ typedef ScriptString (ECBase::ECString::*TrimMethod)(void*);
 class String { public: ScriptString ToLowerAscii(); };
 
 extern CRules* g_rules;
-class CVirtualMachine { public: int StackPopInteger(int*); int StackPopString(std::wstring*); int StackPushString(std::wstring*); int StackPushResource(std::wstring*); int StackPushInteger(int); int StackPushFloat(float); };
+class CVirtualMachine { public: int StackPopInteger(int*); int StackPopString(ECBase::ECString*); int StackPushString(ECBase::ECString*); int StackPushResource(ECBase::ECString*); int StackPushInteger(int); int StackPushFloat(float); };
 extern CVirtualMachine* g_VirtualMachine;
 class ClientScriptCommand { public: int GETM2DASTRING(int, int); };
 // FUNCTION: 0x006D6AF0

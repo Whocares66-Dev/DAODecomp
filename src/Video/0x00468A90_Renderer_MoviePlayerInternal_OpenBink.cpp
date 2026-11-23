@@ -1,13 +1,7 @@
 #include <windows.h>
 #include <xstring>
-// Complete the game-specific overloads used by this function.
-#define replace(...) replace(__VA_ARGS__); unsigned rfind(const wchar_t*); std::string FUN_004C3AE0()
-#pragma optimize("", off)
-#define throw(...)
 #include "ECBase/ECString.h"
-#undef throw
-#pragma optimize("", on)
-#undef replace
+#include "MD5.h"
 
 extern "C" __declspec(dllimport) void* __stdcall BinkOpen(const char* name, unsigned flags);
 
@@ -20,24 +14,25 @@ public:
 };
 }
 
-#pragma inline_depth(0)
+#pragma inline_depth(255)
 // FUNCTION: 0x00468A90
 void* Renderer::MoviePlayerInternal::OpenBink(void* path, unsigned flags)
 {
-    std::wstring* p = (std::wstring*)path;
+    ECBase::ECString* p = (ECBase::ECString*)path;
     ECBase::ECString* s = (ECBase::ECString*)path;
     int slash = (int)p->rfind(L"\\") + 1;
     ECBase::ECString dirA = s->Left(slash);
-    int cap = (int)p->_Mysize;
+    int cap = (int)p->size();
     int idx = (int)p->rfind(L"\\");
     ECBase::ECString dirB = s->Right((cap - idx) - 1);
     wchar_t cwd[0x104];
     GetCurrentDirectoryW(0x104, cwd);
-    SetCurrentDirectoryW(dirA._Myres >= 8 ? dirA.heap : dirA.buffer);
+    SetCurrentDirectoryW(dirA.c_str());
 
     NarrowLayout tmp;
-    typedef std::string* (std::wstring::*Narrow)(std::string*);
-    std::string* t = (dirB.*reinterpret_cast<Narrow>(&std::wstring::FUN_004C3AE0))((std::string*)&tmp);
+    // Reuse the existing declaration of the unnamed thiscall conversion.
+    typedef std::string* (ECBase::ECString::*Narrow)(std::string*);
+    std::string* t = (dirB.*reinterpret_cast<Narrow>(&WString::FUN_004C3AE0))((std::string*)&tmp);
     NarrowLayout* view = (NarrowLayout*)t;
     const char* name = view->capacity >= 0x10 ? view->ptr : (char*)&view->ptr;
     void* h = BinkOpen(name, flags);

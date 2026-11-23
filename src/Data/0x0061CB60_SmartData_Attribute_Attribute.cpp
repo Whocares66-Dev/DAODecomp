@@ -4,7 +4,7 @@ namespace SmartData {
 class NoMemberLookup {};
 class ObserverNotification { public: virtual ~ObserverNotification(); };
 template<class T, class L, class S, class N> class Attribute;
-class InternalStorage { public: int unk08; std::wstring value; InternalStorage(const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>&); };
+class InternalStorage { public: int unk08; ECBase::ECString value; InternalStorage(const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>&); };
 template<class T, class L, class S, class N> class Attribute : public IAttribute, public InternalStorage, public ObserverNotification {
 public:
     Attribute(const Attribute&);

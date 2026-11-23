@@ -9,7 +9,7 @@ public:
     static bool __cdecl FormatNumber(std::wstring* number, ECBase::ECString* out, int decimals);
 };
 
-#pragma inline_depth(1)
+#pragma inline_depth(2)
 // FUNCTION: 0x00620680
 bool __cdecl DateTimeLocalization::FormatNumber(std::wstring* number, ECBase::ECString* out, int decimals)
 {
@@ -19,7 +19,7 @@ bool __cdecl DateTimeLocalization::FormatNumber(std::wstring* number, ECBase::EC
     ECBase::ECString s58;
     unsigned long locale = 0;
     if (ReadColumn(0xa906972, &s58)) {
-        locale = wcstoul((s58._Myres >= 8 ? s58.heap : s58.buffer), 0, 0);
+        locale = wcstoul(s58.c_str(), 0, 0);
     }
     if (locale == 0) {
         locale = 0x400;
@@ -33,8 +33,8 @@ bool __cdecl DateTimeLocalization::FormatNumber(std::wstring* number, ECBase::EC
     sep.b = 0;
     sep.c = 0;
     sep.d = 0;
-    sep.a = *(thou._Myres >= 8 ? thou.heap : thou.buffer);
-    sep.c = *(dec._Myres >= 8 ? dec.heap : dec.buffer);
+    sep.a = *thou.c_str();
+    sep.c = *dec.c_str();
 
     NUMBERFMTW fmt;
     memset(&fmt.LeadingZero, 0, sizeof(fmt) - sizeof(fmt.NumDigits));
@@ -45,7 +45,7 @@ bool __cdecl DateTimeLocalization::FormatNumber(std::wstring* number, ECBase::EC
     fmt.lpThousandSep = &sep.a;
     fmt.lpDecimalSep = &sep.c;
 
-    const wchar_t* lpValue = (number->_Myres >= 8 ? number->heap : number->buffer);
+    const wchar_t* lpValue = number->c_str();
     wchar_t buf[256];
     int n = GetNumberFormatW(locale, 0, lpValue, &fmt, buf, 0xff);
     if (n > 0) {

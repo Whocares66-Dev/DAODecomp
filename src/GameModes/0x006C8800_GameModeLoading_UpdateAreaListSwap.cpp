@@ -11,6 +11,19 @@
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
 #include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+// The executable calls the scalar find overload out of line. This is only an
+// instantiation declaration; the VC8 implementation remains unchanged.
+extern template __declspec(noinline) ECBase::PoolString::size_type ECBase::PoolString::find(wchar_t, ECBase::PoolString::size_type) const;
+
+// The numeric concatenation entry point receives a string in ecx.
+// Keep its local ABI adapter separate from the canonical ECString declaration.
+struct TelemetryText {
+    ECBase::ECString FUN_004C3510(long);
+};
+struct LoadingTreeName : ECBase::ECString {
+    // Preserve the temporary's base-constructor call and separate argument load.
+    __forceinline LoadingTreeName(const wchar_t* text) : ECBase::ECString(text) {}
+};
 
 extern "C" unsigned long __stdcall GetTickCount();
 class EclipseGame;
@@ -151,7 +164,7 @@ class RIMTree;
 
 class ModuleResourceManager : public RIMTreeManager {
     public:
-        bool SetCurrentTree(const std::wstring&);
+        bool SetCurrentTree(const ECBase::ECString&);
 };
 class CClientExoApp {
     public:
@@ -229,7 +242,7 @@ void GameModeLoading::UpdateAreaListSwap() {
             unsigned elapsed = GetTickCount()-field150;
             float fps = frames/((float)elapsed/1000.0);
             if (EclipseGame::Get()) {
-                std::wstring text;
+                ECBase::ECString text;
                 ECBase::ECString::Format(&text, (unsigned short*)L"%f", fps);
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'HFMR', &text, 0);
             }
@@ -245,7 +258,8 @@ void GameModeLoading::UpdateAreaListSwap() {
                         if (obj) count += obj->ReturnFalse();
                     }
                     ECBase::ECString text(area->tag);
-                    text = text.Left(text.find(L'_', 0)+1).FUN_004C3510(count);
+                    typedef ECBase::ECString (ECBase::ECString::*AppendCount)(long);
+                    text = (text.Left(text.find(L'_', 0)+1).*reinterpret_cast<AppendCount>(&TelemetryText::FUN_004C3510))(count);
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'INLT', &text, 0);
                 }
             }
@@ -290,7 +304,7 @@ void GameModeLoading::UpdateAreaListSwap() {
         case 7: {
             ModuleResourceManager* m = g_clientExoApp->moduleResourceManager;
             if (m->rootTree) {
-                m->SetCurrentTree(ECBase::ECString(arrivalPoint.areaTag.c_str()));
+                m->SetCurrentTree(LoadingTreeName(arrivalPoint.areaTag.c_str()));
                 loadingState->SetListSwapStep(8);
             } else goto resetStep;
             break;

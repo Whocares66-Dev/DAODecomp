@@ -1,5 +1,3 @@
-#define DAO_EXTERNAL_WSTRING_OPERATIONS
-#define DAO_GFF_WSTRING_OPERATIONS
 #define DAO_ADOPT_STORE_TYPES
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "PartyBackpackChangedMessage.h"  // verified class header (tools/adopt.py)
@@ -166,20 +164,44 @@ __forceinline void RegisterStoreMember(SmartData::AttributeHashBase* object, ECB
     object->SetMemberName((void*)&name, hash);
 }
 
+// VC8 classifies ECString's inline wchar_t buffer as a /GS local buffer.
+// Opaque, aligned storage keeps the original frame and temporary addresses;
+// only the real ECString constructor, destructor and public API touch it.
+class StoreString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    typedef char StorageSizeCheck[sizeof(ECBase::ECString) % sizeof(int) == 0 ? 1 : -1];
+    typedef char StorageAlignmentCheck[__alignof(ECBase::ECString) <= __alignof(int) ? 1 : -1];
+    StoreString(const StoreString&);
+    StoreString& operator=(const StoreString&);
+public:
+    __forceinline StoreString(const wchar_t* text) {
+        // VC8's explicit construction avoids placement new's extra EH states.
+        get()->ECBase::ECString::ECString(text);
+    }
+    __forceinline ~StoreString() { get()->ECBase::ECString::~ECString(); }
+    __forceinline ECBase::ECString* get() {
+        return reinterpret_cast<ECBase::ECString*>(storage);
+    }
+    __forceinline operator const ECBase::ECString&() { return *get(); }
+    __forceinline ECBase::ECString* operator&() { return get(); }
+    __forceinline const wchar_t* c_str() { return get()->c_str(); }
+    __forceinline unsigned size() { return get()->size(); }
+};
+
 // FUNCTION: 0x00729D60
 GUI::GUIStore::GUIStore()
-    : GUIScene(&ECBase::ECString(L"Store"), &ECBase::ECString(L"Store"), 3, 10, 0),
+    : GUIScene(&StoreString(L"Store"), &StoreString(L"Store"), 3, 10, 0),
       attr(0), attr2(0),
-      notif0(&ECBase::ECString(L"Party.Backpack"), new PartyBackpackChangedMessage, this),
-      notif1(&ECBase::ECString(L"Store.Inventory"), new StoreChangedMessage, this)
+      notif0(&StoreString(L"Party.Backpack"), new PartyBackpackChangedMessage, this),
+      notif1(&StoreString(L"Store.Inventory"), new StoreChangedMessage, this)
 {
     {
-        ECBase::ECString name(L"GUIStore");
+        StoreString name(L"GUIStore");
         SmartData::TokenManager* manager = SmartData::TokenManager::Get();
         unsigned hash = Crc32Wide((void*)name.c_str(), name.size());
         manager->SetObject(hash, this);
         manager->inner.SetMemberName(&name, hash);
     }
-    RegisterStoreMember(this, ECBase::ECString(L"PartyBackpackView"), &attr);
-    RegisterStoreMember(this, ECBase::ECString(L"StoreView"), &attr2);
+    RegisterStoreMember(this, StoreString(L"PartyBackpackView"), &attr);
+    RegisterStoreMember(this, StoreString(L"StoreView"), &attr2);
 }

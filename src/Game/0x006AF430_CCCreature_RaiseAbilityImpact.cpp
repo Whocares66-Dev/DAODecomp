@@ -2,22 +2,33 @@
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include <windows.h>
-#include <xstring>
-#include <xlocale>
-namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
+// Preserve out-of-line STL calls, including inside the temporary wrapper.
+#pragma auto_inline(off)
+#pragma inline_depth(0)
 #include <string>
-#include <sstream>
 #include <memory>
 #include <vector>
-// Supply the out-of-line assignment omitted from the wide string specialization.
-#define size_type size_type; basic_string& operator=(const basic_string&); typedef unsigned local_size_type
-// This caller uses the out-of-line wide string constructor.
-#define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"
-#undef __forceinline
-#undef size_type
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
+// Placement construction owns no allocation to release if construction throws.
+// Force this overload inline while leaving the actual string constructor out of line.
+__forceinline void* operator new(size_t, unsigned* p) { return p; }
+// Word storage preserves the original frame without exposing basic_string internals.
+// The wrapper supplies automatic destruction on normal exit and assignment failure.
+class EventNameTemporary {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+public:
+    __forceinline EventNameTemporary(const wchar_t* text) {
+        new (storage) std::wstring(text);
+    }
+    __forceinline ~EventNameTemporary() {
+        ((std::wstring*)storage)->std::wstring::~wstring();
+    }
+    __forceinline const std::wstring& get() const {
+        return *(const std::wstring*)storage;
+    }
+};
 namespace Math { struct Vector4f { float v[4]; }; }
 // Supplement the partial CDataArrays declaration with the event setters.
 #define GetFlag(indexType) GetFlag(indexType); void SetObject(unsigned, void*); void SetVector(unsigned, Math::Vector4f*)
@@ -123,8 +134,8 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent* param_1)
         }
         ev->SetVector(0, (Math::Vector4f*)(rec + 4));
         {
-            std::wstring tmp(L"ability_core");
-            ev->name2c = tmp;
+            EventNameTemporary tmp(L"ability_core");
+            ev->name2c = tmp.get();
         }
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)attr4.Get(), (int)attr4.Get(), 10, (int)ev);
         if (GetAbilityType(rec[0], 0) == 4)

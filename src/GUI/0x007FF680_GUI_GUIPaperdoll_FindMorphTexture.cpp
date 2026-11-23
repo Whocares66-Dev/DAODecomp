@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 template<class T> inline T* GetTexture(std::vector<T>& values, unsigned i, T* dflt)

@@ -4,7 +4,7 @@
 
 class CAppearance {
 public:
-    void EquipmentPartName(std::wstring* out, unsigned char part);
+    void EquipmentPartName(ECBase::ECString* out, unsigned char part);
 };
 
 class ModelNode {
@@ -16,7 +16,7 @@ public:
     virtual void vf40();  virtual void vf44();  virtual void vf48();  virtual void vf4C();
     virtual void vf50();  virtual void vf54();  virtual void vf58();  virtual void vf5C();
     virtual void vf60();  virtual void vf64();  virtual void vf68();  virtual void vf6C();
-    virtual ModelNode* FindNode(const std::wstring* name);
+    virtual ModelNode* FindNode(const ECBase::ECString* name);
 };
 
 struct Holder {
@@ -38,9 +38,9 @@ ModelNode* FindEquipmentPartNode(CAppearance* app, ModelRef* obj, unsigned char 
     ModelNode* node = 0;
     if (obj != 0 && obj->holder->model != 0) {
         app->EquipmentPartName(&name, part);
-        if (name._Mysize != 0) {
+        if (name.size() != 0) {
             if (((ECBase::ECString*)&name)->operator==(L"<chest>")) {
-                std::wstring* p = (std::wstring*)s_chestNodeNames;
+                ECBase::ECString* p = (ECBase::ECString*)s_chestNodeNames;
                 unsigned i = 0;
                 do {
                     node = obj->holder->model->FindNode(p);

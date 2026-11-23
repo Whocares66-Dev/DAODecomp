@@ -42,8 +42,7 @@ int CCModule::GetObjectIdByTag(ECBase::ECString* tag, unsigned objectType, unsig
     TagStringStorage storage(tag);
     ECBase::ECString& s = *(ECBase::ECString*)storage.bytes;
     CGameObjectArray* objects = 0;
-    const wchar_t* p = s.heap;
-    if(s._Myres < 8) p = s.buffer;
+    const wchar_t* p = s.c_str();
     unsigned index = FindTagIndex(p);
     volatile unsigned skipLeft = skip;
     for (; tagIndex.IsValid(index); ++index) {

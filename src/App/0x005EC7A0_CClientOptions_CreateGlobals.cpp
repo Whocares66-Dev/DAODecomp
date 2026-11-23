@@ -2,7 +2,7 @@
 // Adapter for the out-of-line string lifetime routines used by this caller.
 // The owned value retains the verified standard string size and alignment.
 class StringTemporary {
-    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
     void FUN_004C2480(const wchar_t* text);
     void FUN_004C4140(const char* text);
     void FUN_004C0DB0();
@@ -10,8 +10,8 @@ public:
     __forceinline StringTemporary(const wchar_t* text) { FUN_004C2480(text); }
     __forceinline StringTemporary(const char* text) { FUN_004C4140(text); }
     __forceinline ~StringTemporary() { FUN_004C0DB0(); }
-    __forceinline void* data() { return ((std::wstring*)this)->_Myptr(); }
-    __forceinline unsigned size() { return ((std::wstring*)this)->_Mysize; }
+    __forceinline void* data() { return const_cast<wchar_t*>(((ECBase::ECString*)this)->c_str()); }
+    __forceinline unsigned size() { return ((ECBase::ECString*)this)->size(); }
 };
 
 class EclipseGame {
@@ -32,7 +32,7 @@ public:
     virtual void v2();
     virtual void v3();
     virtual void v4();
-    virtual void Register(std::wstring* name, unsigned int hash);
+    virtual void Register(ECBase::ECString* name, unsigned int hash);
 };
 class TokenManager {
 public:
@@ -97,7 +97,7 @@ void __cdecl CClientOptions::CreateGlobals(void)
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
         unsigned int h = Crc32Wide(name.data(), name.size());
         tm->SetObject(h, obj);
-        tm->inner4.Register((std::wstring*)&name, h);
+        tm->inner4.Register((ECBase::ECString*)&name, h);
     }
     {
         StringTemporary name(L"DebugOptions");
@@ -105,7 +105,7 @@ void __cdecl CClientOptions::CreateGlobals(void)
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
         unsigned int h = Crc32Wide(name.data(), name.size());
         tm->SetObject(h, sub);
-        tm->inner4.Register((std::wstring*)&name, h);
+        tm->inner4.Register((ECBase::ECString*)&name, h);
     }
     g_ClientOptionsSaved = new CClientOptions();
     g_ClientOptionsDefaults = new CClientOptions();

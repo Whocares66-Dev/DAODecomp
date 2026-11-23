@@ -1,5 +1,6 @@
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 
 struct Offer {
     ECBase::ECString uid;

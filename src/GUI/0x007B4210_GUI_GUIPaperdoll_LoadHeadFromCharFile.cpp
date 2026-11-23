@@ -11,6 +11,7 @@
 #include "Gff4/StructReader.h"
 #define wstring NativeWString
 #include "ECBase/ECString.h"
+#include <vector>
 #undef wstring
 namespace std {
 template<> class vector<ECBase::ECString, allocator<ECBase::ECString> > {

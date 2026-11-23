@@ -5,6 +5,7 @@
 #include "GUI/ScaleformAtlas.h"
 #undef std
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace Multithreading {
 class ResourceHandleBase {
 public:

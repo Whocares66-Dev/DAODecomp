@@ -30,7 +30,7 @@ public:
 }
 
 // Preserve the string local's stack protection without changing its size.
-struct SoundCategoryName : std::wstring {
+struct SoundCategoryName : ECBase::ECString {
     wchar_t protection[0];
     __forceinline SoundCategoryName() {}
     __forceinline ~SoundCategoryName() {}
@@ -57,7 +57,7 @@ public:
     float distanceScale;
     char pad38[0x40];
     std::vector<SoundDuck*> ducks;
-    std::vector<std::wstring> pauseCategories;
+    std::vector<ECBase::ECString> pauseCategories;
     char pad98[0xbe - 0x98];
     bool ownedByManager;
     char padBF[2];
@@ -65,7 +65,7 @@ public:
 
     void SmoothOcclusion(float dt);
     bool ApplyMaxDistanceScale();
-    bool SetParameter(const std::wstring& name, float value, int arg);
+    bool SetParameter(const ECBase::ECString& name, float value, int arg);
     bool IsPlaying(int arg);
     void OnStop();
     bool GetParameterInfoByIndex(int index, ParameterInfo* out);
@@ -161,7 +161,7 @@ void SoundManager::Update(int mode, float dt) {
                         }
                     }
 
-                    if (!(inst->pauseCategories.pad[1] == 0 ? 0u : (unsigned)((std::wstring*)inst->pauseCategories.pad[2] - (std::wstring*)inst->pauseCategories.pad[1])) && !keep) {
+                    if (inst->pauseCategories.empty() && !keep) {
                         delete inst;
                         --i;
                     }

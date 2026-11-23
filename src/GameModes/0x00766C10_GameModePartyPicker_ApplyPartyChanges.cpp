@@ -159,8 +159,7 @@ void GameModePartyPicker::ApplyPartyChanges()
                     && creature->id.Get() != party->GetHero()) {
                     std::wstring text;
                     int approval = party->ForScript_GetFollowerApproval(creature->id.Get());
-                    const wchar_t* name = creature->name._Myres >= 8
-                        ? *reinterpret_cast<wchar_t**>(creature->name.buffer) : creature->name.buffer;
+                    const wchar_t* name = creature->name.c_str();
                     ECBase::ECString::Format(&text, (unsigned short*)L"%s/%d", name, approval);
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FRAT', &text, 0);
                 }

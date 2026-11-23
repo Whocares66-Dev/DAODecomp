@@ -34,7 +34,7 @@ public:
 private:
     int unk40;
     int unk44;
-    std::wstring names[3];
+    ECBase::ECString names[3];
     char unk9C;
 };
 }
@@ -47,7 +47,7 @@ void EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets(void* namesArg)
 {
     const ECBase::ECDynArray<ECBase::ECString>& presets = *(const ECBase::ECDynArray<ECBase::ECString>*)namesArg;
     for (unsigned i = 0; i < 3; ++i) {
-        std::wstring name;
+        ECBase::ECString name;
         if (presets.size() > i) {
             name = presets[i];
         }

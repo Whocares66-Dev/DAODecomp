@@ -4,6 +4,7 @@
 #include <xmmintrin.h>
 #include <new>
 #include "ECBase/ECString.h"
+#include <vector>
 namespace SceneHeaderStd { using std::pair; }
 namespace MaterialHeaderStd { using ::std::pair; }
 #define std MaterialHeaderStd

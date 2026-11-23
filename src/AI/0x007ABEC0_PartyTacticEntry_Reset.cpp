@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob0 /Oy /GS /EHsc /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -57,7 +57,7 @@ template<>
 class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> : public AttrBase, public AttrSub {
 public:
     ~Attribute();
-    virtual void SetValue(const std::wstring& v);
+    virtual void SetValue(const ECBase::ECString& v);
     int pad[8];
 };
 
@@ -87,9 +87,18 @@ public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> commandItem;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemName;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> itemIcon;
-    std::wstring itemTag;
-    std::wstring itemResRef;
+    ECBase::ECString itemTag;
+    ECBase::ECString itemResRef;
 };
+
+namespace {
+// An expression temporary avoids VC8 treating a named string as a GS buffer.
+// Inline the derived constructor so SetValue uses the temporary address rather
+// than the base constructor return value, as in the original call sequence.
+struct EmptyString : ECBase::ECString {
+    __forceinline EmptyString() : ECBase::ECString(L"") {}
+};
+}
 
 // FUNCTION: 0x007ABEC0
 void PartyTacticEntry::Reset()
@@ -100,14 +109,8 @@ void PartyTacticEntry::Reset()
     command.SetValue(0);
     commandParam.SetValue(0);
     commandItem.SetValue(-1);
-    {
-        std::wstring s(L"");
-        itemName.SetValue(s);
-    }
-    {
-        std::wstring s(L"");
-        itemIcon.SetValue(s);
-    }
-    ((ECBase::ECString*)&itemResRef)->Assign(L"");
-    ((ECBase::ECString*)&itemTag)->Assign(L"");
+    itemName.SetValue(EmptyString());
+    itemIcon.SetValue(EmptyString());
+    itemResRef.Assign(L"");
+    itemTag.Assign(L"");
 }

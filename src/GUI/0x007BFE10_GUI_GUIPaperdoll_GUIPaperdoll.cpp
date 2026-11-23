@@ -16,6 +16,16 @@
 #undef GetClassInfo
 #undef RegisterClass
 
+// Explicit construction keeps the temporary's address independent of the
+// constructor return value, as in the original. Word storage avoids a GS array.
+class EquipmentPath {
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+public:
+    __forceinline EquipmentPath(const wchar_t* path) { get().ECString::ECString(path); }
+    __forceinline ~EquipmentPath() { get().~ECString(); }
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+};
+
 class CCCreature;
 
 namespace std {
@@ -184,7 +194,7 @@ GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
       flag6C(0), obj70(0), obj74(0),
       sync78(0),
       p80(0), p84(0), unk88(0),
-      tsn8C((void*)&ECBase::ECString(L"GUI.SelectedChar.Equipment"), new EquipmentChangedMessage(), this),
+      tsn8C((void*)&EquipmentPath(L"GUI.SelectedChar.Equipment").get(), new EquipmentChangedMessage(), this),
       flagD9(1),
       vecF0(0),
       attr100(std::vector<CharData*>(0)),

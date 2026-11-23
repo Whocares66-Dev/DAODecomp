@@ -3,6 +3,7 @@
 #include <windows.h>
 #pragma auto_inline(off)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 
 #pragma auto_inline(on)
 class CCWayPoint;

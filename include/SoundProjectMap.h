@@ -1,14 +1,14 @@
 #pragma once
 #include <windows.h>
+namespace ECBase { class ECString; }
 namespace std {
-class wstring;
 template<class K, class V> class map {
 public:
     void* find(void* out, void* key);
     int* operator[](void* key);
 };
 }
-template<class T> class WStringMap : public std::map<std::wstring, T> {
+template<class T> class WStringMap : public std::map<ECBase::ECString, T> {
 public:
     WStringMap(T default_value);
     void ClearAndDeleteValues();

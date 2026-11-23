@@ -49,7 +49,7 @@ class GroupedInputMappings {
 public:
     int pad0[0x2f];
     ECBase::ECString name;
-    GroupedInputs* GetAction(std::wstring key);
+    GroupedInputs* GetAction(ECBase::ECString key);
     bool HandleMessage_DisableKeyRemappingMessage(void* msg);
 };
 }
@@ -65,9 +65,9 @@ public:
 // FUNCTION: 0x00894880
 bool Eclipse::GroupedInputMappings::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage(void* msg)
 {
-    Eclipse::GroupedInputMappings::GroupedInputs* a = GetAction(std::wstring(name));
+    Eclipse::GroupedInputMappings::GroupedInputs* a = GetAction(ECBase::ECString(name));
     a->field58.vslot21(0);
-    Eclipse::GroupedInputMappings::GroupedInputs* b = GetAction(std::wstring(name));
+    Eclipse::GroupedInputMappings::GroupedInputs* b = GetAction(ECBase::ECString(name));
     b->field68.vslot21(0);
     InputMapper::Get()->unk5C = 0;
     name.Assign(DAT_00adef14);

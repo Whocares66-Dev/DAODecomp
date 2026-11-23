@@ -8,9 +8,7 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 #include <memory>
 #include <vector>
 // Declare the standard string assignment used by this caller.
-#define replace operator=(const basic_string&); basic_string& replace
 #include "ECBase/ECString.h"
-#undef replace
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -85,7 +83,7 @@ extern CClientOptions* g_ClientOptions;
 
 class SaveGame {
 public:
-    static std::wstring FindSave(const std::wstring* character, int slot, int kind);
+    static ECBase::ECString FindSave(const ECBase::ECString* character, int slot, int kind);
 };
 
 class SaveLoadProxy {
@@ -96,12 +94,12 @@ public:
     SmartData::Attribute<SaveList, SmartData::IndexedPointerMemberLookup> list134;
 
     bool CanOpenForRead(void* path);
-    bool FindResumePath(std::wstring* outPath);
+    bool FindResumePath(ECBase::ECString* outPath);
 };
 
 #pragma inline_depth(0)
 // FUNCTION: 0x006CC8C0
-bool SaveLoadProxy::FindResumePath(std::wstring* outPath)
+bool SaveLoadProxy::FindResumePath(ECBase::ECString* outPath)
 {
     bool found = false;
     if (g_ClientOptions) {

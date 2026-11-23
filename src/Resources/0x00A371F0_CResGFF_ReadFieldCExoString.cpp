@@ -40,7 +40,7 @@ void* CResGFF::ReadFieldCExoString(void* result, void* structRef, char* label, i
             unsigned int len = *puVar2;
             if ((unsigned int)structRef < len + 4) {
                 *success = 0;
-                ((std::wstring*)result)->std::basic_string<wchar_t>::basic_string(*(std::wstring*)defaultValue);
+                ((ECBase::ECString*)result)->ECBase::ECString::ECString(*(ECBase::ECString*)defaultValue);
                 return result;
             }
             *success = 1;
@@ -48,14 +48,14 @@ void* CResGFF::ReadFieldCExoString(void* result, void* structRef, char* label, i
             return result;
         }
         *success = 0;
-        ((std::wstring*)result)->std::basic_string<wchar_t>::basic_string(*(std::wstring*)defaultValue);
+        ((ECBase::ECString*)result)->ECBase::ECString::ECString(*(ECBase::ECString*)defaultValue);
         return result;
     }
     *success = 0;
-    ((std::wstring*)result)->std::basic_string<wchar_t>::basic_string(*(std::wstring*)defaultValue);
+    ((ECBase::ECString*)result)->ECBase::ECString::ECString(*(ECBase::ECString*)defaultValue);
     return result;
     }
     *success = 0;
-    ((std::wstring*)result)->std::basic_string<wchar_t>::basic_string(*(std::wstring*)defaultValue);
+    ((ECBase::ECString*)result)->ECBase::ECString::ECString(*(ECBase::ECString*)defaultValue);
     return result;
 }

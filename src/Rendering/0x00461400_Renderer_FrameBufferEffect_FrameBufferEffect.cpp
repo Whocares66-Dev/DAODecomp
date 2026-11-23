@@ -3,6 +3,7 @@
 #include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
 #undef std
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace std {
 template<> vector<void*>::vector(size_type);
 template<> void vector<void*>::_Tidy();
@@ -18,7 +19,7 @@ public:
     void DeleteResources();
 private:
     unsigned char enabled;
-    std::wstring name;
+    ECBase::ECString name;
     std::vector<void*> stages;
     NamedWStringMap resources;
     std::vector<void*> dependents;
@@ -35,5 +36,5 @@ Renderer::FrameBufferEffect::FrameBufferEffect(const void* name)
     layer = 0;
     minLod = 0;
     availability = 0;
-    ((ECBase::ECString*)&this->name)->Assign((const wchar_t*)name);
+    this->name.Assign((const wchar_t*)name);
 }

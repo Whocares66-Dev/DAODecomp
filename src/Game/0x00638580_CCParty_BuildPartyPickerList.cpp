@@ -3,6 +3,7 @@
 #pragma auto_inline(off)
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #undef throw
 #pragma auto_inline(on)
 

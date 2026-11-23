@@ -10,8 +10,8 @@ public:
     SaveGame();
     ~SaveGame();
     int pad[14];
-    unsigned char Read(std::wstring* path);
-    std::wstring GetCampaignResource();
+    unsigned char Read(ECBase::ECString* path);
+    ECBase::ECString GetCampaignResource();
 };
 namespace GUI {
 class DragonAgeGUISystem {
@@ -21,8 +21,8 @@ public:
 }
 class CClientExoApp {
 public:
-    bool LoadGameFromFile(std::wstring* path);
-    int LoadModule(std::wstring name, unsigned int a8);
+    bool LoadGameFromFile(ECBase::ECString* path);
+    int LoadModule(ECBase::ECString name, unsigned int a8);
     int pad0[0x14c / 4];
     SaveGame* saveGame;
     int pad1[(0x158 - 0x150) / 4];
@@ -36,34 +36,34 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 // Limit string lifetime inlining to its wrapper while retaining the verified type.
-struct ScopedString : std::wstring {
+struct ScopedString : ECBase::ECString {
     __forceinline ScopedString() {} 
     __forceinline ~ScopedString() try {} catch (...) { throw; } 
 };
 
-__forceinline void AssignCampaignResource(std::wstring& name, SaveGame* save) {
-    std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+__forceinline void AssignCampaignResource(ECBase::ECString& name, SaveGame* save) {
+    ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
     (name.*copy)(save->GetCampaignResource());
 }
 
 // FUNCTION: 0x005DA7B0
-bool CClientExoApp::LoadGameFromFile(std::wstring* path)
+bool CClientExoApp::LoadGameFromFile(ECBase::ECString* path)
 {
-    std::wstring& (std::wstring::*copyString)(const std::wstring&) = &std::wstring::operator=;
-    std::wstring* savedPath = path;
+    ECBase::ECString& (ECBase::ECString::*copyString)(const ECBase::ECString&) = &ECBase::ECString::operator=;
+    ECBase::ECString* savedPath = path;
     ScopedString localName;
     SaveGame* newSave = new SaveGame;
     if (newSave->Read(savedPath) == 1) {
         AssignCampaignResource(localName, newSave);
     }
-    if (localName._Mysize != 0) {
+    if (localName.size() != 0) {
         SaveGame* oldSave = saveGame;
         saveGame = newSave;
         if (LoadModule(localName, 1) == 0) {
             SaveGame* cur = saveGame;
             delete cur;
             saveGame = oldSave;
-            (((std::wstring*)&str218)->*copyString)(*savedPath);
+            (((ECBase::ECString*)&str218)->*copyString)(*savedPath);
             str234.Assign(L"");
             field250 = 0;
             field254 = 0;

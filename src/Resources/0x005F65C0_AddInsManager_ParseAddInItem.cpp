@@ -1,19 +1,18 @@
 #include <string.h>
 #include <windows.h>
-#include <xstring>
-// Retain the original out-of-line narrow construction, assignment and cleanup.
-#pragma push_macro("size_type")
-#define size_type size_type; __declspec(noinline) basic_string(const char*); basic_string(const char*, int); __declspec(noinline) basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
-#pragma inline_depth(0)
-#pragma optimize("", off)
-#pragma push_macro("throw")
-#define throw(...) __pragma(pop_macro("throw"))
 #include "ECBase/ECString.h"
-#pragma optimize("", on)
-#pragma inline_depth(8)
-__forceinline std::basic_string<wchar_t>::basic_string(const char* s, int) {
-    this->std::basic_string<wchar_t>::basic_string(s);
-}
+// Preserve the explicit out-of-line constructor call and temporary lifetime.
+class Utf8Temporary {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+public:
+    __forceinline Utf8Temporary(const char* text) {
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
+    }
+    __forceinline ~Utf8Temporary() { ((ECBase::ECString*)storage)->~ECString(); }
+    __forceinline operator const ECBase::ECString&() const {
+        return *(const ECBase::ECString*)storage;
+    }
+};
 namespace NXU { class TiXmlAttribute { public: int pad0[8]; TiXmlAttribute* next; }; }
 class TiXmlAttributeSet { public: NXU::TiXmlAttribute sentinel; __forceinline NXU::TiXmlAttribute* First() const { return sentinel.next == &sentinel ? 0 : sentinel.next; } };
 class TiXmlElement;
@@ -23,10 +22,10 @@ class TiXmlNode { public:
  TiXmlNode* FirstChild(const char*); TiXmlElement* FirstChildElement(const char*); TiXmlElement* NextSiblingElement(const char*);
 };
 class TiXmlElement : public TiXmlNode { public: TiXmlAttributeSet attributeSet; const char* GetText(); __forceinline NXU::TiXmlAttribute* FirstAttribute() { return attributeSet.First(); } };
-namespace Online { void __cdecl ParseReleaseDate(std::wstring&); }
+namespace Online { void __cdecl ParseReleaseDate(ECBase::ECString&); }
 class AddInsManager { public:
- char pad0[0x30]; std::wstring w30,w4c,w68,w84,wA0,wBC,wD8,wF4,w110,w12C,w148,w164,w180; char pad19c[0x18]; ECBase::ECString langs[10];
- std::wstring ReadLocalizedText(TiXmlElement*); void ParsePrereqItem(NXU::TiXmlAttribute*, void*); bool ParseAddInItem(TiXmlNode*);
+ char pad0[0x30]; ECBase::ECString w30,w4c,w68,w84,wA0,wBC,wD8,wF4,w110,w12C,w148,w164,w180; char pad19c[0x18]; ECBase::ECString langs[10];
+ ECBase::ECString ReadLocalizedText(TiXmlElement*); void ParsePrereqItem(NXU::TiXmlAttribute*, void*); bool ParseAddInItem(TiXmlNode*);
 };
 // FUNCTION: 0x005F65C0
 bool AddInsManager::ParseAddInItem(TiXmlNode* node) {
@@ -64,15 +63,15 @@ bool AddInsManager::ParseAddInItem(TiXmlNode* node) {
  }
  TiXmlNode* child;
  child = node->FirstChild("Image");
- if (child && child->ToElement()) { wA0 = std::wstring(child->ToElement()->GetText(), 0); }
+ if (child && child->ToElement()) { wA0 = Utf8Temporary(child->ToElement()->GetText()); }
  child = node->FirstChild("ReleaseDate");
- if (child && child->ToElement()) { w110 = std::wstring(child->ToElement()->GetText(), 0); Online::ParseReleaseDate(w110); }
+ if (child && child->ToElement()) { w110 = Utf8Temporary(child->ToElement()->GetText()); Online::ParseReleaseDate(w110); }
  child = node->FirstChild("Version");
- if (child && child->ToElement()) { w12C = std::wstring(child->ToElement()->GetText(), 0); }
+ if (child && child->ToElement()) { w12C = Utf8Temporary(child->ToElement()->GetText()); }
  child = node->FirstChild("GameVersion");
- if (child && child->ToElement()) { w148 = std::wstring(child->ToElement()->GetText(), 0); }
+ if (child && child->ToElement()) { w148 = Utf8Temporary(child->ToElement()->GetText()); }
  child = node->FirstChild("Type");
- if (child && child->ToElement()) { w180 = std::wstring(child->ToElement()->GetText(), 0); }
+ if (child && child->ToElement()) { w180 = Utf8Temporary(child->ToElement()->GetText()); }
  TiXmlElement* list = node->FirstChildElement("PrereqList");
  if (list) {
   for (TiXmlElement* item = list->FirstChildElement("PrereqItem"); item; item = item->NextSiblingElement("PrereqItem")) {

@@ -3,7 +3,7 @@
 #include "ECBase/ECString.h"
 #undef throw
 #pragma optimize("", on)
-namespace MaterialStorage { typedef std::wstring wstring; }
+namespace MaterialStorage { typedef ECBase::ECString wstring; }
 #define std MaterialStorage
 #define MATERIAL_STRING_0 MaterialString
 #define MATERIAL_STRING_1 MaterialString
@@ -133,7 +133,7 @@ void Graphics::Material::GetMemoryFootprint(int* systemBytes, int* otherBytes) {
     *piVar2 = 0;
     *otherBytes = 0;
     *piVar2 = *piVar2 + GetVectorByteSize_0x8() + 0x78;
-    *piVar2 = *piVar2 + unk1C._Mysize * 2;
+    *piVar2 = *piVar2 + unk1C.size() * 2;
     int count = semantics.count();
     int i = 0;
     if (count > 0) {

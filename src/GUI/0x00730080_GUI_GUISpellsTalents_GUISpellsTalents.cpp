@@ -1,13 +1,5 @@
 #include <windows.h>
-#include <xstring>
-// Preserve the external string construction and destruction used by this caller.
-#define throw(...)
-#define __forceinline __declspec(noinline)
-#pragma optimize("", off)
 #include "ECBase/ECString.h"
-#pragma optimize("", on)
-#undef __forceinline
-#undef throw
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -73,7 +65,7 @@ public:
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
-    GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
@@ -82,7 +74,7 @@ public:
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
-    std::wstring name;
+    ECBase::ECString name;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
     int pad1[(0xA8 - 0x9C) / 4];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> cached;
@@ -108,7 +100,7 @@ public:
     virtual void Slot2();
     virtual void Slot3();
     virtual void Slot4();
-    virtual void Register(std::wstring* name, unsigned int id);
+    virtual void Register(ECBase::ECString* name, unsigned int id);
 };
 
 class TokenManager {
@@ -122,15 +114,32 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
+// Keep string lifetimes in aligned storage so VC8 preserves the caller's EH-only
+// cookie frame; all construction, destruction and access use the real ECString.
+class ScopedECString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+public:
+    __forceinline ScopedECString(const wchar_t* s) {
+        // VC8's explicit constructor call avoids placement new's extra EH state.
+        get().ECBase::ECString::ECString(s);
+    }
+    __forceinline ~ScopedECString() { get().~ECString(); }
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline operator const ECBase::ECString&() { return get(); }
+private:
+    ScopedECString(const ScopedECString&);
+    ScopedECString& operator=(const ScopedECString&);
+};
+
 // FUNCTION: 0x00730080
 GUI::GUISpellsTalents::GUISpellsTalents()
-    : GUIScene(L"SpellsTalents", L"", 3, 10, 4)
+    : GUIScene(ScopedECString(L"SpellsTalents"), ScopedECString(L""), 3, 10, 4)
 {
-    std::wstring tag(L"GUISpellsTalents");
+    ScopedECString tag(L"GUISpellsTalents");
     SmartData::TokenManager* mgr = SmartData::TokenManager::Get();
-    const wchar_t* p = tag._Myres >= 8 ? *(const wchar_t**)tag.buffer : (const wchar_t*)tag.buffer;
-    unsigned int id = Crc32Wide((void*)p, tag._Mysize);
+    const wchar_t* p = tag.get().c_str();
+    unsigned int id = Crc32Wide((void*)p, tag.get().size());
     mgr->SetObject(id, this);
-    mgr->sub.Register(&tag, id);
+    mgr->sub.Register(&tag.get(), id);
 }
 

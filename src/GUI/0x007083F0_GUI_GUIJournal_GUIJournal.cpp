@@ -4,14 +4,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include <windows.h>
-#include <xstring>
-#define throw(...)
-#define __forceinline __declspec(noinline)
-#pragma optimize("", off)
 #include "ECBase/ECString.h"
-#pragma optimize("", on)
-#undef __forceinline
-#undef throw
 #undef GetClassInfo
 #undef RegisterClass
 // These two interface slots have concrete inherited implementations.
@@ -42,7 +35,7 @@ class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotif
 public:
     int pad[0x28 / 4];
     Attribute(const Attribute& other);
-    Attribute(void*);
+    Attribute(const ECBase::ECString&);
     ~Attribute();
 };
 
@@ -108,7 +101,7 @@ public:
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
-    std::wstring name;
+    ECBase::ECString name;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
     int layer;
     unsigned int behaviourMask;
@@ -150,31 +143,51 @@ public:
 
 
 namespace SmartData { class TokenManager { public: int unk0; Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> names; static TokenManager* Get(); void SetObject(unsigned int, SmartObject*); }; }
-unsigned int __cdecl Crc32Wide(void*, int);
+
+// Word-aligned storage preserves the original VC8 stack frame for named strings.
+// JournalText owns the ECString constructed there for its full lifetime.
+class JournalText {
+    typedef ECBase::ECString String;
+    unsigned storage[sizeof(String) / sizeof(unsigned)];
+    typedef char CheckSize[sizeof(String) % sizeof(unsigned) == 0 ? 1 : -1];
+    typedef char CheckAlignment[__alignof(unsigned) >= __alignof(String) ? 1 : -1];
+
+    JournalText(const JournalText&);
+    JournalText& operator=(const JournalText&);
+
+public:
+    __forceinline String& value() { return *reinterpret_cast<String*>(storage); }
+    __forceinline explicit JournalText(const wchar_t* text) { value().ECBase::ECString::ECString(text); }
+    __forceinline ~JournalText() { value().~String(); }
+    __forceinline operator const String&() { return value(); }
+};
+
 __forceinline void RegisterAttribute(SmartData::IAttribute* attributes, void* member, const wchar_t* label)
 {
-    std::wstring s(label);
-    void* data = s._Myres >= 8u ? s.heap : s.buffer;
-    unsigned int h = Crc32Wide(data, s._Mysize);
-    attributes->AddMember(h, member);
-    attributes->SetMemberName(&s, h);
+    JournalText text(label);
+    ECBase::ECString& name = text.value();
+    unsigned int hash = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
+    attributes->AddMember(hash, member);
+    attributes->SetMemberName(&name, hash);
 }
-// Keep the wide-string temporary's address independent of its base constructor return.
-class JournalText : public std::wstring {
-public:
-    __forceinline JournalText(const wchar_t* text) : std::wstring(text) {}
-    __forceinline operator const ECBase::ECString&() const { return *reinterpret_cast<const ECBase::ECString*>(this); }
-};
+
 // FUNCTION: 0x007083F0
 GUI::GUIJournal::GUIJournal()
  : GUIScene(JournalText(L"Journal"), JournalText(L"journal"), 3, 10, 0),
-   a0c0(&std::wstring()), a0e8(&std::wstring()), a110(false),
-   a120(&std::wstring()), a148(&std::wstring()), a170(&std::wstring()),
-   a198(&std::wstring()), a1c0(&std::wstring()), a1e8(&std::wstring()),
-   a210(&std::wstring()), a238(0), a248(false), a258(&std::wstring())
+   a0c0(ECBase::ECString()), a0e8(ECBase::ECString()), a110(false),
+   a120(ECBase::ECString()), a148(ECBase::ECString()), a170(ECBase::ECString()),
+   a198(ECBase::ECString()), a1c0(ECBase::ECString()), a1e8(ECBase::ECString()),
+   a210(ECBase::ECString()), a238(0), a248(false), a258(ECBase::ECString())
 {
     SmartData::IAttribute* attributes = this;
-    { std::wstring s(L"GUIJournal"); SmartData::TokenManager* t = SmartData::TokenManager::Get(); void* data = s._Myres >= 8u ? s.heap : s.buffer; unsigned int h = Crc32Wide(data, s._Mysize); t->SetObject(h, this); t->names.SetMemberName(&s, h); }
+    {
+        JournalText text(L"GUIJournal");
+        SmartData::TokenManager* manager = SmartData::TokenManager::Get();
+        ECBase::ECString& name = text.value();
+        unsigned int hash = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
+        manager->SetObject(hash, this);
+        manager->names.SetMemberName(&name, hash);
+    }
     RegisterAttribute(attributes, &a0c0, L"NotificationQuest");
     RegisterAttribute(attributes, &a0e8, L"NotificationQuestGroup");
     RegisterAttribute(attributes, &a110, L"NotificationQuestIsCompleted");

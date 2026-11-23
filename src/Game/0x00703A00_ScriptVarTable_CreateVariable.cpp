@@ -6,6 +6,14 @@
 #include "Command.h"  // verified class header (tools/adopt.py)
 #undef std
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+// Both empty base constructors fold to 0x004C0D90. Keep them out of line:
+// their bodies must remain opaque here to preserve new-expression EH states.
+// These are declarations of the real STL constructors, not replacement bodies.
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string();
+// Inline only the derived wrapper, as in the original type-12 allocation.
+// The real pool-string base constructor still performs initialization.
+__forceinline ECBase::ECString::ECString() {}
 class ScriptVariable;
 
 template<class T> class ScriptVariableArray {

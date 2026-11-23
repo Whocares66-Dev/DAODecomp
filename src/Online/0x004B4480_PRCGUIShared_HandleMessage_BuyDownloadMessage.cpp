@@ -5,6 +5,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include "ECBase/ECString.h"
+#include <vector>
 
 // The message header owns its compact legacy string layout.
 #define wstring MessageWideString

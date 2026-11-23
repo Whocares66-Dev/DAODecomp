@@ -23,14 +23,14 @@ public:
 
 class StringMap {
 public:
-    unsigned char Insert(const std::wstring& key, const unsigned int& value);
+    unsigned char Insert(const ECBase::ECString& key, const unsigned int& value);
 };
 
 
 class GdaTables {
 public:
     static unsigned char LoadAnimNames();
-    static IdMap<std::wstring> s_animNameById;
+    static IdMap<ECBase::ECString> s_animNameById;
     static StringMap s_animIdByName;
 };
 
@@ -38,7 +38,7 @@ public:
 class AnimNameString {
     wchar_t storage[14];
 public:
-    __forceinline AnimNameString() { ((std::wstring*)storage)->std::basic_string<wchar_t>::basic_string(); }
+    __forceinline AnimNameString() { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(); }
     __forceinline ~AnimNameString() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
 };
 #pragma inline_depth(0)

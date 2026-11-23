@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 
 namespace ECBase {
     template<class T> struct ECDynArray {

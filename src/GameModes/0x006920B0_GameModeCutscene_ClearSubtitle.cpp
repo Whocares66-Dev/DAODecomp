@@ -1,12 +1,21 @@
 // Candidate for 0x006920B0 GameModeCutscene::ClearSubtitle. Check: python tools/daocheck.py <this file>
 
-// Keep the original out-of-line string calls and legacy exception-unwind
-// bookkeeping; the verified string layout and member declarations are shared.
-#define __forceinline __declspec(noinline)
-#define throw(...)
 #include "ECBase/ECString.h"
-#undef throw
-#undef __forceinline
+
+// Integer storage preserves VC8's original buffer-security classification.
+// Construction and destruction still use the real engine string.
+class SubtitleString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+public:
+    __forceinline SubtitleString(const wchar_t* text) {
+        // VC8's explicit construction avoids placement-new unwind temporaries.
+        get()->ECBase::ECString::ECString(text);
+    }
+    __forceinline ~SubtitleString() { get()->~ECString(); }
+    __forceinline ECBase::ECString* get() {
+        return reinterpret_cast<ECBase::ECString*>(storage);
+    }
+};
 
 class SubtitleAttr {
 public:
@@ -31,7 +40,7 @@ public:
     virtual void Slot18();
     virtual void Slot19();
     virtual void Slot20();
-    virtual void GetText(std::wstring* out);
+    virtual void GetText(ECBase::ECString* out);
     void* GetAddress_0xC();
 };
 
@@ -42,14 +51,14 @@ public:
     void ClearSubtitle(ECBase::ECString* text);
 };
 
-#pragma inline_depth(0)
+#pragma inline_depth(255)
 // FUNCTION: 0x006920B0
 void GameModeCutscene::ClearSubtitle(ECBase::ECString* text)
 {
-    if (text->_Mysize != 0) {
+    if (!text->empty()) {
         ECBase::ECString* other = (ECBase::ECString*)subtitleText.GetAddress_0xC();
         if (!(*text == *other)) return;
     }
-    std::wstring s(L"");
-    subtitleText.GetText(&s);
+    SubtitleString s(L"");
+    subtitleText.GetText(s.get());
 }

@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <sstream>
 class AbilityInstance;
 namespace SmartData {
 class PointerMemberLookup {};

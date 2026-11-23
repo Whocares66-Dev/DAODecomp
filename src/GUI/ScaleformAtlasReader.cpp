@@ -2,7 +2,10 @@
 // The reader header declares its legacy string and vector layouts.
 // Keep the verified string specialization under its standard template name.
 #define wstring AtlasWideString
+#include <xlocale>
+namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
 #include "ECBase/ECString.h"
+#include <vector>
 #undef wstring
 #define vector AtlasNameVector
 #include "../../include/ScaleformAtlasReader.h"

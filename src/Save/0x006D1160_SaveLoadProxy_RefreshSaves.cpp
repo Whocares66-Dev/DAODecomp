@@ -1,22 +1,19 @@
-#pragma optimize("", off)
-#define __forceinline __declspec(noinline) inline
 #include "ECBase/ECString.h"
-#undef __forceinline
-#pragma optimize("", on)
-#define STDWSTRING_H // ECString.h supplies the real std::wstring
-#define LOCSTRING_GETTEXT_REF
-#include <LocString.h>
-
-
-__forceinline const wchar_t* StringData(const std::wstring& text) {
-    if (text._Myres >= 8) return text.heap;
-    return text.buffer;
-}
-
-// Local adapter retains the inlined derived-string construction used by this caller.
-class SaveName : public std::wstring {
+// This caller uses LocString's pool-backed text and compiler-generated destructor.
+class LocString {
 public:
-    __forceinline SaveName(const wchar_t* s) : std::wstring(s) {}
+    LocString(unsigned int stringId);
+    const ECBase::ECString& GetText();
+    unsigned char resolved, unk1, unk2, unk3;
+    unsigned int stringId;
+    ECBase::ECString text;
+    unsigned char tlkFlag, hasText, isLiteral, pad27;
+};
+
+// Preserve the caller's inlined derived-string temporary construction.
+class SaveName : public ECBase::ECString {
+public:
+    __forceinline SaveName(const wchar_t* s) : ECBase::ECString(s) {}
 };
 
 namespace ECBase {
@@ -142,12 +139,12 @@ public:
 void SaveLoadProxy::RefreshSaves()
 {
     ClearSaves();
-    if (strBC.GetRef()._Mysize != 0) {
+    if (!strBC.GetRef().empty()) {
         nextManualSlot.Set(1);
         nextAutoSlot.Set(1);
         nextQuickSlot.Set(1);
         nextPostCampaignSlot.Set(1);
-        if (strE4.GetRef()._Mysize != 0) {
+        if (!strE4.GetRef().empty()) {
             int slot = 0;
             GatherSaves(0, &slot);
             nextManualSlot.Set(slot);
@@ -164,9 +161,9 @@ void SaveLoadProxy::RefreshSaves()
             }
         }
         if (mode.Get() == 1) {
-            SaveFileInfo* info = new SaveFileInfo(-1, 0, 0, 0, (const ECBase::ECString&)SaveName(L""));
+            SaveFileInfo* info = new SaveFileInfo(-1, 0, 0, 0, SaveName(L""));
             ECBase::ECString::Format(&info->unk80.GetRef(),
-                                     (unsigned short*)StringData(LocString(0x52172).GetText()));
+                                     (unsigned short*)LocString(0x52172).GetText().c_str());
             if (g_clientExoApp->GetParty() != 0) {
                 CClientExoApp* app = g_clientExoApp;
                 unsigned int hero = g_clientExoApp->GetParty()->GetHero();

@@ -7,10 +7,7 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 #include <sstream>
 #include <memory>
 #include <vector>
-// Retain an external wide-string destructor, as used by this caller.
-#define throw() ; __forceinline void DestroyStorage()
 #include "ECBase/ECString.h"
-#undef throw
 // This message header retains a 20-byte string declaration plus explicit padding.
 #define wstring InvokeCallbackWideString
 #include "GUI/InvokeCallbackMessage.h"
@@ -46,7 +43,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_InvokeCallbackMessage(InvokeCallback
         struct V { int type; int p1; const wchar_t* str; int p3;
             __forceinline V() {}
             __forceinline V(const wchar_t* s) : type(5), str(s) {} };
-        struct Locals { V result; std::wstring a; };
+        struct Locals { V result; ECBase::ECString a; };
         Locals local = { V(), reinterpret_cast<ECBase::ECString&>(message->name3C).Trim(&DAT_00ADEE0C) };
         local.result.type = 0;
         V args(local.a.c_str());

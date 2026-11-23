@@ -2,6 +2,7 @@
 // best attempt, score 20 (0 = match), sol, from a run that did not finish (no-result: rate limited: codex usage limit: {"type":"turn.failed","error":{"message":"Youâ€™ve hit your usage limit. Visit https://ch)
 #include "SetAddInSeenMessage.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace std {
 template<> void vector<unsigned int>::_Tidy();
 template<> vector<unsigned int>::vector(const vector<unsigned int>&);

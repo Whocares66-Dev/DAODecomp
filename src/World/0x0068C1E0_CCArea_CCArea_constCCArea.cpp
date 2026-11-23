@@ -1,4 +1,3 @@
-// best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #define _interlockedbittestandset windows_interlockedbittestandset
 #define _interlockedbittestandreset windows_interlockedbittestandreset
 #include <windows.h>
@@ -7,6 +6,10 @@
 #include <map>
 #include <set>
 #include "ECBase/ECString.h"
+
+// These SDK copy constructors are out of line in the executable.
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 // The copy constructor is called out of line by CCArea.
 #define Get() Get(); Attribute(const Attribute&) throw()
 #define DefineObjectIdField(arg) DefineObjectIdField(arg); \
@@ -54,13 +57,9 @@
 #undef vector
 #undef Stub
 
-#define wstring ResourceWString
-#define ECString ResourceECString
-#define Stub ResourcesStub
+#define DAO_ADOPT_AREA_LOAD_TYPES
 #include "Resources.h"
-#undef Stub
-#undef ECString
-#undef wstring
+#undef DAO_ADOPT_AREA_LOAD_TYPES
 
 namespace SmartData {
 class NamedMemberLookup;
@@ -113,12 +112,6 @@ public:
     ~ListQueue();
     std::list<T> entries;
     int count;
-};
-}
-namespace std {
-template<> class set<unsigned int> : public _Tree<_Tset_traits<unsigned int, less<unsigned int>, allocator<unsigned int>, false> > {
-public:
-    set(const set&);
 };
 }
 class NamedHashMap { public: NamedHashMap(const NamedHashMap&); ~NamedHashMap(); int unk0[18]; };

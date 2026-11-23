@@ -1,4 +1,3 @@
-#define DAO_GFF_WSTRING_OPERATIONS
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 // This specialization inherits the IAttribute implementations of both methods.
 // Use the same declarations as GUIMain for the two inherited vtable entries.
@@ -123,6 +122,24 @@ public:
 }
 }
 
+// Integer storage preserves the original VC8 stack/EH layout without exposing
+// string internals or adding a second /GS buffer cookie. ECString owns its data.
+namespace {
+class MemberName {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    MemberName(const MemberName&);
+    MemberName& operator=(const MemberName&);
+public:
+    __forceinline ECBase::ECString& value() {
+        return *reinterpret_cast<ECBase::ECString*>(storage);
+    }
+    __forceinline MemberName(const wchar_t* text) {
+        value().ECBase::ECString::ECString(text);
+    }
+    __forceinline ~MemberName() { value().ECBase::ECString::~ECString(); }
+};
+}
+
 // FUNCTION: 0x007B7FE0
 GUI::GUIPaperdoll::CharData::CharData(const CharData& other)
     : SmartData::SmartObject(), a58(other.a58), a68(other.a68), a78(other.a78), a88(other.a88),
@@ -131,58 +148,58 @@ GUI::GUIPaperdoll::CharData::CharData(const CharData& other)
     SmartData::SmartAttribute* attr = this;
     unsigned int key;
     {
-        std::wstring name(L"Gender");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"Gender");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&a58);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Race");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"Race");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&a68);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Class");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"Class");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&a78);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Background");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"Background");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&a88);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Name");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"Name");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&a98);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"AttributeIDs");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"AttributeIDs");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&aC0);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"AttributePoints");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"AttributePoints");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&aDC);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Abilities");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"Abilities");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&aF8);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
     {
-        std::wstring name(L"Filename");
-        key = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+        MemberName name(L"Filename");
+        key = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
         attr->AddMember(key,&a130);
-        attr->SetMemberName(&name, key);
+        attr->SetMemberName(&name.value(), key);
     }
 }
 

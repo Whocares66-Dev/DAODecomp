@@ -2,16 +2,14 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 // Candidate for 0x007C74D0 MapObject::~MapObject.
 
-#define DAO_CONSOLE_WSTRING_OPERATIONS
+// Select the concrete IAttribute virtual declarations used by SmartObject.
 #define DAO_GUI_WSTRING_OPERATIONS
 // MapTrail's minimal STL declarations use the same namespace as its STL callers.
 #define std MapTrailHeaderStd
 #include "MapTrail.h"  // verified class header (tools/adopt.py)
 #undef std
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef throw
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
@@ -70,10 +68,6 @@ public:
 
 class MapLocation;
 class MapTravelPoint;
-namespace std {
-template<> __declspec(noinline) void vector<MapTrail>::_Tidy();
-template<> __forceinline vector<MapTrail>::~vector() { _Tidy(); }
-}
 
 
 class CCModule {
@@ -108,14 +102,15 @@ public:
     char padFC[0xC];
     SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> travelPathAfterRandomEncounter;
     char pad118[0xC];
-    std::wstring parentMapName;
-    std::wstring ownResourceName;
+    ECBase::ECString parentMapName;
+    ECBase::ECString ownResourceName;
     SmartData::Attribute<MapLocation*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> playerLocation;
     virtual void SaveToStruct(void* saveBlock);
     virtual ~MapObject();
 };
 
-#pragma inline_depth(0)
+// Inline the STL vector destructor while retaining its out-of-line _Tidy call.
+#pragma inline_depth(2)
 // FUNCTION: 0x007C74D0
 MapObject::~MapObject()
 {

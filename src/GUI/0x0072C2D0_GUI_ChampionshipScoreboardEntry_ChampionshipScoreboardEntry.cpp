@@ -2,11 +2,7 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-#define throw(...)
-#define __forceinline __declspec(noinline) inline
 #include "ECBase/ECString.h"
-#undef __forceinline
-#undef throw
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
 
@@ -62,7 +58,7 @@ template <class T, class L, class S, class N>
 class Attribute {
 public:
     int pad[(sizeof(T) == 1) ? 4 : 10];
-    template <class V> Attribute(const V& value);
+    Attribute(const T& value);
     ~Attribute();
 };
 template <> class Attribute<bool, NoMemberLookup, InternalStorage, ObserverNotification> {
@@ -85,34 +81,21 @@ public:
 };
 }
 
-#pragma inline_depth(0)
+namespace {
+// Binding each literal to a temporary ECString preserves the original VC8 stack frame.
+__forceinline void RegisterMember(SmartData::SmartAttribute* attr, const ECBase::ECString& name, void* field)
+{
+    unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
+    attr->AddMember(key, field);
+    attr->SetMemberName(const_cast<ECBase::ECString*>(&name), key);
+}
+}
+
 // FUNCTION: 0x0072C2D0
 GUI::ChampionshipScoreboardEntry::ChampionshipScoreboardEntry()
-    : field58(std::wstring()), field80(false), field90(false)
+    : field58(ECBase::ECString()), field80(false), field90(false)
 {
-    SmartData::SmartAttribute* attr = this;
-    {
-        std::wstring name(L"Name");
-        void* data = name.heap;
-        if (name._Myres < 8) data = &name.heap;
-        unsigned int key = Crc32Wide(data, name._Mysize);
-        attr->AddMember(key, &field58);
-        attr->SetMemberName(&name, key);
-    }
-    {
-        std::wstring winner(L"Winner");
-        void* data = winner.heap;
-        if (winner._Myres < 8) data = &winner.heap;
-        unsigned int key = Crc32Wide(data, winner._Mysize);
-        attr->AddMember(key, &field80);
-        attr->SetMemberName(&winner, key);
-    }
-    {
-        std::wstring isPlayer(L"IsPlayer");
-        void* data = isPlayer.heap;
-        if (isPlayer._Myres < 8) data = &isPlayer.heap;
-        unsigned int key = Crc32Wide(data, isPlayer._Mysize);
-        attr->AddMember(key, &field90);
-        attr->SetMemberName(&isPlayer, key);
-    }
+    RegisterMember(this, L"Name", &field58);
+    RegisterMember(this, L"Winner", &field80);
+    RegisterMember(this, L"IsPlayer", &field90);
 }

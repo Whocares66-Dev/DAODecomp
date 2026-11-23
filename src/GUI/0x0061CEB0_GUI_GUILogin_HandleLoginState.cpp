@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #define STDWSTRING_GS_BUFFER
 namespace LoginCompat {
 #include <PopupData.h>

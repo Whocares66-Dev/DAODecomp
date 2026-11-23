@@ -1,7 +1,4 @@
-// Declare the separately compiled pointer assignment alongside the header string operations.
-#define substr &operator=(const wchar_t*); basic_string substr
 #include "ECResMan/ResourceSource.h"
-#undef substr
 
 
 namespace Multithreading {
@@ -55,6 +52,8 @@ public:
 };
 }
 
+// Keep the VC8 pointer assignment out of line, as in the original constructor.
+#pragma inline_depth(0)
 // FUNCTION: 0x004CE270
 ECResMan::RIMSource::RIMSource(void* path, int prio, unsigned char flg)
     : ErfSource(), Multithreading::Task(3)

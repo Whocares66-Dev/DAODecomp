@@ -56,7 +56,7 @@ bool ReverbChannelGroup::SetPreset(ECBase::ECString* nameWString, float fadeGate
     FMOD_REVERB_PROPERTIES p = {0, -1, 7.5f, 1.0f, -10000, -10000, 0, 1.0f, 1.0f, 1.0f, -2602, 0.007f,
         {0.0f,0.0f,0.0f}, 200, 0.011f, {0.0f,0.0f,0.0f}, 0.25f, 0.0f, 0.25f, 0.0f,
         -5.0f, 5000.0f, 250.0f, 0.0f, 0.0f, 0.0f, 0x33f};
-    if (nameWString->layout().unk14) {
+    if (!nameWString->empty()) {
         if (*nameWString == L"force_generic") {
             FMOD_REVERB_PROPERTIES g = {0, 0, 7.5f, 1.0f, -1000, -100, 0, 1.49f, 0.83f, 1.0f, -2602, 0.007f,
                 {0.0f,0.0f,0.0f}, 200, 0.011f, {0.0f,0.0f,0.0f}, 0.25f, 0.0f, 0.25f, 0.0f,

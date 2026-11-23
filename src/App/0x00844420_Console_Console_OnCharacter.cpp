@@ -1,19 +1,13 @@
-// FLAGS: /O2 /Ob0 /EHs /Oy /GS /EHsc /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /EHs /Oy /GS /EHsc /Gy /GF /MT /GR
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class K, class V> class map {
-public:
-    int pad[26];
-    V& operator[](const K& key);
-};
-}
+#include <map>
 
 extern unsigned short DAT_00AF02C0;
 
 namespace Console {
 struct BoundCommand {
-    std::wstring text;
+    ECBase::ECString text;
     __declspec(noinline) ~BoundCommand();
 };
 
@@ -23,7 +17,7 @@ public:
     virtual void vfunction1();
     virtual void vfunction2();
     virtual void vfunction3();
-    virtual const std::wstring& vfunction4(std::wstring* text, int flag);
+    virtual const ECBase::ECString& vfunction4(ECBase::ECString* text, int flag);
     virtual void vfunction5();
     virtual void vfunction6();
     virtual void vfunction7();
@@ -31,10 +25,10 @@ public:
     virtual void vfunction9();
     virtual void vfunction10();
     virtual void vfunction11();
-    virtual void vfunction12(std::wstring* text, int channel, int flag, float seconds);
+    virtual void vfunction12(ECBase::ECString* text, int channel, int flag, float seconds);
     int pad0[(0x80 - 4) / 4];
-    std::map<unsigned short, std::wstring> unk80;
-    unsigned char pad1[0xEC - 0x80 - 0x68];
+    std::map<unsigned short, ECBase::ECString> unk80;
+    unsigned char pad1[0xEC - 0x80 - sizeof(std::map<unsigned short, ECBase::ECString>)];
     unsigned char unkEC;
     unsigned char pad2[0x118 - 0xED];
     int unk118[8];
@@ -58,11 +52,11 @@ ECBase::ECString* Console::Console::OnCharacter(unsigned short ch)
         } else {
             BoundCommand binding = { unk80[ch] };
             {
-                std::wstring cmd(binding.text._Myres >= 8 ? binding.text.heap : binding.text.buffer);
-                (s_result.*(&std::wstring::operator=))(vfunction4(&cmd, 0));
+                ECBase::ECString cmd(binding.text.c_str());
+                s_result = vfunction4(&cmd, 0);
             }
             {
-                std::wstring out(s_result._Myres >= 8 ? s_result.heap : s_result.buffer);
+                ECBase::ECString out(s_result.c_str());
                 vfunction12(&out, 1, 0, s_lineDuration);
             }
             lock.Unlock();
@@ -78,3 +72,4 @@ ECBase::ECString* Console::Console::OnCharacter(unsigned short ch)
 
 #pragma optimize("", off)
 Console::BoundCommand::~BoundCommand() {}
+#pragma optimize("", on)

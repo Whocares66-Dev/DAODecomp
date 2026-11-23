@@ -52,7 +52,7 @@ public:
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned int a, unsigned int b, std::wstring* s, int c);
+    void SendOnlineTelemetry(unsigned int a, unsigned int b, ECBase::ECString* s, int c);
 };
 
 class EclipseGame {

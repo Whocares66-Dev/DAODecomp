@@ -1,11 +1,11 @@
 #include "ECBase/ECString.h"
 class AliasString : public ECBase::ECString {
 public:
-    __declspec(noinline) AliasString& FUN_004C2AB0(const std::wstring& other) {
+    __declspec(noinline) AliasString& FUN_004C2AB0(const ECBase::ECString& other) {
         assign(other);
         return *this;
     }
-    __declspec(noinline) bool Less(const std::wstring* other) {
+    __declspec(noinline) bool Less(const ECBase::ECString* other) {
         return other->compare(0, other->size(), c_str(), size()) < 0;
     }
 };
@@ -41,7 +41,7 @@ bool ECFileAccess::Aliases::Add(void* name, void* path)
                 if (cur->key.operator==(*(ECBase::ECString*)name)) {
                     found = true;
                 } else {
-                    if (cur->key.Less((std::wstring*)name) != 0) {
+                    if (cur->key.Less((ECBase::ECString*)name) != 0) {
                         break;
                     }
                     prev = cur;
@@ -53,8 +53,8 @@ bool ECFileAccess::Aliases::Add(void* name, void* path)
             }
         }
         ECFileAccess::AliasNode* n = new ECFileAccess::AliasNode;
-        n->key.FUN_004C2AB0(*(std::wstring*)name);
-        n->value.FUN_004C2AB0(*(std::wstring*)path);
+        n->key.FUN_004C2AB0(*(ECBase::ECString*)name);
+        n->value.FUN_004C2AB0(*(ECBase::ECString*)path);
         n->next = cur;
         if (prev != 0) {
             prev->next = n;

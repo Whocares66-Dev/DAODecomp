@@ -47,7 +47,7 @@ private:
     int pad0[0x5C / 4];
     NodeVec nodes;
     int pad1[(0x158 - 0x64) / 4];
-    std::wstring textureVariant;
+    ECBase::ECString textureVariant;
 };
 }
 
@@ -55,7 +55,7 @@ private:
 void GraphicsStructures::Object::SetTextureVariant(ECBase::ECString* variantName)
 {
     if (((ECBase::ECString*)&textureVariant)->operator!=(variantName)) {
-        typedef std::wstring& (std::wstring::*Assignment)(const std::wstring&); Assignment operation = &std::wstring::operator=; (textureVariant.*operation)(*variantName);
+        typedef ECBase::ECString& (ECBase::ECString::*Assignment)(const ECBase::ECString&); Assignment operation = &ECBase::ECString::operator=; (textureVariant.*operation)(*variantName);
         int count;
         if (nodes.first == 0) {
             count = 0;

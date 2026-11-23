@@ -33,9 +33,9 @@ public:
 };
 }
 
-class String : public std::wstring {
+class String : public ECBase::ECString {
 public:
-    std::wstring* ToLowerAscii(std::wstring* out);
+    ECBase::ECString* ToLowerAscii(ECBase::ECString* out);
 };
 
 namespace OC3Ent { namespace Face {
@@ -67,9 +67,9 @@ public:
 };
 }
 
-template<class T> class StringMap : public stdext::hash_map<std::wstring, T> {
+template<class T> class StringMap : public stdext::hash_map<ECBase::ECString, T> {
 public:
-    typedef typename stdext::hash_map<std::wstring, T>::List List;
+    typedef typename stdext::hash_map<ECBase::ECString, T>::List List;
     struct Iterator : public List::iterator {
         bool valid;
         __forceinline Iterator() : valid(false) {}
@@ -77,7 +77,7 @@ public:
 
     char pad10[0x44 - 0x10];
     T defaultValue;
-    T* FindOrDefault(const std::wstring& key);
+    T* FindOrDefault(const ECBase::ECString& key);
 
     __forceinline void GetFirst(Iterator& result) {
         if (!data.size) {

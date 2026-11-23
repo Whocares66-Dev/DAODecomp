@@ -1,6 +1,25 @@
-// FLAGS: /O2 /Ob0 /Oy /GS /EHsc /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include <vector>
+
+// Own a real ECString in aligned word storage. VC8 otherwise treats its inline
+// character buffer as a local /GS buffer and changes the original EH-only frame.
+class MorphTargetName {
+    __declspec(align(4)) int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    MorphTargetName(const MorphTargetName&);
+    MorphTargetName& operator=(const MorphTargetName&);
+public:
+    __forceinline MorphTargetName(const wchar_t* text) {
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
+    }
+    __forceinline ~MorphTargetName() {
+        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
+    }
+    __forceinline operator const ECBase::ECString&() const {
+        return *(const ECBase::ECString*)storage;
+    }
+};
 
 namespace GUI {
 namespace HeadPreset {
@@ -64,8 +83,8 @@ public:
     int unk1F8;
 
     void ApplySliderValues(void* values, bool keep);
-    float GetMorphTargetWeight(const std::wstring& name);
-    void SetSliderTargetWeight(const std::wstring& name, float value, bool positive_side, int mesh, bool keep);
+    float GetMorphTargetWeight(const ECBase::ECString& name);
+    void SetSliderTargetWeight(const ECBase::ECString& name, float value, bool positive_side, int mesh, bool keep);
     void SetMouthHeight(float value);
     void SetLipSize(float value);
     void SetMouthWidth(float value);
@@ -84,7 +103,7 @@ public:
     void SetLipColor(float value);
     void SetBeard(float value);
     void SetStubble(float value);
-    __forceinline void ClearTarget(const wchar_t* s, int mesh) { std::wstring name(s); SetSliderTargetWeight(name, 0.0f, true, mesh, false); }
+    __forceinline void ClearTarget(const wchar_t* s, int mesh) { ECBase::ECString name(s); SetSliderTargetWeight(name, 0.0f, true, mesh, false); }
     void BuildMorphRecipe(void* recipe);
     static float s_morphWeightThreshold;
 };
@@ -106,15 +125,15 @@ void GUI::GUIPaperdoll::BuildMorphRecipe(void* recipe)
 
     char* pcVar1 = field_0x1E4;
     ECBase::ECDynArray<ECBase::ECString>* strings = (ECBase::ECDynArray<ECBase::ECString>*)pcVar1;
-    char* puVar4;
+    ECBase::ECString* morphName;
     if (3 < (strings->first == 0 ? 0u : unsigned(strings->last - strings->first))) {
         ECBase::ECString* volatile* p = &strings->first;
-        puVar4 = (char*)&(*p)[3];
+        morphName = &(*p)[3];
     } else {
-        puVar4 = (char*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
+        morphName = &ECBase::ECDynArray<ECBase::ECString>::s_default;
     }
 
-    if (*(int*)(puVar4 + 0x14) != 0) {
+    if (morphName->size() != 0) {
         SetMouthHeight(0.0f);
         SetLipSize(0.0f);
         SetMouthWidth(0.0f);
@@ -132,9 +151,9 @@ void GUI::GUIPaperdoll::BuildMorphRecipe(void* recipe)
         do {
             const wchar_t* s = names[i];
             float fVar6;
-            { std::wstring first(s); fVar6 = GetMorphTargetWeight(first); }
+            { MorphTargetName first(s); fVar6 = GetMorphTargetWeight(first); }
             if (s_morphWeightThreshold < fVar6 || fVar6 < -0.001f) {
-                const std::wstring& second = std::wstring(s);
+                MorphTargetName second(s);
                 SetSliderTargetWeight(second, 0.0f, true, e4[i], false);
             }
             ++i;

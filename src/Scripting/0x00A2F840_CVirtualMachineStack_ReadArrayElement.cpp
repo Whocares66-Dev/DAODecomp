@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 // Isolate the auxiliary vector declaration in the standalone array header.
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
@@ -13,11 +14,11 @@ template<> class vector<unsigned int> { public: unsigned int size() const; };
 // The game supplies narrow-text and resource-string constructor overloads.
 // Inherit the verified storage without adding fields.
 namespace ScriptStrings {
-class NarrowString_FUN_004C4140 : public std::wstring {
+class NarrowString_FUN_004C4140 : public ECBase::PoolString {
 public:
  NarrowString_FUN_004C4140(const char*);
 };
-class ResourceString_FUN_0069BBD0 : public std::wstring {
+class ResourceString_FUN_0069BBD0 : public ECBase::PoolString {
 public:
  ResourceString_FUN_0069BBD0(const ECBase::ECString&);
 };
@@ -63,22 +64,22 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
      break;
     }
     case 5: {
-     ECBase::ECDynArray<std::wstring*>* v = (ECBase::ECDynArray<std::wstring*>*)arr->GetStringVector();
+     ECBase::ECDynArray<ECBase::PoolString*>* v = (ECBase::ECDynArray<ECBase::PoolString*>*)arr->GetStringVector();
      if (v && elementIndex < ((std::vector<unsigned int>*)v)->size()) {
-      std::wstring* s = new std::wstring(**(std::wstring**)v->At(elementIndex));
-      ((std::wstring**)values)[destinationCell] = s;
+      ECBase::PoolString* s = new ECBase::PoolString(**(ECBase::PoolString**)v->At(elementIndex));
+      ((ECBase::PoolString**)values)[destinationCell] = s;
       break;
      }
-     ((std::wstring**)values)[destinationCell] = new ScriptStrings::NarrowString_FUN_004C4140("");
+     ((ECBase::PoolString**)values)[destinationCell] = new ScriptStrings::NarrowString_FUN_004C4140("");
      return 1;
     }
     case 0x60: {
      ECBase::ECDynArray<ECBase::ECString*>* v = (ECBase::ECDynArray<ECBase::ECString*>*)arr->GetResourceVector();
      if (v && elementIndex < ((std::vector<unsigned int>*)v)->size()) {
-      ((std::wstring**)values)[destinationCell] = new ScriptStrings::ResourceString_FUN_0069BBD0(**(ECBase::ECString**)v->At(elementIndex));
+      ((ECBase::PoolString**)values)[destinationCell] = new ScriptStrings::ResourceString_FUN_0069BBD0(**(ECBase::ECString**)v->At(elementIndex));
       break;
      }
-     ((std::wstring**)values)[destinationCell] = new ScriptStrings::NarrowString_FUN_004C4140("");
+     ((ECBase::PoolString**)values)[destinationCell] = new ScriptStrings::NarrowString_FUN_004C4140("");
      break;
     }
     case 0x10: case 0x11: case 0x12: case 0x13: case 0x14:
