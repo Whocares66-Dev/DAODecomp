@@ -6,10 +6,7 @@ namespace Multithreading {
 unsigned int GetCurrentThreadId();
 }
 
-class KeyedEntryList {
-public:
-    static bool ReleaseIfListed(void* object);
-};
+#include "Animation/KeyedEntryList.h"
 
 class ModelBase {
 public:
