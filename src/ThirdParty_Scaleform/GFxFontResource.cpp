@@ -1,4 +1,5 @@
 #include "../../include/GFxFontResource.h"
+#include "GRefCountImpl.h"
 class GMemory { public: static void __stdcall Free(void* ptr); };
 // FUNCTION: 0x0095E960
 GFxFontResource::~GFxFontResource() throw()
@@ -42,12 +43,12 @@ GFxFontResource* GFxFontResource::vfunction1(unsigned char flags)
 // FUNCTION: 0x00960330
 GFxFontResource::GFxFontResource(GFxFont* volatile input, ResourceHandle* handle) throw() {  GFxFont* font=input; unk10=0; unk14=0;
  unk18.ops=0; unk18.value=0;
- if (font) font->unk8->add(font);
- if (unkC.pObject) unkC.pObject->unk8->release(unkC.pObject,0);
+ if (font) font->referenceOps->addRef(font);
+ if (unkC.pObject) unkC.pObject->referenceOps->release(unkC.pObject,0);
  unkC.pObject=font;
- font = font ? font->vf1() : 0; _ReadWriteBarrier(); GFxFont* other = font;
- if (other) other->unk8->add(other);
- if (unk10) unk10->unk8->release(unk10,0);
+ font = font ? font->GetTechnique() : 0; _ReadWriteBarrier(); GFxFont* other = font;
+ if (other) other->referenceOps->addRef(other);
+ if (unk10) unk10->referenceOps->release(unk10,0);
  unk10=other;
  unk20=0; unk24=0;
  if (handle->ops) handle->ops->AddRef(handle->value);

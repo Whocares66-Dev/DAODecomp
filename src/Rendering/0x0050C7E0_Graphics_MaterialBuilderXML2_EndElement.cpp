@@ -1,84 +1,63 @@
+#include "Graphics/MaterialBuilderTemp.h"
 #include <windows.h>
 #define std MaterialParamTemp_std
-#define MaterialBuilderTemp MaterialParamTemp_MaterialBuilderTemp
 #define ECBase MaterialParamTemp_ECBase
 #include "Graphics/MaterialParamTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #undef ECBase
 #define std MaterialSemanticTemp_std
-#define MaterialBuilderTemp MaterialSemanticTemp_MaterialBuilderTemp
 #define ECBase MaterialSemanticTemp_ECBase
 #include "Graphics/MaterialSemanticTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #undef ECBase
 #define std MaterialEffectParamTemp_std
-#define MaterialBuilderTemp MaterialEffectParamTemp_MaterialBuilderTemp
 #include "Graphics/MaterialEffectParamTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #define std MaterialLogicTestTemp_std
-#define MaterialBuilderTemp MaterialLogicTestTemp_MaterialBuilderTemp
 #include "Graphics/MaterialLogicTestTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #define std MaterialInternalParamTemp_std
-#define MaterialBuilderTemp MaterialInternalParamTemp_MaterialBuilderTemp
 #define ECBase MaterialInternalParamTemp_ECBase
 #define MaterialPassTemp MaterialInternalParamTemp_MaterialPassTemp
 #define MaterialParam MaterialInternalParamTemp_MaterialParam
 #include "Graphics/MaterialInternalParamTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #undef ECBase
 #undef MaterialPassTemp
 #undef MaterialParam
 #define std MaterialParamSetTemp_std
-#define MaterialBuilderTemp MaterialParamSetTemp_MaterialBuilderTemp
 #include "Graphics/MaterialParamSetTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #define std MaterialRequiredStreamTemp_std
-#define MaterialBuilderTemp MaterialRequiredStreamTemp_MaterialBuilderTemp
 #include "Graphics/MaterialRequiredStreamTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #define std MaterialTechniqueTemp_std
-#define MaterialBuilderTemp MaterialTechniqueTemp_MaterialBuilderTemp
 #define ECBase MaterialTechniqueTemp_ECBase
 #include "Graphics/MaterialTechniqueTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #undef ECBase
 #define std MaterialLogicTemp_std
-#define MaterialBuilderTemp MaterialLogicTemp_MaterialBuilderTemp
 #define ECBase MaterialLogicTemp_ECBase
 #include "Graphics/MaterialLogicTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #undef ECBase
 #define std MaterialBuilderTemp_std
 #include "Graphics/MaterialBuilderTemp.h"
 #undef std
 #define std MaterialTemp_std
-#define MaterialBuilderTemp MaterialTemp_MaterialBuilderTemp
 #define ECBase MaterialTemp_ECBase
 #define MaterialSemanticTemp MaterialTemp_MaterialSemanticTemp
 #define ResourceHandle MaterialTemp_ResourceHandle
 #include "Graphics/MaterialTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #undef ECBase
 #undef MaterialSemanticTemp
 #undef ResourceHandle
 #include "ResourceHandle.h"
 #define std MaterialPassTemp_std
-#define MaterialBuilderTemp MaterialPassTemp_MaterialBuilderTemp
 #define ECBase MaterialPassTemp_ECBase
 #include "Graphics/MaterialPassTemp.h"
 #undef std
-#undef MaterialBuilderTemp
 #undef ECBase
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)

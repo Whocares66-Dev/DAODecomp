@@ -1,16 +1,6 @@
 #pragma once
 
-class GDebugAllocator {
-public:
-    virtual ~GDebugAllocator() {}
-    virtual void Free(void*, int, int, int, int);
-    virtual void* Alloc(unsigned int, int, int, int, int);
-    virtual void* Realloc(void*, unsigned int, int, int, int, int);
-    virtual void vf10();
-    virtual void* AllocAligned(unsigned int, unsigned int, unsigned int, int, int, int, int);
-    virtual void vf18();
-    virtual void vf1C();
-};
+#include "../GDebugAllocator.h"
 
 namespace GUI {
 class ScaleformDebugMemoryAllocator : public GDebugAllocator {

@@ -1,5 +1,5 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFxFont.h"
 namespace GMemory { void __stdcall Free(void*); }
 template<class T, int N> class GPodBVector { public: int data[5]; ~GPodBVector() throw(); };
 template<class T> class GPtr { public: T* p; ~GPtr() throw() { if (p) { void (__fastcall *f)(T*, int) = (void (__fastcall *)(T*, int))(*(void*** )((char*)p + 8))[1]; f(p, 0); } } };
@@ -8,24 +8,17 @@ template<class T> class GFxCompactedFont { public:
  float FUN_0095ECE0(int); double FUN_0095ED40(unsigned, unsigned);
  ~GFxCompactedFont() throw() { if (unk2C) GMemory::Free(unk2C); }
 };
-class GFxFont : public GRefCountBase<GFxFont> { public:
- virtual ~GFxFont() throw() {}
- virtual int GetTechnique(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
- virtual float vfunction9(unsigned); virtual float vfunction10(unsigned, unsigned); virtual float vfunction11(unsigned); virtual float vfunction12(unsigned);
- virtual void vf30(); virtual int GetColumnCount(); virtual void vf38(); virtual bool vfunction16(); virtual void vf40();
- int pad10[4];
-};
 class GFxFontDataCompactedSwf : public GFxFont {
 public:
  virtual ~GFxFontDataCompactedSwf() throw();
- virtual int GetTechnique();
- virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
+ virtual GFxFont* GetTechnique();
+ virtual void vf08(void*); virtual int vf0C(unsigned short); virtual void vf10(); virtual void vf14(); virtual GRefCountedObject* Get(unsigned, unsigned); virtual void vf1C();
  virtual float vfunction9(unsigned int index);
  virtual float vfunction10(unsigned a, unsigned b);
  virtual float vfunction11(unsigned index);
  virtual float vfunction12(unsigned index);
- virtual void vf30(); virtual int GetColumnCount(); virtual void vf38();
- virtual bool vfunction16(); virtual void vf40();
+ virtual Rect* vf30(unsigned, Rect*); virtual int GetColumnCount(); virtual const char* vf38() const;
+ virtual bool vf3C(); virtual void* vfunction17(void*);
  float FUN_009606C0(unsigned index); float FUN_00960770(unsigned index);
  GPtr<void> unk20; GPodBVector<unsigned char,12> unk24; GFxCompactedFont<GPodBVector<unsigned char,12> > unk38;
 };

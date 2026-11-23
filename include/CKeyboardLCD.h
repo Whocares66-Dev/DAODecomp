@@ -5,19 +5,7 @@
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 void* __cdecl operator new(unsigned int);
-class CEzLcd {
-public:
-    char pad0[0x33c];
-    CEzLcd(); ~CEzLcd();
-    void FUN_008974F0(int); int IsConnected();
-    void SetAsLCDForegroundApp(int); void ModifyControlsOnPage(int);
-    int AddBitmap(); void SetBitmap(int,int); void SetOrigin(int,int,int);
-    void AddNewPage(); int AddText(int,int,int,int);
-    int Initialize(int,int,int,int,int,int);
-    int ButtonIsPressed(int); int SetText(int,int); int SetVisible(int,int); void Update();
-    void FUN_008978D0(int); void FUN_00897960();
-    void FUN_00897440(int,void*); void FUN_00897460(int,int); void FUN_008974A0(int,int);
-};
+class CEzLcd;  // Only a pointer is stored here; implementation includes CEzLcd.h.
 
 class CKeyboardLCD {
 public:

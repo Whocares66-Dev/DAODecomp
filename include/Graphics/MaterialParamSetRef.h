@@ -20,7 +20,7 @@ public:
 // Preserve the string lifetime and storage before the base header declares its helpers.
 #include "Graphics/MaterialBuilderTemp.h"
 
-inline Graphics::MaterialBuilderTemp::~MaterialBuilderTemp() {}
+
 
 namespace Graphics {
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include "Input/StateAnswer.h"
+#include "InputMapper/KeyWord.h"
 
 namespace ECMemory { void operator_delete(void* p); }
 namespace std {
@@ -89,7 +90,6 @@ public:
     unsigned int GetModifiers() const;
     union { unsigned int value; unsigned int word; };
 };
-namespace InputMapper { class KeyWord { public: int unk0, unk4; KeyWord(const unsigned int*, const unsigned int*); }; }
 namespace ECInput {
 struct Event {
     InputMapper::KeyWord key;

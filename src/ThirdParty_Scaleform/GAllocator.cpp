@@ -1,3 +1,7 @@
+// VC8 rejects an extern object declaration once its class is known to be abstract.
+class GAllocator;
+extern GAllocator DAT_00C1D430;
+
 #include "../../include/GAllocator.h"
 
 namespace ECMemory {
@@ -7,8 +11,6 @@ void __cdecl Free(void* p);
 struct GLock { ~GLock(); };
 
 extern GLock DAT_00C1D980;
-
-extern GAllocator DAT_00C1D430;
 
 // From src/ThirdParty_Scaleform/0x00419160_FUN_00419160.cpp
 // FUNCTION: 0x00419160
@@ -22,7 +24,7 @@ GAllocator* GAllocator::DeletingDestructor(unsigned char flags) {
 
 // From src/ThirdParty_Scaleform/0x0041A9E0_FUN_0041A9E0.cpp
 // FUNCTION: 0x0041A9E0
-void* GAllocator::FUN_0041A9E0(unsigned size, unsigned alignment, unsigned offset)
+void* GAllocator::AllocAligned(unsigned size, unsigned alignment, unsigned offset)
 {
     if (!alignment) alignment = 4;
     unsigned extra = offset + 2;
@@ -35,7 +37,7 @@ void* GAllocator::FUN_0041A9E0(unsigned size, unsigned alignment, unsigned offse
 
 // From src/ThirdParty_Scaleform/0x0041AA30_FUN_0041AA30.cpp
 // FUNCTION: 0x0041AA30
-void GAllocator::FUN_0041AA30(void* p)
+void GAllocator::FreeAligned(void* p)
 {
     if (p)
         Free((char*)p - *(unsigned short*)((char*)p - 2));

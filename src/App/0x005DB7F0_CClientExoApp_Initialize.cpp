@@ -16,9 +16,6 @@
 #define Stub AttributeStub
 #include "SmartData/IAttribute.h"
 #undef Stub
-#define CVirtualMachineCmdImplementer AlternateCommandBase
-#include "CVirtualMachineCmdImplementer.h"
-#undef CVirtualMachineCmdImplementer
 #define wstring ClientCommandString
 #include "CClientVirtualMachineCommands.h"
 #undef wstring

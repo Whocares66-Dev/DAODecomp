@@ -1,15 +1,6 @@
 #pragma once
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-private:
-    int _data[7];
-};
-}
+#include <xstring>
 
 class CNetLayerSessionInfo {
 public:

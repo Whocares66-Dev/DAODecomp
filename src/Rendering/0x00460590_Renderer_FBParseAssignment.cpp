@@ -14,45 +14,33 @@
 #define vector FilterVector
 #define _Vector_iterator FilterIterator
 #define ECString FilterString
-#define FrameBufferInstruction FilterInstruction
 #pragma push_macro("wstring")
 #define wstring() unsigned find(wchar_t, unsigned) const; wstring substr(unsigned, unsigned) const; wstring() __pragma(pop_macro("wstring"))
 #include "Renderer/FrameBufferFilter.h"
-#undef FrameBufferInstruction
 #undef ECString
 #undef _Vector_iterator
 #undef vector
 #define std EclipseStrings
 #define FrameBufferFilter EclipseFilter
-#define FrameBufferInstruction EclipseInstruction
 #include "Renderer/FBIAssignEclipseParameter.h"
-#undef FrameBufferInstruction
 #undef FrameBufferFilter
 #undef std
 
-#define FrameBufferInstruction VectorInstruction
 #include "Renderer/FBIAssignVector4fFromResource.h"
-#undef FrameBufferInstruction
 
-#define FrameBufferInstruction FloatReadInstruction
 #define FBFloat32Resource FloatReadResource
 #include "Renderer/FBIAssignFloat32FromResource.h"
 #undef FBFloat32Resource
-#undef FrameBufferInstruction
 
-#define FrameBufferInstruction FloatInstruction
 #define FrameBufferFilter FloatFilter
 #include "Renderer/FBIAssignFloat32.h"
 #undef FrameBufferFilter
-#undef FrameBufferInstruction
 
-#define FrameBufferInstruction FloatWriteInstruction
 #define FBFloat32Resource FloatWriteResource
 #define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
 #include "Renderer/FBIAssignFloat32ToResource.h"
 #undef FBIAssignFloat32ToResource
 #undef FBFloat32Resource
-#undef FrameBufferInstruction
 
 namespace Renderer {
 struct SurfaceResource : FrameBufferResource { unsigned width, height; };

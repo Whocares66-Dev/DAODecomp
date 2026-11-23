@@ -22,8 +22,6 @@ __forceinline Math::Sphere::Sphere(const void* point, const void* r) : center(0)
     radius = *(const float*)r;
 }
 __forceinline Math::CollisionObject::~CollisionObject() {}
-__forceinline Math::AABB::AABB()
-    : min(Vector4f::ZeroXYZ), max(Vector4f::ZeroXYZ), center(Vector4f::ZeroXYZ) {}
 struct LocalBounds {
     int words[sizeof(Math::AABB)/sizeof(int)];
     LocalBounds() { ((Math::AABB*)words)->Math::AABB::AABB(); }

@@ -4,7 +4,9 @@ __forceinline GFxImageResourceCreator& GetImageCreator() { static GFxImageResour
 
 // From src/ThirdParty_Scaleform/0x0091E4B0_FUN_0091E4B0.cpp
 // FUNCTION: 0x0091E4B0
-bool GFxImageResourceCreator::FUN_0091E4B0(GFxResource** out, GFxResource** unused, void* data0) {
+bool GFxImageResourceCreator::vf0C(void* imageData, void* resourceData, void* data0) {
+    GFxResource** out = static_cast<GFxResource**>(imageData);
+    GFxResource** unused = static_cast<GFxResource**>(resourceData);
     Data* data = (Data*)data0;
     Args args;
     args.out = out;

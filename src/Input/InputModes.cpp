@@ -68,11 +68,11 @@ bool InputModes::AllowsInput(const std::wstring& text) {
  NamedWStringMap::Iterator iter;
  for (map.Begin(iter); iter.valid; map.Next(iter)) {
   if (!(const bool&)found) {
-   bool result = map.Value(iter)->AllowsInput(text);
+   bool result = static_cast<InputModeGroup*>(map.Value(iter))->AllowsInput(text);
    found = false;
    if (result) found = true;
   } else found = true;
-  if (map.Value(iter)->BarsInput(text)) return false;
+  if (static_cast<InputModeGroup*>(map.Value(iter))->BarsInput(text)) return false;
  }
  return found;
 }
@@ -97,11 +97,11 @@ bool InputModes::AllowsText(const std::wstring& text) {
  NamedWStringMap::Iterator iter;
  for (map.Begin(iter); iter.valid; map.Next(iter)) {
   if (!(const bool&)found) {
-   bool result = map.Value(iter)->AllowsText(text);
+   bool result = static_cast<InputModeGroup*>(map.Value(iter))->AllowsText(text);
    found = false;
    if (result) found = true;
   } else found = true;
-  if (map.Value(iter)->BarsText(text)) return false;
+  if (static_cast<InputModeGroup*>(map.Value(iter))->BarsText(text)) return false;
  }
  return found;
 }

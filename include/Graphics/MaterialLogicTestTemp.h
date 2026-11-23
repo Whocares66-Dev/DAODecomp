@@ -34,7 +34,7 @@ namespace Graphics {
 #if !defined(MaterialLogicTestTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALLOGICTESTTEMP
 #endif
-class MaterialLogicTestTemp : public Graphics::MaterialBuilderTemp {
+class MaterialLogicTestTemp : public ::Graphics::MaterialBuilderTemp {
 public:
     virtual void Build();  /* override slot 1, not yet matched, named after Graphics::MaterialEffectParamTemp::Build */
     virtual void ReadAttributes(const wchar_t** attributes);  // override slot 2, matched, 0x0050B1E0

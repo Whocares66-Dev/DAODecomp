@@ -70,6 +70,7 @@ struct FBITargetObj {
 // From src/Rendering/0x0045D780_Renderer_FBICopyBackbufferToTarget_FBICopyBackbufferToTarget.cpp
 // FUNCTION: 0x0045D780
 Renderer::FBICopyBackbufferToTarget::FBICopyBackbufferToTarget(void* target)
+    : FrameBufferInstruction(8)
 {
     if (target != 0) {
         unkC = target;

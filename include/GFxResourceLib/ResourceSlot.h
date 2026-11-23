@@ -1,5 +1,6 @@
 #pragma once
 #include "GRefCountBase.h"
+#include "../GFxResourceLib.h"
 #include <windows.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -8,7 +9,6 @@ namespace GMemory { void __stdcall Free(void*); }
 class GEvent { public: __declspec(nothrow) GEvent(bool, bool) throw(); ~GEvent() throw(); };
 class GLock { public: char pad[0x14]; void Lock(); void Unlock(); };
 class GFxResource { public: void Release(); };
-class GFxResourceLib { public: class ResourceSlot; };
 class ResourceKey { public: virtual void f0(); virtual void f1(); virtual void f2(int); };
 class ResourceSlotMap { public: void FUN_0090B410(ResourceKey**); };
 class ResourceLibData { public: char pad[0x14]; GLock lock; ResourceSlotMap map; };

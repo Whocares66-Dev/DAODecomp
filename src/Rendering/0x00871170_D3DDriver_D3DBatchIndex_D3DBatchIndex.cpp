@@ -2,11 +2,8 @@
 #include "General/Token.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class MemoryFootprintTally; }
 
-// Batch's recovered header embeds smaller, independent base declarations.
 #define _purecall(...) CollectResourceFootprint(Graphics::MemoryFootprintTally* tally)
-#define Token BatchToken
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef Token
 #undef _purecall
 
 namespace D3DDriver {

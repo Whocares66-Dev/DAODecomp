@@ -4,52 +4,42 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-struct _Container_base {};
-struct _Iterator_base {
-    const _Container_base* container;
-    _Iterator_base() : container(0) {}
-};
+namespace Pathfinding {
+// Preserve the checked iterator and volatile increment emitted by the original.
+template<class T> struct VectorAccess : std::vector<T> {
 
-template<class T> struct VectorAccess : vector<T> {
-    void resize(unsigned count, T value);
-
-    struct iterator : _Iterator_base {
+    struct iterator : std::_Iterator_base {
         T* position;
         iterator() : position(0) {}
-        iterator(T* p, const _Container_base* owner) {
-            if (!(owner && ((vector<T>*)owner)->first <= p && p <= ((vector<T>*)owner)->last))
+        iterator(T* p, const std::_Container_base* owner) {
+            if (!(owner && ((const VectorAccess*)owner)->_Myfirst <= p && p <= ((const VectorAccess*)owner)->_Mylast))
                 _invalid_parameter_noinfo();
-            container = owner;
+            _Mycont = owner;
             position = p;
         }
         T& operator*() const {
-            if (!container) _invalid_parameter_noinfo();
-            if (!(position < ((vector<T>*)container)->last)) _invalid_parameter_noinfo();
+            if (!_Mycont) _invalid_parameter_noinfo();
+            if (!(position < ((const VectorAccess*)_Mycont)->_Mylast)) _invalid_parameter_noinfo();
             return *position;
         }
         iterator& operator++() {
-            if (!container) _invalid_parameter_noinfo();
-            if (!(position < ((vector<T>*)container)->last)) _invalid_parameter_noinfo();
+            if (!_Mycont) _invalid_parameter_noinfo();
+            if (!(position < ((const VectorAccess*)_Mycont)->_Mylast)) _invalid_parameter_noinfo();
             ++static_cast<T* volatile&>(position);
             return *this;
         }
         bool operator==(const iterator& other) const {
-            if (!(container && container == other.container)) _invalid_parameter_noinfo();
+            if (!(_Mycont && _Mycont == other._Mycont)) _invalid_parameter_noinfo();
             return position == other.position;
         }
         bool operator!=(const iterator& other) const { return !(*this == other); }
     };
-    iterator begin() { return iterator(this->first, (const _Container_base*)this); }
-    iterator finish() { return iterator(this->last, (const _Container_base*)this); }
+    iterator begin() { return iterator(this->_Myfirst, (const std::_Container_base*)this); }
+    iterator finish() { return iterator(this->_Mylast, (const std::_Container_base*)this); }
 };
 }
 
 namespace Pathfinding {
-class NodeWordTableAccess : public NodeWordTable {
-public:
-    void SetGridWidth(int width);
-};
 class FineSearch : public FineSearchBase {
 public:
     bool Search(SearchEnvironment* environment, unsigned start, unsigned goal,
@@ -91,7 +81,7 @@ bool FineSearch::Search(SearchEnvironment* environment, unsigned start, unsigned
     ((TimerUpdate)(*(void***)timer)[1])(timer, 0.0f);
     bool keepGoing = true;
     Clear();
-    ((NodeWordTableAccess*)this)->SetGridWidth(width);
+    SetGridWidth(width);
     unsigned g = goal;
     unsigned st = start;
     keptNode = st;
@@ -99,7 +89,7 @@ bool FineSearch::Search(SearchEnvironment* environment, unsigned start, unsigned
     keptH = h;
     width = pack(0.0f, h);
     expansions = 0;
-    ((std::VectorAccess<unsigned>*)outPath)->resize(0, 0);
+    ((VectorAccess<unsigned>*)outPath)->resize(0, 0);
     HeapPush(st, (unsigned*)&width);
 
     unsigned current;
@@ -109,10 +99,10 @@ bool FineSearch::Search(SearchEnvironment* environment, unsigned start, unsigned
         HeapPop();
         ++expansions;
         if (current == goal) goto found;
-        ((std::VectorAccess<unsigned>*)&successors)->resize(0, 0);
+        ((VectorAccess<unsigned>*)&successors)->resize(0, 0);
         environment->GetSuccessors(current, &successors);
-        std::VectorAccess<unsigned>::iterator it;
-        for (it = ((std::VectorAccess<unsigned>*)&successors)->begin(); it != ((std::VectorAccess<unsigned>*)&successors)->finish(); ++it) {
+        VectorAccess<unsigned>::iterator it;
+        for (it = ((VectorAccess<unsigned>*)&successors)->begin(); it != ((VectorAccess<unsigned>*)&successors)->finish(); ++it) {
             unsigned node = *it;
             int state = NodeState(node);
             switch (state) {

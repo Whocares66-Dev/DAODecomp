@@ -1,3 +1,5 @@
+#include <memory>
+namespace key_std { using ::std::allocator; }
 #include <xutility>
 #include <new>
 // Both headers declare their own VC8 string and vector layouts.

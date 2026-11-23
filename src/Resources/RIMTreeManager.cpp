@@ -45,7 +45,7 @@ RIMTreeManager::RIMTreeManager() : Messages::Observable(), rootTree(0), unloadTi
 // FUNCTION: 0x00A583F0
 void RIMTreeManager::SendRimLoaded(void* rimName)
 {
-    RimLoadedMessage msg(*(const std::wstring*)rimName);
+    RimLoadedMessage msg(*static_cast<const VC8WideString*>(rimName));
     NotifyObservers(&msg);
 }
 

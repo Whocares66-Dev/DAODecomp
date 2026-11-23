@@ -1,23 +1,14 @@
 #pragma once
 #include "GRefCountBaseImpl.h"
 class GFxResource : public GRefCountBaseImpl { public: void Release(); GFxResource* FUN_00913D70(void*, int); };
-class GFxResourceData {
-public:
-    class DataInterface {
-    public:
-        virtual ~DataInterface();
-        virtual void FUN_009CED30(void* key);
-        virtual void FUN_0095EB50(void* value);
-        virtual bool FUN_0091E4B0(GFxResource**, GFxResource**, void*) = 0;
-    };
-};
+#include "GFxResourceData/DataInterface.h"
 struct ResourceData;
 
 class GFxImageResourceCreator : public GFxResourceData::DataInterface {
 public:
     virtual ~GFxImageResourceCreator();
     static ResourceData* FUN_0091E5B0(ResourceData*, void*);
-    virtual bool FUN_0091E4B0(GFxResource**, GFxResource**, void*);
+    virtual bool vf0C(void*, void*, void*);
 };
 
 namespace GMemory {

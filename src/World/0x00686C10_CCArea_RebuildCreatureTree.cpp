@@ -1,8 +1,5 @@
 #include "KDCreatureNode.h"
-// The list header carries a legacy node layout alongside the node class header.
-#define KDCreatureNode KDCreatureNodeLayout
 #include "KDCreatureList.h"
-#undef KDCreatureNode
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class CCParty {};
 class CCCreature { public: char pad[0x41c]; int unk41C; };
@@ -49,8 +46,8 @@ void CCArea::RebuildCreatureTree() {
  std::sortNodes(treeLeavesByY,CompareByY());
  if(treeLeavesByY.size()) {
  KDCreatureNode** px=treeLeavesByX.data(); KDCreatureNode::LinkSorted(px,treeLeavesByX.size(),1); KDCreatureNode** py=treeLeavesByY.data(); KDCreatureNode::LinkSorted(py,treeLeavesByY.size(),0);
- KDCreatureList y; y.head=(KDCreatureNodeLayout*)treeLeavesByY[0]; y.node=(KDCreatureNodeLayout*)treeLeavesByY[treeLeavesByY.size()-1]; unsigned ny=treeLeavesByY.size(); y.count=ny;
- KDCreatureList x; x.head=(KDCreatureNodeLayout*)treeLeavesByX[0]; x.node=(KDCreatureNodeLayout*)treeLeavesByX[treeLeavesByX.size()-1]; unsigned nx=treeLeavesByX.size(); x.count=nx;
+ KDCreatureList y; y.head=treeLeavesByY[0]; y.node=treeLeavesByY[treeLeavesByY.size()-1]; unsigned ny=treeLeavesByY.size(); y.count=ny;
+ KDCreatureList x; x.head=treeLeavesByX[0]; x.node=treeLeavesByX[treeLeavesByX.size()-1]; unsigned nx=treeLeavesByX.size(); x.count=nx;
  creatureTree=BuildCreatureTreeNode(this,&y,&x,0);
  }
 }

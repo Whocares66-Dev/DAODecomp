@@ -1,8 +1,6 @@
 #pragma once
 
-#define _purecall Execute
 #include "Renderer/FrameBufferInstruction.h"
-#undef _purecall
 
 namespace Renderer {
 class ViewDevice;

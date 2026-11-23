@@ -17,7 +17,11 @@ public:
  WindInstance(CSpeedTreeWind*); void SetMatrixAndLeafAngleCounts(int,int); void Advance(float,void*,bool,bool);
  };
  class OscillationParameters { public: float v[4]; OscillationParameters(); __forceinline float& operator[](int i) { return v[i]; } };
- class ClothParameters { public: float values[10]; char padB8[8]; Vector3 direction; ClothParameters(); };
+ typedef Vector3 ClothDirection;
+ struct Vector3;
+#define DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
+#include "CSpeedTreeWind/ClothParameters.h"
+#undef DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
  CSpeedTreeWind(int);
  virtual ~CSpeedTreeWind();
  virtual void GetParam();

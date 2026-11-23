@@ -10,7 +10,7 @@ extern float DAT_00B4CC88;
 
 // From src/ThirdParty_Scaleform/0x0095DD90_FUN_0095DD90.cpp
 // FUNCTION: 0x0095DD90
-bool GFxFontDataCompactedSwf::vfunction16()
+bool GFxFontDataCompactedSwf::vf3C()
 {
     return unk7C != 0;
 }

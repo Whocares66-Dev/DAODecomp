@@ -4,7 +4,7 @@
 
 inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src = 0)
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src)
 {
     if (src) {
         *this = src;
@@ -41,7 +41,7 @@ bool CCArea::IsSegmentClear(void* from, void* to)
     if (scene != 0) {
         Physics::PhysicsScene* ps = (Physics::PhysicsScene*)scene->GetPhysicsScene(0);
         if (ps != 0) {
-            Math::CollisionOutputParameter out;
+            Math::CollisionOutputParameter out(0);
             // PhysicsScene::vf10 has an incomplete signature in the shared header.
             typedef bool (__thiscall *SegmentQuery)(Physics::PhysicsScene*, void*, void*, void*, int, int);
             if (!(*reinterpret_cast<SegmentQuery**>(ps))[4](ps, &out, from, to, 0x24, 0)) {

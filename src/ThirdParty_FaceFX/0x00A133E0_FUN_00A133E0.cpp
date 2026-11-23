@@ -1,6 +1,6 @@
+#include "OC3Ent/Face/FxString.h"
 #include <string.h>
 #include <new>
-#include "OC3Ent/Face/FxString.h"  // verified class header (tools/adopt.py)
 namespace OC3Ent { namespace Face {
 template<class T> struct FxArray : FxArrayBase<T> { FxArray(const FxArray&); };
 // Copies an array of strings and their contents.

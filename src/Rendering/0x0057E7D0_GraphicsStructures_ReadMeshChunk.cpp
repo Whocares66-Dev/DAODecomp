@@ -1,3 +1,6 @@
+#define Vector4f AABBBoundsVector4f
+#include "Math/AABB.h"
+#undef Vector4f
 #include <math.h>
 #include <xmmintrin.h>
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
@@ -55,13 +58,7 @@ struct __declspec(align(16)) Vector4f {
         return p;
     }
 };
-struct __declspec(align(16)) AABB {
-    virtual ~AABB() {}
-    int pad[0x40];
-    __declspec(align(16)) Vector4f min, max;
-    __declspec(align(16)) Vector4f extra;
-    AABB() {}
-};
+
 struct __declspec(align(16)) Sphere {
     virtual ~Sphere() {}
     int pad[3];
@@ -196,8 +193,8 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
     StructReader bounds = reader.GetStructField(reader.GetTemplateView().FindFieldById(8020));
     Math::AABB box;
     Math::Sphere sphere;
-    box.min = ReadVector(bounds, 8017, Math::Vector4f(0, 0, 0, 1)).AsPoint();
-    box.max = ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1)).AsPoint();
+    *(Math::Vector4f*)&box.min = ReadVector(bounds, 8017, Math::Vector4f(0, 0, 0, 1)).AsPoint();
+    *(Math::Vector4f*)&box.max = ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1)).AsPoint();
     sphere.SetCenterRadius(&ReadVector(bounds, 8019, Math::Vector4f(0, 0, 0, 1)));
     chunk->SetBounds(&sphere, &box);
     unsigned value = ReadUInt(reader, 8034);
@@ -205,3 +202,5 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
         chunk->unk54 = value;
     return true;
 }
+
+inline Math::CollisionObject::~CollisionObject() {}

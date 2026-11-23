@@ -1,25 +1,29 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFile.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-class GFileConstants {};
-class GFile : public GRefCountBase<GFile>, public GFileConstants {
-public:
- virtual ~GFile() throw();
- virtual int vf1() = 0; virtual int IsValid() = 0; virtual void v3() = 0; virtual void v4() = 0;
- virtual void Slot14() = 0; virtual void v6() = 0; virtual void slot7() = 0; virtual int v8() = 0;
- virtual int vf24(int) = 0; virtual int vfunction11(void*,void*) = 0; virtual int Slot11(int) = 0;
- virtual void unk30() = 0; virtual void v13() = 0; virtual int unk38(int) = 0; virtual void v15(int,int,int) = 0;
- virtual void v16(int) = 0; virtual int vf44(int) = 0; virtual void unk48() = 0;
-};
+
 class GDelegatedFile : public GFile {
 public:
  GDelegatedFile();
  virtual ~GDelegatedFile() throw();
- virtual int vf1(); virtual int IsValid(); virtual void v3(); virtual void v4();
- virtual void Slot14(); virtual void v6(); virtual void slot7(); virtual int v8();
- virtual int vf24(int); virtual int vfunction11(void*,void*); virtual int Slot11(int);
- virtual void unk30(); virtual void v13(); virtual int unk38(int); virtual void v15(int,int,int);
- virtual void v16(int); virtual int vf44(int); virtual void unk48();
+ virtual void GetFilePath();
+ virtual int IsValid();
+ virtual bool vf0C();
+ virtual int Tell();
+ virtual __int64 LTell();
+ virtual int GetLength();
+ virtual __int64 LGetLength();
+ virtual int GetErrorCode();
+ virtual int Write(const void*, int);
+ virtual int Read(void*, int);
+ virtual int SkipBytes(int);
+ virtual int BytesAvailable();
+ virtual bool Flush();
+ virtual int Seek(int, int);
+ virtual __int64 LSeek(__int64, int);
+ virtual bool ChangeSize(int);
+ virtual int CopyFromStream(GFile*, int);
+ virtual bool Close();
  union { GFile* pFile; GFile* delegatedFile; GFile* file; GFile* unk10; GFile* GFileConstants; };
 };

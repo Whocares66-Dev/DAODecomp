@@ -1,20 +1,7 @@
 #include <xmmintrin.h>
 #include "MeleeRing.h"  // verified class header (tools/adopt.py)
 
-// The collection header carries abbreviated versions of the shared ring types.
-#define vector RingCollectionVector
-#define ECDynArray RingCollectionDynArray
-#define FixedArray RingCollectionFixedArray
-#define Vector3 RingCollectionPosition
-#define Vec4f RingCollectionVec4
-#define MeleeRing RingCollectionEntry
-#include "MeleeRings.h"  // verified class header (tools/adopt.py)
-#undef MeleeRing
-#undef Vec4f
-#undef Vector3
-#undef FixedArray
-#undef ECDynArray
-#undef vector
+#include "MeleeRings.h"
 
 class CCCreature {
 public:

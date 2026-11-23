@@ -3,8 +3,6 @@
 #include "Math/AABB.h"  // verified class header (tools/adopt.py)
 // Preserve the originally inlined bounds construction and base destruction.
 __forceinline Math::CollisionObject::~CollisionObject() {}
-__forceinline Math::AABB::AABB()
-    : min(Vector4f::ZeroXYZ), max(Vector4f::ZeroXYZ), center(Vector4f::ZeroXYZ) {}
 // Integer storage preserves the original function's stack-buffer classification.
 struct SegmentBoundsStorage {
     int words[sizeof(Math::AABB) / sizeof(int)];

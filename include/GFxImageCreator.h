@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <new>
+#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
 #include "GFxState.h"
 #include "GImageInfo.h"
 
@@ -25,13 +26,6 @@ struct RenderInfo { int pad[5]; GRenderer* renderer; int pad18[3]; unsigned flag
 namespace GUI {
 struct ImageCreateInfo { int type, mode, unk8; union { ImageData* data; GImage* image; }; FileOpener* opener; RenderInfo* render; Log* log; JPEG* jpeg; PNG* png; bool flag; };
 }
-// VC8 emits the state vftable while constructing the image creator.
-inline GFxState::GFxState(int stateType)
-{
-    unk10 = stateType;
-    SetRefCountMode(1);
-}
-
 class GFxImageCreator : public GFxState {
 public:
     GFxImageCreator() throw() : GFxState(12), flag(false) {}

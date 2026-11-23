@@ -6,7 +6,7 @@ struct IDirect3DTexture9;
 namespace D3DDriver {
 class D3DTexture2D : public General::Token, public Graphics::IMemoryFootprint {
 public:
-    int pad0[0x10];
+    int pad0[0x11];  // deviceTexture is at +0x4C in the executable
     IDirect3DTexture9* deviceTexture;
     void CollectResourceFootprint(Graphics::MemoryFootprintTally* tally);
 };

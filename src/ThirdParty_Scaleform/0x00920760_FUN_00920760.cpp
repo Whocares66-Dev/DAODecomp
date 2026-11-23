@@ -1,21 +1,12 @@
 #include "GRefCountBase.h"
 #include "GRefCountBaseImpl.h"
-namespace StateHeader {
 #include "GFxState.h"
-}
 namespace EditorHeader {
 #include "GFxTextEditorKit.h"
 }
-namespace ClipboardHeader {
 #include "GFxTextClipboard.h"
-}
-namespace KeyMapHeader {
 #include "GFxTextKeyMap.h"
-}
-using StateHeader::GFxState;
 using EditorHeader::GFxTextEditorKit;
-using ClipboardHeader::GFxTextClipboard;
-using KeyMapHeader::GFxTextKeyMap;
 
 struct RefCountOps {
     void (__thiscall *AddRef)(GRefCountBaseImpl*);

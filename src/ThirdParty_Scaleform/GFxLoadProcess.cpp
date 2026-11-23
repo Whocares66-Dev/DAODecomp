@@ -22,7 +22,7 @@ public:
 
 // From src/ThirdParty_Scaleform/0x0091EE90_FUN_0091EE90.cpp
 // FUNCTION: 0x0091EE90
-GFxLoadProcess::GFxLoadProcess(Input* a, Owner* b, int c) throw() : GFxLoaderTask(b, 0x20001), unk24(zero_init()), unk28((Ref*)zero_init()) {
+GFxLoadProcess::GFxLoadProcess(Input* a, Owner* b, int c) throw() : GFxLoaderTask(reinterpret_cast<UnkOwner*>(b), 0x20001), unk24(zero_init()), unk28((Ref*)zero_init()) {
  unk2EC=0; unk2F0=0; unk2F4=0; unk2F8=0; unk2FC=0; unk300=0; unk304=0; unk308=0; unk30C=0;
  unk20 = b->data ? b->data->value : 0;
  Ref* ref = a->ref; if (ref) ref->vt->addRef(ref);
@@ -42,7 +42,7 @@ void GFxLoadProcess::vfunction2_for_GFxLoaderTask() {
 
 // From src/ThirdParty_Scaleform/0x0091F010_FUN_0091F010.cpp
 // FUNCTION: 0x0091F010
-void GFxLoadProcess::FUN_0091F010(char p) {
+void GFxLoadProcess::vf08(char p) {
     if (p != 0) {
         child->FUN_00917250();
     }

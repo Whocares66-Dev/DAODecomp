@@ -12,6 +12,7 @@ struct wstring {
 // From src/Rendering/0x0045D400_Renderer_FBIAssignFloat32_FBIAssignFloat32.cpp
 // FUNCTION: 0x0045D400
 Renderer::FBIAssignFloat32::FBIAssignFloat32(Renderer::FrameBufferFilter* filter, const wchar_t* param, float v)
+    : FrameBufferInstruction(0)
 {
     if (filter != 0) {
         std::wstring name(param);

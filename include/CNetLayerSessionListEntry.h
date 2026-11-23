@@ -2,22 +2,7 @@
 
 #include <string.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-wstring(const wchar_t* s);
-};
-}
-
-class CNetLayerSessionInfo {
-public:
-    char pad[0x78];
-    CNetLayerSessionInfo();
-    ~CNetLayerSessionInfo();
-};
+#include "CNetLayerSessionInfo.h"
 
 class CNetLayerSessionListEntry {
 public:

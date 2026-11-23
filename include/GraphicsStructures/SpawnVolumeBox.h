@@ -1,8 +1,7 @@
 #pragma once
 
+#include "SpawnVolume.h"
 #include <xmmintrin.h>
-class Vector3;
-namespace GraphicsStructures { class SpawnVolume { public: virtual ~SpawnVolume(); virtual void vf04(); virtual void Sample(Vector3*, Vector3*, bool, bool, bool) = 0; }; }
 #define NEG(out, vv) (*(Vector3*)(out) = -*(vv))
 #define CPY(out, vv) (*(Vector3*)(out) = *(vv))
 

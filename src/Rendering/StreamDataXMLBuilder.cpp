@@ -184,8 +184,8 @@ void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
 void GraphicsStructures::StreamDataXMLBuilder::Finish()
 {
     wchar_t* text = unk40;
-    if ((unsigned int)unk10 > 0) {
-        text = unk14;
+    if ((unsigned int)XMLNodeBuilder_data.unk4 > 0) {
+        text = reinterpret_cast<wchar_t*>(XMLNodeBuilder_data.unk8);
     }
     int count;
     int stride;

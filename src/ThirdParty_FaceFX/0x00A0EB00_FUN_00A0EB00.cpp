@@ -1,24 +1,10 @@
+#include "OC3Ent/Face/FxString.h"
 #include <new>
 #include <intrin.h>
 #include <string.h>
 namespace OC3Ent { namespace Face {
 void* __cdecl FxAlloc(unsigned int);
-struct FxString {
- char* data; unsigned capacity; unsigned length;
- __forceinline FxString(const FxString& o) {
-  unsigned n = o.length;
-  char* p;
-  if (!n) { p = 0; goto initialized; }
-  ++n;
-  if (!n) { p = 0; goto initialized; }
-  p = (char*)FxAlloc(n);
-initialized:
-  data = p; capacity = n; length = 0;
-  memcpy(data, o.data, o.length); length = o.length;
-  if (length) data[length] = 0;
- }
- ~FxString();
-};
+
 }}
 struct FaceFXRefPtr { void* ptr; FaceFXRefPtr(const FaceFXRefPtr&); ~FaceFXRefPtr(); };
 namespace OC3Ent { namespace Face {
@@ -67,7 +53,3 @@ template<> void OC3Ent::Face::FxArray<OC3Ent::Face::FxFaceGraphNodeUserProperty>
   ++size;
  }
 }
-
-
-
-

@@ -16,7 +16,7 @@ public:
     KDCreatureNode();
     union { void* creature; unsigned int unk4; };
     union { unsigned int flags; unsigned int unk8; };
-    KDCreatureNode* nextByX;  // +0xC own, 3 files; also: KDCreatureNode* next (used, 1 files)
-    KDCreatureNode* nextByY;  // +0x10 own, 3 files; also: KDCreatureNode* next2 (used, 1 files)
+    union { KDCreatureNode* nextByX; KDCreatureNode* next; };   // +0xC
+    union { KDCreatureNode* nextByY; KDCreatureNode* next2; };  // +0x10
 };
 

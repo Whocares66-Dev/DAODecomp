@@ -19,6 +19,7 @@ struct ResourceTable {
 };
 class GFxResourceLib : public GRefCountBase<GFxResourceLib> {
 public:
+    class ResourceSlot;
     GFxResourceWeakLib* unk10;
     ResourceTable unk14;
     GFxResourceLib() throw();

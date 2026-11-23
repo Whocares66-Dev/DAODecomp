@@ -1,5 +1,5 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFxLoaderTask.h"
 
 class FUN_009173F0_owner;
 typedef FUN_009173F0_owner Ref;
@@ -23,26 +23,13 @@ public:
     void FUN_009173F0(int);
 };
 struct Input { int pad[7]; Ref* ref; };
-class GFxTask : public GRefCountBase<GFxTask> {
-public:
-    virtual ~GFxTask() throw();
-    virtual void FUN_0091D2B0();
-    virtual void vfunction3(char);
-    int padTask[2];
-};
-class GFxLoaderTask : public GFxTask {
-public:
-    GFxLoaderTask(int, int) throw();
-    virtual ~GFxLoaderTask() throw();
-    int padLoader;
-};
 class GFxMovieBindProcess : public GFxLoaderTask {
 public:
     GFxMovieBindProcess(int, Input*, int) throw();
     virtual ~GFxMovieBindProcess() throw();
-    virtual void vfunction3(char param);
+    virtual void vf08(char param);
     int FUN_0091C8D0();
-    virtual void FUN_0091D2B0();
+    virtual void vfunction2_for_GFxLoaderTask();
     int unk1C, unk20;
     union { Ref* volatile unk24; FUN_009173F0_owner* task; };
     Resource* unk28;

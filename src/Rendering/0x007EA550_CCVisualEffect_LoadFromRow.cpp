@@ -10,10 +10,7 @@
 #undef throw
 #pragma optimize("", on)
 #include "TwoDimArrayCache.h"
-// The cache header carries an older base with the same object layout.
-#define TwoDimArrayCache VisualEffectCacheBase
 #include "VisualEffectCache.h"
-#undef TwoDimArrayCache
 #include "Math/VectorUA4f.h"
 namespace ECBase { template<class T> class ECStaticArray { public: T* data; unsigned count; static T s_default; T& operator[](unsigned i) { if (i>=count) return s_default; return data[i]; } }; }
 extern std::wstring g_emptyWString;

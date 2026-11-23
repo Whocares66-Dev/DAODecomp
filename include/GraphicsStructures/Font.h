@@ -1,13 +1,7 @@
 #pragma once
 
-namespace std {
-class wstring {
-public:
-    int allocator; union { wchar_t buf[8]; wchar_t* ptr; }; unsigned int size; unsigned int capacity;
-    wstring(const wchar_t*); wstring(const wstring&); ~wstring(); void append(const wchar_t*);
-};
-}
-class G2DA { public: unsigned int GetColumnCount(); };
+#include "G2DA.h"
+
 class DataObj { public: virtual void Slot0(); virtual void Slot1(); virtual void Slot2(unsigned int); };
 class FontGlyphBatch : public G2DA { public: void LockVertexBuffer(); void UnlockVertexBuffer(); DataObj* GetDword_0x28(); };
 namespace Graphics {

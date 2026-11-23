@@ -51,10 +51,10 @@ int InputModeGroup::AllowsText(const std::wstring& text)
 {
     if (!allowAllText)
     {
-        int iVar1 = (unsigned)unkText30.data.first.head;
+        int iVar1 = (unsigned)unkText30.map0.head;
         unsigned it[2];
-        unsigned* puVar2 = unkText30.data.first.find(it, &text);
-        if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText30.data.first)
+        unsigned* puVar2 = unkText30.map0.find(it, &text);
+        if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText30.map0)
         {
             _invalid_parameter_noinfo();
         }
@@ -72,7 +72,7 @@ int InputModeGroup::BarsText(const std::wstring& text)
 {
     if (!unk0 || (unsigned char)AllowsText(text))
     {
-        std::map<std::wstring, bool>* m = &unkText5c.data.first;
+        std::map<std::wstring, bool>* m = &unkText5c.map0;
         unsigned iVar1 = (unsigned)m->head;
         unsigned it[2];
         unsigned* puVar2 = m->find(it, &text);
@@ -131,17 +131,17 @@ void InputModeGroup::BarInput(unsigned int* input)
 // FUNCTION: 0x0088F810
 void InputModeGroup::Allow(void* text)
 {
-    int iVar1 = (unsigned)unkText30.data.first.head;
+    int iVar1 = (unsigned)unkText30.map0.head;
     unsigned it[2];
-    unsigned* puVar2 = unkText30.data.first.find(it, (const std::wstring*)text);
-    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText30.data.first)
+    unsigned* puVar2 = unkText30.map0.find(it, (const std::wstring*)text);
+    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText30.map0)
     {
         _invalid_parameter_noinfo();
     }
     if ((int)puVar2[1] == iVar1)
     {
         unsigned char flag = 1;
-        ((TextSet*)&unkText30.data.first)->Insert(text, &flag);
+        unkText30.Insert(*(const std::wstring*)text, &flag);
     }
 }
 
@@ -149,17 +149,17 @@ void InputModeGroup::Allow(void* text)
 // FUNCTION: 0x0088F860
 void InputModeGroup::Bar(void* text)
 {
-    int iVar1 = (unsigned)unkText5c.data.first.head;
+    int iVar1 = (unsigned)unkText5c.map0.head;
     unsigned it[2];
-    unsigned* puVar2 = unkText5c.data.first.find(it, (const std::wstring*)text);
-    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText5c.data.first)
+    unsigned* puVar2 = unkText5c.map0.find(it, (const std::wstring*)text);
+    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText5c.map0)
     {
         _invalid_parameter_noinfo();
     }
     if ((int)puVar2[1] == iVar1)
     {
         unsigned char flag = 1;
-        ((TextSet*)&unkText5c.data.first)->Insert(text, &flag);
+        unkText5c.Insert(*(const std::wstring*)text, &flag);
     }
 }
 

@@ -6,26 +6,12 @@
 #undef _interlockedbittestandreset
 #include <intrin.h>
 
-#define vf04 vfunction2_for_GFxLoaderTask
-#define vf08(parameter) FUN_0091F010(char)
 #include "GFxLoaderTask.h"
-#undef vf08
-#undef vf04
 namespace LogHeader {
 #include "GFxLogBase.h"
 }
 
-// The process header embeds an older copy of the task hierarchy. Use the
-// consolidated loader base (and its out-of-line destructor) for the process.
-#define GFxTask ProcessTask
-#pragma push_macro("GFxLoaderTask")
-#define GFxLoaderTask ProcessLoaderTask
-// Switch back to the consolidated base after the embedded class's last field.
-#define padLoader padLoader; __pragma(pop_macro("GFxLoaderTask"))
-
 #include "GFxLoadProcess.h"
-#undef padLoader
-#undef GFxTask
 
 #define GFxLogBase StreamLogBase
 #define GFxLogConstants StreamLogConstants

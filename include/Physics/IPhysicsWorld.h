@@ -1,17 +1,19 @@
 #pragma once
 
 namespace Physics {
+class PhysicsScene;
+
 class IPhysicsWorld {
 public:
-    virtual __forceinline ~IPhysicsWorld();
+    virtual __forceinline ~IPhysicsWorld() {}
     virtual void BeginUpdate() = 0;
     virtual void UpdateScene(void* scene) = 0;
-    virtual void CreateScene() = 0;
+    virtual PhysicsScene* CreateScene(int flag) = 0;
     virtual void vfunction5(void* a, void* obj) = 0;
     virtual void vfunction6(void* a, void* obj) = 0;
-    virtual void ReleaseScene() = 0;
+    virtual void ReleaseScene(IPhysicsWorld* scene) = 0;
     virtual void UpdateDebugLines(void* scene) = 0;
-    virtual void AddImpulseToAllActors() = 0;
+    virtual void AddImpulseToAllActors(unsigned int index, float* a, float* b) = 0;
     virtual void AddRadialImpulse() = 0;
     IPhysicsWorld* DeletingDestructor(unsigned char flags);
 };

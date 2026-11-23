@@ -1,3 +1,5 @@
+#include "Floaty.h"
+
 namespace GUI {
 
 class StatsFloaty;
@@ -10,17 +12,6 @@ class DebugWorldSpaceTextFloaty;
 template<class T> class FloatyPool {
 public:
     void Release(void* floatyRef);
-};
-
-class Floaty {
-public:
-    virtual void vf00();
-    virtual void vf04(int a, int b, int c);
-    void QueueDestroy();
-    char pad4[0x1c];
-    unsigned char unk20;
-    unsigned char pad21[7];
-    int unk28;
 };
 
 class GUIFloatyLayer {
@@ -42,7 +33,7 @@ void GUI::GUIFloatyLayer::ReleaseFloaty(void* floatyRef)
     Floaty* f = *(Floaty**)floatyRef;
     if (f != 0) {
         f->QueueDestroy();
-        (*(Floaty**)floatyRef)->vf04(0, 0, 0);
+        (*(Floaty**)floatyRef)->Init(false, 0, 0);
         Floaty* g = *(Floaty**)floatyRef;
         int kind = g->unk28;
         g->unk28 = 0;

@@ -1,23 +1,12 @@
 #pragma once
-namespace GFxResourceKey {
-class KeyInterface {
-public:
-    virtual ~KeyInterface();
-    virtual void vf04() = 0;
-    virtual void vf08() = 0;
-    virtual int vf0C(int) = 0;
-    virtual unsigned int vfunction5(unsigned char* p) = 0;
-    virtual bool vfunction6(int param1, int* param2) = 0;
-    virtual int vf18(int);
-};
-}
+#include "GFxResourceKey/KeyInterface.h"
 class GFxMovieDefImplKeyInterface : public GFxResourceKey::KeyInterface {
 public:
     virtual ~GFxMovieDefImplKeyInterface();
-    virtual void vf04();
-    virtual void vf08();
-    virtual int vf0C(int);
-    virtual unsigned int vfunction5(unsigned char* p);
-    virtual bool vfunction6(int param1, int* param2);
+    virtual void AddRef(void*);
+    virtual void Release(void*);
+    virtual int vfunction4(int);
+    virtual unsigned vfunction5(void* handle);
+    virtual unsigned char vfunction6(void* handle, int* pair);
     char FUN_00917E00(int b);
 };

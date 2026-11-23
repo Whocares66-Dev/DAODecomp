@@ -1,13 +1,10 @@
 #include "NXU/TiXmlString.h"
 #include "NXU/TiXmlParsingData.h"
 
-// The set header describes the storage of its sentinel and its name. Parsing
-// also needs the owning string and the polymorphic attribute declarations.
-#define TiXmlString TiXmlStringStorage
+// Parsing also needs the polymorphic attribute declaration below.
 #define TiXmlAttribute TiXmlAttributeStorage
 #include "NXU/TiXmlAttributeSet.h"
 #undef TiXmlAttribute
-#undef TiXmlString
 
 class TiXmlAttribute;
 class TiXmlAttributeSet { public: void Add(TiXmlAttribute*); };
@@ -18,8 +15,7 @@ class TiXmlBase { public: virtual ~TiXmlBase(); virtual void Print(); virtual co
 class TiXmlNode : public TiXmlBase { public: TiXmlDocument* GetDocument(); void SetValue(const char*); char pad14[12]; TiXmlString value; char pad24[8]; };
 class TiXmlAttribute : public TiXmlBase { public: TiXmlString name, value; TiXmlAttribute* prev; TiXmlAttribute* next; void SetValue(const char*); TiXmlAttribute() { next=0; prev=0; } virtual ~TiXmlAttribute(); virtual void Print(); virtual const char* Parse(const char*,TiXmlParsingData*,int); virtual void StreamOut(); };
 typedef char CheckAttributeStorageSize[sizeof(TiXmlAttribute) == sizeof(TiXmlAttributeStorage) ? 1 : -1];
-typedef char CheckStringStorageSize[sizeof(TiXmlString) == sizeof(TiXmlStringStorage) ? 1 : -1];
-#pragma comment(linker, "/alternatename:?Find@TiXmlAttributeSet@NXU@@QBEPAVTiXmlAttributeStorage@2@ABVTiXmlStringStorage@2@@Z=?Find@TiXmlAttributeSet@NXU@@QBEPAVTiXmlAttribute@2@ABVTiXmlString@2@@Z")
+#pragma comment(linker, "/alternatename:?Find@TiXmlAttributeSet@NXU@@QBEPAVTiXmlAttributeStorage@2@ABVTiXmlString@2@@Z=?Find@TiXmlAttributeSet@NXU@@QBEPAVTiXmlAttribute@2@ABVTiXmlString@2@@Z")
 TiXmlString operator+(const char*,const TiXmlString&); TiXmlString operator+(const TiXmlString&,const char*);
 class TiXmlElement : public TiXmlNode { public: TiXmlAttributeSet attributeSet; const char* FUN_008DEC80(const char*,TiXmlParsingData*,int); const char* Parse(const char*,TiXmlParsingData*,int); };
 }

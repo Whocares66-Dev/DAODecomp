@@ -1,94 +1,26 @@
 #pragma once
 #include <string.h>
 #include "Gff4/StructReader.h"
-#include <xutility>
+#include <vector>
+#include <utility>
 struct Word { unsigned int x; };
-struct SuperPair { short hi; short lo; };
+struct SuperPair { unsigned short hi; unsigned short lo; };
 namespace Input { struct Binding { unsigned int index; int entrance; unsigned char place; }; }
-namespace std {
-template<class T> class vector {
-public:
-    void* proxy;
+// Inspect VC8 vector storage where the matched routines operate on its pointers.
+// The allocator occupies the first word; elements follow at +4.
+namespace Pathfinding {
+template<class T> struct VectorStorage {
+    void* allocator;
     T* first;
     T* last;
     T* end;
-    vector(unsigned n, const T& value);
-    vector(unsigned n, const T& value, int) { this->vector::vector(n, value); }
-    vector() : first(0), last(0), end(0) {}
-    vector(const vector& other) : first(0), last(0), end(0) { if (other.first) copy(other); }
-    void copy(const vector&);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    vector& operator=(const vector&);
-    void resize(unsigned int, T);
-    void resize(unsigned int n) { resize(n, T()); }
-    void resize(unsigned int, Word);
-    void push_back(const T&);
-    void push_back(const Input::Binding*);
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last-first); }
-    class const_iterator {
-    public:
-        const vector* owner;
-        T* ptr;
-
-        const_iterator(T* p, const vector* v) : owner(0) {
-            if (!(v && v->first <= p && p <= v->last))
-                _invalid_parameter_noinfo();
-            owner = v;
-            ptr = p;
-        }
-
-        const_iterator& operator+=(int n) {
-            if (!owner)
-                _invalid_parameter_noinfo();
-            if (!(ptr + n <= owner->last && ptr + n >= owner->first))
-                _invalid_parameter_noinfo();
-            ptr += n;
-            return *this;
-        }
-
-        const T& operator*() const {
-            if (!owner)
-                _invalid_parameter_noinfo();
-            if (!(ptr < owner->last))
-                _invalid_parameter_noinfo();
-            return *ptr;
-        }
-    };
-
-    class iterator : public const_iterator {
-    public:
-        iterator(T* p, const vector* v) : const_iterator(p, v) {}
-        iterator& operator+=(int n) {
-            const_iterator::operator+=(n);
-            return *this;
-        }
-        iterator& operator-=(int n) { return *this += -n; }
-        iterator operator-(int n) const {
-            iterator tmp = *this;
-            return tmp -= n;
-        }
-        T& operator*() const { return const_cast<T&>(const_iterator::operator*()); }
-    };
-
-    iterator end_it() { return iterator(last, this); }
-    iterator insert(iterator where, const T& value);
-    unsigned capacity() const { return first ? end - first : 0; }
-    void append(const T& value) {
-        if (size() < capacity()) {
-            T* p = last;
-            *p = value;
-            last = p + 1;
-        } else {
-            insert(end_it(), value);
-        }
-    }
-    T& back() { return *(end_it() - 1); }
-    unsigned int size() { return first == 0 ? 0 : (unsigned int)(last-first); }
-    bool empty() const { return size() == 0; }
-    void pop_back() { if (!empty()) --last; }
-    T& operator[](unsigned int i) { if (!(i < (first == 0 ? 0 : (unsigned int)(last-first)))) _invalid_parameter_noinfo(); return first[i]; }
 };
+template<class T> __forceinline VectorStorage<T>& Storage(std::vector<T>& v) {
+    return reinterpret_cast<VectorStorage<T>&>(v);
+}
+template<class T> __forceinline const VectorStorage<T>& Storage(const std::vector<T>& v) {
+    return reinterpret_cast<const VectorStorage<T>&>(v);
+}
 }
 namespace Pathfinding {
 class MapAbstraction;
@@ -107,6 +39,12 @@ struct Grid {
     bool ownsArrays;
     ~Grid();
     void SetAbstraction(void* mapAbstraction);
+    unsigned char CellKind(int, int);
+    int CellCounter(int, int);
+    int CellRingCounter(int, int);
+    bool CanStepOnto(unsigned int, unsigned int);
+    int ColumnOfPoint(float*);
+    int RowOfPoint(float*);
 };
 struct Block { unsigned short offset; unsigned char entranceCount; unsigned char unk3; };
 struct FloodBits { int bitCount; std::vector<unsigned int> words; FloodBits() : bitCount(0) {} };
@@ -114,6 +52,8 @@ class MapAbstraction {
 public:
     ~MapAbstraction() throw();
     int HasSecondLevel();
+    __forceinline bool IsRoot() { return (Storage(blocks).first == 0 ? 0 : Storage(blocks).last - Storage(blocks).first) == blockRows * blockColumns; }
+    void Neighbours(int, int, std::vector<std::pair<unsigned short, unsigned short> >*);
     void Free();
     int BlockOfCell(int column, int row);
     int SuperBlockCells();

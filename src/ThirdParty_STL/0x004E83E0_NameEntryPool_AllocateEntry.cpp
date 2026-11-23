@@ -1,6 +1,7 @@
 #include <new>
+#define pad0 pad0; wstring()
 #include "ScriptVariableNames/Entry.h"
-namespace std { class wstring { public: int pad[7]; wstring(); ~wstring(); }; }
+#undef pad0
 // Preserve the string construction performed by this allocation routine.
 struct NameEntryConstruction { char pad0[0xC]; std::wstring name; };
 class NameEntryPool { public: void* Allocate(); ScriptVariableNames::Entry* AllocateEntry(); };

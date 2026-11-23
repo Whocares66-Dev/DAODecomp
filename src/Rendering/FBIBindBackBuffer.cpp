@@ -77,14 +77,6 @@ extern int s_mainHeight;
 }
 }
 
-namespace Renderer {
-__forceinline FrameBufferInstruction& InitInstruction(FrameBufferInstruction* p) {
-    p->enabled = 0;
-    p->unk8 = 9;
-    return *p;
-}
-}
-
 extern Renderer::RenderTargetOuter* g_mainRenderTarget;
 
 namespace Renderer {
@@ -184,7 +176,7 @@ public:
 // From src/Rendering/0x0045E820_Renderer_FBIBindBackBuffer_FBIBindBackBuffer.cpp
 // FUNCTION: 0x0045E820
 Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode)
-    : FrameBufferInstruction(InitInstruction(this))
+    : FrameBufferInstruction(9)
 {
     this->field_0xD = viewportMode == 1;
     this->field_0x10 = 0;

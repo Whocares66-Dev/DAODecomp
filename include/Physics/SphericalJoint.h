@@ -6,8 +6,8 @@ namespace Physics {
 class Joint : public IPhysicsJoint {
 public:
     virtual ~Joint();
-    virtual void GetActors();
-    virtual void SetProperty();
+    virtual void GetActors(void**, void**);
+    virtual const wchar_t* SetProperty(ECBase::ECString&, const std::wstring&);
 };
 }
 

@@ -1,6 +1,6 @@
+#define DAO_GFX_STATE_INLINE_DESTRUCTOR
 #include "GFxState.h"  // verified class header (tools/adopt.py)
 
-inline GFxState::~GFxState() throw() {}
 class GFxFontLib : public GFxState {
 public:
     void* fontData;

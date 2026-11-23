@@ -1,4 +1,5 @@
 #pragma once
+#include "Renderer/FrameBufferInstruction.h"
 #include <windows.h>
 #include "VC8StringFwd.h"
 namespace Renderer {
@@ -9,17 +10,7 @@ struct EclipseSource {
     int pad2;
     float value;
 };
-class FrameBufferInstruction {
-public:
-    FrameBufferInstruction() : enabled(0), unk8(2) {}
-    virtual ~FrameBufferInstruction();
-    virtual void Execute() = 0;
-    virtual void Refresh();
-    unsigned char enabled;
-    unsigned char pad5;
-    unsigned short pad6;
-    int unk8;
-};
+
 class FrameBufferFilter {
 public:
     float* GetFloatParameter(VC8WideString* name);

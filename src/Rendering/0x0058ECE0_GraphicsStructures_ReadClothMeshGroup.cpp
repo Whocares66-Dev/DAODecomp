@@ -1,14 +1,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #define wstring MeshWString
-#define AABB ChunkAABB
-#define CollisionObject ChunkCollisionObject
 #include "GraphicsStructures/MeshChunk.h"
-#undef CollisionObject
-#undef AABB
 #undef wstring
-#define Vector4f BoxVector4f
-#include "Math/AABB.h"
-#undef Vector4f
 #define Vector4f CastVector4f
 #include "CastRecord.h"
 #undef Vector4f
@@ -22,8 +15,6 @@
 
 __forceinline Math::Sphere::~Sphere() {}
 __forceinline Math::CollisionObject::~CollisionObject() {}
-__forceinline Math::AABB::AABB()
-    : min(BoxVector4f::ZeroXYZ), max(BoxVector4f::ZeroXYZ), center(BoxVector4f::ZeroXYZ) {}
 
 namespace std {
 template <class T> struct vector {

@@ -1,8 +1,4 @@
-// The shared header lacks this nonvirtual lookup. Keep At and add the
-// declaration beside it until the shared header includes both methods.
-#define At(index) At(index); MeleeRing* NearestUsableRing(unsigned int* point)
 #include "MeleeRings.h"
-#undef At
 
 class CCCreature {
 public:
@@ -25,9 +21,9 @@ Vec4f* CCCreature::GetStrikePoint(Vec4f* out, unsigned int* p)
     r = meleeRings.NearestUsableRing(p);
     if (r) {
         Vec4f t;
-        t.x = r->position.x;
-        t.y = r->position.y;
-        t.z = r->position.z;
+        t.x = r->centre.x;
+        t.y = r->centre.y;
+        t.z = r->centre.z;
         *(__m128*)out = *(__m128*)&t;
     }
     return out;

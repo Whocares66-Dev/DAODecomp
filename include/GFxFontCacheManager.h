@@ -1,14 +1,9 @@
 #pragma once
-#include "GRefCountBase.h"
+#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
+#define DAO_GFX_STATE_INLINE_DESTRUCTOR
+#include "GFxState.h"
 
 #include <windows.h>
-
-class GFxState : public GRefCountBase<GFxState> {
-public:
-    int unk10;
-    virtual ~GFxState() {}
-    __forceinline GFxState(int stateType) throw() { unk10 = stateType; SetRefCountMode(1); }
-};
 
 namespace GFxFontCacheManagerImpl {
 struct RenEventHandler { RenEventHandler() throw(); };

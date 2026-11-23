@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 namespace std {
 
 #if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
@@ -74,27 +75,14 @@ public:
 #endif
 
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp {
-public:
-    MaterialBuilderTemp(unsigned int kind);
-    virtual ~MaterialBuilderTemp() {}
-    virtual void Build() = 0;
-    virtual void ReadAttributes(const wchar_t** attributes) = 0;
-    virtual unsigned GetKind();
-    int unk4;
-};
-#endif
+
 
 
 #if !defined(DAO_DECL_MATERIALSEMANTICTEMP) || defined(MaterialSemanticTemp) || defined(std) || defined(ECBase)
 #if !defined(MaterialSemanticTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALSEMANTICTEMP
 #endif
-class MaterialSemanticTemp : public MaterialBuilderTemp {
+class MaterialSemanticTemp : public ::Graphics::MaterialBuilderTemp {
 public:
     MaterialSemanticTemp();
     virtual void vf10();

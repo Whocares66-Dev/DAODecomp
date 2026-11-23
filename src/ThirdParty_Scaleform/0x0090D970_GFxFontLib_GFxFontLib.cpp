@@ -1,8 +1,8 @@
+#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxState.h"  // verified class header (tools/adopt.py)
 
 
-__forceinline GFxState::GFxState(int stateType) throw() : unk10(stateType) { SetRefCountMode(1); }
 
 namespace GMemory { void* __stdcall Alloc(unsigned int) throw(); }
 struct FontData {

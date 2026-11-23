@@ -1,13 +1,6 @@
 #pragma once
 
-class GRenderer {
-public:
-class EventHandler {
-public:
-    virtual ~EventHandler() {}
-    virtual void FUN_00972970(void*, int) {}
-};
-};
+#include <GRenderer/EventHandler.h>
 
 struct GFxFontCacheManagerImpl {
     void* unk0;
@@ -17,7 +10,7 @@ struct GFxFontCacheManagerImpl {
     void FUN_00972910();
     struct RenEventHandler : public GRenderer::EventHandler {
         GFxFontCacheManagerImpl* unk4;
-        virtual void FUN_00972970(void*, int);
+        virtual void vf04(GRenderer*, int);
     };
 };
 

@@ -6,17 +6,9 @@
 #include "RootMotion.h"
 #undef Vector3
 
-#define Vector3 SyncVector3
-#define Vector4f SyncVector4f
-#define Quaternion SyncQuaternion
-#define RootMotion SyncRootMotion
 #define CCCreature SyncCreature
 #include "SyncAlign.h"
 #undef CCCreature
-#undef RootMotion
-#undef Quaternion
-#undef Vector4f
-#undef Vector3
 
 struct __declspec(align(16)) Vec4 {
     float x, y, z, w;

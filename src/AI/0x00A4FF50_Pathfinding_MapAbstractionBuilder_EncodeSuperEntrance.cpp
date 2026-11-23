@@ -1,14 +1,6 @@
 #include "Pathfinding/MapAbstraction.h"
 
 namespace ECMemory { void __cdecl Free(void*) throw(); }
-namespace std {
-template<> __forceinline void vector<unsigned int>::_Tidy() throw() {
-    if (first) ECMemory::Free(first);
-    first = 0;
-    last = 0;
-    end = 0;
-}
-}
 
 struct Entry {
     unsigned short offset;
@@ -44,8 +36,8 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<
     int edgeCount = 0;
     int childOffsets[4] = {0, blocksX, 1, blocksX + 1};
     int firstChild = FirstChildBlock(superBlock);
-    int totalColumn = 0;
-    int totalRow = 0;
+    int totalColumn;
+    int totalRow = totalColumn = 0;
     int entranceCount = 0;
     int childCount = 4;
     if (blocksX % 2 == 1 && firstChild % blocksX == blocksX - 1)

@@ -16,13 +16,11 @@
 #define Sphere NodeSphere
 #define IFaceAnimatableNode NodeFaceAnimatable
 #define PhysicsObject NodePhysicsObject
-#define Token NodeToken
 #define Batch NodeBatch
 #define Core NodeCore
 #include "GraphicsStructures/ObjectNode.h"
 #undef Core
 #undef Batch
-#undef Token
 #undef PhysicsObject
 #undef IFaceAnimatableNode
 #undef Sphere
@@ -45,9 +43,7 @@
 #define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"
 #undef Vector4f
-#define Token BatchToken
 #include "Graphics/Batch.h"
-#undef Token
 #ifndef WIN32
 #define WIN32
 #endif

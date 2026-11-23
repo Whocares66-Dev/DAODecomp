@@ -1,9 +1,7 @@
 #include <windows.h>
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 // This header carries a minimal cache base; keep the full cache API distinct.
-#define TwoDimArrayCache VisualEffectCacheBase
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 
 class Vector3 {
 public:

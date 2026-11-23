@@ -31,7 +31,7 @@ struct Table { int FUN_0090DF90(Object*); void FUN_0090E3C0(const Pair*); };
 
 // From src/ThirdParty_Scaleform/0x0090E440_GFxFontMap_GFxFontMap.cpp
 // FUNCTION: 0x0090E440
-GFxFontMap::GFxFontMap() {
+GFxFontMap::GFxFontMap() : GFxState(0x14) {
     unk14 = new (GMemory::Alloc(4)) int(0);
 }
 

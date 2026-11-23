@@ -164,7 +164,7 @@ void* GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t* 
 
 // From src/Rendering/0x00589C90_GraphicsStructures_MorphNodeXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00589C90
-void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(stdext::hash_map<std::wstring, std::wstring>* attributeMap)
+void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void* attributeMap)
 {
-    morphName = (*attributeMap)[g_morphNameAttribute];
+    morphName = (*static_cast<stdext::hash_map<std::wstring, std::wstring>*>(attributeMap))[g_morphNameAttribute];
 }

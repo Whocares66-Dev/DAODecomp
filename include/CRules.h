@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Container12.h"
+
 class C2DASource {
 public:
     virtual ~C2DASource();
@@ -24,12 +26,6 @@ public:
     C2DASource* FindTable(unsigned int tableId);
     void LoadEnvironmentTables();
     void Load();
-};
-
-class Container12 {
-public:
-    int unk0;
-    Container12();
 };
 
 class PlaceableStateTableCache : public Container12 {

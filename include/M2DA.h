@@ -1,8 +1,8 @@
 #pragma once
+#include "G2DA.h"
 namespace Gff4 { class StructReader; }
 #include <xutility>
 namespace std {
-struct wstring { wstring(); wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); int pad[7]; };
 template<class T> class vector {
 public:
  vector(unsigned int); ~vector() { _Tidy(); }
@@ -15,61 +15,9 @@ public:
  int _Alval; T* _Myfirst; T* _Mylast; T* _Myend;
 };
 }
-class C2DASource {
-public:
-    virtual ~C2DASource() {}
-    virtual bool IsLoaded() = 0;
-    virtual bool Load() = 0;
-    virtual bool Reset() = 0;
-    virtual unsigned int GetColumnCount() = 0;
-    virtual int vf14() = 0;
-    virtual int FindColumn(unsigned int columnHash) = 0;
-    virtual int FindRow(int rowId) = 0;
-    virtual bool GetStringByRowId(int rowId, unsigned int columnHash, void* out) = 0;
-    virtual bool GetFloatByRowId(int rowId, unsigned int columnHash, float* out) = 0;
-    virtual bool GetIntByRowId(int rowId, unsigned int columnHash, int* out) = 0;
-    virtual bool GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char* out) = 0;
-    virtual bool GetStringByIndices(int rowIndex, int columnIndex, void* out) = 0;
-    virtual bool GetFloatByIndices(int rowIndex, int columnIndex, float* out) = 0;
-    virtual bool GetIntByIndices(int rowIndex, int columnIndex, int* out) = 0;
-    virtual bool GetBoolByIndices(int rowIndex, int columnIndex, unsigned char* out) = 0;
-    virtual bool GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out) = 0;
-    virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out) = 0;
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash, int* out) = 0;
-    virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char* out) = 0;
-    virtual bool GetCellTypeByRowId(unsigned int rowId, unsigned int columnHash, void* out) = 0;
-    virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int* out) = 0;
-    bool FindRowAndColumn(unsigned int rowId, unsigned int columnHash, int* rowIndex, int* columnIndex);
-};
 
-class G2DA : public C2DASource { public:
- G2DA(const std::wstring&); virtual ~G2DA();
-    virtual bool IsLoaded();
-    virtual bool Load();
-    virtual bool Reset();
-    virtual unsigned int GetColumnCount();
-    virtual int vf14();
-    virtual int FindColumn(unsigned int columnHash);
-    virtual int FindRow(int rowId);
-    virtual bool GetStringByRowId(int rowId, unsigned int columnHash, void* out);
-    virtual bool GetFloatByRowId(int rowId, unsigned int columnHash, float* out);
-    virtual bool GetIntByRowId(int rowId, unsigned int columnHash, int* out);
-    virtual bool GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char* out);
-    virtual bool GetStringByIndices(int rowIndex, int columnIndex, void* out);
-    virtual bool GetFloatByIndices(int rowIndex, int columnIndex, float* out);
-    virtual bool GetIntByIndices(int rowIndex, int columnIndex, int* out);
-    virtual bool GetBoolByIndices(int rowIndex, int columnIndex, unsigned char* out);
-    virtual bool GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out);
-    virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out);
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash, int* out);
-    virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char* out);
-    virtual bool GetCellTypeByRowId(unsigned int rowId, unsigned int columnHash, void* out);
-    virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int* out);
 
- __forceinline int GetRowCount() { return vf14(); }
- bool GetRowStruct(int, Gff4::StructReader*); bool NumberRows(unsigned int);
- char pad4[0x30];
-};
+
 namespace std {
 // VC8 <list>: error C2011: 'Gff4::TemplateView' : 'struct' type redefinition. Keep the matched layout.
 template<class T> struct list {
@@ -146,7 +94,7 @@ public:
     virtual bool GetFloatByRowId(int rowId, unsigned int columnHash, float* out);  // override slot 9, matched, 0x004EBDD0
     virtual bool GetIntByRowId(int rowId, unsigned int columnHash, int* out);  // override slot 10, matched, 0x004EBE20
     virtual bool GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char* out);  // override slot 11, matched, 0x004EBE70
-    virtual bool GetStringByIndices(int rowIndex, int columnIndex, void* outWString);  // override slot 12, matched, 0x004EC250
+    virtual bool GetStringByIndices(int rowIndex, int columnIndex, std::wstring* outWString);  // override slot 12, matched, 0x004EC250
     virtual bool GetFloatByIndices(int rowIndex, int columnIndex, float* out);  // override slot 13, matched, 0x004EC370
     virtual bool GetIntByIndices(int rowIndex, int columnIndex, int* out);  // override slot 14, matched, 0x004EC420
     virtual bool GetBoolByIndices(int rowIndex, int columnIndex, unsigned char* out);  // override slot 15, matched, 0x004EC4D0
@@ -154,7 +102,7 @@ public:
     virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out);  // override slot 17, matched, 0x004EBBB0
     virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash, int* out);  // override slot 18, matched, 0x004ECD50
     virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char* out);  // override slot 19, matched, 0x004ECD90
-    virtual bool GetCellTypeByRowId(unsigned int rowId, unsigned int columnHash, void* out);  // override slot 20, matched, 0x004EBC50
+    virtual bool GetCellTypeByRowId(int rowId, unsigned int columnHash, int* out);  // override slot 20, matched, 0x004EBC50
     virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int* out);  // override slot 21, matched, 0x004EC580
     void ClearCounts();
     M2DA(void* name);

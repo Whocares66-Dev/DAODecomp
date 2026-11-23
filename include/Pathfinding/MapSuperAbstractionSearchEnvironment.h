@@ -1,20 +1,6 @@
 #pragma once
-#include <vector>
-
-struct SuperPair { unsigned short hi; unsigned short lo; };
+#include "Pathfinding/MapAbstraction.h"
 namespace Pathfinding {
-class MapAbstraction {
-public:
-    void SuperEntranceCell(int block, int entrance, int* outColumn, int* outRow);
-    int SuperBlockCells();
-    void SuperNeighbours(int block, int entrance, std::vector<SuperPair>* out);
-};
-class Grid {
-public:
-    unsigned char CellKind(int row, int column);
-    int CellCounter(int row, int column);
-    int CellRingCounter(int row, int col);
-};
 class SearchEnvironment {
 public:
     SearchEnvironment() : field_0x4(false) {}

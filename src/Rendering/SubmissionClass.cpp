@@ -1,4 +1,10 @@
+#define protected public
 #include "../../include/Renderer/SubmissionClass.h"
+#undef protected
+
+namespace std {
+template<> bool vector<void*>::empty() const;
+}
 
 namespace PtrVector_AtOrDefault {
 extern void* s_default;
@@ -81,13 +87,13 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void** out)
     if (!v->empty()) {
         void** p;
         int n = 0;
-        if (v->first == 0 || (n = ((int)v->last - (int)v->first) >> 2) == 0) {
+        if (v->_Myfirst == 0 || (n = ((int)v->_Mylast - (int)v->_Myfirst) >> 2) == 0) {
             p = (void**)&PtrVector_AtOrDefault::s_default;
         } else {
             if (!((unsigned int)n > 0u)) {
                 _invalid_parameter_noinfo();
             }
-            p = v->first;
+            p = v->_Myfirst;
         }
         ObjBase* o = (ObjBase*)*p;
         void* m = o->unk18();

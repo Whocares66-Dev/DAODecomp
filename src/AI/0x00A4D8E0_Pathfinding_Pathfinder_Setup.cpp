@@ -1,24 +1,20 @@
+#include "Pathfinding/MapAbstraction.h"
 #include <xmmintrin.h>
-// The verified MapSuperAbstractionSearchEnvironment header lacks the Grid and
-// MapAbstraction members used here, so these declarations extend its known layout.
+#include <algorithm>
 namespace EC { class ITimer; }
-namespace std {
-template<class T> struct _Vector_iterator { void* container; T* current; };
-template<class T> class vector {
-public:
- void* pad; T* first; T* last; T* end;
- vector(): first(0),last(0),end(0) {}
- void _Tidy() throw(); ~vector(){_Tidy();}
- unsigned size(); void resize(unsigned, T); T& operator[](unsigned);
- _Vector_iterator<T> begin(); _Vector_iterator<T> FUN_004D5CA0();
-};
-template<class I> void __cdecl reverse(I, I);
-}
 
+
+namespace std {
+template<> unsigned int vector<unsigned int>::size() const;
+template<> void vector<unsigned int>::resize(unsigned int, unsigned int);
+template<> unsigned int& vector<unsigned int>::operator[](unsigned int);
+template<> vector<unsigned int>::iterator vector<unsigned int>::begin();
+template<> vector<unsigned int>::iterator vector<unsigned int>::end();
+template<> void vector<void*>::_Tidy() throw();
+template<> void reverse(vector<unsigned int>::iterator, vector<unsigned int>::iterator);
+}
 namespace Pathfinding {
 class MapAbstraction;
-class Grid { public: int pad[21]; MapAbstraction* abstraction; int ColumnOfPoint(float*); int RowOfPoint(float*); };
-class MapAbstraction { public: int BlockOfCell(int,int); int RegionOfCell(int,int); int ParentBlock(int); int ParentEntrance(int,int); int HasSecondLevel(); void OverrideSuperEntrancePlace(int,int,int,int); void RestoreSuperEntrancePlaces(); void OverrideEntrancePlace(int,int,int,int); void RestoreEntrancePlaces(); void FindChildEntrance(int,int,int*,int*); };
 class SearchEnvironment { public: virtual ~SearchEnvironment() {} virtual void GetSuccessors(unsigned,void*)=0; virtual float Cost(unsigned,unsigned,unsigned)=0; virtual bool IsDoorCell(unsigned)=0; unsigned char field_0x4; MapAbstraction* field_0x8; Grid* field_0xC; };
 class MapAbstractionSearchEnvironment: public SearchEnvironment { public: MapAbstractionSearchEnvironment(MapAbstraction*,Grid*); ~MapAbstractionSearchEnvironment() throw(); void SetRouteMask(std::vector<unsigned>*); virtual void GetSuccessors(unsigned,void*); virtual float Cost(unsigned,unsigned,unsigned); virtual bool IsDoorCell(unsigned); int pad10[4]; };
 class MapSuperAbstractionSearchEnvironment: public SearchEnvironment { public: MapSuperAbstractionSearchEnvironment(MapAbstraction*,Grid*); virtual void GetSuccessors(unsigned,void*); virtual float Cost(unsigned,unsigned,unsigned); virtual bool IsDoorCell(unsigned); };
@@ -58,7 +54,7 @@ int Pathfinding::Pathfinder::Setup(float* start, float* goal, PathSearch* path) 
  } else { map->OverrideEntrancePlace(sb,sr,sx,sy); map->OverrideEntrancePlace(gb,gr,gx,gy); }
  abstractSearch.Search(&env,(sb<<16)|sr,(gb<<16)|gr,&path->route,timer,timeLimit);
  map->RestoreEntrancePlaces();
- std::reverse(path->route.begin(),path->route.FUN_004D5CA0());
+ std::reverse(path->route.begin(),path->route.end());
  if (!path->route.size()) { path->valid=false; return 5; }
  path->unk2c=0; path->valid=true; path->start=*(__m128*)start; path->goal=*(__m128*)goal; return 4;
 }

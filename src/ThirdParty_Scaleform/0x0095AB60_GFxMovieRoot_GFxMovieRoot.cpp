@@ -1,4 +1,5 @@
 #include "GRefCountBaseImpl.h"
+#include "GFxKeyboardState.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
@@ -61,9 +62,6 @@ __forceinline void release(void* p) {
 
 struct GFxSharedStateImpl : GRefCountBaseImpl, GFxSharedState {
     GFxSharedStateImpl(int*) throw();
-};
-struct GFxKeyboardState : GRefCountBaseImpl {
-    GFxKeyboardState();
 };
 class GFxMovieRoot;
 class GASObjectInterface {

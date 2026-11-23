@@ -1,4 +1,5 @@
 #pragma once
+#include "General/Token.h"
 #include <windows.h>
 #include <string.h>
 #include <string>
@@ -11,8 +12,8 @@ class ShaderParameter { public: int pad0[7]; union { int unk1C; int kind; int ty
 class ShaderConstantTable { public: void* FindParameterByName(const char*); static void ReadConstants(D3DGraphicsDriver*, std::vector<ShaderConstant>*); void ReadParameters(D3DGraphicsDriver*); };
 class D3DResetable { public: D3DResetable(D3DGraphicsDriver*); virtual ~D3DResetable(); virtual void ReleaseForReset(int); virtual void OnDeviceReset(int*) = 0; virtual void OnDeviceLost(int) = 0; virtual void IsLost(); int driver; bool lost; bool registered; char pad0[2]; int unkC; IDirect3DPixelShader9* d3dResource; };
 }
-namespace General { class Token { public: virtual ~Token() {} int unk4; }; }
-namespace Graphics { class Shader : public General::Token { public: virtual ~Shader() {} virtual void vf04() = 0; }; class PixelShader : public Shader { public: PixelShader() { unk4 = 1; } virtual ~PixelShader() {} virtual void vf04(); virtual void* GetParameterByName(const char*); virtual void SetParameterData(D3DDriver::ShaderParameter*, const void*, unsigned int); virtual void SetParameterBool(unsigned, bool); virtual void SetParameterMatrix(int,int); virtual void SetParameterVector(unsigned, const float*); virtual void SetParameterVector2(unsigned, float*); virtual void SetParameterScalar(int,int); virtual bool IsValid(); virtual int GetParameterRegisterByName(const char*); virtual void GetMemoryFootprint(int*); virtual int* GetConstants(); }; }
+
+namespace Graphics { class Shader : public General::Token { public: int unk4; virtual ~Shader() {} virtual void vf04() = 0; }; class PixelShader : public Shader { public: PixelShader() { unk4 = 1; } virtual ~PixelShader() {} virtual void vf04(); virtual void* GetParameterByName(const char*); virtual void SetParameterData(D3DDriver::ShaderParameter*, const void*, unsigned int); virtual void SetParameterBool(unsigned, bool); virtual void SetParameterMatrix(int,int); virtual void SetParameterVector(unsigned, const float*); virtual void SetParameterVector2(unsigned, float*); virtual void SetParameterScalar(int,int); virtual bool IsValid(); virtual int GetParameterRegisterByName(const char*); virtual void GetMemoryFootprint(int*); virtual int* GetConstants(); }; }
 namespace D3DDriver {
 class WStrRaw { public: char buf[16]; int len; unsigned cap; int extra; WStrRaw() : cap(15), len(0) { buf[0]=0; } ~WStrRaw() { if (cap >= 16) operator delete(*(void**)buf); cap=15; len=0; *(volatile char*)buf=0; } WStrRaw& operator=(const std::string& s) { *(std::string*)this = s; return *this; } const char* c_str() const { return ((const std::string*)this)->c_str(); } };
 class D3DPixelShader : public Graphics::PixelShader, private D3DResetable { public:

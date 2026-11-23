@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ItemFilter.h"
-#include "ItemFilterAccessories.h"  // Provides the inline ItemFilter constructor.
 
 class ItemFilterWeapons : public ItemFilter {
 public:

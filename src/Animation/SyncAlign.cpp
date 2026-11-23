@@ -167,9 +167,9 @@ void SyncAlign::SetRate(float rate)
             record->rate = 0.0f;
             AnimNode* anim = owner->animIface.GetAnimation();
             RootMotion* rm = anim->GetRootMotion();
-            rm->unk68 = 0;
-            rm->unk69 = 0;
-            rm->unk6a = 0;
+            rm->hasTargetPosition = 0;
+            rm->hasTargetYaw = 0;
+            rm->runWithoutClip = 0;
         }
     }
 }

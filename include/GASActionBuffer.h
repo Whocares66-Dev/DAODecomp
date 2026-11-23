@@ -13,10 +13,7 @@ struct GASString {
     GASStringNode* node;
 };
 
-struct GASGlobalContext {
-    char pad0[16];
-    GASString unk10;
-};
+class GASGlobalContext;
 
 struct GASStringContext {
     GASGlobalContext* global;

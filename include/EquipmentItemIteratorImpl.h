@@ -6,16 +6,7 @@ struct ItemLocation {
     ItemLocation(const SlotInfo& i) { id = 0; info = i; f = -1; e = -1; }
     ItemLocation(int s) { SlotInfo i; i.slot = s; i.set = -1; id = 0; info = i; f = -1; e = -1; }
 };
-class ItemIteratorImpl {
-public:
-    virtual ~ItemIteratorImpl() {}
-    virtual void Next() = 0;
-    virtual void Previous() = 0;
-    virtual int IsValid() = 0;
-    virtual void* Current() = 0;
-    virtual int CurrentId() = 0;
-    virtual ItemLocation CurrentLocation() = 0;
-};
+#include "ItemIteratorImpl.h"
 class ItemIteratorHandle {
 public:
     ItemIteratorHandle(ItemContainer* container);
@@ -34,7 +25,7 @@ public:
     virtual void Next();
     virtual void Previous();
     virtual int IsValid();
-    virtual void* Current();
+    virtual CCItem* Current();
     virtual int CurrentId();
     virtual ItemLocation CurrentLocation();
     ItemIteratorHandle liveSlots, set0, set1;

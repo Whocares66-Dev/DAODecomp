@@ -35,7 +35,7 @@ public:
     static bool CreateItemsFromTemplate(void*, void*, int, void*);
 };
 
-__forceinline bool IteratorValid(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false; }
+__forceinline bool IteratorValid(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false; }
 __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0; }
 __forceinline void IteratorNext(const ItemIteratorHandle& it) { if (it.handle) ((ItemIteratorImpl*)it.handle)->Next(); }
 

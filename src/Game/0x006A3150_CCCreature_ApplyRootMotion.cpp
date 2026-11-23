@@ -4,28 +4,7 @@
 #include <math.h>
 #include <SEffectsHolder.h>
 
-namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f* NormalizedW(const Vector4f* source);
-};
-}
-
-class Vector3 {
-public:
-    float x, y, z;
-    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
-    static float* FromAngle(float* out, float angle);
-    static float ToAngle(const Vector3& v);
-};
-
-class Quaternion {
-public:
-    float x, y, z, w;
-    static Quaternion* FromYawPitchRoll(Quaternion*, float yaw, float pitch, float roll);
-    static float Yaw(Quaternion* q);
-};
+#include "RootMotion.h"
 
 class Record {
 public:
@@ -44,10 +23,6 @@ public:
     void AdjustRootMotion(float dt, Math::Vector4f* a, Quaternion* b, Math::Vector4f* c, Quaternion* d);
 };
 
-class RootMotion {
-public:
-    unsigned char Update(Math::Vector4f* pos, Math::Vector4f* orient, int ticks);
-};
 
 class AnimBase;
 

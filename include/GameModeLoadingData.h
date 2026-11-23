@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "GameModeData.h"
 
 
 class ArrivalPoint {
@@ -14,28 +15,19 @@ public:
     ~ArrivalPoint();
     void* operator=(void* src);
 };
-class GameModeData {
-public:
-    virtual void FreeContents();
-    virtual ~GameModeData() {}
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    union {
-        int baseData[2];
-        struct { int kind4; unsigned char flag8; char pad9[3]; };
-    };
-};
 class GameModeLoadingData : public GameModeData {
 public:
     virtual ~GameModeLoadingData();
-    virtual void vf14();
+    virtual int vf14();
     void InitDefaults();
     GameModeLoadingData(int kind, unsigned char flag, void* name);
     GameModeLoadingData(int kind, void* request);
     GameModeLoadingData(int kind, int a, int b, void* name, void* desc);
+    // Loading-specific fields; the shared GameModeData base is only a vptr.
+    union {
+        int baseData[2];
+        struct { int kind4; unsigned char flag8; char pad9[3]; };
+    };
     std::wstring moduleName;
     int pad28[2];
     ArrivalPoint arrivalPoint;

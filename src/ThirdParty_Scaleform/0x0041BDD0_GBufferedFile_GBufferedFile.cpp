@@ -1,14 +1,27 @@
 #include <string.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-class GFile : public GRefCountBase<GFile> {
-public:
-    __forceinline GFile() { SetRefCountMode(1); }
-    virtual ~GFile() throw();
-};
+#include "GFile.h"
 class GDelegatedFile : public GFile {
 public:
+    virtual void GetFilePath();
+    virtual int IsValid();
+    virtual bool vf0C();
+    virtual int Tell();
+    virtual __int64 LTell();
+    virtual int GetLength();
+    virtual __int64 LGetLength();
+    virtual int GetErrorCode();
+    virtual int Write(const void*, int);
+    virtual int Read(void*, int);
+    virtual int SkipBytes(int);
+    virtual int BytesAvailable();
+    virtual bool Flush();
+    virtual int Seek(int, int);
+    virtual __int64 LSeek(__int64, int);
+    virtual bool ChangeSize(int);
+    virtual int CopyFromStream(GFile*, int);
+    virtual bool Close();
     __forceinline GDelegatedFile() throw() { memset(&unk10, 0, sizeof(unk10)); }
     virtual ~GDelegatedFile() throw();
     GFile* unk10;
@@ -16,6 +29,20 @@ public:
 void* __stdcall FUN_00419250(unsigned, unsigned, unsigned) throw();
 class GBufferedFile : public GDelegatedFile {
 public:
+    virtual int Tell();
+    virtual __int64 LTell();
+    virtual int GetLength();
+    virtual __int64 LGetLength();
+    virtual int Write(const void*, int);
+    virtual int Read(void*, int);
+    virtual int SkipBytes(int);
+    virtual int BytesAvailable();
+    virtual bool Flush();
+    virtual int Seek(int, int);
+    virtual __int64 LSeek(__int64, int);
+    virtual bool ChangeSize(int);
+    virtual int CopyFromStream(GFile*, int);
+    virtual bool Close();
     GBufferedFile();
     virtual ~GBufferedFile() throw();
     void* unk14;

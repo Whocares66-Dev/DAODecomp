@@ -1,7 +1,7 @@
 #pragma once
 #include <xmmintrin.h>
 
-namespace Math { struct AABB { float min[3]; float max[3]; void DistanceSquared(const float* p); }; }
+#include "Math/AABB.h"
 #include <vector>
 struct unk_8byte { int value; float distance; };
 class CCameraFixedPolicy;

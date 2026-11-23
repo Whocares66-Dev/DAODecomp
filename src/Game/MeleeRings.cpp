@@ -4,7 +4,7 @@ extern "C" void _invalid_parameter_noinfo();
 
 
 
-__forceinline float Distance(Vec4f* point, const Vector3& position) {
+__forceinline float Distance(Vec4f* point, const Centre& position) {
     __declspec(align(16)) Vec4f p;
     p.x=position.x; p.y=position.y; p.z=position.z;
     __declspec(align(16)) Vec4f d;
@@ -39,7 +39,7 @@ void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned,float> >* k
     unsigned count = keys->count;
     for (unsigned i=0; i<count; ++i) {
         (i>=count ? s_emptyEdgeKey : keys->data[i]).first=i;
-        float dist=Distance(point,Slot(i)->position);
+        float dist=Distance(point,Slot(i)->centre);
         float radius=Slot(i)->radius;
         (i>=keys->count ? s_emptyEdgeKey : keys->data[i]).second=dist-radius;
         count=keys->count;
@@ -57,7 +57,7 @@ void MeleeRings::ReleaseClaim(unsigned int id)
 
 // From src/Game/0x007CC6E0_MeleeRings_GetBodiesInArc.cpp
 // FUNCTION: 0x007CC6E0
-void MeleeRings::GetBodiesInArc(void* out, float start, float end, unsigned ringIndex) { if (rings._Size() > ringIndex) Slot(ringIndex)->GetBodiesInArc(out,start,end); }
+void MeleeRings::GetBodiesInArc(void* out, float start, float end, unsigned ringIndex) { if (rings._Size() > ringIndex) Slot(ringIndex)->GetBodiesInArc((std::vector<unsigned int>*)out,start,end); }
 
 // From src/Game/0x007CCAE0_MeleeRings_Clear.cpp
 // FUNCTION: 0x007CCAE0

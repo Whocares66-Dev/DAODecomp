@@ -12,7 +12,7 @@ namespace Graphics {
 #if !defined(MaterialUnknownTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALUNKNOWNTEMP
 #endif
-class MaterialUnknownTemp : public MaterialBuilderTemp {
+class MaterialUnknownTemp : public ::Graphics::MaterialBuilderTemp {
 public:
     MaterialUnknownTemp() throw();
     virtual void Build() {}

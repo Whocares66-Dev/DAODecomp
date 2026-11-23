@@ -1,9 +1,6 @@
 #pragma once
 #include <xmmintrin.h>
-namespace Math {
-class CollisionObject { public: virtual ~CollisionObject() {} virtual void vf04(); virtual void vf08(); virtual void vf0C() = 0; virtual bool IntersectSegment(void*,void*,void*,void*,void*) = 0; virtual void SetMatrixA(void*); virtual void SetMatrixB(void*); };
-class AABB : public CollisionObject { public: virtual void vf0C(); virtual bool IntersectSegment(void*,void*,void*,void*,void*); AABB(); void Merge(float*,float*); int pad[(0x140-4)/4]; };
-}
+#include "Math/AABB.h"
 class IObjectStandIn;
 class IRenderable; class IObjectNode;
 namespace Renderer {

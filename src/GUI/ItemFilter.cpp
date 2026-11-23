@@ -3,10 +3,6 @@
 
 ItemFilter::ItemFilter() {}
 
-namespace ECBase {
-
-}
-
 // From src/GUI/0x0080E090_ItemFilter_IsCraftingItem.cpp
 // FUNCTION: 0x0080E090
 bool ItemFilter::IsCraftingItem(void* item)

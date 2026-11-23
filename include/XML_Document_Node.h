@@ -27,8 +27,8 @@ public:
  XML_Document_Node();
  virtual ~XML_Document_Node();
  virtual void ReadAttributes(void*);
- virtual void StartChildElement(const wchar_t*, void*);
- virtual bool EndChildElement(void*, void*, unsigned char*);
+ virtual void* StartChildElement(const wchar_t*, void*);
+ virtual bool EndChildElement(const wchar_t*, void*, bool*);
  virtual void AppendText(void*, int);
  void AppendText(const wchar_t*, unsigned int);
  void* StartChildElement(wchar_t*, void*);

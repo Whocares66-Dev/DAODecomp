@@ -2,16 +2,7 @@
 
 struct SlotLocation;
 
-class ItemIteratorImpl {
-public:
-    virtual ~ItemIteratorImpl();
-    virtual void Next() = 0;
-    virtual void Previous() = 0;
-    virtual void IsValid() = 0;
-    virtual void Current() = 0;
-    virtual void CurrentId() = 0;
-    virtual SlotLocation* CurrentLocation(SlotLocation* out) = 0;
-};
+#include "ItemIteratorImpl.h"
 
 class MapItemIteratorImpl : public ItemIteratorImpl {
 public:
@@ -19,9 +10,9 @@ public:
     virtual ~MapItemIteratorImpl();
     virtual void Next();
     virtual void Previous();
-    virtual void IsValid();
-    virtual void Current();
-    virtual void CurrentId();
+    virtual int IsValid();
+    virtual CCItem* Current();
+    virtual int CurrentId();
     int Key();
     int* map;
     void* treeIteratorOwner;
@@ -44,5 +35,5 @@ class SlotItemIteratorImpl : public MapItemIteratorImpl {
 public:
     SlotItemIteratorImpl(void* map);
     virtual ~SlotItemIteratorImpl();
-    virtual SlotLocation* CurrentLocation(SlotLocation* out);
+    virtual ItemLocation CurrentLocation();
 };

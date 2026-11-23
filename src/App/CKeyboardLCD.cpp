@@ -1,6 +1,9 @@
+#include "CEzLcd.h"
+// This unit calls the game's out-of-line VC8 wide-string destructor.
+template<> std::basic_string<wchar_t>::~basic_string();
 #include "CreatureProperty.h"
 #include <xutility>
-// CreatureProperty supplies the VC8 string layout used by LocString.
+// The VC8 SDK supplies the string layout used by LocString in this unit.
 #define STDWSTRING_H
 #include "../../include/CKeyboardLCD.h"
 
@@ -181,8 +184,7 @@ class Core { public: template<class T> void* VectorAt(unsigned int index); };
 
 __forceinline const wchar_t* NameText(LocString* name) {
     std::wstring* str = name->GetText();
-    if (str->capacity >= 8) return *(wchar_t**)str->buf;
-    return str->buf;
+    return str->c_str();
 }
 
 extern int DAT_00adef14;
@@ -213,7 +215,7 @@ void CKeyboardLCD::Refresh()
 {
     if (unk4 != 0) {
         unk4->FUN_008978D0(0);
-        unk4->FUN_00897960();
+        unk4->Update();
         return;
     }
 }
@@ -248,7 +250,7 @@ void CKeyboardLCD::Initialize()
     } else {
         iVar4 = (int)t + 4;
     }
-    iVar4 = unk4->Initialize(iVar4, 0, 0, 0, 0xa0, 0x2b);
+    iVar4 = unk4->Initialize((const wchar_t*)iVar4, 0, 0, 0, 0xa0, 0x2b);
     if (iVar4 == 0 && (unk4->FUN_008974F0(1), unk4->IsConnected())) {
             unk4->SetAsLCDForegroundApp(1);
             EclipseGame* g = EclipseGame::Get();
@@ -345,13 +347,13 @@ void CKeyboardLCD::ShowLoading()
         }
         wchar_t buf[256];
         FormatText(buf, L"%ls...", iVar3);
-        unk4->FUN_00897440(unk8, buf);
-        unk4->FUN_00897440(unkC, &DAT_00adef14);
-        unk4->FUN_00897440(unk10, &DAT_00adef14);
-        unk4->FUN_00897460(unk1C, unk28);
-        unk4->FUN_00897460(unk18, unk24);
-        unk4->FUN_008974A0(unk1C, 0);
-        unk4->FUN_008974A0(unk18, 0);
-        unk4->FUN_00897960();
+        unk4->SetText(unk8, (int)buf);
+        unk4->SetText(unkC, (int)&DAT_00adef14);
+        unk4->SetText(unk10, (int)&DAT_00adef14);
+        unk4->SetBitmap(unk1C, unk28);
+        unk4->SetBitmap(unk18, unk24);
+        unk4->SetVisible(unk1C, 0);
+        unk4->SetVisible(unk18, 0);
+        unk4->Update();
     }
 }

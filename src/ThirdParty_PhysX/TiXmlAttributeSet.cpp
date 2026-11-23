@@ -3,7 +3,7 @@
 namespace NXU {
 inline bool operator==(const TiXmlString& a, const TiXmlString& b)
 {
-    return a.rep_->size == b.rep_->size && strcmp(a.rep_->data, b.rep_->data) == 0;
+    return a.length() == b.length() && strcmp(a.data(), b.data()) == 0;
 }
 }
 
@@ -26,7 +26,7 @@ void NXU::TiXmlAttributeSet::Remove(TiXmlAttribute* attribute)
 // FUNCTION: 0x008D6220
 NXU::TiXmlAttribute* NXU::TiXmlAttributeSet::Find(const TiXmlString& name) const
 {
-    for (TiXmlAttribute* node = first; node != (const TiXmlAttribute*)this; node = node->next) {
+    for (TiXmlAttribute* node = sentinel.next; node != (const TiXmlAttribute*)this; node = node->next) {
         if (node->name == name) {
             return node;
         }

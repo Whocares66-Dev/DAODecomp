@@ -1,5 +1,12 @@
 #include "../../include/NameRegistry.h"
 
+// Only the destructor needs the complete block and its Bucket array.
+struct NameRegistry::Block {
+    Bucket items[0x1000];
+    Block* next;
+    ~Block() {}
+};
+
 namespace ECMemory {
 void __cdecl Free(void* p);
 }
@@ -33,8 +40,8 @@ unsigned NameRegistry::HashName(std::wstring* name) {
         return 0;
     }
     unsigned h = 0;
-    unsigned n = name->size;
-    const unsigned short* s = (name->cap >= 8) ? name->u.ptr : name->u.buf;
+    unsigned n = name->size();
+    const unsigned short* s = (const unsigned short*)name->c_str();
     for (unsigned i = 0; i < n; ++i) {
         h = (t[s[i]] ^ h) + 0x200 + i;
     }
@@ -50,7 +57,7 @@ int NameRegistry::RemoveEntry(int kind, int index)
         hash = HashName((std::wstring*)&items[index]);
     }
     else if (kind == 2) {
-        hash = HashName(slots[index].name.c_str());
+        hash = HashName((const unsigned short*)slots[index].name.c_str());
     }
     else if (kind == 3) {
         hash = HashName(&names[index]);

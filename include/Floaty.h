@@ -8,7 +8,7 @@ struct FloatyVec { FloatyVec() : x(0.0f), y(0.0f), z(0.0f) {} float x,y,z,w; };
 class Floaty {
 public:
     Floaty();
-    virtual ~Floaty();
+    virtual ~Floaty() throw();
     virtual void Init(bool announce, void* obj, unsigned int id);
     virtual bool IsKind(int kind) = 0;
     virtual bool HasStyle(int style);

@@ -21,12 +21,7 @@ public:
 }
 
 namespace ECMemory { void operator_delete(void*) throw(); }
-namespace std {
-template<> inline void vector<int>::_Tidy() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
-template<> inline void vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>::_Tidy() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
-template<> inline void vector<void*>::_Tidy() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
-template<> inline void vector<unsigned char>::_Tidy() throw() { if (first) ECMemory::operator_delete(first); first=0; last=0; end=0; }
-}
+
 void __cdecl _invalid_parameter_noinfo();
 void* __cdecl operator_new(unsigned int size);
 void __cdecl operator_delete(void* p);
@@ -53,18 +48,18 @@ void* MapAbstractionBuilder::Build()
     unsigned int off = 0;
     for (; i < cellsA.size(); ) {
         std::vector<int>* e = &cellsA[i];
-        int* src = e->last;
-        if (e->first > src)
+        int* src = Storage(*e).last;
+        if (Storage(*e).first > src)
             _invalid_parameter_noinfo();
-        int* dst = e->first;
-        if (e->first > e->last)
+        int* dst = Storage(*e).first;
+        if (Storage(*e).first > Storage(*e).last)
             _invalid_parameter_noinfo();
         if (dst != src) {
-            int n = e->last - src;
+            int n = Storage(*e).last - src;
             int* finish = dst + n;
             if (n > 0)
                 memmove_s(dst, n * sizeof(int), src, n * sizeof(int));
-            e->last = finish;
+            Storage(*e).last = finish;
         }
         cellsA[i].resize(blockArea, 0);
         ++i;
@@ -78,5 +73,4 @@ void* MapAbstractionBuilder::Build()
     BuildSuperLevelFromComponents(&v38, &v24);
     return new MapAbstraction(gridPtr, blockSide, v38, v24);
 }
-
 

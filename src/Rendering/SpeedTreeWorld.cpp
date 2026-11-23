@@ -1,5 +1,17 @@
 #include "../../include/GraphicsStructures/SpeedTreeWorld.h"
 
+namespace Core { class Vector { public: template<class T> void VectorRemoveValue(T const&); }; }
+namespace ECBase {
+template<class T> class ECDynArray {
+public:
+ unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
+ T& operator[](unsigned int n) { if (!(n < size())) _invalid_parameter_noinfo(); return *(first + n); }
+ T* At(unsigned int index) { if (index < size()) return &(*this)[index]; return &s_default; }
+ void DeleteAll(bool);
+ T* first; T* last; static T s_default;
+};
+}
+
 extern float g_debugSpeedTreeWorldTime;
 
 struct Vec3 {
@@ -65,9 +77,9 @@ namespace GraphicsStructures {
 // FUNCTION: 0x005324E0
 void SpeedTreeWorld::UpdateWindProxies()
 {
-    unsigned int count = windProxies.array.size();
+    unsigned int count = windProxies.size();
     for (unsigned int i = 0; i < count; ++i) {
-        (*((ECBase::ECDynArray<WindProxy*>*)&windProxies.array)->At(i))->UpdateWind();
+        (*((ECBase::ECDynArray<WindProxy*>*)&windProxies.first)->At(i))->UpdateWind();
     }
 }
 
@@ -86,7 +98,7 @@ void GraphicsStructures::SpeedTreeWorld::SetWind(void* wind)
 void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(WindProxy* proxy)
 {
     WindProxy* p = proxy;
-    windProxies.VectorRemoveValue<void*>(proxy);
+    ((Core::Vector*)&windProxies)->VectorRemoveValue<void*>(proxy);
     if (p != 0) {
         delete p;
     }

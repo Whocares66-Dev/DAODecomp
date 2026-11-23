@@ -21,7 +21,7 @@ GJPEGInputImpl_jpeglib* GJPEGSystem_jpeglib::vfunction3(int a, int b) {
 // From src/ThirdParty_Scaleform/0x0090AD00_FUN_0090AD00.cpp
 // FUNCTION: 0x0090AD00
 GJPEGInputImpl_jpeglib* GJPEGSystem_jpeglib::FUN_0090AD00(GFile* file) {
-    if (file && file->IsValid()) {
+    if (file && (unsigned char)file->IsValid()) {
         void* p = GMemory::Alloc(0x310);
         if (p) return new (p) GJPEGInputImpl_jpeglib(file);
     }
@@ -31,7 +31,7 @@ GJPEGInputImpl_jpeglib* GJPEGSystem_jpeglib::FUN_0090AD00(GFile* file) {
 // From src/ThirdParty_Scaleform/0x0090AD40_FUN_0090AD40.cpp
 // FUNCTION: 0x0090AD40
 GJPEGInputImpl_jpeglib* GJPEGSystem_jpeglib::FUN_0090AD40(GFile* file) {
-    if (file && file->IsValid()) {
+    if (file && (unsigned char)file->IsValid()) {
         void* p = GMemory::Alloc(0x310);
         if (p) return new (p) GJPEGInputImpl_jpeglib(0, file);
     }

@@ -1,10 +1,6 @@
 // Candidate for 0x00A636B0 MovementController::StopClipTravelLeft.
 
-// Supply the omitted static Distance declaration while retaining the shared layouts.
-// Static members add no storage; the macro is confined to this header inclusion.
-#define w w; static float __cdecl Distance(void*, void*)
-#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
-#undef w
+#include "MovementAnimController.h"
 
 class MovementController {
 public:
@@ -33,7 +29,7 @@ float MovementController::StopClipTravelLeft()
                 clip = base->GetNodeById(id);
             } else if (state == 3) {
                 clip = reinterpret_cast<AnimClip*>(base->transition);
-                timeMs = *reinterpret_cast<int*>(&base->root.pad38[4]);
+                timeMs = base->GetRootMotion()->clipTimeMs;
             }
             if (clip != 0) {
                 __declspec(align(16)) Vector3 v = { 0.0f, 0.0f, 0.0f };

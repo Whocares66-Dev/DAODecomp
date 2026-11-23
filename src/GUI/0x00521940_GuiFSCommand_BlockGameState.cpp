@@ -11,10 +11,9 @@
 #undef InputModeGroup
 #undef std
 
+namespace InputNameTableStd { using InputModesStd::wstring; }
 #define std InputNameTableStd
-#define NamedWStringMap InputNameTableNamedMap
 #include "Input/InputNameTable.h"
-#undef NamedWStringMap
 #undef std
 
 class GuiFSCommand {

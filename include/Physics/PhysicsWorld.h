@@ -1,4 +1,5 @@
 #pragma once
+#include <Physics/IPhysicsWorld.h>
 #define NOMINMAX
 #include <windows.h>
 #ifndef WIN32
@@ -22,18 +23,6 @@ namespace std { template<class T> struct vector {
 }; }
 namespace Physics {
 class PhysicsWorld; class PhysicsScene;
-class IPhysicsWorld { public:
- virtual ~IPhysicsWorld() {}
- virtual void BeginUpdate() = 0;
- virtual void UpdateScene(void*) = 0;
- virtual PhysicsScene* CreateScene(int) = 0;
- virtual void vfunction5(void*, void*) = 0;
- virtual void vfunction6(void*, void*) = 0;
- virtual void ReleaseScene(IPhysicsWorld*) = 0;
- virtual void UpdateDebugLines(void*) = 0;
- virtual void AddImpulseToAllActors(unsigned int, float*, float*) = 0;
- virtual void AddRadialImpulse() = 0;
-};
 class PhysicsScene { public:
  int unk0; Multithreading::Mutex mutex; char pad[0x19c - 4 - sizeof(Multithreading::Mutex)];
  PhysicsScene(void*, PhysicsWorld*, int);

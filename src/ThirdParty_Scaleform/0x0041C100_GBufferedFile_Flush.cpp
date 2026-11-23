@@ -12,6 +12,6 @@ public:
 // FUNCTION: 0x0041C100
 void GBufferedFile::Flush() {
     FlushBuffer();
-    return unk10->v13();
+    unk10->Flush();
 }
 

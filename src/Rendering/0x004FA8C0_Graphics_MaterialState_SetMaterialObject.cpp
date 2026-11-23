@@ -5,11 +5,10 @@ namespace Stub {
     };
 }
 
-namespace G2DA {
-    struct G2DA {
-        unsigned GetColumnCount();
-    };
-}
+// MaterialStateManager already supplies VC8's std::wstring.
+#define DAO_G2DA_EXTERNAL_WSTRING
+#include "G2DA.h"
+#undef DAO_G2DA_EXTERNAL_WSTRING
 
 namespace Graphics {
     struct MaterialShader;
@@ -22,11 +21,11 @@ namespace Graphics {
 __forceinline bool ColumnCountsDiffer(void* a, void* b)
 {
     Stub::Stub* sa = (Stub::Stub*)a;
-    G2DA::G2DA* ga = (G2DA::G2DA*)sa->GetDword_0x0();
-    unsigned ca = ga->GetColumnCount();
+    G2DA* ga = (G2DA*)sa->GetDword_0x0();
+    unsigned ca = ga->G2DA::GetColumnCount();
     Stub::Stub* sb = (Stub::Stub*)b;
-    G2DA::G2DA* gb = (G2DA::G2DA*)sb->GetDword_0x0();
-    unsigned cb = gb->GetColumnCount();
+    G2DA* gb = (G2DA*)sb->GetDword_0x0();
+    unsigned cb = gb->G2DA::GetColumnCount();
     return ca != cb;
 }
 
@@ -37,7 +36,7 @@ bool Graphics::MaterialState::SetMaterialObject(void* safePointer)
     if (driver == 0 || *(int*)safePointer == 0) {
         return false;
     }
-    if (*(int*)&safePtr == 0 || ((G2DA::G2DA*)((Stub::Stub*)&safePtr)->GetDword_0x0())->GetColumnCount() != ((G2DA::G2DA*)((Stub::Stub*)safePointer)->GetDword_0x0())->GetColumnCount()) {
+    if (*(int*)&safePtr == 0 || ((G2DA*)((Stub::Stub*)&safePtr)->GetDword_0x0())->G2DA::GetColumnCount() != ((G2DA*)((Stub::Stub*)safePointer)->GetDword_0x0())->G2DA::GetColumnCount()) {
         safePtr.operator=(*(Multithreading::SynchSafePointer<MaterialShader>*)safePointer);
         safePtr.MakeWeak();
         CreateDeviceStates(safePointer);

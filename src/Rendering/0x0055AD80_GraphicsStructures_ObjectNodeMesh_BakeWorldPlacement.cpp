@@ -1,3 +1,6 @@
+#define Vector4f AABBBoundsVector4f
+#include "Math/AABB.h"
+#undef Vector4f
 // Candidate for 0x0055AD80 GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement.
 
 #include <new>
@@ -20,11 +23,7 @@ class __declspec(align(16)) Sphere { public:
 };
 class Matrix4x4f { public: static float* __cdecl MultiplyVector4(float*,float*,float*); };
 struct __declspec(align(16)) Vec { float x,y,z,w; Vec() : x(0.0f),y(0.0f),z(0.0f) {} };
-class AABB { public:
-    virtual ~AABB() {}
-    int pad0[0xfc/4];
-    Vec min,max,center;
-};
+
 }
 namespace Graphics {
 class IRenderableNode { public: virtual void GetPrimitiveCount(); virtual void GetVertexCount(); virtual float* GetWorldMatrix(); };
@@ -157,3 +156,5 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
 }
 
 
+
+inline Math::CollisionObject::~CollisionObject() {}

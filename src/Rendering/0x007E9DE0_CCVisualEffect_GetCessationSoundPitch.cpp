@@ -2,10 +2,7 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-// This header carries a separate, layout-compatible base declaration.
-#define TwoDimArrayCache VisualEffectCacheBase
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 
 extern VisualEffectCache g_visualEffectCache; // 0x00C11978
 

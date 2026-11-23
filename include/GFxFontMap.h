@@ -1,12 +1,9 @@
 #pragma once
-#include "GRefCountBase.h"
+#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
+#define DAO_GFX_STATE_INLINE_DESTRUCTOR
+#include "GFxState.h"
 #include <windows.h>
-class GFxState : public GRefCountBase<GFxState> {
-public:
-    __forceinline GFxState() throw() : unk10(0x14) { SetRefCountMode(1); }
-    virtual ~GFxState() throw() {}
-    int unk10;
-};
+
 class GFxFontMapData;
 class GFxFontMap : public GFxState {
 public:

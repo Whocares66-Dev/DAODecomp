@@ -9,13 +9,11 @@ public:
     ECBase::ECString* FUN_004C36C0(const wchar_t* text);
 };
 
-namespace Eclipse {
-class NamedWStringMap {
-public:
-    void* FUN_006003E0(std::wstring* key);
-    int pad[11];
-};
+#define std CursorMapStorage
+#include "NamedWStringMap.h"
+#undef std
 
+namespace Eclipse {
 class PlatformWin32 {
 public:
     void SetCursorByName(String* name);

@@ -54,7 +54,8 @@ class SoundEmitter { public: SoundEmitter(); ~SoundEmitter(); int pad[24]; };
 class MovementController { public: MovementController(); ~MovementController(); int pad[64]; };
 
 class AttackRecordList { public: AttackRecordList(); ~AttackRecordList(); int pad[3]; };
-namespace Math { struct Vector4f { float x,y,z,w; Vector4f() : x(0.0),y(0.0),z(0.0) {} }; }
+// This constructor initializes three components; MeleeRing's vector helper leaves them uninitialized.
+struct CloneVector4f { float x,y,z,w; CloneVector4f() : x(0.0),y(0.0),z(0.0) {} };
 struct Stub { Stub(); Stub(const Stub&); int value; };
 struct CreaturePoolRef { CreaturePool* value; CreaturePoolRef() : value(0) {} ~CreaturePoolRef(); };
 class CCCreature : public CCObject, public ItemPossessor {
@@ -90,13 +91,13 @@ public:
  SyncAlign syncAlign;
  SmartData::Attribute<float> abilityUpkeepCost;
  int pad764[(0x790-0x764)/4]; unsigned bodyBagId; int pad794[3];
- Math::Vector4f unk7A0; int pad7B0[5];
+ CloneVector4f unk7A0; int pad7B0[5];
  SmartData::Attribute<CCCreatureStats*,SmartData::PointerMemberLookup> stats;
  int pad7D4[10]; std::vector<void*> unk7FC;
  LockedQueue lockedQueue; std::vector<void*> unk850; int pad860[4];
  SoundEmitter soundEmitter,soundEmitter2; int pad930[15];
  std::wstring soundSetName,unk988; SoundSetData soundSetData; int unk9EC;
- Math::Vector4f vel9F0; int padA00[8]; Math::Vector4f areaSlotPosition;
+ CloneVector4f vel9F0; int padA00[8]; CloneVector4f areaSlotPosition;
  MovementController movementController;
  float bodyTiltA,bodyTiltB,unkB38,unkB3C; unsigned char placementDirty,applyAtOnce; short padB42;
  MeleeRings meleeRings; AttackRecordList attackRecords; CreaturePoolRef creaturePoolRef; int padB64[3];
@@ -108,7 +109,7 @@ public:
  int padC10[2]; std::set<int> perceivedIds; int unkC24; std::vector<unsigned> pendingHostilityChanged; int padC38[2]; std::vector<unsigned> unkC40;
  int padC50[9]; int field_C74,field_C78,field_C7C; bool field_C80; char padC81[31];
  std::vector<std::wstring> temporaryAnimationTrees; int unkCB0; SmartData::Attribute<bool> showAsAllyOnMap; int padCC4[3];
- Math::Vector4f roamCenter; int padCE0[12]; Math::Vector4f mapIconPosition;
+ CloneVector4f roamCenter; int padCE0[12]; CloneVector4f mapIconPosition;
  CCCreature(void*);
 };
 // FUNCTION: 0x006BA890

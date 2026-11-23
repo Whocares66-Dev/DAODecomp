@@ -17,9 +17,7 @@ template<class T> struct ECDynArray : std::vector<void*> {
  __forceinline T& operator[](unsigned int i) { if (!(i<size())) _invalid_parameter_noinfo(); return ((T*)this->_Myfirst)[i]; }
 };
 }
-namespace XMLParser3000 { class XMLNodeBuilder { public:
- XMLNodeBuilder(); virtual ~XMLNodeBuilder(); virtual void ReadAttributes(stdext::hash_map<std::wstring,std::wstring>*); virtual void* StartChildElement(const wchar_t*,void*); virtual bool EndChildElement(const wchar_t*,void*,bool*); virtual void AppendText(void*,int); virtual void EndElement(const wchar_t*); char pad0[12];
-}; }
+#include "XMLParser3000/XMLNodeBuilder.h"
 namespace Graphics {  class GraphicsDriver { public:
  virtual ~GraphicsDriver(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C(); virtual void vf50(); virtual void* CreateVertexStream(void*,unsigned int,int,int,int,int);
 }; }
@@ -36,5 +34,5 @@ namespace Morph { class NodeInfo : public Graphics::IMemoryFootprint { public:
 }; }
 class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder { public:
  Morph::NodeInfo nodeInfo; std::wstring morphName; ECBase::ECDynArray<StreamDataXMLBuilder*> list; Graphics::GraphicsDriver* owner; bool flag64;
- MorphNodeXMLBuilder(void*); virtual void vf18(); virtual ~MorphNodeXMLBuilder(); virtual void ReadAttributes(stdext::hash_map<std::wstring,std::wstring>*); virtual void* StartChildElement(const wchar_t*,void*); virtual bool EndChildElement(const wchar_t*,void*,bool*); virtual void EndElement(const wchar_t*);
+ MorphNodeXMLBuilder(void*); virtual void vf18(); virtual ~MorphNodeXMLBuilder(); virtual void ReadAttributes(void*); virtual void* StartChildElement(const wchar_t*,void*); virtual bool EndChildElement(const wchar_t*,void*,bool*); virtual void EndElement(const wchar_t*);
 }; }

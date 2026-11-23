@@ -22,12 +22,6 @@ namespace std {
         char pad0[0x14];
         unsigned int size;
         char pad1[4];
-        __forceinline wstring(CVirtualMachineCmdImplementer* commands, int type) {
-            commands->GetGameDefinedStructureName(this, type);
-        }
-        __forceinline wstring(CVirtualMachineCmdImplementer* commands, int type, wstring*& result) {
-            result = static_cast<wstring*>(commands->GetGameDefinedStructureDisplayName(this, type));
-        }
         wstring();
         wstring(const wchar_t* s);
         ~wstring();
@@ -62,7 +56,7 @@ void ScriptDebugger::SendStringLists()
     for (int i = 0; i < 10; ++i) {
         CVirtualMachine* listOwner = owner;
         CVirtualMachineCmdImplementer* commands = listOwner->implementer;
-        std::wstring list(commands, i);
+        std::wstring list = commands->GetGameDefinedStructureName(i);
         int count = (int)list.size;
         if (count > 0) {
             ((unsigned char*)buf10)[0] = 'G';
@@ -85,9 +79,7 @@ void ScriptDebugger::SendStringLists()
         CVirtualMachine* listOwner = owner;
         CVirtualMachineCmdImplementer* commands = listOwner->implementer;
         {
-            std::wstring* result;
-            std::wstring displayName(commands, i, result);
-            name = *result;
+            name = commands->GetGameDefinedStructureDisplayName(i);
         }
         int count = (int)name.size;
         ((unsigned char*)buf10)[0] = 'G';

@@ -43,7 +43,7 @@ public:
 };
 
 __forceinline bool IteratorValid(const ItemIteratorHandle& it) {
-    if (it.handle) return ((ItemIteratorImpl*)it.handle)->IsValid();
+    if (it.handle) return ((ItemIteratorImpl*)it.handle)->IsValidBool();
     return false;
 }
 __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) {

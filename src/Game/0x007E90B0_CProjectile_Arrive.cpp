@@ -1,9 +1,6 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-// Isolate the auxiliary cache skeleton from the full cache API.
-#define TwoDimArrayCache ProjectileCacheHeaderBase
 #include "ProjectileCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 struct SoundEventInstance {
     void Stop(unsigned char immediate);
 };

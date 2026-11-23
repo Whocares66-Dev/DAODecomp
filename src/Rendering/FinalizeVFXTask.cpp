@@ -1,12 +1,10 @@
 #include "../../include/FinalizeVFXTask.h"
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-// The cache header carries an older base with the same object layout.
-#define TwoDimArrayCache VisualEffectCacheBase
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 
 // Keep the entry header's namespace-based declarations separate from the
 // class-based cache declarations and the standard library already included.
+#include "TwoDimArrayCache/Entry.h"
 namespace VisualEffectEntryDeclarations {
 #include "VisualEffectCache/VisualEffectEntry.h"  // verified class header (tools/adopt.py)
 }

@@ -1,23 +1,15 @@
 #include "../../include/Renderer/ICuller.h"
 
-// Each derived-class header carries its own reconstruction of the base types.
-// Keep those names distinct while retaining the concrete constructor names.
+// The derived headers still carry independent reconstructions of ICuller.
+// Keep those names distinct while sharing the canonical Math::AABB.
 #define ICuller MeshFrustumCullerBase
-#define AABB MeshFrustumAABB
-#define CollisionObject MeshFrustumCollisionObject
 #include "Renderer/IGenericMeshFrustumCuller.h"
-#undef CollisionObject
-#undef AABB
 #undef ICuller
 
 #define ICuller ShadowCasterCullerBase
 #define IGenericMeshFrustumCuller ShadowCasterFrustumBase
 #define Vec4f ShadowCasterVec4f
-#define AABB ShadowCasterAABB
-#define CollisionObject ShadowCasterCollisionObject
 #include "Renderer/CShadowCasterCuller.h"
-#undef CollisionObject
-#undef AABB
 #undef Vec4f
 #undef IGenericMeshFrustumCuller
 #undef ICuller
@@ -40,3 +32,5 @@ void* __cdecl Renderer::ICuller::Create(int kind)
 }
 
 
+
+inline Math::CollisionObject::~CollisionObject() {}

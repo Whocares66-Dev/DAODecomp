@@ -1,10 +1,6 @@
 // Candidate for 0x00A64350 MovementController::FollowPath.
 #include <xmmintrin.h>
-// Supplement the shared Vector3's missing static operation without replacing its
-// layout or duplicating the class declaration. Scope the supplement to this include.
-#define Magnitude(vector) Magnitude(vector); static Vector3* Normalized(Vector3* out, const Vector3* v)
-#include "MovementAnimController.h"  // verified class header (tools/adopt.py)
-#undef Magnitude
+#include "MovementAnimController.h"
 
 struct __declspec(align(16)) MoveFrame {
     Math::Vector4f position, direction, groundNormal;

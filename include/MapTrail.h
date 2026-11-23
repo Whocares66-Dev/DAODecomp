@@ -1,4 +1,5 @@
 #pragma once
+#include "MapTrailPoint.h"
 namespace Gff4 { class StructReader; }
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -27,13 +28,6 @@ struct ListReader {
     StructReader GetStructElement(unsigned int index);
 };
 }
-class MapTrailPoint {
-public:
-    MapTrailPoint();
-    __declspec(noalias) virtual ~MapTrailPoint();
-    float x; float y;
-    __declspec(noalias) void LoadFromResource(Gff4::StructReader* resourceStruct);
-};
 class MapTrail {
 public:
     virtual ~MapTrail();

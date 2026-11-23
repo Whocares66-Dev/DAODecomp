@@ -1,14 +1,7 @@
 #include "../../include/DebugWorldSpaceTextFloaty.h"
 #include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
-// The scene header also carries legacy declarations of these unrelated types.
-// Keep those separate from the floaty's string and the camera's own interface.
-#define wstring SceneWstring
-#define ICamera SceneCamera
-#define Vector4f SceneVector4f
-#include "Graphics/ISceneInstance.h"
-#undef Vector4f
-#undef ICamera
-#undef wstring
+// Only the scene camera query is needed here.
+namespace Graphics { class ISceneInstance { public: void* GetCamera(); }; }
 // ICamera.h leaves the output parameter off slot 14 (see Renderer/ICameraInternal.h).
 #define Slot14() Slot14(float* position)
 #include "Graphics/ICamera.h"
@@ -49,13 +42,10 @@ public:
     static FloatyLayer* Get();
 };
 
-namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x, y, z, w;
-    static float Distance(void* a, void* b);
-};
-}
+// The executable calls the VC8 string constructor and destructor out of line.
+// Declare specializations only; their implementations belong to the library.
+template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
+template<> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 
 // FUNCTION: 0x00764670
 DebugWorldSpaceTextFloaty::DebugWorldSpaceTextFloaty()
@@ -75,10 +65,26 @@ DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty()
 {
 }
 
-// FUNCTION: 0x00764C60
-void DebugWorldSpaceTextFloaty::Init(bool show, int target, int extra)
+// Keep the base implementation visible so VC8 preserves ecx across the call.
+__declspec(noinline) void Floaty::Init(bool show, void* target, unsigned int extra)
 {
-    Floaty::Init(show, (void*)target, extra);
+    unk1C = -1.0f;
+    unk10 = target;
+    unk14 = extra;
+    unk18 = false;
+    unk20 = false;
+    unk21 = false;
+    unk22 = false;
+    unk24 = 0;
+    unk40 = 0;
+    unk44 = 0;
+    unk48 = 0;
+}
+
+// FUNCTION: 0x00764C60
+void DebugWorldSpaceTextFloaty::Init(bool show, void* target, unsigned int extra)
+{
+    Floaty::Init(show, target, extra);
     if (show) {
         Floaty::QueueCreate(5);
     }

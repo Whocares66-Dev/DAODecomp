@@ -7,7 +7,7 @@
 #include <wchar.h>
 #include "XMLParser2/IBuilder.h"
 namespace ECMemory { void __cdecl operator_delete(void*); }
-namespace std {
+namespace MaterialStateStorage {
 template<class C> class basic_string {
 public:
     int pad0;
@@ -69,8 +69,8 @@ public:
 };
 }
 namespace String {
-int EqualsNoCase(const std::wstring*, const std::basic_string<wchar_t>&);
-int __cdecl EqualsNoCase(const std::wstring*, const std::basic_string<wchar_t>*);
+int EqualsNoCase(const MaterialStateStorage::wstring*, const MaterialStateStorage::basic_string<wchar_t>&);
+int __cdecl EqualsNoCase(const MaterialStateStorage::wstring*, const MaterialStateStorage::basic_string<wchar_t>*);
 }
 class Stub {
 public:
@@ -115,13 +115,13 @@ public:
     virtual Multithreading::SynchSafePointer<int> TakeResult();
     MaterialStateBuilderXML2(void*, void*);
     Multithreading::SynchSafePointer<MaterialBuilderTemp> synch;
-    std::vector<std::wstring> lists;
+    MaterialStateStorage::vector<MaterialStateStorage::wstring> lists;
     int pad18;
     unsigned char flag1C;
     unsigned char pad1D[3];
     void* deviceHandle;
-    std::wstring s24, s40, s5c, s78;
-    std::wstring s94;
+    MaterialStateStorage::wstring s24, s40, s5c, s78;
+    MaterialStateStorage::wstring s94;
     int unkB0;
     void* xmlParser;
     unsigned char unkB8;

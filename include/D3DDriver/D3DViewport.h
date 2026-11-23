@@ -1,6 +1,6 @@
 #pragma once
+#include "General/Token.h"
 
-namespace General { class Token { public: virtual ~Token(); }; }
 namespace Graphics {
 class IViewport : public General::Token {
 public:
@@ -30,6 +30,4 @@ public:
     ViewportDepth unk18;
 };
 }
-
-
 

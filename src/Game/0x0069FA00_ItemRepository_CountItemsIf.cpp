@@ -76,6 +76,6 @@ int ItemRepository::CountItemsIf(bool (*predicate)(void*)) {
  int count=0;
  ItemIteratorHandle handle(reinterpret_cast<ItemContainer*>(this));
 
-while (handle.handle ? reinterpret_cast<ItemIteratorImpl*>(handle.handle)->IsValid() : false) { if (!handle.handle) break; void* item=reinterpret_cast<ItemIteratorImpl*>(handle.handle)->Current(); if(item && predicate(item)) ++count; if (!handle.handle) break; reinterpret_cast<ItemIteratorImpl*>(handle.handle)->Next(); }
+while (handle.handle ? reinterpret_cast<ItemIteratorImpl*>(handle.handle)->IsValidBool() : false) { if (!handle.handle) break; void* item=reinterpret_cast<ItemIteratorImpl*>(handle.handle)->Current(); if(item && predicate(item)) ++count; if (!handle.handle) break; reinterpret_cast<ItemIteratorImpl*>(handle.handle)->Next(); }
  return count;
 }

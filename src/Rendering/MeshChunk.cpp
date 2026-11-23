@@ -83,3 +83,5 @@ void GraphicsStructures::MeshChunk::GetBounds(void* outSphere, void* outBox)
     dst[1] = src[1];
     dst[2] = src[2];
 }
+
+inline Math::CollisionObject::~CollisionObject() {}

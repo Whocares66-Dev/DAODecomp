@@ -10,23 +10,17 @@ extern "C" void _ReadWriteBarrier();
 // Give opaque four-byte words their original wide-buffer classification for /GS.
 struct __declspec(align(4)) FilterStorageWord { wchar_t chars[2]; };
 #define int FilterStorageWord
-#define FrameBufferInstruction FrameBufferFilterInstruction
 #define ECString FrameBufferFilterString
 #include "Renderer/FrameBufferFilter.h"
 #undef ECString
-#undef FrameBufferInstruction
 #undef int
 #include "Renderer/FrameBufferInstruction.h"
-#define FrameBufferInstruction BackbufferCopyInstruction
 #define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
 #include "Renderer/FBICopyBackbufferToTarget.h"
 #undef FBICopyBackbufferToTarget
-#undef FrameBufferInstruction
-#define FrameBufferInstruction TargetCopyInstruction
 #define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
 #include "Renderer/FBICopyTargetToTarget.h"
 #undef FBICopyTargetToTarget
-#undef FrameBufferInstruction
 // Retain the filter's out-of-line string ABI while isolating VC8's definitions.
 #define wstring ECStringWideString
 #define vector ECStringVector

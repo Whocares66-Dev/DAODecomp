@@ -1,4 +1,5 @@
 #pragma once
+#include "Renderer/ISubmissionOperation.h"
 #pragma auto_inline(off)
 #include <xmmintrin.h>
 #include "Renderer/SQObjectVector.h"
@@ -9,16 +10,6 @@ namespace Graphics { class IRenderableNode; }
 
 namespace Renderer {
 struct CameraDistanceGreater;
-class ISubmissionOperation {
-public:
-    virtual ~ISubmissionOperation();
-    virtual void Execute(void* nodes);
-    virtual void ExecuteOnObject();
-    virtual int Get();
-    ISubmissionOperation(void* arg);
-    int unk4;
-    void** unk8;
-};
 class SODistanceSort : public ISubmissionOperation {
 public:
     SODistanceSort(int farthest);

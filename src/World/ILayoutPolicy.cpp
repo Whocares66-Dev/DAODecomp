@@ -14,9 +14,7 @@ namespace FixedHeader {
 #undef ILayoutPolicy
 
 #define ILayoutPolicy IndoorLayoutPolicyBase
-#define AABB IndoorAABB
 #include "EC/IndoorStreamPolicy.h"
-#undef AABB
 #undef ILayoutPolicy
 
 static __forceinline CFixedPolicy* CreateFixedPolicy(int value)

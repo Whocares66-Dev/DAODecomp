@@ -11,5 +11,5 @@ bool ScriptVariableNames::Entry::NameEquals_wcharptr(unsigned short *text) const
 // FUNCTION: 0x004E7750
 bool ScriptVariableNames::Entry::NameEquals_wstring(void* other)
 {
-    return name == other;
+    return name == *(ECBase::ECString*)other;
 }

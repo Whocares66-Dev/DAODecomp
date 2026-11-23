@@ -8,6 +8,8 @@ class Template { public: void AddField(unsigned int, FieldType); };
 }
 class DerivedFunctionality { public: virtual ~DerivedFunctionality(); int engineLink; void* owner; bool evaluating; };
 
+// Use the SDK types when another canonical header has already included them.
+#if !defined(_XSTRING_) || defined(wstring)
 namespace std {
 // VC8 <string>: error C2976: 'std::vector' : too few template arguments. Keep the matched layout.
 class wstring {
@@ -16,11 +18,14 @@ public:
  wstring(const char*); ~wstring();
 };
 }
+#endif
 
+#if !defined(_VECTOR_) || defined(vector)
 namespace std {
 // VC8 <vector>: error C2371: 'std::wstring' : redefinition; different basic types. Keep the matched layout.
 template<class T> class vector { public: void push_back(void*); };
 }
+#endif
 
 class String { public: std::wstring ToUpperAscii(); };
 

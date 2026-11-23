@@ -1,14 +1,13 @@
 #pragma once
 
-#include "VC8StringOperations.h"
+#include "../NameRegistry.h"
 
-namespace NameRegistry {
-class Bucket {
+class NameRegistry::Bucket {
 public:
     int unk0;
-    std::wstring* text4;
+    NameRegistryString* text4;
     int pad8[14];
-    std::wstring name40;
+    NameRegistryString name40;
+    int unk5c;  // 0x60-byte stride in NameRegistry::Block.
     ~Bucket();
 };
-}

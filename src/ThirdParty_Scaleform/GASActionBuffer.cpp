@@ -1,4 +1,5 @@
 #include "../../include/GASActionBuffer.h"
+#include "../../include/GASGlobalContext.h"
 
 // From src/ThirdParty_Scaleform/0x00937660_FUN_00937660.cpp
 // FUNCTION: 0x00937660
@@ -8,7 +9,7 @@ GASActionBuffer::GASActionBuffer(GASStringContext* context, GASActionBufferData*
         data->referenceOps->addRef(data);
     unk10 = data;
     GASGlobalContext* global = context->global;
-    const GASString& string = global->unk10;
+    const M10& string = global->m10;
     unk14 = 0;
     unk18 = 0;
     unk1C = 0;

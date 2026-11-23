@@ -1,5 +1,7 @@
 #include "../../include/Renderer/SOFBEffectStage.h"
 
+inline Renderer::ISubmissionOperation::~ISubmissionOperation() {}
+
 class EffectName : public std::wstring {
 public:
     __forceinline EffectName(const wchar_t* s) : std::wstring(s) {}

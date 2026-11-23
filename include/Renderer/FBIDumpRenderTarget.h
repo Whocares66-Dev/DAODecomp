@@ -1,11 +1,6 @@
 #pragma once
 
-// Keep the base constructor used by the dump instruction and its slot-1 name.
-#define public public: FrameBufferInstruction() : enabled(0), unk8(13) {} public
-#define _purecall Execute
 #include "Renderer/FrameBufferInstruction.h"
-#undef _purecall
-#undef public
 
 namespace std {
 struct wstring {
@@ -18,7 +13,7 @@ struct wstring {
 }
 
 namespace Renderer {
-inline FrameBufferInstruction::~FrameBufferInstruction() {}
+
 
 class FBIDumpRenderTarget : public FrameBufferInstruction {
 public:

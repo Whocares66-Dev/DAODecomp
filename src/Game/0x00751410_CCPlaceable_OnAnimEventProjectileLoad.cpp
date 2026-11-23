@@ -1,7 +1,9 @@
 // The independently verified headers carry different container/attribute facades.
 #define vector ScriptKeyVector
+#define _Vector_iterator ScriptKeyVectorIterator
 #include "ScriptVariableKey.h"
 #undef vector
+#undef _Vector_iterator
 #include "ItemIteratorImpl.h"
 #define SmartData ProjectileSmartData
 // The verified projectile facade omits this allocation entry point.
@@ -18,7 +20,7 @@ typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData:
 typedef SmartData::Attribute<ItemRepository*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> InventoryAttribute;
 
 __forceinline bool IteratorValid(ItemIteratorHandle& it) {
-    return it.handle && ((ItemIteratorImpl*)it.handle)->IsValid();
+    return it.handle && (unsigned char)((ItemIteratorImpl*)it.handle)->IsValid();
 }
 __forceinline CCItem* IteratorCurrent(ItemIteratorHandle& it) {
     if (it.handle) return ((ItemIteratorImpl*)it.handle)->Current();

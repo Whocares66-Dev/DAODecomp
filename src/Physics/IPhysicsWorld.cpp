@@ -3,8 +3,7 @@
 void operator delete(void*);
 
 // From src/Physics/0x00837090_Physics_IPhysicsWorld_IPhysicsWorld.cpp
-// FUNCTION: 0x00837090
-__forceinline Physics::IPhysicsWorld::~IPhysicsWorld() {}
+// FUNCTION: 0x00837090 Physics::IPhysicsWorld::~IPhysicsWorld
 
 // From src/Physics/0x008370A0_Physics_IPhysicsWorld_scalardeletingdestructor.cpp
 // FUNCTION: 0x008370A0

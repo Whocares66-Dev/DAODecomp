@@ -1,4 +1,5 @@
 #pragma once
+#include "General/Token.h"
 #include <windows.h>
 #include <wchar.h>
 #include <d3d9.h>
@@ -44,7 +45,7 @@ public:
 namespace D3DDriver { class D3DGraphicsDriver; class ShaderConstant; class ShaderParameter; }
 namespace std { template<class T> class vector { public: vector(int); void _Tidy() throw(); ~vector() { _Tidy(); } int pad[4]; }; }
 struct ID3DXBuffer : IUnknown { virtual void* __stdcall GetBufferPointer(); virtual unsigned long __stdcall GetBufferSize(); };
-namespace General { class Token { public: virtual ~Token() {} }; }
+
 namespace Graphics {
 class Shader : public General::Token {};
 class VertexShader : public Shader { public:

@@ -34,7 +34,7 @@ public:
     int pad[0x444/4];
     SmartData::Attribute<ItemRepository*> inventory;
 };
-static __forceinline bool IteratorValid(const ItemIteratorHandle& it) { return it.handle && reinterpret_cast<ItemIteratorImpl*>(it.handle)->IsValid(); }
+static __forceinline bool IteratorValid(const ItemIteratorHandle& it) { return it.handle && reinterpret_cast<ItemIteratorImpl*>(it.handle)->IsValidBool(); }
 static __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? reinterpret_cast<ItemIteratorImpl*>(it.handle)->Current() : 0; }
 static __forceinline void IteratorNext(const ItemIteratorHandle& it) { if (it.handle) reinterpret_cast<ItemIteratorImpl*>(it.handle)->Next(); }
 // FUNCTION: 0x007ED340

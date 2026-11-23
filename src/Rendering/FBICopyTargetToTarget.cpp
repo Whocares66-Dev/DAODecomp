@@ -68,6 +68,7 @@ GraphicsDriver* __cdecl GetCurrentDriver();
 // From src/Rendering/0x0045D6F0_Renderer_FBICopyTargetToTarget_FBICopyTargetToTarget.cpp
 // FUNCTION: 0x0045D6F0
 Renderer::FBICopyTargetToTarget::FBICopyTargetToTarget(RenderTargetObj* s, RenderTargetObj* d, int f)
+    : FrameBufferInstruction(7)
 {
     if (s != 0 && d != 0 && s->ready && d->ready) {
         this->dst = d;

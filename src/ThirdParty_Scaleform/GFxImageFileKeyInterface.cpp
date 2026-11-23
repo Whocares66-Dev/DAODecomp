@@ -17,8 +17,9 @@ __forceinline int CompareKeys(int a, int* b) {
 
 // From src/ThirdParty_Scaleform/0x0097AE40_FUN_0097AE40.cpp
 // FUNCTION: 0x0097AE40
-int GFxImageFileKeyInterface::vfunction5(int param_1)
+unsigned GFxImageFileKeyInterface::vfunction5(void* handle)
 {
+    int param_1 = (int)handle;
     unsigned* image = *(unsigned**)(param_1 + 0x18);
     unsigned* key = *(unsigned**)((char*)image + 0x18);
     HashInput input = ReadHashInput(key);
@@ -29,7 +30,8 @@ int GFxImageFileKeyInterface::vfunction5(int param_1)
 
 // From src/ThirdParty_Scaleform/0x0097AE80_FUN_0097AE80.cpp
 // FUNCTION: 0x0097AE80
-unsigned char GFxImageFileKeyInterface::vfunction6(int param_1, int* param_2) {
+unsigned char GFxImageFileKeyInterface::vfunction6(void* handle, int* param_2) {
+    int param_1 = (int)handle;
     if (this != (GFxImageFileKeyInterface*)*param_2) return false;
     return CompareKeys(param_1, (int*)param_2[1]);
 }

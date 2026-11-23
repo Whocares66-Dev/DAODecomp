@@ -7,10 +7,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
-// Keep the full library declaration distinct from the slot header's outer class.
-#define GFxResourceLib FullResourceLib
 #include "GFxResourceLib.h"
-#undef GFxResourceLib
 #include "GFxResourceLib/ResourceSlot.h"
 
 struct KeyInterface { virtual void a(); virtual void b(); virtual void c(); virtual void d(); virtual unsigned Hash(unsigned); };

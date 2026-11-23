@@ -6,9 +6,7 @@
 // Keep the independently verified headers' auxiliary declarations separate.
 #define std FilterStd
 #define ECBase FilterECBase
-#define FrameBufferInstruction FilterFrameBufferInstruction
 #include "Renderer/FrameBufferFilter.h"
-#undef FrameBufferInstruction
 #undef ECBase
 #undef std
 #define std StageStd

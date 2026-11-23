@@ -1,9 +1,5 @@
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-// ProjectileCache.h carries an older, incomplete definition of the base.
-// Keep its layout while using the complete cache declaration for GetEntry.
-#define TwoDimArrayCache ProjectileCacheHeaderBase
 #include "ProjectileCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 
 extern ProjectileCache g_projectileCache;
 

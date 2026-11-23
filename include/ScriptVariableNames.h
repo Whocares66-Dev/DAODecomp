@@ -1,4 +1,5 @@
 #pragma once
+#include "ScriptVariableNames/String.h"
 #include <memory>
 #include <string.h>
 #include "Math/VectorUA4f.h"
@@ -15,11 +16,13 @@ template<class T> struct _Vector_iterator {
 template<class T> struct vector {
     int unk0; T* first; T* last; T* end;
     vector(unsigned); vector(const vector&);
+    void push_back(const T&);
+    void resize(unsigned);
     void _Tidy() throw(); ~vector() { _Tidy(); }
     static T s_default;
     typedef _Vector_iterator<T> iterator;
     iterator insert(iterator, const T&);
-    unsigned size() const { if (first == 0) return 0; return last-first; }
+    __forceinline unsigned size() const { if (first == 0) return 0; return last-first; }
     unsigned capacity() const { return first ? end-first : 0; }
     __forceinline T* _Ufill(T* ptr, unsigned count, const T& value) {
         std::allocator<T> alloc;
@@ -30,8 +33,8 @@ template<class T> struct vector {
         if (first && size() < (unsigned)(end-first)) { last = _Ufill(last, 1, T()); }
         else { insert(iterator(last, this), empty); }
     }
-    T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T& Get(unsigned i) { if (i < size()) return (*this)[i]; return s_default; }
+    __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
+    __forceinline T& Get(unsigned i) { if (i < size()) return (*this)[i]; return s_default; }
 };
 }
 struct Elem20 { int data[5]; };
@@ -54,13 +57,18 @@ struct Map {
 };
 class ScriptVariableNames {
 public:
-    struct Entry { int unk0; int id; unsigned nameCRC; char padC[0x1c]; Entry* next; };
+    struct Entry;
     std::vector<Entry*> entries;
     union { Entry* buckets[4096]; char names[0x4000]; };
     int unk4010;
     Map group;
     static ScriptVariableNames s_instance;
     static void RegisterEntry(Entry* entry);
+    static void RegisterWellKnown();
+    static Entry* CreateEntry(ScriptVariableNames*, wchar_t*, unsigned, Entry*);
+    __forceinline Entry* GetEntry(unsigned index) { return entries.Get(index); }
     ScriptVariableNames();
     ~ScriptVariableNames();
 };
+
+#include "ScriptVariableNames/Entry.h"
