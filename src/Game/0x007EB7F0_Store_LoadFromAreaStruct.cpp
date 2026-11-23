@@ -1,9 +1,10 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#pragma inline_depth(0)
 
 __forceinline const wchar_t* StoreTagChars(const ECBase::ECString& text) {
-    return text._Myres >= 8 ? text.heap : text.buffer;
+    return text.c_str();
 }
+#pragma inline_depth(0)
+
 class CResRef {
 public:
     void* FromCString(const char* name);
@@ -204,6 +205,8 @@ unsigned int Store::LoadFromAreaStruct(CResGFF* gff, unsigned int* structHandle,
         }
     }
 
+    // Inline the string access here; keep the earlier std::wstring destructor out of line.
+#pragma inline_depth(255)
     int id = objectId.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, id);
     vf70(StoreTagChars(tagText));
