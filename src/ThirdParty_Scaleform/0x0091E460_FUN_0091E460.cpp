@@ -1,7 +1,7 @@
 #include "GFxResourceData/DataInterface.h"  // verified class header (tools/adopt.py)
 class GFxImageFileResourceCreator : public GFxResourceData::DataInterface {
 public:
-    virtual bool vf0C(GFxResource**, GFxResource**, void*);
+    virtual bool vf0C(void*, void*, void*);
 };
 struct GFxResourceDataValue {
     GFxResourceData::DataInterface* interfacePtr;

@@ -25,18 +25,9 @@ struct CreatorArgs {
 struct GFxResource { void Release(); };
 struct Creator { void* FUN_009D0190(void*, int, void*, void*, void*, int); };
 
-class GFxResourceData {
-public:
-    class DataInterface {
-    public:
-        virtual ~DataInterface() {}
-        virtual void FUN_009CED30(void*);
-        virtual void FUN_0095EB50(void*);
-        virtual bool vfunction4(void*, void*, CreatorArgs*) = 0;
-    };
-};
+#include "GFxResourceData/DataInterface.h"
 
 class GFxGradientImageResourceCreator : public GFxResourceData::DataInterface {
 public:
-    virtual bool vfunction4(void*, void*, CreatorArgs*);
+    virtual bool vf0C(void*, void*, void*);
 };
