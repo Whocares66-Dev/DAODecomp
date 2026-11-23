@@ -1,7 +1,8 @@
+#include <vector>
 #include "Messages/Observable.h"
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
 #include <new>
+
 
 namespace SmartData {
 class InitializedObservable : public Messages::Observable {

@@ -1,9 +1,8 @@
-// Isolate the STL vector used internally by hash_map from Observable's
-// reconstructed vector declaration.
-#define vector HashMapVector
+#include <vector>
 #include "SmartData/IAttribute.h"
-#undef vector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 inline SmartData::IAttribute::~IAttribute() {}
 

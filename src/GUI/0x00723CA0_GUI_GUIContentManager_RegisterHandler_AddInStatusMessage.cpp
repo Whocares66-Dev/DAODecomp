@@ -1,6 +1,8 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-// Isolate the handler-only GUI receiver declarations from registration state.
 #define GUI HandlerGUI
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUI

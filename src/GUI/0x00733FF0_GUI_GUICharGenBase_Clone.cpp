@@ -1,11 +1,7 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
-// MessageObserver.h supplies the base declarations used below.
-// The standalone headers describe those bases independently.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
 class IAttribute; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
@@ -29,7 +25,7 @@ public:
     GUIScene(const GUIScene& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIScene();
     virtual void OnShow();
@@ -43,7 +39,7 @@ public:
     __forceinline GUICharGenBase(const GUICharGenBase& other) : GUIScene(other), field0xC0(other.field0xC0) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();

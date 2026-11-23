@@ -11,26 +11,13 @@
 #undef HasMember
 #include "Messages/MessageObserver.h"
 
-// The standalone receiver header describes a different revision of the interface.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 
 // Keep the observer header's private vector implementation separate from VC8 STL.
-#define std ObserverStd
-#define Messages ObserverMessages
-#define ECBase ObserverECBase
 #include "Messages/Observer.h"
-#undef ECBase
-#undef Messages
-#undef std
 
 // Observable.h supplies the attribute base; its minimal Observer is ancillary.
-#define std ObservableStd
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace ECBase {
 template <class K, class V, class P> class ECHashMap {};
@@ -67,7 +54,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -77,7 +64,7 @@ class GUIScene : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void*);
     char pad[0xc0 - sizeof(SmartData::SmartObject)];
@@ -86,7 +73,7 @@ class GUIJournal : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIJournal();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ac0; int padc0[7];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ae8; int pade8[7];

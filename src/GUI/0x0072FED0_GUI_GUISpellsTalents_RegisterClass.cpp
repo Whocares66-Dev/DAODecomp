@@ -1,11 +1,7 @@
 // These legacy headers contain incompatible declarations of the same classes.
 // Isolate them while using MessageObserver's declarations for the object hierarchy.
-namespace LegacyObserverHeader {
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-}
-namespace LegacyReceiverHeader {
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
@@ -15,7 +11,7 @@ public:
     virtual ~AttrA();
 };
 
-class AttrPair : public AttrA, public LegacyObserverHeader::Messages::Observable {
+class AttrPair : public AttrA, public Messages::Observable {
 public:
     virtual ~AttrPair();
 };
@@ -24,7 +20,7 @@ class SmartObject : public Messages::MessageObserver, public AttrPair {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
@@ -38,7 +34,7 @@ public:
     virtual void* Hide();
     static Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotified(void* attribute);
 };
@@ -54,7 +50,7 @@ public:
     static ClassNode s_classInfo;
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUISpellsTalents();
     virtual void* OnShow();
     virtual void* Close();
@@ -74,7 +70,7 @@ __forceinline Messages::ClassInfo* GUI::GUISpellsTalents::GetClassInfo()
 }
 
 // FUNCTION: 0x0072FED0
-void* GUI::GUISpellsTalents::RegisterClass()
+int GUI::GUISpellsTalents::RegisterClass()
 {
     this->GUI::GUISpellsTalents::GetClassInfo();
     if (s_classInfo.unk0 == -1) {

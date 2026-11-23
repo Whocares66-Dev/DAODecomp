@@ -1,7 +1,6 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "GUI/GoToOnlineProfileMessage.h"  // verified class header (tools/adopt.py)
-// The shared receiver declarations supply callbacks only.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
@@ -10,7 +9,9 @@
 // Isolate the registry's legacy sender and incompatible vector declaration.
 #define Messages RegistryMessageSender
 #define vector RegistryVector
+#define std RegistryContainers
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#undef std
 #undef vector
 #undef Messages
 

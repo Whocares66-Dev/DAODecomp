@@ -1,9 +1,4 @@
-// Observable's legacy container and observer declarations are private to that header.
-#define vector ObservableVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
 #include <vector>
 #define __forceinline __declspec(noinline)
 #pragma optimize("", off)
@@ -37,7 +32,7 @@ template<> class Attribute<Hash,NamedMemberLookup,InternalStorage,ObserverNotifi
 public:
  virtual void* FindMember(unsigned int); virtual ~Attribute(); virtual int IAttribute::HasMember(unsigned int); virtual unsigned int IAttribute::GetMemberId(void*); virtual void AddMember(unsigned int,void*); virtual void RemoveMember(unsigned int); virtual unsigned char SetMemberName(void*,unsigned int); virtual void* GetMemberName(unsigned int); virtual void vf20(); virtual void NotifyObservers(); virtual void SetFromText(void*); virtual void* GetTextInto(void*); virtual void* GetText(void*); virtual double GetNumber(); virtual int* GetTypeTag(); virtual bool SetFromAttribute(void*); virtual void* CreateMemberIterator(); char pad[0x30];
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<Hash,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<Hash,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
 }
 typedef SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> ResRefAttr;
 typedef SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> NameAttr;

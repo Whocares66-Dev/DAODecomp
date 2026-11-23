@@ -1,9 +1,5 @@
-// These independent verified headers contain older definitions of the bases.
-// Keep those declarations separate from the consolidated MessageObserver hierarchy.
-namespace LegacyMessageDeclarations {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 class Attr1 {
@@ -27,7 +23,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -49,7 +45,7 @@ public:
     GameModeDead(int a, int b);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeDead();
 };

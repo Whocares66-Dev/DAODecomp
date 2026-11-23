@@ -3,12 +3,8 @@
 #include "GameModeRequest.h"
 // These independently verified legacy declarations overlap the consolidated
 // MessageObserver header. Keep their incompatible declaration sets isolated.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 
 namespace std {

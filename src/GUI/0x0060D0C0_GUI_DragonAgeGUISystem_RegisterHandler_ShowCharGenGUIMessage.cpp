@@ -1,11 +1,11 @@
 // Isolate the registry's legacy global send facade and vector declarations.
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 #include "Messages/MessageReceiver.h"
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/Private/MessageHandler.h"
 #include "GUI/ShowCharGenGUIMessage.h"

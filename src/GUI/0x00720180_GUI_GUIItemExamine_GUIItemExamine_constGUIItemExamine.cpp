@@ -14,24 +14,12 @@
 #include "Messages/MessageReceiver.h"
 
 // The MessageObserver header carries independent dependency declarations.
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
 // Keep the legacy container declarations separate from the standard library.
-#define std ObserverContainers
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef std
 
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace ECBase {
 class ECString;
@@ -93,7 +81,7 @@ public:
     GUIItemExamine(const GUIItemExamine& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIItemExamine();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0xC0;

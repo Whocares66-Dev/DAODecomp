@@ -1,16 +1,8 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"
 
-// The standalone headers describe the same bases with different member types.
-// Check their layouts against the bases used by MessageObserver.
-namespace Standalone {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
-typedef char CheckReceiverSize[sizeof(Messages::MessageReceiver) ==
-                               sizeof(Standalone::Messages::MessageReceiver) ? 1 : -1];
-typedef char CheckObserverSize[sizeof(Messages::Observer) ==
-                               sizeof(Standalone::Messages::Observer) ? 1 : -1];
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -33,7 +25,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
 };
@@ -48,7 +40,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -60,7 +52,7 @@ public:
     GUICutscene(const GUICutscene& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUICutscene();
     int pad[(0xc0 - sizeof(GUIScene)) / 4];
 };

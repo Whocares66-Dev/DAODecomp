@@ -1,17 +1,10 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // Candidate for 0x0072AA00 GUI::GUIDebugOptions::~GUIDebugOptions.
 
 // The Messages headers contain overlapping helper declarations.
-#define vector ObservableVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
 
-#define vector ObserverVector
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef vector
 
 // This build supplies concrete IAttribute implementations for these two slots.
 // Absorb the header's pure specifiers without adding storage or vtable slots.
@@ -22,11 +15,7 @@
 #undef HasMember
 #include "Messages/MessageReceiver.h"
 
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBase
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 class CCCreature;
 class ObjectIDArrayMemberLookup;
 namespace ECBase {
@@ -86,7 +75,7 @@ class GUIDebugOptions : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIDebugOptions();
     virtual void OnShow();

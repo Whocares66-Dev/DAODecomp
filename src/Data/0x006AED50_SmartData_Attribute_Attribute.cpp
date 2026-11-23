@@ -1,7 +1,8 @@
-#define vector HashVector
+#include <vector>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef vector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 class CCreatureAttribute;
 namespace ECBase { template<class T> class ECDynArray; }

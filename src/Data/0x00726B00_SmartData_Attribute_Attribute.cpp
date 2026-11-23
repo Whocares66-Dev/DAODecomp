@@ -1,7 +1,7 @@
-#define _HASH_MAP_ // IAttribute does not use hash_map declarations here.
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
+
 
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {
@@ -44,7 +44,5 @@ public:
 SmartData::Attribute::Attribute(void* value) : Storage(value, this)
 {
 }
-
-
 
 

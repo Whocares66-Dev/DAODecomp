@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
@@ -71,7 +74,7 @@ class SmartObject : public Messages::MessageObserver, public NamedAttribute {
 public:
     SmartObject();
     virtual ~SmartObject();
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
 };

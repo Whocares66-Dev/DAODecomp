@@ -1,14 +1,11 @@
+#include "Messages/Private/ObserverArray.h"
 #include "CGameObject.h"
 #include "Messages/MessageObserver.h"
 // These legacy headers each carry private container and effect declarations.
 // Keep the two sets separate from the standard library and from one another.
 #include <intrin.h>
 // Isolate the header's legacy helpers from MessageObserver's real STL types.
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 #define std SEffectsContainers
 #define EffectsHolder SEffectsBase
 #define CreateVisualForEffect StartEffectVfx
@@ -30,6 +27,8 @@
 #undef CGameEffect
 #undef std
 
+template<> void std::vector<void*>::_Tidy() throw();
+
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K,class V,class P> struct ECHashMap {};
@@ -50,7 +49,7 @@ class SmartObject : public Messages::MessageObserver,
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~SmartObject();
     char pad40[0x30];
@@ -107,7 +106,7 @@ public:
     virtual int ReadFields(void*, void*, void*);
     virtual void GetDebugString(void*);
     char pad0[0x108 - (sizeof(CGameObject) + sizeof(SmartData::SmartObject) + sizeof(SEffectsHolder))];
-    Core::Vector attachedIds;
+    std::vector<void*> attachedIds;
     unsigned int attachedToId;
     char pad2[0x440 - 0x11c];
 };
@@ -139,12 +138,12 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
             if (p != 0) {
                 {
                     void* item = (void*)((ObjectIdAttribute*)((char*)this + 4))->Get();
-                    ((Core::Vector*)((char*)p + 0xb98))->VectorRemoveValue<void*>(&item);
+                    reinterpret_cast<Core::VectorOps<void*>*>((char*)p + 0xb98)->VectorRemoveValue(item);
                 }
                 {
                     void* item = (void*)((ObjectIdAttribute*)((char*)this + 4))->Get();
-                    Core::Vector* ids = (Core::Vector*)((char*)p + 0x108);
-                    if (ids->size() != 0) ids->VectorRemoveValue<void*>(&item);
+                    std::vector<void*>* ids = (std::vector<void*>*)((char*)p + 0x108);
+                    if (ids->size() != 0) reinterpret_cast<Core::VectorOps<void*>*>(ids)->VectorRemoveValue(item);
                 }
             }
         }

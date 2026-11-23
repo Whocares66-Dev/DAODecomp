@@ -9,18 +9,10 @@
 
 // The auxiliary headers carry incompatible partial declarations of the
 // receiver, observer and vector. Keep those local views distinct.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 
-#define Observer ObservableObserverView
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
@@ -51,7 +43,7 @@ public:
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
-public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject();
+public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
 };
 }
 namespace GUI {
@@ -59,13 +51,13 @@ class GUIScene : public SmartData::SmartObject {
 public:
  GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
  virtual void OnShow(); virtual void Close(); virtual void Hide();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
  int pad[(0xc0 - sizeof(SmartData::SmartObject)) / 4];
 };
 class GUIChanters : public GUIScene {
 public:
  GUIChanters();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIChanters();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIChanters();
 };
 }
 

@@ -1,11 +1,7 @@
 // Candidate for 0x006FD0B0 ArmyInfo::ReadFromSave.
 
 #include "Messages/MessageObserver.h"  // Includes the observer hierarchy.
-// MessageObserver.h supplies its own MessageReceiver declaration. Keep the
-// standalone, incompatible declaration in a separate scope.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
 #include <string>
 
 namespace Gff4 {
@@ -78,7 +74,7 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

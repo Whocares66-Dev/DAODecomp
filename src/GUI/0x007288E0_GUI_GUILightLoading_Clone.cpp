@@ -1,12 +1,6 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-// These legacy headers contain alternative, incompatible declarations of the
-// bases also supplied by MessageObserver.h. Keep those versions separate.
-namespace LegacyMessageReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-namespace LegacyObserverHeader {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
@@ -30,7 +24,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
 };
@@ -45,7 +39,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -57,7 +51,7 @@ public:
     GUILightLoading(const GUILightLoading& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUILightLoading();
     int pad[(0xc0 - sizeof(GUIScene)) / 4];
 };

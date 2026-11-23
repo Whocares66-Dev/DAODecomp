@@ -1,7 +1,4 @@
-// MessageObserver.h embeds a receiver declaration with ClassInfo-based virtuals.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#undef MessageReceiver
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include <string>
@@ -50,7 +47,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

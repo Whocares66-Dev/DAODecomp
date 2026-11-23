@@ -48,6 +48,8 @@ public:
     union { int consumed; int count; int unkC; };
 };
     bool ProcessPacket();
+    bool RequestFullStatus();
+    void ClearMessageEntries();
     bool SendToControlSocket(void* data, unsigned int length);
     bool SendConfiguration(const std::wstring& idString);
     bool QueueDownloadRequest(void* s1, void* s2, void* s3, void* s4, bool flag);

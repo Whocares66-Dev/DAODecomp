@@ -1,10 +1,8 @@
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // MessageObserver.h provides its own versions of both base classes.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include <string>
@@ -72,7 +70,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject() {}
 };
 }
@@ -86,7 +84,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     int pad[(0xA0 - 0x30) / 4];
@@ -101,7 +99,7 @@ public:
     GUIFadeToBlackLoading();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIFadeToBlackLoading();
     virtual void OnShow();

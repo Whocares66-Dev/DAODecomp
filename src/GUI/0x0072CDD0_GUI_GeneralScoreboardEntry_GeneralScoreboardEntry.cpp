@@ -7,12 +7,7 @@
 #undef HasMember
 #undef GetMemberId
 #undef wstring
-// Observable carries independent container and partial observer declarations.
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 namespace std {
 class wstring {
 public:
@@ -74,7 +69,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

@@ -1,18 +1,16 @@
 #include "Messages/Observable.h"
-// IAttribute does not use its legacy hash_map dependency, whose vector
-// definition conflicts with the verified Observable header.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
-
-
-
-namespace std {
-template <> class vector<unsigned int> {
+namespace SmartData {
+// These attribute constructors copy a three-pointer array before the observable base.
+class AttributeValues {
 public:
-    vector(void* other);
-    ~vector() throw();
-    int pad[3];
+    AttributeValues(const AttributeValues& source);
+    ~AttributeValues() throw();
+
+private:
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* limit;
 };
 }
 
@@ -25,8 +23,8 @@ public:
 
 class Storage {
 public:
-    Storage(void* v) : vec(v) {}
-    std::vector<unsigned int> vec;
+    Storage(void* v) : vec(*static_cast<const AttributeValues*>(v)) {}
+    AttributeValues vec;
 };
 
 class Attribute : public IAttribute, public Storage, public ObserverNotification {

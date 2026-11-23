@@ -9,10 +9,16 @@
 #include "ItemPossessor.h"
 // The shared header uses an older name for the virtual at offset 0x3c.
 #define CreateVisualForEffect StartEffectVfx
+#define std EffectContainers
 #include "SEffectsHolder.h"
+#undef std
 #undef CreateVisualForEffect
-#include "Messages/IObservable.h"
+#undef GetClassInfo
 #undef RegisterClass
+#define wstring SDKWideString
+#include "Messages/MessageObserver.h"
+#undef wstring
+#include "Messages/Observable.h"
 
 extern unsigned char DAT_00b59403;
 
@@ -29,18 +35,6 @@ public:
             return storage.ptr;
         return reinterpret_cast<const wchar_t*>(storage.shortStorage);
     }
-};
-}
-
-namespace Messages {
-class Observer;
-class Observable : public IObservable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers(void*);
-    std::vector<Observer*>* observers;
 };
 }
 
@@ -118,43 +112,12 @@ public:
 };
 }
 
-namespace Messages {
-struct ClassInfo {
-    int id;
-    ClassInfo* parent;
-};
-
-class MessageReceiver {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void*);
-    virtual void OnNotifierDestroyed(void*);
-    virtual ~Observer();
-    std::vector<unsigned int> observed;
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual ~MessageObserver();
-    virtual void OnNotify(void*);
-};
-}
-
 namespace SmartData {
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> MemberMap;
 class SmartObject : public Messages::MessageObserver, public MemberMap {
 public:
     virtual ~SmartObject();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
 };
 }
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
@@ -203,13 +166,13 @@ public:
     virtual void* GetItemContainer();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     static Messages::ClassInfo* StaticClassInfo();
     virtual void RegisterMessageHandlers();
     SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> markUp, markDown;
     int money, maxBuyPrice;
-    std::vector<unsigned int> willNotBuy, willOnlyBuy;
+    EffectContainers::vector<unsigned int> willNotBuy, willOnlyBuy;
 };
 
 // FUNCTION: 0x007ED830

@@ -1,10 +1,5 @@
 #include "Messages/MessageObserver.h"
-// Observer.h and MessageObserver.h carry independent observer declarations.
-#define std ObservableContainers
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
 #define wstring MessageWideString
 #define ClassInfo MessageClassInfo
 #include "SetFullScreenGUIMessage.h"
@@ -22,7 +17,7 @@
 #undef DragonAgeGUISystem
 #include "Messages/Private/MessageHandler.h"
 
-class IGUISystem : public Messages::MessageObserver, public Messages::StandaloneObserver {
+class IGUISystem : public Messages::MessageObserver {
 public:
     static void* StaticClassIdPtr();
 };

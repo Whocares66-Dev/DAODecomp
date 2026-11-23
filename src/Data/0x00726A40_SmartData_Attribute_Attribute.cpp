@@ -1,7 +1,7 @@
-// Observable supplies the vector declaration used by this translation unit.
-#define _HASH_MAP_
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
+
 namespace SmartData {
 class InitializeObserver {
 protected:

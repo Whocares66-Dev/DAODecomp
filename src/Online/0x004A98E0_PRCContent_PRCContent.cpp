@@ -1,8 +1,9 @@
+#define wstring VC8WideString
+#include <vector>
+#undef wstring
 // The recovered Observable header embeds partial Observer and vector declarations.
 // Isolate those dependencies from the full MessageObserver and STL declarations.
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
 // These inherited slots have concrete implementations in the game.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
 #define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
@@ -69,7 +70,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParam
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
  SmartObject();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
 };
 }
 typedef SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AttrInt;

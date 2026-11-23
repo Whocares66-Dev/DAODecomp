@@ -6,11 +6,7 @@
 #undef HasMember
 #include "Messages/MessageObserver.h"
 // Isolate the embedded container and observer views from the receiver header.
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 // Load the standard dependencies before adapting the specialization's declarations.
 #include <windows.h>
 #include <xstring>
@@ -82,7 +78,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

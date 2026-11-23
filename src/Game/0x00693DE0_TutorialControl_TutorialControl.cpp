@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // Candidate for 0x00693DE0 TutorialControl::~TutorialControl.
 
 #define wstring VectorHeaderWideString
@@ -7,23 +8,11 @@
 #include "StdWString.h"
 
 // Separate overlapping helper declarations in the recovered headers.
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 
-#define std ObservableStorage
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
-#define std ObserverStorage
-#define Observable ObservedObservable
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef Observable
-#undef std
 
 #include <windows.h>
 #undef GetClassInfo
@@ -120,7 +109,7 @@ class TutorialControl : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~TutorialControl();
     SmartData::Attribute<ECBase::ECDynArray<Tutorial*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr58;

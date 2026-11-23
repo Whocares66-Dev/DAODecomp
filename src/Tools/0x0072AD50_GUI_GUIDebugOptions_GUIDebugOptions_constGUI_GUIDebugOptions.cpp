@@ -1,10 +1,9 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // Candidate for 0x0072AD50 GUI::GUIDebugOptions::GUIDebugOptions(const GUI::GUIDebugOptions&).
 
 // These headers carry overlapping declarations from different reconstructions.
 // Keep the MessageObserver inheritance chain and the full Observable definition.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 // IAttribute.cpp defines these inherited defaults. In this translation unit
 // they must occupy concrete vtable slots. Consume the header's pure specifier
@@ -21,17 +20,9 @@ namespace ReceiverDeclarations {
 #undef GetMemberId
 #undef HasMember
 
-#define Observer ObservableObserverDeclaration
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
 class CCCreature;
 class ObjectIDArrayMemberLookup;
@@ -93,7 +84,7 @@ public:
     GUIDebugOptions(const GUIDebugOptions& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIDebugOptions();
     virtual void OnShow();

@@ -1,8 +1,8 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute uses no hash_map declarations; preserve Observable's vector definition.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 class MapLocation;
 namespace ECBase { template<class T> class ECDynArray; }

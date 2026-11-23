@@ -1,22 +1,12 @@
-// Observer.h provides the reconstructed one-parameter std::vector used by
-// the stage. MessageObserver.h uses the allocator-aware library template.
-#include "CResARE.h"  // verified class header (tools/adopt.py)
+#include "CResARE.h"
 #define wstring LibraryWString
-#define vector LibraryVector
 #include "SmartData/IAttribute.h"
 #include <vector>
 #include "Messages/MessageReceiver.h"
-#define MessageReceiver ObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 #undef wstring
-#undef vector
 
-#define Observer LegacyObserver
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef Observer
 
 #include <intrin.h>
 #include <new>
@@ -37,6 +27,8 @@
 #undef vector
 #include "CGameObject.h"
 
+#include "Messages/Private/ObserverArray.h"
+
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -48,6 +40,7 @@ public:
     RIMTreeManager* moduleResourceManager;
 };
 extern CClientExoApp* g_clientExoApp;
+
 
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver {
@@ -83,6 +76,8 @@ public:
     void DestroyContents();
     char pad0[0x6e8 - 0xf8];
 };
+
+template<> void std::vector<unsigned int>::_Tidy() throw();
 
 class SharedCharacterStage : public CCArea {
 public:

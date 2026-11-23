@@ -1,8 +1,4 @@
-// MessageObserver.h carries its own, incompatible MessageReceiver declaration.
-// Keep the standalone receiver available without colliding with that declaration.
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 #include "Messages/MessageObserver.h"
 // These two slots use the out-of-line IAttribute defaults in this hierarchy.
 // Retain their declarations and vtable positions, but make the defaults concrete.
@@ -51,7 +47,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -64,7 +60,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     GUIScene(const GUIScene& other);
@@ -75,7 +71,7 @@ class GUIArmyControl : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIArmyControl();
     virtual void OnShow();
 };

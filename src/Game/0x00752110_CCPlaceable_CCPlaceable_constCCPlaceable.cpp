@@ -14,11 +14,7 @@
 #include "Resources.h"
 #undef RegisterClass
 #include "ResRef.h"
-#define vector ObserverVector
-#define Messages ObserverDeclarations
 #include "Messages/Observer.h"
-#undef Messages
-#undef vector
 #include "CGameObject.h"
 #define Stub EffectsStub
 #define vector EffectVector
@@ -44,9 +40,7 @@ template<> vector<unsigned int>::~vector();
 #undef GetMemberId
 #undef HasMember
 #include "ItemPossessor.h"
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 
 inline ItemPossessor::ItemPossessor() {}
 inline ItemPossessor::~ItemPossessor() {}
@@ -133,7 +127,7 @@ public:
     virtual ~CCPlaceable();
     virtual void SaveToStruct(void*);
     virtual int ReadFields(void*, void*, void*);
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void* FindItemByTag(void*);
     virtual int unk14();

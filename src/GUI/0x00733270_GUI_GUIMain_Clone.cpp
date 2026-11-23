@@ -12,23 +12,11 @@
 #undef HasMember
 #include <vector>
 
-#define MessageReceiver MessageObserverReceiverBase
-#define Observer MessageObserverNotificationBase
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
-#define std ObserverContainers
-#define Observable ObservedObject
 #include "Messages/Observer.h"
-#undef Observable
-#undef std
 
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 void* operator_new(unsigned int size);
 
@@ -74,7 +62,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void OnNotify(void* message);
     virtual ~GUIScene();
     int pad[(0xC0 - 0x1C - 12) / 4];
@@ -84,7 +72,7 @@ class GUIMain : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIMain();
     virtual void OnShow();
     virtual void Close();

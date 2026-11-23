@@ -1,7 +1,8 @@
-// IAttribute does not use hash_map; Observable supplies the vector layout.
-#define _HASH_MAP_
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 class ConversationLine;
 namespace ECBase { template<class T> class ECDynArray; }

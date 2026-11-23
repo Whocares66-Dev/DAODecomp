@@ -11,19 +11,10 @@
 #include "Messages/MessageObserver.h"
 
 // Observable.h has private declarations for its observer and vector dependencies.
-#define Observer ObservableObserverView
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
-// The standalone headers describe different views of MessageObserver's bases.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap { int pad[4]; };
@@ -61,7 +52,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

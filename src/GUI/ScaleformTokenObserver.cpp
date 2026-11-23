@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include "../../include/GUI/ScaleformTokenObserver.h"
 
 #include <stddef.h>

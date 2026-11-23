@@ -1,16 +1,14 @@
+#include <vector>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x006F8320 Journal::Journal(const Journal&).
 
-// These independently verified headers contain incompatible historical
-// declarations of the same support types. Keep the standalone variants
-// separate; MessageObserver supplies the bases used by SmartObject below.
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
+#define std PlotContainers
 #include "PlotDestinationMap.h"
+#undef std
 #undef RegisterClass
 #undef GetClassInfo
 // PlotDestinationMap supplies the ABI vector declaration used here, rather
@@ -103,12 +101,12 @@ public:
     Journal(const Journal& source);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~Journal();
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotList;
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> completedPlots;
-    std::vector<unsigned int> orphans;
+    PlotContainers::vector<unsigned int> orphans;
     SmartData::Attribute<ECBase::ECDynArray<PlotGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotGroups;
     SmartData::Attribute<ECBase::ECDynArray<CodexGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> codexGroups;
     SmartData::Attribute<JournalEntry*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> activePlot;

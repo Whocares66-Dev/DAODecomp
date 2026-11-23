@@ -1,15 +1,10 @@
 // Candidate for 0x00719080 GameModeGUI::GameModeGUI(int, bool).
 
-// These standalone headers reconstruct overlapping views of the messaging types.
-namespace ReceiverObserverDeclarations {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
-namespace ObservableDeclarations {
 #include "Messages/Observable.h"
-}
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> basic_string<wchar_t>::~basic_string();
@@ -64,12 +59,12 @@ public:
     virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public ObservableDeclarations::Messages::Observable {
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::Observable {
 public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 
@@ -113,7 +108,7 @@ public:
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     int pad0[(0x5c - 0x28) / 4];
@@ -127,7 +122,7 @@ public:
     GameModeGUI(const GameModeGUI& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeGUI();
     virtual void Enter();

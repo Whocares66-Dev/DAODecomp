@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/MessageObserver.h"
 #include "ECBase/ECString.h"
 #undef GetClassInfo
@@ -10,16 +11,8 @@
 #undef GetMemberId
 #undef HasMember
 #undef INHERITED_SLOT
-// Preserve the standalone observer's ECDynArray declaration without colliding
-// with MessageObserver's standard-vector observer base.
-#define Observer StandaloneObserver
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Observer
-namespace StandaloneMessageHeaders {
 #include "Messages/MessageReceiver.h"
-}
 class GUIISOEntry;
 
 namespace ECBase {
@@ -88,7 +81,7 @@ public:
     virtual ~GUILogin();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     void ClearCountryList();
     void ClearLanguageList();

@@ -1,8 +1,6 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 // The observer header embeds its own declaration of the receiver base.
-#define MessageReceiver MessageObserverReceiverBase
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#undef MessageReceiver
 typedef Messages::ClassInfo ClassInfo;
 
 // Shared lazy-initialization guard used by MessageObserver::GetClassInfo.

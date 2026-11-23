@@ -1,10 +1,7 @@
 // Candidate for 0x006A9930 EffectGUIInfo::~EffectGUIInfo.
 
-// MessageObserver.h bundles its bases; isolate the older standalone variants.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 // These two slots use the out-of-line IAttribute implementations, as in
@@ -53,7 +50,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

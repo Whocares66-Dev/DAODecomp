@@ -13,19 +13,14 @@
 #include <intrin.h>
 #include "Gff4/TypeWord.h"
 
-// These standalone headers carry overlapping declarations of their dependencies.
 namespace EffectsHolderDeclarations {
 namespace Gff4 { using ::Gff4::TypeWord; }
 #include "EffectsHolder.h"
 }
 
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
 
 // The CCObject implementation identifies the effect visual slot by this name.
 #define CreateVisualForEffect StartEffectVfx
@@ -37,11 +32,7 @@ namespace ReceiverDeclarations {
 #undef CreateVisualForEffect
 
 // Observable.h supplies a smaller declaration of its observer pointer target.
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 namespace ECBase {
 template<class K> struct ECHashParams : stdext::hash_compare<K> {};
@@ -80,7 +71,7 @@ class SmartObject : public Messages::MessageObserver,
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

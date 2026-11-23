@@ -1,11 +1,10 @@
 #pragma once
+#include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 
 namespace Math {
 struct Vector3f { float x, y, z; };
-struct Matrix4x4f {
-    static void FromQuaternionTranslation(void* dst, const void* q, const Vector3f* t);
-};
+
 }
 class NxActor;
 class CInstance;
@@ -35,3 +34,9 @@ public:
     __m128 worldRows[4];
     CInstance* unk50;
 };
+
+// Preserve legacy callers while using the canonical float-pointer declaration.
+#define FromQuaternionTranslation(out, q, t) FromQuaternionTranslation( \
+    reinterpret_cast<float*>(out), \
+    const_cast<float*>(reinterpret_cast<const float*>(q)), \
+    reinterpret_cast<float*>(t))

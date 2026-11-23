@@ -1,12 +1,6 @@
 // These independently verified headers contain overlapping legacy declarations.
-#define Messages ObserverHeaderMessages
-#define std ObserverHeaderStd
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
-#define Messages ReceiverHeaderMessages
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 // These two slots have out-of-line IAttribute implementations in this binary.
 // Consume the header's pure specifiers as constant initializers for this translation unit.
@@ -73,7 +67,7 @@ class GUIMain : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIMain();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;
 };

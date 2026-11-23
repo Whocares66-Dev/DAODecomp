@@ -1,18 +1,11 @@
+namespace ECBase { template<class T> class ECDynArray; }
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
 
-// These standalone headers carry alternate declarations of the same base classes.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
-// Keep ECDynArray in ECBase while isolating the legacy vector and observer declarations.
-#define std ObserverVectorTypes
-#define Messages StandaloneObserver
 #include "Messages/Observer.h"
-#undef Messages
-#undef std
 namespace ECBase {
 
 template<class T> class ECHashParams;
@@ -113,7 +106,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 
 };
@@ -128,7 +121,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -151,7 +144,7 @@ public:
     GUICommunityFeatures(const GUICommunityFeatures& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUICommunityFeatures();
     virtual void OnShow();

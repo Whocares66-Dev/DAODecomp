@@ -1,17 +1,8 @@
-// The standalone headers describe alternate views of MessageObserver's bases.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 // Keep the recovered container and partial observer separate from the STL.
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 // These two inherited slots have out-of-line concrete implementations.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
 #define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
@@ -98,7 +89,7 @@ class SmartObject : public Messages::MessageObserver, public MemberAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 class TokenManager {
@@ -127,7 +118,7 @@ public:
     GUICredits();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUICredits();
     virtual void OnShow();
     virtual void Close();

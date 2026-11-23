@@ -1,10 +1,5 @@
 #define throw(...)
-// Isolate the legacy vector and observer declarations supplied by Observable.
-#define vector ObservableVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
 // These two inherited implementations are concrete in the original vtable.
 #define HasMember(arg) HasMember(arg); static const int unusedHasMember
 #define GetMemberId(arg) GetMemberId(arg); static const unsigned int unusedGetMemberId
@@ -71,7 +66,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParam
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
  SmartObject();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
 };
 }
 typedef SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AttrInt;

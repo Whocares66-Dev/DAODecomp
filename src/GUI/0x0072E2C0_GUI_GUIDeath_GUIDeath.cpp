@@ -1,14 +1,7 @@
 // Isolate the legacy observer support declarations from the standard vector.
-#define vector LegacyObserverVector
-#define Observer LegacyObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef vector
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-// MessageObserver publishes its own receiver declaration.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 // These inherited slots have concrete implementations in IAttribute.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
 #define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
@@ -73,7 +66,7 @@ class GUIDeath : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIDeath();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;
 };

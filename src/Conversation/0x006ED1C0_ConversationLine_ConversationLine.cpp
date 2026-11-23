@@ -12,17 +12,9 @@
 
 // The individual headers also describe the supporting classes of each base.
 // Scope those overlapping declarations to the header that uses them.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> basic_string<wchar_t>::~basic_string();
@@ -76,7 +68,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void* GetOwner();
     virtual ~SmartObject();
 };

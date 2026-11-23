@@ -1,7 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute does not use hash_map; avoid its incompatible STL vector declaration.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+
 class ArmyInfo;
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace SmartData {
@@ -43,6 +43,5 @@ public:
 // FUNCTION: 0x006FD8E0
 template<>
 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* other) : InternalStorage(*(std::vector<unsigned int>*)((char*)other + 0xc)) {}
-
 
 

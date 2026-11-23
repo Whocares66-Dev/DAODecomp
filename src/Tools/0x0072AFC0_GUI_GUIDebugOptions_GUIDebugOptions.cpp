@@ -1,17 +1,12 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // Candidate for 0x0072AFC0 GUI::GUIDebugOptions::GUIDebugOptions().
 
 #include "Messages/MessageObserver.h"
 
 // MessageObserver supplies its own declarations for both base classes.
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 
-#define Observer StandaloneObserver
-#define vector ObservedVector
 #include "Messages/Observer.h"
-#undef vector
-#undef Observer
 
 class CCCreature;
 namespace std {
@@ -79,7 +74,7 @@ public:
     GUIDebugOptions();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIDebugOptions();
     virtual void OnShow();

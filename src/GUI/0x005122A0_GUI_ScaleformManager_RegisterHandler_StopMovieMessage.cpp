@@ -13,7 +13,7 @@ namespace GUI {
 class __single_inheritance ScaleformManager : public ScaleformManagerCallbacks {
 public:
     char pad0[0x204];
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -47,11 +47,11 @@ void GUI::ScaleformManager::RegisterHandler_StopMovieMessage()
     }
     if ((StopMovieMessage::GetType::s_guard & 1) == 0) {
         StopMovieMessage::GetType::s_guard |= 1;
-        StopMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        StopMovieMessage::s_classInfo.parent = reinterpret_cast<::ClassInfo*>(&Messages::Message::s_classInfo);
     }
     if ((DAT_00C3139C & 1) == 0) {
         DAT_00C3139C |= 1;
-        s_classInfo.parent = reinterpret_cast<ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
+        s_classInfo.parent = reinterpret_cast<::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
     reinterpret_cast<MessageRegistry*>(this)->Register(
         reinterpret_cast<unsigned int*>(&s_classInfo.id),

@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 // Candidate for 0x007355D0 GUI::GUICharGen::Close.
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)

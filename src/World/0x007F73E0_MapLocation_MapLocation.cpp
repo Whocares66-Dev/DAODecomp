@@ -69,7 +69,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[0x34 / 4];
 };

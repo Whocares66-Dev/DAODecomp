@@ -11,12 +11,8 @@
 #undef GetMemberId
 #undef HasMember
 
-// MessageObserver.h supplies both base declarations for its own hierarchy.
-// Scope the standalone headers here because they declare alternate versions.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 
 namespace ECBase {
@@ -105,7 +101,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 
 };

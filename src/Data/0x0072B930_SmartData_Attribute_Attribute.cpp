@@ -1,7 +1,8 @@
-#define _HASH_MAP_ // IAttribute does not use hash_map in this translation unit.
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 inline SmartData::IAttribute::~IAttribute() {}
 

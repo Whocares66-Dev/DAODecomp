@@ -1,8 +1,4 @@
-// MessageObserver.h supplies its own incompatible MessageReceiver declaration.
-// Keep the standalone header isolated from that complete hierarchy.
-namespace StandaloneReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
 #include <string>
@@ -70,7 +66,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -83,7 +79,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
 };
@@ -93,7 +89,7 @@ public:
     GUICharGenBase(const std::wstring& name, int kind);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();
@@ -104,7 +100,7 @@ public:
     GUILevelUp();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUILevelUp();
 };

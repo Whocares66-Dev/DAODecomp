@@ -55,26 +55,12 @@
 #undef Multithreading
 #undef ICameraInternal
 #undef Crc32Wide
-#define std ToolStd
 #include "Messages/MessageObserver.h"
-#undef std
 #include "ObjectTimer.h"
-#define std ObserverStd
-#define ECBase ObserverECBase
-#define Core ObserverCore
-#define Observable ObserverObservable
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
-#undef ECBase
-#undef Core
-#undef Observable
 #include "Physics/IPhysicsScene.h"
 #include "Container12.h"
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 #define std SceneStd
 #define ECBase SceneECBase
 #define Core SceneCore
@@ -99,13 +85,7 @@
 #undef EffectList
 #undef EffectMatcher
 #undef EffectMatcherVector
-#define std ObservableStd
-#define Core ObservableCore
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef std
-#undef Core
-#undef Observer
 namespace AreaSupport {
 class ObjectTimer : public ::ObjectTimer { public: ObjectTimer(); };
 class Container12 : public ::Container12 { public: __forceinline Container12() : ::Container12() {} ~Container12(); };
@@ -150,7 +130,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
  SmartObject(); SmartObject(const SmartObject&); virtual ~SmartObject(); virtual Messages::ClassInfo* GetClassInfo();
 };
 }
-class Core { public: template<class T> class ListQueue { public: ListQueue(int); ~ListQueue(); int unk0[4]; }; template<class T> void VectorReserveIfLarger(unsigned); };
+namespace Core { template<class T> class ListQueue { public: ListQueue(int); ~ListQueue(); int unk0[4]; }; struct VectorOps { template<class T> void VectorReserveIfLarger(unsigned); }; }
 template<class T> class StringMap { public: StringMap(T); ~StringMap(); int unk0[18]; };
 
 namespace Multithreading { template<class T> class SynchSafePointer { public: SynchSafePointer(T* = 0); ~SynchSafePointer(); int unk0[2]; }; }
@@ -167,7 +147,7 @@ class ExploredAreaMap; class ObjectTimer; class CScriptEvent; class KDCreatureNo
 namespace Graphics { class ISceneInstance; } namespace EC { class ChunkManager; } namespace Renderer { class FrameBufferEffects; }
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject { public:
  virtual unsigned Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer(); virtual int CreateVisualForEffect(void*); virtual int CreateVisual(int,int,int,int,int);
- CCArea(ResRef,int,unsigned); void ResetCreatureTreePools(); virtual ~CCArea(); virtual void GetDebugString(void*); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers();
+ CCArea(ResRef,int,unsigned); void ResetCreatureTreePools(); virtual ~CCArea(); virtual void GetDebugString(void*); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers();
  struct StageEntry { int unk0[4]; }; struct PooledVfx { int unk0[3]; };
  Core::ListQueue<unsigned int> reverbStack;
  std::wstring unk13C;
@@ -315,8 +295,8 @@ CCArea::CCArea(ResRef resref,int unused,unsigned id)
    std::wstring text; resref.ToString(&text); ((AreaSupport::ISceneInstance*)scene)->SetName(AreaStringChars(text));
  }
  roomsSeenDirty=1;
- ((Core*)&lastPartyRooms)->VectorReserveIfLarger<unsigned>(4);
- ((Core*)&partyRooms)->VectorReserveIfLarger<unsigned>(4);
+ ((Core::VectorOps*)&lastPartyRooms)->VectorReserveIfLarger<unsigned>(4);
+ ((Core::VectorOps*)&partyRooms)->VectorReserveIfLarger<unsigned>(4);
  frameEffects=new Renderer::FrameBufferEffects(3);
  RegisterAreaAttribute(this,L"ResRef",&resRefAttribute);
  RegisterAreaAttribute(this,L"Name",&nameAttribute);

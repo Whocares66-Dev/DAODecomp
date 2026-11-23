@@ -1,13 +1,12 @@
 // Observer and MessageRegistry publish incompatible vector facades.
 #include "GUI/ShowContainerGUIMessage.h"  // verified class header (tools/adopt.py)
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 #include "Messages/Private/MessageHandler.h"
-// The shared receiver declarations describe callback overloads only.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

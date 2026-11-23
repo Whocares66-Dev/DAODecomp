@@ -1,14 +1,13 @@
-#define vector ObserverVector
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef vector
 #include "CraftItemMessage.h"
 #include "Messages/Private/MessageHandler.h"
-// The shared handler header supplies callback-only receiver declarations.
 #define GUICrafting GUICraftingCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICrafting
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 
 void* operator_new(unsigned int size);

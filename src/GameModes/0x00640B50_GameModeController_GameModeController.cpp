@@ -1,11 +1,5 @@
-// MessageObserver supplies its own definitions of both bases. Keep the
-// standalone receiver/observer views separate in this translation unit.
-namespace ReceiverView {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverView {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 
 // The map attribute inherits these two implementations from IAttribute.
@@ -16,11 +10,7 @@ namespace ObserverView {
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#define std ObservableContainers
-#define Observer ObservableObserverView
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace ECBase { template<class K> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -69,12 +59,14 @@ public:
     virtual ~CameraControllerExplore();
 };
 
+template<> void std::vector<void*>::_Tidy() throw();
+
 class Orders;
 class GameModeController : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();
     char pad0[0x5c - 0x2c];
@@ -82,7 +74,7 @@ public:
     CameraControllerExplore* cameraController;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> currentModeAttribute;
     char pad1[0x9c - 0x74];
-    ObservableContainers::vector<void*> requestQueue;
+    std::vector<void*> requestQueue;
     Orders* orders;
     char pad2[0xd8 - 0xb0];
 };

@@ -1,23 +1,11 @@
 // The messaging headers carry different private declarations for their dependencies.
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
-#define Observable ObserverObservable
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Observable
 
 #include "Messages/MessageReceiver.h"
 
-#define Observer MessageObserverObserver
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
-#undef Observer
 
 // The original vtable inherits concrete implementations of these two methods.
 // Consume the header's pure specifiers as static initializers without adding storage.
@@ -49,7 +37,7 @@ template<class T, class L, class S, class N> class Attribute : public IAttribute
     virtual void* CreateMemberIterator();
     T value; };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> SmartAttribute;
-class SmartObject : public Messages::MessageObserver, public SmartAttribute { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); int unk2C[11]; };
+class SmartObject : public Messages::MessageObserver, public SmartAttribute { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); int unk2C[11]; };
 }
 namespace GUI {
 class HighlightInfo : public SmartData::SmartObject { public: virtual ~HighlightInfo(); SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk58; SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk68; };

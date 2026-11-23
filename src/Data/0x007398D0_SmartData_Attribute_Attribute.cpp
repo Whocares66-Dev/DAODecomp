@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute's declarations do not require its legacy hash_map dependency.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
+
 
 namespace GUI { class AppearanceSliderGroup; }
 namespace ECBase { template<class T> class ECDynArray {}; }
@@ -50,6 +49,5 @@ public:
 // FUNCTION: 0x007398D0
 template<>
 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : Storage(other.vec) {}
-
 
 

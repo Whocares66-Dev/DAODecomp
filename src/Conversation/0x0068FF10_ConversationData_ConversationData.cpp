@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 #pragma optimize("", off)
 #define __forceinline __declspec(noinline)
 // Constructs conversation attributes, registers their names, and binds the object token.
@@ -18,25 +19,11 @@
 #undef HasMember
 #include "Messages/MessageReceiver.h"
 
-// These headers describe overlapping base classes. Use the complete Observable
-// and Observer declarations where the other header supplies a partial view.
-#define Observable ObserverObservableView
-#define vector ObservedVector
 #include "Messages/Observer.h"
-#undef vector
-#undef Observable
 
-#define Observer ObservableObserverView
-#define vector ObservableVector
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBase
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
 namespace std {
 template<> vector<void*>::vector(size_type count);
@@ -123,7 +110,7 @@ public:
     ConversationData(GameModeDialog* ownerDialog);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ConversationData();
     SmartData::StringAttribute npcLine;

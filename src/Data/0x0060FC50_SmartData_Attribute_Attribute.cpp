@@ -1,9 +1,8 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute uses no hash_map declarations; avoid its legacy STL dependency
-// conflicting with the vector declaration in Observable.h.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 namespace ECBase { template<class T> class ECDynArray; }
 namespace GUI { class HighlightInfo; }

@@ -1,11 +1,7 @@
 // Candidate for 0x0076D350 GameModeFixed::GetCameraPose.
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-// These headers carry incompatible definitions of MessageReceiver. Keep the
-// standalone declaration separate from MessageObserver's bundled base classes.
-namespace StandaloneReceiverHeader {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
@@ -26,7 +22,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
@@ -62,7 +58,7 @@ public:
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     int pad0[(0x5c - 0x24) / 4];

@@ -1,7 +1,8 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// The unused hash_map dependency conflicts with Observable's vector model.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 class PartyMemberApproval;
 namespace ECBase { template<class T> class ECDynArray; }

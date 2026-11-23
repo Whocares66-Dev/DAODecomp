@@ -1,6 +1,7 @@
-#define _HASH_MAP_
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
+
 
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {
@@ -45,6 +46,5 @@ public:
 SmartData::Attribute::Attribute(void* value) : Storage(value), ObserverNotification(observers = 0)
 {
 }
-
 
 

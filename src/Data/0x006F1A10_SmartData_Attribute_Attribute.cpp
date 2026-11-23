@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute has no declarations that use hash_map in this translation unit.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {

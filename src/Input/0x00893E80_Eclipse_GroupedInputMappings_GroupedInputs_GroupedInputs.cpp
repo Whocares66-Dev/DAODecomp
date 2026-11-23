@@ -1,8 +1,6 @@
 // MessageObserver supplies its own base declarations. Isolate the legacy versions.
-namespace StandaloneBases {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
 #include <windows.h>
 #include <vector>
 #include <xstring>
@@ -81,7 +79,7 @@ class SmartObject : public Messages::MessageObserver,
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

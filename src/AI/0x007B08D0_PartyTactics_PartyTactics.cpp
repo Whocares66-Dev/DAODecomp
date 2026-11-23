@@ -12,24 +12,16 @@
 #undef HasMember
 // These recovered headers carry different declarations of their dependencies.
 // Keep each embedded declaration local to the header that requires it.
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 class PartyTacticEntry;
+
+#include "Messages/Private/ObserverArray.h"
 
 namespace ECBase {
 template<class T> class ECHashParams;
@@ -76,11 +68,13 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
 }
+
+template<> void std::vector<ECBase::ECDynArray<PartyTacticEntry*> >::_Tidy() throw();
 
 class PartyTactics : public SmartData::SmartObject {
 public:
@@ -97,7 +91,7 @@ public:
 
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PartyTactics();
     void SetNumTactics(int n);

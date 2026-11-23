@@ -1,8 +1,7 @@
-// Observer.h carries an older Observable and vector family; keep that
-// unused family isolated from MessageObserver's canonical base declarations.
-namespace ObserverHeader {
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include "Messages/Observer.h"
-}
 #define wstring vc8_wstring
 // These two inherited slots have out-of-line base implementations in this
 // hierarchy. Convert only their pure specifiers to static constant initializers;
@@ -15,11 +14,7 @@ namespace ObserverHeader {
 #include "Messages/MessageObserver.h"
 #undef wstring
 // Observable.h supplies the concrete observable, with independent support types.
-#define Observer ObservableObserver
-#define std ObservableHeaderStd
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 // The imported STL's string family is unused by the adopted interfaces.
 // Retain the original ABI declaration for the game's out-of-line string calls.
@@ -116,7 +111,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
    
 };

@@ -1,7 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use hash_map; avoid its conflicting STL vector definition.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
+
 
 
 namespace SmartData {

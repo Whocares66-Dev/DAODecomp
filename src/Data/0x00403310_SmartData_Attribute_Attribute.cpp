@@ -1,6 +1,5 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute uses no hash-map types; avoid the legacy STL vector conflict.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
 
 namespace AbilityInstance_ns {}
@@ -39,6 +38,7 @@ public:
 }
 
 namespace std {
+template<> void vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::_Tidy() throw();
 template <>
 inline vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::~vector()
 {

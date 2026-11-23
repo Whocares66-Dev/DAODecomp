@@ -1,8 +1,6 @@
 // The legacy receiver header and the observer header describe incompatible
 // versions of MessageReceiver; isolate the legacy declaration.
-namespace LegacyReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 
 struct ClassInfo {

@@ -1,20 +1,10 @@
 // The recovered headers embed incompatible dependency declarations.
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
@@ -34,7 +24,7 @@ class SmartObject : public Messages::MessageObserver, public AttrPair {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -48,7 +38,7 @@ public:
     virtual void* Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
 };
@@ -60,7 +50,7 @@ public:
     GUISkills(void* parent) : GUI::GUIScene(parent) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUISkills();
     virtual void* OnShow();
     virtual void* Close();

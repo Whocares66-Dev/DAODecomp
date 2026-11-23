@@ -1,8 +1,5 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-// The observer header carries a separate receiver declaration with pointer returns.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#undef MessageReceiver
 
 typedef Messages::ClassInfo ClassInfo;
 

@@ -1,6 +1,7 @@
-#define _HASH_MAP_
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
+
 namespace GUI { class TournamentScoreboardEntry; }
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace SmartData {
@@ -44,7 +45,5 @@ public:
 // FUNCTION: 0x0072BFF0
 template<>
 SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : Storage(*(const std::vector<unsigned int>*)((const char*)&other + 12)), ObserverNotification() {}
-
-
 
 

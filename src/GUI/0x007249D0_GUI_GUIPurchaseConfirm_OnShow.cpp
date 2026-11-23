@@ -1,8 +1,5 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-// MessageObserver.h embeds a receiver with a different virtual interface.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#undef MessageReceiver
 
 namespace SmartData {
 class AttrA {
@@ -23,7 +20,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
 };
@@ -38,7 +35,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -67,7 +64,7 @@ public:
     GUIPurchaseConfirm(const GUIPurchaseConfirm& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPurchaseConfirm();
     virtual void OnShow();

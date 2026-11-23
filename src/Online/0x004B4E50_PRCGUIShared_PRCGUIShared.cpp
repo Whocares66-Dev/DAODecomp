@@ -1,15 +1,14 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 
 // best attempt, score 12 (0 = match), Claude Haiku 5.5: score 12 (4 bytes differ, from +0x72). Everything else matches incl. vftable stores, SmartObject ctor call, Crc32Wide arg order (ternary `capacity >= 8 ? ptr : &name`), SetObject/Register virtual slot 5, 10 RegisterText blocks, StaticClassInfo check, flag58. Only diff: the wstring local `name` sits at [esp+0x1c] in the original but [esp+0x18] in mine (original has one extra 4-byte stack slot between the stored `this` at +0x14 and the local). Tried: volatile int in the block / at top (blows the frame to 0x120), reordering. Suspect an extra spilled local declared before `name`. Also aux name notes: PRCGUIShared::RegisterClass (0x4B4E30) and SmartObject::RegisterClass are reported as "RegisterClassA" because of a return-type clash (void vs void*); the skeleton says PRCGUIShared::RegisterClass returns void, but base returns void*, so the override is void* in my stand-in. Frame: pad44 0x30 keeps flag58 at 0x58.
 #include <windows.h>
 // Isolate incompatible dependency declarations in the recovered headers.
-#define Messages ObserverDeclarations
-#define std ObserverContainers
+#undef GetClassInfo
+#undef RegisterClass
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #undef RegisterClass
 #define wstring HeaderWideString
 #include "Messages/MessageObserver.h"
@@ -72,7 +71,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -88,7 +87,7 @@ public:
     PRCGUIShared();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PRCGUIShared();
     static void* StaticClassInfo();

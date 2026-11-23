@@ -1,7 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use the hash-map implementation in this translation unit.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
+
 
 class ArmyInfo;
 namespace ECBase { template<class T> class ECDynArray; }

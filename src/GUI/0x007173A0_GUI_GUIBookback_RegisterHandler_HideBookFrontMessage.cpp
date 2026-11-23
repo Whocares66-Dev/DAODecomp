@@ -7,8 +7,6 @@
 #undef GUIBookback
 #include "Messages/Private/MessageHandler.h"
 void* __cdecl operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
 typedef Messages::ClassInfo ClassInfo;
 namespace Messages {
 class MessageRegistry {

@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace std {
@@ -56,7 +59,7 @@ public:
 class GUICredits : public GUIScene {
 public:
     GUICredits(const GUICredits& other);
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual ~GUICredits();

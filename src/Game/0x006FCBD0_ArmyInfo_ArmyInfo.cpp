@@ -1,20 +1,9 @@
 // Keep incompatible implementation-local views in the verified headers
 // distinct from the public types and the standard library.
-#define std ObserverContainers
-#define Observable ObserverObservableView
-#define Observer StandaloneObserverView
 #include "Messages/Observer.h"
-#undef Observer
-#undef Observable
-#undef std
-#define std ObservableContainers
-#define Observer ObservableObserverView
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 #include "Messages/MessageObserver.h"
 // The two full observer declarations describe the same base subobject.
-typedef char ObserverLayoutCheck[sizeof(Messages::StandaloneObserverView) == sizeof(Messages::Observer) ? 1 : -1];
 #include <hash_map>
 // The ArmyInfo vtable inherits the out-of-line IAttribute definitions of
 // these two slots. Retain their header signatures and slot order, but bind
@@ -68,7 +57,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

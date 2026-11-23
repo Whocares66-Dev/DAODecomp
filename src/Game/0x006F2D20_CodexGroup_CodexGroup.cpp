@@ -1,15 +1,7 @@
-// Observer.h supplies ECDynArray using a private model of vector. Keep
-// that model separate from the library vector used by MessageObserver.h.
-#define std ObserverStorage
-#define Observer ArrayObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
 #include "Messages/MessageReceiver.h"
 // MessageObserver's verified receiver interface has ClassInfo returns.
-#define MessageReceiver ObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 #include "SmartData/IAttribute.h"
 #include <string>
 
@@ -40,8 +32,10 @@ public:
 
 typedef char CheckObserverSize[sizeof(Messages::MessageObserver) == 0x1c ? 1 : -1];
 typedef char CheckStringSize[sizeof(std::wstring) == 0x1c ? 1 : -1];
+#include "Messages/Private/ObserverArray.h"
 typedef char CheckArraySize[sizeof(ECBase::ECDynArray<void*>) == 16 ? 1 : -1];
 unsigned int Crc32Wide(const void*, int);
+
 namespace ECBase { template<class K> struct ECHashParams {}; template<class K,class V,class P> struct ECHashMap {}; }
 namespace SmartData {
 struct NoMemberLookup {}; struct IndexedPointerMemberLookup {}; struct InternalStorage {}; struct ObserverNotification { virtual ~ObserverNotification(); }; struct NamedMemberLookup {}; struct TlkString {};
@@ -70,7 +64,7 @@ public:
 template<> class Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification,0x10> { public: Attribute(const void*) throw(); ~Attribute(); int pad[4]; };
 template<> class Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification,0x10> { public: Attribute(const void*) throw(); ~Attribute(); int pad[4]; };
 
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification,0x3c> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification,0x3c> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 }
 class CodexEntry;
 typedef SmartData::Attribute<SmartData::TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification,0x34> NameAttr;

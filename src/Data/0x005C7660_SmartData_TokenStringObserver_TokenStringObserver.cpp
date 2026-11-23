@@ -1,3 +1,7 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
+#include "Messages/Private/ObserverArray.h"
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {

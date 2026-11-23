@@ -2,18 +2,12 @@
 #include "Messages/MessageReceiver.h"
 
 // The observer headers carry independent reconstructions of the same base types.
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#define Observer MessageObserverBase
-#define MessageReceiver MessageObserverReceiver
-#define ClassInfo MessageObserverClassInfo
 #include "Messages/MessageObserver.h"
-#undef ClassInfo
-#undef MessageReceiver
-#undef Observer
 
+#define ClassInfo MessageClassRecord
 #include "GUI/HideInventoryGUIMessage.h"
+#undef ClassInfo
 #include "Messages/Private/MessageHandler.h"
 #define GUISystem GUISystemCallbacks
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

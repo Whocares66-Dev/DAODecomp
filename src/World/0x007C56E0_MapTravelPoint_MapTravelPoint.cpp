@@ -9,17 +9,9 @@
 #undef HasMember
 #include "Messages/MessageObserver.h"
 // These headers each define a different view of the messaging base classes.
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -45,7 +37,7 @@ public:
     int pad[12];
 };
 template<> class Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification> { public: int pad[4]; ~Attribute(); };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 }
 class MapTravelPoint : public SmartData::SmartObject { public: SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> x, y; virtual ~MapTravelPoint(); };
 // FUNCTION: 0x007C56E0

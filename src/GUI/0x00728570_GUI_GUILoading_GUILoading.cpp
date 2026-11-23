@@ -9,13 +9,8 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-// Standalone headers contain independent views of the bases above.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -77,7 +72,7 @@ class GUILoading : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUILoading();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;
 };

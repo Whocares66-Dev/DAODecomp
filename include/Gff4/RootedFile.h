@@ -1,4 +1,15 @@
 #pragma once
+#ifdef TypeWord
+// Preserve the alias supplied by legacy includers.
+#pragma push_macro("TypeWord")
+#undef TypeWord
+#include "Gff4/TypeWord.h"
+namespace Gff4 { typedef TypeWord RootedFileWord; }
+#pragma pop_macro("TypeWord")
+namespace Gff4 { typedef RootedFileWord TypeWord; }
+#else
+#include "Gff4/TypeWord.h"
+#endif
 
 namespace std {
 template<class T> struct vector {
@@ -20,11 +31,7 @@ public:
     void Clear();
 };
 struct Words7 { int v[7]; };
-struct TypeWord {
-    unsigned v;
-    TypeWord(unsigned x) : v(x) {}
-    TypeWord(const TypeWord& o) : v(o.v) {}
-};
+
 class File {
 public:
     File();

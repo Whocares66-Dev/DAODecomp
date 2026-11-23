@@ -1,6 +1,11 @@
-#define wstring NativeWstring
+#include <string>
+namespace std {
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::basic_string(const wstring&);
+template<> basic_string<wchar_t>::~basic_string();
+template<> wstring& basic_string<wchar_t>::operator=(const wstring&);
+}
 #include "Multithreading/SynchSafeDeleteQueue.h"
-#undef wstring
 #include "../../include/GraphicsStructures/ConstructMergeObjectTask.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 

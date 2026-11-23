@@ -23,20 +23,11 @@
 
 template<> std::vector<unsigned int>::vector(unsigned int count);
 
-// These standalone headers also describe the bases supplied by MessageObserver.h.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 
 // Observable uses a private vector declaration and a partial Observer interface.
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
@@ -64,7 +55,7 @@ public: virtual void* FindMember(unsigned int); virtual ~Attribute();
     int pad[0x30 / 4];
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject();
+public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
 };
 }
 class IGUISystem : public SmartData::SmartObject {};
@@ -82,7 +73,7 @@ namespace GUI {
         GUISystem(const GUISystem& other);
         virtual Messages::ClassInfo* GetClassInfo();
         virtual void* Clone();
-        virtual void* RegisterClass();
+        virtual int RegisterClass();
         virtual void RegisterMessageHandlers();
         virtual ~GUISystem();
         SceneMap scenes;                                                        // +0x58

@@ -8,18 +8,9 @@
 #undef HasMember
 #include "Messages/MessageObserver.h"
 
-// The standalone headers also declare private views of the observer bases.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
-namespace StandaloneObserver {
 #include "Messages/Observer.h"
-}
-#define vector ObservableVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
 
 template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
 template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string(const wchar_t*);
@@ -104,7 +95,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

@@ -49,7 +49,7 @@ class FilteredGroupedItemView;
 class GUIInventory : public GUIScene {
 public:
     GUIInventory(const GUIInventory& other);
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

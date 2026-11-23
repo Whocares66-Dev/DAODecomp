@@ -1,7 +1,7 @@
-// IAttribute does not use the legacy hash_map implementation here.
-#define _HASH_MAP_
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
+
 
 class CCCreature;
 namespace ECBase { template<class T> class ECDynArray; }

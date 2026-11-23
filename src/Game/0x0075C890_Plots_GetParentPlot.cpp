@@ -9,7 +9,7 @@ struct PlotText {
     PlotText(Plots* plots, void* buf, unsigned int plot, std::wstring& empty) {
         plots->GetPlotStruct(buf, plot)->ReadWStringById(storage, 0x32d9, &empty);
     }
-    ~PlotText() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
+    ~PlotText() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
 };
 // FUNCTION: 0x0075C890
 PlotText Plots::GetParentPlot(unsigned int plot) {

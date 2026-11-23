@@ -1,13 +1,7 @@
 // Candidate for 0x0072B600 GUI::GUIPartyPicker::Clone.
 
-// MessageObserver.h supplies the receiver and observer used by GUIScene.
-// The standalone headers describe those bases with incompatible declarations.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 
 // These two slots have base implementations in src/Data/IAttribute.cpp.
 #define INHERITED_SLOT(method, args) method args; static const int method##PureSpecifier
@@ -20,11 +14,7 @@ namespace ObserverDeclarations {
 #include "Messages/MessageObserver.h"
 
 // Observable.h carries private declarations of its vector and observer types.
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 
 namespace SmartData {
@@ -54,7 +44,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -67,7 +57,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     GUIScene(const GUIScene& other);
@@ -78,7 +68,7 @@ class GUIPartyPicker : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIPartyPicker();
     virtual void OnShow();
     virtual void Close();

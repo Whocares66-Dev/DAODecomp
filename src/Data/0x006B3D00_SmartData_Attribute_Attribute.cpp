@@ -1,6 +1,7 @@
-#define _HASH_MAP_ // IAttribute does not use hash_map declarations here.
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
+
 
 class ClassRank;
 namespace ECBase { template<class T> class ECDynArray; }
@@ -47,7 +48,5 @@ template<>
 SmartData::Attribute<ECBase::ECDynArray<ClassRank*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value, observers)
 {
 }
-
-
 
 

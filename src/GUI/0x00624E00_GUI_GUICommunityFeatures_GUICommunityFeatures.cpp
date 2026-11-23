@@ -9,16 +9,12 @@ template<> __forceinline vector<unsigned int>::~vector() { _Tidy(); }
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
 // Standalone messaging headers describe incompatible versions of the bases.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-#define Messages ObserverMessages
-#define std ObserverStd
 #define Clear DestroyAll
 #include "Messages/Observer.h"
 #undef Clear
-#undef std
-#undef Messages
+#include "Messages/Private/ObserverArray.h"
+
 namespace ECBase {
 struct unk_ptr;
 template<class K> class ECHashParams;
@@ -145,7 +141,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -159,7 +155,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -188,7 +184,7 @@ public:
     GUICommunityFeatures(const GUICommunityFeatures& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUICommunityFeatures();
     virtual void OnShow();

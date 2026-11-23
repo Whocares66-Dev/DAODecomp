@@ -1,9 +1,5 @@
-// MessageObserver supplies the base declarations used by this hierarchy.
-// Isolate the alternate base declarations and vector model in the standalone headers.
-namespace StandaloneMessageBases {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 namespace ECBase {
 template<class T> class ECHashParams;
@@ -57,7 +53,7 @@ public:
     GameModePartyPicker(const GameModePartyPicker& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     void* stageScene;
     class StageEntry {

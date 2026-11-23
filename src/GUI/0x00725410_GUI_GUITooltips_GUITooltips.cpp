@@ -28,18 +28,9 @@
 #undef GetMemberId
 #undef HasMember
 #undef INHERITED_SLOT
-// The standalone headers describe different views of the shared message bases.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
-namespace StandaloneObserver {
 #include "Messages/Observer.h"
-}
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -106,7 +97,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad[0xc0 - 0x28];
 };
@@ -117,7 +108,7 @@ class GUIScene : public SmartData::SmartObject {
 public:
     GUIScene(const std::wstring&, const std::wstring&, int, unsigned, unsigned);
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };

@@ -6,18 +6,10 @@
 // MessageObserver supplies the receiver and observer definitions for this
 // hierarchy. Isolate the conflicting standalone header views so the actual
 // bases (and their inherited virtual methods) retain their linkage names.
-namespace ReceiverHeaderView {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeaderView {
 #include "Messages/Observer.h"
-}
 
-#define Observer ObservableObserverView
-#define vector ObservableVectorView
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -37,7 +29,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -50,7 +42,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -61,7 +53,7 @@ class GUIOptions : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIOptions();
     virtual void OnShow();
     virtual void Close();

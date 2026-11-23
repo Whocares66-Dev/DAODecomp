@@ -10,23 +10,11 @@
 
 // The reconstructed headers provide different views of shared dependencies.
 // Keep each embedded view distinct from the owning header's declaration.
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
-#define Observable ObserverObservable
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Observable
 
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBase
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
 namespace ECBase { template<class K, class V, class P> class ECHashMap {}; template<class K> class ECHashParams {}; }
 namespace SmartData {
@@ -59,6 +47,6 @@ public:
     virtual void* GetOwner();
 };
 }
-namespace GUI { class GUIManager : public SmartData::SmartObject { public: GUIManager(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIManager(); }; }
+namespace GUI { class GUIManager : public SmartData::SmartObject { public: GUIManager(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIManager(); }; }
 // FUNCTION: 0x005229C0
 GUI::GUIManager::GUIManager() {}

@@ -6,25 +6,21 @@ namespace Messages {
 void Send(void* a, void* b);
 }
 
-__forceinline const std::vector<unsigned int>* SrcObserved(const Messages::MessageObserver* s)
+__forceinline Messages::Observer::Observer(const Observer& source)
+    : observed(source.observed)
 {
-    int iVar1 = 0;
-    if (s != 0) {
-        iVar1 = (int)s + 8;
-    }
-    return (const std::vector<unsigned int>*)(iVar1 + 4);
 }
 
 // From src/Messaging/0x00402A90_Messages_MessageObserver_RegisterClass.cpp
 // FUNCTION: 0x00402A90
-void* Messages::MessageObserver::RegisterClass()
+int Messages::MessageObserver::RegisterClass()
 {
     unsigned int flag = 1;
     if ((DAT_00C1D1B4 & flag) == 0) {
         DAT_00C1D1B4 = DAT_00C1D1B4 | flag;
         s_classInfo.parent = &MessageReceiver::s_classInfo;
     }
-    return (void*)1;
+    return 1;
 }
 
 // From src/Messaging/0x004C5080_Messages_MessageObserver_MessageObserver.cpp
@@ -61,7 +57,7 @@ Messages::ClassInfo* Messages::MessageObserver::GetClassInfo()
 // From src/Messaging/0x004C51F0_Messages_MessageObserver_MessageObserver_constMessages_MessageObserver.cpp
 // FUNCTION: 0x004C51F0
 Messages::MessageObserver::MessageObserver(const MessageObserver& source)
-    : MessageReceiver(source), Observer(*SrcObserved(&source))
+    : MessageReceiver(source), Observer(source)
 {
 }
 

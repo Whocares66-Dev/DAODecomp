@@ -1,13 +1,8 @@
 #include "CGameObject.h"
 #include "Messages/MessageObserver.h"
 
-// These headers carry local declarations of types also defined by MessageObserver.h.
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 
 // The executable uses the base implementations in these two slots.
 #define HasMember(args) HasMember(args); static const int HasMemberPureMarker
@@ -22,11 +17,7 @@ namespace ReceiverHeader {
 #undef CreateVisualForEffect
 #undef std
 #undef Stub
-#define std ObservableStorage
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -62,7 +53,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<Attribute
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
 };
 }
 

@@ -2,22 +2,12 @@
 #include <string>
 #include "SmartData/IAttribute.h"
 
-// The standalone receiver and observer headers describe dependency variants.
-// Isolate those variants from the MessageObserver dependency declarations.
-namespace ReceiverHeaders {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeaders {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 
 // Observable's header supplies its own vector and observer dependency variants.
-#define std ObservableStd
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 // Use the out-of-line wide-string operations from the original binary.
 namespace std {
@@ -40,7 +30,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -54,7 +44,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
 };
@@ -64,7 +54,7 @@ public:
     GUIPartyPicker();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIPartyPicker();
     virtual void OnShow();
     virtual void Close();

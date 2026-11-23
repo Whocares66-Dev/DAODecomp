@@ -1,6 +1,4 @@
-#define vector ObserverVector
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef vector
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace std {
@@ -78,7 +76,7 @@ public:
 class GUIContentManager : public GUI::GUIScene {
 public:
     GUIContentManager();
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

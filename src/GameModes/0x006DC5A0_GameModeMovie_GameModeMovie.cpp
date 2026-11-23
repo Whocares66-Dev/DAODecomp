@@ -1,11 +1,5 @@
-// These older header views are isolated because MessageObserver.h also declares
-// its base classes, with different class-info and container types.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 #include <string>
 
@@ -31,7 +25,7 @@ public:
     GameMode(int a, int b);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     char pad0[0x5c - 0x3c];
@@ -47,7 +41,7 @@ public:
     GameModeMovie(int a, int b);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeMovie();
     bool playing;

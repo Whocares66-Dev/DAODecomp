@@ -2,10 +2,7 @@
 
 #include "Messages/MessageReceiver.h"
 
-// MessageObserver.h supplies its own receiver base with class-info pointer returns.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 
 extern unsigned int DAT_00C1D1B4;
 

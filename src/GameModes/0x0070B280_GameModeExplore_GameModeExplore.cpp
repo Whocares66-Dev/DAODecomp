@@ -15,21 +15,9 @@
 
 // These independently verified headers describe alternative views of the
 // receiver/observer interfaces. Keep their overlapping helper names distinct.
-#define MessageReceiver ReceiverInterface
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
-#define std ObserverContainers
-#define Observer ObserverInterface
-#define Observable ObserverSourceInterface
 #include "Messages/Observer.h"
-#undef Observable
-#undef Observer
-#undef std
-#define std ObservableContainers
-#define Observer ObservableObserverInterface
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace ECBase {
 template<class K> struct ECHashParams;
@@ -63,7 +51,7 @@ class SmartObject : public Messages::MessageObserver,
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 class TokenManager {
@@ -78,7 +66,7 @@ class GameMode : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     virtual bool AcceptData(void* data);
@@ -87,7 +75,7 @@ class GameModeExplore : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeExplore();
 };

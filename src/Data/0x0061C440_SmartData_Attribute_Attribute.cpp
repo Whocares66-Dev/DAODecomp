@@ -1,7 +1,7 @@
-// IAttribute does not use the optional MSVC hash_map declarations.
-#define _HASH_MAP_
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
+
 
 class GUIISOEntry;
 namespace ECBase { template<class T> class ECDynArray {}; }

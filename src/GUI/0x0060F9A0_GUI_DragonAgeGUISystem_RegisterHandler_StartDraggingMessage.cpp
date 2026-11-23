@@ -1,9 +1,9 @@
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #include "Messages/MessageReceiver.h"
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 #include "GUI/StartDraggingMessage.h"
 #include "Messages/Private/MessageHandler.h"

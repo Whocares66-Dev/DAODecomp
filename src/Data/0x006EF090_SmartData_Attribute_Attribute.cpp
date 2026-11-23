@@ -1,7 +1,8 @@
-#define vector AttributeHeaderVector
+#include <vector>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef vector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 namespace SmartData {
 inline IAttribute::~IAttribute() {}

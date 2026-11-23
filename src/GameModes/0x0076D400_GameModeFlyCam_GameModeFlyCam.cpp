@@ -7,25 +7,10 @@
 #undef GetMemberId
 #undef HasMember
 
-// The standalone headers describe the same two base subobjects with
-// different C++ declarations. Check their sizes against the composite.
-namespace ReceiverLayout {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverLayout {
 #include "Messages/Observer.h"
-}
-typedef char CheckReceiverSize[sizeof(Messages::MessageReceiver) ==
-    sizeof(ReceiverLayout::Messages::MessageReceiver) ? 1 : -1];
-typedef char CheckObserverSize[sizeof(Messages::Observer) ==
-    sizeof(ObserverLayout::Messages::Observer) ? 1 : -1];
 
-// Observable.h carries its own vector and a partial observer declaration.
-#define std ObservableContainers
-#define Observer ObservableObserverView
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
@@ -63,7 +48,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
@@ -79,7 +64,7 @@ class GameModeFlyCam : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeFlyCam();
 };

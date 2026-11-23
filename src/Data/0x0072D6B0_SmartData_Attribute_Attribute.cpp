@@ -1,9 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use hash_map; its transitive vector conflicts with the
-// verified Observable header's vector declaration.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 namespace GUI { class GeneralScoreboardEntry; }
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace SmartData {
@@ -41,7 +39,5 @@ public:
 }
 // FUNCTION: 0x0072D6B0
 template<> SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* p) : Storage(p), ObserverNotification(observers = 0) {}
-
-
 
 

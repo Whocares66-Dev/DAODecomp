@@ -1,9 +1,7 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 // Isolate Observer's legacy vector declaration from the standard library.
-#define vector ObserverVector
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef vector
 #include <string>
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
@@ -47,7 +45,7 @@ public:
 class GUIArmyControl : public GUIScene {
 public:
     GUIArmyControl();
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual ~GUIArmyControl();

@@ -19,27 +19,13 @@
 #include "PooledList.h"
 #include "ResourceHandle.h"
 
-#define vector ObserverVector
-#define Observable ObserverObservable
-#define Clear(arg) Clear(arg); ECDynArray(const ECDynArray&)
 #include "Messages/Observer.h"
-#undef Clear
-#undef Observable
-#undef vector
 
-#define vector ObservableVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
 
 #undef RegisterClass
 #include "Messages/MessageReceiver.h"
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
 // Both functions have concrete implementations in the executable.
 #define HasMember(arg) HasMember(arg); static const int hasMemberPureSpecifier
@@ -90,6 +76,10 @@ template<class A,class B,class C> struct Attribute<ECBase::ECString,A,B,C> { int
 class CResGFF { public: CResGFF(const CResGFF&);
  virtual ~CResGFF(); int unk4[0x2c]; };
 class CResARE : public CResGFF { public: virtual ~CResARE(); };
+#include "Messages/Private/ObserverArray.h"
+template<> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int>&);
+template<> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArray<ECBase::ECString>&);
+
 namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace SmartData {
 template<class K,class V,class P> class Attribute<ECBase::ECHashMap<K,V,P>,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
@@ -154,7 +144,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  virtual int CreateVisualForEffect(void* effect);
  virtual int CreateVisual(int, int, int, int, int);
  virtual void RemoveVfx(int handle, int immediate);
- virtual void* RegisterClass();
+ virtual int RegisterClass();
  virtual void RegisterMessageHandlers();
  virtual void* CloneArea();
  virtual unsigned int Get();

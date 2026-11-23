@@ -95,10 +95,10 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
     IDirect3DSurface9* surfaceArg = this->surface;
     if (surfaceArg) {
         name = &this->fileName;
-        D3DXSaveSurfaceToFileW(name->capacity >= 8 ? name->ptr : name->buf, fmt, surfaceArg, 0, 0);
+        D3DXSaveSurfaceToFileW(name->c_str(), fmt, surfaceArg, 0, 0);
     } else {
         name = &this->fileName;
-        D3DXSaveTextureToFileW(name->capacity >= 8 ? name->ptr : name->buf, fmt, this->texture, 0);
+        D3DXSaveTextureToFileW(name->c_str(), fmt, this->texture, 0);
     }
     switch (this->imageFormat) {
     case 3: {

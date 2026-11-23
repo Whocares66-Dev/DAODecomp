@@ -1,8 +1,8 @@
 // Compatibility aliases isolate overlapping legacy header declarations.
+#define ClassInfo MessageClassRecord
 #include "PopGUIScreenMessage.h"
-#define vector ObserverVector
+#undef ClassInfo
 #include "Messages/Observer.h"
-#undef vector
 #define Messages RegistryMessageSender
 #define vector RegistryVector
 #define allocator RegistryAllocator
@@ -10,11 +10,7 @@
 #undef allocator
 #undef vector
 #undef Messages
-#define Observer MessageObserverBaseObserver
-#define ClassInfo MessageObserverClassInfo
 #include "Messages/MessageObserver.h"
-#undef ClassInfo
-#undef Observer
 #include "Messages/Private/MessageHandler.h"
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks
@@ -22,7 +18,7 @@
 #undef GUISystem
 #undef DragonAgeGUISystem
 
-class IGUISystem : public Messages::MessageObserver, public Messages::Observer {
+class IGUISystem : public Messages::MessageObserver {
 public:
     static void* StaticClassIdPtr();
 };

@@ -1,11 +1,7 @@
 // Candidate for 0x00522B70 GUI::GUIManager::Initialize.
 
-// The standalone headers describe the base classes with incompatible types.
-// Use MessageObserver's declarations for the GUIManager inheritance chain.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
@@ -28,7 +24,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -43,7 +39,7 @@ public:
     GUIManager(void* other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIManager();
     virtual void* GetOwner();
     virtual void* GetOwner2();

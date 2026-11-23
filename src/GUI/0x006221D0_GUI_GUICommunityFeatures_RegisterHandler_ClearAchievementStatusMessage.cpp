@@ -2,7 +2,6 @@
 #include "ClearAchievementStatusMessage.h"
 #include "Messages/Private/MessageHandler.h"
 
-// The shared receiver declaration supplies the HandleMessage overload set.
 #define GUICommunityFeatures GUICommunityFeaturesHandlers
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICommunityFeatures
@@ -10,7 +9,9 @@
 // Isolate the registry's legacy send facade and vector declaration.
 #define Messages RegistryMessages
 #define vector RegistryVector
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef vector
 #undef Messages
 

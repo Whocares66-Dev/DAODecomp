@@ -5,23 +5,11 @@
 // Keep each header's exported class name and scope its auxiliary declarations.
 #include "Messages/MessageReceiver.h"
 
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBaseObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
-#define std ObserverStorage
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef std
 
-#define std ObservableStorage
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 
@@ -41,7 +29,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -55,7 +43,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotified(void* attribute);
     virtual void OnNotify(void* message);
@@ -69,7 +57,7 @@ public:
     GUIOptions(const GUIOptions& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIOptions();
     virtual void OnShow();
     virtual void Close();

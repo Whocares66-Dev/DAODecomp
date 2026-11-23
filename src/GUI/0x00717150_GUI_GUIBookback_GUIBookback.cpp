@@ -1,21 +1,9 @@
 // Keep the older observer header's auxiliary declarations separate from the
 // canonical MessageObserver bases and the standard library.
-#define Observer StandaloneObserver
-#define Observable ObserverObservable
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Observable
-#undef Observer
 #include "Messages/MessageObserver.h"
-namespace StandaloneMessageHeaders {
 #include "Messages/MessageReceiver.h"
-}
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 // These inherited methods have concrete out-of-line implementations.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
 #define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
@@ -46,7 +34,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute { p
 }
 namespace GUI {
 class GUIScene : public SmartData::SmartObject { public: virtual ~GUIScene(); virtual void OnNotify(void*); char unk2C[0xC0-0x2C]; };
-class GUIBookback : public GUIScene { public: virtual ~GUIBookback(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<bool> attr0C0; SmartData::Attribute<bool> attr0D0; };
+class GUIBookback : public GUIScene { public: virtual ~GUIBookback(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<bool> attr0C0; SmartData::Attribute<bool> attr0D0; };
 }
 // FUNCTION: 0x00717150
 GUI::GUIBookback::~GUIBookback() {}

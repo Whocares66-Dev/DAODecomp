@@ -1,21 +1,13 @@
 // Candidate for 0x007080F0 GUI::GUIJournal::GUIJournal(const GUIJournal&).
 
-// The standalone base headers describe the same base subobjects as
-// MessageObserver.h with different member types. Check their layout locally.
-namespace StandaloneBases {
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-}
 
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
 
-typedef char ReceiverLayoutCheck[sizeof(StandaloneBases::Messages::MessageReceiver) ==
-                                 sizeof(Messages::MessageReceiver) ? 1 : -1];
-typedef char ObserverLayoutCheck[sizeof(StandaloneBases::Messages::Observer) ==
-                                 sizeof(Messages::Observer) ? 1 : -1];
 
 namespace ECBase {
 template<class T> struct ECHashParams {};
@@ -78,7 +70,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -92,7 +84,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -113,7 +105,7 @@ public:
     GUIJournal(const GUIJournal& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIJournal();
     virtual void OnShow();
     virtual void Close();

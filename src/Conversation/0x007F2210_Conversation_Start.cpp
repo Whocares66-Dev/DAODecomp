@@ -47,7 +47,7 @@ bool Conversation::Start()
                 do {
                     int* r = (int*)reinterpret_cast<Conversation*>(image)->GetLineText(b.text, i);
                     bool eq = r[1] == startStrref;
-                    ((std::wstring*)(b.text + 2))->~basic_string();
+                    ((std::wstring*)(b.text + 2))->~wstring();
                     if (eq) {
                         startLine = i;
                         break;

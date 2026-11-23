@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute has no hash_map members; avoid its conflicting legacy STL include.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
+
 
 class HeroInfo;
 namespace ECBase { template<class T> class ECDynArray {}; }

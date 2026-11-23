@@ -25,16 +25,9 @@ public:
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-// These standalone headers carry incompatible embedded dependency views.
-namespace StandaloneMessageHeaders {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class TokenObj {
@@ -99,7 +92,7 @@ public:
     GUICharacterRecord();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUICharacterRecord();
     virtual void OnShow();
     virtual void Close();

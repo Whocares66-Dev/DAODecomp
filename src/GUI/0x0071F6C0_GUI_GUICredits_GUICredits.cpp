@@ -1,18 +1,14 @@
 // Candidate for 0x0071F6C0 GUI::GUICredits::~GUICredits.
 
 // The standalone base headers describe the same subobjects with different types.
-namespace StandaloneBases {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include <string>
 
 extern template __declspec(noinline) std::wstring::~basic_string();
 
-typedef char ReceiverSizeCheck[sizeof(StandaloneBases::Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
-typedef char ObserverSizeCheck[sizeof(StandaloneBases::Messages::Observer) == sizeof(Messages::Observer) ? 1 : -1];
 
 namespace ECBase {
 class ECString;
@@ -54,7 +50,7 @@ class SmartObject : public Messages::MessageObserver, public AttrBaseA, public A
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -74,7 +70,7 @@ class GUICredits : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUICredits();
     virtual void OnShow();
     virtual void Close();

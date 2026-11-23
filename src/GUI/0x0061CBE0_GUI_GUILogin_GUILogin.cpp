@@ -8,10 +8,7 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-// MessageObserver supplies its own receiver declaration for this hierarchy.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 class GUIISOEntry;
 
@@ -103,7 +100,7 @@ public:
     virtual ~GUILogin();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
 
     AttrString s0c0;

@@ -5,19 +5,10 @@
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
 
-// Standalone headers also describe bases owned by MessageObserver.h.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 // Observable's private containers and partial observer view are independent.
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -59,7 +50,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad[0x58 - 0x28];
 };

@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 // Candidate for 0x006A96C0 CCreatureAttribute::CCreatureAttribute.
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)

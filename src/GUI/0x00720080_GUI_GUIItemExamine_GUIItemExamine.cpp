@@ -1,10 +1,6 @@
 // Isolate the older overlapping declarations from the MessageObserver header.
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 namespace ECBase {
 class ECString;
@@ -44,7 +40,7 @@ class GUIItemExamine : public GUIScene {
 public:
  virtual Messages::ClassInfo* GetClassInfo();
  virtual void* Clone();
- virtual void* RegisterClass();
+ virtual int RegisterClass();
  virtual void RegisterMessageHandlers();
  virtual ~GUIItemExamine();
  SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0xC0;

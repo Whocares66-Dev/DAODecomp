@@ -1,12 +1,8 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"
 
-// MessageObserver.h supplies its own definitions of both base classes.
-// Keep the standalone header variants in their own scope in this translation unit.
-namespace StandaloneMessageHeaders {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
 
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -35,7 +31,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -48,7 +44,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -59,7 +55,7 @@ class GUILevelUp : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUILevelUp();
     virtual void OnShow();

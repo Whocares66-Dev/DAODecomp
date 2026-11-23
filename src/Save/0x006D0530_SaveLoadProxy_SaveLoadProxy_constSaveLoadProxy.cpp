@@ -1,12 +1,9 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 // The standalone header declares a different receiver interface at the same size.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef GetClassInfo
 #undef RegisterClass
-typedef char ReceiverLayoutCheck[sizeof(StandaloneReceiver::Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
 struct HeroInfo;
 struct SaveFileInfo;
 
@@ -67,7 +64,7 @@ public:
     SmartObject(const void* other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad[0x58 - 0x24];
 };

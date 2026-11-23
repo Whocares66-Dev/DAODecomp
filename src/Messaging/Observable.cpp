@@ -1,6 +1,42 @@
 #include "../../include/Messages/Observable.h"
+#include "../../include/Messages/Observer.h"
 
-void operator delete(void* p);
+extern "C" void __cdecl _invalid_parameter_noinfo();
+// The game's std::vector<Messages::Observer*>::s_default.
+extern Messages::Observer* DAT_00C2BE20;
+
+template<> void std::vector<Messages::Observer*>::_Tidy() throw();
+
+namespace Core {
+struct Vector : std::vector<Messages::Observer*> {
+    Vector(unsigned int count);
+    Vector(const Vector& source);
+    template<class T> void VectorRemoveValue(T* value);
+    template<class T> int VectorIndexOf(T* value);
+    template<class T> void push_back(T* value);
+
+    __forceinline unsigned size() const {
+        return _Myfirst == 0 ? 0 : (unsigned)(((int)_Mylast - (int)_Myfirst) >> 2);
+    }
+    __forceinline Messages::Observer*& operator[](unsigned index) {
+        if (_Myfirst == 0 || index >= size()) return DAT_00C2BE20;
+        Messages::Observer** volatile* first = &_Myfirst;
+        return (*first)[index];
+    }
+    __forceinline unsigned int count() const { return _Myfirst == 0 ? 0 : _Mylast - _Myfirst; }
+    __forceinline Messages::Observer*& checked(unsigned index) {
+        if (index >= count())
+            _invalid_parameter_noinfo();
+        return _Myfirst[index];
+    }
+    __forceinline Messages::Observer*& atOrDefault(unsigned index) {
+        if (index < count())
+            return checked(index);
+        return DAT_00C2BE20;
+    }
+};
+}
+
 
 // From src/Messaging/0x004C4E40_Messages_Observable_Observable.cpp
 // FUNCTION: 0x004C4E40
@@ -8,11 +44,11 @@ Messages::Observable::~Observable()
 {
     if (observers != 0) {
         unsigned int i = 0;
-        std::vector<void*>* v;
+        Core::Vector* v;
         for (;;) {
             v = observers;
             if (i == observers->size()) break;
-            ((Messages::Observer*)(*observers)[i])->ObservableDestroyed(this);
+            (*observers)[i]->ObservableDestroyed(this);
             i = i + 1;
         }
         delete v;
@@ -35,9 +71,9 @@ void Messages::Observable::RemoveObserver(void* observer)
 void Messages::Observable::NotifyObservers(void* arg)
 {
     if (this->observers != 0) {
-        std::vector<Messages::Observer*> list(*this->observers);
-        for (unsigned int i = 0; i != list.size(); ++i) {
-            list[i]->OnNotify(arg);
+        Core::Vector list(*observers);
+        for (unsigned int i = 0; i != list.count(); ++i) {
+            list.atOrDefault(i)->OnNotify(arg);
         }
     }
 }

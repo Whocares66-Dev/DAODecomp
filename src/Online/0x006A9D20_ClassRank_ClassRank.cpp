@@ -12,18 +12,11 @@ template<> basic_string<wchar_t>::~basic_string();
 #undef HasMember
 #include "Messages/MessageObserver.h"
 
-// The standalone headers describe alternate views of the message base classes.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/IObservable.h"
-}
 
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 inline void* operator new(size_t, void** storage, int) { return storage; }
 
 // Pointer-aligned storage keeps the original stack protection behavior.
@@ -103,7 +96,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

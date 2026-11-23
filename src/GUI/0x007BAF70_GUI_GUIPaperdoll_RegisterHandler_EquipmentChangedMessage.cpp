@@ -4,7 +4,9 @@
 // Isolate the registry's unrelated legacy sender and vector declarations.
 #define Messages RegistryMessageSender
 #define vector RegistryVector
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef vector
 #undef Messages
 #include "Messages/Private/MessageHandler.h"
@@ -20,13 +22,13 @@ public:
     void RegisterHandler_EquipmentChangedMessage();
     bool HandleMessage_EquipmentChangedMessage(const EquipmentChangedMessage& msg);
     static Messages::ClassInfo s_classInfo;
-    __forceinline int* GetClassInfo() {
+    __forceinline Messages::ClassInfo* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard |= 1;
             s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
         }
-        return reinterpret_cast<int*>(&s_classInfo);
+        return reinterpret_cast<Messages::ClassInfo*>(&s_classInfo);
     }
 };
 Messages::ClassInfo GUIPaperdoll::s_classInfo;

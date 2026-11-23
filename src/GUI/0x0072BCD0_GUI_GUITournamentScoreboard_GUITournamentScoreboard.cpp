@@ -1,7 +1,4 @@
-// The standalone receiver header and observer header carry incompatible receiver declarations.
-namespace StandaloneReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 // IAttribute.cpp supplies the inherited implementations used in this vtable.
 // Absorb the header's pure specifiers without changing signatures or layout.
@@ -85,7 +82,7 @@ unsigned int Crc32Wide(void*,int);
 __forceinline const std::wstring* strptr(const std::wstring& s) { return &s; }
 namespace GUI {
 class GUIScene : public SmartData::SmartObject { public: GUIScene(const std::wstring*,const std::wstring*,int,unsigned,unsigned); virtual ~GUIScene(); virtual void OnNotify(void*); char pad[0x68]; };
-class GUITournamentScoreboard : public GUIScene { public: GUITournamentScoreboard(); virtual ~GUITournamentScoreboard(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUITournamentScoreboard_data; };
+class GUITournamentScoreboard : public GUIScene { public: GUITournamentScoreboard(); virtual ~GUITournamentScoreboard(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUITournamentScoreboard_data; };
 }
 #pragma strict_gs_check(off)
 // FUNCTION: 0x0072BCD0

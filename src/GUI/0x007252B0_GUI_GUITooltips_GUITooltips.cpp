@@ -1,20 +1,10 @@
 // Candidate for 0x006CBC20 GUI::GUITooltips::~GUITooltips
 
 // Recovered dependency headers expose overlapping legacy declarations.
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
@@ -67,7 +57,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad[0xc0 - 0x28];
 };
@@ -77,7 +67,7 @@ namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };

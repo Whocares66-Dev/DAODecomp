@@ -8,25 +8,14 @@
 #undef GetMemberId
 #undef HasMember
 
-// The standalone headers supply different declarations of the observer bases.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
 
-#define vector ObserverVector
-#define Observer StandaloneObserver
-#define Observable ObservedObject
 #include "Messages/Observer.h"
-#undef Observable
-#undef Observer
-#undef vector
 
-#define vector ObservableVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
 class ConversationLine;
+#include "Messages/Private/ObserverArray.h"
+
 namespace ECBase {
 template<> class ECDynArray<ConversationLine*> : public ECDynArray<void*> {
 public:
@@ -65,7 +54,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

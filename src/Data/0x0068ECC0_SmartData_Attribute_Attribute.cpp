@@ -1,8 +1,8 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// Observable supplies the vector declaration used by this layout; IAttribute
-// does not use any hash_map declarations.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 inline SmartData::IAttribute::~IAttribute() {}
 

@@ -1,6 +1,7 @@
-#define _HASH_MAP_ // IAttribute does not use hash containers in this translation unit.
+#include <vector>
 #include "SmartData/IAttribute.h"
 #include "Messages/Observable.h"
+
 
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {
@@ -48,9 +49,5 @@ public:
 SmartData::Attribute::Attribute(void* value) : Storage(value)
 {
 }
-
-
-
-
 
 

@@ -8,17 +8,9 @@
 
 // These headers carry mutually exclusive declarations of the observer bases
 // and private vector implementations. Keep each set in its own scope.
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-#define Observer ObservableObserver
-#define vector ObservableVector
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> basic_string<wchar_t>::~basic_string();
@@ -76,7 +68,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

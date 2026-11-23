@@ -1,23 +1,8 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include <windows.h>
 #include <d3d9.h>
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int unk0;
-    union { wchar_t buf[8]; wchar_t* ptr; };
-    unsigned int size;
-    unsigned int capacity;
-};
-}
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t* s);
-};
-}
+
 namespace ECFileAccess {
 class ImageTextInfo { public: ~ImageTextInfo(); };
 class FileAccess {

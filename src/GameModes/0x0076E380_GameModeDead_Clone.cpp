@@ -13,23 +13,11 @@
 #undef HasMember
 #include <vector>
 
-#define MessageReceiver MessageObserverReceiverBase
-#define Observer MessageObserverNotificationBase
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
-#define std ObserverContainers
-#define Observable ObservedObject
 #include "Messages/Observer.h"
-#undef Observable
-#undef std
 
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -63,7 +51,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -80,7 +68,7 @@ class GameModeDead : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeDead();
 };

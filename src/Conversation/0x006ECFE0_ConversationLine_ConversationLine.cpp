@@ -12,18 +12,10 @@
 #undef HasMember
 #include "Messages/MessageObserver.h"
 
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
 
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
@@ -90,7 +82,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void* GetOwner();
     virtual ~SmartObject();
 };

@@ -1,4 +1,6 @@
+#define ClassInfo MessageClassRecord
 #include "WorldMapSwapMapsMessage.h"  // verified class header (tools/adopt.py)
+#undef ClassInfo
 // Recovered message headers embed independent versions of their base types.
 #define ClassInfo PreTransitionClassInfo
 #define Message PreTransitionMessageBase
@@ -15,17 +17,9 @@
 #undef Message
 #undef ClassInfo
 #include "SmartData/IAttribute.h"
-#define ClassInfo ObserverClassInfo
 #include "Messages/MessageObserver.h"
-#undef ClassInfo
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
 struct MapObject;
 namespace std {
@@ -97,7 +91,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     SmartObject();
     virtual ~SmartObject();
-    void* RegisterClass();
+    int RegisterClass();
     char pad0[0x58 - 0x2c];
 };
 
@@ -114,9 +108,9 @@ class WorldMap : public SmartData::SmartObject {
 public:
     WorldMap();
     static void* __cdecl StaticClassInfo();
-    virtual Messages::ObserverClassInfo* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~WorldMap();
     std::vector<MapObject*> maps;

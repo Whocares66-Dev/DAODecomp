@@ -1,16 +1,8 @@
 // Candidate for 0x007F84A0 FilteredGroupedItemView::Entry::Entry.
 
-// Observer.h uses an independent container declaration.
-#define std ObserverContainers
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef std
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-// Keep MessageObserver's embedded base views distinct from the standalone headers.
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBase
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#undef Observer
-#undef MessageReceiver
 namespace SmartData {
 class ObjectIDMemberLookup;
 class NoMemberLookup;
@@ -48,7 +40,7 @@ public:
 	SmartObject();
 	virtual Messages::ClassInfo* GetClassInfo();
 	virtual void* Clone();
-	virtual void* RegisterClass();
+	virtual int RegisterClass();
 	virtual ~SmartObject();
 };
 }

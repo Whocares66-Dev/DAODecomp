@@ -14,12 +14,8 @@
 #include "Gff4/TypeWord.h"
 
 // Keep the overlapping declarations in the individual headers in separate scopes.
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 namespace HolderHeader {
 namespace Gff4 { using ::Gff4::TypeWord; }
 #include "EffectsHolder.h"
@@ -33,9 +29,7 @@ namespace Gff4 { using ::Gff4::TypeWord; }
 #undef Stub
 #undef CreateVisualForEffect
 
-namespace ObservableHeader {
 #include "Messages/Observable.h"
-}
 
 unsigned int Crc32Wide(void* data, int length);
 
@@ -65,7 +59,7 @@ public:
 }
 
 namespace SmartData {
-template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public ObservableHeader::Messages::Observable {
+template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Messages::Observable {
     char storage[0x30];
 public:
     virtual void* FindMember(unsigned int token);
@@ -93,7 +87,7 @@ public:
     virtual void* GetOwner();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
 };
 }
 

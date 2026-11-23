@@ -2,18 +2,12 @@
 
 #include "Messages/MessageReceiver.h"
 #include <vector>
-// MessageObserver.h carries an incompatible MessageReceiver declaration.
-// Isolate that header's declaration family from MessageReceiver.h.
-namespace ObserverDeclarations {
 #include "Messages/MessageObserver.h"
-}
 
-typedef ObserverDeclarations::Messages::ClassInfo ClassInfo;
+typedef Messages::ClassInfo ClassInfo;
 
 // The guard belongs to the original GetClassInfo function's local static.
-namespace Messages { namespace MessageObserver { namespace GetClassInfo {
-extern unsigned int s_guard;
-} } }
+extern unsigned int DAT_00C1D1B4;
 
 namespace SmartData {
 class SmartObject {
@@ -39,11 +33,11 @@ void* Store::StaticClassInfo()
         s_guard = s_guard | 1;
         if ((SmartData::SmartObject::GetClassInfo::s_guard & 1) == 0) {
             SmartData::SmartObject::GetClassInfo::s_guard = SmartData::SmartObject::GetClassInfo::s_guard | 1;
-            if ((Messages::MessageObserver::GetClassInfo::s_guard & 1) == 0) {
-                Messages::MessageObserver::GetClassInfo::s_guard = Messages::MessageObserver::GetClassInfo::s_guard | 1;
-                ObserverDeclarations::Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
+            if ((DAT_00C1D1B4 & 1) == 0) {
+                DAT_00C1D1B4 = DAT_00C1D1B4 | 1;
+                Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
             }
-            SmartData::SmartObject::s_classInfo.parent = &ObserverDeclarations::Messages::MessageObserver::s_classInfo;
+            SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
         }
         Store::s_classInfo.parent = &SmartData::SmartObject::s_classInfo;
     }

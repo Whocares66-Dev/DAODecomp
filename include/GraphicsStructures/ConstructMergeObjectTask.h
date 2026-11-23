@@ -1,17 +1,8 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring&);
-    ~wstring();
-    wstring& operator=(const wstring&);
-private:
-    int pad[7];
-};
-}
+#include <string>
+
 namespace ECBase {
-class ECString { int pad[7]; };
+class ECString;
 template<class T> class ECDynArray {
 public:
     ECDynArray(const ECDynArray&);

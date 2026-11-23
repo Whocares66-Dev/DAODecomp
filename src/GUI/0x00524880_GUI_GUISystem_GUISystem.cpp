@@ -6,10 +6,8 @@
 
 // MessageObserver supplies the bases used by SmartObject. The standalone
 // headers describe incompatible declarations and must be isolated.
-namespace StandaloneMessageHeaders {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-}
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
@@ -96,7 +94,7 @@ class GUISystem : public IGUISystem {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     DeletingMap scenes;
     char pad64[8];

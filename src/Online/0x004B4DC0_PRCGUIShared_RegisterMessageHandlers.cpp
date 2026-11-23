@@ -1,10 +1,6 @@
 // These verified headers describe independent legacy declaration families.
 // Keep their incompatible container and base declarations in separate scopes.
-#define std ObserverStd
-#define Messages ObserverMessages
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef Messages
-#undef std
 
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
@@ -14,9 +10,7 @@
 #undef Messages
 #undef std
 
-#define Messages ReceiverMessages
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#undef Messages
 
 namespace SmartData {
 class AttrA {
@@ -40,7 +34,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -49,7 +43,7 @@ class PRCGUIShared : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PRCGUIShared();
     void RegisterHandler_RefreshBalanceAndEntitlementsMessage();

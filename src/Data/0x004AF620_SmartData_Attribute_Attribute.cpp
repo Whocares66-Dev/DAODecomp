@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use hash_map; keep its unused STL include from conflicting
-// with Observable's vector declaration.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
+
 namespace ECBase { template<class T> class ECDynArray {}; }
 class PRCDownloadingContent;
 namespace SmartData {
@@ -47,6 +46,5 @@ template<>
 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other)
     : std::vector<unsigned int>(*(const std::vector<unsigned int>*)((const char*)&other + 0xc)), ObserverNotification()
 {}
-
 
 

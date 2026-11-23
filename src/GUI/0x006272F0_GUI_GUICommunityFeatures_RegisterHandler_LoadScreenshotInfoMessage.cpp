@@ -1,18 +1,14 @@
 #include <vector>
 #include "Messages/MessageReceiver.h"
 // Keep the independent legacy dependency declarations in separate scopes.
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
-namespace MessageObserverDeclarations {
 #include "Messages/MessageObserver.h"
-}
-// This header supplies the handler template and minimal receiver declarations.
-// The receiver below also needs the scene layout and registration metadata.
 #define GUI HandlerReceiverDeclarations
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUI
+#define ClassInfo MessageClassRecord
 #include "LoadScreenshotInfoMessage.h"
+#undef ClassInfo
 namespace RegistryDeclarations {
 #include "MessageRegistry.h"
 }
@@ -23,11 +19,11 @@ __forceinline Messages::Private::MessageHandler::MessageHandler() {}
 namespace ClassMetadata {
 class GUIScene {
 public:
-    static int* GetClassInfo();
+    static Messages::ClassInfo* GetClassInfo();
 };
 }
 namespace GUI {
-class GUIScene : public Messages::MessageReceiver, public ObserverDeclarations::Messages::Observer {};
+class GUIScene : public Messages::MessageReceiver, public Messages::Observer {};
 struct ClassNode { int unk0; void* parent; };
 class GUICommunityFeatures : public GUIScene {
 public:
@@ -35,18 +31,18 @@ public:
     static ClassNode s_classInfo;
     bool HandleMessage_LoadScreenshotInfoMessage(const LoadScreenshotInfoMessage& message);
     void RegisterHandler_LoadScreenshotInfoMessage();
-    __forceinline virtual int* GetClassInfo() {
+    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
         static unsigned int s_guard;
         if ((s_guard & 1) == 0) {
             s_guard |= 1;
             s_classInfo.parent = ClassMetadata::GUIScene::GetClassInfo();
         }
-        return reinterpret_cast<int*>(&s_classInfo);
+        return reinterpret_cast<Messages::ClassInfo*>(&s_classInfo);
     }
 };
 ClassNode GUICommunityFeatures::s_classInfo;
 }
-Messages::ClassInfo LoadScreenshotInfoMessage::s_classInfo;
+Messages::MessageClassRecord LoadScreenshotInfoMessage::s_classInfo;
 unsigned int LoadScreenshotInfoMessage::GetType::s_guard;
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,

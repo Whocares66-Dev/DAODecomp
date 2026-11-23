@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 
 // best attempt, score 39 (0 = match), Claude Haiku 5.5: score 39 (11 bytes differ, first at +0x107): frame 0x80, EH states, temps, vptr stores, mem-init order (GUIScene(L"Loading", L"load_town",...) with implicit temps, LocString temp with TlkAttr dtor, LocString size 0x28) all match. Remaining: register swap in body: original keeps TokenManager* in ebx and key in ebp; mine has tm in ebp, key in ebx. Tried declaration orders (tm first, key first, tm declared before name, const locals): no change. Suspect a different source shape for the Get/Crc block. Also aux vtable-name warnings for stand-ins (AttrBase slots should be SmartData::Attribute<ECHashMap...>::AddMember/SetMemberName; TlkAttr ctor is SmartData::Attribute<TlkString...>::Attribute). Stand-ins: wstring has 4 bytes before its buffer (buf at +4, size +0x14, cap +0x18); c_str uses unsigned cap<8 with ptr preloaded.
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)

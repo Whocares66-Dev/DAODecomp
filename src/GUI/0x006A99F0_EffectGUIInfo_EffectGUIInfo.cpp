@@ -3,13 +3,8 @@ namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> basic_string<wchar_t>::~basic_string();
 }
-// These standalone headers overlap declarations provided by MessageObserver.h.
-namespace StandaloneObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace StandaloneReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 // Pointer storage preserves the original stack-cookie classification while the
@@ -93,7 +88,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     
     int pad[12];

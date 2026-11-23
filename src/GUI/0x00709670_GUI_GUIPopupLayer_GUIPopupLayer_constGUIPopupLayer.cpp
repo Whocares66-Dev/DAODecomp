@@ -1,9 +1,7 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 // Keep the observer header's legacy vector separate from the standard containers.
-#define vector ObserverVector
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef vector
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Windows API macros must not rename the receiver overrides.
 #undef GetClassInfo
@@ -78,7 +76,7 @@ public:
 class GUIPopupLayer : public GUIScene {
 public:
     GUIPopupLayer(const GUIPopupLayer& other);
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

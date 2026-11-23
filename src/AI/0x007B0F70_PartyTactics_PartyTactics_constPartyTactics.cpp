@@ -2,17 +2,13 @@
 
 // The legacy headers contain overlapping declarations. Keep the independent
 // receiver and observer interfaces in separate namespaces.
-#define Messages ReceiverInterface
 #include "Messages/MessageReceiver.h"
-#undef Messages
-#define Messages ObserverInterface
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 #include "Messages/MessageObserver.h"
 
 class PartyTacticEntry;
+
+#include "Messages/Private/ObserverArray.h"
 
 namespace ECBase {
 template<class T> class ECHashParams;
@@ -74,7 +70,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
@@ -96,7 +92,7 @@ public:
 
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PartyTactics();
 };

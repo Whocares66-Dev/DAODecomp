@@ -16,18 +16,12 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
 
 #include "Messages/MessageObserver.h"
 
-namespace ObservableHeader {
 #include "Messages/Observable.h"
-}
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -74,13 +68,13 @@ public:
 };
 }
 namespace SmartData {
-typedef ObservableHeader::Messages::Observable AttrBaseB;
+typedef Messages::Observable AttrBaseB;
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBaseB {
 public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad[0x58 - 0x28];
 };

@@ -1,11 +1,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-// MessageObserver.h supplies the base declarations used by GUIStartMenu.
-// Isolate the standalone headers, which declare those bases differently.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 namespace ECBase {  }
 namespace SmartData {
 class NoMemberLookup {};
@@ -49,7 +45,7 @@ public:
     GUIStartMenu(const GUIStartMenu& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIStartMenu();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;
     int pad[(0xE8 - 0xC4) / 4];

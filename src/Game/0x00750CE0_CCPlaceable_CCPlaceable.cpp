@@ -7,11 +7,7 @@
 #include "ResRef.h"
 #include "CGameObject.h"
 // Keep the header-local vector models distinct from the CRT vector.
-#define vector ObserverVector
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef vector
 #define vector EffectVector
 #define Stub EffectListAccess
 // Slot 15 is named for the CCArea override in the shared header.
@@ -22,10 +18,7 @@
 #undef Stub
 #undef vector
 #undef RegisterClass
-// MessageObserver carries its own ABI views of the two message bases.
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 #include "Messages/MessageObserver.h"
 #define Stub AttributeAccess
 // The shared interface marks these two methods pure, but the placeable
@@ -157,7 +150,7 @@ public:
     CCPlaceable(int id);
     virtual void SaveToStruct(void*);
     virtual int ReadFields(void*, void*, void*);
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void* FindItemByTag(void*);
     virtual int unk14();

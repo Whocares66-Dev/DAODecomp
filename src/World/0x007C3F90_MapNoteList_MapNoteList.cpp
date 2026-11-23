@@ -6,11 +6,8 @@
 #undef HasMember
 #include "Messages/MessageObserver.h"
 #include <string>
-// The standalone headers recover alternative versions of the embedded bases.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-}
 
 // The game uses out-of-line instantiations of these standard containers.
 namespace std {
@@ -90,7 +87,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

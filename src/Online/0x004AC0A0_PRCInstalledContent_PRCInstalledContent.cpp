@@ -2,10 +2,8 @@
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Standalone headers publish alternate base declarations; keep them separate
 // from the complete hierarchy supplied by MessageObserver.h.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 class ECString;
@@ -45,7 +43,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

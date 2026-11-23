@@ -1,8 +1,5 @@
 #include "Messages/MessageReceiver.h"
-// MessageObserver.h embeds a receiver base with a different declaration.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 
 typedef Messages::ClassInfo ClassInfo;
 

@@ -1,12 +1,10 @@
 #include <new>
 #include <time.h>
 #include <stdlib.h>
-#define vector ECStringVector
 #define wstring ECWideString
 #include "ECBase/ECString.h"
 #include <hash_map>
 #undef wstring
-#undef vector
 #include <StdWString.h>
 #include "CRules.h"
 #include "CKeyboardLCD.h"
@@ -24,14 +22,20 @@
 #define wstring ClientCommandString
 #include "CClientVirtualMachineCommands.h"
 #undef wstring
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #define ECString TlkECString
 #define ECDynArray TlkDynArray
 #define Observer TlkObserver
 #define Stub TlkStub
+namespace TalkTableContainers {
+using std::_Vector_iterator;
+using std::allocator;
+using std::_Container_base;
+using std::wstring;
+}
+#define std TalkTableContainers
 #include "CTlkTable.h"
+#undef std
 #undef Stub
 #undef Observer
 #undef ECDynArray

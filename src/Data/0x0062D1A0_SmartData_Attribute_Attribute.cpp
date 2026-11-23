@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// The unused legacy hash_map dependency conflicts with Observable's vector.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 inline Messages::Observable::~Observable() {}
 __forceinline const Messages::Observable& EmptyObservable(Messages::Observable& value) {
@@ -56,8 +55,5 @@ template<>
 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value)
 {
 }
-
-
-
 
 

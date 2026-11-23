@@ -3,20 +3,11 @@
 #include <vector>
 // Observable.h carries legacy declarations that conflict with the STL and
 // the independently published observer and interface headers.
-#define vector ObservableVector
-#define Observer ObservableObserver
-#define IObservable ObservableIObservable
 #include "Messages/Observable.h"
-#undef IObservable
-#undef Observer
-#undef vector
 #include "Messages/IObservable.h"
 namespace std { template<> vector<unsigned int>::vector(const vector<unsigned int>&); }
 #include "Messages/MessageReceiver.h"
-// The observer header has a distinct receiver declaration.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const basic_string<wchar_t>&);
 template<> basic_string<wchar_t>::~basic_string();
@@ -90,7 +81,7 @@ public:
     CClientExoApp(const CClientExoApp& o);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~CClientExoApp();
 

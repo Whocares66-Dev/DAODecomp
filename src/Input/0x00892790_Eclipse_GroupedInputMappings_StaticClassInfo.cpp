@@ -1,10 +1,7 @@
 // Candidate for 0x00892790 Eclipse::GroupedInputMappings::StaticClassInfo.
 
 #include "Messages/MessageReceiver.h"
-// MessageObserver.h supplies its own receiver base declaration.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 
 typedef Messages::ClassInfo ClassInfo;
 

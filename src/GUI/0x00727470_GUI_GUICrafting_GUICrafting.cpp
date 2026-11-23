@@ -1,9 +1,7 @@
+namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/MessageReceiver.h"
-// MessageObserver.h supplies its own ClassInfo-typed receiver interface.
 #include <vector>
-#define MessageReceiver ObserverReceiverInterface
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 // This vtable inherits the IAttribute implementations at 00407230 and
 // 00406000. Keep the header signatures and slot order, but consume the
 // two pure-specifiers as static constants (no instance storage).
@@ -15,18 +13,8 @@
 
 // Keep the headers' private observer and container views distinct from
 // the complete message-observer interface and the standard library.
-#define std ObserverArrayStorage
-#define Observer ArrayObserver
-#define Observable ObservedInterface
 #include "Messages/Observer.h"
-#undef Observable
-#undef Observer
-#undef std
-#define std ObservableArrayStorage
-#define Observer NotificationTarget
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 namespace ECBase {
 struct unk_ptr;
 template<> class ECDynArray<unk_ptr> { public: void DestroyAll(char); };
@@ -65,7 +53,7 @@ public:
 };
 class GUICrafting : public GUIScene {
 public:
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GUICrafting(); virtual void OnShow(); virtual void Close();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GUICrafting(); virtual void OnShow(); virtual void Close();
  SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr0C0;
  SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr0D0;
 };

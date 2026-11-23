@@ -15,19 +15,9 @@
 #undef INHERITED_SLOT
 #include "Messages/MessageObserver.h"
 
-// The standalone headers provide incompatible views of the same receiver
-// and observer bases. MessageObserver supplies the layout used by SmartObject.
-namespace StandaloneObserver {
 #include "Messages/Observer.h"
-}
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -58,7 +48,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -73,7 +63,7 @@ class IGUISystem : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~IGUISystem();
 };

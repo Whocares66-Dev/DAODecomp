@@ -1,18 +1,27 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 // Candidate for 0x005D7180 CClientExoApp::ShutdownGame.
 #include <StdWString.h>
 // Keep the independent helper layouts in these legacy headers distinct.
-#define vector ObserverVector
 #define ECDynArray ObserverDynArray
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #undef ECDynArray
-#undef vector
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #define wstring CommandWString
 #include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
 #undef wstring
 #define Observer TlkObserver
 #define Stub TlkStub
+namespace TalkTableContainers {
+using std::_Vector_iterator;
+using std::allocator;
+using std::_Container_base;
+using std::wstring;
+}
+#define std TalkTableContainers
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)
+#undef std
 #undef Stub
 #undef Observer
 #define wstring RegistryWString

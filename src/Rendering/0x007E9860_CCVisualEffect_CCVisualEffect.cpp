@@ -14,21 +14,9 @@
 #undef GetMemberId
 #undef HasMember
 #undef Stub
-#define vector ObservableVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
-#define vector ObserverVector
-#define Observable ObservedObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef vector
-#define Observer MessageObserverObserver
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
-#undef Observer
 #include "Messages/MessageReceiver.h"
 #include "CGameObject.h"
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
@@ -53,7 +41,7 @@ public:
     virtual void* CreateMemberIterator();
     int pad[12];
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); };
 }
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder { public: CCObject(int, unsigned int); ~CCObject(); bool CreateAnimBase(int);
     virtual void SaveToStruct(void*);

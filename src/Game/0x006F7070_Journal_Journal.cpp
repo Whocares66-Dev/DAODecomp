@@ -1,14 +1,12 @@
+#define wstring VC8WideString
+#include <vector>
+#undef wstring
+template<> void std::vector<void*>::_Tidy() throw();
 // Candidate for 0x006F7070 Journal::~Journal.
 
 // The headers describe different parts of the observer and container interfaces.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-#define std ObserverStorage
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
 
 #include "CNetLayerSessionListEntry.h"
 #include <windows.h>
@@ -21,12 +19,12 @@ namespace ReceiverHeader {
 #undef GetClassInfo
 #undef RegisterClass
 
-#define Messages ObservableMessages
 #include "Messages/Observable.h"
-#undef Messages
 #define _VECTOR_
 #include "Messages/MessageObserver.h"
 #undef _VECTOR_
+
+#include "Messages/Private/ObserverArray.h"
 
 namespace ECBase {
 template<> class ECDynArray<void*> : public ECDynArray<char*> {
@@ -124,7 +122,7 @@ class Journal : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~Journal();
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup> plotList;

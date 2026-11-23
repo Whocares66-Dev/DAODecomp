@@ -1,14 +1,8 @@
 // Candidate for 0x00718760 GameModeGUI::GameModeGUI(const GameModeGUI&).
 
 // The recovered headers embed overlapping dependency declarations.
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 #include "Messages/MessageObserver.h"
 // These two slots use the concrete base implementations in this build.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -16,11 +10,7 @@
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 namespace ECBase {
 template<class T> struct ECHashParams {};
@@ -60,7 +50,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 
@@ -96,7 +86,7 @@ public:
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     int pad0[(0x84 - sizeof(SmartData::SmartObject)) / 4];
@@ -107,7 +97,7 @@ public:
     GameModeGUI(const GameModeGUI& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeGUI();
     virtual void Enter();

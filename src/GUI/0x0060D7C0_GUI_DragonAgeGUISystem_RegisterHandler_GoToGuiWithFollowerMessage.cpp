@@ -1,10 +1,13 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include "Messages/MessageReceiver.h"
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #include "GUI/GoToGuiWithFollowerMessage.h"
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 // Import the callback declarations while retaining this receiver's layout.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

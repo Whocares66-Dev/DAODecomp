@@ -1,6 +1,4 @@
 #include "../../include/Gff4/ListReader.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {

@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // TokenPath uses the game's out-of-line wide string operations.
 #define wstring VC8WString
 #include "SmartData/IAttribute.h"
@@ -5,9 +6,7 @@
 #include "SmartData/TokenPath.h"
 
 // Observer's header supplies a separate container stand-in for its private member.
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
 
 namespace SmartData {
 class NullAttribute;

@@ -28,7 +28,7 @@ namespace SmartData {
 struct SmartObject : Messages::MessageObserver {
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
 };
 }
 typedef SmartData::SmartObject Base18;

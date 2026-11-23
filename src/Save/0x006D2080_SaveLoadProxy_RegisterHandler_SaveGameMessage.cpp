@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include <string.h>
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
@@ -10,7 +13,6 @@
 #undef Messages
 #undef std
 
-// Complete the receiver declaration with its bases and registration members.
 #define SaveLoadProxy SaveLoadProxy : public Messages::MessageReceiver, public Messages::Observer
 #define HandleMessage(arg) HandleMessage(arg); \
     __if_exists(OnNotifierDestroyed) { __if_not_exists(StaticClassInfo) { \

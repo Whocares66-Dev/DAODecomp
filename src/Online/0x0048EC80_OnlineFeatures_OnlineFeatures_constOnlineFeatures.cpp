@@ -7,10 +7,7 @@ template<> vector<unsigned int>::vector(const vector<unsigned int>&);
 template<> vector<unsigned int>::~vector();
 }
 #include "Messages/MessageObserver.h"
-// The standalone receiver header describes a separate, incompatible revision.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
 
 struct OnlineRec84;
 namespace Online {
@@ -103,7 +100,7 @@ struct Blob6CA0 { unsigned int d[0x10]; };
 class OnlineFeatures : public Fesl::ConnectionListener, public Fesl::AchievementManagerListener, public SmartData::SmartObject {
 public:
     OnlineFeatures(const OnlineFeatures* other);
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
 private:
     unsigned char unk60;
     unsigned char unk61;

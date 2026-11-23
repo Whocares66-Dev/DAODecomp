@@ -1,12 +1,8 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include <string>
 
-// MessageObserver.h defines both bases. Keep the standalone declarations
-// in a separate namespace because they describe the same classes differently.
-namespace StandaloneDeclarations {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
@@ -58,7 +54,7 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

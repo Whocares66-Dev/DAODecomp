@@ -1,8 +1,8 @@
+#include <vector>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-// Keep Observable's legacy vector separate from the standard library vector.
-#define std ObservableStd
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-#undef std
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 inline SmartData::IAttribute::~IAttribute() {}
 
@@ -13,7 +13,7 @@ class IndexedPointerMemberLookup;
 class InternalStorage;
 class ObserverNotification;
 template<class T, class Lookup, class Storage, class Notification>
-class Attribute : public IAttribute, public ObservableStd::vector<void*>, public Messages::Observable {
+class Attribute : public IAttribute, public std::vector<void*>, public Messages::Observable {
 public:
     virtual ~Attribute();
     virtual void* FindMember(unsigned int token);

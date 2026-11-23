@@ -9,9 +9,7 @@ template<> basic_string<wchar_t>::~basic_string();
 
 // These independently consolidated headers describe overlapping support classes.
 // Isolate the alternate declarations while retaining each verified definition.
-#define Messages ReceiverHeader
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 // These slots inherit the out-of-line defaults defined in IAttribute.cpp.
 // Absorb the header's pure specifiers without adding object data or vtable slots.
@@ -22,16 +20,8 @@ template<> basic_string<wchar_t>::~basic_string();
 #undef SetFromAttribute
 #undef GetMemberId
 #undef HasMember
-#define Messages ObserverHeader
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -56,7 +46,7 @@ public: virtual void* FindMember(unsigned int token); virtual ~Attribute();
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
-public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject();
+public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
 };
 }
 namespace GUI {
@@ -64,13 +54,13 @@ class GUIScene : public SmartData::SmartObject {
 public:
  GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
  virtual void OnShow(); virtual void Close(); virtual void Hide();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
  int pad[(0xc0 - sizeof(SmartData::SmartObject)) / 4];
 };
 class GUIConversation : public GUIScene {
 public:
  GUIConversation();
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIConversation();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIConversation();
  virtual void OnShow();
 };
 }

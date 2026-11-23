@@ -11,20 +11,10 @@
 #undef RegisterClass
 // The message implementation headers have distinct private views of their
 // dependencies. Keep the incomplete views separate from the complete types.
-namespace ObserverABI {
 #include "Messages/Observer.h"
-}
-namespace ReceiverABI {
 #include "Messages/MessageReceiver.h"
-}
-#define std ObservableContainers
-#define Observer ObservableObserverView
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 #include "Messages/MessageObserver.h"
-typedef char ObserverLayoutCheck[sizeof(Messages::Observer) == sizeof(ObserverABI::Messages::Observer) ? 1 : -1];
-typedef char ReceiverLayoutCheck[sizeof(Messages::MessageReceiver) == sizeof(ReceiverABI::Messages::MessageReceiver) ? 1 : -1];
 
 class LocString { public: int a,b; ECBase::ECString text; int c; LocString(); };
 struct TlkString {};
@@ -58,7 +48,7 @@ public:
     virtual bool SetFromAttribute(void*);
     virtual void* CreateMemberIterator();
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<Map,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<Map,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
 }
 class ChanterEntry : public SmartData::SmartObject { public: ChanterEntry(); virtual ~ChanterEntry(); SmartData::Attribute<TlkString> name, journalText; SmartData::Attribute<bool> accepted; SmartData::Attribute<ECBase::ECString> plotRef; int acceptFlag; SmartData::Attribute<ECBase::ECString> field_FC; };
 #pragma inline_depth(1)

@@ -1,15 +1,6 @@
-// Observer.h supplies Observable, but also contains a legacy vector and Observer.
-// Keep those legacy declarations separate from the standard-library observer.
-#define std ObserverHeaderStd
-#define Observer LegacyObserver
-#include "Messages/Observer.h"
-#undef Observer
-#undef std
+#include "Messages/Observable.h"
 #include "Messages/MessageReceiver.h"
-// MessageObserver.h carries its own, independently described receiver base.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 #include "SmartData/IAttribute.h"
 
 namespace SmartData {
@@ -18,7 +9,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* FindMember(unsigned int token);
     virtual int HasMember(unsigned int id);
@@ -42,7 +33,7 @@ class GameMode : public SmartData::SmartObject {
 public:
     GameMode(const GameMode& other);
     virtual void* Clone();
-    int pad0[(0x58 - 0x24) / 4];
+    int pad0[(0x58 - 0x28) / 4];
     void* cameraRig;
     int modeNumber;
     unsigned char field_0x60;

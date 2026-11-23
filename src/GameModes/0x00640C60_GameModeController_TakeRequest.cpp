@@ -1,14 +1,8 @@
 // Candidate for 0x00640C60 GameModeController::TakeRequest.
 #include "GameModeRequest.h"
 #include "Messages/MessageObserver.h"
-// The standalone headers describe older, incompatible versions of the bases.
-// Keep these declarations separate from the bases bundled with MessageObserver.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
-namespace StandaloneObserver {
 #include "Messages/Observer.h"
-}
 
 template<> std::vector<GameModeRequest>::reference std::vector<GameModeRequest>::back();
 
@@ -62,7 +56,7 @@ class GameModeController : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();
     GameMode** modes;

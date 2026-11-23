@@ -32,7 +32,7 @@ Gff4::ListStructReader Plots::GetPlotStruct(unsigned int index)
     Gff4::Field* fd = (Gff4::Field*)((Gff4::TemplateView*)root.GetTemplateView(buf))->FindFieldById(0x32d8);
     Gff4::ListReader list;
     unsigned int off;
-    if (fd == 0 || (off = *(unsigned int*)(root.dataPtr + fd->unk08)) == 0xffffffff)
+    if (fd == 0 || (off = *(unsigned int*)(root.dataPtr + fd->offset)) == 0xffffffff)
     {
         list.unk0 = 0;
         list.unk4 = 0;

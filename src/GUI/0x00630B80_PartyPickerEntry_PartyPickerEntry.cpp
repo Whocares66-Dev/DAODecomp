@@ -1,22 +1,15 @@
+#define wstring VC8WideString
+#include <vector>
+#undef wstring
 #include <LocString.h>
 // These verified headers carry overlapping dependency declarations. Keep each
 // dependency variant scoped to its owning header.
 #define _VECTOR_
 #define _HASH_MAP_
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
 #include "Messages/MessageReceiver.h"
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBaseObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
-#define vector ObserverVector
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef vector
 // The binary inherits concrete implementations for these two slots (also
 // declared concrete in 0x007AD310_PartyTacticEntry_PartyTacticEntry.cpp).
 // Move the header's pure-specifiers onto harmless static constants so the
@@ -80,7 +73,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad0[(0x58 - 0x2C) / 4];
 };

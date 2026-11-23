@@ -2,9 +2,7 @@
 
 #include "Messages/MessageReceiver.h"
 // The observer header supplies a distinct declaration of its receiver base.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 
 typedef Messages::ClassInfo ClassInfo;
 

@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// The unused hash_map dependency conflicts with Observable's vector declaration.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
+
 
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {

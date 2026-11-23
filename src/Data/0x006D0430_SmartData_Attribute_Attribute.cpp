@@ -1,7 +1,6 @@
-// Keep the VC8 hash containers' vector separate from the Observable ABI declaration.
-#define vector VC8Vector
+#include <vector>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef vector
+
 // Supply the original default initialization omitted by the shared declaration.
 #define observers observers; Observable() : observers(0) {}
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
@@ -50,7 +49,5 @@ template<> SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>, SmartData::Indexe
     : Storage((char*)other + 0xc)
 {
 }
-
-
 
 

@@ -1,28 +1,10 @@
-#define std HeaderStd
+#define wstring VC8WideString
 #include <vector>
 #include <hash_map>
-#undef std
-#include "Messages/MessageReceiver.h"
-
-// These independently verified headers contain incompatible companion views.
-namespace MessageObserverHeader {
-namespace std = ::HeaderStd;
 #include "Messages/MessageObserver.h"
-}
-namespace ObserverHeader {
-#include "Messages/Observer.h"
-}
-namespace ObservableHeader {
 #include "Messages/Observable.h"
-}
 #include "SmartData/IAttribute.h"
-
-namespace Messages {
-using MessageObserverHeader::Messages::MessageObserver;
-using MessageObserverHeader::Messages::ClassInfo;
-using ObserverHeader::Messages::Observer;
-using ObservableHeader::Messages::Observable;
-}
+#undef wstring
 
 // The executable uses this out-of-line string ABI.
 namespace std {
@@ -85,7 +67,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -105,7 +87,7 @@ public:
     GUICharGenBase(void* name, int b);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();

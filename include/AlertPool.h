@@ -1,5 +1,10 @@
 #pragma once
-#include <intrin.h>
+#pragma push_macro("GetClassInfo")
+#pragma push_macro("RegisterClass")
+#include "Multithreading/Mutex.h"
+#pragma pop_macro("RegisterClass")
+#pragma pop_macro("GetClassInfo")
+extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -35,7 +40,6 @@ template<class T> struct vector {
  __forceinline T& At(unsigned int i) { if (i < inl_size()) return (*this)[i]; return *(T*)&ECBase::ECDynArray<void*>::s_default; }
 };
 }
-namespace Multithreading { class Mutex { public: int pad[8]; Mutex(bool, int); ~Mutex(); }; }
 class AlertPool {
 public:
  std::vector<Alert*> items; std::vector<Alert*> freeList; unsigned int count; Multithreading::Mutex mutex;

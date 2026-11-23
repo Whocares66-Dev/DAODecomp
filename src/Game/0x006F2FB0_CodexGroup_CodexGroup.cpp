@@ -1,11 +1,5 @@
-// These independently verified headers describe overlapping messaging types.
-// Keep the standalone variants separate from the combined MessageObserver view.
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 
 struct Stub {
@@ -17,7 +11,7 @@ struct unk_ptr {};
 namespace ECBase {
 // Retain the verified storage layout and expose the legacy cleanup entry point.
 template<class T>
-class ECDynArray : public ObserverHeader::ECBase::ECDynArray<T> {
+class ECDynArray : public std::vector<T> {
 public:
     void DestroyAll(char freeStorage);
 };
@@ -56,7 +50,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

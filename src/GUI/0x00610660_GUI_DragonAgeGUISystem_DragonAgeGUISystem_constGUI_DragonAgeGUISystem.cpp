@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/MessageReceiver.h"
 #include <windows.h>
 #include <xstring>
@@ -18,17 +19,10 @@ template<> vector<void*>::vector(size_type);
 template<> void vector<void*>::_Tidy() throw();
 }
 
-// Observer.h reconstructs its own vector template.
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
 
 // MessageObserver carries separate declarations of both base classes.
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBase
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -121,7 +115,7 @@ public:
     DragonAgeGUISystem(const DragonAgeGUISystem& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~DragonAgeGUISystem();
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr138;

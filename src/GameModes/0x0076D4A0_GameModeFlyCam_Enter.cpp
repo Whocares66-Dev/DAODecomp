@@ -7,16 +7,12 @@
 #undef wstring
 #include <windows.h>
 
-// Observer.h supplies Observable but describes its Observer and vector
-// independently of the versions used by MessageObserver.h.
 #define Observer ObservableObserver
 #define vector ObservableVector
-#include "Messages/Observer.h"
+#include "Messages/Observable.h"
 #undef vector
 #undef Observer
 
-// Keep the standalone receiver declaration separate from the base in
-// MessageObserver.h, whose class-info methods have different signatures.
 namespace Standalone {
 #include "Messages/MessageReceiver.h"
 }
@@ -54,7 +50,7 @@ public:
     virtual void Update(float dt);
     virtual void vf24();
     virtual void vf28();
-    int unk20[(0x58 - 0x24) / 4];
+    int unk20[(0x58 - 0x28) / 4];
     CameraRig* cameraRig;
     int unk5C;
     int modeNumber;

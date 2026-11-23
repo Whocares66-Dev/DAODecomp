@@ -162,7 +162,7 @@ public:
     SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> platform;
     std::wstring keyboardFilter;
     std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> > sharedAtlasTextures, iconAtlasTextures;
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

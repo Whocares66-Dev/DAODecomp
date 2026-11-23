@@ -143,7 +143,7 @@ public:
     GameModeController(const GameModeController& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();
     bool TakeRequest(GameModeRequest* req, char* a, char* b);

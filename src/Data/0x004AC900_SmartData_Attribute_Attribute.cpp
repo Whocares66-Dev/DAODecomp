@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute has no hash_map members; avoid its unused legacy STL dependency.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 class PRCInstalledContent;
 namespace ECBase { template<class T> class ECDynArray; }

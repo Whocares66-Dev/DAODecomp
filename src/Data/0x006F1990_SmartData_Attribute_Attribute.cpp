@@ -1,6 +1,7 @@
-#define _HASH_MAP_ // IAttribute uses no hash_map declarations here.
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
+
 
 class CodexGroup;
 namespace ECBase { template<class T> class ECDynArray; }

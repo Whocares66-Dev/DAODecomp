@@ -1,12 +1,5 @@
-// Isolate the standalone headers from MessageObserver's embedded dependencies.
-#define Observer StandaloneObserver
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Observer
-#define Messages StandaloneReceiverMessages
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 // These slots have concrete out-of-line implementations in IAttribute.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -127,7 +120,7 @@ public:
     GUIItemExamine(const GUIItemExamine& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIItemExamine();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> raw0xC0;

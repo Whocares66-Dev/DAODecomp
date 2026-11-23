@@ -1,9 +1,5 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-// MessageObserver.h supplies the receiver declaration used by its hierarchy.
-// Keep the incompatible standalone declaration in a separate scope.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // ECString.h imports Win32 macros that would rename the virtual overrides.
 #undef GetClassInfo
@@ -51,7 +47,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad[0x58 - 0x24];
 };

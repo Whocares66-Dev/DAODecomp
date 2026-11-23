@@ -13,17 +13,9 @@
 #include "Messages/MessageObserver.h"
 
 // These headers carry different views of the same helper classes.
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 
 #define Stub EffectListStub
 #define std EffectContainers
@@ -73,7 +65,7 @@ template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::EC
     virtual bool SetFromAttribute(void* other);
     virtual void* CreateMemberIterator();
     int pad[(0x3C - sizeof(IAttribute) - sizeof(Messages::Observable)) / 4]; };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 }
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:

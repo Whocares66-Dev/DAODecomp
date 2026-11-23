@@ -1,15 +1,7 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-// The recovered headers embed incompatible versions of their dependencies.
-// Keep the independent receiver and observer declarations in separate namespaces.
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef std
-#undef Messages
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -32,7 +24,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
 };
@@ -47,7 +39,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -59,7 +51,7 @@ public:
     GUIConversation(const GUIConversation& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIConversation();
     virtual void OnShow();

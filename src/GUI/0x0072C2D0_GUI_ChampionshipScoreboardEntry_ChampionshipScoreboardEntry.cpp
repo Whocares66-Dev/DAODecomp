@@ -2,14 +2,6 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-// These standalone headers describe alternate declarations of the message bases.
-// Keep them separate from the complete MessageObserver hierarchy.
-namespace StandaloneObserver {
-#include "Messages/Observer.h"
-}
-namespace StandaloneReceiver {
-#include "Messages/MessageReceiver.h"
-}
 #define throw(...)
 #define __forceinline __declspec(noinline) inline
 #include "ECBase/ECString.h"
@@ -62,7 +54,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject() {}
 };
 

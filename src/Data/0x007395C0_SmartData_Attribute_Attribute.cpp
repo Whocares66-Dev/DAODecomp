@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use hash_map; avoid its incompatible STL vector declaration.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 namespace GUI { class AppearanceSliderGroup; }
 namespace ECBase { template<class T> class ECDynArray; }
@@ -52,6 +51,5 @@ template<>
 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value)
 {
 }
-
 
 

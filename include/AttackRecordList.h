@@ -1,6 +1,17 @@
 #pragma once
+// Some includers still rename the record types around this header.
+#pragma push_macro("AttackRecord")
+#pragma push_macro("CastRecord")
+#undef AttackRecord
+#undef CastRecord
+
+// AttackRecordList::Get uses the recovered name for the first word.
+#define unk0 result
+#include "AttackRecord.h"
+#undef unk0
+#include "CastRecord.h"
 #include <string.h>
-struct AttackRecord { int result, targetId, effectId; };
+
 namespace Core { class PointerArray { public: void Free() throw(); }; }
 template <class T> class FixedArray {
 public:
@@ -10,8 +21,7 @@ public:
     T* data;
     unsigned int count;
 };
-namespace std { struct wstring { int pad[7]; ~wstring(); }; }
-struct CastRecord { int pad0[8]; std::wstring name; ~CastRecord() {} };
+
 class AttackRecordList {
 public:
     AttackRecordList();
@@ -20,3 +30,6 @@ public:
     FixedArray<unsigned int> hands;
     CastRecord* castRecord;
 };
+
+#pragma pop_macro("CastRecord")
+#pragma pop_macro("AttackRecord")

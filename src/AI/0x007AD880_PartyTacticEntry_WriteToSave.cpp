@@ -1,10 +1,7 @@
 #include "ECBase/ECString.h"
 #include "Messages/MessageReceiver.h"
 
-// MessageObserver.h supplies its own receiver base with class-info pointer returns.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
 template<class K> struct ECHashParams { };
@@ -70,7 +67,7 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[11];
 };

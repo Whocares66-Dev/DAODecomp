@@ -1,3 +1,6 @@
+#define wstring VC8WString
+#include "Messages/Observer.h"
+#undef wstring
 #include "../../include/SmartData/TokenStringReplacer.h"
 
 namespace SmartData {

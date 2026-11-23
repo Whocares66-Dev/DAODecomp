@@ -2,7 +2,7 @@
 namespace GUI {
 class ScaleformManager : public Messages::MessageReceiver {
 public:
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

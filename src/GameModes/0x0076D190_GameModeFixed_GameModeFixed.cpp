@@ -2,11 +2,7 @@
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x0076D190 GameModeFixed::GameModeFixed.
 
-// MessageObserver.h also declares its receiver base, with a different API.
-// Keep the standalone receiver header isolated from that bundled declaration.
-namespace StandaloneReceiverHeader {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
@@ -43,7 +39,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -78,7 +74,7 @@ public:
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     int pad0[(0x5c - 0x24) / 4];

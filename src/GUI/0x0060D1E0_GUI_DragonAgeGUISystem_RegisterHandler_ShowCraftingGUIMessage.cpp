@@ -1,9 +1,9 @@
 // The observer and registry headers describe different legacy vector interfaces.
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 #include "ShowCraftingGUIMessage.h"
 // The handler header supplies callback interfaces rather than receiver layouts.

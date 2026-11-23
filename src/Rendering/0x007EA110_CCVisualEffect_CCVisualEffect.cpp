@@ -1,19 +1,8 @@
 #include "Messages/MessageObserver.h"
-// The standalone headers recover different versions of the embedded dependencies.
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 #include "CGameObject.h"
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 // These inherited implementations are concrete in the visual-effect table.
 #define HasMember(arg) HasMember(arg); static const int hasMemberPureSpecifier
 #define NotifyObservers() NotifyObservers(); static const int notifyPureSpecifier
@@ -52,7 +41,7 @@ public:
     virtual void* CreateMemberIterator();
     char memberStorage[48];
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); };
 }
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder { public:
     virtual ~CCObject();

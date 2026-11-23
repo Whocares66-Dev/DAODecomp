@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/MessageObserver.h"
 
 // The ConversationRecord vtable inherits these implementations from IAttribute.
@@ -13,15 +14,8 @@ template<> basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> basic_string<wchar_t>::~basic_string();
 }
 
-// MessageObserver.h already supplies the receiver and observer bases.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-#define vector ObserverVector
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef vector
 
 namespace ECBase {
 template <class K, class V, class P> class ECHashMap {
@@ -78,7 +72,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

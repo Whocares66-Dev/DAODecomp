@@ -1,18 +1,12 @@
 #include "AlertPool.h"  // verified class header (tools/adopt.py)
 
 // The receiver headers describe different interfaces; keep each declaration scoped.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 // AlertPool supplies the compact std::vector used by these declarations.
 #define _VECTOR_
 #include "Messages/MessageObserver.h"
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace ObservableHeader {
 #include "Messages/Observable.h"
-}
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
@@ -23,7 +17,7 @@ public:
     virtual void* FindMember();
     virtual ~AttrLookup();
 };
-class AttrStorage : public ObservableHeader::Messages::Observable {
+class AttrStorage : public Messages::Observable {
 public:
     virtual ~AttrStorage();
 };
@@ -38,7 +32,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 template<class K, class V, class L, class S> class Attribute {

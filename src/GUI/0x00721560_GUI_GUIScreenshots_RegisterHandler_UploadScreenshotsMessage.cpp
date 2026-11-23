@@ -1,6 +1,4 @@
-#define std ObserverContainers
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef std
 #include "UploadScreenshotsMessage.h"  // verified class header (tools/adopt.py)
 // Isolate the registry's legacy send facade and independent containers.
 #define Messages RegistryMessageSender
@@ -29,10 +27,6 @@ class GUIScene;
 }
 
 void* operator_new(unsigned int size);
-
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
-
 
 namespace GUI {
 class GUIScene {

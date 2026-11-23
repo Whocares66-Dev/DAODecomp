@@ -1,10 +1,6 @@
 // Candidate for 0x0064CAF0 GameMode::StaticClassInfo.
 
-// The receiver-only header describes a different revision of MessageReceiver.
-// Keep it isolated from the receiver declaration owned by MessageObserver.h.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 
 struct ClassInfo {

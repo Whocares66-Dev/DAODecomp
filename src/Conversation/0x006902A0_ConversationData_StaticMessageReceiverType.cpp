@@ -1,7 +1,5 @@
 // The observer header declares its own version of the receiver base class.
-#define MessageReceiver MessageObserverReceiverBase
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#undef MessageReceiver
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 extern unsigned int DAT_00C1D1B4;
 

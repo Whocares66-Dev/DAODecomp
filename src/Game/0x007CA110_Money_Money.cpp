@@ -1,11 +1,5 @@
-// The standalone observer and receiver headers describe older interfaces.
-// Keep them separate from the combined MessageObserver interface.
-namespace StandaloneObserver {
 #include "Messages/Observer.h"
-}
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 #include "DirtyFlaggable.h"
 
@@ -39,7 +33,7 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~SmartObject();
     int pad0[(0x58 - 0x24) / 4];

@@ -1,8 +1,7 @@
-// IAttribute does not use hash_map; its legacy include conflicts with Observable's vector declaration.
-#define _HASH_MAP_
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 namespace GUI { class GeneralScoreboardEntry; }
 namespace ECBase { template<class T> class ECDynArray; }
@@ -52,6 +51,5 @@ template<>
 SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value), ObserverNotification(observers = 0)
 {
 }
-
 
 

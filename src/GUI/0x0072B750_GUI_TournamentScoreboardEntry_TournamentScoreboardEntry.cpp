@@ -2,11 +2,7 @@
 #include <windows.h>
 #undef GetClassInfo
 #undef RegisterClass
-// MessageObserver.h supplies the receiver used by its inheritance chain.
-// Keep the standalone header's incompatible receiver declaration separate.
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#undef MessageReceiver
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 // The lookup attribute inherits the concrete implementations of these slots.
 #define HasMember(id) HasMember(id); static const int hasMemberPureMarker
@@ -62,7 +58,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject() {}
 };
 

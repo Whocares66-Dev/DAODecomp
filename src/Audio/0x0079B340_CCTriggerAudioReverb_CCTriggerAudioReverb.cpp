@@ -1,7 +1,5 @@
 // These headers carry independent, incompatible legacy support declarations.
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #define vector EffectsVector
 // The executable names this verified virtual slot StartEffectVfx.
 #define CreateVisualForEffect StartEffectVfx
@@ -9,11 +7,7 @@
 #undef CreateVisualForEffect
 #undef vector
 #include "Messages/MessageReceiver.h"
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 #include "CGameObject.h"
 #include "Gff4/TypeWord.h"
 namespace EffectDeclarations {
@@ -49,7 +43,7 @@ class SmartObject : public Messages::MessageObserver, public AttrHolder {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
 };
 }
 

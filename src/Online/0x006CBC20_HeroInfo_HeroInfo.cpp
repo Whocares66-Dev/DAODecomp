@@ -18,15 +18,9 @@
 
 // These verified headers contain independent, incompatible definitions of the
 // messaging support types. Keep their declarations in separate scopes.
-namespace ObservableHeader {
 #include "Messages/Observable.h"
-}
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace MessageReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -71,12 +65,12 @@ public:
 };
 }
 namespace SmartData {
-typedef ObservableHeader::Messages::Observable AttrBaseB;
+typedef Messages::Observable AttrBaseB;
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBaseB {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad[0x60 - 0x28];
 };

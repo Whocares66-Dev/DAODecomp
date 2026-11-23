@@ -1,8 +1,6 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use hash_map; its transitive STL vector conflicts with Observable.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
 namespace AbilityInstance_ns {}
 class AbilityInstance;
 

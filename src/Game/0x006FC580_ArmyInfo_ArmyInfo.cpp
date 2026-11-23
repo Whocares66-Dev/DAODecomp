@@ -1,11 +1,7 @@
 // Candidate for 0x006FC580 ArmyInfo::~ArmyInfo.
 
 #include "Messages/MessageObserver.h"
-// The standalone receiver header describes a different receiver interface.
-// Keep it scoped separately from MessageObserver's receiver declaration.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
 #include <string>
 
 template<> std::basic_string<wchar_t>::~basic_string();
@@ -46,7 +42,7 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

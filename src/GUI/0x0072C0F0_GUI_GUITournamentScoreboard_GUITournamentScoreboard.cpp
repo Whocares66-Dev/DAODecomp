@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // These reconstructed headers contain distinct declarations of the same base
 // classes. Keep the MessageObserver hierarchy and the full Observable type.
 #include "Messages/MessageObserver.h"
@@ -10,21 +11,11 @@
 #undef GetMemberId
 #undef HasMember
 
-namespace ReceiverDeclaration {
 #include "Messages/MessageReceiver.h"
-}
 
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 namespace ECBase { template<class T> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace GUI { class TournamentScoreboardEntry; }
 namespace ECBase { template<> class ECDynArray<GUI::TournamentScoreboardEntry*> { public: void DestroyAll(char); }; }
@@ -46,12 +37,12 @@ template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::EC
     virtual bool SetFromAttribute(void* other);
     virtual void* CreateMemberIterator();
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 template<> class Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>,IndexedPointerMemberLookup,InternalStorage,ObserverNotification> { public: ~Attribute(); ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>* Get(); };
 }
 namespace GUI {
-class GUIScene : public SmartData::SmartObject { public: virtual void OnShow(); virtual void Close(); virtual void Hide(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*); int pad0[(0xC0-0x28)/4]; };
-class GUITournamentScoreboard : public GUIScene { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUITournamentScoreboard(); SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUITournamentScoreboard_data; };
+class GUIScene : public SmartData::SmartObject { public: virtual void OnShow(); virtual void Close(); virtual void Hide(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*); int pad0[(0xC0-0x28)/4]; };
+class GUITournamentScoreboard : public GUIScene { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUITournamentScoreboard(); SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUITournamentScoreboard_data; };
 }
 // FUNCTION: 0x0072C0F0
 GUI::GUITournamentScoreboard::~GUITournamentScoreboard() { GUITournamentScoreboard_data.Get()->DestroyAll(0); }

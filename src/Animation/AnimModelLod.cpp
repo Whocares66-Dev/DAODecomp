@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "../../include/AnimModelLod.h"
 extern std::wstring g_emptyString;
 namespace ECMemory { unsigned int GetCurrentPoolId(); }

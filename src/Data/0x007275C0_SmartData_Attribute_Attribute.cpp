@@ -1,9 +1,7 @@
-// Keep the library containers pulled in by IAttribute separate from the
-// binary-compatible vector declared by Observable.
-#define vector msvc_vector
+#include <vector>
 #include "SmartData/IAttribute.h"
-#undef vector
 #include "Messages/Observable.h"
+
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace GUI { class Recipe; }
 namespace SmartData {
@@ -43,7 +41,5 @@ public:
 template<>
 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* other)
  : std::vector<unsigned int>(*(std::vector<unsigned int>*)((char*)other + 0xc)), ObserverNotification() {}
-
-
 
 

@@ -11,7 +11,6 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"
 #include "ExitToStartMenuMessage.h"
-// These abbreviated receiver declarations are superseded by the full layouts below.
 #define GameMode GameModeHandlerOverloads
 #define GameModeCharGen GameModeCharGenHandlerOverloads
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -51,7 +50,7 @@ class __multiple_inheritance GameModeCharGen : public GameMode {
 public:
     GameModeCharGen(int a, int b);
     GameModeCharGen(const GameModeCharGen& other);
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

@@ -1,11 +1,7 @@
 // Candidate for 0x006EB600 ConversationLine::~ConversationLine.
 
-// The standalone headers describe earlier layouts and declare their own vector.
-// Keep those declarations scoped while using MessageObserver's base definitions.
-namespace StandaloneDeclarations {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
 namespace SmartData {
@@ -48,7 +44,7 @@ class SmartObject : public Messages::MessageObserver, public AttrBaseA, public A
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void* GetOwner();
     virtual ~SmartObject();
 };

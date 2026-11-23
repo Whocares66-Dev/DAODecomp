@@ -1,8 +1,5 @@
-// The standalone headers carry alternate base and container declarations.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 
 struct MapObject;
@@ -67,7 +64,7 @@ class WorldMap : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~WorldMap();
     std::vector<MapObject*> maps;

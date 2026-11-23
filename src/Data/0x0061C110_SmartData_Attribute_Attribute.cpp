@@ -1,6 +1,8 @@
-#define _HASH_MAP_ // IAttribute needs no hash_map definitions in this translation unit.
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 namespace SmartData {
 inline IAttribute::~IAttribute() {}

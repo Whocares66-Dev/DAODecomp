@@ -1,11 +1,7 @@
 #include <map>
 #include <vector>
 
-// MessageObserver.h declares its receiver base with different virtual return
-// types from the standalone receiver. Keep that base local to this hierarchy.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#undef MessageReceiver
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };
@@ -54,7 +50,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // Candidate for 0x0072D440 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard
 
 // The registry inherits the two default implementations defined in IAttribute.cpp.
@@ -10,23 +11,10 @@
 #include <string>
 #include "Messages/MessageObserver.h"
 
-// These standalone headers also declare bases embedded in MessageObserver.h.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-#define Observer StandaloneObserver
-#define Observable ObserverObservable
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
-#undef Observable
-#undef Observer
 
-#define Observer ObservableObserver
-#define vector ObservableVector
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
@@ -119,7 +107,7 @@ public:
  GUIGeneralScoreboard();
  virtual Messages::ClassInfo* GetClassInfo();
  virtual void* Clone();
- virtual void* RegisterClass();
+ virtual int RegisterClass();
  virtual ~GUIGeneralScoreboard();
  virtual void OnShow();
  virtual void Close();

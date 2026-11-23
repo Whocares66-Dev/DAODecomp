@@ -1,8 +1,6 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute does not use its legacy hash_map dependency here.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
 
 namespace SmartData {
 class IndexedMemberLookup {}; class InternalStorage {}; class NoMemberLookup {};

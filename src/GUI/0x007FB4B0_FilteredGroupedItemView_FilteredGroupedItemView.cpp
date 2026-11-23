@@ -1,7 +1,5 @@
 // The recovered headers carry incompatible embedded dependency declarations.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 // These two slots have inherited out-of-line implementations in this build.
 // Consume the recovered pure specifiers without adding instance storage.
@@ -10,11 +8,7 @@ namespace ReceiverHeader {
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
 // This specialization is supplied out of line by the executable.
 namespace std {
@@ -52,7 +46,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -76,7 +70,7 @@ class FilteredGroupedItemView : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~FilteredGroupedItemView();
 
     unsigned int unk58;

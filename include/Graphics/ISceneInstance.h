@@ -66,7 +66,7 @@ template<class It,class Diff,class Pred> void _Sort(It,It,Diff,Pred);
 template<class It,class Pred> __forceinline void sort(It first,It last,Pred pred) { _Sort(first._Myptr,last._Myptr,last-first,pred); }
 }
 namespace Core {
-class Vector { public: template<class T> void VectorRemoveValue(T); template<class T> void ListRemoveValue(T*); };
+class Vector { public: template<class T> bool VectorContains(const T&); template<class T> void VectorReserveIfLarger(unsigned); template<class T> void VectorRemoveValue(T); template<class T> void ListRemoveValue(T*); };
 template<class T> class ListQueue:public std::list<T> { public: ListQueue(unsigned); };
 }
 namespace ECBase {

@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // RTTI identifies the lister's unnamed second slot.
 #define _purecall OnPaperdollChanged
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
@@ -13,18 +14,8 @@
 #undef GetMemberId
 #undef HasMember
 // Isolate the auxiliary declarations shared by the legacy observer headers.
-#define std ObserverContainers
-#define Observer ObserverWithOperations
-#define Observable ObserverTarget
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef Observable
-#undef Observer
-#undef std
-#define std ObservableContainers
-#define Observer ObservableListener
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-#undef Observer
-#undef std
 #include <windows.h>
 #include <xstring>
 #pragma optimize("", off)
@@ -122,7 +113,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -136,7 +127,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     char pad[0xc0 - 0x58];
@@ -147,7 +138,7 @@ public:
     GUICharGenBase(const std::wstring&, int);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();
@@ -161,7 +152,7 @@ public:
     GUICharGen();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUICharGen();
     virtual void OnShow();

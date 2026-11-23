@@ -1,14 +1,6 @@
-// Observer.h uses a separate legacy vector declaration.
-#define std ObserverContainers
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
 
-// MessageObserver.h supplies its own receiver declaration.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
@@ -71,7 +63,7 @@ class SmartObject : public Messages::MessageObserver, public AttributeHashBase, 
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -84,7 +76,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -103,7 +95,7 @@ class GUIStore : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIStore();
     virtual void OnShow();

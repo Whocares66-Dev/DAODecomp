@@ -1,9 +1,4 @@
 #include "ECBase/ECString.h"
-// Rename the header's legacy placeholder once; subsequent uses name the real class.
-#pragma push_macro("ECString")
-#pragma push_macro("unk0")
-#define ECString BindRecordHeaderECStringPlaceholder
-#define unk0 unk0; __pragma(pop_macro("ECString")) __pragma(pop_macro("unk0"))
 // The array owns its elements and releases them during copy rollback.
 #define ECDynArray(...) ECDynArray(__VA_ARGS__); ~ECDynArray()
 #include "CutscenePlayer/BindRecord.h"

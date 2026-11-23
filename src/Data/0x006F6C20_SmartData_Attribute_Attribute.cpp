@@ -1,6 +1,7 @@
-#define _HASH_MAP_ // IAttribute needs no hash_map definitions in this translation unit.
+#include <vector>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+
 class PlotGroup;
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace SmartData {
@@ -44,6 +45,5 @@ public:
 // FUNCTION: 0x006F6C20
 template<>
 SmartData::Attribute<ECBase::ECDynArray<PlotGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : Storage(other.vec) {}
-
 
 

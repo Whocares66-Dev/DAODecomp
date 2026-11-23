@@ -79,8 +79,6 @@ public:
 };
 }
 
-// Local corrections: Observable.h and Observer.h redefine incompatible vector/Observable
-// types, and MessageObserver.h includes the full STL over the game stand-ins.
 #include "Messages/IObservable.h"
 namespace Messages {
 class Observable : public IObservable {
@@ -171,7 +169,7 @@ public:
     static void* StaticClassInfo();
     CClientExoApp();
     CClientExoApp(const CClientExoApp& o);
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

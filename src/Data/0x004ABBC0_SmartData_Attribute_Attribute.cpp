@@ -1,8 +1,8 @@
-// Isolate the standard vector pulled in by hash_map from Observable's legacy vector.
-#define vector StandardVector
+#include <vector>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef vector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 class PRCOffer;
 namespace ECBase { template<class T> class ECDynArray {}; }

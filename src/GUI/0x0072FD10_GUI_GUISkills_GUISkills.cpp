@@ -6,14 +6,8 @@
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
-// These older standalone headers overlap the consolidated MessageObserver
-// declarations. Keep them isolated from the consolidated hierarchy.
-namespace StandaloneObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace StandaloneReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -65,7 +59,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -79,7 +73,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
     std::wstring name;
@@ -93,7 +87,7 @@ public:
     GUISkills();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUISkills();
     virtual void OnShow();
     virtual void Close();

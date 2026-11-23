@@ -1,3 +1,7 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
+#include "Messages/Private/ObserverArray.h"
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
@@ -18,7 +22,7 @@ public:
     virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
-    static std::vector<TokenStringObserver*> s_all;
+    static Core::VectorOps<void*> s_all;
     std::wstring text;
     bool resolved;
     bool dirty;

@@ -1,13 +1,7 @@
 // Candidate for 0x007185F0 GameModeGUI::~GameModeGUI.
 
-// The standalone headers supply different declarations of the observer bases.
-// MessageObserver uses the base definitions in its own header.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
-namespace StandaloneObserver {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 // Both defaults are defined in src/Data/IAttribute.cpp and inherited by this table.
 // Capture the header's pure specifiers on constants to retain its signatures and slots.
@@ -16,11 +10,7 @@ namespace StandaloneObserver {
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 #include <string>
 
 namespace std {
@@ -67,7 +57,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 
@@ -95,7 +85,7 @@ class GameMode : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     virtual bool AcceptData(void* data);
@@ -163,7 +153,7 @@ class GameModeGUI : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     int pad0[0x5c / 4];
     SceneAttr closeSceneCompletely;

@@ -1,6 +1,5 @@
-// Observable supplies the compatible vector declaration used by this unit.
+#include <vector>
 #define _VECTOR_
-#define _HASH_MAP_
 // This translation unit retains the original potentially-throwing cleanup ABI.
 #define throw(...)
 #include "Messages/Observable.h"

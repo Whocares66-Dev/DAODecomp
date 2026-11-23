@@ -2,10 +2,7 @@
 
 #include "Messages/MessageReceiver.h"
 
-// MessageObserver.h embeds a receiver declaration with different return types.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 
 extern unsigned int DAT_00C1D1B4;
 

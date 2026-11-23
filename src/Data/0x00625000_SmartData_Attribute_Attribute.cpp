@@ -1,7 +1,7 @@
-#define _HASH_MAP_ // IAttribute does not use hash_map; avoid its conflicting vector dependency.
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace GUI { class GUIScreenshotInfo; }
@@ -45,7 +45,5 @@ public:
 // FUNCTION: 0x00625000
 template<>
 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* other) : Storage(other), ObserverNotification(observers = 0) {}
-
-
 
 

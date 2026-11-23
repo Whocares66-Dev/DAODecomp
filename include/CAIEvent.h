@@ -1,20 +1,21 @@
 #pragma once
+// Keep RootedFile's vector layout helper separate from the standard vector
+// used by the save-template helpers.
+#pragma push_macro("vector")
+#define vector RootedFileVector
+#include "Gff4/RootedFile.h"
+#pragma pop_macro("vector")
 
 #include <string.h>
 
 namespace Gff4 {
+// Some includers rename this pointer type after loading the registry header.
+class RootedFile;
 class BlockRef {
 public:
     void SetUInt32(unsigned int fieldId, void* value);
 void GetStructField(void* out, unsigned int id);
 int GetRawDword(unsigned int id, unsigned int* out);
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(void* templateByValue);
 };
 }
 

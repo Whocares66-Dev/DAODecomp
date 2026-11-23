@@ -1,3 +1,4 @@
+namespace ECBase { template<class T> class ECDynArray; }
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
@@ -8,16 +9,8 @@
 #undef _purecall
 #include "Messages/MessageObserver.h"
 
-// MessageObserver.h supplies the receiver and observer definitions for this hierarchy.
-// Isolate the standalone variants while retaining ECBase::ECDynArray's symbol names.
-namespace Standalone {
 #include "Messages/MessageReceiver.h"
-}
-#define Messages StandaloneMessages
-#define std ObserverStorage
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
 class unk_ptr;
 namespace ECBase {
@@ -122,7 +115,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -136,7 +129,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     char pad[0xc0 - 0x58];
@@ -147,7 +140,7 @@ public:
     GUICharGenBase(const GUICharGenBase& other) : GUIScene(other), unkC0(other.unkC0) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();
@@ -159,7 +152,7 @@ public:
     GUICharGen(const GUICharGen& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUICharGen();
     virtual void OnShow();

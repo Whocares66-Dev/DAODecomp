@@ -1,10 +1,6 @@
 // Candidate for 0x00641870 GameModeController::Initialize.
 
-// MessageObserver.h currently carries a separate, incompatible receiver
-// declaration. Keep the standalone receiver available under a distinct name.
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 #include "Messages/MessageObserver.h"
 #include <string>
 
@@ -131,7 +127,7 @@ public:
     void SetGameMode(int mode, int b, int* c);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();
     GameMode** modes;

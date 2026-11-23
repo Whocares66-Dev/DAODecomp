@@ -1,11 +1,10 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 // Candidate for 0x0076A980 GameModePartyPicker::~GameModePartyPicker. Check: python tools/daocheck.py <this file>
 
-// The standalone headers declare alternate versions of the bases embedded
-// in MessageObserver.h. Keep those versions and their containers scoped apart.
-namespace StandaloneMessageHeaders {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
 #define wstring NativeWString
 #include "Messages/MessageObserver.h"
 #undef wstring
@@ -63,7 +62,7 @@ class GameModePartyPicker : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     char pad0[0x88 - 0x84];
     std::vector<int> v88;

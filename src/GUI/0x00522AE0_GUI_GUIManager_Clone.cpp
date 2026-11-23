@@ -1,11 +1,7 @@
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
-// MessageObserver.h supplies the base declarations used by GUIManager.
-// Isolate the standalone headers, which declare those bases differently.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 
 namespace SmartData {
 class Attribute {
@@ -27,7 +23,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -38,7 +34,7 @@ public:
     GUIManager(void* other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIManager();
     virtual void* GetOwner();
     virtual void* GetOwner2();

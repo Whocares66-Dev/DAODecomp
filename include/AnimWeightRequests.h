@@ -37,7 +37,7 @@ public:
     virtual void SetFlaggedMeshValue();
     virtual void ForwardModel37(unsigned param_1);
     virtual void UpdateModelLoads();
-    virtual void LodLevelFromBand();
+    virtual void LodLevelFromBand(int level = 0, int flag = 0);
     virtual void ReleaseModelLod();
     virtual void SetModelFlags();
     virtual void ClearModelFlags();
@@ -55,6 +55,8 @@ public:
     virtual void SetModelVisibleFlag();
     virtual bool SetBlendCurve(void* name, void* curve, bool fadeIn, void* treeName);
     virtual bool SetWeight(void* name, float weight, float blend, void* treeName);
+    static AnimBase* Create(int type);
+    void SetBlendTreePriority(void* treeName, int position);
     bool SetWeightById(unsigned int animId, float weight, float blendTime, void* extra);
 };
 

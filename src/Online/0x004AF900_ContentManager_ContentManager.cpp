@@ -3,22 +3,18 @@
 #include "ECBase/ECString.h"
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
-// These independently verified headers contain alternate declarations of the
-// message bases (and Observer.h has its own vector). Keep them isolated from
-// the consolidated MessageObserver declaration and the standard library.
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 class PRCOffer;
 class PRCDownloadingContent;
 class PRCInstalledContent;
 
+#include "Messages/Private/ObserverArray.h"
+
 namespace ECBase {
-using ObserverHeader::ECBase::ECDynArray;
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
 }
@@ -106,7 +102,7 @@ public:
     char pad_1CC[12];
     AttrBool field_0x1DC;
     char pad1[16];
-    ObserverHeader::std::vector<void*> field_0x1F0;
+    std::vector<void*> field_0x1F0;
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~ContentManager();
 };

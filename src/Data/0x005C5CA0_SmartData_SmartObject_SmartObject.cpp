@@ -1,9 +1,5 @@
 // Observable's legacy support types are private to this header.
-#define Observer ObservableObserver
-#define vector ObservableVector
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 #include "Messages/MessageObserver.h"
 // This vftable uses the named base implementations. Consume the header's
 // pure initializers as static constants, retaining the actual virtual methods.
@@ -53,7 +49,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

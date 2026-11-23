@@ -1,6 +1,10 @@
 #pragma once
 
+#ifdef DAO_USE_MESSAGE_OBSERVER_BASE
+#include "Messages/MessageObserver.h"
+#else
 #include "Messages/Observer.h"
+#endif
 
 namespace SmartData {
 class Pending;

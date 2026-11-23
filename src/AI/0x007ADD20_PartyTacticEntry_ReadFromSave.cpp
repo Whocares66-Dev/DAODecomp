@@ -4,13 +4,8 @@ template<> SaveString& SaveString::operator=(const SaveString&);
 template<> __declspec(noalias) SaveString::~basic_string();
 #include "Messages/MessageObserver.h"
 
-// The standalone headers describe the same base subobjects independently.
-namespace Standalone {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
-typedef char ReceiverLayoutCheck[sizeof(Messages::MessageReceiver) == sizeof(Standalone::Messages::MessageReceiver) ? 1 : -1];
-typedef char ObserverLayoutCheck[sizeof(Messages::Observer) == sizeof(Standalone::Messages::Observer) ? 1 : -1];
 
 namespace Gff4 {
 class BlockRef {
@@ -87,7 +82,7 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[11];
 };

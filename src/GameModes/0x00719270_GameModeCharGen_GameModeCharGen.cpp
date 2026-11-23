@@ -1,4 +1,3 @@
-// MessageObserver carries its own receiver and observer declarations.
 #include "Messages/MessageObserver.h"
 // This build uses the IAttribute implementations in these two vtable slots.
 // Consume the header's pure specifiers as constant initializers.
@@ -9,24 +8,12 @@
 #undef GetMemberId
 #undef HasMember
 
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 
 // Keep the headers' private vector models distinct from the standard library.
-#define vector ObservedVector
-#define Observer StandaloneObserver
-#define Observable ObservedObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef Observer
-#undef vector
 
-#define vector ObserverListVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
@@ -59,7 +46,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -74,7 +61,7 @@ class GameModeCharGen : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeCharGen();
 };

@@ -1,15 +1,8 @@
 #include <string.h>
 void* operator_new(unsigned int size);
-// Keep the previously adopted observer declaration isolated from the STL-backed one.
-#define std ObserverStd
-#define Observer LegacyObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
 #include "Messages/MessageReceiver.h"
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 #define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
 #define GUISystem GUISystemHandlerDeclarations
 #include "Messages/Private/MemberFunctionMessageHandler.h"

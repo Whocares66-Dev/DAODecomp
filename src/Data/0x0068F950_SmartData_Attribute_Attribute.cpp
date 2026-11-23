@@ -1,14 +1,16 @@
 #include "Messages/Observable.h"
-// IAttribute does not use hash_map; its transitive vector conflicts with Observable's vector.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
-namespace std {
-template<> class vector<unsigned int> {
+namespace SmartData {
+// These attribute constructors copy a three-pointer array before the observable base.
+class AttributeValues {
 public:
-    vector(const vector& other);
-    ~vector() throw();
-    int pad[3];
+    AttributeValues(const AttributeValues& source);
+    ~AttributeValues() throw();
+
+private:
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* limit;
 };
 }
 class Response;
@@ -23,8 +25,8 @@ class IndexedPointerMemberLookup {};
 class InternalStorage {};
 class Storage {
 public:
-    Storage(void* v) : vec(*(std::vector<unsigned int>*)((char*)v + 0xc)) {}
-    std::vector<unsigned int> vec;
+    Storage(void* v) : vec(*(AttributeValues*)((char*)v + 0xc)) {}
+    AttributeValues vec;
 };
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public Storage, public ObserverNotification {
@@ -53,6 +55,5 @@ public:
 }
 // FUNCTION: 0x0068F950
 template<> SmartData::Attribute<ECBase::ECDynArray<Response*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value) {}
-
 
 

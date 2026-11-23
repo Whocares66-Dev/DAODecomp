@@ -10,7 +10,7 @@ class ThreadManager { public: static ThreadManager* Get(); bool QueueTask(Task*,
 template<class T> class SynchSafePointer { public: void CopyFrom(const SynchSafePointer&); SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); } ~SynchSafePointer() { Release(); } void Release(); int pad0[2]; };
 }
 namespace ECBase {
-class ECString : public std::wstring {};
+class ECString;
 template<class T> class ECDynArray : public std::vector<T> { public: static T s_default; T& At(unsigned i) { if (i < size()) return operator[](i); return s_default; } };
 }
 namespace GraphicsStructures {

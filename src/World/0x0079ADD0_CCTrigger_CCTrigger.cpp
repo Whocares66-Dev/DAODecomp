@@ -1,17 +1,11 @@
 // Candidate for 0x0079ADD0 CCTrigger::~CCTrigger.
 
 #include <string>
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBase
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 #include "CGameObject.h"
 
 // These legacy headers have independent declarations for shared types.
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #include "Messages/MessageReceiver.h"
 #define vector EffectVector
 // CCObject names this virtual slot StartEffectVfx.
@@ -69,7 +63,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<MemberMap
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

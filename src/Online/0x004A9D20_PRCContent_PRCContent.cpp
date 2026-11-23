@@ -1,11 +1,7 @@
 // These independently verified headers contain conflicting dependency declarations.
 // Keep their declarations isolated while using MessageObserver's complete base layout.
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-}
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 class ECString;
@@ -48,7 +44,7 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

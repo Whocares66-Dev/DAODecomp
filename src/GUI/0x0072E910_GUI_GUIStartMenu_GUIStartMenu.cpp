@@ -1,8 +1,4 @@
-// The standalone receiver header and the observer header publish distinct
-// receiver declarations. Keep the standalone variant outside the active hierarchy.
-namespace StandaloneReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include <windows.h>
 #include <xstring>
 // Use the out-of-line string destructor so MSVC emits the original unwind states.
@@ -104,7 +100,7 @@ public:
     GUIStartMenu(const GUIStartMenu& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIStartMenu();
     virtual void Close();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;

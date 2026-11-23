@@ -1,6 +1,8 @@
 #include <windows.h>
 #include "CharGenUpdateBeardMessage.h"
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"
+#include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
 namespace TableInterface {
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 }
@@ -82,16 +84,7 @@ public:
     int pad[0x1c / 4];
     ECBase::ECDynArray<unk_ptr>* GetAddress_0xC();
 };
-class TokenStringObserver {
-public:
-    int pad0[17];
-    void Refresh();
-};
-class TokenStringNotifier : public TokenStringObserver {
-public:
-    int unk44, unk48;
-    TokenStringNotifier(void* path, void* arg2, void* arg3);
-};
+
 }
 
 namespace GUI {

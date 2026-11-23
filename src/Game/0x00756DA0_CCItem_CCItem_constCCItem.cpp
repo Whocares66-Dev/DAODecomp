@@ -68,7 +68,7 @@ char unknown[0x440 - sizeof(CGameObject) - sizeof(Messages::MessageObserver) - 4
 };
 class CCItem : public CCObject, public CItem {
 public: CCItem(int id,int baseItem); CCItem(const CCItem& other); virtual ~CCItem(); virtual void SetBaseItem(unsigned short); void InitDefaults(int);
-virtual void* RegisterClass(); virtual void RegisterMessageHandlers();
+virtual int RegisterClass(); virtual void RegisterMessageHandlers();
 virtual void SaveToStruct(void*); virtual unsigned char LoadPlacementFromStruct(void*, int); virtual int ReadFields(void*, void*, void*);
 int pad4A8[5];
 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup> runeSlots;

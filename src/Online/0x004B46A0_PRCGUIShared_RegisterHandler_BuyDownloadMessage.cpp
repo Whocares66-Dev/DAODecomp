@@ -1,8 +1,5 @@
 #include "Messages/MessageReceiver.h"
-// The observer header owns a separate receiver declaration.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 // Keep the registry's legacy STL and sender declarations distinct.
 #define allocator RegistryAllocator
 #define vector RegistryVector
@@ -40,7 +37,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -48,7 +45,7 @@ class PRCGUIShared : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PRCGUIShared();
     bool HandleMessage_BuyDownloadMessage(const BuyDownloadMessage& message);

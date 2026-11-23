@@ -24,7 +24,7 @@ Messages::MessageReceiver::MessageReceiver(const Messages::MessageReceiver& sour
 
 // From src/Messaging/0x004E98E0_Messages_MessageReceiver_GetClassInfo.cpp
 // FUNCTION: 0x004E98E0
-int* Messages::MessageReceiver::GetClassInfo()
+Messages::ClassInfo* Messages::MessageReceiver::GetClassInfo()
 {
     return &s_classInfo;
 }

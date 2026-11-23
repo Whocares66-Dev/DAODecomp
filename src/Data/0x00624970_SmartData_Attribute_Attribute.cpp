@@ -1,8 +1,8 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute does not use hash_map; suppress its conflicting legacy dependency.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 inline SmartData::IAttribute::~IAttribute() {}
 

@@ -1,6 +1,6 @@
 #include "Messages/MessageReceiver.h"
 namespace Messages { class Observer { public: virtual void OnNotify(void*)=0; virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int observed[4]; }; }
-namespace Messages { class MessageObserver : public MessageReceiver, public Observer { public: MessageObserver(); virtual int* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~MessageObserver(); virtual void OnNotify(void*); }; }
+namespace Messages { class MessageObserver : public MessageReceiver, public Observer { public: MessageObserver(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~MessageObserver(); virtual void OnNotify(void*); }; }
 #include "Messages/IObservable.h"
 namespace std {
 class wstring {
@@ -48,7 +48,7 @@ public:
  int pad[12];
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
-public: SmartObject(); virtual int* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
+public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
  __forceinline void AddNamedAttribute(unsigned key, void* attribute, void* name) { AddMember(key,attribute); SetMemberName(name,key); }
 };
 }

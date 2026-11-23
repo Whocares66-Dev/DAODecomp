@@ -1,6 +1,5 @@
-// Observable.h supplies the ABI-compatible vector declaration.
+#include <vector>
 #define _VECTOR_
-#define _HASH_MAP_
 // Retain the original potentially-throwing cleanup ABI.
 #define throw(...)
 #include "Messages/Observable.h"

@@ -1,7 +1,7 @@
 #pragma once
 
 namespace ECBase {
-struct ECString { int unk0; };
+class ECString;
 template <class T> class ECDynArray {
 public:
     ECDynArray(const ECDynArray& other);

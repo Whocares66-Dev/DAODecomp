@@ -1,10 +1,5 @@
-// The standalone headers provide alternate declarations of the observer bases.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
-namespace StandaloneObserver {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 // These inherited methods have concrete out-of-line implementations.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -71,7 +66,7 @@ class GUIStartMenu : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIStartMenu();
     virtual void Close();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;

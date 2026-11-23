@@ -1,12 +1,6 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-// The individual legacy headers describe incompatible versions of the bases.
-// Keep those declarations separate from the consolidated MessageObserver ABI.
-namespace MessageReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 
 namespace ECBase {
@@ -36,7 +30,7 @@ class SmartObject : public Messages::MessageObserver, public SmartData::Attribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -49,7 +43,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -60,7 +54,7 @@ class GUIPurchaseConfirm : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPurchaseConfirm();
     virtual void OnShow();

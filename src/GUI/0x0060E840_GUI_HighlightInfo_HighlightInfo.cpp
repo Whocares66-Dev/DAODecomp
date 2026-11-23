@@ -1,15 +1,9 @@
 // Candidate for 0x0060E840 GUI::HighlightInfo::HighlightInfo.
 
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-namespace StandaloneMessageHeaders {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-}
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-#undef std
-#undef Observer
 // HighlightInfo inherits the concrete IAttribute implementations of these slots.
 #define HasMember(arg) HasMember(arg); static const int hasMemberReserved
 #define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdReserved
@@ -42,7 +36,7 @@ template<class T, class L, class S, class N> class Attribute : public IAttribute
     virtual bool SetFromAttribute(void*);
     T value; };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> SmartAttribute;
-class SmartObject : public Messages::MessageObserver, public SmartAttribute { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); int unk2C[11]; };
+class SmartObject : public Messages::MessageObserver, public SmartAttribute { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); int unk2C[11]; };
 }
 struct MemberNameStorage {
     unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)];

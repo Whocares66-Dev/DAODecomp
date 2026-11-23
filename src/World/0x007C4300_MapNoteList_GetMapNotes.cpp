@@ -1,14 +1,9 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // Candidate for 0x007C4300 MapNoteList::GetMapNotes. Check: python tools/daocheck.py <this file>
 
 // Keep the independent legacy dependency declarations in their own namespaces.
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 namespace ECBase {
 
@@ -48,7 +43,7 @@ class SmartObject : public Messages::MessageObserver, public BaseAt1C, public Ba
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

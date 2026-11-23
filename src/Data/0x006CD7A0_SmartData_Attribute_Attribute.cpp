@@ -1,9 +1,8 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute does not use hash_map; its transitive vector conflicts with
-// Observable's verified vector declaration.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
+
+template<> void std::vector<void*>::_Tidy() throw();
 class SaveFileInfo;
 namespace ECBase { template<class T> class ECDynArray; }
 

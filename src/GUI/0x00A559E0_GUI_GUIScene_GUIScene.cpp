@@ -1,13 +1,7 @@
 // Isolate incompatible support declarations in the verified message headers.
-#define vector ObserverVector
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef vector
 #include "Messages/MessageReceiver.h"
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
@@ -66,7 +60,7 @@ class SmartObject : public Messages::MessageObserver, public AttributeHashBase, 
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -79,7 +73,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::basic_string<unsigned short> name;

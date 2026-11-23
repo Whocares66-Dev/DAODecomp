@@ -1,14 +1,8 @@
-// The standalone headers describe alternate versions of MessageObserver's bases.
-#define Messages ReceiverDeclarations
+namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
 namespace GUI {
 class TournamentScoreboardEntry;
@@ -47,7 +41,7 @@ class SmartObject : public Messages::MessageObserver, public AttrBase {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -60,7 +54,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     int pad0[(0xC0 - 0x28) / 4];
@@ -72,7 +66,7 @@ public:
     GUITournamentScoreboard(const GUITournamentScoreboard& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUITournamentScoreboard();
     SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> GUITournamentScoreboard_data;
     int pad1[(0xDC - 0xC4) / 4];

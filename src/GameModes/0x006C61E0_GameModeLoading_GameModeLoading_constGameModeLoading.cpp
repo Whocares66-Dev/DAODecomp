@@ -55,7 +55,7 @@ public:
     GameModeLoading(const GameModeLoading& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeLoading();
     virtual bool AcceptData(void* data);

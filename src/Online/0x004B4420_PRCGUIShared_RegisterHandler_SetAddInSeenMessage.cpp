@@ -1,15 +1,8 @@
 #include "SetAddInSeenMessage.h"
 #include "Messages/MessageObserver.h"
 
-// These standalone headers also describe the observer's base classes.
-#define Observer StandaloneObserver
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Observer
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 
 #define std RegistryContainers
 #define Messages RegistryMessageSender
@@ -40,7 +33,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

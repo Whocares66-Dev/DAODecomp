@@ -1,9 +1,6 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use hash_map; its transitive STL vector conflicts with
-// the verified Observable header's vector declaration.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
 
 inline SmartData::IAttribute::~IAttribute() {}
 
@@ -47,6 +44,7 @@ public:
 
 // Preserve the potentially throwing cleanup used by this vector instantiation.
 namespace std {
+template<> void vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::_Tidy() throw();
 template <>
 inline vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::~vector()
 {

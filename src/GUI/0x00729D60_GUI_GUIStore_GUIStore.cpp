@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include "Messages/Observer.h"
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
 // IAttribute/MessageObserver header adoption conflicts are documented in

@@ -14,22 +14,14 @@ namespace std { template<> basic_string<wchar_t>::~basic_string(); }
 
 // These headers carry different declarations for their dependencies.
 // Isolate the alternate views while keeping the base classes used below.
-namespace ObserverDetails {
 #include "Messages/Observer.h"
-}
-namespace ReceiverDetails {
 #include "Messages/MessageReceiver.h"
-}
 namespace EffectDetails {
 namespace Gff4 { using ::Gff4::TypeWord; }
 #include "EffectsHolder.h"
 }
 
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 #define std EffectContainers
 #define Stub EffectListBase
@@ -67,7 +59,7 @@ template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::EC
     virtual void RefreshData();
     char padObservable[48];
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 }
 
 

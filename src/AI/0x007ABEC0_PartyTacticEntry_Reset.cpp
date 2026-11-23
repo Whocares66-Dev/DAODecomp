@@ -1,12 +1,6 @@
 // FLAGS: /O2 /Ob0 /Oy /GS /EHsc /Gy /GF /MT /GR
-// These standalone headers expose incompatible versions of the message bases.
-// Keep their declarations separate from MessageObserver's complete hierarchy.
-namespace StandaloneObserver {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-}
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
@@ -73,7 +67,7 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[11];
 };

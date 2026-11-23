@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 // IAttribute is declared locally because its shared header imports xstring,
 // which conflicts with the required std::wstring stand-in. The inherited
 // HasMember and GetMemberId implementations follow the matched SmartObject ctor.
@@ -147,7 +150,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     SmartObject();
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();

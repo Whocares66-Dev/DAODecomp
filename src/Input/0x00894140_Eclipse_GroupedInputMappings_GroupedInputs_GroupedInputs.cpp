@@ -8,23 +8,11 @@
 
 #undef GetClassInfo
 #undef RegisterClass
-// Observer.h carries a private vector implementation and a minimal observable.
-#define vector ObserverVector
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef vector
-// MessageObserver.h carries its own observer base using the standard vector.
-#define Observer MessageObserverBaseObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
 #include "SmartData/IAttribute.h"
 // Observable.h carries its own observer and vector dependencies.
-#define Observer ObservableObserver
-#define vector ObservableVector
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap {};
 template<class K> struct ECHashParams {};
@@ -54,7 +42,7 @@ public:
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
 public:
- SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
+ SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
 };
 }
 namespace Eclipse { namespace GroupedInputMappings {

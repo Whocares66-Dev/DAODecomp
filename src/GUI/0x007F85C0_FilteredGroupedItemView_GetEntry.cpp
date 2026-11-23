@@ -2,11 +2,8 @@
 
 #include "Messages/MessageObserver.h"
 
-// The standalone headers describe the bases independently of MessageObserver.h.
-namespace Standalone {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
 
 namespace ECBase {
 template <class K> class ECHashParams;
@@ -33,7 +30,7 @@ class SmartObject : public Messages::MessageObserver, public SmartObjectAttribut
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -41,11 +38,7 @@ public:
 template<class T>
 class EntryArray : public std::vector<T> {
 public:
-    __forceinline T& At(unsigned index) {
-        if (index < this->size())
-            return (*this)[index];
-        return Standalone::std::vector<T>::s_default;
-    }
+    __forceinline T& At(unsigned index);
 };
 
 class FilteredGroupedItemView : public SmartData::SmartObject {
@@ -57,7 +50,7 @@ public:
 
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~FilteredGroupedItemView();
 
     SmartData::SmartObjectAttribute* GetEntry(unsigned int index);
@@ -67,6 +60,15 @@ public:
     EntryArray<Entry> entries;
     unsigned int unk70;
 };
+
+// The entry returned for an index past the end of the vector.
+extern FilteredGroupedItemView::Entry DAT_00C39198;
+template<>
+__forceinline FilteredGroupedItemView::Entry& EntryArray<FilteredGroupedItemView::Entry>::At(unsigned index)
+{
+    if (index < size()) return (*this)[index];
+    return DAT_00C39198;
+}
 
 // FUNCTION: 0x007F85C0
 SmartData::SmartObjectAttribute* FilteredGroupedItemView::GetEntry(unsigned int index)

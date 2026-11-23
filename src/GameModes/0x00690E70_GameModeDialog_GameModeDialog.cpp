@@ -16,20 +16,10 @@ template<> vector<unsigned>::~vector();
 #undef GetMemberId
 #undef HasMember
 
-// These independently recovered interfaces overlap MessageObserver.h, with
-// incompatible return types and container declarations. Keep their views scoped.
-namespace ReceiverHeaderView {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeaderView {
 #include "Messages/Observer.h"
-}
 // Observable.h also carries a private vector and a minimal Observer view.
-#define std ObservableStd
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace ECBase { template<class T> class ECHashParams; template<class K, class V, class P> class ECHashMap; }
 namespace SmartData {
@@ -57,7 +47,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -92,7 +82,7 @@ public:
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     int pad0[(0x58 - 0x28) / 4];
@@ -134,7 +124,7 @@ static __forceinline float InitialPosition(Math::Vector4f& v) {
 }
 class GameModeDialog:public GameMode {
 public:
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GameModeDialog();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GameModeDialog();
  virtual bool AcceptData(void*); virtual void Enter(); virtual void Leave(int); virtual void Update(float); virtual void vf24(); virtual unsigned char IsFinished(); virtual bool ShouldUpdateLod(); virtual void UpdateCursorShape(float); virtual void vf78();
  ConversationData conversationData;
  int speakerId,ownerId,shownLine,unk178,unk17C;

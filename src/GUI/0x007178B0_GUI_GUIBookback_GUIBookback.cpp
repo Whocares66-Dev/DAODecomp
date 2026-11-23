@@ -1,9 +1,6 @@
 #include "Messages/MessageObserver.h"
-// Isolate the standalone views of dependencies embedded in MessageObserver.
-namespace StandaloneMessageHeaders {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
 #define ClassInfo ShowBookFrontClassInfo
 #include "ShowBookFrontMessage.h"
 #undef ClassInfo
@@ -105,7 +102,7 @@ public:
     virtual ~GUIBookback();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     SmartData::Attribute<bool> attr0C0;
     SmartData::Attribute<bool> attr0D0;

@@ -1,8 +1,4 @@
-// MessageObserver supplies the receiver and observer declarations used by this hierarchy.
-// Scope the other headers' overlapping declarations and private vector implementations locally.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 // This vftable inherits both implementations from IAttribute. Keep their header
 // signatures, capturing the pure specifiers in class constants with no storage.
@@ -11,14 +7,8 @@ namespace ReceiverHeader {
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-#define Observer ObservableObserver
-#define std ObservableStorage
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
@@ -51,7 +41,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -64,7 +54,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -72,7 +62,7 @@ class GUICutscene : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUICutscene();
 };
 }

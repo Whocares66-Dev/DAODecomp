@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
 namespace std {

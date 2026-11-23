@@ -2,11 +2,8 @@
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
-// These standalone views conflict with the bases embedded in MessageObserver.
-namespace StandaloneMessageHeaders {
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-}
 namespace std {
 template<> basic_string<unsigned short>::~basic_string();
 template<> void vector<void*, allocator<void*> >::_Tidy() throw();
@@ -93,7 +90,7 @@ class DragonAgeGUISystem : public GUISystem {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~DragonAgeGUISystem();
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr138;

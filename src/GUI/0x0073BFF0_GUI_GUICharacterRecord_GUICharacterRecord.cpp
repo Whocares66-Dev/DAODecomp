@@ -9,16 +9,8 @@
 #undef GetMemberId
 #undef HasMember
 // Isolate the helper declarations embedded in the two observer headers.
-#define std ObserverContainers
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef std
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace std {
 template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
@@ -104,7 +96,7 @@ public:
 };
 class GUICharacterRecord : public GUIScene {
 public:
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual ~GUICharacterRecord();

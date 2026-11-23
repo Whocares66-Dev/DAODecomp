@@ -43,8 +43,6 @@ Messages::ClassInfo FilterScreenshotListMessage::s_classInfo;
 unsigned int FilterScreenshotListMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
 // FUNCTION: 0x006248F0
 void GUI::GUICommunityFeatures::RegisterHandler_FilterScreenshotListMessage()
 {

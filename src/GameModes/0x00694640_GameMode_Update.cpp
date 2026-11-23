@@ -1,20 +1,16 @@
-// These standalone headers describe older, incompatible receiver/observer
-// declarations. Keep their declarations separate from MessageObserver's bases.
-namespace StandaloneMessages {
-#include "Messages/Observer.h"
+#include "Messages/Observable.h"
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
 
 namespace SmartData {
 
-class SmartObject : public Messages::MessageObserver, public IAttribute, public StandaloneMessages::Messages::Observable {
+class SmartObject : public Messages::MessageObserver, public IAttribute, public Messages::Observable {
 public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -49,7 +45,7 @@ public:
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     int pad0[(0x58 - 0x24) / 4];

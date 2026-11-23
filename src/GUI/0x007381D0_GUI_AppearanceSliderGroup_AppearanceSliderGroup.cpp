@@ -3,23 +3,11 @@
 #undef protected
 #include "Messages/MessageReceiver.h"
 // The observer header carries a different revision of MessageReceiver.
-#define MessageReceiver ObserverMessageReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 #include "SmartData/IAttribute.h"
 // Isolate the legacy container and the companion declarations in these headers.
-#define std ObserverStd
-#define Observer StandaloneObserver
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef Observer
-#undef std
-#define std ObservableStd
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
@@ -84,7 +72,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
     char pad0[0x58 - 0x28];

@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x0061C9D0 GUI::GUIScene::GUIScene (copy constructor).
 

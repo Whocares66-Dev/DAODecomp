@@ -1,20 +1,16 @@
 // Candidate for 0x00727290 GUI::Recipe::~Recipe.
 // Isolate the older observer container family from VC8's standard containers.
-#define std ObserverHeaderStd
-#define Observer HeaderObserver
 // The address library names this out-of-line array operation DestroyAll.
 #define Clear DestroyAll
 #include "Messages/Observer.h"
 #undef Clear
-#undef Observer
-#undef std
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
+
+#include "Messages/Private/ObserverArray.h"
 
 namespace ECBase {
 struct unk_ptr {};
@@ -56,7 +52,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

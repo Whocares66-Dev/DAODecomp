@@ -1,17 +1,11 @@
-// These standalone headers describe earlier versions of the two base classes.
-// Keep both layouts available to check the bases declared in MessageObserver.h.
 namespace Standalone {
 #include "StdWString.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageReceiver.h"
 }
+#include "Messages/Observable.h"
+#include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 
 
-typedef char ReceiverLayoutCheck[
-    sizeof(Standalone::Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
-typedef char ObserverLayoutCheck[
-    sizeof(Standalone::Messages::Observer) == sizeof(Messages::Observer) ? 1 : -1];
 namespace SmartData {
 class AttrA {
 public:
@@ -19,7 +13,7 @@ public:
     virtual ~AttrA();
 };
 
-class AttrPair : public AttrA, public Standalone::Messages::Observable {
+class AttrPair : public AttrA, public Messages::Observable {
 public:
     virtual ~AttrPair();
 };
@@ -28,7 +22,7 @@ class SmartObject : public Messages::MessageObserver, public AttrPair {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
@@ -47,7 +41,7 @@ public:
     virtual void* Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
 };
@@ -145,11 +139,11 @@ public:
     static ClassNode s_classInfo;
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUISpellsTalents();
     virtual void OnShow();
     virtual void* Close();
-    int pad0[(0x74 - 0x24) / 4];
+    int pad0[(0x74 - 0x28) / 4];
     Source74 s74;
 };
 }

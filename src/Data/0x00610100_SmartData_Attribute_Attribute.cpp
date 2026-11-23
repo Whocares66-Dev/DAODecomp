@@ -1,9 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use its legacy hash_map dependency, which conflicts
-// with the vector declaration in Observable.h.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {
@@ -46,6 +44,5 @@ public:
 SmartData::Attribute::Attribute(void* value) : Storage(value)
 {
 }
-
 
 

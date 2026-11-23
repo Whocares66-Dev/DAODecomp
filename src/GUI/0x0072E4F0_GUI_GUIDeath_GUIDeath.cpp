@@ -1,8 +1,5 @@
 #include "Messages/MessageReceiver.h"
-// MessageObserver carries a separate receiver declaration with ClassInfo returns.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 // These two concrete defaults are inherited by the named member map.
 #define HasMember(arg) HasMember(arg); static const int hasMemberPureSpecifier
 #define GetMemberId(arg) GetMemberId(arg); static const int memberIdPureSpecifier
@@ -100,7 +97,7 @@ class SmartObject : public Messages::MessageObserver, public DeathMemberMap, pub
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -115,7 +112,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
 };
@@ -126,7 +123,7 @@ public:
     GUIDeath();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIDeath();
     virtual void Close();
 };

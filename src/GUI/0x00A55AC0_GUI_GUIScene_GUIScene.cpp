@@ -1,15 +1,9 @@
 // Candidate for 0x00A55AC0 GUI::GUIScene::GUIScene (the 5-argument constructor).
 
 // Isolate the independently recovered observer dependencies.
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
 #include "Messages/MessageReceiver.h"
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 // These two base slots have out-of-line defaults in this binary.  Keep
 // their header signatures and vtable positions, without making them pure.
 #define HasMember(id) HasMember(id); static const int HasMemberPureMarker
@@ -91,7 +85,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -105,7 +99,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -152,5 +146,5 @@ GUI::GUIScene::GUIScene(void* name, void* filename, int layer, unsigned int b, u
         h->AddMember((unsigned int)name, &cached);
         h->SetMemberName(&key, (unsigned int)name);
     }
-    ((Messages::Observer*)(Messages::MessageObserverObserver*)this)->Observe(&cached ? &cached.observableVftable : 0);
+    ((Messages::Observer*)(Messages::Observer*)this)->Observe(&cached ? &cached.observableVftable : 0);
 }

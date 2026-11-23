@@ -10,24 +10,11 @@
 #undef GetMemberId
 #include "Messages/MessageObserver.h"
 
-// The standalone headers also declare reduced views of neighboring classes.
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 
-#define vector ObservableVector
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef vector
 
-#define vector ObserverVector
-#define Observable ObservedObservable
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef Observable
-#undef vector
 namespace ECBase {
 template <class K, class V, class P> class ECHashMap {};
 template <class T> class ECHashParams {};
@@ -63,7 +50,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

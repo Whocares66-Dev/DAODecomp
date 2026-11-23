@@ -1,14 +1,13 @@
 // Candidate for 0x0060CBC0 GUI::DragonAgeGUISystem::RegisterHandler_ToggleMainInterfaceMessage.
 #include "ToggleMainInterfaceMessage.h"
 #include "Messages/MessageReceiver.h"
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 #include "Messages/Private/MessageHandler.h"
-// The receiver declarations in this header contain only callback overloads.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

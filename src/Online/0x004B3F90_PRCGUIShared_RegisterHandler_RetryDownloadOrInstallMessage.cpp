@@ -2,11 +2,8 @@
 #include "Messages/MessageObserver.h"
 #include "Messages/Private/MessageHandler.h"
 
-// The standalone observer and receiver headers describe earlier class layouts.
-namespace Standalone {
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-}
 
 // Keep the registry's local STL declarations and Messages facade private.
 #define std RegistryContainers
@@ -23,7 +20,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

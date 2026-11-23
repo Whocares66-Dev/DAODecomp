@@ -75,7 +75,7 @@ char effectsData[0x3D0 - sizeof(SEffectsHolder)];
 };
 class CCItem : public CCObject, public CItem {
 public: CCItem(int id,int baseItem); virtual ~CCItem(); virtual void SetBaseItem(unsigned short); void InitDefaults(int);
-virtual void* RegisterClass();
+virtual int RegisterClass();
 virtual void RegisterMessageHandlers();
 virtual void SaveToStruct(void*);
 virtual unsigned char LoadPlacementFromStruct(void*, int);

@@ -1,17 +1,9 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 // These headers contain overlapping reconstructions of the same classes.
-namespace ObserverHeader {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-}
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-#undef Observer
-#undef std
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 
 namespace std {
@@ -73,7 +65,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

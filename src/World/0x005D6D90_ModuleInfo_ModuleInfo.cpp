@@ -13,11 +13,7 @@
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-// MessageObserver.h embeds a receiver declaration with different virtual return types.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"
-}
-typedef char ReceiverLayoutCheck[sizeof(StandaloneReceiver::Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
 // The map uses the out-of-line IAttribute defaults for these two slots.
 #define HasMember(id) HasMember(id); static const int hasMemberPureMarker
 #define GetMemberId(name) GetMemberId(name); static const int memberIdPureMarker
@@ -71,7 +67,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

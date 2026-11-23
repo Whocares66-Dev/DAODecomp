@@ -11,23 +11,11 @@
 
 // These headers carry their own overlapping declarations of the observer
 // bases and vector internals. Keep those header-specific types distinct.
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 
-#define Observer StandaloneObserver
-#define Observable ObservedObservable
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Observable
-#undef Observer
 class Tutorial;
 
 namespace ECBase {
@@ -101,7 +89,7 @@ public:
     TutorialControl(const TutorialControl& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     SmartData::Attribute<ECBase::ECDynArray<Tutorial*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr58;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr74;

@@ -2,9 +2,7 @@
 
 // The observer header also declares MessageReceiver, with a different interface.
 // Isolate the standalone header so both verified declarations remain intact.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 
 struct ClassInfo {
     int id;
@@ -39,7 +37,7 @@ void* WorldMap::StaticClassInfo()
             SmartData::SmartObject::GetClassInfo::s_guard |= 1;
             if ((DAT_00C1D1B4 & 1) == 0) {
                 DAT_00C1D1B4 |= 1;
-                Messages::MessageObserver::s_classInfo.parent = &ReceiverHeader::Messages::MessageReceiver::s_classInfo;
+                Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
             }
             SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
         }

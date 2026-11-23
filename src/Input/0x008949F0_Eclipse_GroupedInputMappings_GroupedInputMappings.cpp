@@ -1,11 +1,5 @@
-// The legacy base headers declare alternate versions of the bases also supplied
-// by MessageObserver.h. Keep those declarations in their own namespaces.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
 
@@ -32,6 +26,8 @@ struct WideStringTemporary {
         ((std::wstring*)this)->~basic_string();
     }
 };
+
+#include "Messages/Private/ObserverArray.h"
 
 namespace ECBase {
 template <class K, class V, class P> struct ECHashMap;
@@ -83,7 +79,7 @@ public:
     SmartObject(void* unused);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 
@@ -112,7 +108,7 @@ public:
     GroupedInputMappings(const GroupedInputMappings& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GroupedInputMappings();
     static Messages::ClassInfo s_classInfo;
@@ -141,6 +137,6 @@ Eclipse::GroupedInputMappings::~GroupedInputMappings()
         tm->ClearObject(tm->tokenData.GetHash(&s3));
     }
     ((stdext::hash_map<int, int>*)((Stub*)&attrMap)->GetAddress_0xC())->clear();
-    ((ObserverHeader::ECBase::ECDynArray<void*>*)&ids)->Clear(false);
+    ((ECBase::ECDynArray<void*>*)&ids)->Clear(false);
 }
 

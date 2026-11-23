@@ -9,23 +9,11 @@
 #include "CGameObject.h"
 
 // Isolate the incompatible helper declarations carried by these headers.
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 
-#define std ObservableContainers
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
-#define std ObserverContainers
-#define Observable ObservedObservable
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef Observable
-#undef std
 
 #define std EffectContainers
 #define Stub EffectListBase
@@ -64,7 +52,7 @@ public:
     virtual void* GetOwner();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
 };
 }
 

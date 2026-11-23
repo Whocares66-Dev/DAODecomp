@@ -5,7 +5,9 @@
 // The registry declares its own vector model and legacy Messages facade.
 #define vector RegistryVector
 #define Messages RegistryMessages
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 #undef vector
 
@@ -24,7 +26,6 @@ public:
 };
 }
 
-// Extend the receiver declaration with the registration members used in this unit.
 #define GUIInventory GUIInventory : public GUIScene
 #define HandleMessage(argument) HandleMessage(argument); __if_exists(OnNotifierDestroyed) { \
     __if_not_exists(RegisterHandler_PartyBackpackChangedMessage) { \

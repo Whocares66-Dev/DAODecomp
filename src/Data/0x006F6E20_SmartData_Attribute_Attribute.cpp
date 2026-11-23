@@ -1,7 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// The verified Observable header supplies the vector declaration; no hash map is used here.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+
 class ConversationRecord;
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace SmartData {
@@ -45,6 +45,5 @@ public:
 }
 // FUNCTION: 0x006F6E20
 template<> SmartData::Attribute<ECBase::ECDynArray<ConversationRecord*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute& other) : IndexedPointerMemberLookup<ECBase::ECDynArray<ConversationRecord*> >(&other), ObserverNotification() {}
-
 
 

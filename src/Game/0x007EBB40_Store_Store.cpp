@@ -7,28 +7,24 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include <vector>
+#undef GetClassInfo
+#undef RegisterClass
 #include "Messages/MessageReceiver.h"
 #include "ItemPossessor.h"
 #undef RegisterClass
 #include "CGameObject.h"
 
 // These verified headers carry independent legacy vector declarations.
-#define std ObserverStd
-#define Observer AttributeObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
 #define std EffectsStd
 // The object-level name for this verified virtual slot is StartEffectVfx.
 #define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
 #undef CreateVisualForEffect
 #undef std
-// Keep the already adopted receiver declaration distinct from this header's
-// fuller receiver declaration.
-#define MessageReceiver FullMessageReceiver
+#undef GetClassInfo
+#undef RegisterClass
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 
 namespace SmartData {
 class NamedMemberLookup;
@@ -94,7 +90,7 @@ public:
     virtual ~Store();
     virtual void SaveToStruct(void*);
     virtual int ReadFields(void*, void*, void*);
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void* FindItemByTag(void*);
     virtual int unk14();
     virtual ItemLocation* GetItemLocation();

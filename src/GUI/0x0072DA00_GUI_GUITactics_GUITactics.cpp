@@ -3,14 +3,8 @@ namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> basic_string<wchar_t>::~basic_string();
 }
-// These independently verified headers contain overlapping declarations.
-// Keep their definitions separate from the MessageObserver inheritance chain.
-namespace ObserverHeader {
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-}
-namespace MessageReceiverHeader {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
@@ -42,7 +36,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -71,7 +65,7 @@ public:
     GUITactics();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUITactics();
     virtual void OnShow();
     virtual void Close();

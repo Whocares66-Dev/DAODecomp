@@ -1,8 +1,6 @@
 // The legacy receiver header and observer header contain different receiver
 // declarations. Keep the legacy declaration separate from the observer hierarchy.
-#define MessageReceiver LegacyMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 // Preserve the separately emitted class-info initialization guard's symbol.
 // The nested type and function typedef add no instance data or virtual slots.
 #define GetClassInfo GetClassInfo(); struct GetClassInfo { static int s_guard; }; typedef void ClassInfoGuardFunction

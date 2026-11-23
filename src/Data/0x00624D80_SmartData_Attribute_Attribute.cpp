@@ -1,8 +1,7 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use its legacy hash_map dependency.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace GUI { namespace GUICommunityFeatures { struct tagFilterData; } }

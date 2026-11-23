@@ -120,7 +120,7 @@ public:
  int pad[12];
 };
 class SmartObject : public Messages::MessageObserver,public Attribute<AttributeMap,NamedMemberLookup,InternalStorage,ObserverNotification> {
-public: virtual int* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
+public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner();
 };
 class TokenData { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual unsigned GetToken(const std::wstring&); };
 class TokenManager { public: int unk0; TokenData data; static TokenManager* Get(); void* GetObject(unsigned); void ClearObject(unsigned);
@@ -162,7 +162,7 @@ public:
  virtual ~CCArea(); virtual int vf08(); virtual void* AsEffectsHolder(); virtual void GetDebugString(void*);
  virtual unsigned Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer();
  virtual int CreateVisualForEffect(void*); virtual int CreateVisual(int,int,int,int,int); virtual void RemoveVfx(int,int);
- virtual int* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual void* CloneArea();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual void* CloneArea();
  void DestroyContents(); void SetCurrentFrameEffects(bool); void ApplyReverbPreset(float);
  std::list<unsigned> reverbStack;
  std::wstring unk13C; int unk158[2]; std::wstring unk160; int unk17C; std::wstring tag; int unk19C;

@@ -4,10 +4,8 @@
 #include "Messages/MessageObserver.h"
 // These older standalone declarations conflict with the consolidated header.
 // Keep them isolated; the controller uses the consolidated MessageObserver ABI.
-namespace StandaloneMessages {
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-}
 
 namespace SmartData {
 template<class T, class A, class B, class C> class Attribute {
@@ -69,7 +67,7 @@ public:
     GameModeController(const GameModeController& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();
     GameMode** modes;

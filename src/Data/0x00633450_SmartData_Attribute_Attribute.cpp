@@ -1,9 +1,6 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-// IAttribute has no hash_map members; suppress its unused legacy dependency
-// because it conflicts with Observable's verified vector declaration.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
 
 inline SmartData::IAttribute::~IAttribute() {}
 
@@ -21,6 +18,7 @@ template <class T, class L, class S, class N> class Attribute;
 }
 
 // This element cleanup can propagate exceptions, as in the original instantiation.
+template<> void std::vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::_Tidy() throw();
 template <> std::vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::~vector();
 
 namespace SmartData {
@@ -61,7 +59,5 @@ template <>
 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::~Attribute()
 {
 }
-
-
 
 

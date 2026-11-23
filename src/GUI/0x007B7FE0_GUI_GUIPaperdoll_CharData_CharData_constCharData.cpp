@@ -1,3 +1,7 @@
+namespace ECBase { template<class T> class ECDynArray; }
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)

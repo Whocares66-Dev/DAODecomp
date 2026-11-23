@@ -1,11 +1,8 @@
-// The standalone Observer view has different container declarations.
-namespace StandaloneObserver {
 #include "Messages/Observer.h"
-}
+#define ClassInfo MessageClassRecord
 #include "DisplayContextMenuMessage.h"
-#define ClassInfo ReceiverClassInfo
-#include "Messages/MessageObserver.h"
 #undef ClassInfo
+#include "Messages/MessageObserver.h"
 // The registry's legacy containers and send facade are independent views.
 #define std RegistryContainers
 #define Messages RegistryMessageSender
@@ -20,7 +17,7 @@ namespace StandaloneObserver {
 #undef DragonAgeGUISystem
 #undef GUISystem
 
-class IGUISystem : public Messages::MessageObserver, public StandaloneObserver::Messages::Observer {
+class IGUISystem : public Messages::MessageObserver {
 public:
     static void* StaticClassIdPtr();
 };
@@ -28,8 +25,8 @@ public:
 namespace GUI {
 class GUISystem : public IGUISystem {
 public:
-    static Messages::ReceiverClassInfo s_classInfo;
-    __forceinline virtual Messages::ReceiverClassInfo* GetClassInfo() {
+    static Messages::ClassInfo s_classInfo;
+    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
@@ -40,8 +37,8 @@ public:
 };
 class DragonAgeGUISystem : public GUISystem {
 public:
-    static Messages::ReceiverClassInfo s_classInfo;
-    __forceinline virtual Messages::ReceiverClassInfo* GetClassInfo() {
+    static Messages::ClassInfo s_classInfo;
+    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
         static unsigned s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;

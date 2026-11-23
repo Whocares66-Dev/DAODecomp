@@ -17,16 +17,8 @@
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageReceiver.h"
-#define std ObserverStd
-#define Observable ObserverObservable
 #include "Messages/Observer.h"
-#undef Observable
-#undef std
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 // These two vtable entries resolve to IAttribute implementations in this
 // binary, rather than _purecall. Retain the header signatures and consume
 // their pure specifiers as constant initializers (no object storage).
@@ -35,11 +27,7 @@
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#define std ObservableStd
-#define Observer ObservableObserver
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -71,7 +59,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -80,7 +68,7 @@ class GameMode : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
     virtual bool AcceptData(void* data);
@@ -91,7 +79,7 @@ class GameModeLoading : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeLoading();
     virtual bool AcceptData(void* data);

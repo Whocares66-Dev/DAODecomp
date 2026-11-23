@@ -1,12 +1,8 @@
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // The standalone headers reconstruct bases also supplied by MessageObserver.h.
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
 #include "Messages/MessageObserver.h"
 // These two inherited slots have out-of-line implementations in this build.
 // Consume their pure specifiers without adding instance storage.
@@ -77,7 +73,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -90,7 +86,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     int pad0[(0xC0 - 0x28) / 4];
@@ -102,7 +98,7 @@ public:
     GUIChampionshipScoreboard(const GUIChampionshipScoreboard& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIChampionshipScoreboard();
     SmartData::Attribute<ECBase::ECDynArray<ChampionshipScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> GUIChampionshipScoreboard_data;
     int pad1[(0xDC - 0xC4) / 4];

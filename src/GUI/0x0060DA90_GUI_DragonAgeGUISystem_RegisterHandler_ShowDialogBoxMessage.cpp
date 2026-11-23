@@ -1,11 +1,11 @@
 // Keep the registry's legacy facade and vector independent of Observer's declarations.
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 #include "Messages/MessageReceiver.h"
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #include "GUI/ShowDialogBoxMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // The shared overload lists omit registration methods and receiver bases.

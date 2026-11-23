@@ -4,7 +4,7 @@ class LocString {
 public:
     LocString();
     __forceinline LocString(Conversation* conversation, unsigned int line, const LocString& defaultValue);
-    __forceinline ~LocString() { ((std::wstring*)textStorage)->~basic_string(); }
+    __forceinline ~LocString() { ((std::wstring*)textStorage)->~wstring(); }
     int a;
     int b;
     int textStorage[sizeof(std::wstring) / sizeof(int)];

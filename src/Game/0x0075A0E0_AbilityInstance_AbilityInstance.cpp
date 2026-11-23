@@ -3,28 +3,13 @@
 #include <windows.h>
 #undef GetClassInfo
 #undef RegisterClass
-// MessageObserver.h supplies the receiver and observer ABI used by SmartObject.
 #include "Messages/MessageObserver.h"
 
-// The standalone headers also declare private views of their peers and of
-// the vector implementation. Keep those views distinct in this TU.
-#define Observer ObservableObserverView
-#define vector ObservableVectorView
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 
-#define Observable ObserverObservableView
-#define Observer StandaloneObserver
-#define vector ObserverVectorView
 #include "Messages/Observer.h"
-#undef vector
-#undef Observer
-#undef Observable
 
-#define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
-#undef MessageReceiver
 
 class Ability;
 
@@ -70,7 +55,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

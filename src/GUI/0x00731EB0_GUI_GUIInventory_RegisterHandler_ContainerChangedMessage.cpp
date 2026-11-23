@@ -2,16 +2,8 @@
 #include <vector>
 #define GetClassInfo ObserverGetClassInfo
 #include "Messages/MessageReceiver.h"
-#define std ObserverStd
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
-#define ClassInfo ObserverClassInfo
-#define MessageReceiver ObserverMessageReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
-#undef ClassInfo
 #undef GetClassInfo
 #define ClassInfo MessageClassInfo
 #include "ContainerChangedMessage.h"

@@ -1,6 +1,11 @@
 #include <map>
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
+#include "GUI/GUIPaperdoll/Command.h"  // verified class header (tools/adopt.py)
+// SmartObject and its notifier use the same Messages::Observer declaration.
+#define DAO_USE_MESSAGE_OBSERVER_BASE
+#include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
+#undef DAO_USE_MESSAGE_OBSERVER_BASE
 
 class CCCreature;
 class MorphModel {
@@ -123,16 +128,11 @@ class SmartObject : public Messages::MessageObserver, public SmartAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     int unk58;
 };
 
-class TokenStringNotifier {
-public:
-    ~TokenStringNotifier();
-    int pad[19];
-};
 }
 
 namespace GUI {
@@ -142,19 +142,13 @@ public:
     ~HeadPreset();
 };
 
+namespace GUIPaperdoll {
 class GUIPaperdoll : public SmartData::SmartObject {
 public:
-    class Command {
-    public:
-        virtual ~Command();
-        virtual void Execute();
-        virtual void Finish();
-        bool done;
-    };
     class CharData;
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPaperdoll();
     void Teardown();
@@ -195,6 +189,8 @@ public:
 };
 }
 
+}
+
 namespace std {
 template<> vector<wstring>::~vector();
 template<> void vector<GUI::GUIPaperdoll::Command*>::_Tidy() throw();
@@ -204,7 +200,7 @@ template<> void vector<pair<wstring, int> >::_Tidy();
 }
 
 // FUNCTION: 0x007BCAA0
-GUI::GUIPaperdoll::~GUIPaperdoll() {
+GUI::GUIPaperdoll::GUIPaperdoll::~GUIPaperdoll() {
     if (commands.Size())
         commands.At(0)->Finish();
     commands.DeleteAllVirtual(false);

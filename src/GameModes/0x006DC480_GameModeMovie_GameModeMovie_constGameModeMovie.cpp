@@ -1,16 +1,11 @@
+namespace ECBase { template<class T> class ECDynArray; }
 #include "ECBase/ECString.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
 
-// The standalone reconstructions expose alternate declarations of the two
-// bases (and of vector). Keep those separate from MessageObserver's bases.
-#define Messages StandaloneMessages
-#define std ObserverContainers
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
 namespace ECBase {
     // String arrays use an out-of-line element-wise copy, not the shallow
@@ -42,7 +37,7 @@ public:
     virtual ~GameModeMovie();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     bool playing;
     char pad1[3];
     ECBase::ECDynArray<ECBase::ECString> movieQueue;

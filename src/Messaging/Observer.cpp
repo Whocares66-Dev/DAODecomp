@@ -1,4 +1,6 @@
 #include "../../include/Messages/Observer.h"
+#include "../../include/Messages/Observable.h"
+#include "Messages/Private/ObserverArray.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 // VC8 intrin.h and the Platform SDK disagree on volatile for these intrinsics.
 #define _interlockedbittestandset _dao_intrin_bittestandset
@@ -6,23 +8,46 @@
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-namespace Multithreading {
-
-}
 
 extern int g_observerMutex;
 
 extern Graphics* g_graphics;
 
 
+// These operations are out of line in the game.
+template<> std::vector<Messages::Observable*>::vector(size_type);
+template<> void std::vector<Messages::Observable*>::_Tidy() throw();
+
+__forceinline Messages::Observer::ObservedList::ObservedList(unsigned count)
+    : std::vector<Observable*>(count)
+{
+}
+
+// The address library identifies the game's default element as
+// std::vector<Messages::Observable*>::s_default. VC8 has no such SDK member.
+extern Messages::Observable* DAT_00C301BC;
+
+__forceinline unsigned Messages::Observer::ObservedList::count() const
+{
+    return _Myfirst == 0 ? 0 : (unsigned)(((int)_Mylast - (int)_Myfirst) >> 2);
+}
+
+__forceinline Messages::Observable*& Messages::Observer::ObservedList::atOrDefault(unsigned index)
+{
+    if (_Myfirst == 0 || index >= count()) return DAT_00C301BC;
+    Observable** volatile* data = &_Myfirst;
+    return (*data)[index];
+}
+
+
 // From src/Messaging/0x004E96B0_Messages_Observer_StopObserving.cpp
 // FUNCTION: 0x004E96B0
 void Messages::Observer::StopObserving(void* observable)
 {
-    Observable* piVar1 = static_cast<Observable*>(observable);
+    Observable* source = static_cast<Observable*>(observable);
     if (observable != 0) {
-        observed.VectorRemoveValue(observable);
-        piVar1->RemoveObserver(this);
+        reinterpret_cast<Core::VectorOps<void*>&>(observed).VectorRemoveValue(observable);
+        source->RemoveObserver(this);
     }
 }
 
@@ -30,7 +55,7 @@ void Messages::Observer::StopObserving(void* observable)
 // FUNCTION: 0x004E96E0
 void Messages::Observer::ObservableDestroyed(void* observable)
 {
-    observed.VectorRemoveValue(observable);
+    reinterpret_cast<Core::VectorOps<void*>&>(observed).VectorRemoveValue(observable);
     OnNotifierDestroyed(observable);
 }
 
@@ -45,9 +70,9 @@ Messages::Observer::Observer() : observed(0)
 void Messages::Observer::Observe(void* observable)
 {
     if (observable != 0) {
-        static_cast<Observable*>(observable)->Slot1(this);
-        if (observed.VectorIndexOf(&observable) == -1) {
-            observed.push_back(&observable);
+        static_cast<Observable*>(observable)->AddObserver(this);
+        if (reinterpret_cast<Core::VectorOps<void*>&>(observed).VectorIndexOf(&observable) == -1) {
+            reinterpret_cast<Core::VectorOps<void*>&>(observed).push_back(&observable);
         }
     }
 }
@@ -63,12 +88,12 @@ void Messages::Observer::StopObservingAll()
         }
     }
     unsigned int i = 0;
-    ECBase::ECDynArray<Messages::Observable*>* vec = &observed;
-    while (i != observed.size()) {
-        observed[i]->RemoveObserver(this);
+
+    while (i != observed.count()) {
+        observed.atOrDefault(i)->RemoveObserver(this);
         i = i + 1;
     }
-    observed.Clear(false);
+    reinterpret_cast<ECBase::ECDynArray<Observable*>&>(observed).Clear(false);
 }
 
 // From src/Messaging/0x004E9860_Messages_Observer_Observer.cpp

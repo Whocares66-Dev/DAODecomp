@@ -1,9 +1,6 @@
 // Candidate for 0x005D9340 CClientExoApp::~CClientExoApp.
 
-// MessageObserver.h includes its own receiver and observer declarations.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 
 // These specializations are supplied out of line in the executable.
@@ -13,14 +10,8 @@ template<> vector<wstring>::~vector();
 template<> void vector<void*>::_Tidy() throw();
 }
 
-// Keep Observer.h's single-parameter vector separate from the MSVC STL.
-#define std ObserverContainers
-#define Observer StandaloneObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef std
 
-// The STL included by MessageObserver.h already provides std::wstring.
 #define STDWSTRING_H
 #include "CKeyboardLCD.h"
 #undef GetClassInfo
@@ -33,6 +24,8 @@ struct ObserverNotification {};
 struct IndexedPointerMemberLookup {};
 struct NamedMemberLookup {};
 }
+
+#include "Messages/Private/ObserverArray.h"
 
 namespace ECBase {
 class ECString;
@@ -93,7 +86,7 @@ class CClientExoApp : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~CClientExoApp();
 

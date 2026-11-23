@@ -1,11 +1,7 @@
 // MessageObserver supplies its own receiver and observer base declarations.
 // Isolate the older standalone declarations from those canonical bases.
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
 #include <string>
@@ -43,7 +39,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 class TokenStore {
@@ -74,7 +70,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
 };
@@ -97,7 +93,7 @@ public:
     GUIPurchaseConfirm();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPurchaseConfirm();
     virtual void OnShow();

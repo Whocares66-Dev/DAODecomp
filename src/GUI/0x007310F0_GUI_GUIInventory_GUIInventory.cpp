@@ -15,23 +15,11 @@
 #include "Messages/MessageReceiver.h"
 
 // Keep the headers' embedded dependency views distinct from their owners.
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
-#define Observable ObserverObservable
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Observable
 
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverBase
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 
 #include "SmartData/TokenStringNotifier.h"
 
@@ -87,7 +75,7 @@ class GUIScene : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIScene();
     virtual void OnShow();
@@ -100,7 +88,7 @@ class GUIInventory : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIInventory();
     virtual void OnShow();

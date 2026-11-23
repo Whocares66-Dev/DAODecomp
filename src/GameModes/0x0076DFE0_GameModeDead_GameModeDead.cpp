@@ -1,16 +1,10 @@
 // The recovered headers contain incompatible embedded dependency declarations.
 // Scope those variants to their owning headers.
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 
 #include "Messages/MessageObserver.h"
 
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
 
 // These two slots have concrete base implementations in this build.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -19,11 +13,7 @@
 #undef GetMemberId
 #undef HasMember
 
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -57,7 +47,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -72,7 +62,7 @@ class GameModeDead : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeDead();
 };

@@ -105,7 +105,7 @@ public:
     std::vector<General::SafePointer> sharedAtlasTextures;
     std::vector<Multithreading::SynchSafePointer> iconAtlasTextures;
 
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

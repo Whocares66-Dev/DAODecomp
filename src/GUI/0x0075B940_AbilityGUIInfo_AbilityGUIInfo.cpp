@@ -3,9 +3,7 @@
 // Delay the wide string specialization until the recovered dependencies are read.
 #define wstring NativeWString
 // The recovered headers embed distinct versions of their dependencies.
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 // These slots have concrete inherited implementations in this build.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -13,16 +11,8 @@
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 #include <string>
 #undef wstring
 namespace std {
@@ -106,7 +96,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

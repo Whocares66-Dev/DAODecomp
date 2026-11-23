@@ -12,17 +12,9 @@
 
 // These verified snapshots describe overlapping dependencies differently.
 // Keep each snapshot intact in a separate scope.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-#define Observer ObservableObserver
-#define vector ObservableVector
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 
 namespace ECBase {
 template<class K> struct ECHashParams : stdext::hash_compare<K> {};
@@ -63,7 +55,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

@@ -7,18 +7,10 @@
 #undef RegisterClass
 // These independently verified headers contain incompatible dependency declarations.
 // Keep the auxiliary declarations scoped to their originating header.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
-#define Observer ObservableHeaderObserver
-#define vector ObservableHeaderVector
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -71,7 +63,7 @@ public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad[0x58 - 0x28];
 };

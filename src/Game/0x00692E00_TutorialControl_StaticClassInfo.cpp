@@ -1,10 +1,7 @@
 // Candidate for 0x00692E00 TutorialControl::StaticClassInfo.
 
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-// MessageObserver.h embeds its own ABI declaration of the receiver base.
-#define MessageReceiver MessageObserverReceiverBase
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 
 typedef Messages::ClassInfo ClassRecord;
 

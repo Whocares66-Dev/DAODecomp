@@ -1,7 +1,7 @@
-#define _HASH_MAP_ // IAttribute does not need hash_map in this translation unit.
+#include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
+
 
 namespace SmartData {
 class ObserverInitialization {
@@ -48,6 +48,5 @@ public:
 SmartData::Attribute::Attribute(void* value) : Storage(value)
 {
 }
-
 
 

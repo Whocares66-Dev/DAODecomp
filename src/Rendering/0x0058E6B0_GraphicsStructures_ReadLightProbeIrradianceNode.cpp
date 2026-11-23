@@ -17,7 +17,7 @@ struct ReadText {
     __forceinline ReadText(Gff4::StructReader* reader, unsigned id, const std::wstring& def) {
         reader->ReadWStringById(this, id, (void*)&def);
     }
-    __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(this)->~basic_string(); }
+    __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(this)->~wstring(); }
 };
 
 namespace GraphicsStructures {

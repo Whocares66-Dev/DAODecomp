@@ -1,11 +1,7 @@
 // Candidate for 0x0075AA50 Ability::~Ability.
 
 #include "Messages/MessageReceiver.h"
-// MessageObserver.h bundles a different receiver interface. Keep that base
-// distinct from the standalone receiver without changing either layout.
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 
 namespace ECBase {
 struct ECString;
@@ -51,7 +47,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

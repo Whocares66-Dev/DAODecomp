@@ -1,6 +1,5 @@
+#include <vector>
 #include "Messages/Observable.h"
-// IAttribute does not use its legacy hash_map dependency here.
-#define _HASH_MAP_
 #include "SmartData/IAttribute.h"
 namespace SmartData {
 class ObservableStorage : public Messages::Observable { public: ObservableStorage() { observers = 0; } };

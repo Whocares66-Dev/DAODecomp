@@ -1,12 +1,8 @@
 // Constructs the journal scene and registers its named attributes.
 
 #include "Messages/MessageObserver.h"
-namespace StandaloneReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
-namespace StandaloneObserverDeclarations {
 #include "Messages/Observer.h"
-}
 #include <windows.h>
 #include <xstring>
 #define throw(...)
@@ -93,7 +89,7 @@ public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -109,7 +105,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -131,7 +127,7 @@ public:
     GUIJournal();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIJournal();
     virtual void OnShow();
     virtual void Close();

@@ -1,13 +1,7 @@
 #include <vector>
 // Keep the legacy observer container and the consolidated observer distinct.
-#define vector ObserverVector
-#define Observer LegacyObserver
 #include "Messages/Observer.h"
-#undef Observer
-#undef vector
-#define MessageReceiver MessageObserverReceiver
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
 #include "Messages/MessageReceiver.h"
 #define Messages RegistryMessageSender
 #define vector RegistryVector
@@ -50,7 +44,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -59,7 +53,7 @@ class PRCGUIShared : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PRCGUIShared();
     static void* StaticClassInfo();

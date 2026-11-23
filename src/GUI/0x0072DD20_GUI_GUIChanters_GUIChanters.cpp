@@ -3,13 +3,9 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 // These independently verified headers also publish older versions of the
 // receiver and observer. Keep those versions in their own scopes.
-namespace ReceiverHeader {
 #include "Messages/MessageReceiver.h"
-}
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-namespace ObserverHeader {
 #include "Messages/Observer.h"
-}
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef GetClassInfo
 #undef RegisterClass
@@ -64,7 +60,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute, pu
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -81,7 +77,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -96,7 +92,7 @@ class GUIChanters : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIChanters();
 };
 }

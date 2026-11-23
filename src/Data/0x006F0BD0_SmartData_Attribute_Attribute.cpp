@@ -1,7 +1,6 @@
+#include <vector>
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-#define _HASH_MAP_ // IAttribute needs no hash_map definitions in this translation unit.
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef _HASH_MAP_
 
 namespace AbilityInstance_ns {}
 class AbilityInstance;
@@ -19,6 +18,7 @@ template <class T, class L, class S, class N> class Attribute;
 
 // Preserve the cleanup call through its potentially throwing member type.
 namespace std {
+template<> void vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::_Tidy() throw();
 template <> inline vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >::~vector() {
     void (vector::*tidy)() = &vector::_Tidy;
     (this->*tidy)();
@@ -64,6 +64,5 @@ template <>
 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::~Attribute()
 {
 }
-
 
 

@@ -1,7 +1,7 @@
-#define _HASH_MAP_ // IAttribute does not use its legacy STL dependency here.
+#include <vector>
 #include "SmartData/IAttribute.h"
-#undef _HASH_MAP_
 #include "Messages/Observable.h"
+
 
 class SaveFileInfo;
 namespace ECBase { template<class T> class ECDynArray; }
@@ -48,7 +48,5 @@ template<>
 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value)
 {
 }
-
-
 
 

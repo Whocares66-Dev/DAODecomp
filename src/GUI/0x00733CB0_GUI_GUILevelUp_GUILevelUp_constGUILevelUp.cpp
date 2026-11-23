@@ -28,7 +28,7 @@ public:
 class GUICharGenBase : public GUIScene {
 public:
     GUICharGenBase(const GUICharGenBase& src) : GUIScene(src) { field0xC0 = src.field0xC0; }
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
@@ -40,7 +40,7 @@ public:
 class GUILevelUp : public GUICharGenBase {
 public:
     GUILevelUp(const GUILevelUp& src);
-    virtual int* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();

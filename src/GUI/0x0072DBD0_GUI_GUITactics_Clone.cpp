@@ -8,18 +8,10 @@
 #undef HasMember
 
 // These headers carry distinct private definitions of the observer and vector types.
-namespace ObserverDeclarations {
 #include "Messages/Observer.h"
-}
-namespace ReceiverDeclarations {
 #include "Messages/MessageReceiver.h"
-}
 
-#define Observer ObservableObserver
-#define vector ObservableVector
 #include "Messages/Observable.h"
-#undef vector
-#undef Observer
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NamedMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
@@ -43,7 +35,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 }
 namespace GUI {
 class GUIScene : public SmartData::SmartObject { public: GUIScene(const GUIScene&); virtual void OnNotify(void*); int pad0[(0xC0-sizeof(SmartData::SmartObject))/4]; };
-class GUITactics : public GUIScene { public: GUITactics(const GUITactics& other) : GUIScene(other) { showCount = other.showCount; } virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~GUITactics(); unsigned int showCount; };
+class GUITactics : public GUIScene { public: GUITactics(const GUITactics& other) : GUIScene(other) { showCount = other.showCount; } virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUITactics(); unsigned int showCount; };
 }
 // FUNCTION: 0x0072DBD0
 void* GUI::GUITactics::Clone() { return new GUITactics(*this); }

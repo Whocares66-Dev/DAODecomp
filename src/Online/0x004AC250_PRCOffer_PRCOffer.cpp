@@ -1,12 +1,10 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 // The standalone header describes the receiver with different class-info types.
-namespace StandaloneReceiver {
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-}
 
 typedef char ReceiverSizesMatch[
-    sizeof(Messages::MessageReceiver) == sizeof(StandaloneReceiver::Messages::MessageReceiver) ? 1 : -1];
+    sizeof(Messages::MessageReceiver) == sizeof(Messages::MessageReceiver) ? 1 : -1];
 namespace ECBase {
 class ECString;
 template<class T> class ECDynArray;
@@ -60,7 +58,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };

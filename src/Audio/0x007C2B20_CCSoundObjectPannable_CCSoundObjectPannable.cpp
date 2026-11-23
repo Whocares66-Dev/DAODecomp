@@ -3,15 +3,9 @@
 // Candidate for 0x007C2B20 CCSoundObjectPannable::CCSoundObjectPannable.
 #include <xmmintrin.h>
 // Isolate incompatible support declarations carried by the verified headers.
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #include "Messages/MessageReceiver.h"
-#define MessageReceiver MessageObserverReceiver
-#define Observer MessageObserverObserver
 #include "Messages/MessageObserver.h"
-#undef Observer
-#undef MessageReceiver
 // Other matched SmartObject constructors inherit these two concrete methods.
 // Turn the incorrect pure specifiers into static constants without changing layout.
 #define HasMember(arg) HasMember(arg); static const int unusedPureHasMember
@@ -62,7 +56,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }

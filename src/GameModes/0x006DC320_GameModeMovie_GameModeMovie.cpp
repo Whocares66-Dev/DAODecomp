@@ -12,20 +12,11 @@
 #undef GetMemberId
 #undef HasMember
 
-// The standalone views overlap the base declarations in MessageObserver.h.
-namespace ReceiverView {
 #include "Messages/MessageReceiver.h"
-}
-namespace ObserverView {
 #include "Messages/Observer.h"
-}
 // Keep Observable itself in Messages; isolate its private container and
 // notification-only observer view from the full declarations above.
-#define std ObservableContainers
-#define Observer ObservableObserverView
 #include "Messages/Observable.h"
-#undef Observer
-#undef std
 
 namespace std { template<> vector<wstring>::~vector(); }
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
@@ -62,7 +53,7 @@ public:
     virtual ~GameModeMovie();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     int pad0[(0x88 - 0x84) / 4];
     std::vector<std::wstring> movieQueue;
 };

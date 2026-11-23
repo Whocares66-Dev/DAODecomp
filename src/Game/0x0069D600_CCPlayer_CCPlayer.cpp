@@ -1,3 +1,6 @@
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 // Candidate for 0x0069D600 CCPlayer::CCPlayer.
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)

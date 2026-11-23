@@ -1,9 +1,8 @@
-// Observable supplies the binary-compatible vector declaration; keep the
-// library vector pulled in by hash_map separate from that declaration.
-#define vector LibraryVector
+#include <vector>
 #include "SmartData/IAttribute.h"
-#undef vector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+
+template<> void std::vector<void*>::_Tidy() throw();
 
 namespace SmartData {
 inline IAttribute::~IAttribute() {}

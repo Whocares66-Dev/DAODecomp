@@ -6,7 +6,9 @@
 // The registry and observer headers model different parts of the VC8 vector.
 #define vector RegistryVector
 #define Messages RegistryMessageSender
+#define std RegistryContainers
 #include "MessageRegistry.h"
+#undef std
 #undef Messages
 #undef vector
 

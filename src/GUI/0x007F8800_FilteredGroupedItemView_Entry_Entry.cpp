@@ -1,8 +1,6 @@
 // The recovered headers embed independent versions of their dependencies.
 #define wstring LibraryWString
-#define Messages ReceiverDeclarations
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #include "Messages/MessageObserver.h"
 // These slots use the concrete base implementations in this binary.
 #define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
@@ -10,16 +8,8 @@
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#define Messages ObserverDeclarations
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
-#define Observer ObservableObserver
-#define std ObservableContainers
 #include "Messages/Observable.h"
-#undef std
-#undef Observer
 #undef wstring
 #include "StdWString.h"
 
@@ -77,7 +67,7 @@ public:
 	SmartObject();
 	virtual Messages::ClassInfo* GetClassInfo();
 	virtual void* Clone();
-	virtual void* RegisterClass();
+	virtual int RegisterClass();
 	virtual ~SmartObject();
 };
 }

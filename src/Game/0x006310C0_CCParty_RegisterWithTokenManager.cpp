@@ -1,3 +1,7 @@
+namespace ECBase { template<class T> class ECDynArray; }
+#define wstring ObserverSDKWString
+#include <vector>
+#undef wstring
 #include <windows.h>
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 

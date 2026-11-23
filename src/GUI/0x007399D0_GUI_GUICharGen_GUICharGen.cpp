@@ -1,12 +1,7 @@
+namespace ECBase { template<class T> class ECDynArray; }
 // These recovered headers carry overlapping dependency declarations.
-#define Messages ObserverInterface
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
-#undef Messages
-#define Messages ReceiverInterface
 #include "Messages/MessageReceiver.h"
-#undef Messages
 #define _purecall OnPaperdollChanged
 #include "GUI/IPaperdollLister.h"
 #undef _purecall
@@ -91,7 +86,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -105,7 +100,7 @@ public:
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     char pad[0xc0 - 0x58];
@@ -116,7 +111,7 @@ public:
     GUICharGenBase(const GUICharGenBase& other) : GUIScene(other), unkC0(other.unkC0) {}
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
     virtual void Close();
@@ -130,7 +125,7 @@ public:
     GUICharGen(const GUICharGen& other);
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUICharGen();
     virtual void OnShow();

@@ -1,19 +1,16 @@
+#define wstring VC8WideString
+#include <vector>
+#undef wstring
 // Candidate for 0x0048CE60 OnlineFeatures::~OnlineFeatures. Check: python tools/daocheck.py <this file>
 
 // The record and observer headers each carry a partial VC8 container declaration.
 
 #include "Online/DatedRecord.h"
 
-#define vector ObserverVector
 #include "Messages/Observer.h"
-#undef vector
 #include "Messages/MessageReceiver.h"
-#define Observer MessageObserverBase
-#define MessageReceiver MessageObserverReceiver
 #define wstring VC8WideString
 #include "Messages/MessageObserver.h"
-#undef MessageReceiver
-#undef Observer
 #include "ECBase/ECString.h"
 #undef wstring
 namespace std {
