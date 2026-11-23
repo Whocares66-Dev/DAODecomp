@@ -1,5 +1,5 @@
 #pragma once
-#include "RimLoadedMessage.h"
+#include "RimUnloadedMessage.h"
 namespace Gff4 { class StructReader; }
 #include "dao_vc8_intrin.h"
 #include <new>
@@ -28,7 +28,6 @@ namespace Messages {
 class IObservable { public: virtual ~IObservable() {} virtual void AddObserver(void*)=0; virtual void RemoveObserver(void*)=0; virtual void NotifyObservers(void*)=0; };
 class Observable : public IObservable { public: Observable() { observers=0; } virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); int observers; };
 }
-class RimUnloadedMessage : public Messages::GameMessage { public: RimUnloadedMessage(const std::wstring&); virtual ~RimUnloadedMessage(); std::wstring name; };
 #ifndef DAO_LIST_SWAP_TYPES
 namespace ECBase {
 class ECString : public std::wstring { public: bool EqualsNoCase(ECString*); };
