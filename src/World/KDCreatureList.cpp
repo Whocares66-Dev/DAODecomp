@@ -1,4 +1,5 @@
 #include "../../include/KDCreatureList.h"
+#include "../../include/KDCreatureNode.h"
 
 // From src/World/0x0067B580_KDCreatureList_PartitionAt.cpp
 // FUNCTION: 0x0067B580
@@ -10,7 +11,7 @@ void KDCreatureList::PartitionAt(KDCreatureList* list, int flag, float split, un
     KDCreatureNode* n = list->head;
     if (flag == 0) {
         while (n != 0 && lo->count < count) {
-            if (n->creature->coordA <= split) {
+            if (static_cast<KDCreature*>(n->creature)->coordA <= split) {
                 if (lo->head != 0) {
                     lo->node->next2 = n;
                 } else {
@@ -42,7 +43,7 @@ void KDCreatureList::PartitionAt(KDCreatureList* list, int flag, float split, un
         hi->node->next2 = 0;
     } else {
         while (n != 0 && lo->count < count) {
-            if (n->creature->coordB <= split) {
+            if (static_cast<KDCreature*>(n->creature)->coordB <= split) {
                 if (lo->head != 0) {
                     lo->node->next = n;
                 } else {
@@ -83,9 +84,9 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList* list, int flag, KDCreatureLis
     if (list->count > 1) {
         KDCreatureNode* head = list->head;
         KDCreatureNode* tail = list->node;
-        float* pa = &head->creature->coordA;
+        float* pa = &static_cast<KDCreature*>(head->creature)->coordA;
         if (flag == 0) {
-            float mid = (float)((tail->creature->coordA - *pa) * 0.5 + *pa);
+            float mid = (float)((static_cast<KDCreature*>(tail->creature)->coordA - *pa) * 0.5 + *pa);
             left->node = head;
             left->head = head;
             right->node = tail;
@@ -93,7 +94,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList* list, int flag, KDCreatureLis
             right->count = 1;
             left->count = 1;
             KDCreatureNode* n = head->next;
-            while (n != 0 && n->creature->coordA < mid) {
+            while (n != 0 && static_cast<KDCreature*>(n->creature)->coordA < mid) {
                 left->count++;
                 left->node = n;
                 n = n->next;
@@ -102,7 +103,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList* list, int flag, KDCreatureLis
             right->count = list->count - left->count;
             left->node->next = 0;
         } else {
-            float mid = (float)((tail->creature->coordB - pa[1]) * 0.5 + pa[1]);
+            float mid = (float)((static_cast<KDCreature*>(tail->creature)->coordB - pa[1]) * 0.5 + pa[1]);
             left->node = head;
             left->head = head;
             right->node = tail;
@@ -110,7 +111,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList* list, int flag, KDCreatureLis
             right->count = 1;
             left->count = 1;
             KDCreatureNode* n = head->next2;
-            while (n != 0 && n->creature->coordB < mid) {
+            while (n != 0 && static_cast<KDCreature*>(n->creature)->coordB < mid) {
                 left->count++;
                 left->node = n;
                 n = n->next2;

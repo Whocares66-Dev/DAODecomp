@@ -1,17 +1,11 @@
 #pragma once
 
+class KDCreatureNode;
+
 struct KDCreature {
     char pad0[0x120];
     float coordA;
     float coordB;
-};
-
-struct KDCreatureNode {
-    int unk0;
-    KDCreature* creature;
-    int unk8;
-    KDCreatureNode* next;
-    KDCreatureNode* next2;
 };
 
 class KDCreatureList {
