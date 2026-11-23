@@ -1,31 +1,43 @@
-// Isolate incompatible dependency declarations in the verified legacy headers.
+#include "ECBase/ECString.h"
 #include "Renderer/FrameBufferInstruction.h"
-#define ECString FilterECString
-// The original call sites also prove reference forms of these pointer-ABI calls.
-#define AddInstruction(arg) AddInstruction(arg); FrameBufferFilter(const std::wstring&, const std::wstring&); void* SetTextureParameter(const std::wstring&, void*)
-#include "Renderer/FrameBufferFilter.h"
-#undef AddInstruction
-#undef ECString
 #include "Renderer/FBIBindTarget.h"
 #include "Renderer/FBIRunSemantic.h"
-typedef std::wstring BlurString;
-#define std StageStd
-#define Refresh() Refresh(); FrameBufferStage(const ::BlurString&, int)
-#include "Renderer/FrameBufferStage.h"
-#undef Refresh
-#undef std
-#define FrameBufferFilter AssignFrameBufferFilter
-#include "Renderer/FBIAssignFloat32.h"
-#undef FrameBufferFilter
-// The native library string used by ECString is separate from legacy std::wstring.
-#define wstring NativeWideString
-#define vector NativeVector
-#define _Vector_iterator NativeVectorIterator
-#include "ECBase/ECString.h"
-#undef _Vector_iterator
-#undef vector
-#undef wstring
 #include "Renderer/FBRenderTargetResource.h"
+
+// Local declarations avoid the legacy headers' incompatible string and vector stand-ins.
+// These call sites construct ECString temporaries through 0x004C2480 and destroy
+// them through 0x004C0DB0; retain the out-of-line engine string operations.
+namespace Renderer {
+class FrameBufferStage {
+public:
+ virtual ~FrameBufferStage();
+ FrameBufferStage(const ECBase::ECString&, int);
+ void AddFilter(unsigned);
+ ECBase::ECString name;
+ int event;
+ bool filtersDirty;
+ int filterIds[4];
+};
+class FrameBufferFilter {
+public:
+ virtual ~FrameBufferFilter();
+ FrameBufferFilter(const ECBase::ECString&, const ECBase::ECString&);
+ void* SetTextureParameter(const ECBase::ECString&, void*);
+ void AddInstruction(void*);
+ void* FindSemantic(wchar_t*);
+ bool enabled4; char pad5[3];
+ ECBase::ECString name;
+ int instructions[4];
+ void* material;
+};
+class FBIAssignFloat32 : public FrameBufferInstruction {
+public:
+ virtual void Execute();
+ FBIAssignFloat32(FrameBufferFilter*, const wchar_t*, float);
+ float* target;
+ float value;
+};
+}
 
 #pragma auto_inline(on)
 namespace Renderer {
@@ -55,16 +67,16 @@ void Renderer::ShadowMaps::CreateBlurFilters() {
     FrameBufferFilter* v = new FrameBufferFilter(L"Vertical filter",L"GaussianBlur");
     if (!h->enabled4 || !v->enabled4) { delete h; delete v; delete s_partitions[i].stage; s_partitions[i].stage=0; }
     else {
-     s_partitions[i].horizontal = new FBIAssignFloat32((AssignFrameBufferFilter*)h,L"fBlurWidth",s_initialBlurWidth);
-     s_partitions[i].vertical = new FBIAssignFloat32((AssignFrameBufferFilter*)v,L"fBlurWidth",s_initialBlurWidth);
+     s_partitions[i].horizontal = new FBIAssignFloat32(h,L"fBlurWidth",s_initialBlurWidth);
+     s_partitions[i].vertical = new FBIAssignFloat32(v,L"fBlurWidth",s_initialBlurWidth);
      h->SetTextureParameter((const wchar_t*)L"Decal0",&s_partitions[i].resource->sync58);
      h->AddInstruction(s_partitions[i].horizontal);
-     h->AddInstruction(new FBIAssignFloat32((AssignFrameBufferFilter*)h,L"fWindowWidth",(float)s_partitionDescriptions[i].mapSize));
+     h->AddInstruction(new FBIAssignFloat32(h,L"fWindowWidth",(float)s_partitionDescriptions[i].mapSize));
      h->AddInstruction(new FBIBindTarget((RenderTarget*)s_temporaryTarget,0,0));
      h->AddInstruction(new FBIRunSemantic(h,h->FindSemantic(L"HBlurShadow"),s_temporaryTarget));
      v->SetTextureParameter((const wchar_t*)L"Decal0",&s_temporaryTarget->sync58);
      v->AddInstruction(s_partitions[i].vertical);
-     v->AddInstruction(new FBIAssignFloat32((AssignFrameBufferFilter*)v,L"fWindowHeight",(float)s_partitionDescriptions[i].mapSize));
+     v->AddInstruction(new FBIAssignFloat32(v,L"fWindowHeight",(float)s_partitionDescriptions[i].mapSize));
      v->AddInstruction(new FBIBindTarget((RenderTarget*)s_partitions[i].resource,0,0));
      v->AddInstruction(new FBIRunSemantic(v,v->FindSemantic(L"VBlurShadow"),s_partitions[i].resource));
      s_partitions[i].stage->AddFilter((unsigned)h); s_partitions[i].stage->AddFilter((unsigned)v); s_effect->AddStage((unsigned)s_partitions[i].stage);
