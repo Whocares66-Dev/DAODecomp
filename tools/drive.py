@@ -298,6 +298,25 @@ def read_jsonl(path):
     return out
 
 
+
+def local_when(row):
+    """A row's time as local ISO text, comparable across machines. VM rows (vm_event/host) carry naive UTC times; other
+    naive times are local; aware times are converted (2026-11-22 19:55: requeues of VM-run jobs were compared as text
+    against UTC attempt times, judged older, ignored, and the jobs re-triaged)."""
+    import datetime as _dt
+    w = row.get('when', '') if isinstance(row, dict) else ''
+    if not w:
+        return ''
+    try:
+        t = _dt.datetime.fromisoformat(w.replace('Z', '+00:00'))
+    except ValueError:
+        return w
+    if t.tzinfo is None and (row.get('vm_event') or row.get('host')):
+        t = t.replace(tzinfo=_dt.timezone.utc)
+    if t.tzinfo is not None:
+        t = t.astimezone().replace(tzinfo=None)
+    return t.isoformat()
+
 class Pipeline:
     def __init__(self, a):
         self.a = a
@@ -654,7 +673,7 @@ class Pipeline:
                     continue
                 prev = last.get(job, {})
                 req = forced.get(job, {})
-                if req.get('when', '') <= prev.get('when', ''):
+                if local_when(req) <= local_when(prev):
                     req = {}
                 if (self.a.requeued_only and not req) or (self.a.batch_worker and prev.get('result') == 'match'):
                     continue
@@ -666,7 +685,7 @@ class Pipeline:
                 if layer >= len(self.groups):
                     self.to_triage(job, job.split(':',1)[1], 0, self.top_reason(len(self.groups)-1), prev.get('notes',''))
                     continue
-                self.meta[job] = dict(kind=work_id.kind(job), layer=layer, effort='medium', budget=25,
+                self.meta[job] = dict(kind=req.get('kind') or work_id.kind(job), layer=layer, effort='medium', budget=25,
                                       explicit={k:req[k] for k in ('effort','budget') if req.get(k)})
                 self.meta[job]['why'] = req.get('hint') or prev.get('notes','')
                 self.queue.append((job, job.split(':',1)[1], 0, layer))
@@ -699,7 +718,7 @@ class Pipeline:
         for cost, addr, size, sub, name in rows:
             if addr in triaged or addr in self.taken or addr in queued_front:
                 continue
-            if addr in forced and forced[addr].get('when', '') > self.requeue_cutoff(addr):
+            if addr in forced and local_when(forced[addr]) > self.requeue_cutoff(addr):
                 want = config.split_effort(forced[addr].get('tier') or '')[0]
                 if not self.a.batch_worker and want and want not in self.model_group and (codex_model(want) or agy_model(want) or '@' in want or ':' in want) \
                         and 'layer' not in forced[addr]:
@@ -783,7 +802,7 @@ class Pipeline:
             for r in read_jsonl(ATTEMPTS):
                 if r.get('result') == 'giveup':
                     a = work_id.key(r['address'])
-                    last[a] = max(last.get(a, ''), r.get('when', ''))
+                    last[a] = max(last.get(a, ''), local_when(r))
             self._cutoffs, self._cutoffs_at = last, self._refill_no
         return self._cutoffs.get(addr, '')
 
@@ -1208,7 +1227,7 @@ class Pipeline:
             import source_jobs
             plan, workspace, command, prompt = source_jobs.assignment(REPO, addr, budget)
             writable = source_jobs.writable(plan)
-            if addr.startswith('adopt:'):
+            if addr.startswith('adopt:src/'):
                 writable += ['class-files.txt', 'include/**', 'src/**']
             if backend == 'codex':
                 env['DAO_CHECK_WORK'] = str(REPO/workspace/'.checker')
