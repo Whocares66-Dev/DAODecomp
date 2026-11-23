@@ -14,8 +14,8 @@ public:
     void ReleaseChildren();
     int unk8C;
     ResourceSource* child90;
-    std::vector<std::wstring> list94;
-    std::wstring folder;
+    std::vector<ECBase::ECString> list94;
+    ECBase::ECString folder;
 };
 }
 
