@@ -1,13 +1,5 @@
-#include "GRefCountBase.h"
-
-namespace ImageDescHeader {
 #include "GFxTextImageDesc.h"
-}
-namespace HTMLImageTagDescHeader {
 #include "GFxTextHTMLImageTagDesc.h"
-}
-using ImageDescHeader::GFxTextImageDesc;
-using HTMLImageTagDescHeader::GFxTextHTMLImageTagDesc;
 
 struct RefCountDispatch {
     void (__fastcall *addRef)(GRefCountBaseImpl*, int);

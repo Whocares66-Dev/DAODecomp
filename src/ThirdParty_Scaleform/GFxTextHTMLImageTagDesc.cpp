@@ -1,6 +1,6 @@
 #include "../../include/GFxTextHTMLImageTagDesc.h"
 
-GFxTextImageDesc::GFxTextImageDesc() throw() {
+__forceinline GFxTextImageDesc::GFxTextImageDesc() throw() {
  unk10=0; unk14=0; *(volatile int*)&unk18=0; unk1C=0; unk20=0; unk24=0;
  matrix.SetIdentity();
 }
