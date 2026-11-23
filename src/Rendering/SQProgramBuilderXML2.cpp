@@ -1,6 +1,6 @@
 #include "../../include/Renderer/SQProgramBuilderXML2.h"
 #include <stddef.h>
-extern wchar_t g_emptyString[];
+extern ECBase::ECString g_emptyString;
 inline XMLParser2::IBuilder::~IBuilder() {}
 struct StateKey { StateKey(); int words[3]; };
 template<class T> struct ECStack { T* Top(const void*); };
@@ -15,19 +15,20 @@ void XML_SetCharacterDataHandler(void*, void*);
 namespace XMLParser2 { namespace XMLBuilderBase {
 void StartElementCallback(); void EndElementCallback(); void CharacterDataCallback();
 } }
-struct NameStorage { unsigned words[sizeof(std::wstring)/sizeof(unsigned)]; };
+struct NameStorage { unsigned words[sizeof(ECBase::ECString)/sizeof(unsigned)]; };
 __forceinline void* operator new(size_t, NameStorage& storage) { return storage.words; }
 namespace {
 class TemporaryName {
     NameStorage storage;
 public:
-    __forceinline TemporaryName(const char* value) { new (storage) std::wstring(value); }
-    __forceinline TemporaryName(unsigned short** attributes) { new (storage) std::wstring((const wchar_t*)attributes[1]); }
-    __forceinline ~TemporaryName() { get().~basic_string(); }
-    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage.words); }
+    __forceinline TemporaryName(const char* value) { new (storage) ECBase::ECString(value); }
+    __forceinline TemporaryName(unsigned short** attributes) { new (storage) ECBase::ECString((const wchar_t*)attributes[1]); }
+    __forceinline ~TemporaryName() { get().~ECString(); }
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage.words); }
 };
 }
-__forceinline void SetName(Renderer::SubmissionGroup* group, const std::wstring& name) { group->name = name; }
+// Companion headers retain std::wstring layouts; these call sites use pool strings.
+__forceinline void SetName(Renderer::SubmissionGroup* group, const ECBase::ECString& name) { reinterpret_cast<ECBase::ECString&>(group->name) = name; }
 namespace Graphics { unsigned __int64 ParseMaterialCategory(unsigned short*); }
 namespace Renderer {
 void* CreateAffinityDirective(int, const void*);
@@ -192,7 +193,7 @@ void Renderer::SQProgramBuilderXML2::ReadProgramId(wchar_t** attrs)
         switch (state) {
         case 1:
             if (_wcsicmp(attrs[0], L"id") == 0) {
-                program->name = std::wstring(attrs[1]);
+                reinterpret_cast<ECBase::ECString&>(program->name) = ECBase::ECString(attrs[1]);
             }
             break;
         }
@@ -472,7 +473,7 @@ void Renderer::SQProgramBuilderXML2::ParseTrigger(unsigned short* text)
     unsigned short* eventName = text;
     if (text == 0)
         eventName = (unsigned short*)wcstok(0, L" \t");
-    reinterpret_cast<ECBase::ECString*>(&this->text)->Assign(L"trigger");
+    this->text.Assign(L"trigger");
     int b = ParseFBEffectEvent(eventName);
     switch (b) {
     case 2:
@@ -718,7 +719,7 @@ void Renderer::SQProgramBuilderXML2::ParseInclude(int arg)
     int parseState = 0;
     AffinityDirective* directive = 0;
     arg = 10;
-    reinterpret_cast<ECBase::ECString*>(&this->text)->Assign(L"include");
+    this->text.Assign(L"include");
     if (token != 0) {
         do {
             if (parseState == 4) break;
@@ -790,7 +791,7 @@ void Renderer::SQProgramBuilderXML2::ParseExclude(int arg)
     if (arg == 0) {
         s = wcstok(0, L" \t");
     }
-    reinterpret_cast<ECBase::ECString*>(&this->text)->Assign(L"exclude");
+    this->text.Assign(L"exclude");
     if (s != 0) {
         do {
             if (state == 2) goto LAB_end;

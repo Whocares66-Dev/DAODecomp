@@ -90,7 +90,7 @@ public:
     SubmissionStage* stage; // +0x10
     Core::ListQueue<int> items; // +0x14
     unsigned unk20; // reserved list state at +0x20
-    std::wstring text; // +0x24; ECString operations use this same string storage
+    ECBase::ECString text; // +0x24; engine pool string
     int field40; // +0x40
 };
 }
