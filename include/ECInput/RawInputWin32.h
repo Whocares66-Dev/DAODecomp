@@ -3,7 +3,7 @@
 #include "IRawInput.h"
 #include "InputWord.h"
 #include "Input/StateAnswer.h"
-#include "InputMapper/KeyWord.h"
+#include "Event.h"
 
 namespace ECMemory { void operator_delete(void* p); }
 namespace std {
@@ -78,12 +78,6 @@ public:
 };
 }
 namespace ECInput {
-struct Event {
-    InputMapper::KeyWord key;
-    unsigned int timestamp, sequence;
-    Event();
-    Event(unsigned int* word, unsigned int* state, unsigned int timestamp, unsigned int sequence);
-};
 class IDirectInputDevice8 {
 public:
     virtual int __stdcall QueryInterface(void* riid, void** out);

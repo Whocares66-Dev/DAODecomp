@@ -5,11 +5,12 @@
 #include "InputMapper/KeyWord.h"
 
 namespace ECInput {
-class Event {
+struct Event {
 public:
     InputMapper::KeyWord key;
     unsigned int timestamp;
     unsigned int sequence;
+    Event();
     Event(unsigned int* word, unsigned int* state, unsigned int timestamp, unsigned int sequence);
 };
 }
