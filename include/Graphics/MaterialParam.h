@@ -16,7 +16,7 @@ public:
     virtual void vf1C();  /* new slot 7, not yet matched */
     virtual void SetValue(const void* data, unsigned int size, void* block) = 0;
     virtual void vf24();  /* new slot 9, not yet matched */
-    virtual /*?*/ void GetValueSize(/* signature not read: see the disassembly */);  /* new slot 10, not yet matched, named after Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize */
+    virtual unsigned int GetValueSize();  // new slot 10: the value's size in bytes (TemplateShaderParam<Math::Matrix4x4f> 0x0050FCA0 returns 0x40)
     void SetName(void* name);
     void* GetName();
     MaterialParam(int kind);
