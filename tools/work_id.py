@@ -4,7 +4,9 @@ from pathlib import PureWindowsPath
 import re
 
 WORK = {'functions': {'function'}, 'classes': {'class'}, 'both': {'function', 'class'},
-        'adopt': {'adopt'}}
+        'adopt': {'adopt'},
+        # every kind at once: work of all kinds exists together, and one kind at a time left machines idle (2026-11-22)
+        'all': {'function', 'class', 'adopt'}}
 
 
 def kind(job):

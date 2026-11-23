@@ -196,7 +196,7 @@ def main():
             log('phase %s done' % phase)
         if 'decompile' not in done:
             # 1. decompile: functions (and any class jobs) until the function queue is empty on both machines
-            set_work('both')
+            set_work('all')
             time.sleep(120)
         # done when nothing is running on either machine: the queue also lists functions whose last attempt gave up,
         # which the pipeline does not retry until they are requeued, so it never reaches zero (2026-11-22)
@@ -209,7 +209,7 @@ def main():
             rc, out = run(['tools/consolidate_drive.py', 'script'])
             rc, out = run(['tools/consolidate_drive.py', 'recheck'])
             if inventory('classes'):
-                set_work('classes')
+                set_work('all')
                 time.sleep(120)
                 wait(lambda: inventory('classes') == 0 and active_kinds()['class'] + vm_left() <= 5, 'consolidate')
             finished('consolidate')
@@ -223,7 +223,7 @@ def main():
                 mech = subprocess.Popen([sys.executable, 'tools/adopt.py', '--all', '--min-files', '2'], cwd=REPO,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 mech_done = lambda: mech.poll() is not None
-            set_work('adopt')
+            set_work('all')
             time.sleep(120)  # let both machines dispatch before judging; files that failed every layer stay counted
             wait(lambda: mech_done() and active_kinds()['adopt'] + vm_left() <= 5, 'adopt', limit=6 * 3600)
             finished('adopt')
@@ -235,7 +235,7 @@ def main():
         go = OUT / ('continue-%d' % rnd)
         (OUT / ('review-%d.json' % rnd)).write_text(json.dumps(dict(round=rnd, start=start, end=end, gained=gained,
                                                                    when=now())), encoding='utf-8')
-        set_work('functions')
+        set_work('all')
         log('round %d measured: gained %s; waiting for review (create %s to continue)' % (rnd, gained, go.name))
         while not go.exists():
             time.sleep(60)
@@ -247,7 +247,7 @@ def main():
         STATE.write_text(json.dumps(state), encoding='utf-8')
         log('round %d done: gained %s; requeued %d set-asides' % (rnd, gained, requeued))
         if gained['functions'] < a.min_functions and gained['classes'] < a.min_classes and requeued == 0:
-            set_work('functions')
+            set_work('all')
             log('STOP: round %d added %d functions and %d classes (below %d and %d); no more improvement'
                 % (rnd, gained['functions'], gained['classes'], a.min_functions, a.min_classes))
             return 0
