@@ -3,7 +3,7 @@
 #include <Multithreading/ScopedLock.h>
 #include <CameraRigBehaviour.h>
 
-#include <xutility>
+#include <vector>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 extern void* DAT_00C355F8;
@@ -49,23 +49,15 @@ public:
 };
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    ECBase::ECDynArray<T> items;
-    vector(unsigned int count);
-    void push_back(const T& value);
-    void resize(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    unsigned int size();
-    unsigned int size() const { return items.first == 0 ? 0 : (unsigned int)(items.last - items.first); }
-    T& operator[](unsigned int i) { if (!(i < items.size())) _invalid_parameter_noinfo(); return items.first[i]; }
-    T* GetAt(unsigned int i) { if (i < items.size()) return &(*this)[i]; return (T*)&DAT_00C355F8; }
-    T* At(unsigned int i) { if (i < items.size()) return &(*this)[i]; return &ECBase::ECDynArray<T>::s_default; }
-    T& Ref(unsigned int i) { if (i < items.size()) return (*this)[i]; return (T&)DAT_00c33ae4; }
-};
-}
+// Keep these library operations out of line, as in the executable.
+template<> std::vector<void*>::vector(size_type);
+template<> std::vector<unsigned int>::vector(size_type);
+template<> std::vector<void*>::~vector() throw();
+template<> std::vector<unsigned int>::~vector() throw();
+template<> void std::vector<void*>::push_back(void* const&);
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+template<> void std::vector<unsigned int>::resize(size_type);
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 template<int N> class ChunkPool {
 public:
@@ -81,3 +73,10 @@ public:
     unsigned int usedCount; // +0x20
     Multithreading::Mutex mutex; // +0x24, sizeof = 0x44
 };
+
+// The 8-byte pool constructor is inlined into LockedQueue's constructor.
+template<> __forceinline ChunkPool<8>::ChunkPool(unsigned int count)
+    : chunks(0), records(0), usedCount(0), mutex(false, 0)
+{
+    if (count > 0) Grow(count);
+}

@@ -3,55 +3,6 @@
 
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<> class vector<CameraRigBehaviour*> {
-    typedef CameraRigBehaviour* T;
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-
-    struct iterator {
-        vector* owner;
-        T* ptr;
-
-        iterator(vector* v, T* p) : owner(v), ptr(p) {
-            if (v->first > p)
-                _invalid_parameter_noinfo();
-        }
-    };
-
-    __declspec(noalias) iterator insert(iterator where, const T& value);
-
-    unsigned int size() const {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-
-    unsigned int capacity() const {
-        return first == 0 ? 0 : (unsigned int)(end - first);
-    }
-
-    T& operator[](unsigned int i) {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-
-    static __forceinline T* fill(T* p, const T& value) {
-        *p = value;
-        return p + 1;
-    }
-
-    void push_back(const T& value) {
-        if (size() < capacity())
-            last = fill(last, value);
-        else
-            insert(iterator(this, last), value);
-    }
-};
-}
-
 namespace ECBase {
 template<> class ECDynArray<CameraRigBehaviour*> : public std::vector<CameraRigBehaviour*> {
     typedef CameraRigBehaviour* T;

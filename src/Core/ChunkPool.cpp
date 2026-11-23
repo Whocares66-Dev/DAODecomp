@@ -1,5 +1,19 @@
 #include "../../include/ChunkPool.h"
 
+// VC8 checked vectors share this storage layout with ECDynArray.
+namespace {
+__forceinline unsigned int* GetRecordAt(std::vector<unsigned int>& records, unsigned int i) {
+    ECBase::ECDynArray<unsigned int>& items = *(ECBase::ECDynArray<unsigned int>*)&records;
+    if (i < items.size()) return &items.Checked(i);
+    return (unsigned int*)&DAT_00C355F8;
+}
+__forceinline unsigned int& RecordRef(std::vector<unsigned int>& records, unsigned int i) {
+    ECBase::ECDynArray<unsigned int>& items = *(ECBase::ECDynArray<unsigned int>*)&records;
+    if (i < items.size()) return items.Checked(i);
+    return DAT_00c33ae4;
+}
+}
+
 // From src/Core/0x006B3FC0_ChunkPool_Grow.cpp
 // FUNCTION: 0x006B3FC0
 template<int N>
@@ -12,10 +26,10 @@ bool ChunkPool<N>::Grow(unsigned int count)
     }
     chunks.push_back((void*)chunk);
     std::vector<unsigned int>& recs = records;
-    unsigned int used = recs.items.size();
+    unsigned int used = ((ECBase::ECDynArray<unsigned int>*)&recs)->size();
     recs.resize(used + n);
     for (unsigned int i = 0; i < n; ++i, chunk = (char*)chunk + N) {
-        *(void**)recs.GetAt(used + i) = chunk;
+        *(void**)GetRecordAt(recs, used + i) = chunk;
     }
     return true;
 }
@@ -31,8 +45,8 @@ template<int N> void ChunkPool<N>::Release(unsigned int* value) {
  if (idx == (unsigned int)-1) return;
  if (idx >= usedCount) return;
  --usedCount;
- records.Ref(idx) = records.Ref(usedCount);
- records.Ref(usedCount) = *value;
+ RecordRef(records, idx) = RecordRef(records, usedCount);
+ RecordRef(records, usedCount) = *value;
  *value = 0;
 }
 template void ChunkPool<160>::Release(unsigned int*);
@@ -46,8 +60,8 @@ void ChunkPool<N>::ReleaseAll()
     if (usedCount > 0) {
         do {
             unsigned int* ref;
-            if (i < records.items.size()) {
-                ref = records.items.first + i;
+            if (i < ((ECBase::ECDynArray<unsigned int>*)&records)->size()) {
+                ref = ((ECBase::ECDynArray<unsigned int>*)&records)->first + i;
             } else {
                 ref = &ECBase::ECDynArray<unsigned int>::s_default;
             }
@@ -94,13 +108,13 @@ bool ChunkPool<160>::Grow(unsigned int n)
     n = (unsigned int)p;
     ((std::vector<unsigned int>*)this)->push_back(n);
     std::vector<unsigned int>* fl = &records;
-    unsigned int idx = fl->items.size();
+    unsigned int idx = ((ECBase::ECDynArray<unsigned int>*)fl)->size();
     fl->resize(idx + cnt);
     if (cnt > 0) {
         n = idx * 4;
         do {
             unsigned int* slot;
-            fl->items.AtOffset(idx, n, slot);
+            ((ECBase::ECDynArray<unsigned int>*)fl)->AtOffset(idx, n, slot);
             _ReadWriteBarrier();
             n = n + 4;
             *slot = (unsigned int)p;
@@ -122,11 +136,11 @@ void* ChunkPool<N>::Acquire()
     void* result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1)) {
-        unsigned int count = records.items.size();
+        unsigned int count = ((ECBase::ECDynArray<unsigned int>*)&records)->size();
         unsigned int idx = usedCount;
         if (idx < count) {
             usedCount = idx + 1;
-            result = *(void**)records.items[idx];
+            result = *(void**)(*(ECBase::ECDynArray<unsigned int>*)&records)[idx];
         } else {
             if (count <= 1) {
                 count = 1;
@@ -134,7 +148,7 @@ void* ChunkPool<N>::Acquire()
             if (Grow(count)) {
                 idx = usedCount;
                 usedCount = idx + 1;
-                result = *(void**)records.items[idx];
+                result = *(void**)(*(ECBase::ECDynArray<unsigned int>*)&records)[idx];
             }
         }
         lock.Unlock();
