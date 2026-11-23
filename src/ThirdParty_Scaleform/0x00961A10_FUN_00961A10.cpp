@@ -3,16 +3,11 @@
 struct Tag;
 class GFxLoadProcess;
 
-// The compacted-font header describes its base independently of GFxFont.h.
-#define GFxFont GfxFontBase
 #define GMemory GfxFontMemory
 #define pad60 pad60; void FUN_00961A10(GFxLoadProcess*, const Tag&)
-#define vf38() const* vf38() const
 #include "GFxFontDataCompactedGfx.h"
-#undef vf38
 #undef pad60
 #undef GMemory
-#undef GFxFont
 
 #define unk3C unk3C; int FUN_00915D70(char*, unsigned)
 #include "GFxStream.h"
@@ -29,9 +24,7 @@ class GFxLoadProcess;
 #undef _interlockedbittestandset
 
 // This header supplies the complete GMemory allocation interface.
-#define GFxFont FontDataBase
 #include "GFxFontData.h"
-#undef GFxFont
 
 struct Tag {
     unsigned pad0[2];
@@ -103,11 +96,11 @@ void GFxFontDataCompactedGfx::FUN_00961A10(GFxLoadProcess* input, const Tag& tag
 
     typedef GFxCompactedFont<GPodVector<unsigned char> > CompactedFont;
     reinterpret_cast<CompactedFont*>(&data)->FUN_009613D0(0);
-    reinterpret_cast<float&>(pad10[2]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x70);
-    reinterpret_cast<float&>(pad10[0]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x68);
-    reinterpret_cast<float&>(pad10[1]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x6c);
+    unk18 = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x70);
+    unk10 = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x68);
+    unk14 = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x6c);
     FUN_00910540(stream, "read font \"%s\"\n", static_cast<const char*>(vf38()));
-    pad10[3] = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x60);
+    unk1C = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x60);
     if (buffer)
         GMemory::Free(buffer);
 }

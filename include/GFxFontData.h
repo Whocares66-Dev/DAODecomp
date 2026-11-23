@@ -1,5 +1,5 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFxFont.h"
 #include <windows.h>
 #include <string.h>
 #include "dao_vc8_intrin.h"
@@ -22,42 +22,23 @@ struct HashIndex { HTable* table; unsigned FUN_00960E10(const unsigned short*,un
 struct DAOHashTable { int unk0; unsigned mask; };
 class DAOHashOwner { public: DAOHashTable* table; int Lookup(const unsigned char*); void Destroy(); };
 extern float DAT_00B4CC88;
-class GFxFont : public GRefCountBase<GFxFont> {
-public:
- __forceinline GFxFont(unsigned flags=0) : unk10(0),unk14(0),unk18(0),unk1C(flags) { SetRefCountMode(1); }
- virtual ~GFxFont() throw() {}
- virtual int GetTechnique() = 0;
- virtual void vf08(void*) {}
- virtual int FUN_00962840(unsigned short) = 0;
- virtual void vf10() = 0; virtual void vf14() = 0;
- virtual GRefCountedObject* Get(unsigned,unsigned) = 0;
- virtual void vf1C() = 0;
- virtual float v8(unsigned) = 0;
- virtual float vfunction10(unsigned short,unsigned short) = 0;
- virtual float FUN_0095E410(unsigned) = 0;
- virtual float vfunction12(unsigned) = 0;
- virtual Rect* FUN_0095E4C0(unsigned,Rect*) = 0;
- virtual int GetColumnCount(); virtual void vf38() = 0;
- virtual bool vf3C() { return true; } virtual void vf40();
- float unk10,unk14,unk18; unsigned unk1C;
-};
 class GFxFontData : public GFxFont {
 public:
  GFxFontData() throw(); GFxFontData(const char*,unsigned) throw();
  virtual ~GFxFontData() throw();
- virtual int GetTechnique();
+ virtual GFxFont* GetTechnique();
  virtual void vf08(void*);
- virtual int FUN_00962840(unsigned short);
+ virtual int vf0C(unsigned short);
  virtual void vf10(); virtual void vf14();
  virtual GRefCountedObject* Get(unsigned,unsigned);
  virtual void vf1C();
- virtual float v8(unsigned);
- virtual float vfunction10(unsigned short,unsigned short);
- virtual float FUN_0095E410(unsigned);
+ virtual float vfunction9(unsigned);
+ virtual float vfunction10(unsigned,unsigned);
+ virtual float vfunction11(unsigned);
  virtual float vfunction12(unsigned);
- virtual Rect* FUN_0095E4C0(unsigned,Rect*);
- virtual int GetColumnCount(); virtual void vf38();
- virtual bool vf3C(); virtual void vf40();
+ virtual Rect* vf30(unsigned,Rect*);
+ virtual int GetColumnCount(); virtual const char* vf38() const;
+ virtual bool vf3C(); virtual void* vfunction17(void*);
  char* unk20; Node* unk24;
  Buf28 unk28;
  union { Table* table; HashIndex data; };

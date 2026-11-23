@@ -10,10 +10,8 @@
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
 
-// These headers embed different declarations for identically named types.
-namespace FontAPI {
 #include "GFxFont.h"
-}
+#include "GRefCountImpl.h"
 namespace FontResourceAPI {
 #include "GFxFontResource.h"
 }
@@ -25,7 +23,7 @@ struct State { int state; GFxResource* owner; };
 struct FUN_0090BE50_Class { int FUN_0090BE50(State*, ResourceHandle*); };
 struct FontProvider {
     virtual void vf00();
-    virtual FontAPI::GFxFont* CreateFont(int, unsigned);
+    virtual GFxFont* CreateFont(int, unsigned);
 };
 
 ResourceHandle* FUN_0095EBD0(ResourceHandle*, int, unsigned, FontProvider*);
@@ -40,7 +38,7 @@ GRefCountBaseImpl* FUN_00960450(int a, unsigned b, FontProvider* source, FUN_009
     State value = {0, 0};
     GRefCountBaseImpl* result = 0;
     if (library->FUN_0090BE50(&value, key) == 3) {
-        FontResourceAPI::GFxFont* font = reinterpret_cast<FontResourceAPI::GFxFont*>(source->CreateFont(a, b));
+        GFxFont* font = source->CreateFont(a, b);
         if (font) {
             void* mem = GMemory::Alloc(sizeof(FontResourceAPI::GFxFontResource));
             if (mem) result = reinterpret_cast<GRefCountBaseImpl*>(new(mem) FontResourceAPI::GFxFontResource(font, &handle));
@@ -48,7 +46,7 @@ GRefCountBaseImpl* FUN_00960450(int a, unsigned b, FontProvider* source, FUN_009
         }
         if (result) reinterpret_cast<FUN_0090BC40_Class*>(value.owner)->FUN_0090BC40(result);
         else reinterpret_cast<Owner*>(value.owner)->FUN_0090BCE0("");
-        if (font) font->unk8->release(font, 0);
+        if (font) font->referenceOps->release(font, 0);
     } else result = FUN_0090B860(&value.state);
     if (value.state == 1) value.owner->Release();
     else if (value.state >= 2) static_cast<FontResourceAPI::RefOps*>(value.owner->unk8)->release(value.owner, 0);

@@ -1,4 +1,5 @@
 #pragma once
+#include "GFxFont.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 struct GFxFontResource;
@@ -9,9 +10,7 @@ struct Fn { void* pad[1]; void (__fastcall *fn)(void*, int); };
 struct Ref { int pad[2]; Fn* tbl; };
 struct RefOps { void (__thiscall *add)(void*); void (__fastcall *release)(void*, int); };
 struct Font { virtual void f0(); virtual Font* f1(); int unk4; RefOps* unk8; };
-struct GFxFont;
 struct RefVtable { void (__thiscall *add)(GFxFont*); void (__fastcall *release)(GFxFont*, int); };
-struct GFxFont { virtual void vf0(); virtual GFxFont* vf1(); int unk4; RefVtable* unk8; };
 struct ResourceHandleOps { virtual void vf0(); virtual void AddRef(int); virtual void Release(int); };
 struct ResourceHandle { ResourceHandleOps* ops; int value; };
 class GNewOverrideBase {};
