@@ -240,17 +240,50 @@ def literal_text(pe, a):
     return ''
 
 
+def body_section(pe, address, spans, names):
+    from daocheck import disasm, symbolize
+    from function_body import main_size, Span
+    size = main_size(spans)
+    md = ['\n## Original instructions\n']
+    if not spans:
+        md.append('Extent unknown. Showing 64 bytes at entry.')
+        spans = [Span(address, address+64, 'ordinary code', 'preview')]
+    else:
+        md.append('Checker main comparison: %d bytes at 0x%08X, including internal padding and tables. '
+                  'Out-of-line ranges are listed separately.' % (size, address))
+    for s in spans:
+        md.append('\n### 0x%08X..0x%08X (%d bytes), %s - %s [%s]\n' %
+                  (s.start,s.end-1,s.size,s.kind,s.evidence,'main' if s.main else 'outside main'))
+        if s.kind == 'separate entry':
+            continue
+        data = pe.read(s.start,s.size)
+        md.append('```')
+        if s.kind == 'switch index table':
+            for off in range(0,s.size,16):
+                md.append('0x%08X  %s' % (s.start+off, ' '.join(str(n) for n in data[off:off+16])))
+        elif s.kind == 'jump table':
+            for off in range(0,s.size,4):
+                md.append('0x%08X  -> 0x%08X' % (s.start+off,int.from_bytes(data[off:off+4],'little')))
+        else:
+            for off,n,t in disasm(data,s.start):
+                md.append('0x%08X (%+#x)  %-24s %s' % (s.start+off,s.start+off-address,
+                          data[off:off+n][:8].hex(' '),symbolize(t,names)))
+        md.append('```')
+    return md
+
+
 def build(address):
     t = daodb.table().get(address, {})
     name = t.get('name') or 'FUN_%08X' % address
     f = daodb.facts(address) or {}
-    size = daodb.extent(address)
     sub = daodb.subsystem(address)
     cls = '::'.join(daodb.strip_templates(name).split('::')[:-1]) if '::' in name else ''
     sig, why = signature(address)
-    from daocheck import disasm, symbolize
     from coff import Pe
     pe = Pe(daodb.EXE)
+    import function_body
+    spans = function_body.body(pe, address, f)
+    size = function_body.main_size(spans)
     code = pe.read(address, size or 64)
     names = {a: x['name'] for a, x in daodb.table().items() if x['name']}
     md = []
@@ -282,13 +315,7 @@ def build(address):
         md.append('- NOTE: callees with an LTCG register convention: %s. If this function loads those registers for them '
                   'before the call, it cannot match in one file either: give up with `LTCG: calls <callee> with <register>`.'
                   % '; '.join(callee_regs[:6]))
-    if f.get('ranges') and len(f['ranges']) > 1:
-        md.append('- NOTE: the function has %d address ranges (exception-handling funclets elsewhere): %s' % (len(f['ranges']), f['ranges']))
-    md.append('\n## Original instructions\n')
-    md.append('```')
-    for off, n, text in disasm(code, address):
-        md.append('+%04x  %-24s %s' % (off, code[off:off + n].hex(' ') if n <= 8 else code[off:off + 8].hex(' ') + '..', symbolize(text, names)))
-    md.append('```')
+    md.extend(body_section(pe, address, spans, names))
     if f.get('decompile'):
         dec = f['decompile']
         dec = dec[dec.find('\n\n', dec.find('Decompiled')) + 2:] if 'Decompiled' in dec else dec
@@ -338,8 +365,10 @@ def build(address):
             md.append('\n## Known fields of %s (data/structs.csv)\n' % cls)
             for r in sorted(rows, key=lambda r: int(r['offset'], 16)):
                 md.append('- +%s %s %s (%s bytes)' % (r['offset'], r['type'], r['field'], r['size']))
-        md.append('\nThis function makes no virtual call, so a stand-in class with just the members it uses is enough. '
-                  'If you need the virtual layout: `python tools/packet.py --class %s`.' % cls)
+        md.append(chr(10) + 'Never declare %s in your file. Include its header from include/ (its one declaration); if it '
+                  'has none yet, create include/<its path>.h with the class as the evidence shows it and include that. '
+                  'Never a stand-in: the whole program has to compile from the same headers. '
+                  'The virtual layout: `python tools/packet.py --class %s`.' % (cls, cls))
     # the class as everything matched proves it, merged (tools/classview.py)
     try:
         import classview
@@ -392,7 +421,22 @@ def build(address):
                 md.append('- %s, %s, score %s after %s checks: %s' % (r['result'], r['model'], r['score'], r['checks'], r['notes']))
     best = daodb.REPO / 'build' / 'attempts' / ('0x%08X.cpp' % address)
     if best.exists():
-        md.append('\n## Closest earlier attempt (start from it)\n\n```cpp\n%s\n```' % best.read_text(errors='replace'))
+        md.append('\n## Closest earlier attempt\n\n```cpp\n%s\n```' % best.read_text(errors='replace'))
+    import attempt_store
+    ranked = best.with_suffix('')
+    records = json.loads((ranked/'ranked.json').read_bytes()) if (ranked/'ranked.json').is_file() else {}
+    seen_bundles = set()
+    for key in ('structural', 'numeric'):
+        rec = records.get(key)
+        if not rec or rec['bundle'] in seen_bundles:
+            continue
+        seen_bundles.add(rec['bundle'])
+        saved = attempt_store.load_bundle(ranked/(rec['bundle']+'.json'))
+        md.append('\n## Archived %s attempt (score %d)\n' % (key, rec['score']))
+        md.append('Replay with `python tools/daocheck.py build/attempts/0x%08X/%s.json --json`.' %
+                  (address, rec['bundle']))
+        source = saved['source'].encode('utf8','surrogateescape').decode('utf8','replace')
+        md.append('```cpp\n'+source+'\n```')
     try:  # a matched function with exactly this instruction shape: most likely the same code with other names/types
         import shapes
         tw = shapes.twins(address, limit=1)
@@ -462,12 +506,35 @@ def main():
     local = out.resolve() == (daodb.REPO/'scratch'/('0x%08X' % address)).resolve()
     pinned = read(state/'class-bases.json') if local else None
     retry = read(state/'retry-edits.json') if local else None
+    import attempt_store
+    from daocheck import source_flags
+    cand = out/'candidate.cpp'
+    starter = candidate(address, name, cls)
+    fresh = not cand.exists() or cand.read_text(encoding='utf8',errors='replace') == starter
+    seed = attempt_store.selected(daodb.REPO/'build/attempts'/('0x%08X' % address),'structural') if local and fresh else None
+    if seed:
+        review = attempt_store.review_status(daodb.REPO,address,seed)
+        if review['status'] == 'rejected':
+            md += '\nThe structural candidate has a rejected class proposal. '+review['diagnostic']+'\n'
+            seed = None
     restored = read(out/'.restored-proposal.json')
     if pinned is not None and retry == restored:
         bases = pinned
     else:
         bases = delivered if delivered is not None else class_edits.function_bases(daodb.REPO, '0x%08X' % address)
-    if retry and retry != restored:
+    if seed:
+        # A new seed owns its changes. Rebase those against the pinned checkout
+        # using the same conflict handling as an ordinary class-edit retry.
+        prior = seed['changes']
+        catalog = {p for pair in class_edits.jobs.verified(daodb.REPO).values() for p in pair.values()} if prior else set()
+        for rel in prior.keys() & catalog:
+            bases.setdefault(rel,(daodb.REPO/rel).read_bytes().decode('utf8'))
+        if bases:
+            class_edits.checkout(out,bases)
+        md += class_edits.restore(out,bases,prior)
+        if retry:
+            class_edits.jobs.put(out/'.restored-proposal.json', class_edits.encode(retry))
+    elif retry and retry != restored:
         prior = class_edits.read_archive(daodb.REPO, retry)
         if delivered is None:
             verified = {p for files in class_edits.jobs.verified(daodb.REPO).values() for p in files.values()}
@@ -481,9 +548,13 @@ def main():
     if local and (bases or pinned):
         class_edits.jobs.put(state/'class-bases.json', class_edits.encode(bases))
     (out / 'packet.md').write_text(md, encoding='utf-8')
-    cand = out / 'candidate.cpp'
-    if not cand.exists():
-        cand.write_text(candidate(address, name, cls), encoding='utf-8')
+    if seed:
+        content = seed['source'].encode('utf8','surrogateescape')
+        cand.write_bytes(content)
+        if source_flags(cand) != seed['flags']:
+            cand.write_bytes(b'// FLAGS: '+seed['flags'].encode()+b'\n'+content)
+    elif not cand.exists():
+        cand.write_text(starter,encoding='utf8')
     print('wrote %s and %s' % (out / 'packet.md', cand))
     return 0
 
