@@ -2,14 +2,13 @@
 #include <wctype.h>
 #include <xstring>
 #include <xlocale>
-namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(const locale&); }
 #include <string>
 #include <sstream>
 #include <memory>
 #include <vector>
 #include "ECBase/ECString.h"
 extern wchar_t DAT_00ADEE0C[];
-class EclipseGame { public: void ProcessCommandLineOption(ECBase::ECString*, std::wstring*, bool); void ProcessCommandLine(ECBase::ECString*, bool); };
+class EclipseGame { public: void ProcessCommandLineOption(ECBase::ECString*, ECBase::ECString*, bool); void ProcessCommandLine(ECBase::ECString*, bool); };
 __forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p) {
  if (p <= s->GetLength()) return s->textref()[p];
  return 0;
@@ -17,10 +16,12 @@ __forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p) {
 #pragma strict_gs_check(on)
 // FUNCTION: 0x00407E30
 void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDirs) {
- unsigned end = commandLine->_Mysize;
+ unsigned end = commandLine->size();
  unsigned p = 0;
  do {
+  __pragma(inline_depth(0))
   p = commandLine->find(L'-', p);
+  __pragma(inline_depth(255))
   if (p == 0xffffffff) return;
   {
    ECBase::ECString key;
@@ -35,7 +36,7 @@ void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDi
        ++p;
       }
       __pragma(inline_depth(0))
-      static_cast<std::wstring&>(value) = value.Trim(DAT_00ADEE0C);
+      static_cast<ECBase::ECString::BaseString&>(value) = value.Trim(DAT_00ADEE0C);
       __pragma(inline_depth(255))
      }
      break;
