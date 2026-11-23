@@ -40,7 +40,7 @@ if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) {
   Set-Service sshd -StartupType Automatic; Start-Service sshd
 }
 
-# Defender: the same exclusions as the main machine (docs/agent_results.md: compiles and Python were scanned again and again)
+# Defender: the same exclusions as the main machine (dev/agent_results.md: compiles and Python were scanned again and again)
 Add-MpPreference -ExclusionPath C:\dao, C:\toolchains, 'C:\Program Files\Python311'
 
 if (-not (Test-Path 'C:\Program Files\Python311\python.exe')) {

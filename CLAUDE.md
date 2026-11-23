@@ -22,6 +22,8 @@ A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.1
 | `tools/daodb.py` | read-only access to what the sibling projects know (names, subsystems, signatures, structs, Ghidra facts) |
 | `src/<Subsystem>/0xADDR_Name.cpp` | matched functions, one a file, each with its own declarations |
 | `build/attempts.jsonl` | every finished attempt: model, checks, score, notes |
+| `docs/` | project reference only: toolchain, compiler knowledge, build recipes, agent procedures |
+| `dev/` | notes, findings, records, measurements, to-do lists, reports to addr-lib-agent: never in `docs/` |
 
 ## Sources (read only)
 
@@ -96,7 +98,7 @@ For a handoff with a gap between drivers, add `"handoff": true` to the control o
 
 **First migration.** The driver that predates the role lock has no per-job records and cannot answer a takeover. At its next planned changeover, drain it once using its existing stop control, remove that stop setting, and start the updated driver with the intended CLI defaults. Subsequent driver replacements use `--takeover`.
 
-Each new agent loads the current `tools/apiworker.py`, project instructions and checker tools. Run one API agent by hand with `python tools/apiworker.py 0x...`. Per-model measurements are in `docs/agent_results.md`.
+Each new agent loads the current `tools/apiworker.py`, project instructions and checker tools. Run one API agent by hand with `python tools/apiworker.py 0x...`. Per-model measurements are in `dev/agent_results.md`.
 
 
 ### Coordinator notes (kept from before the live-settings rewrite)
@@ -109,4 +111,4 @@ Each new agent loads the current `tools/apiworker.py`, project instructions and 
 - **Keys**: `ANTHROPIC_API_KEY`, `_2`, `_3` ... from the gitignored `.env`, in turn; each account caps concurrent requests, hence `--per-key`. A key out of credit leaves the rotation.
 - **Commits** are made and pushed by the pipeline every 50 matches through the user's guard (`tools/gitsync.py`); never rewrite history.
 - **Cloud VM:** runs its own pipeline on batches (`tools/cloud/batch.py send|collect|status|run`, alarms in `build/vm/alarms.log`, docs/cloud.md). This machine runs Codex (subscription); the VM runs Codex and up to 5 API agents.
-- **Phases after the queue:** `work: classes` until a pass verifies nothing new, then `work: adopt`, then the close set-asides (docs/consolidation_todo.md).
+- **Phases after the queue:** `work: classes` until a pass verifies nothing new, then `work: adopt`, then the close set-asides (dev/consolidation_todo.md).

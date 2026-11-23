@@ -144,8 +144,8 @@ def library_code():
             (t['name'] or '').startswith('std::') or
             (subs.get(t['id']) or ('',))[0] in ('ThirdParty:STL', 'ThirdParty:CRT'))}
         # every function removed as library code, including copies the address library files under another library
-        # (e.g. 0x00898FC0, std::vector's _Xlen in the Logitech LCD library): docs/std-functions-removed.tsv
-        removed = daodb.REPO / 'docs' / 'std-functions-removed.tsv'
+        # (e.g. 0x00898FC0, std::vector's _Xlen in the Logitech LCD library): dev/std-functions-removed.tsv
+        removed = daodb.REPO / 'dev' / 'std-functions-removed.tsv'
         if removed.exists():
             for line in removed.read_text(encoding='utf-8').splitlines()[1:]:
                 head = line.split('	', 1)[0].strip()
