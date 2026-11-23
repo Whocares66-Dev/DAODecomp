@@ -18,4 +18,13 @@ __forceinline void DAO_SinCos(float angle, float* sinOut, float* cosOut)
     }
 }
 
+// DAO_FloatToInt: the original's truncating float-to-int through SSE from a stack copy of the float
+// (`fld [src]; fstp [esp+n]; cvttss2si eax, [esp+n]`): an inline-asm helper taking the float by value, as plain C++
+// gives _ftol2 and the intrinsic gives movss. Seen in D3DGraphicsDriver::PackColor 0x008699F0 and
+// GraphicsStructures::CreatePrimitiveMesh 0x00558A20.
+__forceinline int DAO_FloatToInt(float f)
+{
+    __asm cvttss2si eax, f
+}
+
 #endif

@@ -1,3 +1,4 @@
+#include <dao_x87.h>
 namespace D3DDriver {
 class D3DGraphicsDriver {
 public:
@@ -5,11 +6,6 @@ public:
 };
 }
 
-// proposed dao_x87.h helper (test only)
-__forceinline int DAO_FloatToInt(float f)
-{
-    __asm cvttss2si eax, f
-}
 
 // FUNCTION: 0x008699F0
 unsigned int __stdcall D3DDriver::D3DGraphicsDriver::PackColor(const float* color)
