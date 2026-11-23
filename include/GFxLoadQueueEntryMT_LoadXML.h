@@ -1,14 +1,11 @@
 #pragma once
+#include "GFxLoadQueueEntryMT.h"
 #include "GRefCountBase.h"
 #include "GRefCountImpl.h"
 #include <windows.h>
 #include <new>
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
+namespace GMemory { void* __stdcall Alloc(unsigned size); }
 
 struct Holder; struct Data; struct Req;
 
@@ -123,17 +120,6 @@ __forceinline GFxLoadXMLTask* ConstructXMLTask(GFxLoadXMLTask* memory, LoadReque
     return new (memory) GFxLoadXMLTask(states, &path, &entry->url, entry->target);
 }
 
-class GNewOverrideBase {};
-class GFxLoadQueueEntryMT : public GNewOverrideBase {
-public:
-    GFxLoadQueueEntryMT(LoadRequest*, GFxMovieRoot*) throw();
-    virtual ~GFxLoadQueueEntryMT() throw();
-    int unk4, unk8;
-    union { GFxMovieRoot* root; Holder* holder; };
-    union { LoadRequest* request; Data* data; };
-    virtual bool Run();
-    virtual void vf08();
-};
 
 class GFxLoadQueueEntryMT_LoadXML : public GFxLoadQueueEntryMT {
 public:

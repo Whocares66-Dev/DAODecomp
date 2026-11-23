@@ -1,6 +1,6 @@
 #include "../../include/ActionBarFloaty.h"
 
-__declspec(noinline) Floaty::Floaty() throw() { }
+__declspec(noinline) Floaty::Floaty() { }
 
 __declspec(noinline) void Floaty::Init(bool announce, void* obj, unsigned int id)
 {
@@ -15,14 +15,6 @@ __declspec(noinline) void Floaty::Init(bool announce, void* obj, unsigned int id
     unk40 = 0;
     unk44 = 0;
     unk48 = 0;
-}
-
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
 }
 
 class GFxValue {
@@ -88,7 +80,7 @@ void ActionBarFloaty::Init(bool announce, void* obj, unsigned int id)
 void ActionBarFloaty::Update(float dt)
 {
     Floaty::Update(dt);
-    FloatyTarget* p = unk10->GetTarget();
+    FloatyTarget* p = static_cast<FloatySource*>(unk10)->GetTarget();
     if (p == 0)
         return;
     GuiMovie* m = g_scaleformManager->FindMovie(g_floatyLayerMovieName);

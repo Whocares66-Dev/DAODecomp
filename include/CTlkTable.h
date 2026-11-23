@@ -1,4 +1,5 @@
 #pragma once
+#include "RimLoadedMessage.h"
 #define wstring VCWString
 #define vector VCVector
 #include <vector>
@@ -55,14 +56,11 @@ struct ClassNode { int unk0; void* parent; };
 class MessageReceiver { public: virtual void* GetClassInfo(); virtual void* Clone()=0; virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; static ClassNode s_classInfo; };
 class Observer { public: virtual void OnNotify(void*)=0; virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int observed[4]; };
 class MessageObserver : public MessageReceiver, public Observer { public: MessageObserver(); MessageObserver(const MessageObserver&); virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); virtual ~MessageObserver(); virtual void OnNotify(void*); static ClassNode s_classInfo; struct GetClassInfo { static int s_guard; }; };
-class Message { public: static ClassNode s_classInfo; };
-class GameMessage { public: static ClassNode s_classInfo; struct GetType { static int s_guard; }; };
 namespace Private {
 class MessageHandler { public: virtual ~MessageHandler() {} virtual bool Handle(void*,void*) = 0; };
 template<class C,class M,bool (C::*F)(const M&)> class MemberFunctionMessageHandler : public MessageHandler { public: virtual bool Handle(void*,void*); void (C::*fn)(void*); MemberFunctionMessageHandler(void (C::*f)(void*)):fn(f){} };
 }
 }
-class RimLoadedMessage { public: static Messages::ClassNode s_classInfo; struct GetType { static int s_guard; }; };
 class RimUnloadedMessage { public: static Messages::ClassNode s_classInfo; struct GetType { static int s_guard; }; };
 class CTlkTable : public Messages::MessageObserver {
 public:

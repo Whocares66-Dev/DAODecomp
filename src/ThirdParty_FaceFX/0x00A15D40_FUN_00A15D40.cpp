@@ -1,43 +1,21 @@
+#define DAO_FX_STRING_LOCAL_COPY_CONSTRUCTOR
+#include "OC3Ent/Face/FxString.h"
 #include <new>
 #include <string.h>
 
 namespace OC3Ent { namespace Face {
-void* FxAlloc(unsigned);
-void FxFree(void*, unsigned);
-
-template<class T> struct FxArrayBase {
-    T* data;
-    unsigned capacity;
-    unsigned size;
-
-    __forceinline FxArrayBase(unsigned n) {
-        if (n == 0) data = 0;
-        else data = static_cast<T*>(FxAlloc(n * sizeof(T)));
-        capacity = n;
-        size = 0;
-    }
-};
-
-template<> __forceinline FxArrayBase<char>::FxArrayBase(unsigned n) {
-    char* p;
-    if (n == 0) p = 0;
-    else p = static_cast<char*>(FxAlloc(n));
-    data = p;
-    capacity = n;
-    size = 0;
+// Preserve the copy-inlining shape used by the bucket append routine.
+__forceinline FxString::FxString(const FxString& other)
+    : buf(other.buf.length == 0 ? 0 : other.buf.length + 1) {
+    unsigned length = other.buf.length;
+    const char* source = other.buf.data;
+    memcpy(buf.data, source, length);
+    buf.length = other.buf.length;
+    if (buf.length) buf.data[buf.length] = 0;
 }
 
-struct FxString : FxArrayBase<char> {
-    __forceinline FxString(const FxString& other)
-        : FxArrayBase<char>(other.size == 0 ? 0 : other.size + 1) {
-        unsigned length = other.size;
-        const char* source = other.data;
-        memcpy(data, source, length);
-        size = other.size;
-        if (size) data[size] = 0;
-    }
-    ~FxString();
-};
+void* FxAlloc(unsigned);
+void FxFree(void*, unsigned);
 
 struct Entry {
     FxString key;
@@ -48,8 +26,16 @@ struct Entry {
 void FUN_00A09100(void*, const Entry*);
 void FUN_00A1AB10(Entry*, Entry*);
 
-template<class T> struct FxArray : FxArrayBase<T> {
-    __forceinline FxArray(unsigned n) : FxArrayBase<T>(n) {}
+template<class T> struct FxArray {
+    T* data;
+    unsigned capacity;
+    unsigned size;
+    __forceinline FxArray(unsigned n) {
+        if (n == 0) data = 0;
+        else data = static_cast<T*>(FxAlloc(n * sizeof(T)));
+        capacity = n;
+        size = 0;
+    }
     ~FxArray() {
         FUN_00A1AB10(data, data + size);
         FxFree(data, capacity * sizeof(T));
@@ -88,4 +74,3 @@ template<> void FxArray<Entry>::FUN_00A15D40(const Entry& entry) {
     }
 }
 }}
-

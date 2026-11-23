@@ -1,3 +1,4 @@
+#include "General/Token.h"
 #include <windows.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
@@ -55,14 +56,7 @@ public:
     int pad0[1];
 };
 
-namespace General {
-class Token {
-public:
-    virtual ~Token();
-    virtual void vf04();
-    virtual void vf08();
-};
-}
+
 
 namespace Graphics {
 
@@ -70,6 +64,8 @@ namespace Graphics {
 class RenderTarget : public General::Token, public IMemoryFootprint {
 public:
     RenderTarget() : viewport(0), flags(0), width(0), height(0) {}
+    virtual void vf04();
+    virtual void vf08();
     virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;
     virtual void MarkUnbound() = 0;
     virtual void SaveToFile() = 0;

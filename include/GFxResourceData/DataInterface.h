@@ -1,7 +1,5 @@
 #pragma once
 
-class GFxResource;
-
 class GFxResourceData {
 public:
     class DataInterface {
@@ -13,6 +11,10 @@ public:
         static void FUN_00AD9210();
         virtual void FUN_009CED30(void* key);
         virtual void FUN_0095EB50(void* value);
-        virtual bool vf0C(GFxResource**, GFxResource**, void*) = 0;
+        // Creator-specific input, output and load context share this virtual slot.
+        virtual bool vf0C(void*, void*, void*) = 0;
     };
+
+    DataInterface* interfacePtr;
+    void* key;
 };

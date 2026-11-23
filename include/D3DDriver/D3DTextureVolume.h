@@ -1,8 +1,9 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
 struct D3DGraphicsDriver;
-namespace General { class Token { public: virtual ~Token(); }; }
+
 namespace Graphics {
 class MemoryFootprintTally { public: void Add(IDirect3DVolumeTexture9*, int); };
 

@@ -22,7 +22,7 @@ class IteratorAccess : public ItemIteratorHandle {
     __forceinline ItemIteratorImpl* Impl() const { return reinterpret_cast<ItemIteratorImpl*>(handle); }
 public:
     __forceinline IteratorAccess(ItemContainer* c) : ItemIteratorHandle(c) {}
-    __forceinline bool IsValid() const { if (handle) return Impl()->IsValid(); return false; }
+    __forceinline bool IsValid() const { if (handle) return Impl()->IsValidBool(); return false; }
     __forceinline void Next() { if (handle) Impl()->Next(); }
     __forceinline CCItem* Current() { if (handle) return Impl()->Current(); return 0; }
 };

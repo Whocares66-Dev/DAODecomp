@@ -1,16 +1,5 @@
 #pragma once
-
-namespace Renderer {
-class FrameBufferInstruction {
-public:
-    FrameBufferInstruction() : unk4(0), unk8(8) {}
-    virtual ~FrameBufferInstruction() {}
-    virtual void Execute() = 0;
-    virtual void Refresh();
-    unsigned char unk4;
-    int unk8;
-};
-}
+#include "Renderer/FrameBufferInstruction.h"
 
 namespace Renderer {
 class FBICopyBackbufferToTarget : public Renderer::FrameBufferInstruction {

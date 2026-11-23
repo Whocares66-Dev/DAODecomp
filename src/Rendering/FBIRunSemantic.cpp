@@ -29,6 +29,7 @@ public:
 // From src/Rendering/0x0045D850_Renderer_FBIRunSemantic_FBIRunSemantic.cpp
 // FUNCTION: 0x0045D850
 Renderer::FBIRunSemantic::FBIRunSemantic(void* filter, void* semantic, void* target)
+    : FrameBufferInstruction(11)
 {
     if (semantic != 0 && filter != 0) {
         this->filter = filter;

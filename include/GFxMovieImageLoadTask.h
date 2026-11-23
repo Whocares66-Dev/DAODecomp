@@ -1,18 +1,11 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFxLoaderTask.h"
 #include <new>
 #include "GFxResource.h"
 
 struct Log;
 struct JPEG;
 struct PNG;
-class GFxTask : public GRefCountBase<GFxTask> {
-public:
- virtual ~GFxTask() throw();
- virtual void FUN_00914440() = 0;
- virtual void vf08(void*) {}
- int unk10, unk14;
-};
 
 class GMemory {
 public:
@@ -88,18 +81,6 @@ struct FUN_009173F0_owner {
     void FUN_00918B60(long, int);
 };
 
-template<class T> struct Ptr {
-    T* p;
-    __forceinline T* operator->() const { return p; }
-    __forceinline T* Get() const { return p; }
-};
-class GFxLoaderTask : public GFxTask {
-public:
- GFxLoaderTask(int, int);
- virtual ~GFxLoaderTask() throw();
- Ptr<GFxLoadStates> loadStates;
-};
-
 class GFxMovieImageLoadTask : public GFxLoaderTask {
 public:
     struct Owner {
@@ -130,6 +111,6 @@ public:
     GFxResource* imageResource;
     GFxMovieImageLoadTask(GRefCountBaseImpl*, GRefCountBaseImpl*, void*, int, int) throw();
     virtual ~GFxMovieImageLoadTask() throw();
-    virtual void FUN_00914440();
+    virtual void vfunction2_for_GFxLoaderTask();
 };
 

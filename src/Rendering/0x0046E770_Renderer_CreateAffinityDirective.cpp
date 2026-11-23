@@ -45,7 +45,6 @@ inline IAffinityDirective_ADAttributeAffinity::~IAffinityDirective_ADAttributeAf
 inline IAffinityDirective_ADSemanticNameAffinity::~IAffinityDirective_ADSemanticNameAffinity() {}
 inline IAffinityDirective_ADNoShadowCastAffinity::~IAffinityDirective_ADNoShadowCastAffinity() {}
 inline IAffinityDirective_ADIncludesSemanticAffinity::~IAffinityDirective_ADIncludesSemanticAffinity() {}
-inline IAffinityDirective_ADNodeInvisibleShadowCasterAffinity::~IAffinityDirective_ADNodeInvisibleShadowCasterAffinity() {}
 class ADAlways {
 public:
     ADAlways() {}

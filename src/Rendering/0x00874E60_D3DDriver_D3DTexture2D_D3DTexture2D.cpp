@@ -1,11 +1,8 @@
 #include <windows.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-// Texture2D's header carries legacy dependency declarations with a smaller Token layout.
-#define Token Texture2DToken
 #define throw()
 #include "Graphics/Texture2D.h"  // verified class header (tools/adopt.py)
 #undef throw
-#undef Token
 #include "D3DDriver/D3DTextureMixIn.h"  // verified class header (tools/adopt.py)
 #include "D3DDriver/D3DResetable.h"  // verified class header (tools/adopt.py)
 #include "General/Token.h"  // verified class header (tools/adopt.py)

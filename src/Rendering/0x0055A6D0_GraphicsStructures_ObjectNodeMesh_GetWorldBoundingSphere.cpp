@@ -10,7 +10,6 @@
 #include "Math/AABB.h"  // verified class header (tools/adopt.py)
 #undef Vector4f
 inline Math::CollisionObject::~CollisionObject() {}
-inline Math::AABB::AABB() { min.x=0.0; min.y=0.0; min.z=0.0; max.x=0.0; max.y=0.0; max.z=0.0; center.x=0.0; center.y=0.0; center.z=0.0; }
 // Integer storage keeps the legacy function's original stack-protector behavior.
 struct __declspec(align(16)) BoundsStorage {
     int storage[sizeof(Math::AABB)/sizeof(int)];

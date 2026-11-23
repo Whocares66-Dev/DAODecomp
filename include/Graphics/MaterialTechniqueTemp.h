@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 #include <windows.h>
 #include <xutility>
 namespace std {
@@ -42,7 +43,6 @@ namespace std { class wstring; }
 #endif
 #ifndef DAO_DECL_MATERIALBUILDERTEMP
 #include "Graphics/MaterialBuilderTemp.h"
-inline Graphics::MaterialBuilderTemp::~MaterialBuilderTemp() {}
 #endif
 #pragma pop_macro("DAO_DECL_WSTRING")
 #pragma pop_macro("ECBase")
@@ -73,7 +73,7 @@ class MaterialTechnique;
 #if !defined(MaterialTechniqueTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALTECHNIQUETEMP
 #endif
-class MaterialTechniqueTemp : public MaterialBuilderTemp {
+class MaterialTechniqueTemp : public ::Graphics::MaterialBuilderTemp {
 public:
     MaterialTechniqueTemp();
     virtual ~MaterialTechniqueTemp();

@@ -1,5 +1,6 @@
 #pragma once
 #include "dao_vc8_intrin.h"
+#include "ScriptArrayRef.h"
 void* operator new(unsigned int size);
 namespace std {
 template<class T> class vector {
@@ -11,14 +12,6 @@ public:
     int pad[4];
 };
 }
-struct ScriptArrayRef {
-    void* elements;
-    int* refCount;
-    ScriptArrayRef(std::vector<unsigned int>* vec);
-    ScriptArrayRef(void* vec);
-    __forceinline ScriptArrayRef(const ScriptArrayRef& other) : elements(other.elements), refCount(other.refCount) { ++*refCount; }
-    ~ScriptArrayRef() { if (--*refCount == 0) { operator delete(elements); delete refCount; } }
-};
 class ScriptArray {
 public:
     static int ElementType(int type);

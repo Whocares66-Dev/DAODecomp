@@ -12,9 +12,6 @@
 
 // Each layout header describes its own subset of the VC8 containers.
 // Keep these private views distinct from the SDK containers used below.
-namespace MapLayout {
-#include "NamedWStringMap.h"
-}
 namespace GroupContainers { using std::wstring; }
 #define std GroupContainers
 #include "InputModeGroup.h"
@@ -23,9 +20,7 @@ namespace GroupContainers { using std::wstring; }
 namespace InputContainers { using ::std::pair; }
 #define std InputContainers
 #define InputModeGroup InputModesGroupLayout
-#define NamedWStringMap InputModesMapLayout
 #include "InputModes.h"
-#undef NamedWStringMap
 #undef InputModeGroup
 #undef std
 

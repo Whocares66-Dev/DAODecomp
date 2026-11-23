@@ -1,4 +1,5 @@
 #pragma once
+#include "Renderer/FrameBufferInstruction.h"
 
 namespace Renderer {
 class FBFloat32Resource {
@@ -8,17 +9,7 @@ public:
     void SetValue(float value);
 };
 
-class FrameBufferInstruction {
-public:
-    FrameBufferInstruction() : enabled(0), pad8(3) {}
-    virtual ~FrameBufferInstruction() {}
-    virtual void Execute() = 0;
-    virtual void Refresh();
-    unsigned char enabled;
-    unsigned char pad5;
-    unsigned short pad6;
-    int pad8;
-};
+
 
 class FBIAssignFloat32ToResource : public FrameBufferInstruction {
 public:

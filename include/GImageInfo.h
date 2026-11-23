@@ -1,20 +1,9 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GImage.h"
 #include <windows.h>
 
 class GRenderer;
 struct Handler;
-
-
-
-class GImage : public GRefCountBase<GImage> {
-public:
-    struct RefCountOps {
-        void (__thiscall *addRef)(GImage*) throw();
-        void (__fastcall *release)(GImage*, int);
-    };
-};
-
 class GTexture : public GRefCountBaseImpl {
 public:
     class ChangeHandler {

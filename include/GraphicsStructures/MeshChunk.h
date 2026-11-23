@@ -4,7 +4,10 @@
 #include <string.h>
 #include <stddef.h>
 #include <xmmintrin.h>
+#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
+#undef Vector4f
+#include "Math/AABB.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Graphics/IMemoryFootprint.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -17,39 +20,6 @@ public:
 };
 }
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
-namespace Math {
-struct __declspec(align(16)) Matrix4x4f { __m128 rows[4]; };
-class CollisionObject {
-public:
-    __forceinline CollisionObject() {}
-    virtual ~CollisionObject() { _ReadWriteBarrier(); }
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C() = 0;
-    virtual bool FUN_004D31C0(void*, void*, void*, void*, void*) = 0;
-    virtual void SetMatrixA(void*);
-    virtual void SetMatrixB(void*);
-    void* operator=(void*);
-    Matrix4x4f matA_10, inv_50, matA_90, inv_D0;
-};
-class AABB : public CollisionObject {
-public:
-    // The base slot is _purecall; AABB slot 4 points to 0x004D31C0.
-    // The address library currently attributes that implementation to the base.
-    __forceinline AABB() {
-        f110 = 0.0; f114 = 0.0; f118 = 0.0;
-        f120 = 0.0; f124 = 0.0; f128 = 0.0;
-        f130 = 0.0; f134 = 0.0; f138 = 0.0;
-    }
-    virtual void vf0C();
-    virtual bool FUN_004D31C0(void*, void*, void*, void*, void*);
-    float f110, f114, f118;
-    int pad11C;
-    float f120, f124, f128;
-    int pad12C;
-    float f130, f134, f138;
-};
-}
 namespace GraphicsStructures {
 template<class Index> struct MeshChunk_data {
     VertexElement* vertexElements;

@@ -1,16 +1,13 @@
 #include "../../include/Renderer/FBIAssignVector4fFromResource.h"
 
-// The filter header carries an independent instruction layout. Keep the
-// consolidated class's instruction base unchanged.
-#define FrameBufferInstruction FrameBufferFilterInstruction
 #include "Renderer/FrameBufferFilter.h"
-#undef FrameBufferInstruction
 
 #pragma strict_gs_check(on)
 
 // From src/Rendering/0x0045D5F0_Renderer_FBIAssignVector4fFromResource_FBIAssignVector4fFromResource.cpp
 // FUNCTION: 0x0045D5F0
 Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(void* resource, void* filter, wchar_t* param)
+    : FrameBufferInstruction(4)
 {
     if (filter != 0 && resource != 0 && param != 0) {
         std::wstring name(param);

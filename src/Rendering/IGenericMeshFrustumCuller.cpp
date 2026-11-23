@@ -60,13 +60,13 @@ void Renderer::IGenericMeshFrustumCuller::SetCamera(ICameraInternal* camera)
     }
     camera->GetFrustumPlanes(frustumPlanes);
     Math::AABB* vol = &volume;
-    vol->f130 = 9.999999944957273e+32f;
-    vol->f134 = 9.999999944957273e+32f;
-    vol->f138 = 9.999999944957273e+32f;
+    vol->min.x = 9.999999944957273e+32f;
+    vol->min.y = 9.999999944957273e+32f;
+    vol->min.z = 9.999999944957273e+32f;
     vol->UpdateCenter();
-    vol->f140 = -9.999999944957273e+32f;
-    vol->f144 = -9.999999944957273e+32f;
-    vol->f148 = -9.999999944957273e+32f;
+    vol->max.x = -9.999999944957273e+32f;
+    vol->max.y = -9.999999944957273e+32f;
+    vol->max.z = -9.999999944957273e+32f;
     vol->UpdateCenter();
 }
 
@@ -137,7 +137,7 @@ bool Renderer::IGenericMeshFrustumCuller::MatchesCategory(IObjectStandIn* object
 // FUNCTION: 0x00A24930
 bool Renderer::IGenericMeshFrustumCuller::TestNode(IRenderable* const renderableInterface)
 {
-    Math::Vector4f c;
+    Math::Vector4f c(Math::Vector4f::ZeroXYZ);
     Four v, out;
     Matrix rows;
     Math::AABB box;
@@ -234,3 +234,5 @@ void Renderer::IGenericMeshFrustumCuller::FilterObjects(std::vector<unsigned int
 }
 
 
+
+inline Math::CollisionObject::~CollisionObject() {}

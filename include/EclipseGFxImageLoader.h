@@ -1,7 +1,6 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFxState.h"
 
-class GFxState : public GRefCountBase<GFxState> {};
 class GFxImageLoader : public GFxState {
 public:
     virtual void LoadImage(int arg) = 0;

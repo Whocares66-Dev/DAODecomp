@@ -1,14 +1,8 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFile.h"
 #include <new>
 namespace GMemory { void* __stdcall Alloc(unsigned int); }
-class GFile {
-public:
-    virtual ~GFile();
-    virtual void GetFilePath();
-    virtual bool IsValid();
-    virtual bool vf0C();
-};
+
 class GJPEGInputImpl_jpeglib {
     char pad[0x310];
 public:

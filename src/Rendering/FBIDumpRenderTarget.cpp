@@ -1,9 +1,5 @@
 #include "../../include/Renderer/FBIDumpRenderTarget.h"
 
-namespace std {
-template<class T> struct basic_string_stub {};
-}
-
 namespace Renderer {
 struct DumpQuad {
     int a, b, c, d;
@@ -25,6 +21,7 @@ public:
 // From src/Rendering/0x0045D8C0_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
 // FUNCTION: 0x0045D8C0
 Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(void* target, void* path)
+    : FrameBufferInstruction(13)
 {
     if (target != 0) {
         this->unkC = (int)target;

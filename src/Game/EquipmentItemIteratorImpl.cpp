@@ -64,7 +64,7 @@ found:
 
 // From src/Game/0x007971D0_EquipmentItemIteratorImpl_Current.cpp
 // FUNCTION: 0x007971D0
-void* EquipmentItemIteratorImpl::Current()
+CCItem* EquipmentItemIteratorImpl::Current()
 {
     ItemIteratorImpl* p = liveSlots;
     if (p != 0 && (unsigned char)p->IsValid()) {

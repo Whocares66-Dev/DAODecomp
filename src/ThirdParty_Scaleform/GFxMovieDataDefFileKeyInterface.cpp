@@ -16,8 +16,9 @@ int __stdcall GFxMovieDataDefFileKeyInterface::FUN_00917A10(Holder* p)
 
 // From src/ThirdParty_Scaleform/0x00917A80_FUN_00917A80.cpp
 // FUNCTION: 0x00917A80
-unsigned GFxMovieDataDefFileKeyInterface::vfunction5(KeyData* key)
+unsigned GFxMovieDataDefFileKeyInterface::vfunction5(void* handle)
 {
+    KeyData* key = (KeyData*)handle;
     unsigned result = FUN_0090F0D0(key->bits->Data(), key->bits->Size(), 0x1505);
     unsigned value = key->x24 ^ key->x20 ^ key->x14;
     return (value >> 7) ^ key->x18 ^ value ^ result;

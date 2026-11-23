@@ -18,20 +18,8 @@ namespace AppearanceCache {
 struct Flt2 { float x; float y; Flt2() : x(0.0f), y(0.0f) {} };
 }
 
-struct Stub {
-    void ZeroDwords_4_8();
-};
 
-namespace TwoDimArrayCache {
-class Entry {
-public:
-    Entry() { reinterpret_cast<Stub*>(this)->ZeroDwords_4_8(); }
-    virtual ~Entry() {}
-    virtual void Load() = 0;
-    unsigned key;
-    unsigned referenceCount;
-};
-}
+#include "../TwoDimArrayCache/Entry.h"
 
 namespace AppearanceCache {
 class AppearanceEntry : public TwoDimArrayCache::Entry {

@@ -9,7 +9,8 @@ GASDoAction* Make()
 
 // From src/ThirdParty_Scaleform/0x00937F50_FUN_00937F50.cpp
 // FUNCTION: 0x00937F50
-void GASDoAction::vf04(GAS* gas) {
+void GASDoAction::NoOp_4(void* p) {
+    GAS* gas = (GAS*)p;
     if (unk4 && unk4->size >= 1 && *unk4->text) {
         GASActionBuffer* p = (GASActionBuffer*)GMemory::Alloc(0x28);
         if (p) {

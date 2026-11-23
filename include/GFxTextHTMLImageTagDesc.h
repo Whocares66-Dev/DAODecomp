@@ -1,13 +1,5 @@
 #pragma once
-#include "GRefCountBase.h"
-
-struct GMatrix2D { int words[6]; void SetIdentity() throw(); };
-
-
-struct GFxTextImageDesc : GRefCountBase<GFxTextImageDesc> { public:
- int unk10,unk14,unk18,unk1C,unk20,unk24; GMatrix2D matrix;
- __forceinline GFxTextImageDesc() throw(); ~GFxTextImageDesc() throw();
-};
+#include "GFxTextImageDesc.h"
 
 struct GFxTextHTMLImageTagDesc : public GFxTextImageDesc {
 public:

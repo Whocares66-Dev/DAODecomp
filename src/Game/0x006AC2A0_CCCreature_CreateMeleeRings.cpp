@@ -1,20 +1,7 @@
 // Candidate for 0x006AC2A0 CCCreature::CreateMeleeRings.
 
 #include "MeleeRing.h"  // verified class header (tools/adopt.py)
-// MeleeRings.h supplies abbreviated declarations for the entries in its vector.
-#define vector RingPointerVector
-#define ECDynArray RingPointerDynArray
-#define FixedArray RingPointerFixedArray
-#define Vector3 RingPosition
-#define Vec4f RingPoint
-#define MeleeRing MeleeRingEntry
-#include "MeleeRings.h"  // verified class header (tools/adopt.py)
-#undef MeleeRing
-#undef Vec4f
-#undef Vector3
-#undef FixedArray
-#undef ECDynArray
-#undef vector
+#include "MeleeRings.h"
 class C2DASource;
 class CAppearance;
 class CRules;

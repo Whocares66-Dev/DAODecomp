@@ -49,7 +49,7 @@ static __forceinline void* MakeMaterial(void* p) {
 }
 // From src/Rendering/0x00587C30_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_MaterialObjectInstanc.cpp
 // FUNCTION: 0x00587C30
-GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(void* makeMaterialObject) : builder(0, (void*)(pad[3] = (int)MakeMaterial(makeMaterialObject)))
+GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(void* makeMaterialObject) : builder(0, (void*)(pad[0] = (int)MakeMaterial(makeMaterialObject)))
 {
 
 }
@@ -65,7 +65,7 @@ void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes
 // FUNCTION: 0x00587CF0
 void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndElement(const wchar_t* name)
 {
-    if (pad[3] != 0) {
+    if (pad[0] != 0) {
         if (_wcsicmp(name, L"MaterialObjectParameters") == 0) {
             builder.unk8(L"MaterialObject");
             return;
@@ -82,9 +82,9 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInst
 
 // From src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp
 // FUNCTION: 0x005882D0
-GraphicsStructures::MaterialObjectInstancePropertiesBuilder* GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t* name, void* attributeMap)
+void* GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t* name, void* attributeMap)
 {
-    if (pad[3] != 0) {
+    if (pad[0] != 0) {
         AttrMap* map = (AttrMap*)attributeMap;
         const wchar_t** list = new const wchar_t*[map->entries.size() * 2 + 1];
         list[map->entries.size() * 2] = 0;

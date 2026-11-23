@@ -40,7 +40,7 @@ void M2DA::ClearCounts()
 
 // From src/Resources/0x004EBC50_M2DA_GetCellTypeByRowId.cpp
 // FUNCTION: 0x004EBC50
-bool M2DA::GetCellTypeByRowId(unsigned int rowId, unsigned int columnHash, void* out)
+bool M2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int* out)
 {
     if (FindRowAndColumn(rowId, columnHash, (int*)&rowId, (int*)&columnHash)) {
         return GetCellTypeByIndices((int)rowId, (int)columnHash, (int*)out);
@@ -53,7 +53,7 @@ bool M2DA::GetCellTypeByRowId(unsigned int rowId, unsigned int columnHash, void*
 bool M2DA::GetStringByRowId(int rowId, unsigned int columnHash, void* outWString)
 {
     if (FindRowAndColumn(rowId, columnHash, &rowId, (int*)&columnHash))
-        return GetStringByIndices(rowId, columnHash, outWString);
+        return GetStringByIndices(rowId, columnHash, (std::wstring*)outWString);
     return false;
 }
 
@@ -135,7 +135,7 @@ int M2DA::FindRow(int rowId)
 
 // From src/Resources/0x004EC250_M2DA_GetStringByIndices.cpp
 // FUNCTION: 0x004EC250
-bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, void* outWString)
+bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, std::wstring* outWString)
 {
     if (!unk20.empty() && rowIndex < (int)unk20.size()) {
         if (columnIndex < unk20[rowIndex].GetTemplateView().GetFieldCount()) {

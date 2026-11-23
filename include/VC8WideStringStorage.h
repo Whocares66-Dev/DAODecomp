@@ -4,6 +4,7 @@
 // Some VC8 stack frames hold the string in word-aligned storage without a second /GS cookie.
 class VC8WideStringStorage {
 public:
+    __forceinline explicit VC8WideStringStorage(const wchar_t* text) { get().std::basic_string<wchar_t>::basic_string(text); }
     __forceinline explicit VC8WideStringStorage(const std::wstring& text) { get().std::basic_string<wchar_t>::basic_string(text); }
     __forceinline VC8WideStringStorage(const VC8WideStringStorage& other) { get().std::basic_string<wchar_t>::basic_string(other.get()); }
     __forceinline ~VC8WideStringStorage() { get().~basic_string(); }

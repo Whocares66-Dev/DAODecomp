@@ -1,3 +1,5 @@
+#include "OC3Ent/Face/FxString.h"
+
 class FxArchive;
 
 namespace OC3Ent { namespace Face {
@@ -22,19 +24,9 @@ public:
     T* data;
     unsigned capacity, size;
 
+    __forceinline FxArray() : data(0), capacity(0), size(0) {}
     ~FxArray();
     void FUN_00A08E60(FxArchive*);
-};
-
-class FxString : public FxArray<char> {
-public:
-    __forceinline unsigned Length() const { return size; }
-    __forceinline void Terminate(char* buffer) const { buffer[Length()] = '\0'; }
-    __forceinline FxString() {
-        data = 0;
-        capacity = 0;
-        size = 0;
-    }
 };
 
 class FxFaceGraphNode;
@@ -104,7 +96,7 @@ FxArchive* FUN_00A11620(FxArchive* ar, FxFaceGraphNode** node) {
                 FUN_00A09630(ar, &name);
                 item = FUN_00A0DBC0(&name);
             } else {
-                FxString text;
+                FxArray<char> text;
                 text.FUN_00A08E60(ar);
                 char* str = text.data;
                 if (!str) {
@@ -115,7 +107,7 @@ FxArchive* FUN_00A11620(FxArchive* ar, FxFaceGraphNode** node) {
                     text.size = 0;
                     FxFree(0, oldCapacity);
                 }
-                text.Terminate(str);
+                str[text.size] = '\0';
                 FxName name(str);
                 item = FUN_00A0DBC0(&name);
             }

@@ -2,7 +2,7 @@
 
 // From src/ThirdParty_Scaleform/0x009AD710_FUN_009AD710.cpp
 // FUNCTION: 0x009AD710
-void CSSTextFormatLoader::FUN_009AD710(TextRef* key, GASValue* value, int unused) {
+void CSSTextFormatLoader::Visit(TextRef* key, GASValue* value, int unused) {
  RefObj* ref; value->FUN_00983980(&ref, env, -1);
  const char* text = ref->text; char* end = 0; unsigned len = ref->len;
  char* name = *key->text;

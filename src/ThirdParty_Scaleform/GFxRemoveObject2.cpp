@@ -37,15 +37,17 @@ void __stdcall GFxRemoveObject2::FUN_00911B20(Context* ctx, int* input) {
 
 // From src/ThirdParty_Scaleform/0x0094DB70_FUN_0094DB70.cpp
 // FUNCTION: 0x0094DB70
-void GFxRemoveObject2::vfunction2(Receiver* receiver)
+void GFxRemoveObject2::NoOp_4(void* p)
 {
+    Receiver* receiver = (Receiver*)p;
     Value4 value = *(Value4*)&unk8;
     receiver->FUN_00965110(unk4, value);
 }
 
 // From src/ThirdParty_Scaleform/0x0094EE90_FUN_0094EE90.cpp
 // FUNCTION: 0x0094EE90
-void GFxRemoveObject2::FUN_0094EE90(GFxContext* context, int value) {
+void GFxRemoveObject2::vf10(void* param, int value) {
+    GFxContext* context = (GFxContext*)param;
     Info info(value);
     GFxCharacter* p = context->FUN_00967120(&info.cx, &info.value, unk4, unk8, 0);
     if (p) p->FUN_0094D950(&info.cx, context, info.value);

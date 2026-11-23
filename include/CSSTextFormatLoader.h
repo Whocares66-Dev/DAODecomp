@@ -2,11 +2,9 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <GASEnvironment.h>
+#include "GASObjectInterface.h"
 
 struct RefObj { char* text; int pad[2]; int refs; int pad2; unsigned len; void FUN_009802B0(); };
-
-struct GASValue { RefObj** FUN_00983980(RefObj**, GASEnvironment*, int) const; };
 
 struct TextRef { char** text; bool FUN_0091F920(const char*); };
 
@@ -31,12 +29,10 @@ struct Paragraph { char pad[22]; short indent; char pad18[2]; unsigned short lef
 
 struct Format { char pad[0x30]; ScaleformObject text; Paragraph para; };
 
-class GASObjectInterface { public: struct MemberVisitor { virtual ~MemberVisitor(); virtual void FUN_009AD710(TextRef*, GASValue*, int) = 0; }; };
-
 struct CSSTextFormatLoader : public GASObjectInterface::MemberVisitor {
 public:
 
-    void FUN_009AD710(TextRef*, GASValue*, int);
+    void Visit(TextRef*, GASValue*, int);
 
     GASEnvironment* env;
     Format* format;

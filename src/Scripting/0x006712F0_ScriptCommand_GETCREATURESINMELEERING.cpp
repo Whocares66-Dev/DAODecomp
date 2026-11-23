@@ -4,23 +4,16 @@
 #include "ScriptArray.h"
 #undef vector
 
-namespace ECBase {
-template<class T> struct ECDynArray;
-template<> struct ECDynArray<unsigned int> : public std::vector<unsigned int> {
-    void RemoveAt(unsigned int index);
-};
-}
+// The creature stores three floats here, without the ring helper's alignment.
+struct ScriptFacing { float x,y,z; };
 
 #pragma warning(disable: 4483)
-// These static operations are absent from the storage-only Vector3 header.
-// Declare their existing ABI entry points without redeclaring the class.
-extern "C" const Vector3& __cdecl __identifier("?UnitY@Vector3@@SAABU1@XZ")();
-extern "C" float __cdecl __identifier("?SignedAngleBetween@Vector3@@SAMABU1@0@Z")(const Vector3&, const Vector3&);
+// Use the existing Vector3 ABI for the creature's unaligned facing storage.
+extern "C" const ScriptFacing& __cdecl __identifier("?UnitY@Vector3@@SAABU1@XZ")();
+extern "C" float __cdecl __identifier("?SignedAngleBetween@Vector3@@SAMABU1@0@Z")(const ScriptFacing&, const ScriptFacing&);
 
-class Core {
-public:
-    template<class T> T* VectorAt(unsigned int index);
-};
+namespace Core { template<class T> T* VectorAt(unsigned int index); }
+typedef unsigned int* (__thiscall *VectorAtCall)(void*, unsigned int);
 
 class GroupHostility {
 public:
@@ -30,7 +23,7 @@ public:
 class CCCreature {
 public:
     char pad0[0x130];
-    Vector3 facing;
+    ScriptFacing facing;
     char pad13C[0xa08];
     MeleeRings meleeRings;
 };
@@ -91,7 +84,7 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
             while (index < bodies._Size()) {
                 GroupHostility* hostility = g_clientExoApp->groupHostility;
                 if (hostility->ForScript_IsObjectHostile(objectId,
-                        *reinterpret_cast<Core*>(&bodies)->VectorAt<unsigned int>(index)) == 0)
+                        *((VectorAtCall)&Core::VectorAt<unsigned int>)(&bodies, index)) == 0)
                     reinterpret_cast<ECBase::ECDynArray<unsigned int>*>(&bodies)->RemoveAt(index);
                 else
                     ++index;

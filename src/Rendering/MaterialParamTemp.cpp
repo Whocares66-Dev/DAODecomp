@@ -1,4 +1,8 @@
 #include "../../include/Graphics/MaterialParamTemp.h"
+
+// Bridge the recovered 28-byte string storage to the executable's VC8 string signature.
+template<class T> __forceinline const VC8WideString& MaterialBuilderName(const T& value)
+{ return reinterpret_cast<const VC8WideString&>(value); }
 #include "Graphics/MaterialArtParameter.h"
 #define MaterialArtParameter TextureParameter
 #define wstring TextureWstring
@@ -15,7 +19,6 @@
 #include "Graphics/MaterialArtMatrix4x4f.h"
 #undef MaterialArtParameter
 #define MaterialArtParameter PassParameter
-#define MaterialBuilderTemp PassBuilder
 #define wstring PassWstring
 #define vector PassVector
 #define ECString PassString
@@ -80,7 +83,6 @@
 #undef ECString
 #undef vector
 #undef wstring
-#undef MaterialBuilderTemp
 #undef MaterialArtParameter
 class String { public: int WideToLongSigned(); };
 int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
@@ -175,7 +177,7 @@ void Graphics::MaterialParamTemp::ReadAttributes(const wchar_t** attributes)
             ((MaterialPassTemp*)this)->MaterialPassTemp::SetVertexShader(reinterpret_cast<const std::PassWstring&>(std::wstring(attributes[i + 1])));
         }
         else if (_wcsicmp(attributes[i], L"Type") == 0) {
-            SetName(std::wstring(attributes[i + 1]));
+            SetName(MaterialBuilderName(std::wstring(attributes[i + 1])));
         }
         else if (_wcsicmp(attributes[i], L"Default") == 0) {
             ((MaterialPassTemp*)this)->MaterialPassTemp::SetPixelShader(reinterpret_cast<const std::PassWstring&>(std::wstring(attributes[i + 1])));

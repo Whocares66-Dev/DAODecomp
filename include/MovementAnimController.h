@@ -34,35 +34,8 @@ public:
     static T s_default;
 };
 }
-namespace Math { struct Vector4f { volatile float x, y; float z, w; }; }
-struct Vector3 {
-    float x, y, z;
-    static float AngleBetween(const Vector3*, const Vector3*);
-    static Vector3* Cross(Vector3*, const Vector3*, const Vector3*);
-    static float Magnitude(const Vector3&);
-};
-class Quaternion {
-public:
-    float x, y, z, w;
-    static float Yaw(Quaternion*);
-};
-class RootMotion {
-public:
-    char pad0[0x34];
-    float translationScale;
-    char pad38[8];
-    void Reset();
-    void SetYawScale(float);
-};
+#include "RootMotion.h"
 struct TransitionState { char pad0[0xc]; unsigned id; };
-class AnimClip {
-public:
-    char pad0[0x20];
-    union { Vector3 endTranslation; struct { float x, y, z; }; };
-    int GetLengthMs();
-    bool GetGobRotation(int, Quaternion*);
-    bool GetGobTranslation(int, Vector3*);
-};
 class LeanController {
 public:
     virtual ~LeanController();
@@ -111,8 +84,9 @@ public:
     virtual void unk80();
     virtual void SetBlendCurve(void*, void*, bool, void*);
     virtual void SetWeight(const std::wstring*, float, float, int);
-    char pad04[0x80-4];
-    RootMotion root;
+    char pad04[0xc0-4];
+    // RootMotion spans +0x80..+0xef; the partial AnimBase view below overlaps it.
+    __forceinline RootMotion* GetRootMotion() { return reinterpret_cast<RootMotion*>(reinterpret_cast<char*>(this) + 0x80); }
     TransitionState* transition;
     char padC4[0x13c-0xc4];
     int unk13C;
@@ -138,6 +112,8 @@ class MovementAnimController {
 public:
     virtual ~MovementAnimController();
     struct Data {
+        // These input components must be re-read at each use in the movement code.
+        struct InputVector { volatile float x, y; float z, w; };
         AnimBase* animBase;
         LeanController* lean;
         InclineController* incline;
@@ -162,12 +138,12 @@ public:
         bool strafing;
         bool active;
         char pad1[0x80 - 0x71];
-        Math::Vector4f previousInput[5];
+        InputVector previousInput[5];
         float previousRemainingDistance;
         float previousSpeed;
         float previousTargetSpeed;
         int previousState;
-        Math::Vector4f input[5];
+        InputVector input[5];
         float remainingDistance;
         float speed;
         float targetSpeed;

@@ -144,7 +144,7 @@ void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength,
     }
     this->strength = strength;
     __declspec(align(16)) struct { float x,y,z,w; } n;
-    Vector3::Normalized((Vector3*)&n, (const Vector3*)direction);
+    ::Vector3::Normalized((::Vector3*)&n, (const ::Vector3*)direction);
     _mm_store_ps(&this->direction.x, *(__m128*)&n);
     unsigned int count = windInstances.count;
     for (unsigned int i=0; i<count; ++i) {
@@ -289,13 +289,13 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void* name) {
  Gff4::ImageView& image=input.image; unsigned size=resource.Size(); image.data=resource.Data(); image.size=size;
  if (!image.IsValid()) return false; {
  Gff4::StructReader& reader=input.reader; image.GetRootStructReader(&reader);
- struct { Vector3 v; Vector3 d; int view[4]; } vectors;
- Vector3& v=vectors.v; Vector3& d=vectors.d; Vector3& temp=*(Vector3*)vectors.view; int* view=vectors.view;
+ struct { ::Vector3 v; ::Vector3 d; int view[4]; } vectors;
+ ::Vector3& v=vectors.v; ::Vector3& d=vectors.d; ::Vector3& temp=*(::Vector3*)vectors.view; int* view=vectors.view;
 
  input.settings.def=0.0f; input.settings.def=Gff4::ReadFloatId(reader, 0x55f3,&input.settings.def,&d);
  d.x=0.0f; d.y=0.0f; d.z=0.0f;
  reader.ReadFloatVector3(&v,reader.GetTemplateView(view)->FindFieldById(0x55f4),&d.x);
- *(__m128*)&v=*(__m128*)Vector3::Normalized(&temp,&v); SetStrengthAndDirection(input.settings.def,&v,true);
+ *(__m128*)&v=*(__m128*)::Vector3::Normalized(&temp,&v); SetStrengthAndDirection(input.settings.def,&v,true);
  input.settings.def=0.0f; input.settings.a=Gff4::ReadFloatId(reader, 0x55fa,&input.settings.def,view);
  input.settings.def=0.0f; input.settings.b=Gff4::ReadFloatId(reader, 0x55fb,&input.settings.def,view);
  input.settings.def=0.0f; input.settings.c=Gff4::ReadFloatId(reader, 0x55fc,&input.settings.def,view);

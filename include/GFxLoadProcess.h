@@ -1,5 +1,5 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFxLoaderTask.h"
 #include "dao_vc8_intrin.h"
 struct Ref;
 struct RefVtable { void (__fastcall *addRef)(Ref*); void (__fastcall *release)(Ref*, int); };
@@ -7,8 +7,6 @@ struct Ref { int pad[2]; RefVtable* vt; };
 struct Input { int pad[7]; Ref* ref; };
 struct OwnerData { char pad[0x14]; int value; };
 struct Owner { char pad[0x18]; OwnerData* data; };
-class GFxTask : public GRefCountBase<GFxTask> { public: int padTask[2]; virtual ~GFxTask() throw() {} virtual void vfunction2_for_GFxLoaderTask(); virtual void FUN_0091F010(char); };
-class GFxLoaderTask : public GFxTask { public: GFxLoaderTask(Owner*, int) throw(); virtual ~GFxLoaderTask() throw() {} void FUN_0091D370(void*, int); int padLoader; };
 class GFxLogConstants {};
 template<class T> class GFxLogBase : public GFxLogConstants { public: GFxLogBase() { _ReadWriteBarrier(); } virtual ~GFxLogBase() throw() {} virtual bool vf04() { return true; } };
 class GFxStreamExt { public: char pad[0x284]; GFxStreamExt() throw(); };
@@ -24,6 +22,6 @@ public:
  volatile unsigned unk2EC, unk2F0, unk2F4, unk2F8, unk2FC, unk300, unk304, unk308, unk30C; int unk310;
  GFxLoadProcess(Input*, Owner*, int) throw(); virtual ~GFxLoadProcess() throw();
  virtual void vfunction2_for_GFxLoaderTask();
- virtual void FUN_0091F010(char p);
+ virtual void vf08(char p);
 };
 

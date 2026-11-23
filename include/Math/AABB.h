@@ -13,21 +13,21 @@ public:
     virtual void SetMatrixA(void* matrix);
     virtual void SetMatrixB(void* matrix);
     void* operator=(void* source);
-    __m128 matrices[16];
+    // Four 64-byte matrices at +0x10. Integer storage preserves the stack-buffer
+    // classification of the original callers while retaining 16-byte alignment.
+    __declspec(align(16)) int matrices[64];
 };
 
 class __declspec(align(16)) Vector4f {
 public:
     float x, y, z, w;
     Vector4f() {}
+    explicit Vector4f(int) {}
     enum Init { ZeroXYZ };
     explicit Vector4f(Init) { x = 0.0f; y = 0.0f; z = 0.0f; }
     Vector4f* NormalizeW();
-};
-
-class Vector3 {
-public:
-    static void* DivideScalar(void* out, void* v, float s);
+    void* NormalizedW(float* source);
+    static float* NormalizedXYZ(float*, float*);
 };
 
 // The address library calls slot 4 CollisionObject::IntersectSegment. The base
@@ -51,4 +51,17 @@ public:
     static float s_infinity;
     void SetFromPoints(void* points, unsigned int stride, unsigned int count);
 };
+}
+
+inline Math::AABB::AABB()
+{
+    min.x = 0.0f;
+    min.y = 0.0f;
+    min.z = 0.0f;
+    max.x = 0.0f;
+    max.y = 0.0f;
+    max.z = 0.0f;
+    center.x = 0.0f;
+    center.y = 0.0f;
+    center.z = 0.0f;
 }

@@ -4,7 +4,8 @@ namespace GMemory {
 void* __stdcall Alloc(unsigned int);
 }
 
-extern GFxResourceData::DataInterface DAT_00C17B84;
+// Concrete key interface storage, accessed through the canonical abstract base.
+extern unsigned char DAT_00C17B84[];
 
 __forceinline GFxMovieDefImplKey::GFxMovieDefImplKey(GRefCountBaseImpl* a, GRefCountBaseImpl* b) throw() : GRefCountBase<GFxMovieDefImplKey>() {
     if (a) a->AddRef();
@@ -28,7 +29,7 @@ GFxResourceData* GFxMovieDefImplKey::FUN_00917EC0(GFxResourceData* out, GRefCoun
         p = new(mem) GFxMovieDefImplKey(a,b);
     } else p = 0;
     { void** vt = *(void***)&DAT_00C17B84; ((void (__thiscall*)(void*, void*))vt[1])(&DAT_00C17B84, p); }
-    out->interfacePtr = &DAT_00C17B84;
+    out->interfacePtr = reinterpret_cast<GFxResourceData::DataInterface*>(DAT_00C17B84);
     out->key = p;
     if (p) { void** vt = *(void***)((char*)p + 8); ((void (__fastcall*)(void*, int))vt[1])(p, 0); }
     return out;

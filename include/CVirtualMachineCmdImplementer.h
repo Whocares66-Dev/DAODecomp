@@ -1,16 +1,20 @@
 #pragma once
 
+#ifndef _XSTRING_
+namespace std { class wstring; }
+#endif
+
 class CVirtualMachineCmdImplementer {
 public:
-    CVirtualMachineCmdImplementer();
+    CVirtualMachineCmdImplementer() {}
     virtual ~CVirtualMachineCmdImplementer() {}
     virtual void InitializeCommands() = 0;
     virtual int ExecuteCommand(int commandId, int parameterCount) = 0;
     virtual void ReportMessage(void* text) = 0;
     virtual void ReportError(void* scriptName, int error) = 0;
-    virtual void CreateGameDefinedStructure() = 0;
-    virtual void DestroyGameDefinedStructure() = 0;
-    virtual bool CompareGameDefinedStructure(int type, void* a, void* b) = 0;
+    virtual void* CreateGameDefinedStructure(int type) = 0;
+    virtual void DestroyGameDefinedStructure(int type, void* obj) = 0;
+    virtual int CompareGameDefinedStructure(int type, void* a, void* b) = 0;
     virtual void* CopyGameDefinedStructure(int type, void* source) = 0;
     virtual int SaveGameDefinedStructure(int type, void* structure, void* gff, void* gffStruct) = 0;
     virtual int LoadGameDefinedStructure(int type, void** out, void* reader, int fieldId) = 0;
@@ -20,8 +24,8 @@ public:
     virtual int GetWaitUntilTimeout();
     virtual void vf3C(int) {}
     virtual int vf40() { return 0; }
-    virtual void* GetGameDefinedStructureName(void* outText, int type) = 0;
-    virtual void* GetGameDefinedStructureDisplayName(void* result, int type) = 0;
+    virtual std::wstring GetGameDefinedStructureName(int type) = 0;
+    virtual std::wstring GetGameDefinedStructureDisplayName(int type) = 0;
     virtual int DescribeGameDefinedStructure(int a1, int a2, int* out, int a4, int a5) = 0;
     virtual void DescribeObject(unsigned int objectId, int* status, void** outLabel, void** outValue) = 0;
     virtual int ConnectDebugger() = 0;

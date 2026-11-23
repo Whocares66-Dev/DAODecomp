@@ -1,11 +1,7 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "General/Token.h"  // verified class header (tools/adopt.py)
 
-// Batch.h still carries embedded declarations of these shared bases.
-// Isolate those legacy declarations from the verified standalone headers.
-#define Token BatchHeaderToken
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef Token
 
 namespace Graphics {
 class MemoryFootprintTally;

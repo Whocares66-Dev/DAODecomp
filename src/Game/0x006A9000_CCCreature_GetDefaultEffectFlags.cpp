@@ -1,11 +1,10 @@
+#include <xstring>
 // Candidate for 0x006A9000 CCCreature::GetDefaultEffectFlags.
 
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-// Isolate the cache header's older base declaration from the full cache API.
-#define TwoDimArrayCache AppearanceCacheBase
 #include "AppearanceCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 // The entry header uses namespaces and its own standard-type declarations.
+#include "TwoDimArrayCache/Entry.h"
 namespace AppearanceEntryDeclarations {
 #include "AppearanceCache/AppearanceEntry.h"  // verified class header (tools/adopt.py)
 }

@@ -1,11 +1,11 @@
 #include "../../include/Input/InputNameTable.h"
 void __cdecl _invalid_parameter_noinfo();
-#define nameMap map.nameMap
-#define unk30 map.unk30
 // FUNCTION: 0x005206A0
 int Input::InputNameTable::GetId(void* name)
 {
-    int target = unk30;
+    int target = (int)map.map.head;
+    std::map<std::wstring, int>& nameMap =
+        reinterpret_cast<std::map<std::wstring, int>&>(map.map);
     int iter[2];
     int* p = (int*)nameMap.find(iter, name);
     if (*p == 0 || *p != (int)&nameMap)
@@ -14,8 +14,6 @@ int Input::InputNameTable::GetId(void* name)
         return 0;
     return *(int*)nameMap.operator[](name);
 }
-#undef nameMap
-#undef unk30
 // FUNCTION: 0x00521760
 Input::InputNameTable::InputNameTable()
     : Online::TextTable(std::wstring()), map(0)

@@ -1,19 +1,11 @@
 #pragma once
+#include "GFxResourceKey/KeyInterface.h"
 #include "GRefCountBase.h"
 #include "GRefCountImpl.h"
 class GImageInfoBase : public GRefCountBase<GImageInfoBase> {};
 template<class T> struct GPtr {
     T* pObject;
     __forceinline GPtr() { static_cast<T* volatile&>(pObject) = 0; }
-};
-struct GFxResourceKey {
-    struct KeyInterface {
-        virtual ~KeyInterface();
-        virtual void AddRef(void*) = 0;
-        virtual void Release(void*) = 0;
-    };
-    KeyInterface* iface;
-    void* handle;
 };
 class GNewOverrideBase {};
 class GFxResourceWeakLib;

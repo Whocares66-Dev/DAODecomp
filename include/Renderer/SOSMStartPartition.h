@@ -5,9 +5,8 @@ namespace Renderer {
 class SOSMStartPartition : public ISubmissionOperation {
 public:
     SOSMStartPartition(int partition);
-    virtual void Execute();
-    void Execute(void* objects);
-    virtual void Get();
+    virtual void Execute(void* objects);
+    virtual int Get();
     union {
         int partition;
         void* unk0C;

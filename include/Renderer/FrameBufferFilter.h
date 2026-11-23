@@ -1,4 +1,5 @@
 #pragma once
+#pragma push_macro("FrameBufferInstruction")
 // Consume the legacy constructor hook before MSVC buffers an __if_not_exists block.
 #if defined(wstring) && defined(vector)
 #undef wstring
@@ -152,3 +153,5 @@ class FrameBufferFilter { public:
 #undef DAO_FILTER_STRING_PARSE_OPERATIONS
 
 #undef DAO_FILTER_WIDE_STORAGE
+
+#pragma pop_macro("FrameBufferInstruction")

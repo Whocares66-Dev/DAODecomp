@@ -5,26 +5,20 @@ struct ResourceResult;
 struct ResourceId;
 class GFxLoadProcess;
 
-#define GFxFont GfxFontBase
 #define GMemory GfxMemory
 #define pad60 pad60; GFxFontDataCompactedGfx() throw(); void FUN_00961A10(GFxLoadProcess*, const Tag&)
 #include "GFxFontDataCompactedGfx.h"
-#undef GFxFont
 #undef GMemory
 #undef pad60
 
-#define GFxFont SwfFontBase
 #define GMemory SwfMemory
 #define unk20 unk20; GFxFontDataCompactedSwf() throw(); void FUN_009629C0(GFxLoadProcess*, const Tag&)
 #include "GFxFontDataCompactedSwf.h"
-#undef GFxFont
 #undef GMemory
 #undef unk20
 
-#define GFxFont FontDataBase
 #define fontData fontData; void FUN_00963DA0(GFxLoadProcess*, const Tag&)
 #include "GFxFontData.h"
-#undef GFxFont
 #undef fontData
 
 #define unk3C unk3C; bool FUN_00915C40(int)
@@ -65,7 +59,7 @@ __forceinline ChildData* GetData(Child* ch, bool& result) {
  return ch->data.present ? &ch->data : 0;
 }
 
-__forceinline int Enabled(GFxLoadProcess* input) { LoadState* state = reinterpret_cast<LoadState*>(input->padLoader); LoadData* data = state->data; return data->flag; }
+__forceinline int Enabled(GFxLoadProcess* input) { LoadState* state = reinterpret_cast<LoadState*>(input->loadStates.p); LoadData* data = state->data; return data->flag; }
 void FUN_009105E0(char*, int, int);
 inline void* operator new(unsigned, void* p) { return p; }
 template<class T> __forceinline T* AllocFont(unsigned size) {

@@ -2,12 +2,7 @@
 
 #include <new>
 
-class GASExecuteTag {
-public:
-    virtual ~GASExecuteTag() throw() {}
-    virtual void vf04(struct GAS*); virtual void vf08(void*, int); virtual void vf0c(); virtual void vf10();
-    virtual void vf14(); virtual void vf18(); virtual void vf1c(); virtual void vf20();
-};
+#include "GASExecuteTag.h"
 
 struct GASActionBuffer;
 struct GASRefTarget;
@@ -46,9 +41,9 @@ struct Loader;
 
 class GASDoAction : public GASExecuteTag {
 public:
-    virtual void vf04(class GAS*);
+    virtual void NoOp_4(void*);
     virtual void vf08(void*, int);
-    virtual void vf18();
+    virtual bool vf18();
 
     GASDoAction() {}
     void FUN_00937ED0(void*);

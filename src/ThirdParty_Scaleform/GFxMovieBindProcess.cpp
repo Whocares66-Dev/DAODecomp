@@ -2,7 +2,7 @@
 
 // From src/ThirdParty_Scaleform/0x00917B60_FUN_00917B60.cpp
 // FUNCTION: 0x00917B60
-GFxMovieBindProcess::GFxMovieBindProcess(int a, Input* b, int c) throw() : GFxLoaderTask(a, 0x20003) {
+GFxMovieBindProcess::GFxMovieBindProcess(int a, Input* b, int c) throw() : GFxLoaderTask(reinterpret_cast<UnkOwner*>(a), 0x20003) {
     unk1C = 0;
     unk20 = 0x90000;
     Ref* ref = b->ref;
@@ -15,7 +15,7 @@ GFxMovieBindProcess::GFxMovieBindProcess(int a, Input* b, int c) throw() : GFxLo
 
 // From src/ThirdParty_Scaleform/0x00917BD0_FUN_00917BD0.cpp
 // FUNCTION: 0x00917BD0
-void GFxMovieBindProcess::vfunction3(char param) {
+void GFxMovieBindProcess::vf08(char param) {
     FUN_009173F0_owner* p = task;
     if (p != 0) {
         if (param != 0) {
@@ -40,7 +40,7 @@ GFxMovieBindProcess::~GFxMovieBindProcess() throw() {
 
 // From src/ThirdParty_Scaleform/0x0091D2B0_FUN_0091D2B0.cpp
 // FUNCTION: 0x0091D2B0
-void GFxMovieBindProcess::FUN_0091D2B0() {
+void GFxMovieBindProcess::vfunction2_for_GFxLoaderTask() {
     int r;
     do {
         r = FUN_0091C8D0();

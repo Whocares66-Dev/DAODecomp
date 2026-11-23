@@ -1,4 +1,5 @@
 #pragma once
+#include "Physics/IPhysicsJoint.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -18,12 +19,6 @@ template<class T> struct basic_stringstream : basic_istream<T> { basic_stringstr
 }
 namespace ECBase { class ECString { public: bool operator==(const wchar_t*); }; }
 namespace Physics {
-class IPhysicsJoint {
-public:
-    virtual ~IPhysicsJoint() {}
-    virtual void GetActors(void**, void**) = 0;
-    virtual const wchar_t* SetProperty(ECBase::ECString&, const std::wstring&) = 0;
-};
 class JointOwner;
 class Joint : public IPhysicsJoint {
 public:

@@ -2,17 +2,14 @@
 
 // Isolate incompatible helper declarations in the independently verified headers.
 #define std InputNameTableStd
-#define NamedWStringMap InputNameTableNamedWStringMap
 #include "Input/InputNameTable.h"
-#undef NamedWStringMap
 #undef std
 
+namespace InputModesStd { using InputNameTableStd::wstring; }
 #define std InputModesStd
-#define NamedWStringMap InputModesNamedWStringMap
 #define InputModeGroup InputModesGroupDeclaration
 #include "InputModes.h"
 #undef InputModeGroup
-#undef NamedWStringMap
 #undef std
 
 // Add the out-of-line overloads used here without changing string storage.

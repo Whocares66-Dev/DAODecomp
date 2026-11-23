@@ -44,7 +44,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
     if(mode>0) {
      ItemIteratorHandle it(creature->inventory.Get());
      for (;;) {
-      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
+      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false)) break;
       if(it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) {
        if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->type==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) {
         int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id);
@@ -59,7 +59,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
      equipment = (ItemContainer*)((char*)equipment + 8);
      ItemIteratorHandle it(((ContainerAttribute*)equipment)->Get());
      for (;;) {
-      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
+      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false)) break;
       if(it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) {
        if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->type==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) {
         int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id);
@@ -70,7 +70,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
      } else {
      ItemIteratorHandle it(equipment);
      for (;;) {
-      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
+      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false)) break;
       if(it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) {
        if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->type==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) {
         int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id);
@@ -86,7 +86,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
    if(placeable && placeable->inventory.Get()) {
     ItemIteratorHandle it(placeable->inventory.Get());
     for (;;) {
-      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
+      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false)) break;
      if((it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) { int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id); }
      if(it.handle) ((ItemIteratorImpl*)it.handle)->Next();
     }
@@ -96,7 +96,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
    if(placeable && placeable->inventory.Get()) {
     ItemIteratorHandle it(placeable->inventory.Get());
     for (;;) {
-      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
+      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false)) break;
      if((it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) { int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id); }
      if(it.handle) ((ItemIteratorImpl*)it.handle)->Next();
     }

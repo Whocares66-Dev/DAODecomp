@@ -14,11 +14,9 @@
 namespace MeshChunkHeaderStd { using std::vector; }
 #define std MeshChunkHeaderStd
 #define XMLBuilder MeshChunkXMLBuilderBase
-#define XMLNodeBuilder MeshChunkXMLNodeBuilder
 #define StreamDataXMLBuilder MeshChunkStreamDataDeclaration
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #undef StreamDataXMLBuilder
-#undef XMLNodeBuilder
 #undef XMLBuilder
 #undef std
 

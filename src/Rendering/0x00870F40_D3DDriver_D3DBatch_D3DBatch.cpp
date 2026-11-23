@@ -1,9 +1,6 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "General/Token.h"  // verified class header (tools/adopt.py)
-// Isolate Batch's embedded base declarations from the standalone headers.
-#define Token BatchToken
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef Token
 
 namespace std {
 template <class T>

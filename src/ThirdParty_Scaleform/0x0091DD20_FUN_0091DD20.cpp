@@ -3,11 +3,9 @@
 #include "GFxLoader.h"
 
 // The opener header carries a compact log layout; keep the full log hierarchy separate.
-#define GFxState LogState
 #define GFxLog FullGFxLog
 #include "GFxLog.h"
 #undef GFxLog
-#undef GFxState
 
 void FUN_0090C4A0(char*, const char*, const char*);
 struct GFxLoaderState { char pad[0x10]; GFxFileOpener* opener; };

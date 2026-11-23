@@ -10,24 +10,22 @@ struct EdgeRef {
 };
 
 }
-namespace std {
-template<> class vector<Pathfinding::EdgeRef> {
-public:
-    Pathfinding::EdgeRef* first;
-    Pathfinding::EdgeRef* last;
-    Pathfinding::EdgeRef* end;
-    __forceinline unsigned int size() const { if (!first) return 0; return (unsigned int)(last-first); }
-    __forceinline Pathfinding::EdgeRef& operator[](unsigned int i) { if (!first || i >= (unsigned int)(last-first)) _invalid_parameter_noinfo(); return first[i]; }
-    vector() : first(0), last(0), end(0) {}
-    ~vector() { if (first != 0) operator_delete(first); }
-};
-}
+
 namespace Pathfinding {
 
+struct EdgeList {
+    EdgeRef* first;
+    EdgeRef* last;
+    EdgeRef* end;
+    __forceinline unsigned int size() const { if (!first) return 0; return (unsigned int)(last-first); }
+    __forceinline EdgeRef& operator[](unsigned int i) { if (!first || i >= (unsigned int)(last-first)) _invalid_parameter_noinfo(); return first[i]; }
+    EdgeList() : first(0), last(0), end(0) {}
+    ~EdgeList() { if (first != 0) operator_delete(first); }
+};
 class EntryList {
 public:
     int unk0;
-    std::vector<EdgeRef> items;
+    EdgeList items;
 };
 
 class VisitedSet {
@@ -52,12 +50,12 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction* abstraction, 
     unsigned int i = 0;
     if (block >= set->bits.size())
         _invalid_parameter_noinfo();
-    if ((set->bits.first[block] >> entrance) & 1) return 0;
+    if ((Storage(set->bits).first[block] >> entrance) & 1) return 0;
     {
-        if (block >= (set->bits.first == 0 ? 0 : (unsigned int)(set->bits.last - set->bits.first)))
+        if (block >= (Storage(set->bits).first == 0 ? 0 : (unsigned int)(Storage(set->bits).last - Storage(set->bits).first)))
             _invalid_parameter_noinfo();
         visited = (VisitedSet*)1;
-        set->bits.first[block] |= 1u << entrance;
+        Storage(set->bits).first[block] |= 1u << entrance;
         EntryList local;
 
         abstraction->Neighbours(block, entrance, (std::vector<unsigned int>*)&local);
@@ -71,5 +69,4 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction* abstraction, 
     }
     return (int)visited;
 }
-
 

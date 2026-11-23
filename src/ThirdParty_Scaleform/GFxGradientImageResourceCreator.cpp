@@ -2,7 +2,8 @@
 
 // From src/ThirdParty_Scaleform/0x009D02F0_FUN_009D02F0.cpp
 // FUNCTION: 0x009D02F0
-bool GFxGradientImageResourceCreator::vfunction4(void* param1, void* param2, CreatorArgs* args) {
+bool GFxGradientImageResourceCreator::vf0C(void* param1, void* param2, void* loadContext) {
+    CreatorArgs* args = static_cast<CreatorArgs*>(loadContext);
     int ready;
     if (args->unk44 == 0 && args->unk20 == 0) ready = 0;
     else ready = 1;

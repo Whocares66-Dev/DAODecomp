@@ -1,9 +1,6 @@
 #include "../../include/ProjectileInitTask.h"
 #include "TwoDimArrayCache.h"
-// Isolate the cache header auxiliary base skeleton from the full cache API.
-#define TwoDimArrayCache ProjectileCacheHeaderBase
 #include "ProjectileCache.h"
-#undef TwoDimArrayCache
 
 // The published headers carry incompatible auxiliary skeletons. Keep their
 // unused dependencies distinct while adopting the two owner declarations.

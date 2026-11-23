@@ -1,3 +1,4 @@
+#include "OC3Ent/Face/FxString.h"
 #include "Graphics/IMemoryFootprint.h"
 
 class SoundEventInstance;
@@ -20,31 +21,13 @@ void __cdecl FxFree(void* ptr, unsigned int size);
 }
 }
 
-
 namespace OC3Ent { namespace Face {
 template<class T> __forceinline void Swap(T& a, T& b) {
     T tmp = a;
     a = b;
     b = tmp;
 }
-struct FxString {
-    char* data;
-    unsigned capacity, size;
-    __forceinline FxString(unsigned n)
-        : data(n ? static_cast<char*>(FxAlloc(n)) : 0), capacity(n), size(0) {}
-    __forceinline ~FxString() { FxFree(data, capacity); }
-    __forceinline const char* GetData() {
-        if (!data) {
-            FxString temp(16);
-            Swap(data, temp.data);
-            Swap(capacity, temp.capacity);
-            Swap(size, temp.size);
-        }
-        unsigned length = size;
-        data[length] = 0;
-        return data;
-    }
-};
+
 struct FxFaceGraphNodeUserProperty {
     char pad0[0x14];
     FxString* values;

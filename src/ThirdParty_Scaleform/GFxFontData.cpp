@@ -14,13 +14,13 @@ GRefCountedObject* GFxFontData::Get(unsigned index, unsigned unused)
 
 // From src/ThirdParty_Scaleform/0x0095E410_FUN_0095E410.cpp
 // FUNCTION: 0x0095E410
-float GFxFontData::FUN_0095E410(unsigned index) {
+float GFxFontData::vfunction11(unsigned index) {
  if (index == 0xffffffff) return 512.0f;
  if (index < glyphArray.count) {
   float value = glyphArray.data[index].w / 20.0;
   if (value != 0.0f) return value;
  }
- return v8(index);
+ return vfunction9(index);
 }
 
 // From src/ThirdParty_Scaleform/0x0095E470_FUN_0095E470.cpp
@@ -36,10 +36,10 @@ float GFxFontData::vfunction12(unsigned index)
 
 // From src/ThirdParty_Scaleform/0x0095E4C0_FUN_0095E4C0.cpp
 // FUNCTION: 0x0095E4C0
-Rect* GFxFontData::FUN_0095E4C0(unsigned index, Rect* out) {
+Rect* GFxFontData::vf30(unsigned index, Rect* out) {
  if(index == (unsigned)-1) {
   out->x1=out->y1=0.0f;
-  float v=FUN_0095E410(-1);
+  float v=vfunction11(-1);
   out->x2=out->x1+v;
   v=vfunction12(-1);
   out->y2=out->y1+v;
@@ -72,7 +72,7 @@ Rect* GFxFontData::FUN_0095E4C0(unsigned index, Rect* out) {
 
 // From src/ThirdParty_Scaleform/0x00962660_FUN_00962660.cpp
 // FUNCTION: 0x00962660
-GFxFontData::GFxFontData() throw() : unk20(0), unk28(0), glyphArray(0) {
+GFxFontData::GFxFontData() throw() : GFxFont(0), unk20(0), unk28(0), glyphArray(0) {
     *(volatile unsigned*)&unk24 = 0; *(volatile unsigned*)&unk28.data = 0; *(volatile unsigned*)&unk28.count = 0; *(volatile unsigned*)&unk28.capacity = 0; *(volatile unsigned*)&table = 0;
     *(volatile unsigned*)&glyphArray.data = 0; *(volatile unsigned*)&glyphArray.count = 0; *(volatile unsigned*)&glyphArray.capacity = 0; *(volatile unsigned*)&fontData.table = 0;
 }
@@ -126,7 +126,7 @@ GFxFontData::~GFxFontData() throw()
 
 // From src/ThirdParty_Scaleform/0x00962840_FUN_00962840.cpp
 // FUNCTION: 0x00962840
-int GFxFontData::FUN_00962840(unsigned short value)
+int GFxFontData::vf0C(unsigned short value)
 {
     HashIndex* data = &this->data;
     HTable* entries = data->table;
@@ -143,9 +143,9 @@ int GFxFontData::FUN_00962840(unsigned short value)
 
 // From src/ThirdParty_Scaleform/0x009638E0_FUN_009638E0.cpp
 // FUNCTION: 0x009638E0
-float GFxFontData::vfunction10(unsigned short a, unsigned short b)
+float GFxFontData::vfunction10(unsigned a, unsigned b)
 {
-    unsigned short key[2] = { a, b };
+    unsigned short key[2] = { (unsigned short)a, (unsigned short)b };
     int i = fontData.Lookup((const unsigned char*)key);
     if (i >= 0) {
         unsigned* entries = *(unsigned**)&fontData;

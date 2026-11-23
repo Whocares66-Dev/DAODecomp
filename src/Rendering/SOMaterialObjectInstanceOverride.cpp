@@ -1,5 +1,7 @@
 #include "../../include/Renderer/SOMaterialObjectInstanceOverride.h"
 
+inline Renderer::ISubmissionOperation::~ISubmissionOperation() {}
+
 namespace Renderer {
 class MaterialObjectRef {
 public:

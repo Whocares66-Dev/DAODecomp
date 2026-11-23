@@ -1,23 +1,7 @@
 // Candidate for 0x006A8EE0 CCCreature::MeleeRingSpot.
 
-// The collection header carries abbreviated versions of the ring and its helpers.
 #include "MeleeRing.h"  // verified class header (tools/adopt.py)
-#define vector RingCollectionVector
-#define ECDynArray RingCollectionDynArray
-#define FixedArray RingCollectionFixedArray
-#define Vector3 RingCollectionPosition
-#define Vec4f RingCollectionVec4
-#define MeleeRing RingCollectionEntry
-// Supply the member declaration missing from the collection header.
-#define At(index) At(index); unsigned char ClaimNearest(void*, unsigned int, void*, void*, float, float, unsigned char)
-#include "MeleeRings.h"  // verified class header (tools/adopt.py)
-#undef At
-#undef MeleeRing
-#undef Vec4f
-#undef Vector3
-#undef FixedArray
-#undef ECDynArray
-#undef vector
+#include "MeleeRings.h"
 
 #define vector MovementPathVector
 #define Vector3 MovementPathVector3

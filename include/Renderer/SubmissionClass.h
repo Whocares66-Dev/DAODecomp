@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 namespace Renderer {
 class SubmissionClass;
 }
@@ -9,16 +11,6 @@ class SubmissionCondition {
 public:
     virtual void Release(int freeMemory);
     SubmissionClass* owner;
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    bool empty() const;
 };
 }
 
@@ -34,7 +26,7 @@ public:
     bool GetFirstObjectMaterial(void** out);
     char pad_0000[0x10];  // +0x0 unproven
     std::vector<void*> objects;  // +0x10 own, 1 files
-    char pad_001C[0x50];  // +0x1C unproven
+    char pad_0020[0x4C];  // +0x20 unproven
     unsigned int unk6C;  // +0x6C own, 5 files
     int unk70;  // +0x70 own, 1 files
     SubmissionCondition* condition;  // +0x74 own, 1 files

@@ -1,5 +1,10 @@
 #include "../../include/ECResMan/ReadRequestTask.h"
 
+// ReadRequestTask already supplies this unit's string type; FileAccess's string overloads are unused.
+#define std FileAccessLibrary
+#include "ECFileAccess/FileAccess.h"
+#undef std
+
 extern int DAT_00AF0444;
 
 extern int DAT_00AF0458;
@@ -119,7 +124,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
             f = new ECFileAccess::FileAccess((void*)&this->unk1C, DAT_00AF0444, DAT_00AF0458, this->unk44);
         }
         if (f != 0) {
-            if (f->handle != -1) {
+            if (f->handle != INVALID_HANDLE_VALUE) {
                 if (f->Seek((unsigned char)DAT_00AF0460, r->unk28, 0) != 0xffffffff) {
                     unsigned int size = r->unk2C;
                     void* buf = operator_new(size);

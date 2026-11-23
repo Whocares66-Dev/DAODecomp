@@ -1,6 +1,6 @@
 #include <xmmintrin.h>
 
-// Each ring header supplies its own partial declarations of shared types.
+// Keep the local Vector3 helper distinct from the shared math declarations.
 #define Vector3 RingVector3
 #include "MeleeRing.h"
 #undef Vector3
@@ -9,19 +9,7 @@
 #include "SEffectsHolder.h"
 #undef vector
 
-#define vector RingPointerVector
-#define ECDynArray RingPointerDynArray
-#define FixedArray RingPointerFixedArray
-#define Vector3 RingPosition
-#define Vec4f RingPoint
-#define MeleeRing MeleeRingEntry
 #include "MeleeRings.h"
-#undef MeleeRing
-#undef Vec4f
-#undef Vector3
-#undef FixedArray
-#undef ECDynArray
-#undef vector
 
 class Vector3 {
 public:

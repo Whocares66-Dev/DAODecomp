@@ -4,9 +4,8 @@
 namespace Renderer {
 class SOSMRenderFadedSpeedTrees : public Renderer::ISubmissionOperation {
 public:
-    virtual void Execute() { Execute(0); }
-    void Execute(void* objects);  // 0x0046F590
+    virtual void Execute(void* objects);  // 0x0046F590
     SOSMRenderFadedSpeedTrees();
-    virtual void Get();
+    virtual int Get();
 };
 }

@@ -3,7 +3,7 @@
 __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* unused)
 {
     unk4 = 0;
-    unk8 = (int)unused;
+    unk8 = unused;
 }
 
 namespace Renderer {

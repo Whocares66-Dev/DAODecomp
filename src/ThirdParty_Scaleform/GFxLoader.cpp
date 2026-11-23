@@ -1,3 +1,4 @@
+#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
 #include "GRefCountAlloc.h"
 #include <new>
 #include "../../include/GFxLoader.h"
@@ -11,7 +12,6 @@ namespace GMemory {
 void* __stdcall Alloc(unsigned int);
 }
 
-__forceinline GFxState::GFxState(int stateType) { unk10=stateType; SetRefCountMode(1); }
 
 class GFxParseControl : public GFxState { public: int unk14; static void* operator new(unsigned int n) { return GRefCountAlloc(n, GMemory::Alloc); } __forceinline GFxParseControl() throw() : GFxState(13) { unk14=0; } };
 

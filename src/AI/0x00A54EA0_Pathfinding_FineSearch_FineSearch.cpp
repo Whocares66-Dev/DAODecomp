@@ -16,4 +16,4 @@ public:
 // FUNCTION: 0x00A54EA0
 Pathfinding::FineSearch::FineSearch()
     : Pathfinding::FineSearchBase()
-{ try { successors.first = 0; successors.last = 0; successors.end = 0; } catch (...) { throw; } }
+{}

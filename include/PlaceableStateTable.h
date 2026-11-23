@@ -11,17 +11,7 @@ struct wstring {
 
 class PlaceableStateTable {
 public:
-    class Row {
-    public:
-        unsigned int* animations;
-        unsigned short action0;
-        unsigned short result0;
-        unsigned short result0Variation;
-        unsigned short action1;
-        unsigned short result1;
-        unsigned short result1Variation;
-        int blockVis;
-    };
+    class Row;
     ~PlaceableStateTable() throw();
     unsigned int GetTransitionAnimation(unsigned short fromState, unsigned short toState);
     unsigned int GetBlockVis(int state);
@@ -33,3 +23,4 @@ public:
     Row* rows;  // +0x24 own, 7 files; also: PlaceableStateTable::Row* rows (structs.csv, 1 files)
 };
 
+#include "PlaceableStateTable/Row.h"

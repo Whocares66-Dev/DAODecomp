@@ -37,7 +37,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
     if(mode>0) {
      ItemIteratorHandle it((ItemContainer*)creature->inventory.Get());
      for (;;) {
-      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
+      if (!(it.handle ? (unsigned char)((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
       if(it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) {
        if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->type==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) {
         int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id);
@@ -49,7 +49,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
     if(mode!=2) {
      ItemIteratorHandle it((ItemContainer*)creature->equipment.Get());
      for (;;) {
-      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
+      if (!(it.handle ? (unsigned char)((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
       if(it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) {
        if ((!filter || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->type==filter) && (!tag.size() || (it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0)->tag == *(ECBase::ECString*)&tag)) {
         int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id);
@@ -64,7 +64,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
    if(placeable && placeable->inventory.Get()) {
     ItemIteratorHandle it((ItemContainer*)placeable->inventory.Get());
     for (;;) {
-      if (!(it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
+      if (!(it.handle ? (unsigned char)((ItemIteratorImpl*)it.handle)->IsValid() : false)) break;
      if(it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0) { int id=it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; items.push_back(id); }
      if(it.handle) ((ItemIteratorImpl*)it.handle)->Next();
     }

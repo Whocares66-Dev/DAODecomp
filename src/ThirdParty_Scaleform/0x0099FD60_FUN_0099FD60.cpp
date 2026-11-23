@@ -9,13 +9,11 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 #include "GFxFontData.h"  // verified class header (tools/adopt.py)
 // The font resource header also declares compact views of its dependencies.
-#define GFxFont ResourceFont
 #define GFxResource FontResourceBase
 #define GNewOverrideBase FontResourceNewBase
 #include "GFxFontResource.h"  // verified class header (tools/adopt.py)
 #undef GNewOverrideBase
 #undef GFxResource
-#undef GFxFont
 int** __fastcall FUN_0090F280(int**);
 void __fastcall FUN_00924950(int*);
 struct Data { int a,b,c; int* d; float e; GFxFontResource* f; int g; };

@@ -1,6 +1,8 @@
 #pragma once
 #include <new>
 struct GASEnvironment;
+class TextRef;
+class RefObj;
 struct GASValue {
     unsigned char type;
     int data0, data1, data2;
@@ -8,10 +10,17 @@ struct GASValue {
     void FUN_00983360();
     void FUN_00980BA0(void*, unsigned char);
     int* FUN_00983980(int*, GASEnvironment*, int) const;
+    TextRef* FUN_00983980(TextRef*, GASEnvironment*, int) const;
+    RefObj** FUN_00983980(RefObj**, GASEnvironment*, int) const;
 };
 struct GASEnvironment { char* unk0; };
 class GASObjectInterface {
 public:
+    struct MemberVisitor {
+        virtual ~MemberVisitor();
+        virtual void Visit(TextRef*, GASValue*, int) = 0;
+    };
+
     GASObjectInterface();
     virtual ~GASObjectInterface();
     virtual void vf1(); virtual void vf2(); virtual void vf3() = 0;

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "RimLoadedMessage.h"  // verified class header (tools/adopt.py)
+#include "VC8StringOperations.h"
 
 unsigned int Crc32Wide(void* data, int length);
 

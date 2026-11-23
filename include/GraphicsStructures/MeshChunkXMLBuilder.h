@@ -12,19 +12,7 @@ struct wstring {
     wstring& operator=(const wstring&);
 };
 }
-namespace XMLParser3000 {
-class XMLNodeBuilder {
-public:
-    XMLNodeBuilder();
-    virtual ~XMLNodeBuilder();
-    virtual void ReadAttributes(void*);
-    virtual void* StartChildElement(const wchar_t*, void*);
-    virtual bool EndChildElement(const wchar_t*, void*, bool*);
-    virtual void AppendText(void*, int);
-    virtual void EndElement(const wchar_t*);
-    int pad[3];
-};
-}
+#include "XMLParser3000/XMLNodeBuilder.h"
 namespace Gff4 {
 class FlatFile;
 class FlatRef {

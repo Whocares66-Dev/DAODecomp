@@ -8,7 +8,7 @@ CCItem* ArrayItemIteratorImpl::Current() { return items[index]; }
 // FUNCTION: 0x00764280
 int ArrayItemIteratorImpl::CurrentId() { return items[index]->field_0x4.Get(); }
 // FUNCTION: 0x007642C0
-bool ArrayItemIteratorImpl::IsValid() { return index < items.size(); }
+int ArrayItemIteratorImpl::IsValid() { return index < items.size(); }
 // FUNCTION: 0x00764480
 ArrayItemIteratorImpl::~ArrayItemIteratorImpl() {}
 // FUNCTION: 0x007644A0

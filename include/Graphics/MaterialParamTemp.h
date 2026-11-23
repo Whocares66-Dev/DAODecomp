@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 #include <windows.h>
 namespace std {
 
@@ -32,29 +33,14 @@ public:
 }
 namespace Graphics {
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp {
-public:
-    MaterialBuilderTemp(unsigned int);
-    virtual ~MaterialBuilderTemp() {}
-    virtual void Build() = 0;
-    virtual void ReadAttributes(const wchar_t**) = 0;
-    virtual unsigned GetKind();
-    void SetName(const std::wstring&);
 
- int unk4;
-};
-#endif
 
 
 #if !defined(DAO_DECL_MATERIALPARAMTEMP) || defined(MaterialParamTemp) || defined(std) || defined(ECBase)
 #if !defined(MaterialParamTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALPARAMTEMP
 #endif
-class MaterialParamTemp : public MaterialBuilderTemp {
+class MaterialParamTemp : public ::Graphics::MaterialBuilderTemp {
 public:
     MaterialParamTemp();
     virtual ~MaterialParamTemp();

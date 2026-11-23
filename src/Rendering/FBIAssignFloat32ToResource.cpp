@@ -3,6 +3,7 @@
 // From src/Rendering/0x0045D3C0_Renderer_FBIAssignFloat32ToResource_FBIAssignFloat32ToResource.cpp
 // FUNCTION: 0x0045D3C0
 Renderer::FBIAssignFloat32ToResource::FBIAssignFloat32ToResource(FBFloat32Resource* resource, float value)
+    : FrameBufferInstruction(3)
 {
     if (resource->type4 != 3) {
         this->enabled = 0;

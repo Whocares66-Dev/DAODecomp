@@ -1,17 +1,7 @@
 #pragma once
 #include "GRefCountBase.h"
 
-class GFxResourceData {
-public:
-    class DataInterface {
-    public:
-        virtual void f0();
-        virtual void f1(void*);
-        virtual void vfunction2(void*);
-    };
-    DataInterface* interfacePtr;
-    void* key;
-};
+#include "GFxResourceData/DataInterface.h"
 
 class GFxMovieDefImplKey : public GRefCountBase<GFxMovieDefImplKey> {
 public:

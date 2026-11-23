@@ -1,6 +1,10 @@
 #include "../../include/Renderer/SOSMStopPartition.h"
 
-__declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(int k) : kind(k) {}
+__declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
+{
+    unk4 = 0;
+    unk8 = arg;
+}
 
 namespace Renderer {
 struct ShadowMaps {
@@ -10,7 +14,7 @@ struct ShadowMaps {
 
 // From src/Rendering/0x0046F540_Renderer_SOSMStopPartition_SOSMStopPartition.cpp
 // FUNCTION: 0x0046F540
-Renderer::SOSMStopPartition::SOSMStopPartition() : ISubmissionOperation(2)
+Renderer::SOSMStopPartition::SOSMStopPartition() : ISubmissionOperation((void*)2)
 {
 }
 

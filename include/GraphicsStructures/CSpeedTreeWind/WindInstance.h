@@ -6,7 +6,7 @@
 #include <dao_x87.h>
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
-namespace Graphics { class IWindInstance { public: virtual ~IWindInstance() {} virtual void vf04()=0; virtual void GetSmoothedOscillationValues(float*)=0; virtual void vf0C()=0; virtual void* GetWindMatrix(unsigned)=0; virtual void vf14()=0; virtual void* GetLeafAngleMatrix(unsigned)=0; virtual bool GetRustleAngles(void*)=0; virtual bool GetRockAngles(void*)=0; virtual float GetElapsedTime()=0; virtual void* GetOwnerParameters()=0; }; }
+#include "Graphics/IWindInstance.h"
 namespace ECBase {
 template<class T> struct ECStaticArray { T* data; unsigned count; static T s_default; T& At(unsigned i) { return i>=count?s_default:data[i]; } };
 template<class T> struct ECDynArray { T* data; unsigned count; static T s_default; T& At(unsigned i) { return i>=count?s_default:data[i]; } void Resize(unsigned); };

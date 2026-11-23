@@ -2,17 +2,17 @@
 
 // From src/ThirdParty_Scaleform/0x0094D3D0_FUN_0094D3D0.cpp
 // FUNCTION: 0x0094D3D0
-GFxLoadQueueEntryMT::GFxLoadQueueEntryMT(EntryData* a, int b)
+GFxLoadQueueEntryMT::GFxLoadQueueEntryMT(LoadRequest* entry, GFxMovieRoot* movie) throw()
 {
     unk4 = 0;
     unk8 = 0;
-    unkC = b;
-    unk10 = a;
+    root = movie;
+    request = entry;
 }
 
 // From src/ThirdParty_Scaleform/0x00953A10_FUN_00953A10.cpp
 // FUNCTION: 0x00953A10
-GFxLoadQueueEntryMT::~GFxLoadQueueEntryMT() {
+GFxLoadQueueEntryMT::~GFxLoadQueueEntryMT() throw() {
     EntryData* ptr = unk10;
     if (ptr) {
         ptr->Cleanup();

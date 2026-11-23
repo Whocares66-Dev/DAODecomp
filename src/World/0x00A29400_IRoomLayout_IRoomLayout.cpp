@@ -29,8 +29,6 @@ public:
 #undef min
 #undef max
 __forceinline Math::CollisionObject::~CollisionObject() {}
-__forceinline Math::AABB::AABB()
-    : min(Vector4f::ZeroXYZ), max(Vector4f::ZeroXYZ), center(Vector4f::ZeroXYZ) {}
 
 namespace Renderer {
 

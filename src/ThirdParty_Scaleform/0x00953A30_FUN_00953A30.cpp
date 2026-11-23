@@ -38,11 +38,11 @@ struct LoadMovieEntryData : EntryData {
 struct GFxTaskManagerVTable { void* slots[3]; GFxReleaseObject* (__thiscall *get)(void*, int); };
 struct GFxTaskManager { GFxTaskManagerVTable* vtable; };
 template<class T> struct GPtr { T* ptr; __forceinline GPtr() : ptr(0) {} __forceinline GPtr& operator=(T* p) { if(p) p->unk8->addref(p); if(ptr) ptr->unk8->release(ptr,0); ptr=p; return *this; } __forceinline operator T*() const { return ptr; } __forceinline T* operator->() const { return ptr; } };
-class GFxLoadQueueEntryMT_LoadMovie : public GFxLoadQueueEntryMT { public: GFxMoviePreloadTask* unk14; int unk18, unk1C; GPtr<GFxReleaseObject> unk20; int unk24; char unk28; int unk2C; char unk30; GFxLoadQueueEntryMT_LoadMovie(EntryData*, LookupData*) throw(); virtual ~GFxLoadQueueEntryMT_LoadMovie() throw(); virtual void vf04(); };
+class GFxLoadQueueEntryMT_LoadMovie : public GFxLoadQueueEntryMT { public: GFxMoviePreloadTask* unk14; int unk18, unk1C; GPtr<GFxReleaseObject> unk20; int unk24; char unk28; int unk2C; char unk30; GFxLoadQueueEntryMT_LoadMovie(EntryData*, LookupData*) throw(); virtual ~GFxLoadQueueEntryMT_LoadMovie() throw(); virtual bool Run(); };
 static __forceinline unsigned char movieFlag(GFxReleaseObject* p) { GFxMovieInfo* info = ((GFxMovieObjectVTable*)p->unk0)->info(p); unsigned char result = (unsigned char)(info->vtable->flags(info) >> 4); result &= 1; return result; }
 // Creates and schedules a movie preload task.
 // FUNCTION: 0x00953A30
-GFxLoadQueueEntryMT_LoadMovie::GFxLoadQueueEntryMT_LoadMovie(EntryData* a, LookupData* b) throw() : GFxLoadQueueEntryMT(a,(int)b), unk14(0), unk18(0) {
+GFxLoadQueueEntryMT_LoadMovie::GFxLoadQueueEntryMT_LoadMovie(EntryData* a, LookupData* b) throw() : GFxLoadQueueEntryMT((LoadRequest*)a, (GFxMovieRoot*)b), unk14(0), unk18(0) {
     unk24 = 0x10001; _ReadWriteBarrier(); unk28 = 0; unk2C = 0; unk30 = 0;
     *(volatile unsigned char*)&b = 0;
     if (static_cast<LoadMovieEntryData*>(unk10)->unk14) {

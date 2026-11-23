@@ -1,7 +1,8 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 namespace Multithreading { class Mutex; }
-namespace General { class Token { public: virtual ~Token() {} }; }
+
 namespace Graphics {
 
 class TextureSource { public: virtual void* GetTexture(); int unk4; };

@@ -24,11 +24,7 @@ using std::wstring;
 #undef std
 #undef Stub
 #undef Observer
-#define wstring RegistryWString
-#define vector RegistryVector
 #include "NameRegistry.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef wstring
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 
 class IGUISystem {

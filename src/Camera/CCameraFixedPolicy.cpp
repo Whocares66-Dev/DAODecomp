@@ -1,6 +1,6 @@
 #include "../../include/CCameraFixedPolicy.h"
 
-double _CIsqrt();
+#include <math.h>
 
 __declspec(align(16)) struct AlignedPoint {
     float v[4];
@@ -21,8 +21,8 @@ float __stdcall CCameraFixedPolicy::DistanceXY(const float* pos, CCameraFixedPol
     p.v[0] = pos[0];
     p.v[1] = pos[1];
     p.v[2] = 0.0f;
-    reinterpret_cast<Math::AABB*>(reinterpret_cast<char*>(self) + 0x120)->DistanceSquared(p.v);
-    double d = _CIsqrt();
+    float squared = reinterpret_cast<Math::AABB*>(reinterpret_cast<char*>(self) + 0x120)->DistanceSquared((const Math::Vector4f*)p.v);
+    double d = sqrt(squared);
     float r = (float)d;
     return r;
 }

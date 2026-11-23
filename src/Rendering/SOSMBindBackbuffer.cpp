@@ -1,6 +1,10 @@
 #include "../../include/Renderer/SOSMBindBackbuffer.h"
 
-Renderer::ISubmissionOperation::ISubmissionOperation(int k) : kind(k) {}
+__declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
+{
+    unk4 = 0;
+    unk8 = arg;
+}
 
 namespace Renderer {
 struct ShadowMaps {
@@ -10,7 +14,7 @@ struct ShadowMaps {
 
 // From src/Rendering/0x0046F5E0_Renderer_SOSMBindBackbuffer_SOSMBindBackbuffer.cpp
 // FUNCTION: 0x0046F5E0
-Renderer::SOSMBindBackbuffer::SOSMBindBackbuffer() : ISubmissionOperation(2)
+Renderer::SOSMBindBackbuffer::SOSMBindBackbuffer() : ISubmissionOperation((void*)2)
 {
 }
 

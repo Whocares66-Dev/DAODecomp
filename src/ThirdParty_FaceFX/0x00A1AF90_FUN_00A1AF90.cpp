@@ -1,8 +1,8 @@
+#include "OC3Ent/Face/FxString.h"
 struct FxTicker { int unk0; int mode; __forceinline bool IsSaving() const { return mode==4 || mode==2 || mode==3; } FxTicker* FUN_00A0E350(void*); };
 namespace OC3Ent { namespace Face {
 void FxFree(void*, unsigned);
 
-struct FxString { char* data; unsigned capacity; unsigned size; FxString() : data(0), capacity(0), size(0) {} ~FxString() { FxFree(data, capacity); data=0; size=0; capacity=0; } FxTicker* FUN_00A08E60(FxTicker*); };
 struct Entry { FxString key; unsigned value; Entry() {} };
 template<class T> struct FxArray { T* data; unsigned capacity; unsigned size; void FUN_00A15D40(const T&); };
 }}
@@ -45,5 +45,3 @@ FxTicker* FaceFXRecordTable::FUN_00A1AF90(FxTicker* archive) {
  if (archive->mode==0 || archive->mode==1) { unk0[0]=0; unk0[1]=0; unk0[2]=0; unk0[3]=0; }
  return archive;
 }
-
-

@@ -1,17 +1,12 @@
 #pragma once
 
-namespace Renderer {
-class ISubmissionSwitch {
-public:
-    virtual ~ISubmissionSwitch();
-    virtual int IsEnabled();
-    virtual void vf08() = 0;
-};
+#include "Renderer/ISubmissionSwitch.h"
 
+namespace Renderer {
 class SSShadowsEnabled : public ISubmissionSwitch {
 public:
     virtual ~SSShadowsEnabled();
-    virtual int IsEnabled();
+    virtual bool IsEnabled();
     virtual void vf08();
     int unk04;
 };

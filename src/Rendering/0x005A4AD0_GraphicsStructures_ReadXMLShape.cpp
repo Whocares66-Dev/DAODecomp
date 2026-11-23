@@ -6,11 +6,9 @@
 #include "XML_Document_Node.h"
 #undef ECString
 #include "Gff4/TypeWord.h"
-#define TypeWord FlatRefTypeWord
 #define File FlatRefFileBase
 #define FlatFile FlatRefFlatFileBase
 #include "Gff4/FlatRef.h"
-#undef TypeWord
 #undef File
 #undef FlatFile
 #include "Gff4/TemplateView.h"

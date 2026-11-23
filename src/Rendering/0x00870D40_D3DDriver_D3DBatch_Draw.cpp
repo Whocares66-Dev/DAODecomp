@@ -1,10 +1,7 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "General/Token.h"  // verified class header (tools/adopt.py)
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
-// Batch.h carries private dependency stand-ins; isolate them from the real headers.
-#define Token BatchHeaderToken
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef Token
 
 namespace D3DDriver {
 

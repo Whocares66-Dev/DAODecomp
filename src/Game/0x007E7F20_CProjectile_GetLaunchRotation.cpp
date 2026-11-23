@@ -1,10 +1,7 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"
 #include "TwoDimArrayCache.h"
-// Isolate the header auxiliary base from the full cache API.
-#define TwoDimArrayCache ProjectileCacheHeaderBase
 #include "ProjectileCache.h"
-#undef TwoDimArrayCache
 
 // Legacy angle helpers use the same vector storage.
 namespace Legacy {

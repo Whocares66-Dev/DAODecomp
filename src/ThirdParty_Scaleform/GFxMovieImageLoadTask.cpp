@@ -11,7 +11,7 @@ __forceinline Image* OpenImage(File* file, const int& type, Log* log, JPEG* jpeg
 
 // From src/ThirdParty_Scaleform/0x009143D0_FUN_009143D0.cpp
 // FUNCTION: 0x009143D0
-GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBaseImpl* b, void* c, int d, int e) throw() : GFxLoaderTask(e, 0x20002) {
+GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBaseImpl* b, void* c, int d, int e) throw() : GFxLoaderTask(reinterpret_cast<UnkOwner*>(e), 0x20002) {
  if (a) a->AddRef();
  unk1C = reinterpret_cast<Owner*>(a);
  if (b) b->AddRef();
@@ -25,13 +25,13 @@ GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBase
 
 // From src/ThirdParty_Scaleform/0x00914440_FUN_00914440.cpp
 // FUNCTION: 0x00914440
-void GFxMovieImageLoadTask::FUN_00914440()
+void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
 {
     Image* image = 0;
     Image* decoded = OpenImage(file, fileType, loadStates->log, loadStates->jpeg, loadStates->png);
     if (decoded) {
         ImageRequest info;
-        const Ptr<GFxLoadStates>& states = loadStates;
+        const GFxLoaderTaskDetail::GPtr<GFxLoadStates>& states = loadStates;
         GRefCountBaseImpl* value = states->unk28;
         info.type = 1;
         info.decoded = decoded;

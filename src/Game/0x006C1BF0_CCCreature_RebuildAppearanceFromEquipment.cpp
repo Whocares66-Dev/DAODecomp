@@ -66,7 +66,7 @@ int CCCreature::RebuildAppearanceFromEquipment()
         ItemIteratorHandle it((ItemContainer*)equipment.Get());
         int buf1[6];
         int buf2[6];
-        while (it.handle ? ((ItemIteratorImpl*)it.handle)->IsValid() : false)
+        while (it.handle ? (unsigned char)((ItemIteratorImpl*)it.handle)->IsValid() : false)
         {
             void* item;
             if (it.handle != 0)

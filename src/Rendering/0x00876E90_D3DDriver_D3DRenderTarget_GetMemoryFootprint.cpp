@@ -1,10 +1,7 @@
 #include "General/Token.h"
 #include "D3DDriver/D3DResetable.h"
 
-// RenderTarget.h declares a smaller Token base specific to this layout.
-#define Token RenderTargetToken
 #include "Graphics/RenderTarget.h"
-#undef Token
 namespace D3DDriver {
 
 

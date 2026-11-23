@@ -13,8 +13,8 @@ MapTrailPoint::~MapTrailPoint() {}
 
 // From src/World/0x0080D540_MapTrailPoint_LoadFromResource.cpp
 // FUNCTION: 0x0080D540
-void MapTrailPoint::LoadFromResource(void* resourceStruct) {
-    Gff4::StructReader* reader = (Gff4::StructReader*)resourceStruct;
+void MapTrailPoint::LoadFromResource(Gff4::StructReader* resourceStruct) {
+    Gff4::StructReader* reader = resourceStruct;
     unsigned int local14 = 0;
     int buf[4];
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(buf))->FindFieldById(0x5dd2);

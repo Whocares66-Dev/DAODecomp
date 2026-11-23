@@ -3,9 +3,7 @@
 
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 // VisualEffectCache.h embeds a layout-only declaration of the cache base.
-#define TwoDimArrayCache VisualEffectCacheBase
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 
 extern VisualEffectCache g_visualEffectCache; // 0x00C11978
 

@@ -5,13 +5,6 @@
 #define wstring FontBuilderWString
 #include "GraphicsStructures/FontBuilderXML2.h"
 #undef wstring
-#define _interlockedbittestandset dao_windows_bittestandset
-#define _interlockedbittestandreset dao_windows_bittestandreset
-#define wstring ResourceWString
-#include "Resources.h"
-#undef wstring
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #undef DrawText
 
 
@@ -107,10 +100,10 @@ GraphicsStructures::Font::~Font()
 void GraphicsStructures::Font::Flush(void* context)
 {
     glyphBatch->UnlockVertexBuffer();
-    if (glyphBatch->GetColumnCount() != 0) {
+    if (glyphBatch->G2DA::GetColumnCount() != 0) {
         static std::wstring s_defaultSemantic(L"Default");
         material->SelectSemantic(&s_defaultSemantic);
-        glyphBatch->GetDword_0x28()->Slot2(glyphBatch->GetColumnCount());
+        glyphBatch->GetDword_0x28()->Slot2(glyphBatch->G2DA::GetColumnCount());
         material->Slot2(glyphBatch->GetDword_0x28(), context, 1);
     }
 }

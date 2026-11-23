@@ -3,7 +3,7 @@
 namespace SmartData {
 class Attribute {
 public:
-    void Get();
+    int Get();
 };
 }
 
@@ -58,7 +58,7 @@ void MapItemIteratorImpl::Previous() {
 
 // From src/Game/0x007643B0_MapItemIteratorImpl_Current.cpp
 // FUNCTION: 0x007643B0
-int MapItemIteratorImpl::Current() {
+CCItem* MapItemIteratorImpl::Current() {
     MapItemMap* m = (MapItemMap*)map;
     int* p;
     if (valid != 0) {
@@ -66,12 +66,12 @@ int MapItemIteratorImpl::Current() {
     } else {
         p = (int*)((char*)m + 0x10);
     }
-    return *p;
+    return (CCItem*)*p;
 }
 
 // From src/Game/0x007643F0_MapItemIteratorImpl_CurrentId.cpp
 // FUNCTION: 0x007643F0
-void MapItemIteratorImpl::CurrentId() {
+int MapItemIteratorImpl::CurrentId() {
     MapItemMap* m = (MapItemMap*)map;
     int* p;
     if (valid != 0) {
@@ -85,7 +85,7 @@ void MapItemIteratorImpl::CurrentId() {
     } else {
         p = (int*)((char*)m + 0x10);
     }
-    ((SmartData::Attribute*)(*p + 4))->Get();
+    return ((SmartData::Attribute*)(*p + 4))->Get();
 }
 
 // From src/Game/0x00764440_MapItemIteratorImpl_Key.cpp

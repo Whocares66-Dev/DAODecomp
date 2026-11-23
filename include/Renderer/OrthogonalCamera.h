@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Plane.h"
 #include "GraphicsStructures/SceneCamera.h"
 #define COPY(d, s) (*(__m128*)&(d) = *(__m128*)(s))
 namespace Math {
@@ -9,7 +10,6 @@ class Matrix4x4f { public:
  operator float*() { return m; }
  float m[16];
 };
-class Plane { public: int pad[8]; void SetFromNormalDistance(const void*, float, bool); };
 }
 struct __declspec(align(16)) Quaternion { float x,y,z,w; static Math::Vector4f* __cdecl RotateVector(Math::Vector4f*, Quaternion*, float*); };
 namespace Renderer {

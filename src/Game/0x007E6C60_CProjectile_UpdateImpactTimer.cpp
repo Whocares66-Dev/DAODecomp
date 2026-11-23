@@ -1,8 +1,5 @@
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-// Isolate the auxiliary cache skeleton from the full cache API.
-#define TwoDimArrayCache ProjectileCacheHeaderBase
 #include "ProjectileCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 
 extern ProjectileCache g_projectileCache;
 

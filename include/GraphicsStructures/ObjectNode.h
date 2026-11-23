@@ -1,4 +1,5 @@
 #pragma once
+#include "General/Token.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Physics/ISimulatableNode.h"
@@ -103,7 +104,6 @@ struct Vector4ArrayElement { float x, y, z, w; };
 typedef std::vector<Vector4ArrayElement, std::allocator<Vector4ArrayElement> > Vector4Array;
 namespace Graphics {
 
-
 class MaterialObjectInstance : public IMemoryFootprint {
 public:
     virtual ~MaterialObjectInstance();
@@ -115,7 +115,7 @@ public:
     void SetVector4ArrayParameter(const ObjectNodeStorage::WideString&,const Vector4Array&,bool);
 };
 }
-namespace General { class Token { public: virtual ~Token(); }; }
+
 namespace Graphics {
 class Batch : public General::Token, public IMemoryFootprint { public: virtual ~Batch(); virtual void GetMemoryFootprint(int*,int*); };
 class GraphicsDriver {

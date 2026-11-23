@@ -30,7 +30,7 @@ static __forceinline ItemIteratorImpl* Iterator(const ItemIteratorHandle& it)
 
 static __forceinline bool Valid(const ItemIteratorHandle& it)
 {
-    if (Iterator(it) && Iterator(it)->IsValid())
+    if (Iterator(it) && (unsigned char)Iterator(it)->IsValid())
         return true;
     return false;
 }

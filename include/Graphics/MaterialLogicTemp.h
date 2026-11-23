@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 #include <xutility>
 extern void* DAT_00c31250;
 namespace std {
@@ -49,27 +50,14 @@ class MaterialTechnique { public: bool Validate(); };
 
 class MaterialLogicBlock;
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp {
-public:
- MaterialBuilderTemp(unsigned int kind);
- virtual ~MaterialBuilderTemp() {}
- virtual void Build() = 0;
- virtual void ReadAttributes(const wchar_t**) = 0;
- virtual unsigned GetKind();
- int unk04;
-};
-#endif
+
 
 
 #if !defined(DAO_DECL_MATERIALLOGICTEMP) || defined(MaterialLogicTemp) || defined(std) || defined(ECBase)
 #if !defined(MaterialLogicTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALLOGICTEMP
 #endif
-class MaterialLogicTemp : public MaterialBuilderTemp {
+class MaterialLogicTemp : public ::Graphics::MaterialBuilderTemp {
 public:
  MaterialLogicTemp();
  virtual ~MaterialLogicTemp();

@@ -6,7 +6,7 @@ void Free(void*);
 
 // From src/ThirdParty_Scaleform/0x009100C0_FUN_009100C0.cpp
 // FUNCTION: 0x009100C0
-void GASExecuteTag::FUN_009100C0(void* p, int unused)
+void GASExecuteTag::vf08(void* p, int unused)
 {
     NoOp_4(p);
 }

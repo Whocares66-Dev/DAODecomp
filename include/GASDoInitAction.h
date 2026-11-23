@@ -17,23 +17,12 @@ struct ASContext { virtual void v0(); virtual void v1(); virtual void v2(); virt
  virtual char* GetTarget() throw();
  void FUN_00967090(GASActionBuffer*, int); };
 
-class GASExecuteTag {
-public:
- virtual ~GASExecuteTag() throw() {}
- virtual void FUN_00938050(ASContext*);
- virtual void FUN_00937FD0(void*, int);
- virtual void vf0c();
- virtual void vf10();
- virtual bool vf14();
- virtual bool vf18();
- virtual bool vf1c();
- virtual void vf20();
-};
+#include "GASExecuteTag.h"
 class GASDoAction : public GASExecuteTag {
 public:
  virtual ~GASDoAction() throw();
- virtual void FUN_00938050(ASContext*);
- virtual void FUN_00937FD0(void*, int);
+ virtual void NoOp_4(void*);
+ virtual void vf08(void*, int);
  virtual bool vf18();
  ActionData* unk4;
  void FUN_00937ED0(void*);
@@ -42,7 +31,7 @@ struct Loader;
 
 class GASDoInitAction : public GASDoAction {
 public:
- virtual void FUN_00938050(ASContext* ctx);
+ virtual void NoOp_4(void* p);
  virtual bool vf18();
  static void __stdcall FUN_00938180(Loader* loader, int* tag);
  GASDoInitAction() {}

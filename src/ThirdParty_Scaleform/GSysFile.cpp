@@ -9,7 +9,7 @@ public:
     static __forceinline void* operator new(unsigned int size) throw() { void* p = GMemory::Alloc(size); if (p) { ((unsigned*)p)[1]=0x56471e89; ((unsigned*)p)[2]=0x9fe1234a; } return p; }
     __forceinline GUnopenedFile() throw() {}
     virtual void Extra();
-    virtual ~GUnopenedFile() throw(); virtual void GetFilePath(); virtual int IsValid(); virtual void vf0C(); virtual int Tell(); virtual __int64 LTell(); virtual int GetLength(); virtual __int64 LGetLength(); virtual int GetErrorCode(); virtual int Write(const void*,int); virtual int Read(void*,int); virtual int SkipBytes(int); virtual int BytesAvailable(); virtual bool Flush(); virtual bool Seek(int,int); virtual __int64 LSeek(__int64,int); virtual bool ChangeSize(int); virtual int CopyFromStream(GFile*,int); virtual bool Close();
+    virtual ~GUnopenedFile() throw(); virtual void GetFilePath(); virtual int IsValid(); virtual bool vf0C(); virtual int Tell(); virtual __int64 LTell(); virtual int GetLength(); virtual __int64 LGetLength(); virtual int GetErrorCode(); virtual int Write(const void*,int); virtual int Read(void*,int); virtual int SkipBytes(int); virtual int BytesAvailable(); virtual bool Flush(); virtual int Seek(int,int); virtual __int64 LSeek(__int64,int); virtual bool ChangeSize(int); virtual int CopyFromStream(GFile*,int); virtual bool Close();
 };
 
 class GBufferedFile : public GDelegatedFile { public:

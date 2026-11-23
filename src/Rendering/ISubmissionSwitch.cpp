@@ -7,7 +7,7 @@ class SSShadowsEnabled : public ISubmissionSwitch {
 public:
     SSShadowsEnabled() : unk04(0) {}
     virtual ~SSShadowsEnabled();
-    virtual void IsEnabled();
+    virtual bool IsEnabled();
     virtual void vf08();
     int unk04;
 };
@@ -18,7 +18,7 @@ class SSFBEffectsEnabled : public ISubmissionSwitch {
 public:
     SSFBEffectsEnabled() : unk04(0) {}
     virtual ~SSFBEffectsEnabled();
-    virtual void IsEnabled();
+    virtual bool IsEnabled();
     virtual void vf08();
     int unk04;
 };

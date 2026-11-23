@@ -126,7 +126,7 @@ class GFxLoadQueueEntryMT_LoadCSS : public GFxLoadQueueEntryMT {
 public:
     GFxLoadQueueEntryMT_LoadCSS(LoadRequest*, GFxMovieRoot*) throw();
     virtual ~GFxLoadQueueEntryMT_LoadCSS() throw();
-    virtual void vf04();
+    virtual bool Run();
     AdoptPtr<GFxLoadCSSTask> task;
     AdoptPtr<GFxLoadStates> states;
 };
@@ -134,7 +134,7 @@ public:
 // Creates the CSS load task and submits it to the movie root's task manager.
 // FUNCTION: 0x00953EF0
 GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS(LoadRequest* entry, GFxMovieRoot* movie) throw()
-    : GFxLoadQueueEntryMT((EntryData*)entry, (int)movie) {
+    : GFxLoadQueueEntryMT(entry, movie) {
     GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GFxMovieDefBindStates::operator new(sizeof(GFxLoadStates)));
     if (loadStates) {
         GRefCountBaseImpl* loader = ((GFxMovieRoot*)unkC)->unk28->unk14;

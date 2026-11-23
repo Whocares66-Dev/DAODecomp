@@ -12,11 +12,6 @@ public:
 };
 }
 
-class Stub {
-public:
-    void ZeroDwords_4_8();
-
-};
 
 class WStringArray {
 public:
@@ -42,16 +37,7 @@ public:
     unsigned int count;
 };
 
-namespace TwoDimArrayCache {
-class Entry {
-public:
-    Entry() { reinterpret_cast<Stub*>(this)->ZeroDwords_4_8(); }
-    virtual ~Entry();
-    virtual void Load() = 0;
-    unsigned int key;
-    unsigned int referenceCount;
-};
-}
+#include "../TwoDimArrayCache/Entry.h"
 
 namespace VisualEffectCache {
 class VisualEffectEntry : public TwoDimArrayCache::Entry {

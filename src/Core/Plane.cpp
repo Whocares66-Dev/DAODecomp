@@ -1,6 +1,11 @@
 #include "../../include/Math/Plane.h"
 
 namespace Math {
+struct __declspec(align(16)) Vector4 { float x, y, z, w; };
+struct __declspec(align(16)) Vector3 {
+    float x, y, z;
+    static Vector4* Normalized(void* out, const Vector3* v);
+};
 struct Vec4 {
     float x, y, z, w;
 

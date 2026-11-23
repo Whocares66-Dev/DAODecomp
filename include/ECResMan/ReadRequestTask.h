@@ -16,15 +16,7 @@ public:
 };
 }
 namespace ECFileAccess {
-class FileAccess {
-public:
-    FileAccess(void* path, unsigned int access, unsigned int disposition, int accessHint);
-    virtual ~FileAccess();
-    unsigned long Seek(unsigned char origin, long distance, long distanceHigh);
-    DWORD Read(void* buf, unsigned int size, unsigned int count);
-    int handle;
-    int pad8[0x10];
-};
+class FileAccess;
 }
 namespace Multithreading {
 class Mutex {

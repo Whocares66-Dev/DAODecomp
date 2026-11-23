@@ -1,9 +1,9 @@
 #include "../../include/Renderer/SOSMResetInvisibles.h"
 
-Renderer::ISubmissionOperation::ISubmissionOperation(int flag) {
-    a = flag;
-    b = 0;
-
+__declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
+{
+    unk4 = 0;
+    unk8 = arg;
 }
 
 namespace Graphics {
@@ -19,7 +19,7 @@ public:
 
 // From src/Rendering/0x0046F610_Renderer_SOSMResetInvisibles_SOSMResetInvisibles.cpp
 // FUNCTION: 0x0046F610
-Renderer::SOSMResetInvisibles::SOSMResetInvisibles() : ISubmissionOperation(1) {
+Renderer::SOSMResetInvisibles::SOSMResetInvisibles() : ISubmissionOperation((void*)1) {
 }
 
 // From src/Rendering/0x0046F630_Renderer_SOSMResetInvisibles_ExecuteOnObject.cpp

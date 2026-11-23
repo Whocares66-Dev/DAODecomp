@@ -8,9 +8,7 @@
 #include <windows.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#define TwoDimArrayCache ProjectileCacheBase
 #include "ProjectileCache.h"
-#undef TwoDimArrayCache
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include <intrin.h>
 namespace ServerEffectDeclarations {

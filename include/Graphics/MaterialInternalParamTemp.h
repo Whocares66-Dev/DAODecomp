@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 void __cdecl operator_delete(void* p) throw();
 namespace std {
 
@@ -61,22 +62,7 @@ template<class T> class TemplateShaderParam { public: static MaterialParam* Crea
 #endif
 
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp {
-public:
- MaterialBuilderTemp(unsigned int);
- virtual ~MaterialBuilderTemp() {}
- virtual void Build() = 0;
- virtual void ReadAttributes(const wchar_t**) = 0;
- virtual unsigned GetKind();
- void SetName(const std::wstring&);
 
- int unk4;
-};
-#endif
 
 
 #if !defined(DAO_DECL_MATERIALPASSTEMP) || defined(MaterialPassTemp) || defined(std) || defined(ECBase)
@@ -91,7 +77,7 @@ class MaterialPassTemp { public: void SetVertexShader(const std::wstring&); };
 #if !defined(MaterialInternalParamTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALINTERNALPARAMTEMP
 #endif
-class MaterialInternalParamTemp : public MaterialBuilderTemp {
+class MaterialInternalParamTemp : public ::Graphics::MaterialBuilderTemp {
 public:
  MaterialInternalParamTemp();
  virtual ~MaterialInternalParamTemp();

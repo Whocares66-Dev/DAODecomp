@@ -2,13 +2,13 @@
 
 namespace Renderer {
 namespace ShadowMaps {
-int IsEnabled();
+bool IsEnabled();
 }
 }
 
 // From src/Rendering/0x0046F660_Renderer_SSShadowsEnabled_IsEnabled.cpp
 // FUNCTION: 0x0046F660
-int Renderer::SSShadowsEnabled::IsEnabled()
+bool Renderer::SSShadowsEnabled::IsEnabled()
 {
     return Renderer::ShadowMaps::IsEnabled();
 }

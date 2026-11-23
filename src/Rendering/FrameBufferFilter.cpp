@@ -119,7 +119,7 @@ void Renderer::FrameBufferFilter::Refresh() {
 // FUNCTION: 0x0045FBD0
 void Renderer::FrameBufferFilter::Execute()
 {
-    FrameBufferInstruction** start = instructions.data();
+    FrameBufferFilterInstructionAccess** start = instructions.data();
     unsigned count = instructions.size();
     for (unsigned i = 0; i < count; ++i) start[i]->Execute();
 }

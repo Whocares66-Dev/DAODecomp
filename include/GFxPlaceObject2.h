@@ -20,8 +20,8 @@ struct GFxSprite;
 class GFxPlaceObject2 : public GASExecuteTag {
 public:
  virtual void NoOp_4(void* param);
- virtual void vf0C();
- virtual void vf10();
+ virtual void vf0C(void*);
+ virtual void vf10(void*, int);
  virtual void vfunction9(unsigned* param_1);
  GFxPlaceObject2();
  void FUN_0094D950(int* field, int* param, int mode);

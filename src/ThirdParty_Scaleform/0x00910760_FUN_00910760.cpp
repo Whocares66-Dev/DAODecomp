@@ -6,6 +6,7 @@
 #undef _interlockedbittestandreset
 #include <intrin.h>
 // The loader header declares its own version of the logging base.
+#include "GFxLoaderTask.h"
 namespace LoaderHeader {
 #include "GFxLoadProcess.h"
 }
@@ -32,7 +33,7 @@ void __stdcall FUN_00910760(GFxLoadProcess* p, int unused) {
  ((unsigned char*)&s->unk14)[1] = 0;
  if (s->unk2C - s->unk28 < 2) static_cast<GFxStreamOperations*>(s)->FUN_00915C40(2);
  unsigned short id = ((unsigned char*)s->unk34)[s->unk28+1] << 8; id |= ((unsigned char*)s->unk34)[s->unk28]; s->unk28 += 2;
- void* jpeg = *(void**)((char*)p->padLoader + 0x2c);
+ void* jpeg = *(void**)((char*)p->loadStates.p + 0x2c);
  GFxImageResourceCreator* result = 0;
  if (!jpeg) {
   s = (GFxStream*)p->unk310; if (!s) s = (GFxStream*)&p->stream;

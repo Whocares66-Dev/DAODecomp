@@ -19,7 +19,6 @@ using LoadingStateDecl::GameModeLoadingState;
 #define STDWSTRING_GS_BUFFER
 #include "PopupData.h"
 
-inline GameModeData::GameModeData() {}
 
 class CClientExoApp {
 public:

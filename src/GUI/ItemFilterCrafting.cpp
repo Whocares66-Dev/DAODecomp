@@ -3,7 +3,7 @@
 ItemFilterCrafting::ItemFilterCrafting() {}
 
 // FUNCTION: 0x0080E110
-int ItemFilterCrafting::Accept(int a0)
+bool ItemFilterCrafting::Accept(void* item)
 {
-    return ((ItemFilter*)this)->IsCraftingItem(a0);
+    return IsCraftingItem(item);
 }

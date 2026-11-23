@@ -3,26 +3,7 @@
 #include <xmmintrin.h>
 #include <Graphics/IAnimatableNode.h>
 #include <CRules.h>
-struct Vector3 { float x,y,z; static float ToAngle(const Vector3&); };
-namespace Math {
-struct Vector4f : Vector3 {
- float w;
- static void* __cdecl SubHomogeneous(void*,void*,void*);
- static void* __cdecl AddHomogeneous(void*,void*,void*);
- static float* __cdecl NormalizedXYZ(float*,float*);
- __declspec(noalias) static Vector4f* __cdecl SubHomogeneous(Vector4f*,const Vector4f*,const Vector4f*);
-};
-}
-class Quaternion {
-public:
- float x,y,z,w;
- Quaternion(float x,float y,float z,float w):x(x),y(y),z(z),w(w) {}
- __forceinline Quaternion& operator=(const Quaternion& o) { x=o.x; y=o.y; z=o.z; w=o.w; return *this; }
- static void* __cdecl Slerp(void*,void*,void*,float);
- static Quaternion* FromYawPitchRoll(Quaternion* __restrict,float,float,float);
- static float Yaw(Quaternion*);
-};
-class RootMotion { public: void Rebase(Math::Vector4f*,Math::Vector4f*); char pad0[0x68]; unsigned char unk68,unk69,unk6a; };
+#include "RootMotion.h"
 class AnimCtl { public:
  virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
  virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();

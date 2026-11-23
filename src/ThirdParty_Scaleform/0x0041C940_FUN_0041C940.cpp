@@ -3,8 +3,7 @@
 #include <string.h>
 #include "GFile.h"  // verified class header (tools/adopt.py)
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-__forceinline GFile::GFile() { SetRefCountModeNoThrow(this, 1); }
-class GFILEFile : public GFile { public: GFILEFile(const char*, unsigned int, unsigned int) throw(); virtual ~GFILEFile() throw(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); char* unk14; int unk18; FILE* unk1C; unsigned int unk20; int unk24; int unk28; };
+class GFILEFile : public GFile { public: GFILEFile(const char*, unsigned int, unsigned int) throw(); virtual ~GFILEFile() throw();     virtual void GetFilePath();     virtual int IsValid();     virtual bool vf0C();     virtual int Tell();     virtual __int64 LTell();     virtual int GetLength();     virtual __int64 LGetLength();     virtual int GetErrorCode();     virtual int Write(const void*, int);     virtual int Read(void*, int);     virtual int SkipBytes(int);     virtual int BytesAvailable();     virtual bool Flush();     virtual int Seek(int, int);     virtual __int64 LSeek(__int64, int);     virtual bool ChangeSize(int);     virtual int CopyFromStream(GFile*, int);     virtual bool Close(); char* unk14; int unk18; FILE* unk1C; unsigned int unk20; int unk24; int unk28; };
 namespace GMemory { void* __stdcall Alloc(unsigned int); }
 int FUN_0041C590();
 int FUN_008E2CD9(FILE**, const char*, const char*);

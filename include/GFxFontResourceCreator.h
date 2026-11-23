@@ -29,9 +29,9 @@ struct Item { char pad0[0x1c]; Container* container; };
 
 struct Context { char pad0[0x48]; Item** items; unsigned count; };
 
-class GFxResourceData { public: class DataInterface { public: virtual ~DataInterface() {} virtual void FUN_009CED30(void*); virtual void FUN_0095EB50(void*); virtual bool FUN_0091E620(Font*, ResEntry*, Context*) = 0; }; };
+#include "GFxResourceData/DataInterface.h"
 class GFxFontResourceCreator : public GFxResourceData::DataInterface {
 public:
-    virtual bool FUN_0091E620(Font*, ResEntry*, Context*);
+    virtual bool vf0C(void*, void*, void*);
 };
 

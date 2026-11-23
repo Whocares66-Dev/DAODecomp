@@ -1,9 +1,7 @@
+#define list real_list
 #include <list>
-// VisualEffectCache.h defines the base itself. Supply the nonvirtual lookup
-// declaration from TwoDimArrayCache.h at the base destructor declaration.
-#define TwoDimArrayCache() TwoDimArrayCache(); void* GetEntry(volatile unsigned int key)
+#undef list
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 class CCVisualEffect {
 public:
     virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0C();

@@ -21,14 +21,9 @@
 namespace std { template<class T> class SubmissionStringDeclarations { public: SubmissionStringDeclarations(); ~SubmissionStringDeclarations(); }; }
 #define basic_string SubmissionStringDeclarations
 #define SubmissionStage GroupSubmissionStage
-#define SubmissionClass GroupSubmissionClass
 #include "Renderer/SubmissionGroup.h"
-#undef SubmissionClass
 #undef SubmissionStage
 #undef basic_string
-#define vector SubmissionClassVector
-#include "Renderer/SubmissionClass.h"
-#undef vector
 namespace std { template<class T, class Traits, class Alloc> class QueueProgramString; }
 #define basic_string QueueProgramString
 #define ECDynArray QueueProgramDynArray

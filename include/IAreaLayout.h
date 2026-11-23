@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/CollisionOutputParameter.h"
 #include "Resources.h"
 #include "AtmosphereConstants.h"
 #include <new>
@@ -41,19 +42,6 @@ public:
 };
 #include <xutility>
 namespace Math {
-struct CollisionOutputParameter {
-    virtual ~CollisionOutputParameter();
-    virtual void Reset();
-    int pad0[7];
-    unsigned flags0 : 2;
-    unsigned flag : 1;
-    unsigned flagsRest : 29;
-    int pad1[4];
-    int id34;
-    int pad2[2];
-    __forceinline int GetId() const { return id34; }
-    __forceinline bool IsFlag() const { return flag ? true : false; }
-};
 struct Vec3 {
     float x, y, z;
 };

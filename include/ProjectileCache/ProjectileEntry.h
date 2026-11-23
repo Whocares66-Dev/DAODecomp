@@ -1,25 +1,14 @@
 #pragma once
 #include <windows.h>
-namespace Stub {
-struct Folded { void ZeroDwords_4_8(); };
-}
 #include "VC8StringOperations.h"
-namespace TwoDimArrayCache {
-class Entry {
-public:
-    Entry() { ((Stub::Folded*)this)->ZeroDwords_4_8(); }
-    virtual ~Entry() {}
-    virtual int Load() = 0;
-    unsigned key;
-    unsigned referenceCount;
-};
-}
+#include "../TwoDimArrayCache/Entry.h"
+
 namespace ProjectileCache {
 class ProjectileEntry : public TwoDimArrayCache::Entry {
 public:
     ProjectileEntry();
     virtual ~ProjectileEntry();
-    virtual int Load();
+    virtual void Load();
     std::wstring modelName;
     float acceleration;
     float minSpeed;

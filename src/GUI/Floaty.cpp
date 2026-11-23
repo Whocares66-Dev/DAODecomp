@@ -1,16 +1,20 @@
 #include "../../include/Floaty.h"
 
-namespace std { template<class T> struct vector { void push_back(T); void push_back(T*); }; }
+#include <vector>
 
-extern std::vector<void*> g_floatyBatchCreateIDs;
+// These batch operations are out of line in the executable.
+template<> __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int&);
+template<> __declspec(noinline) void std::vector<int>::push_back(const int&);
 
-extern std::vector<int*> g_floatyBatchCreateSymbolIDs;
+extern std::vector<unsigned int> g_floatyBatchCreateIDs;
 
-extern std::vector<void*> g_floatyBatchDestroyIDs;
+extern std::vector<int> g_floatyBatchCreateSymbolIDs;
 
-extern std::vector<void*> g_floatyBatchShowIDs;
+extern std::vector<unsigned int> g_floatyBatchDestroyIDs;
 
-extern std::vector<unsigned int*> g_floatyBatchHideIDs;
+extern std::vector<unsigned int> g_floatyBatchShowIDs;
+
+extern std::vector<unsigned int> g_floatyBatchHideIDs;
 
 class FloatyLayer {
 public:
@@ -56,7 +60,7 @@ Floaty::Floaty() : unk28(0)
 
 // From src/GUI/0x00764570_Floaty_Floaty.cpp
 // FUNCTION: 0x00764570
-Floaty::~Floaty() {}
+Floaty::~Floaty() throw() {}
 
 // From src/GUI/0x00764580_Floaty_Init.cpp
 // FUNCTION: 0x00764580
@@ -79,15 +83,15 @@ void Floaty::Init(bool announce, void* obj, unsigned int id)
 // FUNCTION: 0x007647B0
 void Floaty::QueueCreate(int symbolId)
 {
-    g_floatyBatchCreateIDs.push_back((void*)&unk14);
-    g_floatyBatchCreateSymbolIDs.push_back(&symbolId);
+    g_floatyBatchCreateIDs.push_back(unk14);
+    g_floatyBatchCreateSymbolIDs.push_back(symbolId);
 }
 
 // From src/GUI/0x007647D0_Floaty_QueueDestroy.cpp
 // FUNCTION: 0x007647D0
 void Floaty::QueueDestroy()
 {
-    g_floatyBatchDestroyIDs.push_back((void**)&unk14);
+    g_floatyBatchDestroyIDs.push_back(unk14);
 }
 
 // From src/GUI/0x007647E0_Floaty_Show.cpp
@@ -95,7 +99,7 @@ void Floaty::QueueDestroy()
 void Floaty::Show()
 {
     unk18 = true;
-    g_floatyBatchShowIDs.push_back(&unk14);
+    g_floatyBatchShowIDs.push_back(unk14);
 }
 
 // From src/GUI/0x00764800_Floaty_Hide.cpp
@@ -103,7 +107,7 @@ void Floaty::Show()
 void Floaty::Hide()
 {
     unk18 = false;
-    g_floatyBatchHideIDs.push_back(&unk14);
+    g_floatyBatchHideIDs.push_back(unk14);
 }
 
 // From src/GUI/0x00764820_Floaty_Update.cpp

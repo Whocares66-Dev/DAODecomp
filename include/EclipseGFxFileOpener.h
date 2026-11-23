@@ -1,5 +1,5 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFxState.h"
 
 namespace GMemory {
 void* __stdcall Alloc(unsigned int size);
@@ -20,14 +20,6 @@ public:
     int pad[0xe];
 };
 }
-
-
-
-class GFxState : public GRefCountBase<GFxState> {
-public:
-    virtual ~GFxState() throw();
-    int unk10;
-};
 
 class GFxFileOpenerBase : public GFxState {};
 struct GFxFile;

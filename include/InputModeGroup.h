@@ -17,10 +17,22 @@ struct TreeNode {
     unsigned char isNil;
 };
 
+// VC8 tree sentinel flags follow the key/value payload: +0x15 for integers, +0x2d for text.
+template<class K> struct InputModeTreeNode : TreeNode {};
+template<> struct InputModeTreeNode<std::wstring> {
+    InputModeTreeNode* left;
+    InputModeTreeNode* parent;
+    InputModeTreeNode* right;
+    int pad[8];
+    unsigned char color;
+    unsigned char isNil;
+};
+
 namespace std {
 template<class K, class V>
 class _Tree {
 public:
+    typedef InputModeTreeNode<K> Node;
     struct Iterator { _Tree* owner; void* node; };
 
     __forceinline _Tree()
@@ -33,13 +45,13 @@ public:
         size = 0;
     }
 
-    TreeNode* _Buynode();
+    Node* _Buynode();
     Iterator erase(Iterator, Iterator);
     void* erase(void*, Iter, Iter);
     void* FUN_00460120(void*, Iter, Iter);
 
     int unk0;
-    TreeNode* head;
+    Node* head;
     unsigned size;
 
     ~_Tree()
@@ -64,14 +76,6 @@ public:
     void FUN_00842950(void*, unsigned*);
     void FUN_00842950(unsigned*, const K*);
     void _Copy(const map&);
-};
-
-template<>
-class map<wstring, void*> {
-public:
-    map<wstring, bool> first;
-    wstring second;
-    ~map();
 };
 }
 
@@ -102,30 +106,9 @@ public:
         }
     };
 
-    struct TextSet {
-        std::map<std::wstring, void*> data;
-        unsigned char c;
-
-        TextSet(bool);
-        TextSet(const TextSet&);
-        __forceinline ~TextSet() {}
-        bool Insert(void*, unsigned char*);
-
-        __forceinline TextSet& operator=(const TextSet& o)
-        {
-            if (this != &o) {
-                unsigned ret[2];
-                void* h = data.first.head;
-                Iter first = {&data.first, *(void**)h};
-                Iter last = {&data.first, h};
-                data.first.FUN_00460120(ret, first, last);
-                data.first._Copy(o.data.first);
-                data.second = o.data.second;
-                c = o.c;
-            }
-            return *this;
-        }
-    };
+#define DAO_INPUTMODEGROUP_TEXTSET_SCOPE
+#include "InputModeGroup/TextSet.h"
+#undef DAO_INPUTMODEGROUP_TEXTSET_SCOPE
 
     unsigned char unk0;       // +0x00
     unsigned char unk1;       // +0x01
