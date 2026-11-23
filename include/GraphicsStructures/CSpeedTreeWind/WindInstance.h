@@ -5,15 +5,14 @@
 #include <stdlib.h>
 #include <dao_x87.h>
 #include "Math/Matrix4x4f.h"
+#include "Math/Matrix4x4fArray.h"
 #include "Math/VectorUA4f.h"
 #include "Graphics/IWindInstance.h"
 namespace ECBase {
 template<class T> struct ECStaticArray { T* data; unsigned count; static T s_default; T& At(unsigned i) { return i>=count?s_default:data[i]; } };
-template<class T> struct ECDynArray { T* data; unsigned count; static T s_default; T& At(unsigned i) { return i>=count?s_default:data[i]; } void Resize(unsigned); };
 }
 namespace Core { class PointerArray { public: void Free() throw(); }; }
 template<class T> class FixedArray { public: FixedArray(unsigned); void Free() throw(); ~FixedArray() throw() { Free(); } T* data; unsigned count; };
-namespace Math { class Matrix4x4fArray { public: Matrix4x4fArray(unsigned); void Free() throw(); ~Matrix4x4fArray(); void Clear(); void Resize(unsigned); Matrix4x4f* data; unsigned count; Matrix4x4f& At(unsigned i) { return i>=count?ECBase::ECDynArray<Matrix4x4f>::s_default:data[i]; } }; }
 struct S1 { float a; S1():a(0.0f) {} };
 namespace GraphicsStructures {
 struct ClothParameters { int unk[16]; };
