@@ -1,6 +1,5 @@
 #pragma once
 #include "Physics/ShapePrototype.h"
-#include "Graphics/IMemoryFootprint.h"
 #include <windows.h>
 
 namespace Physics {
@@ -20,6 +19,7 @@ public:
 class ConvexShapePrototype : public ShapePrototype {
 public:
     ConvexShapePrototype();
+    void SetMesh(void* mesh);
     virtual ~ConvexShapePrototype();
     virtual void GetMemoryFootprint(int* sizeOut, int* extraOut);
     virtual ConvexShapePrototype* Clone();

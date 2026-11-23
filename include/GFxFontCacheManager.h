@@ -2,12 +2,9 @@
 #define DAO_GFX_STATE_INLINE_CONSTRUCTOR
 #define DAO_GFX_STATE_INLINE_DESTRUCTOR
 #include "GFxState.h"
+#include "GFxFontCacheManagerImpl/RenEventHandler.h"
 
 #include <windows.h>
-
-namespace GFxFontCacheManagerImpl {
-struct RenEventHandler { RenEventHandler() throw(); };
-}
 
 struct FontCacheParams {
     int a, b, c, d, e, f, g;
@@ -27,5 +24,5 @@ public:
     int unk38, unk3C;
     float unk40, unk44;
     int unk48;
-    union { GFxFontCacheManagerImpl::RenEventHandler* unk4C; GFxFontResource::DisposeHandler* handler; };
+    union { GFxFontCacheManagerImpl* unk4C; GFxFontResource::DisposeHandler* handler; };
 };

@@ -1,16 +1,22 @@
+#define wstring internal_wstring
+#include "Gff4/FlatRef.h"
+#undef wstring
 #include <stdlib.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std { class wstring { public: int pad; union { wchar_t buf[8]; wchar_t* ptr; } data; unsigned length, capacity; wstring(const wchar_t*); wstring(const char*); wstring(const wstring&); ~wstring(); }; }
 
-namespace std { template<class T> class vector { public:
- int allocator; T* first; T* last; T* end;
- vector(unsigned); void push_back(const T&); void _Tidy() throw(); ~vector() { _Tidy(); }
- unsigned size() const { return first == 0 ? 0 : last-first; }
- bool empty() const { return size()==0; }
- T* begin() { T* p=first; if (p > last) _invalid_parameter_noinfo(); return p; }
- T& operator[](unsigned i) { T* p=begin()+i; if (p>=last) _invalid_parameter_noinfo(); return *p; }
- }; }
+// These vector members are compiled separately in the executable.
+template<> std::vector<unsigned int>::vector(unsigned int);
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+template<> void std::vector<unsigned int>::_Tidy() throw();
+// This caller checks the raw-pointer iterator bounds before taking element zero.
+__forceinline unsigned int* UIntArrayFirst(std::vector<unsigned int>& values) {
+ unsigned int* p = ((unsigned int**)&values)[1];
+ if (p > ((unsigned int**)&values)[2]) _invalid_parameter_noinfo();
+ if (p >= ((unsigned int**)&values)[2]) _invalid_parameter_noinfo();
+ return p;
+}
 class String : public std::wstring { public:
  __forceinline String(const wchar_t* s):std::wstring(s){}
  __forceinline String(const char* s):std::wstring(s){}
@@ -21,8 +27,6 @@ namespace ECBase { class ECString : public String { public:
  __forceinline ECString(const char* s):String(s){}
 }; }
 class XML_Document_Node { public: ECBase::ECString& GetAttribute(const ECBase::ECString&, const ECBase::ECString&); };
-namespace Gff4 {  class FlatFile { public: int AppendUIntArray(unsigned, unsigned*); }; class FlatRef { public: FlatFile* file; TemplateView GetTemplateView(); void SetStringField(unsigned, void*); void* GetFieldPtr(void*); void SetByteField(void*, const unsigned char*); void SetDword4Field(void*, const unsigned*); void SetOffsetField(void*, unsigned);
- __forceinline void SetByteFieldById(unsigned id, const unsigned char& value) { SetByteField(GetTemplateView().FindFieldById(id), &value); } }; }
 extern ECBase::ECString g_emptyString;
 class GraphicsStructures { public: void ReadXMLNodeMesh(XML_Document_Node*, Gff4::FlatRef*, bool); void ParseVector4Text(const std::wstring&, float*); };
 void Gff4::FlatRef::SetByteField(void* field, const unsigned char* value) { if (field) *(unsigned char*)GetFieldPtr(field) = *value; }
@@ -35,7 +39,7 @@ void GraphicsStructures::ReadXMLNodeMesh(XML_Document_Node* node, Gff4::FlatRef*
   wchar_t* cursor = bones->capacity >= 8 ? bones->data.ptr : bones->data.buf;
   std::vector<unsigned> values(0);
   while (*cursor) { unsigned v = wcstol(cursor, &cursor, 10); values.push_back(v); }
-  unsigned offset = out->file->AppendUIntArray(values.size(), values.size() > 0 ? &values[0] : 0);
+  unsigned offset = out->file->AppendUIntArray(values.size(), values.size() > 0 ? UIntArrayFirst(values) : 0);
   out->SetOffsetField(out->GetTemplateView().FindFieldById(0x186f), offset);
  }
  String mesh(node->GetAttribute(ECBase::ECString(L"MeshName"), g_emptyString));

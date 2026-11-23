@@ -1,37 +1,22 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
-#pragma push_macro("ShapePrototype")
-#undef ShapePrototype
-#pragma push_macro("wstring")
-#undef wstring
-#ifdef DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
-#include "Physics/MeshShapePrototype.h"
-#elif defined(vector)
-// Container-remapped users only store pointers to shapes.
+#include "VC8StringOperations.h"
+#include <vector>
+
 namespace Physics { class ShapePrototype; }
-#else
-#include "Physics/ShapePrototype.h"
-#endif
-#include <xutility>
 namespace Vector3 { namespace Zero { extern float s_vector[3]; extern unsigned int s_guard; } }
 
-
-namespace std {
-#if defined(DAO_INCLUDE_MESH_SHAPE_PROTOTYPE) || defined(vector)
+namespace RigidBodyStorage {
+// The game also constructs this 28-byte string from narrow text.
 class wstring {
+    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
 public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t*);
     wstring(const char*);
+    wstring(const wchar_t*);
     ~wstring();
-    wstring& operator=(const wstring&);
+    operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(storage); }
 };
-#else
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
-#endif
+
 template<class T> struct vector {
     int unk0; T* first; T* last; T* end;
     static T s_default;
@@ -46,7 +31,7 @@ template<class T> struct vector {
 };
 }
 namespace ECBase {
-template<class T> struct ECDynArray : public std::vector<T> {
+template<class T> struct ECDynArray : public RigidBodyStorage::vector<T> {
     static T s_default;
     void DeleteAll(bool);
     __forceinline T& operator[](unsigned i) { if (i < this->size()) return this->at(i); return s_default; }
@@ -74,16 +59,16 @@ struct Tail {
     Tail() { i50 = -1; b54 = true; f58 = 10.0f; i60 = 0; f5C = 0.0f; }
 };
 }
-namespace std {
+namespace RigidBodyStorage {
 template<> __forceinline Physics::JointPrototype*& vector<Physics::JointPrototype*>::operator[](unsigned i) { if (i < size()) return at(i); return ECBase::ECDynArray<Physics::JointPrototype*>::s_default; }
 template<> __forceinline Physics::LinkedObjectPrototype*& vector<Physics::LinkedObjectPrototype*>::operator[](unsigned i) { if (i < size()) return at(i); return ECBase::ECDynArray<Physics::LinkedObjectPrototype*>::s_default; }
 }
 namespace Physics {
 class RigidBodyPrototype : public Graphics::IMemoryFootprint {
 public:
-    std::vector<ShapePrototype*> v4;
-    std::vector<JointPrototype*> v14;
-    std::vector<LinkedObjectPrototype*> v24;
+    RigidBodyStorage::vector<ShapePrototype*> v4;
+    RigidBodyStorage::vector<JointPrototype*> v14;
+    RigidBodyStorage::vector<LinkedObjectPrototype*> v24;
     int pad2[3]; ZeroCopy zc; Tail tail; std::wstring name;
     RigidBodyPrototype();
     virtual ~RigidBodyPrototype();
@@ -94,5 +79,3 @@ public:
     RigidBodyPrototype* ScalarDelete(unsigned char);
 };
 }
-#pragma pop_macro("wstring")
-#pragma pop_macro("ShapePrototype")

@@ -162,6 +162,6 @@ Renderer::FrameBufferFilter::~FrameBufferFilter()
 void Renderer::FrameBufferFilter::AddInstruction(void* instruction)
 {
     if (((Renderer::FrameBufferInstruction*)instruction)->unk4)
-        ((std::vector<void*>*)&instructions)->push_back(instruction);
+        ((FrameBufferFilterSupport::FrameBufferFilterVector<void*>*)&instructions)->push_back(instruction);
 }
 

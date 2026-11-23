@@ -26,7 +26,7 @@ public:
 };
 
 // FUNCTION: 0x009442C0
-GFxStaticTextCharacterDef::GFxStaticTextCharacterDef()
+GFxStaticTextCharacterDef::GFxStaticTextCharacterDef() : GFxResource(*this)
 {
     _ReadBarrier();
     unk4 = 1;

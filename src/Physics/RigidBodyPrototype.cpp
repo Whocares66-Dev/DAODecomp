@@ -1,4 +1,8 @@
 #include "../../include/Physics/RigidBodyPrototype.h"
+#include "Physics/ShapePrototype.h"
+template<> void std::vector<Physics::RigidBodyPrototype*>::resize(unsigned);
+template<> __declspec(noalias) void std::vector<Physics::RigidBodyPrototype*>::push_back(Physics::RigidBodyPrototype* const&);
+
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 
@@ -61,7 +65,7 @@ Physics::RigidBodyPrototype::~RigidBodyPrototype()
 // FUNCTION: 0x0081C120
 void Physics::RigidBodyPrototype::AddJoint(unsigned int joint)
 {
-    ((std::vector<unsigned int>&)v14).push_back(joint);
+    ((RigidBodyStorage::vector<unsigned int>&)v14).push_back(joint);
 }
 
 // From src/Physics/0x0081C300_Physics_RigidBodyPrototype_SplitByShape.cpp

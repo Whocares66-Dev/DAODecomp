@@ -1,4 +1,5 @@
 #include "../../include/GFxImageResource.h"
+#include "../../include/GImageInfoBaseImpl.h"
 
 namespace EC {
 class ChunkManager {
@@ -46,7 +47,7 @@ GFxImageResource::GFxImageResource(Image* source, int value) throw() : GFxResour
 
 // From src/ThirdParty_Scaleform/0x00913E00_FUN_00913E00.cpp
 // FUNCTION: 0x00913E00
-unsigned int GFxImageResource::vfunction3()
+int GFxImageResource::vf08()
 {
     return field18 | 0x100;
 }

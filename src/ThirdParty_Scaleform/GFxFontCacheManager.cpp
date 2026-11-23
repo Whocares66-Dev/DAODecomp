@@ -18,7 +18,7 @@ GFxFontCacheManager::GFxFontCacheManager(char flag) : GFxState(0x11)
     unk40 = 0.28f;
     unk44 = 0.045f;
     void* m = GMemory::Alloc(0xa10);
-    unk4C = m ? new (m) GFxFontCacheManagerImpl::RenEventHandler() : 0;
+    unk4C = m ? new (m) GFxFontCacheManagerImpl() : 0;
     FontCacheParams p;
     FUN_00972E80(&p);
 }

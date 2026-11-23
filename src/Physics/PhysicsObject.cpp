@@ -1,4 +1,5 @@
 #include "../../include/Physics/PhysicsObject.h"
+#include "Physics/ShapePrototype.h"
 #include "../../include/Physics/PhysicsCloth.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" int __cdecl isdigit(int);
@@ -38,7 +39,7 @@ __forceinline PhysicsActor* FinishCreateActor(unsigned int actorHandle, PhysicsO
 }
 }
 
-__forceinline Physics::PhysicsCloth* Finalize(Physics::PhysicsCloth* c, Physics::ClothDesc* desc, std::vector<Physics::PhysicsCloth*>* v)
+__forceinline Physics::PhysicsCloth* Finalize(Physics::PhysicsCloth* c, Physics::ClothDesc* desc, PhysicsObjectStorage::vector<Physics::PhysicsCloth*>* v)
 {
     Physics::PhysicsCloth* result = c;
     c->Create(desc->meshRef);
@@ -48,13 +49,13 @@ __forceinline Physics::PhysicsCloth* Finalize(Physics::PhysicsCloth* c, Physics:
 
 namespace Physics {
 template <class T>
-inline T* VecBegin(std::vector<T>& v)
+inline T* VecBegin(PhysicsObjectStorage::vector<T>& v)
 {
     return v.size() != 0 ? &v.front() : 0;
 }
 
 template <class T>
-inline T* VecEnd(std::vector<T>& v)
+inline T* VecEnd(PhysicsObjectStorage::vector<T>& v)
 {
     return v.size() != 0 ? &v.back() + 1 : 0;
 }
@@ -205,7 +206,7 @@ void Physics::PhysicsObject::SetPosition(float* pos)
 // FUNCTION: 0x00839470
 void Physics::PhysicsObject::SetOrientation(Quaternion* q, Quaternion* other)
 {
-    std::vector<PhysicsActor*>& v = actors;
+    PhysicsObjectStorage::vector<PhysicsActor*>& v = actors;
     if (!v.empty()) {
         struct Pair { Quaternion conj; Quaternion r; __forceinline Pair(Quaternion* q, Quaternion* other) : r(Quaternion::Multiply(*q, *other->Conjugate(&conj))) {} };
         Pair local(q, other);
@@ -341,7 +342,7 @@ void Physics::PhysicsObject::SetGroupsMask(unsigned int mask)
 // FUNCTION: 0x008398F0
 Physics::PhysicsActor* Physics::PhysicsObject::FindActorByLooseName(const ECBase::ECString& name)
 {
-    for (std::vector<PhysicsActor*>::iterator it = actors.begin(); it != actors.end(); ++it) {
+    for (PhysicsObjectStorage::vector<PhysicsActor*>::iterator it = actors.begin(); it != actors.end(); ++it) {
         const ECBase::ECString& a = *(*it)->GetName();
         unsigned len = name.size;
         if (len == a.size && len != 0) {
@@ -363,8 +364,8 @@ void Physics::PhysicsObject::DisableCollisionsBetweenActors() {
  if (!scene) return;
  NxScene* nx = scene->nxScene;
  if (!nx) return;
- for (std::vector<PhysicsActor*>::iterator i = actors.begin(); i != actors.end(); ++i) {
-  for (std::vector<PhysicsActor*>::iterator j = actors.begin(); j != actors.end(); ++j) {
+ for (PhysicsObjectStorage::vector<PhysicsActor*>::iterator i = actors.begin(); i != actors.end(); ++i) {
+  for (PhysicsObjectStorage::vector<PhysicsActor*>::iterator j = actors.begin(); j != actors.end(); ++j) {
    if (i != j) {
     NxActor* a = (*i)->vf70(0);
     NxActor* b = (*j)->vf70(0);

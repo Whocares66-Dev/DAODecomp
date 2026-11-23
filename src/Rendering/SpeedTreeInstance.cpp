@@ -1,24 +1,9 @@
 #include "../../include/GraphicsStructures/SpeedTreeInstance.h"
-// These independently verified headers carry different supporting declarations.
-#define Matrix4x4f ShapeMatrix4x4f
 #include "Physics/ShapePrototype.h"
-#undef Matrix4x4f
 #include "Physics/SphereShapePrototype.h"
-#define ShapePrototype CapsuleShapeBase
-#define Vec4f CapsuleVec4f
 #include "Physics/CapsuleShapePrototype.h"
-#undef Vec4f
-#undef ShapePrototype
-#define ShapePrototype RigidBodyShapeBase
-#define wstring RigidBodyWstring
 #include "Physics/RigidBodyPrototype.h"
-#undef wstring
-#undef ShapePrototype
-#define ShapePrototype BoxShapeBase
-#define Vec4f BoxVec4f
 #include "Physics/BoxShapePrototype.h"
-#undef Vec4f
-#undef ShapePrototype
 
 class CSpeedWind {
 public:
@@ -372,21 +357,21 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                 switch (type) {
                 case 2: {
                     dims.Set(scale * dim[0], scale * dim[1], scale * dim[2]);
-                    shape = (Physics::ShapePrototype*)new Physics::BoxShapePrototype(&dims.x);
+                    shape = new Physics::BoxShapePrototype(&dims.x);
                     break;
                 }
                 case 0:
-                    shape = (Physics::ShapePrototype*)new Physics::SphereShapePrototype(scale * dim[0]);
+                    shape = new Physics::SphereShapePrototype(scale * dim[0]);
                     break;
                 case 1:
-                    shape = (Physics::ShapePrototype*)new Physics::CapsuleShapePrototype(scale * dim[0], scale * dim[1]);
+                    shape = new Physics::CapsuleShapePrototype(scale * dim[0], scale * dim[1]);
                     break;
                 }
                 if (shape) {
                     p.Set(scale * pos[0], scale * pos[1], scale * pos[2]);
                     p.w = 1.0f;
-                    shape->SetPose(*(const IntVec4*)&p, *(const Vec4*)Quaternion::FromYawPitchRoll((Quaternion*)&q, (float)(rot[0] * 0.017453279346227646), (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
-                    shape->unkD0 = 0x1001020;
+                    shape->SetPose(*(const IntVec4*)&p, *(const Math::Vec4a*)Quaternion::FromYawPitchRoll((Quaternion*)&q, (float)(rot[0] * 0.017453279346227646), (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
+                    shape->collisionMask = 0x1001020;
                     ((Eclipse::IGraphicsInternal*)&proto)->RegisterObject((unsigned)shape);
                     shape = 0;
                 }

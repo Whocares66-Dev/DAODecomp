@@ -44,7 +44,7 @@ int GFxLoader::CreateMovie(char* name, unsigned int flags) {
 // FUNCTION: 0x0090C7A0
 GFxLoader::GFxLoader(void** a, void** b, void** c) throw() {
  stateBag = new (GRefCountAlloc(sizeof(GFxResourceLib), GMemory::Alloc)) GFxResourceLib;
- impl = new (GRefCountAlloc(sizeof(GFxImageCreator), GMemory::Alloc)) GFxImageCreator(stateBag);
+ impl = new (GRefCountAlloc(sizeof(GFxLoaderImpl), GMemory::Alloc)) GFxLoaderImpl(stateBag);
  if (impl) {
   ((void (__thiscall ***)(void*, int, void*))this)[0][2](this, 10, *a);
   GFxParseControl* p = new GFxParseControl;

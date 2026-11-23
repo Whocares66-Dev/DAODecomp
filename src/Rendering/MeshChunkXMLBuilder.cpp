@@ -22,16 +22,6 @@ extern "C" int __cdecl wprintf(const wchar_t* format, ...);
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4 {
-class File {
-public:
-    int pad0[0x2c / 4];
-    struct { int allocator; unsigned char *first, *last, *end; } data; // +0x2c
-    TemplateView* GetTemplateView(TemplateView* out, unsigned int index);
-    unsigned int AllocStructArray(unsigned int templateIndex, int count, const void* data);
-};
-}
-
-namespace Gff4 {
 struct VertexDeclarationViews {
     Gff4::TemplateView method;
     Gff4::TemplateView element;
@@ -45,7 +35,7 @@ struct VertexDeclarationViews {
 
 namespace Gff4 {
 struct FlatListRef {
-    File* file;
+    FlatFile* file;
     int offset;
     unsigned int index;
     __forceinline void GetElement(FlatRef& ref, unsigned int i, TemplateView& view);
@@ -53,11 +43,11 @@ struct FlatListRef {
     {
         if (offset == -1) return 0;
         const unsigned char* base;
-        File* f = file;
-        unsigned char* first = f->data.first;
+        FlatFile* f = file;
+        unsigned char* first = ((unsigned char**)&f->data)[1];
         if (first != 0) {
-            unsigned char* last = f->data.last;
-            unsigned char** end = &f->data.last;
+            unsigned char* last = ((unsigned char**)&f->data)[2];
+            unsigned char** end = &((unsigned char**)&f->data)[2];
             if (last - first != 0) {
                 if (!(first <= last)) _invalid_parameter_noinfo();
                 if (!(first < *end)) _invalid_parameter_noinfo();
@@ -74,16 +64,9 @@ struct FlatListRef {
 }
 
 namespace Gff4 {
-class FlatFile : public File {
-public:
-    FlatListRef* GetOffsetFirstRefAt(FlatListRef* out, unsigned int offset);
-};
-}
-
-namespace Gff4 {
 __forceinline void FlatListRef::GetElement(FlatRef& ref, unsigned int i, TemplateView& view)
 {
-    ref.Set((unsigned int)file, index,
+    ref.Set(file, index,
             file->GetTemplateView(&view, index)->GetStructSize() * i + offset + 4);
 }
 }
@@ -286,7 +269,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
     output.offset = AllocStructList(flatRef.file, g_meshVertexDeclaratorTemplate, count);
     flatRef.file->GetOffsetFirstRefAt(&output.list, output.offset);
     for (unsigned int i = 0; i < output.list.GetCount(); ++i) {
-        struct { unsigned int value; Gff4::FlatRef ref; unsigned int fieldOffset; } work;
+        struct { unsigned int value; Gff4::FlatRef ref; } work;
         output.list.GetElement(work.ref, i, views.element);
         WriteVertexDeclaratorElement(declarators[i], work.ref, work.value, views);
     }
@@ -295,20 +278,23 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
 
 // From src/Rendering/0x005800F0_GraphicsStructures_MeshChunkXMLBuilder_MeshChunkXMLBuilder.cpp
 // FUNCTION: 0x005800F0
-GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(void* meshChunk_, Gff4::FlatRef flatRef_, int a4, int a5, S3 s3_)
+GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(void* meshChunk_, Gff4::FlatRef flatRef_, int a5, S3 s3_)
     : XMLBuilder(2)
     , meshChunk((ChunkElement*)meshChunk_)
     , a5Field(a5)
     , s3(s3_)
-    , flatRef(flatRef_)
 {
+    // The reference occupies +0x78..+0x83; its offset was formerly a separate a4.
+    flatRef.file = flatRef_.file;
+    // Preserve the executable's ordered file/index stores without making every index read volatile.
+    *(volatile unsigned int*)&flatRef.index = flatRef_.index;
     unk4C = 0;
     unk50 = 0;
     buf58 = 0;
     buf5c = 0;
     optimizationMode = 0;
     unk74 = false;
-    a4Field = a4;
+    flatRef.field8 = flatRef_.field8;
     unk84 = false;
 }
 

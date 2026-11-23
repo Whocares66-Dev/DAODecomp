@@ -1,20 +1,14 @@
-#include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
-// The mesh header carries its own legacy base declarations. Isolate their
-// names while retaining the published MeshShapePrototype layout.
-#define ShapePrototype MeshHeaderShapePrototype
 #include "Physics/MeshShapePrototype.h"
-#undef ShapePrototype
 #ifndef WIN32
 #define WIN32
 #endif
 #pragma include_alias("NxMat34.h", "../../Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include "Multithreading/Mutex.h"
+#include <vector>
 struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
-namespace std {
-
-template<class T> class vector { public: void push_back(const T&); };
-}
+template<> void std::vector<NxTriangleMesh*>::push_back(NxTriangleMesh* const&);
+template<> void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const&);
 namespace Physics {
 class MeshShapeData;
 class PhysicsManager { public: static PhysicsManager* Get(); virtual void Slot0(); virtual void Slot1(); virtual void Lock(int); virtual void Unlock(); NxTriangleMesh* CreateTriangleMesh(MeshShapeData*); };

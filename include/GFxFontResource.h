@@ -13,14 +13,13 @@ struct Font { virtual void f0(); virtual Font* f1(); int unk4; RefOps* unk8; };
 struct RefVtable { void (__thiscall *add)(GFxFont*); void (__fastcall *release)(GFxFont*, int); };
 struct ResourceHandleOps { virtual void vf0(); virtual void AddRef(int); virtual void Release(int); };
 struct ResourceHandle { ResourceHandleOps* ops; int value; };
-class GNewOverrideBase {};
-class GFxResource : public GNewOverrideBase { public: virtual ~GFxResource() throw() {} virtual void vfunction2(void** __restrict); virtual void vf08(); int refCount; volatile int unk8; __forceinline GFxResource() { refCount=1; unk8=0; } };
+#include "GFxResource.h"
 template<class T> struct GPtr { T* pObject; __forceinline GPtr() { (T* volatile&)pObject=0; } };
 class GFxFontResource : public GFxResource {
 public:
     ~GFxFontResource() throw();
-    virtual void vfunction2(void** __restrict out);
-    virtual void vf08();
+    virtual void vfunction2(void* out);
+    virtual int vf08();
     GFxFontResource(Font* volatile, int);
     GFxFontResource(GFxFont*, ResourceHandle*) throw();
     GFxFontResource* vfunction1(unsigned char flags);

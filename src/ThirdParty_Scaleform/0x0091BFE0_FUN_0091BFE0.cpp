@@ -9,11 +9,7 @@
 #include "GFxResource.h"
 #include "GFxFontData.h"
 // The resource header also publishes compact views of its dependencies.
-#define GFxResource FontResourceBase
-#define GNewOverrideBase FontResourceNewBase
 #include "GFxFontResource.h"
-#undef GNewOverrideBase
-#undef GFxResource
 struct GLock { void Lock(); void Unlock(); };
 __forceinline void* AllocateFontData() throw() {
  void* p=GMemory::Alloc(0x48);

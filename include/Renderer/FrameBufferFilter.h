@@ -6,9 +6,6 @@
 #pragma pop_macro("wstring")
 #define DAO_FILTER_STRING_PARSE_OPERATIONS
 #endif
-#if !defined(std) && !defined(vector)
-#define DAO_FILTER_VECTOR_COMPAT
-#endif
 #ifdef int
 #define DAO_FILTER_WIDE_STORAGE
 #endif
@@ -86,7 +83,7 @@ __if_not_exists(ECString) {
     typedef FrameBufferFilterCanonicalECBase::FrameBufferFilterMaterialName ECString;
 }
 }
-namespace std {
+namespace FrameBufferFilterSupport {
 using FrameBufferFilterCanonicalStd::wstring;
 template<class T> struct FrameBufferFilterVector;
 template<class T> struct FrameBufferFilterIterator {
@@ -96,7 +93,7 @@ template<class T> struct FrameBufferFilterIterator {
 };
 template<class T> struct FrameBufferFilterVector {
  int unk0; T* _Myfirst; T* _Mylast; T* _Myend; static T s_default;
- FrameBufferFilterVector(unsigned); void _Tidy() throw(); ~FrameBufferFilterVector() { _Tidy(); }
+ FrameBufferFilterVector(unsigned); void _Tidy() throw(); __forceinline ~FrameBufferFilterVector() { _Tidy(); }
  unsigned size() const { return _Myfirst == 0 ? 0 : _Mylast - _Myfirst; }
  bool empty() const { return size() == 0; }
  __forceinline T* data() { if (!empty()) return &*begin(); return 0; }
@@ -140,15 +137,9 @@ class FrameBufferFilter { public:
  float* SetFloatParameter(void*,float); float* SetVector4Parameter(void*,float*); void* SetTextureParameter(void*,void*);
  void* FindSemantic(wchar_t*); void Refresh(); void Execute(); FrameBufferFilter(FrameBufferFilterCanonicalStd::wstring*,FrameBufferFilterCanonicalECBase::FrameBufferFilterMaterialName*); void AddInstruction(void*);
  union { bool enabled4; bool enabled; }; bool enabled5; char pad6[2]; FrameBufferFilterCanonicalStd::wstring name8;
- FrameBufferFilterCanonicalStd::FrameBufferFilterVector<FrameBufferInstruction*> instructions;
+ FrameBufferFilterSupport::FrameBufferFilterVector<FrameBufferInstruction*> instructions;
  union { Graphics::MaterialObjectInstance* material34; Graphics::MaterialObjectInstance* material; };
 }; }
-
-// Keep callers using the reconstructed checked vector operations.
-#ifdef DAO_FILTER_VECTOR_COMPAT
-#define vector FrameBufferFilterVector
-#undef DAO_FILTER_VECTOR_COMPAT
-#endif
 
 #undef DAO_FILTER_STRING_PARSE_OPERATIONS
 

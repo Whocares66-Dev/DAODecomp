@@ -9,7 +9,8 @@
 #include <vector>
 #include <string>
 namespace Physics { class PhysicsActor; class PhysicsCloth; class ShapePrototype; }
-namespace std {
+namespace PhysicsObjectStorage {
+template<class T> class vector;
 template<> class vector<Physics::ShapePrototype*> {
 public:
  Physics::ShapePrototype** first; Physics::ShapePrototype** last; Physics::ShapePrototype** end; static Physics::ShapePrototype* s_default;
@@ -79,21 +80,13 @@ public:
  T* orientationEnd(T* volatile& saved) { T* f=_Myfirst; if((f==0?0:(int)(_Mylast-f))!=0) { T* l=_Mylast; if(f>l) _invalid_parameter_noinfo(); saved=l; if(l-1>_Mylast||l-1<_Myfirst) _invalid_parameter_noinfo(); T* p=l-1; if(p>=_Mylast) _invalid_parameter_noinfo(); return p+1; } return 0; }
 };
 }
-namespace std {
-template<> class vector<Physics::PhysicsActor*> : public ECBase::ECDynArray<Physics::PhysicsActor*> {
+namespace PhysicsObjectStorage {
+template<class T> class vector : public ECBase::ECDynArray<T> {
 public:
  vector(unsigned);
  ~vector() { _Tidy(); }
  void _Tidy() throw();
- void push_back(Physics::PhysicsActor* const&);
- bool empty() const;
-};
-template<> class vector<Physics::PhysicsCloth*> : public ECBase::ECDynArray<Physics::PhysicsCloth*> {
-public:
- vector(unsigned);
- ~vector() { _Tidy(); }
- void _Tidy() throw();
- void push_back(Physics::PhysicsCloth* const&);
+ void push_back(const T&);
  bool empty() const;
 };
 }
@@ -159,11 +152,10 @@ public:
 };
 class PhysicsFound { public: virtual void vf0(); virtual void vf1(); virtual void* vf2(); };
 struct ShapeRef;
-class ShapePrototype { public: int unk0; int kind; };
 class RigidBodyPrototype {
 public:
  char pad0[8];
- std::vector<ShapePrototype*> shapes;
+ PhysicsObjectStorage::vector<ShapePrototype*> shapes;
  char pad1[0x50-8-12]; int state; char pad2[0x60-0x54]; int field60;
 };
 class PhysicsActor {
@@ -209,7 +201,7 @@ public:
  void SetGlobalPosition(float*); void SetGlobalOrientation(Quaternion*);
 };
 class ClothDesc { public: char pad0[0x68]; int meshRef; };
-typedef std::vector<PhysicsActor*> PhysicsActorVec;
+typedef PhysicsObjectStorage::vector<PhysicsActor*> PhysicsActorVec;
 }
 namespace Physics {
 class PhysicsObject : public Physics::IPhysicsObject {
@@ -245,8 +237,8 @@ public:
     virtual void* FindActorBySimulatableNodeName(void* arg);  // new slot 28, matched, 0x0082B950
     PhysicsObject(PhysicsScene* scene, void* owner);
     ShapeRef FindShapeByName(void* name);
-    std::vector<PhysicsActor*> actors;
-    std::vector<PhysicsCloth*> cloths;
+    PhysicsObjectStorage::vector<PhysicsActor*> actors;
+    PhysicsObjectStorage::vector<PhysicsCloth*> cloths;
     PhysicsOwner* owner;
     int unk2C;
 };

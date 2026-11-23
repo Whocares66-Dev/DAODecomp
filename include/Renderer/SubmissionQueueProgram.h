@@ -29,15 +29,9 @@ struct VectorHolder {
     template<class T> void VectorClear(bool);
 };
 }
+// Keep the LTCG wide-string declaration above the canonical group's <string> include.
+#include "Renderer/SubmissionGroup.h"
 namespace Renderer {
-class SubmissionStage { public: void AddAffinityDirective(void*); };
-class SubmissionGroup {
-public:
-    int pad[16];
-    SubmissionGroup(); ~SubmissionGroup();
-    void ClearObjects(); bool RemoveObject(void*); bool Classify(void*);
-    bool HasIncludes(); SubmissionStage* AddClass(); void Render(void*);
-};
 class SubmissionQueueProgram : public SubmissionQueue {
 public:
     virtual void AddAll(void* items) { AddAllItems(items); }

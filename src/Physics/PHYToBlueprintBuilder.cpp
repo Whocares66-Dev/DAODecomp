@@ -1,16 +1,21 @@
 #include <new>
 __forceinline void* operator new(size_t, int* storage) { return storage; }
+#include "VC8StringOperations.h"
 #include "../../include/GraphicsStructures/PHYToBlueprintBuilder.h"
+#include "Physics/BoxShapePrototype.h"
+#include "Physics/CapsuleShapePrototype.h"
+#include "Physics/ConvexShapePrototype.h"
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/SphereShapePrototype.h"
 // Integer storage preserves the original compiler's stack-protection choice.
 class PHYStringTemporary {
-    int storage[7];
+    int storage[sizeof(std::wstring) / sizeof(int)];
 public:
     __forceinline PHYStringTemporary(const wchar_t* text) { new (storage) std::wstring(text); }
     __forceinline ~PHYStringTemporary() { reinterpret_cast<std::wstring*>(storage)->std::wstring::~wstring(); }
     __forceinline operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(storage); }
 };
 class WStringBuilder { public: void FUN_004C3F90(int); };
-class DeleteView { public: virtual ~DeleteView() {} };
 class JointDeleteView { public: virtual void Release(int); };
 class CookedStream { public: virtual void Process(int); };
 namespace Eclipse { class IGraphicsInternal { public: void RegisterObject(int); }; }
@@ -59,7 +64,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginShape()
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapePose(int a, int b)
 {
     if (shape)
-        shape->SetPose(a, b);
+        shape->SetPose(*reinterpret_cast<const IntVec4*>(a), *reinterpret_cast<const Math::Vec4a*>(b));
 }
 
 // From src/Physics/0x005AEDD0_GraphicsStructures_PHYToBlueprintBuilder_SetShapeCookedData.cpp
@@ -69,10 +74,10 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCookedData(void* cookedS
     if (shape != 0) {
         switch (unk24) {
         case 4:
-            ((Physics::MeshShapePrototype*)shape)->SetMesh(cookedStream);
+            static_cast<Physics::ConvexShapePrototype*>(shape)->SetMesh(cookedStream);
             return;
         case 5:
-            ((Physics::MeshShapePrototype*)shape)->SetMesh((const void*)cookedStream);
+            static_cast<Physics::MeshShapePrototype*>(shape)->SetMesh(cookedStream);
             return;
         }
         if (cookedStream != 0) {
@@ -99,7 +104,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::AddShape()
 void GraphicsStructures::PHYToBlueprintBuilder::CancelShape()
 {
     if (shape) {
-        delete (DeleteView*)shape;
+        delete shape;
         shape = 0;
     }
     unk24 = -1;
@@ -354,8 +359,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeName(void* wideName)
 {
     if (shape != 0) {
         PHYStringTemporary s((const wchar_t*)wideName);
-        ShapeData* shape = (ShapeData*)this->shape;
-        shape->name = s;
+        Physics::ShapePrototype* target = shape;
+        target->name8 = s;
     }
 }
 
@@ -365,11 +370,11 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeType(int type)
 {
     unk24 = type;
     switch (type) {
-    case 2: shape = (Physics::ShapePrototype*)new Physics::BoxShapePrototype(); break;
-    case 3: shape = (Physics::ShapePrototype*)new Physics::CapsuleShapePrototype(); break;
-    case 1: shape = (Physics::ShapePrototype*)new Physics::SphereShapePrototype(); break;
-    case 5: shape = (Physics::ShapePrototype*)new Physics::MeshShapePrototype(); break;
-    case 4: shape = (Physics::ShapePrototype*)new Physics::ConvexShapePrototype(); break;
+    case 2: shape = new Physics::BoxShapePrototype(); break;
+    case 3: shape = new Physics::CapsuleShapePrototype(); break;
+    case 1: shape = new Physics::SphereShapePrototype(); break;
+    case 5: shape = new Physics::MeshShapePrototype(); break;
+    case 4: shape = new Physics::ConvexShapePrototype(); break;
     }
 }
 
@@ -388,18 +393,19 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeRadius(float radius)
     if (shape) {
         switch (unk24) {
         case 1:
-            ((ShapeData*)shape)->radius = radius;
+            static_cast<Physics::SphereShapePrototype*>(shape)->radius = radius;
             break;
         case 3: {
-            ((ShapeData*)shape)->radius = radius;
-            PHYShapeTarget* t = (ShapeData*)shape;
-            Vec4 v;
+            static_cast<Physics::CapsuleShapePrototype*>(shape)->radius = radius;
+            Physics::CapsuleShapePrototype* capsule = static_cast<Physics::CapsuleShapePrototype*>(shape);
+            Math::Vec4a v;
             v.x = 0.0f;
             v.y = 0.0f;
-            v.z = t->unkE4 * 0.5f + radius;
+            v.z = capsule->height * 0.5f + radius;
             v.w = 1.0f;
-            if (&t->v30 != &v) {
-                t->v30 = v;
+            Math::Vec4a* dst = reinterpret_cast<Math::Vec4a*>(&capsule->v30);
+            if (dst != &v) {
+                *dst = v;
             }
             break;
         }
@@ -412,13 +418,14 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeRadius(float radius)
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeHeight(float height)
 {
     if (shape != 0 && unk24 == 3) {
-        ((ShapeData*)shape)->height = height;
-        Vec4f v;
+        static_cast<Physics::CapsuleShapePrototype*>(shape)->height = height;
+        Physics::CapsuleShapePrototype* capsule = static_cast<Physics::CapsuleShapePrototype*>(shape);
+        Math::Vec4a v;
         v.x = 0.0f;
         v.y = 0.0f;
-        v.z = height * 0.5f + ((ShapeData*)shape)->field0xe0;
+        v.z = height * 0.5f + capsule->radius;
         v.w = 1.0f;
-        Vec4f* dst = (Vec4f*)&((ShapeData*)shape)->v30;
+        Math::Vec4a* dst = reinterpret_cast<Math::Vec4a*>(&capsule->v30);
         if (dst != &v) {
             *dst = v;
         }
@@ -434,7 +441,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeBoxDimensions(float x, f
         v[0] = x;
         v[1] = y;
         v[2] = z;
-        *(__m128*)((char*)shape + 0xe0) = *(__m128*)v;
+        static_cast<Physics::BoxShapePrototype*>(shape)->vec0E0 = *(__m128*)v;
     }
 }
 
@@ -452,9 +459,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapePhysicsMaterialName(void
 {
     if (shape != 0) {
         PHYStringTemporary local((const wchar_t*)wideName);
-        ShapeData* p = (ShapeData*)shape;
-        p->materialName = local;
-        p->flag71 = true;
+        Physics::ShapePrototype* target = shape;
+        target->name74 = local;
+        target->b71 = true;
     }
 }
 
@@ -463,7 +470,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapePhysicsMaterialName(void
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeVolume(float volume)
 {
     if (shape)
-        *(float*)((char*)shape + 0xd8) = volume;
+        shape->volume = volume;
 }
 
 // From src/Physics/0x005AF960_GraphicsStructures_PHYToBlueprintBuilder_SetShapeCollisionGroup.cpp
@@ -478,8 +485,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCollisionGroup(unsigned 
 // FUNCTION: 0x005AF980
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldAxis(int axis)
 {
-    ShapeData* s = (ShapeData*)this->shape;
-    if (s != 0 && this->unk24 == 5) {
+    if (shape != 0 && unk24 == 5) {
+        Physics::MeshShapePrototype* s = static_cast<Physics::MeshShapePrototype*>(shape);
         if (axis != 0) {
             s->unk10C = true;
         }
@@ -491,9 +498,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldAxis(int 
 // FUNCTION: 0x005AF9B0
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldExtent(float extent)
 {
-    ShapeData* s = (ShapeData*)shape;
-    if (s && unk24 == 5) {
-        s->unk104 = extent;
+    if (shape && unk24 == 5) {
+        static_cast<Physics::MeshShapePrototype*>(shape)->unk104 = extent;
     }
 }
 

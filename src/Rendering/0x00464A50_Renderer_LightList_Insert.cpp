@@ -1,6 +1,7 @@
 #include "Renderer/ObjectNodeLightReference.h"  // verified class header (tools/adopt.py)
 namespace General {
-template<class T> struct SafePointer {
+template<class T> class SafePointer {
+public:
     int pad[2];
     SafePointer(void* target);
     ~SafePointer() { Reset(); }
@@ -9,31 +10,14 @@ template<class T> struct SafePointer {
 };
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
 namespace Renderer {
 template<class T> struct VectorAtOrEmpty {
     static T s_default;
 };
 }
 
-namespace std {
-template<> struct vector<General::SafePointer<Renderer::ObjectNodeLightReference> > {
-    typedef General::SafePointer<Renderer::ObjectNodeLightReference> T;
-    int pad;
-    T* first;
-    T* last;
-    T* end;
-    void push_back(const T& v);
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-    __forceinline T& operator[](unsigned pos) {
-        if (!(pos < size())) _invalid_parameter_noinfo();
-        return first[pos];
-    }
-};
-}
+typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
+template<> void std::vector<LightPointer>::push_back(const LightPointer&);
 
 template<class T> __forceinline T& AtOrEmpty(std::vector<T>& v, unsigned index) {
     if (index < v.size()) {

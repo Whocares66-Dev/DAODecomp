@@ -1,17 +1,5 @@
-// The headers contain overlapping definitions of their dependency types.
-#define ShapePrototype RigidBodyShapeBase
-#include "Physics/RigidBodyPrototype.h"
-#undef ShapePrototype
-
-#define wstring ShapeNameString
-#include "Physics/ShapePrototype.h"
-#undef wstring
-
-#define Vec4f CapsulePosition
-#define ShapePrototype CapsuleShapeBase
 #include "Physics/CapsuleShapePrototype.h"
-#undef ShapePrototype
-#undef Vec4f
+#include "Physics/RigidBodyPrototype.h"
 
 void* operator_new(unsigned int size);
 
@@ -34,12 +22,12 @@ Eclipse::IGraphicsInternal* Physics::Physics::MakeCapsuleBody(float radius, floa
 {
     Eclipse::IGraphicsInternal* result = 0;
     CapsuleShapePrototype* shape = new CapsuleShapePrototype(radius, height);
-    __declspec(align(16)) Vec4 pose;
+    __declspec(align(16)) Math::Vec4a pose;
     pose.x = pos[0];
     pose.y = pos[1];
     pose.z = pos[2];
     pose.w = 1.0f;
-    reinterpret_cast<ShapePrototype*>(shape)->SetPose(reinterpret_cast<const IntVec4&>(pose), *reinterpret_cast<const Vec4*>(flag));
+    shape->SetPose(reinterpret_cast<const IntVec4&>(pose), *reinterpret_cast<const Math::Vec4a*>(flag));
     RigidBodyPrototype* body = new RigidBodyPrototype();
     reinterpret_cast<Eclipse::IGraphicsInternal*>(body)->RegisterObject(shape);
     return reinterpret_cast<Eclipse::IGraphicsInternal*>(body);

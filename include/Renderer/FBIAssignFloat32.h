@@ -2,11 +2,7 @@
 #include "Renderer/FrameBufferInstruction.h"
 
 namespace Renderer {
-class FrameBufferFilter {
-public:
-    float* GetFloatParameter(void* name);
-    float* SetFloatParameter(void* name, float initial);
-};
+class FrameBufferFilter;
 }
 
 namespace Renderer {

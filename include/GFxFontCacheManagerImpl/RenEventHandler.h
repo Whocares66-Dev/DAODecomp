@@ -3,6 +3,7 @@
 #include <GRenderer/EventHandler.h>
 
 struct GFxFontCacheManagerImpl {
+    GFxFontCacheManagerImpl() throw();
     void* unk0;
     int unk4;
     int unk8;

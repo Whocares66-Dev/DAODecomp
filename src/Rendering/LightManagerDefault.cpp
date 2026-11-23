@@ -1,12 +1,13 @@
+#include "Renderer/ObjectNodeLightReference.h"
+
+// Scene headers supply their own VC8 container layouts.
+namespace SceneContainers { using std::pair; }
+#define std SceneContainers
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "../../include/Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
+#undef std
 #include "GraphicsStructures/ObjectNodePointLight.h"
-
-// Isolate the older vector declaration used by this verified dependency.
-#define vector LightReferenceVector
-#include "Renderer/ObjectNodeLightReference.h"
-#undef vector
 
 extern int g_graphicsDetailLevel;
 
@@ -147,7 +148,7 @@ void Renderer::LightList::SetLimits(int count, bool (*score)(const void*, const 
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
+namespace SceneContainers {
 template<> class vector<GraphicsStructures::ILight*> {
     typedef GraphicsStructures::ILight* T;
 public:
@@ -159,7 +160,7 @@ public:
 };
 }
 
-typedef std::vector<GraphicsStructures::ILight*> LightVector;
+typedef SceneContainers::vector<GraphicsStructures::ILight*> LightVector;
 
 typedef LightVector* (__thiscall *GetLightsFn)(void*);
 

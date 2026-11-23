@@ -1,6 +1,10 @@
 #include "VC8StringOperations.h"
 #include "../../include/Renderer/FBIAssignEclipseParameter.h"
 
+#define DAO_ECSTRING_NATIVE_STL
+#include "Renderer/FrameBufferFilter.h"
+#undef DAO_ECSTRING_NATIVE_STL
+
 // From src/Rendering/0x0045D4E0_Renderer_FBIAssignEclipseParameter_FBIAssignEclipseParameter.cpp
 // FUNCTION: 0x0045D4E0
 Renderer::FBIAssignEclipseParameter::FBIAssignEclipseParameter(EclipseSource* resource, FrameBufferFilter* filter, wchar_t* param)

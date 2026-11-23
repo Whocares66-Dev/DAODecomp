@@ -11,11 +11,7 @@ struct EclipseSource {
     float value;
 };
 
-class FrameBufferFilter {
-public:
-    float* GetFloatParameter(VC8WideString* name);
-    float* SetFloatParameter(VC8WideString* name, float initial);
-};
+class FrameBufferFilter;
 class FBIAssignEclipseParameter : public FrameBufferInstruction {
 public:
     FBIAssignEclipseParameter(EclipseSource* resource, FrameBufferFilter* filter, wchar_t* param);

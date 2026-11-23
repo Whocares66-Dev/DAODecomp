@@ -47,7 +47,7 @@ virtual bool OnEvent(Event*);
 class GFxSprite : public GFxASCharacter {
 public:
  virtual bool OnEvent(Event*);
- char pad04[0x6c]; Clip* unk70; char pad74[0x24]; State* unk98; char pad9c[0xa0]; GASEnvironment env; GASValue value; char pad150[0x60]; Clip* unk1B0; char pad1b4[0x14]; unsigned char unk1C8;
+ char pad04[0x6c]; Clip* unk70; char pad74[0x24]; State* unk98; char pad9c[0xa0]; int env; GASValue value; char pad150[0x60]; Clip* unk1B0; char pad1b4[0x14]; unsigned char unk1C8;
  bool FUN_00967510(const char*, int); bool FUN_0097DF70(Event*);
 };
 // FUNCTION: 0x00967C90
@@ -68,7 +68,7 @@ bool GFxSprite::OnEvent(Event* ev) {
   if (((ScaleformObject*)ev)->e) {
    GASValue v; bool found = false; v.type = found;
    Clip* clip = unk1B0; if (!clip) clip = unk70;
-   if (clip && ((GASObjectInterface*)clip->object)->vf13(&env,(char*)&ev,&v)) found = true;
+   if (clip && ((GASObjectInterface*)clip->object)->vf13(reinterpret_cast<GASEnvironment*>(&env),(char*)&ev,&v)) found = true;
    GFxMovieRoot* root;
    if ((original->a != 0x40 && original->a != 0x80) || (value.type >= 6 && (root = vf40())->FUN_0092B830(this) && root->flag)) {
     if (found) { if (v.type >= 5) v.FUN_00983360(); ((ScaleformObject*)ev)->Release(); goto queue; }

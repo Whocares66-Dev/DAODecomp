@@ -9,6 +9,14 @@ struct wstring {
 };
 }
 
+#define std FrameBufferFilterStd
+#define ECBase FrameBufferFilterECBase
+#define Graphics FrameBufferFilterGraphics
+#include "Renderer/FrameBufferFilter.h"
+#undef Graphics
+#undef ECBase
+#undef std
+
 // From src/Rendering/0x0045D400_Renderer_FBIAssignFloat32_FBIAssignFloat32.cpp
 // FUNCTION: 0x0045D400
 Renderer::FBIAssignFloat32::FBIAssignFloat32(Renderer::FrameBufferFilter* filter, const wchar_t* param, float v)

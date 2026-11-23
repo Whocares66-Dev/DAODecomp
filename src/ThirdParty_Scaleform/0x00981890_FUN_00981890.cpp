@@ -51,7 +51,7 @@ GASCFunctionObject::GASCFunctionObject(GASEnvironment* env, int unused, int* fn)
         GASValue v;
         ((unsigned char*)&fn)[0] = 3;
         v.type = 10;
-        reinterpret_cast<SetMemberDispatch*>(oi)->vf12(env, env->unk0 + 0x120, &v, (unsigned char*)&fn);
+        reinterpret_cast<SetMemberDispatch*>(oi)->vf12(env, *reinterpret_cast<char**>(env) + 0x120, &v, (unsigned char*)&fn);
         if (v.type >= 5)
             v.FUN_00983360();
     }

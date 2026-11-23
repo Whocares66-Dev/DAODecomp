@@ -1,4 +1,16 @@
 #include "../../include/Renderer/SubmissionGroup.h"
+// These dependencies are private to the group's implementation. Publishing
+// them conflicts with the queue program's matched string and array declarations.
+namespace ECBase { template<class T> class ECDynArray { public: void DeleteAll(bool); }; }
+namespace std {
+    template<> void vector<void*>::_Tidy() throw();
+    template<> basic_string<wchar_t>::basic_string();
+    template<> basic_string<wchar_t>::~basic_string();
+}
+__forceinline int Renderer::SubmissionGroup::SizeOf() const
+{
+    return unk0._Myfirst == 0 ? 0 : ((char*)unk0._Mylast - (char*)unk0._Myfirst) >> 2;
+}
 class IRoomLayout { public: std::wstring& GetName(); };
 int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 static __forceinline Renderer::ExclusionDirective** Data(std::vector<Renderer::ExclusionDirective*>& v) { if (v.size() != 0) return &*v.begin(); return 0; }

@@ -14,24 +14,7 @@ struct wstring {
 };
 }
 #include "XMLParser3000/XMLNodeBuilder.h"
-namespace Gff4 {
-class FlatFile;
-class FlatRef {
-public:
-    FlatFile* file;
-    volatile unsigned int index;
-    FlatRef() {}
-    FlatRef(const FlatRef& o) : file(o.file), index(o.index) {}
-    void* GetFieldRefById(void*, unsigned int);
-    TemplateView* GetTemplateView(void*);
-    void SetVector4Field(void*, const float*);
-    void SetStringField(unsigned int, void*);
-    void SetDwordField(void*, const unsigned int*);
-    void SetDwordField(void*, const unsigned int&);
-    void SetOffsetField(void*, unsigned int);
-    void* Set(unsigned int, unsigned int, unsigned int);
-};
-}
+#include "Gff4/FlatRef.h"
 class ChunkElement { public: virtual ~ChunkElement(); };
 struct StreamList {
     unsigned int unk0;
@@ -62,7 +45,7 @@ public:
     bool LogOptimization();
     void WriteBounds(const float*, const float*, const float*);
     void WriteVertexDeclarators(const VertexDeclarator*, unsigned int);
-    MeshChunkXMLBuilder(void*, Gff4::FlatRef, int, int, S3);
+    MeshChunkXMLBuilder(void*, Gff4::FlatRef, int, S3);
     void WriteChunkHeader();
     ChunkElement* meshChunk; // +18
     std::wstring name; // +1C
@@ -74,8 +57,7 @@ public:
     S3 s3;
     int optimizationMode;
     bool unk74;
-    Gff4::FlatRef flatRef;
-    int a4Field;
+    Gff4::FlatRef flatRef; // +78, includes the offset at +80
     bool unk84;
 };
 }

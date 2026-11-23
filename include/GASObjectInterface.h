@@ -13,7 +13,6 @@ struct GASValue {
     TextRef* FUN_00983980(TextRef*, GASEnvironment*, int) const;
     RefObj** FUN_00983980(RefObj**, GASEnvironment*, int) const;
 };
-struct GASEnvironment { char* unk0; };
 class GASObjectInterface {
 public:
     struct MemberVisitor;

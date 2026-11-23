@@ -9,7 +9,7 @@
 #include "CSAreaList.h"  // verified class header (tools/adopt.py)
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-// ArrivalPoint retains its empty base and its original dependency layouts.
+// The shared arrival record protects its canonical dependency names from these macros.
 #define wstring ArrivalWideString
 #define CResRef ArrivalCResRef
 #define ResRef ArrivalResRef
@@ -142,7 +142,7 @@ void GameModeLoading::SwitchToArrivalArea()
                     typedef void (__thiscall *SetScene)(Graphics*, void*);
                     ((SetScene*)g_graphics->unk0)[8](g_graphics, arrival->scene);
                 }
-                if (arrivalPoint.waypointTag.pad[5] != 0) {
+                if (arrivalPoint.waypointTag._Mysize != 0) {
                     int id = module->GetWaypointIdByTag(&arrivalPoint.waypointTag);
                     CWayPoint* wp = g_clientExoApp->GetWayPointById(id);
                     if (wp != 0) {

@@ -1,22 +1,16 @@
 #include <new>
+#define _interlockedbittestandset vc8_interlockedbittestandset
+#define _interlockedbittestandreset vc8_interlockedbittestandreset
 #include <intrin.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 
 class GMemory {
 public:
     static void* __stdcall Alloc(unsigned size);
 };
 
-class GFxResource {
-public:
-    virtual ~GFxResource() throw() {}
-    int unk4;
-    int unk8;
-
-    GFxResource() throw() {
-        ((volatile GFxResource*)this)->unk4 = 1;
-        ((volatile GFxResource*)this)->unk8 = 0;
-    }
-};
+#include "GFxResource.h"
 
 class GFxSharedState {
 public:
@@ -44,6 +38,8 @@ public:
     BindTaskData* unk1C;
 
     virtual ~GFxMovieDefImpl() throw() {}
+    virtual void vfunction2(void*);
+    virtual int vf08();
     GFxMovieDefImpl(int*, int*, int*, int, int*, int) throw();
 };
 

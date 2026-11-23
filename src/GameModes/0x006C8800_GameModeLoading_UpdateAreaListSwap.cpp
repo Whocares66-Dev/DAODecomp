@@ -193,7 +193,8 @@ class GameModeLoading {
     virtual void vf12();
     virtual void vf13();
     virtual bool SetLoadKind(unsigned short);
-    char p0[0x90-4];
+    // The SIMD member aligns the vfptr prefix; arrivalPoint remains at +0x90.
+    char p0[0x80-4];
     ArrivalPoint arrivalPoint;
     GameModeLoadingState* state;
     int field134, field138, field13c, field140, field144;

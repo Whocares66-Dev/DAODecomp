@@ -1,20 +1,8 @@
 #pragma once
 #include <string>
 #include "GameModeData.h"
+#include "ArrivalPoint.h"
 
-
-class ArrivalPoint {
-public:
-    int areaResRef[0x44 / 4];
-    std::wstring areaTag;
-    std::wstring waypointTag;
-    int flags7C;
-    int pad80[4];
-    int pad90[4];
-    ArrivalPoint();
-    ~ArrivalPoint();
-    void* operator=(void* src);
-};
 class GameModeLoadingData : public GameModeData {
 public:
     virtual ~GameModeLoadingData();

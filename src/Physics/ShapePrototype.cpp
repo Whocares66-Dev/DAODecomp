@@ -1,22 +1,7 @@
-#include <string>
-
-namespace std {
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
-}
-
+#include "VC8StringOperations.h"
 #include "../../include/Physics/ShapePrototype.h"
 
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
-
-struct Vec4Def {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vec4Def() { x = 0.0f; y = 0.0f; z = 0.0f; w = 1.0f; }
-};
 
 __forceinline void CopyMatrix(Math::Matrix4x4f* d, const Math::Matrix4x4f* s)
 {
@@ -30,16 +15,13 @@ void* operator_new(unsigned int size);
 
 // From src/Physics/0x0052D160_Physics_ShapePrototype_ShapePrototype.cpp
 // FUNCTION: 0x0052D160
-Physics::ShapePrototype::ShapePrototype(int kind, const Vec4f& a, const Vec4f& b)
-    : unk4(kind), v30(a), v40(b), b70(true), b71(false)
+Physics::ShapePrototype::ShapePrototype(int kind, const Vec4f& position, const Vec4f& rotation)
+    : kind(kind), v30(position), v40(rotation), b70(true), b71(false)
 {
-
-
-
-    unkD8 = 0.0f;
-    unkD0 = -1;
-    unkD4 = 0;
-    unkDC = true;
+    volume = 0.0f;
+    collisionMask = ~0u;
+    collisionGroup = 0;
+    allowEmitterSpawn = true;
 }
 
 // From src/Physics/0x0052D250_Physics_ShapePrototype_ShapePrototype.cpp
@@ -57,7 +39,7 @@ Physics::ShapePrototype::ShapePrototype()
 
 // From src/Physics/0x0081B3D0_Physics_ShapePrototype_SetPose.cpp
 // FUNCTION: 0x0081B3D0
-void Physics::ShapePrototype::SetPose(const IntVec4& a, const Vec4& b)
+void Physics::ShapePrototype::SetPose(const IntVec4& a, const Math::Vec4a& b)
 {
     if ((IntVec4*)&v50 != &a) {
         *(IntVec4*)&v50 = a;
@@ -75,7 +57,7 @@ void Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f* __restrict out)
 {
     if (b70) {
         float d;
-        Vec4 e0;
+        Math::Vec4a e0;
         Math::Matrix4x4f t0;
         Math::Matrix4x4f t1;
         Math::Matrix4x4f tmp;

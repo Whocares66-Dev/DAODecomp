@@ -1,11 +1,5 @@
 #include "../../include/Physics/BoxShapePrototype.h"
 
-__declspec(align(16)) struct Vec4T {
-    float x, y, z, w;
-    Vec4T(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
-    float* p() { return &x; }
-};
-
 struct Vec3T {
     float x, y, z;
     int w;
@@ -16,7 +10,7 @@ struct Vec3T {
 // From src/Physics/0x0052D2E0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
 // FUNCTION: 0x0052D2E0
 Physics::BoxShapePrototype::BoxShapePrototype(float* src)
-    : Physics::ShapePrototype(2, Vec4T(0.0f, 0.0f, 0.0f, 1.0f).p(), Vec4T(0.0f, 0.0f, 0.0f, 1.0f).p())
+    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
 {
     unkE0 = src[0];
     unkE4 = src[1];

@@ -1,8 +1,6 @@
 #include <windows.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-inline GFxResource::~GFxResource() {}
-
 struct GMemory { static void __stdcall Free(void* ptr); };
 
 struct RefBuf { int a; int b; volatile LONG refCount; };

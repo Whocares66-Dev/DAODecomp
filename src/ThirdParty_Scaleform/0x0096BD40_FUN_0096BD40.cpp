@@ -1,5 +1,4 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-inline GFxResource::~GFxResource() {}
 class GMemory { public: static void __stdcall Free(void*) throw(); };
 struct Array { void* items; unsigned count; };
 void __fastcall FUN_0095BA00(Array*) throw();

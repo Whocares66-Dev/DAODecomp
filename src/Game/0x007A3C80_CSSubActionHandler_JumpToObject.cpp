@@ -13,18 +13,16 @@
 #define GetFlag(index) GetObject(index); int GetFlag(index)
 #include "SubAction.h"
 #undef GetFlag
-#include "ArrivalPoint.h"
-#define DAO_AREA_EXTERNAL_WSTRING
+// Establish the area-list string and resource views before the shared arrival record.
+#include "ResRef.h"
+typedef ResRef AreaListResRef;
 #define CResRef AreaListCResRef
 #define ResRef AreaListResRef
 #include "CSAreaList.h"
 #undef ResRef
 #undef CResRef
-#undef DAO_AREA_EXTERNAL_WSTRING
-// Loading data stores a packed view of the arrival record.
-#define ArrivalPoint LoadingArrivalPoint
+#include "ArrivalPoint.h"
 #include "GameModeLoadingData.h"
-#undef ArrivalPoint
 
 // The path and sync headers describe different partial views of these helper types.
 #define Vector3 PathVector3

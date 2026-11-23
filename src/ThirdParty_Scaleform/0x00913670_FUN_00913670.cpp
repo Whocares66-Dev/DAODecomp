@@ -26,7 +26,7 @@ struct GFxMovieDefImpl : GFxResource, GFxSharedState {
     virtual void vf28();
     virtual const char* vf2C();
 
-    char pad18[4];
+    char pad14[8];
     BindTaskData* unk1C;
 };
 

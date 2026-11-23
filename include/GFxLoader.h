@@ -2,7 +2,7 @@
 #include "GRefCountBaseImpl.h"
 #include "GFxResourceLib.h"
 namespace GMemory { void* __stdcall Alloc(unsigned int); }
-class GFxImageCreator : public GRefCountBaseImpl { public: int pad[12]; GFxImageCreator(GFxResourceLib*) throw(); };
+class GFxLoaderImpl : public GRefCountBaseImpl { public: int pad[12]; GFxLoaderImpl(GFxResourceLib*) throw(); };
 class GFxFileConstants { public: int FUN_00915070(char* name, unsigned int flags); };
 class GFxSharedState : public GFxFileConstants {
 public:
@@ -10,7 +10,7 @@ public:
  virtual ~GFxSharedState() throw() {}
  virtual void FUN_0090C2C0(int, void*);
  virtual void vf0C(); virtual void vf10();
- GFxImageCreator* impl; GFxResourceLib* stateBag;
+ GFxLoaderImpl* impl; GFxResourceLib* stateBag;
 };
 class GFxLoader : public GFxSharedState {
 public:

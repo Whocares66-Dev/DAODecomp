@@ -1,3 +1,6 @@
+#define wstring internal_wstring
+#include "Gff4/FlatRef.h"
+#undef wstring
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
@@ -17,11 +20,6 @@ namespace Gff4 {
 
 struct FieldBuf {
     int a, b, c, d;
-};
-class FlatRef {
-public:
-    TemplateView* GetTemplateView(FieldBuf* out);
-    void SetVector4Field(void* fieldRef, const float* value);
 };
 }
 

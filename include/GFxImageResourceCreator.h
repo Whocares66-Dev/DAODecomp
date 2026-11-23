@@ -1,6 +1,6 @@
 #pragma once
 #include "GRefCountBaseImpl.h"
-class GFxResource : public GRefCountBaseImpl { public: void Release(); GFxResource* FUN_00913D70(void*, int); };
+#include "GFxResource.h"
 #include "GFxResourceData/DataInterface.h"
 struct ResourceData;
 

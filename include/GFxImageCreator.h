@@ -28,8 +28,7 @@ struct ImageCreateInfo { int type, mode, unk8; union { ImageData* data; GImage* 
 }
 class GFxImageCreator : public GFxState {
 public:
-    GFxImageCreator() throw() : GFxState(12), flag(false) {}
+    __forceinline GFxImageCreator() throw() : GFxState(12), flag(false) {}
     virtual void* CreateImage(GUI::ImageCreateInfo& ci);  // new slot 1, matched, 0x0090C8B0
     bool flag;
 };
-

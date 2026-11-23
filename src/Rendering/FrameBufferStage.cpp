@@ -2,10 +2,12 @@
 
 // The stage header also declares its own STL types. Keep those declarations
 // separate while binding the stage members to the filter header's std types.
-namespace Renderer { namespace StageHeaderStd = ::std; }
+namespace Renderer { namespace StageHeaderStd = ::FrameBufferFilterSupport; }
+#define vector FrameBufferFilterVector
 #define std StageHeaderStd
 #include "../../include/Renderer/FrameBufferStage.h"
 #undef std
+#undef vector
 namespace ECBase {
 template <class T>
 struct ECDynArray {
@@ -26,7 +28,7 @@ Renderer::FrameBufferStage::FrameBufferStage(const std::wstring& n, int e)
 // FUNCTION: 0x0045F6E0
 void Renderer::FrameBufferStage::Refresh() {
     for (unsigned int i = 0; i < filterIds.size(); ++i) {
-        FrameBufferFilter* const* p = (i < filterIds.size()) ? reinterpret_cast<FrameBufferFilter* const*>(&filterIds._Myfirst[i]) : &std::vector<FrameBufferFilter*>::s_default;
+        FrameBufferFilter* const* p = (i < filterIds.size()) ? reinterpret_cast<FrameBufferFilter* const*>(&filterIds._Myfirst[i]) : &FrameBufferFilterSupport::FrameBufferFilterVector<FrameBufferFilter*>::s_default;
         (*p)->Refresh();
     }
 }

@@ -9,7 +9,7 @@ public:
  void FUN_0090B720(GFxResource**);
  char data[20];
 };
-class GFxResource : public GRefCountBaseImpl { public: void Release(); };
+#include "GFxResource.h"
 struct KeyInterface { virtual void f0(); virtual void f1(); virtual void Release(int); virtual void f3(); virtual unsigned Hash(int); };
 struct Key { KeyInterface* iface; int value; };
 struct Resource { virtual void f0(); virtual Key* GetKey(Key*); int pad4; void* unk8; };

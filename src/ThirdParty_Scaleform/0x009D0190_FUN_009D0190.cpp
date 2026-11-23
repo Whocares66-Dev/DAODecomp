@@ -7,11 +7,8 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 // Keep the image header's resource base distinct from the standalone resource.
-#define GFxResource ImageResourceBase
-#define GNewOverrideBase ImageNewOverrideBase
 #include "GFxImageResource.h"  // verified class header (tools/adopt.py)
-#undef GNewOverrideBase
-#undef GFxResource
+#include "GImageInfoBaseImpl.h"
 // The library header publishes its own reference-count declarations.
 #include "GFxResourceLib.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
@@ -19,19 +16,19 @@
 typedef GFxResourceKey GFxResourceData;
 struct Pair { int state; GFxResource* slot; };
 struct ResourceLookup : GFxResourceLib { int FUN_0090BE50(Pair*, GFxResourceKey*); };
-class FUN_0090BC40_Class { public: void FUN_0090BC40(ImageResourceBase*); };
+class FUN_0090BC40_Class { public: void FUN_0090BC40(GFxResource*); };
 class Owner { public: void FUN_0090BCE0(char*); };
 void __fastcall FUN_009CE2C0(void*, void*, GFxResourceData*);
-ImageResourceBase* __fastcall FUN_0090B860(int*);
+GFxResource* __fastcall FUN_0090B860(int*);
 GImageInfoBase* __fastcall FUN_009CFC60(void*, void*, int);
 struct Desc { int a,b,c; GImageInfoBase* image; int e,f,g,h,i; char j; };
 struct Factory { virtual void unused(); virtual GImageInfoBase* Create(Desc*); };
 // Creates or looks up a gradient image resource.
 // FUNCTION: 0x009D0190
-ImageResourceBase* __fastcall FUN_009D0190(void* self, void*, GFxResourceLib* lib, int value, Factory* factory, int p4, int p5, char p6) {
+GFxResource* __fastcall FUN_009D0190(void* self, void*, GFxResourceLib* lib, int value, Factory* factory, int p4, int p5, char p6) {
  GFxResourceData key;
  ((void (__thiscall *)(void*, GFxResourceData*))FUN_009CE2C0)(self, &key);
- ImageResourceBase* result = 0;
+ GFxResource* result = 0;
  Pair pair = {0,0};
  if (((ResourceLookup*)lib)->FUN_0090BE50(&pair, &key) == 3) {
   GImageInfoBase* gradient = ((GImageInfoBase* (__thiscall *)(void*, int))FUN_009CFC60)(self, value);

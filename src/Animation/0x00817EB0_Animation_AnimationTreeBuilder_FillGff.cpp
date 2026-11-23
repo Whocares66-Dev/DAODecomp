@@ -10,23 +10,13 @@ class FlatRef;
 typedef TemplateView FileTemplateView;
 }
 
-// FlatRef.h's legacy view declaration and explicit output buffers predate the
-// verified TemplateView. Supply the equivalent return-by-value overloads.
-#define GetTemplateView(...) GetTemplateView(__VA_ARGS__); \
-    __if_not_exists(File::AllocStructArray) { \
-        unsigned int AllocStructArray(unsigned int, int, const void*); \
-        FileTemplateView GetTemplateView(unsigned int); \
-    }
+// Complete the file API used by the animation schema builder.
 #define AddString(arg) AddString(arg); \
     int AddSortedTemplate(const unsigned int*); \
     unsigned int SetRootTemplate(void*); \
     FlatRef GetRootRef()
-#define SetDwordField(field, value) SetDwordField(field, value); \
-    FlatRef() {} FileTemplateView (GetTemplateView)()
 #include "Gff4/FlatRef.h"
-#undef SetDwordField
 #undef AddString
-#undef GetTemplateView
 
 // The verified template header omits the inline vector cleanup and type-word constructors.
 #define end end; void _Tidy() throw(); ~vector() { _Tidy(); }

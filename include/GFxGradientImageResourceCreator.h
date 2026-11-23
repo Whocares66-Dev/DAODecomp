@@ -22,7 +22,7 @@ struct CreatorArgs {
     unsigned char unk44;
 };
 
-struct GFxResource { void Release(); };
+#include "GFxResource.h"
 struct Creator { void* FUN_009D0190(void*, int, void*, void*, void*, int); };
 
 #include "GFxResourceData/DataInterface.h"
