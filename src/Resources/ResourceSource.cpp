@@ -1,6 +1,194 @@
-#include "../../include/ECResMan/ResourceSource.h"
+#include "ECMemory/StringAllocator.h"
+#include <string>
 
-typedef stdext::hash_map<std::wstring*, Resource*> CheckedMap;
+// The shared ECString declaration omits the engine's member operator<.
+// Use its real VC8 pool-string base here while keeping that declaration local.
+namespace ECBase {
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > PoolString;
+class ECString : public PoolString {
+public:
+    ECString();
+    ECString(const ECString&);
+    ~ECString();
+    int FUN_004C10F0(const wchar_t*, unsigned);
+    ECString CheckedSubstring(unsigned, unsigned) const;
+    bool operator<(const ECString*) const;
+    bool EndsWith(void*, unsigned);
+    void Insert(const wchar_t*, unsigned);
+};
+}
+
+#include <hash_map>
+
+// Local declarations keep the pool-string migration independent of shared includers.
+#include <string>
+#include <utility>
+#include <vector>
+#include "Multithreading/Mutex.h"
+
+template<> void std::list<ECBase::ECString>::push_back(const ECBase::ECString&);
+
+namespace ECBase {
+template<class Key> struct ECHashParams {};
+}
+
+class String : public ECBase::ECString {
+public:
+    ECBase::ECString* ToLowerAscii(ECBase::ECString*);
+};
+
+class ResourceName : public ECBase::ECString {
+public:
+    __forceinline bool EndsWith(const ECBase::ECString& suffix, unsigned count) {
+        return ECBase::ECString::EndsWith((void*)&suffix, count);
+    }
+};
+
+class Resource {
+public:
+    ~Resource();
+    int UpdateLoadState();
+    static void operator delete(void*);
+
+    __forceinline bool CanClose() {
+        if (referenceCount > 0 && UpdateLoadState() != 1)
+            return false;
+        return true;
+    }
+
+    ResourceName name;                       // +0x00
+    char pad1C[0x38 - 0x1c];
+    unsigned short referenceCount;               // +0x38
+    unsigned char unk3A;
+};
+
+namespace ECBase {
+template<class Key, class Value, class Params>
+class ECHashMap : public stdext::hash_map<Key, Value> {
+public:
+    typedef stdext::hash_map<Key, Value> Base;
+    typedef typename Base::iterator Iterator;
+    typedef std::pair<Iterator, bool> Cursor;
+
+    void Previous(Cursor* cursor) {
+        if (cursor->second) {
+            if (cursor->first == Base::begin()) {
+                cursor->second = false;
+                return;
+            }
+            --cursor->first;
+        }
+    }
+
+    Cursor erase(Cursor* cursor);
+
+    __forceinline void Last(Cursor* cursor) {
+        cursor->second = false;
+        if (!empty()) {
+            cursor->first = end();
+            cursor->second = true;
+        }
+        Previous(cursor);
+    }
+
+    __forceinline Cursor First() {
+        Cursor cursor;
+        if (!empty()) {
+            cursor.first = begin();
+            cursor.second = true;
+        }
+        return cursor;
+    }
+
+    __forceinline const Key& GetKey(Cursor& cursor) {
+        return cursor.second ? cursor.first->first : unk28;
+    }
+
+    __forceinline Value& GetValue(Cursor& cursor) {
+        return cursor.second ? cursor.first->second : unk2C;
+    }
+
+    __forceinline void Next(Cursor& cursor) {
+        if (cursor.second) {
+            ++cursor.first;
+            if (cursor.first == end())
+                cursor.second = false;
+        }
+    }
+
+    Key unk28;
+    Value unk2C;
+};
+}
+
+namespace ECResMan {
+class NameList {
+public:
+    NameList(ECBase::ECString name = ECBase::ECString());
+    ~NameList();
+    void Splice(NameList*);
+    bool Contains(const ECBase::ECString&);
+
+    std::list<ECBase::ECString> items;
+    ECBase::ECString name;
+};
+
+class ResourceMap : public ECBase::ECHashMap<ECBase::ECString*, Resource*, ECBase::ECHashParams<ECBase::ECString*> > {
+public:
+    ResourceMap(const unsigned char&, const unsigned char&) {
+        unk28 = 0;
+        unk2C = 0;
+    }
+    void** Find(void*);
+
+    typedef Cursor Position;
+    __forceinline Position FirstPosition() { return First(); }
+    __forceinline int Key(const Position& p) {
+        return (int)(p.second ? p.first->first : unk28);
+    }
+    __forceinline Resource* const& Value(const Position& p) {
+        return p.second ? p.first->second : unk2C;
+    }
+    __forceinline void Next(Position& p) {
+        ECBase::ECHashMap<ECBase::ECString*, Resource*, ECBase::ECHashParams<ECBase::ECString*> >::Next(p);
+    }
+};
+
+class ResourceSource {
+public:
+    ResourceSource(const ECBase::ECString&, int, unsigned char);
+    virtual ~ResourceSource();
+    virtual bool RequestRead(Resource*, unsigned int, unsigned int, bool) = 0;
+    virtual void* Find(void*);
+    virtual bool Empty(bool, bool) = 0;
+    virtual bool Add(void*, unsigned int) = 0;
+    virtual bool ListNames(NameList*, String*, unsigned char, unsigned int);
+    virtual bool Decrypt(void*, unsigned int);
+    virtual void Close();
+    virtual int GetSortRank() = 0;
+
+    ECBase::ECString GetFileName();
+    bool Lock(bool);
+    bool Unlock();
+    void AddReference();
+    void RemoveReference();
+    int GetReferenceCount();
+    int ComesBefore(void*);
+
+    ECBase::ECString name;                           // +0x04
+    ResourceMap map;                             // +0x20
+    std::vector<ECBase::ECString, ECMemory::StringAllocator<ECBase::ECString> > list;               // +0x50
+    unsigned int priority;                      // +0x60
+    int refCount;                               // +0x64
+    bool closed;                                // +0x68
+    bool open;                                  // +0x69
+    unsigned char flag6a;
+    Multithreading::Mutex mutex;                // +0x6C
+};
+}
+
+
+typedef stdext::hash_map<ECBase::ECString*, Resource*> CheckedMap;
 
 typedef CheckedMap::_Mybase CheckedHash;
 
@@ -54,10 +242,10 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1]
 
 // From src/Resources/0x004CC1E0_ECResMan_ResourceSource_GetFileName.cpp
 // FUNCTION: 0x004CC1E0
-std::wstring ECResMan::ResourceSource::GetFileName() {
+ECBase::ECString ECResMan::ResourceSource::GetFileName() {
     int pos = name.FUN_004C10F0(L"\\:", 0xffffffff);
     if (pos > 0) {
-        return name.substr(pos + 1, 0xffffffff);
+        return name.CheckedSubstring(pos + 1, 0xffffffff);
     }
     return name;
 }
@@ -185,7 +373,7 @@ bool ECResMan::ResourceSource::ListNames(NameList* names, String* type, unsigned
 
 // From src/Resources/0x004E6C50_ECResMan_ResourceSource_ResourceSource.cpp
 // FUNCTION: 0x004E6C50
-ECResMan::ResourceSource::ResourceSource(const std::wstring& n, int prio, unsigned char f)
+ECResMan::ResourceSource::ResourceSource(const ECBase::ECString& n, int prio, unsigned char f)
     : name(n), map(f, f), list(0), priority(prio),
       refCount(1), closed(false), open(false), flag6a(f), mutex(true, 0) {
     ((Stub*)&mutex)->NoOp_4(0xb);
