@@ -1,21 +1,6 @@
+#include "ECBase/ECString.h"
 namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    void Assign(void* value);
-};
-}
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& other);
-    wstring operator+(const ECBase::ECString& right) const;
-};
 }
 
 namespace Console {
@@ -47,7 +32,7 @@ public:
 void Console::Console::EchoInput()
 {
     if (unkEC != 0) {
-        std::wstring line(L">");
+        ECBase::ECString line(L">");
         line = line + unkF8;
         vfunction12(&line, 0, 0, s_lineDuration);
     }

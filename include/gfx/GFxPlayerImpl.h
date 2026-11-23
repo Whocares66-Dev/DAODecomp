@@ -1,0 +1,973 @@
+#ifndef INC_GFXPLAYERIMPL_H
+#define INC_GFXPLAYERIMPL_H
+
+#include "GFxCharacter.h"
+#include "GMath.h"
+
+#include "GFxButton.h"
+#include "GFxDlist.h"
+#include "GFxLoaderImpl.h"
+#include "GFxFontResource.h"
+#include "GFxShape.h"
+#include "GFxMovieClipLoader.h"
+#include "GFxLoadVars.h"
+
+#include "GContainers.h"
+
+#include "GFxFontManager.h"
+
+#include "GFxMovieDef.h"
+
+#if defined(GFC_OS_WIN32) && !defined(GFC_NO_BUILTIN_KOREAN_IME) && !defined(GFC_NO_IME_SUPPORT)
+#include "GFxIMEImm32Dll.h"
+#endif
+
+class GFxMovieDefImpl;
+class GFxMovieRoot;
+class GFxSpriteDef;
+class GFxSprite;
+
+class GFxImportInfo;
+class GFxSwfEvent;
+class GFxLoadQueueEntry;
+class GFxDoublePrecisionGuard;
+
+class GFxPlaceObject2;
+class GFxRemoveObject2;
+class GFxSetBackgroundColor;
+
+class GFxLoader;
+
+class GASIntervalTimer;
+
+class GFxIMECandidateListStyle;
+
+class GFxLoadQueueEntry : public GNewOverrideBase
+{
+    friend class GFxMovieRoot;
+
+    GFxLoadQueueEntry* pNext;
+
+    public:
+
+    enum LoadTypeFlags
+    {
+        LTF_None = 0,
+        LTF_UnloadFlag = 0x01,
+        LTF_LevelFlag = 0x02,
+        LTF_VarsFlag = 0x04
+    };
+    enum LoadType
+    {
+        LT_LoadMovie = LTF_None,
+        LT_UnloadMovie = LTF_UnloadFlag,
+        LT_LoadLevel = LTF_LevelFlag,
+        LT_UnloadLevel = LTF_UnloadFlag | LTF_LevelFlag,
+    };
+
+    enum LoadMethod
+    {
+        LM_None,
+        LM_Get,
+        LM_Post
+    };
+
+    LoadType Type;
+    LoadMethod Method;
+    GFxString URL;
+    SInt Level;
+    GPtr<GFxCharacterHandle> pCharacter;
+    bool QueitOpen;
+
+    GASValue MovieClipLoaderHolder;
+    GASValue LoadVarsHolder;
+    bool Canceled;
+
+    void PConstruct(LoadType typeArg, GFxCharacterHandle* charArg, SInt levelArg, const GFxString &urlArg, LoadMethod methodArg, bool queitOpenArg)
+    {
+        Type = typeArg;
+        pCharacter = charArg;
+        Method = methodArg;
+        Level = levelArg;
+        pNext = 0;
+        URL = urlArg;
+        QueitOpen = queitOpenArg;
+        Canceled = false;
+    }
+
+    GFxLoadQueueEntry(const GFxString &urlArg, LoadMethod methodArg, bool loadingVarsArg = false, bool queitOpenArg = false)
+    {
+        LoadTypeFlags typeFlagVar;
+        if (loadingVarsArg)
+        {
+            typeFlagVar = LTF_VarsFlag;
+        }
+        else
+        {
+            typeFlagVar = urlArg ? LTF_None : LTF_UnloadFlag;
+        }
+        PConstruct((LoadType) (typeFlagVar), NULL, -1, urlArg, methodArg, queitOpenArg);
+    }
+
+    GFxLoadQueueEntry(GFxCharacterHandle* charArg, const GFxString &urlArg, LoadMethod methodArg, bool loadingVarsArg = false, bool queitOpenArg = false)
+    {
+        LoadTypeFlags typeFlagVar;
+        if (loadingVarsArg)
+        {
+            typeFlagVar = LTF_VarsFlag;
+        }
+        else
+        {
+            typeFlagVar = urlArg ? LTF_None : LTF_UnloadFlag;
+        }
+        PConstruct((LoadType) (typeFlagVar), charArg, -1, urlArg, methodArg, queitOpenArg);
+    }
+
+    GFxLoadQueueEntry(SInt levelArg, const GFxString &urlArg, LoadMethod methodArg, bool loadingVarsArg = false, bool queitOpenArg = false)
+    {
+        LoadTypeFlags typeFlagVar;
+        if (loadingVarsArg)
+        {
+            typeFlagVar = LTF_VarsFlag;
+        }
+        else
+        {
+            typeFlagVar = urlArg ? LTF_None : LTF_UnloadFlag;
+        }
+        PConstruct((LoadType) (LTF_LevelFlag | typeFlagVar), 0, levelArg, urlArg, methodArg, queitOpenArg);
+    }
+
+    void CancelByNamePath(const GASString& namePathArg)
+    {
+        if (pCharacter && pCharacter->GetNamePath() == namePathArg)
+        Canceled = true;
+    }
+    void CancelByLevel(SInt levelArg)
+    {
+        if (Level != -1 && Level == levelArg)
+        Canceled = true;
+    }
+};
+
+class GFxLoadQueueEntryMT : public GNewOverrideBase
+{
+    protected:
+    friend class GFxMovieRoot;
+    GFxLoadQueueEntryMT* pNext;
+    GFxLoadQueueEntryMT* pPrev;
+
+    GFxMovieRoot* pMovieRoot;
+    GFxLoadQueueEntry* pQueueEntry;
+
+    public:
+    GFxLoadQueueEntryMT(GFxLoadQueueEntry* pqueueEntry, GFxMovieRoot* pmovieRoot);
+    virtual ~GFxLoadQueueEntryMT();
+
+    virtual bool LoadFinished() = 0;
+};
+
+class GFxMoviePreloadTask : public GFxTask
+{
+    public:
+    GFxMoviePreloadTask(GFxMovieRoot* pmovieRoot, const GFxString& url, bool stripped, bool quietOpen);
+
+    virtual void Execute();
+
+    GFxMovieDefImpl* GetMoiveDefImpl();
+
+    bool IsDone() const { return Done; }
+
+    private:
+    GPtr<GFxLoadStates> pLoadStates;
+    UInt LoadFlags;
+    GFxString Level0Path;
+
+    GFxString Url;
+    GFxString UrlStrGfx;
+    GPtr<GFxMovieDefImpl> pDefImpl;
+    GLock DefImplLock;
+    volatile bool Done;
+};
+
+class GFxLoadQueueEntryMT_LoadMovie : public GFxLoadQueueEntryMT
+{
+    friend class GFxMovieRoot;
+
+    GPtr<GFxMoviePreloadTask> pPreloadTask;
+    GPtr<GFxSprite> pNewChar;
+    bool FirstCheck;
+    GPtr<GFxASCharacter> pOldChar;
+    GFxResourceId NewCharId;
+    bool CharSwitched;
+    UInt BytesLoaded;
+    bool FirstFrameLoaded;
+    public:
+    GFxLoadQueueEntryMT_LoadMovie(GFxLoadQueueEntry* pqueueEntry, GFxMovieRoot* pmovieRoot);
+    ~GFxLoadQueueEntryMT_LoadMovie();
+
+    bool LoadFinished();
+};
+
+class GFxLoadVarsTask : public GFxTask
+{
+    public:
+    GFxLoadVarsTask(GFxLoadStates* pls, const GFxString& level0Path, const GFxString& url, GFxLoadQueueEntry* pqueueEntry);
+
+    virtual void Execute();
+
+    bool GetData(GFxString* data, SInt* fileLen) const;
+
+    private:
+    GPtr<GFxLoadStates> pLoadStates;
+    GFxString Level0Path;
+    GFxString Url;
+    GFxLoadQueueEntry* pQueueEntry;
+
+    GFxString Data;
+    SInt FileLen;
+    mutable GLock DataLock;
+    volatile bool Done;
+};
+
+class GFxLoadQueueEntryMT_LoadVars : public GFxLoadQueueEntryMT
+{
+    GPtr<GFxLoadVarsTask> pTask;
+    GPtr<GFxLoadStates> pLoadStates;
+
+    public:
+    GFxLoadQueueEntryMT_LoadVars(GFxLoadQueueEntry* pqueueEntry, GFxMovieRoot* pmovieRoot);
+    ~GFxLoadQueueEntryMT_LoadVars();
+
+    bool LoadFinished();
+};
+
+class GFxASMouseListener
+{
+    public:
+    virtual ~GFxASMouseListener() {}
+
+    virtual void OnMouseMove(GASEnvironment *penv) const = 0;
+    virtual void OnMouseDown(GASEnvironment *penv, UInt button, GFxASCharacter* ptarget) const = 0;
+    virtual void OnMouseUp(GASEnvironment *penv, UInt button, GFxASCharacter* ptarget) const = 0;
+    virtual void OnMouseWheel(GASEnvironment *penv, int sdelta, GFxASCharacter* ptarget) const = 0;
+
+    virtual bool IsEmpty() const = 0;
+};
+
+struct GFxMovieDefRootNode : public GPodDListNode<GFxMovieDefRootNode>, public GNewOverrideBase
+{
+
+    UInt SpriteRefCount;
+
+    GFxMovieDefImpl* pDefImpl;
+
+    UInt LoadingFrame;
+    UInt32 BytesLoaded;
+
+    bool ImportFlag;
+
+    GPtr<GFxFontManager> pFontManager;
+
+    GFxMovieDefRootNode(GFxMovieDefImpl *defImplArg, bool importFlagArg = 0)
+    : SpriteRefCount(1), pDefImpl(defImplArg), ImportFlag(importFlagArg)
+    { }
+};
+
+class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
+{
+    public:
+    typedef GRenderer::Matrix Matrix;
+
+    struct LevelInfo
+    {
+
+        SInt Level;
+        GPtr<GFxSprite> pSprite;
+    };
+
+    GTL::garray<LevelInfo> MovieLevels;
+
+    GFxSprite* pLevel0Movie;
+
+    GPtr<GFxMovieDefImpl> pLevel0Def;
+
+    GPodDList<GFxMovieDefRootNode> RootMovieDefNodes;
+
+    bool ViewportSet;
+    GViewport Viewport;
+    Float PixelScale;
+
+    Float ViewScaleX, ViewScaleY;
+    Float ViewOffsetX, ViewOffsetY;
+    ScaleModeType ViewScaleMode;
+    AlignType ViewAlignment;
+    GRectF VisibleFrameRect;
+    Matrix ViewportMatrix;
+
+    GPtr<GFxSharedStateImpl> pSharedState;
+
+    bool CachedLogFlag;
+    mutable GPtr<GFxLog> pCachedLog;
+
+    GPtr<GFxUserEventHandler> pUserEventHandler;
+    GPtr<GFxFSCommandHandler> pFSCommandHandler;
+    GPtr<GFxExternalInterface> pExtIntfHandler;
+
+    GFxLog* GetCachedLog() const
+    {
+
+        if (!CachedLogFlag)
+        pCachedLog = GetLog();
+        return pCachedLog;
+    }
+
+    bool VerboseAction;
+    bool LogRootFilenames;
+    bool LogChildFilenames;
+    bool LogLongFilenames;
+    bool SuppressActionErrors;
+
+    Float TimeElapsed;
+
+    Float TimeRemainder;
+
+    Float FrameTime;
+
+    GColor BackgroundColor;
+    int MouseX, MouseY;
+    enum MouseButtonMask
+    {
+        MouseButton_Left = 1,
+        MouseButton_Right = 2,
+        MouseButton_Middle = 4,
+
+        MouseButton_AllMask = MouseButton_Left | MouseButton_Right | MouseButton_Middle
+    };
+    int MouseButtons;
+    bool MouseMoved;
+    int MouseWheelScroll;
+    UInt MouseCursorType;
+    void* pPrevTopMostEntityRawPtr;
+    void* UserData;
+    bool MouseSupportEnabled;
+    bool NeedMouseUpdate;
+    GFxMouseButtonState MouseButtonState;
+
+    const GFxASMouseListener* pASMouseListener;
+    bool LevelClipsChanged;
+
+    bool AdvanceCalled;
+    bool DirtyFlag;
+    bool NoInvisibleAdvanceFlag;
+
+    GPtr<GFxKeyboardState> pKeyboardState;
+
+    GPtr<GASGlobalContext> pGlobalContext;
+
+    GFxPointTestCache PointTestCache;
+
+    struct ReturnValueHolder : public GNewOverrideBase
+    {
+        char* CharBuffer;
+        UInt CharBufferSize;
+        GTL::garray_cc<GASString> StringArray;
+        UInt StringArrayPos;
+
+        ReturnValueHolder(GASGlobalContext* mgrArg)
+        : CharBuffer(0), CharBufferSize(0),
+        StringArray(mgrArg->GetBuiltin(GASBuiltin_empty_)),
+        StringArrayPos(0) { }
+        ~ReturnValueHolder() { if (CharBuffer) GFREE(CharBuffer); }
+
+        inline char* PreAllocateBuffer(UInt sizeArg)
+        {
+            sizeArg = (sizeArg + 4095)&(~(4095));
+            if (CharBufferSize < sizeArg || (CharBufferSize > sizeArg && (CharBufferSize - sizeArg) > 4096))
+            {
+                CharBuffer = (char*)GREALLOC(CharBuffer, sizeArg);
+                CharBufferSize = sizeArg;
+            }
+            return CharBuffer;
+        }
+        inline void ResetPos() { StringArrayPos = 0; }
+        inline void ResizeStringArray(UInt nArg)
+        {
+            StringArray.resize(GTL::gmax(1u,nArg));
+        }
+    };
+
+    ReturnValueHolder* pRetValHolder;
+
+    GASValue ExternalIntfRetVal;
+
+    UInt32 InstanceNameCount;
+
+    class DragState
+    {
+        public:
+        GFxASCharacter* pCharacter;
+        bool LockCenter;
+        bool Bound;
+
+        GPointF BoundLT;
+        GPointF BoundRB;
+
+        GPointF CenterDelta;
+
+        DragState()
+        : pCharacter(0), LockCenter(0), Bound(0),
+        BoundLT(0.0), BoundRB(0.0), CenterDelta(0.0)
+        { }
+
+        void InitCenterDelta(bool lockCenter);
+    };
+
+    DragState CurrentDragState;
+
+    struct StickyVarNode : public GNewOverrideBase
+    {
+        GASString Name;
+        GASValue Value;
+        StickyVarNode* pNext;
+        bool Permanent;
+
+        StickyVarNode(const GASString& nameArg, const GASValue &valueArg, bool ermanentArg)
+        : Name(nameArg), Value(valueArg), pNext(0), Permanent(ermanentArg) { }
+        StickyVarNode(const StickyVarNode &nodeArg)
+        : Name(nodeArg.Name), Value(nodeArg.Value), pNext(nodeArg.pNext), Permanent(nodeArg.Permanent) { }
+        const StickyVarNode& operator = (const StickyVarNode &nodeArg)
+        { pNext = nodeArg.pNext; Name = nodeArg.Name; Value = nodeArg.Value; Permanent = nodeArg.Permanent; return *this; }
+    };
+
+    GASStringHash<StickyVarNode*> StickyVariables;
+
+    struct ActionEntry : public GNewOverrideBase
+    {
+        enum EntryType
+        {
+            Entry_None,
+            Entry_Buffer,
+            Entry_Event,
+            Entry_Function,
+            Entry_CFunction
+        };
+
+        ActionEntry* pNextEntry;
+        EntryType Type;
+        GPtr<GFxCharacterHandle> pCharacter;
+        GPtr<GASActionBuffer> pActionBuffer;
+        GFxEventId EventId;
+        GASFunctionRef Function;
+        GASCFunctionPtr CFunction;
+        GASValueArray FunctionParams;
+
+        UInt SessionId;
+
+        GINLINE ActionEntry();
+        GINLINE ActionEntry(const ActionEntry &src);
+        GINLINE const ActionEntry& operator = (const ActionEntry &src);
+
+        GINLINE ActionEntry(GFxASCharacter *pcharacter, GASActionBuffer* pbuffer);
+        GINLINE ActionEntry(GFxASCharacter *pcharacter, const GFxEventId id);
+        GINLINE ActionEntry(GFxASCharacter *pcharacter, const GASFunctionRef& function, const GASValueArray* params = 0);
+        GINLINE ActionEntry(GFxASCharacter *pcharacter, const GASCFunctionPtr function, const GASValueArray* params = 0);
+
+        GINLINE void SetAction(GFxASCharacter *pcharacter, GASActionBuffer* pbuffer);
+        GINLINE void SetAction(GFxASCharacter *pcharacter, const GFxEventId id);
+        GINLINE void SetAction(GFxASCharacter *pcharacter, const GASFunctionRef& function, const GASValueArray* params = 0);
+        GINLINE void SetAction(GFxASCharacter *pcharacter, const GASCFunctionPtr function, const GASValueArray* params = 0);
+        GINLINE void ClearAction();
+
+        void Execute(GFxMovieRoot *proot) const;
+
+        bool operator==(const ActionEntry&) const;
+    };
+
+    struct ActionQueueEntry
+    {
+
+        ActionEntry* pActionRoot;
+
+        ActionEntry* pInsertEntry;
+
+        ActionEntry* pLastEntry;
+
+        ActionQueueEntry() { Reset(); }
+        inline void Reset() { pActionRoot = pLastEntry = pInsertEntry = NULL; }
+    };
+    struct ActionQueueType
+    {
+        ActionQueueEntry Entries[AP_Count];
+
+        int ModId;
+
+        ActionEntry* pFreeEntry;
+        UInt CurrentSessionId;
+        UInt FreeEntriesCount;
+        UInt LastSessionId;
+
+        ActionQueueType();
+        ~ActionQueueType();
+
+        ActionQueueEntry& operator[](UInt iArg) { GASSERT(iArg < AP_Count); return Entries[iArg]; }
+        const ActionQueueEntry& operator[](UInt iArg) const { GASSERT(iArg < AP_Count); return Entries[iArg]; }
+
+        ActionEntry* InsertEntry(Priority prio);
+        void AddToFreeList(ActionEntry*);
+        void Clear();
+        ActionEntry* GetInsertEntry(Priority rioArg)
+        {
+            return Entries[rioArg].pInsertEntry;
+        }
+        ActionEntry* SetInsertEntry(Priority rioArg, ActionEntry* insertEntryArg)
+        {
+            ActionEntry* ieVar = Entries[rioArg].pInsertEntry;
+            Entries[rioArg].pInsertEntry = insertEntryArg;
+            return ieVar;
+        }
+        void FlushOnLoadQueues();
+        ActionEntry* FindEntry(Priority prio, const ActionEntry&);
+
+        UInt StartNewSession(UInt* pprevSessionId);
+        void RestoreSession(UInt sIdArg) { CurrentSessionId = sIdArg; }
+    };
+    struct ActionQueueIterator
+    {
+        int ModId;
+        ActionQueueType* pActionQueue;
+        ActionEntry* pLastEntry;
+        int CurrentPrio;
+
+        ActionQueueIterator(ActionQueueType*);
+        ~ActionQueueIterator();
+
+        const ActionEntry* getNext();
+    };
+    struct ActionQueueSessionIterator : public ActionQueueIterator
+    {
+        UInt SessionId;
+
+        ActionQueueSessionIterator(ActionQueueType*, UInt sessionId);
+
+        const ActionEntry* getNext();
+    };
+    ActionQueueType ActionQueue;
+
+    GTL::garray<GPtr<GFxCharacter> > TopmostLevelCharacters;
+
+    bool OnEventXmlsocketOndataCalled;
+    bool OnEventXmlsocketOnxmlCalled;
+    bool OnEventLoadProgressCalled;
+
+    GTL::garray<GASIntervalTimer *> IntervalTimers;
+    int LastIntervalTimerId;
+
+    bool IsShowingRect;
+    mutable GWeakPtr<GFxASCharacter> LastFocused;
+    Bool3W DisableFocusAutoRelease;
+    Bool3W AlwaysEnableFocusArrowKeys;
+    Bool3W DisableFocusRolloverEvent;
+
+    bool BackgroundSetByTag;
+    bool MovieIsFocused;
+
+    GFxIMECandidateListStyle* pIMECandidateListStyle;
+#if defined(GFC_OS_WIN32) && !defined(GFC_NO_BUILTIN_KOREAN_IME) && !defined(GFC_NO_IME_SUPPORT)
+    GFxIMEImm32Dll Imm32Dll;
+#endif
+
+    GFxMovieRoot();
+    ~GFxMovieRoot();
+
+    bool SetLevelMovie(SInt level, GFxSprite *psprite);
+
+    bool ReleaseLevelMovie(SInt level);
+
+    GFxSprite* GetLevelMovie(SInt level) const;
+
+    GFxASCharacter* FindTarget(const GASString& path) const;
+
+    static SInt ParseLevelName(const char* pname, const char **ptail, bool caseSensitive);
+
+    void SetDragState(const DragState& stArg) { CurrentDragState = stArg; }
+    void GetDragState(DragState* stArg) { *stArg = CurrentDragState; }
+    void StopDrag() { CurrentDragState.pCharacter = NULL; }
+
+    void GetMouseState(int* x, int* y, int* buttons);
+
+    Float GetPixelScale() const { return PixelScale; }
+
+    Float GetTimer() const { return TimeElapsed; }
+    Float GetFrameTime() const { return FrameTime; }
+
+    GASString CreateNewInstanceName();
+
+    GFxLoadQueueEntry* pLoadQueueHead;
+
+    void AddLoadQueueEntry(GFxLoadQueueEntry *pentry);
+
+    void AddLoadQueueEntry(const char* ptarget, const char* purl, GASEnvironment* env,
+    GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None,
+    GASMovieClipLoader* pmovieClipLoader = NULL);
+    void AddLoadQueueEntry(GFxASCharacter* ptarget, const char* purl,
+    GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None,
+    GASMovieClipLoader* pmovieClipLoader = NULL);
+
+    void AddVarLoadQueueEntry(const char* ptarget, const char* purl,
+    GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None);
+    void AddVarLoadQueueEntry(GFxASCharacter* ptarget, const char* purl,
+    GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None);
+    void AddVarLoadQueueEntry(GASLoadVarsObject* ploadVars, const char* purl,
+    GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None);
+
+    void ProcessLoadQueue();
+    void ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates* pls, const GFxString& level0Path);
+
+    void LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates* pls, const GFxString& data, SInt fileLen);
+
+    GFxSprite* CreateEmptySprite(GFxLoadStates* pls, SInt level);
+
+    void ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates* pls, const GFxString& level0Path);
+
+    GFxLoadQueueEntryMT* pLoadQueueMTHead;
+    void AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry);
+    void AddMovieLoadQueueEntry(GFxLoadQueueEntry* pentry);
+
+    typedef GFxLoader::FileFormatType FileFormatType;
+
+    GFxMovieDefImpl* CreateImageMovieDef(GFxImageResource *pimageResource, bool bilinear,
+    const char *purl, GFxLoadStates *pls = 0);
+
+    bool GetLevel0Path(GFxString *ppath) const;
+
+    void DoActions();
+
+    void DoActionsForSession(UInt sessionId);
+
+    ActionEntry* InsertEmptyAction(Priority rioArg = AP_Frame) { return ActionQueue.InsertEntry(rioArg); }
+    bool HasActionEntry(const ActionEntry& entryArg,Priority rioArg = AP_Frame)
+    { return ActionQueue.FindEntry(rioArg, entryArg) != NULL; }
+
+    virtual void SetViewport(const GViewport& viewDesc);
+    virtual void GetViewport(GViewport *pviewDesc) const;
+    virtual void SetViewScaleMode(ScaleModeType);
+    virtual ScaleModeType GetViewScaleMode() const { return ViewScaleMode; }
+    virtual void SetViewAlignment(AlignType);
+    virtual AlignType GetViewAlignment() const { return ViewAlignment; }
+    virtual GRectF GetVisibleFrameRect() const { return TwipsToPixels(VisibleFrameRect); }
+    const GRectF& GetVisibleFrameRectInTwips() const { return VisibleFrameRect; }
+
+    void UpdateViewport();
+
+    virtual void SetVerboseAction(bool verboseActionArg) { VerboseAction = verboseActionArg; }
+
+    virtual void SetActionErrorsSuppress(bool suppressActionErrorsArg) { SuppressActionErrors = suppressActionErrorsArg; }
+
+    virtual void SetBackgroundColor(const GColor colorArg) { BackgroundColor = colorArg; }
+#ifdef GFC_OS_PS2
+    virtual void SetBackgroundAlpha(Float alpha) { BackgroundColor.SetAlpha( GTL::gclamp<UInt>((UInt)(alpha*255.0f), 0, 255) ); }
+#else
+    virtual void SetBackgroundAlpha(Float alphaArg) { BackgroundColor.SetAlpha( GTL::gclamp<UByte>((UByte)(alphaArg*255.0f), 0, 255) ); }
+#endif
+    virtual Float GetBackgroundAlpha() const { return BackgroundColor.GetAlpha() / 255.0f; }
+
+    bool IsBackgroundSetByTag() const { return BackgroundSetByTag; }
+    void SetBackgroundColorByTag(const GColor colorArg) { SetBackgroundColor(colorArg); BackgroundSetByTag = true; }
+
+    virtual Float Advance(Float deltaT, UInt frameCatchUpCount);
+
+    virtual UInt HandleEvent(const GFxEvent &event);
+    virtual void NotifyMouseState(int x, int y, int buttons);
+    virtual bool HitTest(int x, int y, HitTestType testCond = HitTest_Shapes);
+    virtual bool EnableMouseSupport(bool mouseEnabled);
+
+    virtual void* GetUserData() const { return UserData; }
+    virtual void SetUserData(void* udArg) { UserData = udArg; }
+
+    virtual bool AttachDisplayCallback(const char* pathToObject, void (*callback)(void* userPtr), void* userPtr);
+
+    virtual void SetExternalInterfaceRetVal(const GFxValue&);
+
+    int AddIntervalTimer(GASIntervalTimer *timer);
+    void ClearIntervalTimer(int timerId);
+    void ShutdownTimers();
+
+    virtual GFxMovieDef* GetMovieDef() const;
+
+    virtual UInt GetCurrentFrame() const;
+    virtual bool HasLooped() const;
+    virtual void Restart();
+    virtual void GotoFrame(UInt targetFrameNumber);
+    virtual bool GotoLabeledFrame(const char* label, SInt offset = 0);
+
+    virtual void Display();
+
+    virtual void SetPlayState(PlayState s);
+    virtual PlayState GetPlayState() const;
+    virtual void SetVisible(bool visible);
+    virtual bool GetVisible() const;
+
+    virtual bool SetVariable(const char* ppathToVar, const GFxValue& value, SetVarType setType = SV_Sticky);
+    virtual bool GetVariable(GFxValue *pval, const char* ppathToVar) const;
+    virtual bool SetVariableArray(SetArrayType type, const char* ppathToVar,
+    UInt index, const void* pdata, UInt count, SetVarType setType = SV_Sticky);
+    virtual bool SetVariableArraySize(const char* ppathToVar, UInt count, SetVarType setType = SV_Sticky);
+    virtual UInt GetVariableArraySize(const char* ppathToVar);
+    virtual bool GetVariableArray(SetArrayType type, const char* ppathToVar,
+    UInt index, void* pdata, UInt count);
+
+    virtual bool IsAvailable(const char* ppathToVar) const;
+
+    virtual bool Invoke(const char* pmethodName, GFxValue *presult, const GFxValue* pargs, UInt numArgs);
+    virtual bool Invoke(const char* pmethodName, GFxValue *presult, const char* pargFmt, ...);
+    virtual bool InvokeArgs(const char* pmethodName, GFxValue *presult, const char* pargFmt, va_list args);
+
+    void GFxValue2ASValue(const GFxValue& gfxVal, GASValue* pdestVal) const;
+    void ASValue2GFxValue(GASEnvironment* penv, const GASValue& value, GFxValue* pdestVal) const;
+
+    void AddStickyVariable(const GASString& fullPath, const GASValue &val, SetVarType setType);
+    void ResolveStickyVariables(GFxASCharacter *pcharacter);
+    void ClearStickyVariables();
+
+    GFxASCharacter* GetTopMostEntity(const GPointF& mousePos, bool testAll, const GFxASCharacter* ignoreMC = NULL);
+
+    virtual GFxSharedState* GetSharedImpl() const { return pSharedState.GetPtr(); }
+
+    void OnMovieFocus(bool set);
+    virtual bool IsMovieFocused() const { return MovieIsFocused; }
+
+    virtual bool GetDirtyFlag(bool doReset = true);
+    void SetDirtyFlag() { DirtyFlag = true; }
+
+    void SetNoInvisibleAdvanceFlag(bool fArg) { NoInvisibleAdvanceFlag = fArg; }
+    void ClearNoInvisibleAdvanceFlag() { SetNoInvisibleAdvanceFlag(false); }
+    bool IsNoInvisibleAdvanceFlagSet() const { return NoInvisibleAdvanceFlag; }
+
+    GFxKeyboardState* GetKeyboardState() const { return pKeyboardState; }
+
+    protected:
+    struct ProcessFocusKeyInfo
+    {
+        GPtr<GFxASCharacter> CurFocused;
+        int CurFocusIdx;
+        GTL::garray<GPtr<GFxASCharacter> > TabableArray;
+        bool TabIndexed;
+        bool Initialized;
+
+        ProcessFocusKeyInfo():Initialized(false) {}
+    };
+
+    void ProcessFocusKey(short keycode, GFxEvent::EventType event,
+    const GFxSpecialKeysState& specialKeysState, ProcessFocusKeyInfo* pfocusInfo);
+    void FinalizeProcessFocusKey(ProcessFocusKeyInfo* pfocusInfo);
+    public:
+
+    void DisplayFocusRect(const GFxDisplayContext& context);
+
+    void HideFocusRect();
+
+    GPtr<GFxASCharacter> GetFocusedCharacter() { return GPtr<GFxASCharacter>(LastFocused); }
+
+    bool IsFocused(const GFxASCharacter* chArg) const { GPtr<GFxASCharacter> lchVar = LastFocused; return lchVar.GetPtr() == chArg; }
+
+    bool IsKeyboardFocused(const GFxASCharacter* chArg) const { return (IsFocused(chArg) && IsFocusRectShown()); }
+
+    void SetFocusTo(GFxASCharacter*);
+
+    void ResetFocus() { LastFocused = NULL; }
+
+    void QueueSetFocusTo
+    (GFxASCharacter* ch, GFxASCharacter* ptopMostCh, GFxFocusMovedType fmt = GFx_FocusMovedByKeyboard);
+
+    void TransferFocus(GFxASCharacter* pNewFocus, GFxFocusMovedType fmt = GFx_FocusMovedByKeyboard);
+
+    void SetKeyboardFocusTo(GFxASCharacter*);
+
+    inline bool IsFocusRectShown() const { return IsShowingRect; }
+
+    void ActivateFocusCapture();
+
+    void AddTopmostLevelCharacter(GFxCharacter*);
+    void RemoveTopmostLevelCharacter(GFxCharacter*);
+    void DisplayTopmostLevelCharacters(GFxDisplayContext &context, StackData stackdata) const;
+
+    void SetIMECandidateListStyle(const GFxIMECandidateListStyle& st);
+
+    void GetIMECandidateListStyle(GFxIMECandidateListStyle* pst) const;
+
+#if defined(GFC_OS_WIN32) && !defined(GFC_NO_BUILTIN_KOREAN_IME) && !defined(GFC_NO_IME_SUPPORT)
+
+    UInt HandleKoreanIME(const GFxIMEEvent& imeEvent);
+#endif
+};
+
+GINLINE GFxMovieRoot::ActionEntry::ActionEntry()
+{
+    pNextEntry = 0;
+    Type = Entry_None; pActionBuffer = 0;
+    SessionId = 0;
+}
+
+GINLINE GFxMovieRoot::ActionEntry::ActionEntry(const GFxMovieRoot::ActionEntry &src)
+{
+    pNextEntry = src.pNextEntry;
+    Type = src.Type;
+    pCharacter = src.pCharacter;
+    pActionBuffer = src.pActionBuffer;
+    EventId = src.EventId;
+    Function = src.Function;
+    CFunction = src.CFunction;
+    FunctionParams = src.FunctionParams;
+    SessionId = src.SessionId;
+}
+
+GINLINE const GFxMovieRoot::ActionEntry&
+GFxMovieRoot::ActionEntry::operator = (const GFxMovieRoot::ActionEntry &src)
+{
+    pNextEntry = src.pNextEntry;
+    Type = src.Type;
+    pCharacter = src.pCharacter;
+    pActionBuffer = src.pActionBuffer;
+    EventId = src.EventId;
+    Function = src.Function;
+    CFunction = src.CFunction;
+    FunctionParams = src.FunctionParams;
+    SessionId = src.SessionId;
+    return *this;
+}
+
+GINLINE GFxMovieRoot::ActionEntry::ActionEntry(GFxASCharacter *pcharacter, GASActionBuffer* pbuffer)
+{
+    pNextEntry = 0;
+    Type = Entry_Buffer;
+    pCharacter = pcharacter->GetCharacterHandle();
+    pActionBuffer = pbuffer;
+    SessionId = 0;
+}
+
+GINLINE GFxMovieRoot::ActionEntry::ActionEntry(GFxASCharacter *pcharacter, const GFxEventId id)
+{
+    pNextEntry = 0;
+    Type = Entry_Event;
+    pCharacter = pcharacter->GetCharacterHandle();
+    pActionBuffer = 0;
+    EventId = id;
+    SessionId = 0;
+}
+
+GINLINE GFxMovieRoot::ActionEntry::ActionEntry(GFxASCharacter *pcharacter, const GASFunctionRef& function, const GASValueArray* params)
+{
+    pNextEntry = 0;
+    Type = Entry_Function;
+    pCharacter = pcharacter->GetCharacterHandle();
+    pActionBuffer = 0;
+    Function = function;
+    if (params)
+    FunctionParams = *params;
+    SessionId = 0;
+}
+
+GINLINE GFxMovieRoot::ActionEntry::ActionEntry(GFxASCharacter *pcharacter, const GASCFunctionPtr function, const GASValueArray* params)
+{
+    pNextEntry = 0;
+    Type = Entry_CFunction;
+    pCharacter = pcharacter->GetCharacterHandle();
+    pActionBuffer = 0;
+    CFunction = function;
+    if (params)
+    FunctionParams = *params;
+    SessionId = 0;
+}
+
+GINLINE void GFxMovieRoot::ActionEntry::SetAction(GFxASCharacter *pcharacter, GASActionBuffer* pbuffer)
+{
+    Type = Entry_Buffer;
+    pCharacter = pcharacter->GetCharacterHandle();
+    pActionBuffer = pbuffer;
+    EventId.Id = GFxEventId::Event_Invalid;
+}
+
+GINLINE void GFxMovieRoot::ActionEntry::SetAction(GFxASCharacter *pcharacter, const GFxEventId id)
+{
+    Type = Entry_Event;
+    pCharacter = pcharacter->GetCharacterHandle();
+    pActionBuffer = 0;
+    EventId = id;
+}
+
+GINLINE void GFxMovieRoot::ActionEntry::SetAction(GFxASCharacter *pcharacter, const GASFunctionRef& function, const GASValueArray* params)
+{
+    Type = Entry_Function;
+    pCharacter = pcharacter->GetCharacterHandle();
+    pActionBuffer = 0;
+    Function = function;
+    if (params)
+    FunctionParams = *params;
+}
+
+GINLINE void GFxMovieRoot::ActionEntry::SetAction(GFxASCharacter *pcharacter, const GASCFunctionPtr function, const GASValueArray* params)
+{
+    Type = Entry_CFunction;
+    pCharacter = pcharacter->GetCharacterHandle();
+    pActionBuffer = 0;
+    CFunction = function;
+    if (params)
+    FunctionParams = *params;
+}
+
+GINLINE void GFxMovieRoot::ActionEntry::ClearAction()
+{
+    Type = Entry_None;
+    pActionBuffer = 0;
+    pCharacter = 0;
+    Function.DropRefs();
+    FunctionParams.resize(0);
+}
+
+GINLINE bool GFxMovieRoot::ActionEntry::operator==(const GFxMovieRoot::ActionEntry& e) const
+{
+    return Type == e.Type && pActionBuffer == e.pActionBuffer && pCharacter == e.pCharacter &&
+    CFunction == e.CFunction && Function == e.Function && EventId == e.EventId;
+}
+
+class GFxDoublePrecisionGuard
+{
+    unsigned fpc;
+
+    public:
+
+    GFxDoublePrecisionGuard ()
+    {
+#if defined (GFC_CC_MSVC) && defined(GFC_CPU_X86)
+#if (GFC_CC_MSVC >= 1400)
+
+        _controlfp_s(&fpc, 0, 0);
+
+        unsigned _fpcVar;
+        _controlfp_s(&_fpcVar, _PC_64, _MCW_PC);
+#else
+
+        fpc = _controlfp(0,0);
+
+        _controlfp(_PC_64, _MCW_PC);
+#endif
+
+#endif
+    }
+
+    ~GFxDoublePrecisionGuard ()
+    {
+#if defined (GFC_CC_MSVC) && defined (GFC_CPU_X86)
+#if (GFC_CC_MSVC >= 1400)
+
+        unsigned _fpcVar;
+        _controlfp_s(&_fpcVar, fpc, _MCW_PC);
+#else
+        _controlfp(fpc, _MCW_PC);
+#endif
+
+#endif
+    }
+};
+
+#endif

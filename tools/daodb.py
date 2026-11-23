@@ -264,7 +264,9 @@ def _norm(n):
     """Compiler-generated names: drop quotes and adjustor suffixes; a vector deleting destructor in a vftable is the
     scalar one when the program never deletes an array of the class."""
     n = re.sub(r"`adjustor\{\d+\}'", '', n)
-    n = re.sub(r'\([^()]*\)$', '', n)  # a library name may carry its parameter list: wstring(const char*)
+    # a library name may carry its parameter list, and a const qualifier after it: wstring(const char*),
+    # ECString::operator+(const wchar_t*) const
+    n = re.sub(r'\([^()]*\)(\s*const)?$', '', n)
     m = re.match(r'^[\w.]+\.dll!_?(\w+?)(?:@\d+)?$', n, flags=re.I)
     if m:  # an import: user32.dll!ShowWindow, binkw32.dll!_BinkPause@8 are the functions ShowWindow, BinkPause
         n = m.group(1)

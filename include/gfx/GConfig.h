@@ -1,0 +1,64 @@
+#ifndef INC_GCONFIG_H
+#define INC_GCONFIG_H
+
+#ifdef GFC_OS_WIN32
+#include "GConfigIMEStub.h"
+#endif
+
+#define GFC_USE_SYSFILE
+
+#define GFC_USE_LIBJPEG
+
+#define GFC_USE_ZLIB
+
+#if defined(GFC_OS_XBOX) || defined(GFC_OS_XBOX360) || \
+defined(GFC_OS_PSP) || defined(GFC_OS_PS2) || defined(GFC_OS_PS3) || \
+defined(GFC_OS_GAMECUBE)
+#define GFC_MOUSE_SUPPORT_ENABLED 0
+#else
+#define GFC_MOUSE_SUPPORT_ENABLED 1
+#endif
+
+#ifdef GFC_NO_FXPLAYER_VERBOSE_PARSE
+#define GFC_NO_FXPLAYER_VERBOSE_PARSE_ACTION
+#define GFC_NO_FXPLAYER_VERBOSE_PARSE_SHAPE
+#define GFC_NO_FXPLAYER_VERBOSE_PARSE_MORPHSHAPE
+#else
+
+#endif
+
+#define GFC_NO_SOUND
+
+#ifdef GFC_NO_IME_SUPPORT
+#ifdef GFC_USE_IME
+#undef GFC_USE_IME
+#endif
+#endif
+
+#ifdef GFC_NO_FXPLAYER_AS_POINT
+
+#define GFC_NO_FXPLAYER_AS_RECTANGLE
+#else
+#ifdef GFC_NO_FXPLAYER_AS_RECTANGLE
+#ifdef GFC_NO_FXPLAYER_AS_MATRIX
+
+#define GFC_NO_FXPLAYER_AS_POINT
+#endif
+#endif
+#endif
+
+#ifdef GFC_NO_FXPLAYER_AS_TRANSFORM
+
+#define GFC_NO_FXPLAYER_AS_COLORTRANSFORM
+#endif
+
+#ifdef GFC_NO_FXPLAYER_AS_MATRIX
+#ifdef GFC_NO_FXPLAYER_AS_RECTANGLE
+#ifdef GFC_NO_FXPLAYER_AS_COLORTRANSFORM
+
+#define GFC_NO_FXPLAYER_AS_TRANSFORM
+#endif
+#endif
+#endif
+
+#endif
