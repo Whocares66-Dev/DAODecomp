@@ -3,8 +3,8 @@
 #include <new>
 
 #include "GASExecuteTag.h"
+#include "GASActionBuffer.h"
 
-struct GASActionBuffer;
 struct GASRefTarget;
 struct GASRefVtbl { void* slot0; void (__fastcall *release)(GASRefTarget*, int); };
 struct GASRefTarget { int unk0, unk4; GASRefVtbl* vt; };
@@ -18,12 +18,6 @@ struct GASRefHolder {
 };
 
 struct ActionData { char pad[0x10]; char* text; unsigned size; };
-
-struct GASActionBuffer {
-    int unk0, unk4, unk8;
-    GASActionBuffer(void*, ActionData*) throw();
-
-};
 
 struct GAS {
     virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c();
