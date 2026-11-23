@@ -34,8 +34,25 @@ def records(path):
                     continue  # a concurrent writer may still be appending the last record
 
 
+_VERIFIED = {}
+
+
 def verified(repo, only=None):
+    """The verified class catalog. Cached per repository until a class journal changes (2026-11-22 17:20: a VM send
+    prepared ~120 jobs and rebuilt this catalog for each, 2-6 minutes holding the send lock)."""
     base = repo/'build/consolidate'
+    key = tuple(((base/log).stat().st_mtime_ns, (base/log).stat().st_size) if (base/log).exists() else None
+                for log in ('log.jsonl', 'agents.jsonl'))
+    hit = _VERIFIED.get(str(repo))
+    if hit and hit[0] == key and time.time() - hit[1] < 60:
+        cached = hit[2]
+        return dict(cached) if only is None else {c: v for c, v in cached.items() if c in set(only)}
+    full = _verified(repo, base)
+    _VERIFIED[str(repo)] = (key, time.time(), full)
+    return dict(full) if only is None else {c: v for c, v in full.items() if c in set(only)}
+
+
+def _verified(repo, base, only=None):
     names = {r['class'] for log in ('log.jsonl', 'agents.jsonl') for r in records(base/log)
              if r.get('verified') or r.get('status') == 'replaced'}
     result = {}
@@ -131,6 +148,9 @@ def inventory(repo, mode, only=None, batch=False):
         yield from class_queue(repo, hierarchy_data(repo), done)
     if 'adopt' in work_id.WORK[mode]:
         import classdb
+        import adopt_headers
+        for rel, _ in adopt_headers.targets(repo, done):
+            yield 'adopt:'+rel
         index = classdb.build()['classes']
         sources = {r['source'] for r in done.values()}
         # A class's dependencies are already published. Order owners by their header include graph.
@@ -197,17 +217,18 @@ def prepare(repo, job, *, delivered=False):
     if prior:
         upgrade_legacy_best(repo, prior)
     kind, target = job.split(':', 1)
+    header_job = job.startswith('adopt:include/')
     heads = {}
     if kind == 'adopt' and not delivered:
         done = verified(repo)
         defined = {c for c, _ in classdb.scan(repo/target)[0]}
-        cls = next((c for c, r in done.items() if r['source'] == target), None)
-        heads = {c: r['header'] for c, r in done.items() if c in defined and c != cls}
+        cls = next((c for c, r in done.items() if r['header' if header_job else 'source'] == target), None)
+        heads = {c: r['header'] for c, r in done.items() if c in defined and c != cls and r['header'] != target}
         if not heads:
             raise ValueError('file has no remaining stand-ins with verified headers')
         if prior and prior['heads'] != heads:
             prior = None
-        if prior and 'edit_bases' not in prior:
+        if prior and not header_job and 'edit_bases' not in prior:
             import class_edits
             prior['edit_bases'] = class_edits.capture(repo, [*heads, cls], done)
             atomic_json(state/'plan.json', prior)
@@ -266,6 +287,15 @@ def prepare(repo, job, *, delivered=False):
         details.extend([json.dumps(family, indent=2), json.dumps({c: daodb.structs().get(c, []) for c in family}),
                         json.dumps({k: rep[k] for k in ('diagnostic','declaration_variants','size','compile','vftables','rtti') if k in rep})])
         cls = target
+    elif header_job:
+        import adopt_headers
+        source, files, header = target, [target], None
+        original = (repo/target).read_bytes()
+        put(folder/source, adopt_headers.initial(original, heads).encode())
+        details.extend(rel+'\n'+(repo/rel).read_text(encoding='utf-8-sig') for rel in sorted(set(heads.values())))
+        last = next((r for r in reversed(list(records(repo/adopt_headers.LOG))) if r['file'] == target), {})
+        if last.get('error'):
+            details.append('Mechanical pass: '+last['error'])
     else:
         source, files, header = target, [target], None
         text = (repo/source).read_text(encoding='utf-8-sig')
@@ -277,14 +307,16 @@ def prepare(repo, job, *, delivered=False):
         details.append(adopt.compile_errors(folder/source)[1])
     originals = {p:(repo/p).read_bytes() for p in files}
     expected = sorted(a for data in originals.values() for a in annotations(data))
-    if not expected or len(expected) != len(set(expected)):
+    if (not header_job and not expected) or len(expected) != len(set(expected)):
         raise ValueError('invalid input annotation set')
     if kind == 'class' and expected != sorted(int(r['address'], 16) for e in family.values() for r in e['matched']):
         raise ValueError('hierarchy and input annotations disagree')
     plan = dict(job=job, source=source, header=header, cls=cls, heads=heads, expected=expected,
                 hashes={p:digest(data) for p,data in originals.items()},
                 text_hashes={p:digest(data.replace(b'\r\n', b'\n')) for p,data in originals.items()})
-    if kind == 'adopt':
+    if header_job:
+        plan['owner'] = done.get(cls)
+    elif kind == 'adopt':
         import class_edits
         plan['edit_bases'] = class_edits.capture(repo, [*heads, cls], done)
         class_edits.checkout(folder, plan['edit_bases'], assigned=source)
@@ -317,6 +349,8 @@ def writable(plan):
 
 
 def checker(plan):
+    if plan['source'].startswith('include/'):
+        return 'source_check.py'
     return 'classcheck.py' if plan['cls'] else 'daocheck.py'
 
 
@@ -336,7 +370,7 @@ def assignment(repo, job, budget):
     prompt = (instructions + '\nAssigned job ' + job + '. Budget ' + str(budget) + ' checks. Read ' +
               workspace+'/packet.md. Run from the repository root: '+command+
               '\nEdit only '+', '.join(workspace+'/'+p for p in writable(plan))+'.')
-    if job.startswith('adopt:'):
+    if job.startswith('adopt:src/'):
         prompt += ' You may also request other verified classes in class-files.txt as described in ADOPT.md.'
     return plan, workspace, command, prompt
 
@@ -356,6 +390,11 @@ class RejectedCheck(ValueError):
 def verify(repo, plan, folder):
     import classdb
     src = folder/plan['source']
+    if plan['source'].startswith('include/'):
+        report, rc = check_draft(repo, plan, folder)
+        if rc:
+            raise RejectedCheck(checker(plan), report)
+        return report
     if annotations(src.read_bytes()) != plan['expected']:
         raise ValueError('candidate changed the assigned annotation set')
     text = src.read_text(encoding='utf-8-sig')
@@ -418,6 +457,9 @@ def attempts_dir(repo, job):
 
 def check_draft(repo, plan, folder):
     """Preserve the entire checker response, including diagnostics around daocheck's JSON."""
+    if plan['source'].startswith('include/'):
+        import adopt_headers
+        return adopt_headers.check_draft(repo, plan, folder)
     cmd = [sys.executable, str(repo/'tools'/checker(plan)), *check_args(plan, folder/plan['source'])]
     try:
         import class_edits
@@ -453,6 +495,8 @@ def check_result(report):
 def draft_score(report):
     """Lexicographic ranking. A missing comparison must never look like a zero-score match."""
     result = check_result(report)
+    if isinstance(result, dict) and 'header_verified' in result:
+        return (1, int(result['header_verified']))
     if isinstance(result, list) and result:
         return (1, -sum(r['score'] for r in result))
     if not isinstance(result, dict) or 'functions' not in result:
@@ -475,6 +519,8 @@ def draft_score(report):
 def draft_summary(report, expected=()):
     result = check_result(report)
     parts = []
+    if isinstance(result, dict) and 'header_verified' in result:
+        return result.get('diagnostic') or 'header verified'
     if isinstance(result, list):
         rows = result
         parts.append('%d/%d functions match' % (sum(r['match'] for r in rows), len(rows)))
@@ -550,7 +596,7 @@ def tracked_check(repo, job):
     state, folder = paths(repo, job)
     plan = read(state/'plan.json')
     event = read(state/'active-attempt.json')
-    if job.startswith('adopt:'):
+    if job.startswith('adopt:src/'):
         import class_edits
         bases = plan.get('edit_bases', {})
         try:
@@ -578,7 +624,7 @@ def tracked_check(repo, job):
     return rc
 
 
-def evaluate_failure(repo, plan, data, folder, event, returned_checks, filing_report=None):
+def evaluate_failure(repo, plan, data, folder, event, returned_checks, filing_report=None, checks=None):
     if returned_checks is not None:
         return (data, *returned_checks)
     best = last_files = last_report = None
@@ -608,7 +654,10 @@ def evaluate_failure(repo, plan, data, folder, event, returned_checks, filing_re
             try:
                 for p in data:
                     relative_headers(repo, clean, p)
-                final, _ = check_draft(repo, plan, clean)
+                if checks is None:
+                    final, _ = check_draft(repo, plan, clean)
+                else:
+                    final, _ = checks.run(repo, clean, ('draft', plan), lambda: check_draft(repo, plan, clean))
             except (OSError, ValueError) as exc:
                 final = {'error': str(exc)}
     if candidate_rank(plan, data, final) > best_rank:
@@ -759,7 +808,98 @@ def continue_from_best(repo, plan, folder):
 
 
 
-def finish(repo, row, event, *, batch=False, returned=None, returned_checks=None, returned_edits=None, dispatch_hashes=None):
+class ReturnChecks:
+    """Per-event, in-memory local compiler receipts. The filing pass reconstructs the checker inputs."""
+    def __init__(self):
+        self.results = {}
+
+    def run(self, repo, folder, spec, check, *, source=None, include_root=None):
+        import class_edits
+        # Compare the actual overlay bytes on both passes. For a single unit, MSVC's include trace
+        # lets unrelated class installations proceed without invalidating its expensive compile.
+        def stamp(paths):
+            return tuple((repo/p).stat().st_mtime_ns if (repo/p).is_file() else None for p in paths)
+        journals = ('build/consolidate/log.jsonl', class_edits.LOG, 'build/consolidate/adopt-headers.jsonl')
+        tables = ('build/out/hierarchy.json', 'build/symbols.json', 'tools/daocheck.py', 'tools/classcheck.py',
+                  'tools/class_generated.py', 'tools/class_size.py', 'tools/coff.py', 'tools/daodb.py')
+        def signature():
+            if source is not None:
+                import include_map
+                try:
+                    paths, _ = include_map.compiler_includes(repo, source, include_root)
+                except (ValueError, OSError, subprocess.SubprocessError):
+                    return None  # An incomplete dependency trace requires another check at filing.
+                inputs = []
+                for p in sorted(map(Path, paths)):
+                    if p.is_relative_to(folder):
+                        inputs.append((p.relative_to(folder).as_posix(), digest(p.read_bytes())))
+                    elif p.is_relative_to(repo/'include') or p.is_relative_to(repo/'src'):
+                        inputs.append((str(p), digest(p.read_bytes())))
+                    else:
+                        stat = p.stat()
+                        inputs.append((str(p), stat.st_mtime_ns, stat.st_size))
+                return (digest(source.read_bytes()), tuple(inputs), stamp(tables))
+            files = tuple(sorted((p.relative_to(folder).as_posix(), digest(p.read_bytes()))
+                                 for p in folder.rglob('*') if p.is_file()))
+            return files, stamp(journals + tables)
+
+        generation = stamp(journals + tables)
+        inputs = signature()
+        key = (json.dumps(spec, sort_keys=True), inputs)
+        if inputs is not None and key in self.results:
+            result = self.results[key]
+        else:
+            try:
+                result = check()
+            except ValueError as exc:
+                result = exc
+            if inputs is not None and (generation == stamp(journals + tables) or inputs == signature()):
+                self.results[key] = result
+        if isinstance(result, ValueError):
+            raise result
+        return result
+
+
+def verify_outputs(repo, plan, data, edits, batch, checks, verification=None):
+    import class_edits
+    with tempfile.TemporaryDirectory(dir=repo/'build/consolidate') as tmp:
+        clean = Path(tmp)
+        if edits and batch:
+            class_edits.checkout(clean, plan['edit_bases'])
+            for rel, edit in edits.items():
+                put(clean/rel, edit['edited'].encode())
+        for rel, content in data.items():
+            put(clean/rel, content)
+        for rel in data:
+            relative_headers(repo, clean, rel)
+        if verification is not None:
+            src = plan['source']
+            affected = class_edits.dependents(repo, data, data)
+
+            def check(trace):
+                if affected - {src}:
+                    class_edits.stage_units(repo, clean, units, data)
+                result = verify(repo, plan, clean)
+                if trace is not None:
+                    trace.add(repo, clean, src)
+                # Class creation normally introduces a new header with only its own source.
+                # Any other consumer needs a proof from its own checker.
+                for rel in sorted(affected - {src}):
+                    class_edits.verify_unit(repo, clean, rel, annotations((clean/rel).read_bytes()), owners.get(rel))
+                    if trace is not None:
+                        trace.add(repo, clean, rel)
+                return result
+
+            owners = {v['source']: c for c,v in verified(repo).items()} if affected - {src} else {}
+            units = {rel: owners.get(rel) for rel in affected}
+            units[src] = plan['cls']
+            return verification.run(repo, plan, data, units, affected, check)
+        return (checks.run(repo, clean, plan, lambda: verify(repo, plan, clean),
+                           source=clean/plan['source'], include_root=clean/'include' if (clean/'include').is_dir() else None)
+                if checks is not None else verify(repo, plan, clean))
+
+
+def finish(repo, row, event, *, batch=False, returned=None, returned_checks=None, returned_edits=None, dispatch_hashes=None, checks=None, preview=False, verification=None):
     """Serialize local/collected filings. Journal intent so replay after installation is idempotent."""
     job = row['address']
     state, folder = paths(repo, job)
@@ -767,13 +907,42 @@ def finish(repo, row, event, *, batch=False, returned=None, returned_checks=None
     root = repo/'build/consolidate'
     root.mkdir(parents=True, exist_ok=True)
     if plan:
-        upgrade_legacy_best(repo, plan)
-        if job.startswith('adopt:') and returned_edits and dispatch_hashes:
+        if not preview:
+            upgrade_legacy_best(repo, plan)
+        if job.startswith('adopt:src/') and returned_edits and dispatch_hashes:
             import class_edits
             bases = class_edits.returned_bases(plan.get('edit_bases', {}), returned_edits, dispatch_hashes)
             if bases != plan.get('edit_bases', {}):
                 plan = dict(plan, edit_bases=bases)
-                atomic_json(state/'plan.json', plan)
+                if not preview:
+                    atomic_json(state/'plan.json', plan)
+    import class_edits
+    def proposed_edits():
+        edits = returned_edits or {}
+        if plan and plan.get('edit_bases'):
+            local = draft(plan, folder) if returned is None else returned
+            edits = draft_edits(plan, local) | edits
+        return edits
+
+    if preview:
+        edits = proposed_edits()
+        if row['result'] == 'match' and plan and set(returned) == set(outputs(plan)):
+            if job.startswith('adopt:include/'):
+                import adopt_headers
+                if not edits:
+                    adopt_headers.file_job(repo, plan, returned[plan['source']], event, checks=checks, preview=True)
+            elif edits:
+                class_edits.review(repo, job, event, plan['source'], returned[plan['source']], edits,
+                                   plan.get('edit_bases', {}), plan['expected'], plan=plan, checks=checks, preview=True)
+            else:
+                verify_outputs(repo, plan, returned, edits, False, checks)
+        elif plan and row['result'] != 'match' and returned_checks is None:
+            data = dict(returned)
+            for rel, edit in edits.items():
+                if rel in plan.get('edit_bases', {}):
+                    data.setdefault(rel, edit['edited'].encode())
+            evaluate_failure(repo, plan, data, None, event, None, checks=checks)
+        return
     failure = None
     if plan and row.get('result') != 'match':
         data = dict(returned) if returned is not None else draft(plan, folder)
@@ -781,7 +950,7 @@ def finish(repo, row, event, *, batch=False, returned=None, returned_checks=None
             for rel, edit in (returned_edits or {}).items():
                 if rel in plan.get('edit_bases', {}):
                     data.setdefault(rel, edit['edited'].encode())
-        failure = evaluate_failure(repo, plan, data, folder if returned is None else None, event, returned_checks)
+        failure = evaluate_failure(repo, plan, data, folder if returned is None else None, event, returned_checks, checks=checks)
     with filing_lock(repo):
         journal = repo/'build/attempts.jsonl' if batch else root/'work.jsonl'
         old = next((r for r in records(journal) if r.get('event') == event), None)
@@ -792,12 +961,9 @@ def finish(repo, row, event, *, batch=False, returned=None, returned_checks=None
                    layer=row.get('layer', 0), result=row['result'], notes=row.get('report',''))
         if returned is not None:
             rec['vm_event'] = event
-        import class_edits
-        edits = returned_edits or {}
-        if plan and plan.get('edit_bases'):
-            edits = ((draft_edits(plan, returned) | edits) if returned is not None else
-                     draft_edits(plan, draft(plan, folder)))
-        if edits:
+        edits = proposed_edits()
+        header_job = job.startswith('adopt:include/')
+        if edits and not header_job:
             rec['class_proposal'] = class_edits.archive(repo, edits)
         filing_report = None
         if rec['result'] == 'match':
@@ -821,28 +987,36 @@ def finish(repo, row, event, *, batch=False, returned=None, returned_checks=None
                         return False
                     data = (repo/rel).read_bytes()
                     return digest(data.replace(b'\r\n', b'\n') if batch else data) == expected
-                if not replay and not edits and not all(unchanged(rel, h) for rel, h in hashes_to_check.items()):
+                if header_job and edits:
+                    raise ValueError('header adoption permits only the assigned header')
+                if (not header_job or batch) and not replay and not edits and not all(unchanged(rel, h) for rel, h in hashes_to_check.items()):
                     raise ValueError('inputs changed since dispatch')
-                if edits and not batch:
-                    class_edits.review(repo, job, event, plan['source'], data[plan['source']], edits,
-                                       plan.get('edit_bases', {}), plan['expected'], plan=plan)
-                else:
-                    with tempfile.TemporaryDirectory(dir=root) as tmp:
-                        clean = Path(tmp)
-                        if edits and batch:
-                            class_edits.checkout(clean, plan['edit_bases'])
-                            for rel, edit in edits.items():
-                                put(clean/rel, edit['edited'].encode())
-                        for p, content in data.items():
-                            put(clean/p, content)
-                        for p in data:
-                            relative_headers(repo, clean, p)
-                        report = verify(repo, plan, clean)
                 if batch:
+                    import vm_checks
+                    verification = vm_checks.Verification(event, recording=True)
+                if header_job:
+                    import adopt_headers
+                    adopt_headers.file_job(repo, plan, data[plan['source']], event, checks=checks,
+                                           verification=verification, preview=batch)
+                    installed = not batch
+                elif edits:
+                    class_edits.review(repo, job, event, plan['source'], data[plan['source']], edits,
+                                       plan.get('edit_bases', {}), plan['expected'], plan=plan, checks=checks,
+                                       verification=verification, preview=batch)
+                else:
+                    report = verify_outputs(repo, plan, data, edits, batch, checks, verification)
+                if verification is not None:
+                    rec.update(verification.journal)
+                if batch:
+                    rec['vm_verification'] = None
+                    if verification.receipt is not None:
+                        payload = class_edits.encode(verification.receipt)
+                        rec['vm_verification'] = digest(payload)
+                        put(state/'receipts'/(rec['vm_verification']+'.json'), payload)
                     for p, content in data.items():
                         put(state/'result'/p, content)
                 else:
-                    if not replay and not edits:
+                    if not replay and not edits and not header_job:
                         atomic_json(intent, hashes)
                         if plan['header']:
                             install_class(repo, plan, data)
@@ -886,6 +1060,12 @@ def finish(repo, row, event, *, batch=False, returned=None, returned_checks=None
                 elif batch:
                     rec.pop('class_proposal', None)
             rec['archive_attempt'] = keep_failure(repo, plan, *failure, rec)
+        if header_job and not batch and rec['result'] != 'match' and plan:
+            import adopt_headers
+            if not any(r['event'] == event for r in records(repo/adopt_headers.LOG)):
+                audit = adopt_headers.receipt(plan['source'], plan['heads'], event, 'agent')
+                audit['error'] = rec['notes'][:1000]
+                adopt_headers.record(repo, audit)
         jsonlog.append(journal, json.dumps(rec))
         row.update(result=rec['result'], report=rec['notes'])
     if returned is None:
