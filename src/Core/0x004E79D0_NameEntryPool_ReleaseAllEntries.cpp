@@ -1,18 +1,5 @@
 #include "ScriptVariableNames/Entry.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template <class T>
-class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end_;
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-};
-}
-
 class NameEntryPool {
 public:
     char pad0[0x10];

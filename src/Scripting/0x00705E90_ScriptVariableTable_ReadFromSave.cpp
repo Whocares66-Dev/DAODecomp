@@ -1,3 +1,5 @@
+#include <memory>
+namespace key_std { using ::std::allocator; }
 #include <xutility>
 #include <new>
 #define std key_std

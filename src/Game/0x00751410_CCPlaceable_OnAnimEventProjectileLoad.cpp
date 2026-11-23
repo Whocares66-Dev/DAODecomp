@@ -1,7 +1,9 @@
 // The independently verified headers carry different container/attribute facades.
 #define vector ScriptKeyVector
+#define _Vector_iterator ScriptKeyVectorIterator
 #include "ScriptVariableKey.h"
 #undef vector
+#undef _Vector_iterator
 #include "ItemIteratorImpl.h"
 #define SmartData ProjectileSmartData
 // The verified projectile facade omits this allocation entry point.
