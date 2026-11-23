@@ -18,7 +18,7 @@ void Messages::GFxValueDataStream::SetValues(void* values, unsigned int count)
 
 // From src/Messaging/0x005270A0_Messages_GFxValueDataStream_ReadWString.cpp
 // FUNCTION: 0x005270A0
-void Messages::GFxValueDataStream::ReadWString2(void* out)
+void Messages::GFxValueDataStream::ReadString(void* out)
 {
     unsigned int i = this->index;
     if (i < this->count) {

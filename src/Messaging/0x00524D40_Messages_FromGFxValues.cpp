@@ -1,12 +1,11 @@
 // Candidate for 0x00524D40 Messages::FromGFxValues.
 
+#define DAO_DATASTREAM_OUT_OF_LINE
 #include "Messages/DataStream.h"
-// The GFx header carries its older base declaration; give that base a distinct
-// name so both verified headers can be used without redefining DataStream.
-#define DataStream GFxValueDataStreamBase
+#undef DAO_DATASTREAM_OUT_OF_LINE
 #include "Messages/GFxValueDataStream.h"
-#undef DataStream
 #include <new>
+#include <string>
 
 namespace std {
 template<> __declspec(noinline) basic_string<wchar_t>::~basic_string();
