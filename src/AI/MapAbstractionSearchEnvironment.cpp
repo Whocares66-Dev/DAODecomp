@@ -103,8 +103,9 @@ Pathfinding::MapAbstractionSearchEnvironment::~MapAbstractionSearchEnvironment()
 
 // From src/AI/0x00A45F20_Pathfinding_MapAbstractionSearchEnvironment_GetSuccessors.cpp
 // FUNCTION: 0x00A45F20
-void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int node, std::vector<unsigned int>* out)
+void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int node, void* outNodes)
 {
+    std::vector<unsigned int>* out = static_cast<std::vector<unsigned int>*>(outNodes);
     std::vector<std::pair<unsigned short, unsigned short> > cand;
     MapAbstraction* abstraction = this->abstraction;
     abstraction->Neighbours(node >> 16, node & 0xffff, &cand);
