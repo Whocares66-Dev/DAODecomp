@@ -1,8 +1,5 @@
-#pragma inline_depth(0)
-#pragma push_macro("__forceinline")
-#define __forceinline __declspec(noinline)
+#pragma inline_depth(255)
 #include "ECBase/ECString.h"
-#pragma pop_macro("__forceinline")
 #include "SmartData/IAttribute.h"
 namespace SmartData {
 class NoMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
@@ -34,10 +31,22 @@ namespace GUI { namespace GUICommunityFeatures { class GUIAchievementInfo : publ
  SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> m78,mA0,mC8,mF0,m118,m140;
  SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> m168,m178,m188,m198;
 }; } }
-#define REGISTER(name, field) { std::wstring str(L##name); unsigned key = Crc32Wide(str._Myres >= 8 ? str.heap : str.buffer, str._Mysize); owner->AddMember(key, &field); owner->SetMemberName(&str, key); }
+class RegistrationName {
+ // Word-aligned storage keeps VC8's extra GS buffer cookie out of Init;
+ // the object constructed here is a real ECString with its normal lifetime.
+ unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+ RegistrationName(const RegistrationName&);
+ RegistrationName& operator=(const RegistrationName&);
+public:
+ // VC8's explicit constructor syntax also avoids placement-new cleanup states.
+ __forceinline RegistrationName(const wchar_t* text) { get().ECString::ECString(text); }
+ __forceinline ~RegistrationName() { get().~ECString(); }
+ __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+};
+#define REGISTER(name, field) { RegistrationName str(L##name); unsigned key = Crc32Wide(const_cast<wchar_t*>(str.get().c_str()), str.get().size()); owner->AddMember(key, &field); owner->SetMemberName(&str.get(), key); }
 // FUNCTION: 0x00622A00
 void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achievement* a) {
  SmartData::IAttribute* owner;
- { std::wstring str(L"ID"); owner = &attr; unsigned key = Crc32Wide(str._Myres >= 8 ? str.heap : str.buffer, str._Mysize); owner->AddMember(key, &m58); owner->SetMemberName(&str, key); } REGISTER("Points",m68); REGISTER("Title",m78); REGISTER("Description",mA0); REGISTER("Requires",mC8); REGISTER("HowToUnlock",mF0); REGISTER("Icon",m118); REGISTER("UnlockedDate",m140); REGISTER("Unlocked",m168); REGISTER("Online",m178); REGISTER("New",m188); REGISTER("Secret",m198);
+ { RegistrationName str(L"ID"); owner = &attr; unsigned key = Crc32Wide(const_cast<wchar_t*>(str.get().c_str()), str.get().size()); owner->AddMember(key, &m58); owner->SetMemberName(&str.get(), key); } REGISTER("Points",m68); REGISTER("Title",m78); REGISTER("Description",mA0); REGISTER("Requires",mC8); REGISTER("HowToUnlock",mF0); REGISTER("Icon",m118); REGISTER("UnlockedDate",m140); REGISTER("Unlocked",m168); REGISTER("Online",m178); REGISTER("New",m188); REGISTER("Secret",m198);
  m58.SetValue(a->id); m68.SetValue(a->points); m78.SetValue(a->title); mA0.SetValue(a->description); mC8.SetValue(a->requires); mF0.SetValue(a->how); m118.SetValue(a->icon); m140.SetValue(a->date); m168.SetValue(a->unlocked); m178.SetValue(a->online); m188.SetValue(a->isNew); m198.SetValue(a->secret);
 }
