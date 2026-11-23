@@ -1,21 +1,44 @@
-#include "Renderer/FrameBufferFilter.h"
+#include "ECBase/ECString.h"
+#include <vector>
 
-// The stage header also declares its own STL types. Keep those declarations
-// separate while binding the stage members to the filter header's std types.
-namespace Renderer { namespace StageHeaderStd = ::std; }
-#define std StageHeaderStd
-#include "../../include/Renderer/FrameBufferStage.h"
-#undef std
 namespace ECBase {
-template <class T>
-struct ECDynArray {
+template<class T> class ECDynArray : public std::vector<void*> {
+public:
+    ECDynArray(unsigned int count);
+    // The executable keeps vector cleanup out of line.
+    __declspec(noinline) ~ECDynArray() throw() {}
     void DeleteAll(bool deleteElements);
+    void push_back(const T& value);
+    static T s_default;
+    using std::vector<void*>::_Myfirst;
+};
+}
+
+namespace Renderer {
+class FrameBufferFilter {
+public:
+    virtual ~FrameBufferFilter();
+    bool enabled;
+    void Refresh();
+};
+
+// The stage uses the pool string family, independently of the legacy header.
+class FrameBufferStage {
+public:
+    virtual ~FrameBufferStage();
+    FrameBufferStage(const ECBase::ECString& name, int event);
+    void Refresh();
+    void AddFilter(unsigned int filter);
+    ECBase::ECString name;
+    int event;
+    bool filtersDirty;
+    ECBase::ECDynArray<unsigned int> filterIds;
 };
 }
 
 // From src/Rendering/0x00454470_Renderer_FrameBufferStage_FrameBufferStage.cpp
 // FUNCTION: 0x00454470
-Renderer::FrameBufferStage::FrameBufferStage(const std::wstring& n, int e)
+Renderer::FrameBufferStage::FrameBufferStage(const ECBase::ECString& n, int e)
     : event(e), filtersDirty(false), filterIds(0)
 {
     name = n;
@@ -26,7 +49,7 @@ Renderer::FrameBufferStage::FrameBufferStage(const std::wstring& n, int e)
 // FUNCTION: 0x0045F6E0
 void Renderer::FrameBufferStage::Refresh() {
     for (unsigned int i = 0; i < filterIds.size(); ++i) {
-        FrameBufferFilter* const* p = (i < filterIds.size()) ? reinterpret_cast<FrameBufferFilter* const*>(&filterIds._Myfirst[i]) : &std::vector<FrameBufferFilter*>::s_default;
+        FrameBufferFilter* const* p = (i < filterIds.size()) ? reinterpret_cast<FrameBufferFilter* const*>(&filterIds._Myfirst[i]) : &ECBase::ECDynArray<FrameBufferFilter*>::s_default;
         (*p)->Refresh();
     }
 }
