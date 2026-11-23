@@ -1,5 +1,5 @@
 #pragma once
-#include "GRefCountBase.h"
+#include "GFxKeyboardState.h"
 #include "GASObjectInterface.h"
 #include <stddef.h>
 
@@ -25,10 +25,6 @@ struct ListenerData
     int value50;
 };
 struct Wrapped { void FUN(int, int, int, int, int); };
-struct GFxKeyboardState
-{
-    class IListener : public GRefCountBase<IListener> {};
-};
 struct GASKeyAsObject : public GASObject
 {
     class KeyListener : public GFxKeyboardState::IListener

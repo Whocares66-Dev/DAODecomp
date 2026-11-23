@@ -419,6 +419,8 @@ struct GFxKeyboardStateData {
 
 class GFxKeyboardState : public GRefCountBase<GFxKeyboardState> {
 public:
+    class IListener : public GRefCountBase<IListener> {};
+
     virtual ~GFxKeyboardState();  // slot 0, 0x009B4190
     GFxKeyboardState();
     GFxKeyboardStateData data;
