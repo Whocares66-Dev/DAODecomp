@@ -84,6 +84,13 @@ Library code with no name in the address library yet (Scaleform, Fesl, FaceFX, t
 - On a match, end your notes with one line: `PROPOSE: <address> <Class::Method> | <evidence>`, where the evidence is what the function does and what shows it (a string it logs, the vftable slot, the callers, the fields). The coordinator sends these to the address library's keeper, who checks each one.
 - Propose only a name you can back: Ghidra's placeholders (`FUN_...`, `vfunction4`) are not names, and neither is one made of what you see (`GetByteAtE4`, `Holder`). A stand-in class you made up for the build is not evidence. No `PROPOSE:` line is better than a guess; a wrong name costs more than a missing one.
 - A function you cannot name with evidence: leave it `FUN_<address>`, and say what it does in a comment.
+- **Classes of library code (the user, 2026-11-23).** A class with virtual functions has its real name in the exe's
+  RTTI (`.?AVGFxASCharacter@@`): use exactly that name; it is part of the program's bytes. A class without virtual
+  functions whose name the exe does not show still needs one declaration in one header, like any class: give it a
+  provisional name `<LibPrefix>Unknown_<address of its lowest method>` (e.g. `GFxUnknown_00A1E260`), header
+  `include/<Library>/<that name>.h`, and say so in your notes (`PROVISIONAL: <name> <methods' addresses> | <layout
+  evidence>`) for the address library's keeper. One provisional class per real class, never one for a whole library:
+  its layout is its members' offsets. A real name replaces it later with one rename.
 
 ## Standard-library functions (std::vector<...>::erase, std::_Tree<...>::_Lrotate, std::_Uninit_copy<...>)
 
