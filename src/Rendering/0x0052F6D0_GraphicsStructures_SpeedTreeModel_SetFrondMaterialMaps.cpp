@@ -1,17 +1,11 @@
-#pragma inline_depth(0)
 #pragma strict_gs_check(on)
-#define __forceinline __declspec(noinline)
-#define throw(x)
 #include <xstring>
-// Add the game string overloads absent from the verified specialization.
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef __forceinline
-#undef throw
-namespace String { void __cdecl StripPathAndExtension(std::wstring* s); }
+namespace String { void __cdecl StripPathAndExtension(ECBase::ECString* s); }
 namespace Graphics {
 class MaterialObjectInstance {
 public:
-    void SetTextureParameter(const std::wstring& name, const std::wstring& resourceName);
+    void SetTextureParameter(const ECBase::ECString& name, const ECBase::ECString& resourceName);
 };
 }
 namespace GraphicsStructures {
@@ -35,28 +29,28 @@ public:
 void SpeedTreeModel::SetFrondMaterialMaps(void* mapBank)
 {
     const MapBank* bank = (const MapBank*)mapBank;
-    std::wstring path;
-    { std::wstring tmp(bank->composite[0]); path = tmp; }
+    ECBase::ECString path;
+    { ECBase::ECString tmp(bank->composite[0]); path = tmp; }
     String::StripPathAndExtension(&path);
-    if (path._Mysize != 0) {
-        { std::wstring name(L"smpDiffuseMap"); frondMaterial->SetTextureParameter(name, path); }
-        { std::wstring name(L"smpDiffuseMap"); leafCardMaterial->SetTextureParameter(name, path); }
-        { std::wstring name(L"smpDiffuseMap"); leafMeshMaterial->SetTextureParameter(name, path); }
+    if (path.size() != 0) {
+        { ECBase::ECString name(L"smpDiffuseMap"); frondMaterial->SetTextureParameter(name, path); }
+        { ECBase::ECString name(L"smpDiffuseMap"); leafCardMaterial->SetTextureParameter(name, path); }
+        { ECBase::ECString name(L"smpDiffuseMap"); leafMeshMaterial->SetTextureParameter(name, path); }
     } else {
-        { std::wstring tmp(bank->leaves[0][0]); path = tmp; }
+        { ECBase::ECString tmp(bank->leaves[0][0]); path = tmp; }
         String::StripPathAndExtension(&path);
-        if (path._Mysize == 0) ((ECBase::ECString*)&path)->Assign(L"SPT_Default_Diffuse");
-        { std::wstring name(L"smpDiffuseMap"); leafCardMaterial->SetTextureParameter(name, path); }
+        if (path.size() == 0) path.Assign(L"SPT_Default_Diffuse");
+        { ECBase::ECString name(L"smpDiffuseMap"); leafCardMaterial->SetTextureParameter(name, path); }
         if (bank->leafCount >= 3) {
-            { std::wstring tmp(bank->leaves[2][0]); path = tmp; }
+            { ECBase::ECString tmp(bank->leaves[2][0]); path = tmp; }
             String::StripPathAndExtension(&path);
-            if (path._Mysize == 0) ((ECBase::ECString*)&path)->Assign(L"SPT_Default_Diffuse");
+            if (path.size() == 0) path.Assign(L"SPT_Default_Diffuse");
         }
-        { std::wstring name(L"smpDiffuseMap"); leafMeshMaterial->SetTextureParameter(name, path); }
-        { std::wstring tmp(bank->fronds[0][0]); path = tmp; }
+        { ECBase::ECString name(L"smpDiffuseMap"); leafMeshMaterial->SetTextureParameter(name, path); }
+        { ECBase::ECString tmp(bank->fronds[0][0]); path = tmp; }
         String::StripPathAndExtension(&path);
-        if (path._Mysize == 0) ((ECBase::ECString*)&path)->Assign(L"SPT_Default_Diffuse");
-        { std::wstring name(L"smpDiffuseMap"); frondMaterial->SetTextureParameter(name, path); }
+        if (path.size() == 0) path.Assign(L"SPT_Default_Diffuse");
+        { ECBase::ECString name(L"smpDiffuseMap"); frondMaterial->SetTextureParameter(name, path); }
     }
 }
 }
