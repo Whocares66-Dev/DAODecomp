@@ -1,6 +1,37 @@
 #include <windows.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
+#include <hash_map>
+
+class Resource;
+class String : public ECBase::ECString {
+public:
+    ECBase::ECString* ToLowerAscii(ECBase::ECString*);
+};
+
+namespace ECResMan {
+class NameList;
+class ResourceSource {
+public:
+    virtual ~ResourceSource();
+    virtual bool RequestRead(Resource*, unsigned int, unsigned int, bool) = 0;
+    virtual void* Find(void*);
+    virtual bool Empty(bool, bool) = 0;
+    virtual bool Add(void*, unsigned int) = 0;
+    virtual bool ListNames(NameList*, String*, unsigned char, unsigned int);
+    virtual bool Decrypt(void*, unsigned int);
+    virtual void Close();
+    virtual int GetSortRank() = 0;
+
+    ECBase::ECString GetFileName();
+    bool Lock(bool);
+    bool Unlock();
+
+    ECBase::ECString name; // +0x04
+    int pad20[(0x60 - 0x20) / 4];
+    unsigned int priority; // +0x60
+};
+}
 
 extern int g_invalidCount;
 extern int g_invalidA;
@@ -20,9 +51,9 @@ struct FindPairResult {
     void* second;
     bool found;
 };
-template<> class hash_map<std::wstring, ECResMan::RimEntry> {
+template<> class hash_map<ECBase::ECString, ECResMan::RimEntry> {
 public:
-    void find_pair(FindPairResult* out, const std::wstring* key);
+    void find_pair(FindPairResult* out, const ECBase::ECString* key);
 private:
     int pad[0xa];
 };
@@ -50,7 +81,7 @@ private:
     Multithreading::Mutex mutex;
     int mapStorage[4];
     int pad1[1];
-    stdext::hash_map<std::wstring, RimEntry> rimMap;
+    stdext::hash_map<ECBase::ECString, RimEntry> rimMap;
     int pad2[(0xe8 - 0x90 - 0x28) / 4];
     Multithreading::Mutex rimMutex;
 };
@@ -78,7 +109,7 @@ bool ECResMan::ResMan::FinishRimLoad(void* source, int a, int b) {
                 void* ptr = &src->name;
                 AddSource(ptr, src->GetSortRank(),
                           prio, 0, &local, 0, 0);
-                std::wstring lower;
+                ECBase::ECString lower;
                 {
                     ((String&)src->GetFileName()).ToLowerAscii(&lower);
                 }
