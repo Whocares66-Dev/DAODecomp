@@ -10,7 +10,7 @@ Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(void* resou
     : FrameBufferInstruction(1)
 {
     if (filter != 0 && resource != 0 && param != 0) {
-        std::wstring name(param);
+        ECBase::ECString name(param);
         field10 = (FBFloat32Resource*)resource;
         field0C = ((FrameBufferFilter*)filter)->GetFloatParameter(&name);
         if (field0C == 0) {
