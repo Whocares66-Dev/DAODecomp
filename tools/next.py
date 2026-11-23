@@ -130,6 +130,10 @@ def candidates(lo, hi, subsystem=None, *, only=None):
             continue
         if t['name'].endswith('::except_block'):  # a piece of its owner function (addr-lib-agent, 2026-11-20)
             continue
+        if t['name'].startswith('std::'):
+            # the VC8 standard library: the compiler produces it from the real headers where the engine uses it, or
+            # it is linked from the runtime; never written by hand (the user, 2026-11-22)
+            continue
         if addr in covered:
             continue
         size = daodb.extent(addr)
