@@ -17,7 +17,10 @@ struct M274 { int x; void FUN_009357B0(); };
 
 struct M270 { int x; void FUN_009151B0(); };
 
-struct M10 { int x; void FUN_009B5D50(); };
+struct GASStringNode;
+
+// String storage at +0x10, also used by GASActionBuffer's constructor.
+struct M10 { GASStringNode* node; void FUN_009B5D50(); };
 
 class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStringBuiltinManager {
 public:
