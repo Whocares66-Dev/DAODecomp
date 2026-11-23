@@ -1,4 +1,5 @@
 #include "../../include/GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "../../include/GraphicsStructures/StreamDataXMLBuilder.h"
 // The consolidated builder header reserves std::wstring for its ABI layout.
 #define wstring internal_wstring
 #include "ECBase/ECString.h"

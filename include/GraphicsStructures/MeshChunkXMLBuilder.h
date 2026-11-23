@@ -40,12 +40,7 @@ struct StreamList {
 };
 struct S3 { int a,b,c; };
 namespace GraphicsStructures {
-class StreamDataXMLBuilder {
-public:
-    int pad0[25];
-    StreamDataXMLBuilder(void*);
-    ~StreamDataXMLBuilder();
-};
+class StreamDataXMLBuilder;
 enum DeclType { DECLTYPE_FORCE_DWORD=0x7fffffff };
 enum DeclUsage { DECLUSAGE_FORCE_DWORD=0x7fffffff };
 struct VertexDeclarator {
