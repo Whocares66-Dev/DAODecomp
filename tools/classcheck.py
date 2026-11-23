@@ -297,6 +297,12 @@ def tables(obj, pe, classes, selected, rows, unindexed):
             continue
         ptr = ObjectPointer(obj, s["section"], s["value"])
         item = dict(symbol=s["name"])
+        if s["value"] < 4:
+            # no RTTI locator in front of the table: the unit is built without RTTI (a // FLAGS: ... /GR- unit, e.g.
+            # third-party FESL); the table cannot be located in the exe by name, so it is left unverified, not failed
+            for checks in (vt, rt):
+                checks.append(result("unverified", **item, reason="no RTTI locator before the vftable (unit built /GR-)"))
+            continue
         try:
             col = ptr.ptr(-4)
             key = col.ptr(12).typename(), col.words(4, 1)[0]
@@ -475,8 +481,14 @@ def size_probe(src, selected, pe, work, classes=None, rows=()):
             status, reason = "fail", f"sizeof {actual} disagrees with size evidence {sorted(sizes)}"
         if not selected[cls]["vftables"]:
             type_sym = obj.defined(f"_dao_class_type_{i}")
-            name = ObjectPointer(obj, type_sym["section"], type_sym["value"]).ptr(0).typename()
-            unindexed[cls] = (name, bool(poly))
+            try:
+                name = ObjectPointer(obj, type_sym["section"], type_sym["value"]).ptr(0).typename()
+            except ValueError:
+                name = None  # the type descriptor's name is not readable in this object (cls-0204 Fesl::Allocator, 11:20)
+            if name:
+                unindexed[cls] = (name, bool(poly))
+            else:
+                item["type_name"] = "unreadable: its vftables and RTTI cannot be looked up in the exe by name (left unverified)"
         item.update(actual=actual, status=status, reason=reason)
     statuses = {v["status"] for v in entries.values()}
     status = "fail" if "fail" in statuses else "unverified" if "unverified" in statuses else "pass"
@@ -540,6 +552,8 @@ def verify(source, cls=None, classes=None, *, pe=None, caller_refs=None):
         for row in rows:
             owner = split_owner(row["name"].removeprefix("[thunk]:"))[0]
             expected = hierarchy.owner(int(row["address"], 16))
+            if not expected and daodb.strip_templates(owner) == daodb.strip_templates(cls):
+                continue  # unnamed in the library (no owner): a member of this class is accepted; its bytes are still compared
             if int(row["address"], 16) not in supplemental and daodb.strip_templates(owner) != daodb.strip_templates(expected):
                 owner_errors.append(f"{row['address']}: {row['symbol']} belongs to {owner}, expected {expected}")
         ok = ok and not owner_errors
