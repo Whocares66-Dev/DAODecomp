@@ -1,11 +1,7 @@
 #include <new>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxLoadStates.h"  // verified class header (tools/adopt.py)
-// This header also defines the refcount base and template used by its layout.
-namespace BindLayout {
 #include "GFxMovieDefBindStates.h"
-}
-C_ASSERT(sizeof(BindLayout::GFxMovieDefBindStates) == sizeof(GFxMovieDefBindStates));
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 struct GRefCountBaseImplVtable { void (__thiscall *add)(GRefCountBaseImpl*); void (__fastcall *release)(GRefCountBaseImpl*, int); };
@@ -14,7 +10,7 @@ struct GRefCountBaseImplVtable { void (__thiscall *add)(GRefCountBaseImpl*); voi
 // Copies the load states while cloning the bind states.
 // FUNCTION: 0x0091F620
 GFxLoadStates* __fastcall FUN_0091F620(GFxLoadStates* source) {
- void* a = GMemory::Alloc(sizeof(BindLayout::GFxMovieDefBindStates));
+ void* a = GMemory::Alloc(sizeof(GFxMovieDefBindStates));
  GFxMovieDefBindStates* bind;
  if (a) { ((GRefCountBaseImpl*)a)->unk4 = 0x56471e89; ((GRefCountBaseImpl*)a)->unk8 = 0x9fe1234a; bind = ::new(a) GFxMovieDefBindStates(*source->unk10.p); } else bind = 0;
  void* b = GMemory::Alloc(sizeof(GFxLoadStates));
