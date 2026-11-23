@@ -6,6 +6,7 @@ public:
     CreatureProperty** GetProperty(unsigned int index);
     float GetTotal(unsigned int id);
     void RegenerateAll(int elapsed);
+    void CloneDefaultProperties();
     ECBase::ECDynArray<CreatureProperty*> heroicProperties;
     bool dirty;
     static ECBase::ECDynArray<CreatureProperty*> s_partyProperties;
