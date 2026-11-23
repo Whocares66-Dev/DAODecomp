@@ -1,34 +1,13 @@
 // Candidate for 0x0079A1D0 CCTrigger::Load.
 
 #include <windows.h>
-#include <xstring>
-// Preserve the original opaque string constructors and destructor.
-#define LOAD_JOIN_(a,b) a##b
-#define LOAD_JOIN(a,b) LOAD_JOIN_(a,b)
-#pragma push_macro("basic_string")
-#define basic_string(...) basic_string(__VA_ARGS__); void LOAD_JOIN(LegacyStringBody_,__LINE__)(__VA_ARGS__)
-#pragma push_macro("throw")
-#define throw(...) __pragma(pop_macro("basic_string")) __pragma(pop_macro("throw"))
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef throw
-#undef __forceinline
-#include "ResRef.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
+#include "ResRef.h"
 
-// Constructor adapters retain the distinct temporary lifetimes of the loader.
-class TriggerDefaultString : public std::wstring {
+// Keep the default argument as a distinct temporary with its own lifetime.
+class TriggerDefaultString : public ECBase::ECString {
 public:
-    TriggerDefaultString(const wchar_t* s) : std::wstring(s) {}
-};
-
-// Preserve the legacy /GS buffer classification and alignment of string values.
-struct TriggerStringValue {
-    typedef std::wstring WString;
-    unsigned alignment;
-    wchar_t gsBuffer[12];
-    TriggerStringValue() { ((WString*)this)->WString::basic_string(); }
-    ~TriggerStringValue() { ((WString*)this)->WString::~basic_string(); }
-    operator const std::wstring&() const { return *(const WString*)this; }
-    const wchar_t* c_str() const { return ((const WString*)this)->c_str(); }
+    TriggerDefaultString(const wchar_t* s) : ECBase::ECString(s) {}
 };
 
 class CCModule {
@@ -46,7 +25,7 @@ extern CClientExoApp* g_clientExoApp;
 class CResRef {
 public:
     char pad[0x41];
-    CResRef(const std::wstring&);
+    CResRef(const ECBase::ECString&);
     __forceinline CResRef(char* s) { FromCString(s); }
     int IsNotEmpty() const;
     CResRef CopyLowered(const CResRef& src);
@@ -67,7 +46,7 @@ public:
 namespace Gff4 {
 class BlockRef {
 public:
-    TriggerStringValue GetStringById(unsigned int id, const std::wstring& defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);
 };
 }
 
@@ -204,7 +183,7 @@ public:
     virtual void OnEnter(bool controlled);
     virtual void OnExit(bool controlled);
     char pad0[0xb8 - 4];
-    std::wstring tagText;
+    ECBase::ECString tagText;
 };
 
 // FUNCTION: 0x0079A1D0
@@ -230,8 +209,8 @@ int CCTrigger::Load(void* gff, void* gffStruct, void* mode)
     }
     SmartData::Attribute* attr = (SmartData::Attribute*)((char*)this + 4);
     int id = attr->Get();
-    g_clientExoApp->GetModule()->SetNamedSlot((ECBase::ECString*)&this->tagText, id);
-    TriggerStringValue text;
+    g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, id);
+    ECBase::ECString text;
     ECBase::ECString::Format(&text, (unsigned short*)L"(%u)%ls", attr->Get(), tagText.c_str());
     vf70((void*)text.c_str());
     vf64();
