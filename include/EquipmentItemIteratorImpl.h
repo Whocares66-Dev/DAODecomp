@@ -7,15 +7,7 @@ struct ItemLocation {
     ItemLocation(int s) { SlotInfo i; i.slot = s; i.set = -1; id = 0; info = i; f = -1; e = -1; }
 };
 #include "ItemIteratorImpl.h"
-class ItemIteratorHandle {
-public:
-    ItemIteratorHandle(ItemContainer* container);
-    ~ItemIteratorHandle();
-    ItemIteratorImpl* impl;
-    operator ItemIteratorImpl*() const { return impl; }
-    unsigned char IsValid() const { if (impl != 0) return (unsigned char)impl->IsValid(); return 0; }
-    ItemLocation* CurrentLocation(ItemLocation* out) const;
-};
+#include "ItemIteratorHandle.h"
 class EquipmentSet { public: int pad[8]; };
 class Equipment { public: int pad0[9]; int pad1[9]; EquipmentSet* begin; EquipmentSet* end; };
 class EquipmentItemIteratorImpl : public ItemIteratorImpl {
