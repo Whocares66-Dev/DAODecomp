@@ -1,17 +1,4 @@
 #include "SlotItemIteratorImpl.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct _Tree {
-    _Tree(const _Tree& right);
-    char pad0[0xc];
-};
-template <class K, class V> struct map : public _Tree {
-    map(const map& right) : _Tree(right), unkC(right.unkC), unk10(right.unk10) {}
-    ~map();
-    int unkC;
-    int unk10;
-};
-}
-
 class ItemLocation {
 public:
     ItemLocation(const ItemLocation& o) : ownerId(o.ownerId) {}
