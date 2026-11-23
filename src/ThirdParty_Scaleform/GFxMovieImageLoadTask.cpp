@@ -68,7 +68,7 @@ void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
         unk20->unk1C->FUN_009173F0(4);
     }
     if (image)
-        image->unk8->release(image, 0);
+        image->vtable->Release(image, 0);
     if (decoded)
-        decoded->unk8->release(decoded, 0);
+        decoded->vtable->Release(decoded, 0);
 }

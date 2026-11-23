@@ -1,7 +1,7 @@
 #pragma once
 #include "GFxLoaderTask.h"
 #include <new>
-#include "GFxResource.h"
+#include "GFxImageResource.h"
 #include "GFxImageCreator.h"
 
 struct Log;
@@ -18,21 +18,6 @@ struct File {
     virtual void f4();
     virtual void f5();
     virtual int f6();
-};
-
-struct Image {
-    struct RefOps {
-        void (__thiscall *addRef)(Image*);
-        void (__fastcall *release)(Image*, int);
-    };
-    int unk0, unk4;
-    RefOps* unk8;
-};
-
-struct GFxImageResource : GFxResource {
-    Image* unkC;
-    int unk10, unk14, unk18;
-    GFxImageResource(Image*, int) throw();
 };
 
 struct ImageRequest {

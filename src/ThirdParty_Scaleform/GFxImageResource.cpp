@@ -1,4 +1,5 @@
 #include "../../include/GFxImageResource.h"
+#include "../../include/GImageInfoBaseImpl.h"
 
 namespace EC {
 class ChunkManager {

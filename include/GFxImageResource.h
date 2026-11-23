@@ -2,7 +2,7 @@
 #include "GFxResourceKey/KeyInterface.h"
 #include "GRefCountBase.h"
 #include "GRefCountImpl.h"
-class GImageInfoBase : public GRefCountBase<GImageInfoBase> {};
+class GImageInfoBase;
 template<class T> struct GPtr {
     T* pObject;
     __forceinline GPtr() { static_cast<T* volatile&>(pObject) = 0; }

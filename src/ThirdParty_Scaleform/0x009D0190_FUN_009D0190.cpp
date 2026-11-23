@@ -8,6 +8,7 @@
 #undef _interlockedbittestandreset
 // Keep the image header's resource base distinct from the standalone resource.
 #include "GFxImageResource.h"  // verified class header (tools/adopt.py)
+#include "GImageInfoBaseImpl.h"
 // The library header publishes its own reference-count declarations.
 #include "GFxResourceLib.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
