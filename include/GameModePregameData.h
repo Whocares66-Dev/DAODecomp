@@ -1,10 +1,7 @@
 #pragma once
 #include "GameModeData.h"
 
-class PopupData {
-public:
-    ~PopupData();
-};
+class PopupData;
 
 class GameModePregameData : public GameModeData {
 public:
