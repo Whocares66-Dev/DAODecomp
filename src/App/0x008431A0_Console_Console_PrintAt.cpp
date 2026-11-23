@@ -1,16 +1,11 @@
-#define DAO_EXTERNAL_WSTRING_OPERATIONS
-#define DAO_CONSOLE_WSTRING_OPERATIONS
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "ECBase/ECString.h"
-namespace std {
-template<class K, class V> class map {
-public:
-    int pad[2];
-    V& operator[](const K& key);
-};
+#include <map>
+#include <vector>
 
-}
+// Keep vector destruction out of line, as in the original caller.
+extern template std::vector<ECBase::ECString>::~vector();
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -18,6 +13,34 @@ public:
     static T s_default;
 };
 }
+
+// Preserve the console accessors' compiler barriers using the real string API.
+__forceinline wchar_t ConsoleCharAt(const ECBase::ECString& text, unsigned i)
+{
+    unsigned n = text.size();
+    _ReadWriteBarrier();
+    if (i > n) return 0;
+    return text.c_str()[i];
+}
+
+__forceinline const wchar_t* ConsoleText(const ECBase::ECString& text)
+{
+    const wchar_t* p = text.c_str();
+    _ReadWriteBarrier();
+    return p;
+}
+
+// The early return preserves the original null-storage size calculation.
+// Element access still uses the real vector's checked operator[].
+class ConsoleLines : public std::vector<ECBase::ECString> {
+public:
+    ConsoleLines(unsigned n) : std::vector<ECBase::ECString>(n) {}
+    __forceinline unsigned size() const {
+        const ECBase::ECString* p = _Myfirst;
+        if (p == 0) return 0;
+        return unsigned(_Mylast - p);
+    }
+};
 
 namespace Console {
 class ConsoleString {
@@ -46,19 +69,19 @@ public:
 // FUNCTION: 0x008431A0
 int Console::Console::PrintAt(void* text, int row, int fromBottom, float seconds)
 {
-    if (((std::wstring*)text)->_Mysize == 0)
+    if (((ECBase::ECString*)text)->empty())
         return 0;
-        std::vector<std::wstring> lines(0);
+        ConsoleLines lines(0);
         int start = 0;
         int i = 0;
         for (;;) {
-            if (((std::wstring*)text)->at(i) == 10 || ((std::wstring*)text)->at(i) == 0) {
-                static std::wstring s_line;
-                s_line = ((const std::wstring*)text)->substr((unsigned)start, (unsigned)(i - start + 1));
+            if (ConsoleCharAt(*(const ECBase::ECString*)text, i) == 10 || ConsoleCharAt(*(const ECBase::ECString*)text, i) == 0) {
+                static ECBase::ECString s_line;
+                s_line = ((const ECBase::ECString*)text)->CheckedSubstring((unsigned)start, (unsigned)(i - start + 1));
                 lines.push_back(s_line);
                 start = i + 1;
             }
-            if (((std::wstring*)text)->at(i) == 0) {
+            if (ConsoleCharAt(*(const ECBase::ECString*)text, i) == 0) {
                 break;
             }
             ++i;
@@ -77,10 +100,10 @@ int Console::Console::PrintAt(void* text, int row, int fromBottom, float seconds
             void** slot = &((std::map<int, void*>*)text)->operator[](row);
             ::Console::ConsoleString* cs = (::Console::ConsoleString*)*slot;
             if (cs != 0) {
-                cs->SetText((k < lines.size() ? &lines[k] : (const std::wstring*)&ECBase::ECDynArray<ECBase::ECString>::s_default)->c_str());
+                cs->SetText(ConsoleText(*(k < lines.size() ? &lines[k] : &ECBase::ECDynArray<ECBase::ECString>::s_default)));
                 cs->vf14(seconds);
             } else {
-                cs = new ::Console::ConsoleString((k < lines.size() ? &lines[k] : (const std::wstring*)&ECBase::ECDynArray<ECBase::ECString>::s_default)->c_str(), seconds);
+                cs = new ::Console::ConsoleString(ConsoleText(*(k < lines.size() ? &lines[k] : &ECBase::ECDynArray<ECBase::ECString>::s_default)), seconds);
                 ((std::map<int, void*>*)text)->operator[](row) = cs;
             }
             if (fromBottom == 0) {
