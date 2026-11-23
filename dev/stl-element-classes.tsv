@@ -1,0 +1,249 @@
+element_class	unmatched_stl_functions	size	inline_ctor	inline_dtor	inline_copy_ctor	inline_operator_assign
+SmartData::Attribute	103	?	(empty)	(empty)	pad[0] = other.pad[0];	
+SmartData::ObserverNotification	103	1	(empty)	(empty)		
+SmartData::InternalStorage	99	1				
+SmartData::NoMemberLookup	91	1				
+std::vector	56	16	(empty)	_Tidy();		
+Multithreading::SynchSafePointer	39	8	(empty)	Release();	(empty)	d[0] = o.d[0]; return *this;
+FilteredGroupedItemView::Entry	37	4,12,13,16,40,48,52,64,72,84,136,1472	reinterpret_cast<Stub*>(this)->ZeroDwords_4_8();	(empty)	unk1C = o.unk1C; unk20 = o.unk20; unk24 = o.unk24; unk28 = o.unk28; unk2C = o.unk2C; unk30 = o.unk30	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+Graphics::IRenderableNode	36	4,40	i1a0=0; i1a4=0x20000; i1a8=-1;	(empty)		
+ECBase::ECString	36	1,28				
+General::SafePointer	30	1		Reset();		
+ECBase::ECDynArray	27	1	(empty)	((std::vector<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStora		
+Gff4::Field	26	12				
+AddInRecord	26	676		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+Math::Vector4f	25	16	(empty)	(empty)	(empty)	v = o.v; return *this;
+AddInItem	25	464				v = o.v; d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d
+Renderer::ObjectNodeLightReference	23	4				
+InputMapper::Entry	23	4,12,13,16,40,48,52,64,72,84,136,1472	reinterpret_cast<Stub*>(this)->ZeroDwords_4_8();	(empty)	unk1C = o.unk1C; unk20 = o.unk20; unk24 = o.unk24; unk28 = o.unk28; unk2C = o.unk2C; unk30 = o.unk30	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+OnlineFeatures::Achievement	21	280,292	(empty)	(empty)	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d	
+AddInXmlEntry	21	708				
+TlkString	21	1,40				
+GUI::HeadPreset::ModelWeight	21	12				
+D3DDriver::ShaderConstant	21	44		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+OfferTag	20	?				
+GraphicsStructures::ModelExport	19	16	(empty)			
+GameModePartyPicker::StageEntry	19	12,16,52		(empty)		
+std::map	17	1	head = (TreeNode*)std::_Tree<std::pair<const wchar_t*, const wchar_t*> >::_Buynode(); head->isNil = 	erase(begin(), end()); ::operator delete(head); head = 0; size = 0;	(empty)	
+OnlineRec24	17	36				
+Online::DatedRecord	17	108		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+MapTrail	17	76				
+D3DDriver::ShaderParameter	17	4,40,64	f1(pad0); f2(pad0); f3(pad0); f4(pad0); f5(pad0); f6(pad0); f7(pad0); f8(pad0);	(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+D3DDriver::D3DUmbraRenderer::DebugLine	17	24,48				
+StringMap	16	1,72				
+MapTrailPoint	16	12		(empty)		
+EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue	16	24				
+OnlineRec48	15	16,48				
+Math::CollisionOutputParameter	15	64	unk8 = 0.0f; unkC = 0.0f; unk3C = 0; unk10 = 0.0f; unk20 = 0; unk14 = 0.0f; unk24 = 0; unk18 = 0.0f;	(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+Renderer::ShaderParameter	14	4,40,64	f1(pad0); f2(pad0); f3(pad0); f4(pad0); f5(pad0); f6(pad0); f7(pad0); f8(pad0);	(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+OnlineRec68	14	68,104				
+Gff4::Template	14	1	h.id = 0x444c5257;	(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+GraphicsStructures::ClothAttachment	14	56				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+OnlineRec84	13	132				
+GPtr	13	?	(empty)			
+MeshLightmapRecord	13	72				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+GraphicsStructures::TriangleIndices16	13	6				d[0] = o.d[0]; x[0] = o.x[0]; x[1] = o.x[1]; return *this;
+CCModule::AreaListEntry	13	44		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+EquipmentSet	13	32				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+GUI::HeadPreset::Texture	13	1,4,8		(empty)		
+OnlineRec40A	12	64		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+std::list	12	28	head = _Buynode(); size = 0;	clear(); operator_delete(buf4); buf4 = 0;		
+Animation::AnimationTreeBuilder::Node	12	0,4,8,12,20,36,48,56,60,76		(empty)		
+Input::BindingList	12	4,16				
+PrereqItem	11	16,64		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+Offer	11	372				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+Multithreading::Task	11	24		(empty)		
+Elem14	11	20		(empty)		
+Graphics::MaterialStateEntry	11	68				
+GFxValue	11	16				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; return *this;
+SaveLoadProxy::SaveEntry	11	72		(empty)		v = o.v; d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d
+GUICharGen::SliderEntry	11	76		(empty)		v = o.v; d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d
+GUI::HeadPreset::MaterialVector	11	76		(empty)		
+MapLocationConnection	11	16		pad = 0;		
+Renderer::NodePositionDistanceLess	10	12				
+Graphics::IRenderable	10	4		(empty)		
+Renderer::TransformDistanceLess	10	12				
+AddInItemPriorityLess	10	?				
+CTlkTable::TlkEntry	10	12				
+Graphics::MaterialTextureDeclaration	10	64		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+GFxMovieDef	10	?				
+GraphicsStructures::ExportValue	10	48	(empty)			
+CCArea::StageEntry	10	12,16,52		(empty)		
+CCArea::CreatureTreeEntry	10	16				
+TintBlock	10	188				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+EC::Cutscene::Actor::BlendGadRecord	10	36				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+CutscenePlayer::BindRecord	10	76				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+FilteredGroupedItemView::EntryNameLess	10	1				
+Animation::ModelAnimationTree::Entry	10	4,12,13,16,40,48,52,64,72,84,136,1472	reinterpret_cast<Stub*>(this)->ZeroDwords_4_8();	(empty)	unk1C = o.unk1C; unk20 = o.unk20; unk24 = o.unk24; unk28 = o.unk28; unk2C = o.unk2C; unk30 = o.unk30	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+InputModeGroup	10	136				
+Renderer::FrameBufferEffect	9	1,4				
+Renderer::LightSlot	9	20				
+Physics::Contact	9	32	(empty)		(empty)	
+Renderer::CameraDistanceLess	9	1				
+Renderer::CameraDistanceGreater	9	1				
+GFxMovieView	9	12				
+GraphicsStructures::SpeedTreeInstance	9	12				
+SpeedTree::FartherFromPoint	9	16	(empty)		x = o.x; y = o.y; z = o.z;	
+SmartData::TokenPath	9	140		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+LodLess	9	?				
+ThreatTable::Entry	9	4,12,13,16,40,48,52,64,72,84,136,1472	reinterpret_cast<Stub*>(this)->ZeroDwords_4_8();	(empty)	unk1C = o.unk1C; unk20 = o.unk20; unk24 = o.unk24; unk28 = o.unk28; unk2C = o.unk2C; unk30 = o.unk30	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+GUI::HeadPreset::MaterialValue	9	64		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+EC::Cutscene::Actor::FollowerAniHackEntry	9	60		(empty)		d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; return *this;
+FilteredGroupedItemView::EntryOrder	9	1				
+std::ostreambuf_iterator	8	?				
+std::istreambuf_iterator	8	?				
+Renderer::MaterialSortLess	8	?				
+PRCItem	8	28,32				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+AchievementLess	8	?				
+Resource	8	1,4				d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+ECString	8	1,28				
+AbilityInstance	8	1,4		(empty)		
+SmartData::PointerMemberLookup	8	1				
+KDCreatureNode	8	20				
+CodexEntry	8	1				
+CodexEntryNameLess	8	?				
+CSAreaList::Entry	8	4,12,13,16,40,48,52,64,72,84,136,1472	reinterpret_cast<Stub*>(this)->ZeroDwords_4_8();	(empty)	unk1C = o.unk1C; unk20 = o.unk20; unk24 = o.unk24; unk28 = o.unk28; unk2C = o.unk2C; unk30 = o.unk30	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+CCObject	8	1		(empty)		
+EC	8	?				
+Actor	8	1,340,1044				
+Cutscene	8	?				
+ClipRecord	8	68		(empty)		
+TexManager::TextureShape	8	20				
+TexManager::PoolEntry	8	?				
+Gff4::FlatFile::FieldAlignmentGreater	8	?				
+LodMapTraits	7	1				
+Elem	7	4,88				
+InputMapper::KeyWord	7	8				
+Math::VectorUA4f	6	16	(empty)	(empty)		
+Graphics::MaterialSamplerState	6	68				
+Graphics::MaterialShader	6	48				
+CCModule::TagIndexEntry	6	136				
+RefHandle	6	12				
+CutscenePlayer::ActorDependencyList	6	8	(empty)	(empty)	d[0] = o.d[0];	d[0] = o.d[0]; return *this;
+iterator	5	0,8	(empty)			
+AreaEntry	5	80				
+CompareByX	5	?				
+CompareByY	5	?				
+AbilityHeader	5	16				
+ThreatTable::EntryLess	5	1				
+PlotManager::PlotEntry	5	24	memset(this, 0, sizeof(*this));		(empty)	
+Elem24	5	24				
+NxSweepQueryHit	5	16				
+NxVec3	5	12	(empty)	(empty)		
+FacialAnimation::FacialAnimationPlayer::PoseEntry	5	88	(empty)	(empty)	(empty)	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+InputMapper::KeyRecord	5	44				
+std::deque	4	?				
+Messages::PostedMessage	4	8		if (message) message->Slot4(1);	unk0 = o.unk0; PostedObject* p = (PostedObject*)o.unk4; unk4 = p ? p->Slot1() : 0;	
+Gff4::File::FieldLess	4	?				
+Gff4::StructReader	4	16	(empty)			
+Resources	4	4,16	reinterpret_cast<Stub*>(this)->ClearDword_0x0();	Release();		
+AddInsManager::AddInEntry	4	44				
+GameModeRequest	4	16				
+KDCompareX	4	?				
+KDCompareY	4	?				
+ScriptVariable	4	20				
+KeyedEntryList::Entry	4	4,12,13,16,40,48,52,64,72,84,136,1472	reinterpret_cast<Stub*>(this)->ZeroDwords_4_8();	(empty)	unk1C = o.unk1C; unk20 = o.unk20; unk24 = o.unk24; unk28 = o.unk28; unk2C = o.unk2C; unk30 = o.unk30	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d[6] = o.d
+EC::Cutscene::Actor::ClipRecord	4	68		(empty)		
+NxQuat	4	16				
+IDirect3DTexture9	4	4				
+D3DDriver::ScratchTextureKey	4	12				
+OnlineRec28	3	32				
+GUI::SharedMapEntry	3	36				
+std::greater	3	?				
+Multithreading::SynchSafePointerListBase	3	24		(empty)		
+Pathfinding::MapAbstractionBuilder::EdgeRecord	3	16				
+GUI::AtlasEntry	3	20				
+GuiMovieEntry	3	12				
+Elem20	3	20				
+Animation::BlendTreeNode	3	32				
+GraphicsStructures::ModelNodeRecord	3	56				
+EC::RoomBounds	3	28	(empty)			
+FollowerInfo	3	12				
+GUI::GUIPaperdoll::SliderEntry	3	76		(empty)		v = o.v; d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; d[3] = o.d[3]; d[4] = o.d[4]; d[5] = o.d[5]; d
+Rec54	3	84				
+Conversation::Participant	3	20				
+Physics::ActorUserRecord	3	16				
+Physics::ShapeUserRecord	3	12				
+D3DDriver::ShaderMember	3	28				
+Pathfinding::AStarSearch::Node	3	0,4,8,12,20,36,48,56,60,76		(empty)		
+std::ctype	2	?				
+Elem8	2	8	(empty)	(empty)		d[0] = o.d[0]; d[1] = o.d[1]; return *this;
+Elem16	2	16		(empty)		
+GraphicsStructures::Morph::NodeInfo	2	36				
+Core::IndexedList	2	?				
+PartyStoredItem	2	12	(empty)	(empty)	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2];	d[0] = o.d[0]; d[1] = o.d[1]; d[2] = o.d[2]; return *this;
+unk_20byte	2	20				
+unk_key	2	?				
+GUI::AppearanceSliderGroup	2	1				
+Rec40	2	64				
+Rec4C	2	76				
+RefHandleMapTraits	2	?				
+AnimWeightRequests::Request	2	1				
+NxShape	2	4				
+NxGroupsMask	2	16				
+TexManager::TexturePool::Spec	2	16				
+D3DDriver::D3DStateChange	2	16		(empty)		
+IDirect3DQuery9	2	4				
+ECInput::Event	2	1,4,16				
+EC::ModelPlacement::LightmapAtlas	2	?				
+std::num_put	1	?				
+std::num_get	1	?				
+std::numpunct	1	?				
+HCURSOR__	1	?				
+Renderer::LightList::LightBefore	1	?				
+Renderer::SQObject	1	28				
+Renderer::SOMaterialSort::Less	1	?				
+Elem4	1	4	(empty)	(empty)	(empty)	return *this;
+LocString	1	40				
+Elem68	1	68				
+Messages::MessageFactoryEntry	1	36				
+LockerUploadRequest	1	104				
+LockerDownloadRequest	1	72				
+ECFileAccess::DirectoryEntry	1	48,396	(empty)			
+Gff4::Block	1	1,4,8,393220		(empty)		
+ResourceHandle	1	1,8	(empty)	((Multithreading::SynchSafePointer*)this)->Release();		
+Graphics::MaterialState	1	1				
+stdext::checked_array_iterator	1	?				
+std::set	1	1				
+SameViewPred	1	4				
+GuiMovieSet::iterator	1	0,8	(empty)			
+GuiMovie	1	1				
+Elem48	1	48				
+GraphicsStructures::XMLBuilder	1	8	unk4 = 4;	(empty)		
+Record_0x2A4	1	?				
+GuiListEntry	1	4		(empty)		
+GUI::SharedMapHashTraits	1	?				
+LodEntry	1	16				
+QuickslotEntry	1	108				
+std::_Tree::iterator	1	0,8	(empty)			
+Floaty	1	4,44		(empty)		
+AddInInfo	1	?				
+HostilityRow	1	8				
+unk_12byte	1	?				
+unk_4byte	1	?				
+unk_8byte	1	8				
+NamedEntry	1	4		(empty)		
+unk_value	1	?				
+ECBase::ECList::iterator	1	0,8	(empty)			
+PartyPickerEntry	1	228				
+PartyPickerEntryLess	1	?				
+CCWayPoint	1	1104				
+Pred	1	?				
+Elem12	1	12		(empty)		
+Elem0x20	1	?				
+Elem76	1	76				
+FilteredGroupedItemView::EntryKeyLess	1	?				
+Physics::PhysicsActor	1	4,24				
+Console::ConsoleFunc	1	8				
+const_iterator	1	0,8	(empty)			
+XMLParser2::IBuilder	1	4		(empty)		
+D3DDSMSConflict	1	?				
+D3DDISPLAYMODE	1	20				
+std::wstring::const_iterator	1	0,8	(empty)			
+ECInput::IRawInput	1	4		(empty)		
+Input::Binding	1	4,12				
+Eclipse::GroupedInputMappings::GroupedInputs	1	272				
+Eclipse::GroupedInputMappings::GroupedInputs::Mapping	1	8				
+Gff4::File::FieldAlignmentGreater	1	?				
+RIMTree	1	1				
+AnimBase::ClipEventsEntry	1	28				

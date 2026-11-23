@@ -19,7 +19,7 @@ build/claims/
 # local working state: attempts, pipeline logs, queue, triage
 build/
 
-# addr-lib exports: regenerable outputs (methods in docs/exports.md); only tool inputs are tracked
-dev/*
-!dev/to-addr-lib-*-deleting-dtors.tsv
+# dev/: notes and reports are tracked; machine-written tracking data is not
+dev/*.json
+dev/*.jsonl
 *.stackdump

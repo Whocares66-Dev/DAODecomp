@@ -1,0 +1,6 @@
+id	address	subsystem	proposed_name	evidence	model	when
+27183	0x00916B00	ThirdParty:Scaleform	GUI::ScaleformResourceFile::LTell	Slot 5 calls slot 4 Tell and sign-extends its result; shared with GZLibFile.	GPT-6.1 Terra (Codex)	2026-11-20T01:14:50
+28177	0x009471C0	ThirdParty:Scaleform	GRefCountedObject::AddRef	InterlockedExchangeAdd(this+0x18, 1), thiscall; same shape as GRefCountBaseImpl::AddRef with refcount at 0x18	Claude Sonnet (subscription)	2026-11-20T01:31:10
+28558	0x0095DC60	ThirdParty:Scaleform	GFxMorphCharacterDef::GetBounds	vftable slot 7 wrapper calling slot 11 with a GRectF out pointer and returning it (guess from Ghidra class name; weak evidence)	Claude Sonnet (subscription)	2026-11-20T01:41:15
+29122	0x0097B1E0	ThirdParty:Scaleform	GFxCharacter::GetAssociatedByteE4	GFxCharacter inheritance and byte read at offset 0xe4 from virtual slot 0x40 result	GPT-6.1 Terra (Codex)	2026-11-20T01:33:25
+29841	0x009A0320	ThirdParty:Scaleform	Holder::Release	Free-and-null of the pointer at +0x10; class name unknown (no evidence for Holder, stand-in only).	Claude Haiku (subscription)	2026-11-20T01:46:06
