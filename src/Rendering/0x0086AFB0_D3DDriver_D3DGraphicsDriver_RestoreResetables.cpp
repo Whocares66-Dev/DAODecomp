@@ -1,7 +1,9 @@
+#include "D3DDriver/D3DResetableRegistration.h"
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DStateCache.h"
 
 namespace D3DDriver {
+
 struct ResetableDriverLayout {
 public:
     int pad0[0x100 / 4];

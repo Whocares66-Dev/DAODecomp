@@ -12,9 +12,10 @@ public:
     virtual bool Present();
     virtual bool BindSwapSurface();
     virtual void SaveToFile();
-    virtual void OnDeviceReset();
+    virtual void OnDeviceReset(IDirect3DDevice9*);
     virtual void OnDeviceLost(int unused);
-    // The verified base covers +0x10 (unkC) and +0x14 (d3dResource).
+    int unkC;
+    IDirect3DResource9* d3dResource;
     D3DGraphicsDriver* driver;           // +0x18
     IDirect3DSurface9* backBuffer;       // +0x1c
     IDirect3DSurface9* depthStencil;     // +0x20

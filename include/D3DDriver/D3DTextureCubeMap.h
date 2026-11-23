@@ -1,8 +1,9 @@
 #pragma once
+#include "D3DDriver/D3DResetable.h"
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 struct IDirect3DDevice9;
-struct D3DGraphicsDriver;
+namespace D3DDriver { class D3DGraphicsDriver; }
 namespace Graphics {
 class MemoryFootprintTally;
 }
@@ -60,24 +61,10 @@ public:
 }
 
 namespace D3DDriver {
-class D3DResetable {
-public:
-    D3DResetable(D3DGraphicsDriver* d);
-    virtual ~D3DResetable();
-    virtual void ReleaseForReset(int arg);
-    virtual void OnDeviceReset(int* target) = 0;
-    virtual void OnDeviceLost(int unused) = 0;
-    virtual bool IsLost();
-private:
-    int pad0[2];
-};
+
 }
 
-struct IDirect3DCubeTexture9 {
-    virtual long __stdcall QueryInterface(const void* riid, void** ppv);
-    virtual unsigned long __stdcall AddRef();
-    virtual unsigned long __stdcall Release();
-};
+
 
 namespace Graphics {
 class MemoryFootprintTally {
@@ -106,8 +93,8 @@ public:
     virtual void UnlockFace(int face, unsigned level);  // override slot 22, matched, 0x00876530
     virtual void GetMemoryFootprint(int* a, int* b);  // override slot 1 of the table at +4, matched, 0x00874FE0
     virtual int GetTechnique();  /* override slot 0 of the table at +36, not yet matched, named after Graphics::MaterialSemantic::GetTechnique */
-    virtual void ReleaseForReset(int arg);  /* override slot 1 of the table at +48, not yet matched, named after D3DDriver::D3DTexture2D::ReleaseForReset */
-    virtual void OnDeviceReset(int* target);  /* override slot 2 of the table at +48, not yet matched, named after D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceReset */
+    virtual void ReleaseForReset(int unused);  /* override slot 1 of the table at +48, not yet matched, named after D3DDriver::D3DTexture2D::ReleaseForReset */
+    virtual void OnDeviceReset(IDirect3DDevice9* target);  /* override slot 2 of the table at +48, not yet matched, named after D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceReset */
     virtual void OnDeviceLost(int unused);  // override slot 3 of the table at +48, matched, 0x00874D40
     void CreateDeviceTexture(IDirect3DDevice9* device, int, int);
     D3DTextureCubeMap(IDirect3DCubeTexture9* tex, unsigned edge, unsigned levels, unsigned usage,

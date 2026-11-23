@@ -12,9 +12,10 @@ public:
     virtual bool Present();
     virtual bool BindSwapSurface();
     virtual void SaveToFile();
-    virtual void OnDeviceReset();
+    virtual void OnDeviceReset(IDirect3DDevice9*);
     virtual void OnDeviceLost(int unused);
-    // The base storage unkC and d3dResource occupies +0x10 and +0x14.
+    int unkC;
+    IDirect3DResource9* d3dResource;
     D3DGraphicsDriver* driver2;          // +0x18
     IDirect3DSurface9* backBuffer;       // +0x1c
     IDirect3DSurface9* depthStencil;     // +0x20

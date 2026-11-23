@@ -1,4 +1,5 @@
 #pragma once
+#include "D3DDriver/D3DResetable.h"
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
@@ -46,17 +47,7 @@ public:
     unsigned int size1C;
 };
 inline D3DVertexStream::~D3DVertexStream() {}
-class D3DResetable {
-public:
-    D3DResetable(D3DGraphicsDriver*);
-    virtual ~D3DResetable();
-    virtual void ReleaseForReset(int);
-    virtual void OnDeviceReset(IDirect3DDevice9*);
-    virtual void OnDeviceLost(int);
-    virtual void IsLost();
-    D3DGraphicsDriver* driver;
-    bool lost, registered;
-};
+
 class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable {
 public:
     D3DVertexStreamDriver(IDirect3DVertexBuffer9*, unsigned int, unsigned int, void*, int, bool, bool, D3DGraphicsDriver*);

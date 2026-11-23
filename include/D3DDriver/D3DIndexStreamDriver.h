@@ -1,4 +1,5 @@
 #pragma once
+#include "D3DDriver/D3DResetable.h"
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
@@ -42,16 +43,7 @@ public:
 }
 namespace D3DDriver {
 class D3DGraphicsDriver;
-class D3DResetable {
-public:
-    D3DResetable(D3DGraphicsDriver*);
-    virtual ~D3DResetable();
-    virtual void ReleaseForReset();
-    virtual void OnDeviceReset(IDirect3DDevice9*);
-    virtual void OnDeviceLost(int);
-    virtual bool IsLost();
-    char pad0[8];
-};
+
 class D3DIndexStream : public Graphics::IndexRenderStream {
 public:
 

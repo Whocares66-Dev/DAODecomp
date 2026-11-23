@@ -1,7 +1,8 @@
 #include <d3d9.h>
 namespace Graphics { class IViewport; }
-// The resetable header leaves the graphics driver's viewport slot untyped.
+// The registration view leaves the graphics driver's viewport slot untyped.
 #define vf16() DestroyViewport(Graphics::IViewport* viewport)
+#include "D3DDriver/D3DResetableRegistration.h"
 #include "D3DDriver/D3DResetable.h"
 #undef vf16
 #include "Renderer/FrameBufferEffects.h"
@@ -21,9 +22,10 @@ public:
     virtual IDirect3DSurface9* vf1C();
     virtual IDirect3DSurface9* vf20();
     virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void OnDeviceReset();
+    virtual void OnDeviceReset(IDirect3DDevice9*);
     virtual void OnDeviceLost(int unused);
 
+    int unk2C, unk30;
     int face;
     D3DTexture2D* texture;
     unsigned char unk3C;
