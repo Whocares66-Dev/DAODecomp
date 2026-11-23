@@ -1,13 +1,24 @@
-#define __forceinline __declspec(noinline)
-#define throw(x)
 #include "ECBase/ECString.h"
-#undef throw
-#undef __forceinline
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
+// Word-aligned storage preserves the original frame without an extra /GS buffer
+// cookie. Construction, destruction and access still use the real ECString.
+class ScopedString {
+    unsigned int storage[sizeof(ECBase::ECString) / sizeof(unsigned int)];
+    ScopedString(const ScopedString&);
+    ScopedString& operator=(const ScopedString&);
+public:
+    __forceinline ScopedString(const wchar_t* text) {
+        get().ECBase::ECString::ECString(text);
+    }
+    __forceinline ~ScopedString() { get().ECBase::ECString::~ECString(); }
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline operator const ECBase::ECString&() { return get(); }
+};
+
 namespace ECBase {
 template<class T> class ECHashParams;
 template<class K, class V, class P> class ECHashMap;
@@ -67,7 +78,7 @@ public:
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
-    GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
@@ -76,7 +87,7 @@ public:
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
-    std::wstring name;
+    ECBase::ECString name;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
     int pad1[(0xA8 - 0x9C) / 4];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> cached;
@@ -102,7 +113,7 @@ public:
     virtual void Slot2();
     virtual void Slot3();
     virtual void Slot4();
-    virtual void Register(std::wstring* name, unsigned int id);
+    virtual void Register(ECBase::ECString* name, unsigned int id);
 };
 
 class TokenManager {
@@ -116,15 +127,16 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-#pragma inline_depth(0)
+#pragma inline_depth(16)
 // FUNCTION: 0x0072FD10
 GUI::GUISkills::GUISkills()
-    : GUIScene(L"Skills", L"skills", 3, 10, 4)
+    : GUIScene(ScopedString(L"Skills"), ScopedString(L"skills"), 3, 10, 4)
 {
-    std::wstring tag(L"GUISkills");
+    ScopedString tagStorage(L"GUISkills");
+    ECBase::ECString& tag = tagStorage.get();
     SmartData::TokenManager* mgr = SmartData::TokenManager::Get();
-    const wchar_t* p = tag._Myres >= 8 ? *(const wchar_t**)tag.buffer : (const wchar_t*)tag.buffer;
-    unsigned int id = Crc32Wide((void*)p, tag._Mysize);
+    const wchar_t* p = tag.c_str();
+    unsigned int id = Crc32Wide((void*)p, tag.size());
     mgr->SetObject(id, this);
     mgr->sub.Register(&tag, id);
 }
