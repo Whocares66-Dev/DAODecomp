@@ -1,6 +1,6 @@
 #include <stdlib.h>
 // Local declarations for engine conversions absent from the shared header.
-#define Left(...) Left(__VA_ARGS__); static ECString __thiscall FromLong(long, const wchar_t*); std::string FUN_004C3AE0(); ECString& append(const ECString&)
+#define Left(...) Left(__VA_ARGS__); static ECString __thiscall FromLong(long, const wchar_t*); std::string FUN_004C3AE0()
 #include "ECBase/ECString.h"
 #undef Left
 namespace GUI { class GUILogin { public: void ShowErrorResult(int,int,int); }; }
