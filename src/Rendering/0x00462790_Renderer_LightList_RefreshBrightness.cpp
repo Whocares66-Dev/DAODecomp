@@ -1,10 +1,8 @@
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-// The reference header carries a separate, layout-only vector declaration.
-#define vector LightReferenceVector
 #include "Renderer/ObjectNodeLightReference.h"
-#undef vector
+// ObjectNodeLight supplies its own vector layout.
+#define std ObjectNodeContainers
 #include "GraphicsStructures/ObjectNodeLight.h"
+#undef std
 
 namespace General {
 template<class T> class SafePointer {
