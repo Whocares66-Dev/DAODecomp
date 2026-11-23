@@ -1,5 +1,26 @@
-#include <StdWString.h>
+#include <xstring>
+// VC8 wide-string layout with the executable's out-of-line operations.
+namespace std {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
+public:
+    basic_string();
+    basic_string(const wchar_t*);
+    basic_string(const basic_string&);
+    ~basic_string();
+    const wchar_t* c_str() const { return cap >= 8 ? ptr : (const wchar_t*)storage; }
+    unsigned size() const { return length; }
+    int allocatorStorage;
+    union { unsigned storage[4]; wchar_t* ptr; };
+    unsigned length, cap;
+};
+}
+#define STDWSTRING_H
+#define DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP
 #include <CKeyboardLCD.h>
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #undef RegisterClass
 #undef GetClassInfo
 #include "Messages/MessageReceiver.h"
@@ -14,17 +35,12 @@ struct NamedMemberLookup {};
 
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    explicit vector(unsigned int count);
-    vector(const vector& o);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-
-}
+template<> std::vector<std::wstring>::vector(size_type);
+template<> std::vector<unsigned>::vector(size_type);
+template<> std::vector<void*>::vector(size_type);
+template<> void std::vector<std::wstring>::_Tidy();
+template<> void std::vector<unsigned>::_Tidy();
+template<> void std::vector<void*>::_Tidy();
 
 unsigned int Crc32Wide(const void* data, int length);
 
@@ -64,47 +80,11 @@ public:
 };
 }
 
-namespace Messages {
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
-
-#include "Messages/IObservable.h"
-namespace Messages {
-class Observable : public IObservable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers(void*);
-    int observers;
-};
-}
 namespace ECBase {
 template<class K> struct ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
 }
 namespace SmartData {
-// The shared header marks HasMember pure; the original inherits this implementation.
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int) = 0;
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int);
-    virtual void AddMember(unsigned int, void*) = 0;
-    virtual void RemoveMember(unsigned int) = 0;
-    virtual unsigned char SetMemberName(void*, unsigned int) = 0;
-};
 template<class K, class V, class P, class L, class S, class O>
 class Attribute<ECBase::ECHashMap<K,V,P>, L,S,O> : public IAttribute, public Messages::Observable {
 public:
@@ -113,6 +93,15 @@ public:
     virtual void AddMember(unsigned int,void*);
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void*,unsigned int);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void*);
     int padC[12];
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
@@ -270,7 +259,7 @@ CClientExoApp::CClientExoApp()
     {
         std::wstring name(L"CClientExoApp");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int key = Crc32Wide(name.c_str(), name.size);
+        unsigned int key = Crc32Wide(name.c_str(), name.size());
         tm->SetObject(key, this);
         tm->inner4.SetMemberName(&name, key);
     }
@@ -280,25 +269,25 @@ CClientExoApp::CClientExoApp()
     }
     {
         std::wstring n(L"ModuleInfoList");
-        unsigned int h = Crc32Wide(n.c_str(), n.size);
+        unsigned int h = Crc32Wide(n.c_str(), n.size());
         static_cast<NamedAttributes*>(this)->AddMember(h, &attr58);
         static_cast<NamedAttributes*>(this)->SetMemberName(&n, h);
     }
     {
         std::wstring n(L"VersionString");
-        unsigned int h = Crc32Wide(n.c_str(), n.size);
+        unsigned int h = Crc32Wide(n.c_str(), n.size());
         static_cast<NamedAttributes*>(this)->AddMember(h, &attr74);
         static_cast<NamedAttributes*>(this)->SetMemberName(&n, h);
     }
     {
         std::wstring n(L"Paused");
-        unsigned int h = Crc32Wide(n.c_str(), n.size);
+        unsigned int h = Crc32Wide(n.c_str(), n.size());
         static_cast<NamedAttributes*>(this)->AddMember(h, &pausedFlag);
         static_cast<NamedAttributes*>(this)->SetMemberName(&n, h);
     }
     {
         std::wstring n(L"UserPaused");
-        unsigned int h = Crc32Wide(n.c_str(), n.size);
+        unsigned int h = Crc32Wide(n.c_str(), n.size());
         static_cast<NamedAttributes*>(this)->AddMember(h, &secondPausedFlag);
         static_cast<NamedAttributes*>(this)->SetMemberName(&n, h);
     }

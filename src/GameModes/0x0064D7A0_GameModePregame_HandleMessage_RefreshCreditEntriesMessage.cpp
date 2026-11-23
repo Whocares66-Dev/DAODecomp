@@ -1,38 +1,8 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t*);
-    ~wstring();
-    int pad[7];
-};
-template<class T> class vector {
-public:
-    vector(const vector&);
-    void push_back(const T&);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    int unk0;
-    T* first;
-    T* last;
-    T* capacity;
-    unsigned size() const { return first == 0 ? 0 : last-first; }
-};
-}
-namespace ECBase { class ECString { public: char pad[28]; ~ECString() { ((std::wstring*)this)->~wstring(); } operator const std::wstring&() const { return *(const std::wstring*)this; } }; }
-class String { public: ECBase::ECString ToLowerAscii(); };
-class AddInRecord { public:
-    int pad0[7]; String name; char pad20[0x2a4-0x20];
-    void* GetLocalizedText();
-};
-namespace ECBase {
-class ECString;
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool);
-    static T s_default;
-    T& operator[](unsigned i) { return !this->first || i>=this->size() ? s_default : this->first[i]; }
-};
-}
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#define DAO_CREDITS_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"
+#include "AddInRecord.h"
+
 namespace SmartData {
 class NoMemberLookup; class IndexedMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class L,class S,class N> class Attribute {
@@ -42,17 +12,22 @@ public:
     int pad[10];
 };
 }
+namespace std {
+template<> class vector<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>, allocator<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > > {
+public:
+    void push_back(const SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>&);
+    int pad[4];
+};
+}
 typedef SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AttrS;
-class Stub { public: ECBase::ECDynArray<AttrS>* GetAddress_0xC(); int pad[7]; };
 class LocString { public:
     LocString(unsigned);
     void* GetText();
     int pad[2]; std::wstring text; int unk24;
 };
-class EclipseGame { public: static EclipseGame* Get(); std::vector<AddInRecord>* GetAddInManager(); };
 namespace ECResMan { class ResMan { public: bool HasResource(const std::wstring&); }; ResMan* Manager(); }
 class GameModePregame { public:
-    int pad0[0x9c/4]; Stub member9C; ECBase::ECDynArray<std::wstring> memberB8;
+    int pad0[0x9c/4]; Stub member9C; char pad9D[27]; ECBase::ECDynArray<std::wstring> memberB8;
     static ECBase::ECString MakeCreditsFileName(const std::wstring&);
     bool HandleMessage_RefreshCreditEntriesMessage(const struct RefreshCreditEntriesMessage& msg);
 };
@@ -60,7 +35,7 @@ __forceinline void AppendCredit(ECBase::ECDynArray<AttrS>* entries, void* text) 
 // FUNCTION: 0x0064D7A0
 bool GameModePregame::HandleMessage_RefreshCreditEntriesMessage(const struct RefreshCreditEntriesMessage& msg)
 {
-    ECBase::ECDynArray<AttrS>* entries = member9C.GetAddress_0xC();
+    ECBase::ECDynArray<AttrS>* entries = (ECBase::ECDynArray<AttrS>*)member9C.GetAddress_0xC();
     entries->Clear(false);
     ECBase::ECDynArray<std::wstring>* files = &memberB8;
     files->Clear(false);
@@ -70,7 +45,7 @@ bool GameModePregame::HandleMessage_RefreshCreditEntriesMessage(const struct Ref
     int count = records.size();
     for (int i=0; i<count; ++i) {
         ECBase::ECDynArray<AddInRecord>& addins = (ECBase::ECDynArray<AddInRecord>&)records;
-        ECBase::ECString lower = addins[i].name.ToLowerAscii();
+        ECBase::ECString lower = ((String&)addins[i].w1c).ToLowerAscii();
         ECBase::ECString filename = MakeCreditsFileName(lower);
         if (ECResMan::Manager()->HasResource(filename)) {
             { AttrS entry(addins[i].GetLocalizedText()); entries->push_back(entry); }

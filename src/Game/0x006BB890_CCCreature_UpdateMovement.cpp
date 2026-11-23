@@ -1,11 +1,13 @@
 #include "RootMotion.h"
 
 #include "SEffectsHolder.h"
+// RootMotion and MovementPath each declare a legacy Vector3 helper.
+#define Vector3 MovementPathVector3
+#include "MovementPath.h"
+#undef Vector3
 struct CameraMovementState { bool flag; float value; bool IsFloatAt0x4_NotNegative(); };
 
 class AnimBase { public: int pad0[0x80/4]; RootMotion rootMotion;  };
-
-class MovementPath { public: int inTheWayState; int inTheWayTimerMs; };
 
 struct __declspec(align(16)) MovementUpdate {
 

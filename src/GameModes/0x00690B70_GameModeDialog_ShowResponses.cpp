@@ -3,6 +3,7 @@
 #include "SmartData/IAttribute.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
+#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
@@ -40,16 +41,6 @@ struct vector<unsigned int> {
 }
 
 namespace Gff4 {
-// StructReader.h conflicts with the verified ImageView.h and TemplateView.h.
-class StructReader {
-public:
-    ImageHeader* image;
-    unsigned int imageSize;
-    int unk8;
-    char* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
 class GenericRef {
 public:
     ImageHeader* image;
@@ -156,7 +147,8 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int>* replies, unsigned 
                 gImage = 0;
                 gSize = 0;
             } else {
-                listPtr = (int)root.image + ofs + root.image->dataBase;
+                const int dataBase = reinterpret_cast<const int*>(root.image)[6];
+                listPtr = (int)root.image + ofs + dataBase;
                 gImage = root.image;
                 gSize = root.imageSize;
             }

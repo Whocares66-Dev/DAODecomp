@@ -1,16 +1,32 @@
+#define DAO_TOKEN_WSTRING_OPERATIONS
+#define DAO_WSTRING_UNION_BUFFER
+#define DAO_GUI_WSTRING_OPERATIONS
+#define DAO_CONTENT_WSTRING_OPERATIONS
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
 #include <stddef.h>
+#include "EquipmentChangedMessage.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+
+#undef GetClassInfo
+#undef RegisterClass
 
 class CCCreature;
 
 namespace std {
-template<class A,class B> struct pair;
-class wstring {
+template<class T> class vector<T*, allocator<T*> > {
 public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
+    vector(unsigned int n);
+    void _Tidy() throw();
+    ~vector() { ((vector<void*>*)this)->_Tidy(); }
+    int pad[4];
 };
-template<class T> class vector {
+template<> class vector<unsigned int, allocator<unsigned int> > {
 public:
     vector(unsigned int n);
     void _Tidy() throw();
@@ -26,7 +42,6 @@ template<class T> class _Tree { public:
 }
 
 namespace ECBase {
-class ECString : public std::wstring { public: ECString(const wchar_t* s) : std::wstring(s) {} };
 template<class T> class ECDynArray : public std::vector<T> {
 public:
     ECDynArray(unsigned int n) : std::vector<T>(n) {}
@@ -52,27 +67,18 @@ public: Attribute(const std::vector<T>& value); ~Attribute(); int pad[7];
 template<> class Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification> {
 public: Attribute(const bool& value) throw(); ~Attribute(); int pad[4];
 };
-class TokenStringNotifier {
-public:
-    TokenStringNotifier(const std::wstring& path, void* arg2, void* arg3);
-    ~TokenStringNotifier();
-    int pad[0x13];
-};
-class IAttribute { public: virtual void* FindMember(unsigned int); virtual ~IAttribute(); };
 class NamedMemberLookup;
 }
 namespace ECBase { template<class T> class ECHashParams; template<class K,class V,class P> class ECHashMap; }
-namespace Messages {
-class MessageReceiver { public:
- virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass();
- virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4;
-};
-class Observer { public: virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int pad[4]; };
-class MessageObserver : public MessageReceiver, public Observer { public: virtual void OnNotify(void*); virtual ~MessageObserver(); };
-class Observable { public: virtual ~Observable(); int pad[13]; };
-}
 namespace SmartData {
-template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); };
+template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable { public: virtual void* FindMember(unsigned int); virtual ~Attribute();
+ virtual void AddMember(unsigned, void*); virtual void RemoveMember(unsigned);
+ virtual unsigned char SetMemberName(void*,unsigned); virtual void* GetMemberName(unsigned);
+ virtual void vf20(); virtual void SetFromText(void*); virtual void* GetTextInto(void*);
+ virtual void* GetText(void*); virtual double GetNumber();
+ virtual void* CreateMemberIterator();
+ int pad[12];
+};
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
 public: SmartObject(); virtual ~SmartObject();
 };
@@ -86,20 +92,6 @@ public:
     int pad[2];
 };
 }
-
-namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void GetType(); virtual void* Clone(); virtual void InitType(); virtual void vfC(); virtual ~Message();
-};
-}
-
-class EquipmentChangedMessage : public Messages::Message {
-public:
-    EquipmentChangedMessage() {}
-    virtual void GetType();
-};
 
 #include <Quaternion.h>
 #include <stdlib.h>
@@ -115,13 +107,23 @@ namespace Renderer { class Renderer; }
 
 namespace GUI {
 class HeadPreset { public: struct ModelWeight; };
+}
+namespace std {
+template<> class vector<GUI::HeadPreset::ModelWeight, allocator<GUI::HeadPreset::ModelWeight> > {
+public: vector(unsigned); ~vector() { ((vector<void*>*)this)->_Tidy(); } int pad[4];
+};
+template<> class vector<pair<wstring,int>, allocator<pair<wstring,int> > > {
+public: vector(unsigned); ~vector() { ((vector<void*>*)this)->_Tidy(); } int pad[4];
+};
+}
+namespace GUI {
 class GUIPaperdoll : public SmartData::SmartObject {
 public:
     class CharData; class Command; class CommandCreateMorph;
     GUIPaperdoll(int arg1, int arg2);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIPaperdoll();
     static float s_initialCameraPitch;
@@ -182,7 +184,7 @@ GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
       flag6C(0), obj70(0), obj74(0),
       sync78(0),
       p80(0), p84(0), unk88(0),
-      tsn8C(ECBase::ECString(L"GUI.SelectedChar.Equipment"), new EquipmentChangedMessage(), this),
+      tsn8C((void*)&ECBase::ECString(L"GUI.SelectedChar.Equipment"), new EquipmentChangedMessage(), this),
       flagD9(1),
       vecF0(0),
       attr100(std::vector<CharData*>(0)),

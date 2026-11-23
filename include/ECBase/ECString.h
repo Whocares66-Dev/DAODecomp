@@ -8,7 +8,7 @@
 #include <xstring>
 namespace std {
 template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >
-#if !defined(DAO_ADOPT_AREA_LOAD_TYPES) && !defined(DAO_TOKEN_WSTRING_OPERATIONS)
+#if !defined(DAO_ADOPT_AREA_LOAD_TYPES) && !defined(DAO_TOKEN_WSTRING_OPERATIONS) && !defined(DAO_CREDITS_WSTRING_OPERATIONS)
     : public _String_val<wchar_t, allocator<wchar_t> >
 #endif
 {
@@ -16,7 +16,10 @@ public:
     typedef __w64 unsigned size_type;
     typedef _String_iterator<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > iterator;
     typedef _String_const_iterator<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > const_iterator;
-#if defined(DAO_TOKEN_WSTRING_OPERATIONS) || defined(DAO_ADOPT_AREA_LOAD_TYPES)
+#if defined(DAO_CREDITS_WSTRING_OPERATIONS)
+    unsigned allocatorStorage;
+    unsigned buffer[4];
+#elif defined(DAO_TOKEN_WSTRING_OPERATIONS) || defined(DAO_ADOPT_AREA_LOAD_TYPES)
     unsigned allocatorStorage;
 #ifdef DAO_WSTRING_UNION_BUFFER
     union { wchar_t buffer[8]; wchar_t* heap; };
@@ -41,7 +44,7 @@ public:
     explicit basic_string(const allocator<wchar_t>&) { _Tidy(); }
     void _Eos(unsigned n) { _Mysize = n; _Myptr()[n] = 0; }
     void _Tidy(bool built = false, unsigned newsize = 0) {
-#if defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_TOKEN_WSTRING_OPERATIONS)
+#if defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_TOKEN_WSTRING_OPERATIONS) || defined(DAO_CREDITS_WSTRING_OPERATIONS)
         if (built && _Myres >= 8) allocator<wchar_t>().deallocate(*(wchar_t**)buffer, _Myres + 1);
 #else
         if (built && _Myres >= 8) _Alval.deallocate(*(wchar_t**)buffer, _Myres + 1);
@@ -70,7 +73,7 @@ public:
 #endif
 #pragma intrinsic(wcslen)
     basic_string(const wchar_t*, unsigned);
-#if defined(DAO_CONTENT_WSTRING_OPERATIONS) || defined(DAO_WSTRING_CONCAT_OPERATIONS) || defined(DAO_GFF_WSTRING_OPERATIONS) || defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_CONSOLE_WSTRING_OPERATIONS) || defined(DAO_TOKEN_WSTRING_OPERATIONS)
+#if defined(DAO_CONTENT_WSTRING_OPERATIONS) || defined(DAO_WSTRING_CONCAT_OPERATIONS) || defined(DAO_GFF_WSTRING_OPERATIONS) || defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_CONSOLE_WSTRING_OPERATIONS) || defined(DAO_TOKEN_WSTRING_OPERATIONS) || defined(DAO_CREDITS_WSTRING_OPERATIONS)
     ~basic_string();
 #elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
     ~basic_string() throw();
@@ -159,7 +162,11 @@ void* operator_new(unsigned int);
 void operator_delete(void*) throw();
 
 namespace ECBase {
-class ECString : public std::wstring {
+class ECString
+#ifndef DAO_CREDITS_WSTRING_OPERATIONS
+    : public std::wstring
+#endif
+{
 public:
 #ifdef DAO_WSTRING_CONCAT_OPERATIONS
     using std::wstring::operator=;
@@ -171,12 +178,16 @@ public:
         return textref()[textref().size()];
     }
 #endif
+#ifdef DAO_CREDITS_WSTRING_OPERATIONS
+    char storage[sizeof(std::wstring)];
+    operator const std::wstring&() const { return textref(); }
+#endif
     static wchar_t s_emptyChars[];
     struct Layout { int unk0; void* data4; int unk8, unkC, unk10, unk14; unsigned capacity18; };
     Layout& layout() { return *(Layout*)this; }
     const Layout& layout() const { return *(const Layout*)this; }
-    std::wstring& textref() { return *this; }
-    const std::wstring& textref() const { return *this; }
+    std::wstring& textref() { return *(std::wstring*)this; }
+    const std::wstring& textref() const { return *(const std::wstring*)this; }
     unsigned long long ToInt64();
     bool EqualsNoCase(ECString* other);
     const wchar_t* c_str() const {
@@ -204,7 +215,9 @@ public:
     int ReplaceFirst(ECString* from, ECString* to, int start);
     void ReplaceAll(ECString* from, ECString* to);
     static void __cdecl Format(void* dest, unsigned short* format, ...);
-#if defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_TOKEN_WSTRING_OPERATIONS) || defined(DAO_ADOPT_STORE_TYPES)
+#ifdef DAO_CREDITS_WSTRING_OPERATIONS
+    __forceinline ~ECString() { textref().~basic_string(); }
+#elif defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_TOKEN_WSTRING_OPERATIONS) || defined(DAO_ADOPT_STORE_TYPES)
     __forceinline ~ECString() {}
 #ifdef DAO_ADOPT_AREA_LOAD_TYPES
     __forceinline explicit ECString(const char* text) : std::wstring(text) {}
@@ -224,7 +237,9 @@ public:
 #ifdef DAO_GUI_WSTRING_OPERATIONS
     __forceinline ECString(const wchar_t* text) : std::wstring(text) {}
 #endif
+#ifndef DAO_CREDITS_WSTRING_OPERATIONS
     __forceinline explicit ECString(const std::wstring& text) : std::wstring(text) {}
+#endif
     ECString Right(unsigned n);
     int FUN_004C10F0(const wchar_t*, unsigned);
     int FUN_004C10C0(void* chars, int n);

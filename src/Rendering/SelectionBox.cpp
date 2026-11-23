@@ -418,7 +418,7 @@ GraphicsStructures::SelectionBox::SelectionBox(unsigned char r, unsigned char g,
 	this->drawBatch = 0;
 	this->vertexBuffer = 0;
 	this->visible = false;
-	this->unk4 = true;
+	this->pending = true;
 	g_graphics->RegisterOperation(this);
 	unsigned char* p = (unsigned char*)&this->vertices[0] + 0x10;
 	int i = 5;

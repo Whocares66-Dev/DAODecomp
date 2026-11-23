@@ -1,31 +1,22 @@
+#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+
+// The adopted headers already supply the vector and mutex declarations.
+#define DAO_DECL_VECTOR
+#define DAO_DECL_MUTEX
 #include "../../include/Multithreading/SynchSafePointerListBase.h"
+
+// The executable supplies these out-of-line vector members.
+namespace std {
+template<> vector<void*>::vector(size_type count);
+template<> void vector<void*>::_Tidy() throw();
+}
 
 namespace Core {
 class Core {
 public:
     void GetVectorRange(void* outBegin, void* outEnd);
 
-};
-}
-
-namespace Multithreading {
-class ScopedLock {
-public:
-    int pad0[2];
-    ScopedLock(void* mutex, bool lockNow);
-    ~ScopedLock();
-    bool Lock(int timeout);
-    bool Unlock();
-
-};
-}
-
-namespace Multithreading {
-class SynchSafeDeleteQueue {
-public:
-    static SynchSafeDeleteQueue* Get();
-    void Add(void* p);
-void Remove(void* p);
 };
 }
 

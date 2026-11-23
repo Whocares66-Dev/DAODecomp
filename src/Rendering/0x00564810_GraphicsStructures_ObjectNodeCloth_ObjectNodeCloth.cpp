@@ -1,10 +1,12 @@
-#include <vector>
+#include "Renderer/LightState.h"  // verified class header (tools/adopt.py)
 template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
+#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
+#undef Vector4f
 
 // PhysicsCloth carries its own unsigned footprint interface and actor vector.
 #define vector ClothActorVector
@@ -16,7 +18,9 @@ template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #define PhysicsObject ObjectNodePhysicsObject
 #define Vector4f ObjectNodeVector4f
 #define Sphere ObjectNodeSphere
+#define Matrix4x4f ObjectNodeMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
+#undef Matrix4x4f
 #undef Sphere
 #undef Vector4f
 #undef PhysicsObject
@@ -30,16 +34,6 @@ class IRenderableNode {
 public:
     virtual ~IRenderableNode();
     int pad0[0x24 / 4];
-};
-
-}
-
-namespace Renderer {
-
-class LightState {
-public:
-    ~LightState();
-    int pad0[0x224 / 4];
 };
 
 }
@@ -65,6 +59,7 @@ public:
 private:
     int pad0[(0x1b0 - 0x1a8) / 4];
     Renderer::LightState lightState;
+    int lightStatePadding[(0x224 - sizeof(Renderer::LightState)) / 4];
     Physics::PhysicsCloth* physicsCloth;
     int restMesh;
     bool tearable;

@@ -1,8 +1,8 @@
-// AABB carries its own, smaller CollisionObject base declaration.
-#define CollisionObject CollisionObjectWithBounds
-#include "Math/CollisionObject.h"
-#undef CollisionObject
+#include "Renderer/LightState.h"
+// AABB uses an aligned vector, unlike the light parameter registers.
+#define Vector4f AABBVector4f
 #include "Math/AABB.h"
+#undef Vector4f
 // Sphere's vector has the same components but different alignment.
 #define Vector4f SphereVector4f
 #include "Math/Sphere.h"
@@ -11,25 +11,11 @@
 inline Math::CollisionObject::~CollisionObject() {}
 inline Math::Sphere::~Sphere() {}
 namespace std {
-template<class T> class vector {
-public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
 class wstring {
 public:
     wstring();
     ~wstring();
     int pad[7];
-};
-}
-
-namespace Renderer {
-class LightState {
-public:
-    ~LightState();
-    int pad[0x220 / 4];
 };
 }
 
@@ -89,6 +75,7 @@ public:
     int pad1[(0x110 - 0x104) / 4];
     Math::Sphere bounds;
     Renderer::LightState lightState;
+    char padLightState[0x10];
     Math::AABB cameraBounds1;
     struct CameraBounds : Math::AABB { ~CameraBounds() {} } cameraBounds;
     void* unk5E0;

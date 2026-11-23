@@ -1,16 +1,11 @@
 #pragma once
 
-namespace Messages {
-struct ClassInfo {
-    void* name;
-    ClassInfo* parent;
-
-};
-}
+#include "Messages/ClassInfo.h"
 
 namespace Messages {
 class Message {
 public:
+    Message();
     Message(const Message& other);
     virtual void * GetType();
     virtual void * Clone() = 0;
@@ -29,6 +24,7 @@ public:
     virtual void * InitType();  // override slot 2, matched, 0x007B1EB0
     virtual void * GetName();  // new slot 6, matched, 0x007B1ED0
     static Messages::ClassInfo s_classInfo;
+    EquipmentChangedMessage() {}
     EquipmentChangedMessage(const EquipmentChangedMessage& other) : Messages::Message(other) {}
     struct GetType {
         static unsigned int s_guard;

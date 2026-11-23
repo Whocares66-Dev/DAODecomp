@@ -1,5 +1,7 @@
 #include <intrin.h>
-__forceinline void ZeroPosition(float* p) { p[0]=0.0f; p[1]=0.0f; p[2]=0.0f; }
+#include "IGameRenderOperation.h"  // verified class header (tools/adopt.py)
+#include "MinimapRenderOperation.h"  // verified class header (tools/adopt.py)
+#include "MinimapRefreshOperation.h"  // verified class header (tools/adopt.py)
 class IGameRenderOperation;
 namespace Eclipse {
 class IGraphicsInternal {
@@ -74,45 +76,6 @@ public:
 };
 }
 extern Eclipse::IGraphicsInternal* g_graphics;
-class ExploredAreaMap;
-namespace GUI { class GUIMap; }
-class IGameRenderOperation {
-public:
-    virtual ~IGameRenderOperation();
-    virtual void Execute() = 0;
-    virtual void Restore() = 0;
-    bool pending;
-    IGameRenderOperation() : pending(false) {}
-};
-class MinimapRenderOperation : public IGameRenderOperation {
-public:
-    virtual void Execute();
-    virtual void Restore();
-    char pad1[8];
-    float unk10[3];
-    int unk1C;
-    GUI::GUIMap* guiMap;
-    char pad2[0xc];
-    MinimapRenderOperation() { ZeroPosition(unk10); guiMap=0; }
-};
-class MinimapRefreshOperation : public MinimapRenderOperation {
-public:
-    virtual void Execute();
-    virtual void Restore();
-    float brushScale;
-    ExploredAreaMap* exploredMap;
-    char pad1[8];
-    MinimapRefreshOperation() : exploredMap(0) {}
-};
-class ExploredAreaMap {
-public:
-    float left, bottom, right, top;
-    unsigned char* bits;
-    int bitsSize, width, height; volatile int lastCellX; int lastCellY;
-    MinimapRenderOperation* renderOperation;
-    MinimapRefreshOperation* refreshOperation;
-    ExploredAreaMap();
-};
 // FUNCTION: 0x007C9890
 ExploredAreaMap::ExploredAreaMap() {
     left = 0.0f; _ReadWriteBarrier(); bottom = 0.0f; bits = 0; _ReadWriteBarrier(); right = 0.0f; bitsSize = 0; _ReadWriteBarrier(); top = 0.0f; width = 0; height = 0; lastCellX = 0; lastCellY = 0;

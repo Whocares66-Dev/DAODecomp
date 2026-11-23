@@ -1,4 +1,45 @@
 #pragma once
+// Legacy callers supply their own STL declarations and iterator specializations.
+#ifdef DAO_CREDITS_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"
+
+struct PrereqItem;
+class AddInRecord;
+namespace std {
+template<> class vector<PrereqItem, allocator<PrereqItem> > {
+public:
+    int pad[4];
+    vector(unsigned int);
+    vector(const vector&);
+    void _Tidy();
+    ~vector() { _Tidy(); }
+    void* operator=(void*);
+};
+template<> class vector<AddInRecord, allocator<AddInRecord> > {
+public:
+    vector(const vector&);
+    void push_back(const AddInRecord&);
+    void _Tidy();
+    ~vector() { _Tidy(); }
+    int unk0;
+    AddInRecord* first;
+    AddInRecord* last;
+    AddInRecord* capacity;
+    unsigned size() const;
+};
+}
+namespace ECBase {
+template<class T> class ECDynArray : public std::vector<T> {
+public:
+    void* operator=(void*);
+    void Clear(bool);
+    static T s_default;
+    T& operator[](unsigned i) {
+        return !this->first || i>=this->size() ? s_default : this->first[i];
+    }
+};
+}
+#else
 namespace std { class wstring; }
 namespace ECBase {
 class ECString {
@@ -33,6 +74,7 @@ public:
 };
 }
 struct PrereqItem;
+#endif
 class AddInRecord {
 public:
     AddInRecord();
@@ -100,7 +142,11 @@ inline bool __stdcall operator<(AddInRecord a, AddInRecord b)
 
 class String {
 public:
+#ifdef DAO_CREDITS_WSTRING_OPERATIONS
+    ECBase::ECString ToLowerAscii();
+#else
     std::wstring ToLowerAscii();
+#endif
     float WideToFloat();
 };
 
@@ -120,6 +166,9 @@ public:
     int pad0[0xc8 / 4];
     GameObj* unkC8;
     static EclipseGame* Get();
+#ifdef DAO_CREDITS_WSTRING_OPERATIONS
+    std::vector<AddInRecord>* GetAddInManager();
+#endif
 };
 
 class Stub {
@@ -135,3 +184,9 @@ struct CClientOptions {
 extern CClientOptions* g_ClientOptions;
 
 
+
+#ifdef DAO_CREDITS_WSTRING_OPERATIONS
+inline unsigned std::vector<AddInRecord, std::allocator<AddInRecord> >::size() const {
+    return first == 0 ? 0 : unsigned(last - first);
+}
+#endif

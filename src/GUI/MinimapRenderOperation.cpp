@@ -6,7 +6,7 @@ void MinimapRenderOperation::Execute()
 {
     if (this->guiMap != 0) {
         this->guiMap->BeginMaskRender(false);
-        this->guiMap->StampBrush((float*)&this->pad1[0x10 - 0x5]);
+        this->guiMap->StampBrush(this->unk10);
         this->guiMap->EndMaskRender();
     }
     this->pending = 0;
