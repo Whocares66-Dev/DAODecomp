@@ -59,7 +59,7 @@ public:
 
 
 __forceinline bool IteratorValid(const ItemIteratorHandle& it) {
-    return it.handle != 0 && ((ItemIteratorImpl*)it.handle)->IsValid();
+    return it.handle != 0 && ((ItemIteratorImpl*)it.handle)->IsValidBool();
 }
 
 struct ItemLocationKey {

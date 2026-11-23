@@ -17,12 +17,16 @@ SlotItemIteratorImpl::SlotItemIteratorImpl(void* map)
 
 // From src/Game/0x007F4E70_SlotItemIteratorImpl_CurrentLocation.cpp
 // FUNCTION: 0x007F4E70
-SlotLocation* SlotItemIteratorImpl::CurrentLocation(SlotLocation* out) {
+struct ItemLocation { Pair64 a, b, c; };
+
+ItemLocation SlotItemIteratorImpl::CurrentLocation() {
+    ItemLocation location;
+    ItemLocation* out = &location;
     int k = MapItemIteratorImpl::Key();
     out->a.lo = 0;
     out->a.hi = 0;
     out->b = Make(k, 0xffffffff);
     out->c.lo = 0xffffffff;
     out->c.hi = 0xffffffff;
-    return out;
+    return location;
 }

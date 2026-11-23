@@ -42,26 +42,16 @@ struct TreeIter {
         return &((TNode*)node)->val;
     }
 };
-class ItemIteratorImpl {
-public:
-    ItemIteratorImpl() {}
-    virtual ~ItemIteratorImpl();
-    virtual void Next() = 0;
-    virtual void Previous() = 0;
-    virtual bool IsValid() = 0;
-    virtual int Current() = 0;
-    virtual void CurrentId() = 0;
-    virtual void* CurrentLocation(void* outRecord) = 0;
-};
+#include "ItemIteratorImpl.h"
 class MapItemIteratorImpl : public ItemIteratorImpl {
 public:
     MapItemIteratorImpl(void* map);
     virtual ~MapItemIteratorImpl();
     virtual void Next();
     virtual void Previous();
-    virtual bool IsValid();
-    virtual int Current();
-    virtual void CurrentId();
+    virtual int IsValid();
+    virtual CCItem* Current();
+    virtual int CurrentId();
     int Key();
     std::map<unsigned int, CCItem*>* map;
     TreeIter it;

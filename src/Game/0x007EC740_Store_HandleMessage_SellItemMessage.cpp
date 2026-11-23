@@ -20,7 +20,7 @@ class CCCreature;
 static __forceinline bool Valid(const ItemIteratorHandle& it)
 {
     ItemIteratorImpl* handle = reinterpret_cast<ItemIteratorImpl*>(it.handle);
-    return handle && handle->IsValid();
+    return handle && handle->IsValidBool();
 }
 
 static __forceinline CCItem* Current(const ItemIteratorHandle& it)

@@ -34,7 +34,7 @@ public:
     void* CopyPointeeVfunc6Struct24(void* out);
 };
 
-__forceinline bool IteratorValid(const ItemIteratorHandle& it) { if (it.handle) { if (((ItemIteratorImpl*)it.handle)->IsValid()) return true; } return false; }
+__forceinline bool IteratorValid(const ItemIteratorHandle& it) { if (it.handle) { if (((ItemIteratorImpl*)it.handle)->IsValidBool()) return true; } return false; }
 __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0; }
 __forceinline void IteratorNext(const ItemIteratorHandle& it) { if (it.handle) ((ItemIteratorImpl*)it.handle)->Next(); }
 __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->CurrentId() : -1; }

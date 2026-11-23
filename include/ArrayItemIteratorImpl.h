@@ -1,6 +1,5 @@
 #pragma once
 #include <ItemIteratorImpl.h>
-inline ItemIteratorImpl::~ItemIteratorImpl() {}
 #include <xutility>
 namespace SmartData { class Attribute { public: int pad0[3]; int unkC; int Get(); }; }
 class CCItem { public: int unk0; SmartData::Attribute field_0x4; };
@@ -27,7 +26,7 @@ public:
     virtual ~ArrayItemIteratorImpl();
     virtual void Next();
     virtual void Previous();
-    virtual bool IsValid();
+    virtual int IsValid();
     virtual CCItem* Current();
     virtual int CurrentId();
     virtual ItemLocation CurrentLocation();

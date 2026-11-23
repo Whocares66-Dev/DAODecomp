@@ -18,7 +18,7 @@ typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData:
 typedef SmartData::Attribute<ItemRepository*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> InventoryAttribute;
 
 __forceinline bool IteratorValid(ItemIteratorHandle& it) {
-    return it.handle && ((ItemIteratorImpl*)it.handle)->IsValid();
+    return it.handle && (unsigned char)((ItemIteratorImpl*)it.handle)->IsValid();
 }
 __forceinline CCItem* IteratorCurrent(ItemIteratorHandle& it) {
     if (it.handle) return ((ItemIteratorImpl*)it.handle)->Current();

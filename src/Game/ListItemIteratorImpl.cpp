@@ -5,7 +5,7 @@ struct Pair64 {
     unsigned int hi;
 };
 
-struct ListLocation {
+struct ItemLocation {
     Pair64 a;
     unsigned int c;
     int d;
@@ -28,13 +28,14 @@ ListItemIteratorImpl::ListItemIteratorImpl(void* itemVector) : ArrayItemIterator
 
 // From src/Game/0x007CA590_ListItemIteratorImpl_CurrentLocation.cpp
 // FUNCTION: 0x007CA590
-void* ListItemIteratorImpl::CurrentLocation(void* outLocation)
+ItemLocation ListItemIteratorImpl::CurrentLocation()
 {
-    ListLocation* out = (ListLocation*)outLocation;
+    ItemLocation location;
+    ItemLocation* out = &location;
     out->a = Make(index, 0);
     out->c = 0xff;
     out->d = -1;
     out->e = -1;
     out->f = -1;
-    return outLocation;
+    return location;
 }
