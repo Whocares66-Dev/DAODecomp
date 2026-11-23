@@ -1,6 +1,6 @@
 #include <intrin.h>
 __forceinline void ZeroPosition(float* p) { p[0]=0.0f; p[1]=0.0f; p[2]=0.0f; }
-class IGameRenderOperation;
+#include "IGameRenderOperation.h"
 namespace Eclipse {
 class IGraphicsInternal {
 public:
@@ -76,14 +76,6 @@ public:
 extern Eclipse::IGraphicsInternal* g_graphics;
 class ExploredAreaMap;
 namespace GUI { class GUIMap; }
-class IGameRenderOperation {
-public:
-    virtual ~IGameRenderOperation();
-    virtual void Execute() = 0;
-    virtual void Restore() = 0;
-    bool pending;
-    IGameRenderOperation() : pending(false) {}
-};
 class MinimapRenderOperation : public IGameRenderOperation {
 public:
     virtual void Execute();

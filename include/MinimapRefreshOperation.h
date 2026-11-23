@@ -1,5 +1,7 @@
 #pragma once
 
+#include "IGameRenderOperation.h"
+
 namespace GUI {
 class GUIMap {
 public:
@@ -24,19 +26,11 @@ public:
     void RequestMaskRepaint();
 };
 
-class IGameRenderOperation {
-public:
-    virtual ~IGameRenderOperation();
-    virtual void Execute() = 0;
-    virtual void Restore() = 0;
-};
-
 class MinimapRenderOperation : public IGameRenderOperation {
 public:
     virtual void Execute();
     virtual void Restore();
-    unsigned char pending;
-    char pad1[0x20 - 0x5];
+    char pad1[0x20 - 0x8];
     GUI::GUIMap* guiMap;
     char pad2[0x30 - 0x24];
 };

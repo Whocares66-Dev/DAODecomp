@@ -16,8 +16,7 @@ class MinimapRenderOperation : public IGameRenderOperation {
 public:
     virtual void Execute();  // override slot 1, matched, 0x007C9840
     virtual void Restore();  /* override slot 2, not yet matched, named after MinimapRefreshOperation::Restore */
-    unsigned char pending;
-    char pad1[0x20 - 0x5];
+    char pad1[0x20 - 0x8];
     GUI::GUIMap* guiMap;
     char pad2[0x30 - 0x24];
 };

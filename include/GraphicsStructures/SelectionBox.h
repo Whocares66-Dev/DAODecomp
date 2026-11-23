@@ -24,8 +24,6 @@ public:
     void SetCorners(int* topLeft, int* bottomRight);
     __declspec(noinline) bool CreateGraphics();
     SelectionBox(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-    bool unk4;  // +0x4 own, 1 files
-    char pad_0005[0x3];  // +0x5 unproven
     SelectionBoxVertex vertices[5];  // +0x8 own, 3 files [width from tsv]; also: GraphicsStructures::SelectionBoxVertex[5] vertices (structs.csv, 1 files)
     void* materialInstance;  // +0x6C own, 4 files
     void* drawBatch;  // +0x70 own, 4 files; also: void* materialInstance (own, 1 files)
