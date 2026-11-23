@@ -5,7 +5,7 @@
 #undef unk3A
 
 namespace ECResMan {
-std::wstring GetFileExtension(std::wstring* path);
+ECBase::ECString GetFileExtension(ECBase::ECString* path);
 }
 
 class Processor {
@@ -49,7 +49,7 @@ void Resource::ReadOnFirstUse() {
         void** out = (void**)raw;
         out[0] = 0;
         out[1] = 0;
-        std::wstring ext = ECResMan::GetFileExtension(&name);
+        ECBase::ECString ext = ECResMan::GetFileExtension(&name);
         Processor* proc = (Processor*)FindProcessor(&ext);
         if (proc == 0) {
             load.state = 2;
