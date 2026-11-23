@@ -16,7 +16,21 @@
 #undef __forceinline
 #undef RegisterClass
 #undef GetClassInfo
-#pragma inline_depth(0)
+// Keep the original out-of-line string lifetime calls while inlining accessors.
+// These are declarations only; their implementations remain in the VC8 library.
+template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string(const std::wstring&);
+template<> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
+#pragma inline_depth(255)
+// Own a real string in aligned word storage so VC8 does not classify its
+// small-string character array as a separate stack buffer.
+class WideStringKey {
+    int storage[sizeof(std::wstring) / sizeof(int)];
+public:
+    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage); }
+    __forceinline WideStringKey(const wchar_t* text) { get().std::basic_string<wchar_t>::basic_string(text); }
+    __forceinline ~WideStringKey() { get().std::basic_string<wchar_t>::~basic_string(); }
+};
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
@@ -131,20 +145,18 @@ GUI::GUIScene::GUIScene(void* name, void* filename, int layer, unsigned int b, u
     field_0xBE = 0;
     field_0xBF = 0;
     {
-        std::wstring key(L"Filename");
-        void* data = key.heap;
-        if (key._Myres < 8) data = key.buffer;
-        name = (void*)Crc32Wide(data, key._Mysize);
+        WideStringKey key(L"Filename");
+        void* data = (void*)key.get().c_str();
+        name = (void*)Crc32Wide(data, key.get().size());
         h->AddMember((unsigned int)name, &this->filename);
-        h->SetMemberName(&key, (unsigned int)name);
+        h->SetMemberName(&key.get(), (unsigned int)name);
     }
     {
-        std::wstring key(L"Cached");
-        void* data = key.heap;
-        if (key._Myres < 8) data = key.buffer;
-        name = (void*)Crc32Wide(data, key._Mysize);
+        WideStringKey key(L"Cached");
+        void* data = (void*)key.get().c_str();
+        name = (void*)Crc32Wide(data, key.get().size());
         h->AddMember((unsigned int)name, &cached);
-        h->SetMemberName(&key, (unsigned int)name);
+        h->SetMemberName(&key.get(), (unsigned int)name);
     }
     ((Messages::Observer*)(Messages::Observer*)this)->Observe(&cached ? &cached.observableVftable : 0);
 }
