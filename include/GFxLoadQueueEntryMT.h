@@ -2,16 +2,21 @@
 class EntryData { public: void Cleanup(); };
 namespace GMemory { void __stdcall Free(void* ptr); }
 class GNewOverrideBase {};
+struct LoadRequest;
+class GFxMovieRoot;
+struct Holder;
+struct Data;
+
 class GFxLoadQueueEntryMT : public GNewOverrideBase {
 public:
-    GFxLoadQueueEntryMT(EntryData* a, int b);
-    virtual ~GFxLoadQueueEntryMT();
-    virtual void vf04() = 0;
+    GFxLoadQueueEntryMT(LoadRequest* entry, GFxMovieRoot* movie) throw();
+    virtual ~GFxLoadQueueEntryMT() throw();
+    virtual bool Run() = 0;
     virtual void vf08();
     GFxLoadQueueEntryMT* vfunction1(unsigned char flags);
     int unk4;
     int unk8;
-    int unkC;
-    EntryData* unk10;
+    // Preserve the raw field names used by the movie and CSS callers.
+    union { int unkC; GFxMovieRoot* root; Holder* holder; };
+    union { EntryData* unk10; LoadRequest* request; Data* data; };
 };
-
