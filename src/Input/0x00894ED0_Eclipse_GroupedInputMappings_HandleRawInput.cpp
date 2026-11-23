@@ -70,9 +70,9 @@ class GroupedInputMappings {
 public:
     int pad0[0x2f];
     MappingName name;
-    GroupedInputs* GetAction(std::wstring key);
+    GroupedInputs* GetAction(ECBase::ECString key);
     bool HandleMessage_DisableKeyRemappingMessage(void* msg);
-    bool SetKey(const std::wstring& key, unsigned int* word, int a, bool b);
+    bool SetKey(const ECBase::ECString& key, unsigned int* word, int a, bool b);
     bool HandleRawInput(unsigned int param);
 };
 }
@@ -91,7 +91,7 @@ bool Eclipse::GroupedInputMappings::GroupedInputMappings::HandleRawInput(unsigne
                 if (param != *InputWordResult().MakeKeyboard(InputArgument(0xdb), InputArgument(0))) {
                     if (param != *InputWordResult().MakeKeyboard(InputArgument(0xdc), InputArgument(0))) {
                         if (param != *InputWordResult().MakeKeyboard(InputArgument(0xdd), InputArgument(0))) {
-                            if (SetKey(name, &local_1c.value, ((Stub*)&GetAction(std::wstring(name))->field58)->GetByte_0xC() == 0, true)) {
+                            if (SetKey(name, &local_1c.value, ((Stub*)&GetAction(ECBase::ECString(name))->field58)->GetByte_0xC() == 0, true)) {
                                 DisableKeyRemappingMessage msg;
                                 HandleMessage_DisableKeyRemappingMessage(&msg);
                             }
