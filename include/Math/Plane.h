@@ -4,11 +4,7 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include <math.h>
 namespace Math {
-struct __declspec(align(16)) Vector4 { float x, y, z, w; };
-struct __declspec(align(16)) Vector3 {
-    float x, y, z;
-    static Vector4* Normalized(void* out, const Vector3* v);
-};
+struct Vector3;
 struct N3 { float v[3]; N3(float z = 1) { v[0]=0; v[1]=0; v[2]=z; } };
 class Plane {
 public:
