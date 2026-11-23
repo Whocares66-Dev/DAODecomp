@@ -1,5 +1,8 @@
 #pragma once
 
+// Units that include the real SmartData/Attribute.h first (CCObject.h does) use it; the legacy declaration below
+// is kept only for the matched files written against it, which must not change.
+#ifndef DAO_SMARTDATA_ATTRIBUTE_REAL
 namespace SmartData { class NoMemberLookup; class InternalStorage; class ObserverNotification; }
 
 namespace SmartData {
@@ -33,6 +36,7 @@ public:
     int pad[3];
 };
 }
+#endif
 
 class CGameObject {
 public:
