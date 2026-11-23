@@ -4,9 +4,7 @@
 
 // CRules embeds an older C2DASource definition; isolate that duplicate
 // while retaining the complete verified rules and store declarations.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 
 extern CRules* g_rules;
 

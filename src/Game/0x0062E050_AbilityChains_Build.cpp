@@ -1,9 +1,7 @@
 #include <intrin.h>
 // CRules.h carries a legacy, partial source declaration. Keep it distinct
 // from the complete source interface used below.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 #include "C2DASource.h"
 extern CRules* g_rules;
 

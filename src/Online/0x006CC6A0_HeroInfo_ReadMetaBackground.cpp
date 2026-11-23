@@ -4,9 +4,7 @@
 #undef wstring
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
-#define C2DASource CRulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 #include "C2DASource.h"
 
 // Retain the original out-of-line string operations with the verified layout.

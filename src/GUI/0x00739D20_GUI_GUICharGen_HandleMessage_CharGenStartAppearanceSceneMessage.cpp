@@ -3,9 +3,7 @@
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
-namespace TableInterface {
-#include "C2DASource.h"  // verified class header (tools/adopt.py)
-}
+#include "C2DASource.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "CRules.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -221,10 +219,10 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int* msg)
             if (msg[1] == 1) {
                 if (msg[2] == 0)
                     paperdoll110->LoadHeadPreset(0.0f, false, false);
-                TableInterface::C2DASource* table = reinterpret_cast<TableInterface::C2DASource*>(g_rules->gdaStore->FindTable(7));
+                C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(7));
                 if (table != 0 && msg[2] == 0) {
                     int row = 1;
-                    typedef int (__thiscall *RowCount)(TableInterface::C2DASource*);
+                    typedef int (__thiscall *RowCount)(C2DASource*);
                     int rowCount = (*reinterpret_cast<RowCount**>(table))[5](table);
                     AppearanceSceneString name;
                     for (int i = 0; i < rowCount; ++i) {

@@ -2,9 +2,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds an older partial table interface.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 
 class String {
 public:
