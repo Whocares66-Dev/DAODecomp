@@ -679,6 +679,7 @@ class GFxMovieDataDefFileKeyData : public GRefCountBase<GFxMovieDataDefFileKeyDa
         pPreprocessParams = preprocessParamsArg;
     }
 
+// FUNCTION: 0x00917A20
     bool operator == (GFxMovieDataDefFileKeyData& otherArg) const
     {
         return pFileOpener == otherArg.pFileOpener &&
