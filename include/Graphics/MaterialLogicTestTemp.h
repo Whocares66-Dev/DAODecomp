@@ -1,21 +1,9 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 
 namespace Graphics {
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp {
-public:
-    MaterialBuilderTemp(unsigned int kind);
-    virtual ~MaterialBuilderTemp() {}
-    virtual void Build() = 0;
-    virtual void ReadAttributes(const wchar_t** attributes) = 0;
-    virtual unsigned GetKind();
-    int unk4;
-};
-#endif
+
 
 }
 
@@ -44,7 +32,7 @@ namespace Graphics {
 #if !defined(MaterialLogicTestTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALLOGICTESTTEMP
 #endif
-class MaterialLogicTestTemp : public Graphics::MaterialBuilderTemp {
+class MaterialLogicTestTemp : public ::Graphics::MaterialBuilderTemp {
 public:
     virtual void Build();  /* override slot 1, not yet matched, named after Graphics::MaterialEffectParamTemp::Build */
     virtual void ReadAttributes(const wchar_t** attributes);  // override slot 2, matched, 0x0050B1E0

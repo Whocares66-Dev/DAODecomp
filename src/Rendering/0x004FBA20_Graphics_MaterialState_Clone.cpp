@@ -51,8 +51,7 @@ struct MaterialSamplerState;
 
 struct MaterialState {
     char pad0[8];
-    std::wstring name;
-    char nameStorage[27];
+    unsigned nameStorage[7]; // VC8 string storage; this unit only passes it by reference.
     int pad1;
     std::vector<std::pair<int,int>> deviceStates;
     std::vector<MaterialSamplerState> samplerStates;
@@ -72,7 +71,7 @@ void Graphics::MaterialState::Clone(void* out)
     void* device = mgr->GetDevice();
     MaterialState* copy = new MaterialState(device, 1);
     ((General::SafePointer*)out)->Assign(copy);
-    ((MaterialBuilderTemp*)((Stub*)out)->GetDword_0x0())->SetName(name);
+    ((MaterialBuilderTemp*)((Stub*)out)->GetDword_0x0())->SetName(*reinterpret_cast<const VC8WideString*>(nameStorage));
     ((std::vector<std::pair<int,int>>*)((char*)((Stub*)out)->GetDword_0x0() + 0x28))->operator=(deviceStates);
     ((std::vector<MaterialSamplerState>*)((char*)((Stub*)out)->GetDword_0x0() + 0x38))->assign_return_this(samplerStates);
     ((Multithreading::SynchSafePointer<int>*)((char*)((Stub*)out)->GetDword_0x0() + 0x5c))->MakeWeak();

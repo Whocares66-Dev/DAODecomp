@@ -7,7 +7,6 @@
 #undef MaterialArtParameter
 #undef wstring
 #define wstring PassHeaderWstring
-#define MaterialBuilderTemp PassHeaderBuilderTemp
 #define MaterialArtParameter PassHeaderArtParameter
 #pragma push_macro("DAO_DECL_WSTRING")
 #undef DAO_DECL_WSTRING
@@ -68,7 +67,6 @@
 #pragma pop_macro("DAO_DECL_VECTOR")
 #pragma pop_macro("DAO_DECL_WSTRING")
 #undef MaterialArtParameter
-#undef MaterialBuilderTemp
 #undef wstring
 
 class String {

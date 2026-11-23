@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 #include <xutility>
 namespace Graphics { class MaterialSemanticTemp; }
 namespace ECBase { 
@@ -72,19 +73,14 @@ class Material { public: virtual void vf00(); virtual void vf04(); virtual void 
 #endif
 
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp { public: MaterialBuilderTemp(unsigned); virtual ~MaterialBuilderTemp() {} virtual void Build() = 0; virtual void ReadAttributes(const wchar_t**) = 0; virtual unsigned GetKind(); int unk4; };
-#endif
+
 
 
 #if !defined(DAO_DECL_MATERIALTEMP) || defined(MaterialTemp) || defined(std) || defined(ECBase)
 #if !defined(MaterialTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALTEMP
 #endif
-class MaterialTemp : public MaterialBuilderTemp { public:
+class MaterialTemp : public ::Graphics::MaterialBuilderTemp { public:
  MaterialTemp(Multithreading::SynchSafePointer<Material>);
  virtual ~MaterialTemp(); virtual void Build(); virtual void ReadAttributes(const wchar_t**); virtual void SetName(const std::wstring&); virtual void AddSemantic(unsigned); virtual void* GetMaterial(void*);
  std::vector<unsigned int> semantics; std::wstring name; Multithreading::SynchSafePointer<Material> handle;

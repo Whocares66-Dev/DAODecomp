@@ -1,9 +1,10 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 #include <stdlib.h>
 #include <wchar.h>
 #include "XMLParser2/IBuilder.h"
 namespace ECMemory { void __cdecl operator_delete(void*); }
-namespace std {
+namespace MaterialStateStorage {
 template<class C> class basic_string {
 public:
     int pad0;
@@ -37,9 +38,9 @@ public:
 };
 }
 namespace ECBase {
-class ECString : public std::basic_string<wchar_t> {
+class ECString : public MaterialStateStorage::basic_string<wchar_t> {
 public:
-    __forceinline ECString(const wchar_t* s) : std::basic_string<wchar_t>(s) {}
+    __forceinline ECString(const wchar_t* s) : MaterialStateStorage::basic_string<wchar_t>(s) {}
     ~ECString() { if(cap>=8) ECMemory::operator_delete(*(void**)buf); cap=7; size=0; *(wchar_t*)buf=0; }
     ECString* Assign(const wchar_t*);
 };
@@ -61,8 +62,8 @@ public:
 };
 }
 namespace String {
-int EqualsNoCase(const std::wstring*, const std::basic_string<wchar_t>&);
-int __cdecl EqualsNoCase(const std::wstring*, const std::basic_string<wchar_t>*);
+int EqualsNoCase(const MaterialStateStorage::wstring*, const MaterialStateStorage::basic_string<wchar_t>&);
+int __cdecl EqualsNoCase(const MaterialStateStorage::wstring*, const MaterialStateStorage::basic_string<wchar_t>*);
 }
 class Stub {
 public:
@@ -91,10 +92,7 @@ void __cdecl XML_SetElementHandler(void*, void*, void*);
 void __cdecl XML_SetCharacterDataHandler(void*, void*);
 }
 namespace Graphics {
-class MaterialBuilderTemp {
-public:
-    void SetName(const std::wstring&);
-};
+
 class MaterialState {
 public:
     char pad0[0x5c];
@@ -115,13 +113,13 @@ public:
     virtual Multithreading::SynchSafePointer<int> TakeResult();
     MaterialStateBuilderXML2(void*, void*);
     Multithreading::SynchSafePointer<MaterialBuilderTemp> synch;
-    std::vector<std::wstring> lists;
+    MaterialStateStorage::vector<MaterialStateStorage::wstring> lists;
     int pad18;
     unsigned char flag1C;
     unsigned char pad1D[3];
     void* deviceHandle;
-    std::wstring s24, s40, s5c, s78;
-    std::wstring s94;
+    MaterialStateStorage::wstring s24, s40, s5c, s78;
+    MaterialStateStorage::wstring s94;
     int unkB0;
     void* xmlParser;
     unsigned char unkB8;

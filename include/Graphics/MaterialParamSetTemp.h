@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 
 namespace std {
 
@@ -64,20 +65,7 @@ template<class T> struct vector {
 
 namespace Graphics {
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp {
-public:
-    MaterialBuilderTemp(unsigned int kind);
-    virtual ~MaterialBuilderTemp() {}
-    virtual void Build() = 0;
-    virtual void ReadAttributes(const wchar_t**) = 0;
-    virtual unsigned GetKind();
-    int pad0[1];
-};
-#endif
+
 
 }
 
@@ -87,7 +75,7 @@ namespace Graphics {
 #if !defined(MaterialParamSetTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALPARAMSETTEMP
 #endif
-class MaterialParamSetTemp : public Graphics::MaterialBuilderTemp {
+class MaterialParamSetTemp : public ::Graphics::MaterialBuilderTemp {
 public:
     virtual ~MaterialParamSetTemp();  // slot 0, 0x0050C650
     virtual void Build();  /* override slot 1, not yet matched, named after Graphics::MaterialEffectParamTemp::Build */

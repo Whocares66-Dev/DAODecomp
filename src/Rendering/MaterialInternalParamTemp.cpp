@@ -1,5 +1,9 @@
 #include "../../include/Graphics/MaterialInternalParamTemp.h"
 
+// Bridge the recovered 28-byte string storage to the executable's VC8 string signature.
+template<class T> __forceinline const VC8WideString& MaterialBuilderName(const T& value)
+{ return reinterpret_cast<const VC8WideString&>(value); }
+
 class String {
 public:
     int WideToLongSigned();   // called with the argument in ecx, no stack args
@@ -134,7 +138,7 @@ void Graphics::MaterialInternalParamTemp::ReadAttributes(const wchar_t** attribu
             ((MaterialPassTemp*)this)->SetVertexShader(std::wstring(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"Type") == 0) {
-            SetName(std::wstring(attributes[i + 1]));
+            SetName(MaterialBuilderName(std::wstring(attributes[i + 1])));
         }
         else if (_wcsicmp(attributes[i], L"Stage") == 0) {
             SetStage(std::wstring(attributes[i + 1]));

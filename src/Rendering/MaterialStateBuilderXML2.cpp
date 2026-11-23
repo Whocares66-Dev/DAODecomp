@@ -1,5 +1,9 @@
 #include "../../include/Graphics/MaterialStateBuilderXML2.h"
 
+// Bridge the recovered 28-byte string storage to the executable's VC8 string signature.
+template<class T> __forceinline const VC8WideString& MaterialBuilderName(const T& value)
+{ return reinterpret_cast<const VC8WideString&>(value); }
+
 inline XMLParser2::IBuilder::~IBuilder() {}
 
 // From src/Rendering/0x0050DDE0_Graphics_MaterialStateBuilderXML2_ReadAttributes.cpp
@@ -7,33 +11,33 @@ inline XMLParser2::IBuilder::~IBuilder() {}
 void Graphics::MaterialStateBuilderXML2::ReadAttributes(unsigned short** attrs)
 {
     if (synch.ptr != 0) {
-        std::wstring* a = &lists.back();
+        MaterialStateStorage::wstring* a = &lists.back();
         int i = 0;
         if (attrs[0] != 0)
         do {
             if (_wcsicmp((const wchar_t*)attrs[i], L"Name") == 0 || _wcsicmp((const wchar_t*)attrs[i], L"ID") == 0) {
-                if (String::EqualsNoCase(a, std::basic_string<wchar_t>(L"MaterialState", 13)) == 0) {
-                    synch->SetName(std::wstring((wchar_t*)attrs[i + 1]));
+                if (String::EqualsNoCase(a, MaterialStateStorage::basic_string<wchar_t>(L"MaterialState", 13)) == 0) {
+                    synch->SetName(MaterialBuilderName(MaterialStateStorage::wstring((wchar_t*)attrs[i + 1])));
                 }
             } else if (_wcsicmp((const wchar_t*)attrs[i], L"State") == 0) {
-                if (String::EqualsNoCase(a, std::basic_string<wchar_t>(L"DeviceState", 11)) == 0) {
-                    s24 = std::wstring((wchar_t*)attrs[i + 1]);
-                } else if (String::EqualsNoCase(a, std::basic_string<wchar_t>(L"SamplerState", 12)) == 0) {
-                    s5c = std::wstring((wchar_t*)attrs[i + 1]);
+                if (String::EqualsNoCase(a, MaterialStateStorage::basic_string<wchar_t>(L"DeviceState", 11)) == 0) {
+                    s24 = MaterialStateStorage::wstring((wchar_t*)attrs[i + 1]);
+                } else if (String::EqualsNoCase(a, MaterialStateStorage::basic_string<wchar_t>(L"SamplerState", 12)) == 0) {
+                    s5c = MaterialStateStorage::wstring((wchar_t*)attrs[i + 1]);
                 }
             } else if (_wcsicmp((const wchar_t*)attrs[i], L"Value") == 0) {
-                if (String::EqualsNoCase(a, std::basic_string<wchar_t>(L"DeviceState", 11)) == 0) {
-                    s40 = std::wstring((wchar_t*)attrs[i + 1]);
-                } else if (String::EqualsNoCase(a, std::basic_string<wchar_t>(L"SamplerState")) == 0) {
-                    s78 = std::wstring((wchar_t*)attrs[i + 1]);
+                if (String::EqualsNoCase(a, MaterialStateStorage::basic_string<wchar_t>(L"DeviceState", 11)) == 0) {
+                    s40 = MaterialStateStorage::wstring((wchar_t*)attrs[i + 1]);
+                } else if (String::EqualsNoCase(a, MaterialStateStorage::basic_string<wchar_t>(L"SamplerState")) == 0) {
+                    s78 = MaterialStateStorage::wstring((wchar_t*)attrs[i + 1]);
                 }
             } else if (_wcsicmp((const wchar_t*)attrs[i], L"Stage") == 0) {
-                if (String::EqualsNoCase(a, std::basic_string<wchar_t>(L"SamplerState")) == 0) {
+                if (String::EqualsNoCase(a, MaterialStateStorage::basic_string<wchar_t>(L"SamplerState")) == 0) {
                     unkB0 = _wtoi((const wchar_t*)attrs[i + 1]);
                 }
             } else if (_wcsicmp((const wchar_t*)attrs[i], L"SamplerName") == 0) {
-                if (String::EqualsNoCase(a, std::wstring(L"SamplerState")) == 0) {
-                    s94 = std::wstring((wchar_t*)attrs[i + 1]);
+                if (String::EqualsNoCase(a, MaterialStateStorage::wstring(L"SamplerState")) == 0) {
+                    s94 = MaterialStateStorage::wstring((wchar_t*)attrs[i + 1]);
                 }
             }
             i += 2;
@@ -58,12 +62,12 @@ void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short* name)
         lists.pop_back();
     }
     else {
-        std::wstring* top = &lists.back();
-        bool bDev = String::EqualsNoCase(top, &std::basic_string<wchar_t>(L"DeviceState")) == 0;
+        MaterialStateStorage::wstring* top = &lists.back();
+        bool bDev = String::EqualsNoCase(top, &MaterialStateStorage::basic_string<wchar_t>(L"DeviceState")) == 0;
         if (bDev) {
             ((MaterialState*)((Stub*)&synch)->GetDword_0x0())->AddDeviceState(&s24, &s40);
         }
-        bool bSam = String::EqualsNoCase(top, &std::basic_string<wchar_t>(L"SamplerState")) == 0;
+        bool bSam = String::EqualsNoCase(top, &MaterialStateStorage::basic_string<wchar_t>(L"SamplerState")) == 0;
         if (bSam) {
             ((MaterialState*)((Stub*)&synch)->GetDword_0x0())->AddSamplerState(unkB0, &s5c, &s78, &s94);
             unkB0 = Stub::ReturnMinusOne();
@@ -102,7 +106,7 @@ void Graphics::MaterialStateBuilderXML2::StartElement(unsigned short* name, unsi
         return;
     }
     Graphics::MaterialState* object = 0;
-    lists.push_back(std::basic_string<wchar_t>((wchar_t*)name));
+    lists.push_back(MaterialStateStorage::basic_string<wchar_t>((wchar_t*)name));
     if (_wcsicmp((const wchar_t*)name, L"MaterialState") == 0) {
         if (synch.ptr != 0) {
             return;

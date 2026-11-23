@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/MaterialBuilderTemp.h"
 #include <xutility>
 namespace std {
 
@@ -52,12 +53,7 @@ template<class T> struct ECDynArray { int alloc; T* first; T* last; T* end; unsi
  }
 namespace Graphics {
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp { public: MaterialBuilderTemp(unsigned); virtual ~MaterialBuilderTemp() {} virtual void Build()=0; virtual void ReadAttributes(const wchar_t**)=0; virtual unsigned GetKind(); int unk4; };
-#endif
+
 
 
 #if !defined(DAO_DECL_MATERIALARTPARAMETER) || defined(MaterialArtParameter) || defined(std) || defined(ECBase)
@@ -156,7 +152,7 @@ namespace Graphics {
 #if !defined(MaterialPassTemp) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_MATERIALPASSTEMP
 #endif
-class MaterialPassTemp : public MaterialBuilderTemp { public:
+class MaterialPassTemp : public ::Graphics::MaterialBuilderTemp { public:
 virtual ~MaterialPassTemp(); virtual void Build(); virtual void ReadAttributes(const wchar_t**); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void SetName(const std::wstring&); virtual void SetVertexShader(const std::wstring&); virtual void SetPixelShader(const std::wstring&); virtual void SetEffectID(const std::wstring&); virtual void AddParam(MaterialArtParameter*,bool); virtual void AddInternalParam(Param*,bool); virtual void AddRequiredStream(const std::wstring&);
 void BuildPass(); void BuildEffectPass(); void AddEffectStage(void*); MaterialPassTemp();
 std::wstring unk8, vertexShader, unk40, unk5C, unk78;

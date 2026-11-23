@@ -3,7 +3,7 @@
 
 __declspec(noinline) Graphics::MaterialBuilderTemp::MaterialBuilderTemp(unsigned int kind)
 {
-    unk4 = kind;
+    this->kind = kind;
 }
 
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);

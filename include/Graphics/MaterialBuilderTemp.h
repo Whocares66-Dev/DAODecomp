@@ -1,36 +1,17 @@
 #pragma once
-
-namespace std {
-
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
-#if !defined(wstring) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_WSTRING
-#endif
-class wstring {
-public:
-    void operator=(const wstring& other);
-};
-#endif
-
-}
+#include "VC8StringFwd.h"
 
 namespace Graphics {
 
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
 class MaterialBuilderTemp {
 public:
     MaterialBuilderTemp(unsigned int kind);
-    virtual ~MaterialBuilderTemp();
+    virtual ~MaterialBuilderTemp() {}
     virtual void Build() = 0;
-    virtual void ReadAttributes(const wchar_t**) = 0;
-    virtual unsigned GetKind();
-    void SetName(const std::wstring& name);
-    int unk4;
-
+    virtual void ReadAttributes(const wchar_t** attributes) = 0;
+    virtual unsigned GetKind() { return kind; }
+    void SetName(const VC8WideString& name);
+    unsigned int kind;
 };
-#endif
 
 }
