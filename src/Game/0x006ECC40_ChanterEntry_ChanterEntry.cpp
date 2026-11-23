@@ -1,11 +1,4 @@
-#pragma optimize("", off)
-#define __forceinline __declspec(noinline) inline
-// Keep string destruction potentially throwing, as in the matched caller ABI.
-#define throw(...)
 #include "ECBase/ECString.h"
-#undef throw
-#undef __forceinline
-#pragma optimize("", on)
 #include "SmartData/IAttribute.h"
 #undef GetClassInfo
 #undef RegisterClass
@@ -16,7 +9,16 @@
 #include "Messages/Observable.h"
 #include "Messages/MessageObserver.h"
 
-class LocString { public: int a,b; ECBase::ECString text; int c; LocString(); };
+// Integer storage preserves the original local/EH stack grouping without adding
+// a GS buffer cookie. Construct and destroy the real ECString in that storage.
+class LocalString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+public:
+    __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline LocalString(const wchar_t* s) { value().ECString::ECString(s); }
+    __forceinline ~LocalString() { value().~ECString(); }
+};
+class LocString { public: int a,b; LocalString text; int c; LocString(); };
 struct TlkString {};
 namespace ECBase { template<class K> struct ECHashParams {}; template<class K,class V,class P> struct ECHashMap {}; }
 namespace SmartData {
@@ -25,7 +27,7 @@ template<class T> struct AttributeSize;
 template<> struct AttributeSize<TlkString> { enum { value = 0x34 }; };
 template<> struct AttributeSize<bool> { enum { value = 0x10 }; };
 template<> struct AttributeSize<ECBase::ECString> { enum { value = 0x28 }; };
-template<class T,class L=NoMemberLookup,class S=InternalStorage,class N=ObserverNotification> class Attribute { public: char data[AttributeSize<T>::value]; Attribute(const LocString&); Attribute(const bool&); Attribute(const std::wstring&); ~Attribute(); };
+template<class T,class L=NoMemberLookup,class S=InternalStorage,class N=ObserverNotification> class Attribute { public: char data[AttributeSize<T>::value]; Attribute(const LocString&); Attribute(const bool&); Attribute(const ECBase::ECString&); ~Attribute(); };
 typedef ECBase::ECHashMap<unsigned, IAttribute*, ECBase::ECHashParams<unsigned> > Map;
 template<> class Attribute<Map,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
 public:
@@ -51,13 +53,12 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<Map,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
 }
 class ChanterEntry : public SmartData::SmartObject { public: ChanterEntry(); virtual ~ChanterEntry(); SmartData::Attribute<TlkString> name, journalText; SmartData::Attribute<bool> accepted; SmartData::Attribute<ECBase::ECString> plotRef; int acceptFlag; SmartData::Attribute<ECBase::ECString> field_FC; };
-#pragma inline_depth(1)
 // FUNCTION: 0x006ECC40
-ChanterEntry::ChanterEntry() : name(LocString()), journalText(LocString()), accepted(false), plotRef(std::wstring()), field_FC(std::wstring()) {
+ChanterEntry::ChanterEntry() : name(LocString()), journalText(LocString()), accepted(false), plotRef(ECBase::ECString()), field_FC(ECBase::ECString()) {
 #define REGISTER_MEMBER(label, member) { \
-    std::wstring s(label); \
-    wchar_t* p = s.heap; if (s._Myres < 8) p = s.buffer; \
-    unsigned k = Crc32Wide(p,s._Mysize); \
+    LocalString local(label); ECBase::ECString& s = local.value(); \
+    const wchar_t* p = s.c_str(); \
+    unsigned k = Crc32Wide(const_cast<wchar_t*>(p),s.size()); \
     static_cast<SmartData::IAttribute*>(this)->AddMember(k,&member); \
     static_cast<SmartData::IAttribute*>(this)->SetMemberName(&s,k); \
  }
